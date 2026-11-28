@@ -10733,6 +10733,25 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "116BA runs as ported code; 22E46, 9E41, 9E55, 10AD2, A758, 43E5, 1E740, D1BA and EDD5 are recorded stubs (EDD5 is ported as FEDD5 but called through the world); the object list of the donor holds the two objects of the pool in the fixture (the record and the object 1 of the world); the value of EDX before the multiplication and the multiplier 1A35h are dead values (indistinguishable)"
+    },
+    {
+      "id": "le1-tribute-check-1188f",
+      "module": "LE:1",
+      "start": 71823,
+      "end": 72003,
+      "name": "Tribute check of the participants (1188F)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "117C5 and 116BA run as ported code; 22E46, 9E41, 9E55, 10AD2, A758, 43E5, 1E740, D1BA and EDD5 are recorded stubs; the check runs the participants 0..[6C6]-1 with the relations of the records and the counters +73 set by the fixture (the records 0..4 overlap the L3 area in the flat memory of the Python check, so every byte read is set explicitly)"
     }
   ]
 }
