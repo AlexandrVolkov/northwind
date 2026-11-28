@@ -4479,6 +4479,68 @@ public static class OriginalUnitActions
         Put(r, 8, g.Ebx); Put(r, 0x26, g.Ebx); g.Add(g.Ebx, 0xf0); g.Ebx += 0xf0; Put(r, 0x44, g.Ebx); Put(r, 0x62, g.Ebx);
     }
 
+    /// <summary>125CE: the list of the items of the player [1972]: the number AL of the non-zero bytes +0CD..+0E0 of its record is the length (+1C); the first position [1F31] = 0E0h - 1Bh · AL (the word +1A of the widgets table EDI); for every non-zero byte (from the last) DF7E (ESI = 4695h, AL = 1) makes a widget: +2 = the byte, +1C = its number, +15 = the picture [4191h + 19h · the byte], +8 = [1F31] (grows by 32h); then the menu DEE4 (ESI = 46B3h) and A4A9 (EAX = 0).</summary>
+    public static void F125CE(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; uint edi0 = g.Edi; var part = w.PartOf(d[0x1972]); g.Eax = 0xf5; Mul8(g, g.Al, d[0x1972]); g.Ecx = (g.Eax & 0xffff) + 0x97a;
+        g.Eax = 0; g.Edx = 0x14; do { if (part[0xcc + (int)g.Edx] != 0) g.Eax++; g.Edx--; } while (g.Edx != 0);
+        int o = (int)(g.Edi - edi0); r[o + 0x1c] = g.Al; g.Bl = g.Al; g.Eax = 0x1b; Mul8(g, g.Al, g.Bl); g.Eax = (uint)(-(int)g.Eax) + 0xe0; Put(d, 0x1f31, g.Eax); r[o + 0x1a] = g.Al; r[o + 0x1b] = g.Ah; g.Edx = 0x13;
+        do
+        {
+            if (part[0xcd + (int)g.Edx] != 0)
+            {
+                g.Esi = 0x4695; g.Al = 1; uint ecx = g.Ecx, edx = g.Edx; w.Call(0xdf7e, g); g.Edx = edx; g.Ecx = ecx; o = (int)(g.Edi - edi0);
+                g.Bl = part[0xcd + (int)g.Edx]; r[o + 2] = g.Bl; r[o + 0x1c] = g.Dl; g.Eax = 0x19; Mul8(g, g.Al, g.Bl); g.Ebx = (g.Eax & 0xffff) + 0x4191; g.Eax = U32(d, (int)g.Ebx);
+                r[o + 0x15] = g.Al; r[o + 0x16] = g.Ah; g.Eax = U32(d, 0x1f31); Put(r, o + 8, g.Eax); Put(d, 0x1f31, U32(d, 0x1f31) + 0x32);
+            }
+            g.Edx--;
+        } while ((int)g.Edx >= 0);
+        g.Esi = 0x46b3; w.Call(0xdee4, g); g.Eax = 0; w.Call(0xa4a9, g);
+    }
+
+    /// <summary>12814: the widgets of the set bits AL (0..2): for every one DEE4 (ESI = 46DAh); the count goes to +1A of the table EDI; E055 (AL = 2Dh), F781, 677F; [0] = 31h, [19C2] = 0, [2] = 9, [12] = 7.</summary>
+    public static void F12814(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Dl = g.Al; g.Dh = 0; g.Eax = 0; g.Ebx = 0; g.Ecx = 0;
+        do
+        {
+            if ((((g.Edx >> (int)g.Eax) & 1) != 0))
+            {
+                uint eax = g.Eax, ebx = g.Ebx, ecx = g.Ecx, edx = g.Edx, edi = g.Edi; g.Esi = 0x46da; w.Call(0xdee4, g); g.Eax = eax; g.Ebx = ebx; g.Ecx = ecx; g.Edx = edx; g.Edi = edi;
+                g.Dh++; g.Ebx += 0x1a5; if (g.Eax != 1) g.Ebx -= 0x26;
+            }
+            g.Eax++; g.Cmp(g.Eax, 3, 32);
+        } while (!g.Zf);
+        r[0x1a] = g.Dh; g.Al = 0x2d; w.Call(0xe055, g); w.Call(0xf781, g); w.Call(0x677f, g);
+        w.L3[0] = 0x31; w.L3[1] = 0; d[0x19c2] = 0; w.L3[2] = 9; w.L3[0x12] = 7;
+    }
+
+    /// <summary>12880: the scroll of the list ESI (+1A widgets of 4 records of 1Eh bytes): with [1C35] = 1 or bit 2 of [194B] the list is closed (E5E6, E070 with 2Dh, F791, the table [33C..64C] = FFFFFFFFh, 4938); with bit 2 of [19E7] the records move by 0 / -10 / +10 (+4, +8, flag 80h) by the position +26 against -1E0h · (+1A - 1) and the clock [1951]; then 677F.</summary>
+    public static void F12880(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Cmp(U16(d, 0x1c35), 1, 16); bool close = g.Zf;
+        if (!close) { g.Test(d[0x194b], 2, 8); close = !g.Zf; }
+        if (close)
+        {
+            w.Call(0xe5e6, g); g.Al = 0x2d; w.Call(0xe070, g); w.Call(0xf791, g); g.Eax = 0xffffffff; g.Edi = 0x33c; g.Ecx = 0xc4;
+            for (int k = 0; k < 0xc4; k++) Put(d, 0x33c + 4 * k, 0xffffffff);
+            g.Edi += 0x310; g.Ecx = 0; w.Call(0x4938, g); return;
+        }
+        g.Test(d[0x19e7], 2, 8); if (g.Zf) return;
+        g.Eax = 0x1e0; g.Edx = r[0x1a]; g.Edx--; uint prod = (g.Eax & 0xffff) * (g.Edx & 0xffff); g.Eax = (g.Eax & 0xffff0000) | (prod & 0xffff); g.Edx = (g.Edx & 0xffff0000) | (prod >> 16);
+        g.Ebp = 0; g.Ebp = (uint)(-(int)g.Eax); g.Eax = U32(r, 0x22); g.Ebx = U32(r, 0x26); g.Ecx = 0; g.Edx = 0;
+        if (!((int)g.Ebx < (int)g.Ebp)) { g.Cmp(U32(d, 0x1951), 0x19a, 32); if (!g.Cf) g.Edx = 0xfffffff6; }
+        if (!((int)g.Ebx > -10)) { g.Cmp(U32(d, 0x1951), 0x46, 32); if (g.Cf || g.Zf) g.Edx = 0xa; }
+        g.Test(g.Edx, g.Edx, 32);
+        if (g.Zf) { g.Test(g.Ecx, g.Ecx, 32); if (g.Zf) return; }
+        g.Al = r[0x1a]; g.Al = (byte)(g.Al << 2); int off = 0;
+        do
+        {
+            g.Esi += 0x1e; off += 0x1e; uint a = U32(r, off + 4); g.Add(a, g.Ecx); Put(r, off + 4, a + g.Ecx); a = U32(r, off + 8); g.Add(a, g.Edx); Put(r, off + 8, a + g.Edx); r[off] |= 0x80; g.Logic(r[off], 8); g.Al = Dec8(g, g.Al);
+        } while (!g.Zf);
+        w.Call(0x677f, g);
+    }
+
     /// <summary>5CC2: the panel is closed: 674F, DF2A with 2Ch, the effect 2 (A4A9).</summary>
     public static void F5CC2(IUnitActionWorld w, ActionRegs g)
     {
