@@ -4429,6 +4429,54 @@ public static class OriginalUnitActions
         w.Call(0x674f, g); g.Al = 0x30; w.Call(0xdf2a, g); g.Eax = 2; w.Call(0xa4a9, g);
     }
 
+    /// <summary>F154: the participant BL hands over to the participant BH ([EDI+9]; EEFA first) everything it has: the check [0A45h + F5h · BH] = 0 and the statistics +5 of BH = 0 (1EAD8) let it go on; the sums +20, +18, +1C, +24 of the records are added to the destination (ECX = EAX of 1EAD8 + 97Ah) and zeroed in the source (EDX); the 20 slots +0CD of the source go to the first free slots of the destination; then every object of the list [+0E]..[+9] (+[6AAh], the step is +10) whose +19 is above the template's +46, and whose template does not have 0Fh in the bits 8..11 of +40 and has none of the bits C8024h of +40, is handed over (D1BA with AL = BH); at the end 23A6E (ECX = EBX, EDX = 0). The objects are read from the array chain (the pool at 402400h).</summary>
+    public static void F154(IUnitActionWorld w, ActionRegs g, byte[] r, byte[] chain)
+    {
+        var d = w.Ds; g.Bh = r[9]; w.Call(0xeefa, g);
+        g.Eax = 0xf5; Mul8(g, g.Al, g.Bh); g.Cmp(d[0xa45 + (int)(g.Eax & 0xffff)], 0, 8); if (!g.Zf) return;
+        g.Al = g.Bh; int bhs = g.Bh; w.Call(0x1ead8, g); g.Cmp(w.Stats[0x1a35 * bhs + 5], 0, 8); if (!g.Zf) return;
+        int ec = (int)(g.Eax + 0x97a); g.Ecx = (uint)ec; g.Eax = 0xf5; Mul8(g, g.Al, g.Bl); int ed = (int)((g.Eax & 0xffff) + 0x97a); g.Edx = (uint)ed;
+        foreach (int o in new[] { 0x20, 0x18, 0x1c, 0x24 })
+        {
+            g.Eax = U32(d, ed + o); uint v = U32(d, ec + o); g.Add(v, g.Eax); Put(d, ec + o, v + g.Eax); Put(d, ed + o, 0);
+        }
+        g.Ebp = 0; g.Logic(0, 32);
+        do
+        {
+            g.Al = d[ed + (int)g.Ebp + 0xcd]; uint sav = g.Ebp; g.Test(g.Al, g.Al, 8);
+            if (!g.Zf)
+            {
+                g.Ebp = 0;
+                for (; ; )
+                {
+                    g.Cmp(d[ec + (int)g.Ebp + 0xcd], 0, 8);
+                    if (g.Zf) { d[ec + (int)g.Ebp + 0xcd] = g.Al; break; }
+                    g.Ebp++; g.Cmp(g.Ebp, 0x14, 32); if (g.Zf) break;
+                }
+            }
+            g.Ebp = sav; g.Ebp++; g.Cmp(g.Ebp, 0x14, 32);
+        } while (!g.Zf);
+        uint pool = U32(d, 0x6aa);
+        g.Ebp = U32(d, ed + 9); g.Add(g.Ebp, pool); g.Ebp += pool; g.Esi = U32(d, ed + 0xe); g.Add(g.Esi, pool); g.Esi += pool;
+        for (; ; )
+        {
+            g.Cmp(g.Esi, g.Ebp, 32); if (g.Zf) break;
+            uint ebx = g.Ebx; int off = (int)(g.Esi - 0x402400); var ob = new byte[0x60]; Array.Copy(chain, off, ob, 0, 0x60);
+            F6885(w, g, ob); var t = w.ObjectAt(g.Edi); g.Al = t[0x46]; g.Cmp(chain[off + 0x19], g.Al, 8);
+            if (!(g.Zf || g.Sf != g.Of))
+            {
+                g.Eax = U32(t, 0x40); g.Ah = (byte)(g.Ah & 0xf); g.Logic(g.Ah, 8); g.Cmp(g.Ah, 0xf, 8);
+                if (!g.Zf)
+                {
+                    g.Test(U32(t, 0x40), 0xc8024, 32);
+                    if (g.Zf) { g.Al = (byte)(ebx >> 8); uint es = g.Esi, ep = g.Ebp; w.Call(0xd1ba, g); g.Ebp = ep; g.Esi = es; }
+                }
+            }
+            g.Ebx = ebx; uint step = U32(chain, off + 0x10); g.Add(g.Esi, step); g.Esi += step;
+        }
+        g.Ecx = g.Ebx; g.Edx = 0; w.Call(0x23a6e, g);
+    }
+
     /// <summary>12729: the item under the mouse: with the flag 1 of +3 E03C (AL = 30h, AH = FAh) and the number +2 goes to +1A of the found object; with bit 2 of [19E7] and +1B (signed) ≠ 0 the position +4 grows by it and, while it does not exceed 186h, +1B grows by 1; E571 and E5AB (EAX = 0C04h); when found the number +2 goes to [4190h] and the kind of the item [419Eh + 19h · number]: 1 - 55D1, 2 - 566A, else 124FD (AL = the number, AH = [1972]).</summary>
     public static void F12729(IUnitActionWorld w, ActionRegs g, byte[] r)
     {
