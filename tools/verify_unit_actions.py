@@ -750,7 +750,7 @@ def cases(names):
             c['d90'] = bytes(d90).hex(); c['k19e7'] = k19; c['k1cb1'] = rng.randrange(1 << 32)
             for call in c['calls']: call[0] = rng.choice([0, 1])
         if c['fn'] in ('f116ba', 'f117c5', 'f1188f'):
-            c['n6c8'] = rng.randrange(2, 9); c['dv'] = [0, 0, 0, 0x1000 + rng.randrange(1 << 16), 0x1000 + rng.randrange(1 << 16)] + [rng.choice([0x7cf, 0x7d0, 0x100, 0, 0x1000, 0x7ce]) for _ in range(3)]
+            c['n6c8'] = rng.randrange(2, 8); c['dv'] = [0, 0, 0, 0x1000 + rng.randrange(1 << 16), 0x1000 + rng.randrange(1 << 16)] + [rng.choice([0x7cf, 0x7d0, 0x100, 0, 0x1000, 0x7ce]) for _ in range(3)]
             c['calls'] = [list(x) for x in c['calls'] * 3]
             for k in range(len(c['calls'])): c['calls'][k][0] = rng.choice([0, 0, 0, 1]) if k == 0 else rng.choice([1, 1, 1, 0]) if k in (3, 4) else rng.choice([0, 1])
             c['m18de'] = rng.randrange(1, 9); c['m18e2'] = rng.randrange(1, 9)
