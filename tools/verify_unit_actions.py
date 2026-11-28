@@ -766,6 +766,7 @@ def cases(names):
                 c['b5s'] = [rng.choice([0, 0, 1]) for _ in range(8)]; c['c73s'] = [rng.choice([0, 0x2710, 0x2711, 0x2700, 0x9c, 0x2675, 0xffffffff, rng.randrange(1 << 16)]) for _ in range(8)]
                 c['rels'] = bytes(rng.choice([0, 1, 2, 3, 4, 0]) for _ in range(64)).hex()
                 for call in c['calls']: call[1] = rng.choice([0, 0x40, 0x3f, 0x80, 0xc0, call[1]])
+                if rng.random() < 0.6: c['c73s'][0] = 0x2711; c['calls'][0][1] = 0x40; c['n6c6'] = max(c['n6c6'], 2)
         if c['fn'] == 'febd8':
             c['rel'] = [rng.choice([0, 0, 0, 1, 5]) for _ in range(8)] + [0] * 8; c['dv'] = [rng.choice([0x7cf, 0x7d0, 0x7ce, 0x1000, 0]) for _ in range(8)]; c['m0'] = rng.choice([0, 0, 1]); c['k1c35'] = rng.choice([0x3a, 0x3a, 0, 5]); c['k1972'] = c['f3']
             for call in c['calls']: call[0] = rng.choice([0, 1, 1]); call[1] = call[1] % 256; call[2] = 0x97a + 0xf5 * c['f3']
