@@ -10790,6 +10790,63 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "674F and 6C66 are recorded stubs (the stubs set only ZF); the table 4199h of the pictures is set by the fixture"
+    },
+    {
+      "id": "le1-item-list-125ce",
+      "module": "LE:1",
+      "start": 75214,
+      "end": 75382,
+      "name": "List of the items of the player (125CE)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "DF7E, DEE4 and A4A9 are recorded stubs (the stubs set only ZF; DF7E does not overwrite EDI); the table 4191h of the pictures and the participant bytes +0CD..+0E0 are set by the fixture"
+    },
+    {
+      "id": "le1-widget-mask-12814",
+      "module": "LE:1",
+      "start": 75796,
+      "end": 75904,
+      "name": "Widgets of the set bits (12814)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "DEE4, E055, F781 and 677F are recorded stubs (the stubs set only ZF); the argument AL = 2Dh of E055 is not observable (the stub overwrites EAX from the log)"
+    },
+    {
+      "id": "le1-widget-scroll-12880",
+      "module": "LE:1",
+      "start": 75904,
+      "end": 76080,
+      "name": "Scroll of the list with closing (12880)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "677F, E5E6, E070, F791 and the tail call 4938 are recorded stubs (the stubs set only ZF); the argument AL = 2Dh of E070 and the last dword of the cache DS:33C.. are not observed by the check"
     }
   ]
 }
