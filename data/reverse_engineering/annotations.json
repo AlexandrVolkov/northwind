@@ -10752,6 +10752,44 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "117C5 and 116BA run as ported code; 22E46, 9E41, 9E55, 10AD2, A758, 43E5, 1E740, D1BA and EDD5 are recorded stubs; the check runs the participants 0..[6C6]-1 with the relations of the records and the counters +73 set by the fixture (the records 0..4 overlap the L3 area in the flat memory of the Python check, so every byte read is set explicitly)"
+    },
+    {
+      "id": "le1-widget-list-12676",
+      "module": "LE:1",
+      "start": 75382,
+      "end": 75561,
+      "name": "Scroll of a list of widgets and the end of the list dialog (12676, 12712)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "674F, DF2A and A4A9 are recorded stubs (the stubs set only ZF); the list of widgets lies in the pool in the fixture (at most 6 records after the first); the check `(sbyte)+1D >= 0` against `>= 1` is indistinguishable (the value 0 leaves the function before it)"
+    },
+    {
+      "id": "le1-widget-picture-127ad",
+      "module": "LE:1",
+      "start": 75693,
+      "end": 75796,
+      "name": "Picture of the selected item and the four widgets (127AD, 127E9)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "674F and 6C66 are recorded stubs (the stubs set only ZF); the table 4199h of the pictures is set by the fixture"
     }
   ]
 }
