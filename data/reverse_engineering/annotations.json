@@ -10866,6 +10866,25 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "E03C, E571, E5AB and 124FD are recorded stubs (the stubs set only ZF); the tail jumps to 55D1 and 566A run the ported code; the argument registers of the stub 124FD are not observable"
+    },
+    {
+      "id": "le1-participant-handover-f154",
+      "module": "LE:1",
+      "start": 61780,
+      "end": 62032,
+      "name": "Hand-over of the possessions between participants (F154)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "EEFA, 1EAD8, D1BA and 23A6E are recorded stubs (the stubs set only ZF); the template lookup 6885 is the ported code; the real 1EAD8 returns EAX = 1A35h * BH, so ECX = 97Ah + 1A35h * BH (kept as in the original; the check keeps ECX inside the participant records); the objects of the list lie in the pool at 402400h with the step 60h and the template index 0"
     }
   ]
 }
