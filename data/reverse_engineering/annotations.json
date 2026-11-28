@@ -10827,7 +10827,7 @@
       "implementation": [
         "scripts/OriginalUnitActions.cs"
       ],
-      "limitations": "DEE4, E055, F781 and 677F are recorded stubs (the stubs set only ZF)"
+      "limitations": "DEE4, E055, F781 and 677F are recorded stubs (the stubs set only ZF); the argument AL = 2Dh of E055 is not observable (the stub overwrites EAX from the log)"
     },
     {
       "id": "le1-widget-scroll-12880",
@@ -10846,7 +10846,7 @@
       "implementation": [
         "scripts/OriginalUnitActions.cs"
       ],
-      "limitations": "677F, E5E6, E070, F791 and the tail call 4938 are recorded stubs (the stubs set only ZF)"
+      "limitations": "677F, E5E6, E070, F791 and the tail call 4938 are recorded stubs (the stubs set only ZF); the argument AL = 2Dh of E070 and the last dword of the cache DS:33C.. are not observed by the check"
     }
   ]
 }
