@@ -801,10 +801,13 @@ def cases(names):
             c['calls'][0][2] = (bh0 << 8) | rng.randrange(8); c['calls'][1][1] = ea; c['calls'][1][2] = (bh1 << 8) | bl
             for call in c['calls']: call[0] = rng.choice([0, 1])
             rb = bytearray(rng.randrange(256) for _ in range(0x100)); rb[9] = bh0; c['rb'] = bytes(rb).hex()
-            if rng.random() < 0.8:
+            if rng.random() < 0.9:
+                one = rng.choice([0, 0, 0, 4, 0x20, 0x8000, 0x40000, 0x80000, 0xf00])
                 while True:
                     sd = rng.randrange(1 << 30); dw = struct.unpack('<I', prng(sd, 0x100)[0x40:0x44])[0]
-                    if (dw & 0xc8024) == 0 and ((dw >> 8) & 0xf) != 0xf: break
+                    if one == 0xf00:
+                        if (dw & 0xc8024) == 0 and ((dw >> 8) & 0xf) == 0xf: break
+                    elif (dw & 0xc8024) == one and ((dw >> 8) & 0xf) != 0xf: break
                 c['tm'] = sd
             t46 = prng(c['tm'], 0x100)[0x46]; nob = rng.choice([0, 1, 2, 3, 4, 4]); ch = bytearray(0x60 * 5)
             for i in range(nob):
