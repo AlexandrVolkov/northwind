@@ -4429,6 +4429,30 @@ public static class OriginalUnitActions
         w.Call(0x674f, g); g.Al = 0x30; w.Call(0xdf2a, g); g.Eax = 2; w.Call(0xa4a9, g);
     }
 
+    /// <summary>12729: the item under the mouse: with the flag 1 of +3 E03C (AL = 30h, AH = FAh) and the number +2 goes to +1A of the found object; with bit 2 of [19E7] and +1B (signed) ≠ 0 the position +4 grows by it and, while it does not exceed 186h, +1B grows by 1; E571 and E5AB (EAX = 0C04h); when found the number +2 goes to [4190h] and the kind of the item [419Eh + 19h · number]: 1 - 55D1, 2 - 566A, else 124FD (AL = the number, AH = [1972]).</summary>
+    public static void F12729(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; uint esi0 = g.Esi; g.Test(r[3], 1, 8);
+        if (!g.Zf)
+        {
+            g.Al = 0x30; g.Ah = 0xfa; w.Call(0xe03c, g);
+            if (!g.Zf) { g.Al = r[2]; r[(int)(g.Edi - esi0) + 0x1a] = g.Al; }
+        }
+        g.Test(d[0x19e7], 2, 8);
+        if (!g.Zf)
+        {
+            g.Eax = (uint)(int)(sbyte)r[0x1b]; g.Test(g.Eax, g.Eax, 32);
+            if (!g.Zf) { uint v = U32(r, 4); g.Add(v, g.Eax); v += g.Eax; Put(r, 4, v); g.Cmp(v, 0x186, 32); if (g.Cf || g.Zf) r[0x1b] = Inc8(g, r[0x1b]); }
+        }
+        w.Call(0xe571, g); g.Eax = 0xc04; uint edi = g.Edi; w.Call(0xe5ab, g); g.Edi = edi;
+        if (!g.Zf) return;
+        g.Al = r[2]; d[0x4190] = g.Al; g.Eax = 0x19; Mul8(g, g.Al, d[0x4190]); g.Al = d[(int)(g.Eax & 0xffff) + 0x419e]; g.Cmp(g.Al, 1, 8);
+        if (g.Zf) { F55D1(w, g); return; }
+        g.Cmp(g.Al, 2, 8);
+        if (g.Zf) { F566A(w, g); return; }
+        g.Al = d[0x4190]; g.Ah = d[0x1972]; w.Call(0x124fd, g);
+    }
+
     /// <summary>12676: the scroll of a list of widgets (the records of 1Eh bytes after ESI; in mode [2] = 0Bh, else 12712): the speed +1D (signed) of the list +1C (CL records) follows the mouse button (+3 bit 1) and the clock [19E7]; with bit 2 of [19E7] the position +1A moves by the speed and the dword +8 of every following record too.</summary>
     public static void F12676(IUnitActionWorld w, ActionRegs g, byte[] r)
     {
