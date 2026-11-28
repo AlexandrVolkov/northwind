@@ -4423,6 +4423,62 @@ public static class OriginalUnitActions
         }
     }
 
+    /// <summary>12712: the end of the list dialog: 674F, the cursor DF2A (AL = 30h), A4A9 (EAX = 2).</summary>
+    public static void F12712(IUnitActionWorld w, ActionRegs g)
+    {
+        w.Call(0x674f, g); g.Al = 0x30; w.Call(0xdf2a, g); g.Eax = 2; w.Call(0xa4a9, g);
+    }
+
+    /// <summary>12676: the scroll of a list of widgets (the records of 1Eh bytes after ESI; in mode [2] = 0Bh, else 12712): the speed +1D (signed) of the list +1C (CL records) follows the mouse button (+3 bit 1) and the clock [19E7]; with bit 2 of [19E7] the position +1A moves by the speed and the dword +8 of every following record too.</summary>
+    public static void F12676(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Cmp(w.L3[2], 0xb, 8); if (!g.Zf) { F12712(w, g); return; }
+        g.Cl = r[0x1c]; g.Test(g.Cl, g.Cl, 8); if (g.Zf) return;
+        int bx = (short)U16(r, 0x1a); g.Ebx = (uint)bx; g.Eax = 0x36; Mul8(g, g.Al, g.Cl); g.Add(g.Eax, g.Ebx); g.Eax += g.Ebx;
+        g.Test(r[3], 1, 8);
+        if (!g.Zf)
+        {
+            g.Test(d[0x19e7], 1, 8); if (g.Zf) goto L126f0;
+            if ((int)g.Eax >= 0x1a2)
+            {
+                g.Cmp(U32(d, 0x1951), 0x19a, 32);
+                if (!g.Cf) { if ((sbyte)r[0x1d] <= -7) goto L126f0; r[0x1d]--; goto L126f0; }
+            }
+            if (bx <= 0x1e && !(U32(d, 0x1951) > 0x46)) { if ((sbyte)r[0x1d] >= 7) goto L126f0; r[0x1d]++; goto L126f0; }
+        }
+        g.Cmp(r[0x1d], 0, 8); if (g.Zf) goto L126f0;
+        if ((sbyte)r[0x1d] >= 0) r[0x1d] -= 2;
+        r[0x1d]++;
+    L126f0:
+        g.Test(d[0x19e7], 2, 8); if (g.Zf) return;
+        uint edx = (uint)(int)(sbyte)r[0x1d]; g.Edx = edx; g.Test(edx, edx, 32); if (g.Zf) return;
+        g.Add(g.Ebx, g.Edx); g.Ebx += g.Edx; r[0x1a] = g.Bl; r[0x1b] = g.Bh; int off = 0;
+        do { g.Esi += 0x1e; off += 0x1e; uint v = U32(r, off + 8); g.Add(v, edx); Put(r, off + 8, v + edx); g.Cl = Dec8(g, g.Cl); } while (!g.Zf);
+    }
+
+    /// <summary>127AD: the picture of the selected item: a changed +1A is copied to +1B, 674F, and for +1A &lt;&gt; FFh the table entry 4199h + 19h · +1A is shown by 6C66 (ECX = 14h, EDX = 1D0h); +1A = FFh.</summary>
+    public static void F127AD(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Al = r[0x1a]; g.Cmp(g.Al, r[0x1b], 8);
+        if (!g.Zf)
+        {
+            r[0x1b] = g.Al; uint esi = g.Esi; w.Call(0x674f, g); g.Esi = esi; g.Cmp(r[0x1a], 0xff, 8);
+            if (!g.Zf)
+            {
+                g.Eax = 0x19; Mul8(g, g.Al, r[0x1a]); g.Esi = U32(d, (int)(g.Eax & 0xffff) + 0x4199); g.Ecx = 0x14; g.Edx = 0x1d0; w.Call(0x6c66, g); g.Esi = esi;
+            }
+        }
+        r[0x1a] = 0xff;
+    }
+
+    /// <summary>127E9: the four widgets of 1Eh bytes (EDI): the pictures +15, +33, +51, +6F move by EAX · 4 + 184h, the positions +8, +26 = EBX, +44, +62 = EBX + F0h.</summary>
+    public static void F127E9(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Eax <<= 2; g.Eax += 0x184; ushort ax = (ushort)g.Eax;
+        foreach (int o in new[] { 0x15, 0x33, 0x51, 0x6f }) BitConverter.GetBytes((ushort)(U16(r, o) + ax)).CopyTo(r, o);
+        Put(r, 8, g.Ebx); Put(r, 0x26, g.Ebx); g.Add(g.Ebx, 0xf0); g.Ebx += 0xf0; Put(r, 0x44, g.Ebx); Put(r, 0x62, g.Ebx);
+    }
+
     /// <summary>5CC2: the panel is closed: 674F, DF2A with 2Ch, the effect 2 (A4A9).</summary>
     public static void F5CC2(IUnitActionWorld w, ActionRegs g)
     {
