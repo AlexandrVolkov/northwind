@@ -4487,14 +4487,15 @@ public static class OriginalUnitActions
         int o = (int)(g.Edi - edi0); r[o + 0x1c] = g.Al; g.Bl = g.Al; g.Eax = 0x1b; Mul8(g, g.Al, g.Bl); g.Eax = (uint)(-(int)g.Eax) + 0xe0; Put(d, 0x1f31, g.Eax); r[o + 0x1a] = g.Al; r[o + 0x1b] = g.Ah; g.Edx = 0x13;
         do
         {
-            if (part[0xcd + (int)g.Edx] != 0)
+            g.Cmp(part[0xcd + (int)g.Edx], 0, 8);
+            if (!g.Zf)
             {
                 g.Esi = 0x4695; g.Al = 1; uint ecx = g.Ecx, edx = g.Edx; w.Call(0xdf7e, g); g.Edx = edx; g.Ecx = ecx; o = (int)(g.Edi - edi0);
                 g.Bl = part[0xcd + (int)g.Edx]; r[o + 2] = g.Bl; r[o + 0x1c] = g.Dl; g.Eax = 0x19; Mul8(g, g.Al, g.Bl); g.Ebx = (g.Eax & 0xffff) + 0x4191; g.Eax = U32(d, (int)g.Ebx);
-                r[o + 0x15] = g.Al; r[o + 0x16] = g.Ah; g.Eax = U32(d, 0x1f31); Put(r, o + 8, g.Eax); Put(d, 0x1f31, U32(d, 0x1f31) + 0x32);
+                r[o + 0x15] = g.Al; r[o + 0x16] = g.Ah; g.Eax = U32(d, 0x1f31); Put(r, o + 8, g.Eax); g.Add(U32(d, 0x1f31), 0x32); Put(d, 0x1f31, U32(d, 0x1f31) + 0x32);
             }
-            g.Edx--;
-        } while ((int)g.Edx >= 0);
+            g.Edx = Dec32(g, g.Edx);
+        } while (!g.Sf);
         g.Esi = 0x46b3; w.Call(0xdee4, g); g.Eax = 0; w.Call(0xa4a9, g);
     }
 
