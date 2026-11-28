@@ -10847,6 +10847,25 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "677F, E5E6, E070, F791 and the tail call 4938 are recorded stubs (the stubs set only ZF); the argument AL = 2Dh of E070 and the last dword of the cache DS:33C.. are not observed by the check"
+    },
+    {
+      "id": "le1-item-hover-12729",
+      "module": "LE:1",
+      "start": 75561,
+      "end": 75693,
+      "name": "Item under the mouse (12729)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "E03C, E571, E5AB and 124FD are recorded stubs (the stubs set only ZF); the tail jumps to 55D1 and 566A run the ported code; the argument registers of the stub 124FD are not observable"
     }
   ]
 }
