@@ -777,7 +777,7 @@ def cases(names):
             else:
                 wv = rng.choice([0, 5, 0x10, 0x1e, 0x1f, 0x100, 0xfff0, 0xffe2, rng.randrange(0x10000)]); rb[0x1a] = wv & 255; rb[0x1b] = wv >> 8
             c['rb'] = bytes(rb).hex(); c['k1951'] = rng.choice([0x19a, 0x199, 0x46, 0x47, 0, 0xffff, rng.randrange(1 << 20)]); c['k19e7'] = rng.choice([0, 1, 2, 3, 3]); c['m2'] = rng.choice([0xb, 0xb, 0xb, 3, 0])
-            c['tab'] = bytes(rng.randrange(256) for _ in range(0x19 * 8 + 4)).hex()
+            c['tab5'] = bytes(rng.randrange(256) for _ in range(0x19 * 8 + 4)).hex()
             for call in c['calls']: call[0] = rng.choice([0, 1])
         if c['fn'] == 'febd8':
             c['rel'] = [rng.choice([0, 0, 0, 1, 5]) for _ in range(8)] + [0] * 8; c['dv'] = [rng.choice([0x7cf, 0x7d0, 0x7ce, 0x1000, 0]) for _ in range(8)]; c['m0'] = rng.choice([0, 0, 1]); c['k1c35'] = rng.choice([0x3a, 0x3a, 0, 5]); c['k1972'] = c['f3']
@@ -1311,7 +1311,7 @@ def generate(game, names):
                     o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35, bytes([k])); o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35 + 5, bytes([case['b5s'][k]])); o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35 + 0x73, struct.pack('<I', case['c73s'][k])); o.cpu.mem_write(0x97a + 0xf5 * k + 0xb9, bytes.fromhex(case['rels'])[8 * k:8 * k + 8])
         if case['fn'] in ('f12676', 'f12712', 'f127ad', 'f127e9'):
             o.cpu.mem_write(o.POOL + 0x2300, bytes.fromhex(case['rb'])); o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + 0x2300); o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + 0x2300)
-            o.cpu.mem_write(0x1951, struct.pack('<I', case['k1951'])); o.cpu.mem_write(0x19e7, bytes([case['k19e7']])); o.cpu.mem_write(2, bytes([case['m2']])); o.cpu.mem_write(0x4199, bytes.fromhex(case['tab']))
+            o.cpu.mem_write(0x1951, struct.pack('<I', case['k1951'])); o.cpu.mem_write(0x19e7, bytes([case['k19e7']])); o.cpu.mem_write(2, bytes([case['m2']])); o.cpu.mem_write(0x4199, bytes.fromhex(case['tab5']))
         if case['fn'] == 'febd8':
             o.cpu.mem_write(0x1972, bytes([case['k1972']])); o.cpu.mem_write(0x97a + 0xf5 * case['f3'] + 0xb9, bytes(case['rel'])); o.cpu.mem_write(0x1c35, struct.pack('<H', case['k1c35'])); o.cpu.mem_write(0, bytes([case['m0']]))
             for k in range(8): o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35 + 0x19f1, struct.pack('<I', case['dv'][k]))

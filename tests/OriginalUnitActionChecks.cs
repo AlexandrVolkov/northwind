@@ -582,7 +582,7 @@ public partial class TestRunner
                 case "f127ad":
                 case "f127e9":
                     {
-                        rbs = Convert.FromHexString(c.GetProperty("rb").GetString()!); g.Esi = 0x402300; g.Edi = 0x402300; BitConverter.GetBytes((uint)c.GetProperty("k1951").GetInt64()).CopyTo(w.Ds, 0x1951); w.Ds[0x19e7] = (byte)c.GetProperty("k19e7").GetInt32(); w.L3[2] = (byte)c.GetProperty("m2").GetInt32(); Convert.FromHexString(c.GetProperty("tab").GetString()!).CopyTo(w.Ds, 0x4199);
+                        rbs = Convert.FromHexString(c.GetProperty("rb").GetString()!); g.Esi = 0x402300; g.Edi = 0x402300; BitConverter.GetBytes((uint)c.GetProperty("k1951").GetInt64()).CopyTo(w.Ds, 0x1951); w.Ds[0x19e7] = (byte)c.GetProperty("k19e7").GetInt32(); w.L3[2] = (byte)c.GetProperty("m2").GetInt32(); Convert.FromHexString(c.GetProperty("tab5").GetString()!).CopyTo(w.Ds, 0x4199);
                         if (fn == "f12676") OriginalUnitActions.F12676(w, g, rbs); else if (fn == "f12712") OriginalUnitActions.F12712(w, g); else if (fn == "f127ad") OriginalUnitActions.F127AD(w, g, rbs); else OriginalUnitActions.F127E9(w, g, rbs);
                         break;
                     }
