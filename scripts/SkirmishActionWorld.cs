@@ -69,6 +69,12 @@ public sealed partial class Skirmish
                 case 0x68bd: g.Edx = TemplateBase + g.Edi; return;
                 case 0xd182: ScriptCall(g); return;
                 case 0x8b5e: Reach(g); return;
+                case 0x7a36: Probe(g); return;
+                case 0x43b0:   // the footprint of the unit at its place: EAX = its reference, 0 = removed
+                {
+                    uint x = BitConverter.ToUInt32(record, 4), y = BitConverter.ToUInt32(record, 8);
+                    battle.Occupancy.WriteFootprint(actor.Parameters[3], actor.Parameters[4], record[0x0d], x, y, g.Eax); g.Edx = g.Eax; return;
+                }
                 case 0x960b:   // the heading toward the point (EAX, EBX; 32 pixels per cell) and the turn step 9653 (ZF = faces it)
                 {
                     byte heading = OriginalMotionPreparation.DirectionToward(BitConverter.ToUInt32(record, 4), BitConverter.ToUInt32(record, 8), g.Eax, g.Ebx);
@@ -79,6 +85,7 @@ public sealed partial class Skirmish
             var parameters = method.GetParameters();
             try { method.Invoke(null, parameters.Length == 3 ? [this, g, record] : [this, g]); }
             catch (TargetInvocationException e) when (e.InnerException is ActionNotDriven inner) { throw new ActionNotDriven($"{inner.Message} (in {address:X})"); }
+            catch (TargetInvocationException e) when (e.InnerException != null) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw(); }
         }
         /// <summary>D182: the script of the template of the object ESI is called with AH as the request (tail jump). The scripts of the standard units (ARMY__01 0, 7F, 4F0; ARMY__02 11B4) answer only AH 0, 1 and 2 (<see cref="OriginalUnitScript"/>) and return at once for the others;
         /// the other scripts (buildings, workers) are not driven yet and are named.</summary>
@@ -130,6 +137,25 @@ public sealed partial class Skirmish
             byte code = OriginalCombatRules.Reach(record, actor.Parameters, target.Record, target.Template, terrain);
             g.Ebx = (g.Ebx & 0xffffff00) | code; g.Zf = code == 0; if (code != 0) g.Al = 0xff;
         }
+        private const uint PlaneBase = 0x60000000;
+        private static readonly (int X, int Y)[] Deltas = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)];
+        /// <summary>7A36: is the cell next to the unit in direction AL (its own footprint is removed) free: ZF; when not, AL = FFh and ECX points to the plane cell of the first blocker.</summary>
+        private void Probe(ActionRegs g)
+        {
+            int direction = g.Al & 7; var (dx, dy) = Deltas[direction]; var cell = actor.Cell + new Vector2I(dx, dy);
+            Ds[0x273f] = actor.Parameters[3]; Ds[0x2740] = actor.Parameters[4];
+            byte code = battle.StepAdmission(actor, cell, false);
+            if (code == 0) { g.Zf = true; return; }
+            g.Zf = false; g.Al = 0xff; g.Ecx = 0;
+            if (cell.X >= 0 && cell.Y >= 0 && cell.X < battle.Map.Width && cell.Y < battle.Map.Height)
+            {
+                int area = battle.Occupancy.Width * battle.Occupancy.Height, layer = record[0x0d] & 3;
+                int fw = actor.Parameters[3], fh = actor.Parameters[4], left = cell.X - fw / 2, top = cell.Y - fh / 2;
+                for (int y = top; y < top + fh && g.Ecx == 0; y++) for (int x = left; x < left + fw; x++)
+                    if (x >= 0 && y >= 0 && x < battle.Map.Width && y < battle.Map.Height && battle.Occupancy.Cells[layer * area + y * battle.Map.Width + x] is var reference && reference != 0 && reference != actor.Id)
+                    { g.Ecx = PlaneBase + (uint)((layer * area + y * battle.Map.Width + x) * 4); break; }
+            }
+        }
         private readonly OriginalUnitOrders.Globals _orderGlobals = new();
         /// <summary>The order helpers 8CA1..8D89 of <see cref="OriginalUnitOrders"/> (their own register and world types): the registers go over, the globals G512..G522 of this world are kept in sync.</summary>
         private bool OrderCall(uint address, ActionRegs g)
@@ -167,7 +193,7 @@ public sealed partial class Skirmish
         }
         public void Out(ushort port, byte value) => No<int>("out");
         private const uint TemplateBase = 0x80000000;
-        public byte[] ObjectAt(uint pointer) => pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
+        public byte[] ObjectAt(uint pointer) => pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
         public byte[] Template => actor.Parameters;
         public byte[] Stats => No<byte[]>("Stats");
         public uint PoolBase => 0;
@@ -176,8 +202,10 @@ public sealed partial class Skirmish
         public byte G1C9F { get; set; } public byte G522 => _g522;
         public uint G50E { get; set; }
         public byte[] PartOf(byte owner) => No<byte[]>("PartOf");
-        public byte[] Ds { get; } = new byte[0x10000];
-        public uint PlanePointer(uint k) => No<uint>("PlanePointer"); public uint PlaneRead(uint address) => No<uint>("PlaneRead"); public void PlaneWrite(uint address, uint value) => No<int>("PlaneWrite");
+        public byte[] Ds { get; } = MakeData();
+        private static byte[] MakeData() { var d = new byte[0x10000]; for (int i = 0; i < 8; i++) { d[0x19c7 + 2 * i] = (byte)(sbyte)Deltas[i].X; d[0x19c8 + 2 * i] = (byte)(sbyte)Deltas[i].Y; } return d; }
+        public uint PlanePointer(uint k) => PlaneBase + k * (uint)(battle.Occupancy.Width * battle.Occupancy.Height) * 4; public uint PlaneRead(uint address) => battle.Occupancy.Cells[(int)((address - PlaneBase) / 4)];
+        public void PlaneWrite(uint address, uint value) => battle.Occupancy.SetCell((int)((address - PlaneBase) / 4), value);
         /// <summary>[army entry + 4]: the table of the templates of an army (0ABh bytes each); a fake base per army, ObjectAt reads the template of the catalog.</summary>
         public uint ArmyTable(byte army) => ArmyTemplateBase + (uint)army * 0x10000;
         private const uint ArmyTemplateBase = 0x70000000; public byte TableByte(uint address) => No<byte>("TableByte");

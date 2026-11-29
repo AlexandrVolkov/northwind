@@ -135,6 +135,8 @@ public sealed partial class Skirmish : IDisposable
     public bool ProvisionalGuidance { get; set; } = true;
     /// <summary>The engagement timing of the original unit script (the search update, the request and start of the walk, the swing delay counted on every update, the walk withdrawn within reach): equal to the original tick for tick in tests/fixtures/fight-oracle.json. Off by default: with it on the army march of skirmish-ai changes (to be understood).</summary>
     public bool OriginalEngagement { get; set; } = true;
+    /// <summary>The unit is led by the original brain (<see cref="OriginalBrain"/>): orders become requests of the record, the route is found by 7FA7.</summary>
+    private bool BrainLed(SkirmishActor actor) => OriginalBrain && Engages(actor) && !actor.Worker && !actor.Scenery && !actor.Structure;
     private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);   // the hermits and phantoms fight by their own scripts (TickMages)
     private double GuidanceRefresh => ImprovedAi ? 0.5 : 0;
     private AStarGrid2D NewGuidanceGrid()
@@ -383,6 +385,13 @@ public sealed partial class Skirmish : IDisposable
     }
     private bool Plan(SkirmishActor actor, Vector2I goal)
     {
+        if (BrainLed(actor))
+        {
+            // 8CA1: the order is the point +22/+23 and the request of the walk (+2D high nibble 2); the route is searched by 7FA7 itself when the walk starts.
+            if ((actor.Record[0x2d] & 15) == 2) actor.Route.Clear();
+            actor.Record[0x22] = (byte)goal.X; actor.Record[0x23] = (byte)goal.Y; actor.Record[0x2d] = (byte)((actor.Record[0x2d] & 0x0f) | 0x20);
+            return true;
+        }
         actor.Route.Clear();
         if (!CanStand(actor, goal) || goal == actor.Cell) return goal == actor.Cell;
         var route = SearchPath(actor, goal);
