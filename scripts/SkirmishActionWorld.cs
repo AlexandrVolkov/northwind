@@ -48,9 +48,40 @@ public sealed partial class Skirmish
         private void ScriptCall(ActionRegs g)
         {
             var target = battle.ResolveMovementObject(g.Esi - PoolBase); uint offset = BitConverter.ToUInt32(target.Template, 0x3b);
+            string file = battle.ArmyFileName(target.Record[0]);
             bool standardUnit = offset is 0 or 0x7f or 0x4f0 or 0x11b4;
             if (standardUnit && g.Ah > 2) return;
-            throw new ActionNotDriven($"script {battle.ArmyFileName(target.Record[0])}:{offset:X} AH={g.Ah}");
+            // The building scripts (OriginalBuildingScripts.Run): the kind k by the file and the offset of the script (ARMY__02.WRK 354 = building R, the lumbermill: k 11).
+            if (g.Ah == 5 && BuildingKinds.TryGetValue((file, offset), out int kind))
+            {
+                var visitor = actor.Record;   // D182 is called with EDX = the visiting unit (8A7F)
+                var script = new BuildingScriptWorld(actor);
+                uint al = OriginalBuildingScripts.Run(script, target.Record, 5, 0, kind, visitor, out bool zf);
+                g.Al = (byte)al; g.Zf = zf; return;
+            }
+            throw new ActionNotDriven($"script {file}:{offset:X} AH={g.Ah}");
+        }
+        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__02.DAT", 0x354)] = 11 };
+        /// <summary>The services a building script uses for the visitor test (AH = 5): the flags of the template of the visitor; the others are named when asked.</summary>
+        private sealed class BuildingScriptWorld(SkirmishActor visitor) : IBuildingScriptWorld
+        {
+            private static T No<T>(string what) => throw new ActionNotDriven($"building script: {what}");
+            public void Service(int slot, BuildingRegs g) => No<int>($"FS:{slot:X}");
+            public (byte[] Participant, byte[] Template, uint Pointer) Participant6D() => No<(byte[], byte[], uint)>("FS:6D");
+            public byte[] DispatchTemplate() => No<byte[]>("dispatch template");
+            public uint TemplateFlags71() => BitConverter.ToUInt32(visitor.Parameters, 0x40);
+            public (bool Zf, byte[] Object, uint Flags) Service79() => No<(bool, byte[], uint)>("FS:79");
+            public byte[] Service1B7(byte al) => No<byte[]>("FS:1B7");
+            public byte Random() => No<byte>("FS:109");
+            public void Appearance(byte army) => No<int>("FS:4D");
+            public void Voice() => No<int>("FS:D1"); public void Vitals() => No<int>("FS:DD"); public void Service115() => No<int>("FS:115");
+            public uint TemplateFlagsA1() => No<uint>("FS:A1");
+            public byte[] Created => No<byte[]>("created"); public uint CreatedRel => No<uint>("created"); public uint Edi75Rel => No<uint>("FS:75");
+            public byte Tick => No<byte>("tick"); public byte ParticipantCount => No<byte>("participants"); public uint ParentAddress => No<uint>("parent");
+            public void ServiceC5(byte[] r) => No<int>("FS:C5"); public void Actions() => No<int>("FS:E1");
+            public uint RecordAddress => No<uint>("record address");
+            public void BeforeHandler(int state, uint ebx, uint handler, uint ecx) => No<int>("handler");
+            public bool AfterHandler(bool handlerZf) => No<bool>("handler");
         }
         private readonly OriginalUnitOrders.Globals _orderGlobals = new();
         /// <summary>The order helpers 8CA1..8D89 of <see cref="OriginalUnitOrders"/> (their own register and world types): the registers go over, the globals G512..G522 of this world are kept in sync.</summary>
