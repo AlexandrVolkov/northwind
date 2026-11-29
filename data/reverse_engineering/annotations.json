@@ -10904,6 +10904,25 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "F781, EAD8, 1EAD8, 9E69, 7012, 704F and EE69 are recorded stubs (the stubs set only ZF; EAD8 is ported separately); DF7E is the ported code; the table 0EFBh has 32 explicit entries (the rest read as 0 and never match), the participants 0..3 and the queue of the widgets share the flat memory of the check"
+    },
+    {
+      "id": "le1-stat-numbers-c680",
+      "module": "LE:1",
+      "start": 50816,
+      "end": 51115,
+      "name": "Debug numbers of the statistics and the object (C680, C6D3, C6F3, C74C)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "20232, AC23 and 3DF2 are recorded stubs (the stubs set only ZF); the wait for a key [1C35] of C74C is interrupt-driven in the original: the port calls 3DF2 in the wait (an adapter), the check keeps [1C35] ≠ 0; the plane [6B6] is set only at the 80h bytes read"
     }
   ]
 }
