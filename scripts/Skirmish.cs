@@ -703,7 +703,7 @@ public sealed partial class Skirmish : IDisposable
         }
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = () => actor.Route.Count; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
-        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
+        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.GoalNotReached = () => { bool short_ = actor.Goal is { } goal && goal != actor.Cell; if (short_) RouteEndRebuilds++; return short_; }; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
     }
     private void MoveTick(SkirmishActor actor)
     {

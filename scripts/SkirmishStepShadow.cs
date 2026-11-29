@@ -8,6 +8,7 @@ public sealed partial class Skirmish
 {
     /// <summary>The tests switch the shadow run on for every skirmish they create and read the totals (static: the checks create many battles).</summary>
     public static bool ShadowAll { get; set; }
+    public static int RouteEndRebuilds;   // routes that ended short of the goal and were rebuilt by the step itself (7FA7 → 73F5)
     public static int OriginalStepTotal;   // steps answered by the ported 7FA7 itself
     public static int ShadowTotal, ShadowDifferencesTotal, ShadowSkippedTotal, ShadowWaitTotal; public static string ShadowFirstDifferenceTotal = "";
     private bool _shadowSteps; public bool ShadowSteps { get => _shadowSteps || ShadowAll; set => _shadowSteps = value; }
