@@ -107,8 +107,8 @@ LE:1 1AA12..1AC2B рисует окно поселения на карте по�
 ### C28. Генератор перевода: `pushf/popf`, `aaa/aas/daa/das` — открыта
 Остановки `tools/xlate_x86.py`: `pushf/pushfd` (≈1 КБ) и `aaa` (≈0,4 КБ) требуют флагов AF/PF/DF/IF, которые оракул (`Oracle.run`) не сравнивает, а `X86State` не хранит. Добавить в `scripts/X86Runtime.cs` AF и PF (вычисляются в `Add/Sub/Logic/Inc/Dec/…`, как в QEMU), сравнение в оракуле и фикстурах, `pushf/popf` с полным EFLAGS, `aaa/aas/daa/das`; затем прогнать цепочку (`xlate_x86.py` по наборам, `xlate_gaps.py --prefix K`, `xlate_annotations.py`), `block-port` и мутации помощников (как в docs/block-translation.md). Рост покрытия — до 1,5 КБ.
 
-### C29. Генератор перевода: порты `in/out`, `ins/outs` — открыта
-≈0,8 КБ остановок на `in/out`. Сделать их записанными заглушками, как `int` (`IX86World.Port`; оракул — хук на IN/OUT с той же смесью номера порта и номера вызова), без изменений в уже переведённых наборах (журнал должен остаться прежним). Проверка — `block-port`, регенерация не должна менять фикстуры, уже совпавшие.
+### C29. Генератор перевода: порты `in/out` — сделано Claude (29.11)
+`IX86World.In/Out`, хуки оракула, набор K (docs/block-translation.md); `ins/outs` с повтором не переводятся.
 
 ### C30. Переключатель адаптеров «Flow» — сделано Claude (29.11)
 `Skirmish.FlowAdapters` / `Skirmish.FlowDefault` (docs/continuation.md): режимы `economy`, `production`, `population` чисты с выключенными адаптерами.
