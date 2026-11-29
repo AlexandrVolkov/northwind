@@ -263,18 +263,19 @@ public sealed partial class Skirmish : IDisposable
         if (_sourceMovementObjects.TryGetValue(reference, out var obj)) return obj;
         throw new InvalidDataException($"Unknown movement reference {reference:X}");
     }
-    public bool CanStand(SkirmishActor actor, Vector2I cell)
+    public bool CanStand(SkirmishActor actor, Vector2I cell) => StepAdmission(actor, cell) == 0;
+    /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 2 wait, 3 contact, FFh blocked); the cell reservations of the skirmish (an adapter for the occupancy transfer in the middle of a step) read as 2.</summary>
+    public byte StepAdmission(SkirmishActor actor, Vector2I cell)
     {
-        if (!Inside(cell)) return false;
+        if (!Inside(cell)) return 0xff;
         byte fw = actor.Parameters[3], fh = actor.Parameters[4];
         byte left = unchecked((byte)(cell.X - fw / 2)), top = unchecked((byte)(cell.Y - fh / 2));
         var result = OriginalMovementAdmission.ProbeArea(Occupancy.Width, Occupancy.Height, Map.Cells, _properties,
             Occupancy.Cells, actor.Parameters, actor.Record[0x0d], left, top, 0, 0, _resolveMovement, actor.Id);
-        // The prototype still avoids every occupied active-layer cell, including native soft statuses.
-        if (!result.Clear) return false;
+        if (!result.Clear) return result.Code;
         for (int y = top; y < top + fh; y++) for (int x = left; x < left + fw; x++)
-            if (_reservations.TryGetValue((new(x, y), actor.Record[0x0d] & 3), out uint id) && id != actor.Id) return false;
-        return true;
+            if (_reservations.TryGetValue((new(x, y), actor.Record[0x0d] & 3), out uint id) && id != actor.Id) return 2;
+        return 0;
     }
     private static IEnumerable<Vector2I> FootprintCells(SkirmishActor actor, Vector2I center)
     {
@@ -672,7 +673,7 @@ public sealed partial class Skirmish : IDisposable
         }
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = () => actor.Route.Count; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
-        world.CanEnter = cell => CanStand(actor, cell); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
+        world.Admission = cell => StepAdmission(actor, cell); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
     }
     private void MoveTick(SkirmishActor actor)
     {
