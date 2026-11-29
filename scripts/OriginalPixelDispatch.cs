@@ -42,4 +42,14 @@ public static class OriginalPixelDispatch
         for (int i = 0; i < 4; i++) second |= ((source >> (8 * Selectors[offset + 4 + i])) & 255u) << (8 * i);
         return (first, second);
     }
+
+    /// <summary>176C4..17704: expand two control bytes into four consecutive plane writes.</summary>
+    public static (uint First, uint Second, uint Third, uint Fourth) ExpandQuad(uint packed)
+    {
+        uint highWord = packed >> 16;
+        uint source = (packed & 0xffff0000u) | highWord;
+        var first = Expand((byte)packed, source);
+        var second = Expand((byte)(packed >> 8), source);
+        return (first.First, first.Second, second.First, second.Second);
+    }
 }

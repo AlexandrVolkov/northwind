@@ -25,5 +25,21 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(digest.GetHashAndReset()) == fixture.GetProperty("output_sha256").GetString(),
             "All 256 pixel dispatch handlers match native x86 outputs");
+
+        using var callerDocument = GameData.Read<JsonDocument>("res://tests/fixtures/block16-caller.json");
+        var caller = callerDocument.RootElement;
+        using var callerDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> quad = stackalloc byte[16];
+        foreach (var entry in caller.GetProperty("values").EnumerateArray())
+        {
+            var result = OriginalPixelDispatch.ExpandQuad(Convert.ToUInt32(entry.GetString(), 16));
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(quad, result.First);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(quad[4..], result.Second);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(quad[8..], result.Third);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(quad[12..], result.Fourth);
+            callerDigest.AppendData(quad);
+        }
+        Check(Convert.ToHexStringLower(callerDigest.GetHashAndReset()) == caller.GetProperty("output_sha256").GetString(),
+            "Four plane writes at 176BE match native x86");
     }
 }

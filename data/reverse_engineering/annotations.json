@@ -2,16 +2,16 @@
   "format_version": 1,
   "regions": [
     {
-      "id": "cx-block16-pixel-permutations",
+      "id": "cx-block16-pixel-caller",
       "module": "LE:1",
-      "start": 92814,
-      "end": 95934,
-      "name": "256 pixel byte permutation handlers",
+      "start": 95934,
+      "end": 96004,
+      "name": "Four plane writes from pixel dispatch",
       "classification": "code",
-      "status": "ported",
-      "evidence": ["docs/gfx-block16.md", "tools/verify_block16.py", "tests/fixtures/block16-pixel-dispatch.json"],
+      "status": "partial",
+      "evidence": ["docs/gfx-block16.md", "tools/verify_block16_caller.py", "tests/fixtures/block16-caller.json"],
       "implementation": ["scripts/OriginalPixelDispatch.cs"],
-      "limitations": "Все 256 обработчиков имеют только регистровые MOV/ROR/XCHG/RET; EAX/EBX сверены на шести различных входах каждый. Вызывающий код 176BE..17702 и запись framebuffer не включены."
+      "limitations": "512 входов сверяют четыре dword; внешний источник 9F6D заменён памятью, шаги между строками и выход 9F71 не перенесены."
     },
     {
       "id": "status-bar-raster",
@@ -13179,7 +13179,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockH203f.cs",
+        "scripts/OriginalBlockH203F.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13199,7 +13199,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockH203f.cs",
+        "scripts/OriginalBlockH203F.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13219,7 +13219,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockH285e.cs",
+        "scripts/OriginalBlockH285E.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13259,7 +13259,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockI18e8.cs",
+        "scripts/OriginalBlockI18E8.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13299,7 +13299,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockJ1dce4.cs",
+        "scripts/OriginalBlockJ1DCE4.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
