@@ -21,6 +21,8 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     public Func<byte>? Rebuild;
     /// <summary>The route is allocated and the cursor stands on its terminator (all steps were taken).</summary>
     public Func<bool>? AtTerminator;
+    /// <summary>No route is allocated but the unit walks to the point of its order: 7FA7 starts with the search (the cursor stands at FFFFFFFFh).</summary>
+    public Func<bool>? RouteWanted;
     /// <summary>The route step of the original (7FA7 over the skirmish, <see cref="Skirmish"/>): answers (heading, code) for the next cell once the admission is not FFh; without it the adapter below decides.</summary>
     public Func<Vector2I, (byte Heading, byte Code)>? OriginalStep;
     public byte MapWidth => grid.Width;
@@ -37,7 +39,7 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
         if (RouteCount() == 0)
         {
             // The cursor stands on the terminator: 7FA7 reads it, releases the route (8120) and compares the cell with the goal (G525/G526); short of it the route is rebuilt.
-            if (AtTerminator != null && AtTerminator() && OriginalStep != null) return OriginalStep(default);
+            if (OriginalStep != null && ((AtTerminator != null && AtTerminator()) || (RouteWanted != null && RouteWanted()))) return OriginalStep(default);
             return (0, 0);
         }
         var next = RoutePeek(); int cx = (int)(U32(Record, 4) >> 5), cy = (int)(U32(Record, 8) >> 5);
