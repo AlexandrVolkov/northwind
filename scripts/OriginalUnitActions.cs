@@ -4532,6 +4532,56 @@ public static class OriginalUnitActions
         g.Ecx = g.Ebx; g.Edx = 0; w.Call(0x23a6e, g);
     }
 
+    /// <summary>C74C: the four numbers EAX, EBX, ECX, EDX are shown in the corners (AC23 with ECX/EDX = 64h/64h, 64h/78h, 96h/64h, 96h/78h), 3DF2 and the wait for a key [1C35] ≠ 0 (the key comes from the interrupt: with the zero the host event loop is called through 3DF2 - an adapter), [1C35] = 0; all the registers are kept (PUSHAD/POPAD).</summary>
+    public static void FC74C(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; uint eax = g.Eax, ebx = g.Ebx, ecx = g.Ecx, edx = g.Edx, ebp = g.Ebp, esi = g.Esi, edi = g.Edi;
+        g.Ecx = 0x64; g.Edx = 0x64; w.Call(0xac23, g);
+        g.Eax = ebx; g.Ecx = 0x64; g.Edx = 0x78; w.Call(0xac23, g);
+        g.Eax = ecx; g.Ecx = 0x96; g.Edx = 0x64; w.Call(0xac23, g);
+        g.Eax = edx; g.Ecx = 0x96; g.Edx = 0x78; w.Call(0xac23, g);
+        w.Call(0x3df2, g);
+        for (; ; ) { g.Cmp(U16(d, 0x1c35), 0, 16); if (!g.Zf) break; w.Call(0x3df2, g); }
+        d[0x1c35] = 0; d[0x1c36] = 0;
+        g.Eax = eax; g.Ebx = ebx; g.Ecx = ecx; g.Edx = edx; g.Ebp = ebp; g.Esi = esi; g.Edi = edi;
+    }
+
+    /// <summary>C680: the statistics of the owner of the object [1969] (the first of [6C8] participants whose byte +0 is the owner +3 of the object): 20232 (EDI = the record + 9DFh, BL = +1B of the object) and when it agrees the numbers +2, +5, +4, +4C of EDI are shown (C74C).</summary>
+    public static void FC680(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; g.Esi = U32(d, 0x1969); g.Test(g.Esi, g.Esi, 32); if (g.Zf) return;
+        uint sbase = U32(d, 0x6ba); g.Edi = sbase; g.Cl = d[0x6c8]; g.Test(g.Cl, g.Cl, 8); if (g.Zf) return; var o = w.ObjectAt(g.Esi);
+        for (; ; )
+        {
+            g.Al = w.Stats[(int)(g.Edi - sbase)]; g.Cmp(g.Al, o[3], 8); if (g.Zf) break;
+            g.Add(g.Edi, 0x1a35); g.Edi += 0x1a35; g.Cl = Dec8(g, g.Cl); if (g.Zf) return;
+        }
+        g.Add(g.Edi, 0x9df); g.Edi += 0x9df; g.Bl = o[0x1b]; w.Call(0x20232, g); if (g.Zf) return;
+        int so = (int)(g.Edi - sbase); g.Eax = w.Stats[so + 2]; g.Ebx = w.Stats[so + 5]; g.Ecx = w.Stats[so + 4]; g.Edx = w.Stats[so + 0x4c]; FC74C(w, g);
+    }
+
+    /// <summary>C6D3: the numbers +14, +15, +30, +2D of the object [1969] are shown (C74C).</summary>
+    public static void FC6D3(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; g.Esi = U32(d, 0x1969); g.Test(g.Esi, g.Esi, 32); if (g.Zf) return; var o = w.ObjectAt(g.Esi);
+        g.Eax = o[0x14]; g.Ebx = o[0x15]; g.Ecx = o[0x30]; g.Edx = o[0x2d]; FC74C(w, g);
+    }
+
+    /// <summary>C6F3: the number of the rows (every 40h bytes of the 2000h of the plane [6B6] + 2000h · [1972]) whose byte is 0FFh, +73, +19F1, +19ED of the statistics of the player [1972] are shown (C74C).</summary>
+    public static void FC6F3(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; g.Eax = 0x2000; g.Ebx = d[0x1972]; ulong prod = (ulong)g.Eax * g.Ebx; g.Eax = (uint)prod; g.Edx = (uint)(prod >> 32); g.Ebx = g.Eax; g.Add(g.Ebx, U32(d, 0x6b6)); g.Ebx += U32(d, 0x6b6);
+        g.Ecx = 0; g.Eax = 0;
+        do
+        {
+            g.Cmp(w.Peek(g.Ebx + g.Ecx), 0xff, 8); if (g.Zf) g.Eax++;
+            g.Add(g.Ecx, 0x40); g.Ecx += 0x40; g.Cmp(g.Ecx, 0x2000, 32);
+        } while (!g.Zf);
+        uint pushed = g.Eax; g.Eax = 0x1a35; g.Ebx = d[0x1972]; prod = (ulong)g.Eax * g.Ebx; g.Eax = (uint)prod; g.Edx = (uint)(prod >> 32);
+        uint sbase = U32(d, 0x6ba); g.Esi = sbase; g.Add(g.Esi, g.Eax); g.Esi += g.Eax; int so = (int)(g.Esi - sbase);
+        g.Eax = U32(w.Stats, so + 0x73); g.Ebx = U32(w.Stats, so + 0x19f1); g.Ecx = pushed; g.Edx = U32(w.Stats, so + 0x19ed); FC74C(w, g);
+    }
+
     /// <summary>12729: the item under the mouse: with the flag 1 of +3 E03C (AL = 30h, AH = FAh) and the number +2 goes to +1A of the found object; with bit 2 of [19E7] and +1B (signed) ≠ 0 the position +4 grows by it and, while it does not exceed 186h, +1B grows by 1; E571 and E5AB (EAX = 0C04h); when found the number +2 goes to [4190h] and the kind of the item [419Eh + 19h · number]: 1 - 55D1, 2 - 566A, else 124FD (AL = the number, AH = [1972]).</summary>
     public static void F12729(IUnitActionWorld w, ActionRegs g, byte[] r)
     {
