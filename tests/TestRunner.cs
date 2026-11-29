@@ -7,8 +7,14 @@ public partial class TestRunner : Node
     private void Check(bool condition, string message)
     {
         _checks++;
-        if (!condition) throw new InvalidOperationException(message);
+        if (!condition)
+        {
+            // CHECK_CONTINUE=1 lists every failing check instead of stopping at the first (the survey of what a switch of the engine changes)
+            if (System.Environment.GetEnvironmentVariable("CHECK_CONTINUE") == "1") { _failed++; GD.PrintErr("CHECK FAILED: " + message); return; }
+            throw new InvalidOperationException(message);
+        }
     }
+    private int _failed;
     public override async void _Ready()
     {
         try
