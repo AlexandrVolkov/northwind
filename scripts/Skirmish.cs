@@ -638,13 +638,13 @@ public sealed partial class Skirmish : IDisposable
     public bool MotionSwing { get; set; } = true;
     /// <summary>The number of updates of engaged units that went through the motion machine.</summary>
     public long SwingSteps { get; private set; }
-    private WorkerImpact? SwingStep(SkirmishActor actor, SkirmishActor target)
+    private WorkerImpact? SwingStep(SkirmishActor actor, SkirmishActor? target)
     {
-        if (!MotionSwing) return OriginalWorkerAnimation.Step(actor.Record, actor.Parameters, target.Record);
+        if (!MotionSwing) return target == null ? OriginalWorkerAnimation.Step(actor.Record, actor.Parameters) : OriginalWorkerAnimation.Step(actor.Record, actor.Parameters, target.Record);
         EnsureMotion();
         _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = 0xff; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
-        _motionWorld.Resolver = id => id == target.Id ? target.Record : Find(id)?.Record;
+        _motionWorld.Resolver = id => target != null && id == target.Id ? target.Record : Find(id)?.Record;
         _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++; SwingSteps++;
         return _motionWorld.Impact;
     }

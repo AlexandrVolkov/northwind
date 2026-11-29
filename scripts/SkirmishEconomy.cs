@@ -377,7 +377,7 @@ public sealed partial class Skirmish
         // WRK 883 calls the animation core before the work dispatcher; 856C waits while state 3 is active.
         if (OriginalWorkerAnimation.Pending(worker.Record))
         {
-            var impact = OriginalWorkerAnimation.Step(worker.Record, worker.Parameters);
+            var impact = SwingStep(worker, null);
             if (impact is { } hit) ChopHit(worker, hit);
             if (OriginalWorkerAnimation.Pending(worker.Record))
             { worker.JobText = (worker.Record[0x2d] & 15) == 1 ? "Поворачивается к лесопилке" : "Рубит дерево"; return; }
