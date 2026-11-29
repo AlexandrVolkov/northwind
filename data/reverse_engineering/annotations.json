@@ -11170,7 +11170,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-12fdc",
@@ -11190,7 +11190,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-13301",
@@ -11210,7 +11210,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1350b",
@@ -11230,7 +11230,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-13670",
@@ -11250,7 +11250,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-136f5",
@@ -11270,7 +11270,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-139b9",
@@ -11290,7 +11290,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-13b38",
@@ -11310,7 +11310,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-13e5a",
@@ -11330,7 +11330,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1414d",
@@ -11350,7 +11350,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-141fa",
@@ -11370,7 +11370,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-143da",
@@ -11390,7 +11390,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-14466",
@@ -11410,7 +11410,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-144d6",
@@ -11430,7 +11430,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-14597",
@@ -11450,7 +11450,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-14770",
@@ -11470,7 +11470,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-14806",
@@ -11490,7 +11490,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1495c",
@@ -11510,7 +11510,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-14aa7",
@@ -11530,7 +11530,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-14cf9",
@@ -11550,7 +11550,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-14d3c",
@@ -11570,7 +11570,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1508a",
@@ -11590,7 +11590,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-151d3",
@@ -11610,7 +11610,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1523f",
@@ -11630,7 +11630,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1559a",
@@ -11650,7 +11650,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-156c5",
@@ -11670,7 +11670,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1583f",
@@ -11690,7 +11690,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-159dc",
@@ -11710,7 +11710,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-15ffa",
@@ -11730,7 +11730,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-16071",
@@ -11750,7 +11750,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-164e8",
@@ -11770,7 +11770,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-167c8",
@@ -11790,7 +11790,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-17a9f",
@@ -11810,7 +11810,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-18659",
@@ -11830,7 +11830,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-18930",
@@ -11850,7 +11850,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-18c7f",
@@ -11870,7 +11870,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-19279",
@@ -11890,7 +11890,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-193eb",
@@ -11910,7 +11910,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-19811",
@@ -11930,7 +11930,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-19983",
@@ -11950,7 +11950,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-19ac4",
@@ -11970,7 +11970,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-19d06",
@@ -11990,7 +11990,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1a3e3",
@@ -12010,7 +12010,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1a553",
@@ -12030,7 +12030,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1a88d",
@@ -12050,7 +12050,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1a8d1",
@@ -12070,7 +12070,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1b092",
@@ -12090,7 +12090,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1b33d",
@@ -12110,7 +12110,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1b5fd",
@@ -12130,7 +12130,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1ba12",
@@ -12150,7 +12150,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1bdd1",
@@ -12170,7 +12170,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1bfd6",
@@ -12190,7 +12190,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1c1b0",
@@ -12210,7 +12210,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1c3c0",
@@ -12230,7 +12230,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1c583",
@@ -12250,7 +12250,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1c9ed",
@@ -12270,7 +12270,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1cb7f",
@@ -12290,7 +12290,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1cc4e",
@@ -12310,7 +12310,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1ce9a",
@@ -12330,7 +12330,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1d108",
@@ -12350,7 +12350,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1d19d",
@@ -12370,7 +12370,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1d74d",
@@ -12390,7 +12390,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1d81a",
@@ -12410,7 +12410,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1d84e",
@@ -12430,7 +12430,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1d8d3",
@@ -12450,7 +12450,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     },
     {
       "id": "le1-block-pixel-1dd88",
@@ -12470,7 +12470,7 @@
         "scripts/OriginalBlockPixel.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the runtime helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ and CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures (mutations of them were not detected: the procedures use them rarely or their flags are overwritten before the end)"
     }
   ]
 }
