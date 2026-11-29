@@ -57,5 +57,10 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(rowDigest.GetHashAndReset()) == rows.GetProperty("output_sha256").GetString(),
             "Row counters and destination at 17704 match native x86");
+        using var directDocument = GameData.Read<JsonDocument>("res://tests/fixtures/block16-row-step-direct.json");
+        var directRows = directDocument.RootElement;
+        Check(directRows.GetProperty("variant").GetString() == "direct" &&
+              directRows.GetProperty("output_sha256").GetString() == rows.GetProperty("output_sha256").GetString(),
+            "Direct four-write row loop 17781 has the same native counter rules");
     }
 }

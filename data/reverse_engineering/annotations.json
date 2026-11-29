@@ -2,6 +2,18 @@
   "format_version": 1,
   "regions": [
     {
+      "id": "cx-block16-direct-row-step",
+      "module": "LE:1",
+      "start": 96129,
+      "end": 96195,
+      "name": "Direct pixel source row counters",
+      "classification": "code",
+      "status": "partial",
+      "evidence": ["docs/gfx-block16.md", "tools/verify_block16_row_step.py", "tests/fixtures/block16-row-step-direct.json"],
+      "implementation": ["scripts/OriginalPixelDispatch.cs"],
+      "limitations": "128 состояний счётчиков и EDI сверены; четыре внешних вызова источника 9F69 до этого хвоста не включены."
+    },
+    {
       "id": "cx-block16-pixel-caller",
       "module": "LE:1",
       "start": 95934,
