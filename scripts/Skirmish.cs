@@ -256,7 +256,17 @@ public sealed partial class Skirmish : IDisposable
         return position.DistanceTo(new Vector2(Mathf.Clamp(position.X, box.Position.X, box.End.X), Mathf.Clamp(position.Y, box.Position.Y, box.End.Y)));
     }
     internal byte[] ResolveMovementRecord(uint reference) => ResolveMovementObject(reference).Record;
-    private MovementObject ResolveMovementObject(uint reference)
+    internal string ArmyFileName(byte army) => _armyFiles.Count > army ? _armyFiles[army] : $"army {army}";
+    private readonly Dictionary<(byte, int), byte[]> _armyTemplates = [];
+    /// <summary>The template record of an army (index of the list of the army files of the scenario) by its number.</summary>
+    internal byte[] ArmyTemplate(byte army, int index)
+    {
+        if (_armyTemplates.TryGetValue((army, index), out var found)) return found;
+        var file = _armyFiles.Count > army ? _armyFiles[army] : throw new ActionNotDriven($"army {army} without a file");
+        return _armyTemplates[(army, index)] = Convert.FromHexString(_templates.Armies[file].Templates[index].RawRecordHex);
+    }
+    internal byte[] ResolveMovementObjectTemplate(uint reference) => ResolveMovementObject(reference).Template;
+    internal MovementObject ResolveMovementObject(uint reference)
     {
         // Runtime records override the initial snapshot, including worker template changes.
         var actor = Actors.FirstOrDefault(a => a.Id == reference);

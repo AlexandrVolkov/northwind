@@ -30,10 +30,27 @@ public sealed partial class Skirmish
         {
             if (address == 0xffff0000) { g.Al = 0; g.Zf = true; return; }
             if (OrderCall(address, g)) return;
+            switch (address)
+            {
+                case 0x8c98: record[0x2d] &= 0x0f; g.Zf = record[0x2d] == 0; return;   // clear a pending request
+                case 0x9e41: g.Eax = battle._terrainCatalog.NextRandomByte(); return;   // random stream [19EB]
+                case 0x9e55: g.Eax = battle._terrainCatalog.NextSecondaryByte(); return;   // random stream [19EC]
+                case 0x68bd: g.Edx = TemplateBase + g.Edi; return;
+                case 0xd182: ScriptCall(g); return;   // the template of the object EDI: its pointer carries the object (ObjectAt)
+            }
             if (!ActionFunctions.TryGetValue(address, out var method)) throw new ActionNotDriven($"call {address:X} (not ported or not mapped)");
             var parameters = method.GetParameters();
             try { method.Invoke(null, parameters.Length == 3 ? [this, g, record] : [this, g]); }
             catch (TargetInvocationException e) when (e.InnerException is ActionNotDriven inner) { throw new ActionNotDriven($"{inner.Message} (in {address:X})"); }
+        }
+        /// <summary>D182: the script of the template of the object ESI is called with AH as the request (tail jump). The scripts of the standard units (ARMY__01 0, 7F, 4F0; ARMY__02 11B4) answer only AH 0, 1 and 2 (<see cref="OriginalUnitScript"/>) and return at once for the others;
+        /// the other scripts (buildings, workers) are not driven yet and are named.</summary>
+        private void ScriptCall(ActionRegs g)
+        {
+            var target = battle.ResolveMovementObject(g.Esi - PoolBase); uint offset = BitConverter.ToUInt32(target.Template, 0x3b);
+            bool standardUnit = offset is 0 or 0x7f or 0x4f0 or 0x11b4;
+            if (standardUnit && g.Ah > 2) return;
+            throw new ActionNotDriven($"script {battle.ArmyFileName(target.Record[0])}:{offset:X} AH={g.Ah}");
         }
         private readonly OriginalUnitOrders.Globals _orderGlobals = new();
         /// <summary>The order helpers 8CA1..8D89 of <see cref="OriginalUnitOrders"/> (their own register and world types): the registers go over, the globals G512..G522 of this world are kept in sync.</summary>
@@ -60,12 +77,19 @@ public sealed partial class Skirmish
         private sealed class OrderWorld(Skirmish battle, SkirmishActor actor) : IOrderWorld
         {
             public void ReleaseRoute() => actor.Route.Clear();
-            public (bool Found, uint Eax, uint Ebx, uint Edi) SearchEnemy(byte mode) => throw new ActionNotDriven("D895 (search for an enemy)");
-            public uint Nearest(byte owner, uint x, uint y) => throw new ActionNotDriven("DA7F (nearest object)");
+            /// <summary>D895 (FS:17B): AL != 0 takes the radius of a unit that moves (DAT[72]); results: EDI the best target, EAX the count of enemies, EBX of the others (ZF = no target).</summary>
+            public (bool Found, uint Eax, uint Ebx, uint Edi) SearchEnemy(byte mode)
+            {
+                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3]));
+                return (found.Target != 0, found.Enemies, found.Others, found.Target);
+            }
+            /// <summary>DA7F: the nearest loot of the owner (only with the AI strength above 7CFh): the skirmish has no loot on the ground (adapter: nothing).</summary>
+            public uint Nearest(byte owner, uint x, uint y) => 0;
             public byte[]? Resolve(uint reference) => battle.ResolveMovementRecord(reference);
         }
         public void Out(ushort port, byte value) => No<int>("out");
-        public byte[] ObjectAt(uint pointer) => pointer == 0 ? No<byte[]>("object at 0") : battle.ResolveMovementRecord(pointer);
+        private const uint TemplateBase = 0x80000000;
+        public byte[] ObjectAt(uint pointer) => pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
         public byte[] Template => actor.Parameters;
         public byte[] Stats => No<byte[]>("Stats");
         public uint PoolBase => 0;
@@ -76,7 +100,9 @@ public sealed partial class Skirmish
         public byte[] PartOf(byte owner) => No<byte[]>("PartOf");
         public byte[] Ds { get; } = new byte[0x10000];
         public uint PlanePointer(uint k) => No<uint>("PlanePointer"); public uint PlaneRead(uint address) => No<uint>("PlaneRead"); public void PlaneWrite(uint address, uint value) => No<int>("PlaneWrite");
-        public uint ArmyTable(byte army) => No<uint>("ArmyTable"); public byte TableByte(uint address) => No<byte>("TableByte");
+        /// <summary>[army entry + 4]: the table of the templates of an army (0ABh bytes each); a fake base per army, ObjectAt reads the template of the catalog.</summary>
+        public uint ArmyTable(byte army) => ArmyTemplateBase + (uint)army * 0x10000;
+        private const uint ArmyTemplateBase = 0x70000000; public byte TableByte(uint address) => No<byte>("TableByte");
         public byte Fs13D { get; set; } public byte Fs10 { get; set; } public uint Fs17F { get; set; }
         public byte G525 => No<byte>("G525"); public byte G526 => No<byte>("G526");
         public byte G1C61 { get; set; } public uint G2730 => No<uint>("G2730");
