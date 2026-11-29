@@ -31,6 +31,7 @@ JCC = {'je': 's.Zf', 'jne': '!s.Zf', 'jb': 's.Cf', 'jae': '!s.Cf', 'jbe': '(s.Cf
        'jl': '(s.Sf != s.Of)', 'jge': '(s.Sf == s.Of)', 'jle': '(s.Zf || s.Sf != s.Of)', 'jg': '(!s.Zf && s.Sf == s.Of)', 'jo': 's.Of', 'jno': '!s.Of'}
 ALU = {'add': 'X86.Add(s, {a}, {b}, {n})', 'sub': 'X86.Sub(s, {a}, {b}, {n})', 'adc': 'X86.Add(s, {a}, {b}, {n}, s.Cf ? 1u : 0u)', 'sbb': 'X86.Sub(s, {a}, {b}, {n}, s.Cf ? 1u : 0u)',
        'and': 'X86.Logic(s, {a} & {b}, {n})', 'or': 'X86.Logic(s, {a} | {b}, {n})', 'xor': 'X86.Logic(s, {a} ^ {b}, {n})'}
+SEGS = {'es': 0, 'cs': 1, 'ss': 2, 'ds': 3, 'fs': 4, 'gs': 5}
 SHIFT = {'shl': 'Shl', 'sal': 'Shl', 'shr': 'Shr', 'sar': 'Sar', 'rol': 'Rol', 'ror': 'Ror'}
 
 
@@ -50,6 +51,8 @@ class Translator:
 
     def reg(self, op): return REGS[self.md.reg_name(op.reg)]
 
+    def seg(self, op): return SEGS.get(self.md.reg_name(op.reg)) if op.type == X86_OP_REG else None
+
     def addr(self, op):
         m = op.mem
         if m.segment != 0: raise Unsupported('segment')
@@ -60,6 +63,7 @@ class Translator:
         return 'unchecked(' + ' + '.join(parts) + ')'
 
     def rd(self, op, n):
+        if self.seg(op) is not None: return f's.Seg[{self.seg(op)}]'
         if op.type == X86_OP_REG:
             r, bits, hi = self.reg(op); return f's.G8h({r})' if hi else f's.G{bits}({r})'
         if op.type == X86_OP_IMM: return f'0x{op.imm & ((1 << n) - 1):x}u'
@@ -67,6 +71,9 @@ class Translator:
         raise Unsupported('operand')
 
     def wr(self, op, n, expr):
+        if self.seg(op) is not None:
+            if self.seg(op) == 1: raise Unsupported('cs')
+            return f's.Seg[{self.seg(op)}] = ({expr}) & 0xffffu;'
         if op.type == X86_OP_REG:
             r, bits, hi = self.reg(op)
             return f's.S8h({r}, {expr});' if hi else f's.S{bits}({r}, {expr});'
@@ -270,6 +277,11 @@ class Oracle:
         self.uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self.fault); self.uc.hook_add(UC_HOOK_MEM_WRITE, self.on_write)
         self.uc.hook_add(UC_HOOK_CODE, self.on_code); self.uc.hook_add(UC_HOOK_INTR, self.on_int); self.pages = []; self.cache = {}
 
+    def ensure(self, address, size):
+        for page in {address & ~0xfff, (address + size - 1) & ~0xfff}:
+            try: self.uc.mem_read(page, 1)
+            except UcError: self.fault(self.uc, 0, page, 1, 0, None)
+
     def fault(self, uc, access, address, size, value, data):
         page = address & ~0xfff
         if OFF <= page < OFF + 0x300000 or STACK <= page < STACK + 0x10000: return False
@@ -295,7 +307,7 @@ class Oracle:
             if spec[0] == 'reg': target = uc.reg_read(spec[1])
             else:
                 a = spec[4] + (uc.reg_read(spec[1]) if spec[1] else 0) + (uc.reg_read(spec[2]) * spec[3] if spec[2] else 0); a &= 0xffffffff
-                target = struct.unpack('<I', bytes(uc.mem_read(a, 4)))[0]
+                self.ensure(a, 4); target = struct.unpack('<I', bytes(uc.mem_read(a, 4)))[0]
             n = self.ncall; self.ncall += 1; e, c, d = mix(target, n); self.log += struct.pack('<cI', b'C', target)
             uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
             if mn == 'call': uc.reg_write(UC_X86_REG_EIP, address + sz)
