@@ -11151,6 +11151,1326 @@
         "scripts/OriginalPixelShuffles.cs"
       ],
       "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
+    },
+    {
+      "id": "le1-block-pixel-12e12",
+      "module": "LE:1",
+      "start": 77330,
+      "end": 77399,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-12fdc",
+      "module": "LE:1",
+      "start": 77788,
+      "end": 78267,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-13301",
+      "module": "LE:1",
+      "start": 78593,
+      "end": 78956,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1350b",
+      "module": "LE:1",
+      "start": 79115,
+      "end": 79173,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-13670",
+      "module": "LE:1",
+      "start": 79472,
+      "end": 79575,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-136f5",
+      "module": "LE:1",
+      "start": 79605,
+      "end": 79904,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-139b9",
+      "module": "LE:1",
+      "start": 80313,
+      "end": 80410,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-13b38",
+      "module": "LE:1",
+      "start": 80696,
+      "end": 80982,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-13e5a",
+      "module": "LE:1",
+      "start": 81498,
+      "end": 81744,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1414d",
+      "module": "LE:1",
+      "start": 82253,
+      "end": 82357,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-141fa",
+      "module": "LE:1",
+      "start": 82426,
+      "end": 82467,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-143da",
+      "module": "LE:1",
+      "start": 82906,
+      "end": 82910,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-14466",
+      "module": "LE:1",
+      "start": 83046,
+      "end": 83050,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-144d6",
+      "module": "LE:1",
+      "start": 83158,
+      "end": 83162,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-14597",
+      "module": "LE:1",
+      "start": 83351,
+      "end": 83359,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-14770",
+      "module": "LE:1",
+      "start": 83824,
+      "end": 83825,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-14806",
+      "module": "LE:1",
+      "start": 83974,
+      "end": 84024,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1495c",
+      "module": "LE:1",
+      "start": 84316,
+      "end": 84419,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-14aa7",
+      "module": "LE:1",
+      "start": 84647,
+      "end": 84702,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-14cf9",
+      "module": "LE:1",
+      "start": 85241,
+      "end": 85242,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-14d3c",
+      "module": "LE:1",
+      "start": 85308,
+      "end": 85364,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1508a",
+      "module": "LE:1",
+      "start": 86154,
+      "end": 86170,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-151d3",
+      "module": "LE:1",
+      "start": 86483,
+      "end": 86537,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1523f",
+      "module": "LE:1",
+      "start": 86591,
+      "end": 86633,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1559a",
+      "module": "LE:1",
+      "start": 87450,
+      "end": 87607,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-156c5",
+      "module": "LE:1",
+      "start": 87749,
+      "end": 87826,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1583f",
+      "module": "LE:1",
+      "start": 88127,
+      "end": 88203,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-159dc",
+      "module": "LE:1",
+      "start": 88540,
+      "end": 88622,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-15ffa",
+      "module": "LE:1",
+      "start": 90106,
+      "end": 90116,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-16071",
+      "module": "LE:1",
+      "start": 90225,
+      "end": 91260,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-164e8",
+      "module": "LE:1",
+      "start": 91368,
+      "end": 91498,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-167c8",
+      "module": "LE:1",
+      "start": 92104,
+      "end": 92192,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-17a9f",
+      "module": "LE:1",
+      "start": 96927,
+      "end": 99537,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-18659",
+      "module": "LE:1",
+      "start": 99929,
+      "end": 100038,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-18930",
+      "module": "LE:1",
+      "start": 100656,
+      "end": 101469,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-18c7f",
+      "module": "LE:1",
+      "start": 101503,
+      "end": 102085,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-19279",
+      "module": "LE:1",
+      "start": 103033,
+      "end": 103060,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-193eb",
+      "module": "LE:1",
+      "start": 103403,
+      "end": 103525,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-19811",
+      "module": "LE:1",
+      "start": 104465,
+      "end": 104533,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-19983",
+      "module": "LE:1",
+      "start": 104835,
+      "end": 104889,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-19ac4",
+      "module": "LE:1",
+      "start": 105156,
+      "end": 105462,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-19d06",
+      "module": "LE:1",
+      "start": 105734,
+      "end": 107086,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1a3e3",
+      "module": "LE:1",
+      "start": 107491,
+      "end": 107531,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1a553",
+      "module": "LE:1",
+      "start": 107859,
+      "end": 108460,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1a88d",
+      "module": "LE:1",
+      "start": 108685,
+      "end": 108708,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1a8d1",
+      "module": "LE:1",
+      "start": 108753,
+      "end": 108801,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1b092",
+      "module": "LE:1",
+      "start": 110738,
+      "end": 110760,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1b33d",
+      "module": "LE:1",
+      "start": 111421,
+      "end": 112008,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1b5fd",
+      "module": "LE:1",
+      "start": 112125,
+      "end": 112126,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1ba12",
+      "module": "LE:1",
+      "start": 113170,
+      "end": 113319,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1bdd1",
+      "module": "LE:1",
+      "start": 114129,
+      "end": 114145,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1bfd6",
+      "module": "LE:1",
+      "start": 114646,
+      "end": 114754,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1c1b0",
+      "module": "LE:1",
+      "start": 115120,
+      "end": 115609,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1c3c0",
+      "module": "LE:1",
+      "start": 115648,
+      "end": 115702,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1c583",
+      "module": "LE:1",
+      "start": 116099,
+      "end": 116176,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1c9ed",
+      "module": "LE:1",
+      "start": 117229,
+      "end": 117609,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1cb7f",
+      "module": "LE:1",
+      "start": 117631,
+      "end": 117751,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1cc4e",
+      "module": "LE:1",
+      "start": 117838,
+      "end": 117926,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1ce9a",
+      "module": "LE:1",
+      "start": 118426,
+      "end": 118767,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1d108",
+      "module": "LE:1",
+      "start": 119048,
+      "end": 119102,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1d19d",
+      "module": "LE:1",
+      "start": 119197,
+      "end": 119335,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1d74d",
+      "module": "LE:1",
+      "start": 120653,
+      "end": 120751,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1d81a",
+      "module": "LE:1",
+      "start": 120858,
+      "end": 120875,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1d84e",
+      "module": "LE:1",
+      "start": 120910,
+      "end": 120930,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1d8d3",
+      "module": "LE:1",
+      "start": 121043,
+      "end": 121200,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
+    },
+    {
+      "id": "le1-block-pixel-1dd88",
+      "module": "LE:1",
+      "start": 122248,
+      "end": 122575,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-pixel.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address; calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear"
     }
   ]
 }
