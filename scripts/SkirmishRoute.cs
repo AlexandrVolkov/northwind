@@ -44,6 +44,12 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
         if (--Count == 0) _pool.Release(_record);
         return next;
     }
+    /// <summary>The step was read by the ported 7FA7, which moved the cursor of the record itself: the head moves, the route is released after the last step.</summary>
+    public void Advance(Vector2I next)
+    {
+        _head = next;
+        if (--Count == 0) _pool!.Release(_record);
+    }
     public void Clear()
     {
         // +28 is a union: forestry uses it as two ushort target coordinates after motion ends.

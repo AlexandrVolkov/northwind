@@ -19,6 +19,8 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     public Action<Vector2I>? Contact;
     /// <summary>The blocked step (FFh): 0 = no allowance left (wait), 1 = a new route is stored (the step is read again), 2 = no route (the walk ends blocked).</summary>
     public Func<byte>? Rebuild;
+    /// <summary>The route step of the original (7FA7 over the skirmish, <see cref="Skirmish"/>): answers (heading, code) for the next cell once the admission is not FFh; without it the adapter below decides.</summary>
+    public Func<Vector2I, (byte Heading, byte Code)>? OriginalStep;
     public byte MapWidth => grid.Width;
 
     private static uint U32(byte[] b, int o) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(o));
@@ -36,6 +38,7 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
         if (Admission != null)
         {
             byte code = Admission(next);
+            if (code != 0xff && OriginalStep != null) return OriginalStep(next);
             if (code == 3) Contact?.Invoke(next);
             if (code != 0 && code != 0xff) return (OriginalMotionPreparation.DirectionToward((uint)cx, (uint)cy, (uint)next.X, (uint)next.Y), 2);
             if (code == 0xff && Rebuild != null)
