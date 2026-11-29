@@ -95,6 +95,7 @@ public partial class TestRunner
         battle.Occupancy.WriteFootprint(1, 1, hero.Record[0x0d], 50 * 32 + 16, 50 * 32 + 16, hero.Id);
         // The native candidate test checks the destination footprint, permitting this diagonal.
         battle.Map.Cells[50 * width + 51] = water; battle.Map.Cells[51 * width + 50] = water;
+        battle.ShadowSteps = true;   // 7FA7 of the original runs beside every step of the hero (SkirmishStepShadow)
         var goal = new Godot.Vector2I(53,53);
         Check(battle.Move([hero.Id], goal) == 1 && hero.Route.SequenceEqual(new Godot.Vector2I[] { new(51,51),new(52,52),new(53,53) }),
             "Live native search chooses three diagonal steps, including original destination-only corner admission");
@@ -113,7 +114,8 @@ public partial class TestRunner
             "A newly blocked native route is released and searched again before entry while preserving its destination");
         for (int i = 0; i < 1200 && (hero.Cell != goal || hero.Stepping); i++) battle.Advance(.1);
         Check(hero.Cell == goal && !hero.Stepping, $"Movement rebuilds an obstructed route and reaches the far side: {hero.Cell}");
-        Check(battle.Occupancy.Cells.ToArray().Count(v => v == hero.Id) == 1, "Obstacle replanning preserves a single live occupancy footprint");
+        Check(battle.Occupancy.Cells.ToArray().Count(v => v == hero.Id) == 1, "Obstacle replanning preserves a single live occupancy footprint");        Check(battle.ShadowStepCount >= 10 && battle.ShadowStepDifferences == 0,
+            $"The ported route step 7FA7 gives the answer of the adapter on every step of the hero ({battle.ShadowStepCount} steps, {battle.ShadowStepSkipped} not shadowed, {battle.ShadowStepDifferences} differences: {battle.ShadowStepFirstDifference})");
     }
 
     /// <summary>tests/fixtures/route-oracle.json: the original 73F5 on a snapshot of the live game (tools/verify_snapshot_route.py) gives the same partial paths for far goals as the port with the admission of the skirmish.</summary>
