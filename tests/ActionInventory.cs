@@ -8,14 +8,19 @@ public partial class TestRunner
     private void ActionInventory()
     {
         using var battle = CreateSkirmish();
-        for (int i = 0; i < 300; i++) battle.Advance(.1);
-        var tally = new SortedDictionary<string, int>(); int total = 0, ran = 0;
-        foreach (var actor in battle.Actors.Where(a => a.Alive && !a.Structure))
+        var tally = new SortedDictionary<string, int>(); var states = new SortedDictionary<int, int>(); int total = 0, ran = 0;
+        for (int sample = 0; sample < 60; sample++)
         {
-            total++; string? missing = battle.TryUnitStep(actor, out _);
-            if (missing == null) { ran++; continue; }
-            tally[missing] = tally.GetValueOrDefault(missing) + 1;
+            for (int i = 0; i < 100; i++) battle.Advance(.1);
+            foreach (var actor in battle.Actors.Where(a => a.Alive && !a.Structure))
+            {
+                total++; states[actor.Record[0x14] & 7] = states.GetValueOrDefault(actor.Record[0x14] & 7) + 1;
+                string? missing = battle.TryUnitStep(actor, out _);
+                if (missing == null) { ran++; continue; }
+                tally[missing] = tally.GetValueOrDefault(missing) + 1;
+            }
         }
+        GD.Print("States +14 & 7 seen: " + string.Join(", ", states.Select(p => $"{p.Key}: {p.Value}")));
         GD.Print($"Unit step 8227 over {total} units: {ran} ran through");
         foreach (var (what, count) in tally.OrderByDescending(p => p.Value)) GD.Print($"  {count,4}  {what}");
     }
