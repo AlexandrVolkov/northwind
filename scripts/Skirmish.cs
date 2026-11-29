@@ -291,7 +291,7 @@ public sealed partial class Skirmish : IDisposable
     private static readonly Vector2I[] StepDirections = [new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1)];
     public bool CanStand(SkirmishActor actor, Vector2I cell) => StepAdmission(actor, cell) == 0;
     /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 2 wait, 3 contact, FFh blocked); the cell reservations of the skirmish (an adapter for the occupancy transfer in the middle of a step) read as 2.</summary>
-    public byte StepAdmission(SkirmishActor actor, Vector2I cell)
+    public byte StepAdmission(SkirmishActor actor, Vector2I cell, bool reservations = true)
     {
         if (!Inside(cell)) return 0xff;
         byte fw = actor.Parameters[3], fh = actor.Parameters[4];
@@ -303,7 +303,7 @@ public sealed partial class Skirmish : IDisposable
         var result = OriginalMovementAdmission.ProbeArea(Occupancy.Width, Occupancy.Height, Map.Cells, _properties,
             Occupancy.Cells, actor.Parameters, actor.Record[0x0d], left, top, (byte)(step < 0 ? 0 : step), warMask, _resolveMovement, actor.Id);
         if (!result.Clear) return result.Code;
-        for (int y = top; y < top + fh; y++) for (int x = left; x < left + fw; x++)
+        if (reservations) for (int y = top; y < top + fh; y++) for (int x = left; x < left + fw; x++)
             if (_reservations.TryGetValue((new(x, y), actor.Record[0x0d] & 3), out uint id) && id != actor.Id) return 2;
         return 0;
     }
@@ -333,7 +333,7 @@ public sealed partial class Skirmish : IDisposable
         {
             if (left > Map.Width - fw || top > Map.Height - fh) return false;
             int index = top * Map.Width + left;
-            if (cache[index] == 0) cache[index] = CanStand(actor, new Vector2I(left, top) + offset) ? (byte)1 : (byte)2;
+            if (cache[index] == 0) cache[index] = (OriginalBrain ? StepAdmission(actor, new Vector2I(left, top) + offset, false) == 0 : CanStand(actor, new Vector2I(left, top) + offset)) ? (byte)1 : (byte)2;
             return cache[index] == 1;
         }
         List<Vector2I> NativePath(Vector2I destination)

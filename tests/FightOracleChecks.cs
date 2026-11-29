@@ -6,13 +6,16 @@ using Northwind;
 public partial class TestRunner
 {
     /// <summary>tests/fixtures/fight-oracle.json (tools/make_fight_oracle.py): two hostile militiamen on open ground, the original unit script against the skirmish: positions, health and states tick for tick.</summary>
-    private void FightOracleChecks()
+    private void FightOracleChecks() { FightOracleChecks(false); FightOracleChecks(true); }
+
+    /// <param name="brain">true: the units are led by the original brain (<see cref="Skirmish.OriginalBrain"/>: the unit step 8227 on the live record and the motion machine) instead of the adapters.</param>
+    private void FightOracleChecks(bool brain)
     {
         using var reference = GameData.Read<JsonDocument>("res://tests/fixtures/fight-oracle.json");
         int equal = 0, total = 0; long swings = 0;
         foreach (var c in reference.RootElement.GetProperty("cases").EnumerateArray())
         {
-            using var battle = CreateSkirmish(); battle.AiEnabled = false; battle.OriginalEngagement = true; battle.OriginalBrain = System.Environment.GetEnvironmentVariable("ORIGINAL_BRAIN") == "1"; int gap = c.GetProperty("gap").GetInt32(); total++;
+            using var battle = CreateSkirmish(); battle.AiEnabled = false; battle.OriginalEngagement = true; battle.OriginalBrain = brain; int gap = c.GetProperty("gap").GetInt32(); total++;
             var a = battle.Actors.First(x => x.Team == 0 && !x.Structure && !x.Hero && x.Source.TemplateName == "Ополченец");
             var b = battle.Actors.First(x => x.Team == 1 && !x.Structure && x.Source.TemplateName == "Ополченец");
             var properties = Convert.FromHexString(battle.Map.SegmentPropertiesHex);
@@ -39,8 +42,8 @@ public partial class TestRunner
             swings += battle.SwingSteps;
             if (first < 0) equal++; else GD.Print($"Fight oracle gap {gap}: first difference at tick {first}: {detail}");
         }
-        GD.Print($"Fight oracle: original brain steps {Skirmish.OriginalBrainSteps}");
-        Check(equal == total && total == 3, $"The skirmish fight equals the original unit script tick for tick until a death ({equal} of {total})");
-        Check(swings > 0, $"The swing and the turn of the fight go through the ported motion machine 9210 ({swings} updates)");
+        Check(equal == total && total == 3, $"The skirmish fight equals the original unit script tick for tick until a death ({equal} of {total}{(brain ? ", the original brain" : "")})");
+        if (brain) Check(Skirmish.OriginalBrainSteps > 100, $"The original brain led the units of the duels ({Skirmish.OriginalBrainSteps} updates)");
+        if (!brain) Check(swings > 0, $"The swing and the turn of the fight go through the ported motion machine 9210 ({swings} updates)");
     }
 }
