@@ -7,9 +7,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--min', type=lambda x: int(x, 0), default=0x10); ap.add_argument('--limit', type=lambda x: int(x, 0), default=0x23dc2)
+ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--min', type=lambda x: int(x, 0), default=0x10); ap.add_argument('--limit', type=lambda x: int(x, 0), default=0x23dc2); ap.add_argument('--annotations', type=Path)
 a = ap.parse_args(); root = Path(__file__).resolve().parent.parent
-reg = json.loads((root / 'data/reverse_engineering/annotations.json').read_text())['regions']
+reg = json.loads((a.annotations or root / 'data/reverse_engineering/annotations.json').read_text())['regions']
 iv = sorted((r['start'], r['end']) for r in reg if r['module'] == 'LE:1' and r['status'] == 'ported'); merged = []
 for s, e in iv:
     if merged and s <= merged[-1][1]: merged[-1][1] = max(merged[-1][1], e)
