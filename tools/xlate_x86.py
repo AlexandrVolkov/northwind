@@ -56,8 +56,11 @@ class Translator:
 
     def addr(self, op):
         m = op.mem
-        if m.segment != 0: raise Unsupported('segment')
         parts = []
+        if m.segment != 0:
+            k = SEGS.get(self.md.reg_name(m.segment))
+            if k is None or k == 1: raise Unsupported('segment')
+            parts.append(f's.SegBase[{k}]')
         if m.base: parts.append(f's.R[{REGS[self.md.reg_name(m.base)][0]}]'); assert REGS[self.md.reg_name(m.base)][1] == 32
         if m.index: parts.append(f's.R[{REGS[self.md.reg_name(m.index)][0]}] * {m.scale}u'); assert REGS[self.md.reg_name(m.index)][1] == 32
         if m.disp or not parts: parts.append(f'0x{m.disp & 0xffffffff:x}u')
@@ -223,7 +226,8 @@ def build(code, start, end, skip, inside=None):
     return md, tr, good
 
 
-def emit(tr, good, name):
+def emit(tr, good, name, tails=frozenset()):
+    # tails: the call targets that lie inside the translated code itself; reaching one by falling through or by a jump is the call of an outside procedure that returns (the oracle's hook does the same)
     names = {'functions': set(good), 'outside': set(), 'local': set(), 'indirect': set()}; w = []; done = set()
     for e0, g in sorted(good.items()):
         if id(g) in done: continue
@@ -234,6 +238,8 @@ def emit(tr, good, name):
         body = []
         for i in g.instrs:
             if i.address in targets: body.append(f'    L{i.address:X}: ;')
+            if i.address in tails and i.address not in good:
+                body.append(f'        s.W.Call(0x{i.address:x}, s); s.R[4] += 4; return;'); names['outside'].add(i.address); continue
             for l in tr.translate(i, names): body.append('        ' + l)
         first = entries[0]
         if len(entries) == 1 and g.instrs[0].address == first:
@@ -381,7 +387,7 @@ def main():
     cand = dict(good); bad = set()
     while True:
         good = {e: g for e, g in cand.items() if e not in bad}
-        w, outside = emit(tr, good, a.name); oracle = Oracle(code, outside, indirect_specs(md, good)); valid = {}; outs = {}; failing = set()
+        w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); oracle = Oracle(code, outside, indirect_specs(md, good)); valid = {}; outs = {}; failing = set()
         for addr in good:
             ok = []; hs = hashlib.sha256(); res = []
             for k in range(INPUTS):

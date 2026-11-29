@@ -1,0 +1,21 @@
+{
+ "format_version": 1,
+ "inputs": 24,
+ "addresses": [
+  80856
+ ],
+ "ranges": [
+  [
+   80856,
+   80982
+  ]
+ ],
+ "valid": {
+  "13bd8": 16777087
+ },
+ "per_function": {
+  "13bd8": "aba75e47a5"
+ },
+ "outside": [],
+ "sha256": "aba75e47a52d3ac725582d247d0c3482bdc1f96a54dccfb38f331292b11e7e99"
+}
