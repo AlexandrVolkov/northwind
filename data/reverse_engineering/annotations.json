@@ -13431,6 +13431,26 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Verified in Unicorn on 24 inputs per procedure when translated alone from 1853..1960; the same procedure differed when translated together with the whole range 0..2F03 (the cause is not found; the stubs of the other procedures of that run differed)"
+    },
+    {
+      "id": "le1-block-late-15a2e",
+      "module": "LE:1",
+      "start": 88622,
+      "end": 90106,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-late.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockLate.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Verified in Unicorn on 24 inputs per procedure when translated alone from 15A2E..15FFA; 15A2E differed when translated together with the range 12E12..1E133 (the cause is not found)"
     }
   ]
 }
