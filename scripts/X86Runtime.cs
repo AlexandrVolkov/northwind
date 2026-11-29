@@ -28,6 +28,8 @@ public sealed class X86Memory
 public sealed class X86State
 {
     public readonly uint[] R = new uint[8];
+    /// <summary>The segment registers ES, CS, SS, DS, FS, GS of the check: all 0 (flat).</summary>
+    public readonly uint[] Seg = new uint[6];
     public bool Cf, Zf, Sf, Of;
     public X86Memory M = new(); public IX86World W = null!;
     public uint G32(int r) => R[r];
