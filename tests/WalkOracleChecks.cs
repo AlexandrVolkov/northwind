@@ -32,6 +32,7 @@ public partial class TestRunner
             if (same) matched++; else GD.Print($"Walk oracle: heading {c.GetProperty("heading")} goal {goal} differs at tick {index}: {u.Position}");
         }
         Check(matched == total && total == 12, $"The skirmish walk equals the original unit script tick for tick ({matched} of {total} walks, {compared} ticks)");
+        using (var probe = CreateSkirmish()) { var m = probe.Actors.First(x => x.Team == 0 && !x.Structure && !x.Hero); probe.Move([m.Id], m.Cell + new Vector2I(2, 0)); for (int i = 0; i < 80; i++) probe.Advance(1 / 18.2); Check(probe.MotionSteps > 0, $"The walk of the skirmish goes through the ported motion machine 9210 ({probe.MotionSteps} updates)"); }
     }
 
     /// <summary>tests/fixtures/walk-oracle-real.json (tools/make_walk_oracle.py ... real): the same on the real terrain of the first map from (21,29) with near, far and blocked goals; the AStar guidance is off.</summary>

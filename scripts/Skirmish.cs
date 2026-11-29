@@ -627,6 +627,20 @@ public sealed partial class Skirmish : IDisposable
         return false;
     }
     private SkirmishWalkWorld? _walkWorld; private OriginalUnitWalk? _walkStep;
+    private SkirmishMotionWorld? _motionWorld; private OriginalUnitMotion? _motion;
+    /// <summary>When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>
+    public bool MotionAutomaton { get; set; } = true;
+    /// <summary>The number of updates that went through the motion machine (a check that it drives the walk).</summary>
+    public long MotionSteps { get; private set; }
+    private byte WalkOnce(SkirmishActor actor)
+    {
+        if (!MotionAutomaton) return _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0);
+        if (_motionWorld == null) { _motionWorld = new SkirmishMotionWorld(_walkStep!); _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion; }
+        _motionWorld.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        _motionWorld.PlayerOwner = 0xff; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
+        _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++;
+        return _motionWorld.LastWalkFlags;
+    }
     /// <summary>The walk of a unit: the ported step 70B0 (<see cref="OriginalUnitWalk"/>) over the route in the original route pool; the destination cell is reserved when the step is granted (an adapter for the movement admission of the original) and released when the step is over.</summary>
     private void MoveTick(SkirmishActor actor)
     {
@@ -643,9 +657,9 @@ public sealed partial class Skirmish : IDisposable
         world.RouteCount = () => actor.Route.Count; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
         world.CanEnter = cell => CanStand(actor, cell); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
         uint x = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), y = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8));
-        byte flags = _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0);
+        byte flags = WalkOnce(actor);
         // Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the port ends it at once, as the previous adapter did (docs/unit-motion.md).
-        if (flags == 0 && actor.Record[0x2c] == 0 && (actor.Record[0x24] & 7) == 1 && actor.Route.Count == 0) flags = _walkStep.Step(actor.Record, actor.Parameters, 2, 2, 0);
+        if (flags == 0 && actor.Record[0x2c] == 0 && (actor.Record[0x24] & 7) == 1 && actor.Route.Count == 0) flags = WalkOnce(actor);
         bool moved = x != System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) || y != System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8));
         if ((actor.Record[0x24] & 7) >= 3 && !moved && actor.Record[0x2c] != 0) actor.StalledTicks++; else actor.StalledTicks = 0;
         if (actor.StalledTicks > 120)
