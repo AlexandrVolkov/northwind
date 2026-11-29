@@ -630,6 +630,8 @@ public sealed partial class Skirmish : IDisposable
     private SkirmishMotionWorld? _motionWorld; private OriginalUnitMotion? _motion;
     /// <summary>When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>
     public bool MotionAutomaton { get; set; } = true;
+    /// <summary>True: the walk ends one update after the last step as in the original (7FA7 answers «none» on the next update); false: the adapter ends it at once.</summary>
+    public bool OriginalWalkEnd { get; set; } = true;
     /// <summary>The number of updates that went through the motion machine (a check that it drives the walk).</summary>
     public long MotionSteps { get; private set; }
     private byte WalkOnce(SkirmishActor actor)
@@ -642,13 +644,8 @@ public sealed partial class Skirmish : IDisposable
         return _motionWorld.LastWalkFlags;
     }
     /// <summary>The walk of a unit: the ported step 70B0 (<see cref="OriginalUnitWalk"/>) over the route in the original route pool; the destination cell is reserved when the step is granted (an adapter for the movement admission of the original) and released when the step is over.</summary>
-    private void MoveTick(SkirmishActor actor)
+    private void BindWalk(SkirmishActor actor)
     {
-        if (!actor.Stepping)
-        {
-            if (actor.Route.Count == 0) { if ((actor.Record[0x2d] & 15) == 2) actor.Record[0x2d] = 0; return; }
-            actor.Stepping = true; actor.StalledTicks = 0; actor.Record[0x2d] = 0x22; actor.Record[0x24] = 1;   // the route exists: the walk waits for its next step (state 1; state 0 would reset the route cursor +28)   // movement state 2 for every unit (90E9 skips idle-only rules)
-        }
         if (_walkWorld == null)
         {
             _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties); _walkStep = new OriginalUnitWalk(_walkWorld);
@@ -656,10 +653,28 @@ public sealed partial class Skirmish : IDisposable
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = () => actor.Route.Count; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
         world.CanEnter = cell => CanStand(actor, cell); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
+    }
+    private void MoveTick(SkirmishActor actor)
+    {
+        if (!actor.Stepping)
+        {
+            if (actor.Route.Count == 0)
+            {
+                if ((actor.Record[0x2d] & 15) == 2)
+                {
+                    // 7FA7 answers «none» on the update after the last step: the walk finishes and the machine goes to rest (92CA, the standing frame).
+                    if (OriginalWalkEnd && MotionAutomaton) { BindWalk(actor); WalkOnce(actor); actor.Record[0x24] = 0; }
+                    if ((actor.Record[0x2d] & 15) == 2) actor.Record[0x2d] = 0;
+                }
+                return;
+            }
+            actor.Stepping = true; actor.StalledTicks = 0; actor.Record[0x2d] = 0x22; actor.Record[0x24] = 1;   // the route exists: the walk waits for its next step (state 1; state 0 would reset the route cursor +28)   // movement state 2 for every unit (90E9 skips idle-only rules)
+        }
+        BindWalk(actor);
         uint x = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), y = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8));
         byte flags = WalkOnce(actor);
         // Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the port ends it at once, as the previous adapter did (docs/unit-motion.md).
-        if (flags == 0 && actor.Record[0x2c] == 0 && (actor.Record[0x24] & 7) == 1 && actor.Route.Count == 0) flags = WalkOnce(actor);
+        if (!OriginalWalkEnd && flags == 0 && actor.Record[0x2c] == 0 && (actor.Record[0x24] & 7) == 1 && actor.Route.Count == 0) flags = WalkOnce(actor);
         bool moved = x != System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) || y != System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8));
         if ((actor.Record[0x24] & 7) >= 3 && !moved && actor.Record[0x2c] != 0) actor.StalledTicks++; else actor.StalledTicks = 0;
         if (actor.StalledTicks > 120)
