@@ -15,7 +15,7 @@ import struct
 from pathlib import Path
 import capstone
 from capstone.x86 import X86_OP_REG, X86_OP_IMM, X86_OP_MEM
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_UNMAPPED, UC_HOOK_MEM_FETCH_UNMAPPED, UcError
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_UNMAPPED, UC_HOOK_MEM_FETCH_UNMAPPED, UC_HOOK_INTR, UcError
 from unicorn.x86_const import *
 from analyze_executable import analyze
 
@@ -137,16 +137,23 @@ class Translator:
             if t in names['local']: L.append(f'if ({JCC[m]}) goto L{t:X};')
             else: L.append(f'if ({JCC[m]}) {{ ' + self.callto(t, names, tail=True) + ' return; }')
         elif m == 'jmp':
-            if ops[0].type != X86_OP_IMM: raise Unsupported('indirect jmp')
+            if ops[0].type != X86_OP_IMM:
+                L.append(f's.W.Call({self.rd(ops[0], 32)}, s); s.R[4] += 4; return;'); names['indirect'].add(i.address); return L
             t = ops[0].imm
             if t in names['local']: L.append(f'goto L{t:X};')
             else: L.append(self.callto(t, names, tail=True) + ' return;')
         elif m == 'call':
-            if ops[0].type != X86_OP_IMM: raise Unsupported('indirect call')
-            L.append(self.callto(ops[0].imm, names))
+            if ops[0].type != X86_OP_IMM:
+                L.append(f's.W.Call({self.rd(ops[0], 32)}, s);'); names['indirect'].add(i.address)
+            else: L.append(self.callto(ops[0].imm, names))
+        elif m == 'int':
+            L.append(f's.W.Int(0x{ops[0].imm & 0xff:x}, s);')
         elif m == 'ret':
-            if ops: raise Unsupported('ret n')
-            L.append('s.R[4] += 4; return;')
+            L.append(f's.R[4] += {4 + (ops[0].imm if ops else 0)}; return;')
+        elif m == 'loop':
+            t = ops[0].imm
+            if t not in names['local']: raise Unsupported('loop outside')
+            L.append(f's.R[1]--; if (s.R[1] != 0) goto L{t:X};')
         else: raise Unsupported(m)
         return L
 
@@ -162,9 +169,9 @@ class Group:
     def __init__(self, instrs, entries): self.instrs = instrs; self.entries = entries; self.start = instrs[0].address; self.end = instrs[-1].address + instrs[-1].size
 
 
-def build(code, start, end, skip):
+def build(code, start, end, skip, inside=None):
     md, cs = chunks(code, start, end)
-    cs = [c for c in cs if c[0].address not in skip]
+    cs = [c for c in cs if c[0].address not in skip and (inside is None or inside(c[0].address))]
     owner = {}
     for n, c in enumerate(cs):
         for i in c: owner[i.address] = n
@@ -174,7 +181,7 @@ def build(code, start, end, skip):
         return x
     for n, c in enumerate(cs):
         for i in c:
-            if (i.mnemonic in JCC or i.mnemonic == 'jmp') and i.operands and i.operands[0].type == X86_OP_IMM:
+            if (i.mnemonic in JCC or i.mnemonic in ('jmp', 'loop')) and i.operands and i.operands[0].type == X86_OP_IMM:
                 t = i.operands[0].imm
                 if t in owner and owner[t] != n and t != cs[owner[t]][0].address: parent[find(n)] = find(owner[t])
     members = {}
@@ -191,7 +198,7 @@ def build(code, start, end, skip):
         instrs = sorted([i for n in ns for i in cs[n]], key=lambda x: x.address); entries = sorted({cs[n][0].address for n in ns} | extra.get(find(ns[0]), set()))
         local = {i.address for i in instrs}
         try:
-            for i in instrs: tr.translate(i, {'functions': set(), 'outside': set(), 'local': local})
+            for i in instrs: tr.translate(i, {'functions': set(), 'outside': set(), 'local': local, 'indirect': set()})
         except (Unsupported, KeyError, IndexError, AssertionError): continue
         g = Group(instrs, entries)
         for e in entries: good[e] = g
@@ -199,13 +206,13 @@ def build(code, start, end, skip):
 
 
 def emit(tr, good, name):
-    names = {'functions': set(good), 'outside': set(), 'local': set()}; w = []; done = set()
+    names = {'functions': set(good), 'outside': set(), 'local': set(), 'indirect': set()}; w = []; done = set()
     for e0, g in sorted(good.items()):
         if id(g) in done: continue
         done.add(id(g)); entries = sorted(e for e, x in good.items() if x is g)
         local = {i.address for i in g.instrs}; names['local'] = local; targets = set(entries)
         for i in g.instrs:
-            if (i.mnemonic in JCC or i.mnemonic == 'jmp') and i.operands[0].type == X86_OP_IMM and i.operands[0].imm in local: targets.add(i.operands[0].imm)
+            if (i.mnemonic in JCC or i.mnemonic in ('jmp', 'loop')) and i.operands[0].type == X86_OP_IMM and i.operands[0].imm in local: targets.add(i.operands[0].imm)
         body = []
         for i in g.instrs:
             if i.address in targets: body.append(f'    L{i.address:X}: ;')
@@ -221,6 +228,22 @@ def emit(tr, good, name):
             for e in entries: w.append(f'    public static void F{e:X}(X86State s) => G{g.start:X}(s, 0x{e:x});'); 
             w.append('')
     return w, names['outside']
+
+
+UCREG = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX, 'esp': UC_X86_REG_ESP, 'ebp': UC_X86_REG_EBP, 'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI}
+
+
+def indirect_specs(md, good):
+    out = {}
+    for g in good.values():
+        for i in g.instrs:
+            if i.mnemonic in ('call', 'jmp') and i.operands and i.operands[0].type != X86_OP_IMM:
+                op = i.operands[0]
+                if op.type == X86_OP_REG: spec = ('reg', UCREG[md.reg_name(op.reg)])
+                else:
+                    m = op.mem; spec = ('mem', UCREG[md.reg_name(m.base)] if m.base else None, UCREG[md.reg_name(m.index)] if m.index else None, m.scale, m.disp & 0xffffffff)
+                out[i.address] = (i.size, spec, i.mnemonic)
+    return out
 
 
 def mix(t, n):
@@ -240,12 +263,12 @@ def inputs(address, k):
 
 
 class Oracle:
-    def __init__(self, code, outside):
-        self.uc = Uc(UC_ARCH_X86, UC_MODE_32); self.outside = outside
+    def __init__(self, code, outside, indirect=None):
+        self.uc = Uc(UC_ARCH_X86, UC_MODE_32); self.outside = outside; self.indirect = indirect or {}
         size = (len(code) + 0xfff) & ~0xfff
         self.uc.mem_map(OFF, size); self.uc.mem_write(OFF, bytes(code)); self.uc.mem_map(STACK, 0x10000)
         self.uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self.fault); self.uc.hook_add(UC_HOOK_MEM_WRITE, self.on_write)
-        self.uc.hook_add(UC_HOOK_CODE, self.on_code); self.pages = []; self.cache = {}
+        self.uc.hook_add(UC_HOOK_CODE, self.on_code); self.uc.hook_add(UC_HOOK_INTR, self.on_int); self.pages = []; self.cache = {}
 
     def fault(self, uc, access, address, size, value, data):
         page = address & ~0xfff
@@ -260,8 +283,25 @@ class Oracle:
         if STACK <= address < STACK + 0x10000: return
         self.log += struct.pack('<IBI', address, size, value & 0xffffffff)
 
+    def on_int(self, uc, number, data):
+        n = self.ncall; self.ncall += 1; e, c, d = mix(0x1000 + number, n); self.log += struct.pack('<cB', b'I', number)
+        uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
+        f = uc.reg_read(UC_X86_REG_EFLAGS); uc.reg_write(UC_X86_REG_EFLAGS, (f & ~1) | (e & 1))
+
     def on_code(self, uc, address, size, data):
         t = address - OFF
+        if t in self.indirect:
+            sz, spec, mn = self.indirect[t]
+            if spec[0] == 'reg': target = uc.reg_read(spec[1])
+            else:
+                a = spec[4] + (uc.reg_read(spec[1]) if spec[1] else 0) + (uc.reg_read(spec[2]) * spec[3] if spec[2] else 0); a &= 0xffffffff
+                target = struct.unpack('<I', bytes(uc.mem_read(a, 4)))[0]
+            n = self.ncall; self.ncall += 1; e, c, d = mix(target, n); self.log += struct.pack('<cI', b'C', target)
+            uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
+            if mn == 'call': uc.reg_write(UC_X86_REG_EIP, address + sz)
+            else:
+                esp = uc.reg_read(UC_X86_REG_ESP); ret = struct.unpack('<I', bytes(uc.mem_read(esp, 4)))[0]; uc.reg_write(UC_X86_REG_ESP, esp + 4); uc.reg_write(UC_X86_REG_EIP, ret)
+            return
         if t in self.outside and address != self.entry:
             n = self.ncall; self.ncall += 1; e, c, d = mix(t, n); self.log += struct.pack('<cI', b'C', t)
             esp = uc.reg_read(UC_X86_REG_ESP); ret = struct.unpack('<I', bytes(uc.mem_read(esp, 4)))[0]
@@ -289,17 +329,21 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--name', required=True)
     ap.add_argument('--start', type=lambda x: int(x, 16), required=True); ap.add_argument('--end', type=lambda x: int(x, 16), required=True)
     ap.add_argument('--skip', type=Path, nargs='*', default=[]); ap.add_argument('--out', type=Path, required=True); ap.add_argument('--fixture', type=Path, required=True)
-    ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args()
+    ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args()
     _, code = analyze(a.game); code = bytes(code)
     skip = set()
     for f in a.skip: skip |= set(json.loads(f.read_text())['addresses'])
-    md, tr, good = build(code, a.start, a.end, skip)
+    inside = None
+    if a.gaps:
+        reg = json.loads(a.gaps.read_text())['regions']; iv = sorted((r['start'], r['end']) for r in reg if r['module'] == 'LE:1' and r['status'] == 'ported')
+        inside = lambda x: not any(lo <= x < hi for lo, hi in iv)
+    md, tr, good = build(code, a.start, a.end, skip, inside)
     for e in a.exclude:
         if e in good:
             g = good[e]
             for x in [k for k, v in good.items() if v is g]: del good[x]
     while True:
-        w, outside = emit(tr, good, a.name); oracle = Oracle(code, outside); keep = {}; valid = {}; outs = {}
+        w, outside = emit(tr, good, a.name); oracle = Oracle(code, outside, indirect_specs(md, good)); keep = {}; valid = {}; outs = {}
         for addr in good:
             ok = []; hs = hashlib.sha256(); res = []
             for k in range(INPUTS):

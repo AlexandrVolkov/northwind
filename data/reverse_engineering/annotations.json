@@ -13051,6 +13051,346 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-14c",
+      "module": "LE:1",
+      "start": 332,
+      "end": 351,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-1ae",
+      "module": "LE:1",
+      "start": 430,
+      "end": 459,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-1853",
+      "module": "LE:1",
+      "start": 6227,
+      "end": 6364,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-26f5",
+      "module": "LE:1",
+      "start": 9973,
+      "end": 9976,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-2df8",
+      "module": "LE:1",
+      "start": 11768,
+      "end": 12415,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-3396",
+      "module": "LE:1",
+      "start": 13206,
+      "end": 14284,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-37f5",
+      "module": "LE:1",
+      "start": 14325,
+      "end": 14606,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-3a75",
+      "module": "LE:1",
+      "start": 14965,
+      "end": 15019,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-3b23",
+      "module": "LE:1",
+      "start": 15139,
+      "end": 15417,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-3ccb",
+      "module": "LE:1",
+      "start": 15563,
+      "end": 15673,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-3e77",
+      "module": "LE:1",
+      "start": 15991,
+      "end": 16178,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-420d",
+      "module": "LE:1",
+      "start": 16909,
+      "end": 17083,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-59c8",
+      "module": "LE:1",
+      "start": 22984,
+      "end": 23006,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-6b14",
+      "module": "LE:1",
+      "start": 27412,
+      "end": 27555,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-73f5",
+      "module": "LE:1",
+      "start": 29685,
+      "end": 31168,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-a879",
+      "module": "LE:1",
+      "start": 43129,
+      "end": 44009,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-rest-c7ab",
+      "module": "LE:1",
+      "start": 51115,
+      "end": 51213,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-rest.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated, indirect calls and jumps and interrupts (INT) are recorded stubs (EAX/ECX/EDX from a mix, CF for INT); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
     }
   ]
 }
