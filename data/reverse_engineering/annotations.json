@@ -10885,6 +10885,25 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "EEFA, 1EAD8, D1BA and 23A6E are recorded stubs (the stubs set only ZF); the template lookup 6885 is the ported code; the real 1EAD8 returns EAX = 1A35h * BH, so ECX = 97Ah + 1A35h * BH (kept as in the original; the check keeps ECX inside the participant records); the objects of the list lie in the pool at 402400h with the step 60h and the template index 0"
+    },
+    {
+      "id": "le1-message-list-e81a",
+      "module": "LE:1",
+      "start": 59418,
+      "end": 59888,
+      "name": "List window of the messages (E81A)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "F781, EAD8, 1EAD8, 9E69, 7012, 704F and EE69 are recorded stubs (the stubs set only ZF; EAD8 is ported separately); DF7E is the ported code; the table 0EFBh has 32 explicit entries (the rest read as 0 and never match), the participants 0..3 and the queue of the widgets share the flat memory of the check"
     }
   ]
 }
