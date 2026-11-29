@@ -301,7 +301,10 @@ class Oracle:
         if STACK <= address < STACK + 0x10000: return
         self.log += struct.pack('<IBI', address, size, value & 0xffffffff)
 
+    EXCEPTIONS = {0, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14}   # CPU exceptions (divide error, invalid opcode, general protection, page fault ...) arrive at the same hook as the INT instruction
+
     def on_int(self, uc, number, data):
+        if number in self.EXCEPTIONS: self.exc = True; uc.emu_stop(); return
         n = self.ncall; self.ncall += 1; e, c, d = mix(0x1000 + number, n); self.log += struct.pack('<cB', b'I', number)
         uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
         f = uc.reg_read(UC_X86_REG_EFLAGS); uc.reg_write(UC_X86_REG_EFLAGS, (f & ~1) | (e & 1))
@@ -330,13 +333,13 @@ class Oracle:
         self.pages = []
 
     def run(self, address, regs, flags):
-        uc = self.uc; self.log = b''; self.ncall = 0; self.entry = OFF + address
+        uc = self.uc; self.log = b''; self.ncall = 0; self.entry = OFF + address; self.exc = False
         for r, v in zip((UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI), regs): uc.reg_write(r, v)
         uc.mem_write(STACK, bytes(0x10000)); esp = STACK + 0x8000; uc.mem_write(esp, struct.pack('<I', SENTINEL)); uc.reg_write(UC_X86_REG_ESP, esp)
         uc.reg_write(UC_X86_REG_EFLAGS, 2 | (flags & 1) | (((flags >> 1) & 1) << 6) | (((flags >> 2) & 1) << 7))
         try: uc.emu_start(OFF + address, SENTINEL, count=3000)
         except UcError: self.reset(); return None
-        if uc.reg_read(UC_X86_REG_EIP) != SENTINEL: self.reset(); return None
+        if self.exc or uc.reg_read(UC_X86_REG_EIP) != SENTINEL: self.reset(); return None
         f = uc.reg_read(UC_X86_REG_EFLAGS)
         out = struct.pack('<7I', *[uc.reg_read(r) for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)])
         self.reset()
