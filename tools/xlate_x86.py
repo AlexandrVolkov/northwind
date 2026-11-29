@@ -57,7 +57,6 @@ class Translator:
         if m.base: parts.append(f's.R[{REGS[self.md.reg_name(m.base)][0]}]'); assert REGS[self.md.reg_name(m.base)][1] == 32
         if m.index: parts.append(f's.R[{REGS[self.md.reg_name(m.index)][0]}] * {m.scale}u'); assert REGS[self.md.reg_name(m.index)][1] == 32
         if m.disp or not parts: parts.append(f'0x{m.disp & 0xffffffff:x}u')
-        if m.base and REGS[self.md.reg_name(m.base)][0] == 4: raise Unsupported('esp base')
         return 'unchecked(' + ' + '.join(parts) + ')'
 
     def rd(self, op, n):
@@ -70,7 +69,6 @@ class Translator:
     def wr(self, op, n, expr):
         if op.type == X86_OP_REG:
             r, bits, hi = self.reg(op)
-            if r == 4: raise Unsupported('esp')
             return f's.S8h({r}, {expr});' if hi else f's.S{bits}({r}, {expr});'
         if op.type == X86_OP_MEM:
             cast = {8: '(byte)', 16: '(ushort)', 32: ''}[n]; return f's.M.Write{n}({self.addr(op)}, {cast}({expr}));'
@@ -103,11 +101,13 @@ class Translator:
         elif m == 'xchg':
             n = ops[0].size * 8; L.append(f'{{ uint t = {self.rd(ops[0], n)}; {self.wr(ops[0], n, self.rd(ops[1], n))} {self.wr(ops[1], n, "t")} }}')
         elif m == 'push':
-            if ops[0].type == X86_OP_MEM: raise Unsupported('push mem')
             L.append(f's.Push({self.rd(ops[0], 32)});')
         elif m == 'pop':
-            if ops[0].type != X86_OP_REG: raise Unsupported('pop mem')
             L.append(self.wr(ops[0], 32, 's.Pop()'))
+        elif m == 'pushal': L.append('s.PushAll();')
+        elif m == 'popal': L.append('s.PopAll();')
+        elif m.startswith('set') and m[3:] in ('e', 'ne', 'b', 'ae', 'be', 'a', 's', 'ns', 'l', 'ge', 'le', 'g', 'o', 'no'):
+            cond = JCC['j' + m[3:]]; L.append(self.wr(ops[0], 8, f'({cond} ? 1u : 0u)'))
         elif m == 'mul': L.append(f'X86.Mul(s, {self.rd(ops[0], ops[0].size * 8)}, {ops[0].size * 8});')
         elif m == 'div': L.append(f'X86.Div(s, {self.rd(ops[0], ops[0].size * 8)}, {ops[0].size * 8});')
         elif m == 'idiv': L.append(f'X86.Idiv(s, {self.rd(ops[0], ops[0].size * 8)}, {ops[0].size * 8});')
@@ -134,58 +134,85 @@ class Translator:
         elif m.startswith('scas') and len(m) == 5: L.append(f'X86.Scas(s, {self.sz(m)}, 0);')
         elif m in JCC:
             t = ops[0].imm
-            if t not in names['local']: raise Unsupported('jcc outside')
-            L.append(f'if ({JCC[m]}) goto L{t:X};')
+            if t in names['local']: L.append(f'if ({JCC[m]}) goto L{t:X};')
+            else: L.append(f'if ({JCC[m]}) {{ ' + self.callto(t, names, tail=True) + ' return; }')
         elif m == 'jmp':
             if ops[0].type != X86_OP_IMM: raise Unsupported('indirect jmp')
             t = ops[0].imm
             if t in names['local']: L.append(f'goto L{t:X};')
-            else: L.append(self.callto(t, names) + ' return;')
+            else: L.append(self.callto(t, names, tail=True) + ' return;')
         elif m == 'call':
             if ops[0].type != X86_OP_IMM: raise Unsupported('indirect call')
             L.append(self.callto(ops[0].imm, names))
         elif m == 'ret':
             if ops: raise Unsupported('ret n')
-            L.append('return;')
+            L.append('s.R[4] += 4; return;')
         else: raise Unsupported(m)
         return L
 
     @staticmethod
     def sz(m): return {'b': 1, 'w': 2, 'd': 4}[m[-1]]
 
-    def callto(self, t, names):
-        if t in names['functions']: return f'F{t:X}(s);'
+    def callto(self, t, names, tail=False):
+        if t in names['functions']: return f'F{t:X}(s);' if tail else f's.R[4] -= 4; F{t:X}(s);'
         names['outside'].add(t); return f's.W.Call(0x{t:x}, s);'
+
+
+class Group:
+    def __init__(self, instrs, entries): self.instrs = instrs; self.entries = entries; self.start = instrs[0].address; self.end = instrs[-1].address + instrs[-1].size
 
 
 def build(code, start, end, skip):
     md, cs = chunks(code, start, end)
     cs = [c for c in cs if c[0].address not in skip]
-    starts = {c[0].address for c in cs}
-    tr = Translator(md, starts); good = {}; 
-    # first pass: which chunks translate (calls to untranslated chunks are stubs)
-    names = {'functions': set(), 'outside': set(), 'local': set()}
-    for c in cs:
-        local = {i.address for i in c}; names['local'] = local
+    owner = {}
+    for n, c in enumerate(cs):
+        for i in c: owner[i.address] = n
+    parent = list(range(len(cs)))
+    def find(x):
+        while parent[x] != x: parent[x] = parent[parent[x]]; x = parent[x]
+        return x
+    for n, c in enumerate(cs):
+        for i in c:
+            if (i.mnemonic in JCC or i.mnemonic == 'jmp') and i.operands and i.operands[0].type == X86_OP_IMM:
+                t = i.operands[0].imm
+                if t in owner and owner[t] != n and t != cs[owner[t]][0].address: parent[find(n)] = find(owner[t])
+    members = {}
+    for n in range(len(cs)): members.setdefault(find(n), []).append(n)
+    tr = Translator(md, set()); good = {}
+    for ns in members.values():
+        instrs = sorted([i for n in ns for i in cs[n]], key=lambda x: x.address); entries = sorted(cs[n][0].address for n in ns)
+        local = {i.address for i in instrs}
         try:
-            for i in c: tr.translate(i, {'functions': set(), 'outside': set(), 'local': local})
-            good[c[0].address] = c
-        except (Unsupported, KeyError, IndexError, AssertionError): pass
+            for i in instrs: tr.translate(i, {'functions': set(), 'outside': set(), 'local': local})
+        except (Unsupported, KeyError, IndexError, AssertionError): continue
+        g = Group(instrs, entries)
+        for e in entries: good[e] = g
     return md, tr, good
 
 
 def emit(tr, good, name):
-    names = {'functions': set(good), 'outside': set(), 'local': set()}; w = []
-    for a, c in good.items():
-        local = {i.address for i in c}; names['local'] = local; targets = set()
+    names = {'functions': set(good), 'outside': set(), 'local': set()}; w = []; done = set()
+    for e0, g in sorted(good.items()):
+        if id(g) in done: continue
+        done.add(id(g)); entries = sorted(e for e, x in good.items() if x is g)
+        local = {i.address for i in g.instrs}; names['local'] = local; targets = set(entries)
+        for i in g.instrs:
+            if (i.mnemonic in JCC or i.mnemonic == 'jmp') and i.operands[0].type == X86_OP_IMM and i.operands[0].imm in local: targets.add(i.operands[0].imm)
         body = []
-        for i in c:
-            for t in ([i.operands[0].imm] if i.mnemonic in JCC or i.mnemonic == 'jmp' else []):
-                if t in local: targets.add(t)
-        for i in c:
+        for i in g.instrs:
             if i.address in targets: body.append(f'    L{i.address:X}: ;')
             for l in tr.translate(i, names): body.append('        ' + l)
-        w.append(f'    public static void F{a:X}(X86State s)'); w.append('    {'); w += body; w.append('    }'); w.append('')
+        first = entries[0]
+        if len(entries) == 1 and g.instrs[0].address == first:
+            w.append(f'    public static void F{first:X}(X86State s)'); w.append('    {'); w += body; w.append('    }'); w.append('')
+        else:
+            w.append(f'    private static void G{g.start:X}(X86State s, uint entry)'); w.append('    {'); w.append('        switch (entry)'); w.append('        {')
+            for e in entries: w.append(f'            case 0x{e:x}: goto L{e:X};')
+            w.append('        }')
+            w += body; w.append('    }'); w.append('')
+            for e in entries: w.append(f'    public static void F{e:X}(X86State s) => G{g.start:X}(s, 0x{e:x});'); 
+            w.append('')
     return w, names['outside']
 
 
@@ -240,7 +267,7 @@ class Oracle:
     def run(self, address, regs, flags):
         uc = self.uc; self.log = b''; self.ncall = 0; self.entry = OFF + address
         for r, v in zip((UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI), regs): uc.reg_write(r, v)
-        esp = STACK + 0x8000; uc.mem_write(esp, struct.pack('<I', SENTINEL)); uc.reg_write(UC_X86_REG_ESP, esp)
+        uc.mem_write(STACK, bytes(0x10000)); esp = STACK + 0x8000; uc.mem_write(esp, struct.pack('<I', SENTINEL)); uc.reg_write(UC_X86_REG_ESP, esp)
         uc.reg_write(UC_X86_REG_EFLAGS, 2 | (flags & 1) | (((flags >> 1) & 1) << 6) | (((flags >> 2) & 1) << 7))
         try: uc.emu_start(OFF + address, SENTINEL, count=3000)
         except UcError: self.reset(); return None
@@ -255,11 +282,15 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--name', required=True)
     ap.add_argument('--start', type=lambda x: int(x, 16), required=True); ap.add_argument('--end', type=lambda x: int(x, 16), required=True)
     ap.add_argument('--skip', type=Path, nargs='*', default=[]); ap.add_argument('--out', type=Path, required=True); ap.add_argument('--fixture', type=Path, required=True)
-    ap.add_argument('--min-valid', type=int, default=4); a = ap.parse_args()
+    ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args()
     _, code = analyze(a.game); code = bytes(code)
     skip = set()
     for f in a.skip: skip |= set(json.loads(f.read_text())['addresses'])
     md, tr, good = build(code, a.start, a.end, skip)
+    for e in a.exclude:
+        if e in good:
+            g = good[e]
+            for x in [k for k, v in good.items() if v is g]: del good[x]
     while True:
         w, outside = emit(tr, good, a.name); oracle = Oracle(code, outside); keep = {}; valid = {}; outs = {}
         for addr in good:
@@ -273,8 +304,9 @@ def main():
     digest = hashlib.sha256()
     for addr in good:
         for r in outs[addr]: digest.update(r)
-    ends = {a_: c[-1].address + 1 for a_, c in good.items()}
-    fixture = {'format_version': 1, 'inputs': INPUTS, 'addresses': sorted(good), 'ends': [ends[x] for x in sorted(good)], 'valid': {f'{x:x}': sum(1 << k for k in valid[x][0]) for x in good},
+    groups = {}
+    for e, g in good.items(): groups[g.start] = [g.start, g.end]
+    fixture = {'format_version': 1, 'inputs': INPUTS, 'addresses': sorted(good), 'ranges': sorted(groups.values()), 'valid': {f'{x:x}': sum(1 << k for k in valid[x][0]) for x in good},
                'per_function': {f'{x:x}': valid[x][1] for x in good}, 'outside': sorted(outside), 'sha256': digest.hexdigest()}
     a.fixture.write_text(json.dumps(fixture, indent=1) + '\n')
     lines = [f'// Generated by tools/xlate_x86.py from the procedures of LE:1 {a.start:X}..{a.end:X} of NORWIND.EXE (one statement per instruction; verified against the x86 in Unicorn, {a.fixture.as_posix()}).',
@@ -283,7 +315,7 @@ def main():
     lines += [f'            case 0x{x:x}: F{x:X}(s); break;' for x in sorted(good)]
     lines += ['            default: throw new System.ArgumentException($"No procedure at {address:X}");', '        }', '    }', ''] + w + ['}']
     a.out.write_text('\n'.join(lines) + '\n')
-    print(len(good), 'procedures', sum(ends[x] - x for x in good), 'bytes;', len(outside), 'outside targets')
+    print(len(good), 'entries', len(groups), 'groups', sum(r[1] - r[0] for r in groups.values()), 'bytes;', len(outside), 'outside targets')
 
 
 if __name__ == '__main__':

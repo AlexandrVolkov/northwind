@@ -12,9 +12,11 @@ public sealed class X86Memory
     private readonly Dictionary<uint, byte> _written = [];
     /// <summary>The log of the check: every write (address, size, value) and every stubbed call, in order.</summary>
     public readonly List<byte> Log = [];
-    private void Note(uint a, int size, uint v) { Log.AddRange(BitConverter.GetBytes(a)); Log.Add((byte)size); Log.AddRange(BitConverter.GetBytes(v)); }
+    private void Note(uint a, int size, uint v) { if (Stack(a)) return; Log.AddRange(BitConverter.GetBytes(a)); Log.Add((byte)size); Log.AddRange(BitConverter.GetBytes(v)); }
+    public const uint StackLow = 0x20000000, StackHigh = 0x20010000;
+    private static bool Stack(uint a) => a >= StackLow && a < StackHigh;
     public static byte Base(uint a) { uint v = unchecked(a * 0x9E3779B1u); return (byte)(((v >> 16) & 0xff) ^ (v >> 24)); }
-    public byte Read8(uint a) => _written.TryGetValue(a, out var b) ? b : Base(a);
+    public byte Read8(uint a) => _written.TryGetValue(a, out var b) ? b : Stack(a) ? (byte)0 : Base(a);
     public ushort Read16(uint a) => (ushort)(Read8(a) | Read8(a + 1) << 8);
     public uint Read32(uint a) => (uint)(Read8(a) | Read8(a + 1) << 8 | Read8(a + 2) << 16 | Read8(a + 3) << 24);
     public void Write8(uint a, byte v) { _written[a] = v; Note(a, 1, v); }
@@ -28,7 +30,6 @@ public sealed class X86State
     public readonly uint[] R = new uint[8];
     public bool Cf, Zf, Sf, Of;
     public X86Memory M = new(); public IX86World W = null!;
-    public readonly List<uint> Stack = [];
     public uint G32(int r) => R[r];
     public uint G16(int r) => R[r] & 0xffff;
     public uint G8(int r) => R[r] & 0xff;
@@ -37,8 +38,10 @@ public sealed class X86State
     public void S16(int r, uint v) => R[r] = (R[r] & 0xffff0000u) | (v & 0xffff);
     public void S8(int r, uint v) => R[r] = (R[r] & 0xffffff00u) | (v & 0xff);
     public void S8h(int r, uint v) => R[r] = (R[r] & 0xffff00ffu) | ((v & 0xff) << 8);
-    public void Push(uint v) => Stack.Add(v);
-    public uint Pop() { var v = Stack[^1]; Stack.RemoveAt(Stack.Count - 1); return v; }
+    public void Push(uint v) { R[4] -= 4; M.Write32(R[4], v); }
+    public uint Pop() { uint v = M.Read32(R[4]); R[4] += 4; return v; }
+    public void PushAll() { uint esp = R[4]; Push(R[0]); Push(R[1]); Push(R[2]); Push(R[3]); Push(esp); Push(R[5]); Push(R[6]); Push(R[7]); }
+    public void PopAll() { R[7] = Pop(); R[6] = Pop(); R[5] = Pop(); R[4] += 4; R[3] = Pop(); R[2] = Pop(); R[1] = Pop(); R[0] = Pop(); }
 }
 
 /// <summary>The x86 operations of the translated procedures with the flags CF, ZF, SF, OF.</summary>
