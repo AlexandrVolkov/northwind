@@ -9,6 +9,12 @@ public partial class TestRunner
     private sealed class BlockWorld : IX86World
     {
         private int _n;
+        public void Int(byte number, X86State s)
+        {
+            uint x = unchecked((0x1000u + number) * 0x9E3779B1u + (uint)_n * 0x85EBCA6Bu + 7u); if (x == 0) x = 1; _n++;
+            var v = new uint[3]; for (int i = 0; i < 3; i++) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; v[i] = x; }
+            s.M.Log.Add((byte)'I'); s.M.Log.Add(number); s.R[0] = v[0]; s.R[1] = v[1]; s.R[2] = v[2]; s.Cf = (v[0] & 1) != 0;
+        }
         public void Call(uint target, X86State s)
         {
             uint x = unchecked(target * 0x9E3779B1u + (uint)_n * 0x85EBCA6Bu + 7u); if (x == 0) x = 1; _n++;
