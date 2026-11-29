@@ -9,12 +9,39 @@ public sealed class ActionNotDriven(string what) : Exception(what);
 /// given by the skirmish throws <see cref="ActionNotDriven"/> with its name, so a run lists exactly what is missing for driving the original brain of the units (tests: mode action-inventory).</summary>
 public sealed partial class Skirmish
 {
+    private delegate void ActionWith(IUnitActionWorld w, ActionRegs g, byte[] r);
+    private delegate void ActionWithout(IUnitActionWorld w, ActionRegs g);
+    private static Dictionary<uint, Delegate> BuildActionDelegates()
+    {
+        var table = new Dictionary<uint, Delegate>();
+        foreach (var (address, method) in ActionFunctions)
+        {
+            var p = method.GetParameters();   // only the functions of the form (world, registers[, record]) can be called by address
+            if (p.Length >= 2 && p[0].ParameterType == typeof(IUnitActionWorld) && p[1].ParameterType == typeof(ActionRegs) && method.ReturnType == typeof(void))
+            {
+                if (p.Length == 3 && p[2].ParameterType == typeof(byte[])) table[address] = Delegate.CreateDelegate(typeof(ActionWith), method);
+                else if (p.Length == 2) table[address] = Delegate.CreateDelegate(typeof(ActionWithout), method);
+            }
+        }
+        return table;
+    }
     private static readonly Dictionary<uint, MethodInfo> ActionFunctions = typeof(OriginalUnitActions).GetMethods(BindingFlags.Public | BindingFlags.Static)
         .Where(m => m.Name.Length > 1 && m.Name[0] == 'F' && uint.TryParse(m.Name.AsSpan(1), System.Globalization.NumberStyles.HexNumber, null, out _))
         .GroupBy(m => uint.Parse(m.Name.AsSpan(1), System.Globalization.NumberStyles.HexNumber)).ToDictionary(g => g.Key, g => g.First());
+    private static readonly Dictionary<uint, Delegate> ActionDelegates = BuildActionDelegates();
 
     /// <summary>The handlers of the table of the standard unit script (ARMY__01/02.WRK offset 4Ch): by +14 and 7 the idle action 82C3, the walk 8273, 839F, 843E and the empty handler (xor al, al; ret).</summary>
     public static readonly uint[] StandardUnitHandlers = [0x82c3, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
+    /// <summary>The same for the scripts of the horsemen (ARMY__01 4F0, ARMY__02 11B4): the state 3 has no handler.</summary>
+    public static readonly uint[] CavalryUnitHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
+    /// <summary>The handler table of the script of the unit (read from ARMY__01/02.WRK after the call of FS:E1: tools in docs/unit-motion.md), null when the unit has another script (the hero, the animals, the mages): it keeps the adapters.</summary>
+    private uint[]? BrainHandlers(SkirmishActor actor)
+    {
+        string file = ArmyFileName(actor.Record[0]); if (file is not ("ARMY__01.DAT" or "ARMY__02.DAT")) return null;
+        uint offset = BitConverter.ToUInt32(actor.Parameters, 0x3b);
+        if (offset is 0 or 0x7f) return StandardUnitHandlers;
+        return (file == "ARMY__01.DAT" && offset == 0x4f0) || (file == "ARMY__02.DAT" && offset == 0x11b4) ? CavalryUnitHandlers : null;
+    }
 
     /// <summary>Experimental (off by default): the original brain of the units: the unit step 8227 runs on the LIVE record of the unit, its target (+1C) and requests (+2D, +22/+23) are taken over by the skirmish, and the motion machine 9210 does the turn, the walk and
     /// the swing. Replaces the adapters of <c>UpdateUnit</c> (the search every eighth update, the delay of the engagement, <c>AttackStep</c>, <c>PlanAttack</c>) for the units that engage.</summary>
@@ -32,9 +59,10 @@ public sealed partial class Skirmish
         if (actor.Record[0x2c] == 0) ReleaseStep(actor.Id);
         if (impact is { } hit && target != null) ResolveImpact(actor, target, hit);
         if (!actor.Alive) return;
+        if (actor.Goal is { } reached && reached == actor.Cell && !actor.Stepping) actor.Goal = null;   // arrived: the order is done (the adapters of UpdateUnit did the same)
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
         var world = new SkirmishActionWorld(this, actor, actor.Record);
-        try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, StandardUnitHandlers); }
+        try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, BrainHandlers(actor) ?? StandardUnitHandlers); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
         uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c);
         if (targetId != actor.Target) { actor.Target = targetId; if (targetId != 0 && actor.Goal != null) { actor.ResumeGoal = actor.Goal; actor.Goal = null; } }
@@ -101,11 +129,9 @@ public sealed partial class Skirmish
                     g.Zf = OriginalMotionPreparation.TurnToward(record, heading, actor.Parameters); return;
                 }   // the template of the object EDI: its pointer carries the object (ObjectAt)
             }
-            if (!ActionFunctions.TryGetValue(address, out var method)) throw new ActionNotDriven($"call {address:X} (not ported or not mapped)");
-            var parameters = method.GetParameters();
-            try { method.Invoke(null, parameters.Length == 3 ? [this, g, record] : [this, g]); }
-            catch (TargetInvocationException e) when (e.InnerException is ActionNotDriven inner) { throw new ActionNotDriven($"{inner.Message} (in {address:X})"); }
-            catch (TargetInvocationException e) when (e.InnerException != null) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw(); }
+            if (!ActionDelegates.TryGetValue(address, out var function)) throw new ActionNotDriven($"call {address:X} (not ported or not mapped)");
+            try { if (function is ActionWith with) with(this, g, record); else ((ActionWithout)function)(this, g); }
+            catch (ActionNotDriven inner) { throw new ActionNotDriven($"{inner.Message} (in {address:X})"); }
         }
         /// <summary>D182: the script of the template of the object ESI is called with AH as the request (tail jump). The scripts of the standard units (ARMY__01 0, 7F, 4F0; ARMY__02 11B4) answer only AH 0, 1 and 2 (<see cref="OriginalUnitScript"/>) and return at once for the others;
         /// the other scripts (buildings, workers) are not driven yet and are named.</summary>
@@ -125,7 +151,7 @@ public sealed partial class Skirmish
             }
             throw new ActionNotDriven($"script {file}:{offset:X} AH={g.Ah}");
         }
-        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__02.DAT", 0x354)] = 11 };
+        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__02.DAT", 0x354)] = 11, [("ARMY__02.DAT", 0xf86)] = 20 };
         /// <summary>The services a building script uses for the visitor test (AH = 5): the flags of the template of the visitor; the others are named when asked.</summary>
         private sealed class BuildingScriptWorld(SkirmishActor visitor) : IBuildingScriptWorld
         {
@@ -222,7 +248,8 @@ public sealed partial class Skirmish
         public byte G1C9F { get; set; } public byte G522 => _g522;
         public uint G50E { get; set; }
         public byte[] PartOf(byte owner) => No<byte[]>("PartOf");
-        public byte[] Ds { get; } = MakeData();
+        public byte[] Ds => SharedData;   // one data segment for all worlds (single thread; the scratch cells 273F, 2740 and 19C3 are rewritten before each use)
+        private static readonly byte[] SharedData = MakeData();
         private static byte[] MakeData() { var d = new byte[0x10000]; for (int i = 0; i < 8; i++) { d[0x19c7 + 2 * i] = (byte)(sbyte)Deltas[i].X; d[0x19c8 + 2 * i] = (byte)(sbyte)Deltas[i].Y; } return d; }
         public uint PlanePointer(uint k) => PlaneBase + k * (uint)(battle.Occupancy.Width * battle.Occupancy.Height) * 4; public uint PlaneRead(uint address) => battle.Occupancy.Cells[(int)((address - PlaneBase) / 4)];
         public void PlaneWrite(uint address, uint value) => battle.Occupancy.SetCell((int)((address - PlaneBase) / 4), value);

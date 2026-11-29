@@ -24,4 +24,21 @@ public partial class TestRunner
         GD.Print($"Unit step 8227 over {total} units: {ran} ran through");
         foreach (var (what, count) in tally.OrderByDescending(p => p.Value)) GD.Print($"  {count,4}  {what}");
     }
+
+    /// <summary>Diagnostic (mode brain-perf): the time of one minute of the skirmish with the original brain, by stage.</summary>
+    private void BrainPerf()
+    {
+        using var battle = CreateSkirmish(); battle.OriginalBrain = System.Environment.GetEnvironmentVariable("ORIGINAL_BRAIN") == "1"; battle.ProfileOn = true;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 600; i++) battle.Advance(.1);
+        GD.Print($"600 ticks: {watch.ElapsedMilliseconds} ms, brain {battle.OriginalBrain}");
+        foreach (var (name, (ms, calls)) in battle.Profile.OrderByDescending(p => p.Value.Ms).Take(8)) GD.Print($"  {name}: {ms:F0} ms in {calls} calls");
+    }
+
+    /// <summary>Diagnostic (mode script-kinds): the scripts (army file, offset) of the units of a skirmish and how many of each.</summary>
+    private void ScriptKinds()
+    {
+        using var battle = CreateSkirmish();
+        foreach (var g in battle.Actors.Where(a => !a.Structure).GroupBy(a => $"{a.Source.TemplateFile}:{BitConverter.ToUInt32(a.Parameters, 0x3b):X} {a.Source.TemplateName}")) GD.Print($"  {g.Key}: {g.Count()}");
+    }
 }
