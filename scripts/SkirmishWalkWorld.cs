@@ -17,11 +17,14 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     public Func<Vector2I, byte>? Admission;
     /// <summary>The contact answer (code 3): the owner strikes down the record in front.</summary>
     public Action<Vector2I>? Contact;
+    /// <summary>The blocked step (FFh): 0 = no allowance left (wait), 1 = a new route is stored (the step is read again), 2 = no route (the walk ends blocked).</summary>
+    public Func<byte>? Rebuild;
     public byte MapWidth => grid.Width;
 
     private static uint U32(byte[] b, int o) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(o));
     private static void Put(byte[] b, int o, uint v) => System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(o), v);
 
+    private (byte Heading, byte Code) NextStepAfterRebuild() => NextStep();
     public (byte Heading, byte Code) NextStep()
     {
         if (RouteCount() == 0) return (0, 0);
@@ -32,6 +35,14 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
             byte code = Admission(next);
             if (code == 3) Contact?.Invoke(next);
             if (code == 2 || code == 3) return (OriginalMotionPreparation.DirectionToward((uint)cx, (uint)cy, (uint)next.X, (uint)next.Y), 2);
+            if (code == 0xff && Rebuild != null)
+            {
+                switch (Rebuild())
+                {
+                    case 0: return ((byte)(Record[0x25] & 7), 2);   // 7FF5: Blocked
+                    case 1: return RouteCount() == 0 ? ((byte)0, (byte)1) : NextStepAfterRebuild();
+                }
+            }
             if (code != 0) return (0, 1);
         }
         else if (CanEnter != null && !CanEnter(next)) return (0, 1);
