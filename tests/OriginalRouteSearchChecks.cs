@@ -114,7 +114,16 @@ public partial class TestRunner
             "A newly blocked native route is released and searched again before entry while preserving its destination");
         for (int i = 0; i < 1200 && (hero.Cell != goal || hero.Stepping); i++) battle.Advance(.1);
         Check(hero.Cell == goal && !hero.Stepping, $"Movement rebuilds an obstructed route and reaches the far side: {hero.Cell}");
-        Check(battle.Occupancy.Cells.ToArray().Count(v => v == hero.Id) == 1, "Obstacle replanning preserves a single live occupancy footprint");        Check(battle.ShadowStepCount >= 10 && battle.ShadowStepDifferences == 0,
+        Check(battle.Occupancy.Cells.ToArray().Count(v => v == hero.Id) == 1, "Obstacle replanning preserves a single live occupancy footprint");        // A route that ends short of the goal of the order is rebuilt by the step itself (7FA7: the end of the route, the cell is not the goal, 73F5), not left to the planner of the skirmish.
+        {
+            int before = Skirmish.RouteEndRebuilds; var start = hero.Cell; var farGoal = new Godot.Vector2I(start.X, start.Y + 8);
+            for (int y = 1; y <= 8; y++) battle.Map.Cells[(start.Y + y) * width + start.X] = ground;
+            hero.Goal = farGoal; hero.ReplanTimer = 1000;
+            Check(hero.Route.Set([start, new(start.X, start.Y + 1), new(start.X, start.Y + 2), new(start.X, start.Y + 3)]), "The short route is stored");
+            for (int i = 0; i < 400 && (hero.Cell != farGoal || hero.Stepping); i++) battle.Advance(.1);
+            Check(hero.Cell == farGoal && Skirmish.RouteEndRebuilds > before, $"A route that ends short of the goal is rebuilt at its end and the unit arrives: {hero.Cell}, rebuilds {Skirmish.RouteEndRebuilds - before}");
+        }
+        Check(battle.ShadowStepCount >= 10 && battle.ShadowStepDifferences == 0,
             $"The ported route step 7FA7 gives the answer of the adapter on every step of the hero ({battle.ShadowStepCount} steps, {battle.ShadowStepSkipped} not shadowed, {battle.ShadowStepDifferences} differences: {battle.ShadowStepFirstDifference})");
     }
 
