@@ -20,8 +20,9 @@ from unicorn.x86_const import *
 from analyze_executable import analyze
 
 OFF = 0x40000000
-INPUTS = 12
+INPUTS = 24
 SENTINEL = 0x7ffffff0
+EXTREME = [0, 1, 0x7f, 0x80, 0xff, 0x7fff, 0x8000, 0xffff, 0x7fffffff, 0x80000000, 0xffffffff, 0xfffffffe]
 STACK = 0x20000000
 REGS = {'eax': (0, 32, 0), 'ecx': (1, 32, 0), 'edx': (2, 32, 0), 'ebx': (3, 32, 0), 'esp': (4, 32, 0), 'ebp': (5, 32, 0), 'esi': (6, 32, 0), 'edi': (7, 32, 0),
         'ax': (0, 16, 0), 'cx': (1, 16, 0), 'dx': (2, 16, 0), 'bx': (3, 16, 0), 'bp': (5, 16, 0), 'si': (6, 16, 0), 'di': (7, 16, 0),
@@ -200,7 +201,7 @@ def inputs(address, k):
     regs = []
     for j in range(7):
         c = v[j] & 7; r = v[7 + j]
-        regs.append([r & 0xf, r & 0xff, r & 0x7f, (r & 0x3ffff) | 0x1000, r & 0xfff, r & 0x3fffffff, r][c % 7] & 0xffffffff)
+        regs.append([r & 0xf, r & 0xff, r & 0x7f, (r & 0x3ffff) | 0x1000, r & 0xfff, r & 0x3fffffff, r, EXTREME[r % 12]][c] & 0xffffffff)
     return regs, v[13] & 7   # EAX ECX EDX EBX EBP ESI EDI, flags CF ZF SF
 
 
@@ -247,7 +248,7 @@ class Oracle:
         f = uc.reg_read(UC_X86_REG_EFLAGS)
         out = struct.pack('<7I', *[uc.reg_read(r) for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)])
         self.reset()
-        return out + bytes([(f & 1) | (((f >> 6) & 1) << 1) | (((f >> 7) & 1) << 2)]) + struct.pack('<I', len(self.log)) + self.log
+        return out + bytes([(f & 1) | (((f >> 6) & 1) << 1) | (((f >> 7) & 1) << 2) | (((f >> 11) & 1) << 3)]) + struct.pack('<I', len(self.log)) + self.log
 
 
 def main():

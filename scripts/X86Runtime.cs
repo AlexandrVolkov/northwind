@@ -66,10 +66,11 @@ public static class X86
         count &= 0x1f; uint m = Mask(bits); a &= m; if (count == 0) return a;
         ulong full = (ulong)a << (int)count; uint r = (uint)full & m; s.Cf = count <= (uint)bits && ((full >> bits) & 1) != 0; s.Of = (((r & Sign(bits)) != 0) != s.Cf); return Fin(s, r, bits);
     }
+    // OF of a shift by more than one bit is undefined: the oracle (QEMU) takes the top bit of the value shifted by count - 1.
     public static uint Shr(X86State s, uint a, uint count, int bits)
     {
         count &= 0x1f; uint m = Mask(bits); a &= m; if (count == 0) return a;
-        s.Cf = count <= (uint)bits && ((a >> (int)(count - 1)) & 1) != 0; uint r = count >= 32 ? 0 : a >> (int)count; s.Of = (a & Sign(bits)) != 0; return Fin(s, r, bits);
+        s.Cf = count <= (uint)bits && ((a >> (int)(count - 1)) & 1) != 0; uint r = count >= 32 ? 0 : a >> (int)count; s.Of = count == 1 ? (a & Sign(bits)) != 0 : (((a >> (int)(count - 1)) & Sign(bits)) != 0); return Fin(s, r, bits);
     }
     public static uint Sar(X86State s, uint a, uint count, int bits)
     {
