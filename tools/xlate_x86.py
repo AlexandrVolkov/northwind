@@ -282,11 +282,15 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--name', required=True)
     ap.add_argument('--start', type=lambda x: int(x, 16), required=True); ap.add_argument('--end', type=lambda x: int(x, 16), required=True)
     ap.add_argument('--skip', type=Path, nargs='*', default=[]); ap.add_argument('--out', type=Path, required=True); ap.add_argument('--fixture', type=Path, required=True)
-    ap.add_argument('--min-valid', type=int, default=4); a = ap.parse_args()
+    ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args()
     _, code = analyze(a.game); code = bytes(code)
     skip = set()
     for f in a.skip: skip |= set(json.loads(f.read_text())['addresses'])
     md, tr, good = build(code, a.start, a.end, skip)
+    for e in a.exclude:
+        if e in good:
+            g = good[e]
+            for x in [k for k, v in good.items() if v is g]: del good[x]
     while True:
         w, outside = emit(tr, good, a.name); oracle = Oracle(code, outside); keep = {}; valid = {}; outs = {}
         for addr in good:
