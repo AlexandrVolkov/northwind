@@ -85,7 +85,7 @@ public sealed partial class Skirmish
                 case 0xbb26: BlowTarget(g); break;
                 case 0x73f5 when Live:   // the search for a route from the current cell to the goal of the order
                     _path = null; _g2730 = 0xffffffff;
-                    if (actor.Goal is { } goal && goal != actor.Cell && battle.CanStand(actor, goal))
+                    if (actor.Goal is { } goal && goal != actor.Cell)
                     {
                         var path = battle.SearchPath(actor, goal);
                         if (path.Count > 1) { _path = path; _g2730 = 0; }

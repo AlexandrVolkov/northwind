@@ -255,6 +255,7 @@ public sealed partial class Skirmish : IDisposable
         var box = Bounds(target);
         return position.DistanceTo(new Vector2(Mathf.Clamp(position.X, box.Position.X, box.End.X), Mathf.Clamp(position.Y, box.Position.Y, box.End.Y)));
     }
+    internal byte TerrainByte(Vector2I cell) => _properties[(int)(Map.Cells[cell.Y * Map.Width + cell.X] & 0xffff) * 8];
     internal byte[] ResolveMovementRecord(uint reference) => ResolveMovementObject(reference).Record;
     internal string ArmyFileName(byte army) => _armyFiles.Count > army ? _armyFiles[army] : $"army {army}";
     private readonly Dictionary<(byte, int), byte[]> _armyTemplates = [];
@@ -560,6 +561,7 @@ public sealed partial class Skirmish : IDisposable
             actor.Record[0x20] = actor.VisibleTo;
             long t0 = P0(); bool vitals = TickVitals(actor); P1("u.vitals", t0); if (vitals) return;
             if (actor.Worker) { t0 = P0(); TickWorker(actor, dt); P1("u.worker", t0); return; }
+            if (OriginalBrain && Engages(actor) && !actor.Scenery) { OriginalBrainUpdate(actor); return; }
             var target = Find(actor.Target);
             if (actor.Target != 0 && target == null) { actor.Target = 0; actor.Route.Clear(); actor.Goal = actor.ResumeGoal; actor.ResumeGoal = null; actor.ReplanTimer = 0; }
             // An assault on a building engages its nearby defenders first, then resumes the objective.
@@ -713,7 +715,7 @@ public sealed partial class Skirmish : IDisposable
         }
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = () => actor.Route.Count; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
-        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
+        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator; world.RouteWanted = () => OriginalBrain && actor.Goal != null && actor.Goal != actor.Cell; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
     }
     private void MoveTick(SkirmishActor actor)
     {

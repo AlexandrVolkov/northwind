@@ -1,3 +1,4 @@
+using Godot;
 using System.Reflection;
 namespace Northwind;
 
@@ -14,6 +15,35 @@ public sealed partial class Skirmish
 
     /// <summary>The handlers of the table of the standard unit script (ARMY__01/02.WRK offset 4Ch): by +14 and 7 the idle action 82C3, the walk 8273, 839F, 843E and the empty handler (xor al, al; ret).</summary>
     public static readonly uint[] StandardUnitHandlers = [0x82c3, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
+
+    /// <summary>Experimental (off by default): the original brain of the units: the unit step 8227 runs on the LIVE record of the unit, its target (+1C) and requests (+2D, +22/+23) are taken over by the skirmish, and the motion machine 9210 does the turn, the walk and
+    /// the swing. Replaces the adapters of <c>UpdateUnit</c> (the search every eighth update, the delay of the engagement, <c>AttackStep</c>, <c>PlanAttack</c>) for the units that engage.</summary>
+    public bool OriginalBrain { get; set; }
+    public static long OriginalBrainSteps;
+
+    private void OriginalBrainUpdate(SkirmishActor actor)
+    {
+        OriginalBrainSteps++;
+        // The motion machine 9210 acts on the state and the request of the previous update, then the script decides (the request 20h of the walk is seen one update, the walk starts on the next).
+        var target = Find(actor.Target);
+        EnsureMotion(); BindWalk(actor);
+        var impact = SwingStep(actor, target); MotionSteps++;
+        actor.Stepping = (actor.Record[0x2d] & 15) == 2;
+        if (actor.Record[0x2c] == 0) ReleaseStep(actor.Id);
+        if (impact is { } hit && target != null) ResolveImpact(actor, target, hit);
+        if (!actor.Alive) return;
+        var world = new SkirmishActionWorld(this, actor, actor.Record);
+        try { OriginalUnitActions.F8227(world, new ActionRegs(), actor.Record, 0x6007e8, StandardUnitHandlers); }
+        catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
+        uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c);
+        if (targetId != actor.Target) { actor.Target = targetId; if (targetId != 0 && actor.Goal != null) { actor.ResumeGoal = actor.Goal; actor.Goal = null; } }
+        // A walk request (+2D high nibble 2, the point +22/+23): the goal of the order; 7FA7 searches the route to it itself.
+        if ((actor.Record[0x2d] >> 4) == 2 || (actor.Record[0x2d] & 15) == 2)
+        {
+            var goal = new Vector2I(actor.Record[0x22], actor.Record[0x23]);
+            if (actor.Goal != goal) { actor.Goal = goal; actor.Route.Clear(); }
+        }
+    }
 
     /// <summary>Runs the unit step 8227 for the actor on a copy of its record; returns what was missing (null = the step ran through).</summary>
     public string? TryUnitStep(SkirmishActor actor, out byte[] record)
@@ -33,10 +63,17 @@ public sealed partial class Skirmish
             switch (address)
             {
                 case 0x8c98: record[0x2d] &= 0x0f; g.Zf = record[0x2d] == 0; return;   // clear a pending request
+                case 0x8c7c: record[0x22] = 0xff; record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x30); g.Zf = false; return;   // request 3: the swing
                 case 0x9e41: g.Eax = battle._terrainCatalog.NextRandomByte(); return;   // random stream [19EB]
                 case 0x9e55: g.Eax = battle._terrainCatalog.NextSecondaryByte(); return;   // random stream [19EC]
                 case 0x68bd: g.Edx = TemplateBase + g.Edi; return;
-                case 0xd182: ScriptCall(g); return;   // the template of the object EDI: its pointer carries the object (ObjectAt)
+                case 0xd182: ScriptCall(g); return;
+                case 0x8b5e: Reach(g); return;
+                case 0x960b:   // the heading toward the point (EAX, EBX; 32 pixels per cell) and the turn step 9653 (ZF = faces it)
+                {
+                    byte heading = OriginalMotionPreparation.DirectionToward(BitConverter.ToUInt32(record, 4), BitConverter.ToUInt32(record, 8), g.Eax, g.Ebx);
+                    g.Zf = OriginalMotionPreparation.TurnToward(record, heading, actor.Parameters); return;
+                }   // the template of the object EDI: its pointer carries the object (ObjectAt)
             }
             if (!ActionFunctions.TryGetValue(address, out var method)) throw new ActionNotDriven($"call {address:X} (not ported or not mapped)");
             var parameters = method.GetParameters();
@@ -82,6 +119,16 @@ public sealed partial class Skirmish
             public uint RecordAddress => No<uint>("record address");
             public void BeforeHandler(int state, uint ebx, uint handler, uint ecx) => No<int>("handler");
             public bool AfterHandler(bool handlerZf) => No<bool>("handler");
+        }
+        /// <summary>8B5E (<see cref="OriginalCombatRules.Reach"/>): BL = 0 in reach, 1 too far, 2 too close, 3 cannot attack this target; ZF when in reach; the target is +1C of the unit.</summary>
+        private void Reach(ActionRegs g)
+        {
+            uint reference = BitConverter.ToUInt32(record, 0x1c);
+            if (reference == 0) { g.Ebx = (g.Ebx & 0xffffff00) | 3; g.Al = 0xff; g.Zf = false; return; }
+            var target = battle.ResolveMovementObject(reference); var cell = new Vector2I((int)(BitConverter.ToUInt32(target.Record, 4) >> 5), (int)(BitConverter.ToUInt32(target.Record, 8) >> 5));
+            byte terrain = (byte)(battle.TerrainByte(cell) & 7);
+            byte code = OriginalCombatRules.Reach(record, actor.Parameters, target.Record, target.Template, terrain);
+            g.Ebx = (g.Ebx & 0xffffff00) | code; g.Zf = code == 0; if (code != 0) g.Al = 0xff;
         }
         private readonly OriginalUnitOrders.Globals _orderGlobals = new();
         /// <summary>The order helpers 8CA1..8D89 of <see cref="OriginalUnitOrders"/> (their own register and world types): the registers go over, the globals G512..G522 of this world are kept in sync.</summary>
