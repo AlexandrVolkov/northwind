@@ -4027,6 +4027,841 @@ public static class OriginalUnitActions
         } while (!g.Zf);
     }
 
+    /// <summary>EAD8: the title of the message window (AL = the participant, BL = the key, ECX/EDX = the corner, EBP = the handler): DS:1F0A, 1F35 (the record of the participant), 1F39, 1F3D, 1F41 keep the arguments; DF7E queues 3C1Fh (+15 = the byte +0B8 of the participant + 0C3h, +1 = key, +4/+8 = the corner + 23h), 3C01h (+15 = the relation +0B9 + [1972] + 166h with the carry of the compare, +0C = EBP, +4 + 10h) and 3C3Dh (+12 = the name +0A4 of the participant, centred by 7012: +4 = corner + 30h - width / 2, +8 = corner + 74h); +1 = key and +1A = AL in each.</summary>
+    public static void FEAD8(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; var l = w.L3; d[0x1f0a] = g.Al; byte owner = g.Al; g.Ah = 0xf5; Mul8(g, g.Al, g.Ah); g.Eax += 0x97a; Put(d, 0x1f35, g.Eax); Put(d, 0x1f39, g.Ecx); Put(d, 0x1f3d, g.Edx); d[0x1f41] = g.Bl;
+        var part = w.PartOf(owner);
+        g.Esi = 0x3c1f; g.Al = 1; FDF7E(w, g); g.Eax = part[0xb8]; ushort ax = (ushort)(g.Eax + 0xc3); g.Eax = (g.Eax & 0xffff0000) | ax; l[g.Edi + 0x15] = (byte)ax; l[g.Edi + 0x16] = (byte)(ax >> 8);
+        g.Al = d[0x1f41]; l[g.Edi + 1] = g.Al; g.Eax = U32(d, 0x1f39); Put(l, (int)g.Edi + 4, g.Eax); g.Eax = U32(d, 0x1f3d); g.Eax += 0x23; Put(l, (int)g.Edi + 8, g.Eax);
+        g.Esi = 0x3c01; g.Al = 1; FDF7E(w, g); g.Eax = d[0x1972]; g.Ecx = U32(d, 0x1f35); g.Al = part[0xb9 + d[0x1972]]; g.Cmp(g.Al, 1, 8);
+        { uint r = (g.Eax & 0xffff) + 0x166 + (g.Cf ? 1u : 0u); g.Eax = (g.Eax & 0xffff0000) | (r & 0xffff); l[g.Edi + 0x15] = (byte)r; l[g.Edi + 0x16] = (byte)(r >> 8); }
+        Put(l, (int)g.Edi + 0xc, g.Ebp); g.Al = d[0x1f41]; l[g.Edi + 1] = g.Al; g.Eax = U32(d, 0x1f39); g.Eax += 0x10; Put(l, (int)g.Edi + 4, g.Eax); g.Eax = U32(d, 0x1f3d); Put(l, (int)g.Edi + 8, g.Eax); g.Al = d[0x1f0a]; l[g.Edi + 0x1a] = g.Al;
+        g.Esi = 0x3c3d; g.Al = 1; FDF7E(w, g); g.Eax = U32(d, 0x1f35); g.Esi = g.Eax + 0xa4; Put(l, (int)g.Edi + 0x12, g.Esi);
+        uint e = g.Edi; w.Call(0x7012, g); g.Edi = e; g.Ebx >>= 1; g.Eax = U32(d, 0x1f39); g.Eax += 0x30; g.Eax -= g.Ebx; Put(l, (int)g.Edi + 4, g.Eax); g.Eax = U32(d, 0x1f3d); g.Add(g.Eax, 0x74); g.Eax += 0x74; Put(l, (int)g.Edi + 8, g.Eax);
+        Put(l, (int)g.Edi + 0xc, g.Ebp); g.Al = d[0x1f41]; l[g.Edi + 1] = g.Al; g.Al = d[0x1f0a]; l[g.Edi + 0x1a] = g.Al;
+    }
+
+    /// <summary>EC61 / EC82 / EC38 / ECA3: the closing handlers of the message menus: E5AB (EAX = E04h) must agree, then E5E6, DEE4 with the menu 3B5Dh (3B94h for EC82, 3B5Dh after the key +1A to [DD4] for EC38), ESI = 7D4h; ECA3 closes on the mouse click [1C35] = 1 or the bit 10h of +3 of the record.</summary>
+    public static void FEC61(IUnitActionWorld w, ActionRegs g) { g.Eax = 0xe04; w.Call(0xe5ab, g); if (!g.Zf) return; w.Call(0xe5e6, g); g.Esi = 0x3b5d; w.Call(0xdee4, g); g.Esi = 0x7d4; }
+    public static void FEC82(IUnitActionWorld w, ActionRegs g) { g.Eax = 0xe04; w.Call(0xe5ab, g); if (!g.Zf) return; w.Call(0xe5e6, g); g.Esi = 0x3b94; w.Call(0xdee4, g); g.Esi = 0x7d4; }
+    public static void FEC38(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Eax = 0xe04; w.Call(0xe5ab, g); if (!g.Zf) return; g.Al = r[0x1a]; w.L3[0xdd4] = g.Al; w.Call(0xe5e6, g); g.Esi = 0x3b5d; w.Call(0xdee4, g); g.Esi = 0x7d4;
+    }
+    public static void FECA3(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Cmp(U16(w.Ds, 0x1c35), 1, 16);
+        if (!g.Zf) { g.Test(r[3], 0x10, 8); if (g.Zf) return; }
+        w.Call(0xe5e6, g); g.Esi = 0x3b5d; w.Call(0xdee4, g); g.Esi = 0x7d4;
+    }
+
+    /// <summary>ECC8: the flags of the record: +21 and +3F get +3 | +21 | +3F.</summary>
+    public static void FECC8(IUnitActionWorld w, ActionRegs g, byte[] r) { g.Al = r[3]; g.Al |= r[0x21]; g.Al |= r[0x3f]; g.Logic(g.Al, 8); r[0x21] = g.Al; r[0x3f] = g.Al; }
+
+    /// <summary>EBD8: the call to the message menu when a participant that knows the player (the relation table +0B9 of the participant of [1972], 16 entries, from the last) has a value above 7CFh at +19F1 of its statistics: with the mode L3[0] = 0 and the key [1C35] = 3Ah it shows the menu 3B27h (DEE4), otherwise E4h goes to 111C5 first (it must agree).</summary>
+    public static void FEBD8(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; var l = w.L3; g.Eax = 0xf5; Mul8(g, g.Al, d[0x1972]); g.Ebx = (g.Eax & 0xffff) + 0x97a; var part = w.PartOf(d[0x1972]); g.Eax = 0x10;
+        for (; ; )
+        {
+            g.Eax = Dec32(g, g.Eax); if (g.Sf) return;
+            g.Cmp(part[0xb9 + g.Eax], 0, 8); if (g.Zf) continue;
+            uint eax = g.Eax; w.Call(0x1ead8, g); g.Eax = eax;
+            g.Cmp(U32(w.Stats, (int)(g.Edx - 0x40a000) + 0x19f1), 0x7cf, 32); if (g.Cf || g.Zf) continue;
+            break;
+        }
+        g.Cmp(l[0], 0, 8);
+        if (g.Zf) { g.Cmp(U16(d, 0x1c35), 0x3a, 16); if (g.Zf) goto show; }
+        g.Eax = 0xe4; w.Call(0x111c5, g); if (!g.Zf) return;
+    show:
+        g.Esi = 0x3b27; w.Call(0xdee4, g);
+    }
+
+    /// <summary>E81A: the list window of the messages (the mode L3[0] = 3): F781, EAD8 (EAX = [DD4], BL = 3, EBP = EC61h, ECX = 28h, EDX = 3Ch); the type [1F41] = the relation +0B9 + [1F0A] of the participant [1972] | the statistics +5 of the participant [1F0A] · 8; for every one of the 8 records of its queue (+34, 0Eh) whose message has the type [1F41] in the table 0EFBh (13h bytes, +10) and the sender +9 = [DD4] DF7E queues a widget 3C79h (the text of the table +0, the string chosen by 9E69, +12 text, +1A message, +18 / +17 / +1B players, +4 = 0F0h - width / 2, +8 = [1F31] growing by the height + 0Fh); then for every message [1F42] = 0..90h of the table of the same type, if EE69 does not have it in the queue, the same with the menu 3C97h.</summary>
+    public static void FE81A(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; var l = w.L3;
+        w.Call(0xf781, g); l[0] = 3; l[1] = 0; g.Eax = l[0xdd4]; g.Bl = 3; g.Ebp = 0xec61; g.Ecx = 0x28; g.Edx = 0x3c; w.Call(0xead8, g);
+        Put(d, 0x1f31, 0xdc); g.Ebx = d[0x1f0a]; g.Eax = 0xf5; Mul8(g, g.Al, d[0x1972]); var part = w.PartOf(d[0x1972]); g.Edi = (g.Eax & 0xffff) + 0x9ae;
+        g.Al = part[0xb9 + (int)g.Ebx]; d[0x1f41] = g.Al; g.Al = g.Bl; int owner = g.Bl; w.Call(0x1ead8, g); g.Al = w.Stats[0x1a35 * owner + 5]; g.Al = (byte)(g.Al << 3); d[0x1f41] |= g.Al; g.Logic(d[0x1f41], 8);
+        g.Ecx = 8; int q = 0;
+        do
+        {
+            g.Cmp(part[0x34 + q], 0xff, 8);
+            if (!g.Zf)
+            {
+                g.Eax = 0x13; Mul8(g, g.Al, part[0x34 + q]); g.Al = l[(int)(g.Eax & 0xffff) + 0xf0b]; g.Cmp(g.Al, d[0x1f41], 8);
+                if (g.Zf)
+                {
+                    g.Al = part[0x34 + q + 9]; g.Cmp(g.Al, l[0xdd4], 8);
+                    if (g.Zf)
+                    {
+                        uint ecx = g.Ecx, edi = g.Edi; g.Esi = 0x3c79; g.Al = 1; FDF7E(w, g); g.Edx = g.Edi; g.Edi = edi;
+                        g.Eax = 0x13; Mul8(g, g.Al, part[0x34 + q]); g.Ebx = U32(l, (int)(g.Eax & 0xffff) + 0xefb); w.Call(0x9e69, g); Mul8(g, g.Al, w.Peek(g.Ebx));
+                        goto s1;
+                    a1: g.Ebx++; g.Cmp(w.Peek(g.Ebx), 0xff, 8); if (!g.Zf) goto a1;
+                    s1: g.Ebx++; g.Ah = Dec8(g, g.Ah); if (!g.Sf) goto a1;
+                        Put(l, (int)g.Edx + 0x12, g.Ebx); g.Al = part[0x34 + q]; l[g.Edx + 0x1a] = g.Al; g.Al = d[0x1972]; l[g.Edx + 0x18] = g.Al; g.Al = l[0xdd4]; l[g.Edx + 0x17] = g.Al; l[g.Edx + 0x1b] = g.Al;
+                        g.Esi = g.Ebx; w.Call(0x7012, g); g.Eax = 0xf0; g.Ebx >>= 1; g.Eax -= g.Ebx; Put(l, (int)g.Edx + 4, g.Eax); g.Eax = U32(d, 0x1f31); Put(l, (int)g.Edx + 8, g.Eax);
+                        w.Call(0x704f, g); g.Eax += 0xf; Put(d, 0x1f31, U32(d, 0x1f31) + g.Eax); g.Ecx = ecx;
+                    }
+                }
+            }
+            g.Add(g.Edi, 0xe); g.Edi += 0xe; q += 0xe; g.Ecx = Dec32(g, g.Ecx);
+        } while (!g.Zf);
+        g.Esi = 0xefb; d[0x1f42] = 0;
+        do
+        {
+            g.Al = l[(int)g.Esi + 0x10]; g.Cmp(g.Al, d[0x1f41], 8);
+            if (g.Zf)
+            {
+                g.Al = d[0x1f42]; g.Ah = l[0xdd4]; g.Bl = d[0x1972]; w.Call(0xee69, g);
+                if (g.Zf)
+                {
+                    uint esi = g.Esi; g.Esi = 0x3c97; g.Al = 1; FDF7E(w, g); g.Esi = esi;
+                    g.Ebx = U32(l, (int)g.Esi); w.Call(0x9e69, g); Mul8(g, g.Al, w.Peek(g.Ebx));
+                    goto s2;
+                a2: g.Ebx++; g.Cmp(w.Peek(g.Ebx), 0xff, 8); if (!g.Zf) goto a2;
+                s2: g.Ebx++; g.Ah = Dec8(g, g.Ah); if (!g.Sf) goto a2;
+                    Put(l, (int)g.Edi + 0x12, g.Ebx); g.Al = d[0x1f42]; l[g.Edi + 0x1a] = g.Al; g.Al = d[0x1972]; l[g.Edi + 0x18] = g.Al; g.Al = l[0xdd4]; l[g.Edi + 0x17] = g.Al; l[g.Edi + 0x1b] = g.Al;
+                    esi = g.Esi; g.Esi = g.Ebx; w.Call(0x7012, g); g.Eax = 0xf0; g.Ebx >>= 1; g.Eax -= g.Ebx; Put(l, (int)g.Edi + 4, g.Eax); g.Eax = U32(d, 0x1f31); Put(l, (int)g.Edi + 8, g.Eax);
+                    w.Call(0x704f, g); g.Esi = esi; g.Eax += 0xf; Put(d, 0x1f31, U32(d, 0x1f31) + g.Eax);
+                }
+            }
+            g.Esi += 0x13; d[0x1f42] = Inc8(g, d[0x1f42]); g.Cmp(d[0x1f42], 0x91, 8);
+        } while (g.Cf);
+    }
+
+    /// <summary>E9F0: the answer window of a message (AH = the participant -> [DD4], AL = the message -> [DD5]): a participant whose statistics +19F1 is not above 7CFh only gets E5E6 (nothing to say); otherwise the mode L3[0] = 5, F781, DF7E queues two widgets 3CB3h for the two answers of the table of the message (L3[F0C + 13h * message], the bytes +11, +12 are the messages of the answers): the text of each (9E69 picks the string from the list, the first byte is the count), +12 = its pointer, +1A = the answer, +18 = [1972], +17 and +1B = [DD4]; 7012 centres it (0F0h - width / 2 = +4), +8 = [1F31] (starts at DCh), 704F gives the height (+0Fh) that moves [1F31].</summary>
+    public static void FE9F0(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; var l = w.L3; l[0xdd4] = g.Ah; l[0xdd5] = g.Al; g.Al = g.Ah; w.Call(0x1ead8, g);
+        g.Cmp(U32(w.Stats, (int)(g.Edx - 0x40a000) + 0x19f1), 0x7cf, 32);
+        if (g.Cf || g.Zf) { w.Call(0xe5e6, g); return; }
+        l[0] = 5; l[1] = 0; w.Call(0xf781, g); g.Eax = 0x13; Mul8(g, g.Al, l[0xdd5]); g.Ebx = U32(l, (int)(g.Eax + 0xefb)); g.Eax += 0xf0c; uint pushed = g.Eax;
+        w.Call(0x9e69, g); Mul8(g, g.Al, w.Peek(g.Ebx));
+        goto s1;
+    a1: g.Ebx++; g.Cmp(w.Peek(g.Ebx), 0xff, 8); if (!g.Zf) goto a1;
+    s1: g.Ebx++; g.Ah = Dec8(g, g.Ah); if (!g.Sf) goto a1;
+        Put(d, 0x1f31, 0xdc); g.Edi = pushed; g.Cl = 2;
+        do
+        {
+            g.Esi = 0x3cb3; uint edi = g.Edi, ecx = g.Ecx; g.Al = 1; FDF7E(w, g); g.Edx = g.Edi; g.Ecx = ecx; g.Edi = edi;
+            g.Eax = 0x13; Mul8(g, g.Al, l[g.Edi]); g.Ebx = U32(l, (int)(g.Eax + 0xefb)); w.Call(0x9e69, g); Mul8(g, g.Al, w.Peek(g.Ebx));
+            goto s2;
+        a2: g.Ebx++; g.Cmp(w.Peek(g.Ebx), 0xff, 8); if (!g.Zf) goto a2;
+        s2: g.Ebx++; g.Ah = Dec8(g, g.Ah); if (!g.Sf) goto a2;
+            Put(l, (int)g.Edx + 0x12, g.Ebx); g.Al = l[g.Edi]; l[g.Edx + 0x1a] = g.Al; g.Al = d[0x1972]; l[g.Edx + 0x18] = g.Al; g.Al = l[0xdd4]; l[g.Edx + 0x17] = g.Al; l[g.Edx + 0x1b] = g.Al;
+            g.Esi = g.Ebx; w.Call(0x7012, g); g.Eax = 0xf0; g.Ebx >>= 1; g.Eax -= g.Ebx; Put(l, (int)g.Edx + 4, g.Eax); g.Eax = U32(d, 0x1f31); Put(l, (int)g.Edx + 8, g.Eax);
+            w.Call(0x704f, g); g.Eax += 0xf; Put(d, 0x1f31, U32(d, 0x1f31) + g.Eax); g.Edi++; g.Cl = Dec8(g, g.Cl);
+        } while (!g.Zf);
+    }
+
+    /// <summary>EE49: the message AL in the queue of the participant BL (8 records of 0Eh bytes from +34 of its record, EDI = the address): the first record with the number AL (BH): AL |= FFh (ZF = 0), none: EDI behind the last (ZF = 1).</summary>
+    public static void FEE49(IUnitActionWorld w, ActionRegs g)
+    {
+        g.Bh = g.Al; g.Eax = 0xf5; Mul8(g, g.Al, g.Bl); var part = w.PartOf(g.Bl); g.Edi = (g.Eax & 0xffff) + 0x9ae; g.Cl = 8;
+        for (int k = 0; ; k++)
+        {
+            g.Cmp(part[0x34 + 0xe * k], g.Bh, 8); if (g.Zf) { g.Al |= 0xff; g.Logic(g.Al, 8); return; }
+            g.Add(g.Edi, 0xe); g.Edi += 0xe; g.Cl = Dec8(g, g.Cl); if (g.Zf) return;
+        }
+    }
+
+    private static void QueueMark(IUnitActionWorld w, ActionRegs g, byte owner) { w.PartOf(owner)[g.Edi - 0x97a - 0xf5u * owner] = 0xff; }
+
+    /// <summary>ECD8: the handler of the cancel button: E5AB (EAX = E04h) must agree, E5E6 and DEE4 with the menu 3BCCh, ESI = 7D4h (AX = +1A/+1B of the record is kept for it).</summary>
+    public static void FECD8(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Eax = 0xe04; w.Call(0xe5ab, g); if (!g.Zf) return; g.Al = r[0x1a]; g.Ah = r[0x1b]; uint e = g.Eax; w.Call(0xe5e6, g); g.Eax = e; g.Esi = 0x3bcc; w.Call(0xdee4, g); g.Esi = 0x7d4;
+    }
+
+    /// <summary>ED01: the answer is taken: the message +1A of the owner +1B is cleared in its queue (EE49, 0FFh), E5E6, the menu 3B5Dh.</summary>
+    public static void FED01(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Eax = 0xe04; w.Call(0xe5ab, g); if (!g.Zf) return; g.Bl = r[0x1b]; g.Al = r[0x1a]; FEE49(w, g); if (!g.Zf) QueueMark(w, g, g.Bl);
+        w.Call(0xe5e6, g); g.Esi = 0x3b5d; w.Call(0xdee4, g); g.Esi = 0x7d4;
+    }
+
+    /// <summary>ED32: as ED01 for the own player [1972] (the record behind the last is also marked), the menu 3B94h.</summary>
+    public static void FED32(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Eax = 0xe04; w.Call(0xe5ab, g); if (!g.Zf) return; g.Bl = w.Ds[0x1972]; g.Al = r[0x1a]; FEE49(w, g); QueueMark(w, g, g.Bl);
+        w.Call(0xe5e6, g); g.Esi = 0x3b94; w.Call(0xdee4, g); g.Esi = 0x7d4;
+    }
+
+    /// <summary>ED64: the answer is sent: EDD5 (AL, AH = +1A/+1B, BL = [1972]), E5E6, F791.</summary>
+    public static void FED64(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Eax = 0xe04; w.Call(0xe5ab, g); if (!g.Zf) return; g.Al = r[0x1a]; g.Ah = r[0x1b]; g.Bl = w.Ds[0x1972]; uint e = g.Esi; w.Call(0xedd5, g); g.Esi = e; w.Call(0xe5e6, g); w.Call(0xf791, g); g.Esi = 0x7d4;
+    }
+
+    /// <summary>ED93: the answer to a message: the message [DD5] of the participant [DD4] is cleared (EE49), then as ED64.</summary>
+    public static void FED93(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Eax = 0xe04; w.Call(0xe5ab, g); if (!g.Zf) return; g.Bl = w.L3[0xdd4]; g.Al = w.L3[0xdd5]; FEE49(w, g); QueueMark(w, g, g.Bl);
+        g.Al = r[0x1a]; g.Ah = r[0x1b]; g.Bl = w.Ds[0x1972]; uint e = g.Esi; w.Call(0xedd5, g); g.Esi = e; w.Call(0xe5e6, g); w.Call(0xf791, g); g.Esi = 0x7d4;
+    }
+
+    /// <summary>EE69: the message AL/AH (the number and +9) in the queue of the participant BL (8 records of 0Eh bytes from +34): found: EDI = the record, BH |= FFh (ZF = 0), none: EDI behind the last (ZF = 1, CF from the last ADD); EAX and EBX are kept (pushed).</summary>
+    public static void FEE69(IUnitActionWorld w, ActionRegs g)
+    {
+        uint ebx = g.Ebx, eax = g.Eax; byte bl = g.Bl; g.Eax = 0xf5; Mul8(g, g.Al, bl); g.Edi = (g.Eax & 0xffff) + 0x9ae; g.Eax = eax; var part = w.PartOf(bl); g.Bh = 8;
+        for (int k = 0; ; k++)
+        {
+            g.Cmp(part[0x34 + 0xe * k], g.Al, 8);
+            if (g.Zf) { g.Cmp(part[0x34 + 0xe * k + 9], g.Ah, 8); if (g.Zf) { g.Bh |= 0xff; g.Logic(g.Bh, 8); g.Ebx = ebx; return; } }
+            g.Add(g.Edi, 0xe); g.Edi += 0xe; g.Bh = Dec8(g, g.Bh); if (g.Zf) { g.Ebx = ebx; return; }
+        }
+    }
+
+    /// <summary>EE92: as EE69 for the message AL / [ESI+3] of the participant DL (ESI, ECX and EDX are kept).</summary>
+    public static void FEE92(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        uint esi = g.Esi, ecx = g.Ecx, edx = g.Edx; g.Bl = g.Dl; g.Ah = r[3]; FEE69(w, g); g.Esi = esi; g.Ecx = ecx; g.Edx = edx;
+    }
+
+    /// <summary>EEA3: the first participant BL = 0.. (up to [6C6]) with the message AL/AH in its queue (EE69): ZF = 0 and EDI = the record; none: ZF = 1.</summary>
+    public static void FEEA3(IUnitActionWorld w, ActionRegs g)
+    {
+        g.Bl = 0;
+        while (true)
+        {
+            uint ebx = g.Ebx, eax = g.Eax; FEE69(w, g); g.Eax = eax; g.Ebx = ebx; if (!g.Zf) return;
+            g.Bl = Inc8(g, g.Bl); g.Cmp(g.Bl, w.Ds[0x6c6], 8); if (g.Zf) return;
+        }
+    }
+
+    /// <summary>EEBB: every 20h-th tick ([19E9] + 0Fh divisible by 20h) the queues of the participants 0..[6C6]-1 are cleaned: a record (0Eh bytes from +34) whose time +5 is not above [1CA9] gets the number FFh; EBX = FFh, EDI = behind the last participant, ECX = 0.</summary>
+    public static void FEEBB(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; g.Al = Add8(g, d[0x19e9], 0xf); g.Logic((byte)(g.Al & 0x1f), 8); if (!g.Zf) return;
+        g.Edi = 0x9ae; g.Ch = d[0x6c6]; g.Bl = 0xff; byte p = 0;
+        while (true)
+        {
+            var part = w.PartOf(p); g.Cl = 8;
+            for (int k = 0; ; k++)
+            {
+                g.Cmp(part[0x34 + 0xe * k], g.Bl, 8);
+                if (!g.Zf) { g.Eax = U32(part, 0x34 + 0xe * k + 5); g.Cmp(g.Eax, U32(d, 0x1ca9), 32); if (!g.Cf && !g.Zf) { } else part[0x34 + 0xe * k] = g.Bl; }
+                g.Add(g.Edi, 0xe); g.Edi += 0xe; g.Cl = Dec8(g, g.Cl); if (g.Zf) break;
+            }
+            g.Edi -= 0xe * 8; g.Add(g.Edi, 0xf5); g.Edi += 0xf5; g.Ch = Dec8(g, g.Ch); p++; if (g.Zf) return;
+        }
+    }
+
+    /// <summary>EEFA: the messages of the participant BL that are about BH (+9) get the number FFh in its queue, then the same for BH about BL; EAX, ECX and EDX are kept, the flags come from the last ADD.</summary>
+    public static void FEEFA(IUnitActionWorld w, ActionRegs g)
+    {
+        byte a = g.Bl, b = g.Bh;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            byte own = pass == 0 ? a : b, about = pass == 0 ? b : a; var part = w.PartOf(own); uint edx = 0x9ae + 0xf5u * own;
+            for (int k = 0; k < 8; k++) { g.Cmp(part[0x34 + 0xe * k + 9], about, 8); if (g.Zf) part[0x34 + 0xe * k] = 0xff; g.Add(edx, 0xe); edx += 0xe; }
+        }
+    }
+
+    /// <summary>EDD5: send the message AL (about the object AH) to the participant BL: if it is already in its queue (EE69) AL = FFh (ZF = 0); else the first free record (number FFh, 0Eh bytes from +34; none: AL = FFh) gets DL (the number), DH (+9), EBP (+0A), the time [1CA9] (+1) and the end time (+5, FFFFFFFFh on a carry) with the duration of the table entry DL (13h bytes from EFBh, +0C); the handler of the entry (+08) is called with EDI = the record, EDX = the message; AL = 0 (ZF = 1).</summary>
+    public static void FEDD5(IUnitActionWorld w, ActionRegs g)
+    {
+        FEE69(w, g); if (!g.Zf) { g.Al |= 0xff; g.Logic(g.Al, 8); return; }
+        g.Edx = g.Eax; g.Eax = 0xf5; Mul8(g, g.Al, g.Bl); g.Edi = (g.Eax & 0xffff) + 0x9ae; g.Ecx = 8; var part = w.PartOf(g.Bl); int k = 0;
+        while (true)
+        {
+            g.Cmp(part[0x34 + 0xe * k], 0xff, 8); if (g.Zf) break;
+            g.Add(g.Edi, 0xe); g.Edi += 0xe; g.Ecx--; k++; if (g.Ecx == 0) { g.Al |= 0xff; g.Logic(g.Al, 8); return; }
+        }
+        uint esi = g.Esi, entry = g.Edi, edx = g.Edx; var l = w.L3; int o = 0x34 + 0xe * k;
+        g.Eax = 0x13; Mul8(g, g.Al, g.Dl); g.Esi = (g.Eax & 0xffff) + 0xefb; int t = (int)g.Esi;
+        part[o] = g.Dl; part[o + 9] = g.Dh; BitConverter.GetBytes(g.Ebp).CopyTo(part, o + 0xa);
+        g.Eax = U32(w.Ds, 0x1ca9); BitConverter.GetBytes(g.Eax).CopyTo(part, o + 1); g.Add(g.Eax, U32(l, t + 0xc)); g.Eax += U32(l, t + 0xc); if (g.Cf) g.Eax = 0xffffffff;
+        BitConverter.GetBytes(g.Eax).CopyTo(part, o + 5); w.Call(U32(l, t + 8), g);
+        g.Edx = edx; g.Edi = entry; g.Esi = esi; part[o] = g.Dl; part[o + 9] = g.Dh; g.Al = 0; g.Logic(g.Al, 8);
+    }
+
+    /// <summary>111C5: the picture of a button (the record ESI) by AX: a record with bit 1 of +3 sets the cursor [1946] = A5009Ch and [1965] = 0 (for +3 = 1 the picture is AX - 1); a changed word +17 is stored and the record is marked (bit 80h of +0); the flags are those of the last CMP (+3 with 9).</summary>
+    public static void F111C5(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds;
+        if ((r[3] & 1) != 0) { Put(d, 0x1946, 0xa5009c); Put(d, 0x1965, 0); if (r[3] == 1) g.Eax--; }
+        if (U16(r, 0x17) != (g.Eax & 0xffff)) { r[0x17] = g.Al; r[0x18] = g.Ah; r[0] |= 0x80; }
+        g.Cmp(r[3], 9, 8);
+    }
+
+    /// <summary>111F8: as 111C5 with the picture AX + 1 for +3 = 1 and AX + 2 for +3 = 3 (bit 1 of +3 set).</summary>
+    public static void F111F8(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds;
+        if ((r[3] & 1) != 0) { Put(d, 0x1946, 0xa5009c); Put(d, 0x1965, 0); if (r[3] == 1) g.Eax++; if (r[3] == 3) g.Eax += 2; }
+        if (U16(r, 0x17) != (g.Eax & 0xffff)) { r[0x17] = g.Al; r[0x18] = g.Ah; r[0] |= 0x80; }
+        g.Cmp(r[3], 9, 8);
+    }
+
+    /// <summary>11234: the handler of the button 13Ch: with the key [1C35] = 1 or +3 bit 10h or the button 13Ch answering ZF: [1C60] = 1, E5E6, 14E51 (EAX = 3, EBX = 23Ch, ECX = 1D0h, EDX = 0), the menu DEE4 with ESI = 18Ch.</summary>
+    public static void F11234(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Cmp(U16(d, 0x1c35), 1, 16);
+        if (!g.Zf)
+        {
+            g.Test(r[3], 0x10, 8);
+            if (g.Zf) { g.Eax = 0x13c; F111C5(w, g, r); if (!g.Zf) return; }
+        }
+        d[0x1c60] = 1; w.Call(0xe5e6, g); g.Eax = 3; g.Ebx = 0x23c; g.Ecx = 0x1d0; g.Edx = 0; w.Call(0x14e51, g); g.Esi = 0x18c; w.Call(0xdee4, g);
+    }
+
+    /// <summary>11280 / 1129B / 112AF: the buttons 13Eh, 140h, 142h: the answer ZF sets the scroll steps [908F] = 0Dh and / or [908E] = 0FDh.</summary>
+    public static void F11280(IUnitActionWorld w, ActionRegs g, byte[] r) { g.Eax = 0x13e; F111C5(w, g, r); if (!g.Zf) return; w.Ds[0x908f] = 0xd; w.Ds[0x908e] = 0xfd; }
+    public static void F1129B(IUnitActionWorld w, ActionRegs g, byte[] r) { g.Eax = 0x140; F111C5(w, g, r); if (!g.Zf) return; w.Ds[0x908f] = 0xd; }
+    public static void F112AF(IUnitActionWorld w, ActionRegs g, byte[] r) { g.Eax = 0x142; F111C5(w, g, r); if (!g.Zf) return; w.Ds[0x908e] = 0xfd; }
+
+    /// <summary>11305: the button 15Eh: the answer ZF sets EAX = 0Ah and [1EC6] = 0FFh.</summary>
+    public static void F11305(IUnitActionWorld w, ActionRegs g, byte[] r) { g.Eax = 0x15e; F111C5(w, g, r); if (!g.Zf) return; g.Eax = 0xa; w.Ds[0x1ec6] = 0xff; }
+
+    /// <summary>11150: the button E6h answering ZF: DEC8, 6EB2, 4938, [1A1B] = 0, [1969] = 0, [1C87] = 0, the menu DEE4 with ESI = 3E8Fh.</summary>
+    public static void F11150(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Eax = 0xe6; F111C5(w, g, r); if (!g.Zf) return;
+        w.Call(0xdec8, g); w.Call(0x6eb2, g); w.Call(0x4938, g); g.Eax = 0; g.Logic(0, 32); d[0x1a1b] = 0; Put(d, 0x1969, 0); d[0x1c87] = 0; g.Esi = 0x3e8f; w.Call(0xdee4, g);
+    }
+
+    /// <summary>11187: [1C60] = 0, 14E51 (EAX = 2, EBX = 23Ch, ECX = 1D0h, EDX = 0); with [1CAD] = FFFFFFFFh the records 2Fh of the participants 14h..16h leave the queue (E02A); [0] = 2Fh.</summary>
+    public static void F11187(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; d[0x1c60] = 0; g.Eax = 2; g.Ebx = 0x23c; g.Ecx = 0x1d0; g.Edx = 0; w.Call(0x14e51, g);
+        g.Cmp(U32(d, 0x1cad), 0xffffffff, 32);
+        if (g.Zf) { g.Al = 0x2f; g.Bl = 0x14; g.Bh = 0x16; w.Call(0xe02a, g); }
+        w.L3[0] = 0x2f; w.L3[1] = 0;
+    }
+
+    private static void Mark80(byte[] r, ActionRegs g) { r[0] |= 0x80; g.Logic(r[0], 8); }
+
+    /// <summary>1131E / 11351 / 11386: the slider position into the record: +14 = [908F] ([908E] - 0EFh, [9093]) and the record is marked.</summary>
+    public static void F1131E(IUnitActionWorld w, ActionRegs g, byte[] r) { g.Al = w.Ds[0x908f]; g.Cmp(r[0x14], g.Al, 8); if (g.Zf) return; r[0x14] = g.Al; Mark80(r, g); }
+    public static void F11351(IUnitActionWorld w, ActionRegs g, byte[] r) { g.Al = Sub8(g, w.Ds[0x908e], 0xef); g.Cmp(r[0x14], g.Al, 8); if (g.Zf) return; r[0x14] = g.Al; Mark80(r, g); }
+    public static void F11386(IUnitActionWorld w, ActionRegs g, byte[] r) { g.Al = w.Ds[0x9093]; g.Cmp(r[0x14], g.Al, 8); if (g.Zf) return; r[0x14] = g.Al; Mark80(r, g); }
+
+    /// <summary>1132F: the button +1A (111F8) answering ZF moves the scroll step [908F] by +1C of the record within 1..10h.</summary>
+    public static void F1132F(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Eax = U16(r, 0x1a); F111F8(w, g, r); if (!g.Zf) return;
+        g.Al = Add8(g, r[0x1c], w.Ds[0x908f]); g.Cmp(g.Al, 0x10, 8); if (!g.Cf && !g.Zf) return; g.Cmp(g.Al, 1, 8); if (g.Cf) return; w.Ds[0x908f] = g.Al;
+    }
+
+    /// <summary>11364: as 1132F for [908E] within 0F0h..0FEh.</summary>
+    public static void F11364(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Eax = U16(r, 0x1a); F111F8(w, g, r); if (!g.Zf) return;
+        g.Al = Add8(g, r[0x1c], w.Ds[0x908e]); g.Cmp(g.Al, 0xfe, 8); if (!g.Cf && !g.Zf) return; g.Cmp(g.Al, 0xf0, 8); if (g.Cf) return; w.Ds[0x908e] = g.Al;
+    }
+
+    /// <summary>11397: the button +1A (111F8) with +3 = 3 and bit 2 of [19E7]: [9093] moves by +1C within 1..0Fh, then the handler [69E9] is called.</summary>
+    public static void F11397(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Eax = U16(r, 0x1a); F111F8(w, g, r); g.Cmp(r[3], 3, 8); if (!g.Zf) return; g.Test(d[0x19e7], 2, 8); if (g.Zf) return;
+        g.Al = Add8(g, r[0x1c], d[0x9093]); g.Cmp(g.Al, 0xf, 8); if (!g.Cf && !g.Zf) return; g.Cmp(g.Al, 1, 8); if (g.Cf) return; d[0x9093] = g.Al; w.Call(U32(d, 0x69e9), g);
+    }
+
+    /// <summary>113CC: the toggle button: a record with bit 1 of +3 sets the cursor, +3 = 9 flips [9098]; the picture is 146h (145h with [9098] set).</summary>
+    public static void F113CC(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds;
+        if ((r[3] & 1) != 0) { Put(d, 0x1946, 0xa5009c); Put(d, 0x1965, 0); if (r[3] == 9) d[0x9098] ^= 1; }
+        g.Eax = 0x146; g.Cmp(d[0x9098], 0, 8); if (!g.Zf) g.Eax--;
+        g.Cmp(U16(r, 0x17), g.Eax & 0xffff, 16); if (g.Zf) return; r[0x17] = g.Al; r[0x18] = g.Ah; Mark80(r, g);
+    }
+
+    /// <summary>11410: the spin button: +1A = 0 waits for the button 148h (111C5, +1A = 1); with bit 1 of [19E7] the word +17 grows (the record is marked) and +1A goes back at 15Ah.</summary>
+    public static void F11410(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Cmp(r[0x1a], 0, 8);
+        if (g.Zf) { g.Eax = 0x148; F111C5(w, g, r); if (!g.Zf) return; r[0x1a] = Inc8(g, r[0x1a]); }
+        g.Test(d[0x19e7], 1, 8); if (g.Zf) return;
+        ushort v0 = U16(r, 0x17), v = (ushort)(v0 + 1); g.Zf = v == 0; g.Sf = (v & 0x8000) != 0; g.Of = v0 == 0x7fff; BitConverter.GetBytes(v).CopyTo(r, 0x17);
+        r[0] |= 0x80; g.Cmp(v, 0x15a, 16); if (g.Cf) return; r[0x1a] = Dec8(g, r[0x1a]);
+    }
+
+    /// <summary>11441: the colour bytes: +15 = [1CB1] >> 8, +14 = [1CAD] >> 8 (a changed +14 marks the record).</summary>
+    public static void F11441(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Eax = U32(d, 0x1cb1) >> 8; r[0x15] = g.Al; g.Eax = U32(d, 0x1cad) >> 8; g.Cmp(r[0x14], g.Al, 8); if (g.Zf) return; r[0x14] = g.Al; Mark80(r, g);
+    }
+
+    /// <summary>116BA: a participant for a tribute settlement: from the participant 3 on (BL = 2 .. [6C8]) the first whose statistics +19F1 is at most 7CFh (the participant record ECX, the statistics ESI are kept in [ED2D], [ED20]); 22E46 gives the template (ECX = F08h, EDX = 508h), the unit is placed at the cell given by the two random cells (9E41, 9E55, 10AD2) by A758, the object gets +14 = 81h, +1A = 1, 43E5 and 1E740 run; the statistics +19F1 = 7D0h and the four sums +18, +1C, +20, +24 of the record = 3E8h, 3E8h, 3E8h, 32h; AL = 0 (ZF = 1) or AL = FFh (ZF = 0); EAX is kept.</summary>
+    public static void F116BA(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; uint saved = g.Eax, sbase = U32(d, 0x6ba); g.Esi = sbase + 0x4e9f; g.Ecx = 0xc59; g.Ebx = 2;
+        while (true)
+        {
+            g.Cmp(g.Bl, d[0x6c8], 8); if (!g.Cf) { g.Al |= 0xff; g.Logic(g.Al, 8); g.Eax = saved; return; }
+            int idx = (int)(g.Esi - sbase); g.Cmp(U32(w.Stats, idx + 0x19f1), 0x7cf, 32); if (g.Cf || g.Zf) break;
+            g.Esi += 0x1a35; g.Ecx += 0xf5; g.Bl = Inc8(g, g.Bl);
+        }
+        Put(d, 0xed2d, g.Ecx); Put(d, 0xed20, g.Esi); int st = (int)(g.Esi - sbase);
+        g.Al = w.Stats[st]; g.Ecx = 0xf08; g.Edx = 0x508; w.Call(0x22e46, g);
+        if (g.Zf) { Fail116BA(g, saved); return; }
+        g.Bl = (byte)(w.Template[0x77] & 3); g.Logic(g.Bl, 8); g.Ecx = w.Stats[st + 0x61]; g.Edx = w.Stats[st + 0x62]; g.Test(g.Ecx, g.Ecx, 32); uint pushed = g.Eax;
+        w.Call(0x9e41, g); Mul8(g, g.Al, d[0x18de]); g.Ecx = g.Ah; w.Call(0x9e55, g); Mul8(g, g.Al, d[0x18e2]); g.Edx = g.Ah; g.Eax = pushed;
+        g.Ecx <<= 5; g.Edx <<= 5; w.Call(0x10ad2, g); if (!g.Zf) { Fail116BA(g, saved); return; }
+        g.Esi = U32(d, 0xed20); g.Bh = g.Bl; g.Bl = g.Al; g.Al = g.Ah; g.Ah = w.Stats[st]; w.Call(0xa758, g); if (!g.Zf) { Fail116BA(g, saved); return; }
+        var o = w.ObjectAt(g.Edi); o[0x14] = 0x81; o[0x1a] = 1; g.Esi = g.Edi; g.Eax = g.Esi - w.PoolBase; w.Call(0x43e5, g);
+        g.Esi = U32(d, 0xed20); g.Al = w.Stats[st]; g.Ah = (byte)saved; w.Call(0x1e740, g);
+        g.Ecx = U32(d, 0xed2d); g.Esi = U32(d, 0xed20); Put(w.Stats, st + 0x19f1, 0x7d0);
+        var part = w.PartOf((byte)((g.Ecx - 0x97a) / 0xf5)); Put(part, 0x18, 0x3e8); Put(part, 0x20, 0x3e8); Put(part, 0x1c, 0x3e8); Put(part, 0x24, 0x32);
+        g.Al = 0; g.Logic(g.Al, 8); g.Eax = saved;
+    }
+
+    private static void Fail116BA(ActionRegs g, uint saved) { g.Al |= 0xff; g.Logic(g.Al, 8); g.Eax = saved; }
+
+    /// <summary>117C5: the tribute of the participant AL: 116BA (AL = 5) finds the recipient (ZF = 1, ECX = its record); the four sums +18, +20, +1C, +24 of the donor are halved and added to those of the recipient; the objects of the donor (the list [+0E] .. [+09] of its record, 6885) without bit 8 of the template flags +40 and with the high nibble of +41 not 0Fh pay with the cost +76 of the template from the half of the statistics +19E9 (while it lasts) and go to the recipient (D1BA); then EDD5 sends the message 0Fh about the donor to the recipient; AL = 0 (ZF = 1) or the flags of 116BA; EAX is kept.</summary>
+    public static void F117C5(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; uint saved = g.Eax, sbase = U32(d, 0x6ba); g.Al = 5; F116BA(w, g); if (!g.Zf) { g.Eax = saved; return; }
+        byte who = (byte)saved; g.Eax = 0xf5; Mul8(g, g.Al, who); g.Edx = (g.Eax & 0xffff) + 0x97a;
+        var donor = w.PartOf(who); var recip = w.PartOf((byte)((g.Ecx - 0x97a) / 0xf5));
+        foreach (int off in new[] { 0x18, 0x20, 0x1c, 0x24 }) { uint v = U32(donor, off) >> 1; Put(donor, off, v); g.Eax = v; Put(recip, off, U32(recip, off) + v); }
+        g.Eax = 0x1a35; g.Ebx = who; g.Eax *= g.Ebx; g.Edx = 0; uint budget = U32(w.Stats, who * 0x1a35 + 0x19e9) >> 1; g.Eax = budget;
+        g.Eax = 0xf5; Mul8(g, g.Al, g.Bl); g.Ecx = (g.Eax & 0xffff) + 0x97a; g.Esi = U32(donor, 0xe) + w.PoolBase; g.Ebp = U32(donor, 9) + w.PoolBase;
+        while (g.Esi != g.Ebp)
+        {
+            F6885(w, g, w.ObjectAt(g.Esi)); int t = (int)(g.Edi - 0x400c00); uint tflags = U32(w.Template, t + 0x40);
+            if ((tflags & 8) == 0)
+            {
+                g.Eax = tflags; g.Ah &= 0xf;
+                if (g.Ah != 0xf)
+                {
+                    g.Eax = w.Template[t + 0x76]; uint b0 = budget; budget -= g.Eax; if (b0 < g.Eax) break;
+                    uint esi = g.Esi, ebp = g.Ebp; g.Eax = U32(d, 0xed20); g.Al = w.Stats[(int)(g.Eax - sbase)]; w.Call(0xd1ba, g); g.Esi = esi; g.Ebp = ebp;
+                }
+            }
+            g.Esi += U32(w.ObjectAt(g.Esi), 0x10);
+        }
+        g.Eax = budget; g.Eax = U32(d, 0xed20); g.Bl = w.Stats[(int)(g.Eax - sbase)]; g.Al = 0xf; g.Ah = who; w.Call(0xedd5, g);
+        g.Al = 0; g.Logic(g.Al, 8); g.Eax = saved;
+    }
+
+    /// <summary>1188F: the check of the tribute of the participants (while [19EA] is 0): for every participant (the statistics ESI from [6BA], the record ECX from 97Ah, the loop by the number +0 of the statistics up to [6C6]): with the statistics +19F1 at least 61A8h the counter +73 is checked at once, else it grows by 9Ch unless a participant with +19F1 above 7CFh and +5 = 0 stands in the relations of the record +0B9 as 1, 2 or 4; a counter above 2710h and a random number (9E41) with the low six bits zero reset it and call 117C5 for the participant.</summary>
+    public static void F1188F(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; g.Test(d[0x19ea], 0xff, 8); if (!g.Zf) return;
+        uint sbase = U32(d, 0x6ba); g.Esi = sbase; g.Ecx = 0x97a;
+        while (true)
+        {
+            uint esiK = g.Esi, ecxK = g.Ecx; int si = (int)(esiK - sbase); var part = w.PartOf((byte)((ecxK - 0x97a) / 0xf5)); bool skip = false;
+            g.Cmp(U32(w.Stats, si + 0x19f1), 0x61a8, 32);
+            if (!g.Cf)
+            {
+                g.Eax = 0; g.Edi = sbase;
+                while (true)
+                {
+                    int ei = (int)(g.Edi - sbase); g.Cmp(U32(w.Stats, ei + 0x19f1), 0x7cf, 32);
+                    if (!(g.Cf || g.Zf))
+                    {
+                        g.Cmp(w.Stats[ei + 5], 0, 8);
+                        if (g.Zf)
+                        {
+                            byte rel = part[0xb9 + g.Al]; g.Cmp(rel, 1, 8); if (g.Zf) { skip = true; break; }
+                            g.Cmp(rel, 2, 8); if (g.Zf) { skip = true; break; }
+                            g.Cmp(rel, 4, 8); if (g.Zf) { skip = true; break; }
+                        }
+                    }
+                    g.Add(g.Edi, 0x1a35); g.Edi += 0x1a35; g.Al = Inc8(g, g.Al); g.Cmp(g.Al, d[0x6c6], 8); if (g.Zf) break;
+                }
+                if (!skip) Put(w.Stats, si + 0x73, U32(w.Stats, si + 0x73) + 0x9c);
+            }
+            if ((int)U32(w.Stats, si + 0x73) > 0x2710)
+            {
+                w.Call(0x9e41, g); g.Test(g.Al, 0x3f, 8);
+                if (g.Zf) { Put(w.Stats, si + 0x73, 0); g.Al = w.Stats[si]; F117C5(w, g); }
+            }
+            g.Esi = esiK; g.Ecx = ecxK; g.Al = w.Stats[si]; g.Esi += 0x1a35; g.Ecx += 0xf5; g.Al = Inc8(g, g.Al); g.Cmp(g.Al, d[0x6c6], 8); if (!g.Cf) return;
+        }
+    }
+
+    /// <summary>12712: the end of the list dialog: 674F, the cursor DF2A (AL = 30h), A4A9 (EAX = 2).</summary>
+    public static void F12712(IUnitActionWorld w, ActionRegs g)
+    {
+        w.Call(0x674f, g); g.Al = 0x30; w.Call(0xdf2a, g); g.Eax = 2; w.Call(0xa4a9, g);
+    }
+
+    /// <summary>F154: the participant BL hands over to the participant BH ([EDI+9]; EEFA first) everything it has: the check [0A45h + F5h · BH] = 0 and the statistics +5 of BH = 0 (1EAD8) let it go on; the sums +20, +18, +1C, +24 of the records are added to the destination (ECX = EAX of 1EAD8 + 97Ah) and zeroed in the source (EDX); the 20 slots +0CD of the source go to the first free slots of the destination; then every object of the list [+0E]..[+9] (+[6AAh], the step is +10) whose +19 is above the template's +46, and whose template does not have 0Fh in the bits 8..11 of +40 and has none of the bits C8024h of +40, is handed over (D1BA with AL = BH); at the end 23A6E (ECX = EBX, EDX = 0). The objects are read from the array chain (the pool at 402400h).</summary>
+    public static void F154(IUnitActionWorld w, ActionRegs g, byte[] r, byte[] chain)
+    {
+        var d = w.Ds; g.Bh = r[9]; w.Call(0xeefa, g);
+        g.Eax = 0xf5; Mul8(g, g.Al, g.Bh); g.Cmp(d[0xa45 + (int)(g.Eax & 0xffff)], 0, 8); if (!g.Zf) return;
+        g.Al = g.Bh; int bhs = g.Bh; w.Call(0x1ead8, g); g.Cmp(w.Stats[0x1a35 * bhs + 5], 0, 8); if (!g.Zf) return;
+        int ec = (int)(g.Eax + 0x97a); g.Ecx = (uint)ec; g.Eax = 0xf5; Mul8(g, g.Al, g.Bl); int ed = (int)((g.Eax & 0xffff) + 0x97a); g.Edx = (uint)ed;
+        foreach (int o in new[] { 0x20, 0x18, 0x1c, 0x24 })
+        {
+            g.Eax = U32(d, ed + o); uint v = U32(d, ec + o); g.Add(v, g.Eax); Put(d, ec + o, v + g.Eax); Put(d, ed + o, 0);
+        }
+        g.Ebp = 0; g.Logic(0, 32);
+        do
+        {
+            g.Al = d[ed + (int)g.Ebp + 0xcd]; uint sav = g.Ebp; g.Test(g.Al, g.Al, 8);
+            if (!g.Zf)
+            {
+                g.Ebp = 0;
+                for (; ; )
+                {
+                    g.Cmp(d[ec + (int)g.Ebp + 0xcd], 0, 8);
+                    if (g.Zf) { d[ec + (int)g.Ebp + 0xcd] = g.Al; break; }
+                    g.Ebp++; g.Cmp(g.Ebp, 0x14, 32); if (g.Zf) break;
+                }
+            }
+            g.Ebp = sav; g.Ebp++; g.Cmp(g.Ebp, 0x14, 32);
+        } while (!g.Zf);
+        uint pool = U32(d, 0x6aa);
+        g.Ebp = U32(d, ed + 9); g.Add(g.Ebp, pool); g.Ebp += pool; g.Esi = U32(d, ed + 0xe); g.Add(g.Esi, pool); g.Esi += pool;
+        for (; ; )
+        {
+            g.Cmp(g.Esi, g.Ebp, 32); if (g.Zf) break;
+            uint ebx = g.Ebx; int off = (int)(g.Esi - 0x402400); var ob = new byte[0x60]; Array.Copy(chain, off, ob, 0, 0x60);
+            F6885(w, g, ob); var t = w.ObjectAt(g.Edi); g.Al = t[0x46]; g.Cmp(chain[off + 0x19], g.Al, 8);
+            if (!(g.Zf || g.Sf != g.Of))
+            {
+                g.Eax = U32(t, 0x40); g.Ah = (byte)(g.Ah & 0xf); g.Logic(g.Ah, 8); g.Cmp(g.Ah, 0xf, 8);
+                if (!g.Zf)
+                {
+                    g.Test(U32(t, 0x40), 0xc8024, 32);
+                    if (g.Zf) { g.Al = (byte)(ebx >> 8); uint es = g.Esi, ep = g.Ebp; w.Call(0xd1ba, g); g.Ebp = ep; g.Esi = es; }
+                }
+            }
+            g.Ebx = ebx; uint step = U32(chain, off + 0x10); g.Add(g.Esi, step); g.Esi += step;
+        }
+        g.Ecx = g.Ebx; g.Edx = 0; w.Call(0x23a6e, g);
+    }
+
+    /// <summary>C74C: the four numbers EAX, EBX, ECX, EDX are shown in the corners (AC23 with ECX/EDX = 64h/64h, 64h/78h, 96h/64h, 96h/78h), 3DF2 and the wait for a key [1C35] ≠ 0 (the key comes from the interrupt: with the zero the host event loop is called through 3DF2 - an adapter), [1C35] = 0; all the registers are kept (PUSHAD/POPAD).</summary>
+    public static void FC74C(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; uint eax = g.Eax, ebx = g.Ebx, ecx = g.Ecx, edx = g.Edx, ebp = g.Ebp, esi = g.Esi, edi = g.Edi;
+        g.Ecx = 0x64; g.Edx = 0x64; w.Call(0xac23, g);
+        g.Eax = ebx; g.Ecx = 0x64; g.Edx = 0x78; w.Call(0xac23, g);
+        g.Eax = ecx; g.Ecx = 0x96; g.Edx = 0x64; w.Call(0xac23, g);
+        g.Eax = edx; g.Ecx = 0x96; g.Edx = 0x78; w.Call(0xac23, g);
+        w.Call(0x3df2, g);
+        for (; ; ) { g.Cmp(U16(d, 0x1c35), 0, 16); if (!g.Zf) break; w.Call(0x3df2, g); }
+        d[0x1c35] = 0; d[0x1c36] = 0;
+        g.Eax = eax; g.Ebx = ebx; g.Ecx = ecx; g.Edx = edx; g.Ebp = ebp; g.Esi = esi; g.Edi = edi;
+    }
+
+    /// <summary>C680: the statistics of the owner of the object [1969] (the first of [6C8] participants whose byte +0 is the owner +3 of the object): 20232 (EDI = the record + 9DFh, BL = +1B of the object) and when it agrees the numbers +2, +5, +4, +4C of EDI are shown (C74C).</summary>
+    public static void FC680(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; g.Esi = U32(d, 0x1969); g.Test(g.Esi, g.Esi, 32); if (g.Zf) return;
+        uint sbase = U32(d, 0x6ba); g.Edi = sbase; g.Cl = d[0x6c8]; g.Test(g.Cl, g.Cl, 8); if (g.Zf) return; var o = w.ObjectAt(g.Esi);
+        for (; ; )
+        {
+            g.Al = w.Stats[(int)(g.Edi - sbase)]; g.Cmp(g.Al, o[3], 8); if (g.Zf) break;
+            g.Add(g.Edi, 0x1a35); g.Edi += 0x1a35; g.Cl = Dec8(g, g.Cl); if (g.Zf) return;
+        }
+        g.Add(g.Edi, 0x9df); g.Edi += 0x9df; g.Bl = o[0x1b]; w.Call(0x20232, g); if (g.Zf) return;
+        int so = (int)(g.Edi - sbase); g.Eax = w.Stats[so + 2]; g.Ebx = w.Stats[so + 5]; g.Ecx = w.Stats[so + 4]; g.Edx = w.Stats[so + 0x4c]; FC74C(w, g);
+    }
+
+    /// <summary>C6D3: the numbers +14, +15, +30, +2D of the object [1969] are shown (C74C).</summary>
+    public static void FC6D3(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; g.Esi = U32(d, 0x1969); g.Test(g.Esi, g.Esi, 32); if (g.Zf) return; var o = w.ObjectAt(g.Esi);
+        g.Eax = o[0x14]; g.Ebx = o[0x15]; g.Ecx = o[0x30]; g.Edx = o[0x2d]; FC74C(w, g);
+    }
+
+    /// <summary>C6F3: the number of the rows (every 40h bytes of the 2000h of the plane [6B6] + 2000h · [1972]) whose byte is 0FFh, +73, +19F1, +19ED of the statistics of the player [1972] are shown (C74C).</summary>
+    public static void FC6F3(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; g.Eax = 0x2000; g.Ebx = d[0x1972]; ulong prod = (ulong)g.Eax * g.Ebx; g.Eax = (uint)prod; g.Edx = (uint)(prod >> 32); g.Ebx = g.Eax; g.Add(g.Ebx, U32(d, 0x6b6)); g.Ebx += U32(d, 0x6b6);
+        g.Ecx = 0; g.Eax = 0;
+        do
+        {
+            g.Cmp(w.Peek(g.Ebx + g.Ecx), 0xff, 8); if (g.Zf) g.Eax++;
+            g.Add(g.Ecx, 0x40); g.Ecx += 0x40; g.Cmp(g.Ecx, 0x2000, 32);
+        } while (!g.Zf);
+        uint pushed = g.Eax; g.Eax = 0x1a35; g.Ebx = d[0x1972]; prod = (ulong)g.Eax * g.Ebx; g.Eax = (uint)prod; g.Edx = (uint)(prod >> 32);
+        uint sbase = U32(d, 0x6ba); g.Esi = sbase; g.Add(g.Esi, g.Eax); g.Esi += g.Eax; int so = (int)(g.Esi - sbase);
+        g.Eax = U32(w.Stats, so + 0x73); g.Ebx = U32(w.Stats, so + 0x19f1); g.Ecx = pushed; g.Edx = U32(w.Stats, so + 0x19ed); FC74C(w, g);
+    }
+
+    /// <summary>1E153: the sprite (RLE rows: a byte below 80h skips that many pixels, a byte from 80h copies (byte - 80h) following bytes) at (EAX, EBX) of the width DL and the height DH from ESI into the screen [68Eh] + 2810h + 280h · y + x, clipped to 1C0h x 1C0h; ECX = the table of the colours (every copied byte goes through it). The rectangle goes to the dirty cache (3F32). On a refusal EAX = ECX.</summary>
+    public static void F1E153(IUnitActionWorld w, ActionRegs g) => SpriteBlit(w, g, true);
+
+    /// <summary>1E325: as 1E153 without the table of the colours.</summary>
+    public static void F1E325(IUnitActionWorld w, ActionRegs g) => SpriteBlit(w, g, false);
+
+    private static void SpriteBlit(IUnitActionWorld w, ActionRegs g, bool pal)
+    {
+        var d = w.Ds; uint palette = 0; if (pal) palette = g.Ecx;
+        bool Err() { if (pal) g.Eax = palette; return true; }
+        g.Ecx = 0; g.Logic(0, 32); g.Test(g.Ebx, g.Ebx, 32);
+        if (g.Sf)
+        {
+            g.Ebx = (uint)(-(int)g.Ebx); g.Test(g.Bh, g.Bh, 8); if (!g.Zf) { Err(); return; }
+            g.Dh = Sub8(g, g.Dh, g.Bl); if (g.Cf || g.Zf) { Err(); return; }
+            uint eaxS = g.Eax; g.Eax = g.Ebx; Mul8(g, g.Al, g.Dl);
+            for (; ; )
+            {
+                g.Cl = w.Peek(g.Esi); g.Esi++; g.Logic(g.Cl, 8);
+                if (g.Sf) { g.Cl &= 0x7f; g.Add(g.Esi, g.Ecx); g.Esi += g.Ecx; }
+                g.Cmp(g.Eax, g.Ecx, 32); g.Eax -= g.Ecx; if (g.Zf) break;
+            }
+            g.Cl = 0; g.Logic(0, 8); g.Eax = eaxS; g.Ebx = 0; g.Logic(0, 32);
+        }
+        else
+        {
+            g.Cmp(g.Ebx, 0x1c0, 32); if (!g.Cf) { Err(); return; }
+            uint ebxS = g.Ebx; g.Bl = Add8(g, g.Bl, g.Dh); g.Bh = (byte)(g.Bh + g.Ch + (g.Cf ? 1 : 0));
+            g.Cmp(g.Ebx, 0x1c0, 32); bool below = g.Cf || g.Zf; g.Ebx -= 0x1c0; if (!below) g.Dh = Sub8(g, g.Dh, g.Bl);
+            g.Ebx = ebxS;
+        }
+        g.Test(g.Eax, g.Eax, 32);
+        if (g.Sf)
+        {
+            g.Cmp(g.Eax, 0xffffff01, 32); if (g.Cf || g.Zf) { Err(); return; }
+            g.Cl = g.Dl; g.Al = (byte)(-g.Al); g.Cl = Sub8(g, g.Cl, g.Al); if (g.Cf || g.Zf) { Err(); return; }
+            g.Eax = 0; g.Logic(0, 32);
+        }
+        else
+        {
+            g.Cmp(g.Eax, 0x1c0, 32); if (!g.Cf) { Err(); return; }
+            uint eaxS = g.Eax; g.Al = Add8(g, g.Al, g.Dl); g.Ah = (byte)(g.Ah + g.Ch + (g.Cf ? 1 : 0));
+            g.Cmp(g.Eax, 0x1c0, 32); bool below = g.Cf || g.Zf; g.Eax -= 0x1c0; if (!below) g.Ch = g.Al;
+            g.Eax = eaxS;
+        }
+        uint ecxS = g.Ecx, edxS = g.Edx; g.Test(g.Cl, g.Cl, 8); if (g.Zf) { g.Cl = g.Dl; g.Cl = Sub8(g, g.Cl, g.Ch); }
+        g.Ch = 0; g.Logic(0, 8); g.Edx = g.Dh; F3F32(w, g); g.Edx = edxS; g.Ecx = ecxS;
+        g.Edi = g.Ebx; g.Edi <<= 9; g.Ebx <<= 7; g.Edi += g.Ebx; g.Edi += g.Eax; g.Edi += 0x2810; g.Edi += U32(d, 0x68e);
+        g.Eax = 0; g.Bl = g.Dh; g.Al = g.Dl; g.Bh = g.Cl; g.Test(g.Bh, g.Bh, 8);
+        byte Fetch() { byte b = w.Peek(g.Esi); g.Esi++; return b; }
+        void Put1() { g.Al = Fetch(); if (pal) g.Al = w.Peek(g.Ebx + g.Eax); w.Poke(g.Edi, g.Al); g.Edi++; }
+        if (!g.Zf)
+        {   // left clip (1E25B)
+            d[0xed14] = g.Al; g.Al = g.Bh; g.Ebp = 0x280 - g.Eax; g.Ch = g.Bh; if (pal) g.Ebx = palette;
+            do
+            {
+                g.Dl = d[0xed14];
+                do
+                {
+                    g.Al = Fetch(); g.Logic(g.Al, 8);
+                    if (!g.Sf)
+                    {
+                        g.Dl = Sub8(g, g.Dl, g.Al); g.Cmp(g.Dl, g.Ch, 8);
+                        if (g.Cf) { g.Edi += g.Eax; g.Al = Add8(g, g.Al, g.Dl); g.Al = Sub8(g, g.Al, g.Ch); if (g.Cf) { } else g.Edi -= g.Eax; }
+                    }
+                    else
+                    {
+                        g.Al &= 0x7f; g.Cmp(g.Dl, g.Ch, 8);
+                        if (!(g.Cf || g.Zf))
+                        {
+                            g.Dl = Sub8(g, g.Dl, g.Al); g.Esi += g.Eax; g.Cmp(g.Dl, g.Ch, 8);
+                            if (g.Cf) { g.Al = g.Ch; g.Al = Sub8(g, g.Al, g.Dl); g.Esi -= g.Eax; g.Dl = Add8(g, g.Dl, g.Al); goto copy; }
+                            goto nextrun;
+                        }
+                    copy:
+                        g.Dl = Sub8(g, g.Dl, g.Al); g.Cl = g.Al;
+                        do { Put1(); g.Cl = Dec8(g, g.Cl); } while (!g.Zf);
+                    }
+                nextrun:
+                    g.Logic(g.Dl, 8);
+                } while (!g.Zf);
+                g.Add(g.Edi, g.Ebp); g.Edi += g.Ebp; g.Dh = Dec8(g, g.Dh);
+            } while (!g.Zf);
+            return;
+        }
+        g.Bh = g.Ch; g.Test(g.Bh, g.Bh, 8);
+        if (!g.Zf)
+        {   // right clip (1E2BD)
+            d[0xed14] = g.Al; g.Ebp = 0x280; g.Al = Sub8(g, g.Al, g.Bh); g.Ebp -= g.Eax; g.Ch = g.Bh; if (pal) g.Ebx = palette;
+            do
+            {
+                g.Dl = d[0xed14];
+                do
+                {
+                    g.Al = Fetch(); g.Logic(g.Al, 8);
+                    if (!g.Sf)
+                    {
+                        g.Cmp(g.Dl, g.Ch, 8);
+                        if (g.Cf || g.Zf) { g.Dl = Sub8(g, g.Dl, g.Al); }
+                        else
+                        {
+                            g.Dl = Sub8(g, g.Dl, g.Al); g.Edi += g.Eax; g.Cmp(g.Dl, g.Ch, 8);
+                            if (g.Cf) { g.Al = g.Ch; g.Al = Sub8(g, g.Al, g.Dl); g.Edi -= g.Eax; }
+                        }
+                    }
+                    else
+                    {
+                        g.Al &= 0x7f; g.Cmp(g.Dl, g.Ch, 8);
+                        if (g.Cf || g.Zf) { g.Esi += g.Eax; g.Dl = Sub8(g, g.Dl, g.Al); }
+                        else
+                        {
+                            g.Dl = Sub8(g, g.Dl, g.Al); g.Cmp(g.Dl, g.Ch, 8);
+                            if (g.Cf) { g.Al = Add8(g, g.Al, g.Dl); g.Al = Sub8(g, g.Al, g.Ch); }
+                            g.Cl = g.Al; do { Put1(); g.Cl = Dec8(g, g.Cl); } while (!g.Zf);
+                            g.Al = g.Ch; g.Al = Sub8(g, g.Al, g.Dl);
+                            if (!g.Cf) { g.Dl = Add8(g, g.Dl, g.Al); g.Esi += g.Eax; g.Dl = Sub8(g, g.Dl, g.Al); }
+                        }
+                    }
+                    g.Logic(g.Dl, 8);
+                } while (!g.Zf);
+                g.Add(g.Edi, g.Ebp); g.Edi += g.Ebp; g.Dh = Dec8(g, g.Dh);
+            } while (!g.Zf);
+            return;
+        }
+        g.Ebp = 0x280 - g.Eax; g.Ch = g.Al; if (pal) g.Ebx = palette;
+        do
+        {
+            g.Dl = g.Ch;
+            do
+            {
+                g.Al = Fetch(); g.Test(g.Al, g.Al, 8);
+                if (!g.Sf) { g.Edi += g.Eax; g.Dl = Sub8(g, g.Dl, g.Al); }
+                else
+                {
+                    g.Al &= 0x7f; g.Cl = g.Al; g.Dl = Sub8(g, g.Dl, g.Cl);
+                    do { Put1(); g.Cl = Dec8(g, g.Cl); } while (!g.Zf);
+                    g.Test(g.Dl, g.Dl, 8);
+                }
+            } while (!g.Zf);
+            g.Add(g.Edi, g.Ebp); g.Edi += g.Ebp; g.Dh = Dec8(g, g.Dh);
+        } while (!g.Zf);
+    }
+
+    /// <summary>12729: the item under the mouse: with the flag 1 of +3 E03C (AL = 30h, AH = FAh) and the number +2 goes to +1A of the found object; with bit 2 of [19E7] and +1B (signed) ≠ 0 the position +4 grows by it and, while it does not exceed 186h, +1B grows by 1; E571 and E5AB (EAX = 0C04h); when found the number +2 goes to [4190h] and the kind of the item [419Eh + 19h · number]: 1 - 55D1, 2 - 566A, else 124FD (AL = the number, AH = [1972]).</summary>
+    public static void F12729(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; uint esi0 = g.Esi; g.Test(r[3], 1, 8);
+        if (!g.Zf)
+        {
+            g.Al = 0x30; g.Ah = 0xfa; w.Call(0xe03c, g);
+            if (!g.Zf) { g.Al = r[2]; r[(int)(g.Edi - esi0) + 0x1a] = g.Al; }
+        }
+        g.Test(d[0x19e7], 2, 8);
+        if (!g.Zf)
+        {
+            g.Eax = (uint)(int)(sbyte)r[0x1b]; g.Test(g.Eax, g.Eax, 32);
+            if (!g.Zf) { uint v = U32(r, 4); g.Add(v, g.Eax); v += g.Eax; Put(r, 4, v); g.Cmp(v, 0x186, 32); if (g.Cf || g.Zf) r[0x1b] = Inc8(g, r[0x1b]); }
+        }
+        w.Call(0xe571, g); g.Eax = 0xc04; uint edi = g.Edi; w.Call(0xe5ab, g); g.Edi = edi;
+        if (!g.Zf) return;
+        g.Al = r[2]; d[0x4190] = g.Al; g.Eax = 0x19; Mul8(g, g.Al, d[0x4190]); g.Al = d[(int)(g.Eax & 0xffff) + 0x419e]; g.Cmp(g.Al, 1, 8);
+        if (g.Zf) { F55D1(w, g); return; }
+        g.Cmp(g.Al, 2, 8);
+        if (g.Zf) { F566A(w, g); return; }
+        g.Al = d[0x4190]; g.Ah = d[0x1972]; w.Call(0x124fd, g);
+    }
+
+    /// <summary>12676: the scroll of a list of widgets (the records of 1Eh bytes after ESI; in mode [2] = 0Bh, else 12712): the speed +1D (signed) of the list +1C (CL records) follows the mouse button (+3 bit 1) and the clock [19E7]; with bit 2 of [19E7] the position +1A moves by the speed and the dword +8 of every following record too.</summary>
+    public static void F12676(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Cmp(w.L3[2], 0xb, 8); if (!g.Zf) { F12712(w, g); return; }
+        g.Cl = r[0x1c]; g.Test(g.Cl, g.Cl, 8); if (g.Zf) return;
+        int bx = (short)U16(r, 0x1a); g.Ebx = (uint)bx; g.Eax = 0x36; Mul8(g, g.Al, g.Cl); g.Add(g.Eax, g.Ebx); g.Eax += g.Ebx;
+        g.Test(r[3], 1, 8);
+        if (!g.Zf)
+        {
+            g.Test(d[0x19e7], 1, 8); if (g.Zf) goto L126f0;
+            if ((int)g.Eax >= 0x1a2)
+            {
+                g.Cmp(U32(d, 0x1951), 0x19a, 32);
+                if (!g.Cf) { if ((sbyte)r[0x1d] <= -7) goto L126f0; r[0x1d]--; goto L126f0; }
+            }
+            if (bx <= 0x1e && !(U32(d, 0x1951) > 0x46)) { if ((sbyte)r[0x1d] >= 7) goto L126f0; r[0x1d]++; goto L126f0; }
+        }
+        g.Cmp(r[0x1d], 0, 8); if (g.Zf) goto L126f0;
+        if ((sbyte)r[0x1d] >= 0) r[0x1d] -= 2;
+        r[0x1d]++;
+    L126f0:
+        g.Test(d[0x19e7], 2, 8); if (g.Zf) return;
+        uint edx = (uint)(int)(sbyte)r[0x1d]; g.Edx = edx; g.Test(edx, edx, 32); if (g.Zf) return;
+        g.Add(g.Ebx, g.Edx); g.Ebx += g.Edx; r[0x1a] = g.Bl; r[0x1b] = g.Bh; int off = 0;
+        do { g.Esi += 0x1e; off += 0x1e; uint v = U32(r, off + 8); g.Add(v, edx); Put(r, off + 8, v + edx); g.Cl = Dec8(g, g.Cl); } while (!g.Zf);
+    }
+
+    /// <summary>127AD: the picture of the selected item: a changed +1A is copied to +1B, 674F, and for +1A &lt;&gt; FFh the table entry 4199h + 19h · +1A is shown by 6C66 (ECX = 14h, EDX = 1D0h); +1A = FFh.</summary>
+    public static void F127AD(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Al = r[0x1a]; g.Cmp(g.Al, r[0x1b], 8);
+        if (!g.Zf)
+        {
+            r[0x1b] = g.Al; uint esi = g.Esi; w.Call(0x674f, g); g.Esi = esi; g.Cmp(r[0x1a], 0xff, 8);
+            if (!g.Zf)
+            {
+                g.Eax = 0x19; Mul8(g, g.Al, r[0x1a]); g.Esi = U32(d, (int)(g.Eax & 0xffff) + 0x4199); g.Ecx = 0x14; g.Edx = 0x1d0; w.Call(0x6c66, g); g.Esi = esi;
+            }
+        }
+        r[0x1a] = 0xff;
+    }
+
+    /// <summary>127E9: the four widgets of 1Eh bytes (EDI): the pictures +15, +33, +51, +6F move by EAX · 4 + 184h, the positions +8, +26 = EBX, +44, +62 = EBX + F0h.</summary>
+    public static void F127E9(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        g.Eax <<= 2; g.Eax += 0x184; ushort ax = (ushort)g.Eax;
+        foreach (int o in new[] { 0x15, 0x33, 0x51, 0x6f }) BitConverter.GetBytes((ushort)(U16(r, o) + ax)).CopyTo(r, o);
+        Put(r, 8, g.Ebx); Put(r, 0x26, g.Ebx); g.Add(g.Ebx, 0xf0); g.Ebx += 0xf0; Put(r, 0x44, g.Ebx); Put(r, 0x62, g.Ebx);
+    }
+
+    /// <summary>125CE: the list of the items of the player [1972]: the number AL of the non-zero bytes +0CD..+0E0 of its record is the length (+1C); the first position [1F31] = 0E0h - 1Bh · AL (the word +1A of the widgets table EDI); for every non-zero byte (from the last) DF7E (ESI = 4695h, AL = 1) makes a widget: +2 = the byte, +1C = its number, +15 = the picture [4191h + 19h · the byte], +8 = [1F31] (grows by 32h); then the menu DEE4 (ESI = 46B3h) and A4A9 (EAX = 0).</summary>
+    public static void F125CE(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; uint edi0 = g.Edi; var part = w.PartOf(d[0x1972]); g.Eax = 0xf5; Mul8(g, g.Al, d[0x1972]); g.Ecx = (g.Eax & 0xffff) + 0x97a;
+        g.Eax = 0; g.Edx = 0x14; do { if (part[0xcc + (int)g.Edx] != 0) g.Eax++; g.Edx--; } while (g.Edx != 0);
+        int o = (int)(g.Edi - edi0); r[o + 0x1c] = g.Al; g.Bl = g.Al; g.Eax = 0x1b; Mul8(g, g.Al, g.Bl); g.Eax = (uint)(-(int)g.Eax) + 0xe0; Put(d, 0x1f31, g.Eax); r[o + 0x1a] = g.Al; r[o + 0x1b] = g.Ah; g.Edx = 0x13;
+        do
+        {
+            g.Cmp(part[0xcd + (int)g.Edx], 0, 8);
+            if (!g.Zf)
+            {
+                g.Esi = 0x4695; g.Al = 1; uint ecx = g.Ecx, edx = g.Edx; w.Call(0xdf7e, g); g.Edx = edx; g.Ecx = ecx; o = (int)(g.Edi - edi0);
+                g.Bl = part[0xcd + (int)g.Edx]; r[o + 2] = g.Bl; r[o + 0x1c] = g.Dl; g.Eax = 0x19; Mul8(g, g.Al, g.Bl); g.Ebx = (g.Eax & 0xffff) + 0x4191; g.Eax = U32(d, (int)g.Ebx);
+                r[o + 0x15] = g.Al; r[o + 0x16] = g.Ah; g.Eax = U32(d, 0x1f31); Put(r, o + 8, g.Eax); g.Add(U32(d, 0x1f31), 0x32); Put(d, 0x1f31, U32(d, 0x1f31) + 0x32);
+            }
+            g.Edx = Dec32(g, g.Edx);
+        } while (!g.Sf);
+        g.Esi = 0x46b3; w.Call(0xdee4, g); g.Eax = 0; w.Call(0xa4a9, g);
+    }
+
+    /// <summary>12814: the widgets of the set bits AL (0..2): for every one DEE4 (ESI = 46DAh); the count goes to +1A of the table EDI; E055 (AL = 2Dh), F781, 677F; [0] = 31h, [19C2] = 0, [2] = 9, [12] = 7.</summary>
+    public static void F12814(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Dl = g.Al; g.Dh = 0; g.Eax = 0; g.Ebx = 0; g.Ecx = 0;
+        do
+        {
+            if ((((g.Edx >> (int)g.Eax) & 1) != 0))
+            {
+                uint eax = g.Eax, ebx = g.Ebx, ecx = g.Ecx, edx = g.Edx, edi = g.Edi; g.Esi = 0x46da; w.Call(0xdee4, g); g.Eax = eax; g.Ebx = ebx; g.Ecx = ecx; g.Edx = edx; g.Edi = edi;
+                g.Dh++; g.Ebx += 0x1a5; if (g.Eax != 1) g.Ebx -= 0x26;
+            }
+            g.Eax++; g.Cmp(g.Eax, 3, 32);
+        } while (!g.Zf);
+        r[0x1a] = g.Dh; g.Al = 0x2d; w.Call(0xe055, g); w.Call(0xf781, g); w.Call(0x677f, g);
+        w.L3[0] = 0x31; w.L3[1] = 0; d[0x19c2] = 0; w.L3[2] = 9; w.L3[0x12] = 7;
+    }
+
+    /// <summary>12880: the scroll of the list ESI (+1A widgets of 4 records of 1Eh bytes): with [1C35] = 1 or bit 2 of [194B] the list is closed (E5E6, E070 with 2Dh, F791, the table [33C..64C] = FFFFFFFFh, 4938); with bit 2 of [19E7] the records move by 0 / -10 / +10 (+4, +8, flag 80h) by the position +26 against -1E0h · (+1A - 1) and the clock [1951]; then 677F.</summary>
+    public static void F12880(IUnitActionWorld w, ActionRegs g, byte[] r)
+    {
+        var d = w.Ds; g.Cmp(U16(d, 0x1c35), 1, 16); bool close = g.Zf;
+        if (!close) { g.Test(d[0x194b], 2, 8); close = !g.Zf; }
+        if (close)
+        {
+            w.Call(0xe5e6, g); g.Al = 0x2d; w.Call(0xe070, g); w.Call(0xf791, g); g.Eax = 0xffffffff; g.Edi = 0x33c; g.Ecx = 0xc4;
+            for (int k = 0; k < 0xc4; k++) Put(d, 0x33c + 4 * k, 0xffffffff);
+            g.Edi += 0x310; g.Ecx = 0; w.Call(0x4938, g); return;
+        }
+        g.Test(d[0x19e7], 2, 8); if (g.Zf) return;
+        g.Eax = 0x1e0; g.Edx = r[0x1a]; g.Edx--; uint prod = (g.Eax & 0xffff) * (g.Edx & 0xffff); g.Eax = (g.Eax & 0xffff0000) | (prod & 0xffff); g.Edx = (g.Edx & 0xffff0000) | (prod >> 16);
+        g.Ebp = 0; g.Ebp = (uint)(-(int)g.Eax); g.Eax = U32(r, 0x22); g.Ebx = U32(r, 0x26); g.Ecx = 0; g.Edx = 0;
+        if (!((int)g.Ebx < (int)g.Ebp)) { g.Cmp(U32(d, 0x1951), 0x19a, 32); if (!g.Cf) g.Edx = 0xfffffff6; }
+        if (!((int)g.Ebx > -10)) { g.Cmp(U32(d, 0x1951), 0x46, 32); if (g.Cf || g.Zf) g.Edx = 0xa; }
+        g.Test(g.Edx, g.Edx, 32);
+        if (g.Zf) { g.Test(g.Ecx, g.Ecx, 32); if (g.Zf) return; }
+        g.Al = r[0x1a]; g.Al = (byte)(g.Al << 2); int off = 0;
+        do
+        {
+            g.Esi += 0x1e; off += 0x1e; uint a = U32(r, off + 4); g.Add(a, g.Ecx); Put(r, off + 4, a + g.Ecx); a = U32(r, off + 8); g.Add(a, g.Edx); Put(r, off + 8, a + g.Edx); r[off] |= 0x80; g.Logic(r[off], 8); g.Al = Dec8(g, g.Al);
+        } while (!g.Zf);
+        w.Call(0x677f, g);
+    }
+
     /// <summary>5CC2: the panel is closed: 674F, DF2A with 2Ch, the effect 2 (A4A9).</summary>
     public static void F5CC2(IUnitActionWorld w, ActionRegs g)
     {
@@ -5234,8 +6069,8 @@ public static class OriginalUnitActions
         g.Ebx = y; g.Eax = x; g.Eax += U32(d, 0x1906); g.Ebx += U32(d, 0x190a);
         g.Edi = g.Ebx << 9; g.Ebx <<= 7; g.Edi += g.Ebx; g.Edi += g.Eax; g.Edi += U32(d, 0x68e); g.Eax = 0x1010101;
         for (uint k = 0; k < 14; k++) w.Poke(g.Edi + k, k < 12 ? (byte)1 : (byte)1);
-        g.Edi += 0x280; g.Cl = 0xc;
-        do { w.Poke(g.Edi, g.Al); w.Poke(g.Edi + 0xd, g.Al); g.Edi += 0x280; g.Cl = Dec8(g, g.Cl); } while (!g.Zf);
+        g.Add(g.Edi, 0x280); g.Edi += 0x280; g.Cl = 0xc;
+        do { w.Poke(g.Edi, g.Al); w.Poke(g.Edi + 0xd, g.Al); g.Add(g.Edi, 0x280); g.Edi += 0x280; g.Cl = Dec8(g, g.Cl); } while (!g.Zf);
         for (uint k = 0; k < 14; k++) w.Poke(g.Edi + k, 1);
     }
 

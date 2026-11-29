@@ -192,6 +192,63 @@ FUNCS = {
     'f1205c': (0x1205c, 0x120ad, [0x219c3, 0x8197]),
     'f11be0': (0x11be0, 0x11c1a, []),
     'fe717': (0xe717, 0xe81a, [0xf781, 0xead8, 0x9e69, 0x7012, 0x704f]),
+    'fead8': (0xead8, 0xebd8, [0x7012]),
+    'fec38': (0xec38, 0xec61, [0xe5ab, 0xe5e6, 0xdee4]),
+    'fec61': (0xec61, 0xec82, [0xe5ab, 0xe5e6, 0xdee4]),
+    'fec82': (0xec82, 0xeca3, [0xe5ab, 0xe5e6, 0xdee4]),
+    'feca3': (0xeca3, 0xecc8, [0xe5e6, 0xdee4]),
+    'fecc8': (0xecc8, 0xecd8, []),
+    'fee49': (0xee49, 0xee69, []),
+    'f125ce': (0x125ce, 0x12676, [0xdf7e, 0xdee4, 0xa4a9]),
+    'f12814': (0x12814, 0x12880, [0xdee4, 0xe055, 0xf781, 0x677f]),
+    'f12880': (0x12880, 0x12930, [0xe5e6, 0xe070, 0xf791, 0x4938, 0x677f]),
+    'f12676': (0x12676, 0x12712, [0x674f, 0xdf2a, 0xa4a9]),
+    'f12712': (0x12712, 0x12729, [0x674f, 0xdf2a, 0xa4a9]),
+    'f12729': (0x12729, 0x127ad, [0xe03c, 0xe571, 0xe5ab, 0x124fd]),
+    'ff154': (0xf154, 0xf250, [0xeefa, 0x1ead8, 0xd1ba, 0x23a6e]),
+    'f127ad': (0x127ad, 0x127e9, [0x674f, 0x6c66]),
+    'f127e9': (0x127e9, 0x12814, []),
+    'f1188f': (0x1188f, 0x11943, [0x22e46, 0x9e41, 0x9e55, 0x10ad2, 0xa758, 0x43e5, 0x1e740, 0xd1ba, 0xedd5]),
+    'f117c5': (0x117c5, 0x1188f, [0x22e46, 0x9e41, 0x9e55, 0x10ad2, 0xa758, 0x43e5, 0x1e740, 0xd1ba, 0xedd5]),
+    'f116ba': (0x116ba, 0x117c5, [0x22e46, 0x9e41, 0x9e55, 0x10ad2, 0xa758, 0x43e5, 0x1e740]),
+    'f1131e': (0x1131e, 0x1132f, []),
+    'f1132f': (0x1132f, 0x11351, []),
+    'f11351': (0x11351, 0x11364, []),
+    'f11364': (0x11364, 0x11386, []),
+    'f11386': (0x11386, 0x11397, []),
+    'f11397': (0x11397, 0x113cc, [0xdee4]),
+    'f113cc': (0x113cc, 0x11410, []),
+    'f11410': (0x11410, 0x11441, []),
+    'f11441': (0x11441, 0x11460, []),
+    'f111c5': (0x111c5, 0x111f8, []),
+    'f111f8': (0x111f8, 0x11234, []),
+    'f11234': (0x11234, 0x11280, [0xe5e6, 0x14e51, 0xdee4]),
+    'f11280': (0x11280, 0x1129b, []),
+    'f1129b': (0x1129b, 0x112af, []),
+    'f112af': (0x112af, 0x112c3, []),
+    'f11305': (0x11305, 0x1131e, []),
+    'f11150': (0x11150, 0x11187, [0xdec8, 0x6eb2, 0x4938, 0xdee4]),
+    'f11187': (0x11187, 0x111c5, [0x14e51, 0xe02a]),
+    'fee69': (0xee69, 0xee92, []),
+    'fee92': (0xee92, 0xeea3, []),
+    'feea3': (0xeea3, 0xeebb, []),
+    'feebb': (0xeebb, 0xeefa, []),
+    'fedd5': (0xedd5, 0xee38, [0xdee4]),
+    'feefa': (0xeefa, 0xef3f, []),
+    'fecd8': (0xecd8, 0xed01, [0xe5ab, 0xe5e6, 0xdee4]),
+    'fed01': (0xed01, 0xed32, [0xe5ab, 0xe5e6, 0xdee4]),
+    'fed32': (0xed32, 0xed64, [0xe5ab, 0xe5e6, 0xdee4]),
+    'fed64': (0xed64, 0xed93, [0xe5ab, 0xedd5, 0xe5e6, 0xf791]),
+    'fed93': (0xed93, 0xedd5, [0xe5ab, 0xedd5, 0xe5e6, 0xf791]),
+    'febd8': (0xebd8, 0xec38, [0x1ead8, 0x111c5, 0xdee4]),
+    'f1e153': (0x1e153, 0x1e4e9, []),
+    'f1e325': (0x1e325, 0x1e4e9, []),
+    'fc680': (0xc680, 0xc7ab, [0x20232, 0xac23, 0x3df2]),
+    'fc6d3': (0xc6d3, 0xc7ab, [0xac23, 0x3df2]),
+    'fc6f3': (0xc6f3, 0xc7ab, [0xac23, 0x3df2]),
+    'fc74c': (0xc74c, 0xc7ab, [0xac23, 0x3df2]),
+    'fe81a': (0xe81a, 0xe9f0, [0xf781, 0xead8, 0x1ead8, 0x9e69, 0x7012, 0x704f, 0xee69]),
+    'fe9f0': (0xe9f0, 0xead8, [0x1ead8, 0xe5e6, 0xf781, 0x9e69, 0x7012, 0x704f]),
     'fae57': (0xae57, 0xaea8, [0x1db64]),
     'faea8': (0xaea8, 0xaf07, [0xaf07, 0x1d970]),
     'f520b': (0x520b, 0x5297, [0xae57, 0x20232, 0x1f62b, 0x4938, 0x1416b]),
@@ -333,7 +390,7 @@ def cases(names):
     rng = random.Random(0x8e3c)
     out = []
     for n in range(2500):
-        fn_pick = rng.choice(names + ['fd2d1'] * 4 + ['fb319'] * 4 + ['fc0f6'] * 5 + ['fcb77'] * 4 + ['fcccb'] * 4 + ['fdb47'] * 5 + ['fdbae'] * 8 + ['fdc91'] * 14 + ['fde0c'] * 8 + ['f4409'] * 2 + ['f5cc2'] * 3 + ['f5da5'] * 10 + ['f5df6'] * 6 + ['f5e1c'] * 24 + ['f5f0a'] * 16 + ['f5fc5'] * 12 + ['f6057'] * 10 + ['f608e'] * 18 + ['f612b'] * 4 + ['f6142'] * 10 + ['f616f'] * 30 + ['f6267'] * 10 + ['f6294'] * 30 + ['f64ad'] * 30 + ['f6562'] * 6 + ['f658a'] * 10 + ['f65df'] * 30 + ['f66e9'] * 3 + ['f670f'] * 3 + ['f672f'] * 3 + ['f674f'] * 4 + ['f6996'] * 40 + ['f69fe'] * 40 + ['f6a73'] * 8 + ['f6acd'] * 4 + ['f5969'] * 20 + ['f59de'] * 30 + ['f42bb'] * 40 + ['f4473'] * 40 + ['f6ba3'] * 40 + ['f3eea'] * 40 + ['f3df2'] * 20 + ['fe717'] * 80 + ['f11be0'] * 60 + ['f11eff'] * 60 + ['f1205c'] * 50 + ['ff09c'] * 40 + ['f120e2'] * 80 + ['f121ff'] * 80 + ['f124a5'] * 60 + ['f12198'] * 140 + ['f11087'] * 20 + ['f10b75'] * 50 + ['f9d87'] * 30 + ['f6fcc'] * 50 + ['f54b4'] * 40 + ['f5716'] * 50 + ['f5787'] * 80 + ['f58ca'] * 40 + ['fe08b'] * 120 + ['f21a00'] * 60 + ['f21a3d'] * 60 + ['f11d34'] * 40 + ['f11c1a'] * 20 + ['f11c3d'] * 20 + ['f11c73'] * 50 + ['fb3b6'] * 30 + ['fca49'] * 60 + ['f6f18'] * 60 + ['fa5f4'] * 60 + ['fcd72'] * 100 + ['fcf77'] * 40 + ['fd0d5'] * 40 + ['fcfac'] * 60 + ['fae57'] * 14 + ['faea8'] * 14 + ['fc010'] * 40 + ['fc06e'] * 30 + ['fc0a4'] * 40 + ['f5cd9'] * 60 + ['f5c2e'] * 90 + ['f51ac'] * 14 + ['f9f38'] * 8 + ['f3f32'] * 40 + ['f3d40'] * 8 + ['f3d67'] * 8 + ['f3f79'] * 20 + ['f3fa1'] * 50 + ['f3db5'] * 24 + ['fa1d1'] * 14 + ['f677f'] * 3 + ['f6d4a'] * 40 + ['f6c66'] * 40 + ['f6cd6'] * 30 + ['f6c04'] * 40 + ['fbe9d'] * 2 + ['fbea7'] * 20 + ['fbebb'] * 20 + ['fbed7'] * 10 + ['fbee6'] * 20 + ['fbf07'] * 12 + ['fbf55'] * 50 + ['f11b4e'] * 40 + ['fe65b'] * 40 + ['fe571'] * 40 + ['fe5ab'] * 30 + ['fe5e6'] * 6 + ['fe5f6'] * 20 + ['fe621'] * 20 + ['fe636'] * 24 + ['fdee4'] * 40 + ['fdfe5'] * 30 + ['fe02a'] * 20 + ['fe03c'] * 12 + ['fe055'] * 12 + ['fe070'] * 12 + ['ff629'] * 40 + ['f5ce'] * 24 + ['f5f2'] * 30 + ['f781'] * 2 + ['f791'] * 2 + ['f7a1'] * 20 + ['f7d0'] * 40 + ['f862'] * 30 + ['f8c9'] * 10 + ['f44c0'] * 30 + ['f5960'] * 2 + ['f5af6'] * 12 + ['f5b55'] * 16 + ['fdec8'] * 2 + ['fdf2a'] * 10 + ['fdf7e'] * 8 + ['f5679'] * 12 + ['f5573'] * 4 + ['f5580'] * 8 + ['f5593'] * 6 + ['f55b5'] * 6 + ['f55d1'] * 2 + ['f55e0'] * 14 + ['f566a'] * 2 + ['f52a6'] * 14 + ['f538d'] * 2 + ['f53a8'] * 4 + ['f53c4'] * 2 + ['f53d3'] * 12 + ['f4fce'] * 4 + ['f500d'] * 14 + ['f50e5'] * 2 + ['f50f4'] * 10 + ['f520b'] * 8 + ['f5297'] * 2 + ['f4d50'] * 12 + ['f4e27'] * 2 + ['f4e40'] * 16 + ['f4b03'] * 6 + ['f4b12'] * 14 + ['f4c46'] * 16 + ['f4d41'] * 2 + ['f4965'] * 22 + ['f486d'] * 14 + ['f4938'] * 3 + ['f4580'] * 14 + ['f4672'] * 6 + ['f46f7'] * 8 + ['f478d'] * 8 + ['faab3'] * 10 + ['fac23'] * 6 + ['f12ae1'] * 6 + ['f12b29'] * 6 + ['f12ba3'] * 6 + ['f12bd8'] * 6 + ['f12bf2'] * 6 + ['f12bfb'] * 6 + ['f12c10'] * 6 + ['f12c48'] * 6 + ['f12c65'] * 6 + ['f12cb1'] * 6 + ['f12d08'] * 6 + ['f6377'] * 5 + ['f6361'] * 5 + ['f63cb'] * 5 + ['f63f7'] * 5 + ['f640b'] * 5 + ['f6423'] * 5 + ['f643c'] * 5 + ['f645b'] * 5 + ['f66bb'] * 5 + ['f66df'] * 5 + ['f67bd'] * 5 + ['f67c0'] * 5 + ['f67d3'] * 5 + ['fce9d'] * 6 + ['fcf07'] * 6 + ['fcf41'] * 8 + ['fa320'] * 6 + ['fa38a'] * 8 + ['fa416'] * 4 + ['fa444'] * 8 + ['fa47e'] * 3 + ['fa4a9'] * 3 + ['f9bf9'] * 3 + ['f9c57'] * 14 + ['f7012'] * 6 + ['f704f'] * 4 + ['f7069'] * 8)
+        fn_pick = rng.choice(names + ['fd2d1'] * 4 + ['fb319'] * 4 + ['fc0f6'] * 5 + ['fcb77'] * 4 + ['fcccb'] * 4 + ['fdb47'] * 5 + ['fdbae'] * 8 + ['fdc91'] * 14 + ['fde0c'] * 8 + ['f4409'] * 2 + ['f5cc2'] * 3 + ['f5da5'] * 10 + ['f5df6'] * 6 + ['f5e1c'] * 24 + ['f5f0a'] * 16 + ['f5fc5'] * 12 + ['f6057'] * 10 + ['f608e'] * 18 + ['f612b'] * 4 + ['f6142'] * 10 + ['f616f'] * 30 + ['f6267'] * 10 + ['f6294'] * 30 + ['f64ad'] * 30 + ['f6562'] * 6 + ['f658a'] * 10 + ['f65df'] * 30 + ['f66e9'] * 3 + ['f670f'] * 3 + ['f672f'] * 3 + ['f674f'] * 4 + ['f6996'] * 40 + ['f69fe'] * 40 + ['f6a73'] * 8 + ['f6acd'] * 4 + ['f5969'] * 20 + ['f59de'] * 30 + ['f42bb'] * 40 + ['f4473'] * 40 + ['f6ba3'] * 40 + ['f3eea'] * 40 + ['f3df2'] * 20 + ['fe9f0'] * 70 + ['fee49'] * 30 + ['fee69'] * 40 + ['fee92'] * 20 + ['feea3'] * 40 + ['feebb'] * 50 + ['fedd5'] * 60 + ['f116ba'] * 80 + ['f117c5'] * 100 + ['f1188f'] * 150 + ['f12676'] * 1000 + ['f125ce'] * 150 + ['f12814'] * 150 + ['f12880'] * 150 + ['f12712'] * 60 + ['f12729'] * 400 + ['fe81a'] * 300 + ['f1e153'] * 400 + ['f1e325'] * 400 + ['fc680'] * 120 + ['fc6d3'] * 60 + ['fc6f3'] * 80 + ['fc74c'] * 60 + ['ff154'] * 400 + ['f127ad'] * 60 + ['f127e9'] * 60 + ['f1131e'] * 40 + ['f1132f'] * 100 + ['f11351'] * 40 + ['f11364'] * 150 + ['f11386'] * 40 + ['f11397'] * 100 + ['f113cc'] * 40 + ['f11410'] * 150 + ['f11441'] * 40 + ['f111c5'] * 30 + ['f111f8'] * 30 + ['f11234'] * 100 + ['f11280'] * 30 + ['f1129b'] * 30 + ['f112af'] * 30 + ['f11305'] * 30 + ['f11150'] * 30 + ['f11187'] * 60 + ['feefa'] * 30 + ['fecd8'] * 14 + ['fed01'] * 40 + ['fed32'] * 40 + ['fed64'] * 14 + ['fed93'] * 40 + ['febd8'] * 60 + ['fead8'] * 60 + ['fec38'] * 20 + ['fec61'] * 14 + ['fec82'] * 14 + ['feca3'] * 24 + ['fecc8'] * 20 + ['fe717'] * 80 + ['f11be0'] * 60 + ['f11eff'] * 60 + ['f1205c'] * 50 + ['ff09c'] * 40 + ['f120e2'] * 80 + ['f121ff'] * 80 + ['f124a5'] * 60 + ['f12198'] * 140 + ['f11087'] * 20 + ['f10b75'] * 50 + ['f9d87'] * 30 + ['f6fcc'] * 50 + ['f54b4'] * 40 + ['f5716'] * 50 + ['f5787'] * 80 + ['f58ca'] * 40 + ['fe08b'] * 120 + ['f21a00'] * 60 + ['f21a3d'] * 60 + ['f11d34'] * 40 + ['f11c1a'] * 20 + ['f11c3d'] * 20 + ['f11c73'] * 50 + ['fb3b6'] * 30 + ['fca49'] * 60 + ['f6f18'] * 60 + ['fa5f4'] * 60 + ['fcd72'] * 100 + ['fcf77'] * 40 + ['fd0d5'] * 40 + ['fcfac'] * 60 + ['fae57'] * 14 + ['faea8'] * 14 + ['fc010'] * 40 + ['fc06e'] * 30 + ['fc0a4'] * 40 + ['f5cd9'] * 60 + ['f5c2e'] * 90 + ['f51ac'] * 14 + ['f9f38'] * 8 + ['f3f32'] * 40 + ['f3d40'] * 8 + ['f3d67'] * 8 + ['f3f79'] * 20 + ['f3fa1'] * 50 + ['f3db5'] * 24 + ['fa1d1'] * 14 + ['f677f'] * 3 + ['f6d4a'] * 40 + ['f6c66'] * 40 + ['f6cd6'] * 30 + ['f6c04'] * 40 + ['fbe9d'] * 2 + ['fbea7'] * 20 + ['fbebb'] * 20 + ['fbed7'] * 10 + ['fbee6'] * 20 + ['fbf07'] * 12 + ['fbf55'] * 50 + ['f11b4e'] * 40 + ['fe65b'] * 40 + ['fe571'] * 40 + ['fe5ab'] * 30 + ['fe5e6'] * 6 + ['fe5f6'] * 20 + ['fe621'] * 20 + ['fe636'] * 24 + ['fdee4'] * 40 + ['fdfe5'] * 30 + ['fe02a'] * 20 + ['fe03c'] * 12 + ['fe055'] * 12 + ['fe070'] * 12 + ['ff629'] * 40 + ['f5ce'] * 24 + ['f5f2'] * 30 + ['f781'] * 2 + ['f791'] * 2 + ['f7a1'] * 20 + ['f7d0'] * 40 + ['f862'] * 30 + ['f8c9'] * 10 + ['f44c0'] * 30 + ['f5960'] * 2 + ['f5af6'] * 12 + ['f5b55'] * 16 + ['fdec8'] * 2 + ['fdf2a'] * 10 + ['fdf7e'] * 8 + ['f5679'] * 12 + ['f5573'] * 4 + ['f5580'] * 8 + ['f5593'] * 6 + ['f55b5'] * 6 + ['f55d1'] * 2 + ['f55e0'] * 14 + ['f566a'] * 2 + ['f52a6'] * 14 + ['f538d'] * 2 + ['f53a8'] * 4 + ['f53c4'] * 2 + ['f53d3'] * 12 + ['f4fce'] * 4 + ['f500d'] * 14 + ['f50e5'] * 2 + ['f50f4'] * 10 + ['f520b'] * 8 + ['f5297'] * 2 + ['f4d50'] * 12 + ['f4e27'] * 2 + ['f4e40'] * 16 + ['f4b03'] * 6 + ['f4b12'] * 14 + ['f4c46'] * 16 + ['f4d41'] * 2 + ['f4965'] * 22 + ['f486d'] * 14 + ['f4938'] * 3 + ['f4580'] * 14 + ['f4672'] * 6 + ['f46f7'] * 8 + ['f478d'] * 8 + ['faab3'] * 10 + ['fac23'] * 6 + ['f12ae1'] * 6 + ['f12b29'] * 6 + ['f12ba3'] * 6 + ['f12bd8'] * 6 + ['f12bf2'] * 6 + ['f12bfb'] * 6 + ['f12c10'] * 6 + ['f12c48'] * 6 + ['f12c65'] * 6 + ['f12cb1'] * 6 + ['f12d08'] * 6 + ['f6377'] * 5 + ['f6361'] * 5 + ['f63cb'] * 5 + ['f63f7'] * 5 + ['f640b'] * 5 + ['f6423'] * 5 + ['f643c'] * 5 + ['f645b'] * 5 + ['f66bb'] * 5 + ['f66df'] * 5 + ['f67bd'] * 5 + ['f67c0'] * 5 + ['f67d3'] * 5 + ['fce9d'] * 6 + ['fcf07'] * 6 + ['fcf41'] * 8 + ['fa320'] * 6 + ['fa38a'] * 8 + ['fa416'] * 4 + ['fa444'] * 8 + ['fa47e'] * 3 + ['fa4a9'] * 3 + ['f9bf9'] * 3 + ['f9c57'] * 14 + ['f7012'] * 6 + ['f704f'] * 4 + ['f7069'] * 8)
         out.append({'fn': names[n] if n < len(names) else fn_pick, 'r': rng.randrange(1 << 32), 'o1': rng.randrange(1 << 32), 'o2': rng.randrange(1 << 32), 'tm': rng.randrange(1 << 32), 'f1c': rng.choice([0, 0x900, 0xa00]), 'f14': rng.choice([0, 1, 2, 3, 4, 5, 0x40, 0x41, 0x4a, 0x2d, (rng.randrange(256) & ~7) | rng.randrange(6)]), 'f19': rng.choice([0, 1, 5, 0x80, 0xff, rng.randrange(256)]), 'pt': rng.randrange(1 << 32), 'f3': rng.randrange(8), 'nch': rng.randrange(0, 5), 'st': rng.randrange(0, 5), 'bm': rng.choice([8, 0x1000, 0x20000, 0xffffffff, 0x10, rng.randrange(1 << 32)]), 'sel': rng.randrange(4), 'g273': rng.randrange(1, 5), 'g274': rng.randrange(1, 5), 'ds': rng.randrange(1 << 32), 'tab': rng.randrange(1 << 32), 'fs13d': rng.randrange(256), 'px': rng.randrange(1024), 'py': rng.randrange(1024), 'cur': rng.choice([0xffffffff, rng.randrange(0x3ff), rng.randrange(0x3ff), 0]), 'g525': rng.randrange(256), 'g526': rng.randrange(256), 'g1c61': rng.choice([0, 1, 5, rng.randrange(256)]), 'g2730': rng.choice([0xffffffff, 0, rng.randrange(1 << 32)]), 'rt': rng.randrange(1 << 32), 'map': rng.randrange(1 << 32), 'f15': rng.choice([0, 1, 2, 3, 0x10, 0x11, rng.randrange(256)]), 'f31': rng.choice([0, 1, rng.randrange(256)]),
                     'f30': rng.choice([0, 0x10, 0x91, 0xf3, rng.randrange(256)]), 'f17': rng.choice([0, 2, 0x40, 0x42, rng.randrange(1 << 16)]), 'g1c9f': rng.choice([0, 0x40, 0x80, rng.randrange(256)]), 'g512': rng.choice([0, 0, 1, rng.randrange(1 << 20)]),
                     'g51a': rng.randrange(1 << 20), 'g51e': rng.choice([0, 0x400900]), 'g522': rng.choice([0, 3, rng.randrange(256)]),
@@ -406,7 +463,7 @@ def cases(names):
                         'l12': rng.choice([0, 1, 2, 3]), 'l13': rng.choice([1, 3, 9, 0x11, 5, 0x0d, 0, 0x19, 8, 0xb]), 'l5': rng.choice([0, 0, 1, 2]), 'ld': rng.choice([0, 1, 3, 8, 0xb, 7, 2]), 'ed20': rng.randrange(1 << 20), 'l2': rng.randrange(8), 'px': rng.choice([0x1bf, 0x1c0 - 1, rng.randrange(0, 0x1c0)]), 'py': rng.choice([0x1bf, 0x1c0 - 1, rng.randrange(0, 0x1c0)]), 'hp': rng.choice([0, 1, 0x80, 0x7f, 0xff]), 'l0b': rng.choice([0, 0, 0x28, 3]), 'c86': rng.choice([0, 1, 2, 0]), 'k35': rng.choice([0x39, 0x1c, 0x1d, 1, 0, 5]), 'p74': rng.choice([0, 1, 2]), 'l3': rng.choice([0, 0, 1, 0x80, 0xff, 2]), 'd55': rng.randrange(4), 'e0': rng.choice([0, 1]), 'v99e': rng.choice([0, 1]), 'v9a2': rng.choice([4, 6, 0, 3]), 'v9aa': rng.choice([0, 1]), 'v9ae': rng.choice([8, 0, 2]), 'v92': rng.choice([0, 1]), 'v96': rng.choice([2, 0, 1]), 'c4c': rng.choice([0, 0xe, 0xf, 0x10, 3]), 'bx': rng.choice([0, 1, 9, 0x11, 3, 8, 0x19, 0x10, 2, 0xb]), 'l5b': rng.choice([0, 1, 2]), 'v27f4': rng.choice([0, 1, 1]), 'a4f0': rng.choice([0, 0, 5, 0x123]), 'a4f4': rng.randrange(1 << 20), 'a4f8': rng.randrange(1 << 20), 'a4fc': rng.randrange(1 << 20)}
             c['regs'][2] = rng.randrange(1 << 32); c['regs'][3] = rng.randrange(1 << 32)
             if c['fn'] in ('f4e40', 'f4d50', 'f478d', 'f46f7', 'f52a6', 'f53d3', 'f5679', 'f5573', 'f5580', 'f5593', 'f55b5', 'f55d1', 'f55e0', 'f566a') and n % 3 == 0: c['cu']['ld'] = 0x11 if c['fn'] == 'f52a6' else 0x12; c['cu']['bx'] = 9; c['cu']['l13'] = 9; c['cu']['l5b'] = 2 if c['sel'] & 1 else 1; c['cu']['l5'] = c['cu']['l5b']; c['cu']['e0'] = 0; c['cu']['g89'] = 1 if n % 6 == 0 else 0; c['cu']['b1971'] = 9
-        if c['fn'] in ('fdec8', 'fdf2a', 'fdf7e', 'f5cc2', 'f5da5', 'f5df6', 'f5e1c', 'f5f0a', 'f5fc5', 'f6057', 'f608e', 'f612b', 'f6142', 'f7a1', 'f7d0', 'f862', 'f8c9', 'fe5e6', 'fe621', 'fe636', 'fbf07', 'fbf55', 'f5593', 'f6a73', 'f6acd', 'f6996', 'f69fe', 'f5969', 'f59de', 'f42bb', 'f4473', 'f44c0', 'f5ce', 'f5f2', 'f781', 'f791', 'fdfe5', 'fe02a', 'fe03c', 'fe055', 'fe070', 'fdee4', 'fe65b', 'f6ba3', 'f6c04', 'f6c66', 'f6cd6', 'f677f', 'f6d4a', 'fa1d1', 'f3fa1', 'f3d40', 'f3d67', 'f3f79', 'f3eea', 'f3f32', 'f11c1a', 'f11c73', 'fe08b', 'f58ca', 'f5787', 'f5716', 'f54b4', 'f10b75', 'f124a5', 'f11eff', 'f1205c', 'f11be0', 'fe717'): c['f3'] = 5 + c['f3'] % 3
+        if c['fn'] in ('fc680', 'fc6d3', 'fc6f3', 'fc74c', 'fe81a', 'fdec8', 'fdf2a', 'fdf7e', 'f5cc2', 'f5da5', 'f5df6', 'f5e1c', 'f5f0a', 'f5fc5', 'f6057', 'f608e', 'f612b', 'f6142', 'f7a1', 'f7d0', 'f862', 'f8c9', 'fe5e6', 'fe621', 'fe636', 'fbf07', 'fbf55', 'f5593', 'f6a73', 'f6acd', 'f6996', 'f69fe', 'f5969', 'f59de', 'f42bb', 'f4473', 'f44c0', 'f5ce', 'f5f2', 'f781', 'f791', 'fdfe5', 'fe02a', 'fe03c', 'fe055', 'fe070', 'fdee4', 'fe65b', 'f6ba3', 'f6c04', 'f6c66', 'f6cd6', 'f677f', 'f6d4a', 'fa1d1', 'f3fa1', 'f3d40', 'f3d67', 'f3f79', 'f3eea', 'f3f32', 'f11c1a', 'f11c73', 'fe08b', 'f58ca', 'f5787', 'f5716', 'f54b4', 'f10b75', 'f124a5', 'f11eff', 'f1205c', 'f11be0', 'fe717', 'fead8', 'fec38', 'fec61', 'fec82', 'feca3', 'fecc8', 'febd8', 'fe9f0', 'f116ba', 'f117c5', 'f1188f', 'f12676', 'f12712', 'f127ad', 'f127e9', 'f12729', 'fee49', 'fecd8', 'fed01', 'fed32', 'fed64', 'fed93', 'fee69', 'fee92', 'feea3', 'feebb', 'feefa', 'fedd5', 'f111c5', 'f111f8', 'f11234', 'f11280', 'f1129b', 'f112af', 'f11305', 'f11150', 'f11187', 'f1131e', 'f1132f', 'f11351', 'f11364', 'f11386', 'f11397', 'f113cc', 'f11410', 'f11441'): c['f3'] = 5 + c['f3'] % 3
         if c['fn'] in ('f5960', 'f5af6', 'f5b55'):
             c['sel'] = n % 4; c['wi'] = bytes(rng.randrange(256) for _ in range(0x30)).hex(); c['hp'] = rng.choice([0, 1, 100, 0x80])
             c['k1d'] = rng.choice([0, 1, 2, 5, 0xff, 3]); c['k1c'] = rng.choice([0xff, 0xff, 0, 1, 2, 5, 3]); c['t12'] = rng.choice([0, 1, 2, 5]); c['b19e7'] = rng.choice([0, 1, 1]); c['own'] = 5 + rng.randrange(3); c['qid'] = rng.choice([0x29, 0x2b, 0x2c, 0x32, 0x44]); c['qn'] = rng.choice([0, 1, 1, 2]); c['l0q'] = rng.choice([0, 0x29, 0x2b, 0x2c, 0x32])
@@ -668,6 +725,168 @@ def cases(names):
             c['tbl'] = bytes(tb).hex(); c['txt'] = bytes(txt).hex(); c['q'] = rng.randrange(0, 3); c['k1f31'] = rng.randrange(256); c['kdd4'] = rng.randrange(256)
             c['calls'] = [list(x) for x in c['calls'] * 8]
             for call in c['calls']: call[1] = call[1] % 256
+        if c['fn'] == 'fead8':
+            c['regs'][0] = c['f3']; c['regs'][1] = rng.randrange(256) | rng.randrange(1 << 24) << 8; c['regs'][2] = rng.randrange(0, 400); c['regs'][3] = rng.randrange(0, 400); c['ebp'] = rng.randrange(1 << 32); c['k1972'] = rng.randrange(8); c['q'] = rng.randrange(0, 3)
+            c['calls'] = [list(x) for x in c['calls'] * 3]
+            for call in c['calls']: call[2] = call[2] % 200
+            c['dsd'] = bytes(rng.randrange(256) for _ in range(0x60)).hex(); c['rel'] = [rng.choice([0, 0, 1, rng.randrange(256)]) for _ in range(8)]
+        if c['fn'] in ('fec38', 'fec61', 'fec82', 'feca3', 'fecc8'):
+            c['k1c35'] = rng.choice([1, 1, 0, 0x3a, rng.randrange(1 << 16)]); c['kdd4'] = rng.randrange(256)
+            for call in c['calls']: call[0] = rng.choice([0, 1, 1])
+        if c['fn'] in ('fee49', 'fecd8', 'fed01', 'fed32', 'fed64', 'fed93'):
+            c['b1a'] = rng.randrange(4); c['b1b'] = 6 + rng.randrange(2); c['k1972'] = 6 + rng.randrange(2); c['kdd4'] = 6 + rng.randrange(2); c['kdd5'] = rng.randrange(4)
+            c['regs'][0] = (c['regs'][0] & ~0xff) | rng.randrange(4); c['regs'][1] = (c['regs'][1] & ~0xff) | 6 + rng.randrange(2)
+            c['qq'] = bytes((rng.choice([0, 1, 2, 3, 0xff]) if k % 0xe == 0 else rng.randrange(256)) for k in range(0x70 * 2)).hex()
+            c['calls'] = [list(x) for x in c['calls'] * 3]
+            for call in c['calls']: call[0] = rng.choice([1, 1, 1, 0])
+        if c['fn'] in ('fee69', 'fee92', 'feea3', 'feebb', 'feefa', 'fedd5'):
+            c['f3'] = 6 + rng.randrange(2); c['b6c6'] = 1 + rng.randrange(8); c['k19e9'] = rng.choice([0x11, 0x31, 0x10, 0xf1, rng.randrange(256)]); c['k1ca9'] = rng.choice([0, 0xffffffff, 5, 100, rng.randrange(1 << 32)])
+            if c['fn'] == 'fedd5':
+                c['regs'][0] = (c['regs'][0] & ~0xffff) | rng.randrange(3) | rng.randrange(8) << 8; c['regs'][1] = (c['regs'][1] & ~0xff) | 6 + rng.randrange(2); c['ebp'] = rng.randrange(1 << 32)
+                c['tbl3'] = bytes(rng.randrange(256) for _ in range(0x13 * 3)).hex(); c['dur'] = [rng.choice([0, 5, 0xffffffff, 0x7fffffff, rng.randrange(1 << 32)]) for _ in range(3)]
+            if c['fn'] == 'feefa': c['regs'][1] = (c['regs'][1] & ~0xffff) | rng.randrange(8) | rng.randrange(8) << 8
+            c['regs'][0] = (c['regs'][0] & ~0xffff) | rng.randrange(4) | rng.choice([0, 1, 2, 3, 6, 7]) << 8; c['regs'][1] = (c['regs'][1] & ~0xff) | rng.randrange(8); c['regs'][3] = (c['regs'][3] & ~0xff) | rng.randrange(8)
+            if c['fn'] == 'fedd5': c['regs'][1] = (c['regs'][1] & ~0xff) | 6 + rng.randrange(2); c['regs'][0] = (c['regs'][0] & ~0xff) | rng.randrange(3)
+            c['qq'] = bytes(((rng.choice([0, 1, 2, 3, 0xff, 0xff]) if c['fn'] == 'fedd5' else rng.randrange(4)) if k % 0xe == 0 else rng.choice([0, 1, 2, 3, 6, 7]) if k % 0xe == 9 else (0 if rng.random() < 0.7 else rng.randrange(256)) if k % 0xe in (6, 7, 8) else rng.randrange(256)) for k in range(0x70 * 8)).hex()
+        if c['fn'] in ('f111c5', 'f111f8', 'f11234', 'f11280', 'f1129b', 'f112af', 'f11305', 'f11150', 'f11187', 'f1131e', 'f1132f', 'f11351', 'f11364', 'f11386', 'f11397', 'f113cc', 'f11410', 'f11441'):
+            w0 = rng.randrange(0x200); c['regs'][0] = (c['regs'][0] & ~0xffff) | w0
+            wv = rng.choice([w0, w0 - 1, w0 + 1, w0 + 2, rng.randrange(0x10000)]) if c['fn'] in ('f111c5', 'f111f8') else rng.choice([0x13c, 0x13b, 0x13e, 0x13d, 0x140, 0x13f, 0x142, 0x141, 0x15e, 0x15d, 0xe6, 0xe5, rng.randrange(0x10000)])
+            rb = bytearray(rng.randrange(256) for _ in range(0x20)); rb[3] = rng.choice([0, 1, 3, 9, 0x10, 0x11, 0x13, 5, rng.randrange(256)]); rb[0x17] = wv & 255; rb[0x18] = (wv >> 8) & 255
+            c['rb'] = bytes(rb).hex(); c['k1c35'] = rng.choice([0, 1, 1, 0x3a, rng.randrange(1 << 16)]); c['k1cad'] = rng.choice([0xffffffff, 0xffffffff, 0, rng.randrange(1 << 32)])
+            d90 = bytearray(rng.choice([0, 1, 0xd, 0xfd, 0xff, 0x10, 0xf, rng.randrange(256)]) for _ in range(12)); k19 = rng.choice([0, 1, 2, 3, rng.randrange(256)])
+            if c['fn'] in ('f1131e', 'f1132f', 'f11351', 'f11364', 'f11386', 'f11397', 'f113cc', 'f11410', 'f11441'):
+                rb[0x1a] = rng.choice([0, 1, 2, rng.randrange(256)]); rb[0x1b] = 0; rb[0x1c] = rng.choice([0, 1, 2, 0xff, 0xfe, 0xf0, 0xef, 0x10, rng.randrange(256)])
+                if c['fn'] == 'f1132f' and rng.random() < 0.8: rb[3] = rng.choice([9, 9, 9, 1, 3]); rb[0x1c] = (rng.choice([1, 0x10, 0x11, 0, 2, 0xf]) - d90[1]) & 255
+                if c['fn'] == 'f11364' and rng.random() < 0.8: rb[3] = rng.choice([9, 9, 9, 1, 3]); rb[0x1c] = (rng.choice([0xf0, 0xfe, 0xff, 0xef, 0xf1, 0xfd]) - d90[0]) & 255
+                if c['fn'] == 'f11397' and rng.random() < 0.8: rb[3] = rng.choice([3, 3, 3, 9, 1]); k19 |= 2; rb[0x1c] = (rng.choice([1, 0xf, 0x10, 0, 2, 0xe]) - d90[5]) & 255
+                if c['fn'] == 'f113cc': rb[3] = rng.choice([9, 9, 1, 3, 5, 0x11]); d90[10] = rng.choice([0, 1, rng.randrange(256)])
+                if c['fn'] == 'f11410' and rng.random() < 0.8:
+                    rb[3] = rng.choice([9, 9, 9, 1, 3]); rb[0x1a] = rng.choice([0, 0, 1]); k19 |= 1; wv = rng.choice([0x158, 0x159, 0x15a, 0x15b, rng.randrange(0x10000)]); rb[0x17] = wv & 255; rb[0x18] = wv >> 8
+                c['rb'] = bytes(rb).hex()
+            c['d90'] = bytes(d90).hex(); c['k19e7'] = k19; c['k1cb1'] = rng.randrange(1 << 32)
+            for call in c['calls']: call[0] = rng.choice([0, 1])
+        if c['fn'] in ('f116ba', 'f117c5', 'f1188f'):
+            c['n6c8'] = rng.randrange(2, 8); c['dv'] = [0, 0, 0, 0x1000 + rng.randrange(1 << 16), 0x1000 + rng.randrange(1 << 16)] + [rng.choice([0x7cf, 0x7d0, 0x100, 0, 0x1000, 0x7ce]) for _ in range(3)]
+            c['calls'] = [list(x) for x in c['calls'] * 3]
+            for k in range(len(c['calls'])): c['calls'][k][0] = rng.choice([0, 0, 0, 1]) if k == 0 else rng.choice([1, 1, 1, 0]) if k in (3, 4) else rng.choice([0, 1])
+            c['m18de'] = rng.randrange(1, 9); c['m18e2'] = rng.randrange(1, 9)
+            if c['fn'] in ('f117c5', 'f1188f'):
+                c['regs'][0] = (c['regs'][0] & ~0xff) | 6 + rng.randrange(2); c['who'] = c['regs'][0] & 0xff; c['army1'] = rng.randrange(3); c['army2'] = rng.randrange(3)
+                cost = prng(c['tm'], 0x100)[0x76]
+                c['lsts'] = [rng.choice([0x800, 0x900, 0xa00, 0x800]) for _ in range(8)]
+                c['dsbs'] = [rng.choice([2 * cost, 2 * cost + 1, 4 * cost, 4 * cost + 1, 2 * cost - 1, 0, rng.randrange(1 << 20)]) & 0xffffffff for _ in range(8)]
+                c['sums'] = bytes(rng.randrange(256) if k % 4 < 2 else 0 for k in range(128)).hex()
+            if c['fn'] == 'f1188f':
+                c['n6c6'] = rng.randrange(1, 9); c['k19ea'] = rng.choice([0, 0, 0, 0, 1]); c['calls'] = [list(x) for x in c['calls'] * 4]
+                c['dv'] = [rng.choice([0x61a8, 0x61a7, 0x10000, 0x7cf, 0x7d0, 0, 0x1000, rng.randrange(1 << 20)]) for _ in range(8)]
+                c['b5s'] = [rng.choice([0, 0, 1]) for _ in range(8)]; c['c73s'] = [rng.choice([0, 0x2710, 0x2711, 0x2700, 0x9c, 0x2675, 0xffffffff, rng.randrange(1 << 16)]) for _ in range(8)]
+                c['rels'] = bytes(rng.choice([0, 1, 2, 3, 4, 0]) for _ in range(64)).hex()
+                for call in c['calls']: call[1] = rng.choice([0, 0x40, 0x3f, 0x80, 0xc0, call[1]])
+                if rng.random() < 0.6: c['c73s'][0] = 0x2711; c['calls'][0][1] = rng.choice([0x40, 0x20, 0x3f, 0x80]); c['n6c6'] = max(c['n6c6'], 2)
+        if c['fn'] in ('f12676', 'f12712', 'f127ad', 'f127e9', 'f12729'):
+            rb = bytearray(rng.randrange(256) for _ in range(0x100)); rb[0x1c] = rng.choice([0, 1, 2, 3, 5, 6]); rb[0x1d] = rng.choice([0, 1, 2, 6, 7, 8, 0xf8, 0xf9, 0xfa, 0xff, rng.randrange(256)]); rb[3] = rng.choice([0, 1, 3, 5, rng.randrange(256)])
+            if c['fn'] == 'f127ad': rb[0x1a] = rng.choice([0, 1, 2, 5, 7, 0xff]); rb[0x1b] = rng.choice([rb[0x1a], rb[0x1a], 0, 3, 0xff])
+            else:
+                wv = rng.choice([0, 5, 0x10, 0x1e, 0x1f, 0x100, 0xfff0, 0xffe2, rng.randrange(0x10000)]); rb[0x1a] = wv & 255; rb[0x1b] = wv >> 8
+            c['rb'] = bytes(rb).hex(); c['k1951'] = rng.choice([0x19a, 0x199, 0x46, 0x47, 0, 0xffff, rng.randrange(1 << 20)]); c['k19e7'] = rng.choice([0, 1, 2, 3, 3]); c['m2'] = rng.choice([0xb, 0xb, 0xb, 3, 0])
+            c['tab5'] = bytes(rng.randrange(256) for _ in range(0x19 * 8 + 4)).hex()
+            if c['fn'] == 'f12676':
+                cl = rb[0x1c] = rng.choice([1, 2, 3, 5, 6]); wv = rng.choice([0x1a2 - 0x36 * cl - 1, 0x1a2 - 0x36 * cl, 0x1a2 - 0x36 * cl, 0x1a2 - 0x36 * cl + 1, 0x1e, 0x1e, 0x1f, 0x1f, 0x1f, 0x20, 5, -5, 0x100]) & 0xffff; rb[0x1a] = wv & 255; rb[0x1b] = wv >> 8
+                rb[0x1d] = rng.choice([0xf8, 0xf9, 0xfa, 6, 7, 8, 0, 1, 0xff, 2]); rb[3] = rng.choice([1, 3, 5, 0, 2]); c['rb'] = bytes(rb).hex()
+                c['k1951'] = rng.choice([0x19a, 0x19a, 0x19a, 0x199, 0x19b, 0x46, 0x46, 0x46, 0x45, 0x47, rng.randrange(1 << 12)]); c['k19e7'] = rng.choice([1, 3, 1, 3, 2, 0]); c['m2'] = rng.choice([0xb] * 9 + [3])
+            for call in c['calls']: call[0] = rng.choice([0, 1])
+            if c['fn'] == 'f12729':
+                rb = bytearray.fromhex(c['rb']); rb[2] = rng.randrange(8); rb[3] = rng.choice([0, 1, 3, 2, 5]); rb[0x1b] = rng.choice([0, 1, 2, 0xff, 0xfe, 5, 0x80, 0x7f, rng.randrange(256)])
+                sb = rb[0x1b] - 256 if rb[0x1b] >= 128 else rb[0x1b]; rb[4:8] = ((0x186 - sb + rng.choice([-1, 0, 1, 0, 5, -5, 0x1000])) & 0xffffffff).to_bytes(4, 'little'); c['rb'] = bytes(rb).hex()
+                tb = bytearray.fromhex(c['tab5'])
+                for k in range(8): tb[5 + 0x19 * k] = rng.choice([0, 1, 2, 1, 2, rng.randrange(256)])
+                c['tab5'] = bytes(tb).hex(); c['k19e7'] = rng.choice([0, 2, 3, 2, 1]); c['k4190'] = rng.randrange(256)
+                for call in c['calls']: call[5] = 0x402300 + rng.choice([0, 0x20, 0x40, 0x80, 0xc0])
+        if c['fn'] == 'ff154':
+            bh0 = rng.randrange(8); bl = rng.randrange(8); bh1 = bh0 if rng.random() < 0.7 else rng.randrange(8); ea = rng.choice([0xf5 * bh0, 0xf5 * bh0, 0xf5 * bl, 0xf5 * rng.randrange(8), 0x1a35 * 0])
+            c['bh0'] = bh0; c['bl'] = bl; c['ea'] = ea; c['st5'] = rng.choice([0, 0, 0, 1]); c['pa'] = rng.choice([0, 0, 0, 5]); c['calls'] = c['calls'] + [list(x) for x in c['calls']]
+            c['calls'][0][2] = (bh0 << 8) | rng.randrange(8); c['calls'][1][1] = ea; c['calls'][1][2] = (bh1 << 8) | bl
+            for call in c['calls']: call[0] = rng.choice([0, 1])
+            rb = bytearray(rng.randrange(256) for _ in range(0x100)); rb[9] = bh0; c['rb'] = bytes(rb).hex()
+            if rng.random() < 0.9:
+                one = rng.choice([0, 0, 0, 4, 0x20, 0x8000, 0x40000, 0x80000, 0xf00])
+                while True:
+                    sd = rng.randrange(1 << 30); dw = struct.unpack('<I', prng(sd, 0x100)[0x40:0x44])[0]
+                    if one == 0xf00:
+                        if (dw & 0xc8024) == 0 and ((dw >> 8) & 0xf) == 0xf: break
+                    elif (dw & 0xc8024) == one and ((dw >> 8) & 0xf) != 0xf: break
+                c['tm'] = sd
+            t46 = prng(c['tm'], 0x100)[0x46]; nob = rng.choice([0, 1, 2, 3, 4, 4]); ch = bytearray(0x60 * 5)
+            for i in range(nob):
+                ob = bytearray(rng.randrange(256) for _ in range(0x60)); ob[0] = rng.randrange(3); ob[0xe] = 0; ob[0x10:0x14] = struct.pack('<I', 0x60); ob[0x19] = rng.choice([(t46 + k) & 255 for k in (-1, 0, 1, 5, -5, 127, 128)] + [rng.randrange(256)]); ch[0x60 * i:0x60 * i + 0x60] = ob
+            c['chain'] = bytes(ch).hex(); c['pc'] = bytes(rng.randrange(256) if rng.random() < 0.7 else 0 for _ in range(0xf5)).hex()
+            pb = bytearray((rng.randrange(256) if rng.random() < 0.6 else 0) for _ in range(0xf5)); pb[9:13] = struct.pack('<I', 0x2400 + 0x60 * nob); pb[0xe:0x12] = struct.pack('<I', 0x2400); c['pb'] = bytes(pb).hex()
+        if c['fn'] in ('f125ce', 'f12814', 'f12880'):
+            rb = bytearray(rng.randrange(256) for _ in range(0x300)); c['k1951'] = rng.choice([0x19a, 0x19a, 0x199, 0x19b, 0x46, 0x46, 0x45, 0x47, rng.randrange(1 << 12)])
+            c['own6'] = 6 + rng.randrange(2); c['p20'] = bytes((rng.randrange(256) if rng.random() < 0.55 else 0) for _ in range(20)).hex(); c['tab6'] = bytes(rng.randrange(256) for _ in range(0x19 * 256 + 8)).hex()
+            c['k1c35'] = rng.choice([1, 0, 0, 2, 0x3a]); c['k194b'] = rng.choice([0, 0, 2, 3, 1]); c['k19e7'] = rng.choice([0, 2, 3, 6, 2, 3])
+            cnt = rb[0x1a] = rng.choice([1, 2, 3, 4, 5]); ebp = -(0x1e0 * (cnt - 1)); eb = rng.choice([ebp - 1, ebp, ebp + 1, -11, -10, -9, 0, 100, ebp - 5]) & 0xffffffff
+            rb[0x26:0x2a] = eb.to_bytes(4, 'little'); c['rb'] = bytes(rb).hex()
+            for call in c['calls']: call[0] = rng.choice([0, 1])
+        if c['fn'] == 'febd8':
+            c['rel'] = [rng.choice([0, 0, 0, 1, 5]) for _ in range(8)] + [0] * 8; c['dv'] = [rng.choice([0x7cf, 0x7d0, 0x7ce, 0x1000, 0]) for _ in range(8)]; c['m0'] = rng.choice([0, 0, 1]); c['k1c35'] = rng.choice([0x3a, 0x3a, 0, 5]); c['k1972'] = c['f3']
+            for call in c['calls']: call[0] = rng.choice([0, 1, 1]); call[1] = call[1] % 256; call[2] = 0x97a + 0xf5 * c['f3']
+        if c['fn'] in ('f1e153', 'f1e325'):
+            wd = rng.randrange(1, 40); ht = rng.randrange(1, 24)
+            x = rng.choice([-wd - 3, -wd, -wd + 1, -rng.randrange(1, wd + 1), -1, 0, 1, rng.randrange(0, 640), rng.randrange(0, 640), 0x1c0 - wd, 0x1c0 - wd + 1, 0x1c0 - 1, 0x1c0, 0x1c0 + 3, rng.randrange(0x1b0, 0x1d0), -0xff, -0x100, -0x101])
+            y = rng.choice([-ht - 3, -ht, -ht + 1, -rng.randrange(1, ht + 1), -1, 0, 1, rng.randrange(0, 0x1c0), rng.randrange(0, 0x1c0), 0x1c0 - ht, 0x1c0 - ht + 1, 0x1c0 - 1, 0x1c0, 0x1c0 + 5, -0xff, -0x100, -0x101])
+            if rng.random() < 0.35: y = rng.choice([0x1c0 - ht, 0x1c0 - ht + 1, 0x1c0 - ht - 1, rng.randrange(0xe0, 0x100), rng.randrange(0xe0, 0x100) - 0x100])
+            if rng.random() < 0.35: x = rng.choice([0x1c0 - wd, 0x1c0 - wd + 1, 0x1c0 - wd - 1, rng.randrange(0xe0, 0x100), rng.randrange(0xe0, 0x100) - 0x100, -wd + 1, -wd])
+            if rng.random() < 0.3: y = rng.randrange(0, 0x1c0 - ht + 1)
+            if rng.random() < 0.3: x = rng.randrange(0, 0x1c0 - wd + 1)
+            rows = bytearray(); bounds = []
+            for rw in range(ht):
+                rem = wd; acc = 0
+                while rem > 0:
+                    n = rng.randrange(1, min(rem, 0x7f) + 1)
+                    if rng.random() < 0.5: rows.append(n)
+                    else: rows.append(0x80 | n); rows += bytes(rng.randrange(256) for _ in range(n))
+                    rem -= n; acc += n
+                    if rw == 0 and rem > 0: bounds.append(acc)
+            if bounds and rng.random() < 0.4:
+                S = rng.choice(bounds); x = rng.choice([0x1c0 - S, -S, 0x1c0 - S, -(wd - S)])
+            c['regs'][0] = x & 0xffffffff; c['regs'][1] = y & 0xffffffff; c['regs'][2] = 0x402400; c['regs'][3] = (c['regs'][3] & ~0xffff) | ht << 8 | wd
+            c['spr'] = bytes(rows).hex(); c['pal'] = bytes(rng.randrange(256) for _ in range(256)).hex(); c['vseed'] = rng.randrange(1 << 30)
+        if c['fn'] in ('fc680', 'fc6d3', 'fc6f3', 'fc74c'):
+            c['k1c35'] = rng.choice([1, 0x3a, 0xe04b, 0x8000, rng.randrange(1, 1 << 16)]); c['own'] = rng.randrange(5); c['n6c8'] = rng.randrange(0, 9); c['pbase'] = 0x6000
+            c['pl'] = bytes((0xff if rng.random() < 0.3 else rng.randrange(256)) for _ in range(0x80)).hex()
+            c['p1969'] = rng.choice([0, 0x400900, 0x400a00, 0x400900, 0x400a00]); ob = constrain(prng(c['o1'] if c['p1969'] == 0x400900 else c['o2'], 0x50)); sb = []
+            for k in range(8):
+                sb.append({'b0': ob[3] if rng.random() < 0.3 else rng.randrange(256), 'm': bytes(rng.randrange(256) for _ in range(0x1a35 - 0x9df if False else 0x4d)).hex(), 'd73': rng.randrange(1 << 32), 'd1': rng.randrange(1 << 32), 'd2': rng.randrange(1 << 32)})
+            c['sb'] = sb
+            for call in c['calls']: call[0] = rng.choice([0, 1, 1])
+        if c['fn'] == 'fe81a':
+            own = rng.randrange(4); c['k1972'] = own; c['dd4'] = rng.randrange(8); c['k1f0a'] = rng.randrange(8); rel = rng.choice([1, 2, 3]); st5 = rng.choice([0, 1]); c['rel'] = rel; c['st5'] = st5; ty = rel | (st5 << 3)
+            c['qown'] = own; c['calls'] = [list(x) for x in c['calls'] * 24]; c['calls'][1][1] = c['calls'][1][1]; c['q'] = rng.randrange(0, 3)
+            tb = bytearray(0x13 * 0x20); txt = bytearray(0x200)
+            for k in range(0x20):
+                t = bytearray(rng.randrange(256) for _ in range(0x13)); t[0:4] = struct.pack('<I', 0x402400 + 0x80 * rng.randrange(4)); t[0x10] = ty if rng.random() < 0.1 else rng.randrange(0x10, 0x80); tb[0x13 * k:0x13 * k + 0x13] = t
+            for k in range(4):
+                cnt = rng.randrange(1, 4); body = bytearray([cnt])
+                for _ in range(cnt): body += bytes(rng.randrange(0x20, 0x7d) for _ in range(rng.randrange(1, 6))) + b'\xff'
+                txt[0x80 * k:0x80 * k + len(body)] = body
+            qq = bytearray(0x70)
+            for k in range(8):
+                qq[0xe * k] = rng.choice([0xff, 0xff, rng.randrange(0x20)]); qq[0xe * k + 9] = c['dd4'] if rng.random() < 0.6 else rng.randrange(8)
+                for j in (1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13): qq[0xe * k + j] = rng.randrange(256)
+            c['tbl'] = bytes(tb).hex(); c['txt'] = bytes(txt).hex(); c['qq'] = bytes(qq).hex()
+            for call in c['calls']: call[1] = call[1] % 256; call[0] = rng.choice([0, 1])
+            for i in (1,): c['calls'][i][1] = 0
+        if c['fn'] == 'fe9f0':
+            c['f3'] = 6 + c['f3'] % 2; own = rng.randrange(8); c['regs'][0] = (c['regs'][0] & ~0xffff) | own << 8 | rng.randrange(3); c['own'] = own; c['k1972'] = rng.randrange(8); c['dv'] = [rng.choice([0x7cf, 0x7d0, 0x1000, 0x7ce]) for _ in range(8)]
+            tb = bytearray(0x13 * 3); txt = bytearray(0x200)
+            for k in range(3):
+                t = bytearray(rng.randrange(256) for _ in range(0x13)); t[0:4] = struct.pack('<I', 0x402400 + 0x80 * k); t[0x11] = rng.randrange(3); t[0x12] = rng.randrange(3); tb[0x13 * k:0x13 * k + 0x13] = t
+                cnt = rng.randrange(1, 4); body = bytearray([cnt])
+                for _ in range(cnt): body += bytes(rng.randrange(0x20, 0x7d) for _ in range(rng.randrange(1, 6))) + b'\xff'
+                txt[0x80 * k:0x80 * k + len(body)] = body
+            c['tbl'] = bytes(tb).hex(); c['txt'] = bytes(txt).hex(); c['q'] = rng.randrange(0, 3); c['calls'] = [list(x) for x in c['calls'] * 8]
+            for call in c['calls']: call[1] = call[1] % 256
         if c['fn'] == 'f5ce': c['k4e'] = rng.choice([0, 1, 1, 1, 1, 1]); c['l0'] = [0, 1, 9, 0xa, 0x31, 0x32, 0x40, 0xff, 0x33, 0x30][n % 10]
         if c['fn'] in ('f7a1', 'f7d0', 'f862', 'f8c9'):
             for call in c['calls']: call[5] = 0x400900
@@ -713,10 +932,10 @@ def generate(game, names):
             zf, ax, bx, cx, dx, di = state['calls'].pop(0) if state['calls'] else (1, 0, 0, 0, 0, 0)
             if addr in (0x9e41, 0x9e55, 0x9e69):   # the random byte: only EAX (and ZF) change
                 o.cpu.reg_write(UC_X86_REG_EAX, ax); o.cpu.reg_write(UC_X86_REG_EFLAGS, (reg(UC_X86_REG_EFLAGS) & ~0x40) | (0x40 if zf else 0)); o.ret(); return
-            o.cpu.reg_write(UC_X86_REG_EAX, ax); o.cpu.reg_write(UC_X86_REG_EBX, bx); o.cpu.reg_write(UC_X86_REG_ECX, cx)
-            (o.cpu.reg_write(UC_X86_REG_EDX, o.POOL + TMPL if addr in (0xc4cd, 0x982b) else dx) if state['fn'] != 'fe717' else None)
+            o.cpu.reg_write(UC_X86_REG_EAX, ax); o.cpu.reg_write(UC_X86_REG_EBX, bx); (o.cpu.reg_write(UC_X86_REG_ECX, cx) if state['fn'] not in ('fe9f0', 'fe81a') else None)
+            (o.cpu.reg_write(UC_X86_REG_EDX, o.POOL + TMPL if addr in (0xc4cd, 0x982b, 0x22e46) else dx) if state['fn'] not in ('fe717', 'fe9f0', 'fe81a') else None)
             if addr == 0x1ead8: o.cpu.reg_write(UC_X86_REG_EDX, o.POOL + 0xa000 + 0x1a35 * owner_in)
-            if addr != 0x43b0 and state['fn'] not in ('fe08b', 'f5787', 'fe717'): o.cpu.reg_write(UC_X86_REG_EDI, di)   # 43B0 keeps EDI (the animal action relies on it)
+            if addr != 0x43b0 and state['fn'] not in ('fe08b', 'f5787', 'fe717', 'fe9f0', 'f125ce', 'fe81a', 'fc680'): o.cpu.reg_write(UC_X86_REG_EDI, di)   # 43B0 keeps EDI (the animal action relies on it)
             if addr == 0xa758 or addr == 0xac63 or (addr == 0xc4cd and state['fn'] in ('fcb77', 'fcc7b')): o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + (OBJ1 if di & 1 else OBJ2))
             if addr == 0xd1ba and state['fn'] == 'fcb77': o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + OBJ2)
             if addr == 0xbadf: o.cpu.reg_write(UC_X86_REG_EDX, o.POOL + 0x1900 + 4 * ((ax >> 8) & 0xff))
@@ -731,8 +950,8 @@ def generate(game, names):
         o.prepare(32, 32); o.mode = 'actions'
         o.RANGES['actions'] = ([(entry, end)], [])
         o.stubs = {a: stub(a, None) for a in callees if a not in (0x6885, 0x68bd)}
-        o.RANGES['actions'] = ([(entry, end), (0x1e133, 0x1e153), (0xc010, 0xc06e), (0xce9d, 0xd0d5), (0xcd72, 0xce9d), (0x6877, 0x68d8), (0x4409, 0x4442), (0xdb47, 0xdc91), (0xa416, 0xa444), (0x6361, 0x6377), (0x6377, 0x63cb), (0x6423, 0x643c), (0x12ae1, 0x12e12), (0xc331, 0xc35f), (0xd12c, 0xd182), (0x67bd, 0x6877), (0xa320, 0xa38a), (0x4580, 0x4870), (0x67c0, 0x6877), (0x4965, 0x4b03), (0xa4a9, 0xa4c2), (0x4b03, 0x5716), (0x5af6, 0x5c2e), (0x5cc2, 0x6361), (0xf5f2, 0xf629), (0x6ba3, 0x6c66), (0x63cb, 0x6423), (0x643c, 0x64ad), (0xf781, 0xf791), (0xe055, 0xe070), (0xe571, 0xe5f6), (0xf791, 0xf7a1), (0xe070, 0xe08b), (0xdfe5, 0xe02a), (0x6996, 0x69fe), (0x7012, 0x704f), (0x66df, 0x66e9), (0xdf2a, 0xdfe5)], [])
-        o.cpu.mem_write(o.POOL, bytes(0x3000)); o.cpu.mem_write(o.FS + 0x17f, bytes(4)); o.cpu.mem_write(0x4c0, bytes(0x110)); o.cpu.mem_write(0, bytes(0x40)); o.cpu.mem_write(0xf0b0, bytes(0x10)); o.cpu.mem_write(0x40, bytes(0x20)); o.cpu.mem_write(0x27f0, bytes(0x60)); o.cpu.mem_write(0x6aa, struct.pack('<I', o.POOL)); o.cpu.mem_write(0x1922, bytes(12)); o.cpu.mem_write(0x1a10, bytes(0x10)); o.cpu.mem_write(0x43c, bytes(0x204)); o.cpu.mem_write(0xed20, bytes(4)); o.cpu.mem_write(0x193e, bytes(2)); o.cpu.mem_write(0x194c, bytes(1)); o.cpu.mem_write(0x191a, bytes(4)); o.cpu.mem_write(0x19f6, bytes(4)); o.cpu.mem_write(0x1972, bytes(1)); o.cpu.mem_write(0x1f31, bytes(0x114)); o.cpu.mem_write(0x2045, bytes(0x60)); o.cpu.mem_write(0x7b8, bytes(0x3a)); o.cpu.mem_write(0x200, bytes(0x10)); o.cpu.mem_write(0x1f0a, bytes(1)); o.cpu.mem_write(0x7e9, bytes(1)); o.cpu.mem_write(0xc00000, b'\x5a' * 0x10000); o.cpu.mem_write(0x3cd0, bytes(0x20)); o.cpu.mem_write(0xefb, bytes(0x80)); o.cpu.mem_write(0x1ce1, bytes(0x40)); o.cpu.mem_write(0x1c49, struct.pack('<I', o.POOL + TMPL))
+        o.RANGES['actions'] = ([(entry, end), (0x3f32, 0x3f79), (0x1e133, 0x1e153), (0xc010, 0xc06e), (0xce9d, 0xd0d5), (0xcd72, 0xce9d), (0x6877, 0x68d8), (0x4409, 0x4442), (0xdb47, 0xdc91), (0xa416, 0xa444), (0x6361, 0x6377), (0x6377, 0x63cb), (0x6423, 0x643c), (0x12ae1, 0x12e12), (0xc331, 0xc35f), (0xd12c, 0xd182), (0x67bd, 0x6877), (0xa320, 0xa38a), (0x4580, 0x4870), (0x67c0, 0x6877), (0x4965, 0x4b03), (0xa4a9, 0xa4c2), (0x4b03, 0x5716), (0x5af6, 0x5c2e), (0x5cc2, 0x6361), (0xf5f2, 0xf629), (0x6ba3, 0x6c66), (0x63cb, 0x6423), (0x643c, 0x64ad), (0xf781, 0xf791), (0xe055, 0xe070), (0xe571, 0xe5f6), (0xf791, 0xf7a1), (0xe070, 0xe08b), (0xdfe5, 0xe02a), (0x6996, 0x69fe), (0x7012, 0x704f), (0x66df, 0x66e9), (0xdf2a, 0xdfe5), (0xee49, 0xee69), (0xee69, 0xee92), (0x111c5, 0x111f8), (0x111f8, 0x11234), (0x116ba, 0x117c5), (0x117c5, 0x1188f), (0x12712, 0x12729)], [])
+        o.cpu.mem_write(0x97a, bytes(0x4d9)); o.cpu.mem_write(o.POOL, bytes(0x3000)); o.cpu.mem_write(o.FS + 0x17f, bytes(4)); o.cpu.mem_write(0x4c0, bytes(0x110)); o.cpu.mem_write(0, bytes(0x40)); o.cpu.mem_write(0xf0b0, bytes(0x10)); o.cpu.mem_write(0x40, bytes(0x20)); o.cpu.mem_write(0x27f0, bytes(0x60)); o.cpu.mem_write(0x6aa, struct.pack('<I', o.POOL)); o.cpu.mem_write(0x1922, bytes(12)); o.cpu.mem_write(0x1a10, bytes(0x10)); o.cpu.mem_write(0x43c, bytes(0x204)); o.cpu.mem_write(0xed20, bytes(4)); o.cpu.mem_write(0x193e, bytes(2)); o.cpu.mem_write(0x194c, bytes(1)); o.cpu.mem_write(0x191a, bytes(4)); o.cpu.mem_write(0x19f6, bytes(4)); o.cpu.mem_write(0x1972, bytes(1)); o.cpu.mem_write(0x1f31, bytes(0x114)); o.cpu.mem_write(0x2045, bytes(0x60)); o.cpu.mem_write(0x7b8, bytes(0x3a)); o.cpu.mem_write(0x200, bytes(0x10)); o.cpu.mem_write(0x3c00, bytes(0x60)); o.cpu.mem_write(0x1f0a, bytes(1)); o.cpu.mem_write(0x7e9, bytes(1)); o.cpu.mem_write(0xc00000, b'\x5a' * 0x10000); o.cpu.mem_write(0x3cd0, bytes(0x20)); o.cpu.mem_write(0xefb, bytes(0x80)); o.cpu.mem_write(0x1ce1, bytes(0x40)); o.cpu.mem_write(0x1c49, struct.pack('<I', o.POOL + TMPL))
         r = bytearray(prng(case['r'], 0x50)); r[0] %= 3; r[0xe] = 0; r[3] = case['f3']; struct.pack_into('<II', r, 4, case['px'], case['py']); struct.pack_into('<I', r, 0x28, case['cur']); r[0x14] = case['f14']; r[0x19] = case['f19']; r[0x15] = case['f15']; r[0x31] = case['f31']; r[0x30] = case['f30']
         if 'f22' in case: r[0x22] = case['f22']
         if 'f23' in case: r[0x23] = case['f23']; struct.pack_into('<I', r, 0x24, case['f24'])
@@ -1155,10 +1374,56 @@ def generate(game, names):
         if case['fn'] == 'fe717':
             o.cpu.mem_write(0x7f2, bytes(0x40)); o.cpu.mem_write(0xdce, struct.pack('<I', 0x7f2 + 0x1e * case['q'])); o.cpu.mem_write(0xefb, bytes.fromhex(case['tbl'])); o.cpu.mem_write(o.POOL + 0x2200 + 0x200, bytes.fromhex(case['txt']))
             o.cpu.mem_write(o.POOL + 0x2200 + 0x100, bytes.fromhex(case['recs'])); o.cpu.mem_write(0x1972, bytes([case['own']])); o.cpu.mem_write(0xdd4, bytes([case['kdd4']])); o.cpu.mem_write(0, bytes(2))
+        if case['fn'] == 'fead8':
+            o.cpu.mem_write(0x7f2, bytes(0x80)); o.cpu.mem_write(0xdce, struct.pack('<I', 0x7f2 + 0x1e * case['q'])); o.cpu.mem_write(0x1972, bytes([case['k1972']])); o.cpu.reg_write(UC_X86_REG_EBP, case['ebp']); o.cpu.mem_write(0x3c00, bytes.fromhex(case['dsd'])); o.cpu.mem_write(0x97a + 0xf5 * case['f3'] + 0xb9, bytes(case['rel']))
+        if case['fn'] in ('fec38', 'fec61', 'fec82', 'feca3', 'fecc8'): o.cpu.mem_write(0x1c35, struct.pack('<H', case['k1c35'])); o.cpu.mem_write(0xdd4, bytes([case['kdd4']]))
+        if case['fn'] in ('fee49', 'fecd8', 'fed01', 'fed32', 'fed64', 'fed93'):
+            o.cpu.mem_write(0x1972, bytes([case['k1972']])); o.cpu.mem_write(0xdd4, bytes([case['kdd4'], case['kdd5']])); o.cpu.mem_write(o.POOL + POOLREC + 0x1a, bytes([case['b1a'], case['b1b']]))
+            for k in range(2): o.cpu.mem_write(0x97a + 0xf5 * (6 + k) + 0x34, bytes.fromhex(case['qq'])[0x70 * k:0x70 * k + 0x70])
+        if case['fn'] in ('fee69', 'fee92', 'feea3', 'feebb', 'feefa', 'fedd5'):
+            if case['fn'] == 'fedd5':
+                o.cpu.reg_write(UC_X86_REG_EBP, case['ebp']); tb = bytearray(bytes.fromhex(case['tbl3']))
+                for t in range(3): struct.pack_into('<I', tb, 0x13 * t + 8, o.CODE + 0xdee4); struct.pack_into('<I', tb, 0x13 * t + 0xc, case['dur'][t])
+                o.cpu.mem_write(0xefb, bytes(tb))
+            o.cpu.mem_write(0x6c6, bytes([case['b6c6']])); o.cpu.mem_write(0x19e9, bytes([case['k19e9']])); o.cpu.mem_write(0x1ca9, struct.pack('<I', case['k1ca9']))
+            for k in range(8): o.cpu.mem_write(0x97a + 0xf5 * k + 0x34, bytes.fromhex(case['qq'])[0x70 * k:0x70 * k + 0x70])
+        if case['fn'] in ('f111c5', 'f111f8', 'f11234', 'f11280', 'f1129b', 'f112af', 'f11305', 'f11150', 'f11187', 'f1131e', 'f1132f', 'f11351', 'f11364', 'f11386', 'f11397', 'f113cc', 'f11410', 'f11441'):
+            for ad, n in ((0x1946, 4), (0x1965, 4), (0x1969, 4), (0x1a1b, 1), (0x1c60, 1), (0x1c87, 1), (0x1ec6, 1), (0x908e, 2), (0, 2)): o.cpu.mem_write(ad, bytes(n))
+            o.cpu.mem_write(0x1c35, struct.pack('<H', case['k1c35'])); o.cpu.mem_write(0x1cad, struct.pack('<I', case['k1cad'])); o.cpu.mem_write(o.POOL + 0x2300, bytes.fromhex(case['rb'])); o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + 0x2300)
+            o.cpu.mem_write(0x908e, bytes.fromhex(case['d90'])); o.cpu.mem_write(0x19e7, bytes([case['k19e7']])); o.cpu.mem_write(0x1cb1, struct.pack('<I', case['k1cb1'])); o.cpu.mem_write(0x69e9, struct.pack('<I', o.CODE + 0xdee4))
+        if case['fn'] in ('f116ba', 'f117c5', 'f1188f'):
+            o.cpu.mem_write(0x6c8, bytes([case['n6c8']])); o.cpu.mem_write(0x18de, bytes([case['m18de']])); o.cpu.mem_write(0x18e2, bytes([case['m18e2']])); o.cpu.mem_write(0xed20, bytes(4)); o.cpu.mem_write(0xed2d, bytes(4))
+            for k in range(8): o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35 + 0x19f1, struct.pack('<I', case['dv'][k]))
+            for k in range(3, 8): o.cpu.mem_write(0x97a + 0xf5 * k + 0x18, bytes(0x10))
+            if case['fn'] in ('f117c5', 'f1188f'):
+                for k in range(8):
+                    o.cpu.mem_write(0x97a + 0xf5 * k + 0x18, bytes.fromhex(case['sums'])[16 * k:16 * k + 16]); o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35 + 0x19e9, struct.pack('<I', case['dsbs'][k]))
+                    pa = 0x97a + 0xf5 * k; o.cpu.mem_write(pa + 0xe, struct.pack('<I', case['lsts'][k])); o.cpu.mem_write(pa + 9, struct.pack('<I', 0xa00))
+                for ofs, ar in ((POOLREC, case['army1']), (OBJ1, case['army2'])): o.cpu.mem_write(o.POOL + ofs, bytes([ar])); o.cpu.mem_write(o.POOL + ofs + 0xe, b'\x00'); o.cpu.mem_write(o.POOL + ofs + 0x10, struct.pack('<I', 0x100))
+            if case['fn'] == 'f1188f':
+                o.cpu.mem_write(0x6c6, bytes([case['n6c6']])); o.cpu.mem_write(0x19ea, bytes([case['k19ea']]))
+                for k in range(8):
+                    o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35, bytes([k])); o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35 + 5, bytes([case['b5s'][k]])); o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35 + 0x73, struct.pack('<I', case['c73s'][k])); o.cpu.mem_write(0x97a + 0xf5 * k + 0xb9, bytes.fromhex(case['rels'])[8 * k:8 * k + 8])
+        if case['fn'] in ('f12676', 'f12712', 'f127ad', 'f127e9', 'f12729'):
+            o.cpu.mem_write(o.POOL + 0x2300, bytes.fromhex(case['rb'])); o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + 0x2300); o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + 0x2300)
+            o.cpu.mem_write(0x1951, struct.pack('<I', case['k1951'])); o.cpu.mem_write(0x19e7, bytes([case['k19e7']])); o.cpu.mem_write(2, bytes([case['m2']])); o.cpu.mem_write(0x4199, bytes.fromhex(case['tab5']))
+        if case['fn'] == 'ff154':
+            o.cpu.mem_write(o.POOL + 0x2300, bytes.fromhex(case['rb'])); o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + 0x2300); o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + 0x2300); o.cpu.mem_write(o.POOL + 0x2400, bytes.fromhex(case['chain'])); o.cpu.mem_write(0x6aa, struct.pack('<I', o.POOL))
+            o.cpu.mem_write(0x97a + case['ea'], bytes.fromhex(case['pc'])); o.cpu.mem_write(0x97a + 0xf5 * case['bl'], bytes.fromhex(case['pb'])); o.cpu.mem_write(0xa45 + 0xf5 * case['bh0'], bytes([case['pa']])); o.cpu.mem_write(o.POOL + 0xa000 + 0x1a35 * case['bh0'] + 5, bytes([case['st5']]))
+        if case['fn'] in ('f125ce', 'f12814', 'f12880'):
+            o.cpu.mem_write(o.POOL + 0x2300, bytes.fromhex(case['rb'])); o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + 0x2300); o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + 0x2300)
+            o.cpu.mem_write(0x1951, struct.pack('<I', case['k1951'])); o.cpu.mem_write(0x1c35, struct.pack('<H', case['k1c35'])); o.cpu.mem_write(0x194b, bytes([case['k194b']])); o.cpu.mem_write(0x19e7, bytes([case['k19e7']]))
+            o.cpu.mem_write(0x1972, bytes([case['own6']])); o.cpu.mem_write(0x97a + 0xf5 * case['own6'] + 0xcd, bytes.fromhex(case['p20'])); o.cpu.mem_write(0x4191, bytes.fromhex(case['tab6'])); o.cpu.mem_write(0x33c, bytes(0x310))
+        if case['fn'] == 'febd8':
+            o.cpu.mem_write(0x1972, bytes([case['k1972']])); o.cpu.mem_write(0x97a + 0xf5 * case['f3'] + 0xb9, bytes(case['rel'])); o.cpu.mem_write(0x1c35, struct.pack('<H', case['k1c35'])); o.cpu.mem_write(0, bytes([case['m0']]))
+            for k in range(8): o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35 + 0x19f1, struct.pack('<I', case['dv'][k]))
+        if case['fn'] == 'fe9f0':
+            o.cpu.mem_write(0x7f2, bytes(0x80)); o.cpu.mem_write(0xdce, struct.pack('<I', 0x7f2 + 0x1e * case['q'])); o.cpu.mem_write(0xefb, bytes.fromhex(case['tbl'])); o.cpu.mem_write(o.POOL + 0x2200 + 0x200, bytes.fromhex(case['txt'])); o.cpu.mem_write(0x1972, bytes([case['k1972']])); o.cpu.mem_write(0, bytes(2))
+            for k in range(8): o.cpu.mem_write(o.POOL + 0xa000 + k * 0x1a35 + 0x19f1, struct.pack('<I', case['dv'][k]))
         if case['fn'] in ('fs14b', 'f11d34', 'f11c73') and case['sel'] != 0:
             tb = bytearray(o.cpu.mem_read(o.POOL + TMPL, 0x100)); tb[0x46] = 5; tb[0x74] = 0xf; tb[0x40] &= ~0x20 & 0xff; tb[0x41] &= 0x7f; o.cpu.mem_write(o.POOL + TMPL, bytes(tb))
         if case['fn'] in ('fs187', 'fs16b'): o.cpu.reg_write(UC_X86_REG_EAX, (case['regs'][0] & 0xffff0000) | ((((case['regs'][0] >> 8) & 0xff) % 3) << 8))
-        if case['fn'] not in ('f42bb', 'f4473', 'ff629', 'fe65b'): o.cpu.mem_write(0x6c6, bytes(1))
+        if case['fn'] not in ('f42bb', 'f4473', 'ff629', 'fe65b', 'f1188f', 'fee69', 'fee92', 'feea3', 'feebb', 'feefa', 'fedd5'): o.cpu.mem_write(0x6c6, bytes(1))
         o.cpu.mem_write(0x6c9, bytes(1)); o.cpu.mem_write(0x6c9, bytes(1)); o.cpu.mem_write(0x3e87, bytes(4))
         if case['fn'] == 'f9d87':
             o.cpu.mem_write(0, bytes([case['m0']])); o.cpu.mem_write(0x6c9, bytes([case['k6c9']])); o.cpu.mem_write(o.POOL + 0x2a00, bytes.fromhex(case['d']) * 40); o.cpu.mem_write(0x64c, struct.pack('<I', o.POOL + 0x2a00)); o.cpu.mem_write(0x33c, bytes(0x310)); o.cpu.mem_write(0x1c62, bytes(12)); o.cpu.mem_write(0x1a1b, bytes([0x55])); o.cpu.mem_write(0x1c87, bytes([0x66])); o.cpu.mem_write(0x1969, struct.pack('<I', 0x12345678)); o.cpu.mem_write(1, bytes([0x77])); o.cpu.mem_write(0x3e87, struct.pack('<I', 0x4400)); o.cpu.mem_write(0x3e8b, struct.pack('<I', 0x99))
@@ -1174,6 +1439,19 @@ def generate(game, names):
         if case['fn'] == 'fc4cd': o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + OBJ1)
         if case['fn'] == 'f68bd': o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + OBJ2)
         o.cpu.mem_write(0x1f0a, bytes(0x3b))
+        if case['fn'] in ('f1e153', 'f1e325'):
+            saved_sprite = (bytes(o.cpu.mem_read(0x68e, 4)), bytes(o.cpu.mem_read(0xed14, 1)), bytes(o.cpu.mem_read(0xc00000, 0x4a000)), bytes(o.cpu.mem_read(o.POOL + 0x2400, 0xe00)))
+            o.cpu.mem_write(0x68e, struct.pack('<I', 0xc00000)); o.cpu.mem_write(0xed14, b'\x00'); o.cpu.mem_write(0xc00000, prng(case['vseed'], 0x4a000)); o.cpu.mem_write(o.POOL + 0x2400, bytes.fromhex(case['pal'])); o.cpu.mem_write(o.POOL + 0x2600, bytes.fromhex(case['spr'])); o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + 0x2600)
+        if case['fn'] in ('fc680', 'fc6d3', 'fc6f3', 'fc74c'):
+            o.cpu.mem_write(0x1c35, struct.pack('<H', case['k1c35'])); o.cpu.mem_write(0x1969, struct.pack('<I', case['p1969'])); o.cpu.mem_write(0x6ba, struct.pack('<I', o.POOL + 0xa000)); o.cpu.mem_write(0x6c8, bytes([case['n6c8']])); o.cpu.mem_write(0x1972, bytes([case['own']]))
+            o.cpu.mem_write(0x6b6, struct.pack('<I', case['pbase'])); pl = bytes.fromhex(case['pl'])
+            for k in range(0x80): o.cpu.mem_write(case['pbase'] + 0x2000 * case['own'] + 0x40 * k, pl[k:k + 1])
+            for k in range(8):
+                sr = o.POOL + 0xa000 + 0x1a35 * k; e = case['sb'][k]; o.cpu.mem_write(sr, bytes([e['b0']])); o.cpu.mem_write(sr + 0x9df, bytes.fromhex(e['m'])); o.cpu.mem_write(sr + 0x73, struct.pack('<I', e['d73'])); o.cpu.mem_write(sr + 0x19f1, struct.pack('<I', e['d1'])); o.cpu.mem_write(sr + 0x19ed, struct.pack('<I', e['d2']))
+        if case['fn'] == 'fe81a':
+            [o.cpu.mem_write(0xefb + 0x13 * k + 0x10, b'\x00') for k in range(0x20, 0x91)]; o.cpu.mem_write(0x7d4, bytes(0xdd8 - 0x7d4)); o.cpu.mem_write(0xdce, struct.pack('<I', 0x7f2 + 0x1e * case['q'])); o.cpu.mem_write(0xefb, bytes.fromhex(case['tbl'])); o.cpu.mem_write(o.POOL + 0x2400, bytes.fromhex(case['txt']))
+            o.cpu.mem_write(0x1972, bytes([case['k1972']])); o.cpu.mem_write(0x1f0a, bytes([case['k1f0a']])); o.cpu.mem_write(0xdd4, bytes([case['dd4']])); o.cpu.mem_write(0, bytes(2)); o.cpu.mem_write(0x97a + 0xf5 * case['k1972'] + 0x34, bytes.fromhex(case['qq']))
+            o.cpu.mem_write(0x97a + 0xf5 * case['k1972'] + 0xb9 + case['k1f0a'], bytes([case['rel']])); o.cpu.mem_write(o.POOL + 0xa000 + 0x1a35 * case['k1f0a'] + 5, bytes([case['st5']]))
         if case['fn'] == 'fcccb': o.cpu.mem_write(0x1f70, prng(case['ds'] + 5, 0x1090))
         if case.get('z19'): o.cpu.mem_write(0x19ea, b'\x00')
         if os.environ.get('TRACE'): o.cpu.hook_add(__import__('unicorn').UC_HOOK_CODE, lambda uc, ad, sz, dd: print(hex(ad - o.CODE), hex(uc.reg_read(UC_X86_REG_ESI)), hex(uc.reg_read(UC_X86_REG_ECX))))
@@ -1197,13 +1475,28 @@ def generate(game, names):
         if case['fn'] == 'f12198': extraC = bytes(o.cpu.mem_read(o.POOL + 0x2e00, 0x400))
         if case['fn'] == 'ff09c': extraC = bytes(o.cpu.mem_read(o.POOL + 0xa000 + 0x1a35 * case['ow'] + 0x1a28, 0xc))
         if case['fn'] == 'fe717': extraC = bytes(o.cpu.mem_read(0x7f2, 0x40)) + bytes(o.cpu.mem_read(0xdce, 4)) + bytes(o.cpu.mem_read(0x1f31, 4))
+        if case['fn'] == 'fead8': extraC = bytes(o.cpu.mem_read(0x7f2, 0x80)) + bytes(o.cpu.mem_read(0xdce, 4)) + bytes(o.cpu.mem_read(0x1f31, 0x14))
+        if case['fn'] in ('fec38', 'fec61', 'fec82', 'feca3', 'fecc8'): extraC = bytes(o.cpu.mem_read(0xdd4, 1)) + bytes(o.cpu.mem_read(0x1c35, 2))
+        if case['fn'] in ('f116ba', 'f117c5', 'f1188f'): extraC = b''.join(bytes(o.cpu.mem_read(o.POOL + 0xa000 + k * 0x1a35 + 0x19f1, 4)) for k in range(8)) + bytes(o.cpu.mem_read(0xed20, 4)) + bytes(o.cpu.mem_read(0xed2d, 4)) + b''.join(bytes(o.cpu.mem_read(0x97a + 0xf5 * k + 0x18, 0x10)) for k in range(3, 8)) + (b''.join(bytes(o.cpu.mem_read(o.POOL + 0xa000 + k * 0x1a35 + 0x73, 4)) for k in range(8)) if case['fn'] == 'f1188f' else b'')
+        if case['fn'] == 'ff154': extraC = bytes(o.cpu.mem_read(0x97a + case['ea'], 0xf5)) + bytes(o.cpu.mem_read(0x97a + 0xf5 * case['bl'], 0xf5))
+        if case['fn'] in ('f12676', 'f12712', 'f127ad', 'f127e9', 'f12729'): extraC = bytes(o.cpu.mem_read(o.POOL + 0x2300, 0x100))
+        if case['fn'] in ('f125ce', 'f12814', 'f12880'): extraC = bytes(o.cpu.mem_read(o.POOL + 0x2300, 0x300)) + bytes(o.cpu.mem_read(0x1f31, 4)) + bytes(o.cpu.mem_read(0x33c, 0x310)) + bytes(o.cpu.mem_read(0, 4)) + bytes(o.cpu.mem_read(0x12, 1)) + bytes(o.cpu.mem_read(0x19c2, 1))
+        if case['fn'] in ('f111c5', 'f111f8', 'f11234', 'f11280', 'f1129b', 'f112af', 'f11305', 'f11150', 'f11187', 'f1131e', 'f1132f', 'f11351', 'f11364', 'f11386', 'f11397', 'f113cc', 'f11410', 'f11441'): extraC = b''.join(bytes(o.cpu.mem_read(ad, n)) for ad, n in ((0x1946, 4), (0x1965, 4), (0x1969, 4), (0x1a1b, 1), (0x1c60, 1), (0x1c87, 1), (0x1ec6, 1), (0x908e, 12), (0, 2), (o.POOL + 0x2300, 0x20)))
+        if case['fn'] in ('fee69', 'fee92', 'feea3', 'feebb', 'feefa', 'fedd5'): extraC = b''.join(bytes(o.cpu.mem_read(0x97a + 0xf5 * k + 0x34, 0x70)) for k in range(8))
+        if case['fn'] in ('fee49', 'fecd8', 'fed01', 'fed32', 'fed64', 'fed93'): extraC = bytes(o.cpu.mem_read(0xdd4, 2)) + b''.join(bytes(o.cpu.mem_read(0x97a + 0xf5 * (6 + k) + 0x34, 0x70)) for k in range(2))
+        if case['fn'] in ('f1e153', 'f1e325'): extraC = hashlib.sha256(bytes(o.cpu.mem_read(0xc00000, 0x4a000))).digest() + bytes(o.cpu.mem_read(0xed14, 1))
+        if case['fn'] in ('fc680', 'fc6d3', 'fc6f3', 'fc74c'): extraC = bytes(o.cpu.mem_read(0x1c35, 2))
+        if case['fn'] == 'fe81a': extraC = bytes(o.cpu.mem_read(0x7f2, 0x300)) + bytes(o.cpu.mem_read(0xdce, 4)) + bytes(o.cpu.mem_read(0xdd4, 2)) + bytes(o.cpu.mem_read(0x1f31, 4)) + bytes(o.cpu.mem_read(0x1f41, 2)) + bytes(o.cpu.mem_read(0, 2))
+        if case['fn'] == 'fe9f0': extraC = bytes(o.cpu.mem_read(0x7f2, 0x80)) + bytes(o.cpu.mem_read(0xdce, 4)) + bytes(o.cpu.mem_read(0xdd4, 2)) + bytes(o.cpu.mem_read(0x1f31, 4))
         if case['fn'] == 'f9f38': extraC = bytes(o.cpu.mem_read(0xc00000, 0x49000)) + bytes(o.cpu.mem_read(0x43c, 0x204)) + bytes(o.cpu.mem_read(0x1f31, 0x114))
         extraB = bytes(o.cpu.mem_read(0x193e, 4)) if case['fn'] == 'f3db5' else b''
         extra42 = (bytes(o.cpu.mem_read(0x2730, 0x30)) + bytes(o.cpu.mem_read(o.FS + 0x10, 1)) + b''.join(bytes(o.cpu.mem_read(o.POOL + 0x8000 + 0x60 * k, 0x20)) for k in range(case['nch']))) if case['fn'] == 'f42bb' else (bytes(o.cpu.mem_read(0xc00000, 0x10000)) if case['fn'] in ('f6ba3', 'f6c04', 'f6c66', 'f6cd6', 'f677f', 'f6d4a', 'fa1d1') else None) or ((bytes(o.cpu.mem_read(0x3cd0, 0x10)) + bytes(o.cpu.mem_read(0xdd4, 1))) if case['fn'] in ('f5f2', 'f7d0') else (bytes(o.cpu.mem_read(0x3cd0, 0x10)) + bytes(o.cpu.mem_read(0x7d4, 0x1cc)) if case['fn'] == 'ff629' else None)) or (bytes(o.cpu.mem_read(0xed20, 4)) + bytes(o.cpu.mem_read(0x1ccb + 0x16 * case['own'], 1)) if case['fn'] == 'f44c0' else b'')
-        out = (bytes(o.cpu.mem_read(o.POOL + POOLREC, 0x80)) + bytes(o.cpu.mem_read(o.POOL + OBJ1, 0x50)) + bytes(o.cpu.mem_read(o.POOL + OBJ2, 0x50)) + bytes(o.cpu.mem_read(0x1c9f, 1)) + bytes(o.cpu.mem_read(0x512, 4)) + bytes(o.cpu.mem_read(0x50e, 4)) + bytes(o.cpu.mem_read(0x1ccb + 0x16 * r[3], 1)) + bytes(o.cpu.mem_read(0x525, 2)) + bytes(o.cpu.mem_read(0x1c61, 1)) + b''.join(bytes(o.cpu.mem_read(a, n)) for a, n in DS_WINDOWS) + bytes(o.cpu.mem_read(0x1a10, 0x10)) + bytes(o.cpu.mem_read(o.FS + 0x13d, 1)) + b''.join(bytes(o.cpu.mem_read(o.POOL + 0xa000 + k * 0x1a35 + 0x170, 0x40)) for k in range(3)) + b''.join(bytes(o.cpu.mem_read(o.POOL + 0xa000 + k * 0x1a35 + 0x70, 0x10)) for k in range(8)) + bytes(o.cpu.mem_read(0x1ca2, 0x20)) + bytes(o.cpu.mem_read(0x1f0a, 0x1fa)) + bytes(o.cpu.mem_read(0x4c0, 0x110)) + bytes(o.cpu.mem_read(0, 0x14)) + bytes(o.cpu.mem_read(0xf0b0, 0x10)) + bytes(o.cpu.mem_read(0x40, 0x20)) + bytes(o.cpu.mem_read(0x27f0, 0x60)) + (bytes(o.cpu.mem_read(0x7d4, 0x604)) if case['fn'] in ('fdec8', 'fdf2a', 'fdf7e', 'f5af6', 'f5b55', 'f5cc2', 'f5df6', 'f5da5', 'f5e1c', 'f5593', 'f64ad', 'f6a73', 'f6acd', 'f5969', 'f59de', 'f5f2', 'f7a1', 'f7d0', 'f862', 'f8c9', 'fdfe5', 'fe02a', 'fe03c', 'fe055', 'fe070', 'fdee4', 'fe5e6', 'fe621', 'fe636', 'fe65b', 'fbea7', 'fbebb', 'fbed7', 'fbee6', 'fe08b', 'f58ca', 'f5787') else bytes(0x604)) + bytes(o.cpu.mem_read(o.FS + 0x17f, 4)) + bytes(o.cpu.mem_read(o.POOL + 0x2800, 0x100))
+        out = (bytes(o.cpu.mem_read(o.POOL + POOLREC, 0x80)) + bytes(o.cpu.mem_read(o.POOL + OBJ1, 0x50)) + bytes(o.cpu.mem_read(o.POOL + OBJ2, 0x50)) + bytes(o.cpu.mem_read(0x1c9f, 1)) + bytes(o.cpu.mem_read(0x512, 4)) + bytes(o.cpu.mem_read(0x50e, 4)) + bytes(o.cpu.mem_read(0x1ccb + 0x16 * r[3], 1)) + bytes(o.cpu.mem_read(0x525, 2)) + bytes(o.cpu.mem_read(0x1c61, 1)) + b''.join(bytes(o.cpu.mem_read(a, n)) for a, n in DS_WINDOWS) + bytes(o.cpu.mem_read(0x1a10, 0x10)) + bytes(o.cpu.mem_read(o.FS + 0x13d, 1)) + b''.join(bytes(o.cpu.mem_read(o.POOL + 0xa000 + k * 0x1a35 + 0x170, 0x40)) for k in range(3)) + b''.join(bytes(o.cpu.mem_read(o.POOL + 0xa000 + k * 0x1a35 + 0x70, 0x10)) for k in range(8)) + bytes(o.cpu.mem_read(0x1ca2, 0x20)) + bytes(o.cpu.mem_read(0x1f0a, 0x1fa)) + bytes(o.cpu.mem_read(0x4c0, 0x110)) + bytes(o.cpu.mem_read(0, 0x14)) + bytes(o.cpu.mem_read(0xf0b0, 0x10)) + bytes(o.cpu.mem_read(0x40, 0x20)) + bytes(o.cpu.mem_read(0x27f0, 0x60)) + (bytes(o.cpu.mem_read(0x7d4, 0x604)) if case['fn'] in ('fe81a', 'fdec8', 'fdf2a', 'fdf7e', 'f5af6', 'f5b55', 'f5cc2', 'f5df6', 'f5da5', 'f5e1c', 'f5593', 'f64ad', 'f6a73', 'f6acd', 'f5969', 'f59de', 'f5f2', 'f7a1', 'f7d0', 'f862', 'f8c9', 'fdfe5', 'fe02a', 'fe03c', 'fe055', 'fe070', 'fdee4', 'fe5e6', 'fe621', 'fe636', 'fe65b', 'fbea7', 'fbebb', 'fbed7', 'fbee6', 'fe08b', 'f58ca', 'f5787') else bytes(0x604)) + bytes(o.cpu.mem_read(o.FS + 0x17f, 4)) + bytes(o.cpu.mem_read(o.POOL + 0x2800, 0x100))
                + struct.pack('<IIIII', *[rel(reg(q)) for q in (UC_X86_REG_EAX, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EDI)]) + bytes([(fl >> 6) & 1, fl & 1]) + bytes(o.cpu.mem_read(0x97a + 0xf5 * r[3], 0xf5)) + (b''.join(bytes(o.cpu.mem_read(o.POOL + 0x4000 + 0x1000 * k, 0x1000)) for k in range(4)) if case['fn'] == 'fd2d1' else b'') + b''.join(log)) + extra42 + extraB + extraC
         if os.environ.get('DEBUG_CASE') == str(all_cases.index(case)): print('PYTHON', out.hex())
         digest.update(out); case['sha256_prefix'] = hashlib.sha256(out).hexdigest()[:10]
+        if case['fn'] in ('f1e153', 'f1e325'): o.cpu.mem_write(0x68e, saved_sprite[0]); o.cpu.mem_write(0xed14, saved_sprite[1]); o.cpu.mem_write(0xc00000, saved_sprite[2]); o.cpu.mem_write(o.POOL + 0x2400, saved_sprite[3])
+        if case['fn'] == 'fe81a': o.cpu.mem_write(0x7d4, bytes(0xdd8 - 0x7d4)); o.cpu.mem_write(0xefb, bytes(0x13 * 0x20))   # the tables of the check do not stay in the flat memory
     return {'format_version': 1, 'source_sha256': {k: report['source_sha256'][k] for k in ['NORWIND.EXE']}, 'cases': all_cases, 'results': {'actions': {'case_count': len(all_cases), 'sha256': digest.hexdigest()}}}
 
 

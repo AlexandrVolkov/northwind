@@ -10467,6 +10467,500 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "F781, EAD8, 9E69, 7012 and 704F are recorded stubs that keep EDX and EDI; DF7E is the ported code over the flat queue window; the message tables lie in the L3 area (owners 1..3 only in the fixture because the test world overlaps the participant table)"
+    },
+    {
+      "id": "le1-message-title-ead8",
+      "module": "LE:1",
+      "start": 60120,
+      "end": 60376,
+      "name": "Title of the message window (EAD8)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "7012 is a recorded stub that keeps EDI; DF7E is the ported code over the flat queue window"
+    },
+    {
+      "id": "le1-message-handlers-ec38",
+      "module": "LE:1",
+      "start": 60472,
+      "end": 60632,
+      "name": "Closing handlers of the message menus (EC38, EC61, EC82, ECA3, ECC8)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "E5AB, E5E6 and DEE4 are recorded stubs; the record owner is 5..7 in the fixture (the bit 10h of +3 in ECA3 is never set)"
+    },
+    {
+      "id": "le1-message-call-ebd8",
+      "module": "LE:1",
+      "start": 60376,
+      "end": 60472,
+      "name": "Call of the message menu by a participant that knows the player (EBD8)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "1EAD8, 111C5 and DEE4 are recorded stubs (1EAD8 keeps EBX in the fixture); only the relation slots 0..7 are non-zero in the fixture"
+    },
+    {
+      "id": "le1-message-answers-e9f0",
+      "module": "LE:1",
+      "start": 59888,
+      "end": 60120,
+      "name": "Answer window of a message (E9F0)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "1EAD8, E5E6, F781, 9E69, 7012 and 704F are recorded stubs that keep EDX, ECX and EDI; DF7E is the ported code; the message tables lie in the L3 area (records of the owners 6 and 7 only in the fixture)"
+    },
+    {
+      "id": "le1-message-buttons-ecd8",
+      "module": "LE:1",
+      "start": 60632,
+      "end": 60885,
+      "name": "Message button handlers (ECD8, ED01, ED32, ED64, ED93)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "E5AB, E5E6, DEE4, EDD5 and F791 are recorded stubs (the stubs set only ZF); the queue records of the owners 6 and 7 only in the fixture"
+    },
+    {
+      "id": "le1-message-queue-find-ee49",
+      "module": "LE:1",
+      "start": 61001,
+      "end": 61033,
+      "name": "Find a message in the queue of a participant (EE49)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "none: the real code runs in the check; the flags after the loop come from ADD EDI; owners 6 and 7 only in the fixture"
+    },
+    {
+      "id": "le1-message-queue-find-ee69",
+      "module": "LE:1",
+      "start": 61033,
+      "end": 61115,
+      "name": "Find a message AL/AH in the queues of the participants (EE69, EE92, EEA3)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "none: the real code of EE69 runs in the check; the queues of the participants 0..7 are set in the fixture (the records 0..4 overlap the L3 area only in the flat memory of the Python check and are zeroed before each case); the restore of EDX in EE92 is indistinguishable (EE69 keeps EDX)"
+    },
+    {
+      "id": "le1-message-queue-expire-eebb",
+      "module": "LE:1",
+      "start": 61115,
+      "end": 61247,
+      "name": "Expire and mark the messages in the queues (EEBB, EEFA)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "none: the real code runs in the check; the queues of the participants 0..7 are set in the fixture; the game-side callers (F09C) still call EEFA as a recorded stub"
+    },
+    {
+      "id": "le1-message-send-edd5",
+      "module": "LE:1",
+      "start": 60885,
+      "end": 60984,
+      "name": "Send a message to the queue of a participant (EDD5)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "the handler of the table entry (+08, an indirect call) is a recorded stub in the check (the pointer is a code address: the world gets it as it is); the check has three table entries and the queues of the participants 6 and 7 (the records 0..5 overlap the L3 area in the flat memory of the Python check); the first write of +9 before the handler call is indistinguishable (DH is written again after it, the stub does not read it)"
+    },
+    {
+      "id": "le1-menu-buttons-11150",
+      "module": "LE:1",
+      "start": 69968,
+      "end": 70339,
+      "name": "Menu button handlers (11150, 11187, 111C5, 111F8, 11234, 11280, 1129B, 112AF)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "E5E6, DEE4, 14E51, DEC8, 6EB2, 4938 and E02A are recorded stubs (the stubs set only ZF); the button record lies in the pool in the fixture"
+    },
+    {
+      "id": "le1-menu-button-11305",
+      "module": "LE:1",
+      "start": 70405,
+      "end": 70430,
+      "name": "Menu button handler (11305)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "E5E6, DEE4, 14E51, DEC8, 6EB2, 4938 and E02A are recorded stubs (the stubs set only ZF); the button record lies in the pool in the fixture"
+    },
+    {
+      "id": "le1-menu-sliders-1131e",
+      "module": "LE:1",
+      "start": 70430,
+      "end": 70752,
+      "name": "Menu slider handlers (1131E, 1132F, 11351, 11364, 11386, 11397, 113CC, 11410, 11441)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "the handler [69E9] called by 11397 (an indirect call) is a recorded stub in the check (the pointer is a code address: the world gets it as it is); 111F8 and 111C5 run as ported code; the button record lies in the pool in the fixture"
+    },
+    {
+      "id": "le1-tribute-settlement-116ba",
+      "module": "LE:1",
+      "start": 71354,
+      "end": 71621,
+      "name": "Participant for the tribute settlement and its unit (116BA)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "22E46, 9E41, 9E55, 10AD2, A758, 43E5 and 1E740 are recorded stubs (the stubs set only ZF; 9E41 and 9E55 change only EAX); the check runs the participants 3..7 with the participant records of 3 and 4 only as a hash of the written bytes (their records overlap the L3 area in the flat memory of the Python check)"
+    },
+    {
+      "id": "le1-tribute-transfer-117c5",
+      "module": "LE:1",
+      "start": 71621,
+      "end": 71823,
+      "name": "Tribute transfer between participants (117C5)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "116BA runs as ported code; 22E46, 9E41, 9E55, 10AD2, A758, 43E5, 1E740, D1BA and EDD5 are recorded stubs (EDD5 is ported as FEDD5 but called through the world); the object list of the donor holds the two objects of the pool in the fixture (the record and the object 1 of the world); the value of EDX before the multiplication and the multiplier 1A35h are dead values (indistinguishable)"
+    },
+    {
+      "id": "le1-tribute-check-1188f",
+      "module": "LE:1",
+      "start": 71823,
+      "end": 72003,
+      "name": "Tribute check of the participants (1188F)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "117C5 and 116BA run as ported code; 22E46, 9E41, 9E55, 10AD2, A758, 43E5, 1E740, D1BA and EDD5 are recorded stubs; the check runs the participants 0..[6C6]-1 with the relations of the records and the counters +73 set by the fixture (the records 0..4 overlap the L3 area in the flat memory of the Python check, so every byte read is set explicitly)"
+    },
+    {
+      "id": "le1-widget-list-12676",
+      "module": "LE:1",
+      "start": 75382,
+      "end": 75561,
+      "name": "Scroll of a list of widgets and the end of the list dialog (12676, 12712)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "674F, DF2A and A4A9 are recorded stubs (the stubs set only ZF); the list of widgets lies in the pool in the fixture (at most 6 records after the first); the check `(sbyte)+1D >= 0` against `>= 1` is indistinguishable (the value 0 leaves the function before it)"
+    },
+    {
+      "id": "le1-widget-picture-127ad",
+      "module": "LE:1",
+      "start": 75693,
+      "end": 75796,
+      "name": "Picture of the selected item and the four widgets (127AD, 127E9)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "674F and 6C66 are recorded stubs (the stubs set only ZF); the table 4199h of the pictures is set by the fixture"
+    },
+    {
+      "id": "le1-item-list-125ce",
+      "module": "LE:1",
+      "start": 75214,
+      "end": 75382,
+      "name": "List of the items of the player (125CE)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "DF7E, DEE4 and A4A9 are recorded stubs (the stubs set only ZF; DF7E does not overwrite EDI); the table 4191h of the pictures and the participant bytes +0CD..+0E0 are set by the fixture"
+    },
+    {
+      "id": "le1-widget-mask-12814",
+      "module": "LE:1",
+      "start": 75796,
+      "end": 75904,
+      "name": "Widgets of the set bits (12814)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "DEE4, E055, F781 and 677F are recorded stubs (the stubs set only ZF); the argument AL = 2Dh of E055 is not observable (the stub overwrites EAX from the log)"
+    },
+    {
+      "id": "le1-widget-scroll-12880",
+      "module": "LE:1",
+      "start": 75904,
+      "end": 76080,
+      "name": "Scroll of the list with closing (12880)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "677F, E5E6, E070, F791 and the tail call 4938 are recorded stubs (the stubs set only ZF); the argument AL = 2Dh of E070 and the last dword of the cache DS:33C.. are not observed by the check"
+    },
+    {
+      "id": "le1-item-hover-12729",
+      "module": "LE:1",
+      "start": 75561,
+      "end": 75693,
+      "name": "Item under the mouse (12729)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "E03C, E571, E5AB and 124FD are recorded stubs (the stubs set only ZF); the tail jumps to 55D1 and 566A run the ported code; the argument registers of the stub 124FD are not observable"
+    },
+    {
+      "id": "le1-participant-handover-f154",
+      "module": "LE:1",
+      "start": 61780,
+      "end": 62032,
+      "name": "Hand-over of the possessions between participants (F154)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "EEFA, 1EAD8, D1BA and 23A6E are recorded stubs (the stubs set only ZF); the template lookup 6885 is the ported code; the real 1EAD8 returns EAX = 1A35h * BH, so ECX = 97Ah + 1A35h * BH (kept as in the original; the check keeps ECX inside the participant records); the objects of the list lie in the pool at 402400h with the step 60h and the template index 0"
+    },
+    {
+      "id": "le1-message-list-e81a",
+      "module": "LE:1",
+      "start": 59418,
+      "end": 59888,
+      "name": "List window of the messages (E81A)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "F781, EAD8, 1EAD8, 9E69, 7012, 704F and EE69 are recorded stubs (the stubs set only ZF; EAD8 is ported separately); DF7E is the ported code; the table 0EFBh has 32 explicit entries (the rest read as 0 and never match), the participants 0..3 and the queue of the widgets share the flat memory of the check"
+    },
+    {
+      "id": "le1-stat-numbers-c680",
+      "module": "LE:1",
+      "start": 50816,
+      "end": 51115,
+      "name": "Debug numbers of the statistics and the object (C680, C6D3, C6F3, C74C)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "20232, AC23 and 3DF2 are recorded stubs (the stubs set only ZF); the wait for a key [1C35] of C74C is interrupt-driven in the original: the port calls 3DF2 in the wait (an adapter), the check keeps [1C35] ≠ 0; the plane [6B6] is set only at the 80h bytes read"
+    },
+    {
+      "id": "le1-sprite-blitter-1e153",
+      "module": "LE:1",
+      "start": 123219,
+      "end": 124137,
+      "name": "RLE sprite blitter with clipping (1E153 with the table of colours, 1E325 without)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/unit-actions.md",
+        "tests/fixtures/unit-actions.json",
+        "tools/verify_unit_actions.py",
+        "tests/OriginalUnitActionChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "3F32 (the dirty cache) is the ported code; the screen [68Eh] is the check array of 80000h bytes at C00000h; the sprite data are valid RLE rows (the sum of the runs of a row = the width), the table and the data lie in the text area 402200h..403200h; equivalent mutations (not distinguishable by any input): the carry of ADC in the sums y + height and x + width (the sum above 100h is below 1C0h in the reachable domain), the comparison with 1C0h on equality (the subtracted low byte is 0), the equality of the remaining width with the clip in the runs (the position is restored by the opposite step), SUB DL, CL after CL = AL"
+    },
+    {
+      "id": "le1-ai-character-1e740",
+      "module": "LE:1",
+      "start": 124736,
+      "end": 124906,
+      "name": "A participant takes an AI character (1E740 with 1EB33)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/horde.md",
+        "tests/fixtures/camp.json",
+        "tools/verify_camp.py",
+        "tests/OriginalCampChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalAiRules.cs"
+      ],
+      "limitations": "The real 1E740 and 1EB33 run in the Unicorn oracle of the camp (tools/verify_camp.py) and the participant and the AI block of the owner are compared; the fixture loads only the character 4 (the code is the same for every character: the index only picks the 53h bytes of the table). The file part 1E6C2 (DOS INT 21h) is not ported."
     }
   ]
 }

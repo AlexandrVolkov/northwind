@@ -88,15 +88,21 @@ public partial class TestRunner
             if (address == 0x6885) { OriginalUnitActions.F6885(this, g, Record); return; }
             bool objEcx = address == 0xbb26;
             bool objEdi = address == 0xa758 || address == 0xac63 || (address == 0xc4cd && (c.GetProperty("fn").GetString() is "fcb77" or "fcc7b"));
-            bool tmplEdx = address == 0xc4cd || address == 0x982b;
+            bool tmplEdx = address == 0xc4cd || address == 0x982b || address == 0x22e46;
             uint ownerIn = g.Eax & 255;
             var (zf, ax, bx, cx, dx, di) = calls.Count > 0 ? calls[0] : (true, 0u, 0u, 0u, 0u, 0u); if (calls.Count > 0) calls.RemoveAt(0);
             if (address == 0x9e41 || address == 0x9e55 || address == 0x9e69) { g.Eax = ax; g.Zf = zf; return; }
-            g.Eax = ax; g.Ebx = bx; g.Ecx = cx; if (c.GetProperty("fn").GetString() != "fe717") g.Edx = tmplEdx ? 0x400c00 : dx; if (address == 0x1ead8) g.Edx = 0x40a000u + 0x1a35u * ownerIn; if (address != 0x43b0 && c.GetProperty("fn").GetString() is not ("fe08b" or "f5787" or "fe717")) g.Edi = di; g.Zf = zf; if (address == 0xbadf) g.Edx = 0x401900 + 4 * ((ax >> 8) & 0xff); if (address == 0xd1ba && c.GetProperty("fn").GetString() == "fcb77") g.Esi = 0x400a00; if (objEdi) g.Edi = (di & 1) != 0 ? 0x400900u : 0x400a00u; if (objEcx) g.Ecx = (cx & 1) != 0 ? 0x400900u : 0x400a00u;
+            g.Eax = ax; g.Ebx = bx; if (c.GetProperty("fn").GetString() is not ("fe9f0" or "fe81a")) g.Ecx = cx; if (c.GetProperty("fn").GetString() is not ("fe717" or "fe9f0" or "fe81a")) g.Edx = tmplEdx ? 0x400c00 : dx; if (address == 0x1ead8) g.Edx = 0x40a000u + 0x1a35u * ownerIn; if (address != 0x43b0 && c.GetProperty("fn").GetString() is not ("fe08b" or "f5787" or "fe717" or "fe9f0" or "f125ce" or "fe81a" or "fc680")) g.Edi = di; g.Zf = zf; if (address == 0xbadf) g.Edx = 0x401900 + 4 * ((ax >> 8) & 0xff); if (address == 0xd1ba && c.GetProperty("fn").GetString() == "fcb77") g.Esi = 0x400a00; if (objEdi) g.Edi = (di & 1) != 0 ? 0x400900u : 0x400a00u; if (objEcx) g.Ecx = (cx & 1) != 0 ? 0x400900u : 0x400a00u;
         }
     }
 
     /// <summary>Replays tests/fixtures/unit-actions.json (tools/verify_unit_actions.py): the unit action handlers of LE:1 8E3C..902F.</summary>
+    /// <summary>The window 7D4h..DD8h of the flat memory in the check of E81A: the participants 0..3 (97Ah + F5h each) lie over the widget queue there, so their bytes set by the case are laid over the widgets.</summary>
+    private static byte[] Fe81aWindow(IUnitActionWorld w, JsonElement c)
+    {
+        var win = w.L3[0x7d4..0xdd8].ToArray(); int own = c.GetProperty("k1972").GetInt32(), kk = c.GetProperty("k1f0a").GetInt32(); var qq = Convert.FromHexString(c.GetProperty("qq").GetString()!);
+        qq.CopyTo(win, 0x97a + 0xf5 * own + 0x34 - 0x7d4); win[0x97a + 0xf5 * own + 0xb9 + kk - 0x7d4] = (byte)c.GetProperty("rel").GetInt32(); return win;
+    }
     private static void Put32(byte[] b, int o, uint v) => BitConverter.GetBytes(v).CopyTo(b, o);
     private void OriginalUnitActionChecks()
     {
@@ -113,6 +119,7 @@ public partial class TestRunner
             var log = new List<byte>(); var w = new UnitActionReplay(c, log); if (fn == "fcb77") { w.Obj1[3] %= 3; w.Obj2[3] %= 3; } { w.Ds[0x273f] = (byte)c.GetProperty("g273").GetInt32(); w.Ds[0x2740] = (byte)c.GetProperty("g274").GetInt32(); uint pt = c.GetProperty("pt").GetUInt32(); var lst = new List<uint>(); for (int k = 0; k < (int)(pt % 7); k++) lst.Add(((pt >> k) & 1) != 0 ? 0x400900u : 0x400a00u); lst.Add(0); for (int k = 0; k < lst.Count; k++) BitConverter.GetBytes(lst[k]).CopyTo(w.Ds, 0x1f45 + 4 * k); } { var dsb = ActionPrng(c.GetProperty("ds").GetUInt32(), 0x2bc); int at = 0; foreach (var (a, n) in new[] { (0x19c0, 0x40), (0x1c30, 0x50), (0x4160, 0x10), (0x9080, 0x10), (0x1978, 0x48), (0x1c80, 0x50), (0x1ec0, 0x10), (0x1960, 0x18), (0x9090, 0x10), (0x1904, 0x10), (0x33c, 0x100), (0x640, 0xc), (0x1940, 0x20) }) { Array.Copy(dsb, at, w.Ds, a, n); at += n; } BitConverter.GetBytes(0x400c00u).CopyTo(w.Ds, 0x1c49); if (c.TryGetProperty("z19", out _)) w.Ds[0x19ea] = 0; if (fn == "fcccb") Array.Copy(ActionPrng(c.GetProperty("ds").GetUInt32() + 5, 0x1090), 0, w.Ds, 0x1f70, 0x1090); BitConverter.GetBytes(0xe00000u).CopyTo(w.Ds, 0x18ee); BitConverter.GetBytes(0xf00000u).CopyTo(w.Ds, 0x18fe); w.Ds[0x18de] = 32; w.Ds[0x18e7] = 4; w.Ds[0x18eb] = 4; BitConverter.GetBytes(0x40a000u).CopyTo(w.Ds, 0x6ba); w.Ds[0x18e2] = 32; BitConverter.GetBytes(c.GetProperty("g512").GetUInt32()).CopyTo(w.Ds, 0x512); BitConverter.GetBytes(c.GetProperty("g51a").GetUInt32()).CopyTo(w.Ds, 0x51a); BitConverter.GetBytes(c.GetProperty("g51e").GetUInt32()).CopyTo(w.Ds, 0x51e); w.Ds[0x522] = (byte)c.GetProperty("g522").GetInt32(); w.Ds[0x525] = (byte)c.GetProperty("g525").GetInt32(); w.Ds[0x526] = (byte)c.GetProperty("g526").GetInt32(); Array.Clear(w.Ds, 0x50e, 4); w.Ds[0x1c9f] = (byte)c.GetProperty("g1c9f").GetInt32(); w.G1C61 = (byte)c.GetProperty("g1c61").GetInt32(); }
             var regs = c.GetProperty("regs").EnumerateArray().Select(e => e.GetUInt32()).ToArray();
             w.Record = r; if (fn is "fd182" or "fd19c") BitConverter.GetBytes(0x10030u).CopyTo(w.Template, 0x3b); var g = new ActionRegs { Eax = regs[0], Ebx = regs[1], Ecx = regs[2], Edx = regs[3], Edi = regs[4] };
+            byte[] rbs = [];
             switch (fn)
             {
                 case "f8e3c": OriginalUnitActions.F8E3C(w, g, r); break;
@@ -496,6 +503,162 @@ public partial class TestRunner
                         var tx = Convert.FromHexString(c.GetProperty("txt").GetString()!); Array.Copy(tx, 0, w.Text, 0x200, 0x200); var recs = Convert.FromHexString(c.GetProperty("recs").GetString()!); Array.Copy(recs, 0, w.Text, 0x100, recs.Length);
                         BitConverter.GetBytes(0x402300u).CopyTo(w.Ds, 0x1f35); w.Ds[0x1972] = (byte)c.GetProperty("own").GetInt32(); w.L3[0xdd4] = (byte)c.GetProperty("kdd4").GetInt32(); w.L3[0] = 0; w.L3[1] = 0; OriginalUnitActions.FE717(w, g); break;
                     }
+                case "fead8":
+                    Array.Clear(w.L3, 0x7f2, 0x80); BitConverter.GetBytes((uint)(0x7f2 + 0x1e * c.GetProperty("q").GetInt32())).CopyTo(w.L3, 0xdce); w.Ds[0x1972] = (byte)c.GetProperty("k1972").GetInt32(); g.Ebp = (uint)c.GetProperty("ebp").GetInt64(); Array.Copy(Convert.FromHexString(c.GetProperty("dsd").GetString()!), 0, w.Ds, 0x3c00, 0x60); for (int k = 0; k < 8; k++) w.PartOf((byte)c.GetProperty("f3").GetInt32())[0xb9 + k] = (byte)c.GetProperty("rel")[k].GetInt32(); OriginalUnitActions.FEAD8(w, g); break;
+                case "fec38": case "fec61": case "fec82": case "feca3": case "fecc8":
+                    BitConverter.GetBytes((ushort)c.GetProperty("k1c35").GetInt32()).CopyTo(w.Ds, 0x1c35); w.L3[0xdd4] = (byte)c.GetProperty("kdd4").GetInt32();
+                    if (fn == "fec38") OriginalUnitActions.FEC38(w, g, r); else if (fn == "fec61") OriginalUnitActions.FEC61(w, g); else if (fn == "fec82") OriginalUnitActions.FEC82(w, g); else if (fn == "feca3") OriginalUnitActions.FECA3(w, g, r); else OriginalUnitActions.FECC8(w, g, r); break;
+                case "fee49": case "fecd8": case "fed01": case "fed32": case "fed64": case "fed93":
+                    {
+                        w.Ds[0x1972] = (byte)c.GetProperty("k1972").GetInt32(); w.L3[0xdd4] = (byte)c.GetProperty("kdd4").GetInt32(); w.L3[0xdd5] = (byte)c.GetProperty("kdd5").GetInt32(); r[0x1a] = (byte)c.GetProperty("b1a").GetInt32(); r[0x1b] = (byte)c.GetProperty("b1b").GetInt32();
+                        var qq = Convert.FromHexString(c.GetProperty("qq").GetString()!); for (int k = 0; k < 2; k++) Array.Copy(qq, 0x70 * k, w.PartOf((byte)(6 + k)), 0x34, 0x70);
+                        if (fn == "fee49") OriginalUnitActions.FEE49(w, g); else if (fn == "fecd8") OriginalUnitActions.FECD8(w, g, r); else if (fn == "fed01") OriginalUnitActions.FED01(w, g, r); else if (fn == "fed32") OriginalUnitActions.FED32(w, g, r); else if (fn == "fed64") OriginalUnitActions.FED64(w, g, r); else OriginalUnitActions.FED93(w, g, r); break;
+                    }
+                case "fee69": case "fee92": case "feea3": case "feebb": case "feefa": case "fedd5":
+                    {
+                        if (fn == "fedd5") { g.Ebp = (uint)c.GetProperty("ebp").GetInt64(); var tb = Convert.FromHexString(c.GetProperty("tbl3").GetString()!); for (int t = 0; t < 3; t++) { BitConverter.GetBytes(0xdee4u).CopyTo(tb, 0x13 * t + 8); BitConverter.GetBytes((uint)c.GetProperty("dur")[t].GetInt64()).CopyTo(tb, 0x13 * t + 0xc); } tb.CopyTo(w.L3, 0xefb); }
+                        w.Ds[0x6c6] = (byte)c.GetProperty("b6c6").GetInt32(); w.Ds[0x19e9] = (byte)c.GetProperty("k19e9").GetInt32(); BitConverter.GetBytes((uint)c.GetProperty("k1ca9").GetInt64()).CopyTo(w.Ds, 0x1ca9); var qq = Convert.FromHexString(c.GetProperty("qq").GetString()!); for (int k = 0; k < 8; k++) Array.Copy(qq, 0x70 * k, w.PartOf((byte)k), 0x34, 0x70);
+                        if (fn == "fee69") OriginalUnitActions.FEE69(w, g); else if (fn == "fee92") OriginalUnitActions.FEE92(w, g, r); else if (fn == "feea3") OriginalUnitActions.FEEA3(w, g); else if (fn == "feebb") OriginalUnitActions.FEEBB(w, g); else if (fn == "fedd5") OriginalUnitActions.FEDD5(w, g); else OriginalUnitActions.FEEFA(w, g); break;
+                    }
+                case "f1131e":
+                case "f1132f":
+                case "f11351":
+                case "f11364":
+                case "f11386":
+                case "f11397":
+                case "f113cc":
+                case "f11410":
+                case "f11441":
+                case "f111c5":
+                case "f111f8":
+                case "f11234":
+                case "f11280":
+                case "f1129b":
+                case "f112af":
+                case "f11305":
+                case "f11150":
+                case "f11187":
+                    {
+                        foreach (var (ad, n) in new[] { (0x1946, 4), (0x1965, 4), (0x1969, 4), (0x1a1b, 1), (0x1c60, 1), (0x1c87, 1), (0x1ec6, 1), (0x908e, 2) }) Array.Clear(w.Ds, ad, n); Array.Clear(w.L3, 0, 2); rbs = Convert.FromHexString(c.GetProperty("rb").GetString()!); BitConverter.GetBytes((ushort)c.GetProperty("k1c35").GetInt32()).CopyTo(w.Ds, 0x1c35); BitConverter.GetBytes((uint)c.GetProperty("k1cad").GetInt64()).CopyTo(w.Ds, 0x1cad); g.Esi = 0x402300; Convert.FromHexString(c.GetProperty("d90").GetString()!).CopyTo(w.Ds, 0x908e); w.Ds[0x19e7] = (byte)c.GetProperty("k19e7").GetInt32(); BitConverter.GetBytes((uint)c.GetProperty("k1cb1").GetInt64()).CopyTo(w.Ds, 0x1cb1); BitConverter.GetBytes(0xdee4u).CopyTo(w.Ds, 0x69e9);
+                        switch (fn)
+                        {
+                            case "f111c5": OriginalUnitActions.F111C5(w, g, rbs); break;
+                            case "f111f8": OriginalUnitActions.F111F8(w, g, rbs); break;
+                            case "f11234": OriginalUnitActions.F11234(w, g, rbs); break;
+                            case "f11280": OriginalUnitActions.F11280(w, g, rbs); break;
+                            case "f1129b": OriginalUnitActions.F1129B(w, g, rbs); break;
+                            case "f112af": OriginalUnitActions.F112AF(w, g, rbs); break;
+                            case "f11305": OriginalUnitActions.F11305(w, g, rbs); break;
+                            case "f11150": OriginalUnitActions.F11150(w, g, rbs); break;
+                            case "f1131e": OriginalUnitActions.F1131E(w, g, rbs); break;
+                            case "f1132f": OriginalUnitActions.F1132F(w, g, rbs); break;
+                            case "f11351": OriginalUnitActions.F11351(w, g, rbs); break;
+                            case "f11364": OriginalUnitActions.F11364(w, g, rbs); break;
+                            case "f11386": OriginalUnitActions.F11386(w, g, rbs); break;
+                            case "f11397": OriginalUnitActions.F11397(w, g, rbs); break;
+                            case "f113cc": OriginalUnitActions.F113CC(w, g, rbs); break;
+                            case "f11410": OriginalUnitActions.F11410(w, g, rbs); break;
+                            case "f11441": OriginalUnitActions.F11441(w, g, rbs); break;
+                            default: OriginalUnitActions.F11187(w, g); break;
+                        }
+                        break;
+                    }
+                case "f116ba": case "f117c5": case "f1188f":
+                    {
+                        w.Ds[0x6c8] = (byte)c.GetProperty("n6c8").GetInt32(); w.Ds[0x18de] = (byte)c.GetProperty("m18de").GetInt32(); w.Ds[0x18e2] = (byte)c.GetProperty("m18e2").GetInt32(); Array.Clear(w.Ds, 0xed20, 4); Array.Clear(w.Ds, 0xed2d, 4); for (int k = 3; k < 8; k++) Array.Clear(w.PartOf((byte)k), 0x18, 0x10);
+                        for (int k = 0; k < 8; k++) BitConverter.GetBytes((uint)c.GetProperty("dv")[k].GetInt64()).CopyTo(w.Stats, k * 0x1a35 + 0x19f1);
+                        if (fn is "f117c5" or "f1188f")
+                        {
+                            var sums = Convert.FromHexString(c.GetProperty("sums").GetString()!);
+                            for (int k = 0; k < 8; k++) { Array.Copy(sums, 16 * k, w.PartOf((byte)k), 0x18, 16); Put32(w.Stats, k * 0x1a35 + 0x19e9, (uint)c.GetProperty("dsbs")[k].GetInt64()); var pa = w.PartOf((byte)k); Put32(pa, 0xe, (uint)c.GetProperty("lsts")[k].GetInt32()); Put32(pa, 9, 0xa00); }
+                            r[0] = (byte)c.GetProperty("army1").GetInt32(); r[0xe] = 0; Put32(r, 0x10, 0x100); w.Obj1[0] = (byte)c.GetProperty("army2").GetInt32(); w.Obj1[0xe] = 0; Put32(w.Obj1, 0x10, 0x100);
+                            if (fn == "f1188f")
+                            {
+                                w.Ds[0x6c6] = (byte)c.GetProperty("n6c6").GetInt32(); w.Ds[0x19ea] = (byte)c.GetProperty("k19ea").GetInt32(); var rels = Convert.FromHexString(c.GetProperty("rels").GetString()!);
+                                for (int k = 0; k < 8; k++) { w.Stats[k * 0x1a35] = (byte)k; w.Stats[k * 0x1a35 + 5] = (byte)c.GetProperty("b5s")[k].GetInt32(); Put32(w.Stats, k * 0x1a35 + 0x73, (uint)c.GetProperty("c73s")[k].GetInt64()); Array.Copy(rels, 8 * k, w.PartOf((byte)k), 0xb9, 8); }
+                                OriginalUnitActions.F1188F(w, g);
+                            }
+                            else OriginalUnitActions.F117C5(w, g);
+                        }
+                        else OriginalUnitActions.F116BA(w, g);
+                        break;
+                    }
+                case "f12676":
+                case "f12712":
+                case "f127ad":
+                case "f127e9":
+                case "f12729":
+                    {
+                        rbs = Convert.FromHexString(c.GetProperty("rb").GetString()!); g.Esi = 0x402300; g.Edi = 0x402300; BitConverter.GetBytes((uint)c.GetProperty("k1951").GetInt64()).CopyTo(w.Ds, 0x1951); w.Ds[0x19e7] = (byte)c.GetProperty("k19e7").GetInt32(); w.L3[2] = (byte)c.GetProperty("m2").GetInt32(); Convert.FromHexString(c.GetProperty("tab5").GetString()!).CopyTo(w.Ds, 0x4199);
+                        if (fn == "f12676") OriginalUnitActions.F12676(w, g, rbs); else if (fn == "f12712") OriginalUnitActions.F12712(w, g); else if (fn == "f127ad") OriginalUnitActions.F127AD(w, g, rbs); else if (fn == "f12729") OriginalUnitActions.F12729(w, g, rbs); else OriginalUnitActions.F127E9(w, g, rbs);
+                        break;
+                    }
+                case "ff154":
+                    {
+                        rbs = Convert.FromHexString(c.GetProperty("rb").GetString()!); g.Esi = 0x402300; g.Edi = 0x402300; int bh0 = c.GetProperty("bh0").GetInt32(), blq = c.GetProperty("bl").GetInt32(), eaq = c.GetProperty("ea").GetInt32();
+                        for (int k = 0; k < 8; k++) Array.Copy(w.PartOf((byte)k), 0, w.Ds, 0x97a + 0xf5 * k, 0xf5);
+                        BitConverter.GetBytes(0x400000u).CopyTo(w.Ds, 0x6aa); Convert.FromHexString(c.GetProperty("pc").GetString()!).CopyTo(w.Ds, 0x97a + eaq); Convert.FromHexString(c.GetProperty("pb").GetString()!).CopyTo(w.Ds, 0x97a + 0xf5 * blq);
+                        w.Ds[0xa45 + 0xf5 * bh0] = (byte)c.GetProperty("pa").GetInt32(); w.Stats[0x1a35 * bh0 + 5] = (byte)c.GetProperty("st5").GetInt32();
+                        OriginalUnitActions.F154(w, g, rbs, Convert.FromHexString(c.GetProperty("chain").GetString()!));
+                        for (int k = 0; k < 8; k++) Array.Copy(w.Ds, 0x97a + 0xf5 * k, w.PartOf((byte)k), 0, 0xf5);
+                        break;
+                    }
+                case "f125ce":
+                case "f12814":
+                case "f12880":
+                    {
+                        rbs = Convert.FromHexString(c.GetProperty("rb").GetString()!); g.Esi = 0x402300; g.Edi = 0x402300; BitConverter.GetBytes((uint)c.GetProperty("k1951").GetInt64()).CopyTo(w.Ds, 0x1951); BitConverter.GetBytes((ushort)c.GetProperty("k1c35").GetInt32()).CopyTo(w.Ds, 0x1c35); w.Ds[0x194b] = (byte)c.GetProperty("k194b").GetInt32(); w.Ds[0x19e7] = (byte)c.GetProperty("k19e7").GetInt32();
+                        w.Ds[0x1972] = (byte)c.GetProperty("own6").GetInt32(); Convert.FromHexString(c.GetProperty("p20").GetString()!).CopyTo(w.PartOf((byte)c.GetProperty("own6").GetInt32()), 0xcd); Convert.FromHexString(c.GetProperty("tab6").GetString()!).CopyTo(w.Ds, 0x4191); Array.Clear(w.Ds, 0x33c, 0x310);
+                        if (fn == "f125ce") OriginalUnitActions.F125CE(w, g, rbs); else if (fn == "f12814") OriginalUnitActions.F12814(w, g, rbs); else OriginalUnitActions.F12880(w, g, rbs);
+                        break;
+                    }
+                case "febd8":
+                    {
+                        int f3 = c.GetProperty("f3").GetInt32(); w.Ds[0x1972] = (byte)c.GetProperty("k1972").GetInt32(); for (int k = 0; k < 16; k++) w.PartOf((byte)f3)[0xb9 + k] = (byte)c.GetProperty("rel")[k].GetInt32(); BitConverter.GetBytes((ushort)c.GetProperty("k1c35").GetInt32()).CopyTo(w.Ds, 0x1c35); w.L3[0] = (byte)c.GetProperty("m0").GetInt32();
+                        for (int k = 0; k < 8; k++) BitConverter.GetBytes((uint)c.GetProperty("dv")[k].GetInt32()).CopyTo(w.Stats, k * 0x1a35 + 0x19f1); OriginalUnitActions.FEBD8(w, g); break;
+                    }
+                case "f1e153": case "f1e325":
+                    {
+                        BitConverter.GetBytes(0xc00000u).CopyTo(w.Ds, 0x68e); w.Ds[0xed14] = 0; Array.Copy(ActionPrng(c.GetProperty("vseed").GetUInt32(), 0x4a000), 0, w.Video, 0, 0x4a000);
+                        Array.Copy(Convert.FromHexString(c.GetProperty("pal").GetString()!), 0, w.Text, 0x200, 256); var sp = Convert.FromHexString(c.GetProperty("spr").GetString()!); Array.Copy(sp, 0, w.Text, 0x400, sp.Length); g.Esi = 0x402600;
+                        if (fn == "f1e153") OriginalUnitActions.F1E153(w, g); else OriginalUnitActions.F1E325(w, g);
+                        break;
+                    }
+                case "fc680": case "fc6d3": case "fc6f3": case "fc74c":
+                    {
+                        int own = c.GetProperty("own").GetInt32(), pb = c.GetProperty("pbase").GetInt32(); BitConverter.GetBytes((ushort)c.GetProperty("k1c35").GetInt32()).CopyTo(w.Ds, 0x1c35); BitConverter.GetBytes((uint)c.GetProperty("p1969").GetInt64()).CopyTo(w.Ds, 0x1969);
+                        BitConverter.GetBytes(0x40a000u).CopyTo(w.Ds, 0x6ba); w.Ds[0x6c8] = (byte)c.GetProperty("n6c8").GetInt32(); w.Ds[0x1972] = (byte)own; BitConverter.GetBytes((uint)pb).CopyTo(w.Ds, 0x6b6);
+                        var pl = Convert.FromHexString(c.GetProperty("pl").GetString()!); for (int k = 0; k < 0x80; k++) w.Ds[pb + 0x2000 * own + 0x40 * k] = pl[k];
+                        for (int k = 0; k < 8; k++)
+                        {
+                            var e = c.GetProperty("sb")[k]; int sr = 0x1a35 * k; w.Stats[sr] = (byte)e.GetProperty("b0").GetInt32(); Convert.FromHexString(e.GetProperty("m").GetString()!).CopyTo(w.Stats, sr + 0x9df);
+                            BitConverter.GetBytes((uint)e.GetProperty("d73").GetInt64()).CopyTo(w.Stats, sr + 0x73); BitConverter.GetBytes((uint)e.GetProperty("d1").GetInt64()).CopyTo(w.Stats, sr + 0x19f1); BitConverter.GetBytes((uint)e.GetProperty("d2").GetInt64()).CopyTo(w.Stats, sr + 0x19ed);
+                        }
+                        if (fn == "fc680") OriginalUnitActions.FC680(w, g); else if (fn == "fc6d3") OriginalUnitActions.FC6D3(w, g); else if (fn == "fc6f3") OriginalUnitActions.FC6F3(w, g); else OriginalUnitActions.FC74C(w, g);
+                        break;
+                    }
+                case "fe81a":
+                    {
+                        int own = c.GetProperty("k1972").GetInt32(), kk = c.GetProperty("k1f0a").GetInt32();
+                        for (int k = 0x20; k < 0x91; k++) { w.Ds[0xefb + 0x13 * k + 0x10] = 0; w.L3[0xefb + 0x13 * k + 0x10] = 0; }
+                        Array.Clear(w.L3, 0x7f2, 0x80); BitConverter.GetBytes((uint)(0x7f2 + 0x1e * c.GetProperty("q").GetInt32())).CopyTo(w.L3, 0xdce); Array.Copy(Convert.FromHexString(c.GetProperty("tbl").GetString()!), 0, w.L3, 0xefb, 0x13 * 0x20);
+                        Array.Copy(Convert.FromHexString(c.GetProperty("txt").GetString()!), 0, w.Text, 0x200, 0x200); w.Ds[0x1972] = (byte)own; w.Ds[0x1f0a] = (byte)kk; w.L3[0xdd4] = (byte)c.GetProperty("dd4").GetInt32(); w.L3[0] = 0; w.L3[1] = 0;
+                        var pp = w.PartOf((byte)own); Convert.FromHexString(c.GetProperty("qq").GetString()!).CopyTo(pp, 0x34); pp[0xb9 + kk] = (byte)c.GetProperty("rel").GetInt32(); w.Stats[0x1a35 * kk + 5] = (byte)c.GetProperty("st5").GetInt32();
+                        OriginalUnitActions.FE81A(w, g);
+                        {
+                            // the participant r[3] (5..7) lies over the table 0EFBh in the flat memory of the check: the bytes of the case are laid over its record
+                            var pp3 = w.PartOf(r[3]); int s3 = 0x97a + 0xf5 * r[3]; var tbl = Convert.FromHexString(c.GetProperty("tbl").GetString()!);
+                            for (int i = 0; i < tbl.Length; i++) { int o3 = 0xefb + i - s3; if (o3 >= 0 && o3 < 0xf5) pp3[o3] = tbl[i]; }
+                            for (int k = 0x20; k < 0x91; k++) { int o3 = 0xefb + 0x13 * k + 0x10 - s3; if (o3 >= 0 && o3 < 0xf5) pp3[o3] = 0; }
+                        }
+                        break;
+                    }
+                case "fe9f0":
+                    {
+                        Array.Clear(w.L3, 0x7f2, 0x80); BitConverter.GetBytes((uint)(0x7f2 + 0x1e * c.GetProperty("q").GetInt32())).CopyTo(w.L3, 0xdce); Array.Copy(Convert.FromHexString(c.GetProperty("tbl").GetString()!), 0, w.L3, 0xefb, 0x13 * 3);
+                        var tx = Convert.FromHexString(c.GetProperty("txt").GetString()!); Array.Copy(tx, 0, w.Text, 0x200, 0x200); w.Ds[0x1972] = (byte)c.GetProperty("k1972").GetInt32(); w.L3[0] = 0; w.L3[1] = 0;
+                        for (int k = 0; k < 8; k++) BitConverter.GetBytes((uint)c.GetProperty("dv")[k].GetInt32()).CopyTo(w.Stats, k * 0x1a35 + 0x19f1); OriginalUnitActions.FE9F0(w, g); break;
+                    }
                 case "f9f38":
                     {
                         Array.Fill(w.Video, (byte)0x5a, 0, 0x49000); Array.Copy(ActionPrng(c.GetProperty("seed").GetUInt32(), 0x10000), 0, w.Video, 0x50000, 0x10000); Array.Copy(Convert.FromHexString(c.GetProperty("tile").GetString()!), 0, w.Video, 0x60000, 0x1800);
@@ -744,11 +907,11 @@ public partial class TestRunner
             uint Rel(uint v) => v >= 0x400000 && v < 0x402000 ? v - 0x400000 : v;
             byte[] extra5ce = fn is "f5f2" or "f7d0" ? [.. w.L3[0x3cd0..0x3ce0], w.L3[0xdd4]] : fn == "ff629" ? [.. w.L3[0x3cd0..0x3ce0], .. w.L3[0x7d4..0x9a0]] : [];
             byte[] extra6ba = fn is "f6ba3" or "f6c04" or "f6c66" or "f6cd6" or "f677f" or "f6d4a" or "fa1d1" ? w.Video[0..0x10000] : [];
-            byte[] extraC = fn is "f3f79" or "f3eea" or "f3df2" ? w.Text[0x800..0xcb0] : fn == "fe717" ? [.. w.L3[0x7f2..0x832], .. w.L3[0xdce..0xdd2], .. w.Ds[0x1f31..0x1f35]] : fn == "ff09c" ? w.Stats[(0x1a35 * c.GetProperty("ow").GetInt32() + 0x1a28)..(0x1a35 * c.GetProperty("ow").GetInt32() + 0x1a34)] : fn == "f12198" ? w.Text[0xc00..0x1000] : fn == "f9d87" ? [.. w.Text[0x800..0xcb0], .. w.Ds[0x33c..0x64c]] : fn == "f6fcc" ? w.Video[0..0x4000] : fn == "f54b4" ? [.. w.Text[0x100..0x200], .. w.Ds[0x200..0x210], .. w.L3[0x7f2..0x832], .. w.L3[0xdce..0xdd2]] : fn == "f5716" ? w.L3[0x7f2..0x872] : fn == "f6f18" ? w.Video[0..0x4000] : fn is "fcd72" or "fcf77" or "fcfac" or "fd0d5" ? [.. w.Ds[0x2045..0x20a5], .. w.Ds[0x33c..0x64c], .. w.Ds[0x7b8..0x7c0], w.Ds[0x7e8], .. w.Ds[0x7ea..0x7ee], .. Enumerable.Range(0, 1024).SelectMany(k => BitConverter.GetBytes(w.PlaneRead(0x404000u + 4u * (uint)k)))] : fn is "fae57" or "faea8" ? [.. w.Ds[0x27e0..0x27f0], .. w.Ds[0x2840..0x2850]] : fn is "fc010" or "fc0a4" ? w.Text[0x100..0x160] : fn == "fc06e" ? w.Ds[0x52d..0x54d] : fn == "f5cd9" ? w.Text[0..0x440] : fn == "f5c2e" ? w.Text[0x100..0x300] : fn == "f9f38" ? [.. w.Video[0..0x49000], .. w.Ds[0x43c..0x640], .. w.Ds[0x1f31..0x2045]] : [];
+            byte[] extraC = fn is "f1e153" or "f1e325" ? [.. SHA256.HashData(w.Video[0..0x4a000]), w.Ds[0xed14]] : fn is "fc680" or "fc6d3" or "fc6f3" or "fc74c" ? w.Ds[0x1c35..0x1c37] : fn is "fe81a" ? [.. Fe81aWindow(w, c)[(0x7f2 - 0x7d4)..(0xaf2 - 0x7d4)], .. w.L3[0xdce..0xdd2], .. w.L3[0xdd4..0xdd6], .. w.Ds[0x1f31..0x1f35], .. w.Ds[0x1f41..0x1f43], .. w.L3[0..2]] : fn is "ff154" ? [.. w.Ds[(0x97a + c.GetProperty("ea").GetInt32())..(0x97a + c.GetProperty("ea").GetInt32() + 0xf5)], .. w.Ds[(0x97a + 0xf5 * c.GetProperty("bl").GetInt32())..(0x97a + 0xf5 * c.GetProperty("bl").GetInt32() + 0xf5)]] : fn is "f3f79" or "f3eea" or "f3df2" ? w.Text[0x800..0xcb0] : fn is "f116ba" or "f117c5" or "f1188f" ? [.. Enumerable.Range(0, 8).SelectMany(k => w.Stats[(k * 0x1a35 + 0x19f1)..(k * 0x1a35 + 0x19f5)]), .. w.Ds[0xed20..0xed24], .. w.Ds[0xed2d..0xed31], .. Enumerable.Range(3, 5).SelectMany(k => w.PartOf((byte)k)[0x18..0x28]), .. (fn == "f1188f" ? Enumerable.Range(0, 8).SelectMany(k => w.Stats[(k * 0x1a35 + 0x73)..(k * 0x1a35 + 0x77)]).ToArray() : [])] : fn is "f125ce" or "f12814" or "f12880" ? [.. rbs, .. w.Ds[0x1f31..0x1f35], .. w.Ds[0x33c..0x64c], .. w.L3[0..4], w.L3[0x12], w.Ds[0x19c2]] : fn is "f12676" or "f12712" or "f127ad" or "f127e9" or "f12729" ? (rbs.Length > 0 ? rbs : new byte[0x100]) : fn is "f111c5" or "f111f8" or "f11234" or "f11280" or "f1129b" or "f112af" or "f11305" or "f11150" or "f11187" or "f1131e" or "f1132f" or "f11351" or "f11364" or "f11386" or "f11397" or "f113cc" or "f11410" or "f11441" ? [.. w.Ds[0x1946..0x194a], .. w.Ds[0x1965..0x1969], .. w.Ds[0x1969..0x196d], w.Ds[0x1a1b], w.Ds[0x1c60], w.Ds[0x1c87], w.Ds[0x1ec6], .. w.Ds[0x908e..0x909a], .. w.L3[0..2], .. (rbs.Length > 0 ? rbs[0..0x20] : new byte[0x20])] : fn is "fee69" or "fee92" or "feea3" or "feebb" or "feefa" or "fedd5" ? Enumerable.Range(0, 8).SelectMany(k => w.PartOf((byte)k)[0x34..0xa4]).ToArray() : fn is "fee49" or "fecd8" or "fed01" or "fed32" or "fed64" or "fed93" ? [w.L3[0xdd4], w.L3[0xdd5], .. w.PartOf(6)[0x34..0xa4], .. w.PartOf(7)[0x34..0xa4]] : fn == "fe9f0" ? [.. w.L3[0x7f2..0x872], .. w.L3[0xdce..0xdd2], .. w.L3[0xdd4..0xdd6], .. w.Ds[0x1f31..0x1f35]] : fn == "fead8" ? [.. w.L3[0x7f2..0x872], .. w.L3[0xdce..0xdd2], .. w.Ds[0x1f31..0x1f45]] : fn is "fec38" or "fec61" or "fec82" or "feca3" or "fecc8" ? [w.L3[0xdd4], .. w.Ds[0x1c35..0x1c37]] : fn == "fe717" ? [.. w.L3[0x7f2..0x832], .. w.L3[0xdce..0xdd2], .. w.Ds[0x1f31..0x1f35]] : fn == "ff09c" ? w.Stats[(0x1a35 * c.GetProperty("ow").GetInt32() + 0x1a28)..(0x1a35 * c.GetProperty("ow").GetInt32() + 0x1a34)] : fn == "f12198" ? w.Text[0xc00..0x1000] : fn == "f9d87" ? [.. w.Text[0x800..0xcb0], .. w.Ds[0x33c..0x64c]] : fn == "f6fcc" ? w.Video[0..0x4000] : fn == "f54b4" ? [.. w.Text[0x100..0x200], .. w.Ds[0x200..0x210], .. w.L3[0x7f2..0x832], .. w.L3[0xdce..0xdd2]] : fn == "f5716" ? w.L3[0x7f2..0x872] : fn == "f6f18" ? w.Video[0..0x4000] : fn is "fcd72" or "fcf77" or "fcfac" or "fd0d5" ? [.. w.Ds[0x2045..0x20a5], .. w.Ds[0x33c..0x64c], .. w.Ds[0x7b8..0x7c0], w.Ds[0x7e8], .. w.Ds[0x7ea..0x7ee], .. Enumerable.Range(0, 1024).SelectMany(k => BitConverter.GetBytes(w.PlaneRead(0x404000u + 4u * (uint)k)))] : fn is "fae57" or "faea8" ? [.. w.Ds[0x27e0..0x27f0], .. w.Ds[0x2840..0x2850]] : fn is "fc010" or "fc0a4" ? w.Text[0x100..0x160] : fn == "fc06e" ? w.Ds[0x52d..0x54d] : fn == "f5cd9" ? w.Text[0..0x440] : fn == "f5c2e" ? w.Text[0x100..0x300] : fn == "f9f38" ? [.. w.Video[0..0x49000], .. w.Ds[0x43c..0x640], .. w.Ds[0x1f31..0x2045]] : [];
             byte[] extraB = fn == "f3db5" ? w.Ds[0x193e..0x1942] : [];
             byte[] extra44 = fn == "f44c0" ? [.. w.Ds[0xed20..0xed24], w.Ds[0x1ccb + 0x16 * c.GetProperty("own").GetInt32()]] : [];
             byte[] extra42 = fn == "f42bb" ? [.. w.Ds[0x2730..0x2760], w.Fs10, .. Enumerable.Range(0, c.GetProperty("nch").GetInt32()).SelectMany(k => w.ObjectAt((uint)(0x408000 + 0x60 * k))[0..0x20])] : [];
-            byte[] output = [.. r, .. w.Obj1, .. w.Obj2, w.G1C9F, .. BitConverter.GetBytes(w.G512), .. BitConverter.GetBytes(w.G50E), w.G1CCB, w.G525, w.G526, w.G1C61, .. w.Ds[0x19c0..0x1a00], .. w.Ds[0x1c30..0x1c80], .. w.Ds[0x4160..0x4170], .. w.Ds[0x9080..0x9090], .. w.Ds[0x1978..0x19c0], .. w.Ds[0x1c80..0x1cd0], .. w.Ds[0x1ec0..0x1ed0], .. w.Ds[0x1960..0x1978], .. w.Ds[0x9090..0x90a0], .. w.Ds[0x1904..0x1914], .. w.Ds[0x33c..0x43c], .. w.Ds[0x640..0x64c], .. w.Ds[0x1940..0x1960], .. w.Ds[0x1a10..0x1a20], w.Fs13D, .. w.Stats[0x170..0x1b0], .. w.Stats[(0x1a35 + 0x170)..(0x1a35 + 0x1b0)], .. w.Stats[(2 * 0x1a35 + 0x170)..(2 * 0x1a35 + 0x1b0)], .. Enumerable.Range(0, 8).SelectMany(k => w.Stats[(k * 0x1a35 + 0x70)..(k * 0x1a35 + 0x80)]), .. w.Ds[0x1ca2..0x1cc2], .. w.Ds[0x1f0a..0x2104], .. w.Ds[0x4c0..0x5d0], .. w.L3[0..0x14], .. w.Ds[0xf0b0..0xf0c0], .. w.Ds[0x40..0x60], .. w.Ds[0x27f0..0x2850], .. (fn is "fdec8" or "fdf2a" or "fdf7e" or "f5af6" or "f5b55" or "f5cc2" or "f5df6" or "f5da5" or "f5e1c" or "f5593" or "f64ad" or "f6a73" or "f6acd" or "f5969" or "f59de" or "f5f2" or "f7a1" or "f7d0" or "f862" or "f8c9" or "fdfe5" or "fe02a" or "fe03c" or "fe055" or "fe070" or "fdee4" or "fe5e6" or "fe621" or "fe636" or "fe65b" or "fbea7" or "fbebb" or "fbed7" or "fbee6" or "fe08b" or "f58ca" or "f5787" ? w.L3[0x7d4..0xdd8] : new byte[0x604]), .. BitConverter.GetBytes(w.Fs17F), .. w.Text[0x600..0x700], .. BitConverter.GetBytes(Rel(g.Eax)), .. BitConverter.GetBytes(Rel(g.Ebx)), .. BitConverter.GetBytes(Rel(g.Ecx)), .. BitConverter.GetBytes(Rel(g.Edx)), .. BitConverter.GetBytes(Rel(g.Edi)),
+            byte[] output = [.. r, .. w.Obj1, .. w.Obj2, w.G1C9F, .. BitConverter.GetBytes(w.G512), .. BitConverter.GetBytes(w.G50E), w.G1CCB, w.G525, w.G526, w.G1C61, .. w.Ds[0x19c0..0x1a00], .. w.Ds[0x1c30..0x1c80], .. w.Ds[0x4160..0x4170], .. w.Ds[0x9080..0x9090], .. w.Ds[0x1978..0x19c0], .. w.Ds[0x1c80..0x1cd0], .. w.Ds[0x1ec0..0x1ed0], .. w.Ds[0x1960..0x1978], .. w.Ds[0x9090..0x90a0], .. w.Ds[0x1904..0x1914], .. w.Ds[0x33c..0x43c], .. w.Ds[0x640..0x64c], .. w.Ds[0x1940..0x1960], .. w.Ds[0x1a10..0x1a20], w.Fs13D, .. w.Stats[0x170..0x1b0], .. w.Stats[(0x1a35 + 0x170)..(0x1a35 + 0x1b0)], .. w.Stats[(2 * 0x1a35 + 0x170)..(2 * 0x1a35 + 0x1b0)], .. Enumerable.Range(0, 8).SelectMany(k => w.Stats[(k * 0x1a35 + 0x70)..(k * 0x1a35 + 0x80)]), .. w.Ds[0x1ca2..0x1cc2], .. w.Ds[0x1f0a..0x2104], .. w.Ds[0x4c0..0x5d0], .. w.L3[0..0x14], .. w.Ds[0xf0b0..0xf0c0], .. w.Ds[0x40..0x60], .. w.Ds[0x27f0..0x2850], .. (fn is "fe81a" or "fdec8" or "fdf2a" or "fdf7e" or "f5af6" or "f5b55" or "f5cc2" or "f5df6" or "f5da5" or "f5e1c" or "f5593" or "f64ad" or "f6a73" or "f6acd" or "f5969" or "f59de" or "f5f2" or "f7a1" or "f7d0" or "f862" or "f8c9" or "fdfe5" or "fe02a" or "fe03c" or "fe055" or "fe070" or "fdee4" or "fe5e6" or "fe621" or "fe636" or "fe65b" or "fbea7" or "fbebb" or "fbed7" or "fbee6" or "fe08b" or "f58ca" or "f5787" ? (fn == "fe81a" ? Fe81aWindow(w, c) : w.L3[0x7d4..0xdd8]) : new byte[0x604]), .. BitConverter.GetBytes(w.Fs17F), .. w.Text[0x600..0x700], .. BitConverter.GetBytes(Rel(g.Eax)), .. BitConverter.GetBytes(Rel(g.Ebx)), .. BitConverter.GetBytes(Rel(g.Ecx)), .. BitConverter.GetBytes(Rel(g.Edx)), .. BitConverter.GetBytes(Rel(g.Edi)),
                 g.Zf ? (byte)1 : (byte)0, g.Cf ? (byte)1 : (byte)0, .. w.PartOf(r[3]), .. (fn == "fd2d1" ? Enumerable.Range(0, 4096).SelectMany(k => BitConverter.GetBytes(w.PlaneRead(0x404000u + (uint)(4 * k)))) : []), .. log, .. extra42, .. extra44, .. extra5ce, .. extra6ba, .. extraB, .. extraC];
             digest.AppendData(output);
             if (Convert.ToHexStringLower(SHA256.HashData(output))[..10] != c.GetProperty("sha256_prefix").GetString()) { if (firstMismatch < 0) firstMismatch = count; if (only == count) GD.Print("CSHARP " + Convert.ToHexStringLower(output)); }
@@ -756,7 +919,7 @@ public partial class TestRunner
         }
         GD.Print($"Unit actions: first mismatch {firstMismatch}");
         var summary = root.GetProperty("results").GetProperty("actions");
-        Check(count == summary.GetProperty("case_count").GetInt32() && seen.Count == 280, $"Unit action reference coverage ({count} cases, {seen.Count} functions)");
+        Check(count == summary.GetProperty("case_count").GetInt32() && seen.Count == 337, $"Unit action reference coverage ({count} cases, {seen.Count} functions)");
         Check(Convert.ToHexStringLower(digest.GetHashAndReset()) == summary.GetProperty("sha256").GetString(), "Unit action handlers match original x86");
     }
 }

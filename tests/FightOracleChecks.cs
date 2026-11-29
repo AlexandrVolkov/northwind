@@ -9,7 +9,7 @@ public partial class TestRunner
     private void FightOracleChecks()
     {
         using var reference = GameData.Read<JsonDocument>("res://tests/fixtures/fight-oracle.json");
-        int equal = 0, total = 0;
+        int equal = 0, total = 0; long swings = 0;
         foreach (var c in reference.RootElement.GetProperty("cases").EnumerateArray())
         {
             using var battle = CreateSkirmish(); battle.AiEnabled = false; battle.OriginalEngagement = true; int gap = c.GetProperty("gap").GetInt32(); total++;
@@ -35,8 +35,10 @@ public partial class TestRunner
                 if (first < 0 && ea != want) { first = tick; detail = $"{ea} vs {want}"; }
                 tick++;
             }
+            swings += battle.SwingSteps;
             if (first < 0) equal++; else GD.Print($"Fight oracle gap {gap}: first difference at tick {first}: {detail}");
         }
         Check(equal == total && total == 3, $"The skirmish fight equals the original unit script tick for tick until a death ({equal} of {total})");
+        Check(swings > 0, $"The swing and the turn of the fight go through the ported motion machine 9210 ({swings} updates)");
     }
 }

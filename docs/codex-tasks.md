@@ -8,6 +8,8 @@
 
 Сцены и код интерфейса: `scripts/OriginalHud.cs`, `scripts/OriginalInterface.cs`, `scripts/SkirmishMain.cs`, `scripts/OriginalMenus.cs`, `scripts/DisplaySettings.cs`, `scripts/GameSession.cs`, `scenes/`, `tests/MenuChecks.cs`, `tests/DisplayChecks.cs`, `tools/interface_source.py`, `scripts/OriginalCatapultRules.cs`, `tools/verify_catapult.py`, `scripts/OriginalFireRules.cs`, `tools/verify_fire.py`, `scripts/OriginalBurnRules.cs`, `tools/verify_burn.py`, `assets/imported/interface/`, `docs/interface.md`, `tests/SkirmishChecks.cs`, код ИИ (`scripts/OriginalAi*.cs`, `scripts/SkirmishAi.cs`, `scripts/SkirmishProduction.cs`, `tests/OriginalAi*Checks.cs`, `tools/verify_ai_*.py`, `docs/ai.md`), а также `project.godot`, `AGENTS.md`, `docs/continuation.md`.
 
+С 28–29.11 Claude ведёт замену адаптеров схватки перенесённым кодом и закрывает мелкие дыры в LE:1 до `12AE1`. Не трогать: `scripts/OriginalUnitActions.cs`, `tests/OriginalUnitActionChecks.cs`, `tools/verify_unit_actions.py`, `tests/fixtures/unit-actions.json`, `docs/unit-actions.md`, `docs/unit-motion.md`, `scripts/Skirmish*.cs`, `scripts/OriginalUnitMotion.cs`, `scripts/OriginalUnitWalk.cs`, `scripts/OriginalUnitMove.cs`, `tests/WalkOracleChecks.cs`, `tests/FightOracleChecks.cs`, `tests/OriginalUnit*Checks.cs`, `docs/assembly-progress.md`. В `data/reverse_engineering/annotations.json` дописывай свои записи **в конец с id вида `cx-…`**; конфликт при переносе в `main` решает Claude.
+
 ## Принятые работы вне очереди
 
 - **H1–H7, ветка `codex-work` до 19.11 (df61d94):** исправления навигации HUD и отмены приказа; панели команд из DAT и WorkFlags (сверка `tools/verify_command_panel.py`); общие панели для групп; горячие клавиши и подсказки; заморозка ввода и камеры на паузе; анимация курсора-стрелки (`tools/verify_cursor_animation.py`); шкалы здоровья и опыта (`tools/verify_status_bars.py`). **Принято в main целиком.** Проверено: все режимы тестов PASS, три фикстуры заново получены из оригинального EXE и совпали байт в байт, вид экрана сверен со снимком оригинала.
@@ -46,6 +48,8 @@
 - **Сообщения A4C2, 21.11:** в `codex-work` нет коммитов вне main; C14 выполнена Claude.
 - **Цвета владельцев, 21.11:** в `codex-work` нет коммитов вне main.
 - **Туман войны 813E, 21.11:** в `codex-work` нет коммитов вне main; C6 сужена до отрисовки.
+
+- **Разбор 29.11:** в `codex-work` нет коммитов вне `main` (последний — 19.11, e9bbbaa); переносить нечего. Задачи C5 (запись 358), C8 и C9 отложены: им нужно наблюдение оригинала (снимки экранов через `tools/dosbox_control.sh` разрешены; для проверки игровой логики запускать оригинал нельзя, см. AGENTS.md «Способ сверки»). Очередь пополнена статическими задачами C15–C27 ниже; C7, C10, C11, C12 по-прежнему открыты — если какая-то из них упирается в данные, напиши в журнал, что именно не найдено.
 
 ## Задачи
 
@@ -90,6 +94,35 @@ LE:1 1AA12..1AC2B рисует окно поселения на карте по�
 
 ### C14. Сообщения ИИ A4C2 — сделано Claude (21.11)
 Выяснилось, что A4C2 — звук WORK.FX, а не текст; перенесено вместе с подключением (docs/ai.md, «Сообщения отрядов»). Задача снята.
+
+### C15. Контурный поиск 73F5..79C0: довести `partial` до `ported` — открыта
+Записи `route-prepare` (73F5..7497) и `route-search-state-machine` (7497..79C0) в `annotations.json` имеют статус `partial`: перенос (`scripts/OriginalRouteSearch.cs`, `tools/verify_route_search.py`, `tests/fixtures/route-search.json`, docs/native-route-search.md) совпал с x86 на 294 картах, но (1) блок 7976..79B5 не имеет достижимой ветви в проверке, (2) допуск шага подменён callback. Сделать: статически выяснить, достижим ли блок 7976..79B5 (кто прыгает на 7976, 78DF, 7888), и либо составить карты, исполняющие его, либо доказать недостижимость; подключить настоящий допуск 7D4C (перенесён: docs/movement-admission.md) вместо callback и сверить; затем поставить `ported`. Итог — дополнение к docs/native-route-search.md и обновлённые записи `cx-…` / правка существующих (только в своей ветке).
+
+### C16–C25. Чистая логика в LE:1 12E12..1E133 (45 КБ, не перенесено) — открыты
+Это самый большой непокрытый участок кода. По линейному разбору в нём 649 процедур (до `ret`), из них **599 без `int` и без портового ввода-вывода (40,4 КБ)** — чистая логика над памятью (графика, строки, числа, таблицы, звук). Сводка по блокам по 4 КБ (процедур / `int` / `in`-`out` / `rep` / байт):
+
+| Блок | Проц. | int | io | rep | Байт | Порядок |
+|---|---|---|---|---|---|---|
+| 16E12..17E12 | 189 | 0 | 0 | 4 | 5537 | **1 (C16)** |
+| 19E12..1AE12 | 29 | 0 | 0 | 6 | 4048 | **2 (C17)** |
+| 1AE12..1BE12 | 37 | 0 | 0 | 16 | 3908 | **3 (C18)** |
+| 1CE12..1DE12 | 34 | 0 | 0 | 1 | 4149 | **4 (C19)** |
+| 1DE12..1E133 | 10 | 0 | 0 | 5 | 612 | **5 (C20)** |
+| 15E12..16E12 | 84 | 1 | 0 | 9 | 3615 | 6 (C21) |
+| 1BE12..1CE12 | 35 | 4 | 0 | 4 | 3780 | 7 (C22) |
+| 12E12..13E12 | 50 | 5 | 5 | 24 | 4168 | 8 (C23; звуковой драйвер) |
+| 13E12..14E12 | 65 | 20 | 7 | 6 | 4037 | 9 (C24; DOS/DPMI) |
+| 14E12..15E12 | 52 | 35 | 5 | 15 | 4571 | 10 (C25; DOS/DPMI) |
+| 17E12..18E12, 18E12..19E12 | 22 / 42 | 15 / 6 | 0 / 23 | 4 / 7 | 2731 / 4701 | после C25 (C26, C27: прерывания и порты — только чистые части) |
+
+Как делать каждый блок (одна задача — один блок, один коммит на логически законченную часть):
+1. Разбери процедуры блока (границы — `ret`, входы — цели `call`; `tools/call_graph.py` с корнями из `call`-целей блока), назови назначение каждой (по вызывающим в LE:1 и по данным), отдели **данные, ошибочно разобранные как код** (таблицы, тексты).
+2. Перенеси в **новые файлы** (`scripts/OriginalGfxBlock16.cs` и т. п.) и сверь функция за функцией под Unicorn на сгенерированных входах с граничными значениями и намеренными поломками (sabotage) — как в `tools/verify_unit_actions.py` (образец: функции `1E153/1E325`, `F9F38`, `6BA3`), но **со своим** `tools/verify_block16.py`, фикстурой и C#-повтором; общие файлы Claude из списка «Заняты» не править.
+3. Живую игру не запускать; неизвестные поля и внешние службы — заглушки с записью вызовов, перечисли их в журнале.
+4. Дописывай `cx-…` записи в `annotations.json` (`ported` — только после сверки), документ — `docs/gfx-block16.md` и т. д.
+
+### C26. Загрузка сценария LE:1 2F1B..3D40 — открыта
+3,6 КБ, не перенесено: загрузка сценария/эпизода через `int 21h` (файловый слой — заглушки), разбор данных после чтения — чистая логика. Определить форматы (`SCENA_xx.SCN`, `GAME.EPI`, `DEMO*.EPI`), какие поля куда копируются, и перенести чистую часть по тому же способу, что C16–C25. Итог — `docs/scenario-load.md`, `tools/verify_scenario_load.py`, `scripts/OriginalScenarioLoad.cs`.
 
 ## Идеи (брать, когда очередь пуста)
 
