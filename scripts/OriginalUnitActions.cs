@@ -4582,6 +4582,149 @@ public static class OriginalUnitActions
         g.Eax = U32(w.Stats, so + 0x73); g.Ebx = U32(w.Stats, so + 0x19f1); g.Ecx = pushed; g.Edx = U32(w.Stats, so + 0x19ed); FC74C(w, g);
     }
 
+    /// <summary>1E153: the sprite (RLE rows: a byte below 80h skips that many pixels, a byte from 80h copies (byte - 80h) following bytes) at (EAX, EBX) of the width DL and the height DH from ESI into the screen [68Eh] + 2810h + 280h · y + x, clipped to 1C0h x 1C0h; ECX = the table of the colours (every copied byte goes through it). The rectangle goes to the dirty cache (3F32). On a refusal EAX = ECX.</summary>
+    public static void F1E153(IUnitActionWorld w, ActionRegs g) => SpriteBlit(w, g, true);
+
+    /// <summary>1E325: as 1E153 without the table of the colours.</summary>
+    public static void F1E325(IUnitActionWorld w, ActionRegs g) => SpriteBlit(w, g, false);
+
+    private static void SpriteBlit(IUnitActionWorld w, ActionRegs g, bool pal)
+    {
+        var d = w.Ds; uint palette = 0; if (pal) palette = g.Ecx;
+        bool Err() { if (pal) g.Eax = palette; return true; }
+        g.Ecx = 0; g.Logic(0, 32); g.Test(g.Ebx, g.Ebx, 32);
+        if (g.Sf)
+        {
+            g.Ebx = (uint)(-(int)g.Ebx); g.Test(g.Bh, g.Bh, 8); if (!g.Zf) { Err(); return; }
+            g.Dh = Sub8(g, g.Dh, g.Bl); if (g.Cf || g.Zf) { Err(); return; }
+            uint eaxS = g.Eax; g.Eax = g.Ebx; Mul8(g, g.Al, g.Dl);
+            for (; ; )
+            {
+                g.Cl = w.Peek(g.Esi); g.Esi++; g.Logic(g.Cl, 8);
+                if (g.Sf) { g.Cl &= 0x7f; g.Add(g.Esi, g.Ecx); g.Esi += g.Ecx; }
+                g.Cmp(g.Eax, g.Ecx, 32); g.Eax -= g.Ecx; if (g.Zf) break;
+            }
+            g.Cl = 0; g.Logic(0, 8); g.Eax = eaxS; g.Ebx = 0; g.Logic(0, 32);
+        }
+        else
+        {
+            g.Cmp(g.Ebx, 0x1c0, 32); if (!g.Cf) { Err(); return; }
+            uint ebxS = g.Ebx; g.Bl = Add8(g, g.Bl, g.Dh); g.Bh = (byte)(g.Bh + g.Ch + (g.Cf ? 1 : 0));
+            g.Cmp(g.Ebx, 0x1c0, 32); bool below = g.Cf || g.Zf; g.Ebx -= 0x1c0; if (!below) g.Dh = Sub8(g, g.Dh, g.Bl);
+            g.Ebx = ebxS;
+        }
+        g.Test(g.Eax, g.Eax, 32);
+        if (g.Sf)
+        {
+            g.Cmp(g.Eax, 0xffffff01, 32); if (g.Cf || g.Zf) { Err(); return; }
+            g.Cl = g.Dl; g.Al = (byte)(-g.Al); g.Cl = Sub8(g, g.Cl, g.Al); if (g.Cf || g.Zf) { Err(); return; }
+            g.Eax = 0; g.Logic(0, 32);
+        }
+        else
+        {
+            g.Cmp(g.Eax, 0x1c0, 32); if (!g.Cf) { Err(); return; }
+            uint eaxS = g.Eax; g.Al = Add8(g, g.Al, g.Dl); g.Ah = (byte)(g.Ah + g.Ch + (g.Cf ? 1 : 0));
+            g.Cmp(g.Eax, 0x1c0, 32); bool below = g.Cf || g.Zf; g.Eax -= 0x1c0; if (!below) g.Ch = g.Al;
+            g.Eax = eaxS;
+        }
+        uint ecxS = g.Ecx, edxS = g.Edx; g.Test(g.Cl, g.Cl, 8); if (g.Zf) { g.Cl = g.Dl; g.Cl = Sub8(g, g.Cl, g.Ch); }
+        g.Ch = 0; g.Logic(0, 8); g.Edx = g.Dh; F3F32(w, g); g.Edx = edxS; g.Ecx = ecxS;
+        g.Edi = g.Ebx; g.Edi <<= 9; g.Ebx <<= 7; g.Edi += g.Ebx; g.Edi += g.Eax; g.Edi += 0x2810; g.Edi += U32(d, 0x68e);
+        g.Eax = 0; g.Bl = g.Dh; g.Al = g.Dl; g.Bh = g.Cl; g.Test(g.Bh, g.Bh, 8);
+        byte Fetch() { byte b = w.Peek(g.Esi); g.Esi++; return b; }
+        void Put1() { g.Al = Fetch(); if (pal) g.Al = w.Peek(g.Ebx + g.Eax); w.Poke(g.Edi, g.Al); g.Edi++; }
+        if (!g.Zf)
+        {   // left clip (1E25B)
+            d[0xed14] = g.Al; g.Al = g.Bh; g.Ebp = 0x280 - g.Eax; g.Ch = g.Bh; if (pal) g.Ebx = palette;
+            do
+            {
+                g.Dl = d[0xed14];
+                do
+                {
+                    g.Al = Fetch(); g.Logic(g.Al, 8);
+                    if (!g.Sf)
+                    {
+                        g.Dl = Sub8(g, g.Dl, g.Al); g.Cmp(g.Dl, g.Ch, 8);
+                        if (g.Cf) { g.Edi += g.Eax; g.Al = Add8(g, g.Al, g.Dl); g.Al = Sub8(g, g.Al, g.Ch); if (g.Cf) { } else g.Edi -= g.Eax; }
+                    }
+                    else
+                    {
+                        g.Al &= 0x7f; g.Cmp(g.Dl, g.Ch, 8);
+                        if (!(g.Cf || g.Zf))
+                        {
+                            g.Dl = Sub8(g, g.Dl, g.Al); g.Esi += g.Eax; g.Cmp(g.Dl, g.Ch, 8);
+                            if (g.Cf) { g.Al = g.Ch; g.Al = Sub8(g, g.Al, g.Dl); g.Esi -= g.Eax; g.Dl = Add8(g, g.Dl, g.Al); goto copy; }
+                            goto nextrun;
+                        }
+                    copy:
+                        g.Dl = Sub8(g, g.Dl, g.Al); g.Cl = g.Al;
+                        do { Put1(); g.Cl = Dec8(g, g.Cl); } while (!g.Zf);
+                    }
+                nextrun:
+                    g.Logic(g.Dl, 8);
+                } while (!g.Zf);
+                g.Add(g.Edi, g.Ebp); g.Edi += g.Ebp; g.Dh = Dec8(g, g.Dh);
+            } while (!g.Zf);
+            return;
+        }
+        g.Bh = g.Ch; g.Test(g.Bh, g.Bh, 8);
+        if (!g.Zf)
+        {   // right clip (1E2BD)
+            d[0xed14] = g.Al; g.Ebp = 0x280; g.Al = Sub8(g, g.Al, g.Bh); g.Ebp -= g.Eax; g.Ch = g.Bh; if (pal) g.Ebx = palette;
+            do
+            {
+                g.Dl = d[0xed14];
+                do
+                {
+                    g.Al = Fetch(); g.Logic(g.Al, 8);
+                    if (!g.Sf)
+                    {
+                        g.Cmp(g.Dl, g.Ch, 8);
+                        if (g.Cf || g.Zf) { g.Dl = Sub8(g, g.Dl, g.Al); }
+                        else
+                        {
+                            g.Dl = Sub8(g, g.Dl, g.Al); g.Edi += g.Eax; g.Cmp(g.Dl, g.Ch, 8);
+                            if (g.Cf) { g.Al = g.Ch; g.Al = Sub8(g, g.Al, g.Dl); g.Edi -= g.Eax; }
+                        }
+                    }
+                    else
+                    {
+                        g.Al &= 0x7f; g.Cmp(g.Dl, g.Ch, 8);
+                        if (g.Cf || g.Zf) { g.Esi += g.Eax; g.Dl = Sub8(g, g.Dl, g.Al); }
+                        else
+                        {
+                            g.Dl = Sub8(g, g.Dl, g.Al); g.Cmp(g.Dl, g.Ch, 8);
+                            if (g.Cf) { g.Al = Add8(g, g.Al, g.Dl); g.Al = Sub8(g, g.Al, g.Ch); }
+                            g.Cl = g.Al; do { Put1(); g.Cl = Dec8(g, g.Cl); } while (!g.Zf);
+                            g.Al = g.Ch; g.Al = Sub8(g, g.Al, g.Dl);
+                            if (!g.Cf) { g.Dl = Add8(g, g.Dl, g.Al); g.Esi += g.Eax; g.Dl = Sub8(g, g.Dl, g.Al); }
+                        }
+                    }
+                    g.Logic(g.Dl, 8);
+                } while (!g.Zf);
+                g.Add(g.Edi, g.Ebp); g.Edi += g.Ebp; g.Dh = Dec8(g, g.Dh);
+            } while (!g.Zf);
+            return;
+        }
+        g.Ebp = 0x280 - g.Eax; g.Ch = g.Al; if (pal) g.Ebx = palette;
+        do
+        {
+            g.Dl = g.Ch;
+            do
+            {
+                g.Al = Fetch(); g.Test(g.Al, g.Al, 8);
+                if (!g.Sf) { g.Edi += g.Eax; g.Dl = Sub8(g, g.Dl, g.Al); }
+                else
+                {
+                    g.Al &= 0x7f; g.Cl = g.Al; g.Dl = Sub8(g, g.Dl, g.Cl);
+                    do { Put1(); g.Cl = Dec8(g, g.Cl); } while (!g.Zf);
+                    g.Test(g.Dl, g.Dl, 8);
+                }
+            } while (!g.Zf);
+            g.Add(g.Edi, g.Ebp); g.Edi += g.Ebp; g.Dh = Dec8(g, g.Dh);
+        } while (!g.Zf);
+    }
+
     /// <summary>12729: the item under the mouse: with the flag 1 of +3 E03C (AL = 30h, AH = FAh) and the number +2 goes to +1A of the found object; with bit 2 of [19E7] and +1B (signed) ≠ 0 the position +4 grows by it and, while it does not exceed 186h, +1B grows by 1; E571 and E5AB (EAX = 0C04h); when found the number +2 goes to [4190h] and the kind of the item [419Eh + 19h · number]: 1 - 55D1, 2 - 566A, else 124FD (AL = the number, AH = [1972]).</summary>
     public static void F12729(IUnitActionWorld w, ActionRegs g, byte[] r)
     {
