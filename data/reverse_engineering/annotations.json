@@ -13411,6 +13411,26 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "The indirect call [2D50h] is a recorded stub (the target is read from the memory of the check)"
+    },
+    {
+      "id": "le1-block-extra-1853",
+      "module": "LE:1",
+      "start": 6227,
+      "end": 6376,
+      "name": "Procedures translated from the original instructions (xlate_x86.py): 1853, 18DC, 18E2",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-extra.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockExtra.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Verified in Unicorn on 24 inputs per procedure when translated alone from 1853..1960; the same procedure differed when translated together with the whole range 0..2F03 (the cause is not found; the stubs of the other procedures of that run differed)"
     }
   ]
 }
