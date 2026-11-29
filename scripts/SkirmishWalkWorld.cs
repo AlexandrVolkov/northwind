@@ -30,7 +30,12 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     private static uint U32(byte[] b, int o) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(o));
     private static void Put(byte[] b, int o, uint v) => System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(o), v);
 
-    private (byte Heading, byte Code) NextStepAfterRebuild() => NextStepCore();
+    private int _depth;
+    private (byte Heading, byte Code) NextStepAfterRebuild()
+    {
+        if (++_depth > 12) { _depth = 0; throw new InvalidOperationException("The route step keeps rebuilding the route (the rebuild allowance is not spent)"); }
+        try { return NextStepCore(); } finally { _depth = Math.Max(0, _depth - 1); }
+    }
     /// <summary>The wrapper of the owner around a step (the shadow run of 7FA7).</summary>
     public Func<Func<(byte Heading, byte Code)>, (byte Heading, byte Code)>? Wrap;
     public (byte Heading, byte Code) NextStep() => Wrap != null ? Wrap(NextStepCore) : NextStepCore();

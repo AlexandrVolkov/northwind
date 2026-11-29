@@ -136,7 +136,9 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The engagement timing of the original unit script (the search update, the request and start of the walk, the swing delay counted on every update, the walk withdrawn within reach): equal to the original tick for tick in tests/fixtures/fight-oracle.json. Off by default: with it on the army march of skirmish-ai changes (to be understood).</summary>
     public bool OriginalEngagement { get; set; } = true;
     /// <summary>The unit is led by the original brain (<see cref="OriginalBrain"/>): orders become requests of the record, the route is found by 7FA7.</summary>
-    private bool BrainLed(SkirmishActor actor) => OriginalBrain && Engages(actor) && !actor.Worker && !actor.Scenery && !actor.Structure;
+    private static readonly bool BrainTrace = System.Environment.GetEnvironmentVariable("BRAIN_TRACE") == "1";
+    public bool IsBrainLed(SkirmishActor actor) => BrainLed(actor);
+    private bool BrainLed(SkirmishActor actor) => OriginalBrain && Engages(actor) && !actor.Worker && !actor.Scenery && !actor.Structure && BrainHandlers(actor) != null;
     private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);   // the hermits and phantoms fight by their own scripts (TickMages)
     private double GuidanceRefresh => ImprovedAi ? 0.5 : 0;
     private AStarGrid2D NewGuidanceGrid()
@@ -571,7 +573,7 @@ public sealed partial class Skirmish : IDisposable
             actor.Record[0x20] = actor.VisibleTo;
             long t0 = P0(); bool vitals = TickVitals(actor); P1("u.vitals", t0); if (vitals) return;
             if (actor.Worker) { t0 = P0(); TickWorker(actor, dt); P1("u.worker", t0); return; }
-            if (OriginalBrain && Engages(actor) && !actor.Scenery) { OriginalBrainUpdate(actor); return; }
+            if (BrainLed(actor)) { if (BrainTrace) System.Console.Error.WriteLine($"U {actor.Id} {actor.Source.TemplateName} {actor.Cell} 14={actor.Record[0x14]:X2} 2D={actor.Record[0x2d]:X2} goal={actor.Goal} route={actor.Route.Count}"); OriginalBrainUpdate(actor); return; }
             var target = Find(actor.Target);
             if (actor.Target != 0 && target == null) { actor.Target = 0; actor.Route.Clear(); actor.Goal = actor.ResumeGoal; actor.ResumeGoal = null; actor.ReplanTimer = 0; }
             // An assault on a building engages its nearby defenders first, then resumes the objective.
