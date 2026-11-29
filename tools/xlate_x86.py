@@ -8,7 +8,7 @@ register sets; the fixture keeps the addresses, the valid inputs (the original r
 calls. tests/BlockPortChecks.cs repeats the inputs on the generated C# and compares.
 
   python tools/xlate_x86.py --game <dir> --name Pixel --start 12E12 --end 1E133 --skip tests/fixtures/pixel-shuffles.json --out scripts/OriginalBlockPixel.cs --fixture tests/fixtures/block-pixel.json"""
-import argparse
+import argparse, os
 import hashlib
 import json
 import struct
@@ -378,6 +378,7 @@ def main():
             for k in range(INPUTS):
                 regs, fl = inputs(addr, k); r = oracle.run(addr, regs, fl)
                 if r is not None: ok.append(k); hs.update(r); res.append(r)
+                if os.environ.get('XLATE_DEBUG') == f'{addr:X}': print('RUN', k, None if r is None else r.hex(), flush=True)
             if len(ok) >= a.min_valid: valid[addr] = (ok, hs.hexdigest()[:10]); outs[addr] = res
             else: failing.add(addr)
         # a failing procedure that calls a failing one may fail only because of it: only the roots go out
