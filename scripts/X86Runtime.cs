@@ -83,6 +83,31 @@ public static class X86
         count &= 0x1f; uint m = Mask(bits); a &= m; if (count == 0) return a;
         int v = bits == 32 ? (int)a : bits == 16 ? (short)a : (sbyte)a; s.Cf = ((v >> (int)Math.Min(count - 1, 31u)) & 1) != 0; uint r = (uint)(v >> (int)Math.Min(count, 31u)); s.Of = false; return Fin(s, r, bits);
     }
+    public static uint Rcl(X86State s, uint a, uint count, int bits)
+    {
+        count &= 0x1f; if (bits < 32) count %= (uint)(bits + 1); uint m = Mask(bits); a &= m; if (count == 0) return a;
+        uint r = a; bool cf = s.Cf;
+        for (uint i = 0; i < count; i++) { bool top = (r & Sign(bits)) != 0; r = ((r << 1) | (cf ? 1u : 0u)) & m; cf = top; }
+        s.Cf = cf; s.Of = (((a ^ r) & Sign(bits)) != 0); return r;
+    }
+    public static uint Rcr(X86State s, uint a, uint count, int bits)
+    {
+        count &= 0x1f; if (bits < 32) count %= (uint)(bits + 1); uint m = Mask(bits); a &= m; if (count == 0) return a;
+        uint r = a; bool cf = s.Cf;
+        for (uint i = 0; i < count; i++) { bool low = (r & 1) != 0; r = (r >> 1) | (cf ? Sign(bits) : 0u); cf = low; }
+        s.Cf = cf; s.Of = (((a ^ r) & Sign(bits)) != 0); return r;
+    }
+    /// <summary>BSF: the index of the lowest set bit (the destination stays when the source is 0); the flags are those of a logic operation on the source (QEMU: CF = OF = 0, ZF, SF of the source).</summary>
+    public static uint Bsf(X86State s, uint src, uint dst, int bits)
+    {
+        src &= Mask(bits); Logic(s, src, bits); if (src == 0) return dst;
+        uint i = 0; while ((src & (1u << (int)i)) == 0) i++; return i;
+    }
+    public static uint Bsr(X86State s, uint src, uint dst, int bits)
+    {
+        src &= Mask(bits); Logic(s, src, bits); if (src == 0) return dst;
+        uint i = (uint)bits - 1; while ((src & (1u << (int)i)) == 0) i--; return i;
+    }
     public static uint Rol(X86State s, uint a, uint count, int bits)
     {
         count &= 0x1f; uint m = Mask(bits); a &= m; if (count == 0) return a; int k = (int)(count % (uint)bits);
