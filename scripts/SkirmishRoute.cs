@@ -56,7 +56,8 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     {
         // +28 is a union: forestry uses it as two ushort target coordinates after motion ends.
         // Only a live adapter lease owns the field as a route cursor.
-        if (Count > 0 || AtTerminator) _pool!.Release(_record);
+        // the cursor +28 is a union with other fields of the record: a record whose field was written by something else owns no route block
+        if ((Count > 0 || AtTerminator) && OriginalRoutePool.Cursor(_record) is var cursor && (cursor == OriginalRoutePool.NoRoute || cursor / 2 < (uint)_pool!.Bytes.Length)) _pool.Release(_record);
         Count = 0; AtTerminator = false;
     }
     public IEnumerator<Vector2I> GetEnumerator()

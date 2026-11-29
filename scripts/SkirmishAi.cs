@@ -277,7 +277,7 @@ public sealed partial class Skirmish
             else if ((order & 0xf8) == 0x58) { EnemyBuild(building); building.Record[0x14] = 0; }
         }
         foreach (var worker in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Worker)) EnemyWorkerCommand(worker);
-        foreach (var actor in Actors.Where(a => a.Team == _aiTeam && a.Alive && !a.Structure && !a.Worker))
+        foreach (var actor in Actors.Where(a => a.Team == _aiTeam && a.Alive && !a.Structure && !a.Worker && !BrainLed(a)))   // the units of the original brain read the commands in +14 themselves (8227 and its handlers)
         {
             byte value = actor.Record[0x14];
             // A new unit's first update clears bit 7 of +14 (A839 sets 80h; the WRK entries start with TEST [ESI+14],80 / AND 7F).
