@@ -80,5 +80,6 @@ public partial class TestRunner
         BlockPortCheck("I18E8", "res://tests/fixtures/block-i18e8.json", OriginalBlockI18E8.Run, OriginalBlockI18E8.Addresses);
         BlockPortCheck("I2454", "res://tests/fixtures/block-i2454.json", OriginalBlockI2454.Run, OriginalBlockI2454.Addresses);
         BlockPortCheck("I16570", "res://tests/fixtures/block-i16570.json", OriginalBlockI16570.Run, OriginalBlockI16570.Addresses);
+        BlockPortCheck("J1DCE4", "res://tests/fixtures/block-j1dce4.json", OriginalBlockJ1DCE4.Run, OriginalBlockJ1DCE4.Addresses);
     }
 }
