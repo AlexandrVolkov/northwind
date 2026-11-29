@@ -27,7 +27,7 @@ STACK = 0x20000000
 REGS = {'eax': (0, 32, 0), 'ecx': (1, 32, 0), 'edx': (2, 32, 0), 'ebx': (3, 32, 0), 'esp': (4, 32, 0), 'ebp': (5, 32, 0), 'esi': (6, 32, 0), 'edi': (7, 32, 0),
         'ax': (0, 16, 0), 'cx': (1, 16, 0), 'dx': (2, 16, 0), 'bx': (3, 16, 0), 'bp': (5, 16, 0), 'si': (6, 16, 0), 'di': (7, 16, 0),
         'al': (0, 8, 0), 'cl': (1, 8, 0), 'dl': (2, 8, 0), 'bl': (3, 8, 0), 'ah': (0, 8, 1), 'ch': (1, 8, 1), 'dh': (2, 8, 1), 'bh': (3, 8, 1)}
-JCC = {'je': 's.Zf', 'jne': '!s.Zf', 'jb': 's.Cf', 'jae': '!s.Cf', 'jbe': '(s.Cf || s.Zf)', 'ja': '(!s.Cf && !s.Zf)', 'js': 's.Sf', 'jns': '!s.Sf',
+JCC = {'jecxz': 's.R[1] == 0', 'jcxz': '(s.R[1] & 0xffff) == 0', 'je': 's.Zf', 'jne': '!s.Zf', 'jb': 's.Cf', 'jae': '!s.Cf', 'jbe': '(s.Cf || s.Zf)', 'ja': '(!s.Cf && !s.Zf)', 'js': 's.Sf', 'jns': '!s.Sf',
        'jl': '(s.Sf != s.Of)', 'jge': '(s.Sf == s.Of)', 'jle': '(s.Zf || s.Sf != s.Of)', 'jg': '(!s.Zf && s.Sf == s.Of)', 'jo': 's.Of', 'jno': '!s.Of'}
 ALU = {'add': 'X86.Add(s, {a}, {b}, {n})', 'sub': 'X86.Sub(s, {a}, {b}, {n})', 'adc': 'X86.Add(s, {a}, {b}, {n}, s.Cf ? 1u : 0u)', 'sbb': 'X86.Sub(s, {a}, {b}, {n}, s.Cf ? 1u : 0u)',
        'and': 'X86.Logic(s, {a} & {b}, {n})', 'or': 'X86.Logic(s, {a} | {b}, {n})', 'xor': 'X86.Logic(s, {a} ^ {b}, {n})'}
@@ -112,7 +112,15 @@ class Translator:
         elif m in ('bsf', 'bsr'):
             n = ops[0].size * 8; L.append(self.wr(ops[0], n, f'X86.{"Bsf" if m == "bsf" else "Bsr"}(s, {self.rd(ops[1], n)}, {self.rd(ops[0], n)}, {n})'))
         elif m in ('bt', 'bts', 'btr', 'btc'):
-            if ops[0].type == X86_OP_MEM and ops[1].type != X86_OP_IMM: raise Unsupported('bt on memory with a register offset')
+            n = ops[0].size * 8
+            if ops[0].type == X86_OP_MEM and ops[1].type != X86_OP_IMM:   # a bit string: the register is a signed bit offset from the operand address
+                lg = {16: 4, 32: 5}[n]; cast = '(short)' if n == 16 else '(int)'
+                upd = {'bt': None, 'bts': 'a | (1u << (int)b)', 'btr': 'a & ~(1u << (int)b)', 'btc': 'a ^ (1u << (int)b)'}[m]
+                w = f's.M.Write{n}(ad, ' + ('(ushort)' if n == 16 else '') + f'({upd}));' if upd else ''
+                L.append(f'{{ int k = {cast}{self.rd(ops[1], n)}; uint ad = unchecked({self.addr(ops[0])} + (uint)((k >> {lg}) * {n // 8})); uint a = s.M.Read{n}(ad), b = (uint)k & {n - 1}u; s.Cf = ((a >> (int)b) & 1) != 0; {w} }}')
+                continue_ = True
+            else: continue_ = False
+            if continue_: return L
             n = ops[0].size * 8; off = f'0x{ops[1].imm & (n - 1):x}u' if ops[1].type == X86_OP_IMM else f'({self.rd(ops[1], n)} & {n - 1}u)'
             upd = {'bt': None, 'bts': 'a | (1u << (int)b)', 'btr': 'a & ~(1u << (int)b)', 'btc': 'a ^ (1u << (int)b)'}[m]
             L.append(f'{{ uint a = {self.rd(ops[0], n)}, b = {off}; s.Cf = ((a >> (int)b) & 1) != 0; ' + (self.wr(ops[0], n, upd) if upd else '') + ' }')
