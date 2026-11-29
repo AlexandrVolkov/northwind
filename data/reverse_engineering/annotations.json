@@ -10942,6 +10942,25 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "3F32 (the dirty cache) is the ported code; the screen [68Eh] is the check array of 80000h bytes at C00000h; the sprite data are valid RLE rows (the sum of the runs of a row = the width), the table and the data lie in the text area 402200h..403200h; equivalent mutations (not distinguishable by any input): the carry of ADC in the sums y + height and x + width (the sum above 100h is below 1C0h in the reachable domain), the comparison with 1C0h on equality (the subtracted low byte is 0), the equality of the remaining width with the clip in the runs (the position is restored by the opposite step), SUB DL, CL after CL = AL"
+    },
+    {
+      "id": "le1-ai-character-1e740",
+      "module": "LE:1",
+      "start": 124736,
+      "end": 124906,
+      "name": "A participant takes an AI character (1E740 with 1EB33)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/horde.md",
+        "tests/fixtures/camp.json",
+        "tools/verify_camp.py",
+        "tests/OriginalCampChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalAiRules.cs"
+      ],
+      "limitations": "The real 1E740 and 1EB33 run in the Unicorn oracle of the camp (tools/verify_camp.py) and the participant and the AI block of the owner are compared; the fixture loads only the character 4 (the code is the same for every character: the index only picks the 53h bytes of the table). The file part 1E6C2 (DOS INT 21h) is not ported."
     }
   ]
 }
