@@ -32,8 +32,9 @@ public sealed partial class Skirmish
         if (actor.Record[0x2c] == 0) ReleaseStep(actor.Id);
         if (impact is { } hit && target != null) ResolveImpact(actor, target, hit);
         if (!actor.Alive) return;
+        if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
         var world = new SkirmishActionWorld(this, actor, actor.Record);
-        try { OriginalUnitActions.F8227(world, new ActionRegs(), actor.Record, 0x6007e8, StandardUnitHandlers); }
+        try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, StandardUnitHandlers); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
         uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c);
         if (targetId != actor.Target) { actor.Target = targetId; if (targetId != 0 && actor.Goal != null) { actor.ResumeGoal = actor.Goal; actor.Goal = null; } }
@@ -49,7 +50,7 @@ public sealed partial class Skirmish
     public string? TryUnitStep(SkirmishActor actor, out byte[] record)
     {
         record = (byte[])actor.Record.Clone(); var world = new SkirmishActionWorld(this, actor, record);
-        try { OriginalUnitActions.F8227(world, new ActionRegs(), record, 0x6007e8, StandardUnitHandlers); return null; }
+        try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, record, 0x6007e8, StandardUnitHandlers); return null; }
         catch (ActionNotDriven e) { return e.Message; }
     }
 
