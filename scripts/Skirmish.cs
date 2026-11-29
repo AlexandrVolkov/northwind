@@ -263,6 +263,19 @@ public sealed partial class Skirmish : IDisposable
         if (_sourceMovementObjects.TryGetValue(reference, out var obj)) return obj;
         throw new InvalidDataException($"Unknown movement reference {reference:X}");
     }
+    /// <summary>809D, the contact answer (DL = 3): BB26 takes the record in the cell one footprint away in the direction of the step; a living one (health +19 above 0) is struck down (+19 = 0, +17 = (+17 and E0h) or 11h).</summary>
+    private void Trample(SkirmishActor actor, Vector2I cell)
+    {
+        var here = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5));
+        int d = Array.IndexOf(StepDirections, (cell - here).Sign()); if (d < 0) return;
+        byte column = unchecked((byte)(here.X + (sbyte)(byte)(actor.Parameters[3] * StepDirections[d].X))), row = unchecked((byte)(here.Y + (sbyte)(byte)(actor.Parameters[4] * StepDirections[d].Y)));
+        if (row >= Occupancy.Height || column >= Occupancy.Width) return;
+        uint reference = Occupancy.Cells[(actor.Record[0x0d] & 3) * Occupancy.Width * Occupancy.Height + (ushort)(row * Occupancy.Width) + column];
+        if (reference == 0) return;
+        var o = ResolveMovementObject(reference).Record;
+        if ((sbyte)o[0x19] <= 0) return;
+        o[0x19] = 0; o[0x17] &= 0xe0; o[0x17] |= 0x11;
+    }
     private static readonly Vector2I[] StepDirections = [new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1)];
     public bool CanStand(SkirmishActor actor, Vector2I cell) => StepAdmission(actor, cell) == 0;
     /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 2 wait, 3 contact, FFh blocked); the cell reservations of the skirmish (an adapter for the occupancy transfer in the middle of a step) read as 2.</summary>
@@ -678,7 +691,7 @@ public sealed partial class Skirmish : IDisposable
         }
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = () => actor.Route.Count; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
-        world.Admission = cell => StepAdmission(actor, cell); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
+        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
     }
     private void MoveTick(SkirmishActor actor)
     {

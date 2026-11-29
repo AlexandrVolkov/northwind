@@ -15,6 +15,8 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     public Func<Vector2I, bool>? CanEnter;
     /// <summary>The 7C63 code of the step (0 free, 2 wait, 3 contact, FFh blocked), when the owner supplies it: 2 and 3 are the answer AH = 2 of 7FA7 (turn toward the step and wait), FFh the failed route (adapter: the walk ends blocked).</summary>
     public Func<Vector2I, byte>? Admission;
+    /// <summary>The contact answer (code 3): the owner strikes down the record in front.</summary>
+    public Action<Vector2I>? Contact;
     public byte MapWidth => grid.Width;
 
     private static uint U32(byte[] b, int o) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(o));
@@ -28,6 +30,7 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
         if (Admission != null)
         {
             byte code = Admission(next);
+            if (code == 3) Contact?.Invoke(next);
             if (code == 2 || code == 3) return (OriginalMotionPreparation.DirectionToward((uint)cx, (uint)cy, (uint)next.X, (uint)next.Y), 2);
             if (code != 0) return (0, 1);
         }
