@@ -6,7 +6,10 @@ namespace Northwind;
 /// <see cref="Skirmish.StepAdmission"/>, and its answer (AH: 0 none, 2 wait, 20h go; AL: the heading) is compared with the answer of the adapter. Off by default (it copies the route pool); the tests switch it on.</summary>
 public sealed partial class Skirmish
 {
-    public bool ShadowSteps { get; set; }
+    /// <summary>The tests switch the shadow run on for every skirmish they create and read the totals (static: the checks create many battles).</summary>
+    public static bool ShadowAll { get; set; }
+    public static int ShadowTotal, ShadowDifferencesTotal, ShadowSkippedTotal, ShadowWaitTotal; public static string ShadowFirstDifferenceTotal = "";
+    private bool _shadowSteps; public bool ShadowSteps { get => _shadowSteps || ShadowAll; set => _shadowSteps = value; }
     public int ShadowStepCount { get; private set; }
     public int ShadowStepDifferences { get; private set; }
     public int ShadowStepSkipped { get; private set; }
@@ -19,14 +22,16 @@ public sealed partial class Skirmish
         var g = new ActionRegs();
         OriginalUnitActions.F7FA7(world, g, record);
         var result = core();
-        ShadowStepCount++;
-        if (world.Unsupported) { ShadowStepSkipped++; return result; }   // the route was refused (FFh): the original rebuilds it (73F5, 802C), not shadowed yet
+        ShadowStepCount++; ShadowTotal++;
+        if (world.Unsupported) { ShadowStepSkipped++; ShadowSkippedTotal++; return result; }   // the route was refused (FFh): the original rebuilds it (73F5, 802C), not shadowed yet
         byte ah = g.Ah, al = g.Al; byte code = ah switch { 0 => 0, 2 => 2, 0x20 => 3, _ => 1 };
         bool same = code == result.Code && (code == 0 || al == result.Heading);
         if (same && code == 3 && actor.Route.Count > 0) same = BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0x28)) == BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(0x28));
+        if (code == 2) ShadowWaitTotal++;
         if (!same)
         {
-            ShadowStepDifferences++;
+            ShadowStepDifferences++; ShadowDifferencesTotal++;
+            if (ShadowFirstDifferenceTotal.Length == 0) ShadowFirstDifferenceTotal = $"{actor.Source.TemplateName} at {actor.Cell}: 7FA7 AH={ah:X2} AL={al} (7C63 {world.LastCode:X2}) / adapter code {result.Code} heading {result.Heading}";
             if (ShadowStepFirstDifference.Length == 0) ShadowStepFirstDifference = $"{actor.Source.TemplateName} at {actor.Cell}: 7FA7 AH={ah:X2} AL={al} (7C63 {world.LastCode:X2} at {world.LastCell}) / adapter code {result.Code} heading {result.Heading}";
         }
         return result;

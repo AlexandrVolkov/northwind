@@ -37,7 +37,7 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
         {
             byte code = Admission(next);
             if (code == 3) Contact?.Invoke(next);
-            if (code == 2 || code == 3) return (OriginalMotionPreparation.DirectionToward((uint)cx, (uint)cy, (uint)next.X, (uint)next.Y), 2);
+            if (code != 0 && code != 0xff) return (OriginalMotionPreparation.DirectionToward((uint)cx, (uint)cy, (uint)next.X, (uint)next.Y), 2);
             if (code == 0xff && Rebuild != null)
             {
                 switch (Rebuild())
