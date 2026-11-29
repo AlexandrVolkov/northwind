@@ -6,6 +6,7 @@ public partial class TestRunner
 {
     private void OriginalRouteSearchChecks()
     {
+        OriginalPixelDispatchChecks();
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/route-search.json"); var root = doc.RootElement;
         Check(root.GetProperty("format_version").GetInt32() == 1, "Contour search fixture version");
         using var aggregate = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

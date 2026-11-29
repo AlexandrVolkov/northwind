@@ -2,6 +2,18 @@
   "format_version": 1,
   "regions": [
     {
+      "id": "cx-block16-pixel-permutations",
+      "module": "LE:1",
+      "start": 92814,
+      "end": 95934,
+      "name": "256 pixel byte permutation handlers",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/gfx-block16.md", "tools/verify_block16.py", "tests/fixtures/block16-pixel-dispatch.json"],
+      "implementation": ["scripts/OriginalPixelDispatch.cs"],
+      "limitations": "Все 256 обработчиков имеют только регистровые MOV/ROR/XCHG/RET; EAX/EBX сверены на шести различных входах каждый. Вызывающий код 176BE..17702 и запись framebuffer не включены."
+    },
+    {
       "id": "status-bar-raster",
       "module": "LE:1",
       "start": 28143,
