@@ -87,3 +87,5 @@ godot --headless --path . tests/TestRunner.tscn -- simulation
 ```sh
 python tools/verify_movement_admission.py --game /путь/к/игре --fixture /tmp/movement-admission.json
 ```
+
+**Маска владельца и направление в схватке (29.11).** `Skirmish.StepAdmission` теперь передаёт в 7C63 настоящие входы: маску войны владельца (`97A + F5·владелец + 12` = `Diplomacy.Hostile[владелец]`, как у `SyncParticipants`) и направление шага (раньше 0 и 0, так что коды 2/3 были недостижимы). Код 3 (контакт: враг слабее на 10 по DAT[3F]) пока ведёт к ожиданию, а не к удару 809D (`o[0x19] = 0`, `o[0x17]` — BB26 выбирает занявшего по плоскости EDI = пул + C00; прежде чем воспроизводить удар, нужно сверить BB26 по x86). `simulation` и `original-combat` зелёные.
