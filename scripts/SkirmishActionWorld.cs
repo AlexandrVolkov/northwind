@@ -70,6 +70,25 @@ public sealed partial class Skirmish
                 case 0x68bd: g.Edx = TemplateBase + g.Edi; return;
                 case 0xd182: ScriptCall(g); return;
                 case 0x8b5e: Reach(g); return;
+                case 0x8db0:   // the entry point of a visitor into the object EDI (OriginalWorkerDelivery): ECX, EDX the point in pixels, AL = 1 at the centre, BL = 0 inside the map (else AL = FFh)
+                {
+                    var other = battle.ResolveMovementObject(g.Edi - PoolBase); var t = other.Template; int dx = 0, dy = 0;
+                    if ((BitConverter.ToUInt32(t, 0x40) & 8) == 0) g.Al = 1;
+                    else
+                    {
+                        int offset = (actor.Parameters[3] & 0xfe) == 0 ? 0x53 : 0x55; dx = (sbyte)t[offset]; dy = (sbyte)t[offset + 1];
+                        g.Al = (byte)((dx | dy) == 0 ? 1 : 0);
+                    }
+                    uint x = unchecked((uint)dx + BitConverter.ToUInt32(other.Record, 4)), y = unchecked((uint)dy + BitConverter.ToUInt32(other.Record, 8));
+                    g.Ecx = x; g.Edx = y;
+                    if (x < (uint)battle.Map.Width * 32 && y < (uint)battle.Map.Height * 32) g.Ebx &= 0xffffff00; else g.Al = 0xff;
+                    return;
+                }
+                case 0x9b86:   // the gap between the footprints of the unit (ESI) and the object EDI
+                {
+                    var other = battle.ResolveMovementObject(g.Edi - PoolBase);
+                    g.Eax = OriginalWorkerApproach.FootprintGap(record, other.Record, actor.Parameters, other.Template); return;
+                }
                 case 0x7a36: Probe(g); return;
                 case 0x43b0:   // the footprint of the unit at its place: EAX = its reference, 0 = removed
                 {
