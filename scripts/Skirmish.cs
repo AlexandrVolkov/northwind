@@ -634,11 +634,31 @@ public sealed partial class Skirmish : IDisposable
     public bool OriginalWalkEnd { get; set; } = true;
     /// <summary>The number of updates that went through the motion machine (a check that it drives the walk).</summary>
     public long MotionSteps { get; private set; }
+    /// <summary>When true the swing and the turn of an engaged unit go through the ported motion machine 9210 (states 1 and 3), else through <see cref="OriginalWorkerAnimation"/> (the previous partial port).</summary>
+    public bool MotionSwing { get; set; } = true;
+    /// <summary>The number of updates of engaged units that went through the motion machine.</summary>
+    public long SwingSteps { get; private set; }
+    private WorkerImpact? SwingStep(SkirmishActor actor, SkirmishActor target)
+    {
+        if (!MotionSwing) return OriginalWorkerAnimation.Step(actor.Record, actor.Parameters, target.Record);
+        EnsureMotion();
+        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        _motionWorld.PlayerOwner = 0xff; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
+        _motionWorld.Resolver = id => id == target.Id ? target.Record : Find(id)?.Record;
+        _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++; SwingSteps++;
+        return _motionWorld.Impact;
+    }
+    private void EnsureMotion()
+    {
+        if (_motionWorld != null) return;
+        if (_walkWorld == null) { _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties); _walkStep = new OriginalUnitWalk(_walkWorld); }
+        _motionWorld = new SkirmishMotionWorld(_walkStep!); _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion;
+    }
     private byte WalkOnce(SkirmishActor actor)
     {
         if (!MotionAutomaton) return _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0);
-        if (_motionWorld == null) { _motionWorld = new SkirmishMotionWorld(_walkStep!); _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion; }
-        _motionWorld.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        EnsureMotion();
+        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = 0xff; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
         _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++;
         return _motionWorld.LastWalkFlags;
@@ -703,7 +723,7 @@ public sealed partial class Skirmish : IDisposable
         if (OriginalWorkerAnimation.Pending(actor.Record))
         {
             if (Engages(actor)) OriginalCombatRules.SwingReady(actor.Record, actor.Parameters);   // 8AF4 counts on every update, also during the swing
-            if (OriginalWorkerAnimation.Step(actor.Record, actor.Parameters, target.Record) is { } impact) ResolveImpact(actor, target, impact);
+            if (SwingStep(actor, target) is { } impact) ResolveImpact(actor, target, impact);
             return true;
         }
         BinaryPrimitives.WriteUInt32LittleEndian(actor.Record.AsSpan(0x1c), target.Id);
