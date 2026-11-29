@@ -839,14 +839,17 @@ def cases(names):
             if rng.random() < 0.35: x = rng.choice([0x1c0 - wd, 0x1c0 - wd + 1, 0x1c0 - wd - 1, rng.randrange(0xe0, 0x100), rng.randrange(0xe0, 0x100) - 0x100, -wd + 1, -wd])
             if rng.random() < 0.3: y = rng.randrange(0, 0x1c0 - ht + 1)
             if rng.random() < 0.3: x = rng.randrange(0, 0x1c0 - wd + 1)
-            rows = bytearray()
-            for _ in range(ht):
-                rem = wd
+            rows = bytearray(); bounds = []
+            for rw in range(ht):
+                rem = wd; acc = 0
                 while rem > 0:
                     n = rng.randrange(1, min(rem, 0x7f) + 1)
                     if rng.random() < 0.5: rows.append(n)
                     else: rows.append(0x80 | n); rows += bytes(rng.randrange(256) for _ in range(n))
-                    rem -= n
+                    rem -= n; acc += n
+                    if rw == 0 and rem > 0: bounds.append(acc)
+            if bounds and rng.random() < 0.4:
+                S = rng.choice(bounds); x = rng.choice([0x1c0 - S, -S, 0x1c0 - S, -(wd - S)])
             c['regs'][0] = x & 0xffffffff; c['regs'][1] = y & 0xffffffff; c['regs'][2] = 0x402400; c['regs'][3] = (c['regs'][3] & ~0xffff) | ht << 8 | wd
             c['spr'] = bytes(rows).hex(); c['pal'] = bytes(rng.randrange(256) for _ in range(256)).hex(); c['vseed'] = rng.randrange(1 << 30)
         if c['fn'] in ('fc680', 'fc6d3', 'fc6f3', 'fc74c'):
