@@ -60,5 +60,6 @@ public partial class TestRunner
         BlockPortCheck("Load", "res://tests/fixtures/block-load.json", OriginalBlockLoad.Run, OriginalBlockLoad.Addresses);
         BlockPortCheck("Save", "res://tests/fixtures/block-save.json", OriginalBlockSave.Run, OriginalBlockSave.Addresses);
         BlockPortCheck("Beacon", "res://tests/fixtures/block-beacon.json", OriginalBlockBeacon.Run, OriginalBlockBeacon.Addresses);
+        BlockPortCheck("Rest", "res://tests/fixtures/block-rest.json", OriginalBlockRest.Run, OriginalBlockRest.Addresses);
     }
 }
