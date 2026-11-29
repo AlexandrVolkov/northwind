@@ -134,7 +134,7 @@ public sealed partial class Skirmish
         if (!CanStand(recruit, cell) || _reservations.ContainsKey((cell, exit.Layer)))
         {
             // The exit is taken: the recruit takes the nearest free cell within 3 of it, else it waits while ClearExit moves the unit in the way (adapter).
-            if (EnemyExitCell(recruit, cell, exit.Layer) is not { } free) return false;
+            if ((producer.Team == 0 && !FlowAdapters) || EnemyExitCell(recruit, cell, exit.Layer) is not { } free) return false;   // the original waits at a taken exit (the free cell nearby is an adapter)
             cell = free; exit = exit with { X = (uint)(free.X * 32 + 16), Y = (uint)(free.Y * 32 + 16) };
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(4), exit.X);
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
