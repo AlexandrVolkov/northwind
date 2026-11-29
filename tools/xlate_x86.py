@@ -36,6 +36,7 @@ SHIFT = {'shl': 'Shl', 'sal': 'Shl', 'shr': 'Shr', 'sar': 'Sar', 'rol': 'Rol', '
 
 
 class Unsupported(Exception): pass
+WHY = {}   # the mnemonic that stopped a procedure -> bytes of the procedures it cost (XLATE_WHY=1 prints it)
 
 
 def chunks(code, start, end):
@@ -210,11 +211,15 @@ def build(code, start, end, skip, inside=None):
     for ns in members.values():
         instrs = sorted([i for n in ns for i in cs[n]], key=lambda x: x.address); entries = sorted({cs[n][0].address for n in ns} | extra.get(find(ns[0]), set()))
         local = {i.address for i in instrs}
+        why = None
         try:
-            for i in instrs: tr.translate(i, {'functions': set(), 'outside': set(), 'local': local, 'indirect': set()})
-        except (Unsupported, KeyError, IndexError, AssertionError): continue
+            for i in instrs:
+                why = i.mnemonic; tr.translate(i, {'functions': set(), 'outside': set(), 'local': local, 'indirect': set()})
+        except (Unsupported, KeyError, IndexError, AssertionError) as e:
+            key = (why, str(e)[:30]); WHY[key] = WHY.get(key, 0) + sum(i.size for i in instrs); continue
         g = Group(instrs, entries)
         for e in entries: good[e] = g
+    if os.environ.get('XLATE_WHY'): print('WHY', sorted(WHY.items(), key=lambda kv: -kv[1])[:25], flush=True)
     return md, tr, good
 
 
@@ -338,8 +343,12 @@ class Oracle:
         uc.mem_write(STACK, bytes(0x10000)); esp = STACK + 0x8000; uc.mem_write(esp, struct.pack('<I', SENTINEL)); uc.reg_write(UC_X86_REG_ESP, esp)
         uc.reg_write(UC_X86_REG_EFLAGS, 2 | (flags & 1) | (((flags >> 1) & 1) << 6) | (((flags >> 2) & 1) << 7))
         try: uc.emu_start(OFF + address, SENTINEL, count=3000)
-        except UcError: self.reset(); return None
-        if self.exc or uc.reg_read(UC_X86_REG_EIP) != SENTINEL: self.reset(); return None
+        except UcError as e:
+            if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('UCERROR', e, hex(uc.reg_read(UC_X86_REG_EIP) - OFF), flush=True)
+            self.reset(); return None
+        if self.exc or uc.reg_read(UC_X86_REG_EIP) != SENTINEL:
+            if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('NORETURN exc', self.exc, 'eip', hex(uc.reg_read(UC_X86_REG_EIP)), 'err', getattr(self, 'err', None), flush=True)
+            self.reset(); return None
         f = uc.reg_read(UC_X86_REG_EFLAGS)
         out = struct.pack('<7I', *[uc.reg_read(r) for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)])
         self.reset()
@@ -384,6 +393,7 @@ def main():
         # a failing procedure that calls a failing one may fail only because of it: only the roots go out
         roots = {e for e in failing if not (callees(good[e]) & (failing - {e}))} or failing
         print('iteration', len(good), 'failing', len(failing), 'roots', len(roots), flush=True)
+        if os.environ.get('XLATE_WHY') and failing: print('FAILING', [f'{e:X}' for e in sorted(failing)], flush=True)
         if not failing: break
         bad |= roots
     digest = hashlib.sha256()
