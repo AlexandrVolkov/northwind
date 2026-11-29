@@ -10961,6 +10961,196 @@
         "scripts/OriginalAiRules.cs"
       ],
       "limitations": "The real 1E740 and 1EB33 run in the Unicorn oracle of the camp (tools/verify_camp.py) and the participant and the AI block of the owner are compared; the fixture loads only the character 4 (the code is the same for every character: the index only picks the 53h bytes of the table). The file part 1E6C2 (DOS INT 21h) is not ported."
+    },
+    {
+      "id": "le1-pixel-shuffles-140f6",
+      "module": "LE:1",
+      "start": 82166,
+      "end": 82171,
+      "name": "Pixel shuffles: register-only procedures (MOV, ROR, XCHG, XOR, AND, CLC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/pixel-shuffles.md",
+        "tests/fixtures/pixel-shuffles.json",
+        "tools/verify_pixel_shuffles.py",
+        "tests/PixelShuffleChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelShuffles.cs"
+      ],
+      "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
+    },
+    {
+      "id": "le1-pixel-shuffles-15191",
+      "module": "LE:1",
+      "start": 86417,
+      "end": 86420,
+      "name": "Pixel shuffles: register-only procedures (MOV, ROR, XCHG, XOR, AND, CLC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/pixel-shuffles.md",
+        "tests/fixtures/pixel-shuffles.json",
+        "tools/verify_pixel_shuffles.py",
+        "tests/PixelShuffleChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelShuffles.cs"
+      ],
+      "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
+    },
+    {
+      "id": "le1-pixel-shuffles-151d1",
+      "module": "LE:1",
+      "start": 86481,
+      "end": 86483,
+      "name": "Pixel shuffles: register-only procedures (MOV, ROR, XCHG, XOR, AND, CLC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/pixel-shuffles.md",
+        "tests/fixtures/pixel-shuffles.json",
+        "tools/verify_pixel_shuffles.py",
+        "tests/PixelShuffleChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelShuffles.cs"
+      ],
+      "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
+    },
+    {
+      "id": "le1-pixel-shuffles-1656a",
+      "module": "LE:1",
+      "start": 91498,
+      "end": 91504,
+      "name": "Pixel shuffles: register-only procedures (MOV, ROR, XCHG, XOR, AND, CLC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/pixel-shuffles.md",
+        "tests/fixtures/pixel-shuffles.json",
+        "tools/verify_pixel_shuffles.py",
+        "tests/PixelShuffleChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelShuffles.cs"
+      ],
+      "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
+    },
+    {
+      "id": "le1-pixel-shuffles-16a8e",
+      "module": "LE:1",
+      "start": 92814,
+      "end": 95934,
+      "name": "Pixel shuffles: register-only procedures (MOV, ROR, XCHG, XOR, AND, CLC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/pixel-shuffles.md",
+        "tests/fixtures/pixel-shuffles.json",
+        "tools/verify_pixel_shuffles.py",
+        "tests/PixelShuffleChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelShuffles.cs"
+      ],
+      "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
+    },
+    {
+      "id": "le1-pixel-shuffles-18ef3",
+      "module": "LE:1",
+      "start": 102131,
+      "end": 102133,
+      "name": "Pixel shuffles: register-only procedures (MOV, ROR, XCHG, XOR, AND, CLC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/pixel-shuffles.md",
+        "tests/fixtures/pixel-shuffles.json",
+        "tools/verify_pixel_shuffles.py",
+        "tests/PixelShuffleChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelShuffles.cs"
+      ],
+      "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
+    },
+    {
+      "id": "le1-pixel-shuffles-18f14",
+      "module": "LE:1",
+      "start": 102164,
+      "end": 102166,
+      "name": "Pixel shuffles: register-only procedures (MOV, ROR, XCHG, XOR, AND, CLC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/pixel-shuffles.md",
+        "tests/fixtures/pixel-shuffles.json",
+        "tools/verify_pixel_shuffles.py",
+        "tests/PixelShuffleChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelShuffles.cs"
+      ],
+      "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
+    },
+    {
+      "id": "le1-pixel-shuffles-19875",
+      "module": "LE:1",
+      "start": 104565,
+      "end": 104567,
+      "name": "Pixel shuffles: register-only procedures (MOV, ROR, XCHG, XOR, AND, CLC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/pixel-shuffles.md",
+        "tests/fixtures/pixel-shuffles.json",
+        "tools/verify_pixel_shuffles.py",
+        "tests/PixelShuffleChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelShuffles.cs"
+      ],
+      "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
+    },
+    {
+      "id": "le1-pixel-shuffles-1b270",
+      "module": "LE:1",
+      "start": 111216,
+      "end": 111219,
+      "name": "Pixel shuffles: register-only procedures (MOV, ROR, XCHG, XOR, AND, CLC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/pixel-shuffles.md",
+        "tests/fixtures/pixel-shuffles.json",
+        "tools/verify_pixel_shuffles.py",
+        "tests/PixelShuffleChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelShuffles.cs"
+      ],
+      "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
+    },
+    {
+      "id": "le1-pixel-shuffles-1d8d0",
+      "module": "LE:1",
+      "start": 121040,
+      "end": 121043,
+      "name": "Pixel shuffles: register-only procedures (MOV, ROR, XCHG, XOR, AND, CLC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/pixel-shuffles.md",
+        "tests/fixtures/pixel-shuffles.json",
+        "tools/verify_pixel_shuffles.py",
+        "tests/PixelShuffleChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelShuffles.cs"
+      ],
+      "limitations": "Generated from the original instructions one for one and verified in Unicorn on 16 inputs per procedure (EAX..EDX, CF/ZF/SF); OF is not compared (undefined for rotations by more than one bit); the callers (the planar blitters) are not ported"
     }
   ]
 }
