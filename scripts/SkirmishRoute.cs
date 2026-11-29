@@ -12,6 +12,8 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     private byte[] _record = [];
     private Vector2I _head;
     public int Count { get; private set; }
+    /// <summary>All steps were read by 7FA7 and the cursor stands on the terminator: the route is still allocated until the next call of 7FA7 releases it (8120).</summary>
+    public bool AtTerminator { get; private set; }
     public void Attach(OriginalRoutePool pool, byte[] record)
     {
         if (_pool != null) throw new InvalidOperationException("Route already attached");
@@ -48,14 +50,14 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     public void Advance(Vector2I next)
     {
         _head = next;
-        if (--Count == 0) _pool!.Release(_record);
+        if (--Count == 0) AtTerminator = true;
     }
     public void Clear()
     {
         // +28 is a union: forestry uses it as two ushort target coordinates after motion ends.
         // Only a live adapter lease owns the field as a route cursor.
-        if (Count > 0) _pool!.Release(_record);
-        Count = 0;
+        if (Count > 0 || AtTerminator) _pool!.Release(_record);
+        Count = 0; AtTerminator = false;
     }
     public IEnumerator<Vector2I> GetEnumerator()
     {
