@@ -13,6 +13,8 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     public Action<Vector2I>? Granted;
     /// <summary>True when the route step was refused (a blocked cell): the step ends with BL = 80h.</summary>
     public Func<Vector2I, bool>? CanEnter;
+    /// <summary>The 7C63 code of the step (0 free, 2 wait, 3 contact, FFh blocked), when the owner supplies it: 2 and 3 are the answer AH = 2 of 7FA7 (turn toward the step and wait), FFh the failed route (adapter: the walk ends blocked).</summary>
+    public Func<Vector2I, byte>? Admission;
     public byte MapWidth => grid.Width;
 
     private static uint U32(byte[] b, int o) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(o));
@@ -22,8 +24,14 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     {
         if (RouteCount() == 0) return (0, 0);
         var next = RoutePeek(); int cx = (int)(U32(Record, 4) >> 5), cy = (int)(U32(Record, 8) >> 5);
-        if (CanEnter != null && !CanEnter(next)) return (0, 1);
         if (Math.Max(Math.Abs(next.X - cx), Math.Abs(next.Y - cy)) != 1) return (0, 1);
+        if (Admission != null)
+        {
+            byte code = Admission(next);
+            if (code == 2 || code == 3) return (OriginalMotionPreparation.DirectionToward((uint)cx, (uint)cy, (uint)next.X, (uint)next.Y), 2);
+            if (code != 0) return (0, 1);
+        }
+        else if (CanEnter != null && !CanEnter(next)) return (0, 1);
         RouteDequeue(); Granted?.Invoke(next);
         return (OriginalMotionPreparation.DirectionToward((uint)cx, (uint)cy, (uint)next.X, (uint)next.Y), 3);
     }
