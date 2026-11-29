@@ -1,0 +1,30 @@
+{
+ "format_version": 1,
+ "inputs": 24,
+ "addresses": [
+  6110,
+  6122
+ ],
+ "ranges": [
+  [
+   6110,
+   6122
+  ],
+  [
+   6122,
+   6227
+  ]
+ ],
+ "valid": {
+  "17de": 16777215,
+  "17ea": 16777215
+ },
+ "per_function": {
+  "17de": "2796e93e63",
+  "17ea": "954fa27221"
+ },
+ "outside": [
+  8598
+ ],
+ "sha256": "53acece9d6faee4ef50d3a477f5de1b2e9aa27d781e7420a3a8e6cd59e53e2c7"
+}

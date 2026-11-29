@@ -1,0 +1,21 @@
+{
+ "format_version": 1,
+ "inputs": 24,
+ "addresses": [
+  2873
+ ],
+ "ranges": [
+  [
+   2873,
+   2964
+  ]
+ ],
+ "valid": {
+  "b39": 16777215
+ },
+ "per_function": {
+  "b39": "e54797f3c1"
+ },
+ "outside": [],
+ "sha256": "e54797f3c17ed1528efbaf39621b57befcc7c489a352de7cbe6d235266dbb43b"
+}

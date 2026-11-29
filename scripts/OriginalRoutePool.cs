@@ -8,6 +8,8 @@ public sealed class OriginalRoutePool
     public const uint NoRoute = uint.MaxValue;
     private readonly byte[] _bytes;
     public ReadOnlySpan<byte> Bytes => _bytes;
+    /// <summary>The pool itself for the ported route step 7FA7, which only reads it (the cursor of the record moves, not the bytes).</summary>
+    public byte[] Storage => _bytes;
     public OriginalRoutePool(int owners = 32)
     {
         if (owners is < 1 or > 32) throw new ArgumentOutOfRangeException(nameof(owners));

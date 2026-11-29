@@ -255,6 +255,7 @@ public sealed partial class Skirmish : IDisposable
         var box = Bounds(target);
         return position.DistanceTo(new Vector2(Mathf.Clamp(position.X, box.Position.X, box.End.X), Mathf.Clamp(position.Y, box.Position.Y, box.End.Y)));
     }
+    internal byte[] ResolveMovementRecord(uint reference) => ResolveMovementObject(reference).Record;
     private MovementObject ResolveMovementObject(uint reference)
     {
         // Runtime records override the initial snapshot, including worker template changes.
@@ -263,18 +264,37 @@ public sealed partial class Skirmish : IDisposable
         if (_sourceMovementObjects.TryGetValue(reference, out var obj)) return obj;
         throw new InvalidDataException($"Unknown movement reference {reference:X}");
     }
-    public bool CanStand(SkirmishActor actor, Vector2I cell)
+    /// <summary>809D, the contact answer (DL = 3): BB26 takes the record in the cell one footprint away in the direction of the step; a living one (health +19 above 0) is struck down (+19 = 0, +17 = (+17 and E0h) or 11h).</summary>
+    private void Trample(SkirmishActor actor, Vector2I cell)
     {
-        if (!Inside(cell)) return false;
+        var here = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5));
+        int d = Array.IndexOf(StepDirections, (cell - here).Sign()); if (d < 0) return;
+        byte column = unchecked((byte)(here.X + (sbyte)(byte)(actor.Parameters[3] * StepDirections[d].X))), row = unchecked((byte)(here.Y + (sbyte)(byte)(actor.Parameters[4] * StepDirections[d].Y)));
+        if (row >= Occupancy.Height || column >= Occupancy.Width) return;
+        uint reference = Occupancy.Cells[(actor.Record[0x0d] & 3) * Occupancy.Width * Occupancy.Height + (ushort)(row * Occupancy.Width) + column];
+        if (reference == 0) return;
+        var o = ResolveMovementObject(reference).Record;
+        if ((sbyte)o[0x19] <= 0) return;
+        o[0x19] = 0; o[0x17] &= 0xe0; o[0x17] |= 0x11;
+    }
+    private static readonly Vector2I[] StepDirections = [new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1)];
+    public bool CanStand(SkirmishActor actor, Vector2I cell) => StepAdmission(actor, cell) == 0;
+    /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 2 wait, 3 contact, FFh blocked); the cell reservations of the skirmish (an adapter for the occupancy transfer in the middle of a step) read as 2.</summary>
+    public byte StepAdmission(SkirmishActor actor, Vector2I cell)
+    {
+        if (!Inside(cell)) return 0xff;
         byte fw = actor.Parameters[3], fh = actor.Parameters[4];
         byte left = unchecked((byte)(cell.X - fw / 2)), top = unchecked((byte)(cell.Y - fh / 2));
+        // 7C63 reads the war mask of the owner (97A + F5 * owner + 12 = Diplomacy.Hostile) and the direction of the step.
+        var here = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5));
+        int step = Array.IndexOf(StepDirections, (cell - here).Sign());
+        uint warMask = actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0;
         var result = OriginalMovementAdmission.ProbeArea(Occupancy.Width, Occupancy.Height, Map.Cells, _properties,
-            Occupancy.Cells, actor.Parameters, actor.Record[0x0d], left, top, 0, 0, _resolveMovement, actor.Id);
-        // The prototype still avoids every occupied active-layer cell, including native soft statuses.
-        if (!result.Clear) return false;
+            Occupancy.Cells, actor.Parameters, actor.Record[0x0d], left, top, (byte)(step < 0 ? 0 : step), warMask, _resolveMovement, actor.Id);
+        if (!result.Clear) return result.Code;
         for (int y = top; y < top + fh; y++) for (int x = left; x < left + fw; x++)
-            if (_reservations.TryGetValue((new(x, y), actor.Record[0x0d] & 3), out uint id) && id != actor.Id) return false;
-        return true;
+            if (_reservations.TryGetValue((new(x, y), actor.Record[0x0d] & 3), out uint id) && id != actor.Id) return 2;
+        return 0;
     }
     private static IEnumerable<Vector2I> FootprintCells(SkirmishActor actor, Vector2I center)
     {
@@ -468,6 +488,7 @@ public sealed partial class Skirmish : IDisposable
     private byte _windTimer;   // [19E8]
     private void Tick(double dt)
     {
+        _rebuildBudget = 5;   // 9C23: [1C61] = 5 at every update of the counters
         Elapsed += dt; _searchBudget = SearchBudgetPerStep; _tickStartStamp = System.Diagnostics.Stopwatch.GetTimestamp();
         _windTimer++;
         OriginalWindRules.Step(ref Wind, _windTimer, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
@@ -664,6 +685,16 @@ public sealed partial class Skirmish : IDisposable
         return _motionWorld.LastWalkFlags;
     }
     /// <summary>The walk of a unit: the ported step 70B0 (<see cref="OriginalUnitWalk"/>) over the route in the original route pool; the destination cell is reserved when the step is granted (an adapter for the movement admission of the original) and released when the step is over.</summary>
+    /// <summary>[1C61]: how many times per update a unit may search for a new route when its step is blocked (7FF5: at 0 the step only waits).</summary>
+    private int _rebuildBudget;
+    /// <summary>7FF0 -> 8120, 73F5, 802C: the route is released and searched again from the current cell toward the goal of the order. 0 = the allowance is spent (the unit waits), 1 = a new route is stored (7FA7 reads its first step at once), 2 = no route or no goal of a plain order (an adapter: the walk ends blocked and the planner of the skirmish searches later; the attack approach has no goal here).</summary>
+    private byte RebuildRoute(SkirmishActor actor)
+    {
+        if (_rebuildBudget == 0) return 0;
+        _rebuildBudget--;
+        if (actor.Goal is not { } goal) return 2;
+        return Plan(actor, goal) && actor.Route.Count > 0 ? (byte)1 : (byte)2;
+    }
     private void BindWalk(SkirmishActor actor)
     {
         if (_walkWorld == null)
@@ -672,7 +703,7 @@ public sealed partial class Skirmish : IDisposable
         }
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = () => actor.Route.Count; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
-        world.CanEnter = cell => CanStand(actor, cell); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
+        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.GoalNotReached = () => { bool short_ = actor.Goal is { } goal && goal != actor.Cell; if (short_) RouteEndRebuilds++; return short_; }; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
     }
     private void MoveTick(SkirmishActor actor)
     {

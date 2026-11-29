@@ -1,0 +1,441 @@
+#!/usr/bin/env python3
+"""Translate the procedures of a range of LE:1 (NORWIND.EXE) into C# one instruction for one statement and verify them against the original x86 in Unicorn.
+
+The procedures are the ret-ended chunks of the range that use only the supported instructions (MOV/MOVZX/MOVSX/LEA, the ALU, shifts, MUL/DIV, PUSH/POP, jumps inside the
+procedure, CALL, the string instructions, no interrupts/ports/FPU/segment overrides). The memory is a fixed function of the address (scripts/X86Runtime.cs) until written;
+the calls to procedures that are not translated are recorded stubs (EAX, ECX, EDX from a mix of the target and the number of the call). Every procedure runs on INPUTS generated
+register sets; the fixture keeps the addresses, the valid inputs (the original returned without a fault within the limit) and the SHA-256 of registers, CF/ZF/SF, memory writes and
+calls. tests/BlockPortChecks.cs repeats the inputs on the generated C# and compares.
+
+  python tools/xlate_x86.py --game <dir> --name Pixel --start 12E12 --end 1E133 --skip tests/fixtures/pixel-shuffles.json --out scripts/OriginalBlockPixel.cs --fixture tests/fixtures/block-pixel.json"""
+import argparse, os
+import hashlib
+import json
+import struct
+from pathlib import Path
+import capstone
+from capstone.x86 import X86_OP_REG, X86_OP_IMM, X86_OP_MEM
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_UNMAPPED, UC_HOOK_MEM_FETCH_UNMAPPED, UC_HOOK_INTR, UcError
+from unicorn.x86_const import *
+from analyze_executable import analyze
+
+OFF = 0x40000000
+INPUTS = 24
+SENTINEL = 0x7ffffff0
+EXTREME = [0, 1, 0x7f, 0x80, 0xff, 0x7fff, 0x8000, 0xffff, 0x7fffffff, 0x80000000, 0xffffffff, 0xfffffffe]
+STACK = 0x20000000
+REGS = {'eax': (0, 32, 0), 'ecx': (1, 32, 0), 'edx': (2, 32, 0), 'ebx': (3, 32, 0), 'esp': (4, 32, 0), 'ebp': (5, 32, 0), 'esi': (6, 32, 0), 'edi': (7, 32, 0),
+        'ax': (0, 16, 0), 'cx': (1, 16, 0), 'dx': (2, 16, 0), 'bx': (3, 16, 0), 'bp': (5, 16, 0), 'si': (6, 16, 0), 'di': (7, 16, 0),
+        'al': (0, 8, 0), 'cl': (1, 8, 0), 'dl': (2, 8, 0), 'bl': (3, 8, 0), 'ah': (0, 8, 1), 'ch': (1, 8, 1), 'dh': (2, 8, 1), 'bh': (3, 8, 1)}
+JCC = {'jecxz': 's.R[1] == 0', 'jcxz': '(s.R[1] & 0xffff) == 0', 'je': 's.Zf', 'jne': '!s.Zf', 'jb': 's.Cf', 'jae': '!s.Cf', 'jbe': '(s.Cf || s.Zf)', 'ja': '(!s.Cf && !s.Zf)', 'js': 's.Sf', 'jns': '!s.Sf',
+       'jl': '(s.Sf != s.Of)', 'jge': '(s.Sf == s.Of)', 'jle': '(s.Zf || s.Sf != s.Of)', 'jg': '(!s.Zf && s.Sf == s.Of)', 'jo': 's.Of', 'jno': '!s.Of'}
+ALU = {'add': 'X86.Add(s, {a}, {b}, {n})', 'sub': 'X86.Sub(s, {a}, {b}, {n})', 'adc': 'X86.Add(s, {a}, {b}, {n}, s.Cf ? 1u : 0u)', 'sbb': 'X86.Sub(s, {a}, {b}, {n}, s.Cf ? 1u : 0u)',
+       'and': 'X86.Logic(s, {a} & {b}, {n})', 'or': 'X86.Logic(s, {a} | {b}, {n})', 'xor': 'X86.Logic(s, {a} ^ {b}, {n})'}
+SEGS = {'es': 0, 'cs': 1, 'ss': 2, 'ds': 3, 'fs': 4, 'gs': 5}
+SHIFT = {'shl': 'Shl', 'sal': 'Shl', 'shr': 'Shr', 'sar': 'Sar', 'rol': 'Rol', 'ror': 'Ror', 'rcl': 'Rcl', 'rcr': 'Rcr'}
+
+
+class Unsupported(Exception): pass
+WHY = {}   # the mnemonic that stopped a procedure -> bytes of the procedures it cost (XLATE_WHY=1 prints it)
+
+
+def chunks(code, start, end):
+    md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32); md.detail = True; out = []; cur = []
+    for i in md.disasm(code[start:end], start):
+        cur.append(i)
+        if i.mnemonic in ('ret', 'retf'): out.append(cur); cur = []
+    return md, out
+
+
+class Translator:
+    def __init__(self, md, starts): self.md = md; self.starts = starts
+
+    def reg(self, op): return REGS[self.md.reg_name(op.reg)]
+
+    def seg(self, op): return SEGS.get(self.md.reg_name(op.reg)) if op.type == X86_OP_REG else None
+
+    def addr(self, op):
+        m = op.mem
+        parts = []
+        if m.segment != 0:
+            k = SEGS.get(self.md.reg_name(m.segment))
+            if k is None or k == 1: raise Unsupported('segment')
+            parts.append(f's.SegBase[{k}]')
+        if m.base: parts.append(f's.R[{REGS[self.md.reg_name(m.base)][0]}]'); assert REGS[self.md.reg_name(m.base)][1] == 32
+        if m.index: parts.append(f's.R[{REGS[self.md.reg_name(m.index)][0]}] * {m.scale}u'); assert REGS[self.md.reg_name(m.index)][1] == 32
+        if m.disp or not parts: parts.append(f'0x{m.disp & 0xffffffff:x}u')
+        return 'unchecked(' + ' + '.join(parts) + ')'
+
+    def rd(self, op, n):
+        if self.seg(op) is not None: return f's.Seg[{self.seg(op)}]'
+        if op.type == X86_OP_REG:
+            r, bits, hi = self.reg(op); return f's.G8h({r})' if hi else f's.G{bits}({r})'
+        if op.type == X86_OP_IMM: return f'0x{op.imm & ((1 << n) - 1):x}u'
+        if op.type == X86_OP_MEM: return f's.M.Read{n}({self.addr(op)})'
+        raise Unsupported('operand')
+
+    def wr(self, op, n, expr):
+        if self.seg(op) is not None:
+            if self.seg(op) == 1: raise Unsupported('cs')
+            return f's.Seg[{self.seg(op)}] = ({expr}) & 0xffffu;'
+        if op.type == X86_OP_REG:
+            r, bits, hi = self.reg(op)
+            return f's.S8h({r}, {expr});' if hi else f's.S{bits}({r}, {expr});'
+        if op.type == X86_OP_MEM:
+            cast = {8: '(byte)', 16: '(ushort)', 32: ''}[n]; return f's.M.Write{n}({self.addr(op)}, {cast}({expr}));'
+        raise Unsupported('operand')
+
+    def size(self, i, k=0):
+        op = i.operands[k]
+        return op.size * 8 if op.type != X86_OP_IMM else i.operands[0].size * 8
+
+    def translate(self, i, names):
+        m = i.mnemonic; ops = i.operands; L = []
+        pre = m.split(' ')[0]
+        if m in ('mov',):
+            n = ops[0].size * 8; L.append(self.wr(ops[0], n, self.rd(ops[1], n)))
+        elif m in ('movzx', 'movsx'):
+            n = ops[1].size * 8; v = self.rd(ops[1], n)
+            if m == 'movsx': v = f'(uint)(int)(' + {8: 'sbyte', 16: 'short'}[n] + f')({v})'
+            L.append(self.wr(ops[0], ops[0].size * 8, v))
+        elif m == 'lea': L.append(self.wr(ops[0], 32, self.addr(ops[1])))
+        elif m in ALU:
+            n = ops[0].size * 8; e = ALU[m].format(a=self.rd(ops[0], n), b=self.rd(ops[1], n), n=n); L.append(self.wr(ops[0], n, e))
+        elif m == 'cmp': n = ops[0].size * 8; L.append(f'X86.Sub(s, {self.rd(ops[0], n)}, {self.rd(ops[1], n)}, {n});')
+        elif m == 'test': n = ops[0].size * 8; L.append(f'X86.Logic(s, {self.rd(ops[0], n)} & {self.rd(ops[1], n)}, {n});')
+        elif m in ('inc', 'dec', 'neg'):
+            n = ops[0].size * 8; L.append(self.wr(ops[0], n, f'X86.{m.capitalize()}(s, {self.rd(ops[0], n)}, {n})'))
+        elif m == 'not': n = ops[0].size * 8; L.append(self.wr(ops[0], n, f'~{self.rd(ops[0], n)}'))
+        elif m in SHIFT:
+            n = ops[0].size * 8; c = self.rd(ops[1], 8) if ops[1].type != X86_OP_IMM else f'0x{ops[1].imm & 0xff:x}u'
+            L.append(self.wr(ops[0], n, f'X86.{SHIFT[m]}(s, {self.rd(ops[0], n)}, {c}, {n})'))
+        elif m in ('bsf', 'bsr'):
+            n = ops[0].size * 8; L.append(self.wr(ops[0], n, f'X86.{"Bsf" if m == "bsf" else "Bsr"}(s, {self.rd(ops[1], n)}, {self.rd(ops[0], n)}, {n})'))
+        elif m in ('bt', 'bts', 'btr', 'btc'):
+            n = ops[0].size * 8
+            if ops[0].type == X86_OP_MEM and ops[1].type != X86_OP_IMM:   # a bit string: the register is a signed bit offset from the operand address
+                lg = {16: 4, 32: 5}[n]; cast = '(short)' if n == 16 else '(int)'
+                upd = {'bt': None, 'bts': 'a | (1u << (int)b)', 'btr': 'a & ~(1u << (int)b)', 'btc': 'a ^ (1u << (int)b)'}[m]
+                w = f's.M.Write{n}(ad, ' + ('(ushort)' if n == 16 else '') + f'({upd}));' if upd else ''
+                L.append(f'{{ int k = {cast}{self.rd(ops[1], n)}; uint ad = unchecked({self.addr(ops[0])} + (uint)((k >> {lg}) * {n // 8})); uint a = s.M.Read{n}(ad), b = (uint)k & {n - 1}u; s.Cf = ((a >> (int)b) & 1) != 0; {w} }}')
+                continue_ = True
+            else: continue_ = False
+            if continue_: return L
+            n = ops[0].size * 8; off = f'0x{ops[1].imm & (n - 1):x}u' if ops[1].type == X86_OP_IMM else f'({self.rd(ops[1], n)} & {n - 1}u)'
+            upd = {'bt': None, 'bts': 'a | (1u << (int)b)', 'btr': 'a & ~(1u << (int)b)', 'btc': 'a ^ (1u << (int)b)'}[m]
+            L.append(f'{{ uint a = {self.rd(ops[0], n)}, b = {off}; s.Cf = ((a >> (int)b) & 1) != 0; ' + (self.wr(ops[0], n, upd) if upd else '') + ' }')
+        elif m == 'cmc': L.append('s.Cf = !s.Cf;')
+        elif m in ('cli', 'sti'): pass
+        elif m == 'xchg':
+            n = ops[0].size * 8; L.append(f'{{ uint t = {self.rd(ops[0], n)}; {self.wr(ops[0], n, self.rd(ops[1], n))} {self.wr(ops[1], n, "t")} }}')
+        elif m == 'push':
+            L.append(f's.Push({self.rd(ops[0], 32)});')
+        elif m == 'pop':
+            L.append(self.wr(ops[0], 32, 's.Pop()'))
+        elif m == 'pushal': L.append('s.PushAll();')
+        elif m == 'popal': L.append('s.PopAll();')
+        elif m.startswith('set') and m[3:] in ('e', 'ne', 'b', 'ae', 'be', 'a', 's', 'ns', 'l', 'ge', 'le', 'g', 'o', 'no'):
+            cond = JCC['j' + m[3:]]; L.append(self.wr(ops[0], 8, f'({cond} ? 1u : 0u)'))
+        elif m == 'mul': L.append(f'X86.Mul(s, {self.rd(ops[0], ops[0].size * 8)}, {ops[0].size * 8});')
+        elif m == 'div': L.append(f'X86.Div(s, {self.rd(ops[0], ops[0].size * 8)}, {ops[0].size * 8});')
+        elif m == 'idiv': L.append(f'X86.Idiv(s, {self.rd(ops[0], ops[0].size * 8)}, {ops[0].size * 8});')
+        elif m == 'imul':
+            if len(ops) == 1: L.append(f'X86.Imul1(s, {self.rd(ops[0], ops[0].size * 8)}, {ops[0].size * 8});')
+            else:
+                n = ops[0].size * 8; a, b = (ops[0], ops[1]) if len(ops) == 2 else (ops[1], ops[2])
+                bi = f'0x{ops[-1].imm & 0xffffffff:x}u' if ops[-1].type == X86_OP_IMM else self.rd(b, n)
+                L.append(self.wr(ops[0], n, f'X86.Imul(s, {self.rd(a, n)}, {bi}, {n})'))
+        elif m == 'cdq': L.append('X86.Cdq(s);')
+        elif m == 'cwde': L.append('X86.Cwde(s);')
+        elif m == 'clc': L.append('s.Cf = false;')
+        elif m == 'stc': L.append('s.Cf = true;')
+        elif m == 'cld' or m == 'nop': pass
+        elif pre in ('rep', 'repe', 'repne'): 
+            base = m.split(' ')[1]; rep = 'true'
+            if base.startswith('movs'): L.append(f'X86.Movs(s, {self.sz(base)}, true);')
+            elif base.startswith('stos'): L.append(f'X86.Stos(s, {self.sz(base)}, true);')
+            elif base.startswith('scas'): L.append(f'X86.Scas(s, {self.sz(base)}, {1 if pre == "repe" else 2});')
+            else: raise Unsupported(m)
+        elif m.startswith('movs') and len(m) == 5: L.append(f'X86.Movs(s, {self.sz(m)}, false);')
+        elif m.startswith('stos') and len(m) == 5: L.append(f'X86.Stos(s, {self.sz(m)}, false);')
+        elif m.startswith('lods') and len(m) == 5: L.append(f'X86.Lods(s, {self.sz(m)});')
+        elif m.startswith('scas') and len(m) == 5: L.append(f'X86.Scas(s, {self.sz(m)}, 0);')
+        elif m in JCC:
+            t = ops[0].imm
+            if t in names['local']: L.append(f'if ({JCC[m]}) goto L{t:X};')
+            else: L.append(f'if ({JCC[m]}) {{ ' + self.callto(t, names, tail=True) + ' return; }')
+        elif m == 'jmp':
+            if ops[0].type != X86_OP_IMM:
+                L.append(f's.W.Call({self.rd(ops[0], 32)}, s); s.R[4] += 4; return;'); names['indirect'].add(i.address); return L
+            t = ops[0].imm
+            if t in names['local']: L.append(f'goto L{t:X};')
+            else: L.append(self.callto(t, names, tail=True) + ' return;')
+        elif m == 'call':
+            if ops[0].type != X86_OP_IMM:
+                L.append(f's.W.Call({self.rd(ops[0], 32)}, s);'); names['indirect'].add(i.address)
+            else: L.append(self.callto(ops[0].imm, names))
+        elif m == 'int':
+            L.append(f's.W.Int(0x{ops[0].imm & 0xff:x}, s);')
+        elif m == 'ret':
+            L.append(f's.R[4] += {4 + (ops[0].imm if ops else 0)}; return;')
+        elif m == 'loop':
+            t = ops[0].imm
+            if t not in names['local']: raise Unsupported('loop outside')
+            L.append(f's.R[1]--; if (s.R[1] != 0) goto L{t:X};')
+        else: raise Unsupported(m)
+        return L
+
+    @staticmethod
+    def sz(m): return {'b': 1, 'w': 2, 'd': 4}[m[-1]]
+
+    def callto(self, t, names, tail=False):
+        if t in names['functions']: return f'F{t:X}(s);' if tail else f's.R[4] -= 4; F{t:X}(s);'
+        names['outside'].add(t); return f's.W.Call(0x{t:x}, s);'
+
+
+class Group:
+    def __init__(self, instrs, entries):
+        self.instrs = instrs; self.entries = entries; self.start = instrs[0].address; self.end = instrs[-1].address + instrs[-1].size
+        spans = []
+        for i in instrs:
+            if spans and i.address <= spans[-1][1]: spans[-1][1] = max(spans[-1][1], i.address + i.size)
+            else: spans.append([i.address, i.address + i.size])
+        self.spans = spans
+
+
+def build(code, start, end, skip, inside=None):
+    md, cs = chunks(code, start, end)
+    cs = [c for c in cs if c[0].address not in skip and (inside is None or inside(c[0].address))]
+    owner = {}
+    for n, c in enumerate(cs):
+        for i in c: owner[i.address] = n
+    parent = list(range(len(cs)))
+    def find(x):
+        while parent[x] != x: parent[x] = parent[parent[x]]; x = parent[x]
+        return x
+    for n, c in enumerate(cs):
+        for i in c:
+            if (i.mnemonic in JCC or i.mnemonic in ('jmp', 'loop')) and i.operands and i.operands[0].type == X86_OP_IMM:
+                t = i.operands[0].imm
+                if t in owner and owner[t] != n and t != cs[owner[t]][0].address: parent[find(n)] = find(owner[t])
+    members = {}
+    for n in range(len(cs)): members.setdefault(find(n), []).append(n)
+    extra = {}
+    for n, c in enumerate(cs):
+        for i in c:
+            if i.mnemonic in ('call', 'jmp') or i.mnemonic in JCC:
+                if i.operands and i.operands[0].type == X86_OP_IMM:
+                    t = i.operands[0].imm
+                    if t in owner and t != cs[owner[t]][0].address and (i.mnemonic == 'call' or find(owner[t]) != find(n)): extra.setdefault(find(owner[t]), set()).add(t)
+    tr = Translator(md, set()); good = {}
+    for ns in members.values():
+        instrs = sorted([i for n in ns for i in cs[n]], key=lambda x: x.address); entries = sorted({cs[n][0].address for n in ns} | extra.get(find(ns[0]), set()))
+        local = {i.address for i in instrs}
+        why = None
+        try:
+            for i in instrs:
+                why = i.mnemonic; tr.translate(i, {'functions': set(), 'outside': set(), 'local': local, 'indirect': set()})
+        except (Unsupported, KeyError, IndexError, AssertionError) as e:
+            key = (why, str(e)[:30]); WHY[key] = WHY.get(key, 0) + sum(i.size for i in instrs); continue
+        g = Group(instrs, entries)
+        for e in entries: good[e] = g
+    if os.environ.get('XLATE_WHY'): print('WHY', sorted(WHY.items(), key=lambda kv: -kv[1])[:25], flush=True)
+    return md, tr, good
+
+
+def emit(tr, good, name, tails=frozenset()):
+    # tails: the call targets that lie inside the translated code itself; reaching one by falling through or by a jump is the call of an outside procedure that returns (the oracle's hook does the same)
+    names = {'functions': set(good), 'outside': set(), 'local': set(), 'indirect': set()}; w = []; done = set()
+    for e0, g in sorted(good.items()):
+        if id(g) in done: continue
+        done.add(id(g)); entries = sorted(e for e, x in good.items() if x is g)
+        local = {i.address for i in g.instrs}; names['local'] = local; targets = set(entries)
+        for i in g.instrs:
+            if (i.mnemonic in JCC or i.mnemonic in ('jmp', 'loop')) and i.operands[0].type == X86_OP_IMM and i.operands[0].imm in local: targets.add(i.operands[0].imm)
+        body = []
+        for i in g.instrs:
+            if i.address in targets: body.append(f'    L{i.address:X}: ;')
+            if i.address in tails and i.address not in good:
+                body.append(f'        s.W.Call(0x{i.address:x}, s); s.R[4] += 4; return;'); names['outside'].add(i.address); continue
+            for l in tr.translate(i, names): body.append('        ' + l)
+        first = entries[0]
+        if len(entries) == 1 and g.instrs[0].address == first:
+            w.append(f'    public static void F{first:X}(X86State s)'); w.append('    {'); w += body; w.append('    }'); w.append('')
+        else:
+            w.append(f'    private static void G{g.start:X}(X86State s, uint entry)'); w.append('    {'); w.append('        switch (entry)'); w.append('        {')
+            for e in entries: w.append(f'            case 0x{e:x}: goto L{e:X};')
+            w.append('        }')
+            w += body; w.append('    }'); w.append('')
+            for e in entries: w.append(f'    public static void F{e:X}(X86State s) => G{g.start:X}(s, 0x{e:x});'); 
+            w.append('')
+    return w, names['outside']
+
+
+UCREG = {'eax': UC_X86_REG_EAX, 'ecx': UC_X86_REG_ECX, 'edx': UC_X86_REG_EDX, 'ebx': UC_X86_REG_EBX, 'esp': UC_X86_REG_ESP, 'ebp': UC_X86_REG_EBP, 'esi': UC_X86_REG_ESI, 'edi': UC_X86_REG_EDI}
+
+
+def indirect_specs(md, good):
+    out = {}
+    for g in good.values():
+        for i in g.instrs:
+            if i.mnemonic in ('call', 'jmp') and i.operands and i.operands[0].type != X86_OP_IMM:
+                op = i.operands[0]
+                if op.type == X86_OP_REG: spec = ('reg', UCREG[md.reg_name(op.reg)])
+                else:
+                    m = op.mem; spec = ('mem', UCREG[md.reg_name(m.base)] if m.base else None, UCREG[md.reg_name(m.index)] if m.index else None, m.scale, m.disp & 0xffffffff)
+                out[i.address] = (i.size, spec, i.mnemonic)
+    return out
+
+
+def mix(t, n):
+    x = (t * 0x9E3779B1 + n * 0x85EBCA6B + 7) & 0xffffffff or 1; v = []
+    for _ in range(3): x ^= (x << 13) & 0xffffffff; x ^= x >> 17; x ^= (x << 5) & 0xffffffff; v.append(x)
+    return v
+
+
+def inputs(address, k):
+    x = (address * 0x9E3779B1 + k * 0x85EBCA6B + 99) & 0xffffffff or 1; v = []
+    for _ in range(14): x ^= (x << 13) & 0xffffffff; x ^= x >> 17; x ^= (x << 5) & 0xffffffff; v.append(x)
+    regs = []
+    for j in range(7):
+        c = v[j] & 7; r = v[7 + j]
+        regs.append([r & 0xf, r & 0xff, r & 0x7f, (r & 0x3ffff) | 0x1000, r & 0xfff, r & 0x3fffffff, r, EXTREME[r % 12]][c] & 0xffffffff)
+    return regs, v[13] & 7   # EAX ECX EDX EBX EBP ESI EDI, flags CF ZF SF
+
+
+class Oracle:
+    def __init__(self, code, outside, indirect=None):
+        self.uc = Uc(UC_ARCH_X86, UC_MODE_32); self.outside = outside; self.indirect = indirect or {}
+        size = (len(code) + 0xfff) & ~0xfff
+        self.uc.mem_map(OFF, size); self.uc.mem_write(OFF, bytes(code)); self.uc.mem_map(STACK, 0x10000)
+        self.uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self.fault); self.uc.hook_add(UC_HOOK_MEM_WRITE, self.on_write)
+        self.uc.hook_add(UC_HOOK_CODE, self.on_code); self.uc.hook_add(UC_HOOK_INTR, self.on_int); self.pages = []; self.cache = {}
+
+    def ensure(self, address, size):
+        for page in {address & ~0xfff, (address + size - 1) & ~0xfff}:
+            try: self.uc.mem_read(page, 1)
+            except UcError: self.fault(self.uc, 0, page, 1, 0, None)
+
+    def fault(self, uc, access, address, size, value, data):
+        page = address & ~0xfff
+        if OFF <= page < OFF + 0x300000 or STACK <= page < STACK + 0x10000: return False
+        if page not in self.cache: self.cache[page] = bytes(self.base(page + k) for k in range(0x1000))
+        uc.mem_map(page, 0x1000); uc.mem_write(page, self.cache[page]); self.pages.append(page); return True
+
+    @staticmethod
+    def base(a): v = (a * 0x9E3779B1) & 0xffffffff; return ((v >> 16) & 0xff) ^ (v >> 24)
+
+    def on_write(self, uc, access, address, size, value, data):
+        if STACK <= address < STACK + 0x10000: return
+        self.log += struct.pack('<IBI', address, size, value & 0xffffffff)
+
+    EXCEPTIONS = {0, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14}   # CPU exceptions (divide error, invalid opcode, general protection, page fault ...) arrive at the same hook as the INT instruction
+
+    def on_int(self, uc, number, data):
+        if number in self.EXCEPTIONS: self.exc = True; uc.emu_stop(); return
+        n = self.ncall; self.ncall += 1; e, c, d = mix(0x1000 + number, n); self.log += struct.pack('<cB', b'I', number)
+        uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
+        f = uc.reg_read(UC_X86_REG_EFLAGS); uc.reg_write(UC_X86_REG_EFLAGS, (f & ~1) | (e & 1))
+
+    def on_code(self, uc, address, size, data):
+        t = address - OFF
+        if t in self.indirect:
+            sz, spec, mn = self.indirect[t]
+            if spec[0] == 'reg': target = uc.reg_read(spec[1])
+            else:
+                a = spec[4] + (uc.reg_read(spec[1]) if spec[1] else 0) + (uc.reg_read(spec[2]) * spec[3] if spec[2] else 0); a &= 0xffffffff
+                self.ensure(a, 4); target = struct.unpack('<I', bytes(uc.mem_read(a, 4)))[0]
+            n = self.ncall; self.ncall += 1; e, c, d = mix(target, n); self.log += struct.pack('<cI', b'C', target)
+            uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
+            if mn == 'call': uc.reg_write(UC_X86_REG_EIP, address + sz)
+            else:
+                esp = uc.reg_read(UC_X86_REG_ESP); ret = struct.unpack('<I', bytes(uc.mem_read(esp, 4)))[0]; uc.reg_write(UC_X86_REG_ESP, esp + 4); uc.reg_write(UC_X86_REG_EIP, ret)
+            return
+        if t in self.outside and address != self.entry:
+            n = self.ncall; self.ncall += 1; e, c, d = mix(t, n); self.log += struct.pack('<cI', b'C', t)
+            esp = uc.reg_read(UC_X86_REG_ESP); ret = struct.unpack('<I', bytes(uc.mem_read(esp, 4)))[0]
+            uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d); uc.reg_write(UC_X86_REG_ESP, esp + 4); uc.reg_write(UC_X86_REG_EIP, ret)
+
+    def reset(self):
+        for p in self.pages: self.uc.mem_unmap(p, 0x1000)
+        self.pages = []
+
+    def run(self, address, regs, flags):
+        uc = self.uc; self.log = b''; self.ncall = 0; self.entry = OFF + address; self.exc = False
+        for r, v in zip((UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI), regs): uc.reg_write(r, v)
+        uc.mem_write(STACK, bytes(0x10000)); esp = STACK + 0x8000; uc.mem_write(esp, struct.pack('<I', SENTINEL)); uc.reg_write(UC_X86_REG_ESP, esp)
+        uc.reg_write(UC_X86_REG_EFLAGS, 2 | (flags & 1) | (((flags >> 1) & 1) << 6) | (((flags >> 2) & 1) << 7))
+        try: uc.emu_start(OFF + address, SENTINEL, count=3000)
+        except UcError as e:
+            if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('UCERROR', e, hex(uc.reg_read(UC_X86_REG_EIP) - OFF), flush=True)
+            self.reset(); return None
+        if self.exc or uc.reg_read(UC_X86_REG_EIP) != SENTINEL:
+            if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('NORETURN exc', self.exc, 'eip', hex(uc.reg_read(UC_X86_REG_EIP)), 'err', getattr(self, 'err', None), flush=True)
+            self.reset(); return None
+        f = uc.reg_read(UC_X86_REG_EFLAGS)
+        out = struct.pack('<7I', *[uc.reg_read(r) for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)])
+        self.reset()
+        return out + bytes([(f & 1) | (((f >> 6) & 1) << 1) | (((f >> 7) & 1) << 2) | (((f >> 11) & 1) << 3)]) + struct.pack('<I', len(self.log)) + self.log
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--name', required=True)
+    ap.add_argument('--start', type=lambda x: int(x, 16), required=True); ap.add_argument('--end', type=lambda x: int(x, 16), required=True)
+    ap.add_argument('--skip', type=Path, nargs='*', default=[]); ap.add_argument('--out', type=Path, required=True); ap.add_argument('--fixture', type=Path, required=True)
+    ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args()
+    _, code = analyze(a.game); code = bytes(code)
+    skip = set()
+    for f in a.skip: skip |= set(json.loads(f.read_text())['addresses'])
+    inside = None
+    if a.gaps:
+        reg = json.loads(a.gaps.read_text())['regions']; iv = sorted((r['start'], r['end']) for r in reg if r['module'] == 'LE:1' and r['status'] == 'ported')
+        inside = lambda x: not any(lo <= x < hi for lo, hi in iv)
+    md, tr, good = build(code, a.start, a.end, skip, inside)
+    for e in a.exclude:
+        if e in good:
+            g = good[e]
+            for x in [k for k, v in good.items() if v is g]: del good[x]
+    def callees(g):
+        out = set()
+        for i in g.instrs:
+            if i.mnemonic in ('call', 'jmp') or i.mnemonic in JCC or i.mnemonic == 'loop':
+                if i.operands and i.operands[0].type == X86_OP_IMM: out.add(i.operands[0].imm)
+        return out
+    cand = dict(good); bad = set()
+    while True:
+        good = {e: g for e, g in cand.items() if e not in bad}
+        w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); oracle = Oracle(code, outside, indirect_specs(md, good)); valid = {}; outs = {}; failing = set()
+        for addr in good:
+            ok = []; hs = hashlib.sha256(); res = []
+            for k in range(INPUTS):
+                regs, fl = inputs(addr, k); r = oracle.run(addr, regs, fl)
+                if r is not None: ok.append(k); hs.update(r); res.append(r)
+                if os.environ.get('XLATE_DEBUG') == f'{addr:X}': print('RUN', k, None if r is None else r.hex(), flush=True)
+            if len(ok) >= a.min_valid: valid[addr] = (ok, hs.hexdigest()[:10]); outs[addr] = res
+            else: failing.add(addr)
+        # a failing procedure that calls a failing one may fail only because of it: only the roots go out
+        roots = {e for e in failing if not (callees(good[e]) & (failing - {e}))} or failing
+        print('iteration', len(good), 'failing', len(failing), 'roots', len(roots), flush=True)
+        if os.environ.get('XLATE_WHY') and failing: print('FAILING', [f'{e:X}' for e in sorted(failing)], flush=True)
+        if not failing: break
+        bad |= roots
+    digest = hashlib.sha256()
+    for addr in good:
+        for r in outs[addr]: digest.update(r)
+    groups = {}
+    for e, g in good.items(): groups[g.start] = [g.start, g.end]
+    spans = sorted({(a_, b_) for g in good.values() for a_, b_ in g.spans})
+    fixture = {'format_version': 1, 'inputs': INPUTS, 'addresses': sorted(good), 'ranges': [list(x) for x in spans], 'valid': {f'{x:x}': sum(1 << k for k in valid[x][0]) for x in good},
+               'per_function': {f'{x:x}': valid[x][1] for x in good}, 'outside': sorted(outside), 'sha256': digest.hexdigest()}
+    a.fixture.write_text(json.dumps(fixture, indent=1) + '\n')
+    lines = [f'// Generated by tools/xlate_x86.py from the procedures of LE:1 {a.start:X}..{a.end:X} of NORWIND.EXE (one statement per instruction; verified against the x86 in Unicorn, {a.fixture.as_posix()}).',
+             'namespace Northwind;', '', f'/// <summary>Procedures of LE:1 {a.start:X}..{a.end:X} translated from the original instructions ({len(good)} procedures).</summary>', f'public static class OriginalBlock{a.name}', '{',
+             '    public static readonly uint[] Addresses = [' + ', '.join(f'0x{x:x}' for x in sorted(good)) + '];', '', '    public static void Run(uint address, X86State s)', '    {', '        switch (address)', '        {']
+    lines += [f'            case 0x{x:x}: F{x:X}(s); break;' for x in sorted(good)]
+    lines += ['            default: throw new System.ArgumentException($"No procedure at {address:X}");', '        }', '    }', ''] + w + ['}']
+    a.out.write_text('\n'.join(lines) + '\n')
+    print(len(good), 'entries', len(groups), 'groups', sum(r[1] - r[0] for r in groups.values()), 'bytes;', len(outside), 'outside targets')
+
+
+if __name__ == '__main__':
+    main()

@@ -13,17 +13,56 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     public Action<Vector2I>? Granted;
     /// <summary>True when the route step was refused (a blocked cell): the step ends with BL = 80h.</summary>
     public Func<Vector2I, bool>? CanEnter;
+    /// <summary>The 7C63 code of the step (0 free, 2 wait, 3 contact, FFh blocked), when the owner supplies it: 2 and 3 are the answer AH = 2 of 7FA7 (turn toward the step and wait), FFh the failed route (adapter: the walk ends blocked).</summary>
+    public Func<Vector2I, byte>? Admission;
+    /// <summary>The contact answer (code 3): the owner strikes down the record in front.</summary>
+    public Action<Vector2I>? Contact;
+    /// <summary>The blocked step (FFh): 0 = no allowance left (wait), 1 = a new route is stored (the step is read again), 2 = no route (the walk ends blocked).</summary>
+    public Func<byte>? Rebuild;
+    /// <summary>7FA7 at the end of the route: the unit is not at the goal of its order (G525/G526), so the route is rebuilt (73F5) instead of the walk ending.</summary>
+    public Func<bool>? GoalNotReached;
+    /// <summary>The route step of the original (7FA7 over the skirmish, <see cref="Skirmish"/>): answers (heading, code) for the next cell once the admission is not FFh; without it the adapter below decides.</summary>
+    public Func<Vector2I, (byte Heading, byte Code)>? OriginalStep;
     public byte MapWidth => grid.Width;
 
     private static uint U32(byte[] b, int o) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(o));
     private static void Put(byte[] b, int o, uint v) => System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(o), v);
 
-    public (byte Heading, byte Code) NextStep()
+    private (byte Heading, byte Code) NextStepAfterRebuild() => NextStepCore();
+    /// <summary>The wrapper of the owner around a step (the shadow run of 7FA7).</summary>
+    public Func<Func<(byte Heading, byte Code)>, (byte Heading, byte Code)>? Wrap;
+    public (byte Heading, byte Code) NextStep() => Wrap != null ? Wrap(NextStepCore) : NextStepCore();
+    private (byte Heading, byte Code) NextStepCore()
     {
-        if (RouteCount() == 0) return (0, 0);
+        if (RouteCount() == 0)
+        {
+            if (Rebuild == null || GoalNotReached == null || !GoalNotReached()) return (0, 0);
+            switch (Rebuild())
+            {
+                case 0: return ((byte)(Record[0x25] & 7), 2);   // 7FF5: Blocked
+                case 1: return RouteCount() == 0 ? ((byte)0, (byte)0) : NextStepAfterRebuild();
+                default: return (0, 0);
+            }
+        }
         var next = RoutePeek(); int cx = (int)(U32(Record, 4) >> 5), cy = (int)(U32(Record, 8) >> 5);
-        if (CanEnter != null && !CanEnter(next)) return (0, 1);
         if (Math.Max(Math.Abs(next.X - cx), Math.Abs(next.Y - cy)) != 1) return (0, 1);
+        if (Admission != null)
+        {
+            byte code = Admission(next);
+            if (code != 0xff && OriginalStep != null) return OriginalStep(next);
+            if (code == 3) Contact?.Invoke(next);
+            if (code != 0 && code != 0xff) return (OriginalMotionPreparation.DirectionToward((uint)cx, (uint)cy, (uint)next.X, (uint)next.Y), 2);
+            if (code == 0xff && Rebuild != null)
+            {
+                switch (Rebuild())
+                {
+                    case 0: return ((byte)(Record[0x25] & 7), 2);   // 7FF5: Blocked
+                    case 1: return RouteCount() == 0 ? ((byte)0, (byte)1) : NextStepAfterRebuild();
+                }
+            }
+            if (code != 0) return (0, 1);
+        }
+        else if (CanEnter != null && !CanEnter(next)) return (0, 1);
         RouteDequeue(); Granted?.Invoke(next);
         return (OriginalMotionPreparation.DirectionToward((uint)cx, (uint)cy, (uint)next.X, (uint)next.Y), 3);
     }
