@@ -4078,6 +4078,61 @@ public static class OriginalUnitActions
         g.Esi = 0x3b27; w.Call(0xdee4, g);
     }
 
+    /// <summary>E81A: the list window of the messages (the mode L3[0] = 3): F781, EAD8 (EAX = [DD4], BL = 3, EBP = EC61h, ECX = 28h, EDX = 3Ch); the type [1F41] = the relation +0B9 + [1F0A] of the participant [1972] | the statistics +5 of the participant [1F0A] · 8; for every one of the 8 records of its queue (+34, 0Eh) whose message has the type [1F41] in the table 0EFBh (13h bytes, +10) and the sender +9 = [DD4] DF7E queues a widget 3C79h (the text of the table +0, the string chosen by 9E69, +12 text, +1A message, +18 / +17 / +1B players, +4 = 0F0h - width / 2, +8 = [1F31] growing by the height + 0Fh); then for every message [1F42] = 0..90h of the table of the same type, if EE69 does not have it in the queue, the same with the menu 3C97h.</summary>
+    public static void FE81A(IUnitActionWorld w, ActionRegs g)
+    {
+        var d = w.Ds; var l = w.L3;
+        w.Call(0xf781, g); l[0] = 3; l[1] = 0; g.Eax = l[0xdd4]; g.Bl = 3; g.Ebp = 0xec61; g.Ecx = 0x28; g.Edx = 0x3c; w.Call(0xead8, g);
+        Put(d, 0x1f31, 0xdc); g.Ebx = d[0x1f0a]; g.Eax = 0xf5; Mul8(g, g.Al, d[0x1972]); var part = w.PartOf(d[0x1972]); g.Edi = (g.Eax & 0xffff) + 0x9ae;
+        g.Al = part[0xb9 + (int)g.Ebx]; d[0x1f41] = g.Al; g.Al = g.Bl; int owner = g.Bl; w.Call(0x1ead8, g); g.Al = w.Stats[0x1a35 * owner + 5]; g.Al = (byte)(g.Al << 3); d[0x1f41] |= g.Al; g.Logic(d[0x1f41], 8);
+        g.Ecx = 8; int q = 0;
+        do
+        {
+            g.Cmp(part[0x34 + q], 0xff, 8);
+            if (!g.Zf)
+            {
+                g.Eax = 0x13; Mul8(g, g.Al, part[0x34 + q]); g.Al = l[(int)(g.Eax & 0xffff) + 0xf0b]; g.Cmp(g.Al, d[0x1f41], 8);
+                if (g.Zf)
+                {
+                    g.Al = part[0x34 + q + 9]; g.Cmp(g.Al, l[0xdd4], 8);
+                    if (g.Zf)
+                    {
+                        uint ecx = g.Ecx, edi = g.Edi; g.Esi = 0x3c79; g.Al = 1; FDF7E(w, g); g.Edx = g.Edi; g.Edi = edi;
+                        g.Eax = 0x13; Mul8(g, g.Al, part[0x34 + q]); g.Ebx = U32(l, (int)(g.Eax & 0xffff) + 0xefb); w.Call(0x9e69, g); Mul8(g, g.Al, w.Peek(g.Ebx));
+                        goto s1;
+                    a1: g.Ebx++; g.Cmp(w.Peek(g.Ebx), 0xff, 8); if (!g.Zf) goto a1;
+                    s1: g.Ebx++; g.Ah = Dec8(g, g.Ah); if (!g.Sf) goto a1;
+                        Put(l, (int)g.Edx + 0x12, g.Ebx); g.Al = part[0x34 + q]; l[g.Edx + 0x1a] = g.Al; g.Al = d[0x1972]; l[g.Edx + 0x18] = g.Al; g.Al = l[0xdd4]; l[g.Edx + 0x17] = g.Al; l[g.Edx + 0x1b] = g.Al;
+                        g.Esi = g.Ebx; w.Call(0x7012, g); g.Eax = 0xf0; g.Ebx >>= 1; g.Eax -= g.Ebx; Put(l, (int)g.Edx + 4, g.Eax); g.Eax = U32(d, 0x1f31); Put(l, (int)g.Edx + 8, g.Eax);
+                        w.Call(0x704f, g); g.Eax += 0xf; Put(d, 0x1f31, U32(d, 0x1f31) + g.Eax); g.Ecx = ecx;
+                    }
+                }
+            }
+            g.Add(g.Edi, 0xe); g.Edi += 0xe; q += 0xe; g.Ecx = Dec32(g, g.Ecx);
+        } while (!g.Zf);
+        g.Esi = 0xefb; d[0x1f42] = 0;
+        do
+        {
+            g.Al = l[(int)g.Esi + 0x10]; g.Cmp(g.Al, d[0x1f41], 8);
+            if (g.Zf)
+            {
+                g.Al = d[0x1f42]; g.Ah = l[0xdd4]; g.Bl = d[0x1972]; w.Call(0xee69, g);
+                if (g.Zf)
+                {
+                    uint esi = g.Esi; g.Esi = 0x3c97; g.Al = 1; FDF7E(w, g); g.Esi = esi;
+                    g.Ebx = U32(l, (int)g.Esi); w.Call(0x9e69, g); Mul8(g, g.Al, w.Peek(g.Ebx));
+                    goto s2;
+                a2: g.Ebx++; g.Cmp(w.Peek(g.Ebx), 0xff, 8); if (!g.Zf) goto a2;
+                s2: g.Ebx++; g.Ah = Dec8(g, g.Ah); if (!g.Sf) goto a2;
+                    Put(l, (int)g.Edi + 0x12, g.Ebx); g.Al = d[0x1f42]; l[g.Edi + 0x1a] = g.Al; g.Al = d[0x1972]; l[g.Edi + 0x18] = g.Al; g.Al = l[0xdd4]; l[g.Edi + 0x17] = g.Al; l[g.Edi + 0x1b] = g.Al;
+                    esi = g.Esi; g.Esi = g.Ebx; w.Call(0x7012, g); g.Eax = 0xf0; g.Ebx >>= 1; g.Eax -= g.Ebx; Put(l, (int)g.Edi + 4, g.Eax); g.Eax = U32(d, 0x1f31); Put(l, (int)g.Edi + 8, g.Eax);
+                    w.Call(0x704f, g); g.Esi = esi; g.Eax += 0xf; Put(d, 0x1f31, U32(d, 0x1f31) + g.Eax);
+                }
+            }
+            g.Esi += 0x13; d[0x1f42] = Inc8(g, d[0x1f42]); g.Cmp(d[0x1f42], 0x91, 8);
+        } while (g.Cf);
+    }
+
     /// <summary>E9F0: the answer window of a message (AH = the participant -> [DD4], AL = the message -> [DD5]): a participant whose statistics +19F1 is not above 7CFh only gets E5E6 (nothing to say); otherwise the mode L3[0] = 5, F781, DF7E queues two widgets 3CB3h for the two answers of the table of the message (L3[F0C + 13h * message], the bytes +11, +12 are the messages of the answers): the text of each (9E69 picks the string from the list, the first byte is the count), +12 = its pointer, +1A = the answer, +18 = [1972], +17 and +1B = [DD4]; 7012 centres it (0F0h - width / 2 = +4), +8 = [1F31] (starts at DCh), 704F gives the height (+0Fh) that moves [1F31].</summary>
     public static void FE9F0(IUnitActionWorld w, ActionRegs g)
     {
