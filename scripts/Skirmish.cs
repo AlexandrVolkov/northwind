@@ -390,6 +390,7 @@ public sealed partial class Skirmish : IDisposable
             // 8CA1: the order is the point +22/+23 and the request of the walk (+2D high nibble 2); the route is searched by 7FA7 itself when the walk starts.
             if ((actor.Record[0x2d] & 15) == 2) actor.Route.Clear();
             actor.Record[0x22] = (byte)goal.X; actor.Record[0x23] = (byte)goal.Y; actor.Record[0x2d] = (byte)((actor.Record[0x2d] & 0x0f) | 0x20);
+            actor.Record[0x14] = (byte)((actor.Record[0x14] & 0xc0) | 1);   // the script state 1: the action 8273 walks to the point (the next state 0 = idle after it)
             return true;
         }
         actor.Route.Clear();
