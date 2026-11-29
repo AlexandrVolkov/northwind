@@ -263,6 +263,7 @@ public sealed partial class Skirmish : IDisposable
         if (_sourceMovementObjects.TryGetValue(reference, out var obj)) return obj;
         throw new InvalidDataException($"Unknown movement reference {reference:X}");
     }
+    private static readonly Vector2I[] StepDirections = [new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1)];
     public bool CanStand(SkirmishActor actor, Vector2I cell) => StepAdmission(actor, cell) == 0;
     /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 2 wait, 3 contact, FFh blocked); the cell reservations of the skirmish (an adapter for the occupancy transfer in the middle of a step) read as 2.</summary>
     public byte StepAdmission(SkirmishActor actor, Vector2I cell)
@@ -270,8 +271,12 @@ public sealed partial class Skirmish : IDisposable
         if (!Inside(cell)) return 0xff;
         byte fw = actor.Parameters[3], fh = actor.Parameters[4];
         byte left = unchecked((byte)(cell.X - fw / 2)), top = unchecked((byte)(cell.Y - fh / 2));
+        // 7C63 reads the war mask of the owner (97A + F5 * owner + 12 = Diplomacy.Hostile) and the direction of the step.
+        var here = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5));
+        int step = Array.IndexOf(StepDirections, (cell - here).Sign());
+        uint warMask = actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0;
         var result = OriginalMovementAdmission.ProbeArea(Occupancy.Width, Occupancy.Height, Map.Cells, _properties,
-            Occupancy.Cells, actor.Parameters, actor.Record[0x0d], left, top, 0, 0, _resolveMovement, actor.Id);
+            Occupancy.Cells, actor.Parameters, actor.Record[0x0d], left, top, (byte)(step < 0 ? 0 : step), warMask, _resolveMovement, actor.Id);
         if (!result.Clear) return result.Code;
         for (int y = top; y < top + fh; y++) for (int x = left; x < left + fw; x++)
             if (_reservations.TryGetValue((new(x, y), actor.Record[0x0d] & 3), out uint id) && id != actor.Id) return 2;
