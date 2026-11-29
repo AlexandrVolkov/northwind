@@ -24,8 +24,11 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     private static uint U32(byte[] b, int o) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(o));
     private static void Put(byte[] b, int o, uint v) => System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(o), v);
 
-    private (byte Heading, byte Code) NextStepAfterRebuild() => NextStep();
-    public (byte Heading, byte Code) NextStep()
+    private (byte Heading, byte Code) NextStepAfterRebuild() => NextStepCore();
+    /// <summary>The wrapper of the owner around a step (the shadow run of 7FA7).</summary>
+    public Func<Func<(byte Heading, byte Code)>, (byte Heading, byte Code)>? Wrap;
+    public (byte Heading, byte Code) NextStep() => Wrap != null ? Wrap(NextStepCore) : NextStepCore();
+    private (byte Heading, byte Code) NextStepCore()
     {
         if (RouteCount() == 0) return (0, 0);
         var next = RoutePeek(); int cx = (int)(U32(Record, 4) >> 5), cy = (int)(U32(Record, 8) >> 5);
