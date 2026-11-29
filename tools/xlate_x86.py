@@ -32,7 +32,7 @@ JCC = {'je': 's.Zf', 'jne': '!s.Zf', 'jb': 's.Cf', 'jae': '!s.Cf', 'jbe': '(s.Cf
 ALU = {'add': 'X86.Add(s, {a}, {b}, {n})', 'sub': 'X86.Sub(s, {a}, {b}, {n})', 'adc': 'X86.Add(s, {a}, {b}, {n}, s.Cf ? 1u : 0u)', 'sbb': 'X86.Sub(s, {a}, {b}, {n}, s.Cf ? 1u : 0u)',
        'and': 'X86.Logic(s, {a} & {b}, {n})', 'or': 'X86.Logic(s, {a} | {b}, {n})', 'xor': 'X86.Logic(s, {a} ^ {b}, {n})'}
 SEGS = {'es': 0, 'cs': 1, 'ss': 2, 'ds': 3, 'fs': 4, 'gs': 5}
-SHIFT = {'shl': 'Shl', 'sal': 'Shl', 'shr': 'Shr', 'sar': 'Sar', 'rol': 'Rol', 'ror': 'Ror'}
+SHIFT = {'shl': 'Shl', 'sal': 'Shl', 'shr': 'Shr', 'sar': 'Sar', 'rol': 'Rol', 'ror': 'Ror', 'rcl': 'Rcl', 'rcr': 'Rcr'}
 
 
 class Unsupported(Exception): pass
@@ -109,6 +109,15 @@ class Translator:
         elif m in SHIFT:
             n = ops[0].size * 8; c = self.rd(ops[1], 8) if ops[1].type != X86_OP_IMM else f'0x{ops[1].imm & 0xff:x}u'
             L.append(self.wr(ops[0], n, f'X86.{SHIFT[m]}(s, {self.rd(ops[0], n)}, {c}, {n})'))
+        elif m in ('bsf', 'bsr'):
+            n = ops[0].size * 8; L.append(self.wr(ops[0], n, f'X86.{"Bsf" if m == "bsf" else "Bsr"}(s, {self.rd(ops[1], n)}, {self.rd(ops[0], n)}, {n})'))
+        elif m in ('bt', 'bts', 'btr', 'btc'):
+            if ops[0].type == X86_OP_MEM and ops[1].type != X86_OP_IMM: raise Unsupported('bt on memory with a register offset')
+            n = ops[0].size * 8; off = f'0x{ops[1].imm & (n - 1):x}u' if ops[1].type == X86_OP_IMM else f'({self.rd(ops[1], n)} & {n - 1}u)'
+            upd = {'bt': None, 'bts': 'a | (1u << (int)b)', 'btr': 'a & ~(1u << (int)b)', 'btc': 'a ^ (1u << (int)b)'}[m]
+            L.append(f'{{ uint a = {self.rd(ops[0], n)}, b = {off}; s.Cf = ((a >> (int)b) & 1) != 0; ' + (self.wr(ops[0], n, upd) if upd else '') + ' }')
+        elif m == 'cmc': L.append('s.Cf = !s.Cf;')
+        elif m in ('cli', 'sti'): pass
         elif m == 'xchg':
             n = ops[0].size * 8; L.append(f'{{ uint t = {self.rd(ops[0], n)}; {self.wr(ops[0], n, self.rd(ops[1], n))} {self.wr(ops[1], n, "t")} }}')
         elif m == 'push':
