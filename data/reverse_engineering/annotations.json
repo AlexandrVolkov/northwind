@@ -12471,6 +12471,586 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs (EAX/ECX/EDX from a mix); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU), the manual leaves them undefined; DF is assumed clear; the helpers NEG, ROL, ROR, MUL r/m8, IDIV r/m8, CDQ, CWDE and the OF of ADD/INC have no distinguishing case in the translated procedures"
+    },
+    {
+      "id": "le1-block-start-143",
+      "module": "LE:1",
+      "start": 323,
+      "end": 332,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-15f",
+      "module": "LE:1",
+      "start": 351,
+      "end": 368,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-17d",
+      "module": "LE:1",
+      "start": 381,
+      "end": 430,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-4c3",
+      "module": "LE:1",
+      "start": 1219,
+      "end": 1370,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-667",
+      "module": "LE:1",
+      "start": 1639,
+      "end": 1925,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-a06",
+      "module": "LE:1",
+      "start": 2566,
+      "end": 2964,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-c3c",
+      "module": "LE:1",
+      "start": 3132,
+      "end": 3351,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-1167",
+      "module": "LE:1",
+      "start": 4455,
+      "end": 4691,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-135c",
+      "module": "LE:1",
+      "start": 4956,
+      "end": 5008,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-1397",
+      "module": "LE:1",
+      "start": 5015,
+      "end": 5064,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-151a",
+      "module": "LE:1",
+      "start": 5402,
+      "end": 5429,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-15b5",
+      "module": "LE:1",
+      "start": 5557,
+      "end": 5584,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-169b",
+      "module": "LE:1",
+      "start": 5787,
+      "end": 5955,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-17de",
+      "module": "LE:1",
+      "start": 6110,
+      "end": 6227,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-18dc",
+      "module": "LE:1",
+      "start": 6364,
+      "end": 6376,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-1ab9",
+      "module": "LE:1",
+      "start": 6841,
+      "end": 6904,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-1c40",
+      "module": "LE:1",
+      "start": 7232,
+      "end": 7348,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-1fc8",
+      "module": "LE:1",
+      "start": 8136,
+      "end": 8258,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-2097",
+      "module": "LE:1",
+      "start": 8343,
+      "end": 8504,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-2196",
+      "module": "LE:1",
+      "start": 8598,
+      "end": 8652,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-21fe",
+      "module": "LE:1",
+      "start": 8702,
+      "end": 8723,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-23d1",
+      "module": "LE:1",
+      "start": 9169,
+      "end": 9300,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-2cda",
+      "module": "LE:1",
+      "start": 11482,
+      "end": 11520,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-start-2d85",
+      "module": "LE:1",
+      "start": 11653,
+      "end": 11768,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-start.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockStart.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-load-3303",
+      "module": "LE:1",
+      "start": 13059,
+      "end": 13206,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-load.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockLoad.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-load-3d39",
+      "module": "LE:1",
+      "start": 15673,
+      "end": 15680,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-load.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockLoad.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-save-fc63",
+      "module": "LE:1",
+      "start": 64611,
+      "end": 65222,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-save.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockSave.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-save-ff3a",
+      "module": "LE:1",
+      "start": 65338,
+      "end": 65541,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-save.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockSave.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-beacon-10799",
+      "module": "LE:1",
+      "start": 67481,
+      "end": 68306,
+      "name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-beacon.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockBeacon.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); memory is a fixed function of the address (the stack region is zero and not logged); calls to procedures that are not translated are recorded stubs; ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
     }
   ]
 }
