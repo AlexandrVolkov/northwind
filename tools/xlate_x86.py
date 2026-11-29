@@ -173,7 +173,13 @@ class Translator:
 
 
 class Group:
-    def __init__(self, instrs, entries): self.instrs = instrs; self.entries = entries; self.start = instrs[0].address; self.end = instrs[-1].address + instrs[-1].size
+    def __init__(self, instrs, entries):
+        self.instrs = instrs; self.entries = entries; self.start = instrs[0].address; self.end = instrs[-1].address + instrs[-1].size
+        spans = []
+        for i in instrs:
+            if spans and i.address <= spans[-1][1]: spans[-1][1] = max(spans[-1][1], i.address + i.size)
+            else: spans.append([i.address, i.address + i.size])
+        self.spans = spans
 
 
 def build(code, start, end, skip, inside=None):
@@ -295,7 +301,10 @@ class Oracle:
         if STACK <= address < STACK + 0x10000: return
         self.log += struct.pack('<IBI', address, size, value & 0xffffffff)
 
+    EXCEPTIONS = {0, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14}   # CPU exceptions (divide error, invalid opcode, general protection, page fault ...) arrive at the same hook as the INT instruction
+
     def on_int(self, uc, number, data):
+        if number in self.EXCEPTIONS: self.exc = True; uc.emu_stop(); return
         n = self.ncall; self.ncall += 1; e, c, d = mix(0x1000 + number, n); self.log += struct.pack('<cB', b'I', number)
         uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
         f = uc.reg_read(UC_X86_REG_EFLAGS); uc.reg_write(UC_X86_REG_EFLAGS, (f & ~1) | (e & 1))
@@ -324,13 +333,13 @@ class Oracle:
         self.pages = []
 
     def run(self, address, regs, flags):
-        uc = self.uc; self.log = b''; self.ncall = 0; self.entry = OFF + address
+        uc = self.uc; self.log = b''; self.ncall = 0; self.entry = OFF + address; self.exc = False
         for r, v in zip((UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI), regs): uc.reg_write(r, v)
         uc.mem_write(STACK, bytes(0x10000)); esp = STACK + 0x8000; uc.mem_write(esp, struct.pack('<I', SENTINEL)); uc.reg_write(UC_X86_REG_ESP, esp)
         uc.reg_write(UC_X86_REG_EFLAGS, 2 | (flags & 1) | (((flags >> 1) & 1) << 6) | (((flags >> 2) & 1) << 7))
         try: uc.emu_start(OFF + address, SENTINEL, count=3000)
         except UcError: self.reset(); return None
-        if uc.reg_read(UC_X86_REG_EIP) != SENTINEL: self.reset(); return None
+        if self.exc or uc.reg_read(UC_X86_REG_EIP) != SENTINEL: self.reset(); return None
         f = uc.reg_read(UC_X86_REG_EFLAGS)
         out = struct.pack('<7I', *[uc.reg_read(r) for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)])
         self.reset()
@@ -354,22 +363,35 @@ def main():
         if e in good:
             g = good[e]
             for x in [k for k, v in good.items() if v is g]: del good[x]
+    def callees(g):
+        out = set()
+        for i in g.instrs:
+            if i.mnemonic in ('call', 'jmp') or i.mnemonic in JCC or i.mnemonic == 'loop':
+                if i.operands and i.operands[0].type == X86_OP_IMM: out.add(i.operands[0].imm)
+        return out
+    cand = dict(good); bad = set()
     while True:
-        w, outside = emit(tr, good, a.name); oracle = Oracle(code, outside, indirect_specs(md, good)); keep = {}; valid = {}; outs = {}
+        good = {e: g for e, g in cand.items() if e not in bad}
+        w, outside = emit(tr, good, a.name); oracle = Oracle(code, outside, indirect_specs(md, good)); valid = {}; outs = {}; failing = set()
         for addr in good:
             ok = []; hs = hashlib.sha256(); res = []
             for k in range(INPUTS):
                 regs, fl = inputs(addr, k); r = oracle.run(addr, regs, fl)
                 if r is not None: ok.append(k); hs.update(r); res.append(r)
-            if len(ok) >= a.min_valid: keep[addr] = good[addr]; valid[addr] = (ok, hs.hexdigest()[:10]); outs[addr] = res
-        if len(keep) == len(good): break
-        good = keep
+            if len(ok) >= a.min_valid: valid[addr] = (ok, hs.hexdigest()[:10]); outs[addr] = res
+            else: failing.add(addr)
+        # a failing procedure that calls a failing one may fail only because of it: only the roots go out
+        roots = {e for e in failing if not (callees(good[e]) & (failing - {e}))} or failing
+        print('iteration', len(good), 'failing', len(failing), 'roots', len(roots), flush=True)
+        if not failing: break
+        bad |= roots
     digest = hashlib.sha256()
     for addr in good:
         for r in outs[addr]: digest.update(r)
     groups = {}
     for e, g in good.items(): groups[g.start] = [g.start, g.end]
-    fixture = {'format_version': 1, 'inputs': INPUTS, 'addresses': sorted(good), 'ranges': sorted(groups.values()), 'valid': {f'{x:x}': sum(1 << k for k in valid[x][0]) for x in good},
+    spans = sorted({(a_, b_) for g in good.values() for a_, b_ in g.spans})
+    fixture = {'format_version': 1, 'inputs': INPUTS, 'addresses': sorted(good), 'ranges': [list(x) for x in spans], 'valid': {f'{x:x}': sum(1 << k for k in valid[x][0]) for x in good},
                'per_function': {f'{x:x}': valid[x][1] for x in good}, 'outside': sorted(outside), 'sha256': digest.hexdigest()}
     a.fixture.write_text(json.dumps(fixture, indent=1) + '\n')
     lines = [f'// Generated by tools/xlate_x86.py from the procedures of LE:1 {a.start:X}..{a.end:X} of NORWIND.EXE (one statement per instruction; verified against the x86 in Unicorn, {a.fixture.as_posix()}).',

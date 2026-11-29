@@ -1,0 +1,21 @@
+{
+ "format_version": 1,
+ "inputs": 24,
+ "addresses": [
+  51115
+ ],
+ "ranges": [
+  [
+   51115,
+   51213
+  ]
+ ],
+ "valid": {
+  "c7ab": 16777215
+ },
+ "per_function": {
+  "c7ab": "698b39bdaf"
+ },
+ "outside": [],
+ "sha256": "698b39bdaf746bb4640dda26b836e979717fb53fe61abbbb3e02ceb2f90e8902"
+}

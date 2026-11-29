@@ -1,0 +1,26 @@
+{
+ "format_version": 1,
+ "inputs": 24,
+ "addresses": [
+  29685
+ ],
+ "ranges": [
+  [
+   29685,
+   31168
+  ]
+ ],
+ "valid": {
+  "73f5": 16777215
+ },
+ "per_function": {
+  "73f5": "c9a9d4809f"
+ },
+ "outside": [
+  26743,
+  31168,
+  32076,
+  32564
+ ],
+ "sha256": "c9a9d4809f963c4ded00f9e37043fb6431bce6d87853b884c404f830ce06577c"
+}

@@ -1,0 +1,21 @@
+{
+ "format_version": 1,
+ "inputs": 24,
+ "addresses": [
+  85535
+ ],
+ "ranges": [
+  [
+   85535,
+   85551
+  ]
+ ],
+ "valid": {
+  "14e1f": 16777215
+ },
+ "per_function": {
+  "14e1f": "c85c932394"
+ },
+ "outside": [],
+ "sha256": "c85c93239408c03a9a16ac9e9a7a809458de72e73a76f59b87be91c30a68ee9e"
+}
