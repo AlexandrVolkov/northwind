@@ -179,9 +179,16 @@ def build(code, start, end, skip):
                 if t in owner and owner[t] != n and t != cs[owner[t]][0].address: parent[find(n)] = find(owner[t])
     members = {}
     for n in range(len(cs)): members.setdefault(find(n), []).append(n)
+    extra = {}
+    for n, c in enumerate(cs):
+        for i in c:
+            if i.mnemonic in ('call', 'jmp') or i.mnemonic in JCC:
+                if i.operands and i.operands[0].type == X86_OP_IMM:
+                    t = i.operands[0].imm
+                    if t in owner and t != cs[owner[t]][0].address and (i.mnemonic == 'call' or find(owner[t]) != find(n)): extra.setdefault(find(owner[t]), set()).add(t)
     tr = Translator(md, set()); good = {}
     for ns in members.values():
-        instrs = sorted([i for n in ns for i in cs[n]], key=lambda x: x.address); entries = sorted(cs[n][0].address for n in ns)
+        instrs = sorted([i for n in ns for i in cs[n]], key=lambda x: x.address); entries = sorted({cs[n][0].address for n in ns} | extra.get(find(ns[0]), set()))
         local = {i.address for i in instrs}
         try:
             for i in instrs: tr.translate(i, {'functions': set(), 'outside': set(), 'local': local})
