@@ -3,6 +3,7 @@ namespace Northwind;
 /// <summary>LE:1 16A8E..176BD: 256 handlers selected by the source pixel mask.</summary>
 public static class OriginalPixelDispatch
 {
+    public readonly record struct RowStep(uint Destination, uint Edi, uint Budget, uint RowLeft, uint LinesLeft);
     // Generated from native x86 execution by tools/verify_block16.py.
     private static readonly byte[] Selectors = Convert.FromBase64String(
         "AgAAAAIAAAADAAACAAAAAgIDAAACAAAAAwMAAAICAAAAAgMAAgAAAAECAwACAAAAAAMDAAIAAAIBAwMAAgIAAAAAAgMCAAAAAwAC" +
@@ -51,5 +52,22 @@ public static class OriginalPixelDispatch
         var first = Expand((byte)packed, source);
         var second = Expand((byte)(packed >> 8), source);
         return (first.First, first.Second, second.First, second.Second);
+    }
+
+    /// <summary>17704..1774A; destination 0 repeats 176BE, 1 enters 1774A, 2 exits through 9F71.</summary>
+    public static RowStep AdvanceRow(uint edi, uint budget, uint rowLeft, uint linesLeft,
+        uint rowBack, uint nextLine, uint resetRow)
+    {
+        edi = unchecked(edi - rowBack);
+        rowLeft = unchecked(rowLeft - 1);
+        if (rowLeft == 0)
+        {
+            linesLeft = unchecked(linesLeft - 1);
+            if (linesLeft == 0) return new(1, edi, budget, rowLeft, linesLeft);
+            edi = unchecked(edi + nextLine);
+            rowLeft = resetRow;
+        }
+        budget = unchecked(budget - 1);
+        return new(budget == 0 ? 2u : 0u, edi, budget, rowLeft, linesLeft);
     }
 }

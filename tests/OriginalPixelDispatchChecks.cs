@@ -41,5 +41,21 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(callerDigest.GetHashAndReset()) == caller.GetProperty("output_sha256").GetString(),
             "Four plane writes at 176BE match native x86");
+
+        using var rowDocument = GameData.Read<JsonDocument>("res://tests/fixtures/block16-row-step.json");
+        var rows = rowDocument.RootElement;
+        using var rowDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> packedStep = stackalloc byte[20];
+        foreach (var entry in rows.GetProperty("cases").EnumerateArray())
+        {
+            uint[] c = entry.EnumerateArray().Select(value => value.GetUInt32()).ToArray();
+            var step = OriginalPixelDispatch.AdvanceRow(0x800800, c[2], c[0], c[1], 12, c[3], 3);
+            uint[] result = [step.Destination, step.Edi, step.Budget, step.RowLeft, step.LinesLeft];
+            for (int i = 0; i < 5; i++)
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(packedStep[(4 * i)..], result[i]);
+            rowDigest.AppendData(packedStep);
+        }
+        Check(Convert.ToHexStringLower(rowDigest.GetHashAndReset()) == rows.GetProperty("output_sha256").GetString(),
+            "Row counters and destination at 17704 match native x86");
     }
 }
