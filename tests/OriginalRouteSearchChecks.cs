@@ -108,8 +108,9 @@ public partial class TestRunner
         // Invalidate the planned first step; the actor must reject it and keep the final order.
         var newlyBlocked = hero.Route.Peek(); battle.Map.Cells[newlyBlocked.Y * width + newlyBlocked.X] = water;
         battle.Advance(1.0 / battle.Rules.TicksPerSecond);
-        Check(!hero.Stepping && hero.Cell != newlyBlocked && hero.Route.Count == 0 && hero.Goal == goal,
-            "A newly blocked native route is discarded before entry while preserving its destination");
+        // 7FF0: a refused step (FFh) releases the route and searches again from the current cell (8120, 73F5, 802C), within the allowance [1C61].
+        Check(hero.Cell != newlyBlocked && hero.Goal == goal && !hero.Route.Contains(newlyBlocked),
+            "A newly blocked native route is released and searched again before entry while preserving its destination");
         for (int i = 0; i < 1200 && (hero.Cell != goal || hero.Stepping); i++) battle.Advance(.1);
         Check(hero.Cell == goal && !hero.Stepping, $"Movement rebuilds an obstructed route and reaches the far side: {hero.Cell}");
         Check(battle.Occupancy.Cells.ToArray().Count(v => v == hero.Id) == 1, "Obstacle replanning preserves a single live occupancy footprint");
