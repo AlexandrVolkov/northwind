@@ -255,6 +255,7 @@ public sealed partial class Skirmish : IDisposable
         var box = Bounds(target);
         return position.DistanceTo(new Vector2(Mathf.Clamp(position.X, box.Position.X, box.End.X), Mathf.Clamp(position.Y, box.Position.Y, box.End.Y)));
     }
+    internal byte[] ResolveMovementRecord(uint reference) => ResolveMovementObject(reference).Record;
     private MovementObject ResolveMovementObject(uint reference)
     {
         // Runtime records override the initial snapshot, including worker template changes.
@@ -702,7 +703,7 @@ public sealed partial class Skirmish : IDisposable
         }
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = () => actor.Route.Count; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
-        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.Wrap = core => ShadowedNextStep(actor, core); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
+        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
     }
     private void MoveTick(SkirmishActor actor)
     {
