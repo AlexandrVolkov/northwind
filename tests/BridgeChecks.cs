@@ -232,7 +232,7 @@ public partial class TestRunner
         var workers = battle.Actors.Where(a => a.Team == 0 && a.Worker && a.Alive).Take(4).ToList();
         Check(workers.Count == 4, $"Four workers for the felling check ({workers.Count})");
         var trees = Enumerable.Range(0, battle.Map.Width * battle.Map.Height).Select(i => new Vector2I(i % battle.Map.Width, i / battle.Map.Width))
-            .Where(c => c.X >= 4 && c.Y >= 4 && c.X < battle.Map.Width - 4 && c.Y < battle.Map.Height - 4 && battle.Harvestable(c) && battle.CanStand(workers[0], c + Vector2I.Left)).Take(40).ToList();
+            .Where(c => c.X >= 4 && c.Y >= 4 && c.X < battle.Map.Width - 4 && c.Y < battle.Map.Height - 4 && battle.Harvestable(c) && battle.CanStand(workers[0], c + Vector2I.Left) && battle.CanStand(workers[0], c + 2 * Vector2I.Left)).Take(40).ToList();
         // The victim stands in the tree's cell; with 100 % the next felled load kills it, with 0 % it survives.
         int pair = 0;
         foreach (var (percent, expectDead) in new[] { (0, false), (100, true) })
@@ -242,7 +242,7 @@ public partial class TestRunner
             var victim = workers[victimIndex];
             System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(victim.Record.AsSpan(4), (uint)(tree.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(victim.Record.AsSpan(8), (uint)(tree.Y * 32 + 16));
             var chopper = workers[chopperIndex];
-            var at = tree + Vector2I.Left;
+            var at = tree + 2 * Vector2I.Left;   // two cells off: the first step of the original action 84AA goes toward the tree, and a worker beside it would step into its cell
             System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(chopper.Record.AsSpan(4), (uint)(at.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(chopper.Record.AsSpan(8), (uint)(at.Y * 32 + 16));
             battle.GatherTimber([chopper.Id], tree);
             for (int t = 0; t < 40 * 18 && victim.Alive; t++) battle.Advance(1 / 18.2);

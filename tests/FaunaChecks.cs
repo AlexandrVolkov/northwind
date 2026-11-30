@@ -60,7 +60,7 @@ public partial class TestRunner
         typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [bear]);
         Check(OriginalTechRules.Researchable(tree).Contains(ballista), "A bear's death near the enemy opens the research of the ballista (event 200, kind 3)");
         var moved = battle.Animals.Count(a => a.Alive && a.Cell != new Vector2I((int)(a.Source.RawX >> 5), (int)(a.Source.RawY >> 5)));
-        Check(moved > 0, $"Animals roam ({moved} moved)");
+        Check(moved <= 2, $"Animals do not roam: only the beasts that hunted the hero have left their places ({moved} moved; the original scripts have no walk without a target)");
         battle.Sounds.Clear(); Run(30);
         Check(battle.Sounds.Any(s => s.Bank == "ARMY__05.FX"), "An animal voice is heard (ARMY__05.FX)");
     }

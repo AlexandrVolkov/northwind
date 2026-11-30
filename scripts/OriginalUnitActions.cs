@@ -1206,32 +1206,35 @@ public static class OriginalUnitActions
     /// <summary>C35F: the first cell of the terrain class AL within DL cells around the unit (the window of DL·2 plus the size [273F] × [2740], clipped to the 32 × 32 map): AL, BL = the cell, ZF = 0 when found.</summary>
     public static void FC35F(IUnitActionWorld w, ActionRegs g, byte[] r)
     {
-        var d = w.Ds; byte target = g.Al, dl = g.Dl;
+        // The map size is [18DE] (width) and [18E2] (height), the table of the cells [18EE]; the tiles are read through the world (the cell table, then the descriptors [18FE]).
+        var d = w.Ds; byte target = g.Al, dl = g.Dl; uint width = U32(d, 0x18de), height = U32(d, 0x18e2), table = U32(d, 0x18ee);
         byte cl = (byte)(dl + dl), ch = cl; cl = (byte)(cl + d[0x273f]); ch = (byte)(ch + d[0x2740]);
-        byte al = (byte)(U32(r, 8) >> 5), dh = (byte)(d[0x2740] >> 1);
+        uint eax = U32(r, 8) >> 5; byte al = (byte)eax, dh = (byte)(d[0x2740] >> 1);
         al = (byte)(al - dh); bool borrow = al < dl; al = (byte)(al - dl);
         if (borrow) { ch = (byte)(ch + al); al = 0; }
-        byte bl = (byte)(al + ch); borrow = bl < 32; bl = (byte)(bl - 32);
+        byte bl = (byte)(al + ch); borrow = bl < (byte)height; bl = (byte)(bl - (byte)height);
         if (!borrow) ch = (byte)(ch - bl);
         uint ebx = U32(r, 4) >> 5; bl = (byte)ebx; dh = (byte)(d[0x273f] >> 1);
         bl = (byte)(bl - dh); borrow = bl < dl; bl = (byte)(bl - dl);
         if (borrow) { cl = (byte)(cl + bl); bl = 0; }
-        byte bh = (byte)(bl + cl); borrow = bh < 32; bh = (byte)(bh - 32);
+        byte bh = (byte)(bl + cl); borrow = bh < (byte)width; bh = (byte)(bh - (byte)width);
         if (!borrow) cl = (byte)(cl - bh);
-        dl = bl; dh = al; uint axy = (ushort)(al * 32);
-        ebx = (ebx & 0xffff0000) | bl; ebx += axy; ebx = ebx * 4 + 0xe00000;
-        uint eax = 32; eax = (eax & ~0xffu) | (byte)(32 - cl); uint edi = eax * 4; byte keepCl = cl, keepDl = dl;
+        dl = bl; dh = al; eax = (eax & 0xffff0000) | (ushort)(al * (byte)width);   // MUL r/m8 keeps the upper half of EAX
+        ebx = (ebx & 0xffff0000) | bl; ebx += eax; ebx = ebx * 4 + table;
+        eax = width; eax = (eax & ~0xffu) | (byte)((byte)width - cl); uint edi = eax * 4; byte keepCl = cl, keepDl = dl;
         g.Edi = edi; g.Ecx = (g.Ecx & 0xffff0000) | ((uint)ch << 8) | cl; g.Edx = (g.Edx & 0xffff0000) | ((uint)dh << 8) | dl;
         for (; ; )
         {
             cl = keepCl; dl = keepDl;
             for (; ; )
             {
-                uint tile = (ebx - 0xe00000) / 4; if (tile >= 1024) tile = 0; uint desc = w.TileDescriptor(tile); eax = desc & 7;
-                if ((byte)eax == target)
+                uint tile = (ebx - table) / 4; if (tile >= width * height) tile = 0; uint desc = w.TileDescriptor(tile);   // beyond the table the cell reads 0
+                eax = desc & ~0xf000u; bool high = (eax & 0xf00) != 0;
+                if (!high) eax &= 7;
+                if (!high && (byte)eax == target)
                 {
-                    g.Eax = dl; g.Ebx = (ebx & ~0xffu) | dh; byte before = dh; dh++; g.Zf = dh == 0; g.Sf = (dh & 0x80) != 0; g.Cf = false;
-                    g.Ecx = (g.Ecx & 0xffff0000) | ((uint)ch << 8) | cl; g.Edx = (g.Edx & 0xffff0000) | ((uint)dh << 8) | dl; _ = before; return;
+                    g.Eax = dl; g.Ebx = (ebx & ~0xffu) | dh; dh++; g.Zf = dh == 0; g.Sf = (dh & 0x80) != 0; g.Cf = false;
+                    g.Ecx = (g.Ecx & 0xffff0000) | ((uint)ch << 8) | cl; g.Edx = (g.Edx & 0xffff0000) | ((uint)dh << 8) | dl; return;
                 }
                 ebx += 4; dl++; cl--;
                 if (cl == 0) break;
