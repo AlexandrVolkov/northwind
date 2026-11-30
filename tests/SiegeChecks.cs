@@ -25,6 +25,8 @@ public partial class TestRunner
                 }
             Check(at != null, $"A place for a siege engine {template} in range of an enemy soldier");
             Teleport(battle, foe, (uint)(foeAt.X * 32 + 16), (uint)(foeAt.Y * 32 + 16)); foe.Goal = null; foe.Route.Clear(); foe.Target = 0;
+            // The soldiers of the player would kill the enemy before the engine fires: they are taken far away for the check.
+            foreach (var mine in battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker).ToArray()) { mine.Goal = null; mine.Target = 0; mine.Route.Clear(); Teleport(battle, mine, 10 * 32 + 16, (uint)((10 + 2 * (int)(mine.Id & 7)) * 32 + 16)); }
             var engine = battle.SpawnForTest(template, at!.Value, 0);
             battle.Attack([battle.Hero.Id], foe.Id); battle.Attack([battle.Hero.Id], foe.Id);   // the repeated order declares the war
             bool accepted = battle.Attack([engine.Id], foe.Id);
