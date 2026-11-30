@@ -151,14 +151,14 @@ public sealed partial class Skirmish
             }
             if (!MageFights(mage)) { mage.Target = 0; continue; }   // at peace he stands
             if (!mage.Alive || (mage.Record[0x14] & 7) == 3 || mage.Record[0x32] != 0) { mage.Route.Clear(); mage.Goal = null; continue; }   // vanishing or hidden: he does nothing
-            MageSeek(mage);
+            if (!BrainLed(mage)) MageSeek(mage);   // under MAGE_BRAIN the idle search of the unit step (D895) picks the target
         }
         foreach (var phantom in _phantoms.ToArray())
         {
             if (!phantom.Alive) { _phantoms.Remove(phantom); continue; }
             MageStandardStep(phantom);
             if ((phantom.Record[0x14] & 7) == 3) { phantom.Route.Clear(); phantom.Goal = null; continue; }   // still appearing
-            MageSeek(phantom);
+            if (!BrainLed(phantom)) MageSeek(phantom);
         }
     }
 

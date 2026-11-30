@@ -37,11 +37,13 @@ public sealed partial class Skirmish
     /// <summary>The handler table of the script of the unit (read from ARMY__01/02.WRK after the call of FS:E1: tools in docs/unit-motion.md), null when the unit has another script (the hero, the animals, the mages): it keeps the adapters.</summary>
     /// <summary>The pseudo addresses of the state 0 handlers of the beasts (ARMY__05.WRK 13F and 239 hunt, 2F7 only draws the wound), driven by <see cref="OriginalFauna.Hunt"/>.</summary>
     private const uint HuntHandler = 0xf000013f, WoundOnlyHandler = 0xf00002f7;
+    public static readonly uint[] MageHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     public static readonly uint[] WolfHandlers = [HuntHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     public static readonly uint[] SecondWolfHandlers = [WoundOnlyHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     private uint[]? BrainHandlers(SkirmishActor actor)
     {
         string file = ArmyFileName(actor.Record[0]);
+        if (file == "ARMY__03.DAT") return MageBrain && IsMageUnit(actor) ? MageHandlers : null;   // state 3 (the vanishing, FS:105) is done by MageStandardStep
         if (file == FaunaFile) return !FaunaBrain ? null : BitConverter.ToUInt32(actor.Parameters, 0x3b) switch { 0xea or 0x1a8 => WolfHandlers, 0x2a2 => SecondWolfHandlers, _ => null };   // the wolf and the bear hunt, the second wolf only draws the wound; the birds and the generators are not driven
         if (file is not ("ARMY__01.DAT" or "ARMY__02.DAT")) return null;
         uint offset = BitConverter.ToUInt32(actor.Parameters, 0x3b);
@@ -54,6 +56,8 @@ public sealed partial class Skirmish
     public bool OriginalBrain { get; set; } = System.Environment.GetEnvironmentVariable("ORIGINAL_BRAIN") != "0";   // the original brain leads the soldiers; ORIGINAL_BRAIN=0 switches it off (the adapters of the skirmish)
     /// <summary>Experimental (off by default, env FAUNA_BRAIN=1): the wolves and the bear are led by the brain too (OriginalFauna.Hunt as the state 0 handler). With it the checks «forest wolf goes for a unit», «jug», «one discharge» of skirmish-ai fail (docs/continuation.md).</summary>
     public bool FaunaBrain { get; set; } = System.Environment.GetEnvironmentVariable("FAUNA_BRAIN") == "1";
+    /// <summary>Experimental (off by default, env MAGE_BRAIN=1): the hermits and the phantoms at war are led by the brain (docs/continuation.md).</summary>
+    public bool MageBrain { get; set; } = System.Environment.GetEnvironmentVariable("MAGE_BRAIN") == "1";
     public static long OriginalBrainSteps;
 
     private void OriginalBrainUpdate(SkirmishActor actor)

@@ -138,7 +138,9 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The unit is led by the original brain (<see cref="OriginalBrain"/>): orders become requests of the record, the route is found by 7FA7.</summary>
     private static readonly bool BrainTrace = System.Environment.GetEnvironmentVariable("BRAIN_TRACE") == "1";
     public bool IsBrainLed(SkirmishActor actor) => BrainLed(actor);
-    private bool BrainLed(SkirmishActor actor) => OriginalBrain && Engages(actor) && !actor.Worker && !actor.Scenery && !actor.Structure && BrainHandlers(actor) != null;
+    private bool BrainLed(SkirmishActor actor) => OriginalBrain && !actor.Worker && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
+    /// <summary>A hermit or a phantom at war is led by the brain too (<see cref="MageBrain"/>): the idle search, the walk and the strike of the standard unit step; the vanishing (state 3) and the continuation stay with MageStandardStep.</summary>
+    private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor) && MageFights(actor) && BrainHandlers(actor) != null;
     private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);   // the hermits and phantoms fight by their own scripts (TickMages)
     private double GuidanceRefresh => ImprovedAi ? 0.5 : 0;
     private AStarGrid2D NewGuidanceGrid()
@@ -720,7 +722,7 @@ public sealed partial class Skirmish : IDisposable
         return Plan(actor, goal) && actor.Route.Count > 0 ? (byte)1 : (byte)2;
     }
     /// <summary>Workers, mages, animals and ARMY__03 units walk with the CanEnter adapter, not the ported 7FA7 (the soldiers do).</summary>
-    private bool WalksByAdapter(SkirmishActor actor) => actor.Worker || IsMageUnit(actor) || (IsAnimal(actor) && !BrainLed(actor)) || actor.Source.TemplateFile == "ARMY__03.DAT";
+    private bool WalksByAdapter(SkirmishActor actor) => actor.Worker || (IsMageUnit(actor) && !BrainLed(actor)) || (IsAnimal(actor) && !BrainLed(actor)) || actor.Source.TemplateFile == "ARMY__03.DAT";
     private void BindWalk(SkirmishActor actor)
     {
         if (_walkWorld == null)
