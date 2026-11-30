@@ -99,6 +99,8 @@ public sealed class SkirmishActor
     public double ConstructionRemaining { get; set; }
     public double ConstructionDuration { get; set; }
     public Vector2I? GatherTree { get; set; }
+    /// <summary>The tree the felling order of the brain was written for (WORKER_BRAIN).</summary>
+    public Vector2I? BrainTree { get; set; }
     public uint PreferredMill { get; set; }
     public bool HarvestPrepared { get; set; }
     /// <summary>Bridge flag for WRK action 4 (86B6, mine work).</summary>
@@ -138,7 +140,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The unit is led by the original brain (<see cref="OriginalBrain"/>): orders become requests of the record, the route is found by 7FA7.</summary>
     private static readonly bool BrainTrace = System.Environment.GetEnvironmentVariable("BRAIN_TRACE") == "1";
     public bool IsBrainLed(SkirmishActor actor) => BrainLed(actor);
-    private bool BrainLed(SkirmishActor actor) => OriginalBrain && !actor.Worker && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
+    private bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
     /// <summary>A hermit or a phantom at war is led by the brain too (<see cref="MageBrain"/>): the idle search, the walk and the strike of the standard unit step; the vanishing (state 3) and the continuation stay with MageStandardStep.</summary>
     private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor) && MageFights(actor) && BrainHandlers(actor) != null;
     private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);   // the hermits and phantoms fight by their own scripts (TickMages)
@@ -588,7 +590,23 @@ public sealed partial class Skirmish : IDisposable
             }
             actor.Record[0x20] = actor.VisibleTo;
             long t0 = P0(); bool vitals = TickVitals(actor); P1("u.vitals", t0); if (vitals) return;
-            if (actor.Worker) { t0 = P0(); TickWorker(actor, dt); P1("u.worker", t0); return; }
+            if (actor.Worker && !WorkerLed(actor)) { actor.BrainTree = null; t0 = P0(); TickWorker(actor, dt); P1("u.worker", t0); return; }
+            if (actor.Worker)   // the felling worker: the order (the tree +32/+33, the next state 3 = 84AA) is written once per tree, then the unit step 8227 leads
+            {
+                var tree = actor.GatherTree!.Value;
+                // The flow adapters of the improved AI (docs/flow.md) stay in front of the original action: before the work starts the worker leaves a tree that is gone, taken by another or without a free side.
+                bool started = (actor.Record[0x34] & 31) != 0;
+                if (!Harvestable(tree) || (ImprovedAi && !started && (TreeTakenByOther(actor, tree) || !HasFreeApproach(actor, tree))))
+                {
+                    if (!(ImprovedAi && SwitchTree(actor, tree)) && !Harvestable(tree) && !FindNextGrove(actor)) return;
+                    tree = actor.GatherTree!.Value;
+                }
+                if (actor.BrainTree != tree) { actor.BrainTree = tree; actor.Record[0x32] = (byte)tree.X; actor.Record[0x33] = (byte)tree.Y; actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x58); }   // the next state 3 = 84AA with the request flag (the idle action 82C3 hands over)
+                OriginalBrainUpdate(actor);
+                actor.HarvestPrepared = (actor.Record[0x34] & 31) != 0;   // the work counter runs: the flow adapters see that the tree is taken
+                actor.JobText = (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу";   // the text of the panel only
+                return;
+            }
             if (BrainLed(actor)) { if (BrainTrace) System.Console.Error.WriteLine($"U {actor.Id} {actor.Source.TemplateName} {actor.Cell} 14={actor.Record[0x14]:X2} 2D={actor.Record[0x2d]:X2} goal={actor.Goal} route={actor.Route.Count}"); OriginalBrainUpdate(actor); return; }
             // The units that no table of the original leads (the chained warrior, a unit with the brain switched off) only walk to their goal; the fight, the search for the enemy and the approach belong to the original brain (OriginalBrainUpdate).
             actor.Record[0x2e]++;   // 8227 counts every update of a living unit
@@ -653,7 +671,7 @@ public sealed partial class Skirmish : IDisposable
         return Plan(actor, goal) && actor.Route.Count > 0 ? (byte)1 : (byte)2;
     }
     /// <summary>Workers, mages, animals and ARMY__03 units walk with the CanEnter adapter, not the ported 7FA7 (the soldiers do).</summary>
-    private bool WalksByAdapter(SkirmishActor actor) => actor.Worker || (IsMageUnit(actor) && !BrainLed(actor)) || (IsAnimal(actor) && !BrainLed(actor)) || actor.Source.TemplateFile == "ARMY__03.DAT";
+    private bool WalksByAdapter(SkirmishActor actor) => (actor.Worker && !WorkerLed(actor)) || (IsMageUnit(actor) && !BrainLed(actor)) || (IsAnimal(actor) && !BrainLed(actor)) || actor.Source.TemplateFile == "ARMY__03.DAT";
     private void BindWalk(SkirmishActor actor)
     {
         if (_walkWorld == null)
