@@ -14835,6 +14835,18 @@
       "evidence": ["docs/c27-gaps.md", "tools/verify_c27_legacy_radix.py", "tests/fixtures/c27-legacy-radix.json"],
       "implementation": ["scripts/OriginalRadixFormat.cs"],
       "limitations": "1750 native cases across bases 2..36 agree with the shared signed C# formatter; invalid bases and register preservation are outside the API."
+    },
+    {
+      "id": "cx-c27-watcom-runtime-banner",
+      "module": "LE:1",
+      "start": 462,
+      "end": 582,
+      "name": "Watcom runtime banner and skipped startup data",
+      "classification": "data",
+      "status": "verified",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_watcom_banner.py"],
+      "implementation": [],
+      "limitations": "The jump at 1CC skips 1CE..245 and resumes executable startup at 246. This marks data and alignment, not game logic; DOS startup from 246 remains unported."
     }
   ]
 }
