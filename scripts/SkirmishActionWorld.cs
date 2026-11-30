@@ -40,8 +40,16 @@ public sealed partial class Skirmish
     public static readonly uint[] MageHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     public static readonly uint[] WolfHandlers = [HuntHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     public static readonly uint[] SecondWolfHandlers = [WoundOnlyHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
+    /// <summary>The table of the worker 7F5 of ARMY__02.WRK (after FS:E1): [82C3, 8273, 839F, state 3 = FS:F9 = 84AA the timber, state 4 = FS:11D = 86B6 the ore (TickOreWorker leads it: not driven), state 5 = FS:101 = 877F].</summary>
+    public static readonly uint[] WorkerHandlers = [0x82c3, 0x8273, 0x839f, 0x84aa, 0xffff0000, 0x877f, 0xffff0000, 0xffff0000];
+    /// <summary>The felling workers are led by the brain (WORKER_BRAIN=1; off by default until the check against TickWorker is closed, docs/continuation.md).</summary>
+    public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") == "1";
+    private bool WorkerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.GatherTree != null && actor.Record[0x31] == 0
+        && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;
+    internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
     private uint[]? BrainHandlers(SkirmishActor actor)
     {
+        if (actor.Worker) return WorkerHandlers;
         string file = ArmyFileName(actor.Record[0]);
         if (file == "ARMY__03.DAT") return MageBrain && IsMageUnit(actor) ? MageHandlers : null;   // state 3 (the vanishing, FS:105) is done by MageStandardStep
         if (file == FaunaFile) return !FaunaBrain ? null : BitConverter.ToUInt32(actor.Parameters, 0x3b) switch { 0xea or 0x1a8 => WolfHandlers, 0x2a2 => SecondWolfHandlers, _ => null };   // the wolf and the bear hunt, the second wolf only draws the wound; the birds and the generators are not driven
@@ -79,6 +87,7 @@ public sealed partial class Skirmish
         actor.Stepping = (actor.Record[0x2d] & 15) == 2;
         if (actor.Record[0x2c] == 0) ReleaseStep(actor.Id);
         if (impact is { } hit && target != null) ResolveImpact(actor, target, hit);
+        else if (impact is { } chop && actor.Worker) ChopHit(actor, chop);   // the swing of the feller reaches its impact frame
         if (!actor.Alive) return;
         if (actor.Goal is { } reached && reached == actor.Cell && !actor.Stepping) actor.Goal = null;   // arrived: the order is done (the adapters of UpdateUnit did the same)
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
@@ -109,7 +118,7 @@ public sealed partial class Skirmish
         public void Call(uint address, ActionRegs g)
         {
             if (address == 0xffff0000) { g.Al = 0; g.Zf = true; return; }
-            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && actor.Id == 99) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
+            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && (actor.Id == 99 || actor.Worker)) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
             if (OrderCall(address, g)) return;
             switch (address)
             {
@@ -140,6 +149,32 @@ public sealed partial class Skirmish
                     g.Eax = OriginalWorkerApproach.FootprintGap(record, other.Record, actor.Parameters, other.Template); return;
                 }
                 case 0x7a36: Probe(g); return;
+                case 0xc331: OriginalUnitActions.FC331(g); return;
+                case 0xd101:   // the class of the cell (CL, CH): the descriptor of its tile & F07h (the timber is 1)
+                {
+                    int cell = g.Ch * battle.Map.Width + g.Cl;
+                    g.Eax = cell < battle.Map.Cells.Length ? OriginalForestryRules.Property(battle._properties, battle.Map.Cells[cell]) & 0xf07 : 0; return;
+                }
+                case 0xc35f:   // the search for a tile of the class AL around the unit: the map of the skirmish stands in the data segment [18DE] width, [18E2] height, [18EE] the table of the cells
+                {
+                    var ds = Ds; BitConverter.GetBytes((uint)battle.Map.Width).CopyTo(ds, 0x18de); BitConverter.GetBytes((uint)battle.Map.Height).CopyTo(ds, 0x18e2);
+                    BitConverter.GetBytes(TerrainBase).CopyTo(ds, 0x18ee); ds[0x273f] = actor.Parameters[3]; ds[0x2740] = actor.Parameters[4];
+                    OriginalUnitActions.FC35F(this, g, record); return;
+                }
+                case 0xcfac:   // AX = 201h, CX = 101h: the timber of the cell (DL, DH) is felled (the forest tile becomes ground); other stamps are not driven
+                {
+                    if ((g.Eax & 0xffff) != 0x201 || (g.Ecx & 0xffff) != 0x101) throw new ActionNotDriven($"CFAC {g.Eax & 0xffff:X}/{g.Ecx & 0xffff:X}");
+                    if (battle._terrainCatalog.ClearTimber(battle.Map.Cells, battle.Occupancy.Width, battle.Occupancy.Height, g.Dl, g.Dh) > 0) battle.TerrainRevision++;
+                    battle.TreeFelled(new Vector2I(g.Dl, g.Dh)); return;
+                }
+                case 0x123d3:   // the worker takes the cargo AL: 3 is timber (the script 7F5 of ARMY__02: +0E = 0Bh, the carrier)
+                {
+                    if (g.Al != 3) throw new ActionNotDriven($"123D3 cargo {g.Al}");
+                    battle.FellOnWorkers(actor, new Vector2I(record[0x32], record[0x33]));   // every load: the falling tree may strike a worker in its cell (the flow adapter, user 22.11)
+                    var loaded = Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[11].RawRecordHex);
+                    if (!OriginalWorkerDelivery.GrantTimber(record, actor.Parameters, loaded, battle._terrainCatalog.NextRandomByte())) throw new ActionNotDriven("harvest callback rejected the worker");
+                    battle.ApplyWorkerTemplate(actor); Skirmish.ClearDelivery(actor); g.Zf = true; return;
+                }
                 case HuntHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, true); return;
                 case WoundOnlyHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, false); return;
                 case 0xd895:   // the enemy search of the unit: AL != 0 takes the radius of a unit that moves; EDI the best target, EAX the count of enemies, EBX of the others, ZF = no target
@@ -321,7 +356,9 @@ public sealed partial class Skirmish
         public byte G525 => No<byte>("G525"); public byte G526 => No<byte>("G526");
         public byte G1C61 { get; set; } public uint G2730 => No<uint>("G2730");
         public byte[] Route => No<byte[]>("Route");
-        public uint TileDescriptor(uint tile) => No<uint>("TileDescriptor"); public uint TileProperty(uint cell, int offset) => No<uint>("TileProperty");
+        private const uint TerrainBase = 0x68000000;
+        public uint TileDescriptor(uint tile) => tile < battle.Map.Cells.Length ? OriginalForestryRules.Property(battle._properties, battle.Map.Cells[tile]) : 0;
+        public uint TileProperty(uint cell, int offset) => cell < battle.Map.Cells.Length ? System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle._properties.AsSpan((int)(battle.Map.Cells[cell] & 0xffff) * 8 + offset)) : 0;
         public byte[] L3 => No<byte[]>("L3");
         public void CallHandler(uint mode, ActionRegs g) => No<int>("CallHandler");
         public byte Peek(uint address) => No<byte>("Peek"); public void Poke(uint address, byte value) => No<int>("Poke");

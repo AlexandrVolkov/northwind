@@ -49,6 +49,16 @@ public partial class TestRunner
             Check(worker.Worker && !worker.Structure && worker.Record.Length == 54 && battle.Wood == initial - Skirmish.Price(battle.WorkerTemplate).Second,
                 "Castle hires a mobile 54-byte worker and debits the native DAT price");
             var tree = EconomyTree(battle, worker);
+            if (System.Environment.GetEnvironmentVariable("WB_TRACE") == "1")
+            {
+                battle.GatherTimber([worker.Id], tree); GD.Print($"TREE {tree} worker {worker.Cell} idx={worker.Source.TemplateIndex}");
+                int ticks = 0; for (int i = 0; i < 4000 && worker.Record[0x31] != 3; i++, ticks++)
+                {
+                    battle.Advance(1.0 / battle.Rules.TicksPerSecond);
+                    if (i < 14 || i % 400 == 0) GD.Print($"{i} cell={worker.Cell} 14={worker.Record[0x14]:X2} 15={worker.Record[0x15]:X2} 2D={worker.Record[0x2d]:X2} 2E={worker.Record[0x2e]:X2} 2F={worker.Record[0x2f]:X2} 31={worker.Record[0x31]} 32={worker.Record[0x32]},{worker.Record[0x33]} 34={worker.Record[0x34]:X2} goal={worker.Goal} route={worker.Route.Count}");
+                }
+                GD.Print($"END ticks={ticks} 31={worker.Record[0x31]} idx={worker.Source.TemplateIndex} harv={battle.Harvestable(tree)}"); return;
+            }
             Check(battle.GatherTimber([battle.Hero.Id], tree) == 0 && battle.GatherTimber([worker.Id], tree) == 1,
                 "Only workers accept a timber order");
             for (int i = 0; i < 2700 && worker.Record[0x2d] != 0x30; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
