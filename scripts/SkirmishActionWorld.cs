@@ -43,13 +43,21 @@ public sealed partial class Skirmish
     /// <summary>The table of the worker 7F5 of ARMY__02.WRK (after FS:E1): [82C3, 8273, 839F, state 3 = FS:F9 = 84AA the timber, state 4 = FS:11D = 86B6 the ore (TickOreWorker leads it: not driven), state 5 = FS:101 = 877F].</summary>
     public static readonly uint[] WorkerHandlers = [0x82c3, 0x8273, 0x839f, 0x84aa, 0xffff0000, 0x877f, 0xffff0000, 0xffff0000];
     /// <summary>The felling workers are led by the brain (on by default; WORKER_BRAIN=0 returns TickWorker for the felling, docs/continuation.md).</summary>
+    /// <summary>The pseudo address of the state 0 code of the timber carrier 8FE (ARMY__02.WRK 986): the return to the worker, the request of the state 4 with the cargo.</summary>
+    private const uint CarrierZero = 0xf0000986;
+    /// <summary>The table of the carrier 8FE (after FS:E1): [986 own, E9 = 8273, F1 = 839F, empty, FS:FD = 8659 the approach to the receiver, empty].</summary>
+    public static readonly uint[] CarrierHandlers = [CarrierZero, 0x8273, 0x839f, 0xffff0000, 0x8659, 0xffff0000, 0xffff0000, 0xffff0000];
+    /// <summary>The carriers of timber under the brain (CARRIER_BRAIN=1, experimental, off: the handoff to the sawmill is not driven yet, docs/continuation.md).</summary>
+    public bool CarrierBrain { get; set; } = System.Environment.GetEnvironmentVariable("CARRIER_BRAIN") == "1";
     public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") != "0";
+    private bool CarrierLed(SkirmishActor actor) => CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.Record[0x31] == 3 && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT"
+        && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x8fe && Find(BitConverter.ToUInt32(actor.Record, 0x1c)) is { } mill && mill.Team == actor.Team && mill.ConstructionRemaining <= 0;
     private bool WorkerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.GatherTree != null && actor.Record[0x31] == 0
         && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;
     internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
     private uint[]? BrainHandlers(SkirmishActor actor)
     {
-        if (actor.Worker) return WorkerHandlers;
+        if (actor.Worker) return BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x8fe ? CarrierHandlers : WorkerHandlers;
         string file = ArmyFileName(actor.Record[0]);
         if (file == "ARMY__03.DAT") return MageBrain && IsMageUnit(actor) ? MageHandlers : null;   // state 3 (the vanishing, FS:105) is done by MageStandardStep
         if (file == FaunaFile) return !FaunaBrain ? null : BitConverter.ToUInt32(actor.Parameters, 0x3b) switch { 0xea or 0x1a8 => WolfHandlers, 0x2a2 => SecondWolfHandlers, _ => null };   // the wolf and the bear hunt, the second wolf only draws the wound; the birds and the generators are not driven
@@ -149,6 +157,19 @@ public sealed partial class Skirmish
                     g.Eax = OriginalWorkerApproach.FootprintGap(record, other.Record, actor.Parameters, other.Template); return;
                 }
                 case 0x7a36: Probe(g); return;
+                case CarrierZero: Carrier(g); return;
+                case 0xc439:   // the nearest object of the owner's chain (EAX = the key of the template flags & EBX, health above DAT[46], the Chebyshev distance, the later of equals): the chain is the list of the actors (adapter for the pool chain 9/0E of the participant)
+                {
+                    uint key = g.Eax, mask = g.Ebx; uint best = uint.MaxValue; uint found = 0;
+                    foreach (var o in battle.Actors)
+                    {
+                        if (o.Record[3] != record[3] || (BitConverter.ToUInt32(o.Parameters, 0x40) & mask) != key || (sbyte)o.Record[0x19] <= (sbyte)o.Parameters[0x46]) continue;
+                        uint dx = (uint)Math.Abs((int)BitConverter.ToUInt32(o.Record, 4) - (int)BitConverter.ToUInt32(record, 4)), dy = (uint)Math.Abs((int)BitConverter.ToUInt32(o.Record, 8) - (int)BitConverter.ToUInt32(record, 8));
+                        uint distance = Math.Max(dx, dy);
+                        if (distance <= best) { best = distance; found = o.Id; }
+                    }
+                    Ds[0x1f35] = (byte)key; g.Edi = found; g.Zf = found == 0; return;
+                }
                 case 0xc331: OriginalUnitActions.FC331(g); return;
                 case 0xd101:   // the class of the cell (CL, CH): the descriptor of its tile & F07h (the timber is 1)
                 {
@@ -236,6 +257,20 @@ public sealed partial class Skirmish
             public uint RecordAddress => No<uint>("record address");
             public void BeforeHandler(int state, uint ebx, uint handler, uint ecx) => No<int>("handler");
             public bool AfterHandler(bool handlerZf) => No<bool>("handler");
+        }
+        /// <summary>ARMY__02.WRK 986, the state 0 of the carrier: a hit (+17 bit 0) sends it back to the worker (9B2); with the cargo and +2E = 0 it requests the state 4; ZF = (BL = 40h).</summary>
+        private void Carrier(ActionRegs g)
+        {
+            if ((BitConverter.ToUInt16(record, 0x17) & 1) != 0) { ReturnToWorker(); g.Al = 0; g.Zf = true; return; }
+            if (record[0x31] != 0 && record[0x2e] == 0) record[0x14] = (byte)((record[0x14] & 7) | 0x60);
+            g.Zf = g.Bl == 0x40;
+        }
+        /// <summary>9B2: +0E = 0Ah (the worker 7F5), its init (+20 = FFh, +0F = 3Fh, +2E random), +14 = 58h, +15 = 0; a cargo still carried is dropped.</summary>
+        private void ReturnToWorker()
+        {
+            record[0x0e] = 0x0a; record[0x20] = 0xff; record[0x0f] = 0x3f; record[0x2e] = (byte)battle._terrainCatalog.NextRandomByte();
+            record[0x14] = 0x58; record[0x15] = 0; record[0x31] = 0;
+            battle.ApplyWorkerTemplate(actor); Skirmish.ClearDelivery(actor);
         }
         /// <summary>8B5E (<see cref="OriginalCombatRules.Reach"/>): BL = 0 in reach, 1 too far, 2 too close, 3 cannot attack this target; ZF when in reach; the target is +1C of the unit.</summary>
         private void Reach(ActionRegs g)
