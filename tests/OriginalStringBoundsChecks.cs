@@ -158,5 +158,33 @@ public partial class TestRunner
             "LE:1 14D0 older unsigned radix formatter matches the shared C# implementation");
         Check(Convert.ToHexStringLower(legacySignedDigest.GetHashAndReset()) == legacyHashes.GetProperty("signed").GetString(),
             "LE:1 151A older signed radix formatter matches the shared C# implementation");
+
+        using var stringDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-format-string.json");
+        var stringFixture = stringDocument.RootElement;
+        using var stringDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        byte[] emptyStringOutput = new byte[2];
+        foreach (var entry in stringFixture.GetProperty("cases").EnumerateArray())
+        {
+            var values = entry.EnumerateArray().ToArray();
+            byte specifier = (byte)values[0].GetString()![0];
+            bool nullPointer = values[1].GetInt32() != 0;
+            byte first = (byte)values[2].GetInt32();
+            int flags = values[5].GetInt32();
+            var descriptor = new byte[32];
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(4), values[3].GetInt32());
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(8), values[4].GetInt32());
+            descriptor[0x14] = (byte)flags; descriptor[0x15] = specifier; descriptor[0x16] = (byte)values[6].GetInt32();
+            byte[] source = (flags & 0x20) != 0 ? [first, 0, 66, 0, 67, 0, 0, 0] : [first, 66, 67, 0];
+            byte[] fallback = [(byte)'N', 0, 0, 0, 0, 0, 0, 0];
+            var result = OriginalFormatString.Format(descriptor, source, 0x2200, fallback, 0x2100, nullPointer, 0x4100);
+            stringDigest.AppendData(emptyStringOutput);
+            stringDigest.AppendData(descriptor.AsSpan(0, 28));
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, result.ArgumentCursor);
+            stringDigest.AppendData(pointer);
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, result.ReturnPointer);
+            stringDigest.AppendData(pointer);
+        }
+        Check(Convert.ToHexStringLower(stringDigest.GetHashAndReset()) == stringFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 D1E s/S string branches match original x86 including wide and null pointers");
     }
 }
