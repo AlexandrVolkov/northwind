@@ -49,7 +49,8 @@ public sealed partial class Skirmish
         uint offset = BitConverter.ToUInt32(actor.Parameters, 0x3b);
         if (offset is 0 or 0x7f || (file == "ARMY__02.DAT" && offset == 0x10f1)) return StandardUnitHandlers;
         // The table of the script (after FS:E1: six offsets to the stubs; state 3 → the empty stub): the horsemen, the catapult (ARMY__02 F86), the ballista (1462) and the invincible one (154E) have [82C3, 8273, 839F] and no state 3 handler.
-        return (file == "ARMY__01.DAT" && offset == 0x4f0) || (file == "ARMY__02.DAT" && offset is 0x11b4 or 0xf86 or 0x1462 or 0x154e) ? CavalryUnitHandlers : null;
+        // The bewitched one (ARMY__01 DEF): the same table, [82C3, 8273, 839F, empty].
+        return (file == "ARMY__01.DAT" && offset is 0x4f0 or 0xdef) || (file == "ARMY__02.DAT" && offset is 0x11b4 or 0xf86 or 0x1462 or 0x154e) ? CavalryUnitHandlers : null;
     }
 
     /// <summary>Experimental (off by default): the original brain of the units: the unit step 8227 runs on the LIVE record of the unit, its target (+1C) and requests (+2D, +22/+23) are taken over by the skirmish, and the motion machine 9210 does the turn, the walk and
@@ -167,7 +168,7 @@ public sealed partial class Skirmish
         {
             var target = battle.ResolveMovementObject(g.Esi - PoolBase); uint offset = BitConverter.ToUInt32(target.Template, 0x3b);
             string file = battle.ArmyFileName(target.Record[0]);
-            bool standardUnit = offset is 0 or 0x7f or 0x4f0 or 0x11b4;
+            bool standardUnit = offset is 0 or 0x7f or 0x4f0 or 0x11b4 or 0xdef;
             if (standardUnit && g.Ah > 2) return;
             // The building scripts (OriginalBuildingScripts.Run): the kind k by the file and the offset of the script (ARMY__02.WRK 354 = building R, the lumbermill: k 11).
             if (g.Ah == 5 && BuildingKinds.TryGetValue((file, offset), out int kind))
