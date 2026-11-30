@@ -56,13 +56,16 @@ public sealed partial class Skirmish
     public bool OriginalBrain { get; set; } = System.Environment.GetEnvironmentVariable("ORIGINAL_BRAIN") != "0";   // the original brain leads the soldiers; ORIGINAL_BRAIN=0 switches it off (the adapters of the skirmish)
     /// <summary>Experimental (off by default, env FAUNA_BRAIN=1): the wolves and the bear are led by the brain too (OriginalFauna.Hunt as the state 0 handler). With it the checks «forest wolf goes for a unit», «jug», «one discharge» of skirmish-ai fail (docs/continuation.md).</summary>
     public bool FaunaBrain { get; set; } = System.Environment.GetEnvironmentVariable("FAUNA_BRAIN") == "1";
-    /// <summary>Experimental (off by default, env MAGE_BRAIN=1): the hermits and the phantoms at war are led by the brain (docs/continuation.md).</summary>
-    public bool MageBrain { get; set; } = System.Environment.GetEnvironmentVariable("MAGE_BRAIN") == "1";
+    /// <summary>The hermits and the phantoms at war are led by the brain (on by default; MAGE_BRAIN=0 returns the adapter MageSeek/PlanAttack) (docs/continuation.md).</summary>
+    public bool MageBrain { get; set; } = System.Environment.GetEnvironmentVariable("MAGE_BRAIN") != "0";
     public static long OriginalBrainSteps;
 
     private void OriginalBrainUpdate(SkirmishActor actor)
     {
         OriginalBrainSteps++;
+        // The table of a mage ends any state at once when a request is pending (bit 40h of +14), before the handler runs (MageStandardStep does the same for the adapter-led ones).
+        if (IsMageUnit(actor) && (actor.Record[0x14] & 0x40) != 0 && (actor.Record[0x14] & 7) != 3 && (sbyte)actor.Record[0x19] > 0 && (actor.Record[0x17] & 0x80) == 0)
+        { actor.Record[0x14] = (byte)((actor.Record[0x14] >> 3) & 7); actor.Record[0x30] = 0; actor.Record[0x15] = 0; return; }
         // The motion machine 9210 acts on the state and the request of the previous update, then the script decides (the request 20h of the walk is seen one update, the walk starts on the next).
         // An attack order of the player (Attack sets Target): the target goes into +1C, where the handlers (8EC7, 8E81) look for it.
         if (actor.Target != 0 && BitConverter.ToUInt32(actor.Record, 0x1c) != actor.Target)
