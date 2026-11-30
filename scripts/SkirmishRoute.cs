@@ -35,6 +35,12 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
         if (!_pool.Allocate(_record, directions)) return false;
         _head = path[0]; Count = count; return true;
     }
+    /// <summary>The ported walk (70B0, state default: Put(r, 28h, FFFFFFFFh)) can release the cursor of the record without the object knowing: a count with no cursor is stale and becomes an empty route.</summary>
+    public int Live()
+    {
+        if (Count > 0 && _pool != null && OriginalRoutePool.Cursor(_record) == OriginalRoutePool.NoRoute) { Count = 0; AtTerminator = false; }
+        return Count;
+    }
     public Vector2I Peek()
     {
         if (Count == 0) throw new InvalidOperationException("Route is empty");
