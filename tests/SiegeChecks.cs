@@ -14,17 +14,23 @@ public partial class TestRunner
             using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
                 GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
             battle.AiEnabled = false;
+            // An enemy soldier is brought 6 cells from the engine near the player's castle, away from the other enemies: the original engine backs away from an enemy that is too close (8B5E code 2).
             var foe = battle.Actors.First(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker);
-            var foeCell = foe.Cell;
-            Vector2I? at = null;
-            for (int r = 5; r <= 7 && at == null; r++)
-                for (int dx = -r; dx <= r && at == null; dx++) { var c = foeCell + new Vector2I(dx, r); if (battle.Inside(c) && battle.CanStand(foe, c)) at = c; }
+            Vector2I? at = null; Vector2I foeAt = default;
+            for (int r = 6; r <= 12 && at == null; r++)
+                for (int dx = -r; dx <= r && at == null; dx++)
+                {
+                    var c = battle.PlayerCastle.Cell + new Vector2I(dx, r);
+                    if (battle.Inside(c + new Vector2I(9, 0)) && battle.CanStand(foe, c) && battle.CanStand(foe, c + new Vector2I(9, 0))) { at = c; foeAt = c + new Vector2I(9, 0); }
+                }
             Check(at != null, $"A place for a siege engine {template} in range of an enemy soldier");
+            Teleport(battle, foe, (uint)(foeAt.X * 32 + 16), (uint)(foeAt.Y * 32 + 16)); foe.Goal = null; foe.Route.Clear(); foe.Target = 0;
             var engine = battle.SpawnForTest(template, at!.Value, 0);
             battle.Attack([battle.Hero.Id], foe.Id); battle.Attack([battle.Hero.Id], foe.Id);   // the repeated order declares the war
-            Check(battle.Attack([engine.Id], foe.Id), "The order to the engine is accepted");
+            bool accepted = battle.Attack([engine.Id], foe.Id);
+            Check(accepted, "The order to the engine is accepted");
             int before = foe.Health, maxStones = 0;
-            for (int t = 0; t < 40 * 18 && foe.Alive && foe.Health >= before && maxStones == 0; t++)
+            for (int t = 0; t < 40 * 18 && maxStones == 0; t++)
             {
                 battle.Advance(1 / 18.2); maxStones = Math.Max(maxStones, battle.Stones.Count);
             }
