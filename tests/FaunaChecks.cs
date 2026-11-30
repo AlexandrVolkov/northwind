@@ -31,7 +31,7 @@ public partial class TestRunner
         var worker = battle.Actors.First(x => x.Team == 0 && x.Worker && x.Alive); int workerBefore = worker.Health;
         // At the wolf's own place, away from the soldiers who would strike a wolf in peace too (the beasts bear the DAT flag of a target for all).
         var wolfCell = wolf.Cell; var cell = wolfCell + new Vector2I(-1, 0);
-        void Place(SkirmishActor a, Vector2I c) { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(a.Record.AsSpan(4), (uint)(c.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(a.Record.AsSpan(8), (uint)(c.Y * 32 + 16)); }
+        void Place(SkirmishActor a, Vector2I c) { battle.Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)), 0); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(a.Record.AsSpan(4), (uint)(c.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(a.Record.AsSpan(8), (uint)(c.Y * 32 + 16)); battle.Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], (uint)(c.X * 32 + 16), (uint)(c.Y * 32 + 16), a.Id); }
         Place(worker, cell); worker.Goal = null; worker.Route.Clear();
         Run(20);
         Check(worker.Health == workerBefore && wolf.Alive, "In peace the wolf does not bite");
