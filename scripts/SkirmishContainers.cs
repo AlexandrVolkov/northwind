@@ -67,6 +67,8 @@ public sealed partial class Skirmish
     private OriginalItemRules? _itemRules; private SkirmishItemWorld? _itemWorld;
     public OriginalItemRules ItemRules => _itemRules ??= new OriginalItemRules(code => ItemTable[code].Handler, code => code < ItemTable.Count && ItemTable[code].StaticHex.Length == 26 ? Convert.FromHexString(ItemTable[code].StaticHex) : null);
     private SkirmishItemWorld ItemWorld => _itemWorld ??= new SkirmishItemWorld(this);
+    /// <summary>The inventory of a settlement (20 slots, participant +CD) for the checks of the discharge of the mages.</summary>
+    public byte[] SettlementItems(byte owner) => ItemWorld.Inventory(owner);
     private void TickItems() { if (Inventory.Any(i => i != 0)) ItemRules.Update(ItemWorld); }
 
     /// <summary>1243A (<see cref="OriginalItemRules.Pickup"/>): the handler of the item takes it (gold, cargo) or the item goes into the first free slot of the participant.</summary>

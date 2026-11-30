@@ -50,6 +50,8 @@ public partial class TestRunner
                 }
         int k = 0;
         foreach (var unit in group) { Teleport(battle, unit, (uint)(spot.X + (k == 1 ? 32 : 0)), (uint)(spot.Y + (k == 2 ? 32 : 0))); k++; unit.Goal = null; unit.Route.Clear(); }
+        // With exactly two items in his settlement the discharge of the mage is the blast (OriginalMageSpell.Create: one item — fire at one target, none or three — the blast and a phantom one time in eight).
+        { var items = battle.SettlementItems(rufin.Record[3]); System.Array.Clear(items); items[0] = 1; items[1] = 2; }
         var before3 = group.Select(u => u.Health).ToArray();
         for (int t = 0; t < 1500 && group.Count(u => u.Health < before3[group.IndexOf(u)] || !u.Alive) < 2 && battle.Hero.Alive; t++) { battle.Hero.Health = 127; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(4), (uint)home.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(8), (uint)home.Y); battle.Advance(1 / 18.2); }
         Check(group.Count == 3 && group.Count(u => u.Health < before3[group.IndexOf(u)] || !u.Alive) >= 2, $"One discharge hurts the units standing together ({string.Join(", ", group.Select(u => u.Health))} from {string.Join(", ", before3)})");

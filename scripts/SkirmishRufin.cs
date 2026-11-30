@@ -96,7 +96,7 @@ public sealed partial class Skirmish
             bool done = false;
             if ((r[0x14] & 7) == 3)
             {
-                if ((r[0x2d] & 15) == 2) { mage.Stepping = false; r[0x2d] &= 0xf0; }   // the walk is cut short (MoveTick does not run while the action goes)
+                if ((r[0x2d] & 15) is not (0 or 5)) { mage.Stepping = false; r[0x2d] &= 0xf0; }   // the walk or the swing is cut short (the action goes on its own motion, state 5)
                 done = VanishStep(mage);
             }
             else if ((r[0x14] & 0x40) != 0) done = true;
