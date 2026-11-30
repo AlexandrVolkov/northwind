@@ -330,6 +330,7 @@ public sealed partial class Skirmish : IDisposable
     private byte[] _searchCache = [];   // reused between searches (a fresh map-sized array per search cost allocations)
     private List<Vector2I> SearchPath(SkirmishActor actor, Vector2I goal)
     {
+        if (!Inside(goal) || !Inside(actor.Cell)) return [actor.Cell];   // a goal or a start off the map (a wrapped byte, a retreat past the edge): no route
         int fw = actor.Parameters[3], fh = actor.Parameters[4];
         var offset = new Vector2I(fw / 2, fh / 2);
         var start = actor.Cell - offset;
@@ -346,6 +347,8 @@ public sealed partial class Skirmish : IDisposable
         {
             // The search consumes top-left coordinates; UI orders address the anchor cell.
             var end = destination - offset;
+            // A top-left outside the map (a unit at the edge with a large footprint, a goal beyond the edge): no route (the contour search accepts only valid top-lefts).
+            if (start.X < 0 || start.Y < 0 || end.X < 0 || end.Y < 0 || start.X > Map.Width - fw || end.X > Map.Width - fw || start.Y > Map.Height - fh || end.Y > Map.Height - fh) return [actor.Cell];
             var result = _search.Find(Occupancy.Width, Occupancy.Height, (byte)fw, (byte)fh,
                 new((byte)start.X, (byte)start.Y), new((byte)end.X, (byte)end.Y), Admit);
             var path = new List<Vector2I> { actor.Cell };

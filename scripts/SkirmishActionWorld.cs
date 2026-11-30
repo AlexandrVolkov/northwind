@@ -48,7 +48,8 @@ public sealed partial class Skirmish
         if (file is not ("ARMY__01.DAT" or "ARMY__02.DAT")) return null;
         uint offset = BitConverter.ToUInt32(actor.Parameters, 0x3b);
         if (offset is 0 or 0x7f || (file == "ARMY__02.DAT" && offset == 0x10f1)) return StandardUnitHandlers;
-        return (file == "ARMY__01.DAT" && offset == 0x4f0) || (file == "ARMY__02.DAT" && offset == 0x11b4) ? CavalryUnitHandlers : null;
+        // The table of the script (after FS:E1: six offsets to the stubs; state 3 → the empty stub): the horsemen, the catapult (ARMY__02 F86), the ballista (1462) and the invincible one (154E) have [82C3, 8273, 839F] and no state 3 handler.
+        return (file == "ARMY__01.DAT" && offset == 0x4f0) || (file == "ARMY__02.DAT" && offset is 0x11b4 or 0xf86 or 0x1462 or 0x154e) ? CavalryUnitHandlers : null;
     }
 
     /// <summary>Experimental (off by default): the original brain of the units: the unit step 8227 runs on the LIVE record of the unit, its target (+1C) and requests (+2D, +22/+23) are taken over by the skirmish, and the motion machine 9210 does the turn, the walk and
@@ -178,7 +179,7 @@ public sealed partial class Skirmish
             }
             throw new ActionNotDriven($"script {file}:{offset:X} AH={g.Ah}");
         }
-        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__02.DAT", 0x354)] = 11, [("ARMY__02.DAT", 0x524)] = 13, [("ARMY__02.DAT", 0xf86)] = 20 };
+        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__02.DAT", 0x354)] = 11, [("ARMY__02.DAT", 0x524)] = 13, [("ARMY__02.DAT", 0xf86)] = 20, [("ARMY__02.DAT", 0x1462)] = 21, [("ARMY__02.DAT", 0x154e)] = 23 };
         /// <summary>The services a building script uses for the visitor test (AH = 5): the flags of the template of the visitor; the others are named when asked.</summary>
         private sealed class BuildingScriptWorld(SkirmishActor visitor) : IBuildingScriptWorld
         {
