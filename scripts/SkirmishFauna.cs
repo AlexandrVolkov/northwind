@@ -42,7 +42,7 @@ public sealed partial class Skirmish
             if (!animal.Alive || animal.Stepping || animal.Target != 0 || animal.Goal != null || animal.Route.Count > 0) continue;
             if ((animal.Record[0x2e] & 63) != 0) continue;
             // In the forest an animal sees every unit within 12 cells (the forest visibility rule) and goes for the nearest one on its own.
-            if (InForest(animal))
+            if (InForest(animal) && !BrainLed(animal))   // under the brain the script hunts (OriginalFauna.Hunt); the walks below stay an adapter
             {
                 SkirmishActor? prey = null; int best = 13;
                 foreach (var o in Actors)

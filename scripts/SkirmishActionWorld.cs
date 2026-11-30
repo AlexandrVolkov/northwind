@@ -35,9 +35,15 @@ public sealed partial class Skirmish
     /// <summary>The same for the scripts of the horsemen (ARMY__01 4F0, ARMY__02 11B4): the state 3 has no handler.</summary>
     public static readonly uint[] CavalryUnitHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The handler table of the script of the unit (read from ARMY__01/02.WRK after the call of FS:E1: tools in docs/unit-motion.md), null when the unit has another script (the hero, the animals, the mages): it keeps the adapters.</summary>
+    /// <summary>The pseudo addresses of the state 0 handlers of the beasts (ARMY__05.WRK 13F and 239 hunt, 2F7 only draws the wound), driven by <see cref="OriginalFauna.Hunt"/>.</summary>
+    private const uint HuntHandler = 0xf000013f, WoundOnlyHandler = 0xf00002f7;
+    public static readonly uint[] WolfHandlers = [HuntHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
+    public static readonly uint[] SecondWolfHandlers = [WoundOnlyHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     private uint[]? BrainHandlers(SkirmishActor actor)
     {
-        string file = ArmyFileName(actor.Record[0]); if (file is not ("ARMY__01.DAT" or "ARMY__02.DAT")) return null;
+        string file = ArmyFileName(actor.Record[0]);
+        if (file == FaunaFile) return !FaunaBrain ? null : BitConverter.ToUInt32(actor.Parameters, 0x3b) switch { 0xea or 0x1a8 => WolfHandlers, 0x2a2 => SecondWolfHandlers, _ => null };   // the wolf and the bear hunt, the second wolf only draws the wound; the birds and the generators are not driven
+        if (file is not ("ARMY__01.DAT" or "ARMY__02.DAT")) return null;
         uint offset = BitConverter.ToUInt32(actor.Parameters, 0x3b);
         if (offset is 0 or 0x7f || (file == "ARMY__02.DAT" && offset == 0x10f1)) return StandardUnitHandlers;
         return (file == "ARMY__01.DAT" && offset == 0x4f0) || (file == "ARMY__02.DAT" && offset == 0x11b4) ? CavalryUnitHandlers : null;
@@ -46,6 +52,8 @@ public sealed partial class Skirmish
     /// <summary>Experimental (off by default): the original brain of the units: the unit step 8227 runs on the LIVE record of the unit, its target (+1C) and requests (+2D, +22/+23) are taken over by the skirmish, and the motion machine 9210 does the turn, the walk and
     /// the swing. Replaces the adapters of <c>UpdateUnit</c> (the search every eighth update, the delay of the engagement, <c>AttackStep</c>, <c>PlanAttack</c>) for the units that engage.</summary>
     public bool OriginalBrain { get; set; } = System.Environment.GetEnvironmentVariable("ORIGINAL_BRAIN") != "0";   // the original brain leads the soldiers; ORIGINAL_BRAIN=0 switches it off (the adapters of the skirmish)
+    /// <summary>Experimental (off by default, env FAUNA_BRAIN=1): the wolves and the bear are led by the brain too (OriginalFauna.Hunt as the state 0 handler). With it the checks «forest wolf goes for a unit», «jug», «one discharge» of skirmish-ai fail (docs/continuation.md).</summary>
+    public bool FaunaBrain { get; set; } = System.Environment.GetEnvironmentVariable("FAUNA_BRAIN") == "1";
     public static long OriginalBrainSteps;
 
     private void OriginalBrainUpdate(SkirmishActor actor)
@@ -121,6 +129,8 @@ public sealed partial class Skirmish
                     g.Eax = OriginalWorkerApproach.FootprintGap(record, other.Record, actor.Parameters, other.Template); return;
                 }
                 case 0x7a36: Probe(g); return;
+                case HuntHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, true); return;
+                case WoundOnlyHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, false); return;
                 case 0xd895:   // the enemy search of the unit: AL != 0 takes the radius of a unit that moves; EDI the best target, EAX the count of enemies, EBX of the others, ZF = no target
                 {
                     var found = OriginalTargetRules.FindEnemy(actor.Id, record, actor.Parameters, g.Al != 0, new Skirmish.SearchWorld(battle, record[3]));
@@ -210,6 +220,38 @@ public sealed partial class Skirmish
                     { g.Ecx = PlaneBase + (uint)((layer * area + y * battle.Map.Width + x) * 4); break; }
             }
         }
+        /// <summary>The services of the beast scripts (OriginalFauna.Hunt) over the skirmish: the participant's war mask is the diplomacy's, the search is D895, the tails jump to the standard handlers.</summary>
+        private sealed class FaunaView(SkirmishActionWorld world, ActionRegs g) : IFaunaWorld
+        {
+            public uint RandomA() => world.Battle._terrainCatalog.NextRandomByte();
+            public void Redraw() { }
+            public void Wounded(uint effect, uint mask) { }   // A444: the periodic voice of the animals stays with SkirmishFauna (adapter)
+            public void Vitals() { }                           // 90E9 runs before the brain in UpdateUnit (TickVitals)
+            public void UnitStep() => throw new ActionNotDriven("fauna UnitStep");
+            public void Tail(int kind)
+            {
+                if (kind == 1) OriginalUnitActions.F8273(world, g, world.Rec);
+                else if (kind == 2) OriginalUnitActions.F82C3(world, g, world.Rec);
+                else OriginalUnitActions.F839F(world, g, world.Rec);
+            }
+            public byte Tick => (byte)world.Battle._globalTick;
+            public uint PoolBase => 0;
+            public uint Mask(byte owner) => owner < world.Battle.Diplomacy.Count ? world.Battle.Diplomacy.Hostile[owner] : 0;
+            public void SetMask(byte owner, uint value) { if (owner < world.Battle.Diplomacy.Count) world.Battle.Diplomacy.Hostile[owner] = value; }
+            public (bool Found, uint Target) Scan(byte al, byte owner)
+            {
+                var found = OriginalTargetRules.FindEnemy(world.Actor.Id, world.Rec, world.Actor.Parameters, al != 0, new Skirmish.SearchWorld(world.Battle, owner));
+                return (found.Target != 0, found.Target);
+            }
+            public uint TemplateFlags(uint target) => world.Battle.Find(target) is { } t ? BitConverter.ToUInt32(t.Parameters, 0x40) : 0;
+            public void Sound(uint eax, uint target) { }       // the bear's death sound (A6AE): the event of the tree stays with Skirmish.AnimalDied
+            public (bool None, uint Eax, uint Ebx) Spot(byte al, byte ah) => throw new ActionNotDriven("fauna Spot");
+            public uint Create(byte al, byte ah, byte bl, byte bh, uint ecx, uint edx) => throw new ActionNotDriven("fauna Create");
+            public void Occupy(uint reference) => throw new ActionNotDriven("fauna Occupy");
+            public IReadOnlyList<byte> Children(byte owner) => throw new ActionNotDriven("fauna Children");
+            public (bool Zf, uint Flags) Lookup(byte[] r) => throw new ActionNotDriven("fauna Lookup");
+        }
+        private Skirmish Battle => battle; private SkirmishActor Actor => actor; private byte[] Rec => record;
         private readonly OriginalUnitOrders.Globals _orderGlobals = new();
         /// <summary>The order helpers 8CA1..8D89 of <see cref="OriginalUnitOrders"/> (their own register and world types): the registers go over, the globals G512..G522 of this world are kept in sync.</summary>
         private bool OrderCall(uint address, ActionRegs g)
