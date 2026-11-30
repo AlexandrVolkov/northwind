@@ -62,7 +62,7 @@ public sealed partial class Skirmish
         // The motion machine 9210 acts on the state and the request of the previous update, then the script decides (the request 20h of the walk is seen one update, the walk starts on the next).
         // An attack order of the player (Attack sets Target): the target goes into +1C, where the handlers (8EC7, 8E81) look for it.
         if (actor.Target != 0 && BitConverter.ToUInt32(actor.Record, 0x1c) != actor.Target)
-        BitConverter.TryWriteBytes(actor.Record.AsSpan(0x1c), actor.Target);
+        { BitConverter.TryWriteBytes(actor.Record.AsSpan(0x1c), actor.Target); actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x50); }   // +14 bits 3..5 = the next state 2 (839F: the unit has a target), bit 6 = the flag in BL: the same OriginalFauna.Hunt writes
         var target = Find(actor.Target);
         EnsureMotion(); BindWalk(actor);
         var impact = SwingStep(actor, target); MotionSteps++;
@@ -99,6 +99,7 @@ public sealed partial class Skirmish
         public void Call(uint address, ActionRegs g)
         {
             if (address == 0xffff0000) { g.Al = 0; g.Zf = true; return; }
+            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && actor.Id == 99) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
             if (OrderCall(address, g)) return;
             switch (address)
             {
