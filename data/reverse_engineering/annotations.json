@@ -14775,6 +14775,18 @@
       "evidence": ["docs/c27-gaps.md", "tools/verify_c27_ascii_byte.py", "tests/fixtures/c27-ascii-byte.json"],
       "implementation": ["scripts/OriginalAsciiCase.cs"],
       "limitations": "All 256 byte inputs executed natively and compared with C#; only the output AL is modeled, flags after the final CMP are not part of this API."
+    },
+    {
+      "id": "cx-c27-format-char-branch",
+      "module": "LE:1",
+      "start": 3358,
+      "end": 4455,
+      "name": "General formatter, character branch",
+      "classification": "code",
+      "status": "partial",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_format_char.py", "tests/fixtures/c27-format-char.json"],
+      "implementation": ["scripts/OriginalFormatChar.cs"],
+      "limitations": "Only specifier c is ported: 1260 cases cover output byte, descriptor fields, argument cursor, and return pointer. The s/d/x/f and other branches of D1E remain unported."
     }
   ]
 }

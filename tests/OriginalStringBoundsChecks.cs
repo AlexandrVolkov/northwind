@@ -72,5 +72,26 @@ public partial class TestRunner
         var byteResults = Enumerable.Range(0, 256).Select(value => OriginalAsciiCase.UppercaseByte((byte)value)).ToArray();
         Check(Convert.ToHexStringLower(SHA256.HashData(byteResults)) == byteFixture.GetProperty("output_sha256").GetString(),
             "LE:1 15D0 uppercase helper matches all 256 original byte inputs");
+
+        using var charDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-format-char.json");
+        var charFixture = charDocument.RootElement;
+        using var charDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        Span<byte> pointer = stackalloc byte[4];
+        foreach (var entry in charFixture.GetProperty("cases").EnumerateArray())
+        {
+            int[] values = entry.EnumerateArray().Select(value => value.GetInt32()).ToArray();
+            var descriptor = new byte[32];
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(4), values[1]);
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(8), values[2]);
+            descriptor[0x14] = (byte)values[3]; descriptor[0x15] = (byte)'c'; descriptor[0x16] = (byte)values[4];
+            charDigest.AppendData(OriginalFormatChar.Format(descriptor, (byte)values[0]));
+            charDigest.AppendData(descriptor.AsSpan(0, 28));
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x4104);
+            charDigest.AppendData(pointer);
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x2000);
+            charDigest.AppendData(pointer);
+        }
+        Check(Convert.ToHexStringLower(charDigest.GetHashAndReset()) == charFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 D1E character format branch matches original x86");
     }
 }
