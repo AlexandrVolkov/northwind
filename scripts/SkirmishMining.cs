@@ -121,8 +121,13 @@ public sealed partial class Skirmish
             if (result.StopRequested) { worker.Route.Clear(); if (!worker.Stepping) worker.Record[0x2d] = 0; }
             if (result.MoveRequested)
             {
-                battle.Plan(worker, new Vector2I(worker.Record[0x22], worker.Record[0x23]));
-                if (worker.Route.Count == 0) worker.Record[0x2d] = 0;
+                if (battle.BrainLed(worker))   // 8CA1 under the brain: the request of the walk (+2D high nibble 2, the point +22/+23); the state 4 stays and 7FA7 searches the route itself
+                { if ((worker.Record[0x2d] & 15) == 2) worker.Route.Clear(); worker.Record[0x2d] = (byte)((worker.Record[0x2d] & 0x0f) | 0x20); }
+                else
+                {
+                    battle.Plan(worker, new Vector2I(worker.Record[0x22], worker.Record[0x23]));
+                    if (worker.Route.Count == 0) worker.Record[0x2d] = 0;
+                }
             }
             return result.Status switch
             {

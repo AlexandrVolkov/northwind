@@ -101,7 +101,7 @@ public sealed class SkirmishActor
     public Vector2I? GatherTree { get; set; }
     /// <summary>The tree the felling order of the brain was written for (WORKER_BRAIN).</summary>
     public Vector2I? BrainTree { get; set; }
-    public byte BrainMill { get; set; }
+    public uint BrainMill { get; set; }
     public uint PreferredMill { get; set; }
     public bool HarvestPrepared { get; set; }
     /// <summary>Bridge flag for WRK action 4 (86B6, mine work).</summary>
@@ -141,7 +141,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The unit is led by the original brain (<see cref="OriginalBrain"/>): orders become requests of the record, the route is found by 7FA7.</summary>
     private static readonly bool BrainTrace = System.Environment.GetEnvironmentVariable("BRAIN_TRACE") == "1";
     public bool IsBrainLed(SkirmishActor actor) => BrainLed(actor);
-    private bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
+    internal bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) || OreLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
     /// <summary>A hermit or a phantom at war is led by the brain too (<see cref="MageBrain"/>): the idle search, the walk and the strike of the standard unit step; the vanishing (state 3) and the continuation stay with MageStandardStep.</summary>
     private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor) && MageFights(actor) && BrainHandlers(actor) != null;
     private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);   // the hermits and phantoms fight by their own scripts (TickMages)
@@ -591,10 +591,27 @@ public sealed partial class Skirmish : IDisposable
             }
             actor.Record[0x20] = actor.VisibleTo;
             long t0 = P0(); bool vitals = TickVitals(actor); P1("u.vitals", t0); if (vitals) return;
+            if (OreLed(actor))   // the miner: the carrier 9ED / the worker 7F5 with the state 4 = 86B6 (OriginalOreRules.CarrierStep)
+            {
+                actor.BrainTree = null;
+                if (actor.Source.TemplateIndex == OriginalOreRules.OreWorker && actor.Record[0x31] == 0)   // ARMY__02.WRK A9B: the carrier without cargo becomes the empty worker (+14/+15 are kept)
+                { OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
+                if (actor.BrainMill != BitConverter.ToUInt32(actor.Record, 0x1c))
+                { actor.BrainMill = BitConverter.ToUInt32(actor.Record, 0x1c); actor.Record[0x14] = (byte)((actor.Record[0x14] & 0xc0) | 4); }   // the state 4 at once: the idle action 82C3 would drop the mine from +1C
+                OriginalBrainUpdate(actor);
+                uint mineTarget = BitConverter.ToUInt32(actor.Record, 0x1c);
+                if ((actor.Record[0x15] & 15) == 1 && mineTarget == 0) { actor.MineJob = false; actor.JobText = "Шахта недоступна · укажите другую"; }
+                else actor.JobText = (actor.Record[0x15] & 15, actor.Record[0x31]) switch
+                {
+                    (3, _) => "Ждёт и повторит попытку", (2, not 0) => $"Несёт {OreName(actor.Record[0x31])} в замок", (_, not 0) => "Ищет замок для сдачи руды",
+                    _ => (actor.Record[0x30] & 15) == 3 ? "Ждёт мешок у входа шахты" : "Идёт в шахту",
+                };
+                return;
+            }
             if (CarrierLed(actor))   // the carrier of timber walks to the sawmill by the table 8FE (state 4 = 8659)
             {
                 actor.BrainTree = null;   // back at the worker the felling order is written again
-                if (actor.BrainMill != actor.Record[0x1c]) { actor.BrainMill = actor.Record[0x1c]; actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x60); }
+                if (actor.BrainMill != BitConverter.ToUInt32(actor.Record, 0x1c)) { actor.BrainMill = BitConverter.ToUInt32(actor.Record, 0x1c); actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x60); }
                 OriginalBrainUpdate(actor); actor.JobText = "Доставляет древесину"; return;
             }
             if (actor.Worker && !WorkerLed(actor)) { actor.BrainTree = null; t0 = P0(); TickWorker(actor, dt); P1("u.worker", t0); return; }
@@ -679,7 +696,7 @@ public sealed partial class Skirmish : IDisposable
         return Plan(actor, goal) && actor.Route.Count > 0 ? (byte)1 : (byte)2;
     }
     /// <summary>Workers, mages, animals and ARMY__03 units walk with the CanEnter adapter, not the ported 7FA7 (the soldiers do).</summary>
-    private bool WalksByAdapter(SkirmishActor actor) => (actor.Worker && !WorkerLed(actor) && !CarrierLed(actor)) || (IsMageUnit(actor) && !BrainLed(actor)) || (IsAnimal(actor) && !BrainLed(actor)) || actor.Source.TemplateFile == "ARMY__03.DAT";
+    private bool WalksByAdapter(SkirmishActor actor) => (actor.Worker && !WorkerLed(actor) && !CarrierLed(actor) && !OreLed(actor)) || (IsMageUnit(actor) && !BrainLed(actor)) || (IsAnimal(actor) && !BrainLed(actor)) || actor.Source.TemplateFile == "ARMY__03.DAT";
     private void BindWalk(SkirmishActor actor)
     {
         if (_walkWorld == null)
