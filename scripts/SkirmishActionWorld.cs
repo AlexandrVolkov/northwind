@@ -54,8 +54,8 @@ public sealed partial class Skirmish
     /// <summary>Experimental (off by default): the original brain of the units: the unit step 8227 runs on the LIVE record of the unit, its target (+1C) and requests (+2D, +22/+23) are taken over by the skirmish, and the motion machine 9210 does the turn, the walk and
     /// the swing. Replaces the adapters of <c>UpdateUnit</c> (the search every eighth update, the delay of the engagement, <c>AttackStep</c>, <c>PlanAttack</c>) for the units that engage.</summary>
     public bool OriginalBrain { get; set; } = System.Environment.GetEnvironmentVariable("ORIGINAL_BRAIN") != "0";   // the original brain leads the soldiers; ORIGINAL_BRAIN=0 switches it off (the adapters of the skirmish)
-    /// <summary>Experimental (off by default, env FAUNA_BRAIN=1): the wolves and the bear are led by the brain too (OriginalFauna.Hunt as the state 0 handler). With it the checks «forest wolf goes for a unit», «jug», «one discharge» of skirmish-ai fail (docs/continuation.md).</summary>
-    public bool FaunaBrain { get; set; } = System.Environment.GetEnvironmentVariable("FAUNA_BRAIN") == "1";
+    /// <summary>The wolves and the bear are led by the brain too (OriginalFauna.Hunt as the state 0 handler); on by default, FAUNA_BRAIN=0 returns the adapter hunting and wandering of SkirmishFauna.</summary>
+    public bool FaunaBrain { get; set; } = System.Environment.GetEnvironmentVariable("FAUNA_BRAIN") != "0";
     /// <summary>The hermits and the phantoms at war are led by the brain (on by default; MAGE_BRAIN=0 returns the adapter MageSeek/PlanAttack) (docs/continuation.md).</summary>
     public bool MageBrain { get; set; } = System.Environment.GetEnvironmentVariable("MAGE_BRAIN") != "0";
     public static long OriginalBrainSteps;
