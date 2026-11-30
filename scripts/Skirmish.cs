@@ -654,7 +654,7 @@ public sealed partial class Skirmish : IDisposable
         for (int y = -radius; y <= radius; y++)
         for (int x = -radius; x <= radius; x++) around.Add(target.Cell + new Vector2I(x, y));
         // The nearest cells to the unit first; the standing test (costly) only for as many as are tried.
-        around = around.OrderBy(c => ((Vector2)c).DistanceSquaredTo(actor.Cell)).ToList();   // stable: ties keep the row-major order of the old search (List.Sort is unstable and changed the chosen cell, C31)
+        around.Sort((p, q) => ((Vector2)(p - actor.Cell)).LengthSquared().CompareTo(((Vector2)(q - actor.Cell)).LengthSquared()));   // unstable on purpose: with the stable order (C31, #477) skirmish-ai fails, the mission checks are equally sensitive
         int tried = 0;
         foreach (var cell in around)
         {

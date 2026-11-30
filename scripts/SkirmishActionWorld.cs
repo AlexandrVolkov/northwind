@@ -118,6 +118,11 @@ public sealed partial class Skirmish
                     g.Eax = OriginalWorkerApproach.FootprintGap(record, other.Record, actor.Parameters, other.Template); return;
                 }
                 case 0x7a36: Probe(g); return;
+                case 0xd895:   // the enemy search of the unit: AL != 0 takes the radius of a unit that moves; EDI the best target, EAX the count of enemies, EBX of the others, ZF = no target
+                {
+                    var found = OriginalTargetRules.FindEnemy(actor.Id, record, actor.Parameters, g.Al != 0, new Skirmish.SearchWorld(battle, record[3]));
+                    g.Eax = found.Enemies; g.Ebx = found.Others; g.Edi = found.Target; g.Zf = found.Target == 0; return;
+                }
                 case 0x43b0:   // the footprint of the unit at its place: EAX = its reference, 0 = removed
                 {
                     uint x = BitConverter.ToUInt32(record, 4), y = BitConverter.ToUInt32(record, 8);
