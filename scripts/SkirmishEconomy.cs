@@ -85,6 +85,14 @@ public sealed partial class Skirmish
         worker.GatherTree = null; worker.Route.Clear(); worker.JobText = "Поблизости нет леса";
         Log("Поблизости нет подходящего леса. Укажите рабочему другой участок."); return false;
     }
+    /// <summary>A soldier of a template of an army put on the map (for the checks of the siege engines and other units that the production does not build here).</summary>
+    public SkirmishActor SpawnForTest(int template, Vector2I cell, int team, string file = "ARMY__02.DAT")
+    {
+        var a = NewEconomyActor(template, cell, false, true, team, file);
+        a.Route.Attach(_routes, a.Record); Actors.Add(a);
+        Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)), a.Id);
+        return a;
+    }
     private SkirmishActor NewEconomyActor(int templateIndex, Vector2I cell, bool worker, bool soldier = false, int team = 0, string file = "ARMY__02.DAT")
     {
         var template = _templates.Armies[file].Templates[templateIndex];
