@@ -39,7 +39,7 @@ public sealed partial class Skirmish
     {
         string file = ArmyFileName(actor.Record[0]); if (file is not ("ARMY__01.DAT" or "ARMY__02.DAT")) return null;
         uint offset = BitConverter.ToUInt32(actor.Parameters, 0x3b);
-        if (offset is 0 or 0x7f) return StandardUnitHandlers;
+        if (offset is 0 or 0x7f || (file == "ARMY__02.DAT" && offset == 0x10f1)) return StandardUnitHandlers;
         return (file == "ARMY__01.DAT" && offset == 0x4f0) || (file == "ARMY__02.DAT" && offset == 0x11b4) ? CavalryUnitHandlers : null;
     }
 
@@ -159,7 +159,7 @@ public sealed partial class Skirmish
             }
             throw new ActionNotDriven($"script {file}:{offset:X} AH={g.Ah}");
         }
-        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__02.DAT", 0x354)] = 11, [("ARMY__02.DAT", 0xf86)] = 20 };
+        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__02.DAT", 0x354)] = 11, [("ARMY__02.DAT", 0x524)] = 13, [("ARMY__02.DAT", 0xf86)] = 20 };
         /// <summary>The services a building script uses for the visitor test (AH = 5): the flags of the template of the visitor; the others are named when asked.</summary>
         private sealed class BuildingScriptWorld(SkirmishActor visitor) : IBuildingScriptWorld
         {
