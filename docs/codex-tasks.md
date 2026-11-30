@@ -134,3 +134,4 @@ LE:1 1AA12..1AC2B рисует окно поселения на карте по�
 - Список названий эпизодов и сценариев (`SCENA_xx.SCN`, `GAME.EPI`, `DEMO*.EPI`, `DEMO1.DEM`).
 
 C31 (дополнение, 30.11): снятие ограничений поиска (SearchBudgetPerStep=200, AttackCandidates=400) не чинит `skirmish` — «Замок:0 hp127», победы нет; причина не в бюджетах кандидатов. Искать в остальных правках f0665d3 (SkirmishImprovedAi/SkirmishAi).
+C31 (30.11, 2): UnreachableDelay=0.25 вместе со снятыми лимитами — тоже без победы; значит, дело не в PlanAttack. Остались: порядок тиков в f0665d3 (TickDeaths/TickBuildings/… внутри Prof), _searchCache (общий буфер между поисками), Sparks. _searchCache тоже проверен (свежий массив на поиск) — не причина. Остаётся порядок тиков f0665d3 и ShadowAll/Sparks; дальше — бисект по файлам f0665d3.
