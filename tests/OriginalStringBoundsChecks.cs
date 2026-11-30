@@ -137,5 +137,26 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(signedDigest.GetHashAndReset()) == signedFixture.GetProperty("output_sha256").GetString(),
             "LE:1 15B5 signed decimal wrapper matches original x86 including int32 minimum");
+
+        using var legacyDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-legacy-radix.json");
+        var legacyFixture = legacyDocument.RootElement;
+        using var legacyUnsignedDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using var legacySignedDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in legacyFixture.GetProperty("cases").EnumerateArray())
+        {
+            var values = entry.EnumerateArray().ToArray();
+            uint value = values[0].GetUInt32();
+            int radix = values[1].GetInt32();
+            legacyUnsignedDigest.AppendData(OriginalRadixFormat.Format(value, radix));
+            legacySignedDigest.AppendData(OriginalRadixFormat.FormatSigned(value, radix));
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x2000);
+            legacyUnsignedDigest.AppendData(pointer);
+            legacySignedDigest.AppendData(pointer);
+        }
+        var legacyHashes = legacyFixture.GetProperty("output_sha256");
+        Check(Convert.ToHexStringLower(legacyUnsignedDigest.GetHashAndReset()) == legacyHashes.GetProperty("unsigned").GetString(),
+            "LE:1 14D0 older unsigned radix formatter matches the shared C# implementation");
+        Check(Convert.ToHexStringLower(legacySignedDigest.GetHashAndReset()) == legacyHashes.GetProperty("signed").GetString(),
+            "LE:1 151A older signed radix formatter matches the shared C# implementation");
     }
 }

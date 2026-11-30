@@ -714,3 +714,9 @@
 Не подтверждено / допущения: неверные основания и сохранение регистров вне API.
 Проверки: native 1750 PASS, .NET build PASS, Godot c27-strings PASS (660), simulation PASS (5557), Python 112 PASS, annotation sync PASS.
 
+## C27: ранняя пара числовых процедур — 30.11.2026
+Сделано: проверены LE:1 14D0 и 151A на 1750 входах каждая; обе используют уже перенесённые `OriginalRadixFormat.Format` и `FormatSigned`. Добавлены oracle, фикстура и две пометки покрытия.
+Доказательства: байты и возвращённый указатель совпали с C# хешами; варианты верхнего регистра и неверного знака различимы.
+Не подтверждено / допущения: неверные основания вне C# API.
+Проверки: native 1750 × 2 PASS, .NET build PASS, Godot c27-strings PASS (662), simulation PASS (5559), Python 112 PASS, annotation sync PASS.
+

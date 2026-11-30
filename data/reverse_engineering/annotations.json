@@ -14811,6 +14811,30 @@
       "evidence": ["docs/c27-gaps.md", "tools/verify_c27_signed_radix.py", "tests/fixtures/c27-signed-radix.json"],
       "implementation": ["scripts/OriginalRadixFormat.cs"],
       "limitations": "1750 native cases cover all bases 2..36, including int32 minimum; invalid bases and register preservation are outside the C# API."
+    },
+    {
+      "id": "cx-c27-legacy-unsigned-radix",
+      "module": "LE:1",
+      "start": 5328,
+      "end": 5402,
+      "name": "Older unsigned integer radix formatter",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_legacy_radix.py", "tests/fixtures/c27-legacy-radix.json"],
+      "implementation": ["scripts/OriginalRadixFormat.cs"],
+      "limitations": "1750 native cases across bases 2..36 agree with the shared unsigned C# formatter; invalid bases and register preservation are outside the API."
+    },
+    {
+      "id": "cx-c27-legacy-signed-radix",
+      "module": "LE:1",
+      "start": 5402,
+      "end": 5428,
+      "name": "Older signed decimal radix wrapper",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_legacy_radix.py", "tests/fixtures/c27-legacy-radix.json"],
+      "implementation": ["scripts/OriginalRadixFormat.cs"],
+      "limitations": "1750 native cases across bases 2..36 agree with the shared signed C# formatter; invalid bases and register preservation are outside the API."
     }
   ]
 }
