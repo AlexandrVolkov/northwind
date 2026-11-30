@@ -21,4 +21,18 @@ public static class OriginalRadixFormat
             result[i] = reversed[count - 1 - i];
         return result;
     }
+
+    /// <summary>LE:1 15B5: apply a minus sign only for decimal negative int32.</summary>
+    public static byte[] FormatSigned(uint value, int radix)
+    {
+        if (radix == 10 && (value & 0x80000000u) != 0)
+        {
+            byte[] magnitude = Format(unchecked(0u - value), radix);
+            var result = new byte[magnitude.Length + 1];
+            result[0] = (byte)'-';
+            magnitude.CopyTo(result, 1);
+            return result;
+        }
+        return Format(value, radix);
+    }
 }

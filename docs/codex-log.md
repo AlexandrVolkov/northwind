@@ -708,3 +708,9 @@
 Не подтверждено / допущения: неверные основания и регистры вызова не моделируются в API.
 Проверки: native 1785 PASS, .NET build PASS, Godot c27-strings PASS (659), simulation PASS (5556), Python 112 PASS, annotation sync PASS.
 
+## C27: знаковая обёртка десятичного форматтера — 30.11.2026
+Сделано: `OriginalRadixFormat.FormatSigned` переносит LE:1 15B5..15CF и помечен в базе ассемблера.
+Доказательства: 1750 исходных исполнений на всех основаниях 2..36, включая `80000000h`; хеш C# совпал, две диверсии поведения знака различимы.
+Не подтверждено / допущения: неверные основания и сохранение регистров вне API.
+Проверки: native 1750 PASS, .NET build PASS, Godot c27-strings PASS (660), simulation PASS (5557), Python 112 PASS, annotation sync PASS.
+

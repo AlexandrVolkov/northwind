@@ -124,5 +124,18 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(radixDigest.GetHashAndReset()) == radixFixture.GetProperty("output_sha256").GetString(),
             "LE:1 156C unsigned radix formatter matches original x86 for every base 2..36");
+
+        using var signedDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-signed-radix.json");
+        var signedFixture = signedDocument.RootElement;
+        using var signedDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in signedFixture.GetProperty("cases").EnumerateArray())
+        {
+            var values = entry.EnumerateArray().ToArray();
+            signedDigest.AppendData(OriginalRadixFormat.FormatSigned(values[0].GetUInt32(), values[1].GetInt32()));
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x2000);
+            signedDigest.AppendData(pointer);
+        }
+        Check(Convert.ToHexStringLower(signedDigest.GetHashAndReset()) == signedFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 15B5 signed decimal wrapper matches original x86 including int32 minimum");
     }
 }

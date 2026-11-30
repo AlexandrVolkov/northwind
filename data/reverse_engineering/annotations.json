@@ -14799,6 +14799,18 @@
       "evidence": ["docs/c27-gaps.md", "tools/verify_c27_radix.py", "tests/fixtures/c27-radix.json"],
       "implementation": ["scripts/OriginalRadixFormat.cs"],
       "limitations": "1785 native cases cover all bases 2..36 and selected uint32 values. Invalid bases and register preservation are outside the C# API."
+    },
+    {
+      "id": "cx-c27-signed-radix",
+      "module": "LE:1",
+      "start": 5557,
+      "end": 5584,
+      "name": "Signed decimal radix wrapper",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_signed_radix.py", "tests/fixtures/c27-signed-radix.json"],
+      "implementation": ["scripts/OriginalRadixFormat.cs"],
+      "limitations": "1750 native cases cover all bases 2..36, including int32 minimum; invalid bases and register preservation are outside the C# API."
     }
   ]
 }
