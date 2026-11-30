@@ -728,6 +728,9 @@ public sealed partial class Skirmish : IDisposable
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = () => actor.Route.Count; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
         world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator; world.RouteWanted = () => OriginalBrain && actor.Goal != null && actor.Goal != actor.Cell; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
+        // The route step of the original (7FA7 with its waits and rebuilds) leads only the units whose scripts call it as the standard units do; the walk of the others (the mages with their own scripts) keeps the adapter: a refused step ends the walk and the planner searches anew.
+        if (actor.Worker || IsMageUnit(actor) || IsAnimal(actor) || actor.Source.TemplateFile == "ARMY__03.DAT") { world.Admission = null; world.OriginalStep = null; world.Rebuild = null; world.Contact = null; world.CanEnter = cell => CanStand(actor, cell); }
+        else world.CanEnter = null;
     }
     private void MoveTick(SkirmishActor actor)
     {
