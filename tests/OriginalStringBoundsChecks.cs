@@ -93,5 +93,25 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(charDigest.GetHashAndReset()) == charFixture.GetProperty("output_sha256").GetString(),
             "LE:1 D1E character format branch matches original x86");
+
+        using var literalDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-format-literal.json");
+        var literalFixture = literalDocument.RootElement;
+        using var literalDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in literalFixture.GetProperty("cases").EnumerateArray())
+        {
+            int[] values = entry.EnumerateArray().Select(value => value.GetInt32()).ToArray();
+            var descriptor = new byte[32];
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(4), values[1]);
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(8), values[2]);
+            descriptor[0x14] = (byte)values[3]; descriptor[0x15] = (byte)values[0]; descriptor[0x16] = (byte)values[4];
+            literalDigest.AppendData(OriginalFormatChar.FormatLiteral(descriptor));
+            literalDigest.AppendData(descriptor.AsSpan(0, 28));
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x4100);
+            literalDigest.AppendData(pointer);
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x2000);
+            literalDigest.AppendData(pointer);
+        }
+        Check(Convert.ToHexStringLower(literalDigest.GetHashAndReset()) == literalFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 D1E literal fallback matches original x86");
     }
 }
