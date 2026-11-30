@@ -52,5 +52,19 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(fixedDigest.GetHashAndReset()) == fixedFixture.GetProperty("output_sha256").GetString(),
             "LE:1 C3C signed 16.16 decimal formatting matches original x86");
+
+        using var caseDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-ascii-case.json");
+        var caseFixture = caseDocument.RootElement;
+        using var caseDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in caseFixture.GetProperty("cases").EnumerateArray())
+        {
+            byte[] raw = Convert.FromHexString(entry.GetString()!);
+            var text = new byte[raw.Length + 1];
+            raw.CopyTo(text, 0);
+            OriginalAsciiCase.Uppercase(text);
+            caseDigest.AppendData(text);
+        }
+        Check(Convert.ToHexStringLower(caseDigest.GetHashAndReset()) == caseFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 1167 uppercase scan preserves non-ASCII bytes");
     }
 }

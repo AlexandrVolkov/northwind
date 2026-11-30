@@ -14751,6 +14751,18 @@
       "evidence": ["docs/c27-gaps.md", "tools/verify_c27_fixed_format.py", "tests/fixtures/c27-fixed-format.json"],
       "implementation": ["scripts/OriginalFixedFormat.cs"],
       "limitations": "651 native cases with precision -1/0/1/2/3/4/6, including sign and rounding boundaries; API accepts precision 0..9 and returns text plus updated precision, not the original buffer pointer."
+    },
+    {
+      "id": "cx-c27-ascii-uppercase",
+      "module": "LE:1",
+      "start": 4455,
+      "end": 4479,
+      "name": "Uppercase ASCII bytes of a zero-terminated string",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_ascii_case.py", "tests/fixtures/c27-ascii-case.json"],
+      "implementation": ["scripts/OriginalAsciiCase.cs"],
+      "limitations": "256 native strings with real 15D0 helper; only the modified bytes are modeled. The C# API requires a bounded span with a terminator; the original accepts an arbitrary memory pointer."
     }
   ]
 }
