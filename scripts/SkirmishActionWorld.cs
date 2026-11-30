@@ -190,14 +190,14 @@ public sealed partial class Skirmish
         }
         private const uint PlaneBase = 0x60000000;
         private static readonly (int X, int Y)[] Deltas = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)];
-        /// <summary>7A36: is the cell next to the unit in direction AL (its own footprint is removed) free: ZF; when not, AL = FFh and ECX points to the plane cell of the first blocker.</summary>
+        /// <summary>7A36: is the cell next to the unit in direction AL (its own footprint is removed) free: ZF; when not, AL stays (7C58 pops EAX) and ECX points to the plane cell of the first blocker.</summary>
         private void Probe(ActionRegs g)
         {
             int direction = g.Al & 7; var (dx, dy) = Deltas[direction]; var cell = actor.Cell + new Vector2I(dx, dy);
             Ds[0x273f] = actor.Parameters[3]; Ds[0x2740] = actor.Parameters[4];
             byte code = battle.StepAdmission(actor, cell, false);
             if (code == 0) { g.Zf = true; return; }
-            g.Zf = false; g.Al = 0xff; g.Ecx = 0;
+            g.Zf = false; g.Ecx = 0;   // 7C58: OR AL,FFh sets the flags, then POP EAX restores AL: the direction stays (A38A steps it)
             if (cell.X >= 0 && cell.Y >= 0 && cell.X < battle.Map.Width && cell.Y < battle.Map.Height)
             {
                 int area = battle.Occupancy.Width * battle.Occupancy.Height, layer = record[0x0d] & 3;
