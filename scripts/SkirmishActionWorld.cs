@@ -47,8 +47,8 @@ public sealed partial class Skirmish
     private const uint CarrierZero = 0xf0000986;
     /// <summary>The table of the carrier 8FE (after FS:E1): [986 own, E9 = 8273, F1 = 839F, empty, FS:FD = 8659 the approach to the receiver, empty].</summary>
     public static readonly uint[] CarrierHandlers = [CarrierZero, 0x8273, 0x839f, 0xffff0000, 0x8659, 0xffff0000, 0xffff0000, 0xffff0000];
-    /// <summary>The carriers of timber under the brain (CARRIER_BRAIN=1, experimental, off: the handoff to the sawmill is not driven yet, docs/continuation.md).</summary>
-    public bool CarrierBrain { get; set; } = System.Environment.GetEnvironmentVariable("CARRIER_BRAIN") == "1";
+    /// <summary>The carriers of timber under the brain (on by default; CARRIER_BRAIN=0 returns TickDelivery, docs/continuation.md).</summary>
+    public bool CarrierBrain { get; set; } = System.Environment.GetEnvironmentVariable("CARRIER_BRAIN") != "0";
     public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") != "0";
     private bool CarrierLed(SkirmishActor actor) => CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.Record[0x31] == 3 && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT"
         && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x8fe && Find(BitConverter.ToUInt32(actor.Record, 0x1c)) is { } mill && mill.Team == actor.Team && mill.ConstructionRemaining <= 0;
@@ -148,8 +148,9 @@ public sealed partial class Skirmish
                     }
                     uint x = unchecked((uint)dx + BitConverter.ToUInt32(other.Record, 4)), y = unchecked((uint)dy + BitConverter.ToUInt32(other.Record, 8));
                     g.Ecx = x; g.Edx = y;
-                    if (x < (uint)battle.Map.Width * 32 && y < (uint)battle.Map.Height * 32) g.Ebx &= 0xffffff00; else g.Al = 0xff;
-                    return;
+                    bool inside = x < (uint)battle.Map.Width * 32 && y < (uint)battle.Map.Height * 32;
+                    if (inside) g.Ebx &= 0xffffff00; else g.Al = 0xff;
+                    g.Zf = inside; return;   // ZF = BL is 0: the entry point lies inside the map (8F70 stops otherwise)
                 }
                 case 0x9b86:   // the gap between the footprints of the unit (ESI) and the object EDI
                 {
@@ -270,7 +271,7 @@ public sealed partial class Skirmish
         {
             record[0x0e] = 0x0a; record[0x20] = 0xff; record[0x0f] = 0x3f; record[0x2e] = (byte)battle._terrainCatalog.NextRandomByte();
             record[0x14] = 0x58; record[0x15] = 0; record[0x31] = 0;
-            battle.ApplyWorkerTemplate(actor); Skirmish.ClearDelivery(actor);
+            battle.ApplyWorkerTemplate(actor); Skirmish.ClearDelivery(actor); actor.Target = 0;
         }
         /// <summary>8B5E (<see cref="OriginalCombatRules.Reach"/>): BL = 0 in reach, 1 too far, 2 too close, 3 cannot attack this target; ZF when in reach; the target is +1C of the unit.</summary>
         private void Reach(ActionRegs g)
