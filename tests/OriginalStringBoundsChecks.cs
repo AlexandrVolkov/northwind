@@ -113,5 +113,16 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(literalDigest.GetHashAndReset()) == literalFixture.GetProperty("output_sha256").GetString(),
             "LE:1 D1E literal fallback matches original x86");
+
+        using var radixDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-radix.json");
+        var radixFixture = radixDocument.RootElement;
+        using var radixDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in radixFixture.GetProperty("cases").EnumerateArray())
+        {
+            var values = entry.EnumerateArray().ToArray();
+            radixDigest.AppendData(OriginalRadixFormat.Format(values[0].GetUInt32(), values[1].GetInt32()));
+        }
+        Check(Convert.ToHexStringLower(radixDigest.GetHashAndReset()) == radixFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 156C unsigned radix formatter matches original x86 for every base 2..36");
     }
 }

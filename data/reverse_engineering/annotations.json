@@ -14787,6 +14787,18 @@
       "evidence": ["docs/c27-gaps.md", "tools/verify_c27_format_char.py", "tests/fixtures/c27-format-char.json", "tools/verify_c27_format_literal.py", "tests/fixtures/c27-format-literal.json"],
       "implementation": ["scripts/OriginalFormatChar.cs"],
       "limitations": "Specifier c and literal fallback are ported: 1260 and 1575 cases cover output byte, descriptor fields, argument cursor, and return pointer. The s/d/x/f and other recognized branches of D1E remain unported."
+    },
+    {
+      "id": "cx-c27-unsigned-radix",
+      "module": "LE:1",
+      "start": 5484,
+      "end": 5557,
+      "name": "Unsigned integer radix formatter",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_radix.py", "tests/fixtures/c27-radix.json"],
+      "implementation": ["scripts/OriginalRadixFormat.cs"],
+      "limitations": "1785 native cases cover all bases 2..36 and selected uint32 values. Invalid bases and register preservation are outside the C# API."
     }
   ]
 }
