@@ -63,4 +63,25 @@ public partial class TestRunner
         for (int t = 0; t < 30 * 18 && foe.Alive && foe.Health >= before; t++) battle.Advance(1 / 18.2);
         Check(warrior.Alive && (!foe.Alive || foe.Health < before), $"The bewitched warrior hurts the soldier (brain-led {battle.IsBrainLed(warrior)}, health {before} → {foe.Health}, warrior {warrior.Cell}, foe {foe.Cell})");
     }
+
+    /// <summary>The chained warrior (ARMY__01.WRK F64) only turns its frame: it never walks, whatever the order, and its frame stays in 907h..911h.</summary>
+    private void ChainedWarriorChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        battle.AiEnabled = false;
+        Vector2I? at = null;
+        for (int r = 6; r <= 12 && at == null; r++)
+            for (int dx = -r; dx <= r && at == null; dx++) { var c = battle.PlayerCastle.Cell + new Vector2I(dx, r); if (battle.Inside(c + new Vector2I(4, 0)) && battle.CanStand(battle.Hero, c) && battle.CanStand(battle.Hero, c + new Vector2I(4, 0))) at = c; }
+        Check(at != null, "A place for the chained warrior");
+        // The first map holds no chained warrior and the template 20 has no seed for a spawn: a swordsman gets the script offset F64 in its template copy.
+        var warrior = battle.SpawnForTest(0, at!.Value, 0, "ARMY__01.DAT");
+        warrior.Parameters = (byte[])warrior.Parameters.Clone(); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(warrior.Parameters.AsSpan(0x3b), 0xf64);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(warrior.Record.AsSpan(1), 0x907);
+        battle.Move([warrior.Id], at.Value + new Vector2I(4, 0));
+        var frames = new HashSet<ushort>(); var start = warrior.Cell;
+        for (int t = 0; t < 200; t++) { battle.Advance(1 / 18.2); frames.Add(warrior.Frame); }
+        Check(warrior.Cell == start && !warrior.Stepping && frames.Count >= 5 && frames.All(f => f is >= 0x907 and < 0x912), $"The chained warrior does not walk and turns its frame in 907h..911h ({frames.Count} frames, {warrior.Cell})");
+    }
 }

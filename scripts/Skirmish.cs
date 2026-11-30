@@ -591,6 +591,18 @@ public sealed partial class Skirmish : IDisposable
             }
             actor.Record[0x20] = actor.VisibleTo;
             long t0 = P0(); bool vitals = TickVitals(actor); P1("u.vitals", t0); if (vitals) return;
+            if (actor.Source.TemplateFile == "ARMY__01.DAT" && BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) == 0xf64)
+            {
+                // ARMY__01.WRK F64 (the chained warrior): the script only turns the frame +1 (every fourth update, 907h..911h) and never calls the unit step: it does not walk, search or strike.
+                if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;
+                if ((_globalTick & 3) == 0)
+                {
+                    ushort frame = (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(actor.Record.AsSpan(1)) + 1);
+                    if (frame >= 0x912) frame = 0x907;
+                    BinaryPrimitives.WriteUInt16LittleEndian(actor.Record.AsSpan(1), frame);
+                }
+                return;
+            }
             if (OreLed(actor))   // the miner: the carrier 9ED / the worker 7F5 with the state 4 = 86B6 (OriginalOreRules.CarrierStep)
             {
                 actor.BrainTree = null;
