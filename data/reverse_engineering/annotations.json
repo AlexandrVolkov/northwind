@@ -14763,6 +14763,18 @@
       "evidence": ["docs/c27-gaps.md", "tools/verify_c27_ascii_case.py", "tests/fixtures/c27-ascii-case.json"],
       "implementation": ["scripts/OriginalAsciiCase.cs"],
       "limitations": "256 native strings with real 15D0 helper; only the modified bytes are modeled. The C# API requires a bounded span with a terminator; the original accepts an arbitrary memory pointer."
+    },
+    {
+      "id": "cx-c27-ascii-uppercase-byte",
+      "module": "LE:1",
+      "start": 5584,
+      "end": 5598,
+      "name": "Uppercase one ASCII byte",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_ascii_byte.py", "tests/fixtures/c27-ascii-byte.json"],
+      "implementation": ["scripts/OriginalAsciiCase.cs"],
+      "limitations": "All 256 byte inputs executed natively and compared with C#; only the output AL is modeled, flags after the final CMP are not part of this API."
     }
   ]
 }

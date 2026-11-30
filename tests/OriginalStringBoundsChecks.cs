@@ -66,5 +66,11 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(caseDigest.GetHashAndReset()) == caseFixture.GetProperty("output_sha256").GetString(),
             "LE:1 1167 uppercase scan preserves non-ASCII bytes");
+
+        using var byteDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-ascii-byte.json");
+        var byteFixture = byteDocument.RootElement;
+        var byteResults = Enumerable.Range(0, 256).Select(value => OriginalAsciiCase.UppercaseByte((byte)value)).ToArray();
+        Check(Convert.ToHexStringLower(SHA256.HashData(byteResults)) == byteFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 15D0 uppercase helper matches all 256 original byte inputs");
     }
 }
