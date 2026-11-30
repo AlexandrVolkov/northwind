@@ -383,6 +383,17 @@ public sealed partial class Skirmish : IDisposable
         entry.Grid.SetPointSolid(actor.Cell, false);
         if (CanStand(actor, goal)) entry.Grid.SetPointSolid(goal, false);
         var guide = entry.Grid.GetIdPath(actor.Cell, goal);
+        // The goal of an attack is the cell of the target (a building, a unit): the cells around it are closed (the footprint, the walls), so the guidance leads to the nearest cell
+        // from which the grid has a way (the original's search also ends at the nearest point).
+        for (int radius = 1; guide.Count == 0 && radius <= 8; radius++)
+            for (int dy = -radius; dy <= radius && guide.Count == 0; dy++)
+                for (int dx = -radius; dx <= radius && guide.Count == 0; dx++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius) continue;
+                    var near = goal + new Vector2I(dx, dy);
+                    if (!Inside(near) || entry.Grid.IsPointSolid(near)) continue;
+                    guide = entry.Grid.GetIdPath(actor.Cell, near);
+                }
         for (int i = Math.Min(16, guide.Count - 1); i > 0; i--)
         {
             var native = NativePath(guide[i]);
