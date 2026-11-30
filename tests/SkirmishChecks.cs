@@ -181,7 +181,7 @@ public partial class TestRunner
         Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = moveTo });
         Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = moveTo });
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        Check(scene.PendingOrder == 0 && archer.Route.Count > 0, "The next map click gives the move order");
+        Check(scene.PendingOrder == 0 && (archer.Route.Count > 0 || (scene.Battle.IsBrainLed(archer) && archer.Goal != null)), "The next map click gives the move order");   // under the brain the order is a request (+2D) and a goal; 7FA7 finds the route itself
         if (DisplayServer.GetName() != "headless")
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
