@@ -55,7 +55,7 @@ public partial class TestRunner
         Check(Array.IndexOf(battle.Inventory, (byte)18) >= 0 && battle.Gold <= before - 100, $"The curse of Irvil drains the gold ({before} → {battle.Gold})");
         // the player attacks a jug: it breaks open by blows
         var jug2 = battle.SceneryObjects.First(a => a.Source.TemplateIndex == 30 && a != chestActor);
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)jug2.Position.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), (uint)jug2.Position.Y + 40);
+        Teleport(battle, hero, (uint)jug2.Position.X, (uint)jug2.Position.Y + 40);
         Check(battle.Attack([hero.Id], jug2.Id), "The player may attack a jug (no war is declared)");
         for (int t = 0; t < 400 && jug2.Record[0x19] >= 100; t++) battle.Advance(1 / 18.2);
         Check(jug2.Record[0x19] < 100 && jug2.Record[0x14] != 0, $"Blows break the jug open (condition {jug2.Record[0x19]})");
