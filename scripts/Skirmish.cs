@@ -593,6 +593,7 @@ public sealed partial class Skirmish : IDisposable
             long t0 = P0(); bool vitals = TickVitals(actor); P1("u.vitals", t0); if (vitals) return;
             if (CarrierLed(actor))   // the carrier of timber walks to the sawmill by the table 8FE (state 4 = 8659)
             {
+                actor.BrainTree = null;   // back at the worker the felling order is written again
                 if (actor.BrainMill != actor.Record[0x1c]) { actor.BrainMill = actor.Record[0x1c]; actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x60); }
                 OriginalBrainUpdate(actor); actor.JobText = "Доставляет древесину"; return;
             }
@@ -607,7 +608,8 @@ public sealed partial class Skirmish : IDisposable
                     if (!(ImprovedAi && SwitchTree(actor, tree)) && !Harvestable(tree) && !FindNextGrove(actor)) return;
                     tree = actor.GatherTree!.Value;
                 }
-                if (actor.BrainTree != tree) { actor.BrainTree = tree; actor.Record[0x32] = (byte)tree.X; actor.Record[0x33] = (byte)tree.Y; actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x58); }   // the next state 3 = 84AA with the request flag (the idle action 82C3 hands over)
+                // The order is written once per tree, and again when the action 84AA has ended (state 0, no request): the worker still has its grove to fell; the receiver of an earlier load (+1C) is forgotten.
+                if (actor.BrainTree != tree || (actor.Record[0x14] & 0x7f) == 0) { actor.BrainTree = tree; BitConverter.TryWriteBytes(actor.Record.AsSpan(0x1c), 0u); actor.Target = 0; actor.Record[0x32] = (byte)tree.X; actor.Record[0x33] = (byte)tree.Y; actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x58); }   // the next state 3 = 84AA with the request flag (the idle action 82C3 hands over)
                 OriginalBrainUpdate(actor);
                 actor.HarvestPrepared = (actor.Record[0x34] & 31) != 0;   // the work counter runs: the flow adapters see that the tree is taken
                 actor.JobText = (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу";   // the text of the panel only
