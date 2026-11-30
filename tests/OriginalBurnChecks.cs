@@ -128,7 +128,7 @@ public partial class TestRunner
             "The fire raises its sounds (A47E: ignition 5, crackle 8 of ARMY__00.FX)");
         var bank = OriginalSoundBank.Load();
         Check(battle.Sounds.All(e => bank.Choose(e.Bank, e.Id, e.Random) != null), "Every sound event names a sample of the original banks");
-        Check(castle.Record[0x19] < before, $"The fire burns the building down over time ({before} → {castle.Record[0x19]})");
+        Check((sbyte)castle.Record[0x19] < (sbyte)before, $"The fire burns the building down over time ({before} → {castle.Record[0x19]}); the condition is a signed byte: 255 = −1, the building has burned down");
         battle.Stones.Clear();
         var bolt = new byte[0x22]; bolt[0] = OriginalCatapultRules.Bolt; bolt[2] = 1; bolt[5] = 1;
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(bolt.AsSpan(7), (uint)castle.Position.X + 64);
