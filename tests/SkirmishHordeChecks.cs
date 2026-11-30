@@ -29,7 +29,7 @@ public partial class TestRunner
         Check(names.Count >= 4 && names.Contains("Мечник") && names.Contains("Всадник"), $"The Шатер produces ARMY__01 units ({string.Join(", ", names)})");
         Check(battle.Diplomacy.AtWar(4, 0), "The horde is at war with the player (scenario diplomacy)");
         int far = 0, count = 0;
-        for (int minute = 0; minute < 6; minute++)
+        for (int minute = 0; minute < 8; minute++)
         {
             Run(60);
             var army = battle.Actors.Where(a => a.Team == 3 && a.Alive && !a.Structure && !a.Worker).ToList();

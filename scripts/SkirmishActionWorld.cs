@@ -47,8 +47,8 @@ public sealed partial class Skirmish
     private const uint CarrierZero = 0xf0000986;
     /// <summary>The table of the carrier 8FE (after FS:E1): [986 own, E9 = 8273, F1 = 839F, empty, FS:FD = 8659 the approach to the receiver, empty].</summary>
     public static readonly uint[] CarrierHandlers = [CarrierZero, 0x8273, 0x839f, 0xffff0000, 0x8659, 0xffff0000, 0xffff0000, 0xffff0000];
-    /// <summary>The carriers of timber under the brain (CARRIER_BRAIN=1, experimental, off: the handoff to the sawmill is not driven yet, docs/continuation.md).</summary>
-    public bool CarrierBrain { get; set; } = System.Environment.GetEnvironmentVariable("CARRIER_BRAIN") == "1";
+    /// <summary>The carriers of timber under the brain (on by default; CARRIER_BRAIN=0 returns TickDelivery, docs/continuation.md).</summary>
+    public bool CarrierBrain { get; set; } = System.Environment.GetEnvironmentVariable("CARRIER_BRAIN") != "0";
     public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") != "0";
     private bool CarrierLed(SkirmishActor actor) => CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.Record[0x31] == 3 && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT"
         && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x8fe && Find(BitConverter.ToUInt32(actor.Record, 0x1c)) is { } mill && mill.Team == actor.Team && mill.ConstructionRemaining <= 0;
