@@ -60,8 +60,8 @@ public sealed partial class Skirmish
     public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") != "0";
     private bool CarrierLed(SkirmishActor actor) => CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.Record[0x31] == 3 && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT"
         && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x8fe && Find(BitConverter.ToUInt32(actor.Record, 0x1c)) is { } mill && mill.Team == actor.Team && mill.ConstructionRemaining <= 0;
-    private bool WorkerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.GatherTree != null && actor.Record[0x31] == 0
-        && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;
+    private bool WorkerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && (actor.GatherTree != null || (actor.Goal != null && actor.PreferredMill == 0)) && actor.Record[0x31] == 0
+        && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;   // felling, or an order of the walk (state 1 = 8273, the route by 7FA7)
     internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
     private uint[]? BrainHandlers(SkirmishActor actor)
     {
