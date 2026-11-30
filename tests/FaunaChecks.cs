@@ -85,7 +85,7 @@ public partial class TestRunner
             for (int dx = -r; dx <= r && spot == null; dx++)
                 { var c = wolf.Cell + new Vector2I(dx, r); if (battle.Inside(c) && battle.CanStand(hero, c) && !battle.InForestCell(c)) spot = c; }
         Check(spot != null, "A free cell 6..9 cells from a forest wolf exists");
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)(spot!.Value.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), (uint)(spot.Value.Y * 32 + 16));
+        Teleport(battle, hero, (uint)(spot!.Value.X * 32 + 16), (uint)(spot.Value.Y * 32 + 16));
         Run(10);
         Check(wolf.Target == hero.Id || !wolf.Alive || wolf.Cell != new Vector2I((int)(wolf.Source.RawX >> 5), (int)(wolf.Source.RawY >> 5)), "A forest wolf goes for a unit that comes near");
         // A walking hero that is struck stops, fights the wolf, then resumes the walk.
