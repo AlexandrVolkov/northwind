@@ -59,7 +59,19 @@ public partial class TestRunner
             }
             return BitConverter.ToUInt32(segment, (int)(cell * 8) + offset);
         }
-        public uint TileDescriptor(uint tile) => (uint)(ActionPrng(c.GetProperty("map").GetUInt32(), 1024)[tile] % 8);
+        internal static readonly (int W, int H)[] C35FSizes = [(32, 32), (41, 25), (64, 64), (128, 64), (19, 60), (100, 80)];
+        private byte[]? _tiles;
+        /// <summary>The descriptor of the cell (the cell table is the identity); the C35F cases vary the map size and carry bits 8..15 (tools/verify_unit_actions.py).</summary>
+        public uint TileDescriptor(uint tile)
+        {
+            uint map = c.GetProperty("map").GetUInt32();
+            if (c.GetProperty("fn").GetString() == "fc35f")
+            {
+                var (fw, fh) = C35FSizes[(int)(map % C35FSizes.Length)]; _tiles ??= ActionPrng(map, fw * fh);
+                byte b = _tiles[tile]; return (uint)((b % 8) | ((b >> 3) % 5 == 0 ? 0x100 << (b >> 5) : 0));
+            }
+            return (uint)(ActionPrng(map, 1024)[tile] % 8);
+        }
         public byte G1CCB => Ds[0x1ccb + 0x16 * Record[3]]; public byte[] Part = [];
         private int Nch => c.TryGetProperty("nch", out var v) ? (c.GetProperty("fn").GetString() == "fb6f1" ? Math.Max(v.GetInt32(), 1) : v.GetInt32()) : 0;
         private int St => c.TryGetProperty("st", out var v) ? Math.Min(v.GetInt32(), Nch) : 0;
@@ -898,7 +910,12 @@ public partial class TestRunner
                 case "fd19c": g.Eax = regs[0]; g.Ebx = (((regs[1] >> 8) & 0xffu) % 3) << 8; OriginalUnitActions.FD19C(w, g); break;
                 case "fc331": OriginalUnitActions.FC331(g); break;
                 case "fc344": g.Edi = 0x400900; OriginalUnitActions.FC344(w, g, r); break;
-                case "fc35f": g.Edx = regs[3] & 3; OriginalUnitActions.FC35F(w, g, r); break;
+                case "fc35f":
+                {
+                    var (fw, fh) = UnitActionReplay.C35FSizes[(int)(c.GetProperty("map").GetUInt32() % UnitActionReplay.C35FSizes.Length)];
+                    BitConverter.GetBytes((uint)fw).CopyTo(w.Ds, 0x18de); BitConverter.GetBytes((uint)fh).CopyTo(w.Ds, 0x18e2); BitConverter.GetBytes(0xe00000u).CopyTo(w.Ds, 0x18ee);
+                    g.Edx = regs[3] & 3; OriginalUnitActions.FC35F(w, g, r); break;
+                }
                 case "f9a8e": OriginalUnitActions.F9A8E(w, g, r); break;
                 case "f7fa7": OriginalUnitActions.F7FA7(w, g, r); break;
                 case "f902f": OriginalUnitActions.F902F(w, g, r); break;
