@@ -39,5 +39,18 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(hexDigest.GetHashAndReset()) == hexFixture.GetProperty("output_sha256").GetString(),
             "LE:1 BDB hexadecimal padding matches original x86 including narrow widths");
+
+        using var fixedDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-fixed-format.json");
+        var fixedFixture = fixedDocument.RootElement;
+        using var fixedDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in fixedFixture.GetProperty("cases").EnumerateArray())
+        {
+            var values = entry.EnumerateArray().ToArray();
+            var result = OriginalFixedFormat.Format(unchecked((int)values[0].GetUInt32()), values[1].GetInt32());
+            Check(result.Precision == values[2].GetInt32(), "C3C updates default precision to four digits");
+            fixedDigest.AppendData(result.Text);
+        }
+        Check(Convert.ToHexStringLower(fixedDigest.GetHashAndReset()) == fixedFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 C3C signed 16.16 decimal formatting matches original x86");
     }
 }
