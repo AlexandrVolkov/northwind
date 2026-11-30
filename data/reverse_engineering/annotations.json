@@ -13351,7 +13351,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockK140fb.cs",
+        "scripts/OriginalBlockK140FB.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13371,7 +13371,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockK37cc.cs",
+        "scripts/OriginalBlockK37CC.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -14715,6 +14715,18 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "cx-c27-bounded-strings",
+      "module": "LE:1",
+      "start": 2964,
+      "end": 3035,
+      "name": "Bounded zero-terminated byte and 16-bit string lengths",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_strings.py", "tests/fixtures/c27-strings.json"],
+      "implementation": ["scripts/OriginalStringBounds.cs"],
+      "limitations": "686 native cases with ES selector zero and mapped source; only the returned count is modeled. Caller supplies the source span, so segment setup and arbitrary protected-mode selectors are outside this API."
     }
   ]
 }
