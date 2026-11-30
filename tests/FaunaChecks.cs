@@ -81,7 +81,8 @@ public partial class TestRunner
         // The nearest wolf in the forest, hero placed 8 cells from it on a standable cell.
         var wolf = battle.Animals.First(a => a.Source.TemplateName == "Волк" && battle.InForest(a));
         Vector2I? spot = null;
-        for (int r = 6; r <= 9 && spot == null; r++)
+        int near0 = battle.IsBrainLed(wolf) ? 2 : 6, near1 = battle.IsBrainLed(wolf) ? 3 : 9;   // under the brain the wolf sees as far as its DAT[47] (3 cells), the adapter's forest rule reaches 12
+        for (int r = near0; r <= near1 && spot == null; r++)
             for (int dx = -r; dx <= r && spot == null; dx++)
                 { var c = wolf.Cell + new Vector2I(dx, r); if (battle.Inside(c) && battle.CanStand(hero, c) && !battle.InForestCell(c)) spot = c; }
         Check(spot != null, "A free cell 6..9 cells from a forest wolf exists");
