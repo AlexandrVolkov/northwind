@@ -40,3 +40,27 @@ public partial class TestRunner
         }
     }
 }
+
+public partial class TestRunner
+{
+    /// <summary>The bewitched warrior (ARMY__01 19, the table of the horsemen) of the player attacks a soldier of the enemy that is brought near.</summary>
+    private void BewitchedChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        battle.AiEnabled = false;
+        var foe = battle.Actors.First(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker);
+        Vector2I? at = null;
+        for (int r = 6; r <= 12 && at == null; r++)
+            for (int dx = -r; dx <= r && at == null; dx++) { var c = battle.PlayerCastle.Cell + new Vector2I(dx, r); if (battle.Inside(c + new Vector2I(4, 0)) && battle.CanStand(foe, c) && battle.CanStand(foe, c + new Vector2I(4, 0))) at = c; }
+        Check(at != null, "A place for the bewitched warrior and an enemy soldier 4 cells away");
+        var warrior = battle.SpawnForTest(19, at!.Value, 0, "ARMY__01.DAT");
+        Teleport(battle, foe, (uint)((at.Value.X + 4) * 32 + 16), (uint)(at.Value.Y * 32 + 16)); foe.Goal = null; foe.Route.Clear(); foe.Target = 0;
+        battle.Attack([battle.Hero.Id], foe.Id); battle.Attack([battle.Hero.Id], foe.Id);
+        battle.Attack([warrior.Id], foe.Id);
+        int before = foe.Health;
+        for (int t = 0; t < 30 * 18 && foe.Alive && foe.Health >= before; t++) battle.Advance(1 / 18.2);
+        Check(warrior.Alive && (!foe.Alive || foe.Health < before), $"The bewitched warrior hurts the soldier (brain-led {battle.IsBrainLed(warrior)}, health {before} → {foe.Health}, warrior {warrior.Cell}, foe {foe.Cell})");
+    }
+}
