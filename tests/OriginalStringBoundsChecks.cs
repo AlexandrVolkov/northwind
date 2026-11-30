@@ -28,5 +28,16 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(digest.GetHashAndReset()) == fixture.GetProperty("output_sha256").GetString(),
             "LE:1 B94/BB8 bounded string lengths match original x86");
+
+        using var hexDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-hex-format.json");
+        var hexFixture = hexDocument.RootElement;
+        using var hexDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in hexFixture.GetProperty("cases").EnumerateArray())
+        {
+            uint[] values = entry.EnumerateArray().Select(value => value.GetUInt32()).ToArray();
+            hexDigest.AppendData(OriginalHexPad.Format(values[0], (int)values[1]));
+        }
+        Check(Convert.ToHexStringLower(hexDigest.GetHashAndReset()) == hexFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 BDB hexadecimal padding matches original x86 including narrow widths");
     }
 }

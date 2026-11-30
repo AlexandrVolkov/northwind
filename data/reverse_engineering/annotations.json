@@ -14727,6 +14727,18 @@
       "evidence": ["docs/c27-gaps.md", "tools/verify_c27_strings.py", "tests/fixtures/c27-strings.json"],
       "implementation": ["scripts/OriginalStringBounds.cs"],
       "limitations": "686 native cases with ES selector zero and mapped source; only the returned count is modeled. Caller supplies the source span, so segment setup and arbitrary protected-mode selectors are outside this API."
+    },
+    {
+      "id": "cx-c27-hex-padding",
+      "module": "LE:1",
+      "start": 3035,
+      "end": 3132,
+      "name": "Hexadecimal integer conversion with zero padding",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_hex_format.py", "tests/fixtures/c27-hex-format.json"],
+      "implementation": ["scripts/OriginalHexPad.cs"],
+      "limitations": "624 values and widths 0..12 match native BDB with real 151A/14D0 helpers; API limits width to 64 and returns visible bytes including NUL, not adjacent memory writes."
     }
   ]
 }
