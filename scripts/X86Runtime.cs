@@ -4,7 +4,12 @@ using System.Collections.Generic;
 namespace Northwind;
 
 /// <summary>The calls of a translated procedure to procedures that are not translated (recorded stubs in the checks).</summary>
-public interface IX86World { void Call(uint target, X86State s); void Int(byte number, X86State s); }
+public interface IX86World
+{
+    void Call(uint target, X86State s); void Int(byte number, X86State s);
+    /// <summary>IN (size 1, 2 or 4) and OUT: a recorded port access, like Int.</summary>
+    uint In(ushort port, int size, X86State s); void Out(ushort port, int size, uint value, X86State s);
+}
 
 /// <summary>The memory of the translated procedures in the checks: the byte at an address is a fixed function of the address until it is written.</summary>
 public sealed class X86Memory

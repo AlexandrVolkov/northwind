@@ -31,7 +31,7 @@ public partial class TestRunner
         var worker = battle.Actors.First(x => x.Team == 0 && x.Worker && x.Alive); int workerBefore = worker.Health;
         // At the wolf's own place, away from the soldiers who would strike a wolf in peace too (the beasts bear the DAT flag of a target for all).
         var wolfCell = wolf.Cell; var cell = wolfCell + new Vector2I(-1, 0);
-        void Place(SkirmishActor a, Vector2I c) { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(a.Record.AsSpan(4), (uint)(c.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(a.Record.AsSpan(8), (uint)(c.Y * 32 + 16)); }
+        void Place(SkirmishActor a, Vector2I c) { battle.Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)), 0); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(a.Record.AsSpan(4), (uint)(c.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(a.Record.AsSpan(8), (uint)(c.Y * 32 + 16)); battle.Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], (uint)(c.X * 32 + 16), (uint)(c.Y * 32 + 16), a.Id); }
         Place(worker, cell); worker.Goal = null; worker.Route.Clear();
         Run(20);
         Check(worker.Health == workerBefore && wolf.Alive, "In peace the wolf does not bite");
@@ -81,11 +81,12 @@ public partial class TestRunner
         // The nearest wolf in the forest, hero placed 8 cells from it on a standable cell.
         var wolf = battle.Animals.First(a => a.Source.TemplateName == "Волк" && battle.InForest(a));
         Vector2I? spot = null;
-        for (int r = 6; r <= 9 && spot == null; r++)
+        int near0 = battle.IsBrainLed(wolf) ? 2 : 6, near1 = battle.IsBrainLed(wolf) ? 3 : 9;   // under the brain the wolf sees as far as its DAT[47] (3 cells), the adapter's forest rule reaches 12
+        for (int r = near0; r <= near1 && spot == null; r++)
             for (int dx = -r; dx <= r && spot == null; dx++)
                 { var c = wolf.Cell + new Vector2I(dx, r); if (battle.Inside(c) && battle.CanStand(hero, c) && !battle.InForestCell(c)) spot = c; }
         Check(spot != null, "A free cell 6..9 cells from a forest wolf exists");
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)(spot!.Value.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), (uint)(spot.Value.Y * 32 + 16));
+        Teleport(battle, hero, (uint)(spot!.Value.X * 32 + 16), (uint)(spot.Value.Y * 32 + 16));
         Run(10);
         Check(wolf.Target == hero.Id || !wolf.Alive || wolf.Cell != new Vector2I((int)(wolf.Source.RawX >> 5), (int)(wolf.Source.RawY >> 5)), "A forest wolf goes for a unit that comes near");
         // A walking hero that is struck stops, fights the wolf, then resumes the walk.

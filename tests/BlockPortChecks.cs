@@ -15,6 +15,18 @@ public partial class TestRunner
             var v = new uint[3]; for (int i = 0; i < 3; i++) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; v[i] = x; }
             s.M.Log.Add((byte)'I'); s.M.Log.Add(number); s.R[0] = v[0]; s.R[1] = v[1]; s.R[2] = v[2]; s.Cf = (v[0] & 1) != 0;
         }
+        public uint In(ushort port, int size, X86State s)
+        {
+            uint x = unchecked((0x2000u + port) * 0x9E3779B1u + (uint)_n * 0x85EBCA6Bu + 7u); if (x == 0) x = 1; _n++;
+            x ^= x << 13; x ^= x >> 17; x ^= x << 5;
+            s.M.Log.Add((byte)'P'); s.M.Log.AddRange(BitConverter.GetBytes(port)); s.M.Log.Add((byte)size);
+            return size == 1 ? x & 0xff : size == 2 ? x & 0xffff : x;
+        }
+        public void Out(ushort port, int size, uint value, X86State s)
+        {
+            _n++; s.M.Log.Add((byte)'O'); s.M.Log.AddRange(BitConverter.GetBytes(port)); s.M.Log.Add((byte)size);
+            s.M.Log.AddRange(BitConverter.GetBytes(size == 1 ? value & 0xff : size == 2 ? value & 0xffff : value));
+        }
         public void Call(uint target, X86State s)
         {
             uint x = unchecked(target * 0x9E3779B1u + (uint)_n * 0x85EBCA6Bu + 7u); if (x == 0) x = 1; _n++;

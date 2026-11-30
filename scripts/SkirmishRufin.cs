@@ -96,7 +96,7 @@ public sealed partial class Skirmish
             bool done = false;
             if ((r[0x14] & 7) == 3)
             {
-                if ((r[0x2d] & 15) == 2) { mage.Stepping = false; r[0x2d] &= 0xf0; }   // the walk is cut short (MoveTick does not run while the action goes)
+                if ((r[0x2d] & 15) is not (0 or 5)) { mage.Stepping = false; r[0x2d] &= 0xf0; }   // the walk or the swing is cut short (the action goes on its own motion, state 5)
                 done = VanishStep(mage);
             }
             else if ((r[0x14] & 0x40) != 0) done = true;
@@ -151,28 +151,14 @@ public sealed partial class Skirmish
             }
             if (!MageFights(mage)) { mage.Target = 0; continue; }   // at peace he stands
             if (!mage.Alive || (mage.Record[0x14] & 7) == 3 || mage.Record[0x32] != 0) { mage.Route.Clear(); mage.Goal = null; continue; }   // vanishing or hidden: he does nothing
-            MageSeek(mage);
+            // the target of a mage at war is picked by the idle search of the unit step (D895) under the brain
         }
         foreach (var phantom in _phantoms.ToArray())
         {
             if (!phantom.Alive) { _phantoms.Remove(phantom); continue; }
             MageStandardStep(phantom);
             if ((phantom.Record[0x14] & 7) == 3) { phantom.Route.Clear(); phantom.Goal = null; continue; }   // still appearing
-            MageSeek(phantom);
         }
-    }
-
-    /// <summary>At war the nearest enemy in his sight (14 cells) becomes his target; UpdateUnit approaches to the reach of DAT[72] and strikes (8B5E, the swing), the impact is MageDischarge.</summary>
-    private void MageSeek(SkirmishActor mage)
-    {
-        if ((_globalTick & 7) != 0 && Find(mage.Target) is { Alive: true }) return;
-        SkirmishActor? best = null; double nearest = 14 * 32;
-        foreach (var o in Actors)
-        {
-            if (!o.Alive || o.Structure || o.Scenery || IsAnimal(o) || IsPhantom(o) && o.Record[3] == mage.Record[3] || !Diplomacy.AtWar(mage.Record[3], o.Record[3])) continue;
-            double d = mage.Position.DistanceTo(o.Position); if (d < nearest) { nearest = d; best = o; }
-        }
-        if (best != null) { if (mage.Target != best.Id) { mage.Target = best.Id; mage.Goal = null; mage.Route.Clear(); mage.ReplanTimer = 0; } } else mage.Target = 0;
     }
 
     /// <summary>The summoning of the discharge (1 in 8 of the strikes): a phantom stands up beside the mage (FS:16B then FS:45).</summary>

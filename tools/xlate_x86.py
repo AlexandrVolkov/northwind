@@ -15,7 +15,7 @@ import struct
 from pathlib import Path
 import capstone
 from capstone.x86 import X86_OP_REG, X86_OP_IMM, X86_OP_MEM
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_UNMAPPED, UC_HOOK_MEM_FETCH_UNMAPPED, UC_HOOK_INTR, UcError
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_UNMAPPED, UC_HOOK_MEM_FETCH_UNMAPPED, UC_HOOK_INTR, UC_HOOK_INSN, UcError
 from unicorn.x86_const import *
 from analyze_executable import analyze
 
@@ -174,6 +174,12 @@ class Translator:
             if ops[0].type != X86_OP_IMM:
                 L.append(f's.W.Call({self.rd(ops[0], 32)}, s);'); names['indirect'].add(i.address)
             else: L.append(self.callto(ops[0].imm, names))
+        elif m == 'in':
+            n = ops[0].size * 8; port = self.rd(ops[1], 16) if ops[1].type == X86_OP_REG else f'0x{ops[1].imm & 0xff:x}'
+            L.append(self.wr(ops[0], n, f's.W.In((ushort)({port}), {n // 8}, s)'))
+        elif m == 'out':
+            n = ops[1].size * 8; port = self.rd(ops[0], 16) if ops[0].type == X86_OP_REG else f'0x{ops[0].imm & 0xff:x}'
+            L.append(f's.W.Out((ushort)({port}), {n // 8}, {self.rd(ops[1], n)}, s);')
         elif m == 'int':
             L.append(f's.W.Int(0x{ops[0].imm & 0xff:x}, s);')
         elif m == 'ret':
@@ -309,7 +315,7 @@ class Oracle:
         size = (len(code) + 0xfff) & ~0xfff
         self.uc.mem_map(OFF, size); self.uc.mem_write(OFF, bytes(code)); self.uc.mem_map(STACK, 0x10000)
         self.uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self.fault); self.uc.hook_add(UC_HOOK_MEM_WRITE, self.on_write)
-        self.uc.hook_add(UC_HOOK_CODE, self.on_code); self.uc.hook_add(UC_HOOK_INTR, self.on_int); self.pages = []; self.cache = {}
+        self.uc.hook_add(UC_HOOK_CODE, self.on_code); self.uc.hook_add(UC_HOOK_INTR, self.on_int); self.uc.hook_add(UC_HOOK_INSN, self.on_in, None, 1, 0, UC_X86_INS_IN); self.uc.hook_add(UC_HOOK_INSN, self.on_out, None, 1, 0, UC_X86_INS_OUT); self.pages = []; self.cache = {}
 
     def ensure(self, address, size):
         for page in {address & ~0xfff, (address + size - 1) & ~0xfff}:
@@ -336,6 +342,14 @@ class Oracle:
         n = self.ncall; self.ncall += 1; e, c, d = mix(0x1000 + number, n); self.log += struct.pack('<cB', b'I', number)
         uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
         f = uc.reg_read(UC_X86_REG_EFLAGS); uc.reg_write(UC_X86_REG_EFLAGS, (f & ~1) | (e & 1))
+
+    def on_in(self, uc, port, size, data):
+        # IN: a recorded stub as the INT: the value is the first number of the mix of the port and the number of the call
+        n = self.ncall; self.ncall += 1; v = mix(0x2000 + port, n)[0]; self.log += struct.pack('<cHB', b'P', port, size)
+        return v & {1: 0xff, 2: 0xffff, 4: 0xffffffff}[size]
+
+    def on_out(self, uc, port, size, value, data):
+        self.ncall += 1; self.log += struct.pack('<cHBI', b'O', port, size, value & {1: 0xff, 2: 0xffff, 4: 0xffffffff}[size])
 
     def on_code(self, uc, address, size, data):
         t = address - OFF

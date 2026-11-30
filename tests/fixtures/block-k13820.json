@@ -1,0 +1,28 @@
+{
+ "format_version": 1,
+ "inputs": 24,
+ "addresses": [
+  79904,
+  79927
+ ],
+ "ranges": [
+  [
+   79904,
+   79927
+  ],
+  [
+   79927,
+   79945
+  ]
+ ],
+ "valid": {
+  "13820": 16777215,
+  "13837": 16777215
+ },
+ "per_function": {
+  "13820": "1e4a2eac98",
+  "13837": "b9edb8dadc"
+ },
+ "outside": [],
+ "sha256": "ae8c79c4e64410c1370ccb3318e5a4334015ac99b1846cc4ee4e44cf7eeccce4"
+}

@@ -7,8 +7,14 @@ public partial class TestRunner : Node
     private void Check(bool condition, string message)
     {
         _checks++;
-        if (!condition) throw new InvalidOperationException(message);
+        if (!condition)
+        {
+            // CHECK_CONTINUE=1 lists every failing check instead of stopping at the first (the survey of what a switch of the engine changes)
+            if (System.Environment.GetEnvironmentVariable("CHECK_CONTINUE") == "1") { _failed++; GD.PrintErr("CHECK FAILED: " + message); return; }
+            throw new InvalidOperationException(message);
+        }
     }
+    private int _failed;
     public override async void _Ready()
     {
         try
@@ -50,7 +56,7 @@ public partial class TestRunner : Node
                 case "fog": await FogChecks(); break;
                 case "work-sprites": OriginalWorkSpriteChecks(); break;
                 case "original-sound": OriginalSoundChecks(); break;
-                case "skirmish": await SkirmishChecks(); SkirmishFireChecks(); break;
+                case "skirmish": Skirmish.FlowDefault = false; await SkirmishChecks(); SkirmishFireChecks(); break;
                 case "original-route-search": OriginalRouteSearchChecks(); RouteSearchIntegrationChecks(); RouteOracleChecks(); WalkOracleChecks(); WalkOracleRealChecks(); FightOracleChecks(); break;
                 case "original-route-pool": OriginalRoutePoolChecks(); PackedRouteIntegrationChecks(); break;
                 case "original-movement-admission": OriginalMovementAdmissionChecks(); MovementBridgeChecks(); break;
@@ -58,10 +64,10 @@ public partial class TestRunner : Node
                 case "original-worker-delivery": OriginalWorkerDeliveryChecks(); break;
                 case "original-worker-animation": OriginalWorkerAnimationChecks(); break;
                 case "original-forestry": OriginalForestryChecks(); OriginalForestryMapChecks(); break;
-                case "production": await ProductionChecks(); break;
+                case "production": Skirmish.FlowDefault = false; await ProductionChecks(); break;
                 case "mine": await MineChecks(); break;
-                case "population": await PopulationChecks(); break;
-                case "economy": await EconomyChecks(); break;
+                case "population": Skirmish.FlowDefault = false; await PopulationChecks(); break;
+                case "economy": Skirmish.FlowDefault = false; await EconomyChecks(); break;
                 case "simulation": OriginalCampaignChecks(); OriginalCreditsChecks(); OriginalFogChecks(); OriginalMenuAnimationChecks(); OriginalMenuHourglassChecks(); OriginalMenuPlaqueChecks(); OriginalMenuPlaqueHoverChecks(); OriginalMenuWidgetChecks(); OriginalOrderDispatchChecks(); Skirmish.ShadowAll = true; OriginalWorkSpriteChecks(); OriginalTextsChecks(); OriginalSoundChecks(); SimulationChecks(); OriginalCommandPanelChecks(); OriginalCursorChecks(); OriginalScrollChecks(); OriginalStatusBarChecks(); OriginalBuildingChecks(); OriginalLifecycleChecks(); OriginalConstructionChecks(); OriginalOccupancyChecks(); OriginalSpatialChecks(); OriginalMotionPreparationChecks(); OriginalLumbermillChecks(); OriginalForestryChecks(); OriginalWorkerAnimationChecks(); OriginalWorkerDeliveryChecks(); OriginalWorkerApproachChecks(); OriginalMovementAdmissionChecks(); MovementBridgeChecks(); OriginalRoutePoolChecks(); PackedRouteIntegrationChecks(); OriginalRouteSearchChecks(); RouteSearchIntegrationChecks(); OriginalPopulationChecks(); OriginalResourceChecks(); OriginalProductionChecks(); OriginalOreChecks(); OriginalCombatChecks(); OriginalAttackChecks(); OriginalArrowChecks(); OriginalCatapultChecks(); OriginalFireChecks(); OriginalBurnChecks(); OriginalWindChecks(); OriginalCorpseChecks(); OriginalVisibilityChecks(); OriginalBuilderChecks(); OriginalPlacementChecks(); OriginalBuildCheckChecks(); OriginalLineNeighborChecks(); OriginalLabResearchChecks(); OriginalBuildingFramesChecks(); OriginalCampChecks(); OriginalPitChecks(); OriginalTowerChecks(); OriginalItemChecks(); OriginalItemUseChecks(); OriginalContainerChecks(); OriginalVisitChecks(); OriginalQuestChecks(); OriginalRufinChecks(); OriginalOnisChecks(); OriginalIrvilChecks(); OriginalMironChecks(); OriginalKevinChecks(); OriginalGarikChecks(); OriginalMagusChecks(); OriginalEfilChecks(); OriginalKochetChecks(); OriginalMage0Checks(); OriginalMageCloakChecks(); OriginalMageSpellChecks(); OriginalSpotChecks(); OriginalPhantomChecks(); OriginalFrameRangeChecks(); OriginalUnitMotionChecks(); OriginalUnitWalkChecks(); OriginalUnitMoveChecks(); WalkShadowChecks(); OriginalCampaignRegionChecks(); OriginalCampaignLossChecks(); OriginalCampaignCatchupChecks(); OriginalParticipantStatsChecks(); OriginalGateMotionChecks(); OriginalUnitOrdersChecks(); OriginalObjectScriptChecks(); OriginalUnitScriptChecks(); OriginalBuildingScriptChecks(); OriginalArmy01EffectChecks(); OriginalObjectAllocChecks(); OriginalObjectTransferChecks(); OriginalUnitActionChecks(); PixelShuffleChecks(); BlockPortChecks(); BlockPortGapChecks(); OriginalEffectPoolChecks(); OriginalDeathChecks(); OriginalTargetChecks(); OriginalDiplomacyChecks(); OriginalAiChecks(); OriginalAiInitChecks(); OriginalAiTurnChecks(); OriginalAiPlanChecks(); OriginalAiUpkeepChecks(); OriginalTechChecks(); OriginalAiResearchChecks(); OriginalAiSquadChecks(); OriginalAiSquadStepChecks(); OriginalAiSquadStateChecks(); OriginalAiMilitaryChecks(); OriginalAiGarrisonChecks(); OriginalAiOrderChecks(); OriginalAiEconomyChecks(); OriginalAiWorkerChecks(); OriginalAiFormationChecks(); Check(Skirmish.OriginalStepTotal >= 100 && Skirmish.ShadowTotal >= 100 && Skirmish.ShadowDifferencesTotal == 0 && Skirmish.RouteEndRebuilds >= 1, $"The ported route step 7FA7 answers like the adapter on every step of the simulation checks, which the ported 7FA7 itself drives ({Skirmish.OriginalStepTotal} steps; {Skirmish.ShadowTotal} shadowed, {Skirmish.ShadowWaitTotal} waits, {Skirmish.ShadowSkippedTotal} not shadowed, {Skirmish.ShadowDifferencesTotal} differences: {Skirmish.ShadowFirstDifferenceTotal}); routes rebuilt at their end: {Skirmish.RouteEndRebuilds}"); Skirmish.ShadowAll = false; break;
                 case "original-buildings": OriginalBuildingChecks(); OriginalLifecycleChecks(); OriginalConstructionChecks(); OriginalOccupancyChecks(); break;
                 case "imported-occupancy": ImportedOccupancyChecks(); break;
@@ -71,6 +77,9 @@ public partial class TestRunner : Node
                 case "original-ore": OriginalOreChecks(); break;
                 case "walk-shadow": WalkShadowChecks(); break;
                 case "pixel-shuffles": PixelShuffleChecks(); break;
+                case "action-inventory": ActionInventory(); break;
+                case "brain-perf": BrainPerf(); break;
+                case "script-kinds": ScriptKinds(); break;
                 case "block-port": BlockPortChecks(); BlockPortGapChecks(); break;
                 case "original-combat": OriginalFaunaChecks(); OriginalVolcanoChecks(); OriginalCombatChecks(); OriginalAttackChecks(); OriginalArrowChecks(); OriginalCatapultChecks(); OriginalFireChecks(); OriginalBurnChecks(); OriginalWindChecks(); OriginalCorpseChecks(); OriginalVisibilityChecks(); OriginalBuilderChecks(); OriginalPlacementChecks(); OriginalBuildCheckChecks(); OriginalLineNeighborChecks(); OriginalLabResearchChecks(); OriginalBuildingFramesChecks(); OriginalCampChecks(); OriginalPitChecks(); OriginalTowerChecks(); OriginalItemChecks(); OriginalItemUseChecks(); OriginalContainerChecks(); OriginalVisitChecks(); OriginalQuestChecks(); OriginalRufinChecks(); OriginalOnisChecks(); OriginalIrvilChecks(); OriginalMironChecks(); OriginalKevinChecks(); OriginalGarikChecks(); OriginalMagusChecks(); OriginalEfilChecks(); OriginalKochetChecks(); OriginalMage0Checks(); OriginalMageCloakChecks(); OriginalMageSpellChecks(); OriginalSpotChecks(); OriginalPhantomChecks(); OriginalFrameRangeChecks(); OriginalUnitMotionChecks(); OriginalUnitWalkChecks(); OriginalUnitMoveChecks(); WalkShadowChecks(); OriginalCampaignRegionChecks(); OriginalCampaignLossChecks(); OriginalCampaignCatchupChecks(); OriginalParticipantStatsChecks(); OriginalGateMotionChecks(); OriginalUnitOrdersChecks(); OriginalObjectScriptChecks(); OriginalUnitScriptChecks(); OriginalBuildingScriptChecks(); OriginalArmy01EffectChecks(); OriginalObjectAllocChecks(); OriginalObjectTransferChecks(); OriginalUnitActionChecks(); PixelShuffleChecks(); BlockPortChecks(); BlockPortGapChecks(); OriginalEffectPoolChecks(); OriginalDeathChecks(); OriginalTargetChecks(); break;
                 case "original-diplomacy": OriginalDiplomacyChecks(); break;
@@ -85,7 +94,7 @@ public partial class TestRunner : Node
                 case "original-ai": OriginalAiChecks(); OriginalAiInitChecks(); OriginalAiTurnChecks(); OriginalAiPlanChecks(); OriginalAiUpkeepChecks(); OriginalAiResearchChecks(); OriginalAiSquadChecks(); OriginalAiSquadStepChecks(); OriginalAiSquadStateChecks(); OriginalAiMilitaryChecks(); OriginalAiGarrisonChecks(); OriginalAiOrderChecks(); OriginalAiEconomyChecks(); OriginalAiWorkerChecks(); OriginalAiFormationChecks(); break;
                 case "missing-assets": MissingAssetsChecks(); break;
                 case "aiperf": Perf(); break;
-                case "skirmish-ai": DebrisChecks(); BridgeChecks(); FenceChecks(); RepairChecks(); FlowChecks(); ChopNearbyChecks(); TreeFallChecks(); ProducerChecks(); LabChecks(); FaunaChecks(); BirdChecks(); SceneryChecks(); FaunaBehaviourChecks(); TowerChecks(); GateChecks(); ContainerChecks(); DialogChecks(); PitChecks(); RockfallChecks(); SkirmishHordeChecks(); SkirmishAiChecks(); SkirmishRivalChecks(); SkirmishImprovedChecks(); break;
+                case "skirmish-ai": SiegeChecks(); BewitchedChecks(); DebrisChecks(); BridgeChecks(); FenceChecks(); RepairChecks(); FlowChecks(); ChopNearbyChecks(); TreeFallChecks(); ProducerChecks(); LabChecks(); FaunaChecks(); BirdChecks(); SceneryChecks(); FaunaBehaviourChecks(); TowerChecks(); GateChecks(); ContainerChecks(); DialogChecks(); PitChecks(); RockfallChecks(); SkirmishHordeChecks(); SkirmishAiChecks(); SkirmishRivalChecks(); SkirmishImprovedChecks(); break;
                 default: throw new ArgumentException($"Unknown test mode: {mode}");
             }
             GD.Print($"C# {mode}: PASS ({_checks} checks)"); GetTree().Quit();

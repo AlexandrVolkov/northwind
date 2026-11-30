@@ -1,0 +1,23 @@
+{
+ "format_version": 1,
+ "inputs": 24,
+ "addresses": [
+  15368
+ ],
+ "ranges": [
+  [
+   15368,
+   15417
+  ]
+ ],
+ "valid": {
+  "3c08": 16777215
+ },
+ "per_function": {
+  "3c08": "947bf0a616"
+ },
+ "outside": [
+  15417
+ ],
+ "sha256": "947bf0a616a51bf3c6e8b379fec66d0294b6ecd02a12da366c49c8d30b7ccc98"
+}

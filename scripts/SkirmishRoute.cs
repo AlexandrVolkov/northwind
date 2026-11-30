@@ -12,6 +12,8 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     private byte[] _record = [];
     private Vector2I _head;
     public int Count { get; private set; }
+    /// <summary>All steps were read by 7FA7 and the cursor stands on the terminator: the route is still allocated until the next call of 7FA7 releases it (8120).</summary>
+    public bool AtTerminator { get; private set; }
     public void Attach(OriginalRoutePool pool, byte[] record)
     {
         if (_pool != null) throw new InvalidOperationException("Route already attached");
@@ -33,6 +35,12 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
         if (!_pool.Allocate(_record, directions)) return false;
         _head = path[0]; Count = count; return true;
     }
+    /// <summary>The ported walk (70B0, state default: Put(r, 28h, FFFFFFFFh)) can release the cursor of the record without the object knowing: a count with no cursor is stale and becomes an empty route.</summary>
+    public int Live()
+    {
+        if (Count > 0 && _pool != null && OriginalRoutePool.Cursor(_record) == OriginalRoutePool.NoRoute) { Count = 0; AtTerminator = false; }
+        return Count;
+    }
     public Vector2I Peek()
     {
         if (Count == 0) throw new InvalidOperationException("Route is empty");
@@ -48,14 +56,15 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     public void Advance(Vector2I next)
     {
         _head = next;
-        if (--Count == 0) _pool!.Release(_record);
+        if (--Count == 0) AtTerminator = true;
     }
     public void Clear()
     {
         // +28 is a union: forestry uses it as two ushort target coordinates after motion ends.
         // Only a live adapter lease owns the field as a route cursor.
-        if (Count > 0) _pool!.Release(_record);
-        Count = 0;
+        // the cursor +28 is a union with other fields of the record: a record whose field was written by something else owns no route block
+        if ((Count > 0 || AtTerminator) && OriginalRoutePool.Cursor(_record) is var cursor && (cursor == OriginalRoutePool.NoRoute || cursor / 2 < (uint)_pool!.Bytes.Length)) _pool.Release(_record);
+        Count = 0; AtTerminator = false;
     }
     public IEnumerator<Vector2I> GetEnumerator()
     {

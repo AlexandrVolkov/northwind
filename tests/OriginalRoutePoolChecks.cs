@@ -101,7 +101,8 @@ public partial class TestRunner
         BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), 10 * 32 + 16);
         battle.Occupancy.WriteFootprint(1, 1, hero.Record[0x0d], 10 * 32 + 16, 10 * 32 + 16, hero.Id);
         var goal = new Vector2I(110,50);
-        Check(battle.Move([hero.Id],goal) == 1 && hero.Route.Count == 16 && hero.Goal == goal, "Ordinary long move keeps its goal beyond the native 16-cell search window");
+        // the adapter plans the first prefix at once (16 cells); the original brain only requests the walk (8CA1) and 7FA7 searches when it starts
+        Check(battle.Move([hero.Id],goal) == 1 && (battle.IsBrainLed(hero) ? (hero.Record[0x2d] >> 4) == 2 : hero.Route.Count == 16) && hero.Goal == goal, "Ordinary long move keeps its goal beyond the native 16-cell search window");
         for (int i = 0; i < 3000 && (hero.Cell != goal || hero.Stepping); i++) battle.Advance(.1);
         Check(hero.Cell == goal && !hero.Stepping && hero.Route.Count == 0 && OriginalRoutePool.Cursor(hero.Record) == uint.MaxValue,
             $"Ordinary movement replans after each native prefix and reaches its final destination: {hero.Cell}");

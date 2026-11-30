@@ -38,8 +38,20 @@ public partial class TestRunner
         // the blast hits every unit in its square: three workers standing together all lose health (BD0F, attack 14h minus the armour)
         var group = new List<SkirmishActor>(battle.Actors.Where(x => x.Team == 0 && x.Worker && x.Alive).Take(3));
         var home = rufin.Position - new Vector2(640, 0); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(4), (uint)home.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(8), (uint)home.Y);   // the leader is out of his sight, at home
-        var spot = rufin.Position + new Vector2(200, 0); int k = 0;
-        foreach (var unit in group) { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(4), (uint)(spot.X + 12 * k)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(8), (uint)(spot.Y + 8 * k)); k++; unit.Goal = null; unit.Route.Clear(); }
+        // the units of another owner stand in the open: the search of the original does not take a unit on forest ground (class 1) farther than 30h away (D895)
+        Vector2 spot = rufin.Position + new Vector2(200, 0);
+        for (int r = 4; r <= 9; r++)
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    var c = rufin.Cell + new Vector2I(dx, dy);
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r || !battle.Inside(c + Vector2I.One)) continue;
+                    if (new[] { c, c + Vector2I.Right, c + Vector2I.Down }.All(q => !battle.InForestCell(q) && battle.CanStand(group[0], q)) && spot == rufin.Position + new Vector2(200, 0)) spot = new Vector2(c.X * 32 + 16, c.Y * 32 + 16);
+                }
+        int k = 0;
+        foreach (var unit in group) { Teleport(battle, unit, (uint)(spot.X + (k == 1 ? 32 : 0)), (uint)(spot.Y + (k == 2 ? 32 : 0))); k++; unit.Goal = null; unit.Route.Clear(); }
+        // With exactly two items in his settlement the discharge of the mage is the blast (OriginalMageSpell.Create: one item — fire at one target, none or three — the blast and a phantom one time in eight).
+        { var items = battle.SettlementItems(rufin.Record[3]); System.Array.Clear(items); items[0] = 1; items[1] = 2; }
         var before3 = group.Select(u => u.Health).ToArray();
         for (int t = 0; t < 1500 && group.Count(u => u.Health < before3[group.IndexOf(u)] || !u.Alive) < 2 && battle.Hero.Alive; t++) { battle.Hero.Health = 127; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(4), (uint)home.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(8), (uint)home.Y); battle.Advance(1 / 18.2); }
         Check(group.Count == 3 && group.Count(u => u.Health < before3[group.IndexOf(u)] || !u.Alive) >= 2, $"One discharge hurts the units standing together ({string.Join(", ", group.Select(u => u.Health))} from {string.Join(", ", before3)})");

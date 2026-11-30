@@ -19,8 +19,10 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     public Action<Vector2I>? Contact;
     /// <summary>The blocked step (FFh): 0 = no allowance left (wait), 1 = a new route is stored (the step is read again), 2 = no route (the walk ends blocked).</summary>
     public Func<byte>? Rebuild;
-    /// <summary>7FA7 at the end of the route: the unit is not at the goal of its order (G525/G526), so the route is rebuilt (73F5) instead of the walk ending.</summary>
-    public Func<bool>? GoalNotReached;
+    /// <summary>The route is allocated and the cursor stands on its terminator (all steps were taken).</summary>
+    public Func<bool>? AtTerminator;
+    /// <summary>No route is allocated but the unit walks to the point of its order: 7FA7 starts with the search (the cursor stands at FFFFFFFFh).</summary>
+    public Func<bool>? RouteWanted;
     /// <summary>The route step of the original (7FA7 over the skirmish, <see cref="Skirmish"/>): answers (heading, code) for the next cell once the admission is not FFh; without it the adapter below decides.</summary>
     public Func<Vector2I, (byte Heading, byte Code)>? OriginalStep;
     public byte MapWidth => grid.Width;
@@ -28,7 +30,12 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     private static uint U32(byte[] b, int o) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(o));
     private static void Put(byte[] b, int o, uint v) => System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(o), v);
 
-    private (byte Heading, byte Code) NextStepAfterRebuild() => NextStepCore();
+    private int _depth;
+    private (byte Heading, byte Code) NextStepAfterRebuild()
+    {
+        if (++_depth > 12) { _depth = 0; throw new InvalidOperationException("The route step keeps rebuilding the route (the rebuild allowance is not spent)"); }
+        try { return NextStepCore(); } finally { _depth = Math.Max(0, _depth - 1); }
+    }
     /// <summary>The wrapper of the owner around a step (the shadow run of 7FA7).</summary>
     public Func<Func<(byte Heading, byte Code)>, (byte Heading, byte Code)>? Wrap;
     public (byte Heading, byte Code) NextStep() => Wrap != null ? Wrap(NextStepCore) : NextStepCore();
@@ -36,20 +43,16 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     {
         if (RouteCount() == 0)
         {
-            if (Rebuild == null || GoalNotReached == null || !GoalNotReached()) return (0, 0);
-            switch (Rebuild())
-            {
-                case 0: return ((byte)(Record[0x25] & 7), 2);   // 7FF5: Blocked
-                case 1: return RouteCount() == 0 ? ((byte)0, (byte)0) : NextStepAfterRebuild();
-                default: return (0, 0);
-            }
+            // The cursor stands on the terminator: 7FA7 reads it, releases the route (8120) and compares the cell with the goal (G525/G526); short of it the route is rebuilt.
+            if (OriginalStep != null && ((AtTerminator != null && AtTerminator()) || (RouteWanted != null && RouteWanted()))) return OriginalStep(default);
+            return (0, 0);
         }
         var next = RoutePeek(); int cx = (int)(U32(Record, 4) >> 5), cy = (int)(U32(Record, 8) >> 5);
         if (Math.Max(Math.Abs(next.X - cx), Math.Abs(next.Y - cy)) != 1) return (0, 1);
         if (Admission != null)
         {
             byte code = Admission(next);
-            if (code != 0xff && OriginalStep != null) return OriginalStep(next);
+            if (OriginalStep != null) return OriginalStep(next);
             if (code == 3) Contact?.Invoke(next);
             if (code != 0 && code != 0xff) return (OriginalMotionPreparation.DirectionToward((uint)cx, (uint)cy, (uint)next.X, (uint)next.Y), 2);
             if (code == 0xff && Rebuild != null)
