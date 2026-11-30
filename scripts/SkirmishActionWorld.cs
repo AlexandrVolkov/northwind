@@ -42,8 +42,8 @@ public sealed partial class Skirmish
     public static readonly uint[] SecondWolfHandlers = [WoundOnlyHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The table of the worker 7F5 of ARMY__02.WRK (after FS:E1): [82C3, 8273, 839F, state 3 = FS:F9 = 84AA the timber, state 4 = FS:11D = 86B6 the ore (TickOreWorker leads it: not driven), state 5 = FS:101 = 877F].</summary>
     public static readonly uint[] WorkerHandlers = [0x82c3, 0x8273, 0x839f, 0x84aa, 0xffff0000, 0x877f, 0xffff0000, 0xffff0000];
-    /// <summary>The felling workers are led by the brain (WORKER_BRAIN=1; off by default until the check against TickWorker is closed, docs/continuation.md).</summary>
-    public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") == "1";
+    /// <summary>The felling workers are led by the brain (on by default; WORKER_BRAIN=0 returns TickWorker for the felling, docs/continuation.md).</summary>
+    public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") != "0";
     private bool WorkerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.GatherTree != null && actor.Record[0x31] == 0
         && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;
     internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
@@ -118,7 +118,7 @@ public sealed partial class Skirmish
         public void Call(uint address, ActionRegs g)
         {
             if (address == 0xffff0000) { g.Al = 0; g.Zf = true; return; }
-            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && (actor.Id == 99 || actor.Worker)) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
+            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && actor.Id == 99) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
             if (OrderCall(address, g)) return;
             switch (address)
             {
