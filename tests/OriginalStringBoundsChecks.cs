@@ -186,5 +186,30 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(stringDigest.GetHashAndReset()) == stringFixture.GetProperty("output_sha256").GetString(),
             "LE:1 D1E s/S string branches match original x86 including wide and null pointers");
+
+        using var decimalDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-format-decimal.json");
+        var decimalFixture = decimalDocument.RootElement;
+        using var decimalDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in decimalFixture.GetProperty("cases").EnumerateArray())
+        {
+            var values = entry.EnumerateArray().ToArray();
+            var descriptor = new byte[32];
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(4), values[2].GetInt32());
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(8), values[3].GetInt32());
+            descriptor[0x14] = (byte)values[4].GetInt32();
+            descriptor[0x15] = (byte)values[0].GetString()![0];
+            descriptor[0x16] = (byte)values[5].GetInt32();
+            var result = OriginalFormatDecimal.Format(descriptor, values[1].GetUInt32());
+            var output = new byte[24];
+            result.Text.CopyTo(output, 0);
+            decimalDigest.AppendData(output);
+            decimalDigest.AppendData(descriptor.AsSpan(0, 28));
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x4104);
+            decimalDigest.AppendData(pointer);
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x2000 + result.ReturnOffset);
+            decimalDigest.AppendData(pointer);
+        }
+        Check(Convert.ToHexStringLower(decimalDigest.GetHashAndReset()) == decimalFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 D1E d/i decimal branches match original x86 including sign and precision");
     }
 }
