@@ -601,7 +601,7 @@ public sealed partial class Skirmish : IDisposable
                     if (!(ImprovedAi && SwitchTree(actor, tree)) && !Harvestable(tree) && !FindNextGrove(actor)) return;
                     tree = actor.GatherTree!.Value;
                 }
-                if (actor.BrainTree != tree) { actor.BrainTree = tree; actor.Record[0x32] = (byte)tree.X; actor.Record[0x33] = (byte)tree.Y; actor.Record[0x14] = (byte)((actor.Record[0x14] & 0xc0) | 3); }   // the script state 3 at once (as the walk order of Plan: state 1): the idle action 82C3 would first wander a step
+                if (actor.BrainTree != tree) { actor.BrainTree = tree; actor.Record[0x32] = (byte)tree.X; actor.Record[0x33] = (byte)tree.Y; actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x58); }   // the next state 3 = 84AA with the request flag (the idle action 82C3 hands over)
                 OriginalBrainUpdate(actor);
                 actor.HarvestPrepared = (actor.Record[0x34] & 31) != 0;   // the work counter runs: the flow adapters see that the tree is taken
                 actor.JobText = (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу";   // the text of the panel only

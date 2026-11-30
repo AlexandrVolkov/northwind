@@ -57,6 +57,7 @@ public partial class TestRunner
                     battle.Advance(1.0 / battle.Rules.TicksPerSecond);
                     if (i < 14 || i % 400 == 0) GD.Print($"{i} cell={worker.Cell} 14={worker.Record[0x14]:X2} 15={worker.Record[0x15]:X2} 2D={worker.Record[0x2d]:X2} 2E={worker.Record[0x2e]:X2} 2F={worker.Record[0x2f]:X2} 31={worker.Record[0x31]} 32={worker.Record[0x32]},{worker.Record[0x33]} 34={worker.Record[0x34]:X2} goal={worker.Goal} route={worker.Route.Count}");
                 }
+                for (int i = 0; i < 6000; i++) { battle.Advance(1.0 / battle.Rules.TicksPerSecond); if (i % 150 == 0) GD.Print($"L{i} cell={worker.Cell} idx={worker.Source.TemplateIndex} 14={worker.Record[0x14]:X2} 15={worker.Record[0x15]:X2} 2D={worker.Record[0x2d]:X2} 31={worker.Record[0x31]} 32={worker.Record[0x32]},{worker.Record[0x33]} 34={worker.Record[0x34]:X2} job={worker.JobText} goal={worker.Goal} tree={worker.GatherTree} mill={worker.PreferredMill}"); }
                 GD.Print($"END ticks={ticks} 31={worker.Record[0x31]} idx={worker.Source.TemplateIndex} harv={battle.Harvestable(tree)}"); return;
             }
             Check(battle.GatherTimber([battle.Hero.Id], tree) == 0 && battle.GatherTimber([worker.Id], tree) == 1,
