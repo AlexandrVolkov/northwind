@@ -6,7 +6,7 @@ using Northwind;
 public partial class TestRunner
 {
     /// <summary>tests/fixtures/fight-oracle.json (tools/make_fight_oracle.py): two hostile militiamen on open ground, the original unit script against the skirmish: positions, health and states tick for tick.</summary>
-    private void FightOracleChecks() { FightOracleChecks(false); FightOracleChecks(true); }
+    private void FightOracleChecks() { FightOracleChecks(true); }   // the adapter variant (brain = false) was removed with the adapter branch of UpdateUnit (30.11)
 
     /// <param name="brain">true: the units are led by the original brain (<see cref="Skirmish.OriginalBrain"/>: the unit step 8227 on the live record and the motion machine) instead of the adapters.</param>
     private void FightOracleChecks(bool brain)
