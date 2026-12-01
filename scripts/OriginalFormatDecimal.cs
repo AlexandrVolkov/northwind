@@ -2,29 +2,37 @@ using System.Buffers.Binary;
 
 namespace Northwind;
 
-/// <summary>LE:1 D1E integer d/i/u/x/X branches, including descriptor bookkeeping.</summary>
+/// <summary>LE:1 D1E integer d/i/u/o/x/X branches, including descriptor bookkeeping.</summary>
 public static class OriginalFormatDecimal
 {
     public readonly record struct Result(byte[] Text, uint ReturnOffset);
 
     public static Result Format(Span<byte> descriptor, uint argument)
     {
-        if (descriptor.Length < 28 || descriptor[0x15] is not ((byte)'d' or (byte)'i' or (byte)'u' or (byte)'x' or (byte)'X'))
-            throw new ArgumentException("Expected a d/i/u/x/X format descriptor");
+        if (descriptor.Length < 28 || descriptor[0x15] is not ((byte)'d' or (byte)'i' or (byte)'u' or (byte)'o' or (byte)'x' or (byte)'X'))
+            throw new ArgumentException("Expected a d/i/u/o/x/X format descriptor");
         byte specifier = descriptor[0x15];
         bool hex = specifier is (byte)'x' or (byte)'X';
-        bool unsigned = specifier == (byte)'u' || hex;
+        bool octal = specifier == (byte)'o';
+        bool unsigned = specifier == (byte)'u' || octal || hex;
         byte flags = descriptor[0x14];
         if ((flags & 0x20) == 0 && (flags & 0x10) != 0)
             argument = unsigned ? (ushort)argument : unchecked((uint)(short)argument);
         if (unsigned) flags &= 0xf9;
         uint requested = BinaryPrimitives.ReadUInt32LittleEndian(descriptor[8..]);
-        byte[] text = unsigned ? OriginalRadixFormat.Format(argument, hex ? 16 : 10) : OriginalRadixFormat.FormatSigned(argument, 10);
+        byte[] text = unsigned ? OriginalRadixFormat.Format(argument, hex ? 16 : octal ? 8 : 10) : OriginalRadixFormat.FormatSigned(argument, 10);
         if (specifier == (byte)'X') OriginalAsciiCase.Uppercase(text);
-        if (requested == 0 && text[0] == (byte)'0' && text[1] == 0)
-            text = [0];
+        bool zeroSuppressed = requested == 0 && text[0] == (byte)'0' && text[1] == 0;
+        if (octal && (flags & 1) != 0)
+        {
+            var prefixed = new byte[text.Length + 1];
+            prefixed[0] = (byte)'0';
+            text.CopyTo(prefixed, 1);
+            text = prefixed;
+        }
+        if (zeroSuppressed) text[0] = 0;
         bool negative = text[0] == (byte)'-';
-        uint digitCount = (uint)(text.Length - 1 - (negative ? 1 : 0));
+        uint digitCount = zeroSuppressed ? 0u : (uint)(text.Length - 1 - (negative ? 1 : 0));
         uint padding = requested != uint.MaxValue && requested > digitCount ? requested - digitCount : 0;
         byte prefix = hex ? (flags & 1) != 0 && argument != 0 ? (byte)'0' : (byte)0
             : negative ? (byte)'-' : (flags & 2) != 0 ? (byte)' ' : (flags & 4) != 0 ? (byte)'+' : (byte)0;

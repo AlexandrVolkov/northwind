@@ -750,3 +750,9 @@
 Не подтверждено / допущения: восьмеричная и указательная ветки, полный контекст вызова D1E.
 Проверки: native 2016 PASS, .NET build PASS, Godot c27-strings PASS (666), simulation PASS (5563), Python 112 PASS, annotation sync PASS.
 
+## C27: восьмеричная ветка форматтера — 01.12.2026
+Сделано: `OriginalFormatDecimal.Format` переносит `o` из LE:1 D1E, включая префикс прямо в выходном буфере и особый случай нуля при точности 0; добавлены native oracle и фикстура.
+Доказательства: 1008 исходных исполнений, совпавший C# хеш и пять различимых диверсий.
+Не подтверждено / допущения: ветки указателей и FPU, полный контекст вызова D1E.
+Проверки: native 1008 PASS, .NET build PASS, Godot c27-strings PASS (667), simulation PASS (5564), Python 112 PASS, annotation sync PASS.
+

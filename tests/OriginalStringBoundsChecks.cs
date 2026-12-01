@@ -261,5 +261,30 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(hexBranchDigest.GetHashAndReset()) == hexBranchFixture.GetProperty("output_sha256").GetString(),
             "LE:1 D1E x/X branches match original x86 including alternate prefix and case");
+
+        using var octalDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-format-octal.json");
+        var octalFixture = octalDocument.RootElement;
+        using var octalDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in octalFixture.GetProperty("cases").EnumerateArray())
+        {
+            var values = entry.EnumerateArray().ToArray();
+            var descriptor = new byte[32];
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(4), values[2].GetInt32());
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(8), values[3].GetInt32());
+            descriptor[0x14] = (byte)values[4].GetInt32();
+            descriptor[0x15] = (byte)'o';
+            descriptor[0x16] = (byte)values[5].GetInt32();
+            var result = OriginalFormatDecimal.Format(descriptor, values[1].GetUInt32());
+            var output = new byte[24];
+            result.Text.CopyTo(output, 0);
+            octalDigest.AppendData(output);
+            octalDigest.AppendData(descriptor.AsSpan(0, 28));
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x4104);
+            octalDigest.AppendData(pointer);
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x2000 + result.ReturnOffset);
+            octalDigest.AppendData(pointer);
+        }
+        Check(Convert.ToHexStringLower(octalDigest.GetHashAndReset()) == octalFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 D1E o branch matches original x86 including in-buffer alternate prefix");
     }
 }
