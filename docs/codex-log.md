@@ -756,3 +756,9 @@
 Не подтверждено / допущения: ветки указателей и FPU, полный контекст вызова D1E.
 Проверки: native 1008 PASS, .NET build PASS, Godot c27-strings PASS (667), simulation PASS (5564), Python 112 PASS, annotation sync PASS.
 
+## C27: ветки указателей общего форматтера — 01.12.2026
+Сделано: `OriginalFormatPointer.Format` переносит `p/P` из LE:1 D1E для ближнего и дальнего адреса; добавлены native oracle, фикстура и частичная пометка покрытия.
+Доказательства: 4320 исходных исполнений и совпавший C# хеш; пять диверсий различимы.
+Не подтверждено / допущения: FPU ветки и полный контекст вызова D1E.
+Проверки: native 4320 PASS, .NET build PASS, Godot c27-strings PASS (668), simulation PASS (5565), Python 112 PASS, annotation sync PASS.
+

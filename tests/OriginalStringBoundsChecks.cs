@@ -286,5 +286,30 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(octalDigest.GetHashAndReset()) == octalFixture.GetProperty("output_sha256").GetString(),
             "LE:1 D1E o branch matches original x86 including in-buffer alternate prefix");
+
+        using var pointerDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-format-pointer.json");
+        var pointerFixture = pointerDocument.RootElement;
+        using var pointerDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in pointerFixture.GetProperty("cases").EnumerateArray())
+        {
+            var values = entry.EnumerateArray().ToArray();
+            var descriptor = new byte[32];
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(4), values[4].GetInt32());
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(8), values[5].GetInt32());
+            descriptor[0x14] = (byte)values[1].GetInt32();
+            descriptor[0x15] = (byte)values[0].GetString()![0];
+            descriptor[0x16] = (byte)values[6].GetInt32();
+            var result = OriginalFormatPointer.Format(descriptor, values[2].GetUInt32(), values[3].GetUInt32());
+            var output = new byte[20];
+            result.Text.CopyTo(output, 0);
+            pointerDigest.AppendData(output);
+            pointerDigest.AppendData(descriptor.AsSpan(0, 28));
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x4100 + result.ArgumentBytes);
+            pointerDigest.AppendData(pointer);
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x2000);
+            pointerDigest.AppendData(pointer);
+        }
+        Check(Convert.ToHexStringLower(pointerDigest.GetHashAndReset()) == pointerFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 D1E p/P pointer branches match original x86 including far pointers");
     }
 }
