@@ -14784,9 +14784,9 @@
       "name": "General formatter, character, string, decimal, and literal branches",
       "classification": "code",
       "status": "partial",
-      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_format_char.py", "tests/fixtures/c27-format-char.json", "tools/verify_c27_format_literal.py", "tests/fixtures/c27-format-literal.json", "tools/verify_c27_format_string.py", "tests/fixtures/c27-format-string.json", "tools/verify_c27_format_decimal.py", "tests/fixtures/c27-format-decimal.json"],
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_format_char.py", "tests/fixtures/c27-format-char.json", "tools/verify_c27_format_literal.py", "tests/fixtures/c27-format-literal.json", "tools/verify_c27_format_string.py", "tests/fixtures/c27-format-string.json", "tools/verify_c27_format_decimal.py", "tests/fixtures/c27-format-decimal.json", "tools/verify_c27_format_unsigned.py", "tests/fixtures/c27-format-unsigned.json"],
       "implementation": ["scripts/OriginalFormatChar.cs", "scripts/OriginalFormatString.cs", "scripts/OriginalFormatDecimal.cs"],
-      "limitations": "Specifier c, s/S, d/i, and literal fallback are ported on 1260, 1728, 2016, and 1575 native cases. Other numeric branches and full D1E calling context remain unported."
+      "limitations": "Specifier c, s/S, d/i, u, and literal fallback are ported on 1260, 1728, 2016, 1008, and 1575 native cases. Other numeric branches and full D1E calling context remain unported."
     },
     {
       "id": "cx-c27-unsigned-radix",

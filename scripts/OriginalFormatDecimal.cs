@@ -2,20 +2,22 @@ using System.Buffers.Binary;
 
 namespace Northwind;
 
-/// <summary>LE:1 D1E decimal d/i branches, including descriptor bookkeeping.</summary>
+/// <summary>LE:1 D1E decimal d/i/u branches, including descriptor bookkeeping.</summary>
 public static class OriginalFormatDecimal
 {
     public readonly record struct Result(byte[] Text, uint ReturnOffset);
 
     public static Result Format(Span<byte> descriptor, uint argument)
     {
-        if (descriptor.Length < 28 || descriptor[0x15] is not ((byte)'d' or (byte)'i'))
-            throw new ArgumentException("Expected a d/i format descriptor");
+        if (descriptor.Length < 28 || descriptor[0x15] is not ((byte)'d' or (byte)'i' or (byte)'u'))
+            throw new ArgumentException("Expected a d/i/u format descriptor");
+        bool unsigned = descriptor[0x15] == (byte)'u';
         byte flags = descriptor[0x14];
         if ((flags & 0x20) == 0 && (flags & 0x10) != 0)
-            argument = unchecked((uint)(short)argument);
+            argument = unsigned ? (ushort)argument : unchecked((uint)(short)argument);
+        if (unsigned) flags &= 0xf9;
         uint requested = BinaryPrimitives.ReadUInt32LittleEndian(descriptor[8..]);
-        byte[] text = OriginalRadixFormat.FormatSigned(argument, 10);
+        byte[] text = unsigned ? OriginalRadixFormat.Format(argument, 10) : OriginalRadixFormat.FormatSigned(argument, 10);
         if (requested == 0 && text[0] == (byte)'0' && text[1] == 0)
             text = [0];
         bool negative = text[0] == (byte)'-';
