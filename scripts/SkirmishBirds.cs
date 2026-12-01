@@ -58,6 +58,7 @@ public sealed partial class Skirmish
         }
         foreach (var bird in _birds)
         {
+            if (BrainLed(bird)) continue;   // the bird flies by 12B29 (state 0: rest, turn from a wall, the walk request)
             if (!bird.Alive || bird.Stepping || bird.Goal != null || bird.Route.Count > 0) continue;
             if ((bird.Record[0x2e] & 63) != 0) continue;
             var next = bird.Cell + new Vector2I(_terrainCatalog.NextRandomByte() % 21 - 10, _terrainCatalog.NextRandomByte() % 21 - 10);

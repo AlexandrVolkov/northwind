@@ -121,6 +121,10 @@ public partial class TestRunner
         var bird = battle.Birds.First(b => b.Alive); var start = bird.Cell;
         for (int t = 0; t < 30 * 18; t++) battle.Advance(1 / 18.2);
         Check(battle.Birds.Any(b => b.Alive && (b.Stepping || b.Goal != null || b.Cell != new Vector2I((int)(b.Source.RawX >> 5), (int)(b.Source.RawY >> 5)))), "Birds fly about");
+        var flown = battle.Birds.Where(b => b.Alive && battle.IsBrainLed(b)).ToList();
+        long steps = Skirmish.OriginalBrainSteps; var cells = flown.Select(b => b.Cell).ToList();
+        for (int t = 0; t < 60 * 18; t++) battle.Advance(1 / 18.2);
+        Check(flown.Count > 0 && Skirmish.OriginalBrainSteps > steps && flown.Where((b, i) => b.Alive && b.Cell != cells[i]).Count() >= 1, $"The birds fly by the original services 12B29/12AE1 under the brain ({flown.Count} birds, {Skirmish.OriginalBrainSteps - steps} steps)");
         Check(!battle.Actors.Any(a => a.Team == 0 && a.Alive && a.Target != 0 && battle.Find(a.Target) is { } t && Skirmish.IsBird(t)), "Nobody attacks the birds");
     }
 }
