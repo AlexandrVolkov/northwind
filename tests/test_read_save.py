@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from read_save import read_records, write_records, split_state, TYPE_STATE, TYPE_SLOT_HEADER
+from read_save import read_records, write_records, split_state, split_slot_header, TYPE_STATE, TYPE_SLOT_HEADER
 
 
 def state_record(width=4, segments=1, armies=2, participants=1):
@@ -43,6 +43,17 @@ class SaveContainerTests(unittest.TestCase):
         self.assertEqual((info['width'], info['height'], info['segments'], info['participants']), (4, 4, 1, 1))
         self.assertEqual(len(info['blocks']['planes']), 12 * 16)
         self.assertEqual(info['blocks']['armies'], b'ARMY')
+
+    def test_slot_header(self):
+        header = bytes([3]) + (0xffffffff).to_bytes(4, 'little') + (7).to_bytes(4, 'little') + bytes(range(16))
+        body = header + b'name'.ljust(0x200, b'\0') + b'T' * 0x841 + b'U' * 0x841
+        slot = split_slot_header(body)
+        self.assertEqual((slot['participant'], slot['dword_1cad'], slot['dword_1cb1']), (3, -1, 7))
+        self.assertEqual(len(slot['trees']), 2)
+        self.assertEqual(slot['trees'][1][:2], b'UU')
+        self.assertEqual(slot['trailing'], 0)
+        with self.assertRaises(ValueError):
+            split_slot_header(b'short')
 
 
 if __name__ == '__main__':
