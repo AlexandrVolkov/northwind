@@ -117,7 +117,22 @@ public partial class TestRunner
                 GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
             for (int t = 0; t < 300; t++) battle.Advance(1 / 18.2);
             prints[run] = Fingerprint(battle);
+            // The same orders of the player (the hero walks, a worker is hired and sent to the timber) and 600 more updates.
+            battle.GrantPeople(5); battle.QueueWorker();
+            battle.Move([battle.Hero.Id], battle.Hero.Cell + new Vector2I(6, 4));
+            for (int t = 0; t < 600; t++)
+            {
+                battle.Advance(1 / 18.2);
+                if (t == 200 && battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Worker && a.Alive) is { } worker)
+                {
+                    Vector2I? tree = null;
+                    for (int r = 1; r < 14 && tree == null; r++) for (int dy = -r; dy <= r && tree == null; dy++) for (int dx = -r; dx <= r && tree == null; dx++)
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == r && battle.Harvestable(worker.Cell + new Vector2I(dx, dy))) tree = worker.Cell + new Vector2I(dx, dy);
+                    if (tree != null) battle.GatherTimber([worker.Id], tree.Value);
+                }
+            }
+            prints[run] += Fingerprint(battle);
         }
-        Check(prints[0] == prints[1], $"Two runs of the same skirmish give the same world after 300 updates ({prints[0][..12]} / {prints[1][..12]})");
+        Check(prints[0] == prints[1], $"Two runs of the same skirmish with the same orders give the same world after 900 updates ({prints[0][..12]} / {prints[1][..12]})");
     }
 }
