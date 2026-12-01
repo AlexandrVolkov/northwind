@@ -34,6 +34,7 @@ public sealed partial class Skirmish
         var template = _templates.Armies[FaunaFile].Templates[0];
         var parameters = Convert.FromHexString(template.RawRecordHex);
         record[3] = BirdOwner;
+        if (BirdBrain && OriginalBrain) { record[0x0f] = 7; record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x60); }   // the script of the bird, AH = 0 (OriginalFauna.Bird): hovers at rest (+F = 7, request 6)
         var bird = new SkirmishActor { Source = source, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(FaunaFile, template, parameters), Team = 4 };
         bird.Route.Attach(_routes, bird.Record);
         Actors.Add(bird); _birds.Add(bird);
