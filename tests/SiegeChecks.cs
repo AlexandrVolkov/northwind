@@ -84,4 +84,17 @@ public partial class TestRunner
         for (int t = 0; t < 200; t++) { battle.Advance(1 / 18.2); frames.Add(warrior.Frame); }
         Check(warrior.Cell == start && !warrior.Stepping && frames.Count >= 5 && frames.All(f => f is >= 0x907 and < 0x912), $"The chained warrior does not walk and turns its frame in 907h..911h ({frames.Count} frames, {warrior.Cell})");
     }
+
+    /// <summary>A worker with an order of the walk is led by the original brain (the state 1 = 8273, the route by 7FA7) and arrives at its place.</summary>
+    private void WorkerWalkChecks()
+    {
+        using var battle = CreateFundedSkirmish();
+        var worker = Recruit(battle, true) ?? throw new InvalidOperationException("Could not hire a worker");
+        var goal = worker.Cell + new Vector2I(-6, 3);
+        Check(battle.Move([worker.Id], goal) == 1, "The worker accepts an order of the walk");
+        bool led = false; long before = Skirmish.OriginalBrainSteps;
+        for (int t = 0; t < 40 * 18 && worker.Goal != null; t++) { battle.Advance(1 / 18.2); led |= battle.IsBrainLed(worker); }
+        Check(led && Skirmish.OriginalBrainSteps > before, $"The walking worker is led by the original brain ({Skirmish.OriginalBrainSteps - before} steps)");
+        Check(worker.Goal == null && Math.Max(Math.Abs(worker.Cell.X - goal.X), Math.Abs(worker.Cell.Y - goal.Y)) <= 5, $"The worker reaches the place of the order ({worker.Cell} of {goal})");
+    }
 }

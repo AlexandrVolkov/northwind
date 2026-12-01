@@ -627,6 +627,8 @@ public sealed partial class Skirmish : IDisposable
                 OriginalBrainUpdate(actor); actor.JobText = "Доставляет древесину"; return;
             }
             if (actor.Worker && !WorkerLed(actor)) { actor.BrainTree = null; t0 = P0(); TickWorker(actor, dt); P1("u.worker", t0); return; }
+            if (actor.Worker && actor.GatherTree == null)   // the order of the walk: Plan wrote the state 1 and the request, 8273 and 7FA7 lead
+            { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = "Идёт на место"; return; }
             if (actor.Worker)   // the felling worker: the order (the tree +32/+33, the next state 3 = 84AA) is written once per tree, then the unit step 8227 leads
             {
                 var tree = actor.GatherTree!.Value;
