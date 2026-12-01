@@ -702,7 +702,9 @@ public sealed partial class Skirmish : IDisposable
         public uint Angle(uint goalX, uint x, uint goalY, uint y) => OriginalDirectionRules.Between(battle._arctangent, x, y, goalX, goalY);   // 6996
         public void Occupancy(uint reference) => battle.Occupancy.WriteFootprint(actor.Parameters[3], actor.Parameters[4], actor.Record[0x0d],
             BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), reference);
-        public bool Free(byte army, byte template, byte layer, uint x, uint y) => battle.StepAdmission(actor, new Vector2I((int)(x >> 5), (int)(y >> 5)), false) == 0;   // AC63: the admission of the cell (adapter for the pixel check)
+        /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for the pixel (x, y) on the plane of the unit: the plane is empty under the footprint (the unit has taken its own off with 43B0) and the terrain bears it.</summary>
+        public bool Free(byte army, byte template, byte layer, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
+            battle.Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2), actor.Parameters, x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status == BuilderProbe.Clear;
         public void RevealFog() { }
         public void Finish() { actor.Record[0x2d] = (byte)((actor.Record[0x2d] & 0x0f) | 0x60); }   // 12BF2: the request 6 (rest)
     }
