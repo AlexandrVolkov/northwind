@@ -677,7 +677,7 @@ public sealed partial class Skirmish : IDisposable
     {
         if (!MotionSwing) return target == null ? OriginalWorkerAnimation.Step(actor.Record, actor.Parameters) : OriginalWorkerAnimation.Step(actor.Record, actor.Parameters, target.Record);
         EnsureMotion();
-        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.MoveStepOf = bl => MoveStepOf(actor, bl); _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = 0xff; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
         _motionWorld.Resolver = id => target != null && id == target.Id ? target.Record : Find(id)?.Record;
         _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++; SwingSteps++;
@@ -689,11 +689,28 @@ public sealed partial class Skirmish : IDisposable
         if (_walkWorld == null) { _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties); _walkStep = new OriginalUnitWalk(_walkWorld); }
         _motionWorld = new SkirmishMotionWorld(_walkStep!); _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion;
     }
+    /// <summary>12930 (state 4 of the motion machine) for the actor: the pixel move along the heading toward the goal cell +22/+23 (the flight of the birds); AC63 (the place is free) is the admission of the cell, 43B0 the footprint.</summary>
+    private byte MoveStepOf(SkirmishActor actor, byte bl)
+    {
+        var mover = new OriginalUnitMove(new SkirmishMoveWorld(this, actor));
+        mover.Step(actor.Record, actor.Parameters, actor.Record[0x22], actor.Record[0x23], bl, actor.Id);
+        return mover.Flags;
+    }
+    private sealed class SkirmishMoveWorld(Skirmish battle, SkirmishActor actor) : IMoveWorld
+    {
+        public uint LimitX => (uint)battle.Map.Width * 32; public uint LimitY => (uint)battle.Map.Height * 32;
+        public uint Angle(uint goalX, uint x, uint goalY, uint y) => OriginalDirectionRules.Between(battle._arctangent, x, y, goalX, goalY);   // 6996
+        public void Occupancy(uint reference) => battle.Occupancy.WriteFootprint(actor.Parameters[3], actor.Parameters[4], actor.Record[0x0d],
+            BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), reference);
+        public bool Free(byte army, byte template, byte layer, uint x, uint y) => battle.StepAdmission(actor, new Vector2I((int)(x >> 5), (int)(y >> 5)), false) == 0;   // AC63: the admission of the cell (adapter for the pixel check)
+        public void RevealFog() { }
+        public void Finish() { actor.Record[0x2d] = (byte)((actor.Record[0x2d] & 0x0f) | 0x60); }   // 12BF2: the request 6 (rest)
+    }
     private byte WalkOnce(SkirmishActor actor)
     {
         if (!MotionAutomaton) return _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0);
         EnsureMotion();
-        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.MoveStepOf = bl => MoveStepOf(actor, bl); _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = 0xff; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
         _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++;
         return _motionWorld.LastWalkFlags;
