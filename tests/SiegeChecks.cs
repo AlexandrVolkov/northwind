@@ -97,4 +97,27 @@ public partial class TestRunner
         Check(led && Skirmish.OriginalBrainSteps > before, $"The walking worker is led by the original brain ({Skirmish.OriginalBrainSteps - before} steps)");
         Check(worker.Goal == null && Math.Max(Math.Abs(worker.Cell.X - goal.X), Math.Abs(worker.Cell.Y - goal.Y)) <= 5, $"The worker reaches the place of the order ({worker.Cell} of {goal})");
     }
+
+    /// <summary>Two skirmishes of the same data and the same fixed step give the same world after the same updates (the base of the equivalence of the saves: docs/port-saves.md).</summary>
+    private void DeterminismChecks()
+    {
+        static string Fingerprint(Skirmish battle)
+        {
+            using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+            foreach (var a in battle.Actors) { hash.AppendData(a.Record); hash.AppendData(BitConverter.GetBytes(a.Health)); hash.AppendData(BitConverter.GetBytes(a.Alive)); }
+            hash.AppendData(BitConverter.GetBytes(battle.Wood)); hash.AppendData(BitConverter.GetBytes(battle.Metal)); hash.AppendData(BitConverter.GetBytes(battle.Gold));
+            hash.AppendData(BitConverter.GetBytes(battle.Actors.Count)); hash.AppendData(battle.FogMap);
+            return Convert.ToHexString(hash.GetHashAndReset());
+        }
+        string[] prints = new string[2];
+        for (int run = 0; run < 2; run++)
+        {
+            var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Fauna = true;
+            using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+                GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+            for (int t = 0; t < 300; t++) battle.Advance(1 / 18.2);
+            prints[run] = Fingerprint(battle);
+        }
+        Check(prints[0] == prints[1], $"Two runs of the same skirmish give the same world after 300 updates ({prints[0][..12]} / {prints[1][..12]})");
+    }
 }
