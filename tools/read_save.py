@@ -59,6 +59,16 @@ def split_state(body):
             'complete': all(len(blocks[n]) == s for n, s in sizes)}
 
 
+def split_slot_header(body, trees=None):
+    """The slot header (type 0x99): the 19h-byte header at DS:1F45, 200h bytes of text and [6C9] copies of the development tree of 841h bytes."""
+    if len(body) < 0x19 + 0x200:
+        raise ValueError('The slot header record is shorter than 219h bytes')
+    header, text, rest = body[:0x19], body[0x19:0x219], body[0x219:]
+    count = trees if trees is not None else len(rest) // 0x841
+    return {'participant': header[0], 'dword_1cad': struct.unpack_from('<i', header, 1)[0], 'dword_1cb1': struct.unpack_from('<I', header, 5)[0],
+            'bytes_1cb5': header[9:0x19], 'text': text, 'trees': [rest[i * 0x841:(i + 1) * 0x841] for i in range(count)], 'trailing': len(rest) - count * 0x841}
+
+
 def describe(path):
     data = Path(path).read_bytes()
     lines = []
@@ -66,6 +76,9 @@ def describe(path):
         kind = key & 0xffff
         label = {TYPE_STATE: 'game state', TYPE_SLOT_HEADER: 'slot header'}.get(kind, 'unknown')
         lines.append(f'key {key:08x} (type {kind:02x}, {label}) at {offset:#x}: {len(body)} bytes')
+        if kind == TYPE_SLOT_HEADER:
+            slot = split_slot_header(body)
+            lines.append(f"  participant {slot['participant']}, trees {len(slot['trees'])}, text {slot['text'].rstrip(bytes(1)).decode('cp866', 'replace')!r}")
         if kind == TYPE_STATE:
             info = split_state(body)
             lines.append(f"  map {info['width']}x{info['height']}, segments {info['segments']}, army tables {info['army_tables']}, "
