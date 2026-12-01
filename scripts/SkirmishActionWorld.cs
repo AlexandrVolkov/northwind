@@ -63,8 +63,13 @@ public sealed partial class Skirmish
     private bool WorkerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && (actor.GatherTree != null || (actor.Goal != null && actor.PreferredMill == 0 && actor.Parameters[3] == 1 && actor.Parameters[4] == 1)) && actor.Record[0x31] == 0
         && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;   // felling, or an order of the walk (state 1 = 8273, the route by 7FA7)
     internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
+    /// <summary>The table of the bird (ARMY__05.WRK 0, after FS:E1): [state 0 = FS:177 = 12B29 rest, turn from a wall, flight; state 1 = FS:15F = 12AE1 the walk to the point; state 2 = FS:173 = 12BA3; empty].</summary>
+    public static readonly uint[] BirdHandlers = [0x12b29, 0x12ae1, 0x12ba3, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
+    /// <summary>The birds fly by the original services 12B29/12AE1 (BIRD_BRAIN=1, experimental, off: the request 4 of the pixel flight, motion state 4, is not driven by the skirmish yet; docs/continuation.md). Off: the adapter of TickBirds, a random point every 64 updates.</summary>
+    public bool BirdBrain { get; set; } = System.Environment.GetEnvironmentVariable("BIRD_BRAIN") == "1";
     private uint[]? BrainHandlers(SkirmishActor actor)
     {
+        if (BirdBrain && OriginalBrain && IsBird(actor)) return BirdHandlers;
         if (actor.Worker) return BitConverter.ToUInt32(actor.Parameters, 0x3b) switch { 0x8fe => CarrierHandlers, 0x9ed => OreCarrierHandlers, _ => WorkerHandlers };
         string file = ArmyFileName(actor.Record[0]);
         if (file == "ARMY__03.DAT") return MageBrain && IsMageUnit(actor) ? MageHandlers : null;   // state 3 (the vanishing, FS:105) is done by MageStandardStep
@@ -134,7 +139,7 @@ public sealed partial class Skirmish
         public void Call(uint address, ActionRegs g)
         {
             if (address == 0xffff0000) { g.Al = 0; g.Zf = true; return; }
-            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && (actor.Id == 99 || (actor.Worker && System.Environment.GetEnvironmentVariable("BRAIN_CALLS_WORKERS") == "1"))) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
+            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && (actor.Id == 99 || ((actor.Worker || IsBird(actor)) && System.Environment.GetEnvironmentVariable("BRAIN_CALLS_WORKERS") == "1"))) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
             if (OrderCall(address, g)) return;
             switch (address)
             {
