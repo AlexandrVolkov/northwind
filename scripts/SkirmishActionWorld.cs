@@ -139,7 +139,7 @@ public sealed partial class Skirmish
         public void Call(uint address, ActionRegs g)
         {
             if (address == 0xffff0000) { g.Al = 0; g.Zf = true; return; }
-            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && (actor.Id == 99 || (actor.Worker && System.Environment.GetEnvironmentVariable("BRAIN_CALLS_WORKERS") == "1"))) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
+            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && (actor.Id == 99 || ((actor.Worker || IsBird(actor)) && System.Environment.GetEnvironmentVariable("BRAIN_CALLS_WORKERS") == "1"))) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
             if (OrderCall(address, g)) return;
             switch (address)
             {
