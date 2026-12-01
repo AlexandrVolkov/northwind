@@ -236,5 +236,30 @@ public partial class TestRunner
         }
         Check(Convert.ToHexStringLower(unsignedDigest.GetHashAndReset()) == unsignedFixture.GetProperty("output_sha256").GetString(),
             "LE:1 D1E u branch matches original unsigned x86 formatting");
+
+        using var hexBranchDocument = GameData.Read<JsonDocument>("res://tests/fixtures/c27-format-hex.json");
+        var hexBranchFixture = hexBranchDocument.RootElement;
+        using var hexBranchDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in hexBranchFixture.GetProperty("cases").EnumerateArray())
+        {
+            var values = entry.EnumerateArray().ToArray();
+            var descriptor = new byte[32];
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(4), values[2].GetInt32());
+            BinaryPrimitives.WriteInt32LittleEndian(descriptor.AsSpan(8), values[3].GetInt32());
+            descriptor[0x14] = (byte)values[4].GetInt32();
+            descriptor[0x15] = (byte)values[0].GetString()![0];
+            descriptor[0x16] = (byte)values[5].GetInt32();
+            var result = OriginalFormatDecimal.Format(descriptor, values[1].GetUInt32());
+            var output = new byte[24];
+            result.Text.CopyTo(output, 0);
+            hexBranchDigest.AppendData(output);
+            hexBranchDigest.AppendData(descriptor.AsSpan(0, 28));
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x4104);
+            hexBranchDigest.AppendData(pointer);
+            BinaryPrimitives.WriteUInt32LittleEndian(pointer, 0x2000 + result.ReturnOffset);
+            hexBranchDigest.AppendData(pointer);
+        }
+        Check(Convert.ToHexStringLower(hexBranchDigest.GetHashAndReset()) == hexBranchFixture.GetProperty("output_sha256").GetString(),
+            "LE:1 D1E x/X branches match original x86 including alternate prefix and case");
     }
 }
