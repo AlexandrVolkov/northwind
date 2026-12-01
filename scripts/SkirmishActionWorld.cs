@@ -322,7 +322,7 @@ public sealed partial class Skirmish
         {
             public uint RandomA() => world.Battle._terrainCatalog.NextRandomByte();
             public void Redraw() { }
-            public void Wounded(uint effect, uint mask) { }   // A444: the periodic voice of the animals stays with SkirmishFauna (adapter)
+            public void Wounded(uint effect, uint mask) => world.Battle.FaunaVoice(world.Actor, effect, mask);   // A444 (FS:129)
             public void Vitals() { }                           // 90E9 runs before the brain in UpdateUnit (TickVitals)
             public void UnitStep() => throw new ActionNotDriven("fauna UnitStep");
             public void Tail(int kind)

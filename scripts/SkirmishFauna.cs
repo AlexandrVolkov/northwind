@@ -31,20 +31,21 @@ public sealed partial class Skirmish
 
     /// <summary>The development tree (TRE copy) of a settlement's participant.</summary>
     public byte[] DevelopmentTree(int slot) => TreeOf(slot);
-    private double _faunaVoiceAt;
-
-    /// <summary>Idle animals roam among the trees; now and then one howls or growls (FS:129 = A444 plays the object's own sound 2, adapter timing).</summary>
-    private void TickFauna()
+    /// <summary>A444 (FS:129, <see cref="OriginalUnitActions.FA444"/>) for an animal in the state 0 of its script: a creature not below 3/4 of the health DAT[45] (signed) plays the object's own sound EFFECT (A416; 0 = none) when
+    /// the low byte of (its pointer + the update counter [19EA]) has no bit of the mask (BL = FFh) and the random byte [19EB] has none of the high byte (BH = 7): about once in 2048 updates of an animal. The pointer of the pool object
+    /// stands in as its id times the record size (adapter for the pool address).</summary>
+    internal void FaunaVoice(SkirmishActor animal, uint effect, uint mask)
     {
-        if (_fauna.Count == 0) return;
-        // The beasts hunt by the script (OriginalFauna.Hunt through the brain); they do not roam: the scripts of the wolf and the bear have no walk without a target (docs/fauna.md).
-        if (Elapsed >= _faunaVoiceAt)
-        {
-            _faunaVoiceAt = Elapsed + 6 + _terrainCatalog.NextRandomByte() / 32.0;
-            var alive = _fauna.Where(a => a.Alive).ToList();
-            if (alive.Count > 0 && alive[_terrainCatalog.NextRandomByte() % alive.Count] is var voice) ObjectSound(voice, 2);
-        }
+        byte max = animal.Parameters[0x45]; sbyte threshold = (sbyte)(max - (max >> 2));
+        if ((sbyte)animal.Record[0x19] < threshold) return;
+        byte key = (byte)(animal.Id * (uint)animal.Record.Length + _globalTick);
+        if ((mask & 0xff & key) != 0) return;
+        if ((((mask >> 8) & 0xff) & _terrainCatalog.NextRandomByte()) != 0) return;
+        if (effect != 0) ObjectSound(animal, effect);
     }
+
+    /// <summary>The beasts hunt by the script (OriginalFauna.Hunt through the brain); they neither roam nor howl by timer: the voice is the A444 of their state 0 (<see cref="FaunaVoice"/>).</summary>
+    private void TickFauna() { }
 
     /// <summary>The death of a bear opens «Находка медвежих жил» (event 200, kind 3, A6AE) in the development tree of the settlement that stood nearest.</summary>
     private void AnimalDied(SkirmishActor animal)
