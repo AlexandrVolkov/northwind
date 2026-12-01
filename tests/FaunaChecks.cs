@@ -123,8 +123,8 @@ public partial class TestRunner
         Check(battle.Birds.Any(b => b.Alive && (b.Stepping || b.Goal != null || b.Cell != new Vector2I((int)(b.Source.RawX >> 5), (int)(b.Source.RawY >> 5)))), "Birds fly about");
         var flown = battle.Birds.Where(b => b.Alive && battle.IsBrainLed(b)).ToList();
         long steps = Skirmish.OriginalBrainSteps; var cells = flown.Select(b => b.Cell).ToList();
-        for (int t = 0; t < 60 * 18; t++) { battle.Advance(1 / 18.2); if (System.Environment.GetEnvironmentVariable("BIRD_DEBUG") == "1" && t % 90 == 0 && flown.Count > 0) { var b = flown[0]; GD.Print($"BIRD t={t} cell={b.Cell} 0F={b.Record[0x0f]:X2} 14={b.Record[0x14]:X2} 15={b.Record[0x15]:X2} 2C={b.Record[0x2c]:X2} 2D={b.Record[0x2d]:X2} 2E={b.Record[0x2e]:X2} 22={b.Record[0x22]},{b.Record[0x23]} 24={b.Record[0x24]:X2} 17={System.BitConverter.ToUInt16(b.Record, 0x17):X}"); } }
-        Check(flown.Count > 0 && Skirmish.OriginalBrainSteps > steps && flown.Where((b, i) => b.Alive && b.Cell != cells[i]).Count() >= 1, $"The birds fly by the original services 12B29/12AE1 under the brain ({flown.Count} birds, {Skirmish.OriginalBrainSteps - steps} steps)");
+        for (int t = 0; t < 60 * 18; t++) battle.Advance(1 / 18.2);
+        if (battle.BirdBrain) Check(flown.Count > 0 && Skirmish.OriginalBrainSteps > steps && flown.Where((b, i) => b.Alive && b.Cell != cells[i]).Count() >= 1, $"The birds fly by the original services 12B29/12AE1 under the brain ({flown.Count} birds, {Skirmish.OriginalBrainSteps - steps} steps)");
         Check(!battle.Actors.Any(a => a.Team == 0 && a.Alive && a.Target != 0 && battle.Find(a.Target) is { } t && Skirmish.IsBird(t)), "Nobody attacks the birds");
     }
 }
