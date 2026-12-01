@@ -65,8 +65,8 @@ public sealed partial class Skirmish
     internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
     /// <summary>The table of the bird (ARMY__05.WRK 0, after FS:E1): [state 0 = FS:177 = 12B29 rest, turn from a wall, flight; state 1 = FS:15F = 12AE1 the walk to the point; state 2 = FS:173 = 12BA3; empty].</summary>
     public static readonly uint[] BirdHandlers = [0x12b29, 0x12ae1, 0x12ba3, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
-    /// <summary>The birds fly by the original services 12B29/12AE1 (BIRD_BRAIN=1, experimental, off: the request 4 of the pixel flight, motion state 4, is not driven by the skirmish yet; docs/continuation.md). Off: the adapter of TickBirds, a random point every 64 updates.</summary>
-    public bool BirdBrain { get; set; } = System.Environment.GetEnvironmentVariable("BIRD_BRAIN") == "1";
+    /// <summary>The birds fly by the original services 12B29/12AE1 (on by default; the pixel flight is the motion state 4 = 12930 over MoveStepOf). BIRD_BRAIN=0: the adapter of TickBirds, a random point every 64 updates.</summary>
+    public bool BirdBrain { get; set; } = System.Environment.GetEnvironmentVariable("BIRD_BRAIN") != "0";
     private uint[]? BrainHandlers(SkirmishActor actor)
     {
         if (BirdBrain && OriginalBrain && IsBird(actor)) return BirdHandlers;
