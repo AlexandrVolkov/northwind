@@ -128,7 +128,8 @@ public sealed partial class Skirmish : IDisposable
     public OriginalOccupancyMap Occupancy { get; }
     public List<string> Events { get; } = [];
     public string Outcome { get; private set; } = "";
-    public bool Paused { get; set; }
+    private bool _paused;
+    public bool Paused { get => _paused; set { if (_paused != value) LogOrder("Pause", null, value ? 1 : 0); _paused = value; } }
     public double Elapsed { get; private set; }
     private readonly OriginalRouteSearch _search = new();
     private readonly AStarGrid2D _guidance = new();
@@ -421,6 +422,7 @@ public sealed partial class Skirmish : IDisposable
     }
     public int Move(IEnumerable<uint> ids, Vector2I destination)
     {
+        LogOrder("Move", ids, destination.X, destination.Y);
         if (Paused || Outcome != "" || !Inside(destination)) return 0;
         int accepted = 0; var used = new HashSet<(Vector2I Cell, int Layer)>();
         foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure))
@@ -449,6 +451,7 @@ public sealed partial class Skirmish : IDisposable
     }
     public bool Attack(IEnumerable<uint> ids, uint targetId)
     {
+        LogOrder("Attack", ids, (int)targetId);
         if (Paused || Outcome != "" || Find(targetId) is not { } foe || IsHidden(foe) || !(foe.Team == 1 || IsMage(foe) || IsContainer(foe))) return false;
         if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => a.Team == 0 && !a.Structure && !a.Worker) && !IsContainer(foe) && !DeclareWarByOrder(foe)) return false;
         bool accepted = false;
@@ -501,6 +504,7 @@ public sealed partial class Skirmish : IDisposable
     }
     public void Stop(IEnumerable<uint> ids)
     {
+        LogOrder("Stop", ids);
         if (Paused || Outcome != "") return;
         foreach (var actor in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0))
         { actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.LastJob = null; actor.Route.Clear(); actor.GatherTree = null; actor.PreferredMill = 0; actor.HarvestPrepared = false; actor.MineJob = false; if (actor.Worker) { actor.Record[0x2d] &= 15; ClearDelivery(actor); } actor.JobText = "Без задания"; }
@@ -517,11 +521,14 @@ public sealed partial class Skirmish : IDisposable
         long frameStart = System.Diagnostics.Stopwatch.GetTimestamp();
         double limit = FrameBudgetMs * System.Diagnostics.Stopwatch.Frequency / 1000.0;
         // A small tolerance keeps whole-tick requests (n / TicksPerSecond) from losing a tick to rounding.
+        int ran = 0;
         while (_accumulator >= step - 1e-9 && budget-- > 0 && Outcome == "")
         {
-            Tick(step); _accumulator -= step;
+            _inTick = true; try { Tick(step); } finally { _inTick = false; }
+            ran++; _accumulator -= step;
             if (FrameBudgetMs > 0 && System.Diagnostics.Stopwatch.GetTimestamp() - frameStart > limit) { _accumulator = Math.Min(_accumulator, 0.25); break; }
         }
+        LogTicks(ran);
     }
     /// <summary>The wind (9E7D), updated on every running timer tick (9BF9); its vector drifts smoke and carries fire.</summary>
     /// <summary>Real milliseconds one frame may spend on world steps; 0 = unlimited (tests, headless runs).</summary>

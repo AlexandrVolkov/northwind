@@ -58,7 +58,7 @@ public sealed partial class Skirmish
     public ProductionExit RecruitExit(TemplateEntry template) => RecruitExit(PlayerCastle, template);
     public ProductionExit RecruitExit(SkirmishActor producer, TemplateEntry template) => OriginalProductionRules.Exit(producer.Record, producer.Parameters, Convert.FromHexString(template.RawRecordHex));
     private void InitializeProduction() => _production = GameData.Read<ProductionData>("res://data/original_production.json");
-    public bool QueueWorker() => QueueRecruit(PlayerCastle, 10);
+    public bool QueueWorker() { LogOrder("QueueWorker", null); return QueueRecruit(PlayerCastle, 10); }
     public bool QueueMilitia() => QueueRecruit(PlayerCastle, 0); // legacy laboratory API; gameplay uses barracks
     public bool QueueBarracksMilitia() => PlayerBarracks is { ConstructionRemaining: <= 0 } b && QueueRecruit(b, 0);
     public bool QueueBarracksMilitia(SkirmishActor barracks) => IsBarracks(barracks) && QueueRecruit(barracks, 0);

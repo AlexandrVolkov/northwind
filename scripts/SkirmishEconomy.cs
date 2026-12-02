@@ -249,6 +249,7 @@ public sealed partial class Skirmish
     }
     public int GatherTimber(IEnumerable<uint> ids, Vector2I tree)
     {
+        LogOrder("GatherTimber", ids, tree.X, tree.Y);
         if (Paused || Outcome != "" || !Harvestable(tree)) return 0;
         int count = 0;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker))
@@ -262,6 +263,7 @@ public sealed partial class Skirmish
     }
     public bool DeliverTimber(IEnumerable<uint> ids, uint millId)
     {
+        LogOrder("DeliverTimber", ids, (int)millId);
         if (Paused || Outcome != "" || Find(millId) is not { Team: 0 } mill || mill.Source.TemplateName != "Лесопилка") return false;
         bool accepted = false;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] == 3))
