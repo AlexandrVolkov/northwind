@@ -79,19 +79,31 @@ public partial class SkirmishMain : Node2D
         AddChild(_hudLayer); Hud.Game = this; _hudLayer.AddChild(Hud); Layout(); Camera.Zoom = Vector2.One * HudScale;
         try
         {
-            _terrain = GD.Load<Texture2D>(MapAssets.Path("terrain.png"));
+            LoadMapTextures();
             _sprites = GD.Load<Texture2D>("res://assets/imported/battle_frames.png");
             _spritesHorde = GD.Load<Texture2D>("res://assets/imported/battle_frames_horde.png");
             if (_terrain == null || _sprites == null || _spritesHorde == null) throw new InvalidDataException("Bundled textures are missing");
             var framesData = GameData.Read<BattleFramesData>("res://assets/imported/battle_frames.json");
             foreach (var frame in framesData.Frames) _frames[(frame.TemplateFile, frame.TemplateIndex, frame.Frame)] = frame;
             foreach (int table in framesData.TeamTables) _teamSheets[table] = GD.Load<Texture2D>($"res://assets/imported/battle_frames_team_{table:00}.png");
-            _terrainColors = GameData.Read<TerrainColorsData>(MapAssets.Path("terrain_colors.json")).Colors;
-            _minimapImage = GD.Load<Texture2D>(MapAssets.Path("minimap.png")).GetImage();
-            _minimapTexture = ImageTexture.CreateFromImage(_minimapImage); _minimap.Texture = _minimapTexture;
             Restart(); _ready = true;
         }
         catch (Exception error) { GD.PushError(error.ToString()); _status.Text = "Не удалось загрузить схватку.\nСкачайте проект целиком."; }
+    }
+    /// <summary>The textures that belong to the map (docs/campaign-plan.md): the terrain tiles, their colours and the minimap.</summary>
+    private void LoadMapTextures()
+    {
+        _terrain = GD.Load<Texture2D>(MapAssets.Path("terrain.png"));
+        _terrainColors = GameData.Read<TerrainColorsData>(MapAssets.Path("terrain_colors.json")).Colors;
+        _minimapImage = GD.Load<Texture2D>(MapAssets.Path("minimap.png")).GetImage();
+        _minimapTexture = ImageTexture.CreateFromImage(_minimapImage); _minimap.Texture = _minimapTexture;
+    }
+    /// <summary>F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player.</summary>
+    public void NextMap()
+    {
+        var maps = MapAssets.Available().ToList(); if (maps.Count < 2) return;
+        MapAssets.Current = maps[(maps.IndexOf(MapAssets.Current) + 1) % maps.Count];
+        LoadMapTextures(); Restart(); Battle.Log($"Карта {MapAssets.Current}.");
     }
     public override void _ExitTree() { if (Battle != null) Battle.Dispose(); }
     public void Restart()
@@ -102,7 +114,7 @@ public partial class SkirmishMain : Node2D
         rules.Pits = true;   // pit traps of the first map (docs/campaign-items.md)
         rules.Fauna = true;   // wolves and bears of slots 6 and 7 (docs/fauna.md)
         rules.HordeSlot = 4;   // the horde of Teymur (docs/horde.md): camps found a tent at random
-        rules.RivalSlot = 1;   // observation: a second AI settlement in the east, at war with the red one
+        rules.RivalSlot = MapAssets.Current == 2 ? 5 : 1;   // observation: a second AI settlement (the map 2: Alexander, slot 5) at war with the red one
         Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")),
             GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
@@ -114,7 +126,7 @@ public partial class SkirmishMain : Node2D
     {
         // DOSBox screenshots: the idle castle shows «Выбор» and «Разрушить» (WorkFlags bits 2 and 5 = 24h) although its OBE record holds 0;
         // the WRK handler that sets them is not ported, so the observed idle value is applied here.
-        if (battle.PlayerCastle.Record[0x0f] == 0) battle.PlayerCastle.Record[0x0f] = 0x24;
+        if (battle.HasPlayer && battle.PlayerCastle.Record[0x0f] == 0) battle.PlayerCastle.Record[0x0f] = 0x24;
     }
     private static string SavePath => ProjectSettings.GlobalizePath("user://save/game_00.sav");
     /// <summary>F5: the save of the skirmish (the journal) in the file of the container of the original: user://save/game_00.sav.</summary>
@@ -512,6 +524,7 @@ public partial class SkirmishMain : Node2D
                 case Key.R: Restart(); break;
                 case Key.F5: SaveGame(); break;
                 case Key.F9: LoadGame(); break;
+                case Key.F2: NextMap(); break;
                 case Key.X: Battle.Stop(Selection); break;
                 case Key.Escape:
                     if (PendingOrder != 0) PendingOrder = 0;

@@ -36,6 +36,9 @@ public sealed class SkirmishUnitRules
 }
 public sealed class SkirmishActor
 {
+    /// <summary>The stand-in of the hero and the castle of a map whose slot of the player is empty (the map 2, docs/campaign-plan.md): dead, outside of the world, the id 0xFFFFFFFF; the screens and the checks of the player's side see a dead player.</summary>
+    public static readonly SkirmishActor Nobody = new() { Source = new ObjectRecord { RuntimeReference = uint.MaxValue }, Record = Empty() };
+    private static byte[] Empty() { var record = new byte[0x100]; Array.Fill(record, (byte)0xff, 0x22, 5); return record; }   // an empty queue of recruitment
     public uint Id => Source.RuntimeReference;
     public ObjectRecord Source { get; init; } = new();
     public TemplateEntry Template { get; set; } = new();
@@ -162,7 +165,7 @@ public sealed partial class Skirmish : IDisposable
     private double _accumulator;
     /// <summary>Bridge-only route replanning delay: 21 object updates (0.7 s at the former experimental 30/s).</summary>
     private double ReplanDelay => 21 / Rules.TicksPerSecond;
-    public SkirmishActor Hero => Actors.SingleOrDefault(a => a.Team == 0 && a.Hero)!;
+    public SkirmishActor Hero => Actors.SingleOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
     /// <summary>The enemy's first castle (the AI may found more later).</summary>
     public SkirmishActor Objective => Actors.First(a => a.Team == 1 && a.Source.TemplateName == "Замок");
 

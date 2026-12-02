@@ -86,7 +86,7 @@ public sealed partial class Skirmish
     { if (producer.Team != 0) return; if (producer == PlayerCastle) RecruitmentBlocked = blocked; else if (blocked) _blockedBarracks.Add(producer.Id); else _blockedBarracks.Remove(producer.Id); }
     private void TickProduction()
     {
-        if (PlayerCastle != null) TickProduction(PlayerCastle);
+        if (HasPlayer) TickProduction(PlayerCastle);
         foreach (var barracks in Actors.Where(IsPlayerProducer).ToArray()) TickProduction(barracks);
         foreach (var producer in Actors.Where(a => a.Alive && a.Team != 0 && IsEnemyProducer(a)).ToArray()) TickProduction(producer);
     }
