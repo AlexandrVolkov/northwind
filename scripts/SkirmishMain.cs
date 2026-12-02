@@ -106,12 +106,38 @@ public partial class SkirmishMain : Node2D
         Battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"),
             GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        StartTweaks(Battle); Battle.Recording = true;   // the journal of the orders is the save (docs/port-saves.md)
+        BeginBattle();
+    }
+    /// <summary>What the game does to a new skirmish before the first update (the same for a loaded one).</summary>
+    private static void StartTweaks(Skirmish battle)
+    {
+        // DOSBox screenshots: the idle castle shows «Выбор» and «Разрушить» (WorkFlags bits 2 and 5 = 24h) although its OBE record holds 0;
+        // the WRK handler that sets them is not ported, so the observed idle value is applied here.
+        if (battle.PlayerCastle.Record[0x0f] == 0) battle.PlayerCastle.Record[0x0f] = 0x24;
+    }
+    private static string SavePath => ProjectSettings.GlobalizePath("user://save/game_00.sav");
+    /// <summary>F5: the save of the skirmish (the journal) in the file of the container of the original: user://save/game_00.sav.</summary>
+    public void SaveGame()
+    {
+        try { SkirmishSave.Write(SavePath, SkirmishSave.Capture(Battle, $"Схватка · {Battle.Elapsed / 60:0}:{Battle.Elapsed % 60:00}")); Battle.Log("Игра сохранена (F5)."); }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Battle.Log($"Сохранить не удалось: {e.Message}"); }
+    }
+    /// <summary>F9: the load of the save: the same rules, the orders and the updates of the journal run again.</summary>
+    public void LoadGame()
+    {
+        SkirmishSave.Data data;
+        try { data = SkirmishSave.Read(SavePath); }
+        catch (Exception e) when (e is System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException) { Battle.Log($"Загрузить не удалось: {e.Message}"); return; }
+        var loaded = SkirmishSave.Restore(data, GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
+        Battle.Dispose(); Battle = loaded; BeginBattle(); Battle.Log("Игра загружена (F9).");
+    }
+    private void BeginBattle()
+    {
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingBridge = false; _bridgeStart = null;
         PendingOrder = 0; Hud.MenuOpen = false;
-        // DOSBox screenshots: the idle castle shows «Выбор» and «Разрушить» (WorkFlags bits 2 and 5 = 24h) although its OBE record holds 0;
-        // the WRK handler that sets them is not ported, so the observed idle value is applied here.
-        if (Battle.PlayerCastle.Record[0x0f] == 0) Battle.PlayerCastle.Record[0x0f] = 0x24;
         _terrainRevision = -1; RefreshTerrain(); FocusHero(); RefreshUi(); QueueRedraw();
     }
     public void SelectArmy()
@@ -483,6 +509,8 @@ public partial class SkirmishMain : Node2D
                 case Key.C: SelectCastle(); break;
                 case Key.Home: SelectCastle(); break;
                 case Key.R: Restart(); break;
+                case Key.F5: SaveGame(); break;
+                case Key.F9: LoadGame(); break;
                 case Key.X: Battle.Stop(Selection); break;
                 case Key.Escape:
                     if (PendingOrder != 0) PendingOrder = 0;

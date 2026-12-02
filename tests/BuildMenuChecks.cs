@@ -63,4 +63,24 @@ public partial class TestRunner
         }
         RemoveChild(scene); scene.Free();
     }
+
+    /// <summary>F5 and F9 of the game: the save of the skirmish and its load restore the world of the played game (the journal of the orders).</summary>
+    private async Task SaveLoadSceneChecks()
+    {
+        GetTree().Root.Size = new Vector2I(1280, 800);
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var hero = scene.Battle.Hero;
+        Check(scene.Battle.Recording, "The skirmish of the game writes the journal of the orders");
+        scene.Battle.Move([hero.Id], hero.Cell + new Vector2I(5, 3));
+        for (int i = 0; i < 60; i++) scene.Battle.Advance(1 / 18.2);
+        scene.SaveGame();
+        string before = WorldFingerprint(scene.Battle); var cellBefore = scene.Battle.Hero.Cell; double elapsed = scene.Battle.Elapsed;
+        for (int i = 0; i < 90; i++) scene.Battle.Advance(1 / 18.2);
+        Check(WorldFingerprint(scene.Battle) != before, "The world goes on after the save");
+        scene.LoadGame();
+        Check(WorldFingerprint(scene.Battle) == before && scene.Battle.Hero.Cell == cellBefore && Math.Abs(scene.Battle.Elapsed - elapsed) < 1e-9 && scene.Battle.Recording,
+            $"F9 returns the world of the save ({scene.Battle.Hero.Cell}, {scene.Battle.Elapsed:0.0} s)");
+        scene.QueueFree();
+    }
 }
