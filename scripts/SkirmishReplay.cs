@@ -107,18 +107,18 @@ public sealed class FileSaveDos(string path) : ISaveDos
 /// switches and the journal, docs/port-saves.md). The version is inside the record: 1.</summary>
 public static class SkirmishSave
 {
-    public const int Version = 2, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    public const int Version = 3, TypeSkirmish = 0x7001, TypeSlot = 0x99;
     private const int Buffer = 0x4000, Chunk = 0x2000;
     private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "WorkerBrain", "CarrierBrain", "OreBrain", "BirdBrain",
         "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
 
-    public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts);
+    public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber);
 
     public static Data Capture(Skirmish battle, string title)
     {
         var flags = new Dictionary<string, bool>();
         foreach (var name in Switches) flags[name] = (bool)typeof(Skirmish).GetProperty(name)!.GetValue(battle)!;
-        return new Data(System.Text.Json.JsonSerializer.Serialize(battle.Rules), flags, battle.TreeKillPercent, [.. battle.Journal], title, [.. battle.SearchCuts]);
+        return new Data(System.Text.Json.JsonSerializer.Serialize(battle.Rules), flags, battle.TreeKillPercent, [.. battle.Journal], title, [.. battle.SearchCuts], MapAssets.Current);
     }
 
     /// <summary>Builds the skirmish of the save: the same rules and switches, <paramref name="setup"/> (what the game does to a new skirmish before the first update) and the journal; the journal goes on being written.</summary>
@@ -141,6 +141,7 @@ public static class SkirmishSave
         w.Write(data.Journal.Count);
         foreach (var e in data.Journal) { w.Write(e.Op); w.Write(e.Ids.Length); foreach (var id in e.Ids) w.Write(id); w.Write(e.Ints.Length); foreach (var v in e.Ints) w.Write(v); }
         w.Write(data.SearchCuts.Count); foreach (var cut in data.SearchCuts) w.Write(cut);
+        w.Write(data.MapNumber);
         return stream.ToArray();
     }
 
@@ -159,7 +160,7 @@ public static class SkirmishSave
             journal.Add(new ReplayEvent(op, ids, ints));
         }
         var cuts = new List<long>(); for (int n = r.ReadInt32(); n > 0; n--) cuts.Add(r.ReadInt64());
-        return new Data(rules, flags, kill, journal, title, cuts);
+        return new Data(rules, flags, kill, journal, title, cuts, r.ReadInt32());
     }
 
     /// <summary>Writes the file: the header of the slot (record 0x99: 19h bytes, 200h of text, no trees) and the record of the skirmish.</summary>

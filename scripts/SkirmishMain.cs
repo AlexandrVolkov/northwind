@@ -79,15 +79,15 @@ public partial class SkirmishMain : Node2D
         AddChild(_hudLayer); Hud.Game = this; _hudLayer.AddChild(Hud); Layout(); Camera.Zoom = Vector2.One * HudScale;
         try
         {
-            _terrain = GD.Load<Texture2D>("res://assets/imported/terrain.png");
+            _terrain = GD.Load<Texture2D>(MapAssets.Path("terrain.png"));
             _sprites = GD.Load<Texture2D>("res://assets/imported/battle_frames.png");
             _spritesHorde = GD.Load<Texture2D>("res://assets/imported/battle_frames_horde.png");
             if (_terrain == null || _sprites == null || _spritesHorde == null) throw new InvalidDataException("Bundled textures are missing");
             var framesData = GameData.Read<BattleFramesData>("res://assets/imported/battle_frames.json");
             foreach (var frame in framesData.Frames) _frames[(frame.TemplateFile, frame.TemplateIndex, frame.Frame)] = frame;
             foreach (int table in framesData.TeamTables) _teamSheets[table] = GD.Load<Texture2D>($"res://assets/imported/battle_frames_team_{table:00}.png");
-            _terrainColors = GameData.Read<TerrainColorsData>("res://assets/imported/terrain_colors.json").Colors;
-            _minimapImage = GD.Load<Texture2D>("res://assets/imported/minimap.png").GetImage();
+            _terrainColors = GameData.Read<TerrainColorsData>(MapAssets.Path("terrain_colors.json")).Colors;
+            _minimapImage = GD.Load<Texture2D>(MapAssets.Path("minimap.png")).GetImage();
             _minimapTexture = ImageTexture.CreateFromImage(_minimapImage); _minimap.Texture = _minimapTexture;
             Restart(); _ready = true;
         }
@@ -103,8 +103,8 @@ public partial class SkirmishMain : Node2D
         rules.Fauna = true;   // wolves and bears of slots 6 and 7 (docs/fauna.md)
         rules.HordeSlot = 4;   // the horde of Teymur (docs/horde.md): camps found a tent at random
         rules.RivalSlot = 1;   // observation: a second AI settlement in the east, at war with the red one
-        Battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"),
-            GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+        Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")),
+            GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         StartTweaks(Battle); Battle.Recording = true;   // the journal of the orders is the save (docs/port-saves.md)
         BeginBattle();
@@ -129,7 +129,8 @@ public partial class SkirmishMain : Node2D
         SkirmishSave.Data data;
         try { data = SkirmishSave.Read(SavePath); }
         catch (Exception e) when (e is System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException) { Battle.Log($"Загрузить не удалось: {e.Message}"); return; }
-        var loaded = SkirmishSave.Restore(data, GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+        if (data.MapNumber != MapAssets.Current) { Battle.Log($"Сохранение с карты {data.MapNumber}, играется карта {MapAssets.Current}: смена карты пока не поддержана."); return; }
+        var loaded = SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
         Battle.Dispose(); Battle = loaded; BeginBattle(); Battle.Log("Игра загружена (F9).");
     }
