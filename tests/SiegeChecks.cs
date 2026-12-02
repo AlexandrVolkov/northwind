@@ -217,4 +217,27 @@ public partial class TestRunner
         for (int t = 0; t < 400; t++) battle.Advance(1 / 18.2);
         Check(battle.Outcome == "" && battle.Actors.Count(a => a.Team == 1 && a.Alive) > 100, $"The map 2 runs for 400 updates without the player and without exceptions ({battle.Actors.Count(a => a.Team == 1 && a.Alive)} of the army of Sergey alive)");
     }
+
+    /// <summary>The hero of the first map goes to the second one through the record (place, 0x22) of a save file (docs/campaign-transition.md): <see cref="Skirmish.SendToMap"/> and <see cref="Skirmish.ReceiveFromMap"/>.</summary>
+    private void CampaignCarryChecks()
+    {
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-carry-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+        var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
+        var rules1 = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var first = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(1) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(1) + "/scenario.json"), templates, rules1);
+        var hero = first.Hero; var before = first.Resources;
+        var dos = new FileSaveDos(path);
+        bool sent = first.SendToMap(hero, 1, 0, 40 * 32, 60 * 32, dos); dos.Close();
+        Check(sent && !hero.Alive && System.IO.File.Exists(path), $"The hero leaves the first map through the record of the save file ({(sent ? "sent" : "refused")}, {(System.IO.File.Exists(path) ? new System.IO.FileInfo(path).Length : 0)} bytes)");
+        var rules2 = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules2.Fauna = true; rules2.HordeSlot = 4; rules2.EnemySlot = 3; rules2.RivalSlot = -1;
+        using var second = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json"), templates, rules2);
+        var wrongPlace = second.ReceiveFromMap(2, 0, new FileSaveDos(path));
+        Check(wrongPlace.Count == 0 && !second.HasPlayer, "Another place of the campaign gets nobody");
+        var dos2 = new FileSaveDos(path); var arrived = second.ReceiveFromMap(1, 0, dos2); dos2.Close();
+        Check(arrived.Count == 1 && arrived[0].Hero && arrived[0].Alive && second.HasPlayer && arrived[0].Team == 0, $"The hero arrives on the second map ({arrived.Count} objects)");
+        if (arrived.Count == 1) Check(Math.Abs(arrived[0].Position.X - 40 * 32) < 200 && Math.Abs(arrived[0].Position.Y - 60 * 32) < 200, $"...near the position of the send ({arrived[0].Position})");
+        var again = new FileSaveDos(path); var second2 = second.ReceiveFromMap(1, 0, again); again.Close();
+        Check(second2.Count == 0, "The record is used up: the second arrival brings nobody");
+        System.IO.File.Delete(path);
+    }
 }
