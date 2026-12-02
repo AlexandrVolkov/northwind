@@ -65,6 +65,13 @@ public sealed partial class Skirmish
         BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x18), quad.First); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x1c), quad.Second); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x20), quad.Third);
     }
 
+    /// <summary>The stores of the player from the record of his participant in the transfer memory (DS:97A + 0xF5 · slot, +0x18/+0x1C/+0x20: metal, wood, gold).</summary>
+    private void TakePlayerStores(byte[] ds)
+    {
+        int at = 0x97a + 0xf5 * Rules.PlayerSlot; uint R(int o) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at + o));
+        SetResources(Resources with { First = R(0x18), Second = R(0x1c), Third = R(0x20) });
+    }
+
     private sealed class SendWorld : ITransferWorld { public bool Left; public void LeaveWorld(uint esi, uint eax) => Left = true; public void ClearOccupancy(uint esi, uint eax) { } }
 
     /// <summary>The object leaves for the place (x, y) of the campaign at the position (px, py) of that map: <see cref="OriginalCampaignTransfer.Send"/> writes it into the record (place, 0x22) of the save
@@ -79,6 +86,7 @@ public sealed partial class Skirmish
         if ((send.Eax & 0xff) != 0) return false;
         ds.AsSpan((int)Object, actor.Record.Length).CopyTo(actor.Record);
         for (int slot = 0; slot < 8; slot++) ds.AsSpan(0x97a + 0xf5 * slot, 0xf5).CopyTo(_participants[slot]);
+        if (actor.Team == 0 && actor.Hero) TakePlayerStores(ds);   // the leader leaves with half of the stores (the record of the participant, 106F4..)
         return true;
     }
 
@@ -98,7 +106,7 @@ public sealed partial class Skirmish
     /// object is made from the record bytes the function copies, and its footprint is written to the occupancy here); returns the new actors.</summary>
     public List<SkirmishActor> ReceiveFromMap(byte placeX, byte placeY, ISaveDos dos)
     {
-        var ds = CampaignMemory(); ds[0x1cc7] = placeX; ds[0x1cc8] = placeY;
+        var ds = CampaignMemory(); CampaignPlayerToMemory(ds); ds[0x1cc7] = placeX; ds[0x1cc8] = placeY;
         var created = new List<uint>(); var arrive = new OriginalCampaignArrive(ds, new CampaignDos(dos), new ArriveWorld(this, created));
         arrive.Arrive();
         var result = new List<SkirmishActor>();
@@ -117,6 +125,7 @@ public sealed partial class Skirmish
             Occupancy.WriteFootprint(parameters[3], parameters[4], raw[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(8)), actor.Id);
             result.Add(actor);
         }
+        TakePlayerStores(ds);   // the stores of the record of the transfer are added to those of the player (10852..)
         return result;
     }
 }

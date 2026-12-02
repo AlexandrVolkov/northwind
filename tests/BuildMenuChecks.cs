@@ -99,4 +99,20 @@ public partial class TestRunner
         Check(MapAssets.Current == 1 && scene.Battle.HasPlayer, "F2 returns to the first map");
         scene.QueueFree();
     }
+
+    /// <summary>The leader at the edge of the first map goes to the second one (docs/campaign-transition.md): the world is the second map, the leader of the player stands on it, the frames go on.</summary>
+    private async Task BorderCrossingSceneChecks()
+    {
+        GetTree().Root.Size = new Vector2I(1280, 800);
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        scene.CampaignSavePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-border-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(scene.CampaignSavePath)) System.IO.File.Delete(scene.CampaignSavePath);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(!scene.CheckBorderCrossing() && MapAssets.Current == 1, "The leader in the middle of the first map stays on it");
+        var hero = scene.Battle.Hero; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), 20); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), 600);
+        bool crossed = scene.CheckBorderCrossing();
+        Check(crossed && MapAssets.Current == 2 && scene.Battle.HasPlayer && scene.Battle.Hero.Alive && scene.Battle.Hero.Team == 0, $"The leader at the edge goes to the second map (crossed {crossed}, map {MapAssets.Current}, player {scene.Battle.HasPlayer}, hero alive {scene.Battle.Hero.Alive}, team {scene.Battle.Hero.Team}, log {scene.Battle.Events.LastOrDefault()})");
+        for (int i = 0; i < 20; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        Check(scene.Battle.Outcome == "" && scene.Battle.Hero.Alive, "The second map goes on with the leader of the player");
+        MapAssets.Current = 1; scene.QueueFree(); System.IO.File.Delete(scene.CampaignSavePath);
+    }
 }
