@@ -135,4 +135,50 @@ public partial class TestRunner
         }
         Check(prints[0] == prints[1], $"Two runs of the same skirmish with the same orders give the same world after 900 updates ({prints[0][..12]} / {prints[1][..12]})");
     }
+
+    private static string WorldFingerprint(Skirmish battle)
+    {
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        foreach (var a in battle.Actors) { hash.AppendData(a.Record); hash.AppendData(BitConverter.GetBytes(a.Health)); hash.AppendData(BitConverter.GetBytes(a.Alive)); }
+        hash.AppendData(BitConverter.GetBytes(battle.Wood)); hash.AppendData(BitConverter.GetBytes(battle.Metal)); hash.AppendData(BitConverter.GetBytes(battle.Gold));
+        hash.AppendData(BitConverter.GetBytes(battle.Actors.Count)); hash.AppendData(battle.FogMap);
+        return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
+    /// <summary>The save by replay (docs/port-saves.md, variant 3): the journal of a played skirmish, run on a fresh one, gives the same world.</summary>
+    private void ReplaySaveChecks()
+    {
+        Skirmish New()
+        {
+            var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Fauna = true;
+            return new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+                GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        }
+        string played; List<ReplayEvent> journal; bool gathered = false;
+        using (var battle = New())
+        {
+            battle.Recording = true;
+            for (int t = 0; t < 120; t++) battle.Advance(1 / 18.2);
+            battle.GrantPeople(5); battle.QueueWorker();
+            battle.Move([battle.Hero.Id], battle.Hero.Cell + new Vector2I(6, 4));
+            for (int t = 0; t < 700; t++)
+            {
+                battle.Advance(t % 7 == 0 ? 0.11 : 1 / 18.2);   // frames of different length
+                if (!gathered && t >= 150 && battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Worker && a.Alive) is { } worker)
+                {
+                    Vector2I? tree = null;
+                    for (int r = 1; r < 14 && tree == null; r++) for (int dy = -r; dy <= r && tree == null; dy++) for (int dx = -r; dx <= r && tree == null; dx++)
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == r && battle.Harvestable(worker.Cell + new Vector2I(dx, dy))) tree = worker.Cell + new Vector2I(dx, dy);
+                    if (tree != null) { battle.GatherTimber([worker.Id], tree.Value); gathered = true; }
+                }
+                if (t == 400) { battle.Paused = true; battle.Advance(1); battle.Paused = false; }
+                if (t == 500) battle.Stop([battle.Hero.Id]);
+            }
+            played = WorldFingerprint(battle); journal = [.. battle.Journal];
+        }
+        Check(journal.Count(e => e.Op == "Ticks") >= 5 && journal.Any(e => e.Op == "Move") && journal.Any(e => e.Op == "GatherTimber") && journal.Any(e => e.Op == "Pause"), $"The journal holds the updates and the orders ({journal.Count} events)");
+        using var again = New();
+        again.Replay(journal);
+        Check(WorldFingerprint(again) == played, "The journal run on a fresh skirmish gives the world of the played one");
+    }
 }
