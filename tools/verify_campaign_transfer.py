@@ -119,10 +119,7 @@ def cases():
 def real_key(case, kind): return (case['ch'] << 24) | (case['cl'] << 16) | kind
 
 
-def generate(game):
-    constants = source_constants(game); report, code = analyze(game)
-    o = SendOracle(code, report['fs_assignments'], constants)
-    state = {'files': {}, 'open': {}, 'pos': {}, 'case': None}; log = []
+def make_dos(o, state, log):
     def reg(r): return o.cpu.reg_read(r)
     def set_cf(cf): o.cpu.reg_write(UC_X86_REG_EFLAGS, (reg(UC_X86_REG_EFLAGS) & ~1) | (1 if cf else 0))
     def name_at(address):
@@ -165,6 +162,15 @@ def generate(game):
             state['pos'][ebx] = p; pos = p & 0xffffffff; set_cf(0)
             o.cpu.reg_write(UC_X86_REG_EAX, (eax & ~0xffff) | (pos & 0xffff)); o.cpu.reg_write(UC_X86_REG_EDX, (edx & ~0xffff) | (pos >> 16))
         else: raise ValueError(f'DOS function {ah:#x}')
+    return dos
+
+
+def generate(game):
+    constants = source_constants(game); report, code = analyze(game)
+    o = SendOracle(code, report['fs_assignments'], constants)
+    state = {'files': {}, 'open': {}, 'pos': {}, 'case': None}; log = []
+    def reg(r): return o.cpu.reg_read(r)
+    dos = make_dos(o, state, log)
     o.cpu.hook_add(UC_HOOK_INTR, dos)
     o.stubs = {0x9a8e: lambda: (log.append(b'S9' + struct.pack('<II', reg(UC_X86_REG_ESI), reg(UC_X86_REG_EAX))), o.ret()),
                0x43b0: lambda: (log.append(b'S4' + struct.pack('<II', reg(UC_X86_REG_ESI), reg(UC_X86_REG_EAX))), o.ret())}
