@@ -50,6 +50,7 @@ public sealed partial class Skirmish
     public ConstructionPlacement ProbeFarm(Vector2I cell) => ProbeEconomyBuilding(cell, FarmTemplate);
     public SkirmishActor? BuildFarm(Vector2I cell)
     {
+        LogOrder("BuildFarm", null, cell.X, cell.Y);
         if (Paused || Outcome != "" || !PlayerCastle.Alive) return null;
         if (ProbeFarm(cell).Status != ConstructionPlacementStatus.Clear) { Log("Для фермы нужна свободная площадка рядом с замком."); return null; }
         if (!Spend(FarmTemplate)) return null;

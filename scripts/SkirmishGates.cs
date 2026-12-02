@@ -19,6 +19,7 @@ public sealed partial class Skirmish
     /// <summary>The player's buttons «Открыть» / «Закрыть» / «Автомат» set the command state of 0xD85 (+14).</summary>
     public void SetGateMode(SkirmishActor gate, int mode)
     {
+        LogOrder("GateMode", [gate.Id], mode);
         if (gate.Index02 != 14 || gate.Team != 0 || !gate.Alive || gate.ConstructionRemaining > 0) return;
         gate.GateMode = mode; gate.Record[0x14] = (byte)(mode == 1 ? 2 : mode == 0 ? 3 : 4); gate.Record[0x15] = 0; gate.Record[0x23] = 0;
         Log(mode == 1 ? "Ворота открываются." : mode == 0 ? "Ворота закрываются." : "Ворота в автоматическом режиме.");

@@ -16,6 +16,7 @@ public sealed partial class Skirmish
     /// <summary>Player order: WRK action 4 (86B6) with the mine in OBE[1C].</summary>
     public bool WorkMine(IEnumerable<uint> ids, uint mineId)
     {
+        LogOrder("WorkMine", ids, (int)mineId);
         if (Paused || Outcome != "" || Find(mineId) is not { Team: 0 } mine || mine.Source.TemplateName != "Шахта") return false;
         int count = 0;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] is 0 or 1 or 2))

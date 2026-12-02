@@ -173,10 +173,14 @@ public partial class TestRunner
                 }
                 if (t == 400) { battle.Paused = true; battle.Advance(1); battle.Paused = false; }
                 if (t == 500) battle.Stop([battle.Hero.Id]);
+                if (t == 520) battle.QueueWorker();
+                if (t == 530) battle.CancelRecruitment();
+                if (t == 560) battle.BuildMill(battle.PlayerCastle.Cell + new Vector2I(-9, 5));
+                if (t == 600) battle.StartRepair(battle.PlayerCastle);
             }
             played = WorldFingerprint(battle); journal = [.. battle.Journal];
         }
-        Check(journal.Count(e => e.Op == "Ticks") >= 5 && journal.Any(e => e.Op == "Move") && journal.Any(e => e.Op == "GatherTimber") && journal.Any(e => e.Op == "Pause"), $"The journal holds the updates and the orders ({journal.Count} events)");
+        Check(journal.Count(e => e.Op == "Ticks") >= 5 && journal.Any(e => e.Op == "Move") && journal.Any(e => e.Op == "GatherTimber") && journal.Any(e => e.Op == "Pause") && journal.Any(e => e.Op == "Queue") && journal.Any(e => e.Op == "Cancel") && journal.Any(e => e.Op == "BuildMill"), $"The journal holds the updates and the orders ({journal.Count} events)");
         using var again = New();
         again.Replay(journal);
         Check(WorldFingerprint(again) == played, "The journal run on a fresh skirmish gives the world of the played one");
