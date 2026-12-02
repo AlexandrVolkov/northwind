@@ -67,3 +67,127 @@ public sealed partial class Skirmish
         finally { _replaying = false; }
     }
 }
+
+/// <summary>The DOS calls of the save container over a real file (the name DS:2B8 is replaced by the path of the save).</summary>
+public sealed class FileSaveDos(string path) : ISaveDos
+{
+    private System.IO.FileStream? _file;
+    public void Close() { _file?.Dispose(); _file = null; }
+    public void Int21(DosRegs r, byte[] ds)
+    {
+        byte ah = (byte)(r.Eax >> 8), al = (byte)r.Eax;
+        try
+        {
+            switch (ah)
+            {
+                case 0x3d:
+                    if (!System.IO.File.Exists(path)) { r.Cf = true; r.Eax = 2; break; }
+                    Close(); _file = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.ReadWrite); r.Cf = false; r.Eax = 5; break;
+                case 0x3c: Close(); System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!); _file = new System.IO.FileStream(path, System.IO.FileMode.Create, System.IO.FileAccess.ReadWrite); r.Cf = false; r.Eax = 5; break;
+                case 0x3e: Close(); r.Cf = false; break;
+                case 0x3f: { int n = _file == null ? 0 : _file.Read(ds, (int)r.Edx, (int)r.Ecx); r.Cf = _file == null; r.Eax = _file == null ? 6u : (uint)n; break; }
+                case 0x40: if (_file == null) { r.Cf = true; r.Eax = 6; break; } _file.Write(ds, (int)r.Edx, (int)r.Ecx); r.Cf = false; r.Eax = r.Ecx; break;
+                case 0x42:
+                {
+                    if (_file == null) { r.Cf = true; r.Eax = 6; break; }
+                    long offset = ((r.Ecx & 0xffff) << 16) | (r.Edx & 0xffff);
+                    _file.Seek(offset, al == 0 ? System.IO.SeekOrigin.Begin : al == 1 ? System.IO.SeekOrigin.Current : System.IO.SeekOrigin.End);
+                    uint pos = (uint)_file.Position; r.Cf = false; r.Eax = (r.Eax & ~0xffffu) | (pos & 0xffff); r.Edx = (r.Edx & ~0xffffu) | (pos >> 16);
+                    break;
+                }
+                default: throw new InvalidOperationException($"DOS function {ah:X}");
+            }
+        }
+        catch (System.IO.IOException) { r.Cf = true; r.Eax = 5; }
+    }
+}
+
+/// <summary>The save file of the port: a container of the original (docs/save-format.md) with the record 0x99 (the header of the slot) and the record 0x7001 (the skirmish by replay: the rules, the
+/// switches and the journal, docs/port-saves.md). The version is inside the record: 1.</summary>
+public static class SkirmishSave
+{
+    public const int Version = 1, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    private const int Buffer = 0x4000, Chunk = 0x2000;
+    private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "WorkerBrain", "CarrierBrain", "OreBrain", "BirdBrain",
+        "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
+
+    public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title);
+
+    public static Data Capture(Skirmish battle, string title)
+    {
+        var flags = new Dictionary<string, bool>();
+        foreach (var name in Switches) flags[name] = (bool)typeof(Skirmish).GetProperty(name)!.GetValue(battle)!;
+        return new Data(System.Text.Json.JsonSerializer.Serialize(battle.Rules), flags, battle.TreeKillPercent, [.. battle.Journal], title);
+    }
+
+    public static Skirmish Restore(Data data, MapData map, ScenarioData scenario, TemplatesData templates)
+    {
+        var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(data.RulesJson)!;
+        var battle = new Skirmish(map, scenario, templates, rules) { TreeKillPercent = data.TreeKillPercent };
+        foreach (var (name, value) in data.Switches) typeof(Skirmish).GetProperty(name)!.SetValue(battle, value);
+        battle.Replay(data.Journal);
+        return battle;
+    }
+
+    private static byte[] Encode(Data data)
+    {
+        using var stream = new System.IO.MemoryStream(); using var w = new System.IO.BinaryWriter(stream, System.Text.Encoding.UTF8);
+        w.Write(Version); w.Write(data.RulesJson); w.Write(data.TreeKillPercent); w.Write(data.Title); w.Write(data.Switches.Count);
+        foreach (var (name, value) in data.Switches) { w.Write(name); w.Write(value); }
+        w.Write(data.Journal.Count);
+        foreach (var e in data.Journal) { w.Write(e.Op); w.Write(e.Ids.Length); foreach (var id in e.Ids) w.Write(id); w.Write(e.Ints.Length); foreach (var v in e.Ints) w.Write(v); }
+        return stream.ToArray();
+    }
+
+    private static Data Decode(byte[] bytes)
+    {
+        using var stream = new System.IO.MemoryStream(bytes); using var r = new System.IO.BinaryReader(stream, System.Text.Encoding.UTF8);
+        int version = r.ReadInt32();
+        if (version != Version) throw new System.IO.InvalidDataException($"The version {version} of the save is not supported");
+        string rules = r.ReadString(); int kill = r.ReadInt32(); string title = r.ReadString(); var flags = new Dictionary<string, bool>();
+        for (int n = r.ReadInt32(); n > 0; n--) flags[r.ReadString()] = r.ReadBoolean();
+        var journal = new List<ReplayEvent>();
+        for (int n = r.ReadInt32(); n > 0; n--)
+        {
+            string op = r.ReadString(); var ids = new uint[r.ReadInt32()]; for (int i = 0; i < ids.Length; i++) ids[i] = r.ReadUInt32();
+            var ints = new int[r.ReadInt32()]; for (int i = 0; i < ints.Length; i++) ints[i] = r.ReadInt32();
+            journal.Add(new ReplayEvent(op, ids, ints));
+        }
+        return new Data(rules, flags, kill, journal, title);
+    }
+
+    /// <summary>Writes the file: the header of the slot (record 0x99: 19h bytes, 200h of text, no trees) and the record of the skirmish.</summary>
+    public static void Write(string path, Data data)
+    {
+        if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+        var dos = new FileSaveDos(path); var ds = new byte[0x7000]; var box = new OriginalSaveContainer(ds, dos);
+        var slot = new byte[0x219]; System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        System.Text.Encoding.GetEncoding(866).GetBytes(data.Title.Length > 0x1f0 ? data.Title[..0x1f0] : data.Title).CopyTo(slot, 0x19);   // the text of the slot as the original (DOS code page 866)
+        WriteRecord(box, ds, TypeSlot, slot); WriteRecord(box, ds, TypeSkirmish, Encode(data));
+        dos.Close();
+    }
+
+    private static void WriteRecord(OriginalSaveContainer box, byte[] ds, uint key, byte[] body)
+    {
+        box.Create(key);
+        for (int at = 0; at < body.Length; at += Chunk)
+        {
+            int n = Math.Min(Chunk, body.Length - at); Array.Copy(body, at, ds, Buffer, n); box.Write((uint)n, Buffer);
+        }
+        box.Finish();
+    }
+
+    public static Data Read(string path)
+    {
+        var dos = new FileSaveDos(path); var ds = new byte[0x7000]; var box = new OriginalSaveContainer(ds, dos);
+        box.Find(TypeSkirmish);
+        if (box.Cf) { dos.Close(); throw new System.IO.InvalidDataException("No skirmish record in the save"); }
+        uint size = BitConverter.ToUInt32(ds, OriginalSaveContainer.Size); var body = new byte[size];
+        for (uint at = 0; at < size; at += Chunk)
+        {
+            uint n = Math.Min(Chunk, size - at); box.Read(n, Buffer); Array.Copy(ds, Buffer, body, at, n);
+        }
+        box.Finish(); dos.Close();
+        return Decode(body);
+    }
+}
