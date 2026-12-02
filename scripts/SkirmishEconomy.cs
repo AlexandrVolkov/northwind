@@ -49,7 +49,10 @@ public sealed partial class Skirmish
     public int TerrainRevision { get; private set; }
     public HashSet<Vector2I> ClearedGroves { get; } = [];
     private OriginalTerrainCatalog _terrainCatalog = null!;
-    public SkirmishActor PlayerCastle => Actors.Single(a => a.Team == 0 && a.Source.TemplateName == "Замок");
+    /// <summary>The castle of the player; a map whose slot of the player is empty (the map 2: the player comes from the campaign) has none (null: the callers of the world step check <see cref="HasPlayer"/>).</summary>
+    public SkirmishActor PlayerCastle => Actors.SingleOrDefault(a => a.Team == 0 && a.Source.TemplateName == "Замок")!;
+    /// <summary>The player has objects on the map.</summary>
+    public bool HasPlayer => Actors.Any(a => a.Team == 0);
     public TemplateEntry BarracksTemplate => _templates.Armies["ARMY__02.DAT"].Templates[3];
     public TemplateEntry MineTemplate => _templates.Armies["ARMY__02.DAT"].Templates[6];
     public TemplateEntry MillTemplate => _templates.Armies["ARMY__02.DAT"].Templates[4];
@@ -65,8 +68,9 @@ public sealed partial class Skirmish
         var start = Rules.Economy.StartingResources ?? OriginalResourceRules.ReadScenario(Convert.FromHexString(slot.RawRecordHex));
         SetResources(new ResourceQuad(start.First * Rules.PlayerStartBoost, start.Second * Rules.PlayerStartBoost, start.Third * Rules.PlayerStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.PlayerStartBoost
         _terrainCatalog = new OriginalTerrainCatalog(_properties, GameData.Read<OriginalTerrainData>("res://data/original_terrain.json"));
-        _workerSeed = scenario.Slots.SelectMany(s => s.Objects)
-            .First(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 10);
+        // The record of a new worker is copied from a worker of the scenario; a map without one (the map 2) takes it from the first map (the record of a worker is the same: the template 10 of ARMY__02).
+        _workerSeed = scenario.Slots.SelectMany(s => s.Objects).FirstOrDefault(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 10)
+            ?? GameData.Read<ScenarioData>(MapAssets.Dir(1) + "/scenario.json").Slots.SelectMany(s => s.Objects).First(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 10);
     }
     /// <summary>The unit stands among trees (a timber cell): hidden from the others, visible to its owner only as a marker.</summary>
     public bool InForestCell(Vector2I cell) => Inside(cell) && (_properties[(int)(Map.Cells[cell.Y * Map.Width + cell.X] & 0xffff) * 8] & 7) == 1;

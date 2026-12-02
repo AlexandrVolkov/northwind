@@ -205,4 +205,16 @@ public partial class TestRunner
         Check(counts[0] == 0 && counts[3] == 152 && counts[5] == 37 && counts[4] == 5, $"The participants of the map 2: the slot 0 is empty (the hero comes from the campaign), 3 → {counts[3]}, 4 → {counts[4]}, 5 → {counts[5]}");
         Check(GD.Load<Texture2D>(MapAssets.Dir(2) + "/terrain.png") != null && GD.Load<Texture2D>(MapAssets.Dir(2) + "/minimap.png") != null, "The tiles and the minimap of the map 2 load");
     }
+
+    /// <summary>The map 2 as an observer: the participants of the scenario run without the player (the slot 0 is empty: the hero and the army come from the campaign).</summary>
+    private void Map2ObserverChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Fauna = true; rules.HordeSlot = 4; rules.EnemySlot = 3; rules.RivalSlot = -1;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var teams = battle.Actors.GroupBy(a => a.Team).ToDictionary(g => g.Key, g => g.Count());
+        Check(!battle.HasPlayer && teams.GetValueOrDefault(1) == 152 && teams.GetValueOrDefault(4) > 0, $"The map 2 loads without the player: Sergey 152 objects, the animals {teams.GetValueOrDefault(4)}");
+        for (int t = 0; t < 400; t++) battle.Advance(1 / 18.2);
+        Check(battle.Outcome == "" && battle.Actors.Count(a => a.Team == 1 && a.Alive) > 100, $"The map 2 runs for 400 updates without the player and without exceptions ({battle.Actors.Count(a => a.Team == 1 && a.Alive)} of the army of Sergey alive)");
+    }
 }

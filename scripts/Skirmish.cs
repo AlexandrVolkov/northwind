@@ -162,7 +162,7 @@ public sealed partial class Skirmish : IDisposable
     private double _accumulator;
     /// <summary>Bridge-only route replanning delay: 21 object updates (0.7 s at the former experimental 30/s).</summary>
     private double ReplanDelay => 21 / Rules.TicksPerSecond;
-    public SkirmishActor Hero => Actors.Single(a => a.Team == 0 && a.Hero);
+    public SkirmishActor Hero => Actors.SingleOrDefault(a => a.Team == 0 && a.Hero)!;
     /// <summary>The enemy's first castle (the AI may found more later).</summary>
     public SkirmishActor Objective => Actors.First(a => a.Team == 1 && a.Source.TemplateName == "Замок");
 
@@ -571,7 +571,7 @@ public sealed partial class Skirmish : IDisposable
         TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds();
         Prof("fog", TickFog);
         Prof("ai", TickAi); // 1E7EA follows the object update (LE:1 31D6)
-        if (!Hero.Alive) Outcome = "Поражение — предводитель погиб";
+        if (HasPlayer && !Hero.Alive) Outcome = "Поражение — предводитель погиб";
         else if (!Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
     }
     private void UpdateUnit(SkirmishActor actor, double dt)
