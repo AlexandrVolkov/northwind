@@ -12,6 +12,7 @@ from pathlib import Path
 
 TYPE_STATE = 0x11
 TYPE_SLOT_HEADER = 0x99
+TYPE_PORT_SKIRMISH = 0x7001  # the skirmish of the port by replay (scripts/SkirmishReplay.cs, docs/port-saves.md)
 STATE_HEADER_BYTES = 0xf9d  # block 1: header and participants (DS:[696])
 
 
@@ -74,7 +75,7 @@ def describe(path):
     lines = []
     for key, offset, body in read_records(data):
         kind = key & 0xffff
-        label = {TYPE_STATE: 'game state', TYPE_SLOT_HEADER: 'slot header'}.get(kind, 'unknown')
+        label = {TYPE_STATE: 'game state', TYPE_SLOT_HEADER: 'slot header', TYPE_PORT_SKIRMISH: 'port skirmish (replay journal)'}.get(kind, 'unknown')
         lines.append(f'key {key:08x} (type {kind:02x}, {label}) at {offset:#x}: {len(body)} bytes')
         if kind == TYPE_SLOT_HEADER:
             slot = split_slot_header(body)

@@ -154,7 +154,7 @@ public partial class TestRunner
             return new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
                 GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         }
-        string played; List<ReplayEvent> journal; bool gathered = false;
+        string played; List<ReplayEvent> journal; bool gathered = false; SkirmishSave.Data capture;
         using (var battle = New())
         {
             battle.Recording = true;
@@ -178,11 +178,18 @@ public partial class TestRunner
                 if (t == 560) battle.BuildMill(battle.PlayerCastle.Cell + new Vector2I(-9, 5));
                 if (t == 600) battle.StartRepair(battle.PlayerCastle);
             }
-            played = WorldFingerprint(battle); journal = [.. battle.Journal];
+            played = WorldFingerprint(battle); journal = [.. battle.Journal]; capture = SkirmishSave.Capture(battle, "Схватка: проверка сохранения");
         }
         Check(journal.Count(e => e.Op == "Ticks") >= 5 && journal.Any(e => e.Op == "Move") && journal.Any(e => e.Op == "GatherTimber") && journal.Any(e => e.Op == "Pause") && journal.Any(e => e.Op == "Queue") && journal.Any(e => e.Op == "Cancel") && journal.Any(e => e.Op == "BuildMill"), $"The journal holds the updates and the orders ({journal.Count} events)");
         using var again = New();
         again.Replay(journal);
         Check(WorldFingerprint(again) == played, "The journal run on a fresh skirmish gives the world of the played one");
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "northwind_test_save", "game_00.sav");
+        SkirmishSave.Write(path, capture);
+        var read = SkirmishSave.Read(path);
+        Check(read.Journal.Count == journal.Count && read.Title == capture.Title && read.Switches.Count == capture.Switches.Count, $"The save file holds the journal ({read.Journal.Count} events, {new System.IO.FileInfo(path).Length} bytes)");
+        using var loaded = SkirmishSave.Restore(read, GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"), GameData.Read<TemplatesData>("res://assets/imported/templates.json"));
+        Check(WorldFingerprint(loaded) == played, "The world loaded from the save file is the world of the played game");
+        if (System.Environment.GetEnvironmentVariable("KEEP_SAVE") != "1") System.IO.File.Delete(path);
     }
 }
