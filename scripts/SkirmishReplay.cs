@@ -120,12 +120,15 @@ public static class SkirmishSave
         return new Data(System.Text.Json.JsonSerializer.Serialize(battle.Rules), flags, battle.TreeKillPercent, [.. battle.Journal], title);
     }
 
-    public static Skirmish Restore(Data data, MapData map, ScenarioData scenario, TemplatesData templates)
+    /// <summary>Builds the skirmish of the save: the same rules and switches, <paramref name="setup"/> (what the game does to a new skirmish before the first update) and the journal; the journal goes on being written.</summary>
+    public static Skirmish Restore(Data data, MapData map, ScenarioData scenario, TemplatesData templates, Action<Skirmish>? setup = null)
     {
         var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(data.RulesJson)!;
         var battle = new Skirmish(map, scenario, templates, rules) { TreeKillPercent = data.TreeKillPercent };
         foreach (var (name, value) in data.Switches) typeof(Skirmish).GetProperty(name)!.SetValue(battle, value);
+        setup?.Invoke(battle);
         battle.Replay(data.Journal);
+        battle.Journal.AddRange(data.Journal); battle.Recording = true;
         return battle;
     }
 
