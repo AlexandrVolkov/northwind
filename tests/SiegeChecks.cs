@@ -233,8 +233,10 @@ public partial class TestRunner
         using var second = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json"), templates, rules2);
         var wrongPlace = second.ReceiveFromMap(2, 0, new FileSaveDos(path));
         Check(wrongPlace.Count == 0 && !second.HasPlayer, "Another place of the campaign gets nobody");
-        var dos2 = new FileSaveDos(path); var arrived = second.ReceiveFromMap(1, 0, dos2); dos2.Close();
+        var baseline = second.Resources; var dos2 = new FileSaveDos(path); var arrived = second.ReceiveFromMap(1, 0, dos2); dos2.Close();
         Check(arrived.Count == 1 && arrived[0].Hero && arrived[0].Alive && second.HasPlayer && arrived[0].Team == 0, $"The hero arrives on the second map ({arrived.Count} objects)");
+        Check(first.Resources.First == before.First / 2 && first.Resources.Second == before.Second / 2 && first.Resources.Third == before.Third / 2, $"The leader leaves with half of the stores ({before.First}/{before.Second}/{before.Third} -> {first.Resources.First}/{first.Resources.Second}/{first.Resources.Third})");
+        Check(second.Resources.First == baseline.First + before.First / 2 && second.Resources.Second == baseline.Second + before.Second / 2 && second.Resources.Third == baseline.Third + before.Third / 2, $"...and brings them to the second map ({second.Resources.First}/{second.Resources.Second}/{second.Resources.Third})");
         if (arrived.Count == 1) Check(Math.Abs(arrived[0].Position.X - 40 * 32) < 200 && Math.Abs(arrived[0].Position.Y - 60 * 32) < 200, $"...near the position of the send ({arrived[0].Position})");
         var again = new FileSaveDos(path); var second2 = second.ReceiveFromMap(1, 0, again); again.Close();
         Check(second2.Count == 0, "The record is used up: the second arrival brings nobody");

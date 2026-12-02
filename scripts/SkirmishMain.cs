@@ -98,6 +98,27 @@ public partial class SkirmishMain : Node2D
         _minimapImage = GD.Load<Texture2D>(MapAssets.Path("minimap.png")).GetImage();
         _minimapTexture = ImageTexture.CreateFromImage(_minimapImage); _minimap.Texture = _minimapTexture;
     }
+    /// <summary>The file of the record of the transfer between the maps (the container of the saves of the original); the checks put their own.</summary>
+    public string CampaignSavePath { get; set; } = SavePath;
+    /// <summary>The leader of the player reaches the edge of the map: he goes to the next map of the campaign through the record (place, 0x22) of the save file (<see cref="Skirmish.SendToMap"/>, <see cref="Skirmish.ReceiveFromMap"/>,
+    /// docs/campaign-transition.md). An adapter: the places of the campaign are a row of the maps, any edge leads to the next one, the leader arrives at the same pixel (the arrival clamps it to the border).</summary>
+    public bool CheckBorderCrossing()
+    {
+        if (!Battle.HasPlayer || !Battle.Hero.Alive || Battle.Outcome != "") return false;
+        var maps = MapAssets.Available().ToList(); int index = maps.IndexOf(MapAssets.Current);
+        if (index < 0 || index + 1 >= maps.Count) return false;
+        var at = Battle.Hero.Position; float width = Battle.Map.Width * 32, height = Battle.Map.Height * 32;
+        if (at.X > 48 && at.Y > 48 && at.X < width - 48 && at.Y < height - 48) return false;
+        int next = maps[index + 1]; var dos = new FileSaveDos(CampaignSavePath);
+        uint px = (uint)Math.Clamp(at.X, 256, width - 256), py = (uint)Math.Clamp(at.Y, 256, height - 256);   // adapter: the leader enters a little inside the edge
+        bool sent = Battle.SendToMap(Battle.Hero, (byte)next, 0, px, py, dos); dos.Close();
+        if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
+        MapAssets.Current = next; LoadMapTextures(); Restart();
+        dos = new FileSaveDos(CampaignSavePath); var arrived = Battle.ReceiveFromMap((byte)next, 0, dos); dos.Close();
+        Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
+        if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
+        return true;
+    }
     /// <summary>F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player.</summary>
     public void NextMap()
     {
@@ -443,7 +464,7 @@ public partial class SkirmishMain : Node2D
         if (!_ready) return;
         Layout();
         if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
-        Battle.Advance(delta * Speed); RefreshTerrain(); PlaySounds();
+        Battle.Advance(delta * Speed); CheckBorderCrossing(); RefreshTerrain(); PlaySounds();
         Selection.RemoveWhere(id => Battle.Find(id) == null);
         ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.
