@@ -154,10 +154,10 @@ public partial class TestRunner
             return new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
                 GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         }
-        string played; List<ReplayEvent> journal; bool gathered = false; SkirmishSave.Data capture;
+        string played; List<ReplayEvent> journal; List<long> cuts; bool gathered = false; SkirmishSave.Data capture;
         using (var battle = New())
         {
-            battle.Recording = true;
+            battle.Recording = true; battle.SearchTimeLimitMs = 0.02;   // the clock cuts the route searches of the played game: the journal keeps where
             for (int t = 0; t < 120; t++) battle.Advance(1 / 18.2);
             battle.GrantPeople(5); battle.QueueWorker();
             battle.Move([battle.Hero.Id], battle.Hero.Cell + new Vector2I(6, 4));
@@ -178,11 +178,12 @@ public partial class TestRunner
                 if (t == 560) battle.BuildMill(battle.PlayerCastle.Cell + new Vector2I(-9, 5));
                 if (t == 600) battle.StartRepair(battle.PlayerCastle);
             }
-            played = WorldFingerprint(battle); journal = [.. battle.Journal]; capture = SkirmishSave.Capture(battle, "Схватка: проверка сохранения");
+            played = WorldFingerprint(battle); journal = [.. battle.Journal]; cuts = [.. battle.SearchCuts]; capture = SkirmishSave.Capture(battle, "Схватка: проверка сохранения");
         }
         Check(journal.Count(e => e.Op == "Ticks") >= 5 && journal.Any(e => e.Op == "Move") && journal.Any(e => e.Op == "GatherTimber") && journal.Any(e => e.Op == "Pause") && journal.Any(e => e.Op == "Queue") && journal.Any(e => e.Op == "Cancel") && journal.Any(e => e.Op == "BuildMill"), $"The journal holds the updates and the orders ({journal.Count} events)");
         using var again = New();
-        again.Replay(journal);
+        GD.Print($"Replay: the clock cut {cuts.Count} route searches of the played game (kept in the journal)");
+        again.Replay(journal, cuts);
         Check(WorldFingerprint(again) == played, "The journal run on a fresh skirmish gives the world of the played one");
         string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "northwind_test_save", "game_00.sav");
         SkirmishSave.Write(path, capture);
