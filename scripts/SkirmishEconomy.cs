@@ -136,6 +136,7 @@ public sealed partial class Skirmish
     }
     public SkirmishActor? BuildMill(Vector2I cell)
     {
+        LogOrder("BuildMill", null, cell.X, cell.Y);
         if (Paused || Outcome != "" || !PlayerCastle.Alive) return null;
         if (ProbeMill(cell).Status != ConstructionPlacementStatus.Clear) { Log("Здесь нельзя строить: нужна свободная площадка рядом с замком."); return null; }
         if (!Spend(MillTemplate)) return null;
@@ -150,6 +151,7 @@ public sealed partial class Skirmish
     /// reaches DAT[45].</summary>
     public bool StartRepair(SkirmishActor building, bool byAi = false)
     {
+        LogOrder("Repair", [building.Id], byAi ? 1 : 0);
         if (Paused || Outcome != "" || (building.Team != 0 && !byAi) || !building.Structure || !building.Alive || building.Ruined || building.ConstructionRemaining > 0 || building.Repairing) return false;
         if ((sbyte)building.Record[0x19] >= building.Template.InitialCondition) { if (!byAi) Log($"{building.Source.TemplateName}: ремонт не нужен."); return false; }
         building.Repairing = true; building.RepairFlags = building.Record[0x0f]; building.Record[0x16] = 0;
@@ -182,6 +184,7 @@ public sealed partial class Skirmish
     /// <summary>The «Разрушить» button: the player pulls his own building down.</summary>
     public bool Demolish(SkirmishActor building)
     {
+        LogOrder("Demolish", [building.Id]);
         if (Paused || Outcome != "" || building.Team != 0 || !building.Structure || !building.Alive || building == PlayerCastle) return false;
         building.Repairing = false; building.ConstructionRemaining = 0; building.Record[0x19] = 0; Kill(building); return true;
     }
@@ -195,6 +198,7 @@ public sealed partial class Skirmish
     /// <summary>A building of the castle's or the factory's list at the cell (the factory 15, the tower 13): near the castle, paid up front, built over time.</summary>
     public SkirmishActor? BuildIndex(int index, Vector2I cell)
     {
+        LogOrder("BuildIndex", null, index, cell.X, cell.Y);
         if (Paused || Outcome != "" || !PlayerCastle.Alive) return null;
         var template = TemplateOf(index); string name = template.Name.ToLowerInvariant();
         if (ProbeIndex(index, cell).Status != ConstructionPlacementStatus.Clear) { Log($"Для постройки ({name}) нужна свободная площадка рядом с замком."); return null; }
@@ -212,6 +216,7 @@ public sealed partial class Skirmish
     public ConstructionPlacement ProbeBarracks(Vector2I cell) => ProbeEconomyBuilding(cell, BarracksTemplate);
     public SkirmishActor? BuildBarracks(Vector2I cell)
     {
+        LogOrder("BuildBarracks", null, cell.X, cell.Y);
         if (Paused || Outcome != "" || !PlayerCastle.Alive) return null;
         if (ProbeBarracks(cell).Status != ConstructionPlacementStatus.Clear) { Log("Для казармы нужна свободная площадка рядом с замком."); return null; }
         if (!Spend(BarracksTemplate)) return null;
@@ -234,6 +239,7 @@ public sealed partial class Skirmish
     public ConstructionPlacement ProbeMine(Vector2I cell) => ProbeEconomyBuilding(cell, MineTemplate);
     public SkirmishActor? BuildMine(Vector2I cell)
     {
+        LogOrder("BuildMine", null, cell.X, cell.Y);
         if (Paused || Outcome != "" || !PlayerCastle.Alive) return null;
         if (ProbeMine(cell).Status != ConstructionPlacementStatus.Clear) { Log("Для шахты нужна свободная площадка рядом с замком."); return null; }
         if (!Spend(MineTemplate)) return null;

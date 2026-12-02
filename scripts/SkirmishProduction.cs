@@ -58,12 +58,13 @@ public sealed partial class Skirmish
     public ProductionExit RecruitExit(TemplateEntry template) => RecruitExit(PlayerCastle, template);
     public ProductionExit RecruitExit(SkirmishActor producer, TemplateEntry template) => OriginalProductionRules.Exit(producer.Record, producer.Parameters, Convert.FromHexString(template.RawRecordHex));
     private void InitializeProduction() => _production = GameData.Read<ProductionData>("res://data/original_production.json");
-    public bool QueueWorker() { LogOrder("QueueWorker", null); return QueueRecruit(PlayerCastle, 10); }
+    public bool QueueWorker() => QueueRecruit(PlayerCastle, 10);
     public bool QueueMilitia() => QueueRecruit(PlayerCastle, 0); // legacy laboratory API; gameplay uses barracks
     public bool QueueBarracksMilitia() => PlayerBarracks is { ConstructionRemaining: <= 0 } b && QueueRecruit(b, 0);
     public bool QueueBarracksMilitia(SkirmishActor barracks) => IsBarracks(barracks) && QueueRecruit(barracks, 0);
     private bool QueueRecruit(SkirmishActor producer, byte template)
     {
+        LogOrder("Queue", [producer.Id], template);
         if (Paused || Outcome != "" || !producer.Alive || producer.ConstructionRemaining > 0) return false;
         if (!OriginalProductionRules.Enqueue(producer.Record, template)) { Log("Очередь здания заполнена: пять заказов."); return false; }
         Log(_templates.Armies["ARMY__02.DAT"].Templates[template].Name + " добавлен в очередь. Оплата — при начале подготовки."); return true;
@@ -73,6 +74,7 @@ public sealed partial class Skirmish
     public bool CancelBarracksRecruitment(SkirmishActor barracks) => IsBarracks(barracks) && CancelRecruitment(barracks);
     private bool CancelRecruitment(SkirmishActor producer)
     {
+        LogOrder("Cancel", [producer.Id]);
         if (Paused || Outcome != "" || !producer.Alive || QueuedTemplate(producer) is not { } template) return false;
         if (producer.Record[0x15] != 0)
             SetResources(OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition));

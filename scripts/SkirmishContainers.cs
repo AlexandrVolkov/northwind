@@ -55,6 +55,7 @@ public sealed partial class Skirmish
     /// <summary>A right click of the player on a jug or chest: the selected units walk to it and take its item once it is open.</summary>
     public bool Visit(IEnumerable<uint> ids, uint containerId)
     {
+        LogOrder("Visit", ids, (int)containerId);
         if (Paused || Outcome != "" || Find(containerId) is not { } box || !IsContainer(box)) return false;
         var units = ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && !a.Worker && a.Alive).ToArray();
         if (units.Length == 0) return false;

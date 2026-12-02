@@ -35,6 +35,7 @@ public sealed partial class Skirmish
     /// <summary>The player picks an item: the laboratory takes it as CCCB would after its random pick (+28 the item, +24 the cost, +15 the flag).</summary>
     public bool StartResearch(SkirmishActor lab, ResearchRow row)
     {
+        LogOrder("Research", [lab.Id], row.Id);
         if (Paused || Outcome != "" || !IsPlayerLab(lab) || lab.Record[0x15] != 0) return false;
         lab.Record[0x28] = row.Id; BinaryPrimitives.WriteUInt32LittleEndian(lab.Record.AsSpan(0x24), row.Cost); lab.Record[0x15] = 1;
         Log($"Исследование начато: {row.Text}.");
