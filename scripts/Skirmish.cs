@@ -667,7 +667,21 @@ public sealed partial class Skirmish : IDisposable
     private long _tickStartStamp;
     /// <summary>Real milliseconds of a world step after which no further route searches start (one failed search can scan the whole map); 0 = no limit (headless tests).</summary>
     public double SearchTimeLimitMs { get; set; }
-    private bool SearchTimeUp => SearchTimeLimitMs > 0 && (System.Diagnostics.Stopwatch.GetTimestamp() - _tickStartStamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency > SearchTimeLimitMs;
+    /// <summary>The route searches are cut by the clock: the only place where the world depends on real time. The numbers of the evaluations that answered «time is up» go into the journal, and a replay answers
+    /// the same at the same evaluations (the evaluations themselves are the same in both runs).</summary>
+    private bool SearchTimeUp
+    {
+        get
+        {
+            long n = _searchCalls++;
+            if (_searchReplay != null) return _searchReplay.Contains(n);
+            bool up = SearchTimeLimitMs > 0 && (System.Diagnostics.Stopwatch.GetTimestamp() - _tickStartStamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency > SearchTimeLimitMs;
+            if (up && Recording) _searchCuts.Add(n);
+            return up;
+        }
+    }
+    private long _searchCalls; private readonly List<long> _searchCuts = []; private HashSet<long>? _searchReplay;
+    public IReadOnlyList<long> SearchCuts => _searchCuts;
     private SkirmishWalkWorld? _walkWorld; private OriginalUnitWalk? _walkStep;
     private SkirmishMotionWorld? _motionWorld; private OriginalUnitMotion? _motion;
     /// <summary>When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>
