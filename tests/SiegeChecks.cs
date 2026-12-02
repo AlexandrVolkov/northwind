@@ -193,4 +193,16 @@ public partial class TestRunner
         Check(WorldFingerprint(loaded) == played, "The world loaded from the save file is the world of the played game");
         if (System.Environment.GetEnvironmentVariable("KEEP_SAVE") != "1") System.IO.File.Delete(path);
     }
+
+    /// <summary>The files of the maps of the campaign (docs/campaign-plan.md): the first map lies where it lay, the second in assets/imported/maps/02 with its own scenario.</summary>
+    private void MapAssetsChecks()
+    {
+        Check(MapAssets.Dir(1) == "res://assets/imported" && MapAssets.Dir(2) == "res://assets/imported/maps/02" && MapAssets.Current == 1, "The first map keeps its place, the second has its own directory");
+        Check(MapAssets.Exists(1) && MapAssets.Exists(2), "The files of the maps 1 and 2 are in the project");
+        var map = GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"); var scenario = GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json");
+        Check(map.Width == 128 && map.Height == 128 && scenario.Slots.Length == 8, $"The map 2 is 128x128 with 8 participants ({map.Width}x{map.Height}, {scenario.Slots.Length})");
+        var counts = scenario.Slots.ToDictionary(sl => sl.SlotIndex, sl => sl.Objects.Length);
+        Check(counts[0] == 0 && counts[3] == 152 && counts[5] == 37 && counts[4] == 5, $"The participants of the map 2: the slot 0 is empty (the hero comes from the campaign), 3 → {counts[3]}, 4 → {counts[4]}, 5 → {counts[5]}");
+        Check(GD.Load<Texture2D>(MapAssets.Dir(2) + "/terrain.png") != null && GD.Load<Texture2D>(MapAssets.Dir(2) + "/minimap.png") != null, "The tiles and the minimap of the map 2 load");
+    }
 }
