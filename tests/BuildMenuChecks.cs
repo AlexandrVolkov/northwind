@@ -83,4 +83,20 @@ public partial class TestRunner
             $"F9 returns the world of the save ({scene.Battle.Hero.Cell}, {scene.Battle.Elapsed:0.0} s)");
         scene.QueueFree();
     }
+
+    /// <summary>F2 of the game: the second map is watched without the player (docs/campaign-plan.md, step 2); the frames and the drawing go on without exceptions, F2 returns to the first map.</summary>
+    private async Task Map2SceneChecks()
+    {
+        GetTree().Root.Size = new Vector2I(1280, 800);
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        scene.NextMap();
+        Check(MapAssets.Current == 2 && !scene.Battle.HasPlayer, "F2 switches to the map 2 without the player");
+        for (int i = 0; i < 30; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        int rival = scene.Battle.Actors.Count(a => a.Team == 2 && a.Alive);
+        Check(scene.Battle.Outcome == "" && rival > 20, $"The map 2 runs in the scene with the settlement of Alexander at war ({rival} objects)");
+        scene.NextMap();
+        Check(MapAssets.Current == 1 && scene.Battle.HasPlayer, "F2 returns to the first map");
+        scene.QueueFree();
+    }
 }
