@@ -110,6 +110,7 @@ public partial class SkirmishMain : Node2D
         var episode = CampaignEpisode.Load(); var here = episode.PlaceOf(MapAssets.Current); if (here == null) return false;
         var at = Battle.Hero.Position; float width = Battle.Map.Width * 32, height = Battle.Map.Height * 32;
         int direction = OriginalCampaignExit.Direction((int)(at.X / 32), (int)(at.Y / 32), Battle.Map.Width, Battle.Map.Height); if (direction < 0) return false;   // 9302..932C
+        if ((Battle.TerrainByte(new Vector2I((int)(at.X / 32), (int)(at.Y / 32))) & 7) == 1) return false;   // D12C: the terrain class 1 under the leader forbids the exit (932C..9335)
         var arrival = OriginalCampaignExit.Arrival(direction, here.Value.X, here.Value.Y, (uint)at.X, (uint)at.Y);        // 10799..107D7
         int nx = arrival.PlaceX, ny = arrival.PlaceY, next = episode.MapAt(nx, ny);
         if (next == 0 || next == MapAssets.Current || !MapAssets.Exists(next)) return false;   // outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter
