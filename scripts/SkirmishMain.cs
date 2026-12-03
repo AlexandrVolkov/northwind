@@ -103,20 +103,18 @@ public partial class SkirmishMain : Node2D
     public CampaignState Campaign { get; private set; } = new();
     public string CampaignSavePath { get; set; } = SavePath;
     /// <summary>The leader of the player reaches the edge of the map: he goes to the next map of the campaign through the record (place, 0x22) of the save file (<see cref="Skirmish.SendToMap"/>, <see cref="Skirmish.ReceiveFromMap"/>,
-    /// docs/campaign-transition.md). An adapter: the neighbour place is taken by the nearest edge (GAME.EPI grid), the leader arrives at the same pixel (the arrival clamps it to the border).</summary>
+    /// docs/campaign-transition.md). The direction and the arrival position are the original's (<see cref="OriginalCampaignExit"/>); adapters: no terrain-class check (D12C), a neighbour whose map is not imported does not count.</summary>
     public bool CheckBorderCrossing()
     {
         if (!Battle.HasPlayer || !Battle.Hero.Alive || Battle.Outcome != "") return false;
         var episode = CampaignEpisode.Load(); var here = episode.PlaceOf(MapAssets.Current); if (here == null) return false;
         var at = Battle.Hero.Position; float width = Battle.Map.Width * 32, height = Battle.Map.Height * 32;
-        if (at.X > 48 && at.Y > 48 && at.X < width - 48 && at.Y < height - 48) return false;
-        // adapter: the original lets the player choose the neighbour place on the map of the campaign; the port takes the neighbour on the nearest edge that has an available map
-        var edges = new[] { (D: at.X, Dx: -1, Dy: 0), (D: width - at.X, Dx: 1, Dy: 0), (D: at.Y, Dx: 0, Dy: -1), (D: height - at.Y, Dx: 0, Dy: 1) }.OrderBy(e => e.D);
-        int next = 0, nx = 0, ny = 0;
-        foreach (var e in edges) { int map = episode.MapAt(here.Value.X + e.Dx, here.Value.Y + e.Dy); if (map != 0 && map != MapAssets.Current && MapAssets.Exists(map)) { next = map; nx = here.Value.X + e.Dx; ny = here.Value.Y + e.Dy; break; } }
-        if (next == 0) return false;
+        int direction = OriginalCampaignExit.Direction((int)(at.X / 32), (int)(at.Y / 32), Battle.Map.Width, Battle.Map.Height); if (direction < 0) return false;   // 9302..932C
+        var arrival = OriginalCampaignExit.Arrival(direction, here.Value.X, here.Value.Y, (uint)at.X, (uint)at.Y);        // 10799..107D7
+        int nx = arrival.PlaceX, ny = arrival.PlaceY, next = episode.MapAt(nx, ny);
+        if (next == 0 || next == MapAssets.Current || !MapAssets.Exists(next)) return false;   // outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter
         var dos = new FileSaveDos(CampaignSavePath);
-        uint px = (uint)Math.Clamp(at.X, 256, width - 256), py = (uint)Math.Clamp(at.Y, 256, height - 256);   // adapter: the leader enters a little inside the edge
+        uint px = arrival.X, py = arrival.Y;
         var leaving = Battle.CampaignParticipants(); var armies = Battle.CampaignArmyStates();
         bool sent = Battle.SendToMap(Battle.Hero, (byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
