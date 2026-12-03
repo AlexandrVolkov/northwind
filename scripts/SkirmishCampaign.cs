@@ -42,12 +42,12 @@ public sealed partial class Skirmish
     private const uint CampaignPool = 0x400000, CampaignTemplates = 0x408000, CampaignBuffer = 0x430000, CampaignMemorySize = 0x450000;
 
     /// <summary>The data memory the transfer functions of the original (<see cref="OriginalCampaignTransfer"/>, <see cref="OriginalCampaignArrive"/>) work on, built from the port: the template
-    /// table DS:6CA with the raw template records, the participants DS:97A, the sizes of the map and the places of the campaign (adapter: the places are a row of the maps 1..n, DS:1CC5 = 24 by 1).</summary>
+    /// table DS:6CA with the raw template records, the participants DS:97A, the sizes of the map and the places of the campaign (DS:1CC5 = the episode file GAME.EPI, the grid 4 by 3).</summary>
     private byte[] CampaignMemory()
     {
         var ds = new byte[CampaignMemorySize];
         void W32(uint at, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan((int)at), v);
-        ds[0x1cc5] = 24; ds[0x1cc6] = 1; ds[0x6c6] = 8; ds[0x6c7] = (byte)_armyFiles.Count; ds[0x1972] = (byte)Rules.PlayerSlot;
+        CampaignEpisode.Load().CopyTo(ds); ds[0x6c6] = 8; ds[0x6c7] = (byte)_armyFiles.Count; ds[0x1972] = (byte)Rules.PlayerSlot;
         "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(0x2b8));
         W32(0x696, CampaignBuffer); W32(0x6aa, CampaignPool); W32(0x18e6, (uint)Map.Width * 32); W32(0x18ea, (uint)Map.Height * 32);
         for (int army = 0; army < _armyFiles.Count; army++)

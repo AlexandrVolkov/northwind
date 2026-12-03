@@ -5,11 +5,11 @@ namespace Northwind;
 /// <summary>The state of the campaign layer of the port (docs/campaign-layer.md, docs/campaign-plan.md step 4): the table of the regions (DS:3E87, <see cref="OriginalCampaignRegions.Region"/> bytes each),
 /// the campaign state byte [1EC6] (1 = the leader has left, 3 = won), and the place of the running mission [1CC7], [1CC8]. The mission is written into its region by the ported snapshot (10CA0)
 /// when the leader leaves; the whole state lives in the record 0x7002 of the save file (the container of the original; the keys of the original, 0x11/0x22/0x99, stay as they are).
-/// Adapters: the places are a row of the maps (24 by 1), the army states (stride 1A35) are the blocks of the ported AI (the player and the animals have none: zeros but for the army number).</summary>
+/// The places are the grid of the episode file (4 by 3, GAME.EPI). Adapters: the army states (stride 1A35) are the blocks of the ported AI (the player and the animals have none: zeros but for the army number).</summary>
 public sealed class CampaignState
 {
-    public const int Columns = 24, Armies = 8, KindRecord = 0x7002;
-    public byte[] Regions { get; private set; } = new byte[Columns * OriginalCampaignRegions.Region];
+    public const int Columns = 4, Rows = 3, Armies = 8, KindRecord = 0x7002;
+    public byte[] Regions { get; private set; } = new byte[Columns * Rows * OriginalCampaignRegions.Region];
     public byte State { get; set; }
     public byte PlaceX { get; set; }
     /// <summary>The region written by the last snapshot (the map of the campaign shows it).</summary>
@@ -32,14 +32,14 @@ public sealed class CampaignState
         bool won = false;
         for (int i = 0; i < updates; i++)
         {
-            OriginalCampaignRegions.Tick(Regions, Columns, Armies, ref Counter, true);
+            OriginalCampaignRegions.Tick(Regions, Columns * Rows, Armies, ref Counter, true);
             if ((Counter & 0x3ff) != 0 || State == 3) continue;
-            State = OriginalCampaignRegions.End(Regions, Columns, Armies, player, State); won = State == 3;
+            State = OriginalCampaignRegions.End(Regions, Columns * Rows, Armies, player, State); won = State == 3;
         }
         return won;
     }
     /// <summary>The number of the regions that hold a mission.</summary>
-    public int Missions { get { int n = 0; for (int r = 0; r < Columns; r++) if ((Regions[r * OriginalCampaignRegions.Region] & 1) != 0) n++; return n; } }
+    public int Missions { get { int n = 0; for (int r = 0; r < Columns * Rows; r++) if ((Regions[r * OriginalCampaignRegions.Region] & 1) != 0) n++; return n; } }
 
     private static uint Key => 0x7002;
     private sealed class SlotWorld : ISlotWorld { public void SaveState(SlotRegs r) { } public void Message(SlotRegs r) { } public bool Check(uint eax) => false; public void LoadPlace(SlotRegs r) { } }
@@ -51,8 +51,8 @@ public sealed class CampaignState
     public void Write(ISaveDos dos)
     {
         var ds = NewMemory();
-        ds[0x1cc5] = Columns; ds[0x1cc6] = 1; ds[0x1cc7] = PlaceX; ds[0x1cc8] = PlaceY; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1cad), 0xffffffff);
-        ds[0x6c9] = Columns; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x3e87), RegionsAt); Regions.CopyTo(ds, (int)RegionsAt);
+        CampaignEpisode.Load().CopyTo(ds); ds[0x1cc7] = PlaceX; ds[0x1cc8] = PlaceY; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1cad), 0xffffffff);
+        ds[0x6c9] = Columns * Rows; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x3e87), RegionsAt); Regions.CopyTo(ds, (int)RegionsAt);
         new OriginalCampaignSlot(ds, dos, new SlotWorld()).Write();
         const uint Buffer = 0x8000;
         ds[Buffer] = State; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan((int)Buffer + 1), Counter);
@@ -75,7 +75,7 @@ public sealed class CampaignState
     /// <summary>The state from the file (the slot record 0x99 and the record 0x7002); false when it has none.</summary>
     public bool Read(ISaveDos dos)
     {
-        var ds = NewMemory(); ds[0x6c9] = Columns; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x3e87), RegionsAt); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1cad), 0xffffffff);
+        var ds = NewMemory(); ds[0x6c9] = Columns * Rows; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x3e87), RegionsAt); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1cad), 0xffffffff);
         var slot = new OriginalCampaignSlot(ds, dos, new SlotWorld()); slot.Read();
         if (ds[0x1cc5] != Columns) return false;   // no slot record (the grid was not read)
         const uint Buffer = 0x8000; var box = new OriginalSaveContainer(ds, dos); box.Find(Key);
