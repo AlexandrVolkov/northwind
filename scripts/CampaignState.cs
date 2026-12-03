@@ -50,6 +50,20 @@ public sealed class CampaignState
         ds[Buffer] = State; ds[Buffer + 1] = PlaceX; ds[Buffer + 2] = PlaceY; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan((int)Buffer + 3), Counter); Regions.CopyTo(ds, (int)Buffer + 7);
         var box = new OriginalSaveContainer(ds, dos); box.FindOrCreate(Key); box.SeekIn(0); box.Write((uint)(7 + Regions.Length), Buffer); box.Finish();
     }
+    /// <summary>The key of the record that marks a finished campaign (LE:1 32AA: state 3 of [1EC6] finds or creates the record 66h, FA79, and closes the file, F967; the list of the saves, 196A0, looks for it).</summary>
+    public const uint VictoryKey = 0x66;
+    /// <summary>The state 3 (the campaign is won): the record 66h (empty) is found or created in the file.</summary>
+    public static void WriteVictory(ISaveDos dos)
+    {
+        var ds = new byte[0x20000]; "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(OriginalSaveContainer.Name));
+        var box = new OriginalSaveContainer(ds, dos); box.FindOrCreate(VictoryKey); box.Finish();
+    }
+    /// <summary>Whether the file holds the record of a finished campaign (196A0).</summary>
+    public static bool HasVictory(ISaveDos dos)
+    {
+        var ds = new byte[0x20000]; "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(OriginalSaveContainer.Name));
+        var box = new OriginalSaveContainer(ds, dos); box.Find(VictoryKey); bool found = !box.Cf; box.Finish(); return found;
+    }
     /// <summary>The state from the file; false when it has none.</summary>
     public bool Read(ISaveDos dos)
     {

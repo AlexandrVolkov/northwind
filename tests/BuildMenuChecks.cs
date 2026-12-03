@@ -123,6 +123,10 @@ public partial class TestRunner
         int placed = 0; for (int a = 0; a < CampaignState.Armies; a++) { int r = 1 * OriginalCampaignRegions.Region + 1 + a * OriginalCampaignRegions.Record; if (reread.Regions[r + 0x15] != 0 || reread.Regions[r + 0x16] != 0) placed++; }
         Check(placed >= 1, $"The region of the first map keeps the cells of the settlements of the armies ({placed} of them, +15/+16 from the AI blocks)");
         var again = new FileSaveDos(scene.CampaignSavePath); var box2 = new CampaignState(); bool ok2 = box2.Read(again); int diff = -1; for (int i = 0; ok2 && i < box2.Regions.Length; i++) if (box2.Regions[i] != scene.Campaign.Regions[i]) { diff = i; break; } Check(ok2 && diff < 0, $"The regions read back as written (first difference {diff}: {(diff >= 0 ? box2.Regions[diff] : 0)} vs {(diff >= 0 ? scene.Campaign.Regions[diff] : 0)}, file {new System.IO.FileInfo(scene.CampaignSavePath).Length})"); again.Close();
+        { var vd = new FileSaveDos(scene.CampaignSavePath); Check(!CampaignState.HasVictory(vd), "A campaign in progress has no record 66h"); vd.Close();
+          scene.CampaignWon(); vd = new FileSaveDos(scene.CampaignSavePath); bool won = CampaignState.HasVictory(vd); vd.Close();
+          var after = new CampaignState(); var rd = new FileSaveDos(scene.CampaignSavePath); bool still = after.Read(rd); rd.Close();
+          Check(won && still && after.Missions == scene.Campaign.Missions, "The won campaign writes the record 66h and keeps the state record (32AA, FA79)"); }
         var map = scene.ToggleCampaignMap(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         var flagList = map.Flags();
         Check(scene.CampaignMapOpen && flagList.Length >= 1, $"The campaign map opens and shows the flags of the armies of the first map ({flagList.Length})");
