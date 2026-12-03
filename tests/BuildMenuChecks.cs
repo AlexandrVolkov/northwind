@@ -110,6 +110,9 @@ public partial class TestRunner
         Check(!scene.CheckBorderCrossing() && MapAssets.Current == 1, "The leader in the middle of the first map stays on it");
         var hero = scene.Battle.Hero; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), 20); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), 600);
         for (int i = 0; i < 200; i++) scene.Battle.Advance(1 / 18.2);   // the AI takes its census (strength and population) before the leader leaves
+        { var ds = new byte[0x1000]; "data\\scena_01.scn\0"u8.CopyTo(ds.AsSpan(0x100)); var rd = new CampaignDos(new FileSaveDos(System.IO.Path.GetTempFileName())); var q = new DosRegs { Eax = 0x3d00, Edx = 0x100 }; rd.Int21(q, ds);
+          var f = new DosRegs { Eax = 0x3f00, Ebx = q.Eax, Ecx = 0x400, Edx = 0x200 }; rd.Int21(f, ds);
+          Check(!q.Cf && f.Eax == 932 && System.Text.Encoding.ASCII.GetString(ds, 0x200 + 0x16, 12) == "map_1_01.obe", $"The transfer reads the original scenario SCENA_01.SCN (932 bytes, objects file name inside), got {f.Eax}"); }
         bool crossed = scene.CheckBorderCrossing();
         Check(crossed && MapAssets.Current == 2 && scene.Battle.HasPlayer && scene.Battle.Hero.Alive && scene.Battle.Hero.Team == 0, $"The leader at the edge goes to the second map (crossed {crossed}, map {MapAssets.Current}, player {scene.Battle.HasPlayer}, hero alive {scene.Battle.Hero.Alive}, team {scene.Battle.Hero.Team}, log {scene.Battle.Events.LastOrDefault()})");
         for (int i = 0; i < 20; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
