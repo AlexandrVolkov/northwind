@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Decode the episode file of the campaign (GAME.EPI, 375 bytes; the original reads it into DS:1CC5, LE:1 3396..33BE, and checks it at 33C0).
 
-Layout (docs/campaign-episode.md): +0 columns, +1 rows of the places of the campaign ([1CC5]/[1CC6]), +2/+3 the start place ([1CC7]/[1CC8]), +4 [1CC9] (the count of the army tables [6C7]), +5 [1CCA],
+Layout (docs/campaign-episode.md): +0 columns, +1 rows of the places of the campaign ([1CC5]/[1CC6]), +2/+3 the start place ([1CC7]/[1CC8]), +4 [1CC9] (the count of the army tables, loop 352F..367E of the loader 33C0), +5 [1CCA],
 then from +6 the records of the participants of 16h bytes: a name of 14h bytes (CP866, padded with FFh) and the place of the participant (two bytes: x, y; [1CDF + 16h * k]); at +166h (DS:1E2B) the table of the maps of
 the places (one byte per place, row by row). The remaining bytes (+16h * 3 + 6 .. +166h) are FFh."""
 import argparse
