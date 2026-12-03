@@ -7,11 +7,19 @@ namespace Northwind;
 
 /// <summary>The DOS services of the transfer between the maps over the real save file: the name <c>save\game_00 .sav</c> is the file of the port, any other name (the objects file of
 /// the place, the file the size of which the send asks for) is a synthetic file of the adapter: the objects file has the name of the second file at the place the original looks for it,
-/// that one is empty, so the room of the record of the participant is the whole segment. An adapter: the objects files of the places of the campaign are not in the port yet.</summary>
+/// that one is empty, so the room of the record of the participant is the whole segment. The scenario files (SCENA_NN.SCN) and the objects files named in them (MAP_n_NN.OBE) are the original ones (assets/imported/campaign); the synthetic file is only the fallback for a name that is not among them.</summary>
 public sealed class CampaignDos(ISaveDos real) : ISaveDos
 {
     private byte[]? _synthetic; private long _position; private bool _open;
     private const string Save = "save\\game_00 .sav";
+    /// <summary>The scenario file of the place (SCENA_NN.SCN) or the objects file named in it (MAP_n_NN.OBE), the original bytes from assets/imported/campaign; null for any other name.</summary>
+    private static byte[]? Original(string name)
+    {
+        string file = name.Replace('/', '\\'); file = file[(file.LastIndexOf('\\') + 1)..].ToUpperInvariant();
+        string folder = file.StartsWith("SCENA_") && file.EndsWith(".SCN") ? "scena" : file.StartsWith("MAP_") && file.EndsWith(".OBE") ? "obe" : "";
+        string path = $"res://assets/imported/campaign/{folder}/{file}";
+        return folder != "" && Godot.FileAccess.FileExists(path) ? Godot.FileAccess.GetFileAsBytes(path) : null;
+    }
     public void Int21(DosRegs r, byte[] ds)
     {
         byte ah = (byte)(r.Eax >> 8), al = (byte)r.Eax;
@@ -20,6 +28,8 @@ public sealed class CampaignDos(ISaveDos real) : ISaveDos
             int end = (int)r.Edx; while (ds[end] != 0) end++;
             if (System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx) != Save)
             {
+                var real_file = Original(System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx));
+                if (real_file != null) { _synthetic = real_file; _position = 0; _open = true; r.Cf = false; r.Eax = 6; return; }
                 _synthetic = new byte[0x400]; "data\\empty.bin\0"u8.CopyTo(_synthetic.AsSpan(0x10 + 0x72 * 0 + 2)); _position = 0; _open = true; r.Cf = false; r.Eax = 6; return;
             }
             _open = false;
