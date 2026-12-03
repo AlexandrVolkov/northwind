@@ -42,13 +42,21 @@ public sealed class CampaignState
     public int Missions { get { int n = 0; for (int r = 0; r < Columns; r++) if ((Regions[r * OriginalCampaignRegions.Region] & 1) != 0) n++; return n; } }
 
     private static uint Key => 0x7002;
-    /// <summary>The state in the record 0x7002 of the file (found or created).</summary>
+    private sealed class SlotWorld : ISlotWorld { public void SaveState(SlotRegs r) { } public void Message(SlotRegs r) { } public bool Check(uint eax) => false; public void LoadPlace(SlotRegs r) { } }
+    private const uint RegionsAt = 0x10000;
+    private static byte[] NewMemory() { var ds = new byte[0x20000]; "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(OriginalSaveContainer.Name)); return ds; }
+
+    /// <summary>The regions and the place are written as the slot record 0x99 of the original (<see cref="OriginalCampaignSlot.Write"/>, FEC6: the header, the 0x200 bytes of the grid at DS:1CC5 with the columns, the rows
+    /// and the place [1CC7]/[1CC8], and the table of the regions); the state and the counter, which the original keeps in the state record 0x11 (not ported), stay in the record 0x7002 of the port.</summary>
     public void Write(ISaveDos dos)
     {
-        var ds = new byte[0x20000]; "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(OriginalSaveContainer.Name));
+        var ds = NewMemory();
+        ds[0x1cc5] = Columns; ds[0x1cc6] = 1; ds[0x1cc7] = PlaceX; ds[0x1cc8] = PlaceY; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1cad), 0xffffffff);
+        ds[0x6c9] = Columns; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x3e87), RegionsAt); Regions.CopyTo(ds, (int)RegionsAt);
+        new OriginalCampaignSlot(ds, dos, new SlotWorld()).Write();
         const uint Buffer = 0x8000;
-        ds[Buffer] = State; ds[Buffer + 1] = PlaceX; ds[Buffer + 2] = PlaceY; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan((int)Buffer + 3), Counter); Regions.CopyTo(ds, (int)Buffer + 7);
-        var box = new OriginalSaveContainer(ds, dos); box.FindOrCreate(Key); box.SeekIn(0); box.Write((uint)(7 + Regions.Length), Buffer); box.Finish();
+        ds[Buffer] = State; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan((int)Buffer + 1), Counter);
+        var box = new OriginalSaveContainer(ds, dos); box.FindOrCreate(Key); box.SeekIn(0); box.Write(5, Buffer); box.Finish();
     }
     /// <summary>The key of the record that marks a finished campaign (LE:1 32AA: state 3 of [1EC6] finds or creates the record 66h, FA79, and closes the file, F967; the list of the saves, 196A0, looks for it).</summary>
     public const uint VictoryKey = 0x66;
@@ -64,14 +72,16 @@ public sealed class CampaignState
         var ds = new byte[0x20000]; "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(OriginalSaveContainer.Name));
         var box = new OriginalSaveContainer(ds, dos); box.Find(VictoryKey); bool found = !box.Cf; box.Finish(); return found;
     }
-    /// <summary>The state from the file; false when it has none.</summary>
+    /// <summary>The state from the file (the slot record 0x99 and the record 0x7002); false when it has none.</summary>
     public bool Read(ISaveDos dos)
     {
-        var ds = new byte[0x20000]; "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(OriginalSaveContainer.Name));
+        var ds = NewMemory(); ds[0x6c9] = Columns; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x3e87), RegionsAt); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1cad), 0xffffffff);
+        var slot = new OriginalCampaignSlot(ds, dos, new SlotWorld()); slot.Read();
+        if (ds[0x1cc5] != Columns) return false;   // no slot record (the grid was not read)
         const uint Buffer = 0x8000; var box = new OriginalSaveContainer(ds, dos); box.Find(Key);
         if (box.Cf) return false;
-        box.Read((uint)(7 + Regions.Length), Buffer); box.Finish();
-        State = ds[Buffer]; PlaceX = ds[Buffer + 1]; PlaceY = ds[Buffer + 2]; Counter = BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan((int)Buffer + 3)); Regions = ds.AsSpan((int)Buffer + 7, Regions.Length).ToArray();
+        box.Read(5, Buffer); box.Finish();
+        State = ds[Buffer]; Counter = BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan((int)Buffer + 1)); PlaceX = ds[0x1cc7]; PlaceY = ds[0x1cc8]; Regions = ds.AsSpan((int)RegionsAt, Regions.Length).ToArray();
         return true;
     }
 }
