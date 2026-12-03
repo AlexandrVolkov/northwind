@@ -127,6 +127,18 @@ public partial class TestRunner
         var flagList = map.Flags();
         Check(scene.CampaignMapOpen && flagList.Length >= 1, $"The campaign map opens and shows the flags of the armies of the first map ({flagList.Length})");
         if (flagList.Length > 0) { var f = flagList[0]; var hit = map.FlagAt(new Vector2(f.X, f.Y)); Check(hit is { } h && h.Army == f.Army && h.Region == f.Region, "A point on a flag finds it (1A840)"); }
+        if (flagList.Length > 0)
+        {
+            var f = flagList[0]; map.Click(new Vector2(f.X, f.Y), false);
+            Check(map.Selected is { } sel0 && sel0.Army == f.Army, "A click on a flag opens the window of its settlement (1AA71)");
+            var r = map.WindowRect(); Check(r.Size.X == 250 && r.Size.Y == (f.Own ? 200 : 150) && r.Position.X >= 0 && r.End.X <= 640 && r.End.Y <= 480, $"The window is 250x{(f.Own ? 200 : 150)} on the screen ({r})");
+            map.Click(new Vector2(r.Position.X + 20, r.Position.Y + 20), false); Check(map.Selected != null, "A click inside the window keeps it");
+            map.Click(new Vector2(r.Position.X + 20, r.Position.Y + 20), true); Check(map.Selected == null, "A right click closes the window");
+            map.Click(new Vector2(f.X, f.Y), false); Check(map.Selected != null, "The flag opens the window again");
+            var outside = r.Position.X > 0 ? new Vector2(r.Position.X - 1, r.Position.Y + 20) : new Vector2(r.End.X + 1, r.End.Y - 20);
+            map.Click(outside, false); Check(map.Selected == null, "A click outside the window closes it (1AAC6)");
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
         Check(map.FlagAt(new Vector2(-100, -100)) == null, "A point far from the flags finds nothing");
         scene.ToggleCampaignMap(); Check(!scene.CampaignMapOpen, "The second press closes the map");
         MapAssets.Current = 1; scene.QueueFree(); System.IO.File.Delete(scene.CampaignSavePath);
