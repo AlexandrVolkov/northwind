@@ -125,6 +125,13 @@ public partial class SkirmishMain : Node2D
         return true;
     }
     /// <summary>F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player.</summary>
+    /// <summary>The state 3 of the campaign ([1EC6], 32AA): the record 66h is written into the file of the campaign and the victory is announced; the original then leaves the game to its menu (adapter: the port goes on).</summary>
+    public void CampaignWon()
+    {
+        var dos = new FileSaveDos(CampaignSavePath); CampaignState.WriteVictory(dos); dos.Close();
+        Battle.Log("Кампания выиграна ([1EC6] = 3): запись 66h в файле."); QueueRedraw();
+    }
+
     private CampaignMapWindow? _campaignMap;
     /// <summary>The window of the campaign map (docs/campaign-map.md): flags of the armies of the regions the leader has passed through.</summary>
     public bool CampaignMapOpen => _campaignMap?.Visible == true;
@@ -485,7 +492,7 @@ public partial class SkirmishMain : Node2D
         Layout();
         if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
         long before = Battle.UpdatesRun; Battle.Advance(delta * Speed);
-        if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) Battle.Log("Кампания выиграна ([1EC6] = 3).");
+        if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
         CheckBorderCrossing(); RefreshTerrain(); PlaySounds();
         Selection.RemoveWhere(id => Battle.Find(id) == null);
         ScrollMap(delta);
