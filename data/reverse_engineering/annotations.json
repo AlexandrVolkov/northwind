@@ -13167,7 +13167,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockH203f.cs",
+        "scripts/OriginalBlockH203F.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13187,7 +13187,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockH203f.cs",
+        "scripts/OriginalBlockH203F.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13207,7 +13207,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockH285e.cs",
+        "scripts/OriginalBlockH285E.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13247,7 +13247,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockI18e8.cs",
+        "scripts/OriginalBlockI18E8.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13287,7 +13287,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockJ1dce4.cs",
+        "scripts/OriginalBlockJ1DCE4.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13327,7 +13327,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockK140fb.cs",
+        "scripts/OriginalBlockK140FB.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -13347,7 +13347,7 @@
         "tests/BlockPortChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalBlockK37cc.cs",
+        "scripts/OriginalBlockK37CC.cs",
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
@@ -14451,6 +14451,25 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-state-writer-fab4",
+      "module": "LE:1",
+      "start": 64180,
+      "end": 64611,
+      "name": "Save the state record 0x11 of the mission (snapshot 10CA0, pool segments, message list)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/state-record.md",
+        "tests/fixtures/state-writer.json",
+        "tools/verify_state_writer.py",
+        "tests/OriginalStateWriterChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalStateWriter.cs"
+      ],
+      "limitations": "400 Unicorn cases (sizes, keys, bounds, sabotage 0x13 to 0x12). The memory of the original (pool, planes, participants of 1A35h) is not connected to the port: the port does not call the state record 0x11 (docs/campaign-slot.md); 15501 is a recorded stub."
     },
     {
       "id": "le1-block-save-fc63",
