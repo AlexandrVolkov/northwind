@@ -246,6 +246,17 @@ public partial class TestRunner
     /// <summary>The state of the campaign layer runs with the updates: the growth of the populations every 1024th update (10BD4) and the end of the campaign (110C8, [1EC6] = 3).</summary>
     private void CampaignAdvanceChecks()
     {
+        {
+            var cs = new CampaignState(); int R = OriginalCampaignRegions.Region, Rec = OriginalCampaignRegions.Record;
+            cs.Regions[2 * R] = 1; cs.Regions[5 * R] = 1;
+            void Army(int region, int a, uint pop, byte strength, byte x, byte y, byte sprite) { int r = region * R + 1 + a * Rec; cs.Regions[r] = (byte)a; BitConverter.GetBytes(pop).CopyTo(cs.Regions, r + 0x17); cs.Regions[r + 0x1b] = strength; cs.Regions[r + 0x15] = x; cs.Regions[r + 0x16] = y; cs.Regions[r + 0x22] = sprite; }
+            Army(2, 0, 0x7d0, 5, 12, 6, 9); Army(2, 1, 0x7cf, 5, 1, 1, 1); Army(2, 2, 0x900, 0, 1, 1, 2); Army(5, 3, 0x900, 7, 24, 12, 4);
+            Army(7, 4, 0x900, 7, 2, 2, 5);   // the region 7 does not exist
+            var flags = CampaignMapFlags.Build(cs.Regions, CampaignState.Columns, CampaignState.Armies, 3).ToArray();
+            Check(flags.Length == 2, $"Flags: population above 7CFh, strength not zero, existing regions only ({flags.Length})");
+            Check(flags[0] == new CampaignMapFlags.Flag(2, 0, 12 * 0x1c0 / 0x180 + 0x56, 6 * 0x1c0 / 0x180 + 0x0c, 9, false), "The flag position is scaled 1C0h:180h with the shift 56h/0Ch (1A553)");
+            Check(flags[1].Own && flags[1].Sprite == 4 && flags[1].X == 24 * 0x1c0 / 0x180 + 0x56, "The flag of the player's army is own");
+        }
         var state = new CampaignState();
         for (int r = 0; r < 8; r++) state.Regions[r * OriginalCampaignRegions.Region] |= 1;
         int rec = 1 + 0 * OriginalCampaignRegions.Record; BitConverter.GetBytes(0x800u).CopyTo(state.Regions, rec + 0x17); state.Regions[rec + 0x58] = 1;
