@@ -108,11 +108,16 @@ public partial class TestRunner
         scene.CampaignSavePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-border-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(scene.CampaignSavePath)) System.IO.File.Delete(scene.CampaignSavePath);
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Check(!scene.CheckBorderCrossing() && MapAssets.Current == 1, "The leader in the middle of the first map stays on it");
+        Check(OriginalCampaignExit.Direction(0, 5, 64, 64) == 6 && OriginalCampaignExit.Direction(5, 0, 64, 64) == 0 && OriginalCampaignExit.Direction(0, 0, 64, 64) == 0 && OriginalCampaignExit.Direction(63, 5, 64, 64) == 2 && OriginalCampaignExit.Direction(5, 63, 64, 64) == 4 && OriginalCampaignExit.Direction(5, 5, 64, 64) == -1, "The border cell gives the direction in the order north, west, south, east (9302..932C)");
+        { var east = OriginalCampaignExit.Arrival(2, 1, 1, 2000, 600); var west = OriginalCampaignExit.Arrival(6, 1, 1, 30, 600); var south = OriginalCampaignExit.Arrival(4, 1, 1, 700, 4000); var north = OriginalCampaignExit.Arrival(0, 1, 1, 700, 20);
+          Check(east == (2, 1, 0x30, 600) && west == (0, 1, 0x30 + 0xfa0, 600) && south == (1, 2, 700, 0x20) && north == (1, 0, 700, 0x30 + 0xfa0), $"The arrival position of 10799 (east {east}, west {west}, south {south}, north {north})"); }
         var hero = scene.Battle.Hero; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), 20); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), 600);
         for (int i = 0; i < 200; i++) scene.Battle.Advance(1 / 18.2);   // the AI takes its census (strength and population) before the leader leaves
         { var ds = new byte[0x1000]; "data\\scena_01.scn\0"u8.CopyTo(ds.AsSpan(0x100)); var rd = new CampaignDos(new FileSaveDos(System.IO.Path.GetTempFileName())); var q = new DosRegs { Eax = 0x3d00, Edx = 0x100 }; rd.Int21(q, ds);
           var f = new DosRegs { Eax = 0x3f00, Ebx = q.Eax, Ecx = 0x400, Edx = 0x200 }; rd.Int21(f, ds);
           Check(!q.Cf && f.Eax == 932 && System.Text.Encoding.ASCII.GetString(ds, 0x200 + 0x16, 12) == "map_1_01.obe", $"The transfer reads the original scenario SCENA_01.SCN (932 bytes, objects file name inside), got {f.Eax}"); }
+        Check(!scene.CheckBorderCrossing() && MapAssets.Current == 1, "The leader at the west edge of the first place has no neighbour there and stays");
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)(scene.Battle.Map.Width * 32 - 20));
         bool crossed = scene.CheckBorderCrossing();
         Check(crossed && MapAssets.Current == 2 && scene.Battle.HasPlayer && scene.Battle.Hero.Alive && scene.Battle.Hero.Team == 0, $"The leader at the edge goes to the second map (crossed {crossed}, map {MapAssets.Current}, player {scene.Battle.HasPlayer}, hero alive {scene.Battle.Hero.Alive}, team {scene.Battle.Hero.Team}, log {scene.Battle.Events.LastOrDefault()})");
         for (int i = 0; i < 20; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
