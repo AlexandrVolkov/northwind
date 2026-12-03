@@ -6877,6 +6877,26 @@
       "limitations": "DEE4, AAB3, C7AB, FEC6, 151E3, 9D87, 68D8, 10005, 10032 are recorded stubs"
     },
     {
+      "id": "le1-block-g1d227-1d227",
+      "module": "LE:1",
+      "start": 119335,
+      "end": 120342,
+      "name": "Walkers of the object chains: visible objects of the participants and the dynamic list (1D227, 1D301, 1D3A4, 1D53F)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1d227.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1D227.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure with the seeded memory (--seed: the pool base [6AA], two participants with chains of 1..3 records of 40h bytes, the dynamic list of 22h-byte records, the counts); the rest of the memory is the hash of the address; calls to procedures that are not translated are recorded stubs"
+    },
+    {
       "id": "le1-view-clamp-a320",
       "module": "LE:1",
       "start": 41760,
