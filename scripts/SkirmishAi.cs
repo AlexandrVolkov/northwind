@@ -82,8 +82,11 @@ public sealed partial class Skirmish
     private void InitializeAi(ScenarioData scenario, TemplatesData templates)
     {
         var data = GameData.Read<OriginalAiData>("res://data/original_ai.json");
-        var file = Actors.First(a => a.Team == 1).Source.TemplateFile;
-        var armyByte = Actors.First(a => a.Team == 1).Record[0];
+        // Adapter: the enemy of the first map is the team 1; a map without team 1 objects takes the first object that is not the player's (then any), the AI templates are of its army.
+        if (Actors.Count == 0) return;   // adapter: a place without movable objects has no AI to start
+        var enemy = Actors.FirstOrDefault(a => a.Team == 1) ?? Actors.FirstOrDefault(a => a.Team != 0) ?? Actors.First();
+        var file = enemy.Source.TemplateFile;
+        var armyByte = enemy.Record[0];
         foreach (int slot in AiSlots) _aiContexts[slot] = new AiContext { Army = armyByte, Templates = templates.Armies[file].Templates.Select(t => Convert.FromHexString(t.RawRecordHex)).ToArray() };
         var tech = GameData.Read<OriginalTechData>("res://data/original_tech.json");
         foreach (int slot in AiSlots) _aiTrees[slot] = tech.Armies[2].Build();

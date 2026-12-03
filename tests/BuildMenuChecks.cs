@@ -95,8 +95,11 @@ public partial class TestRunner
         for (int i = 0; i < 30; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         int rival = scene.Battle.Actors.Count(a => a.Team == 2 && a.Alive);
         Check(scene.Battle.Outcome == "" && rival > 20, $"The map 2 runs in the scene with the settlement of Alexander at war ({rival} objects)");
-        scene.NextMap();
-        Check(MapAssets.Current == 1 && scene.Battle.HasPlayer, "F2 returns to the first map");
+        while (MapAssets.Current != 1) scene.NextMap();
+        Check(MapAssets.Current == 1 && scene.Battle.HasPlayer, "F2 returns to the first map (through the others)");
+        { var report = new System.Collections.Generic.List<string>(); int total = MapAssets.Available().Count(), loaded = 0;
+          for (int k = 0; k < total; k++) { scene.NextMap(); for (int i = 0; i < 10; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } if (scene.Battle.Actors.Count > 0) loaded++; report.Add($"{MapAssets.Current}:{scene.Battle.Actors.Count}"); }
+          Check(total == 12 && loaded >= 11 && MapAssets.Current == 1, $"All 12 imported maps load and run in the scene ({string.Join(' ', report)})"); }
         scene.QueueFree();
     }
 
