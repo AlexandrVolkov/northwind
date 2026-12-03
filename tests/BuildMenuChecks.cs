@@ -121,6 +121,12 @@ public partial class TestRunner
           Check(!q.Cf && f.Eax == 932 && System.Text.Encoding.ASCII.GetString(ds, 0x200 + 0x16, 12) == "map_1_01.obe", $"The transfer reads the original scenario SCENA_01.SCN (932 bytes, objects file name inside), got {f.Eax}"); }
         Check(!scene.CheckBorderCrossing() && MapAssets.Current == 1, "The leader at the west edge of the first place has no neighbour there and stays");
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)(scene.Battle.Map.Width * 32 - 20));
+        { // D12C: on a cell of terrain class 1 the leader at the edge does not leave
+          var m = scene.Battle.Map; int cellX = m.Width - 1, cellY = 18; int at = cellY * m.Width + cellX; uint saved = m.Cells[at]; uint blocked = 0; bool found = false;
+          for (int c = 0; c < m.Cells.Length && !found; c++) if ((scene.Battle.TerrainByte(new Vector2I(c % m.Width, c / m.Width)) & 7) == 1) { blocked = m.Cells[c]; found = true; }
+          if (found) { m.Cells[at] = blocked; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), (uint)(cellY * 32 + 10)); }
+          bool stays = !scene.CheckBorderCrossing() && MapAssets.Current == 1; m.Cells[at] = saved; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), 600);
+          Check(found && stays, $"The leader on a border cell of terrain class 1 does not leave (D12C; class-1 cell found {found})"); }
         bool crossed = scene.CheckBorderCrossing();
         Check(crossed && MapAssets.Current == 2 && scene.Battle.HasPlayer && scene.Battle.Hero.Alive && scene.Battle.Hero.Team == 0, $"The leader at the edge goes to the second map (crossed {crossed}, map {MapAssets.Current}, player {scene.Battle.HasPlayer}, hero alive {scene.Battle.Hero.Alive}, team {scene.Battle.Hero.Team}, log {scene.Battle.Events.LastOrDefault()})");
         for (int i = 0; i < 20; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }

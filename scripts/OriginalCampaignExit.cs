@@ -3,8 +3,8 @@ namespace Northwind;
 /// <summary>The leaving of the leader across the edge of the map (LE:1 0x92F1..0x9344 inside the unit machine, and 0x10799..0x107E8, docs/campaign-transition.md): when the unit of the current participant
 /// ([esi+3] = [1972]) stands in a cell of the border, the direction is taken in the order north (row 0), west (column 0), south (last row), east (last column) (indexes 0, 6, 4, 2 of the table DS:19C7);
 /// the neighbour place is the current one plus the pair of the table (cl, ch = signed bytes), the position of the arrival: along the axis of the step (the pair's non-zero one) <c>(position &amp; 0x10) + 0x20</c>,
-/// plus 0xFA0 when the step is not +1; the other coordinate stays. Verified by reading of the code (the machine 9210..95D3 itself is ported in <see cref="OriginalUnitMotion"/>); the call of D12C (terrain class 1 forbids)
-/// is an adapter in the port (no terrain class of the cell of the leader).</summary>
+/// plus 0xFA0 when the step is not +1; the other coordinate stays. Verified by reading of the code (the machine 9210..95D3 itself is ported in <see cref="OriginalUnitMotion"/>); the call of D12C (the terrain class of the cell, descriptor &amp; 7, equal to 1 forbids)
+/// is made by the caller (<c>SkirmishMain.CheckBorderCrossing</c>, <c>Skirmish.TerrainByte</c>).</summary>
 public static class OriginalCampaignExit
 {
     /// <summary>DS:19C7: the eight steps (dx, dy) of the directions 0..7.</summary>
