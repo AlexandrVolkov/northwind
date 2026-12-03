@@ -6,7 +6,7 @@ using Godot;
 /// population of its army. The window of the settlement (1AA12, 50/51) is not ported yet.</summary>
 public partial class CampaignMapWindow : Control
 {
-    private Texture2D? _map, _flags;
+    private Texture2D? _map, _flags, _small, _large, _portraits;
     public CampaignState? State { get; set; }
     public byte Player { get; set; }
     public CampaignMapFlags.Flag? Selected { get; private set; }
@@ -17,6 +17,8 @@ public partial class CampaignMapWindow : Control
     {
         CustomMinimumSize = new Vector2(640, 480); Size = CustomMinimumSize; MouseFilter = MouseFilterEnum.Stop;
         _map = GD.Load<Texture2D>("res://assets/imported/interface/campaign_map.png"); _flags = GD.Load<Texture2D>("res://assets/imported/interface/campaign_flags.png");
+        _small = GD.Load<Texture2D>("res://assets/imported/interface/window_settlement.png"); _large = GD.Load<Texture2D>("res://assets/imported/interface/window_scroll.png");
+        _portraits = GD.Load<Texture2D>("res://assets/imported/interface/hero_portraits.png");
     }
 
     /// <summary>The flag under the point (1A840: the distance to the centre is below 16).</summary>
@@ -26,9 +28,44 @@ public partial class CampaignMapWindow : Control
         return null;
     }
 
+    /// <summary>1B0D9: the window of size (w, h) centred on (x, y), moved onto the screen 640x480.</summary>
+    public static Rect2I Place(int x, int y, int w, int h)
+    {
+        int left = System.Math.Max(0, x - w / 2) + w, top = System.Math.Max(0, y - h / 2) + h;
+        if (left >= 0x280) left = 0x280; if (top >= 0x1e0) top = 0x1e0;
+        return new Rect2I(left - w, top - h, w, h);
+    }
+
+    /// <summary>1AA12 mode 2 / 1AA71: the window of the selected flag is 250x150 (50), the one of the own army 250x200 (51), placed from the flag minus 8 (1AB2A, 1AC2C).</summary>
+    public Rect2I WindowRect() => Selected is { } f ? Place(f.X - 8, f.Y - 8, 250, f.Own ? 200 : 150) : default;
+
+    /// <summary>1AA12 mode 1 (click): without an open window a click inside the flag (16x16 around its centre, 18699: the interior) opens it; with an open window a click outside it or a right click closes it (1AAC1..1AAD5).</summary>
+    public void Click(Vector2 point, bool right)
+    {
+        if (Selected is { } open)
+        {
+            var r = WindowRect(); bool inside = point.X > r.Position.X && point.Y > r.Position.Y && point.X < r.End.X && point.Y < r.End.Y;
+            if (!inside || right) Selected = null;
+        }
+        else foreach (var f in Flags())
+            if (point.X > f.X - 8 && point.Y > f.Y - 8 && point.X < f.X + 8 && point.Y < f.Y + 8) { Selected = f; break; }
+        QueueRedraw();
+    }
+
     public override void _GuiInput(InputEvent e)
     {
-        if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } b) { Selected = FlagAt(b.Position); QueueRedraw(); AcceptEvent(); }
+        if (e is InputEventMouseButton { Pressed: true } b && b.ButtonIndex is MouseButton.Left or MouseButton.Right) { Click(b.Position, b.ButtonIndex == MouseButton.Right); AcceptEvent(); }
+    }
+
+    private static string Cp866(byte[] data, int at, int length)
+    {
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < length && data[at + i] != 0; i++)
+        {
+            int c = data[at + i];
+            sb.Append(c < 0x80 ? (char)c : c < 0xb0 ? (char)(0x410 + c - 0x80) : c >= 0xe0 && c < 0xf0 ? (char)(0x440 + c - 0xe0) : '?');
+        }
+        return sb.ToString();
     }
 
     public override void _Draw()
@@ -41,9 +78,15 @@ public partial class CampaignMapWindow : Control
         }
         if (Selected is { } sel && State != null)
         {
+            var r = WindowRect(); var font = ThemeDB.FallbackFont;
             int rec = sel.Region * OriginalCampaignRegions.Region + 1 + sel.Army * OriginalCampaignRegions.Record;
-            string text = $"Население: {System.BitConverter.ToUInt32(State.Regions, rec + 0x17)}  Сила: {State.Regions[rec + 0x1b]}";
-            DrawString(ThemeDB.FallbackFont, new Vector2(8, 470), text, HorizontalAlignment.Left, -1, 16, Colors.White);
+            var back = sel.Own ? _large : _small; if (back != null) DrawTexture(back, r.Position);
+            string name = Cp866(State.Regions, rec + 0x37, 20), note = Cp866(State.Regions, rec + 0x23, 20);
+            DrawString(font, new Vector2(r.Position.X + 5, r.Position.Y + 18), name, HorizontalAlignment.Center, 240, 16, Colors.White);   // 1AB66: the name over the width of the window
+            if (_portraits != null) { int n = State.Regions[rec + 0x22] & 31; DrawTextureRectRegion(_portraits, new Rect2(r.Position.X + 0xa2, r.Position.Y + 0x28, 64, 70), new Rect2(n % 8 * 64, n / 8 * 70, 64, 70)); }
+            DrawString(font, new Vector2(r.Position.X + 0x10, r.Position.Y + 0x73 + 12), note, HorizontalAlignment.Left, -1, 14, Colors.White);
+            DrawString(font, new Vector2(r.Position.X + 0x10, r.Position.Y + 0x25 + 12), $"Население : {System.BitConverter.ToUInt32(State.Regions, rec + 0x1c)}", HorizontalAlignment.Left, -1, 14, Colors.White);
+            DrawString(font, new Vector2(r.Position.X + 0x10, r.Position.Y + 0x35 + 12), $"Постройки : {State.Regions[rec + 0x1b]}", HorizontalAlignment.Left, -1, 14, Colors.White);
         }
     }
 }

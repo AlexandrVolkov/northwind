@@ -255,6 +255,7 @@ public partial class TestRunner
             var flags = CampaignMapFlags.Build(cs.Regions, CampaignState.Columns, CampaignState.Armies, 3).ToArray();
             Check(flags.Length == 2, $"Flags: population above 7CFh, strength not zero, existing regions only ({flags.Length})");
             Check(flags[0] == new CampaignMapFlags.Flag(2, 0, 12 * 0x1c0 / 0x180 + 0x56, 6 * 0x1c0 / 0x180 + 0x0c, 9, false), "The flag position is scaled 1C0h:180h with the shift 56h/0Ch (1A553)");
+            Check(CampaignMapWindow.Place(100, 100, 250, 150) == new Godot.Rect2I(0, 25, 250, 150) && CampaignMapWindow.Place(600, 470, 250, 200) == new Godot.Rect2I(390, 280, 250, 200) && CampaignMapWindow.Place(300, 200, 250, 150) == new Godot.Rect2I(175, 125, 250, 150), "The window of a settlement is moved onto the screen (1B0D9)");
             Check(flags[1].Own && flags[1].Sprite == 4 && flags[1].X == 24 * 0x1c0 / 0x180 + 0x56, "The flag of the player's army is own");
         }
         var state = new CampaignState();

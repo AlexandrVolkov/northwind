@@ -8986,6 +8986,14 @@
   ],
   "source": "HISTORY.SPR 51"
  },
+ "window_settlement": {
+  "atlas": "window_settlement.png",
+  "size": [
+   250,
+   150
+  ],
+  "source": "HISTORY.SPR 50 (window of a settlement of an army: 1AA12 draws 50, the own one 51)"
+ },
  "source_sha256": {
   "SCREENS.SCR": "1625a8088cb61a51bea2d7f449b7026625813e950fad38e2b396b406a3f6e1fc",
   "WORK.SPR": "27d8d82fb49a41e6ec8786af996ba1fe24e15090202a1588dea117b538e22e0d",
