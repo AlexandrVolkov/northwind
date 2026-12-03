@@ -129,6 +129,14 @@ public partial class SkirmishMain : Node2D
     }
     /// <summary>F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player.</summary>
     /// <summary>The state 3 of the campaign ([1EC6], 32AA): the record 66h is written into the file of the campaign and the victory is announced; the original then leaves the game to its menu (adapter: the port goes on).</summary>
+    private bool _leaderRecorded;
+    /// <summary>44C0 on the death of the leader: the entry of his participant in the episode block gets FFh and the state is written into the file of the campaign (the original does it with FEC6 on its exit).</summary>
+    public void CampaignLeaderLost()
+    {
+        _leaderRecorded = true; Campaign.LeaderLost((byte)Battle.Rules.PlayerSlot);
+        var dos = new FileSaveDos(CampaignSavePath); Campaign.Write(dos); dos.Close();
+        Battle.Log("Предводитель потерян: запись участника в файле стёрта (FFh).");
+    }
     public void CampaignWon()
     {
         var dos = new FileSaveDos(CampaignSavePath); CampaignState.WriteVictory(dos); dos.Close();
@@ -160,6 +168,7 @@ public partial class SkirmishMain : Node2D
     public void Restart()
     {
         if (Battle != null) Battle.Dispose();
+        _leaderRecorded = false;
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
         rules.PlayerStartBoost = 20; rules.AiStartBoost = 10;   // user decision (2.12): the increased starting stores (20× and 10×) stay for the skirmish (docs/continuation.md)
         rules.Pits = true;   // pit traps of the first map (docs/campaign-items.md)
@@ -496,6 +505,7 @@ public partial class SkirmishMain : Node2D
         if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
         long before = Battle.UpdatesRun; Battle.Advance(delta * Speed);
         if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
+        if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение")) CampaignLeaderLost();
         CheckBorderCrossing(); RefreshTerrain(); PlaySounds();
         Selection.RemoveWhere(id => Battle.Find(id) == null);
         ScrollMap(delta);

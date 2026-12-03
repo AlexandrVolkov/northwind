@@ -16,6 +16,13 @@ public sealed class CampaignState
     public int LastRegion { get; private set; } = -1;
     public byte PlaceY { get; set; }
     public uint Counter;
+    private byte[]? _episode;
+    /// <summary>The episode block as it lies at DS:1CC5 (GAME.EPI, 375 bytes: the grid, the participants' entries 16h bytes each from +6, the table of the maps); the slot record writes it as it is.</summary>
+    public byte[] Episode => _episode ??= (byte[])CampaignEpisode.Load().Raw.Clone();
+    /// <summary>44C0: the leader of the participant is dead: the first byte of his entry DS:1CCB + 16h * participant becomes FFh (the character is lost for the campaign).</summary>
+    public void LeaderLost(byte participant) => Episode[6 + 0x16 * participant] = 0xff;
+    /// <summary>Whether the entry of the participant is erased (<see cref="LeaderLost"/>).</summary>
+    public bool IsLost(byte participant) => Episode[6 + 0x16 * participant] == 0xff;
 
     private sealed class NoObjects : ICampaignRegionWorld { public (uint X, uint Y)? FindObject(byte army, uint mask, uint value) => null; }
 
@@ -51,7 +58,7 @@ public sealed class CampaignState
     public void Write(ISaveDos dos)
     {
         var ds = NewMemory();
-        CampaignEpisode.Load().CopyTo(ds); ds[0x1cc7] = PlaceX; ds[0x1cc8] = PlaceY; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1cad), 0xffffffff);
+        Episode.CopyTo(ds, 0x1cc5); ds[0x1cc7] = PlaceX; ds[0x1cc8] = PlaceY; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1cad), 0xffffffff);
         ds[0x6c9] = Columns * Rows; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x3e87), RegionsAt); Regions.CopyTo(ds, (int)RegionsAt);
         new OriginalCampaignSlot(ds, dos, new SlotWorld()).Write();
         const uint Buffer = 0x8000;
@@ -81,7 +88,7 @@ public sealed class CampaignState
         const uint Buffer = 0x8000; var box = new OriginalSaveContainer(ds, dos); box.Find(Key);
         if (box.Cf) return false;
         box.Read(5, Buffer); box.Finish();
-        State = ds[Buffer]; Counter = BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan((int)Buffer + 1)); PlaceX = ds[0x1cc7]; PlaceY = ds[0x1cc8]; Regions = ds.AsSpan((int)RegionsAt, Regions.Length).ToArray();
+        State = ds[Buffer]; Counter = BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan((int)Buffer + 1)); PlaceX = ds[0x1cc7]; PlaceY = ds[0x1cc8]; _episode = ds.AsSpan(0x1cc5, CampaignEpisode.Load().Raw.Length).ToArray(); Regions = ds.AsSpan((int)RegionsAt, Regions.Length).ToArray();
         return true;
     }
 }
