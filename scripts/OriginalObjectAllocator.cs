@@ -24,6 +24,13 @@ public sealed class AllocMemory
 /// tools/verify_object_alloc.py.</summary>
 public static class OriginalObjectAllocator
 {
+    /// <summary>The fields A758 writes into the cleared record of the new object: army +0, frame +1 (word), owner +3, position +4/+8, layer +0D, template +0E, state +14 = 80h (redraw), condition +19 and +1A, +20 = FFh (visible to every owner, A855).</summary>
+    public static void Fill(Span<byte> record, byte army, byte owner, byte template, byte layer, uint x, uint y, byte condition, ushort frame)
+    {
+        record[0] = army; record[3] = owner; record[0xe] = template; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(record[4..], x); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(record[8..], y);
+        record[0xd] = layer; record[0x14] = 0x80; record[0x19] = condition; record[0x1a] = condition; System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(record[1..], frame); record[0x20] = 0xff;
+    }
+
     public static (bool Ok, uint Record) Allocate(AllocMemory m, byte army, byte owner, byte tmpl, byte layer, uint x, uint y, uint eaxHigh, uint[] args, Action<uint, uint, uint, uint, uint> script)
     {
         uint size = m.Size[army][tmpl];
@@ -35,8 +42,7 @@ public static class OriginalObjectAllocator
         Array.Clear(m.Pool, (int)(edi - m.PoolBase), (int)size);
         m.Put(edi + 0x10, keep);
         int o = (int)(edi - m.PoolBase);
-        m.Pool[o] = army; m.Pool[o + 3] = owner; m.Pool[o + 0xe] = tmpl; m.Put(edi + 4, x); m.Put(edi + 8, y); m.Pool[o + 0xd] = layer; m.Pool[o + 0x14] = 0x80;
-        m.Pool[o + 0x19] = m.HpGlobal; m.Pool[o + 0x1a] = m.HpGlobal; BitConverter.GetBytes(m.FrameGlobal).CopyTo(m.Pool, o + 1); m.Pool[o + 0x20] = 0xff;
+        Fill(m.Pool.AsSpan(o), army, owner, tmpl, layer, x, y, m.HpGlobal, m.FrameGlobal);
         script((eaxHigh & 0xffff0000) | (uint)(m.FrameGlobal & 0xff), args[0], args[1], args[2], edi - m.PoolBase);
         return (true, edi - m.PoolBase);
     }
