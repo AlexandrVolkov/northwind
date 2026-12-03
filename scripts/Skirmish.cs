@@ -165,6 +165,7 @@ public sealed partial class Skirmish : IDisposable
     private readonly Func<uint, MovementObject> _resolveMovement;
     private readonly Dictionary<(Vector2I Cell, int Layer), uint> _reservations = [];
     private double _accumulator;
+    private bool _leaderGone;   // 44C0 has seen the dead leader ([1974] cleared)
     /// <summary>Bridge-only route replanning delay: 21 object updates (0.7 s at the former experimental 30/s).</summary>
     private double ReplanDelay => 21 / Rules.TicksPerSecond;
     public SkirmishActor Hero => Actors.SingleOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
@@ -576,7 +577,13 @@ public sealed partial class Skirmish : IDisposable
         TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds();
         Prof("fog", TickFog);
         Prof("ai", TickAi); // 1E7EA follows the object update (LE:1 31D6)
-        if (HasPlayer && !Hero.Alive) Outcome = "Поражение — предводитель погиб";
+        if (HasPlayer && !Hero.Alive)
+        {
+            // 44C0: the first frame after the death of the leader only clears [1974] (EDD5(0Eh), the entry of the participant gets FFh); the defeat ([1EC6] = 2) comes on a later frame
+            // when [1CAD] = -1 (no rotation of the participants in the port) and the low byte of the update counter [19EA] is 0: up to 256 updates later.
+            if (!_leaderGone) _leaderGone = true;
+            else if (_globalTick == 0) Outcome = "Поражение — предводитель погиб";
+        }
         else if (!Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
     }
     private void UpdateUnit(SkirmishActor actor, double dt)
