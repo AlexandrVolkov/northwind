@@ -125,6 +125,21 @@ public partial class SkirmishMain : Node2D
         return true;
     }
     /// <summary>F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player.</summary>
+    private CampaignMapWindow? _campaignMap;
+    /// <summary>The window of the campaign map (docs/campaign-map.md): flags of the armies of the regions the leader has passed through.</summary>
+    public bool CampaignMapOpen => _campaignMap?.Visible == true;
+    public CampaignMapWindow ToggleCampaignMap()
+    {
+        if (_campaignMap == null)
+        {
+            var layer = new CanvasLayer { Layer = 5 }; AddChild(layer);
+            _campaignMap = new CampaignMapWindow { Visible = false }; layer.AddChild(_campaignMap);
+            _campaignMap.Position = ((GetViewport().GetVisibleRect().Size - new Vector2(640, 480)) / 2).Floor();
+        }
+        _campaignMap.State = Campaign; _campaignMap.Player = (byte)Battle.Rules.PlayerSlot; _campaignMap.Visible = !_campaignMap.Visible; _campaignMap.QueueRedraw();
+        return _campaignMap;
+    }
+
     public void NextMap()
     {
         var maps = MapAssets.Available().ToList(); if (maps.Count < 2) return;
@@ -553,6 +568,7 @@ public partial class SkirmishMain : Node2D
                 case Key.F5: SaveGame(); break;
                 case Key.F9: LoadGame(); break;
                 case Key.F2: NextMap(); break;
+                case Key.M: ToggleCampaignMap(); break;
                 case Key.X: Battle.Stop(Selection); break;
                 case Key.Escape:
                     if (PendingOrder != 0) PendingOrder = 0;

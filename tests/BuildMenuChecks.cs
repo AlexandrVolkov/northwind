@@ -109,6 +109,7 @@ public partial class TestRunner
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Check(!scene.CheckBorderCrossing() && MapAssets.Current == 1, "The leader in the middle of the first map stays on it");
         var hero = scene.Battle.Hero; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), 20); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), 600);
+        for (int i = 0; i < 200; i++) scene.Battle.Advance(1 / 18.2);   // the AI takes its census (strength and population) before the leader leaves
         bool crossed = scene.CheckBorderCrossing();
         Check(crossed && MapAssets.Current == 2 && scene.Battle.HasPlayer && scene.Battle.Hero.Alive && scene.Battle.Hero.Team == 0, $"The leader at the edge goes to the second map (crossed {crossed}, map {MapAssets.Current}, player {scene.Battle.HasPlayer}, hero alive {scene.Battle.Hero.Alive}, team {scene.Battle.Hero.Team}, log {scene.Battle.Events.LastOrDefault()})");
         for (int i = 0; i < 20; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
@@ -122,6 +123,12 @@ public partial class TestRunner
         int placed = 0; for (int a = 0; a < CampaignState.Armies; a++) { int r = 1 * OriginalCampaignRegions.Region + 1 + a * OriginalCampaignRegions.Record; if (reread.Regions[r + 0x15] != 0 || reread.Regions[r + 0x16] != 0) placed++; }
         Check(placed >= 1, $"The region of the first map keeps the cells of the settlements of the armies ({placed} of them, +15/+16 from the AI blocks)");
         var again = new FileSaveDos(scene.CampaignSavePath); var box2 = new CampaignState(); bool ok2 = box2.Read(again); int diff = -1; for (int i = 0; ok2 && i < box2.Regions.Length; i++) if (box2.Regions[i] != scene.Campaign.Regions[i]) { diff = i; break; } Check(ok2 && diff < 0, $"The regions read back as written (first difference {diff}: {(diff >= 0 ? box2.Regions[diff] : 0)} vs {(diff >= 0 ? scene.Campaign.Regions[diff] : 0)}, file {new System.IO.FileInfo(scene.CampaignSavePath).Length})"); again.Close();
+        var map = scene.ToggleCampaignMap(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var flagList = map.Flags();
+        Check(scene.CampaignMapOpen && flagList.Length >= 1, $"The campaign map opens and shows the flags of the armies of the first map ({flagList.Length})");
+        if (flagList.Length > 0) { var f = flagList[0]; var hit = map.FlagAt(new Vector2(f.X, f.Y)); Check(hit is { } h && h.Army == f.Army && h.Region == f.Region, "A point on a flag finds it (1A840)"); }
+        Check(map.FlagAt(new Vector2(-100, -100)) == null, "A point far from the flags finds nothing");
+        scene.ToggleCampaignMap(); Check(!scene.CampaignMapOpen, "The second press closes the map");
         MapAssets.Current = 1; scene.QueueFree(); System.IO.File.Delete(scene.CampaignSavePath);
     }
 }
