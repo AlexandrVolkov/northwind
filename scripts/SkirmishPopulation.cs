@@ -16,7 +16,9 @@ public sealed partial class Skirmish
         ? (OriginalPopulationRules.GrowthPeriod(Population.FarmSupport) - _populationTick % OriginalPopulationRules.GrowthPeriod(Population.FarmSupport)) / (double)Rules.TicksPerSecond : null;
     private void InitializePopulation(ScenarioData scenario)
     {
-        _militiaSeed = scenario.Slots.SelectMany(s => s.Objects).First(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 0);
+        // Adapter: the recruit record template. Maps 3, 6 and 10 of the campaign have no militia object: any object of the army ARMY__02, then any object, is the fallback.
+        var all = scenario.Slots.SelectMany(s => s.Objects).ToList();
+        _militiaSeed = all.FirstOrDefault(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 0) ?? all.FirstOrDefault(o => o.TemplateFile == "ARMY__02.DAT") ?? all.First();
         // A recruit copies a scenario object of its own template (militia, archer…); the militia record is the fallback.
         foreach (var o in scenario.Slots.SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__02.DAT"))
             _soldierSeeds.TryAdd(o.TemplateIndex, o);
