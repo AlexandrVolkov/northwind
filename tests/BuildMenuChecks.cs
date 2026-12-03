@@ -113,6 +113,13 @@ public partial class TestRunner
         Check(crossed && MapAssets.Current == 2 && scene.Battle.HasPlayer && scene.Battle.Hero.Alive && scene.Battle.Hero.Team == 0, $"The leader at the edge goes to the second map (crossed {crossed}, map {MapAssets.Current}, player {scene.Battle.HasPlayer}, hero alive {scene.Battle.Hero.Alive}, team {scene.Battle.Hero.Team}, log {scene.Battle.Events.LastOrDefault()})");
         for (int i = 0; i < 20; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
         Check(scene.Battle.Outcome == "" && scene.Battle.Hero.Alive, "The second map goes on with the leader of the player");
+        { string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-cs-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp);
+          var cs = new CampaignState { State = 3, PlaceX = 5 }; cs.Regions[11509] = 0; cs.Regions[12000] = 7; cs.Regions[50000] = 9; var d1 = new FileSaveDos(tmp); cs.Write(d1); d1.Close();
+          var back = new CampaignState(); var d2 = new FileSaveDos(tmp); bool ok = back.Read(d2); d2.Close(); int df = -1; for (int i = 0; ok && i < cs.Regions.Length; i++) if (back.Regions[i] != cs.Regions[i]) { df = i; break; }
+          Check(ok && df < 0 && back.State == 3, $"The state of the campaign alone reads back ({df}, file {new System.IO.FileInfo(tmp).Length})"); System.IO.File.Delete(tmp); }
+        var reread = new CampaignState(); var dos = new FileSaveDos(scene.CampaignSavePath); bool read = reread.Read(dos); dos.Close();
+        Check(read && reread.State == 1 && reread.PlaceX == 2 && reread.Missions == 1 && (reread.Regions[1 * OriginalCampaignRegions.Region] & 1) != 0, $"The campaign state is in the save file: leader gone, place {reread.PlaceX}, {reread.Missions} mission in the region of the first map");
+        var again = new FileSaveDos(scene.CampaignSavePath); var box2 = new CampaignState(); bool ok2 = box2.Read(again); int diff = -1; for (int i = 0; ok2 && i < box2.Regions.Length; i++) if (box2.Regions[i] != scene.Campaign.Regions[i]) { diff = i; break; } Check(ok2 && diff < 0, $"The regions read back as written (first difference {diff}: {(diff >= 0 ? box2.Regions[diff] : 0)} vs {(diff >= 0 ? scene.Campaign.Regions[diff] : 0)}, file {new System.IO.FileInfo(scene.CampaignSavePath).Length})"); again.Close();
         MapAssets.Current = 1; scene.QueueFree(); System.IO.File.Delete(scene.CampaignSavePath);
     }
 }
