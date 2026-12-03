@@ -162,6 +162,14 @@ public partial class TestRunner
         }
         Check(map.FlagAt(new Vector2(-100, -100)) == null, "A point far from the flags finds nothing");
         scene.ToggleCampaignMap(); Check(!scene.CampaignMapOpen, "The second press closes the map");
+        { // 44C0: the dead leader erases the entry of his participant in the episode block (FFh at DS:1CCB + 16h * participant), the slot record keeps it
+          var lost = new CampaignState(); bool before = lost.IsLost(0); lost.LeaderLost(0); string tmp2 = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-lost-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(tmp2)) System.IO.File.Delete(tmp2);
+          var w2 = new FileSaveDos(tmp2); lost.Write(w2); w2.Close(); var back2 = new CampaignState(); var r2 = new FileSaveDos(tmp2); bool okLost = back2.Read(r2); r2.Close(); System.IO.File.Delete(tmp2);
+          Check(!before && okLost && back2.IsLost(0) && !back2.IsLost(1) && back2.Episode[6 + 0x16 * 2] == lost.Episode[6 + 0x16 * 2], "The lost leader's entry (FFh) survives the slot record, the other entries stay");
+          scene.Battle.Hero.Health = 0; for (int i = 0; i < 600 && !scene.Battle.Outcome.StartsWith("Поражение"); i++) scene.Battle.Advance(1 / 18.2);
+          Check(scene.Battle.Outcome.StartsWith("Поражение"), "The dead leader of the second map ends the mission after the delay of 44C0");
+          scene.CampaignLeaderLost(); var d3 = new FileSaveDos(scene.CampaignSavePath); var fileState = new CampaignState(); bool ok3 = fileState.Read(d3); d3.Close();
+          Check(ok3 && fileState.IsLost((byte)scene.Battle.Rules.PlayerSlot), "The file of the campaign holds the erased entry of the lost leader"); }
         MapAssets.Current = 1; scene.QueueFree(); System.IO.File.Delete(scene.CampaignSavePath);
     }
 }
