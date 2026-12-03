@@ -242,4 +242,18 @@ public partial class TestRunner
         Check(second2.Count == 0, "The record is used up: the second arrival brings nobody");
         System.IO.File.Delete(path);
     }
+
+    /// <summary>The state of the campaign layer runs with the updates: the growth of the populations every 1024th update (10BD4) and the end of the campaign (110C8, [1EC6] = 3).</summary>
+    private void CampaignAdvanceChecks()
+    {
+        var state = new CampaignState();
+        for (int r = 0; r < 8; r++) state.Regions[r * OriginalCampaignRegions.Region] |= 1;
+        int rec = 1 + 0 * OriginalCampaignRegions.Record; BitConverter.GetBytes(0x800u).CopyTo(state.Regions, rec + 0x17); state.Regions[rec + 0x58] = 1;
+        for (int r = 3; r < 8; r++) { }   // the other regions hold no armies: no enemies of the player
+        Check(!state.Advance(1023, 0) && BitConverter.ToUInt32(state.Regions, rec + 0x17) == 0x800 && state.State == 0, "Before the 1024th update the populations do not grow");
+        bool won = state.Advance(1, 0);
+        Check(BitConverter.ToUInt32(state.Regions, rec + 0x17) == 0x80a, "The 1024th update grows the population of a settled army by 10");
+        Check(won && state.State == 3, $"Seven regions without enemies and the empty third one: the campaign is won (state {state.State})");
+        Check(!state.Advance(2048, 0) && state.State == 3, "A won campaign stays won");
+    }
 }
