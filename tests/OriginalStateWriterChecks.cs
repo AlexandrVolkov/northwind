@@ -7,6 +7,31 @@ using Northwind;
 
 public partial class TestRunner
 {
+    private const uint StateHeader = 0x410000, StateFog = 0x420000, StateTable = 0x421000, StatePlanes = 0x422000, StatePool = 0x430000, StateRoutes = 0x450000, StateExtra = 0x460000, StateParticipants = 0x470000, StateArmies = 0x480000;
+
+    /// <summary>The memory of a case of the state writer/reader (the same generator as sw.fill in tools/verify_state_writer.py).</summary>
+    private static void StateFill(byte[] ds, int w, int h, int segments, int armies, int players, int place, Lcg rng)
+    {
+        const uint Header = StateHeader, Fog = StateFog, Table = StateTable, Planes = StatePlanes, Pool = StatePool, Routes = StateRoutes, Extra = StateExtra, Participants = StateParticipants, Armies = StateArmies;
+        void P32(int at, uint v) => BitConverter.GetBytes(v).CopyTo(ds, at);
+        "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(0x2b8));
+        P32(0x696, Header); P32(0x18da, Fog); P32(0x18ee, Table); P32(0x18ce, Planes); P32(0x6aa, Pool); P32(0x6b6, Routes); P32(0x6b2, Extra); P32(0x6ba, Participants);
+        P32(0x18de, (uint)w); P32(0x18e2, (uint)h); ds[0x6c6] = (byte)segments; ds[0x6c7] = (byte)armies; ds[0x6c8] = (byte)players;
+        void Rand(int at, int n) { for (int i = 0; i < n; i++) ds[at + i] = rng.Byte(); }
+        Rand(0x9099, 0x13); Rand(0x180, 0xd); Rand(0x97a, 0xf50);
+        ds[0x1ec5] = rng.Byte(); P32(0x190e, rng.U32()); P32(0x1912, rng.U32()); P32(0x1ca9, rng.U32()); P32(0x3cda, rng.U32());
+        Rand(0x19e8, 5); Rand(0x1c8e, 9); Rand(0x1c97, 8);
+        ds[0x1cc7] = (byte)(place & 255); ds[0x1cc8] = (byte)(place >> 8);
+        int cells = w * h;
+        Rand((int)Fog, cells); Rand((int)Table, 4 * cells); Rand((int)Planes, 12 * cells);
+        Rand((int)Pool, segments * 0x10000); Rand((int)Routes, segments * 0x2000); Rand((int)Extra, 0x8000); Rand((int)Participants, players * 0x1a35);
+        for (int k = 0; k < armies; k++)
+        {
+            uint start = Armies + (uint)k * 0x2000, size = rng.U32() % 0x300;
+            P32(0x6ca + 0x56 * k, start + size); P32(0x6ca + 0x56 * k + 0x51, start); Rand((int)start, (int)size);
+        }
+    }
+
     private sealed class StateStubs(List<byte> log) : IStateWorld
     {
         public void Snapshot(SlotRegs r)
@@ -24,7 +49,7 @@ public partial class TestRunner
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         int count = 0, firstMismatch = -1, replaced = 0;
         var ds = new byte[0x500000];
-        const uint Header = 0x410000, Fog = 0x420000, Table = 0x421000, Planes = 0x422000, Pool = 0x430000, Routes = 0x450000, Extra = 0x460000, Participants = 0x470000, Armies = 0x480000;
+        const uint Header = StateHeader;
         foreach (var c in root.GetProperty("cases").EnumerateArray())
         {
             int I(string k) => c.GetProperty(k).GetInt32(); long L(string k) => c.GetProperty(k).GetInt64();
@@ -39,23 +64,7 @@ public partial class TestRunner
                 foreach (var (key, size) in records) { file.AddRange(BitConverter.GetBytes((uint)size)); file.AddRange(BitConverter.GetBytes(key)); file.AddRange(new byte[size]); }
                 dos.Files["save"] = file.ToArray(); if (before == "old") replaced++;
             }
-            void P32(int at, uint v) => BitConverter.GetBytes(v).CopyTo(ds, at);
-            "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(0x2b8));
-            P32(0x696, Header); P32(0x18da, Fog); P32(0x18ee, Table); P32(0x18ce, Planes); P32(0x6aa, Pool); P32(0x6b6, Routes); P32(0x6b2, Extra); P32(0x6ba, Participants);
-            P32(0x18de, (uint)I("w")); P32(0x18e2, (uint)I("h")); ds[0x6c6] = (byte)I("segments"); ds[0x6c7] = (byte)I("armies"); ds[0x6c8] = (byte)I("players");
-            void Rand(int at, int n) { for (int i = 0; i < n; i++) ds[at + i] = rng.Byte(); }
-            Rand(0x9099, 0x13); Rand(0x180, 0xd); Rand(0x97a, 0xf50);
-            ds[0x1ec5] = rng.Byte(); P32(0x190e, rng.U32()); P32(0x1912, rng.U32()); P32(0x1ca9, rng.U32()); P32(0x3cda, rng.U32());
-            Rand(0x19e8, 5); Rand(0x1c8e, 9); Rand(0x1c97, 8);
-            ds[0x1cc7] = (byte)(place & 255); ds[0x1cc8] = (byte)(place >> 8);
-            int cells = I("w") * I("h");
-            Rand((int)Fog, cells); Rand((int)Table, 4 * cells); Rand((int)Planes, 12 * cells);
-            Rand((int)Pool, I("segments") * 0x10000); Rand((int)Routes, I("segments") * 0x2000); Rand((int)Extra, 0x8000); Rand((int)Participants, I("players") * 0x1a35);
-            for (int k = 0; k < I("armies"); k++)
-            {
-                uint start = Armies + (uint)k * 0x2000, size = rng.U32() % 0x300;
-                P32(0x6ca + 0x56 * k, start + size); P32(0x6ca + 0x56 * k + 0x51, start); Rand((int)start, (int)size);
-            }
+            StateFill(ds, I("w"), I("h"), I("segments"), I("armies"), I("players"), place, rng);
             var box = new OriginalStateWriter(ds, dos, new StateStubs(log)); box.Write();
             var output = new List<byte>();
             foreach (var v in new[] { box.Eax, box.Ebx, box.Ecx, box.Edx, box.Esi, box.Edi }) output.AddRange(BitConverter.GetBytes(v));
