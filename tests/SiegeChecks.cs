@@ -248,15 +248,23 @@ public partial class TestRunner
     {
         {
             var cs = new CampaignState(); int R = OriginalCampaignRegions.Region, Rec = OriginalCampaignRegions.Record;
-            cs.Regions[2 * R] = 1; cs.Regions[5 * R] = 1;
-            void Army(int region, int a, uint pop, byte strength, byte x, byte y, byte sprite) { int r = region * R + 1 + a * Rec; cs.Regions[r] = (byte)a; BitConverter.GetBytes(pop).CopyTo(cs.Regions, r + 0x17); cs.Regions[r + 0x1b] = strength; cs.Regions[r + 0x15] = x; cs.Regions[r + 0x16] = y; cs.Regions[r + 0x22] = sprite; }
-            Army(2, 0, 0x7d0, 5, 12, 6, 9); Army(2, 1, 0x7cf, 5, 1, 1, 1); Army(2, 2, 0x900, 0, 1, 1, 2); Army(5, 3, 0x900, 7, 24, 12, 4);
-            Army(7, 4, 0x900, 7, 2, 2, 5);   // the region 7 does not exist
-            var flags = CampaignMapFlags.Build(cs.Regions, CampaignState.Columns, CampaignState.Armies, 3).ToArray();
-            Check(flags.Length == 2, $"Flags: population above 7CFh, strength not zero, existing regions only ({flags.Length})");
-            Check(flags[0] == new CampaignMapFlags.Flag(2, 0, 12 * 0x1c0 / 0x180 + 0x56, 6 * 0x1c0 / 0x180 + 0x0c, 9, false), "The flag position is scaled 1C0h:180h with the shift 56h/0Ch (1A553)");
+            cs.Regions[2 * R] = 1; for (int a = 0; a < 8; a++) cs.Regions[2 * R + 1 + a * Rec] = (byte)a;   // the snapshot numbers every record
+            void Army(int a, uint pop, byte strength, byte x, byte y, byte sprite) { int r = 2 * R + 1 + a * Rec; cs.Regions[r] = (byte)a; BitConverter.GetBytes(pop).CopyTo(cs.Regions, r + 0x17); cs.Regions[r + 0x1b] = strength; cs.Regions[r + 0x15] = x; cs.Regions[r + 0x16] = y; cs.Regions[r + 0x22] = sprite; }
+            void Relation(int a, int other, byte value) => cs.Regions[2 * R + 1 + a * Rec + 1 + other] = value;
+            Army(0, 0x900, 5, 12, 6, 9); Army(1, 0x900, 5, 24, 12, 4); Army(2, 0x7cf, 5, 1, 1, 1); Army(3, 0x900, 0, 30, 30, 2); Army(4, 0x900, 5, 2, 2, 5);
+            Relation(0, 1, 2); Relation(0, 2, 2); Relation(0, 3, 2); Relation(0, 4, 0);   // 4: unknown to the player
+            cs.Regions[2 * R + 1 + 3 * Rec + 0x20] = 7; cs.Regions[2 * R + 1 + 3 * Rec + 0x21] = 9;   // the leader of the army 3 (no flag: strength 0)
+            var all = CampaignMapFlags.Build(cs.Regions, 2, CampaignState.Armies, 0).ToArray();
+            var flags = all.Where(f => f.Kind == CampaignMapFlags.Kind.Flag).ToArray();
+            Check(flags.Length == 2 && flags[0].Own && flags[1].Army == 1, $"Flags: only known armies above 7CFh in population with strength ({flags.Length}: {string.Join(";", all.Select(f => $"{f.Kind}/{f.Army}/{f.Sprite}"))})");
+            Check(flags[0] == new CampaignMapFlags.Flag(2, 0, 12 * 0x1c0 / 0x180 + 0x56, 6 * 0x1c0 / 0x180 + 0x0c, 9, true), "The flag position is scaled 1C0h:180h with the shift 56h/0Ch (1A553)");
+            var links = all.Where(f => f.Kind == CampaignMapFlags.Kind.Link).ToArray();
+            Check(links.Length == 1 && links[0].Army == 1 && links[0].Sprite == 0x34 && links[0].X == ((12 + 24) >> 1) * 0x1c0 / 0x180 + 0x56, "A line joins the flag of the player to the flag of an enemy (1A69B)");
+            var leaders = all.Where(f => f.Kind == CampaignMapFlags.Kind.Leader).ToArray();
+            Check(leaders.Length == 1 && leaders[0].Army == 3 && leaders[0].Sprite == 0x23 && leaders[0].Y == 9 * 0x1c0 / 0x180 + 0x0c, "The leader mark of a known army is drawn without a flag (1A60A)");
+            cs.Regions[2 * R + 1 + 0 * Rec + 0x17] = 0xcf; cs.Regions[2 * R + 1 + 0 * Rec + 0x18] = 0x07; cs.Regions[2 * R + 1 + 0 * Rec + 0x19] = 0; cs.Regions[2 * R + 1 + 0 * Rec + 0x1a] = 0;
+            Check(!CampaignMapFlags.Build(cs.Regions, 2, CampaignState.Armies, 0).Any() && !CampaignMapFlags.Build(cs.Regions, 3, CampaignState.Armies, 0).Any(), "Without the army of the player above 7CFh (or in a missing region) nothing is drawn (1A41F)");
             Check(CampaignMapWindow.Place(100, 100, 250, 150) == new Godot.Rect2I(0, 25, 250, 150) && CampaignMapWindow.Place(600, 470, 250, 200) == new Godot.Rect2I(390, 280, 250, 200) && CampaignMapWindow.Place(300, 200, 250, 150) == new Godot.Rect2I(175, 125, 250, 150), "The window of a settlement is moved onto the screen (1B0D9)");
-            Check(flags[1].Own && flags[1].Sprite == 4 && flags[1].X == 24 * 0x1c0 / 0x180 + 0x56, "The flag of the player's army is own");
         }
         var state = new CampaignState();
         for (int r = 0; r < 8; r++) state.Regions[r * OriginalCampaignRegions.Region] |= 1;

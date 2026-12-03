@@ -112,7 +112,7 @@ MENU_GROUPS = {
     'menu_cursor': (0, 59, 32, 32, 'MENU1.PAL', (0, 0)),
 }
 # HISTORY.SPR (campaign map, COLOR1): buttons 90x25 and settlement flags 16x16.
-HISTORY_GROUPS = {'campaign_start': (44, 46, 90, 25, (0, 0)), 'campaign_exit': (47, 49, 90, 25, (0, 30)), 'campaign_flags': (0, 34, 16, 16, None)}
+HISTORY_GROUPS = {'campaign_start': (44, 46, 90, 25, (0, 0)), 'campaign_exit': (47, 49, 90, 25, (0, 30)), 'campaign_flags': (0, 34, 16, 16, None), 'campaign_link': (52, 52, 16, 16, None)}
 
 
 def exe_texts(game):

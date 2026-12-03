@@ -8735,6 +8735,16 @@
    "first_sprite": 0,
    "frames": 35,
    "position": null
+  },
+  "campaign_link": {
+   "atlas": "campaign_link.png",
+   "cell": [
+    16,
+    16
+   ],
+   "first_sprite": 52,
+   "frames": 1,
+   "position": null
   }
  },
  "intro_text": {
