@@ -5,7 +5,7 @@ namespace Northwind;
 /// <summary>The state of the campaign layer of the port (docs/campaign-layer.md, docs/campaign-plan.md step 4): the table of the regions (DS:3E87, <see cref="OriginalCampaignRegions.Region"/> bytes each),
 /// the campaign state byte [1EC6] (1 = the leader has left, 3 = won), and the place of the running mission [1CC7], [1CC8]. The mission is written into its region by the ported snapshot (10CA0)
 /// when the leader leaves; the whole state lives in the record 0x7002 of the save file (the container of the original; the keys of the original, 0x11/0x22/0x99, stay as they are).
-/// Adapters: the places are a row of the maps (24 by 1), the army states (stride 1A35) of the port are not the original's and enter the snapshot as zeros except the army number.</summary>
+/// Adapters: the places are a row of the maps (24 by 1), the army states (stride 1A35) are the blocks of the ported AI (the player and the animals have none: zeros but for the army number).</summary>
 public sealed class CampaignState
 {
     public const int Columns = 24, Armies = 8, KindRecord = 0x7002;
@@ -18,9 +18,8 @@ public sealed class CampaignState
     private sealed class NoObjects : ICampaignRegionWorld { public (uint X, uint Y)? FindObject(byte army, uint mask, uint value) => null; }
 
     /// <summary>10CA0: the running mission (the participants of the battle) goes into the region of its place.</summary>
-    public void Snapshot(byte[] participants, byte placeX, byte placeY)
+    public void Snapshot(byte[] participants, byte[] states, byte placeX, byte placeY)
     {
-        var states = new byte[Armies * OriginalCampaignRegions.State]; for (int a = 0; a < Armies; a++) states[a * OriginalCampaignRegions.State] = (byte)a;
         OriginalCampaignRegions.Snapshot(Regions, states, participants, Armies, placeY, Columns, placeX, new NoObjects());
         PlaceX = placeX; PlaceY = placeY;
     }

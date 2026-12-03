@@ -113,10 +113,10 @@ public partial class SkirmishMain : Node2D
         if (at.X > 48 && at.Y > 48 && at.X < width - 48 && at.Y < height - 48) return false;
         int next = maps[index + 1]; var dos = new FileSaveDos(CampaignSavePath);
         uint px = (uint)Math.Clamp(at.X, 256, width - 256), py = (uint)Math.Clamp(at.Y, 256, height - 256);   // adapter: the leader enters a little inside the edge
-        var leaving = Battle.CampaignParticipants();
+        var leaving = Battle.CampaignParticipants(); var armies = Battle.CampaignArmyStates();
         bool sent = Battle.SendToMap(Battle.Hero, (byte)next, 0, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
-        Campaign.Snapshot(leaving, (byte)MapAssets.Current, 0); Campaign.State = 1;   // 10CA0 and the state "the leader has left" ([1EC6] = 1)
+        Campaign.Snapshot(leaving, armies, (byte)MapAssets.Current, 0); Campaign.State = 1;   // 10CA0 and the state "the leader has left" ([1EC6] = 1)
         MapAssets.Current = next; Campaign.PlaceX = (byte)next; LoadMapTextures(); Restart();
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
         dos = new FileSaveDos(CampaignSavePath); var arrived = Battle.ReceiveFromMap((byte)next, 0, dos); dos.Close();
