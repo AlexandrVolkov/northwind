@@ -24,6 +24,19 @@ public sealed class CampaignState
         OriginalCampaignRegions.Snapshot(Regions, states, participants, Armies, placeY, Columns, placeX, new NoObjects());
         PlaceX = placeX; PlaceY = placeY;
     }
+    /// <summary>The updates of the world while a mission runs (docs/campaign-layer.md): every 1024th the populations grow and the armies at war lose strength (<see cref="OriginalCampaignRegions.Tick"/>, 10BD4);
+    /// then 110C8 decides whether the campaign is won (<see cref="State"/> = 3). Returns true when the state has just become 3.</summary>
+    public bool Advance(int updates, byte player)
+    {
+        bool won = false;
+        for (int i = 0; i < updates; i++)
+        {
+            OriginalCampaignRegions.Tick(Regions, Columns, Armies, ref Counter, true);
+            if ((Counter & 0x3ff) != 0 || State == 3) continue;
+            State = OriginalCampaignRegions.End(Regions, Columns, Armies, player, State); won = State == 3;
+        }
+        return won;
+    }
     /// <summary>The number of the regions that hold a mission.</summary>
     public int Missions { get { int n = 0; for (int r = 0; r < Columns; r++) if ((Regions[r * OriginalCampaignRegions.Region] & 1) != 0) n++; return n; } }
 

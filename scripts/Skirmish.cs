@@ -134,6 +134,8 @@ public sealed partial class Skirmish : IDisposable
     private bool _paused;
     public bool Paused { get => _paused; set { if (_paused != value) LogOrder("Pause", null, value ? 1 : 0); _paused = value; } }
     public double Elapsed { get; private set; }
+    /// <summary>How many world updates have run (the campaign layer counts them, docs/campaign-layer.md).</summary>
+    public long UpdatesRun { get; private set; }
     private readonly OriginalRouteSearch _search = new();
     private readonly AStarGrid2D _guidance = new();
     private readonly Dictionary<(int, int, int), (AStarGrid2D Grid, double At)> _guidanceGrids = [];
@@ -531,7 +533,7 @@ public sealed partial class Skirmish : IDisposable
             ran++; _accumulator -= step;
             if (FrameBudgetMs > 0 && System.Diagnostics.Stopwatch.GetTimestamp() - frameStart > limit) { _accumulator = Math.Min(_accumulator, 0.25); break; }
         }
-        LogTicks(ran);
+        UpdatesRun += ran; LogTicks(ran);
     }
     /// <summary>The wind (9E7D), updated on every running timer tick (9BF9); its vector drifts smoke and carries fire.</summary>
     /// <summary>Real milliseconds one frame may spend on world steps; 0 = unlimited (tests, headless runs).</summary>
