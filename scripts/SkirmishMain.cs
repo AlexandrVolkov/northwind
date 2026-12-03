@@ -99,6 +99,8 @@ public partial class SkirmishMain : Node2D
         _minimapTexture = ImageTexture.CreateFromImage(_minimapImage); _minimap.Texture = _minimapTexture;
     }
     /// <summary>The file of the record of the transfer between the maps (the container of the saves of the original); the checks put their own.</summary>
+    /// <summary>The state of the campaign layer (regions, state byte, place): the mission is written into its region when the leader leaves.</summary>
+    public CampaignState Campaign { get; private set; } = new();
     public string CampaignSavePath { get; set; } = SavePath;
     /// <summary>The leader of the player reaches the edge of the map: he goes to the next map of the campaign through the record (place, 0x22) of the save file (<see cref="Skirmish.SendToMap"/>, <see cref="Skirmish.ReceiveFromMap"/>,
     /// docs/campaign-transition.md). An adapter: the places of the campaign are a row of the maps, any edge leads to the next one, the leader arrives at the same pixel (the arrival clamps it to the border).</summary>
@@ -111,9 +113,12 @@ public partial class SkirmishMain : Node2D
         if (at.X > 48 && at.Y > 48 && at.X < width - 48 && at.Y < height - 48) return false;
         int next = maps[index + 1]; var dos = new FileSaveDos(CampaignSavePath);
         uint px = (uint)Math.Clamp(at.X, 256, width - 256), py = (uint)Math.Clamp(at.Y, 256, height - 256);   // adapter: the leader enters a little inside the edge
+        var leaving = Battle.CampaignParticipants();
         bool sent = Battle.SendToMap(Battle.Hero, (byte)next, 0, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
-        MapAssets.Current = next; LoadMapTextures(); Restart();
+        Campaign.Snapshot(leaving, (byte)MapAssets.Current, 0); Campaign.State = 1;   // 10CA0 and the state "the leader has left" ([1EC6] = 1)
+        MapAssets.Current = next; Campaign.PlaceX = (byte)next; LoadMapTextures(); Restart();
+        var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
         dos = new FileSaveDos(CampaignSavePath); var arrived = Battle.ReceiveFromMap((byte)next, 0, dos); dos.Close();
         Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
         if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
