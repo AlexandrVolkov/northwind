@@ -75,6 +75,20 @@ public sealed partial class Skirmish
     /// <summary>The participants of the battle in the layout of the original (0xF5 bytes each, DS:97A), with the stores of the player.</summary>
     public byte[] CampaignParticipants() { var ds = CampaignMemory(); CampaignPlayerToMemory(ds); return ds.AsSpan(0x97a, 0xf5 * 8).ToArray(); }
 
+    /// <summary>The states of the armies in the layout of the original (stride 1A35): the blocks of the ported AI (they carry +61/+62, the cell of the settlement, +19E9 the value, +19F1 the population, 1E53A);
+    /// the armies without a block (the player, the animals) stay zero but for the army number.</summary>
+    public byte[] CampaignArmyStates()
+    {
+        var states = new byte[8 * OriginalCampaignRegions.State];
+        for (int slot = 0; slot < 8; slot++)
+        {
+            var block = _aiBlocks[slot]; if (block == null) continue;
+            block.AsSpan(0, Math.Min(block.Length, OriginalCampaignRegions.State)).CopyTo(states.AsSpan(slot * OriginalCampaignRegions.State));
+            states[slot * OriginalCampaignRegions.State] = (byte)slot;
+        }
+        return states;
+    }
+
     private sealed class SendWorld : ITransferWorld { public bool Left; public void LeaveWorld(uint esi, uint eax) => Left = true; public void ClearOccupancy(uint esi, uint eax) { } }
 
     /// <summary>The object leaves for the place (x, y) of the campaign at the position (px, py) of that map: <see cref="OriginalCampaignTransfer.Send"/> writes it into the record (place, 0x22) of the save

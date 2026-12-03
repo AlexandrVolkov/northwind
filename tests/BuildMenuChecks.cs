@@ -119,6 +119,8 @@ public partial class TestRunner
           Check(ok && df < 0 && back.State == 3, $"The state of the campaign alone reads back ({df}, file {new System.IO.FileInfo(tmp).Length})"); System.IO.File.Delete(tmp); }
         var reread = new CampaignState(); var dos = new FileSaveDos(scene.CampaignSavePath); bool read = reread.Read(dos); dos.Close();
         Check(read && reread.State == 1 && reread.PlaceX == 2 && reread.Missions == 1 && (reread.Regions[1 * OriginalCampaignRegions.Region] & 1) != 0, $"The campaign state is in the save file: leader gone, place {reread.PlaceX}, {reread.Missions} mission in the region of the first map");
+        int placed = 0; for (int a = 0; a < CampaignState.Armies; a++) { int r = 1 * OriginalCampaignRegions.Region + 1 + a * OriginalCampaignRegions.Record; if (reread.Regions[r + 0x15] != 0 || reread.Regions[r + 0x16] != 0) placed++; }
+        Check(placed >= 1, $"The region of the first map keeps the cells of the settlements of the armies ({placed} of them, +15/+16 from the AI blocks)");
         var again = new FileSaveDos(scene.CampaignSavePath); var box2 = new CampaignState(); bool ok2 = box2.Read(again); int diff = -1; for (int i = 0; ok2 && i < box2.Regions.Length; i++) if (box2.Regions[i] != scene.Campaign.Regions[i]) { diff = i; break; } Check(ok2 && diff < 0, $"The regions read back as written (first difference {diff}: {(diff >= 0 ? box2.Regions[diff] : 0)} vs {(diff >= 0 ? scene.Campaign.Regions[diff] : 0)}, file {new System.IO.FileInfo(scene.CampaignSavePath).Length})"); again.Close();
         MapAssets.Current = 1; scene.QueueFree(); System.IO.File.Delete(scene.CampaignSavePath);
     }
