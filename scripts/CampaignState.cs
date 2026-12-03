@@ -12,6 +12,8 @@ public sealed class CampaignState
     public byte[] Regions { get; private set; } = new byte[Columns * OriginalCampaignRegions.Region];
     public byte State { get; set; }
     public byte PlaceX { get; set; }
+    /// <summary>The region written by the last snapshot (the map of the campaign shows it).</summary>
+    public int LastRegion { get; private set; } = -1;
     public byte PlaceY { get; set; }
     public uint Counter;
 
@@ -20,7 +22,7 @@ public sealed class CampaignState
     /// <summary>10CA0: the running mission (the participants of the battle) goes into the region of its place.</summary>
     public void Snapshot(byte[] participants, byte[] states, byte placeX, byte placeY)
     {
-        OriginalCampaignRegions.Snapshot(Regions, states, participants, Armies, placeY, Columns, placeX, new NoObjects());
+        OriginalCampaignRegions.Snapshot(Regions, states, participants, Armies, placeY, Columns, placeX, new NoObjects()); LastRegion = placeY * Columns + placeX;
         PlaceX = placeX; PlaceY = placeY;
     }
     /// <summary>The updates of the world while a mission runs (docs/campaign-layer.md): every 1024th the populations grow and the armies at war lose strength (<see cref="OriginalCampaignRegions.Tick"/>, 10BD4);

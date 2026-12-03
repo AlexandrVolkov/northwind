@@ -6,17 +6,21 @@ using Godot;
 /// population of its army. The window of the settlement (1AA12, 50/51) is not ported yet.</summary>
 public partial class CampaignMapWindow : Control
 {
-    private Texture2D? _map, _flags, _small, _large, _portraits;
+    private Texture2D? _link, _map, _flags, _small, _large, _portraits;
     public CampaignState? State { get; set; }
     public byte Player { get; set; }
+    /// <summary>The region the map shows: the one of the last snapshot (1A3E3 takes the region of the mission).</summary>
+    public int Region => State?.LastRegion ?? -1;
     public CampaignMapFlags.Flag? Selected { get; private set; }
 
-    public CampaignMapFlags.Flag[] Flags() => State == null ? [] : CampaignMapFlags.Build(State.Regions, CampaignState.Columns, CampaignState.Armies, Player).ToArray();
+    public CampaignMapFlags.Flag[] Marks() => State == null ? [] : CampaignMapFlags.Build(State.Regions, Region, CampaignState.Armies, Player).ToArray();
+    public CampaignMapFlags.Flag[] Flags() => State == null ? [] : CampaignMapFlags.Build(State.Regions, Region, CampaignState.Armies, Player).Where(f => f.Kind == CampaignMapFlags.Kind.Flag).ToArray();
 
     public override void _Ready()
     {
         CustomMinimumSize = new Vector2(640, 480); Size = CustomMinimumSize; MouseFilter = MouseFilterEnum.Stop;
         _map = GD.Load<Texture2D>("res://assets/imported/interface/campaign_map.png"); _flags = GD.Load<Texture2D>("res://assets/imported/interface/campaign_flags.png");
+        _link = GD.Load<Texture2D>("res://assets/imported/interface/campaign_link.png");
         _small = GD.Load<Texture2D>("res://assets/imported/interface/window_settlement.png"); _large = GD.Load<Texture2D>("res://assets/imported/interface/window_scroll.png");
         _portraits = GD.Load<Texture2D>("res://assets/imported/interface/hero_portraits.png");
     }
@@ -71,10 +75,14 @@ public partial class CampaignMapWindow : Control
     public override void _Draw()
     {
         if (_map != null) DrawTexture(_map, Vector2.Zero);
-        foreach (var f in Flags())
+        foreach (var f in Marks())
         {
-            int s = f.Sprite & 0x7f; if (_flags != null) DrawTextureRectRegion(_flags, new Rect2(f.X - 8, f.Y - 8, 16, 16), new Rect2(s % 8 * 16, s / 8 * 16, 16, 16));
-            if (f.Own) DrawRect(new Rect2(f.X - 9, f.Y - 9, 18, 18), Colors.Yellow, false);
+            var at = new Rect2(f.X - 8, f.Y - 8, 16, 16);
+            if (f.Kind == CampaignMapFlags.Kind.Link) { if (_link != null) DrawTexture(_link, at.Position); continue; }
+            int s = f.Sprite & 0x7f;
+            if (s > 34) { DrawCircle(at.GetCenter(), 4, Colors.Yellow); continue; }   // HISTORY 35.. (leader marks of the armies 3..7) are large pictures: not imported, adapter
+            if (_flags != null) DrawTextureRectRegion(_flags, at, new Rect2(s % 8 * 16, s / 8 * 16, 16, 16));
+            if (f.Own && f.Kind == CampaignMapFlags.Kind.Flag) DrawRect(new Rect2(f.X - 9, f.Y - 9, 18, 18), Colors.Yellow, false);
         }
         if (Selected is { } sel && State != null)
         {
