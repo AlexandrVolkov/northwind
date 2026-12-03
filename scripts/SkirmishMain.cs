@@ -103,23 +103,27 @@ public partial class SkirmishMain : Node2D
     public CampaignState Campaign { get; private set; } = new();
     public string CampaignSavePath { get; set; } = SavePath;
     /// <summary>The leader of the player reaches the edge of the map: he goes to the next map of the campaign through the record (place, 0x22) of the save file (<see cref="Skirmish.SendToMap"/>, <see cref="Skirmish.ReceiveFromMap"/>,
-    /// docs/campaign-transition.md). An adapter: the places of the campaign are a row of the maps, any edge leads to the next one, the leader arrives at the same pixel (the arrival clamps it to the border).</summary>
+    /// docs/campaign-transition.md). An adapter: the neighbour place is taken by the nearest edge (GAME.EPI grid), the leader arrives at the same pixel (the arrival clamps it to the border).</summary>
     public bool CheckBorderCrossing()
     {
         if (!Battle.HasPlayer || !Battle.Hero.Alive || Battle.Outcome != "") return false;
-        var maps = MapAssets.Available().ToList(); int index = maps.IndexOf(MapAssets.Current);
-        if (index < 0 || index + 1 >= maps.Count) return false;
+        var episode = CampaignEpisode.Load(); var here = episode.PlaceOf(MapAssets.Current); if (here == null) return false;
         var at = Battle.Hero.Position; float width = Battle.Map.Width * 32, height = Battle.Map.Height * 32;
         if (at.X > 48 && at.Y > 48 && at.X < width - 48 && at.Y < height - 48) return false;
-        int next = maps[index + 1]; var dos = new FileSaveDos(CampaignSavePath);
+        // adapter: the original lets the player choose the neighbour place on the map of the campaign; the port takes the neighbour on the nearest edge that has an available map
+        var edges = new[] { (D: at.X, Dx: -1, Dy: 0), (D: width - at.X, Dx: 1, Dy: 0), (D: at.Y, Dx: 0, Dy: -1), (D: height - at.Y, Dx: 0, Dy: 1) }.OrderBy(e => e.D);
+        int next = 0, nx = 0, ny = 0;
+        foreach (var e in edges) { int map = episode.MapAt(here.Value.X + e.Dx, here.Value.Y + e.Dy); if (map != 0 && map != MapAssets.Current && MapAssets.Exists(map)) { next = map; nx = here.Value.X + e.Dx; ny = here.Value.Y + e.Dy; break; } }
+        if (next == 0) return false;
+        var dos = new FileSaveDos(CampaignSavePath);
         uint px = (uint)Math.Clamp(at.X, 256, width - 256), py = (uint)Math.Clamp(at.Y, 256, height - 256);   // adapter: the leader enters a little inside the edge
         var leaving = Battle.CampaignParticipants(); var armies = Battle.CampaignArmyStates();
-        bool sent = Battle.SendToMap(Battle.Hero, (byte)next, 0, px, py, dos); dos.Close();
+        bool sent = Battle.SendToMap(Battle.Hero, (byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
-        Campaign.Snapshot(leaving, armies, (byte)MapAssets.Current, 0); Campaign.State = 1;   // 10CA0 and the state "the leader has left" ([1EC6] = 1)
-        MapAssets.Current = next; Campaign.PlaceX = (byte)next; LoadMapTextures(); Restart();
+        Campaign.Snapshot(leaving, armies, (byte)here.Value.X, (byte)here.Value.Y); Campaign.State = 1;   // 10CA0 and the state "the leader has left" ([1EC6] = 1)
+        MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures(); Restart();
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
-        dos = new FileSaveDos(CampaignSavePath); var arrived = Battle.ReceiveFromMap((byte)next, 0, dos); dos.Close();
+        dos = new FileSaveDos(CampaignSavePath); var arrived = Battle.ReceiveFromMap((byte)nx, (byte)ny, dos); dos.Close();
         Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
         if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
         return true;
