@@ -28,6 +28,8 @@ public sealed class OriginalSkirmishImage
         P(0x18de, (uint)Width); P(0x18e2, (uint)Height); Ds[0x1ec5] = place; Ds[0x1cc7] = placeX; Ds[0x1cc8] = placeY;
         for (int a = 0; a < Armies; a++) { uint t = 0x6ca + (uint)a * 0x56; P(t + 0x51, tables); P(t, tables); }   // the tables of the armies: empty (debt)
         battle.ObjectPool.Bytes.CopyTo(Ds.AsSpan((int)Pool));
+        // The table of the cells [18EE]: one dword per cell, the map word of the cell (the map of the skirmish, with the craters and the felled trees).
+        var map = battle.Map.Cells; for (int i = 0; i < map.Length && i < cells; i++) P(Cells + 4 * (uint)i, map[i]);
         // The fog [18DA]: one byte per cell, bit n set while participant n has not seen the cell (all set until the first update of the fog).
         var fog = battle.FogMap; var fogBytes = Ds.AsSpan((int)Fog, (int)Math.Min(cells, (uint)(Ds.Length - Fog)));
         fogBytes.Fill(0xff); fog.AsSpan(0, Math.Min(fog.Length, fogBytes.Length)).CopyTo(fogBytes);
