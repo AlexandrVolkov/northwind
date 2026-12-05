@@ -186,7 +186,9 @@ public partial class TestRunner
         again.Replay(journal, cuts);
         Check(WorldFingerprint(again) == played, "The journal run on a fresh skirmish gives the world of the played one");
         string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "northwind_test_save", "game_00.sav");
-        SkirmishSave.Write(path, capture);
+        SkirmishSave.Write(path, capture, again);
+        long withState = new System.IO.FileInfo(path).Length;
+        Check(withState > SkirmishObjectPool.Owners * SkirmishObjectPool.Span, $"The save file holds the state record 0x11 after the records of the port ({withState} bytes)");
         var read = SkirmishSave.Read(path);
         Check(read.Journal.Count == journal.Count && read.Title == capture.Title && read.Switches.Count == capture.Switches.Count, $"The save file holds the journal ({read.Journal.Count} events, {new System.IO.FileInfo(path).Length} bytes)");
         using var loaded = SkirmishSave.Restore(read, GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"), GameData.Read<TemplatesData>("res://assets/imported/templates.json"));
