@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "5a5e21ed1ba36620da9032178e204e892404353ba4187725b585f07bc1f60b00",
+  "annotation_sha256": "69dd968e56aa6268ffd5d5da0be51fbf6eb445bff505e84cdf203264c0fcb96d",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -33,8 +33,8 @@
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
         "partial": 6265,
-        "ported": 120394,
-        "unreviewed": 20126,
+        "ported": 121247,
+        "unreviewed": 19273,
         "verified": 97
       },
       "linear_rows": 45008,
@@ -177,10 +177,51 @@
         },
         {
           "start": 5064,
-          "end": 5787,
+          "end": 5402,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 5402,
+          "end": 5429,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13c8-151a"
+          ]
+        },
+        {
+          "start": 5429,
+          "end": 5557,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 5557,
+          "end": 5584,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13c8-15b5"
+          ]
+        },
+        {
+          "start": 5584,
+          "end": 5722,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 5722,
+          "end": 5787,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13c8-165a"
+          ]
         },
         {
           "start": 5787,
@@ -514,10 +555,51 @@
         },
         {
           "start": 14284,
-          "end": 15368,
+          "end": 14325,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 14325,
+          "end": 14606,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g37cc-37f5"
+          ]
+        },
+        {
+          "start": 14606,
+          "end": 14965,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 14965,
+          "end": 15019,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g37cc-3a75"
+          ]
+        },
+        {
+          "start": 15019,
+          "end": 15139,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 15139,
+          "end": 15368,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g37cc-3b23"
+          ]
         },
         {
           "start": 15368,
@@ -5856,6 +5938,22 @@
         },
         {
           "start": 99629,
+          "end": 99917,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 99917,
+          "end": 100087,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1852d-1864d"
+          ]
+        },
+        {
+          "start": 100087,
           "end": 100161,
           "status": "unreviewed",
           "classification": "unknown",

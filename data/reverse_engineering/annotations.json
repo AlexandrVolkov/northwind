@@ -6957,6 +6957,146 @@
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; the procedure at 1CCA6 failed the oracle and is left out"
     },
     {
+      "id": "le1-block-g37cc-37f5",
+      "module": "LE:1",
+      "start": 14325,
+      "end": 14606,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Graphics and sound helpers (3-chunk set 37F5..3C08)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g37cc.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG37CC.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g37cc-3a75",
+      "module": "LE:1",
+      "start": 14965,
+      "end": 15019,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Graphics and sound helpers (3-chunk set 37F5..3C08)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g37cc.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG37CC.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g37cc-3b23",
+      "module": "LE:1",
+      "start": 15139,
+      "end": 15368,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Graphics and sound helpers (3-chunk set 37F5..3C08)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g37cc.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG37CC.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g13c8-151a",
+      "module": "LE:1",
+      "start": 5402,
+      "end": 5429,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Small helpers of the 13C8..169B gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g13c8.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG13C8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g13c8-15b5",
+      "module": "LE:1",
+      "start": 5557,
+      "end": 5584,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Small helpers of the 13C8..169B gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g13c8.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG13C8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g13c8-165a",
+      "module": "LE:1",
+      "start": 5722,
+      "end": 5787,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Small helpers of the 13C8..169B gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g13c8.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG13C8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g1852d-1864d",
+      "module": "LE:1",
+      "start": 99917,
+      "end": 100087,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Helpers of the 1852D..18741 gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1852d.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1852D.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
       "id": "le1-view-clamp-a320",
       "module": "LE:1",
       "start": 41760,
