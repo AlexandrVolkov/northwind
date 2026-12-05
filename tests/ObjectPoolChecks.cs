@@ -56,7 +56,7 @@ public partial class TestRunner
         new OriginalStateWriter(image.Ds, dos, new NoStateWorld()).Write(); dos.Close();
         Check(System.IO.File.Exists(path) && new System.IO.FileInfo(path).Length > SkirmishObjectPool.Owners * SkirmishObjectPool.Span, $"The record 0x11 is in the file ({(System.IO.File.Exists(path) ? new System.IO.FileInfo(path).Length : 0)} bytes)");
         var back = new OriginalSkirmishImage(battle, 1, 2, 7);
-        System.Array.Clear(back.Ds, (int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span); System.Array.Clear(back.Ds, (int)back.Planes, 12 * back.Width * back.Height); System.Array.Clear(back.Ds, (int)back.Fog, back.Width * back.Width);
+        System.Array.Clear(back.Ds, (int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span); System.Array.Clear(back.Ds, (int)back.Planes, 12 * back.Width * back.Height); System.Array.Clear(back.Ds, (int)back.Fog, back.Width * back.Width); System.Array.Clear(back.Ds, (int)back.Cells, 4 * back.Width * back.Width);
         var reader = new OriginalStateReader(back.Ds, dos, new NoStateWorld()); reader.Read(); dos.Close();
         Check(!reader.Cf, "The reader finds the record and the sizes agree");
         int nonZero = 0; bool inside = true;
@@ -64,6 +64,7 @@ public partial class TestRunner
         Check(nonZero > 0 && inside, $"The planes of occupancy hold references into the pool ({nonZero} cells)");
         Check(image.Ds.AsSpan((int)image.Fog, image.Width * image.Width).ToArray().All(b => b == 0xff) || battle.FogMap.Length > 0, "The fog of the image is the fog of the skirmish (all unseen before the first update)");
         Check(back.Ds.AsSpan((int)back.Fog, image.Width * image.Width).SequenceEqual(image.Ds.AsSpan((int)image.Fog, image.Width * image.Width)), "The fog comes back byte for byte");
+        Check(back.Ds.AsSpan((int)back.Cells, 4 * image.Width * image.Width).SequenceEqual(image.Ds.AsSpan((int)image.Cells, 4 * image.Width * image.Width)) && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(back.Ds.AsSpan((int)back.Cells + 4 * 5)) == battle.Map.Cells[5], "The table of the cells [18EE] is the map of the skirmish and comes back byte for byte");
         Check(back.Ds.AsSpan((int)back.Planes, 12 * image.Width * image.Height).SequenceEqual(image.Ds.AsSpan((int)image.Planes, 12 * image.Width * image.Height)), "The planes come back byte for byte");
         Check(back.Ds.AsSpan((int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span).SequenceEqual(image.Ds.AsSpan((int)image.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span)), "The pool of the objects comes back byte for byte");
         System.IO.File.Delete(path);
