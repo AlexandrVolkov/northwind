@@ -40,6 +40,8 @@ public sealed class SkirmishActor
     public static readonly SkirmishActor Nobody = new() { Source = new ObjectRecord { RuntimeReference = uint.MaxValue }, Record = Empty() };
     private static byte[] Empty() { var record = new byte[0x100]; Array.Fill(record, (byte)0xff, 0x22, 5); return record; }   // an empty queue of recruitment
     public uint Id => Source.RuntimeReference;
+    /// <summary>The offset of the record of the object in the shadow pool of the original (-1: not placed or the chain of the owner was full).</summary>
+    public int PoolRecord { get; init; } = -1;
     public ObjectRecord Source { get; init; } = new();
     public TemplateEntry Template { get; set; } = new();
     public byte[] Parameters { get; set; } = [];
@@ -168,6 +170,8 @@ public sealed partial class Skirmish : IDisposable
     private bool _leaderGone;   // 44C0 has seen the dead leader ([1974] cleared)
     /// <summary>Bridge-only route replanning delay: 21 object updates (0.7 s at the former experimental 30/s).</summary>
     private double ReplanDelay => 21 / Rules.TicksPerSecond;
+    /// <summary>The shadow of the pool of the object records of the original (<see cref="SkirmishObjectPool"/>).</summary>
+    public SkirmishObjectPool ObjectPool { get; private set; } = null!;
     public SkirmishActor Hero => Actors.SingleOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
     /// <summary>The enemy's first castle (the AI may found more later).</summary>
     public SkirmishActor Objective => Actors.FirstOrDefault(a => a.Team == 1 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;   // a map without the enemy castle: nobody (adapter)
@@ -194,6 +198,26 @@ public sealed partial class Skirmish : IDisposable
     /// the table of its own slot.</summary>
     public int ColorTable(int slot) => _colorTables.GetValueOrDefault(slot, 2);
 
+    private SkirmishObjectPool BuildObjectPool(ScenarioData scenario, TemplatesData templates)
+    {
+        var sizes = new byte[_armyFiles.Count][];
+        for (int a = 0; a < sizes.Length; a++)
+        {
+            var list = templates.Armies.TryGetValue(_armyFiles[a], out var armyData) ? armyData.Templates : [];
+            sizes[a] = new byte[Math.Max(list.Length, 1)];
+            for (int i = 0; i < list.Length; i++) sizes[a][i] = (byte)Math.Max(list[i].RuntimeRecordBytes, 0x30);
+        }
+        var pool = new SkirmishObjectPool(sizes);
+        foreach (var slot in scenario.Slots)
+            foreach (var obj in slot.Objects)
+            {
+                int army = _armyFiles.IndexOf(obj.TemplateFile);
+                if (army < 0 || slot.SlotIndex is < 0 or >= SkirmishObjectPool.Owners || obj.TemplateIndex >= sizes[army].Length) continue;
+                try { pool.Append(slot.SlotIndex, (byte)army, (byte)obj.TemplateIndex); } catch (InvalidOperationException) { }
+            }
+        return pool;
+    }
+
     public Skirmish(MapData map, ScenarioData scenario, TemplatesData templates, SkirmishRules rules)
     {
         _resolveMovement = ResolveMovementObject;
@@ -219,6 +243,7 @@ public sealed partial class Skirmish : IDisposable
         _guidance.DefaultComputeHeuristic = _guidance.DefaultEstimateHeuristic = AStarGrid2D.Heuristic.Chebyshev;
         _guidance.Update();
         foreach (var actor in Actors.Where(a => !a.Structure)) actor.Route.Attach(_routes, actor.Record);
+        ObjectPool = BuildObjectPool(scenario, templates);
         InitializeEconomy(scenario, templates);
         InitializePopulation(scenario);
         InitializeDiplomacy(scenario);

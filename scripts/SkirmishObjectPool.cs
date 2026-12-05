@@ -1,0 +1,52 @@
+using System;
+using System.Collections.Generic;
+
+namespace Northwind;
+
+/// <summary>The pool of the object records of the skirmish as the original keeps it (LE:1 A758, D1BA): a chain of records per owner, each record at least its template size long, the new object is put first-fit by
+/// <see cref="OriginalObjectAllocator.FindBlock"/>. The actors of the port are objects of C#, so this is a shadow of the pool: it is filled with the records of the scenario in the order of the files (every slot, not only the
+/// two that the skirmish plays) and gives every object that the skirmish creates the address that the original would give it. Debt: the records are not the bytes of the actors (the actors keep their own copy), the objects
+/// that die are not marked (D1BA), the state record 0x11 is not written from it.</summary>
+public sealed class SkirmishObjectPool
+{
+    public const int Owners = 8, Span = 0x10000;
+    private readonly AllocMemory _m;
+
+    public SkirmishObjectPool(byte[][] templateSizes)
+    {
+        _m = new AllocMemory { Pool = new byte[Owners * Span + 0x100], First = new uint[Owners], End = new uint[Owners], Hint = new uint[Owners], Size = new byte[templateSizes.Length][] };
+        for (int a = 0; a < templateSizes.Length; a++) _m.Size[a] = templateSizes[a];
+        for (uint o = 0; o < Owners; o++) { _m.First[o] = _m.PoolBase + o * Span; _m.End[o] = o * Span; _m.Hint[o] = o * Span; }
+    }
+
+    /// <summary>The offset of the first byte behind the chain of the owner (counted from the start of its chain).</summary>
+    public uint Length(int owner) => _m.End[owner] - (uint)owner * Span;
+    /// <summary>The address of the record (an offset from the pool base) the skirmish gave to the actor.</summary>
+    public uint Address(uint offset) => _m.PoolBase + offset;
+
+    /// <summary>A record of the scenario (the load of the original: the record is put behind the last one of the chain, its length is the size of its template).</summary>
+    public uint Append(int owner, byte army, byte template)
+    {
+        uint size = _m.Size[army][template], at = _m.End[owner];
+        if (at + size - (uint)owner * Span >= Span) throw new InvalidOperationException("The chain of the owner is full");
+        _m.Pool[at] = army; _m.Pool[at + 3] = (byte)owner; _m.Pool[at + 0xe] = template; _m.Put(_m.PoolBase + at + 0x10, size);
+        _m.End[owner] = at + size;
+        return at;
+    }
+
+    /// <summary>A758 without the script of the template: the first-fit block of the chain of the owner, the record cleared and filled. Returns the offset of the record, or -1 when the chain of the owner is full (the
+    /// original returns AL = FFh and the object is not made).</summary>
+    public int Place(int owner, byte army, byte template, uint x, uint y, byte layer, byte condition, ushort frame)
+    {
+        var (found, block) = OriginalObjectAllocator.FindBlock(_m, (byte)owner, _m.Size[army][template]);
+        if (!found) return -1;
+        int o = (int)(block - _m.PoolBase); uint keep = _m.U32(block + 0x10);
+        Array.Clear(_m.Pool, o, _m.Size[army][template]);
+        _m.Put(block + 0x10, keep);
+        OriginalObjectAllocator.Fill(_m.Pool.AsSpan(o), army, (byte)owner, template, layer, x, y, condition, frame);
+        return o;
+    }
+
+    /// <summary>The record bytes at the offset (for the checks).</summary>
+    public ReadOnlySpan<byte> Record(int offset, int size) => _m.Pool.AsSpan(offset, size);
+}
