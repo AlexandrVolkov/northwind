@@ -6897,6 +6897,26 @@
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure with the seeded memory (--seed: the pool base [6AA], two participants with chains of 1..3 records of 40h bytes, the dynamic list of 22h-byte records, the counts); the rest of the memory is the hash of the address; calls to procedures that are not translated are recorded stubs"
     },
     {
+      "id": "le1-block-g1d970-1d970",
+      "module": "LE:1",
+      "start": 120176,
+      "end": 120739,
+      "name": "Polygon bounding box and fill walkers over a vertex list (1D970, 1DA8F, 1DAEB, 1DB64)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1d970.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1D970.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure with the seeded memory (--seed vertices: ESI points to a list of 1..4 vertices ended by 8000h); the rest of the memory is the hash of the address; calls to procedures that are not translated are recorded stubs"
+    },
+    {
       "id": "le1-view-clamp-a320",
       "module": "LE:1",
       "start": 41760,

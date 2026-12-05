@@ -44,10 +44,17 @@ public partial class TestRunner
         for (uint q = 0; q < 2; q++) { s.M.Seed(0x97a + 0xf5 * q + 9, 4, 0x40 * n); s.M.Seed(0x97a + 0xf5 * q + 0xe, 4, 0); }
         for (uint i = 0; i < n; i++) s.M.Seed(pool + 0x40 * i + 0x10, 4, 0x40);
     }
+    /// <summary>The list of the vertices that the polygon walkers read through ESI (seeds_vertices of tools/xlate_x86.py).</summary>
+    private static void SeedVertices(X86State s, int k)
+    {
+        const uint list = 0x30004000; uint n = (uint)(1 + k % 4);
+        for (uint j = 0; j < n; j++) s.M.Seed(list + 4 * j + 4, 2, 0x10);
+        s.M.Seed(list + 4 * n + 4, 2, 0x8000); s.R[6] = list;
+    }
     private void BlockPortCheck(string name, string fixture, Action<uint, X86State> run, uint[] addresses)
     {
         using var reference = GameData.Read<JsonDocument>(fixture);
-        var root = reference.RootElement; bool seeded = root.TryGetProperty("seed", out var sd) && sd.GetBoolean(); int inputs = root.GetProperty("inputs").GetInt32(); int bad = 0, count = 0;
+        var root = reference.RootElement; string seedKind = !root.TryGetProperty("seed", out var sd) ? "" : sd.ValueKind == JsonValueKind.String ? sd.GetString()! : sd.ValueKind == JsonValueKind.True ? "chains" : ""; int inputs = root.GetProperty("inputs").GetInt32(); int bad = 0, count = 0;
         var list = root.GetProperty("addresses").EnumerateArray().Select(a => a.GetUInt32()).ToArray(); var valid = root.GetProperty("valid"); var per = root.GetProperty("per_function");
         using var total = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         foreach (uint address in list)
@@ -62,7 +69,7 @@ public partial class TestRunner
                 for (int j = 0; j < 7; j++) { uint r = v[7 + j]; uint c = v[j] & 7; regs[j] = c switch { 0 => r & 0xf, 1 => r & 0xff, 2 => r & 0x7f, 3 => (r & 0x3ffff) | 0x1000, 4 => r & 0xfff, 5 => r & 0x3fffffff, 6 => r, _ => Extreme[r % 12] }; }
                 uint fl = v[13] & 7; var s = new X86State { W = new BlockWorld() }; s.R[4] = X86Memory.StackLow + 0x8000; s.M.Write32(s.R[4], 0x7ffffff0);
                 s.R[0] = regs[0]; s.R[1] = regs[1]; s.R[2] = regs[2]; s.R[3] = regs[3]; s.R[5] = regs[4]; s.R[6] = regs[5]; s.R[7] = regs[6]; s.Cf = (fl & 1) != 0; s.Zf = ((fl >> 1) & 1) != 0; s.Sf = ((fl >> 2) & 1) != 0;
-                if (seeded) SeedFor(s, k);
+                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k);
                 run(address, s);
                 var o = new List<byte>(); foreach (int r in new[] { 0, 1, 2, 3, 5, 6, 7 }) o.AddRange(BitConverter.GetBytes(s.R[r]));
                 o.Add((byte)((s.Cf ? 1 : 0) | (s.Zf ? 2 : 0) | (s.Sf ? 4 : 0) | (s.Of ? 8 : 0))); o.AddRange(BitConverter.GetBytes((uint)s.M.Log.Count)); o.AddRange(s.M.Log);
@@ -82,6 +89,7 @@ public partial class TestRunner
         BlockPortCheck("Save", "res://tests/fixtures/block-save.json", OriginalBlockSave.Run, OriginalBlockSave.Addresses);
         BlockPortCheck("Beacon", "res://tests/fixtures/block-beacon.json", OriginalBlockBeacon.Run, OriginalBlockBeacon.Addresses);
         BlockPortCheck("G1D227", "res://tests/fixtures/block-g1d227.json", OriginalBlockG1D227.Run, OriginalBlockG1D227.Addresses);
+        BlockPortCheck("G1D970", "res://tests/fixtures/block-g1d970.json", OriginalBlockG1D970.Run, OriginalBlockG1D970.Addresses);
         BlockPortCheck("Rest", "res://tests/fixtures/block-rest.json", OriginalBlockRest.Run, OriginalBlockRest.Addresses);
         BlockPortCheck("Extra", "res://tests/fixtures/block-extra.json", OriginalBlockExtra.Run, OriginalBlockExtra.Addresses);
         BlockPortCheck("Late", "res://tests/fixtures/block-late.json", OriginalBlockLate.Run, OriginalBlockLate.Addresses);
