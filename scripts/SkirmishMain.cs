@@ -192,7 +192,7 @@ public partial class SkirmishMain : Node2D
     /// <summary>F5: the save of the skirmish (the journal) in the file of the container of the original: user://save/game_00.sav.</summary>
     public void SaveGame()
     {
-        try { SkirmishSave.Write(SavePath, SkirmishSave.Capture(Battle, $"Схватка · {Battle.Elapsed / 60:0}:{Battle.Elapsed % 60:00}"), Battle); Battle.Log("Игра сохранена (F5)."); }
+        try { SkirmishSave.Write(SavePath, SkirmishSave.Capture(Battle, $"Схватка · {Battle.Elapsed / 60:0}:{Battle.Elapsed % 60:00}"), Battle, ViewCorner()); Battle.Log("Игра сохранена (F5)."); }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Battle.Log($"Сохранить не удалось: {e.Message}"); }
     }
     /// <summary>F9: the load of the save: the same rules, the orders and the updates of the journal run again.</summary>
@@ -375,6 +375,13 @@ public partial class SkirmishMain : Node2D
     public void FocusWorld(Vector2 point)
     {
         Camera.Position = point - (MapScreenRect.GetCenter() - GetViewportRect().Size / 2) / Camera.Zoom; ClampCamera();
+    }
+    /// <summary>The corner of the view in cells (A320: [1906]/[190A]), for the state record.</summary>
+    private (uint X, uint Y) ViewCorner()
+    {
+        var shift = (MapScreenRect.GetCenter() - GetViewportRect().Size / 2) / Camera.Zoom; var half = MapScreenRect.Size / Camera.Zoom / 2;
+        var corner = Camera.Position + shift - half;
+        return ((uint)Math.Max(0, Mathf.FloorToInt(corner.X / 32)), (uint)Math.Max(0, Mathf.FloorToInt(corner.Y / 32)));
     }
     private void ClampCamera()
     {

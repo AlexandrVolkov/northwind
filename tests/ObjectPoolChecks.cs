@@ -43,12 +43,13 @@ public partial class TestRunner
     }
 
     /// <summary>The state record 0x11 is written from the image of the skirmish by the ported writer (FAB4) and read back by the ported reader (FC63): the pool comes back byte for byte.</summary>
+    private static uint U32(byte[] d, int at) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(d.AsSpan(at));
     private void StateImageChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
         using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         for (int i = 0; i < 40; i++) battle.Advance(1 / 18.2);
-        var image = new OriginalSkirmishImage(battle, 1, 2, 7);
+        var image = new OriginalSkirmishImage(battle, 1, 2, 7, (5, 9));
         int seen = image.Ds.AsSpan((int)image.Fog, image.Width * image.Width).ToArray().Count(b => b != 0xff);
         Check(seen > 0, $"The fog of the image shows the cells that the participants have seen ({seen})");
         string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "northwind_state_check.sav"); if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
@@ -56,7 +57,7 @@ public partial class TestRunner
         new OriginalStateWriter(image.Ds, dos, new NoStateWorld()).Write(); dos.Close();
         Check(System.IO.File.Exists(path) && new System.IO.FileInfo(path).Length > SkirmishObjectPool.Owners * SkirmishObjectPool.Span, $"The record 0x11 is in the file ({(System.IO.File.Exists(path) ? new System.IO.FileInfo(path).Length : 0)} bytes)");
         var back = new OriginalSkirmishImage(battle, 1, 2, 7);
-        System.Array.Clear(back.Ds, (int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span); System.Array.Clear(back.Ds, (int)back.Planes, 12 * back.Width * back.Height); System.Array.Clear(back.Ds, (int)back.Fog, back.Width * back.Width); System.Array.Clear(back.Ds, (int)back.Cells, 4 * back.Width * back.Width); System.Array.Clear(back.Ds, (int)back.Routes, SkirmishObjectPool.Owners * 0x2000); back.Ds.AsSpan(0x1ca9, 4).Clear(); back.Ds.AsSpan(0x19e8, 5).Clear();
+        System.Array.Clear(back.Ds, (int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span); System.Array.Clear(back.Ds, (int)back.Planes, 12 * back.Width * back.Height); System.Array.Clear(back.Ds, (int)back.Fog, back.Width * back.Width); System.Array.Clear(back.Ds, (int)back.Cells, 4 * back.Width * back.Width); System.Array.Clear(back.Ds, (int)back.Routes, SkirmishObjectPool.Owners * 0x2000); back.Ds.AsSpan(0x1ca9, 4).Clear(); back.Ds.AsSpan(0x19e8, 5).Clear(); back.Ds.AsSpan(0x1906, 0x10).Clear();
         var reader = new OriginalStateReader(back.Ds, dos, new NoStateWorld()); reader.Read(); dos.Close();
         Check(!reader.Cf, "The reader finds the record and the sizes agree");
         int nonZero = 0; bool inside = true;
@@ -68,6 +69,7 @@ public partial class TestRunner
         Check(back.Ds.AsSpan((int)back.Routes, SkirmishObjectPool.Owners * 0x2000).SequenceEqual(image.Ds.AsSpan((int)image.Routes, SkirmishObjectPool.Owners * 0x2000)) && image.Ds.AsSpan((int)image.Routes, SkirmishObjectPool.Owners * 0x2000).ToArray().Any(b => b != 0), "The routes [6B6] are the route pool of the port and come back byte for byte");
         Check(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(back.Ds.AsSpan(0x1ca9)) == (uint)battle.UpdatesRun && battle.UpdatesRun > 0, "The global tick [1CA9] is restored from the header (the updates run)");
         Check(back.Ds[0x19e8] == (byte)battle.UpdatesRun && back.Ds[0x19e9] == (byte)battle.UpdatesRun, "The tick counters [19E8]/[19E9] are restored from the header");
+        Check(U32(back.Ds, 0x190e) == 5 << 5 && U32(back.Ds, 0x1912) == 9 << 5 && U32(back.Ds, 0x1906) == 5 && U32(back.Ds, 0x190a) == 9, "The view corner comes back from the header (the cameras at +24/+28 of the header)");
         Check(back.Ds.AsSpan((int)back.Planes, 12 * image.Width * image.Height).SequenceEqual(image.Ds.AsSpan((int)image.Planes, 12 * image.Width * image.Height)), "The planes come back byte for byte");
         Check(back.Ds.AsSpan((int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span).SequenceEqual(image.Ds.AsSpan((int)image.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span)), "The pool of the objects comes back byte for byte");
         System.IO.File.Delete(path);
