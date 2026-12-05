@@ -23,5 +23,11 @@ public partial class TestRunner
         var record = pool.Record(first.PoolRecord, first.Record.Length);
         Check(record[0] == 1 && record[3] == owner && record[0xe] == 19 && record[0x14] == 0x80 && record[0x20] == 0xff, "The record has the fields that A758 writes (army, owner, template, state 80h, +20 = FFh)");
         Check(pool.Length(owner) == before + (uint)(2 * first.Record.Length), "The chain grew by the two records");
+        battle.SyncObjectPool();
+        var hero = battle.Hero; Check(hero.PoolRecord >= 0, "The hero of the scenario has its record in the pool");
+        var stored = pool.Record(hero.PoolRecord, hero.Record.Length); bool same = true;
+        for (int i = 0; i < hero.Record.Length; i++) if (i is < 0x10 or > 0x13 && stored[i] != hero.Record[i]) same = false;
+        Check(same, "The record of the hero is in the pool byte for byte (the length of the block +10h aside)");
+        Check(battle.Actors.Count(a => a.PoolRecord >= 0) > battle.Actors.Count / 2, $"Most actors are in the pool ({battle.Actors.Count(a => a.PoolRecord >= 0)} of {battle.Actors.Count})");
     }
 }

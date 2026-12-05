@@ -11,6 +11,7 @@ public sealed class SkirmishObjectPool
 {
     public const int Owners = 8, Span = 0x10000;
     private readonly AllocMemory _m;
+    private readonly Dictionary<ObjectRecord, int> _offsets = [];
 
     public SkirmishObjectPool(byte[][] templateSizes)
     {
@@ -25,12 +26,13 @@ public sealed class SkirmishObjectPool
     public uint Address(uint offset) => _m.PoolBase + offset;
 
     /// <summary>A record of the scenario (the load of the original: the record is put behind the last one of the chain, its length is the size of its template).</summary>
-    public uint Append(int owner, byte army, byte template)
+    public uint Append(int owner, byte army, byte template, ObjectRecord? source = null)
     {
         uint size = _m.Size[army][template], at = _m.End[owner];
         if (at + size - (uint)owner * Span >= Span) throw new InvalidOperationException("The chain of the owner is full");
         _m.Pool[at] = army; _m.Pool[at + 3] = (byte)owner; _m.Pool[at + 0xe] = template; _m.Put(_m.PoolBase + at + 0x10, size);
         _m.End[owner] = at + size;
+        if (source != null) _offsets[source] = (int)at;
         return at;
     }
 
@@ -45,6 +47,18 @@ public sealed class SkirmishObjectPool
         _m.Put(block + 0x10, keep);
         OriginalObjectAllocator.Fill(_m.Pool.AsSpan(o), army, (byte)owner, template, layer, x, y, condition, frame);
         return o;
+    }
+
+    /// <summary>The offset of the record of a scenario object in the pool (-1: the object is not in the pool).</summary>
+    public int OffsetOf(ObjectRecord source) => _offsets.TryGetValue(source, out var at) ? at : -1;
+
+    /// <summary>The bytes of the record of an actor put into its place of the pool: the record is as long as its template (the actor of a scenario may keep a shorter record), the length of the block +10h and the
+    /// layout of the chain stay.</summary>
+    public void Store(int offset, ReadOnlySpan<byte> record, byte army, byte template)
+    {
+        uint size = _m.Size[army][template], keep = _m.U32(_m.PoolBase + (uint)offset + 0x10);
+        record[..(int)Math.Min(size, (uint)record.Length)].CopyTo(_m.Pool.AsSpan(offset));
+        _m.Put(_m.PoolBase + (uint)offset + 0x10, keep);
     }
 
     /// <summary>The record bytes at the offset (for the checks).</summary>

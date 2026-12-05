@@ -41,7 +41,7 @@ public sealed class SkirmishActor
     private static byte[] Empty() { var record = new byte[0x100]; Array.Fill(record, (byte)0xff, 0x22, 5); return record; }   // an empty queue of recruitment
     public uint Id => Source.RuntimeReference;
     /// <summary>The offset of the record of the object in the shadow pool of the original (-1: not placed or the chain of the owner was full).</summary>
-    public int PoolRecord { get; init; } = -1;
+    public int PoolRecord { get; set; } = -1;
     public ObjectRecord Source { get; init; } = new();
     public TemplateEntry Template { get; set; } = new();
     public byte[] Parameters { get; set; } = [];
@@ -172,6 +172,16 @@ public sealed partial class Skirmish : IDisposable
     private double ReplanDelay => 21 / Rules.TicksPerSecond;
     /// <summary>The shadow of the pool of the object records of the original (<see cref="SkirmishObjectPool"/>).</summary>
     public SkirmishObjectPool ObjectPool { get; private set; } = null!;
+    /// <summary>The records of the actors are put into their places of the shadow pool (the actors of the scenario are found by their object, the objects of the skirmish have their address from the creation).</summary>
+    public void SyncObjectPool()
+    {
+        foreach (var actor in Actors)
+        {
+            if (actor.PoolRecord < 0) actor.PoolRecord = ObjectPool.OffsetOf(actor.Source);
+            if (actor.PoolRecord < 0 || actor.Record.Length < 0x10) continue;
+            ObjectPool.Store(actor.PoolRecord, actor.Record, actor.Record[0], actor.Record[0xe]);
+        }
+    }
     public SkirmishActor Hero => Actors.SingleOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
     /// <summary>The enemy's first castle (the AI may found more later).</summary>
     public SkirmishActor Objective => Actors.FirstOrDefault(a => a.Team == 1 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;   // a map without the enemy castle: nobody (adapter)
@@ -213,7 +223,7 @@ public sealed partial class Skirmish : IDisposable
             {
                 int army = _armyFiles.IndexOf(obj.TemplateFile);
                 if (army < 0 || slot.SlotIndex is < 0 or >= SkirmishObjectPool.Owners || obj.TemplateIndex >= sizes[army].Length) continue;
-                try { pool.Append(slot.SlotIndex, (byte)army, (byte)obj.TemplateIndex); } catch (InvalidOperationException) { }
+                try { pool.Append(slot.SlotIndex, (byte)army, (byte)obj.TemplateIndex, obj); } catch (InvalidOperationException) { }
             }
         return pool;
     }
