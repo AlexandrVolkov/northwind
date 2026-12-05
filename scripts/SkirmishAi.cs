@@ -74,6 +74,8 @@ public sealed partial class Skirmish
     private void SetAiResources(int slot, ResourceQuad value)
     { var p = _participants[slot]; W32(p, 0x18, value.First); W32(p, 0x1c, value.Second); W32(p, 0x20, value.Third); W32(p, 0x24, value.Fourth); }
     public ReadOnlySpan<byte> AiBlock(int slot) => _aiBlocks[slot];
+    /// <summary>The record of the participant (0F5h bytes, DS:97A + F5h * slot), for the image of the state record.</summary>
+    public ReadOnlySpan<byte> ParticipantRecord(int slot) => _participants[slot];
     private static uint U32(byte[] raw, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(offset));
     private static void W32(byte[] raw, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(offset), value);
     public ReadOnlySpan<byte> EnemyAiBlock => _aiBlocks[Rules.EnemySlot];
