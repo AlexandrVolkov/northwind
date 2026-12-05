@@ -162,6 +162,8 @@ public sealed partial class Skirmish : IDisposable
     }
     public int GuidedRouteSearches { get; private set; }
     private readonly OriginalRoutePool _routes = new();
+    /// <summary>The routes of the owners (8192 bytes each), for the image of the state record.</summary>
+    internal OriginalRoutePool RoutePool => _routes;
     private readonly byte[] _properties;
     private readonly Dictionary<uint, MovementObject> _sourceMovementObjects = [];
     private readonly Func<uint, MovementObject> _resolveMovement;

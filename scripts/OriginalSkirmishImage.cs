@@ -28,6 +28,9 @@ public sealed class OriginalSkirmishImage
         P(0x18de, (uint)Width); P(0x18e2, (uint)Height); Ds[0x1ec5] = place; Ds[0x1cc7] = placeX; Ds[0x1cc8] = placeY;
         for (int a = 0; a < Armies; a++) { uint t = 0x6ca + (uint)a * 0x56; P(t + 0x51, tables); P(t, tables); }   // the tables of the armies: empty (debt)
         battle.ObjectPool.Bytes.CopyTo(Ds.AsSpan((int)Pool));
+        // The routes [6B6]: 2000h bytes per segment, the route pool of the port holds the same 8192 bytes per owner; the global tick [1CA9] counts the updates run.
+        var routes = battle.RoutePool.Bytes; routes[..Math.Min(routes.Length, Segments * 0x2000)].CopyTo(Ds.AsSpan((int)Routes));
+        P(0x1ca9, (uint)battle.UpdatesRun);
         // The table of the cells [18EE]: one dword per cell, the map word of the cell (the map of the skirmish, with the craters and the felled trees).
         var map = battle.Map.Cells; for (int i = 0; i < map.Length && i < cells; i++) P(Cells + 4 * (uint)i, map[i]);
         // The fog [18DA]: one byte per cell, bit n set while participant n has not seen the cell (all set until the first update of the fog).
