@@ -164,23 +164,23 @@ public static class SkirmishSave
     }
 
     /// <summary>Writes the file: the header of the slot (record 0x99: 19h bytes, 200h of text, no trees) and the record of the skirmish.</summary>
-    public static void Write(string path, Data data, Skirmish? battle = null)
+    public static void Write(string path, Data data, Skirmish? battle = null, (uint X, uint Y) view = default)
     {
         if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
         var dos = new FileSaveDos(path); var ds = new byte[0x7000]; var box = new OriginalSaveContainer(ds, dos);
         var slot = new byte[0x219]; System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
         System.Text.Encoding.GetEncoding(866).GetBytes(data.Title.Length > 0x1f0 ? data.Title[..0x1f0] : data.Title).CopyTo(slot, 0x19);   // the text of the slot as the original (DOS code page 866)
         WriteRecord(box, ds, TypeSlot, slot); WriteRecord(box, ds, TypeSkirmish, Encode(data));
-        if (battle != null) WriteState(dos, battle);
+        if (battle != null) WriteState(dos, battle, view);
         dos.Close();
     }
 
     private sealed class NoSnapshot : IStateWorld { public void Snapshot(SlotRegs r) { } }
     /// <summary>The state record 0x11 of the original (FAB4: the pool of the objects, the planes of occupancy, the fog and the header) after the records of the port; the reader of the port skips it (it finds the record 0x7001).
     /// The key is built from the place (0,0) of the skirmish; the zero regions of the image are listed in docs/continuation.md.</summary>
-    public static void WriteState(FileSaveDos dos, Skirmish battle)
+    public static void WriteState(FileSaveDos dos, Skirmish battle, (uint X, uint Y) view = default)
     {
-        var image = new OriginalSkirmishImage(battle, 0, 0, 0);
+        var image = new OriginalSkirmishImage(battle, 0, 0, 0, view);
         new OriginalStateWriter(image.Ds, dos, new NoSnapshot()).Write();
     }
 

@@ -14,7 +14,7 @@ public sealed class OriginalSkirmishImage
     public uint Fog, Cells, Planes, Pool, Routes, Block, Parts;
     public int Width, Height;
 
-    public OriginalSkirmishImage(Skirmish battle, byte placeX, byte placeY, byte place)
+    public OriginalSkirmishImage(Skirmish battle, byte placeX, byte placeY, byte place, (uint X, uint Y) view = default)
     {
         battle.SyncObjectPool();
         Width = battle.Map.Width; Height = battle.Map.Height;
@@ -31,6 +31,7 @@ public sealed class OriginalSkirmishImage
         // The routes [6B6]: 2000h bytes per segment, the route pool of the port holds the same 8192 bytes per owner; the global tick [1CA9] counts the updates run.
         var routes = battle.RoutePool.Bytes; routes[..Math.Min(routes.Length, Segments * 0x2000)].CopyTo(Ds.AsSpan((int)Routes));
         P(0x1ca9, (uint)battle.UpdatesRun);
+        P(0x1906, view.X); P(0x190e, view.X << 5); P(0x190a, view.Y); P(0x1912, view.Y << 5);   // the view corner (A320: [1906]/[190A] in cells, [190E]/[1912] in pixels = cells << 5)
         Ds[0x19e8] = (byte)battle.UpdatesRun; Ds[0x19e9] = (byte)battle.UpdatesRun;   // 9BF9: [19E8]++ every tick and [19E9]++ while the game runs (the skirmish always runs): both are the updates run, modulo 256
         // The table of the cells [18EE]: one dword per cell, the map word of the cell (the map of the skirmish, with the craters and the felled trees).
         var map = battle.Map.Cells; for (int i = 0; i < map.Length && i < cells; i++) P(Cells + 4 * (uint)i, map[i]);
