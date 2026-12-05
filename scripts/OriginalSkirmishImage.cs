@@ -5,7 +5,7 @@ namespace Northwind;
 
 /// <summary>The image of the data memory of the original for the state record 0x11 (<see cref="OriginalStateWriter"/>, docs/state-record.md), put together from the skirmish of the port: the header (the place, the size of the
 /// map, the numbers of the segments, tables and participants), the pool of the objects (the shadow pool with the records of the actors, <see cref="Skirmish.SyncObjectPool"/>) and the places of the planes, the routes and the
-/// participants at the addresses that the writer reads. Debt (zeros in the image): the fog, the cells and the planes of occupancy, the routes, the 8000h bytes, the participants of 1A35h (the state of the AI is in them),
+/// participants at the addresses that the writer reads. Debt (zeros in the image): the fog, the cells of occupancy, the routes, the 8000h bytes, the participants of 1A35h (the state of the AI is in them),
 /// the tables of the armies, the cameras and the time; the numbers of the participants are those of the pool (8).</summary>
 public sealed class OriginalSkirmishImage
 {
@@ -28,6 +28,15 @@ public sealed class OriginalSkirmishImage
         P(0x18de, (uint)Width); P(0x18e2, (uint)Height); Ds[0x1ec5] = place; Ds[0x1cc7] = placeX; Ds[0x1cc8] = placeY;
         for (int a = 0; a < Armies; a++) { uint t = 0x6ca + (uint)a * 0x56; P(t + 0x51, tables); P(t, tables); }   // the tables of the armies: empty (debt)
         battle.ObjectPool.Bytes.CopyTo(Ds.AsSpan((int)Pool));
+        // The planes of occupancy: three planes of u32 (the references of the objects, 0 = nothing). The reference of an object of the scenario is its address in the pool, the objects of the skirmish are replaced by theirs.
+        var address = new System.Collections.Generic.Dictionary<uint, uint>();
+        foreach (var actor in battle.Actors) if (actor.PoolRecord >= 0) address[actor.Id] = (uint)actor.PoolRecord;
+        var cellsOfPlanes = battle.Occupancy.Cells;
+        for (int i = 0; i < cellsOfPlanes.Length && (Planes + 4 * (i + 1)) <= Ds.Length; i++)
+        {
+            uint v = cellsOfPlanes[i]; if (v != 0 && address.TryGetValue(v, out var at)) v = at;
+            P(Planes + 4 * (uint)i, v);
+        }
     }
     private void P(uint at, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(Ds.AsSpan((int)at), v);
 }

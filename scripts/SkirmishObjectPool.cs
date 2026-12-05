@@ -17,7 +17,7 @@ public sealed class SkirmishObjectPool
     {
         _m = new AllocMemory { Pool = new byte[Owners * Span + 0x100], First = new uint[Owners], End = new uint[Owners], Hint = new uint[Owners], Size = new byte[templateSizes.Length][] };
         for (int a = 0; a < templateSizes.Length; a++) _m.Size[a] = templateSizes[a];
-        for (uint o = 0; o < Owners; o++) { _m.First[o] = _m.PoolBase + o * Span; _m.End[o] = o * Span; _m.Hint[o] = o * Span; }
+        for (uint o = 0; o < Owners; o++) { _m.First[o] = _m.PoolBase + o * Span + 1; _m.End[o] = o * Span + 1; _m.Hint[o] = o * Span + 1; }   // the loader puts the file one byte behind the start of the 64 KiB block (docs/original-occupancy.md)
     }
 
     /// <summary>The offset of the first byte behind the chain of the owner (counted from the start of its chain).</summary>
@@ -25,10 +25,11 @@ public sealed class SkirmishObjectPool
     /// <summary>The address of the record (an offset from the pool base) the skirmish gave to the actor.</summary>
     public uint Address(uint offset) => _m.PoolBase + offset;
 
-    /// <summary>A record of the scenario (the load of the original: the record is put behind the last one of the chain, its length is the size of its template).</summary>
-    public uint Append(int owner, byte army, byte template, ObjectRecord? source = null)
+    /// <summary>A record of the scenario (the load of the original, 2EA0: the file is put one byte behind the start of the block of the owner, every record keeps the length that the file gives it, so the address is
+    /// owner * 10000h + 1 + the offset in the file, the reference of the object). <paramref name="length"/> is the length of the record in the file (0 = the size of the template).</summary>
+    public uint Append(int owner, byte army, byte template, ObjectRecord? source = null, int length = 0)
     {
-        uint size = _m.Size[army][template], at = _m.End[owner];
+        uint size = length > 0 ? (uint)length : _m.Size[army][template], at = _m.End[owner];
         if (at + size - (uint)owner * Span >= Span) throw new InvalidOperationException("The chain of the owner is full");
         _m.Pool[at] = army; _m.Pool[at + 3] = (byte)owner; _m.Pool[at + 0xe] = template; _m.Put(_m.PoolBase + at + 0x10, size);
         _m.End[owner] = at + size;

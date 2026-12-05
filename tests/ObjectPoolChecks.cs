@@ -24,6 +24,7 @@ public partial class TestRunner
         Check(record[0] == 1 && record[3] == owner && record[0xe] == 19 && record[0x14] == 0x80 && record[0x20] == 0xff, "The record has the fields that A758 writes (army, owner, template, state 80h, +20 = FFh)");
         Check(pool.Length(owner) == before + (uint)(2 * first.Record.Length), "The chain grew by the two records");
         battle.SyncObjectPool();
+        Check(battle.Actors.Where(a => a.Source.RuntimeReference < 0x10000 * 8).All(a => a.PoolRecord < 0 || a.Source.TemplateName == "" || a.PoolRecord == a.Id || a.Id >= 0x80000), "The address of an object of the scenario in the pool is its reference of the original (owner * 10000h + 1 + the offset in the file)");
         var hero = battle.Hero; Check(hero.PoolRecord >= 0, "The hero of the scenario has its record in the pool");
         var stored = pool.Record(hero.PoolRecord, hero.Record.Length); bool same = true;
         for (int i = 0; i < hero.Record.Length; i++) if (i is < 0x10 or > 0x13 && stored[i] != hero.Record[i]) same = false;
@@ -52,9 +53,13 @@ public partial class TestRunner
         new OriginalStateWriter(image.Ds, dos, new NoStateWorld()).Write(); dos.Close();
         Check(System.IO.File.Exists(path) && new System.IO.FileInfo(path).Length > SkirmishObjectPool.Owners * SkirmishObjectPool.Span, $"The record 0x11 is in the file ({(System.IO.File.Exists(path) ? new System.IO.FileInfo(path).Length : 0)} bytes)");
         var back = new OriginalSkirmishImage(battle, 1, 2, 7);
-        System.Array.Clear(back.Ds, (int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span);
+        System.Array.Clear(back.Ds, (int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span); System.Array.Clear(back.Ds, (int)back.Planes, 12 * back.Width * back.Height);
         var reader = new OriginalStateReader(back.Ds, dos, new NoStateWorld()); reader.Read(); dos.Close();
         Check(!reader.Cf, "The reader finds the record and the sizes agree");
+        int nonZero = 0; bool inside = true;
+        for (int i = 0; i < 3 * image.Width * image.Height; i++) { uint v = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(image.Ds.AsSpan((int)image.Planes + 4 * i)); if (v != 0) { nonZero++; if (v >= SkirmishObjectPool.Owners * SkirmishObjectPool.Span) inside = false; } }
+        Check(nonZero > 0 && inside, $"The planes of occupancy hold references into the pool ({nonZero} cells)");
+        Check(back.Ds.AsSpan((int)back.Planes, 12 * image.Width * image.Height).SequenceEqual(image.Ds.AsSpan((int)image.Planes, 12 * image.Width * image.Height)), "The planes come back byte for byte");
         Check(back.Ds.AsSpan((int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span).SequenceEqual(image.Ds.AsSpan((int)image.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span)), "The pool of the objects comes back byte for byte");
         System.IO.File.Delete(path);
     }

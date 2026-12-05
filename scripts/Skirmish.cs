@@ -223,7 +223,7 @@ public sealed partial class Skirmish : IDisposable
             {
                 int army = _armyFiles.IndexOf(obj.TemplateFile);
                 if (army < 0 || slot.SlotIndex is < 0 or >= SkirmishObjectPool.Owners || obj.TemplateIndex >= sizes[army].Length) continue;
-                try { pool.Append(slot.SlotIndex, (byte)army, (byte)obj.TemplateIndex, obj); } catch (InvalidOperationException) { }
+                try { pool.Append(slot.SlotIndex, (byte)army, (byte)obj.TemplateIndex, obj, obj.RecordBytes); } catch (InvalidOperationException) { }
             }
         return pool;
     }
