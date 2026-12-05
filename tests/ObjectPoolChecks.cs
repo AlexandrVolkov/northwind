@@ -31,3 +31,31 @@ public partial class TestRunner
         Check(battle.Actors.Count(a => a.PoolRecord >= 0) > battle.Actors.Count / 2, $"Most actors are in the pool ({battle.Actors.Count(a => a.PoolRecord >= 0)} of {battle.Actors.Count})");
     }
 }
+
+public partial class TestRunner
+{
+    private sealed class NoStateWorld : IStateWorld, IStateReadWorld
+    {
+        public void Snapshot(SlotRegs r) { }
+        public void Message(SlotRegs r) { }
+        public bool LoadMap(SlotRegs r) => false;
+    }
+
+    /// <summary>The state record 0x11 is written from the image of the skirmish by the ported writer (FAB4) and read back by the ported reader (FC63): the pool comes back byte for byte.</summary>
+    private void StateImageChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var image = new OriginalSkirmishImage(battle, 1, 2, 7);
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "northwind_state_check.sav"); if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+        var dos = new FileSaveDos(path);
+        new OriginalStateWriter(image.Ds, dos, new NoStateWorld()).Write(); dos.Close();
+        Check(System.IO.File.Exists(path) && new System.IO.FileInfo(path).Length > SkirmishObjectPool.Owners * SkirmishObjectPool.Span, $"The record 0x11 is in the file ({(System.IO.File.Exists(path) ? new System.IO.FileInfo(path).Length : 0)} bytes)");
+        var back = new OriginalSkirmishImage(battle, 1, 2, 7);
+        System.Array.Clear(back.Ds, (int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span);
+        var reader = new OriginalStateReader(back.Ds, dos, new NoStateWorld()); reader.Read(); dos.Close();
+        Check(!reader.Cf, "The reader finds the record and the sizes agree");
+        Check(back.Ds.AsSpan((int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span).SequenceEqual(image.Ds.AsSpan((int)image.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span)), "The pool of the objects comes back byte for byte");
+        System.IO.File.Delete(path);
+    }
+}

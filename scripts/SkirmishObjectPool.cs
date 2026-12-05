@@ -61,6 +61,9 @@ public sealed class SkirmishObjectPool
         _m.Put(_m.PoolBase + (uint)offset + 0x10, keep);
     }
 
+    /// <summary>The whole pool: <see cref="Owners"/> segments of <see cref="Span"/> bytes (the segment of the owner o starts at o * Span, the pool of the original [6AA]).</summary>
+    public ReadOnlySpan<byte> Bytes => _m.Pool.AsSpan(0, Owners * Span);
+
     /// <summary>The record bytes at the offset (for the checks).</summary>
     public ReadOnlySpan<byte> Record(int offset, int size) => _m.Pool.AsSpan(offset, size);
 }
