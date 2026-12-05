@@ -28,6 +28,12 @@ public sealed class OriginalSkirmishImage
         P(0x18de, (uint)Width); P(0x18e2, (uint)Height); Ds[0x1ec5] = place; Ds[0x1cc7] = placeX; Ds[0x1cc8] = placeY;
         for (int a = 0; a < Armies; a++) { uint t = 0x6ca + (uint)a * 0x56; P(t + 0x51, tables); P(t, tables); }   // the tables of the armies: empty (debt)
         battle.ObjectPool.Bytes.CopyTo(Ds.AsSpan((int)Pool));
+        // The participants: the records at DS:97A (0F5h each, the writer takes 0F50h of them) and the blocks of the AI [6BA] (1A35h each; empty blocks of the slots that have no AI).
+        for (int p = 0; p < Participants; p++)
+        {
+            battle.ParticipantRecord(p).CopyTo(Ds.AsSpan(0x97a + 0xf5 * p));
+            battle.AiBlock(p).CopyTo(Ds.AsSpan((int)Parts + p * 0x1a35));
+        }
         // The routes [6B6]: 2000h bytes per segment, the route pool of the port holds the same 8192 bytes per owner; the global tick [1CA9] counts the updates run.
         var routes = battle.RoutePool.Bytes; routes[..Math.Min(routes.Length, Segments * 0x2000)].CopyTo(Ds.AsSpan((int)Routes));
         P(0x1ca9, (uint)battle.UpdatesRun);
