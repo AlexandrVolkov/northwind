@@ -7097,6 +7097,66 @@
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
     },
     {
+      "id": "le1-block-gb94-c3c",
+      "module": "LE:1",
+      "start": 3132,
+      "end": 3351,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Helpers of the B94..12F9 gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-gb94.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockGB94.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-gb94-1167",
+      "module": "LE:1",
+      "start": 4455,
+      "end": 4670,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Helpers of the B94..12F9 gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-gb94.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockGB94.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-gb94-1253",
+      "module": "LE:1",
+      "start": 4691,
+      "end": 4715,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Helpers of the B94..12F9 gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-gb94.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockGB94.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
       "id": "le1-view-clamp-a320",
       "module": "LE:1",
       "start": 41760,
