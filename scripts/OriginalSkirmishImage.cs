@@ -1,0 +1,33 @@
+using System;
+using System.Buffers.Binary;
+
+namespace Northwind;
+
+/// <summary>The image of the data memory of the original for the state record 0x11 (<see cref="OriginalStateWriter"/>, docs/state-record.md), put together from the skirmish of the port: the header (the place, the size of the
+/// map, the numbers of the segments, tables and participants), the pool of the objects (the shadow pool with the records of the actors, <see cref="Skirmish.SyncObjectPool"/>) and the places of the planes, the routes and the
+/// participants at the addresses that the writer reads. Debt (zeros in the image): the fog, the cells and the planes of occupancy, the routes, the 8000h bytes, the participants of 1A35h (the state of the AI is in them),
+/// the tables of the armies, the cameras and the time; the numbers of the participants are those of the pool (8).</summary>
+public sealed class OriginalSkirmishImage
+{
+    public const int Header = 0x10000, Segments = SkirmishObjectPool.Owners, Armies = 4, Participants = SkirmishObjectPool.Owners;
+    public byte[] Ds { get; }
+    public uint Fog, Cells, Planes, Pool, Routes, Block, Parts;
+    public int Width, Height;
+
+    public OriginalSkirmishImage(Skirmish battle, byte placeX, byte placeY, byte place)
+    {
+        battle.SyncObjectPool();
+        Width = battle.Map.Width; Height = battle.Map.Height;
+        uint cells = (uint)(Width * Width);
+        Fog = Header + 0x1000; Cells = Fog + cells; Planes = Cells + 4 * cells; Pool = Planes + 12 * cells; Routes = Pool + (uint)Segments * 0x10000; Block = Routes + (uint)Segments * 0x2000; Parts = Block + 0x8000;
+        uint tables = Parts + (uint)Participants * 0x1a35, end = tables + 0x100;
+        Ds = new byte[end];
+        "save\\game_00 .sav\0"u8.CopyTo(Ds.AsSpan(OriginalSaveContainer.Name));
+        P(0x696, Header); P(0x18da, Fog); P(0x18ee, Cells); P(0x18ce, Planes); P(0x6aa, Pool); P(0x6b6, Routes); P(0x6b2, Block); P(0x6ba, Parts);
+        Ds[0x6c6] = Segments; Ds[0x6c7] = Armies; Ds[0x6c8] = Participants;
+        P(0x18de, (uint)Width); P(0x18e2, (uint)Height); Ds[0x1ec5] = place; Ds[0x1cc7] = placeX; Ds[0x1cc8] = placeY;
+        for (int a = 0; a < Armies; a++) { uint t = 0x6ca + (uint)a * 0x56; P(t + 0x51, tables); P(t, tables); }   // the tables of the armies: empty (debt)
+        battle.ObjectPool.Bytes.CopyTo(Ds.AsSpan((int)Pool));
+    }
+    private void P(uint at, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(Ds.AsSpan((int)at), v);
+}
