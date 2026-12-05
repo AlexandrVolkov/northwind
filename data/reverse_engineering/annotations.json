@@ -6917,6 +6917,46 @@
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure with the seeded memory (--seed vertices: ESI points to a list of 1..4 vertices ended by 8000h); the rest of the memory is the hash of the address; calls to procedures that are not translated are recorded stubs"
     },
     {
+      "id": "le1-block-g1cb69-1cb69",
+      "module": "LE:1",
+      "start": 117609,
+      "end": 117926,
+      "name": "Menu mode helpers of the screens: clear and mode set procedures (1CB69..1CCA6)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1cb69.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1CB69.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; the procedure at 1CCA6 failed the oracle and is left out"
+    },
+    {
+      "id": "le1-block-g1cb69-1cccd",
+      "module": "LE:1",
+      "start": 117965,
+      "end": 118426,
+      "name": "Menu mode helper (1CCCD..1CE9A)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1cb69.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1CB69.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; the procedure at 1CCA6 failed the oracle and is left out"
+    },
+    {
       "id": "le1-view-clamp-a320",
       "module": "LE:1",
       "start": 41760,
