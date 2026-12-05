@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "6f6d1bd8dae6e3a6213834f7f9d8dcc5a87ffdbfe41f8167ebf8e54b200d982c",
+  "annotation_sha256": "5a5e21ed1ba36620da9032178e204e892404353ba4187725b585f07bc1f60b00",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -33,8 +33,8 @@
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
         "partial": 6265,
-        "ported": 119937,
-        "unreviewed": 20583,
+        "ported": 120394,
+        "unreviewed": 20126,
         "verified": 97
       },
       "linear_rows": 45008,
@@ -6437,21 +6437,11 @@
         },
         {
           "start": 119335,
-          "end": 120176,
-          "status": "ported",
-          "classification": "code",
-          "claims": [
-            "le1-block-g1d227-1d227"
-          ]
-        },
-        {
-          "start": 120176,
           "end": 120342,
           "status": "ported",
           "classification": "code",
           "claims": [
-            "le1-block-g1d227-1d227",
-            "le1-block-g1d970-1d970"
+            "le1-block-g1d227-1d227"
           ]
         },
         {
@@ -6460,31 +6450,18 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "le1-block-g1d970-1d970",
             "le1-block-g1cfef-1d616"
           ]
         },
         {
           "start": 120547,
           "end": 120653,
-          "status": "ported",
-          "classification": "code",
-          "claims": [
-            "le1-block-g1d970-1d970"
-          ]
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
         },
         {
           "start": 120653,
-          "end": 120739,
-          "status": "ported",
-          "classification": "code",
-          "claims": [
-            "le1-block-g1d970-1d970",
-            "le1-block-g1cfef-1d74d"
-          ]
-        },
-        {
-          "start": 120739,
           "end": 120875,
           "status": "ported",
           "classification": "code",
@@ -6529,9 +6506,11 @@
         {
           "start": 121200,
           "end": 121763,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1d970-1d970"
+          ]
         },
         {
           "start": 121763,
