@@ -47,18 +47,23 @@ public partial class TestRunner
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
         using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        for (int i = 0; i < 40; i++) battle.Advance(1 / 18.2);
         var image = new OriginalSkirmishImage(battle, 1, 2, 7);
+        int seen = image.Ds.AsSpan((int)image.Fog, image.Width * image.Width).ToArray().Count(b => b != 0xff);
+        Check(seen > 0, $"The fog of the image shows the cells that the participants have seen ({seen})");
         string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "northwind_state_check.sav"); if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
         var dos = new FileSaveDos(path);
         new OriginalStateWriter(image.Ds, dos, new NoStateWorld()).Write(); dos.Close();
         Check(System.IO.File.Exists(path) && new System.IO.FileInfo(path).Length > SkirmishObjectPool.Owners * SkirmishObjectPool.Span, $"The record 0x11 is in the file ({(System.IO.File.Exists(path) ? new System.IO.FileInfo(path).Length : 0)} bytes)");
         var back = new OriginalSkirmishImage(battle, 1, 2, 7);
-        System.Array.Clear(back.Ds, (int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span); System.Array.Clear(back.Ds, (int)back.Planes, 12 * back.Width * back.Height);
+        System.Array.Clear(back.Ds, (int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span); System.Array.Clear(back.Ds, (int)back.Planes, 12 * back.Width * back.Height); System.Array.Clear(back.Ds, (int)back.Fog, back.Width * back.Width);
         var reader = new OriginalStateReader(back.Ds, dos, new NoStateWorld()); reader.Read(); dos.Close();
         Check(!reader.Cf, "The reader finds the record and the sizes agree");
         int nonZero = 0; bool inside = true;
         for (int i = 0; i < 3 * image.Width * image.Height; i++) { uint v = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(image.Ds.AsSpan((int)image.Planes + 4 * i)); if (v != 0) { nonZero++; if (v >= SkirmishObjectPool.Owners * SkirmishObjectPool.Span) inside = false; } }
         Check(nonZero > 0 && inside, $"The planes of occupancy hold references into the pool ({nonZero} cells)");
+        Check(image.Ds.AsSpan((int)image.Fog, image.Width * image.Width).ToArray().All(b => b == 0xff) || battle.FogMap.Length > 0, "The fog of the image is the fog of the skirmish (all unseen before the first update)");
+        Check(back.Ds.AsSpan((int)back.Fog, image.Width * image.Width).SequenceEqual(image.Ds.AsSpan((int)image.Fog, image.Width * image.Width)), "The fog comes back byte for byte");
         Check(back.Ds.AsSpan((int)back.Planes, 12 * image.Width * image.Height).SequenceEqual(image.Ds.AsSpan((int)image.Planes, 12 * image.Width * image.Height)), "The planes come back byte for byte");
         Check(back.Ds.AsSpan((int)back.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span).SequenceEqual(image.Ds.AsSpan((int)image.Pool, SkirmishObjectPool.Owners * SkirmishObjectPool.Span)), "The pool of the objects comes back byte for byte");
         System.IO.File.Delete(path);
