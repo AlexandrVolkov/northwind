@@ -85,14 +85,11 @@ public partial class TestRunner
             for (int i = 0; i < 2400 && (battle.Hero.Cell != entryCell || battle.Hero.Stepping); i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
             Check(battle.Hero.Cell == entryCell && !battle.Hero.Stepping, "Entrance blocker reaches its cell before delivery begins");
             Check(battle.DeliverTimber([worker.Id], mill.Id), "A loaded worker accepts an explicit receiver order without a gathering task");
-            for (int i = 0; i < 1200 && worker.Record[0x30] != 0x81; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
-            Check(worker.Record[0x30] == 0x81 && worker.Record[0x31] == 3 && battle.ProducedWood == 0,
-                "Blocked entry consumes the native retry counter without losing cargo");
+            for (int i = 0; i < 1200 && battle.Hero.Cell == entryCell; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
+            Check(battle.Hero.Cell != entryCell && worker.Record[0x31] == 3 && battle.ProducedWood == 0,
+                "The sawmill script sends away an object standing at its entrance that carries nothing (+17 |= 20h, 8B37), the cargo is kept");
             battle.Paused = true; var frozenRetry = worker.Record.ToArray(); battle.Advance(10);
-            Check(worker.Record.SequenceEqual(frozenRetry), "Pause freezes the native approach retry counter"); battle.Paused = false;
-            for (int i = 0; i < 30 && BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)) != 0; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
-            Check(BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)) == 0 && worker.Record[0x31] == 3,
-                "Exhausted native attempts return control to receiver selection");
+            Check(worker.Record.SequenceEqual(frozenRetry), "Pause freezes the native approach record"); battle.Paused = false;
             Check(battle.Move([battle.Hero.Id], heroHome) == 1, "The blocker can release the receiver entrance");
             Check(mill.Position.X % 32 == 0 && mill.Position.Y % 32 == 0 && entry.Valid && entry.X == (uint)mill.Position.X - 80 && entry.Y == (uint)mill.Position.Y + 16,
                 "Even-sized sawmill uses the source anchor and the narrow worker's DAT entrance");
