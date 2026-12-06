@@ -25,6 +25,9 @@ public partial class TestRunner
     /// <summary>Replays tests/fixtures/campaign-regions.json (tools/verify_campaign_regions.py): LE:1 10BD4, 10CA0 and 110C8.</summary>
     private void OriginalCampaignRegionChecks()
     {
+        var epi = new byte[0x166 + 6]; epi[0] = 3; epi[1] = 2; for (int i = 0; i < 6; i++) epi[0x166 + i] = (byte)(10 + i);
+        var episode = CampaignEpisode.FromBytes(epi); var ds = new byte[0x2000]; episode.CopyTo(ds);
+        Check(episode.Count == 6 && episode.MapAt(2, 1) == 15 && episode.MapAt(3, 0) == 0 && episode.MapAt(0, -1) == 0 && episode.PlaceOf(13) is (0, 1) && episode.PlaceOf(99) == null && ds[0x1cc5] == 3 && ds[0x1cc6] == 2 && ds[0x1cc5 + 0x166 + 4] == 14, "The episode from bytes: the grid 3x2, the map table is read row by row, a place outside gives 0, PlaceOf finds the first place, CopyTo puts the file at DS:1CC5");
         using var reference = GameData.Read<JsonDocument>("res://tests/fixtures/campaign-regions.json");
         var root = reference.RootElement;
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
