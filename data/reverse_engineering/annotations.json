@@ -15210,6 +15210,26 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g21ba4-21ba4",
+      "module": "LE:1",
+      "start": 138148,
+      "end": 138394,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 21BA4 (a search in the list of 52h-byte records at DS:1F45 by the object's two bytes, and appending a record)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g21ba4.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG21BA4.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
     }
   ]
 }
