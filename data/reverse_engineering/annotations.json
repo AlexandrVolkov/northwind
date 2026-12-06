@@ -15250,6 +15250,26 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g14838-14838",
+      "module": "LE:1",
+      "start": 84024,
+      "end": 84316,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 14838 (refreshes the lists of the army tables through 1405B and recodes the first bytes of the 8-byte records at [18FE] by a table of eight values, then calls 1416B for six codes)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g14838.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG14838.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); the calls 1405B and 1416B are recorded stubs that ignore their inputs and keep EAX/ECX/EDX (both restore them in their epilogue; their memory writes are not reproduced)"
     }
   ]
 }

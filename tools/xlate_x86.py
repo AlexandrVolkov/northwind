@@ -332,6 +332,14 @@ def seeds_ddc(k):
     return seeds(k) + [(0xddc6, 1, k % 5), (0xddc7, 1, k % 3), (SEED_RECORD + 0x24, 4, 0x100 + k)], {6: SEED_RECORD}
 
 
+def seeds_ovl(k):
+    """The flags DS:9091/9092, the number of the armies [6C7], the buffer [6BF9] and a list of 1..3 eight-byte records at [18FE] ([1902] = their number) whose first byte has all the values 0..7 in its low bits (LE:1 14838..1495C)."""
+    n = 1 + k % 3; base = 0x30009000
+    out = seeds(k) + [(0x9091, 1, 0 if k % 5 == 0 else 1), (0x9092, 1, 0 if k % 4 == 0 else 1), (0x6c7, 1, 1 + k % 3), (0x6bf9, 4, 0x30008000), (0x18fe, 4, base), (0x1902, 4, n)]
+    for i in range(n): out += [(base + 8 * i, 1, (k + 3 * i) & 0xff), (base + 8 * i + 1, 1, (k * 37 + i * 11) & 0xff)]
+    return out, {}
+
+
 def seeds_walk(k, zero=True):
     """The walkers of the chain of a participant that take the record of an object through ESI/EDI (LE:1 208AA..2095D, 2182F..218A8): the chains of `seeds` and a record at SEED_RECORD whose byte +0 is the participant (0 or 1) and the
     bytes +20h/+21h are small cells. Returns the seeds and the overrides of the registers (ESI = EDI = the record; for the even inputs EAX = EBX = 0, so that the mask test of 208AA passes)."""
@@ -369,8 +377,8 @@ def inputs(address, k):
 
 
 class Oracle:
-    def __init__(self, code, outside, indirect=None):
-        self.uc = Uc(UC_ARCH_X86, UC_MODE_32); self.outside = outside; self.indirect = indirect or {}
+    def __init__(self, code, outside, indirect=None, keep=frozenset()):
+        self.keep = keep; self.uc = Uc(UC_ARCH_X86, UC_MODE_32); self.outside = outside; self.indirect = indirect or {}
         size = (len(code) + 0xfff) & ~0xfff
         self.uc.mem_map(OFF, size); self.uc.mem_write(OFF, bytes(code)); self.uc.mem_map(STACK, 0x10000)
         self.uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self.fault); self.uc.hook_add(UC_HOOK_MEM_WRITE, self.on_write)
@@ -427,7 +435,8 @@ class Oracle:
         if t in self.outside and address != self.entry:
             n = self.ncall; self.ncall += 1; e, c, d = mix(t, n); self.log += struct.pack('<cI', b'C', t)
             esp = uc.reg_read(UC_X86_REG_ESP); ret = struct.unpack('<I', bytes(uc.mem_read(esp, 4)))[0]
-            uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d); uc.reg_write(UC_X86_REG_ESP, esp + 4); uc.reg_write(UC_X86_REG_EIP, ret)
+            if t not in self.keep: uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
+            uc.reg_write(UC_X86_REG_ESP, esp + 4); uc.reg_write(UC_X86_REG_EIP, ret)
 
     def reset(self):
         for p in self.pages: self.uc.mem_unmap(p, 0x1000)
@@ -457,7 +466,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--name', required=True)
     ap.add_argument('--start', type=lambda x: int(x, 16), required=True); ap.add_argument('--end', type=lambda x: int(x, 16), required=True)
     ap.add_argument('--skip', type=Path, nargs='*', default=[]); ap.add_argument('--out', type=Path, required=True); ap.add_argument('--fixture', type=Path, required=True)
-    ap.add_argument('--seed', nargs='?', const='chains', default=None); ap.add_argument('--stack', action='store_true'); ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args()
+    ap.add_argument('--seed', nargs='?', const='chains', default=None); ap.add_argument('--stack', action='store_true'); ap.add_argument('--keep', nargs='*', default=[]); ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args()
     _, code = analyze(a.game); code = bytes(code)
     skip = set()
     for f in a.skip: skip |= set(json.loads(f.read_text())['addresses'])
@@ -479,13 +488,15 @@ def main():
     cand = dict(good); bad = set()
     while True:
         good = {e: g for e, g in cand.items() if e not in bad}
-        w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); oracle = Oracle(code, outside, indirect_specs(md, good)); valid = {}; outs = {}; failing = set()
+        w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); oracle = Oracle(code, outside, indirect_specs(md, good), frozenset(int(x, 16) for x in a.keep)); valid = {}; outs = {}; failing = set()
         for addr in good:
             ok = []; hs = hashlib.sha256(); res = []
             for k in range(INPUTS):
                 regs, fl = inputs(addr, k); sd = ()
                 if a.seed == 'chains': sd = seeds(k)
                 elif a.seed == 'vertices': sd, regs[5] = seeds_vertices(k)
+                elif a.seed == 'ovl':
+                    sd, over = seeds_ovl(k)
                 elif a.seed == 'ddc':
                     sd, over = seeds_ddc(k)
                     for j_, v_ in over.items(): regs[j_] = v_
@@ -515,7 +526,7 @@ def main():
     groups = {}
     for e, g in good.items(): groups[g.start] = [g.start, g.end]
     spans = sorted({(a_, b_) for g in good.values() for a_, b_ in g.spans})
-    fixture = {'format_version': 1, 'seed': a.seed or False, 'stack': bool(a.stack), 'inputs': INPUTS, 'addresses': sorted(good), 'ranges': [list(x) for x in spans], 'valid': {f'{x:x}': sum(1 << k for k in valid[x][0]) for x in good},
+    fixture = {'format_version': 1, 'seed': a.seed or False, 'stack': bool(a.stack), 'keep': sorted(int(x, 16) for x in a.keep), 'inputs': INPUTS, 'addresses': sorted(good), 'ranges': [list(x) for x in spans], 'valid': {f'{x:x}': sum(1 << k for k in valid[x][0]) for x in good},
                'per_function': {f'{x:x}': valid[x][1] for x in good}, 'outside': sorted(outside), 'sha256': digest.hexdigest()}
     a.fixture.write_text(json.dumps(fixture, indent=1) + '\n')
     lines = [f'// Generated by tools/xlate_x86.py from the procedures of LE:1 {a.start:X}..{a.end:X} of NORWIND.EXE (one statement per instruction; verified against the x86 in Unicorn, {a.fixture.as_posix()}).',
