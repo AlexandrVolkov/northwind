@@ -276,7 +276,8 @@ public sealed partial class Skirmish
         if (Paused || Outcome != "" || Find(millId) is not { Team: 0 } mill || mill.Source.TemplateName != "Лесопилка") return false;
         bool accepted = false;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] == 3))
-        { ClearDelivery(worker); worker.MineJob = false; worker.PreferredMill = millId; worker.Route.Clear(); worker.Goal = null; worker.ReplanTimer = 0; accepted = true; }
+        { ClearDelivery(worker); worker.MineJob = false; worker.PreferredMill = millId; worker.Route.Clear(); worker.Goal = null; worker.ReplanTimer = 0; accepted = true;
+            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), millId); worker.Record[0x15] = 1; }   // the receiver chosen: what 8659 writes after C439 (+1C = it, +15 = 1)
         return accepted;
     }
     /// <summary>C8E0..CA48 for the buildings whose frames are in the atlas: the working animation, the stage frame that follows the condition
@@ -350,46 +351,6 @@ public sealed partial class Skirmish
     }
     private static DeliveryCandidate ReceiverCandidate(SkirmishActor actor) => new(actor.Id, (uint)actor.Position.X, (uint)actor.Position.Y,
         BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)), actor.Alive ? actor.Record[0x19] : (byte)0, actor.Parameters[0x46]);
-    private void TickDelivery(SkirmishActor worker)
-    {
-        uint targetId = BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c));
-        var mill = Find(targetId);
-        if (mill == null || mill.Team != worker.Team || OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y, [ReceiverCandidate(mill)]) == 0)
-        {
-            ClearDelivery(worker); worker.Route.Clear();
-            if (worker.Stepping) { worker.Record[0x2d] &= 15; worker.JobText = "Получатель недоступен"; MoveTick(worker); return; }
-            worker.Record[0x2d] = 0;
-            var preferred = Find(worker.PreferredMill);
-            uint selected = preferred != null && preferred.Team == worker.Team ? OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y, [ReceiverCandidate(preferred)]) : 0;
-            if (selected == 0) selected = OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y, Actors.Where(a => a.Team == worker.Team).Select(ReceiverCandidate));
-            mill = Find(selected);
-            if (mill == null) { worker.JobText = "С грузом · нужна лесопилка"; return; }
-            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), selected); worker.Record[0x15] = 1;
-            worker.Route.Clear(); worker.ReplanTimer = 0; worker.JobText = "Выбирает лесопилку"; return;
-        }
-        if ((worker.Record[0x30] & 15) == 2 && mill.ConstructionRemaining > 0)
-        { worker.JobText = "Ожидает строительства лесопилки"; return; }
-        var result = OriginalWorkerApproach.Step(worker.Record, mill.Record, worker.Parameters, mill.Parameters, (uint)(Map.Width * 32), (uint)(Map.Height * 32));
-        if (result.Status != WorkerApproachStatus.Pending)
-        {
-            ClearDelivery(worker); worker.Route.Clear(); worker.Record[0x2d] &= 15;
-            if (!worker.Stepping) worker.Record[0x2d] = 0;
-            worker.JobText = result.Status == WorkerApproachStatus.Blocked ? "Проход занят · повторяет выбор" : "Получатель недоступен · повторяет выбор";
-            if (worker.Stepping) MoveTick(worker); return;
-        }
-        if (result.StopRequested)
-        { worker.Route.Clear(); if (!worker.Stepping) worker.Record[0x2d] = 0; }
-        if (result.MoveRequested)
-        {
-            var goal = new Vector2I(worker.Record[0x22], worker.Record[0x23]);
-            Plan(worker, goal);
-            if (worker.Route.Count == 0) worker.Record[0x2d] = 0;
-            worker.JobText = "Доставляет древесину"; return;
-        }
-        worker.JobText = (worker.Record[0x30] & 15) switch {
-            3 => "Ожидает приём груза", 2 => "Поворачивается к лесопилке", _ => "Доставляет древесину" };
-        MoveTick(worker);
-    }
     private void TickWorker(SkirmishActor worker, double dt)
     {
         WorkerRetryTick(worker);
@@ -416,7 +377,7 @@ public sealed partial class Skirmish
             { if (worker.Cell == goal) worker.Goal = null; else { Plan(worker, goal); worker.ReplanTimer = ReplanDelay; } }
             MoveTick(worker); return;
         }
-        if (worker.Record[0x31] == 3) { TickDelivery(worker); return; }
+        if (worker.Record[0x31] == 3) return;   // a loaded carrier is led by the brain (CarrierLed); no adapter delivery is left
         var tree = worker.GatherTree!.Value;
         // Before (re)starting a load the worker checks that the tree can be felled: it still stands, nobody else fells it and a side is free to stand on; if not it
         // takes the nearest neighbouring free tree instead of waiting (user, 22.11).
