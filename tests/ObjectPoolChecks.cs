@@ -23,6 +23,7 @@ public partial class TestRunner
         var record = pool.Record(first.PoolRecord, first.Record.Length);
         Check(record[0] == 1 && record[3] == owner && record[0xe] == 19 && record[0x14] == 0x80 && record[0x20] == 0xff, "The record has the fields that A758 writes (army, owner, template, state 80h, +20 = FFh)");
         Check(pool.Length(owner) == before + (uint)(2 * first.Record.Length), "The chain grew by the two records");
+        Check(pool.Address((uint)first.PoolRecord) - pool.Address(0) == (uint)first.PoolRecord, "Address is the pool base plus the offset of the record");
         battle.SyncObjectPool();
         Check(battle.Actors.Where(a => a.Source.RuntimeReference < 0x10000 * 8).All(a => a.PoolRecord < 0 || a.Source.TemplateName == "" || a.PoolRecord == a.Id || a.Id >= 0x80000), "The address of an object of the scenario in the pool is its reference of the original (owner * 10000h + 1 + the offset in the file)");
         var hero = battle.Hero; Check(hero.PoolRecord >= 0, "The hero of the scenario has its record in the pool");
