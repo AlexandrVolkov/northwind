@@ -192,7 +192,7 @@ public partial class SkirmishMain : Node2D
     /// <summary>F5: the save of the skirmish (the journal) in the file of the container of the original: user://save/game_00.sav.</summary>
     public void SaveGame()
     {
-        try { SkirmishSave.Write(SavePath, SkirmishSave.Capture(Battle, $"Схватка · {Battle.Elapsed / 60:0}:{Battle.Elapsed % 60:00}"), Battle, ViewCorner()); Battle.Log("Игра сохранена (F5)."); }
+        try { SkirmishSave.Write(SavePath, SkirmishSave.Capture(Battle, $"Схватка · {Battle.Elapsed / 60:0}:{Battle.Elapsed % 60:00}"), Battle, ViewCorner(), (Campaign.PlaceX, Campaign.PlaceY)); Battle.Log("Игра сохранена (F5)."); }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Battle.Log($"Сохранить не удалось: {e.Message}"); }
     }
     /// <summary>F9: the load of the save: the same rules, the orders and the updates of the journal run again.</summary>
