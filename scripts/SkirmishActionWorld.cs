@@ -167,12 +167,19 @@ public sealed partial class Skirmish
                 case 0x7a36: Probe(g); return;
                 case CarrierZero: Carrier(g); return;
                 case OreHandler: g.Zf = OriginalOreRules.CarrierStep(record, g.Bl != 0, new MiningWorld(battle, actor)); return;   // 86B6 over the skirmish (the services of MiningWorld)
-                case 0xc439:   // the ported C439 (OriginalUnitActions.FC439) over a synthetic chain of the owner's actors: pointer = ChainBase + 16 * the index, the copy of the record carries the stride +10h = 16 (the pool chain 9/0E of the participant is not kept by the skirmish)
+                case 0xc439:   // the ported C439 (OriginalUnitActions.FC439) over the pool of the objects of the owner (SkirmishObjectPool, the chain in the order of the original: pointer = ChainBase + the offset in the pool, the stride is +10h of the record)
                 {
-                    _chain.Clear(); foreach (var o in battle.Actors) if (o.Record[3] == record[3]) _chain.Add(o);
-                    _part = new byte[0x20]; BitConverter.GetBytes((uint)(ChainBase + 16 * _chain.Count)).CopyTo(_part, 9); BitConverter.GetBytes(ChainBase).CopyTo(_part, 0xe);
+                    int owner = record[3]; var pool = battle.ObjectPool;
+                    foreach (var o in battle.Actors) if (o.Record[3] == owner)
+                    {
+                        if (o.PoolRecord < 0) o.PoolRecord = pool.OffsetOf(o.Source);
+                        if (o.PoolRecord >= 0 && o.Record.Length >= 0x10) pool.Store(o.PoolRecord, o.Record, o.Record[0], o.Record[0xe]);
+                    }
+                    uint first = (uint)(owner * SkirmishObjectPool.Span + 1);
+                    _part = new byte[0x20]; BitConverter.GetBytes(ChainBase + (uint)owner * SkirmishObjectPool.Span + pool.Length(owner)).CopyTo(_part, 9); BitConverter.GetBytes(ChainBase + first).CopyTo(_part, 0xe);
                     OriginalUnitActions.FC439(this, g, record);
-                    g.Edi = g.Edi >= ChainBase && g.Edi < ChainBase + 16 * _chain.Count ? _chain[(int)((g.Edi - ChainBase) / 16)].Id : 0; g.Zf = g.Edi == 0; return;
+                    int found = g.Edi >= ChainBase ? (int)(g.Edi - ChainBase) : -1;
+                    g.Edi = found < 0 ? 0 : battle.Actors.FirstOrDefault(a => a.PoolRecord == found)?.Id ?? 0; g.Zf = g.Edi == 0; return;
                 }
                 case 0xc331: OriginalUnitActions.FC331(g); return;
                 case 0xd101:   // the class of the cell (CL, CH): the descriptor of its tile & F07h (the timber is 1)
@@ -376,7 +383,7 @@ public sealed partial class Skirmish
         public void Out(ushort port, byte value) => No<int>("out");
         private const uint TemplateBase = 0x80000000;
         public byte[] ObjectAt(uint pointer) => pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
-        private byte[] ChainRecord(uint pointer) { var copy = (byte[])_chain[(int)((pointer - ChainBase) / 16)].Record.Clone(); BitConverter.GetBytes(16u).CopyTo(copy, 0x10); return copy; }
+        private byte[] ChainRecord(uint pointer) { int offset = (int)(pointer - ChainBase); return battle.ObjectPool.Record(offset, (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle.ObjectPool.Record(offset, 0x14)[0x10..])).ToArray(); }
         public byte[] Template => actor.Parameters;
         public byte[] Stats => No<byte[]>("Stats");
         public uint PoolBase => 0;
@@ -385,7 +392,7 @@ public sealed partial class Skirmish
         public byte G1C9F { get; set; } public byte G522 => _g522;
         public uint G50E { get; set; }
         public byte[] PartOf(byte owner) => _part ?? No<byte[]>("PartOf");
-        private const uint ChainBase = 0x50000000; private readonly List<SkirmishActor> _chain = []; private byte[]? _part;
+        private const uint ChainBase = 0x50000000; private byte[]? _part;
         public byte[] Ds => SharedData;   // one data segment for all worlds (single thread; the scratch cells 273F, 2740 and 19C3 are rewritten before each use)
         private static readonly byte[] SharedData = MakeData();
         private static byte[] MakeData() { var d = new byte[0x10000]; for (int i = 0; i < 8; i++) { d[0x19c7 + 2 * i] = (byte)(sbyte)Deltas[i].X; d[0x19c8 + 2 * i] = (byte)(sbyte)Deltas[i].Y; } return d; }
