@@ -15230,6 +15230,26 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g1c9ed-1c9ed",
+      "module": "LE:1",
+      "start": 117229,
+      "end": 117306,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedures 1C9ED and 1CA3A (switches of the state byte DS:DDC6 and the fields of an object record)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1c9ed.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1C9ED.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
     }
   ]
 }

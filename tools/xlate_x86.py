@@ -327,6 +327,11 @@ def seeds_list(k):
     return out, {5: 0x40 * (k % 2)}
 
 
+def seeds_ddc(k):
+    """The state byte DS:DDC6 (0..4) and a record at SEED_RECORD whose dword +24h is a function of k, EDI = the record (LE:1 1C9ED..1CA3A, 1CA3A..1CAC0)."""
+    return seeds(k) + [(0xddc6, 1, k % 5), (0xddc7, 1, k % 3), (SEED_RECORD + 0x24, 4, 0x100 + k)], {6: SEED_RECORD}
+
+
 def seeds_walk(k, zero=True):
     """The walkers of the chain of a participant that take the record of an object through ESI/EDI (LE:1 208AA..2095D, 2182F..218A8): the chains of `seeds` and a record at SEED_RECORD whose byte +0 is the participant (0 or 1) and the
     bytes +20h/+21h are small cells. Returns the seeds and the overrides of the registers (ESI = EDI = the record; for the even inputs EAX = EBX = 0, so that the mask test of 208AA passes)."""
@@ -481,6 +486,9 @@ def main():
                 regs, fl = inputs(addr, k); sd = ()
                 if a.seed == 'chains': sd = seeds(k)
                 elif a.seed == 'vertices': sd, regs[5] = seeds_vertices(k)
+                elif a.seed == 'ddc':
+                    sd, over = seeds_ddc(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
                 elif a.seed == 'list':
                     sd, over = seeds_list(k)
                     for j_, v_ in over.items(): regs[j_] = v_

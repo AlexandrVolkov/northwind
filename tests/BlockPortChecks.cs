@@ -64,6 +64,10 @@ public partial class TestRunner
         const uint record = 0x30006000; SeedFor(s, k); if (!zero) { s.M.Seed(0x18de, 4, 8); s.M.Seed(0x18e2, 4, 8); } s.M.Seed(record, 1, (uint)(k % 2)); s.M.Seed(record + 0x20, 1, (uint)(1 + k % 3)); s.M.Seed(record + 0x21, 1, (uint)(2 + k % 2)); s.R[6] = record; s.R[7] = record; if (zero) { if (k % 2 == 0) { s.R[0] = 0; s.R[3] = 0; } } else { s.R[0] = 13 + (uint)(k % 5) * 6; s.R[3] = 13 + (uint)(k % 3) * 9; }
     }
     /// <summary>The list of the 52h-byte records at DS:1F45 (seeds_list of tools/xlate_x86.py).</summary>
+    private static void SeedDdc(X86State s, int k)
+    {
+        SeedFor(s, k); s.M.Seed(0xddc6, 1, (uint)(k % 5)); s.M.Seed(0xddc7, 1, (uint)(k % 3)); s.M.Seed(0x30006000u + 0x24u, 4, (uint)(0x100 + k)); s.R[7] = 0x30006000u;
+    }
     private static void SeedList(X86State s, int k)
     {
         SeedFor(s, k); uint n = (uint)(k % 3);
@@ -91,7 +95,7 @@ public partial class TestRunner
                 for (int j = 0; j < 7; j++) { uint r = v[7 + j]; uint c = v[j] & 7; regs[j] = c switch { 0 => r & 0xf, 1 => r & 0xff, 2 => r & 0x7f, 3 => (r & 0x3ffff) | 0x1000, 4 => r & 0xfff, 5 => r & 0x3fffffff, 6 => r, _ => Extreme[r % 12] }; }
                 uint fl = v[13] & 7; var s = new X86State { W = new BlockWorld() }; s.R[4] = X86Memory.StackLow + 0x8000; s.M.Write32(s.R[4], 0x7ffffff0);
                 s.R[0] = regs[0]; s.R[1] = regs[1]; s.R[2] = regs[2]; s.R[3] = regs[3]; s.R[5] = regs[4]; s.R[6] = regs[5]; s.R[7] = regs[6]; s.Cf = (fl & 1) != 0; s.Zf = ((fl >> 1) & 1) != 0; s.Sf = ((fl >> 2) & 1) != 0;
-                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "walk") SeedWalk(s, k); else if (seedKind == "list") SeedList(s, k); else if (seedKind == "rec") SeedWalk(s, k, false);
+                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "walk") SeedWalk(s, k); else if (seedKind == "list") SeedList(s, k); else if (seedKind == "ddc") SeedDdc(s, k); else if (seedKind == "rec") SeedWalk(s, k, false);
                 if (stackArgs) for (uint i = 0; i < 8; i++) s.M.Write32(s.R[4] + 4 + 4 * i, (address * 31 + (uint)k * 17 + i * 5) & 0x1f);   // the arguments above the return address (stack_args of tools/xlate_x86.py)
                 run(address, s);
                 var o = new List<byte>(); foreach (int r in new[] { 0, 1, 2, 3, 5, 6, 7 }) o.AddRange(BitConverter.GetBytes(s.R[r]));
@@ -129,6 +133,7 @@ public partial class TestRunner
         BlockPortCheck("G3C39", "res://tests/fixtures/block-g3c39.json", OriginalBlockG3C39.Run, OriginalBlockG3C39.Addresses);
         BlockPortCheck("G1569D", "res://tests/fixtures/block-g1569d.json", OriginalBlockG1569D.Run, OriginalBlockG1569D.Addresses);
         BlockPortCheck("G21BA4", "res://tests/fixtures/block-g21ba4.json", OriginalBlockG21BA4.Run, OriginalBlockG21BA4.Addresses);
+        BlockPortCheck("G1C9ED", "res://tests/fixtures/block-g1c9ed.json", OriginalBlockG1C9ED.Run, OriginalBlockG1C9ED.Addresses);
         BlockPortCheck("GB94", "res://tests/fixtures/block-gb94.json", OriginalBlockGB94.Run, OriginalBlockGB94.Addresses);
         BlockPortCheck("Rest", "res://tests/fixtures/block-rest.json", OriginalBlockRest.Run, OriginalBlockRest.Addresses);
         BlockPortCheck("Extra", "res://tests/fixtures/block-extra.json", OriginalBlockExtra.Run, OriginalBlockExtra.Addresses);
