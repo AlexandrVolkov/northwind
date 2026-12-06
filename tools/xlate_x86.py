@@ -316,6 +316,17 @@ SEED_PLANES = 0x30010000
 SEED_RECORD = 0x30006000
 
 
+def seeds_list(k):
+    """The list of the 52h-byte records at DS:1F45 that 21BA4 walks (LE:1 21BA4..21CA0): 0..2 records with a nonzero first dword, then a zero dword; ESI is the offset of an object in the pool (40h apart), EBX/ECX/EDX small.
+    Returns the seeds (the chains of `seeds` and the list) and the overrides of the registers."""
+    n = k % 3
+    a, b, o = k % 4, (k // 2) % 3, 0x30000000 + 0x40 * (k % 2)
+    out = seeds(k) + [(0x1f45 + 0x52 * i, 4, 0x01010101 + i) for i in range(n)] + [(0x1f45 + 0x52 * n, 4, 0), (0x1f31, 4, k % 4), (o + 3, 1, a), (o + 0x1b, 1, b)]
+    if n and k % 5 < 3:
+        out.append((0x1f45 + 0x52 * (n - 1), 4, 0x01010000 | a | (b << 8)))
+    return out, {5: 0x40 * (k % 2)}
+
+
 def seeds_walk(k, zero=True):
     """The walkers of the chain of a participant that take the record of an object through ESI/EDI (LE:1 208AA..2095D, 2182F..218A8): the chains of `seeds` and a record at SEED_RECORD whose byte +0 is the participant (0 or 1) and the
     bytes +20h/+21h are small cells. Returns the seeds and the overrides of the registers (ESI = EDI = the record; for the even inputs EAX = EBX = 0, so that the mask test of 208AA passes)."""
@@ -470,6 +481,9 @@ def main():
                 regs, fl = inputs(addr, k); sd = ()
                 if a.seed == 'chains': sd = seeds(k)
                 elif a.seed == 'vertices': sd, regs[5] = seeds_vertices(k)
+                elif a.seed == 'list':
+                    sd, over = seeds_list(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
                 elif a.seed in ('walk', 'rec'):
                     sd, over = seeds_walk(k, a.seed == 'walk')
                     for j_, v_ in over.items(): regs[j_] = v_
