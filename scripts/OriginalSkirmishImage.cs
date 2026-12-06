@@ -20,13 +20,17 @@ public sealed class OriginalSkirmishImage
         Width = battle.Map.Width; Height = battle.Map.Height;
         uint cells = (uint)(Width * Width);
         Fog = Header + 0x1000; Cells = Fog + cells; Planes = Cells + 4 * cells; Pool = Planes + 12 * cells; Routes = Pool + (uint)Segments * 0x10000; Block = Routes + (uint)Segments * 0x2000; Parts = Block + 0x8000;
-        uint tables = Parts + (uint)Participants * 0x1a35, end = tables + 0x100;
+        uint tables = Parts + (uint)Participants * 0x1a35; var armyTables = new byte[Armies][]; uint end = tables;
+        for (int a = 0; a < Armies; a++) { armyTables[a] = battle.ArmyTemplateTable(a); end += (uint)armyTables[a].Length; }
+        end += 0x100;
         Ds = new byte[end];
         "save\\game_00 .sav\0"u8.CopyTo(Ds.AsSpan(OriginalSaveContainer.Name));
         P(0x696, Header); P(0x18da, Fog); P(0x18ee, Cells); P(0x18ce, Planes); P(0x6aa, Pool); P(0x6b6, Routes); P(0x6b2, Block); P(0x6ba, Parts);
         Ds[0x6c6] = Segments; Ds[0x6c7] = Armies; Ds[0x6c8] = Participants;
         P(0x18de, (uint)Width); P(0x18e2, (uint)Height); Ds[0x1ec5] = place; Ds[0x1cc7] = placeX; Ds[0x1cc8] = placeY;
-        for (int a = 0; a < Armies; a++) { uint t = 0x6ca + (uint)a * 0x56; P(t + 0x51, tables); P(t, tables); }   // the tables of the armies: empty (debt)
+        // The tables of the armies [6CA + 56h * army]: [+0x51] and [+4] point at the template table (0ABh bytes per template, 6885 takes the template at [+4] + 0ABh * index), [+0] is its end; the writer saves the bytes from [+0x51] up to [+0].
+        uint cursor = tables;
+        for (int a = 0; a < Armies; a++) { uint t = 0x6ca + (uint)a * 0x56; P(t + 0x51, cursor); P(t + 4, cursor); armyTables[a].CopyTo(Ds.AsSpan((int)cursor)); cursor += (uint)armyTables[a].Length; P(t, cursor); }
         battle.ObjectPool.Bytes.CopyTo(Ds.AsSpan((int)Pool));
         // The participants: the records at DS:97A (0F5h each, the writer takes 0F50h of them) and the blocks of the AI [6BA] (1A35h each; empty blocks of the slots that have no AI).
         for (int p = 0; p < Participants; p++)

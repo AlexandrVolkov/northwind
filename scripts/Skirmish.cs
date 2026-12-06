@@ -233,7 +233,7 @@ public sealed partial class Skirmish : IDisposable
     public Skirmish(MapData map, ScenarioData scenario, TemplatesData templates, SkirmishRules rules)
     {
         _resolveMovement = ResolveMovementObject;
-        _armyFiles = scenario.ArmyFiles.ToList();
+        _armyFiles = scenario.ArmyFiles.ToList(); _templateData = templates;
         foreach (var s in scenario.Slots) _colorTables[s.SlotIndex] = Convert.FromHexString(s.RawRecordHex)[0];
         Map = map; Rules = rules; _properties = Convert.FromHexString(map.SegmentPropertiesHex);
         var snapshot = OriginalOccupancySnapshot.Build(map, scenario, templates);
@@ -862,6 +862,15 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The army byte of an object (+00) indexes the scenario's list of army files (ARMY__00..03 and ARMY__05 on the first map).</summary>
     private string ArmyBank(byte army) => _armyFiles.Count > army ? _armyFiles[army].Replace(".DAT", ".FX") : $"ARMY__{army:00}.FX";
     private List<string> _armyFiles = [];
+    /// <summary>The template table of the army (0ABh bytes per template, the records of the DAT file), for the tables of the armies of the state record.</summary>
+    public byte[] ArmyTemplateTable(int army)
+    {
+        if (army >= _armyFiles.Count || !_templateData.Armies.TryGetValue(_armyFiles[army], out var data)) return [];
+        var table = new byte[data.Templates.Length * 0xab];
+        for (int i = 0; i < data.Templates.Length; i++) Convert.FromHexString(data.Templates[i].RawRecordHex).AsSpan(0, Math.Min(0xab, data.Templates[i].RawRecordHex.Length / 2)).CopyTo(table.AsSpan(i * 0xab));
+        return table;
+    }
+    private TemplatesData _templateData = new();
     private void ObjectSound(SkirmishActor actor, uint id)
     {
         if (id != 0 && Sounds.Count < 64) Sounds.Add(new(ArmyBank(actor.Record[0]), (int)id, SoundRandom(), actor.Position));
