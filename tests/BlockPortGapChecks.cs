@@ -5,6 +5,7 @@ public partial class TestRunner
     /// <summary>The gaps of LE:1 translated one by one by tools/xlate_gaps.py (each with its own stubs).</summary>
     private void BlockPortGapChecks()
     {
+        X86RuntimeEdgeChecks();
         BlockPortCheck("GB39", "res://tests/fixtures/block-gb39.json", OriginalBlockGB39.Run, OriginalBlockGB39.Addresses);
         BlockPortCheck("G135C", "res://tests/fixtures/block-g135c.json", OriginalBlockG135C.Run, OriginalBlockG135C.Addresses);
         BlockPortCheck("G17DE", "res://tests/fixtures/block-g17de.json", OriginalBlockG17DE.Run, OriginalBlockG17DE.Addresses);
@@ -84,5 +85,17 @@ public partial class TestRunner
         BlockPortCheck("K37CC", "res://tests/fixtures/block-k37cc.json", OriginalBlockK37CC.Run, OriginalBlockK37CC.Addresses);
         BlockPortCheck("K13820", "res://tests/fixtures/block-k13820.json", OriginalBlockK13820.Run, OriginalBlockK13820.Addresses);
         BlockPortCheck("K140FB", "res://tests/fixtures/block-k140fb.json", OriginalBlockK140FB.Run, OriginalBlockK140FB.Addresses);
+    }
+    /// <summary>The rarely used helpers of the x86 runtime against the documented semantics of the instructions (RCR, BSR, CDQ, CWDE).</summary>
+    private void X86RuntimeEdgeChecks()
+    {
+        var s = new X86State { Cf = true };
+        Check(X86.Rcr(s, 0x01, 1, 8) == 0x80 && s.Cf, "RCR r8,1 of 01h with CF=1 gives 80h and CF=1 (the old CF enters at the top, the low bit leaves)");
+        s.Cf = false; Check(X86.Rcr(s, 0x01, 9, 8) == 0x01 && !s.Cf, "RCR r8,9 is a full turn through CF");
+        Check(X86.Bsr(s, 0x0100, 7, 16) == 8 && X86.Bsr(s, 0x80000001u, 7, 32) == 31, "BSR gives the index of the highest set bit");
+        Check(X86.Bsr(s, 0, 7, 32) == 7 && s.Zf, "BSR of 0 keeps the destination and sets ZF");
+        s.R[0] = 0x80000000u; X86.Cdq(s); Check(s.R[2] == 0xffffffffu, "CDQ copies the sign of EAX into EDX (negative)");
+        s.R[0] = 0x7fffffffu; X86.Cdq(s); Check(s.R[2] == 0, "CDQ copies the sign of EAX into EDX (positive)");
+        s.R[0] = 0x1234ff80u; X86.Cwde(s); Check(s.R[0] == 0xffffff80u, "CWDE extends AX with its sign into EAX");
     }
 }
