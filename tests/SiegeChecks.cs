@@ -268,6 +268,15 @@ public partial class TestRunner
             Check(links.Length == 1 && links[0].Army == 1 && links[0].Sprite == 0x34 && links[0].X == ((12 + 24) >> 1) * 0x1c0 / 0x180 + 0x56, "A line joins the flag of the player to the flag of an enemy (1A69B)");
             var leaders = all.Where(f => f.Kind == CampaignMapFlags.Kind.Leader).ToArray();
             Check(leaders.Length == 1 && leaders[0].Army == 3 && leaders[0].Sprite == 0x23 && leaders[0].Y == 9 * 0x1c0 / 0x180 + 0x0c, "The leader mark of a known army is drawn without a flag (1A60A)");
+            var window = new CampaignMapWindow { State = cs };
+            typeof(CampaignState).GetProperty(nameof(CampaignState.LastRegion))!.GetSetMethod(true)!.Invoke(cs, [2]);
+            Godot.InputEventMouseButton Mouse(float x, float y, Godot.MouseButton button) => new() { Pressed = true, ButtonIndex = button, Position = new Godot.Vector2(x, y) };
+            window._GuiInput(Mouse(400, 400, Godot.MouseButton.Left)); Check(window.Selected == null, "A click away from every flag opens nothing (_GuiInput)");
+            window._GuiInput(Mouse(flags[0].X, flags[0].Y, Godot.MouseButton.Left)); Check(window.Selected is { Own: true }, "A left click on a flag opens its window (_GuiInput -> Click)");
+            window._GuiInput(Mouse(100, 100, Godot.MouseButton.Left)); Check(window.Selected != null, "A click inside the open window keeps it");
+            window._GuiInput(Mouse(400, 400, Godot.MouseButton.Left)); Check(window.Selected == null, "A click outside the open window closes it");
+            window._GuiInput(Mouse(flags[0].X, flags[0].Y, Godot.MouseButton.Left)); window._GuiInput(Mouse(100, 100, Godot.MouseButton.Right)); Check(window.Selected == null, "A right click closes the open window even inside it");
+            window.Free();
             cs.Regions[2 * R + 1 + 0 * Rec + 0x17] = 0xcf; cs.Regions[2 * R + 1 + 0 * Rec + 0x18] = 0x07; cs.Regions[2 * R + 1 + 0 * Rec + 0x19] = 0; cs.Regions[2 * R + 1 + 0 * Rec + 0x1a] = 0;
             Check(!CampaignMapFlags.Build(cs.Regions, 2, CampaignState.Armies, 0).Any() && !CampaignMapFlags.Build(cs.Regions, 3, CampaignState.Armies, 0).Any(), "Without the army of the player above 7CFh (or in a missing region) nothing is drawn (1A41F)");
             Check(CampaignMapWindow.Place(100, 100, 250, 150) == new Godot.Rect2I(0, 25, 250, 150) && CampaignMapWindow.Place(600, 470, 250, 200) == new Godot.Rect2I(390, 280, 250, 200) && CampaignMapWindow.Place(300, 200, 250, 150) == new Godot.Rect2I(175, 125, 250, 150), "The window of a settlement is moved onto the screen (1B0D9)");
