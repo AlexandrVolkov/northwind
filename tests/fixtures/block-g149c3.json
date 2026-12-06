@@ -1,6 +1,7 @@
 {
  "format_version": 1,
- "seed": "walk",
+ "seed": "rec",
+ "stack": true,
  "inputs": 24,
  "addresses": [
   84419
@@ -12,11 +13,11 @@
   ]
  ],
  "valid": {
-  "149c3": 5592405
+  "149c3": 2129985
  },
  "per_function": {
-  "149c3": "c85729d144"
+  "149c3": "f638290ce7"
  },
  "outside": [],
- "sha256": "c85729d1449a5ce3dea4e6af5c9b723b0b8a76873d8d4a9efba35c36e62954be"
+ "sha256": "f638290ce712cf9ca337e3f759489a5ec862ee909704b1cfaa537cf01a21afeb"
 }

@@ -1,6 +1,7 @@
 {
  "format_version": 1,
  "seed": "walk",
+ "stack": true,
  "inputs": 24,
  "addresses": [
   79173,

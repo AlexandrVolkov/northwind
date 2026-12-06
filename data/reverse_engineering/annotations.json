@@ -15149,7 +15149,7 @@
         "scripts/OriginalBlockG149C3.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs with the seed `walk`; the arguments at [esp+4..] are zero in the oracle (the stack region is zero and not logged), so the clamp of the arguments is seen only through the zero case"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs with the seed `rec` (a record through ESI/EDI, the map 8 x 8, EAX/EBX = 13..37, the arguments above the return address are small numbers: `stack` in the fixture); a change of the clamp (a wrong operand) is caught, a change of a constant that only matters at the edge of a range is not"
     },
     {
       "id": "le1-block-g13545-13545",
@@ -15169,7 +15169,7 @@
         "scripts/OriginalBlockG13545.cs",
         "scripts/X86Runtime.cs"
       ],
-      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs with the seed `walk`; stack arguments are zero in the oracle"
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs with the seed `walk` (EAX = EBX = 0 on the even inputs) and small stack arguments; the coverage is weak: the loops of the procedure run away for other inputs, so a change of the offsets that are read is not always caught"
     }
   ]
 }
