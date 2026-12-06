@@ -340,6 +340,15 @@ def seeds_ovl(k):
     return out, {}
 
 
+def seeds_arm(k):
+    """The participant record at DS:[ED2D] with the offsets +9 (end) and +0Eh (start) of a list of 1..3 records (stride [+10h] = 20h, fields +4 and +8 vary) in the pool, and EDI = a record whose dword +40h takes the values 8, 9, 48h, 0Ah (LE:1 230ED..23201)."""
+    n = 1 + k % 3; part = 0x30020000; lst = 0x3000; pool = 0x30000000
+    out = seeds(k) + [(0xed2d, 4, part), (part + 0xe, 4, lst), (part + 9, 4, lst + 0x20 * n)]
+    for i in range(n): out += [(pool + lst + 0x20 * i + 4, 4, (0x1000 + (k * 97 + i * 31) % 0x400) * 4), (pool + lst + 0x20 * i + 8, 4, (0x800 + (k * 53 + i * 17) % 0x300) * 4), (pool + lst + 0x20 * i + 0x10, 4, 0x20)]
+    out += [(SEED_RECORD + 0x40, 4, (8, 9, 0x48, 0xa)[k % 4])]
+    return out, {6: SEED_RECORD}
+
+
 def seeds_walk(k, zero=True):
     """The walkers of the chain of a participant that take the record of an object through ESI/EDI (LE:1 208AA..2095D, 2182F..218A8): the chains of `seeds` and a record at SEED_RECORD whose byte +0 is the participant (0 or 1) and the
     bytes +20h/+21h are small cells. Returns the seeds and the overrides of the registers (ESI = EDI = the record; for the even inputs EAX = EBX = 0, so that the mask test of 208AA passes)."""
@@ -495,6 +504,9 @@ def main():
                 regs, fl = inputs(addr, k); sd = ()
                 if a.seed == 'chains': sd = seeds(k)
                 elif a.seed == 'vertices': sd, regs[5] = seeds_vertices(k)
+                elif a.seed == 'arm':
+                    sd, over = seeds_arm(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
                 elif a.seed == 'ovl':
                     sd, over = seeds_ovl(k)
                 elif a.seed == 'ddc':
