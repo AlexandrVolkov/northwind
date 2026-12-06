@@ -180,7 +180,4 @@ public sealed partial class Skirmish
         }
         return [];
     }
-
-    private static SkirmishActor NearestTarget(double x, double y, List<SkirmishActor> targets) =>
-        targets.OrderBy(t => new Vector2((float)x, (float)y).DistanceSquaredTo(t.Position)).First();
 }
