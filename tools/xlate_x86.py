@@ -458,7 +458,7 @@ class Oracle:
         uc.mem_write(STACK, bytes(0x10000)); esp = STACK + 0x8000; uc.mem_write(esp, struct.pack('<I', SENTINEL)); uc.reg_write(UC_X86_REG_ESP, esp)
         for i_, v_ in enumerate(stack): uc.mem_write(esp + 4 + 4 * i_, struct.pack('<I', v_))
         uc.reg_write(UC_X86_REG_EFLAGS, 2 | (flags & 1) | (((flags >> 1) & 1) << 6) | (((flags >> 2) & 1) << 7))
-        try: uc.emu_start(OFF + address, SENTINEL, count=3000)
+        try: uc.emu_start(OFF + address, SENTINEL, count=int(os.environ.get("XLATE_STEPS", "3000")))
         except UcError as e:
             if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('UCERROR', e, hex(uc.reg_read(UC_X86_REG_EIP) - OFF), flush=True)
             self.reset(); return None
