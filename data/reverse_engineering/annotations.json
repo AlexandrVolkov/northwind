@@ -15170,6 +15170,46 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs with the seed `walk` (EAX = EBX = 0 on the even inputs) and small stack arguments; the coverage is weak: the loops of the procedure run away for other inputs, so a change of the offsets that are read is not always caught"
+    },
+    {
+      "id": "le1-block-g3c39-3c39",
+      "module": "LE:1",
+      "start": 15417,
+      "end": 15457,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure at 3C39 (40 bytes)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g3c39.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG3C39.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g1569d-156c5",
+      "module": "LE:1",
+      "start": 87749,
+      "end": 87826,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 156C5 (a string walker: the codes FFh, 7Eh, the range B0h.. and the digits)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1569d.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1569D.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
     }
   ]
 }

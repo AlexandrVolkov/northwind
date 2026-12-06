@@ -1,0 +1,23 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "inputs": 24,
+ "addresses": [
+  87749
+ ],
+ "ranges": [
+  [
+   87749,
+   87826
+  ]
+ ],
+ "valid": {
+  "156c5": 7194757
+ },
+ "per_function": {
+  "156c5": "7afc806e51"
+ },
+ "outside": [],
+ "sha256": "7afc806e5181eb6ff2d0f18d9b12c1fe51c3263014c90cc032a3e4ce45f685e3"
+}

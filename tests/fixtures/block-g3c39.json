@@ -1,0 +1,23 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "inputs": 24,
+ "addresses": [
+  15417
+ ],
+ "ranges": [
+  [
+   15417,
+   15457
+  ]
+ ],
+ "valid": {
+  "3c39": 16777215
+ },
+ "per_function": {
+  "3c39": "a33eba2740"
+ },
+ "outside": [],
+ "sha256": "a33eba27400e128bceb3e205fc3f5d64a8ca26a4aa5f93ed2921dacf1cf4236c"
+}
