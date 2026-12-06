@@ -193,6 +193,9 @@ public partial class TestRunner
         var read = SkirmishSave.Read(path);
         Check(read.Journal.Count == journal.Count && read.Title == capture.Title && read.Switches.Count == capture.Switches.Count, $"The save file holds the journal ({read.Journal.Count} events, {new System.IO.FileInfo(path).Length} bytes)");
         using var loaded = SkirmishSave.Restore(read, GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"), GameData.Read<TemplatesData>("res://assets/imported/templates.json"));
+        var differing = SkirmishSave.VerifyState(path, loaded, (3, 2));
+        GD.Print($"State 0x11 check after the load: {(differing == null ? "no record" : string.Join(",", differing))}");
+        Check(differing != null && differing.Length == 0, "The state record 0x11 of the file agrees with the loaded world in every region (the replay gives back the saved world)");
         Check(WorldFingerprint(loaded) == played, "The world loaded from the save file is the world of the played game");
         if (System.Environment.GetEnvironmentVariable("KEEP_SAVE") != "1") System.IO.File.Delete(path);
     }

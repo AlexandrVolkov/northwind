@@ -175,6 +175,21 @@ public static class SkirmishSave
         dos.Close();
     }
 
+    private sealed class NoStateWorld : IStateWorld, IStateReadWorld { public void Snapshot(SlotRegs r) { } public void Message(SlotRegs r) { } public bool LoadMap(SlotRegs r) => false; }
+    /// <summary>F9: reads the state record 0x11 of the file with the ported reader (FC63) into the image of the loaded world and compares the regions: the names of the regions that differ (the replay must give back the saved world byte for byte),
+    /// null when the file has no record 0x11 (a save of an older version) or the sizes do not agree.</summary>
+    public static string[]? VerifyState(string path, Skirmish battle, (byte X, byte Y) place = default)
+    {
+        var expected = new OriginalSkirmishImage(battle, place.X, place.Y, 0); var saved = new OriginalSkirmishImage(battle, place.X, place.Y, 0);
+        foreach (var r in Regions(saved)) Array.Clear(saved.Ds, (int)r.At, r.Size);
+        var dos = new FileSaveDos(path); var reader = new OriginalStateReader(saved.Ds, dos, new NoStateWorld()); reader.Read(); dos.Close();
+        if (reader.Cf) return null;
+        return [.. Regions(expected).Where(r => !expected.Ds.AsSpan((int)r.At, r.Size).SequenceEqual(saved.Ds.AsSpan((int)r.At, r.Size))).Select(r => r.Name).Distinct()];
+    }
+    private static (string Name, uint At, int Size)[] Regions(OriginalSkirmishImage i) =>
+    new (string Name, uint At, int Size)[] {("fog", i.Fog, i.Width * i.Width), ("cells", i.Cells, 4 * i.Width * i.Width), ("planes", i.Planes, 12 * i.Width * i.Width), ("pool", i.Pool, OriginalSkirmishImage.Segments * 0x10000),
+     ("routes", i.Routes, OriginalSkirmishImage.Segments * 0x2000), ("ai", i.Parts, OriginalSkirmishImage.Participants * 0x1a35)}
+    .Concat(Enumerable.Range(0, 16).Select(n => (Name: "participants", At: (uint)(0x97a + 0xf5 * n + 9), Size: 0xec))).ToArray();   // FC63 restores 0ECh bytes of each 0F5h record (the first 9 bytes are not part of the record)
     private sealed class NoSnapshot : IStateWorld { public void Snapshot(SlotRegs r) { } }
     /// <summary>The state record 0x11 of the original (FAB4: the pool of the objects, the planes of occupancy, the fog and the header) after the records of the port; the reader of the port skips it (it finds the record 0x7001).
     /// The key is built from the place of the map in the campaign (DS:1CC7/1CC8; (0,0) for a plain skirmish); the zero regions of the image are listed in docs/continuation.md.</summary>

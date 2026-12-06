@@ -204,7 +204,9 @@ public partial class SkirmishMain : Node2D
         if (data.MapNumber != MapAssets.Current) { Battle.Log($"Сохранение с карты {data.MapNumber}, играется карта {MapAssets.Current}: смена карты пока не поддержана."); return; }
         var loaded = SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
+        var differ = SkirmishSave.VerifyState(SavePath, loaded, (Campaign.PlaceX, Campaign.PlaceY));
         Battle.Dispose(); Battle = loaded; BeginBattle(); Battle.Log("Игра загружена (F9).");
+        Battle.Log(differ == null ? "Запись состояния 0x11 в файле не найдена или не сошлись размеры." : differ.Length == 0 ? "Состояние 0x11 сошлось с сохранённым побайтно." : $"Состояние 0x11 расходится в областях: {string.Join(", ", differ)}.");
     }
     private void BeginBattle()
     {
