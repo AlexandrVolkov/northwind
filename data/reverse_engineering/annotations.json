@@ -15270,6 +15270,26 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); the calls 1405B and 1416B are recorded stubs that ignore their inputs and keep EAX/ECX/EDX (both restore them in their epilogue; their memory writes are not reproduced)"
+    },
+    {
+      "id": "le1-block-g230ed-230ed",
+      "module": "LE:1",
+      "start": 143597,
+      "end": 143873,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 230ED (the bounds of the records of a participant in the pool: the minima and maxima of two fields of the records whose flags equal 8, then ten bytes of the rectangle at DS:1F45)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g230ed.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG230ED.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); the calls 6885 and 219C3 are recorded stubs that ignore their inputs and keep EAX/ECX/EDX (assumption of the test, 6885 keeps registers and sets nothing the loop reads except EDI, which the seed fixes; the results of 219C3 are not reproduced)"
     }
   ]
 }

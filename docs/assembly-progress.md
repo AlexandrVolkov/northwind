@@ -4,7 +4,7 @@
 
 | Модуль | Байт | Не разобрано | Частично | Проверено | Перенесено | Неразрешённые косвенные переходы |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| LE:1 | 146882 | 16699 | 6265 | 97 | 123821 | 44 |
+| LE:1 | 146882 | 16423 | 6265 | 97 | 124097 | 44 |
 | LE:2 | 15872 | 15872 | 0 | 0 | 0 | 0 |
 | LE:3 | 61833 | 61086 | 0 | 0 | 747 | 0 |
 | ARMY__00.WRK | 5403 | 0 | 100 | 0 | 5303 | 0 |
@@ -946,6 +946,7 @@
 | LE:1 `0x22E85..0x22F76` | Producer of a template (WRK AH=6 tables) | ported | [ai.md](../docs/ai.md); [ai-orders.json](../tests/fixtures/ai-orders.json); [original_producers.json](../data/original_producers.json) |  |
 | LE:1 `0x22F76..0x22FE4` | Produce (60h) and build (58h) commands | ported | [ai.md](../docs/ai.md); [ai-orders.json](../tests/fixtures/ai-orders.json); [original_producers.json](../data/original_producers.json) |  |
 | LE:1 `0x22FE4..0x230ED` | Building site check around a cell | ported | [ai.md](../docs/ai.md); [ai-orders.json](../tests/fixtures/ai-orders.json); [original_producers.json](../data/original_producers.json) | AF07 permission is a hook |
+| LE:1 `0x230ED..0x23201` | Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 230ED (the bounds of the records of a participant in the pool: the minima and maxima of two fields of the records whose flags equal 8, then ten bytes of the rectangle at DS:1F45) | ported | [block-translation.md](../docs/block-translation.md); [block-g230ed.json](../tests/fixtures/block-g230ed.json); [xlate_chunks.py](../tools/xlate_chunks.py); [BlockPortChecks.cs](../tests/BlockPortChecks.cs) | Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); the calls 6885 and 219C3 are recorded stubs that ignore their inputs and keep EAX/ECX/EDX (assumption of the test, 6885 keeps registers and sets nothing the loop reads except EDI, which the seed fixes; the results of 219C3 are not reproduced) |
 | LE:1 `0x23201..0x2323A` | Object of a class in an area | ported | [ai.md](../docs/ai.md); [ai-orders.json](../tests/fixtures/ai-orders.json); [original_producers.json](../data/original_producers.json) |  |
 | LE:1 `0x2323A..0x23551` | AI turn: tribute, collapse, relation decisions | ported | [ai.md](../docs/ai.md); [ai-turn.json](../tests/fixtures/ai-turn.json) | plan bytes +5..+7 are register leftovers, written as zero |
 | LE:1 `0x23551..0x23667` | AI turn tail: castle rebuild and class C08h order | ported | [ai.md](../docs/ai.md); [ai-economy.json](../tests/fixtures/ai-economy.json) | 10AD2, 22FE4, A758 and 43E5 are hooks |
