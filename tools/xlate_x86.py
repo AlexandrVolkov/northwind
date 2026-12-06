@@ -312,6 +312,16 @@ def seeds(k):
 
 
 SEED_VERTICES = 0x30004000
+SEED_PLANES = 0x30010000
+
+
+def seeds_planes(k):
+    """The scan of the planes of occupancy (LE:1 21A7D..21CA0): the chains of `seeds`, the size of the map [18DE]/[18E2] = 6 x 6, the base of the planes [18CE] and three planes of 36 dwords with the references (offsets in the
+    pool, 40h apart) in every fourth cell. Returns the seeds and the overrides of the registers (EAX = the participant, ECX = the point, EDX = the size of the area)."""
+    out = seeds(k) + [(0x18de, 4, 6), (0x18e2, 4, 6), (0x18ce, 4, SEED_PLANES)]
+    n = 1 + k % 3
+    for i in range(108): out.append((SEED_PLANES + 4 * i, 4, 0x40 * (i % n) if i % 4 == k % 4 else 0))
+    return out, {0: k % 2, 1: (k % 3) | ((k % 2) << 8), 2: (1 + k % 3) | ((1 + k % 2) << 8)}
 
 
 def seeds_vertices(k):
@@ -447,6 +457,9 @@ def main():
                 regs, fl = inputs(addr, k); sd = ()
                 if a.seed == 'chains': sd = seeds(k)
                 elif a.seed == 'vertices': sd, regs[5] = seeds_vertices(k)
+                elif a.seed == 'planes':
+                    sd, over = seeds_planes(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
                 r = oracle.run(addr, regs, fl, sd)
                 if r is not None: ok.append(k); hs.update(r); res.append(r)
                 if os.environ.get('XLATE_DEBUG') == f'{addr:X}': print('RUN', k, None if r is None else r.hex(), flush=True)
