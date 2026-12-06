@@ -13,7 +13,7 @@ sys.path.insert(0, str(root / 'tools'))
 import xlate_x86 as x  # noqa: E402
 
 ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--name', required=True)
-ap.add_argument('--start', type=lambda v: int(v, 16), required=True); ap.add_argument('--end', type=lambda v: int(v, 16), required=True); ap.add_argument('--min', type=int, default=12)
+ap.add_argument('--start', type=lambda v: int(v, 16), required=True); ap.add_argument('--end', type=lambda v: int(v, 16), required=True); ap.add_argument('--min', type=int, default=12); ap.add_argument('--seed', default=None)
 a = ap.parse_args()
 _, code = x.analyze(a.game); code = bytes(code)
 _, cs = x.chunks(code, a.start, a.end)
@@ -21,11 +21,11 @@ bad = []
 for c in cs:
     s, e = c[0].address, c[-1].address + c[-1].size
     if e - s < a.min: bad.append(s); continue
-    r = subprocess.run([sys.executable, str(root / 'tools/xlate_x86.py'), '--game', str(a.game), '--name', 'C', '--start', f'{s:X}', '--end', f'{e:X}', '--out', '/tmp/C.cs', '--fixture', '/tmp/C.json'], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(root / 'tools/xlate_x86.py'), '--game', str(a.game), '--name', 'C', '--start', f'{s:X}', '--end', f'{e:X}', '--out', '/tmp/C.cs', '--fixture', '/tmp/C.json', *(['--seed', a.seed] if a.seed else [])], capture_output=True, text=True)
     last = (r.stdout.strip().splitlines() or ['?'])[-1]
     if not (r.returncode == 0 and last[:1].isdigit() and not last.startswith('0 ')): bad.append(s)
 out = root / f'scripts/OriginalBlock{a.name}.cs'; fx = root / f'tests/fixtures/block-{a.name.lower()}.json'
-r = subprocess.run([sys.executable, str(root / 'tools/xlate_x86.py'), '--game', str(a.game), '--name', a.name, '--start', f'{cs[0][0].address:X}', '--end', f'{a.end:X}', '--out', str(out), '--fixture', str(fx), '--exclude'] + [f'{v:X}' for v in bad], capture_output=True, text=True)
+r = subprocess.run([sys.executable, str(root / 'tools/xlate_x86.py'), '--game', str(a.game), '--name', a.name, '--start', f'{cs[0][0].address:X}', '--end', f'{a.end:X}', '--out', str(out), '--fixture', str(fx), '--exclude'] + [f'{v:X}' for v in bad] + (['--seed', a.seed] if a.seed else []), capture_output=True, text=True)
 print((r.stdout.strip().splitlines() or ['?'])[-1])
 if fx.exists():
     spans = sorted(tuple(v) for v in json.loads(fx.read_text())['ranges']); merged = []
