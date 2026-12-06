@@ -1,0 +1,22 @@
+{
+ "format_version": 1,
+ "seed": "walk",
+ "inputs": 24,
+ "addresses": [
+  84419
+ ],
+ "ranges": [
+  [
+   84419,
+   84647
+  ]
+ ],
+ "valid": {
+  "149c3": 5592405
+ },
+ "per_function": {
+  "149c3": "c85729d144"
+ },
+ "outside": [],
+ "sha256": "c85729d1449a5ce3dea4e6af5c9b723b0b8a76873d8d4a9efba35c36e62954be"
+}

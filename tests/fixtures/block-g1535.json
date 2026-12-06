@@ -1,0 +1,24 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "inputs": 24,
+ "addresses": [
+  5429
+ ],
+ "ranges": [
+  [
+   5429,
+   5447
+  ]
+ ],
+ "valid": {
+  "1535": 16777215
+ },
+ "per_function": {
+  "1535": "ff6c6a4df3"
+ },
+ "outside": [
+  1190
+ ],
+ "sha256": "ff6c6a4df31cfeb5942bb67f497bd822ac422781fe9a2eabffdd7b1d7f35cc20"
+}
