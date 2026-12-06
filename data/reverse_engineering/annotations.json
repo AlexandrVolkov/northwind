@@ -15290,6 +15290,26 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); the calls 6885 and 219C3 are recorded stubs that ignore their inputs and keep EAX/ECX/EDX (assumption of the test, 6885 keeps registers and sets nothing the loop reads except EDI, which the seed fixes; the results of 219C3 are not reproduced)"
+    },
+    {
+      "id": "le1-block-g2481-2481",
+      "module": "LE:1",
+      "start": 9345,
+      "end": 9798,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedures 2481 and 2646 (the clearing of the world memory before a map: the route pool, the object list [6B2], the blocks 33Ch/64Ch, the fog [18DA] and the planes of the occupancy map)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g2481.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG2481.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); the calls 6885 and 219C3 are recorded stubs that ignore their inputs and keep EAX/ECX/EDX (assumption of the test, 6885 keeps registers and sets nothing the loop reads except EDI, which the seed fixes; the results of 219C3 are not reproduced)"
     }
   ]
 }
