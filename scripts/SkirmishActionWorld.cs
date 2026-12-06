@@ -47,7 +47,7 @@ public sealed partial class Skirmish
     private const uint CarrierZero = 0xf0000986;
     /// <summary>The table of the carrier 8FE (after FS:E1): [986 own, E9 = 8273, F1 = 839F, empty, FS:FD = 8659 the approach to the receiver, empty].</summary>
     public static readonly uint[] CarrierHandlers = [CarrierZero, 0x8273, 0x839f, 0xffff0000, 0x8659, 0xffff0000, 0xffff0000, 0xffff0000];
-    /// <summary>The carriers of timber under the brain (on by default; CARRIER_BRAIN=0 returns TickDelivery, docs/continuation.md).</summary>
+    /// <summary>The carriers of timber under the brain (on by default; CARRIER_BRAIN=0 leaves a loaded carrier idle: the adapter delivery TickDelivery is deleted, docs/continuation.md).</summary>
     public bool CarrierBrain { get; set; } = System.Environment.GetEnvironmentVariable("CARRIER_BRAIN") != "0";
     /// <summary>The pseudo address of the state 4 of the workers (FS:11D = 86B6, the ore carrier controller of <see cref="OriginalOreRules.CarrierStep"/>).</summary>
     private const uint OreHandler = 0xf00086b6;
