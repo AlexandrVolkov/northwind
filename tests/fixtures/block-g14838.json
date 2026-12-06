@@ -1,0 +1,30 @@
+{
+ "format_version": 1,
+ "seed": "ovl",
+ "stack": false,
+ "keep": [
+  82011,
+  82283
+ ],
+ "inputs": 24,
+ "addresses": [
+  84024
+ ],
+ "ranges": [
+  [
+   84024,
+   84316
+  ]
+ ],
+ "valid": {
+  "14838": 16777215
+ },
+ "per_function": {
+  "14838": "da944610dc"
+ },
+ "outside": [
+  82011,
+  82283
+ ],
+ "sha256": "da944610dca59c7d8eefb53dcfaeb1e6e5f1bb7d746eb17eb909d4c1f496aed3"
+}

@@ -8,6 +8,7 @@ public partial class TestRunner
     /// <summary>The recorded stubs of the calls to the procedures that are not translated: EAX, ECX, EDX from a mix of the target and the number of the call (as tools/xlate_x86.py).</summary>
     private sealed class BlockWorld : IX86World
     {
+        public HashSet<uint> Keep = [];
         private int _n;
         public void Int(byte number, X86State s)
         {
@@ -31,7 +32,7 @@ public partial class TestRunner
         {
             uint x = unchecked(target * 0x9E3779B1u + (uint)_n * 0x85EBCA6Bu + 7u); if (x == 0) x = 1; _n++;
             var v = new uint[3]; for (int i = 0; i < 3; i++) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; v[i] = x; }
-            s.M.Log.Add((byte)'C'); s.M.Log.AddRange(BitConverter.GetBytes(target)); s.R[0] = v[0]; s.R[1] = v[1]; s.R[2] = v[2];
+            s.M.Log.Add((byte)'C'); s.M.Log.AddRange(BitConverter.GetBytes(target)); if (!Keep.Contains(target)) { s.R[0] = v[0]; s.R[1] = v[1]; s.R[2] = v[2]; }
         }
     }
 
@@ -68,6 +69,12 @@ public partial class TestRunner
     {
         SeedFor(s, k); s.M.Seed(0xddc6, 1, (uint)(k % 5)); s.M.Seed(0xddc7, 1, (uint)(k % 3)); s.M.Seed(0x30006000u + 0x24u, 4, (uint)(0x100 + k)); s.R[7] = 0x30006000u;
     }
+    private static void SeedOvl(X86State s, int k)
+    {
+        SeedFor(s, k); uint n = (uint)(1 + k % 3), b = 0x30009000u;
+        s.M.Seed(0x9091, 1, k % 5 == 0 ? 0u : 1u); s.M.Seed(0x9092, 1, k % 4 == 0 ? 0u : 1u); s.M.Seed(0x6c7, 1, (uint)(1 + k % 3)); s.M.Seed(0x6bf9, 4, 0x30008000u); s.M.Seed(0x18fe, 4, b); s.M.Seed(0x1902, 4, n);
+        for (uint i = 0; i < n; i++) { s.M.Seed(b + 8 * i, 1, (uint)((k + 3 * (int)i) & 0xff)); s.M.Seed(b + 8 * i + 1, 1, (uint)((k * 37 + (int)i * 11) & 0xff)); }
+    }
     private static void SeedList(X86State s, int k)
     {
         SeedFor(s, k); uint n = (uint)(k % 3);
@@ -80,7 +87,7 @@ public partial class TestRunner
     private void BlockPortCheck(string name, string fixture, Action<uint, X86State> run, uint[] addresses)
     {
         using var reference = GameData.Read<JsonDocument>(fixture);
-        var root = reference.RootElement; string seedKind = !root.TryGetProperty("seed", out var sd) ? "" : sd.ValueKind == JsonValueKind.String ? sd.GetString()! : sd.ValueKind == JsonValueKind.True ? "chains" : ""; bool stackArgs = root.TryGetProperty("stack", out var stk) && stk.ValueKind == JsonValueKind.True; int inputs = root.GetProperty("inputs").GetInt32(); int bad = 0, count = 0;
+        var root = reference.RootElement; string seedKind = !root.TryGetProperty("seed", out var sd) ? "" : sd.ValueKind == JsonValueKind.String ? sd.GetString()! : sd.ValueKind == JsonValueKind.True ? "chains" : ""; bool stackArgs = root.TryGetProperty("stack", out var stk) && stk.ValueKind == JsonValueKind.True; var keep = root.TryGetProperty("keep", out var kp) ? kp.EnumerateArray().Select(x => x.GetUInt32()).ToHashSet() : new HashSet<uint>(); int inputs = root.GetProperty("inputs").GetInt32(); int bad = 0, count = 0;
         var list = root.GetProperty("addresses").EnumerateArray().Select(a => a.GetUInt32()).ToArray(); var valid = root.GetProperty("valid"); var per = root.GetProperty("per_function");
         using var total = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         foreach (uint address in list)
@@ -93,9 +100,9 @@ public partial class TestRunner
                 var v = new uint[14]; for (int i = 0; i < 14; i++) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; v[i] = x; }
                 var regs = new uint[7];
                 for (int j = 0; j < 7; j++) { uint r = v[7 + j]; uint c = v[j] & 7; regs[j] = c switch { 0 => r & 0xf, 1 => r & 0xff, 2 => r & 0x7f, 3 => (r & 0x3ffff) | 0x1000, 4 => r & 0xfff, 5 => r & 0x3fffffff, 6 => r, _ => Extreme[r % 12] }; }
-                uint fl = v[13] & 7; var s = new X86State { W = new BlockWorld() }; s.R[4] = X86Memory.StackLow + 0x8000; s.M.Write32(s.R[4], 0x7ffffff0);
+                uint fl = v[13] & 7; var s = new X86State { W = new BlockWorld { Keep = keep } }; s.R[4] = X86Memory.StackLow + 0x8000; s.M.Write32(s.R[4], 0x7ffffff0);
                 s.R[0] = regs[0]; s.R[1] = regs[1]; s.R[2] = regs[2]; s.R[3] = regs[3]; s.R[5] = regs[4]; s.R[6] = regs[5]; s.R[7] = regs[6]; s.Cf = (fl & 1) != 0; s.Zf = ((fl >> 1) & 1) != 0; s.Sf = ((fl >> 2) & 1) != 0;
-                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "walk") SeedWalk(s, k); else if (seedKind == "list") SeedList(s, k); else if (seedKind == "ddc") SeedDdc(s, k); else if (seedKind == "rec") SeedWalk(s, k, false);
+                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "walk") SeedWalk(s, k); else if (seedKind == "list") SeedList(s, k); else if (seedKind == "ddc") SeedDdc(s, k); else if (seedKind == "ovl") SeedOvl(s, k); else if (seedKind == "rec") SeedWalk(s, k, false);
                 if (stackArgs) for (uint i = 0; i < 8; i++) s.M.Write32(s.R[4] + 4 + 4 * i, (address * 31 + (uint)k * 17 + i * 5) & 0x1f);   // the arguments above the return address (stack_args of tools/xlate_x86.py)
                 run(address, s);
                 var o = new List<byte>(); foreach (int r in new[] { 0, 1, 2, 3, 5, 6, 7 }) o.AddRange(BitConverter.GetBytes(s.R[r]));
@@ -134,6 +141,7 @@ public partial class TestRunner
         BlockPortCheck("G1569D", "res://tests/fixtures/block-g1569d.json", OriginalBlockG1569D.Run, OriginalBlockG1569D.Addresses);
         BlockPortCheck("G21BA4", "res://tests/fixtures/block-g21ba4.json", OriginalBlockG21BA4.Run, OriginalBlockG21BA4.Addresses);
         BlockPortCheck("G1C9ED", "res://tests/fixtures/block-g1c9ed.json", OriginalBlockG1C9ED.Run, OriginalBlockG1C9ED.Addresses);
+        BlockPortCheck("G14838", "res://tests/fixtures/block-g14838.json", OriginalBlockG14838.Run, OriginalBlockG14838.Addresses);
         BlockPortCheck("GB94", "res://tests/fixtures/block-gb94.json", OriginalBlockGB94.Run, OriginalBlockGB94.Addresses);
         BlockPortCheck("Rest", "res://tests/fixtures/block-rest.json", OriginalBlockRest.Run, OriginalBlockRest.Addresses);
         BlockPortCheck("Extra", "res://tests/fixtures/block-extra.json", OriginalBlockExtra.Run, OriginalBlockExtra.Addresses);
