@@ -68,5 +68,13 @@ public sealed class SkirmishObjectPool
     public ReadOnlySpan<byte> Bytes => _m.Pool.AsSpan(0, Owners * Span);
 
     /// <summary>The record bytes at the offset (for the checks).</summary>
+    /// <summary>The record of an object that is gone (the actor was removed, or the record of the scenario that the skirmish does not play) has no health: C439 skips it as the original skips a dead object (+19h = 0). Debt: the original frees the record (the death of the object, D1BA); the port keeps it in the chain.</summary>
+    public void Bury(int offset) => _m.Pool[offset + 0x19] = 0;
+    /// <summary>The offsets of the records in the chain of the owner, in the order of the chain (the step is +10h of the record).</summary>
+    public IEnumerable<int> Chain(int owner)
+    {
+        int at = owner * Span + 1, end = owner * Span + (int)Length(owner);
+        while (at < end) { yield return at; int step = (int)BitConverter.ToUInt32(_m.Pool, at + 0x10); if (step <= 0) yield break; at += step; }
+    }
     public ReadOnlySpan<byte> Record(int offset, int size) => _m.Pool.AsSpan(offset, size);
 }

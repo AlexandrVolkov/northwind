@@ -175,6 +175,8 @@ public sealed partial class Skirmish
                         if (o.PoolRecord < 0) o.PoolRecord = pool.OffsetOf(o.Source);
                         if (o.PoolRecord >= 0 && o.Record.Length >= 0x10) pool.Store(o.PoolRecord, o.Record, o.Record[0], o.Record[0xe]);
                     }
+                    var live = battle.Actors.Where(o => o.Record[3] == owner).Select(o => o.PoolRecord).ToHashSet();
+                    foreach (int at in pool.Chain(owner)) if (!live.Contains(at)) pool.Bury(at);   // a record without an actor is a dead object
                     _part = new byte[0x20]; BitConverter.GetBytes(ChainBase + (uint)owner * SkirmishObjectPool.Span + pool.Length(owner)).CopyTo(_part, 9); BitConverter.GetBytes(ChainBase + pool.Hint(owner)).CopyTo(_part, 0xe);
                     OriginalUnitActions.FC439(this, g, record);
                     int found = g.Edi >= ChainBase ? (int)(g.Edi - ChainBase) : -1;
