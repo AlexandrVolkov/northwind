@@ -313,6 +313,13 @@ def seeds(k):
 
 SEED_VERTICES = 0x30004000
 SEED_PLANES = 0x30010000
+SEED_RECORD = 0x30006000
+
+
+def seeds_walk(k):
+    """The walkers of the chain of a participant that take the record of an object through ESI/EDI (LE:1 208AA..2095D, 2182F..218A8): the chains of `seeds` and a record at SEED_RECORD whose byte +0 is the participant (0 or 1) and the
+    bytes +20h/+21h are small cells. Returns the seeds and the overrides of the registers (ESI = EDI = the record; for the even inputs EAX = EBX = 0, so that the mask test of 208AA passes)."""
+    return seeds(k) + [(SEED_RECORD, 1, k % 2), (SEED_RECORD + 0x20, 1, 1 + k % 3), (SEED_RECORD + 0x21, 1, 2 + k % 2)], {5: SEED_RECORD, 6: SEED_RECORD, **({0: 0, 3: 0} if k % 2 == 0 else {})}
 
 
 def seeds_planes(k):
@@ -457,6 +464,9 @@ def main():
                 regs, fl = inputs(addr, k); sd = ()
                 if a.seed == 'chains': sd = seeds(k)
                 elif a.seed == 'vertices': sd, regs[5] = seeds_vertices(k)
+                elif a.seed == 'walk':
+                    sd, over = seeds_walk(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
                 elif a.seed == 'planes':
                     sd, over = seeds_planes(k)
                     for j_, v_ in over.items(): regs[j_] = v_
