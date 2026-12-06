@@ -24,6 +24,8 @@ public sealed class SkirmishObjectPool
     public uint Length(int owner) => _m.End[owner] - (uint)owner * Span;
     /// <summary>The address of the record (an offset from the pool base) the skirmish gave to the actor.</summary>
     public uint Address(uint offset) => _m.PoolBase + offset;
+    /// <summary>The hint of the owner (the participant record +0Eh): the offset at which the last A758 put a record, from where C439 starts its walk.</summary>
+    public uint Hint(int owner) => _m.Hint[owner];
 
     /// <summary>A record of the scenario (the load of the original, 2EA0: the file is put one byte behind the start of the block of the owner, every record keeps the length that the file gives it, so the address is
     /// owner * 10000h + 1 + the offset in the file, the reference of the object). <paramref name="length"/> is the length of the record in the file (0 = the size of the template).</summary>
