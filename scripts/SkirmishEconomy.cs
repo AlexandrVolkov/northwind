@@ -276,7 +276,8 @@ public sealed partial class Skirmish
         if (Paused || Outcome != "" || Find(millId) is not { Team: 0 } mill || mill.Source.TemplateName != "Лесопилка") return false;
         bool accepted = false;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] == 3))
-        { ClearDelivery(worker); worker.MineJob = false; worker.PreferredMill = millId; worker.Route.Clear(); worker.Goal = null; worker.ReplanTimer = 0; accepted = true; }
+        { ClearDelivery(worker); worker.MineJob = false; worker.PreferredMill = millId; worker.Route.Clear(); worker.Goal = null; worker.ReplanTimer = 0; accepted = true;
+            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), millId); worker.Record[0x15] = 1; }   // the receiver chosen: what 8659 writes after C439 (+1C = it, +15 = 1)
         return accepted;
     }
     /// <summary>C8E0..CA48 for the buildings whose frames are in the atlas: the working animation, the stage frame that follows the condition
