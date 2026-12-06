@@ -58,6 +58,11 @@ public partial class TestRunner
         for (uint i = 0; i < 108; i++) s.M.Seed(planes + 4 * i, 4, i % 4 == (uint)(k % 4) ? 0x40 * (i % n) : 0);
         s.R[0] = (uint)(k % 2); s.R[1] = (uint)((k % 3) | ((k % 2) << 8)); s.R[2] = (uint)((1 + k % 3) | ((1 + k % 2) << 8));
     }
+    /// <summary>The walkers of the chain of a participant that take a record through ESI/EDI (seeds_walk of tools/xlate_x86.py).</summary>
+    private static void SeedWalk(X86State s, int k)
+    {
+        const uint record = 0x30006000; SeedFor(s, k); s.M.Seed(record, 1, (uint)(k % 2)); s.M.Seed(record + 0x20, 1, (uint)(1 + k % 3)); s.M.Seed(record + 0x21, 1, (uint)(2 + k % 2)); s.R[6] = record; s.R[7] = record; if (k % 2 == 0) { s.R[0] = 0; s.R[3] = 0; }
+    }
     private void BlockPortCheck(string name, string fixture, Action<uint, X86State> run, uint[] addresses)
     {
         using var reference = GameData.Read<JsonDocument>(fixture);
@@ -76,7 +81,7 @@ public partial class TestRunner
                 for (int j = 0; j < 7; j++) { uint r = v[7 + j]; uint c = v[j] & 7; regs[j] = c switch { 0 => r & 0xf, 1 => r & 0xff, 2 => r & 0x7f, 3 => (r & 0x3ffff) | 0x1000, 4 => r & 0xfff, 5 => r & 0x3fffffff, 6 => r, _ => Extreme[r % 12] }; }
                 uint fl = v[13] & 7; var s = new X86State { W = new BlockWorld() }; s.R[4] = X86Memory.StackLow + 0x8000; s.M.Write32(s.R[4], 0x7ffffff0);
                 s.R[0] = regs[0]; s.R[1] = regs[1]; s.R[2] = regs[2]; s.R[3] = regs[3]; s.R[5] = regs[4]; s.R[6] = regs[5]; s.R[7] = regs[6]; s.Cf = (fl & 1) != 0; s.Zf = ((fl >> 1) & 1) != 0; s.Sf = ((fl >> 2) & 1) != 0;
-                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k);
+                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "walk") SeedWalk(s, k);
                 run(address, s);
                 var o = new List<byte>(); foreach (int r in new[] { 0, 1, 2, 3, 5, 6, 7 }) o.AddRange(BitConverter.GetBytes(s.R[r]));
                 o.Add((byte)((s.Cf ? 1 : 0) | (s.Zf ? 2 : 0) | (s.Sf ? 4 : 0) | (s.Of ? 8 : 0))); o.AddRange(BitConverter.GetBytes((uint)s.M.Log.Count)); o.AddRange(s.M.Log);
@@ -102,6 +107,8 @@ public partial class TestRunner
         BlockPortCheck("G13C8", "res://tests/fixtures/block-g13c8.json", OriginalBlockG13C8.Run, OriginalBlockG13C8.Addresses);
         BlockPortCheck("G1852D", "res://tests/fixtures/block-g1852d.json", OriginalBlockG1852D.Run, OriginalBlockG1852D.Addresses);
         BlockPortCheck("G21A7D", "res://tests/fixtures/block-g21a7d.json", OriginalBlockG21A7D.Run, OriginalBlockG21A7D.Addresses);
+        BlockPortCheck("G208AA", "res://tests/fixtures/block-g208aa.json", OriginalBlockG208AA.Run, OriginalBlockG208AA.Addresses);
+        BlockPortCheck("G2182F", "res://tests/fixtures/block-g2182f.json", OriginalBlockG2182F.Run, OriginalBlockG2182F.Addresses);
         BlockPortCheck("GB94", "res://tests/fixtures/block-gb94.json", OriginalBlockGB94.Run, OriginalBlockGB94.Addresses);
         BlockPortCheck("Rest", "res://tests/fixtures/block-rest.json", OriginalBlockRest.Run, OriginalBlockRest.Addresses);
         BlockPortCheck("Extra", "res://tests/fixtures/block-extra.json", OriginalBlockExtra.Run, OriginalBlockExtra.Addresses);
