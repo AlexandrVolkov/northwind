@@ -291,8 +291,11 @@ public sealed partial class Skirmish
         }
         public void Sweep(byte participant)   // FS:16F = 11C73: the objects of the participant in the territory of the mage whose template has the bit 8 of +40 pass to the last participant (D1BA, AL = [6C6] - 1)
         {
-            // ADAPTER: the territory of the mage is the circle of 20 cells round him (see Territory); the objects are handed over by TakeOver
-            foreach (var a in battle.Actors.Where(a => a.Alive && a.Record[3] == participant && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 8) != 0 && a.Position.DistanceTo(_mage.Position) < 20 * 32).ToList())
+            // the area is the territory of the participant of the mage: the corners [+63..+66] of its block of the statistics (1EAD8); without them (no census yet) the circle of 20 cells round the mage (ADAPTER)
+            var ai = battle._aiBlocks[_mage.Record[3]]; byte left = ai[0x63], top = ai[0x64], right = ai[0x65], bottom = ai[0x66];
+            bool territory = right >= left && bottom >= top && (right != 0 || bottom != 0);
+            foreach (var a in battle.Actors.Where(a => a.Alive && a.Record[3] == participant && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 8) != 0
+                         && (territory ? a.Cell.X >= left && a.Cell.X <= right && a.Cell.Y >= top && a.Cell.Y <= bottom : a.Position.DistanceTo(_mage.Position) < 20 * 32)).ToList())
                 TakeOver(a.Record, 7);
         }
         public (bool Found, byte[]? Object) ScanAttacker(byte mode)
