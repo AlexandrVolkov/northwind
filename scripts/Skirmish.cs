@@ -174,12 +174,27 @@ public sealed partial class Skirmish : IDisposable
     private double ReplanDelay => 21 / Rules.TicksPerSecond;
     /// <summary>The shadow of the pool of the object records of the original (<see cref="SkirmishObjectPool"/>).</summary>
     public SkirmishObjectPool ObjectPool { get; private set; } = null!;
+    internal const int PoolDetached = -2;
+    /// <summary>98DB at the end of a death: the record leaves the chain of the owner and the owner's loss counters [19F5]/[19F9] of its AI block count the object (OriginalAiRules reads 19F9 when it sizes an attack).</summary>
+    internal void DetachFromPool(SkirmishActor actor)
+    {
+        int owner = actor.Record[3];
+        if (actor.PoolRecord < 0 || owner >= SkirmishObjectPool.Owners || actor.Parameters.Length < 0x44) return;
+        var block = _aiBlocks[owner]; var counters = block == null ? default : new OriginalRemovalCounters(BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19f5)), BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19f9)));
+        _detachGrid ??= new OriginalOccupancyMap((byte)Map.Width, (byte)Map.Height);
+        if (!ObjectPool.Detach(owner, actor.PoolRecord, actor.Parameters[3], actor.Parameters[4], BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)), ref counters, _detachGrid)) return;
+        actor.PoolRecord = PoolDetached;
+        if (block == null) return;
+        BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(0x19f5), counters.Counter19F5); BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(0x19f9), counters.Counter19F9);
+    }
+    private OriginalOccupancyMap? _detachGrid;
     /// <summary>The records of the actors are put into their places of the shadow pool (the actors of the scenario are found by their object, the objects of the skirmish have their address from the creation).</summary>
     public void SyncObjectPool()
     {
         foreach (var actor in Actors)
         {
-            if (actor.PoolRecord < 0) actor.PoolRecord = ObjectPool.OffsetOf(actor.Source);
+            if (actor.PoolRecord == PoolDetached) continue;
+            if (actor.PoolRecord == -1) actor.PoolRecord = ObjectPool.OffsetOf(actor.Source);
             if (actor.PoolRecord < 0 || actor.Record.Length < 0x10) continue;
             ObjectPool.Store(actor.PoolRecord, actor.Record, actor.Record[0], actor.Record[0xe]);
         }
@@ -1197,7 +1212,7 @@ public sealed partial class Skirmish : IDisposable
             }
             if (corpse[0] != 0xff) battle.Corpses.Add(corpse);
         }
-        public void Remove() => actor.Dying = false;
+        public void Remove() { actor.Dying = false; battle.DetachFromPool(actor); }
         public byte TerrainClass() => (byte)(battle._properties[(int)(battle.Map.Cells[actor.Cell.Y * battle.Map.Width + actor.Cell.X] & 0xffff) * 8] & 7);
     }
     /// <summary>90E9 unit prefix; returns true when the unit died this update.</summary>

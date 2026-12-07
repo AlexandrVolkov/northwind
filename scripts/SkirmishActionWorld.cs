@@ -172,7 +172,7 @@ public sealed partial class Skirmish
                     int owner = record[3]; var pool = battle.ObjectPool;
                     foreach (var o in battle.Actors) if (o.Record[3] == owner)
                     {
-                        if (o.PoolRecord < 0) o.PoolRecord = pool.OffsetOf(o.Source);
+                        if (o.PoolRecord == -1) o.PoolRecord = pool.OffsetOf(o.Source);
                         if (o.PoolRecord >= 0 && o.Record.Length >= 0x10) pool.Store(o.PoolRecord, o.Record, o.Record[0], o.Record[0xe]);
                     }
                     var live = battle.Actors.Where(o => o.Record[3] == owner).Select(o => o.PoolRecord).ToHashSet();

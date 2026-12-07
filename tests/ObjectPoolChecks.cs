@@ -31,6 +31,19 @@ public partial class TestRunner
         for (int i = 0; i < hero.Record.Length; i++) if (i is < 0x10 or > 0x13 && stored[i] != hero.Record[i]) same = false;
         Check(same, "The record of the hero is in the pool byte for byte (the length of the block +10h aside)");
         Check(battle.Actors.Count(a => a.PoolRecord >= 0) > battle.Actors.Count / 2, $"Most actors are in the pool ({battle.Actors.Count(a => a.PoolRecord >= 0)} of {battle.Actors.Count})");
+        var victim = battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.Record.Length > 0x10 && a.Parameters.Length >= 0x44 && a.Record[3] < SkirmishObjectPool.Owners);
+        if (victim != null)
+        {
+            int vOwner = victim.Record[3], vAt = victim.PoolRecord;
+            // the active chain of the original starts at the hint [+0E]; 98DB unlinks the record from it
+            List<int> Active() { var l = new List<int>(); int cur = (int)pool.Hint(vOwner), end = (int)pool.Length(vOwner); cur += vOwner * SkirmishObjectPool.Span; end += vOwner * SkirmishObjectPool.Span; while (cur < end) { l.Add(cur); int st = (int)(int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(pool.Record(cur, 0x14).Slice(0x10)); if (st < 34) break; cur += st; } return l; }
+            var actBefore = Active(); bool wasActive = actBefore.Contains(vAt);
+            battle.DetachFromPool(victim);
+            var actAfter = Active();
+            Check(victim.PoolRecord == Skirmish.PoolDetached && !actAfter.Contains(vAt) && (!wasActive || actAfter.Count == actBefore.Count - 1), "A dead object leaves the active chain of its owner (98DB), its actor is marked detached");
+            battle.DetachFromPool(victim);
+            Check(Active().Count == actAfter.Count, "A detached actor is not detached twice");
+        }
     }
 }
 
