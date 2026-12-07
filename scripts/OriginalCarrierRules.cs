@@ -12,4 +12,15 @@ public static class OriginalCarrierRules
         zf = bl == 0x40;
         return false;
     }
+
+    /// <summary>ARMY__02.WRK 9B2..9EC, the return of the timber carrier to the worker: +0E = 0Ah; the worker init 7F5 (AH = 0, BL = +25, EDI = the record) through <paramref name="init"/>; +14 = 58h, +15 = 0; a cargo still carried (+31) is dropped with the effect FS:19 (AL = +0, BL = 1Ah, BH = 1, the point +4/+8). The result is AL = 0, ZF = 1.</summary>
+    public static void Return(byte[] record, Action<byte> init, Action<byte, uint, uint>? effect)
+    {
+        record[0x0e] = 0x0a;
+        init(record[0x25]);
+        record[0x14] = 0x58; record[0x15] = 0;
+        if (record[0x31] == 0) return;
+        record[0x31] = 0;
+        effect?.Invoke(record[0], BitConverter.ToUInt32(record, 4), BitConverter.ToUInt32(record, 8));
+    }
 }

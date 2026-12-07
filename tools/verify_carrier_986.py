@@ -27,6 +27,12 @@ def cases():
     return out
 
 
+def return_cases():
+    rng = random.Random(0x9b2)
+    return [{'f0': rng.randrange(256), 'f0e': rng.randrange(256), 'f14': rng.randrange(256), 'f15': rng.randrange(256), 'f25': rng.randrange(256), 'f31': rng.choice([0, 0, 1, 3, rng.randrange(256)]),
+             'x': rng.randrange(1 << 32), 'y': rng.randrange(1 << 32)} for _ in range(300)]
+
+
 def generate(game):
     constants = source_constants(game); report, code = analyze(game)
     o = CarrierOracle(code, report['fs_assignments'], constants)
@@ -45,8 +51,30 @@ def generate(game):
         o.cpu.hook_del(h); hit = bool(reached)
         out = struct.pack('<BBB', 1 if hit else 0, bytes(o.cpu.mem_read(o.POOL + 0x814, 1))[0], 0 if hit else o.zf())
         digest.update(out); c['sha256_prefix'] = hashlib.sha256(out).hexdigest()[:10]
+    # the return to the worker 9B2: 7F5 (the worker init) and FS:19 (the effect) are recorded stubs
+    slots = {x['fs_slot']: x['target_offset'] for x in report['fs_assignments']}
+    log = []; rdigest = hashlib.sha256(); rcases = return_cases()
+    def reg(r): return o.cpu.reg_read(r)
+    def effect():
+        log.append(b'E' + struct.pack('<BBBII', reg(UC_X86_REG_EAX) & 255, reg(UC_X86_REG_EBX) & 255, (reg(UC_X86_REG_EBX) >> 8) & 255, reg(UC_X86_REG_ECX), reg(UC_X86_REG_EDX))); o.ret()
+    o.stubs = {slots[0x19]: effect}
+    for c in rcases:
+        log.clear(); o.prepare(32, 32); o.mode = 'unit'
+        o.cpu.mem_write(o.WRK, wrk); o.cpu.ctl_flush_tb()
+        r = bytearray(0x50); r[0] = c['f0']; r[0x0e] = c['f0e']; r[0x14] = c['f14']; r[0x15] = c['f15']; r[0x25] = c['f25']; r[0x31] = c['f31']; struct.pack_into('<II', r, 4, c['x'], c['y'])
+        o.cpu.mem_write(o.POOL + 0x800, bytes(r))
+        def init(uc, address, size, user):
+            if address == o.WRK + 0x7f5:
+                log.append(b'I' + struct.pack('<BBBB', reg(UC_X86_REG_EBX) & 255, (reg(UC_X86_REG_EAX) >> 8) & 255, bytes(uc.mem_read(o.POOL + 0x80e, 1))[0], reg(UC_X86_REG_EDI) == o.POOL + 0x800)); o.ret()
+        h = o.cpu.hook_add(UC_HOOK_CODE, init)
+        o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + 0x800); o.cpu.reg_write(UC_X86_REG_EAX, 0x1234); o.cpu.reg_write(UC_X86_REG_EBX, 0x40); o.cpu.reg_write(UC_X86_REG_EFLAGS, 2)
+        o.cpu.mem_write(o.STACK + 0xf00, struct.pack('<I', o.STOP)); o.cpu.reg_write(UC_X86_REG_ESP, o.STACK + 0xf00)
+        o.cpu.emu_start(o.WRK + 0x9b2, o.STOP, count=200); o.cpu.hook_del(h)
+        out = b''.join(log) + bytes(o.cpu.mem_read(o.POOL + 0x800, 0x50)) + struct.pack('<BB', reg(UC_X86_REG_EAX) & 255, o.zf())
+        rdigest.update(out); c['sha256_prefix'] = hashlib.sha256(out).hexdigest()[:10]
+    o.stubs = {}
     return {'format_version': 1, 'source_sha256': {'NORWIND.EXE': report['source_sha256']['NORWIND.EXE'], 'ARMY__02.WRK': hashlib.sha256(wrk).hexdigest()}, 'cases': all_cases,
-            'results': {'unit': {'case_count': len(all_cases), 'sha256': digest.hexdigest()}}}
+            'return_cases': rcases, 'results': {'unit': {'case_count': len(all_cases), 'sha256': digest.hexdigest()}, 'return': {'case_count': len(rcases), 'sha256': rdigest.hexdigest()}}}
 
 
 if __name__ == '__main__':
