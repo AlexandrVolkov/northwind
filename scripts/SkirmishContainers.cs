@@ -93,11 +93,11 @@ public sealed partial class Skirmish
         private bool Other(int owner) => owner != battle.Rules.PlayerSlot && owner >= 0 && owner < 8 && battle._participants[owner] is { Length: > 0x24 };
         public uint Gold(int owner) => owner == battle.Rules.PlayerSlot ? battle.Gold : Other(owner) ? battle.AiResources(owner).Third : 0;
         public void SetGold(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Gold = value; else if (Other(owner)) battle.SetAiResources(owner, battle.AiResources(owner) with { Third = value }); }
-        // The item handler 11ECB credits participant +18 and the statistics +1A0C: the metal of the port (Wallet.First), not its wood (+1C); the interface keeps the old name.
-        public uint Wood(int owner) => owner == battle.Rules.PlayerSlot ? battle.Metal : Other(owner) ? battle.AiResources(owner).First : 0;
-        public void SetWood(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Metal = value; else if (Other(owner)) battle.SetAiResources(owner, battle.AiResources(owner) with { First = value }); }
+        // The item handler 11ECB credits participant +18 and the statistics +1A0C: the metal of the port (Wallet.First), not its wood (+1C).
+        public uint Metal(int owner) => owner == battle.Rules.PlayerSlot ? battle.Metal : Other(owner) ? battle.AiResources(owner).First : 0;
+        public void SetMetal(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Metal = value; else if (Other(owner)) battle.SetAiResources(owner, battle.AiResources(owner) with { First = value }); }
         public void AddGoldStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a08, value);   // 11EB0: [edx+1A08]
-        public void AddWoodStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a0c, value);   // 11ECB: [edx+1A0C] (the metal)
+        public void AddMetalStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a0c, value);   // 11ECB: [edx+1A0C] (the metal)
         public byte Random1() => battle._terrainCatalog.NextRandomByte(); public byte Random2() => battle._terrainCatalog.NextSecondaryByte(); public byte Random3() => battle.SoundRandom();
         public byte Tick19E9 => (byte)battle._globalTick; public byte Tick19EA => (byte)battle._globalTick; public byte Global1EC5 => 0;   // ADAPTER: both counters are the update count, [1EC5] is unknown
         public int PlayerOwner => battle.Rules.PlayerSlot; public int ParticipantCount => 8; public bool ItemsActive => true;

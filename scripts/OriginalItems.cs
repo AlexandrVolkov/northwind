@@ -7,8 +7,8 @@ public interface IItemWorld
 {
     byte[] Inventory(int owner);                 // participant +CD, 20 slots
     uint Gold(int owner); void SetGold(int owner, uint value);   // participant +20
-    uint Wood(int owner); void SetWood(int owner, uint value);   // participant +18
-    void AddGoldStatistics(int owner, uint value); void AddWoodStatistics(int owner, uint value);   // 1EAD8 + 1A08 / 1A0C
+    uint Metal(int owner); void SetMetal(int owner, uint value);   // participant +18
+    void AddGoldStatistics(int owner, uint value); void AddMetalStatistics(int owner, uint value);   // 1EAD8 + 1A08 / 1A0C
     byte Random1(); byte Random2(); byte Random3();              // 9E41, 9E55, 9E69
     byte Tick19E9 { get; } byte Tick19EA { get; } byte Global1EC5 { get; }
     int PlayerOwner { get; } int ParticipantCount { get; } bool ItemsActive { get; }   // [1972], [6C6], [1C4E]
@@ -103,7 +103,7 @@ public sealed class OriginalItemRules
         switch (_handler(item))
         {
             case "11EB0" when ah == 2: world.SetGold(owner, world.Gold(owner) + 100); world.AddGoldStatistics(owner, 100); return (0, true);
-            case "11ECB" when ah == 2: world.SetWood(owner, world.Wood(owner) + 100); world.AddWoodStatistics(owner, 100); return (0, true);
+            case "11ECB" when ah == 2: world.SetMetal(owner, world.Metal(owner) + 100); world.AddMetalStatistics(owner, 100); return (0, true);
             case "11EE6" when ah == 2: world.SetGold(owner, world.Gold(owner) + ((uint)world.Random1() << 5) + 0x1388); return (0, true);
             case "11EFF" when ah == 2:   // manuscripts: the numbers of the pages (code − 17h) are merged into one slot
             {
