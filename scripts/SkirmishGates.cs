@@ -11,7 +11,6 @@ namespace Northwind;
 /// The motion and the automaton are the ported OriginalGateMotion (D5B1, D61D, D689; the scan is D895: an enemy near closes the gate); ADAPTER: the dust effects at completion are not drawn.</summary>
 public sealed partial class Skirmish
 {
-    public const int GateRaiseSteps = 0x20, GateStepUpdates = 3, GateBlockedWait = 0x1e;
 
     /// <summary>The sprite's lift in pixels (+22: 0 closed … 32 open).</summary>
     public float GateLift(SkirmishActor actor) => actor.Index02 == 14 && actor.Record.Length > 0x23 ? actor.Record[0x22] : 0;

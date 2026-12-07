@@ -3952,10 +3952,10 @@
       "end": 55014,
       "name": "Gate services: open (FS:91), close (FS:95), automatic (FS:C1)",
       "classification": "code",
-      "status": "partial",
-      "evidence": ["docs/gates.md", "tests/GateChecks.cs"],
-      "implementation": ["scripts/SkirmishGates.cs"],
-      "limitations": "AC63 (plane check) is replaced by an occupancy test, D895 (scan) by 'a unit near'; the damage of a blocked gate (D5DF) is not applied; no Unicorn fixture"
+      "status": "ported",
+      "evidence": ["docs/gates.md", "tests/GateChecks.cs", "tests/fixtures/gate-motion.json"],
+      "implementation": ["scripts/SkirmishGates.cs", "scripts/OriginalGateMotion.cs"],
+      "limitations": "The skirmish runs OriginalGateMotion (AC63 = OriginalCreationPlacement.Probe, 43B0 = the occupancy, D895 = OriginalTargetRules.FindEnemy); the dust effects at completion are not drawn"
     },
     {
       "id": "visit-902f",
@@ -4555,7 +4555,7 @@
       "status": "ported",
       "evidence": ["docs/bridges.md", "tests/fixtures/gate-motion.json", "tools/verify_gate_motion.py", "tests/OriginalGateMotionChecks.cs"],
       "implementation": ["scripts/OriginalGateMotion.cs"],
-      "limitations": "AC63, 43B0 and D895 are recorded stubs in the check; the skirmish keeps its own bridge animation (adapter) until this is wired"
+      "limitations": "AC63, 43B0 and D895 are recorded stubs in the check; the skirmish wires them to the ported AC63, the occupancy and D895 (SkirmishGates)"
     },
     {
       "id": "le1-unit-orders-8ca1",
