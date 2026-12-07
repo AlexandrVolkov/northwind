@@ -21,6 +21,19 @@ public static class OriginalMovementAdmission
         byte top = unchecked((byte)((BinaryPrimitives.ReadUInt32LittleEndian(mover[8..]) >> 5) - (uint)(template[4] >> 1) + delta.Y));
         return ProbeArea(width, height, cells, properties, occupancy, template, mover[0x0d], left, top, direction, ownerMask, resolve, ignoreReference);
     }
+    /// <summary>7A36 (through 7B79 and 7C63): is the cell next to the unit in <paramref name="direction"/> free for it. When it is not, the pointer is the byte offset of the plane cell from the start of the plane table
+    /// (ECX of the original: the first (top left) cell of the footprint of the neighbour in the plane of the layer, whichever cell blocks it; 0 when the neighbour lies outside the map: 7B19 clears ECX). Verified against the x86 (tools/verify_probe.py, tests/fixtures/probe.json).</summary>
+    public static (bool Free, uint Pointer) ProbeNeighbour(byte width, byte height, ReadOnlySpan<uint> cells, ReadOnlySpan<byte> properties,
+        ReadOnlySpan<uint> occupancy, ReadOnlySpan<byte> mover, ReadOnlySpan<byte> template, byte direction,
+        uint ownerMask, Func<uint, MovementObject> resolve, uint ignoreReference = 0)
+    {
+        var delta = Directions[direction];
+        int cx = (int)(BinaryPrimitives.ReadUInt32LittleEndian(mover[4..]) >> 5) + delta.X, cy = (int)(BinaryPrimitives.ReadUInt32LittleEndian(mover[8..]) >> 5) + delta.Y;
+        byte fwb = template[3], fhb = template[4], leftByte = unchecked((byte)(cx - (fwb >> 1))), topByte = unchecked((byte)(cy - (fhb >> 1)));
+        if (leftByte > width - fwb || topByte > height - fhb) return (false, 0);   // 7A36 compares the corner of the footprint (bytes) with the map minus the footprint: outside the map, 7B19 clears ECX
+        if (ProbeStep(width, height, cells, properties, occupancy, mover, template, direction, ownerMask, resolve, ignoreReference).Clear) return (true, 0);
+        return (false, (uint)(((mover[0x0d] & 3) * width * height + topByte * width + leftByte) * 4));   // ECX stays at the first cell of the footprint of the neighbour in the plane of the layer, whichever cell blocks it
+    }
     public static MovementAdmission ProbeArea(byte width, byte height, ReadOnlySpan<uint> cells, ReadOnlySpan<byte> properties,
         ReadOnlySpan<uint> occupancy, ReadOnlySpan<byte> template, byte rawLayer, byte left, byte top, byte direction,
         uint ownerMask, Func<uint, MovementObject> resolve, uint ignoreReference = 0)

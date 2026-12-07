@@ -28,6 +28,36 @@ public partial class TestRunner
         for (int yy = y - fh / 2; yy < y - fh / 2 + fh; yy++) for (int xx = x - fw / 2; xx < x - fw / 2 + fw; xx++) grid[(layer & 3) * 64 + yy * 8 + xx] = 1;
         return OriginalMovementAdmission.ProbeStep(8, 8, cells, properties, grid, raw, own, direction, mask, reference => objects[reference], 1);
     }
+    /// <summary>7A36 (the probe of the neighbour cell through 7B79 and 7C63) against the original x86 in Unicorn (tools/verify_probe.py): the free flag, the pointer of the first blocker and AL on every case.</summary>
+    private void OriginalProbeChecks()
+    {
+        using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/probe.json"); int count = 0, bad = 0;
+        foreach (var c in doc.RootElement.GetProperty("cases").EnumerateArray())
+        {
+            int fw = c[0].GetInt32(), fh = c[1].GetInt32(), x = c[2].GetInt32(), y = c[3].GetInt32(), layer = c[4].GetInt32(), direction = c[5].GetInt32();
+            int[] terrain = c[6].EnumerateArray().Select(v => v.GetInt32()).ToArray(), pattern = c[7].EnumerateArray().Select(v => v.GetInt32()).ToArray(), obstacle = c[9].EnumerateArray().Select(v => v.GetInt32()).ToArray();
+            uint mask = c[8].GetUInt32(); byte field = (byte)c[10].GetInt32(); bool free = c[11].GetInt32() == 1; uint pointer = c[12].GetUInt32();
+            var raw = new byte[54]; raw[0] = 2; raw[3] = 2; raw[0x0d] = (byte)layer; raw[0x19] = 5;
+            BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(4), (uint)(x * 32 + 16)); BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(8), (uint)(y * 32 + 16));
+            var own = new byte[171]; own[3] = (byte)fw; own[4] = (byte)fh; own[0x3f] = field; for (int i = 0; i < 16; i++) own[0x58 + i] = 8;
+            var objects = new Dictionary<uint, MovementObject>();
+            void Other(uint reference, int index, int[] p)
+            {
+                var r = new byte[54]; r[0] = 2; r[3] = (byte)p[0]; r[0x0e] = (byte)index; r[0x19] = (byte)p[3]; r[0x2d] = (byte)p[5]; r[0x24] = (byte)p[6]; r[0x25] = (byte)p[7]; r[0x14] = (byte)p[8];
+                var t = new byte[171]; t[0x3f] = (byte)p[2]; t[0x46] = (byte)p[4]; BinaryPrimitives.WriteUInt32LittleEndian(t.AsSpan(0x40), (uint)p[1]);
+                objects[reference] = new(r, t);
+            }
+            Other(100, 1, obstacle); Other(200, 2, [1, 0, 9, 70, 10, 0x22, 4, 4, 0]); Other(300, 3, [0, 10, 60, 20, 15, 0, 0, 0, 0]);
+            var cells = Enumerable.Range(0, 64).Select(i => (uint)(i % terrain.Length)).ToArray(); var properties = new byte[terrain.Length * 8];
+            for (int i = 0; i < terrain.Length; i++) properties[i * 8] = (byte)terrain[i];
+            var grid = new uint[192];
+            for (int i = 0; i < 64; i++) grid[layer * 64 + i] = (uint)pattern[i % pattern.Length];
+            for (int yy = y - fh / 2; yy < y - fh / 2 + fh; yy++) for (int xx = x - fw / 2; xx < x - fw / 2 + fw; xx++) grid[layer * 64 + yy * 8 + xx] = 0;   // 43B0 (AL = 0) clears the own footprint before the probe
+            var result = OriginalMovementAdmission.ProbeNeighbour(8, 8, cells, properties, grid, raw, own, (byte)direction, mask, reference => objects[reference], 1);
+            count++; if (result.Free != free || (!free && result.Pointer != pointer)) { if (bad++ < 3) GD.Print($"Probe case {count - 1}: {string.Join(",", c.EnumerateArray().Select(v => v.ToString()))} -> free {result.Free} pointer {result.Pointer}"); }
+        }
+        Check(count == doc.RootElement.GetProperty("cases").GetArrayLength() && count > 7000 && bad == 0, $"The probe of the neighbour cell 7A36 matches the original x86 on {count} cases ({bad} differ)");
+    }
     private void OriginalMovementAdmissionChecks()
     {
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/movement-admission.json"); var fixture = doc.RootElement;
