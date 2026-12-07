@@ -91,10 +91,11 @@ public sealed partial class Skirmish
         public byte[] Inventory(int owner) => owner == battle.Rules.PlayerSlot ? battle.Inventory : _inventories[owner & 7];
         public uint Gold(int owner) => owner == battle.Rules.PlayerSlot ? battle.Gold : 0;
         public void SetGold(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Gold = value; }
-        public uint Wood(int owner) => owner == battle.Rules.PlayerSlot ? battle.Wood : 0;
-        public void SetWood(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Wood = value; }
-        public void AddGoldStatistics(int owner, uint value) { }   // the statistics screen is not ported
-        public void AddWoodStatistics(int owner, uint value) { }
+        // The item handler 11ECB credits participant +18 and the statistics +1A0C: the metal of the port (Wallet.First), not its wood (+1C); the interface keeps the old name.
+        public uint Wood(int owner) => owner == battle.Rules.PlayerSlot ? battle.Metal : 0;
+        public void SetWood(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Metal = value; }
+        public void AddGoldStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a08, value);   // 11EB0: [edx+1A08]
+        public void AddWoodStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a0c, value);   // 11ECB: [edx+1A0C] (the metal)
         public byte Random1() => battle._terrainCatalog.NextRandomByte(); public byte Random2() => battle._terrainCatalog.NextSecondaryByte(); public byte Random3() => battle.SoundRandom();
         public byte Tick19E9 => (byte)battle._globalTick; public byte Tick19EA => (byte)battle._globalTick; public byte Global1EC5 => 0;   // ADAPTER: both counters are the update count, [1EC5] is unknown
         public int PlayerOwner => battle.Rules.PlayerSlot; public int ParticipantCount => 8; public bool ItemsActive => true;
