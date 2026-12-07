@@ -273,9 +273,8 @@ public sealed partial class Skirmish
         /// <summary>ARMY__02.WRK 986, the state 0 of the carrier: a hit (+17 bit 0) sends it back to the worker (9B2); with the cargo and +2E = 0 it requests the state 4; ZF = (BL = 40h).</summary>
         private void Carrier(ActionRegs g)
         {
-            if ((BitConverter.ToUInt16(record, 0x17) & 1) != 0) { ReturnToWorker(); g.Al = 0; g.Zf = true; return; }
-            if (record[0x31] != 0 && record[0x2e] == 0) record[0x14] = (byte)((record[0x14] & 7) | 0x60);
-            g.Zf = g.Bl == 0x40;
+            if (OriginalCarrierRules.Step(record, (byte)g.Bl, out bool zf)) { ReturnToWorker(); g.Al = 0; g.Zf = true; return; }
+            g.Zf = zf;
         }
         /// <summary>9B2: +0E = 0Ah (the worker 7F5), its init (+20 = FFh, +0F = 3Fh, +2E random), +14 = 58h, +15 = 0; a cargo still carried is dropped.</summary>
         private void ReturnToWorker()
