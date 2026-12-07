@@ -14,8 +14,8 @@ public partial class TestRunner
         public int PlayerOwner { get; set; } public int ParticipantCount { get; set; } public bool ItemsActive { get; set; }
         public byte[] Inventory(int owner) => Inventories[owner];
         public uint Gold(int owner) => BitConverter.ToUInt32(Participants[owner], 0x20); public void SetGold(int owner, uint v) => BitConverter.GetBytes(v).CopyTo(Participants[owner], 0x20);
-        public uint Wood(int owner) => BitConverter.ToUInt32(Participants[owner], 0x18); public void SetWood(int owner, uint v) => BitConverter.GetBytes(v).CopyTo(Participants[owner], 0x18);
-        public void AddGoldStatistics(int owner, uint v) => Stats[owner * 2] += v; public void AddWoodStatistics(int owner, uint v) => Stats[owner * 2 + 1] += v;
+        public uint Metal(int owner) => BitConverter.ToUInt32(Participants[owner], 0x18); public void SetMetal(int owner, uint v) => BitConverter.GetBytes(v).CopyTo(Participants[owner], 0x18);
+        public void AddGoldStatistics(int owner, uint v) => Stats[owner * 2] += v; public void AddMetalStatistics(int owner, uint v) => Stats[owner * 2 + 1] += v;
         public byte Random1() => Random[Index[0]++]; public byte Random2() => Random[Index[1]++]; public byte Random3() => Random[Index[2]++];
         public IReadOnlyList<ItemObject> Objects(int owner) { foreach (var o in Items) Log.AddRange([(byte)'T', .. BitConverter.GetBytes((uint)(0x100 + 0x40 * Items.IndexOf(o)))]); return Items; }
         public void FleeRequest(byte[] record) => OriginalCombatRules.Flee(record, MapWidth, MapHeight, Random1, Random2);
@@ -54,7 +54,7 @@ public partial class TestRunner
             for (int k = 0; k < 3; k++)
             {
                 world.Inventories[k] = k == owner ? [.. inventory] : Enumerable.Range(0, 20).Select(i => (i * 7 + k) % 3 != 0 ? inventory[i] : (byte)0).ToArray();
-                world.SetGold(k, c.GetProperty("gold").GetUInt32()); world.SetWood(k, c.GetProperty("wood").GetUInt32());
+                world.SetGold(k, c.GetProperty("gold").GetUInt32()); world.SetMetal(k, c.GetProperty("wood").GetUInt32());
             }
             for (int k = 0; k < 6; k++) world.Stats[k] = c.GetProperty("stats").GetUInt32();
             foreach (var entry in rules.Entries) BitConverter.GetBytes(c.GetProperty("timer").GetUInt32()).CopyTo(entry, 0x15);

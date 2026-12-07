@@ -412,3 +412,5 @@ python -m unittest discover -s tests -p 'test_*.py'
 - 7.12 (мир предметов и контейнеров): обработчик предмета 11ECB (`world.SetWood`) начислял «дерево» (`battle.Wood`), а оригинал пишет в участника `+18` и статистику `+1A0C` — это металл порта (`Wallet.First`, как у замка 11ECB для груза 2); исправлено на `battle.Metal`. Статистика предметов (11EB0 золото `+1A08`, 11ECB металл `+1A0C`) теперь идёт в `ProducedGold/ProducedMetal` игрока и в блок ИИ остальных (`Skirmish.AddStatistics`). Имена `Wood`/`SetWood`/`AddWoodStatistics` в `IItemWorld` — старые, к переименованию.
 
 - 7.12 (предметы не-игроков): `SkirmishContainers` мир предметов читал и писал золото/металл только игрока, для других владельцев `Gold/Wood` были 0 и начисление пропадало; теперь кошелёк участника (`+18` металл, `+20` золото) берётся из записи участника через `AiResources/SetAiResources`, как оригинал начисляет любому владельцу (11EB0/11ECB/11EE6).
+
+- 7.12 (переименование): `IItemWorld.Wood/SetWood/AddWoodStatistics` → `Metal/SetMetal/AddMetalStatistics` (участник `+18`, статистика `+1A0C` — металл порта); свойства JSON-фикстур `wood` оставлены.
