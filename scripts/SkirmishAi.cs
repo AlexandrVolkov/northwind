@@ -654,12 +654,10 @@ public sealed partial class Skirmish
         public uint Reference(byte[] record) { long t = battle.P0(); var id = battle.ActorOfRecord(record)?.Id ?? 0; battle.P1("w.reference", t); return id; }
         public IReadOnlyList<byte> Makes(byte template) => battle._aiMakes.TryGetValue(template, out var m) ? m : [];
         public byte TemplateCount => (byte)battle._aiTemplates.Length;
-        /// <summary>AF07 replaced by the port's building placement check (ProbePlacement), adapter.</summary>
-        public bool PlacementAllowed(byte template, byte army, byte participant, uint x, uint y)
-        {
-            var cell = new Vector2I((int)(x >> 5), (int)(y >> 5));
-            return battle.Inside(cell) && battle.EnemyPlacement(template, cell) == ConstructionPlacementStatus.Clear;
-        }
+        /// <summary>AF07 (ported, <see cref="OriginalBuildCheck"/>): the same permission as <see cref="BuildingSite"/>, for the points of the plan (pixels).</summary>
+        public bool PlacementAllowed(byte template, byte army, byte participant, uint x, uint y) =>
+            battle.Inside(new Vector2I((int)(x >> 5), (int)(y >> 5))) && OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(battle, participant),
+                Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[template].RawRecordHex), template, 2, participant, x, y);
         public byte TileClass(int cell) => cell >= 0 && cell < battle.Map.Cells.Length ? (byte)(battle._properties[(int)(battle.Map.Cells[cell] & 0xffff) * 8] & 7) : (byte)0;
         public byte[]? Fortification(uint index) => index == 0 && battle._aiFortification.Length > 0 ? battle._aiFortification : null;
         public bool TreeAllows(byte participant, byte template) => OriginalTechRules.Available(battle.TreeOf(participant), template);
