@@ -67,15 +67,21 @@ public sealed partial class Skirmish
         var carrier = EntryVisitor(castle);
         // 1243A goods other than ore use item slots that are not ported; such a visitor is left for the next update.
         if (carrier != null && carrier.Record.Length > 0x31 && carrier.Record[0x31] > 2) return;
-        // The enemy castle credits the enemy's metal and gold (participant +18/+20); its statistics are not kept (adapter).
+        // The castle credits the metal and the gold of its owner (participant +18/+20) and the statistics +1A0C / +1A08 by 100 (11ECB, 11EB0); the enemy's statistics live in its AI block.
         var wallet = Wallet(castle.Team);
-        var credit = castle.Team == 0 ? new OreCredit(Metal, Gold, ProducedMetal, ProducedGold) : new OreCredit(wallet.First, wallet.Third, 0, 0);
+        var stats = castle.Team != 0 && castle.Record[3] < _aiBlocks.Length ? _aiBlocks[castle.Record[3]] : null;
+        var credit = castle.Team == 0 ? new OreCredit(Metal, Gold, ProducedMetal, ProducedGold)
+            : new OreCredit(wallet.First, wallet.Third, stats is null ? 0 : System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(stats.AsSpan(0x1a0c)), stats is null ? 0 : System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(stats.AsSpan(0x1a08)));
         byte cargoBefore = carrier?.Record.Length > 0x31 ? carrier.Record[0x31] : (byte)0;
         if (OriginalOreRules.CastleReceive(castle.Record, _globalTick, carrier != null ? carrier.Record : Span<byte>.Empty,
                 carrier != null ? carrier.Parameters : ReadOnlySpan<byte>.Empty, ref credit) && cargoBefore != 0 && castle.Team == 0)
             Log($"В замок доставлено 100: {OreName(cargoBefore)}.");
         if (castle.Team == 0) { Metal = credit.Metal; Gold = credit.Gold; ProducedMetal = credit.MetalStatistics; ProducedGold = credit.GoldStatistics; }
-        else SetWallet(castle.Team, wallet with { First = credit.Metal, Third = credit.Gold });
+        else
+        {
+            SetWallet(castle.Team, wallet with { First = credit.Metal, Third = credit.Gold });
+            if (stats is not null) { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(stats.AsSpan(0x1a0c), credit.MetalStatistics); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(stats.AsSpan(0x1a08), credit.GoldStatistics); }
+        }
     }
 
     private void TickOreWorker(SkirmishActor worker)
