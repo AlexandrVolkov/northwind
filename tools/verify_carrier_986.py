@@ -76,7 +76,18 @@ def generate(game):
     for c in rcases: rdigest.update(run_return(0x9b2, c))
     for c in ocases: odigest.update(run_return(0xa9b, c))
     o.stubs = {}
-    return {'format_version': 1, 'source_sha256': {'NORWIND.EXE': report['source_sha256']['NORWIND.EXE'], 'ARMY__02.WRK': hashlib.sha256(wrk).hexdigest()}, 'cases': all_cases,
+    # the inline tables of the unit steps (after the call of FS:E1): the entry is the offset from the table start; the target is an own script, the empty handler (XOR AL, AL; RET) or a jump to a service
+    sl = {x['fs_slot']: x['target_offset'] for x in report['fs_assignments']}
+    def table(base):
+        out = []
+        for k in range(6):
+            t = base + struct.unpack_from('<i', wrk, base + 4 * k)[0]; seg = wrk[t:t + 6]
+            if seg[:3] == bytes.fromhex('32c0c3'): out.append(['empty', 0])
+            elif seg[:4] == bytes.fromhex('6467ff26'): out.append(['fs', sl[seg[4] | seg[5] << 8]])
+            else: out.append(['own', t])
+        return out
+    tables = {'timber_carrier_965': table(0x965), 'ore_carrier_a54': table(0xa54), 'worker_88f': table(0x88f)}
+    return {'format_version': 1, 'tables': tables, 'source_sha256': {'NORWIND.EXE': report['source_sha256']['NORWIND.EXE'], 'ARMY__02.WRK': hashlib.sha256(wrk).hexdigest()}, 'cases': all_cases,
             'return_cases': rcases, 'ore_return_cases': ocases, 'results': {'unit': {'case_count': len(all_cases), 'sha256': digest.hexdigest()}, 'return': {'case_count': len(rcases), 'sha256': rdigest.hexdigest()}, 'ore_return': {'case_count': len(ocases), 'sha256': odigest.hexdigest()}}}
 
 

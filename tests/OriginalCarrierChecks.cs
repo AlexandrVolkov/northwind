@@ -59,6 +59,13 @@ public partial class TestRunner
         var oreBack = root.GetProperty("results").GetProperty("ore_return");
         Check(oreReturned == oreBack.GetProperty("case_count").GetInt32() && oreDrops > 50, $"Carrier ore return A9B reference coverage ({oreReturned} cases, {oreDrops} cargo oreDrops)");
         Check(Convert.ToHexStringLower(oreDigest.GetHashAndReset()) == oreBack.GetProperty("sha256").GetString(), "Carrier return to the worker (A9B) of ARMY__02.WRK matches original x86");
+        // The inline tables of the unit steps (ARMY__02.WRK 965, A54, 88F; data from the module): the handler lists of the port have the same entries.
+        uint Handler(JsonElement e) => e[0].GetString() switch { "empty" => 0xffff0000u, "own" => 0xf0000986u, _ => e[1].GetUInt32() == 0x86b6 ? 0xf00086b6u : e[1].GetUInt32() };
+        foreach (var (name, expected) in new[] { ("timber_carrier_965", Skirmish.CarrierHandlers), ("ore_carrier_a54", Skirmish.OreCarrierHandlers), ("worker_88f", Skirmish.WorkerHandlers) })
+        {
+            var table = root.GetProperty("tables").GetProperty(name).EnumerateArray().Select(Handler).ToArray();
+            Check(table.Length == 6 && table.SequenceEqual(expected.Take(6)), $"The handler table {name} of the port matches the inline table of ARMY__02.WRK ({string.Join(' ', table.Select(h => h.ToString("X")))})");
+        }
         GD.Print($"Carrier 986: first mismatch {firstMismatch}");
         var summary = root.GetProperty("results").GetProperty("unit");
         Check(count == summary.GetProperty("case_count").GetInt32() && hits > 50 && orders > 20, $"Carrier 986 reference coverage ({count} cases, {hits} hits, {orders} orders)");
