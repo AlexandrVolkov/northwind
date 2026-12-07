@@ -289,7 +289,12 @@ public sealed partial class Skirmish
             var area = OriginalTargetRules.Clip((byte)(x >> 5), (byte)(y >> 5), (byte)size, (byte)(size >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height);
             OriginalVisibilityRules.Clear(battle.FogMap, (byte)battle.Map.Width, area.Left, area.Top, (byte)(area.Right - area.Left + 1), (byte)(area.Bottom - area.Top + 1), (byte)battle.Rules.PlayerSlot);
         }
-        public void Sweep(byte participant) => battle.Log("Руфин выгоняет чужие постройки со своей земли.");   // ADAPTER: the sweep 11C73 destroys the buildings of the participant in the territory; not ported
+        public void Sweep(byte participant)   // FS:16F = 11C73: the objects of the participant in the territory of the mage whose template has the bit 8 of +40 pass to the last participant (D1BA, AL = [6C6] - 1)
+        {
+            // ADAPTER: the territory of the mage is the circle of 20 cells round him (see Territory); the objects are handed over by TakeOver
+            foreach (var a in battle.Actors.Where(a => a.Alive && a.Record[3] == participant && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 8) != 0 && a.Position.DistanceTo(_mage.Position) < 20 * 32).ToList())
+                TakeOver(a.Record, 7);
+        }
         public (bool Found, byte[]? Object) ScanAttacker(byte mode)
         {
             var found = OriginalTargetRules.FindEnemy(_mage.Id, _mage.Record, _mage.Parameters, true, new SearchWorld(battle, _mage.Record[3]));
