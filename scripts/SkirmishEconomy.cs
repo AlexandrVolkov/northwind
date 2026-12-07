@@ -323,11 +323,12 @@ public sealed partial class Skirmish
                 if (building.Team != 0) { EnemyBuildingFinished(building); continue; }
             }
             if (building.Source.TemplateName != "Лесопилка") continue;
-            // The enemy's lumbermill credits the enemy's wood (participant +1C); its statistics are not kept (adapter).
+            // The lumbermill credits the wood of its owner (participant +1C) and the statistics +1A10 by ten (WRK 3E4..412); the player's statistics are ProducedWood, the others' are in the AI block of the owner.
             var wallet = Wallet(building.Team);
-            var state = OriginalLumbermillRules.Process(new(building.Record[0x23], building.Record[0x24], wallet.Second, building.Team == 0 ? ProducedWood : 0), building.Parameters[0x79]);
+            var stats = building.Team != 0 && building.Record[3] < _aiBlocks.Length ? _aiBlocks[building.Record[3]] : null;
+            var state = OriginalLumbermillRules.Process(new(building.Record[0x23], building.Record[0x24], wallet.Second, building.Team == 0 ? ProducedWood : stats is null ? 0 : BinaryPrimitives.ReadUInt32LittleEndian(stats.AsSpan(0x1a10))), building.Parameters[0x79]);
             building.Record[0x23] = state.Countdown; building.Record[0x24] = state.QueuedLoads;
-            if (building.Team == 0) { Wood = state.Stock; ProducedWood = state.Statistics; } else SetWallet(building.Team, wallet with { Second = state.Stock });
+            if (building.Team == 0) { Wood = state.Stock; ProducedWood = state.Statistics; } else { SetWallet(building.Team, wallet with { Second = state.Stock }); if (stats is not null) BinaryPrimitives.WriteUInt32LittleEndian(stats.AsSpan(0x1a10), state.Statistics); }
             uint visitorId = OriginalWorkerDelivery.WaitingWorker(Occupancy.Width, Occupancy.Height, Occupancy.Cells, building.Record[0x0d],
                 (uint)building.Position.X, (uint)building.Position.Y, building.Parameters);
             if (Find(visitorId) is { } visitor)
