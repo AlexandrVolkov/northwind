@@ -72,7 +72,6 @@ public sealed class SkirmishActor
     public Vector2I? ResumeGoal { get; set; }
     /// <summary>Closest the actor has come to its goal and when (adapter: an AI move that makes no progress ends, see
     /// <c>Skirmish.ExecuteAiCommands</c>).</summary>
-    public Vector2 LastPosition = new(float.NaN, float.NaN); public double StillSince;
     public uint Target { get; set; }
     /// <summary>Taken out of the original AI's squads by the improved logic: it is on an attack wave and invisible to the squad machinery.</summary>
     public bool Detached { get; set; }
