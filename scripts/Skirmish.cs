@@ -176,7 +176,7 @@ public sealed partial class Skirmish : IDisposable
     public SkirmishObjectPool ObjectPool { get; private set; } = null!;
     internal const int PoolDetached = -2;
     /// <summary>98DB at the end of a death: the record leaves the chain of the owner and the owner's loss counters [19F5]/[19F9] of its AI block count the object (OriginalAiRules reads 19F9 when it sizes an attack).</summary>
-    private void DetachFromPool(SkirmishActor actor)
+    internal void DetachFromPool(SkirmishActor actor)
     {
         int owner = actor.Record[3];
         if (actor.PoolRecord < 0 || owner >= SkirmishObjectPool.Owners || actor.Parameters.Length < 0x44) return;
