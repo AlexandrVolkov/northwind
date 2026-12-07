@@ -435,7 +435,7 @@ public sealed partial class Skirmish
     {
         byte index = builder.Record[0x22];
         var templates = _templates.Armies["ARMY__02.DAT"].Templates;
-        if (index >= templates.Count() || !Rules.Units.ContainsKey(templates[index].Name) || templates[index].Name is "Замок") { builder.Record[0x22] = 0xff; return; }
+        if (index >= templates.Count()) { builder.Record[0x22] = 0xff; return; }
         int slot = builder.Record[3];
         var template = templates[index];
         // The builder engine AFDB (ported): pays per segment, probes, creates the segments and steps along a line (bridges, fences).
