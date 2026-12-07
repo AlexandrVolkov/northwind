@@ -279,9 +279,9 @@ public sealed partial class Skirmish
         /// <summary>9B2: +0E = 0Ah (the worker 7F5), its init (+20 = FFh, +0F = 3Fh, +2E random), +14 = 58h, +15 = 0; a cargo still carried is dropped.</summary>
         private void ReturnToWorker()
         {
-            record[0x0e] = 0x0a; record[0x20] = 0xff; record[0x0f] = 0x3f; record[0x2e] = (byte)battle._terrainCatalog.NextRandomByte();
-            if (BitConverter.ToUInt32(actor.Parameters, 0x3b) != 0x9ed) { record[0x14] = 0x58; record[0x15] = 0; }   // 9B2 (timber) sets the state 3; A9B (ore) keeps +14/+15
-            record[0x31] = 0;
+            void Init(byte bl) { record[0x20] = 0xff; record[0x0f] = 0x3f; record[0x2e] = (byte)battle._terrainCatalog.NextRandomByte(); }
+            if (BitConverter.ToUInt32(actor.Parameters, 0x3b) != 0x9ed) OriginalCarrierRules.Return(record, Init, null);   // 9B2 (timber); the cargo effect FS:19 is not spawned (debt, docs/continuation.md)
+            else { record[0x0e] = 0x0a; Init(0); record[0x31] = 0; }   // A9B (ore) keeps +14/+15
             battle.ApplyWorkerTemplate(actor); Skirmish.ClearDelivery(actor); actor.Target = 0;
         }
         /// <summary>8B5E (<see cref="OriginalCombatRules.Reach"/>): BL = 0 in reach, 1 too far, 2 too close, 3 cannot attack this target; ZF when in reach; the target is +1C of the unit.</summary>
