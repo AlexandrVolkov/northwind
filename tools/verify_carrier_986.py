@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import random
 import struct
+from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import *
 from analyze_executable import analyze
 from verify_combat import CombatOracle
@@ -38,9 +39,10 @@ def generate(game):
         o.cpu.mem_write(o.POOL + 0x800, bytes(r))
         o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + 0x800); o.cpu.reg_write(UC_X86_REG_EBX, c['bl']); o.cpu.reg_write(UC_X86_REG_EFLAGS, 2)
         o.cpu.mem_write(o.STACK + 0xf00, struct.pack('<I', o.STOP)); o.cpu.reg_write(UC_X86_REG_ESP, o.STACK + 0xf00)
-        o.cpu.mem_write(o.WRK + 0x9b2, bytes([0xf4]))
+        reached = []
+        h = o.cpu.hook_add(UC_HOOK_CODE, lambda uc, a, sz, ud: (reached.append(a), uc.emu_stop()) if a == o.WRK + 0x9b2 else None)
         o.cpu.emu_start(o.WRK + 0x986, o.STOP, count=100)
-        hit = o.cpu.reg_read(UC_X86_REG_EIP) == o.WRK + 0x9b2
+        o.cpu.hook_del(h); hit = bool(reached)
         out = struct.pack('<BBB', 1 if hit else 0, bytes(o.cpu.mem_read(o.POOL + 0x814, 1))[0], 0 if hit else o.zf())
         digest.update(out); c['sha256_prefix'] = hashlib.sha256(out).hexdigest()[:10]
     return {'format_version': 1, 'source_sha256': {'NORWIND.EXE': report['source_sha256']['NORWIND.EXE'], 'ARMY__02.WRK': hashlib.sha256(wrk).hexdigest()}, 'cases': all_cases,
