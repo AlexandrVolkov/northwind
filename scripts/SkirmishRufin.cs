@@ -250,9 +250,16 @@ public sealed partial class Skirmish
             return battle.Actors.Where(a => a.Alive && a.Record[3] == hermit[3] && !ReferenceEquals(a, self) && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & mask) == value && (sbyte)a.Record[0x19] > (sbyte)a.Parameters[0x46])
                 .OrderBy(a => Math.Max(Math.Abs(a.Position.X - self.Position.X), Math.Abs(a.Position.Y - self.Position.Y))).FirstOrDefault()?.Record;
         }
-        public void TakeOver(byte[] unit, byte newOwner) => battle.Log("Кочет переманивает бойца.");   // ADAPTER: the transfer of ownership D1BA is not ported
+        public void TakeOver(byte[] unit, byte newOwner)   // FS:193 = D1BA: the object passes to the participant (the copy in the pool chain of the new owner is not made: the actor keeps its record)
+        {
+            if (battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, unit)) is not { } actor || unit[3] == newOwner) return;
+            unit[3] = newOwner; actor.Team = battle.TeamOfSlot(newOwner);   // the copy gets the owner +3 ...
+            BinaryPrimitives.WriteUInt16LittleEndian(unit.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.AsSpan(0x17)) & 0xfd7f));   // ... and loses the flags 80h and 200h of +17
+            actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.Route.Clear();
+            battle.Log("Кочет переманивает бойца.");
+        }
         public uint Time => (uint)(battle.Elapsed * 72.8165);
-        public uint Dim4 => (uint)battle.Map.Width * 32; public uint Dim0 => (uint)battle.Map.Height * 32;   // ADAPTER: FS:4 and FS:0 are taken as the map size in pixels (x from FS:4, y from FS:0)
+        public uint Dim4 => (uint)battle.Map.Width * 32; public uint Dim0 => (uint)battle.Map.Height * 32;   // FS:4 = [18E6] = the map width << 5 and FS:0 = [18EA] = the height << 5 (LE:1 3822..383D, 2613..2622)
         public byte Random2() => battle._terrainCatalog.NextSecondaryByte();
         public (bool Found, uint X, uint Y) FreeSpot(byte radius, byte army, byte flag, uint x, uint y)
         {

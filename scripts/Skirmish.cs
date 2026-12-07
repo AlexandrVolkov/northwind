@@ -47,7 +47,7 @@ public sealed class SkirmishActor
     public byte[] Parameters { get; set; } = [];
     public byte[] Record { get; init; } = [];
     public SkirmishUnitRules Rules { get; init; } = new();
-    public int Team { get; init; }
+    public int Team { get; set; }
     /// <summary>Original condition byte OBE[19] (signed); damage, healing and death act on the record.</summary>
     public int Health { get => Math.Max(0, (int)(sbyte)Record[0x19]); set => Record[0x19] = (byte)Math.Clamp(value, 0, 127); }
     /// <summary>DAT initial condition. OBE[1A] is the condition at the previous update (42BB), not a maximum.</summary>
