@@ -392,3 +392,5 @@ python -m unittest discover -s tests -p 'test_*.py'
 - 7.12 (7F5 в ReturnToWorker): инициализация рабочего при возврате носильщика идёт через сверенный `OriginalUnitScript.Worker2(AH = 0)` (`+20 = FF`, `+0F = 3F`, FS:4D = `ApplyWorkerTemplate`, `+2E` случайный), ручные константы удалены. Эффект сброса груза 1Ah по-прежнему не создаётся (долг).
 
 - 7.12 («отключи и проверь», рабочие): из `WalksByAdapter` удалено условие рабочих (`Worker && !WorkerLed && !CarrierLed && !OreLed`) — все режимы (economy, mine, skirmish, simulation, production, population, original-*, block-port, scene) и `skirmish-ai` (177) зелёные, рабочие ходят по перенесённому 7FA7. Адаптером остаются маги, звери и ARMY__03.
+
+- 7.12 («отключи и проверь», маги и звери): из `WalksByAdapter` удалены условия магов и зверей — все режимы и `skirmish-ai` (177) зелёные. Оговорка: проверки могут не покрывать ходьбу магов/зверей вне мозга; адаптером остаются только юниты ARMY__03 (кандидат следующей пробы).
