@@ -33,6 +33,12 @@ public partial class TestRunner
         Check(battle.Actors.Count(a => a.PoolRecord >= 0) > battle.Actors.Count / 2, $"Most actors are in the pool ({battle.Actors.Count(a => a.PoolRecord >= 0)} of {battle.Actors.Count})");
         foreach (var castle in battle.Actors.Where(c => c.Structure && c.Source.TemplateName == "Замок"))
             Check(castle.Record[0x0f] == 0x24 && (castle.Record[0x14] & 0x87) == 0, $"The castle script (WRK 0FE, state 1 → FS:3D maintenance → 24h) has run at the start: team {castle.Team} flags {castle.Record[0x0f]:X2} state {castle.Record[0x14]:X2}");
+        foreach (var castle in battle.Actors.Where(c => c.Structure && c.Source.TemplateName == "Замок"))
+        {
+            var r = castle.Record;
+            Check((BitConverter.ToUInt16(r, 0x17) & 0x100) != 0 && r[0x16] == 0 && r[0x15] == 0 && r[0x22] == 0xff && r[0x27] == 0xff && r[0x19] == castle.Template.InitialCondition,
+                $"The castle script left its marks: the effect bit (+17 bit 8), the maintenance counter reset, the queue empty (team {castle.Team})");
+        }
         var victim = battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.Record.Length > 0x10 && a.Parameters.Length >= 0x44 && a.Record[3] < SkirmishObjectPool.Owners);
         if (victim != null)
         {
