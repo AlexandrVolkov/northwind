@@ -68,6 +68,19 @@ public sealed class SkirmishObjectPool
     public ReadOnlySpan<byte> Bytes => _m.Pool.AsSpan(0, Owners * Span);
 
     /// <summary>The record bytes at the offset (for the checks).</summary>
+    /// <summary>98DB (98CC..996E, <see cref="OriginalSpatialRules.DetachRecord"/>): the record leaves the forward chain of its owner (the hint and the end of the chain move, the link of the previous record grows) and the owner's loss counters [19F5]/[19F9] count it.
+    /// The footprint is cleared in a scratch grid (the skirmish clears its own occupancy). Returns false when the record is not reachable in the chain (nothing is changed).</summary>
+    public bool Detach(int owner, int offset, byte footprintWidth, byte footprintHeight, uint templateFlags, ref OriginalRemovalCounters counters, OriginalOccupancyMap scratch)
+    {
+        uint basis = _m.First[owner] - _m.PoolBase, end = _m.End[owner], cursor = _m.Hint[owner];
+        if (cursor < basis || cursor >= end) return false;
+        try
+        {
+            var result = OriginalSpatialRules.DetachRecord(scratch, _m.Pool, (uint)offset, new OriginalObjectChain(basis, end, cursor), footprintWidth, footprintHeight, templateFlags, counters);
+            _m.End[owner] = result.Chain.EndReference; _m.Hint[owner] = result.Chain.CursorReference; counters = result.Counters; return true;
+        }
+        catch (ArgumentException) { return false; }
+    }
     /// <summary>The record of an object that is gone (the actor was removed, or the record of the scenario that the skirmish does not play) has no health: C439 skips it as the original skips a dead object (+19h = 0). Debt: the original frees the record (the death of the object, D1BA); the port keeps it in the chain.</summary>
     public void Bury(int offset) => _m.Pool[offset + 0x19] = 0;
     /// <summary>The offsets of the records in the chain of the owner, in the order of the chain (the step is +10h of the record).</summary>
