@@ -41,7 +41,7 @@ public sealed partial class Skirmish
 
     private (byte Heading, byte Code) ShadowedNextStep(SkirmishActor actor, Func<(byte Heading, byte Code)> core)
     {
-        if (!ShadowSteps || actor.Route.Count == 0 || (OriginalBrain && WalksByAdapter(actor))) return core();   // the adapter walkers have no 7FA7 to compare with
+        if (!ShadowSteps || actor.Route.Count == 0) return core();
         var record = (byte[])actor.Record.Clone(); var world = new StepShadowWorld(this, actor, _routes.Bytes.ToArray());
         var g = new ActionRegs();
         OriginalUnitActions.F7FA7(world, g, record);

@@ -817,8 +817,6 @@ public sealed partial class Skirmish : IDisposable
         if (actor.Goal is not { } goal) return 2;
         return Plan(actor, goal) && actor.Route.Count > 0 ? (byte)1 : (byte)2;
     }
-    /// <summary>ARMY__03 units walk with the CanEnter adapter, not the ported 7FA7 (the soldiers do).</summary>
-    private bool WalksByAdapter(SkirmishActor actor) => false;
     private void BindWalk(SkirmishActor actor)
     {
         if (_walkWorld == null)
@@ -828,9 +826,8 @@ public sealed partial class Skirmish : IDisposable
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = actor.Route.Live; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
         world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator; world.RouteWanted = () => OriginalBrain && actor.Goal != null && actor.Goal != actor.Cell; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
-        // The route step of the original (7FA7 with its waits and rebuilds) leads only the units whose scripts call it as the standard units do; the walk of the others (the mages with their own scripts) keeps the adapter: a refused step ends the walk and the planner searches anew.
-        if (WalksByAdapter(actor)) { world.Admission = null; world.OriginalStep = null; world.Rebuild = null; world.Contact = null; world.CanEnter = cell => CanStand(actor, cell); }
-        else world.CanEnter = null;
+        // Every unit walks by the route step of the original (7FA7 with its waits and rebuilds); the CanEnter adapter is gone (7.12).
+        world.CanEnter = null;
     }
     private void MoveTick(SkirmishActor actor)
     {
