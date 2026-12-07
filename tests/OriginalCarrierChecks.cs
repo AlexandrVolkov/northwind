@@ -31,7 +31,7 @@ public partial class TestRunner
             r[0x25] = (byte)c.GetProperty("f25").GetInt32(); r[0x31] = (byte)c.GetProperty("f31").GetInt32(); BitConverter.GetBytes(c.GetProperty("x").GetUInt32()).CopyTo(r, 4); BitConverter.GetBytes(c.GetProperty("y").GetUInt32()).CopyTo(r, 8);
             var log = new List<byte>();
             OriginalCarrierRules.Return(r, bl => { log.Add((byte)'I'); log.Add(bl); log.Add(0); log.Add(r[0x0e]); log.Add(1); },
-                (al, x, y) => { drops++; log.Add((byte)'E'); log.Add(al); log.Add(0x1a); log.Add(1); log.AddRange(BitConverter.GetBytes(x)); log.AddRange(BitConverter.GetBytes(y)); });
+                (al, type, x, y) => { drops++; log.Add((byte)'E'); log.Add(al); log.Add(type); log.Add(1); log.AddRange(BitConverter.GetBytes(x)); log.AddRange(BitConverter.GetBytes(y)); });
             byte[] output = [.. log, .. r, 0, 1];
             returnDigest.AppendData(output);
             if (Convert.ToHexStringLower(SHA256.HashData(output))[..10] != c.GetProperty("sha256_prefix").GetString() && returnMismatch < 0) returnMismatch = returned;
@@ -41,6 +41,24 @@ public partial class TestRunner
         var back = root.GetProperty("results").GetProperty("return");
         Check(returned == back.GetProperty("case_count").GetInt32() && drops > 50, $"Carrier return 9B2 reference coverage ({returned} cases, {drops} cargo drops)");
         Check(Convert.ToHexStringLower(returnDigest.GetHashAndReset()) == back.GetProperty("sha256").GetString(), "Carrier return to the worker (9B2) of ARMY__02.WRK matches original x86");
+        using var oreDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        int oreReturned = 0, oreMismatch = -1, oreDrops = 0;
+        foreach (var c in root.GetProperty("ore_return_cases").EnumerateArray())
+        {
+            var r = new byte[0x50]; r[0] = (byte)c.GetProperty("f0").GetInt32(); r[0x0e] = (byte)c.GetProperty("f0e").GetInt32(); r[0x14] = (byte)c.GetProperty("f14").GetInt32(); r[0x15] = (byte)c.GetProperty("f15").GetInt32();
+            r[0x25] = (byte)c.GetProperty("f25").GetInt32(); r[0x31] = (byte)c.GetProperty("f31").GetInt32(); BitConverter.GetBytes(c.GetProperty("x").GetUInt32()).CopyTo(r, 4); BitConverter.GetBytes(c.GetProperty("y").GetUInt32()).CopyTo(r, 8);
+            var log = new List<byte>();
+            OriginalCarrierRules.Return(r, bl => { log.Add((byte)'I'); log.Add(bl); log.Add(0); log.Add(r[0x0e]); log.Add(1); },
+                (al, type, x, y) => { oreDrops++; log.Add((byte)'E'); log.Add(al); log.Add(type); log.Add(1); log.AddRange(BitConverter.GetBytes(x)); log.AddRange(BitConverter.GetBytes(y)); }, true);
+            byte[] output = [.. log, .. r, 0, 1];
+            oreDigest.AppendData(output);
+            if (Convert.ToHexStringLower(SHA256.HashData(output))[..10] != c.GetProperty("sha256_prefix").GetString() && oreMismatch < 0) oreMismatch = oreReturned;
+            oreReturned++;
+        }
+        GD.Print($"Carrier A9B: first mismatch {oreMismatch}");
+        var oreBack = root.GetProperty("results").GetProperty("ore_return");
+        Check(oreReturned == oreBack.GetProperty("case_count").GetInt32() && oreDrops > 50, $"Carrier ore return A9B reference coverage ({oreReturned} cases, {oreDrops} cargo oreDrops)");
+        Check(Convert.ToHexStringLower(oreDigest.GetHashAndReset()) == oreBack.GetProperty("sha256").GetString(), "Carrier return to the worker (A9B) of ARMY__02.WRK matches original x86");
         GD.Print($"Carrier 986: first mismatch {firstMismatch}");
         var summary = root.GetProperty("results").GetProperty("unit");
         Check(count == summary.GetProperty("case_count").GetInt32() && hits > 50 && orders > 20, $"Carrier 986 reference coverage ({count} cases, {hits} hits, {orders} orders)");
