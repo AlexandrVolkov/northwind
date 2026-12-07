@@ -2,9 +2,9 @@ using System;
 using System.Buffers.Binary;
 namespace Northwind;
 
-/// <summary>The start of a castle of the scenario (its record holds 81h at +14 and 0 at +0F): the ported WRK script of the castle (ARMY__02.WRK 0FE, <see cref="OriginalBuildingScripts.Run"/> with AH = 1)
+/// <summary>The start of a castle of the scenario (its record holds 81h at +14 and 0 at +0F): the ported WRK script of the castle (ARMY__02.WRK 0FE = kind 9 of the port; ARMY__01.WRK 0FE is kind 0 and differs: the step calls FS:19F too, <see cref="OriginalBuildingScripts.Run"/> with AH = 1)
 /// is stepped every update until it leaves the state 1: it clears the new-object bit, then the state 1 handler runs the maintenance kernel C80D (FS:3D, <see cref="OriginalBuildingRules.StepMaintenance"/>)
-/// and, when that finishes, sets WorkFlags 24h (the idle castle shows «Выбор» and «Разрушить»). The visual and sound services (FS:1D, 85, 121, 19, 197) are not ported and do nothing here (adapter).</summary>
+/// and, when that finishes, sets WorkFlags 24h (the idle castle shows «Выбор» and «Разрушить»). The visual and sound services (FS:1D, 85, 19F, 121, 19, 197) are not ported and do nothing here (adapter).</summary>
 public sealed partial class Skirmish
 {
     /// <summary>The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the level loads; at most 255 updates, the interval of the maintenance kernel).</summary>
@@ -18,7 +18,7 @@ public sealed partial class Skirmish
             if (!building.Alive || !building.Structure || building.ConstructionRemaining > 0 || building.Source.TemplateName != "Замок" || building.Record.Length < 0x28 || building.Parameters.Length < 0x58) continue;
             byte state = building.Record[0x14];
             if ((state & 0x80) == 0 && (state & 7) != 1) continue;
-            OriginalBuildingScripts.Run(new CastleScriptWorld(building), building.Record, 1, 0, 0, null, out _); ran = true;
+            OriginalBuildingScripts.Run(new CastleScriptWorld(building), building.Record, 1, 0, 9, null, out _); ran = true;
         }
         return ran;
     }
@@ -31,7 +31,7 @@ public sealed partial class Skirmish
             switch (slot)
             {
                 case 0x3d: Maintenance(g); return;
-                case 0x1d or 0x85 or 0x121 or 0x19 or 0x197: return;   // sound, redraw, effects and the order field service: not ported
+                case 0x1d or 0x85 or 0x19f or 0x121 or 0x19 or 0x197: return;   // sound, redraw, effects and the order field service: not ported
                 default: No<int>($"FS:{slot:X}"); return;
             }
         }
