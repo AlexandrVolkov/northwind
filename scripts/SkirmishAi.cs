@@ -265,6 +265,8 @@ public sealed partial class Skirmish
     {
         foreach (var building in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Structure).ToArray())
         {
+            // A finished producer shows WorkFlags 24h (the completion states of the building scripts write r[0F] = 24h, OriginalBuildingScripts); production keeps them (OriginalProductionRules). The port does not run those completion states for the enemy's buildings, so the value is written once, when the flags are still empty (adapter).
+            if (IsEnemyProducer(building) && building.ConstructionRemaining <= 0 && building.Record.Length >= 0x27 && building.Record[0x0f] == 0) building.Record[0x0f] = 0x24;
             // A building under construction carries 81h (command 80h, activity 1); the handled command leaves activity 1, which
             // 22E85 reads as «producer under construction». Completion (C80D path) gives the same next state for 81h and 1.
             if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0) building.Record[0x14] &= 7;
