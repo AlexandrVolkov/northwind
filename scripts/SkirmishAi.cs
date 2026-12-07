@@ -265,13 +265,6 @@ public sealed partial class Skirmish
     {
         foreach (var building in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Structure).ToArray())
         {
-            // An idle producer can take work (WorkFlags bit 2, as the idle castle's 24h observed in DOSBox); the WRK that sets
-            // WorkFlags after construction and production is not ported (adapter).
-            if (IsEnemyProducer(building) && building.ConstructionRemaining <= 0 && building.Record.Length >= 0x27)
-            {
-                bool idle = building.Record[0x22] == 0xff && building.Record[0x15] == 0;
-                building.Record[0x0f] = idle ? (byte)(building.Record[0x0f] | 0x24) : (byte)(building.Record[0x0f] & ~4);
-            }
             // A building under construction carries 81h (command 80h, activity 1); the handled command leaves activity 1, which
             // 22E85 reads as «producer under construction». Completion (C80D path) gives the same next state for 81h and 1.
             if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0) building.Record[0x14] &= 7;
