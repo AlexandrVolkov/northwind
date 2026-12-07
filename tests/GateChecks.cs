@@ -38,8 +38,11 @@ public partial class TestRunner
         for (int t = 0; t < 32 * 5 + 32 * 4; t++) battle.Advance(1 / 18.2);
         Check(battle.GateIsOpen(gate), "The automatic gate (D689) stands open while no enemy is near (D895 finds none)");
         var enemyCell = new Vector2I((int)(gate.Position.X / 32) + 2, (int)(gate.Position.Y / 32) + 2);
+        int foe = battle.SlotOfTeam(1), me = battle.Rules.PlayerSlot;   // the war of the player with the opponent (the masks of 21459)
+        battle.Diplomacy.Hostile[me] |= 1u << foe; battle.Diplomacy.Hostile[foe] |= 1u << me;
         var enemy = battle.SpawnForTest(11, enemyCell, 1);
-        for (int t = 0; t < 32 * 5 + 32 * 4; t++) battle.Advance(1 / 18.2);
+        for (int t = 0; t < 32 * 5 && gate.Record[0x23] != 2 && gate.Record[0x0d] == 2; t++) battle.Advance(1 / 18.2);   // the scan sees the enemy while it still stands near (it then walks off)
+        for (int t = 0; t < 32 * 4 + 10; t++) battle.Advance(1 / 18.2);   // the lowering goes on to its end (+23 = 2)
         Check(!battle.GateIsOpen(gate) && gate.Record[0x0d] == 1, "and closes (D61D) when an enemy comes near");
     }
 }
