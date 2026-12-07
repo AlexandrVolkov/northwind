@@ -71,7 +71,7 @@ public sealed partial class Skirmish
     public ResourceQuad EnemyResources { get => AiResources(Rules.EnemySlot); set => SetAiResources(Rules.EnemySlot, value); }
     /// <summary>Metal, wood, gold and people of an AI settlement: participant +18, +1C, +20, +24.</summary>
     public ResourceQuad AiResources(int slot) { var p = _participants[slot]; return new(U32(p, 0x18), U32(p, 0x1c), U32(p, 0x20), U32(p, 0x24)); }
-    private void SetAiResources(int slot, ResourceQuad value)
+    internal void SetAiResources(int slot, ResourceQuad value)
     { var p = _participants[slot]; W32(p, 0x18, value.First); W32(p, 0x1c, value.Second); W32(p, 0x20, value.Third); W32(p, 0x24, value.Fourth); }
     public ReadOnlySpan<byte> AiBlock(int slot) => _aiBlocks[slot];
     /// <summary>The record of the participant (0F5h bytes, DS:97A + F5h * slot), for the image of the state record.</summary>
