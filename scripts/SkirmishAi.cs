@@ -408,6 +408,7 @@ public sealed partial class Skirmish
     /// is free for the next one (adapter: the player clears the exit by hand, the original's WRK release is not ported).</summary>
     private void EnemyRecruitLeaves(SkirmishActor recruit)
     {
+        return;
         var ai = _aiBlocks[recruit.Record[3]];
         if (ai == null) return;
         OrderMove(recruit, new Vector2I(ai[0x61], ai[0x62]), 15);   // a crowded home still leaves room further out
@@ -417,6 +418,7 @@ public sealed partial class Skirmish
     /// home (adapter, like <see cref="EnemyRecruitLeaves"/>; the player clears the exit by hand).</summary>
     private void EnemyClearExit(SkirmishActor producer, TemplateEntry template)
     {
+        return;
         var exit = RecruitExit(producer, template);
         var cell = new Vector2I((int)(exit.X >> 5), (int)(exit.Y >> 5));
         var blocker = Actors.FirstOrDefault(a => a.Team == producer.Team && a.Alive && !a.Structure && !a.Stepping && a.Goal == null && a.Target == 0
