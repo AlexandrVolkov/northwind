@@ -341,6 +341,10 @@ public sealed partial class Skirmish : IDisposable
         if ((sbyte)o[0x19] <= 0) return;
         o[0x19] = 0; o[0x17] &= 0xe0; o[0x17] |= 0x11;
     }
+    /// <summary>7A36: is the cell next to the unit in the direction free (no reservations), and where is the first blocker (<see cref="OriginalMovementAdmission.ProbeNeighbour"/>).</summary>
+    internal (bool Free, uint Pointer) ProbeNeighbour(SkirmishActor actor, int direction) =>
+        OriginalMovementAdmission.ProbeNeighbour(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells, actor.Record, actor.Parameters, (byte)direction,
+            actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0, _resolveMovement, actor.Id);
     private static readonly Vector2I[] StepDirections = [new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1)];
     public bool CanStand(SkirmishActor actor, Vector2I cell) => StepAdmission(actor, cell) == 0;
     /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 2 wait, 3 contact, FFh blocked); the cell reservations of the skirmish (an adapter for the occupancy transfer in the middle of a step) read as 2.</summary>

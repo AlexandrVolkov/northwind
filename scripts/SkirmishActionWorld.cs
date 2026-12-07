@@ -300,19 +300,11 @@ public sealed partial class Skirmish
         /// <summary>7A36: is the cell next to the unit in direction AL (its own footprint is removed) free: ZF; when not, AL stays (7C58 pops EAX) and ECX points to the plane cell of the first blocker.</summary>
         private void Probe(ActionRegs g)
         {
-            int direction = g.Al & 7; var (dx, dy) = Deltas[direction]; var cell = actor.Cell + new Vector2I(dx, dy);
+            int direction = g.Al & 7;
             Ds[0x273f] = actor.Parameters[3]; Ds[0x2740] = actor.Parameters[4];
-            byte code = battle.StepAdmission(actor, cell, false);
-            if (code == 0) { g.Zf = true; return; }
-            g.Zf = false; g.Ecx = 0;   // 7C58: OR AL,FFh sets the flags, then POP EAX restores AL: the direction stays (A38A steps it)
-            if (cell.X >= 0 && cell.Y >= 0 && cell.X < battle.Map.Width && cell.Y < battle.Map.Height)
-            {
-                int area = battle.Occupancy.Width * battle.Occupancy.Height, layer = record[0x0d] & 3;
-                int fw = actor.Parameters[3], fh = actor.Parameters[4], left = cell.X - fw / 2, top = cell.Y - fh / 2;
-                for (int y = top; y < top + fh && g.Ecx == 0; y++) for (int x = left; x < left + fw; x++)
-                    if (x >= 0 && y >= 0 && x < battle.Map.Width && y < battle.Map.Height && battle.Occupancy.Cells[layer * area + y * battle.Map.Width + x] is var reference && reference != 0 && reference != actor.Id)
-                    { g.Ecx = PlaneBase + (uint)((layer * area + y * battle.Map.Width + x) * 4); break; }
-            }
+            var (free, pointer) = battle.ProbeNeighbour(actor, direction);
+            if (free) { g.Zf = true; return; }
+            g.Zf = false; g.Ecx = pointer == 0 ? 0 : PlaneBase + pointer;   // 7C58: OR AL,FFh sets the flags, then POP EAX restores AL: the direction stays (A38A steps it)
         }
         /// <summary>The services of the beast scripts (OriginalFauna.Hunt) over the skirmish: the participant's war mask is the diplomacy's, the search is D895, the tails jump to the standard handlers.</summary>
         private sealed class FaunaView(SkirmishActionWorld world, ActionRegs g) : IFaunaWorld
