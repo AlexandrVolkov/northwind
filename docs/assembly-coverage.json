@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "73beb12708674aa2180585b200a0a4eb1910814667d474d4e9ca0378ed674381",
+  "annotation_sha256": "82c7c559e95f13c6e5d7ce5c87c0439867d72a45aa77a1c93e86ab19c4e9bafe",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,8 +32,8 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 6265,
-        "ported": 124550,
+        "partial": 5956,
+        "ported": 124859,
         "unreviewed": 15970,
         "verified": 97
       },
@@ -3923,7 +3923,7 @@
         {
           "start": 54705,
           "end": 55014,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "le1-gate-d5b1",
