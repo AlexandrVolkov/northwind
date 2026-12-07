@@ -477,6 +477,7 @@ public sealed partial class Skirmish : IDisposable
             actor.Record[0x14] = (byte)((actor.Record[0x14] & 0xc0) | 1);   // the script state 1: the action 8273 walks to the point (the next state 0 = idle after it)
             return true;
         }
+        GD.Print("NONBRAIN_PLAN " + actor.Source.TemplateFile + " " + actor.Index02);
         actor.Route.Clear();
         if (!CanStand(actor, goal) || goal == actor.Cell) return goal == actor.Cell;
         var route = SearchPath(actor, goal);
