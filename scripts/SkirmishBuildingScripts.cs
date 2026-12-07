@@ -31,7 +31,7 @@ public sealed partial class Skirmish
             switch (slot)
             {
                 case 0x3d: Maintenance(g); return;
-                case 0x1d or 0x85 or 0x19f or 0x121 or 0x19 or 0x197: return;   // sound, redraw, effects and the order field service: not ported
+                case 0x1d or 0x85 or 0x19f or 0x121 or 0x19 or 0x197: No<int>($"called FS:{slot:X} ebx={g.Ebx:X}"); return;   // sound, redraw, effects and the order field service: not ported
                 default: No<int>($"FS:{slot:X}"); return;
             }
         }
