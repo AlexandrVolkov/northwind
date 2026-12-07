@@ -23,15 +23,21 @@ public sealed partial class Skirmish
         return ran;
     }
 
+    /// <summary>How often the castle scripts called each service that the skirmish does not drive (test evidence: which services the start of a castle needs).</summary>
+    internal static readonly System.Collections.Generic.Dictionary<int, int> ServiceCalls = [];
+
     private sealed class CastleScriptWorld(SkirmishActor building) : IBuildingScriptWorld
     {
+        private static System.Collections.Generic.Dictionary<int, int> ServiceCalls => Skirmish.ServiceCalls;
         private static T No<T>(string what) => throw new InvalidOperationException($"castle script: {what}");
         public void Service(int slot, BuildingRegs g)
         {
             switch (slot)
             {
                 case 0x3d: Maintenance(g); return;
-                case 0x1d or 0x85 or 0x19f or 0x121 or 0x19 or 0x197: No<int>($"called FS:{slot:X} ebx={g.Ebx:X}"); return;   // sound, redraw, effects and the order field service: not ported
+                // The services of the castle script are ported pieces of NORWIND.EXE that the skirmish does not drive from here yet (adapters elsewhere): 1D = 81D9 fog and occupancy, 85 = D0D5 stamp of the tile class 6 under the building,
+                // 19F = B319 hand-over of distant objects to another owner, 121 = CC7B the castle takes cargo from the worker in its entry (the port does it in TickDelivery / SkirmishMining), 19 = 9727 effects, 197 = 12588 drop of items.
+                case 0x1d or 0x85 or 0x19f or 0x121 or 0x19 or 0x197: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 default: No<int>($"FS:{slot:X}"); return;
             }
         }
