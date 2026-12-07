@@ -99,7 +99,7 @@ public sealed partial class Skirmish
         public void AddGoldStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a08, value);   // 11EB0: [edx+1A08]
         public void AddMetalStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a0c, value);   // 11ECB: [edx+1A0C] (the metal)
         public byte Random1() => battle._terrainCatalog.NextRandomByte(); public byte Random2() => battle._terrainCatalog.NextSecondaryByte(); public byte Random3() => battle.SoundRandom();
-        public byte Tick19E9 => (byte)battle._globalTick; public byte Tick19EA => (byte)battle._globalTick; public byte Global1EC5 => 0;   // ADAPTER: both counters are the update count, [1EC5] is unknown
+        public byte Tick19E9 => (byte)battle._globalTick; public byte Tick19EA => (byte)(battle._globalTick >> 1); public byte Global1EC5 => 0;   // [19E9] counts every tick (9C08), [19EA] every second one (42C8..42DB, with FS:10); ADAPTER: [1EC5] is unknown
         public int PlayerOwner => battle.Rules.PlayerSlot; public int ParticipantCount => 8; public bool ItemsActive => true;
         public IReadOnlyList<ItemObject> Objects(int owner) => battle.Actors.Where(a => a.Alive && !a.Scenery && a.Record[3] == owner).Select(a => new ItemObject(a.Record, a.Structure)).ToList();
         public void FleeRequest(byte[] record) => OriginalCombatRules.Flee(record, (byte)battle.Map.Width, (byte)battle.Map.Height, battle._terrainCatalog);
