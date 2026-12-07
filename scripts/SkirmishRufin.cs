@@ -62,13 +62,14 @@ public sealed partial class Skirmish
                 r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
+        private BuilderProbe Probe(byte[] template, byte layer, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
+            battle.Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2), template, x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
         public (bool Found, byte Layer, uint X, uint Y) FindSpot(byte template, byte army)   // 9064 beside the mage
         {
             var phantom = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[template].RawRecordHex);
             var spot = OriginalSpotFinder.Find(Attacker.Record, phantom, Attacker.Parameters, battle._terrainCatalog.NextRandomByte, (layer, x, y) =>
-            {
-                int cx = (int)(x >> 5), cy = (int)(y >> 5);   // ADAPTER: AC63 is a free cell of the layer in the occupancy
-                return cx >= 0 && cy >= 0 && cx < battle.Map.Width && cy < battle.Map.Height && battle.Occupancy.Cells[(layer & 3) * battle.Occupancy.Width * battle.Occupancy.Height + cy * battle.Occupancy.Width + cx] == 0;
+            {   // AC63 (OriginalCreationPlacement.Probe): the plane is empty under the footprint and the terrain bears the phantom
+                return Probe(phantom, layer, x, y) == BuilderProbe.Clear;
             });
             return (spot.Found, spot.Layer, spot.X, spot.Y);
         }
@@ -257,9 +258,9 @@ public sealed partial class Skirmish
         {
             var template = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[3].RawRecordHex);
             var found = OriginalCreationPlacement.Search(battle._terrainCatalog.NextRandomByte, battle._terrainCatalog.NextSecondaryByte, (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32, template, x, y, (px, py) =>
-            {   // ADAPTER: AC63 is a free cell of the layer in the occupancy
-                int cx = (int)(px >> 5), cy = (int)(py >> 5);
-                return cx >= 0 && cy >= 0 && cx < battle.Map.Width && cy < battle.Map.Height && battle.Occupancy.Cells[(flag & 3) * battle.Occupancy.Width * battle.Occupancy.Height + cy * battle.Occupancy.Width + cx] == 0 ? BuilderProbe.Clear : BuilderProbe.Blocked;
+            {   // AC63 on the plane of the flag
+                return OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min((byte)(flag & 3), (byte)2),
+                    template, px, py, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
             });
             return found;
         }
