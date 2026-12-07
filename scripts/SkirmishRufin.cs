@@ -276,10 +276,10 @@ public sealed partial class Skirmish
             return null;
         }
         public void Say(byte message, byte participant, byte speakerOwner) { battle.Diplomacy.Time = (uint)(battle.Elapsed * 72.8165); battle._diplomacyRules.Send(battle.Diplomacy, message, participant, speakerOwner, participant, 0); }
-        public void Reveal(uint x, uint y, uint size)   // 11C3D: the player sees the area (10×10 cells around the point)
+        public void Reveal(uint x, uint y, uint size)   // 11C3D: 219C3 clips the area (size = DL width, DH height) round the cell, 8197 clears the bit of the player in it
         {
-            int cx = (int)(x >> 5), cy = (int)(y >> 5), w = battle.Map.Width, h = battle.Map.Height; byte mask = (byte)~(1 << (battle.Rules.PlayerSlot & 7));
-            for (int dy = -5; dy < 5; dy++) for (int dx = -5; dx < 5; dx++) { int px = cx + dx, py = cy + dy; if (px >= 0 && py >= 0 && px < w && py < h) battle.FogMap[py * w + px] &= mask; }
+            var area = OriginalTargetRules.Clip((byte)(x >> 5), (byte)(y >> 5), (byte)size, (byte)(size >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height);
+            OriginalVisibilityRules.Clear(battle.FogMap, (byte)battle.Map.Width, area.Left, area.Top, (byte)(area.Right - area.Left + 1), (byte)(area.Bottom - area.Top + 1), (byte)battle.Rules.PlayerSlot);
         }
         public void Sweep(byte participant) => battle.Log("Руфин выгоняет чужие постройки со своей земли.");   // ADAPTER: the sweep 11C73 destroys the buildings of the participant in the territory; not ported
         public (bool Found, byte[]? Object) ScanAttacker(byte mode)
