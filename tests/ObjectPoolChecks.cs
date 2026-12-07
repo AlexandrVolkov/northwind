@@ -44,6 +44,13 @@ public partial class TestRunner
             battle.DetachFromPool(victim);
             Check(Active().Count == actAfter.Count, "A detached actor is not detached twice");
         }
+        // A758 first-fit after 98DB: the gap of a dead record (the previous link jumps over it) is the first block that fits, the tail freed at the end is reused as well.
+        int firstAt = first.PoolRecord; battle.DetachFromPool(first);
+        var reuse = battle.SpawnForTest(19, at + new Vector2I(0, 1), 0, "ARMY__01.DAT");
+        Check(reuse.PoolRecord == firstAt, $"A new object reuses the place of a dead record in the middle of the chain (first fit: {reuse.PoolRecord} of {firstAt})");
+        int secondAt = second.PoolRecord; battle.DetachFromPool(second);
+        var tail = battle.SpawnForTest(19, at + new Vector2I(1, 1), 0, "ARMY__01.DAT");
+        Check(tail.PoolRecord >= 0 && (tail.PoolRecord == secondAt || tail.PoolRecord < secondAt + first.Record.Length), $"A new object takes the place of the dead record behind it ({tail.PoolRecord} of {secondAt})");
     }
 }
 
