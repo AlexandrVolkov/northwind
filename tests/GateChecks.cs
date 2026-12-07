@@ -3,7 +3,7 @@ using Northwind;
 
 public partial class TestRunner
 {
-    /// <summary>A gate built from the factory list: closed it blocks its cells, open it frees them, automatic it opens for the player's units (docs/gates.md).</summary>
+    /// <summary>A gate built from the factory list: closed it blocks its cells, open it frees them, automatic it stays open until an enemy is near (D689, docs/gates.md).</summary>
     private void GateChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
@@ -35,11 +35,11 @@ public partial class TestRunner
         for (int t = 0; t < 32 * 4 + 10; t++) battle.Advance(1 / 18.2);
         Check(!battle.GateIsOpen(gate) && gate.Record[0x22] == 0 && gate.Record[0x0d] == 1, "«Закрыть» lowers it back to plane 1");
         battle.SetGateMode(gate, 2);
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(4), (uint)gate.Position.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(8), (uint)gate.Position.Y + 48);
         for (int t = 0; t < 32 * 5 + 32 * 4; t++) battle.Advance(1 / 18.2);
-        Check(battle.GateIsOpen(gate), "The automatic gate opens for a unit nearby");
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(4), (uint)gate.Position.X + 2000);
+        Check(battle.GateIsOpen(gate), "The automatic gate (D689) stands open while no enemy is near (D895 finds none)");
+        var enemyCell = new Vector2I((int)(gate.Position.X / 32) + 2, (int)(gate.Position.Y / 32) + 2);
+        var enemy = battle.SpawnForTest(11, enemyCell, 1);
         for (int t = 0; t < 32 * 5 + 32 * 4; t++) battle.Advance(1 / 18.2);
-        Check(!battle.GateIsOpen(gate), "and closes once the unit is gone");
+        Check(!battle.GateIsOpen(gate) && gate.Record[0x0d] == 1, "and closes (D61D) when an enemy comes near");
     }
 }
