@@ -817,7 +817,7 @@ public sealed partial class Skirmish : IDisposable
         if (actor.Goal is not { } goal) return 2;
         return Plan(actor, goal) && actor.Route.Count > 0 ? (byte)1 : (byte)2;
     }
-    /// <summary>Workers, mages, animals and ARMY__03 units walk with the CanEnter adapter, not the ported 7FA7 (the soldiers do).</summary>
+    /// <summary>Mages, animals and ARMY__03 units walk with the CanEnter adapter, not the ported 7FA7 (the soldiers do).</summary>
     private bool WalksByAdapter(SkirmishActor actor) => (IsMageUnit(actor) && !BrainLed(actor)) || (IsAnimal(actor) && !BrainLed(actor)) || actor.Source.TemplateFile == "ARMY__03.DAT";
     private void BindWalk(SkirmishActor actor)
     {
