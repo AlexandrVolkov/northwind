@@ -39,6 +39,8 @@ public partial class TestRunner
             Check((BitConverter.ToUInt16(r, 0x17) & 0x100) != 0 && r[0x16] == 0 && r[0x15] == 0 && r[0x22] == 0xff && r[0x27] == 0xff && r[0x19] == castle.Template.InitialCondition,
                 $"The castle script left its marks: the effect bit (+17 bit 8), the maintenance counter reset, the queue empty (team {castle.Team})");
         }
+        Check(Skirmish.ServiceCalls.GetValueOrDefault(0x1d) > 0 && Skirmish.ServiceCalls.GetValueOrDefault(0x85) > 0 && Skirmish.ServiceCalls.GetValueOrDefault(0x19f) > 0,
+            $"The start of a castle calls the services 81D9 (FS:1D), D0D5 (FS:85) and B319 (FS:19F) once per castle: {string.Join(", ", Skirmish.ServiceCalls.OrderBy(p => p.Key).Select(p => $"FS:{p.Key:X}={p.Value}"))}");
         var victim = battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.Record.Length > 0x10 && a.Parameters.Length >= 0x44 && a.Record[3] < SkirmishObjectPool.Owners);
         if (victim != null)
         {
