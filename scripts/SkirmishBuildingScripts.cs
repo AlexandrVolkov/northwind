@@ -1,0 +1,72 @@
+using System;
+using System.Buffers.Binary;
+namespace Northwind;
+
+/// <summary>The start of a castle of the scenario (its record holds 81h at +14 and 0 at +0F): the ported WRK script of the castle (ARMY__02.WRK 0FE, <see cref="OriginalBuildingScripts.Run"/> with AH = 1)
+/// is stepped every update until it leaves the state 1: it clears the new-object bit, then the state 1 handler runs the maintenance kernel C80D (FS:3D, <see cref="OriginalBuildingRules.StepMaintenance"/>)
+/// and, when that finishes, sets WorkFlags 24h (the idle castle shows «Выбор» and «Разрушить»). The visual and sound services (FS:1D, 85, 121, 19, 197) are not ported and do nothing here (adapter).</summary>
+public sealed partial class Skirmish
+{
+    /// <summary>The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the level loads; at most 255 updates, the interval of the maintenance kernel).</summary>
+    private void StartBuildingScripts() { for (int i = 0; i < 255 && TickBuildingScripts(); i++) { } }
+
+    private bool TickBuildingScripts()
+    {
+        bool ran = false;
+        foreach (var building in Actors)
+        {
+            if (!building.Alive || !building.Structure || building.ConstructionRemaining > 0 || building.Source.TemplateName != "Замок" || building.Record.Length < 0x28 || building.Parameters.Length < 0x58) continue;
+            byte state = building.Record[0x14];
+            if ((state & 0x80) == 0 && (state & 7) != 1) continue;
+            OriginalBuildingScripts.Run(new CastleScriptWorld(building), building.Record, 1, 0, 0, null, out _); ran = true;
+        }
+        return ran;
+    }
+
+    private sealed class CastleScriptWorld(SkirmishActor building) : IBuildingScriptWorld
+    {
+        private static T No<T>(string what) => throw new InvalidOperationException($"castle script: {what}");
+        public void Service(int slot, BuildingRegs g)
+        {
+            switch (slot)
+            {
+                case 0x3d: Maintenance(g); return;
+                case 0x1d or 0x85 or 0x121 or 0x19 or 0x197: return;   // sound, redraw, effects and the order field service: not ported
+                default: No<int>($"FS:{slot:X}"); return;
+            }
+        }
+        private void Maintenance(BuildingRegs g)
+        {
+            var r = building.Record;
+            var result = OriginalBuildingRules.StepMaintenance(new(r[0x19], r[0x16], r[0x0f], BinaryPrimitives.ReadUInt16LittleEndian(r.AsSpan(0x17))),
+                new(building.Template.InitialCondition, building.Parameters[0x57], default), default, (g.Ebx & 0x40) != 0);
+            r[0x19] = result.State.Condition; r[0x16] = result.State.Counter; r[0x0f] = result.State.WorkFlags;
+            BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(0x17), result.State.ObjectFlags);
+            g.Zf = !result.ContinueAction;
+            if (g.Zf) g.Ebx = (g.Ebx & 0xffffff00) | result.Signal;
+        }
+        public (byte[] Participant, byte[] Template, uint Pointer) Participant6D() => No<(byte[], byte[], uint)>("FS:6D");
+        public byte[] DispatchTemplate() => building.Parameters;
+        public uint TemplateFlags71() => No<uint>("FS:71");
+        public (bool Zf, byte[] Object, uint Flags) Service79() => No<(bool, byte[], uint)>("FS:79");
+        public byte[] Service1B7(byte al) => No<byte[]>("FS:1B7");
+        public byte Random() => No<byte>("FS:109");
+        public void Appearance(byte army) => No<int>("FS:4D");
+        public void Voice() => No<int>("FS:D1"); public void Vitals() => No<int>("FS:DD"); public void Service115() => No<int>("FS:115");
+        public uint TemplateFlagsA1() => No<uint>("FS:A1");
+        public byte[] Created => No<byte[]>("created"); public uint CreatedRel => No<uint>("created"); public uint Edi75Rel => No<uint>("FS:75");
+        public byte Tick => No<byte>("tick"); public byte ParticipantCount => No<byte>("participants"); public uint ParentAddress => No<uint>("parent");
+        public void ServiceC5(byte[] r) => No<int>("FS:C5"); public void Actions() => No<int>("FS:E1");
+        public uint RecordAddress => No<uint>("record address");
+        public void BeforeHandler(int state, uint ebx, uint handler, uint ecx) { }
+        /// <summary>C8C9..C8DF: a handler that returned ZF = 1 completes the action (<see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>).</summary>
+        public bool AfterHandler(bool handlerZf)
+        {
+            if (!handlerZf) return false;
+            var r = building.Record;
+            var done = OriginalBuildingLifecycle.CompleteCurrentAction(new(r[0x14], r[0x15], r[0x0f]));
+            r[0x14] = done.EncodedState; r[0x15] = done.Auxiliary; r[0x0f] = done.WorkFlags;
+            return true;
+        }
+    }
+}

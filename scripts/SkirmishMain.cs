@@ -184,9 +184,7 @@ public partial class SkirmishMain : Node2D
     /// <summary>What the game does to a new skirmish before the first update (the same for a loaded one).</summary>
     private static void StartTweaks(Skirmish battle)
     {
-        // DOSBox screenshots: the idle castle shows «Выбор» and «Разрушить» (WorkFlags bits 2 and 5 = 24h) although its OBE record holds 0;
-        // the WRK handler that sets them is not ported, so the observed idle value is applied here.
-        if (battle.HasPlayer && battle.PlayerCastle.Record[0x0f] == 0) battle.PlayerCastle.Record[0x0f] = 0x24;
+        // The idle castle shows «Выбор» and «Разрушить» (WorkFlags 24h) although its scenario record holds 0: the ported castle script sets them (Skirmish.TickBuildingScripts).
     }
     private static string SavePath => ProjectSettings.GlobalizePath("user://save/game_00.sav");
     /// <summary>F5: the save of the skirmish (the journal) in the file of the container of the original: user://save/game_00.sav.</summary>
