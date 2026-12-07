@@ -31,6 +31,8 @@ public partial class TestRunner
         for (int i = 0; i < hero.Record.Length; i++) if (i is < 0x10 or > 0x13 && stored[i] != hero.Record[i]) same = false;
         Check(same, "The record of the hero is in the pool byte for byte (the length of the block +10h aside)");
         Check(battle.Actors.Count(a => a.PoolRecord >= 0) > battle.Actors.Count / 2, $"Most actors are in the pool ({battle.Actors.Count(a => a.PoolRecord >= 0)} of {battle.Actors.Count})");
+        foreach (var castle in battle.Actors.Where(c => c.Structure && c.Source.TemplateName == "Замок"))
+            Check(castle.Record[0x0f] == 0x24 && (castle.Record[0x14] & 0x87) == 0, $"The castle script (WRK 0FE, state 1 → FS:3D maintenance → 24h) has run at the start: team {castle.Team} flags {castle.Record[0x0f]:X2} state {castle.Record[0x14]:X2}");
         var victim = battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.Record.Length > 0x10 && a.Parameters.Length >= 0x44 && a.Record[3] < SkirmishObjectPool.Owners);
         if (victim != null)
         {
