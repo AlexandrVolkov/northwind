@@ -312,7 +312,7 @@ public sealed partial class Skirmish
             switch (value & 7)
             {
                 case 1 when actor.Goal == null && actor.Route.Count == 0 && !actor.Stepping: actor.Record[0x14] = 0; break;
-                case 1 when actor.Goal is { } goal && NoProgress(actor, goal): actor.Goal = null; actor.Route.Clear(); actor.Record[0x14] = 0; break;
+                // EXPERIMENT NoProgress removed
                 case 2 or 3 when actor.Target == 0 || Find(actor.Target) == null: actor.Record[0x14] = 0; break;
             }
         }
