@@ -270,7 +270,7 @@ public sealed partial class Skirmish
             if (IsEnemyProducer(building) && building.ConstructionRemaining <= 0 && building.Record.Length >= 0x27)
             {
                 bool idle = building.Record[0x22] == 0xff && building.Record[0x15] == 0;
-                if (!idle) building.Record[0x0f] = (byte)(building.Record[0x0f] & ~4);
+                building.Record[0x0f] = idle ? (byte)(building.Record[0x0f] | 0x24) : (byte)(building.Record[0x0f] & ~4);
             }
             // A building under construction carries 81h (command 80h, activity 1); the handled command leaves activity 1, which
             // 22E85 reads as «producer under construction». Completion (C80D path) gives the same next state for 81h and 1.
