@@ -281,8 +281,7 @@ public sealed partial class Skirmish
         {
             var unit = new WorkerInit(battle, actor);
             void Init(byte bl) => OriginalUnitScript.Worker2(unit, record, 0, bl, 0);   // 7F5 AH = 0 (verified: unit-scripts.json): +20 = FFh, +0F = 3Fh, the template FS:4D, +2E random
-            if (BitConverter.ToUInt32(actor.Parameters, 0x3b) != 0x9ed) OriginalCarrierRules.Return(record, Init, null);   // 9B2 (timber); the cargo effect FS:19 is not spawned (debt, docs/continuation.md)
-            else { record[0x0e] = 0x0a; Init(0); record[0x31] = 0; }   // A9B (ore) keeps +14/+15
+            OriginalCarrierRules.Return(record, Init, null, BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x9ed);   // 9B2 (timber) / A9B (ore); the cargo effect FS:19 is not spawned (debt, docs/continuation.md)
             Skirmish.ClearDelivery(actor); actor.Target = 0;
         }
         /// <summary>The services of the worker init 7F5 over the skirmish: FS:4D takes the template by +0E (ApplyWorkerTemplate), FS:109 the random byte; the rest is not called by the init.</summary>
