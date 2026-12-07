@@ -62,6 +62,14 @@ public sealed partial class Skirmish
         foreach (var castle in Actors.Where(a => a.Alive && a.Source.TemplateName == "Замок").ToArray()) CastleReceive(castle);
     }
 
+    /// <summary>The statistics dword of a participant: the player's in <see cref="ProducedGold"/> (+1A08) / <see cref="ProducedMetal"/> (+1A0C), the others' in the AI block.</summary>
+    internal void AddStatistics(int owner, int offset, uint value)
+    {
+        if (owner == Rules.PlayerSlot) { if (offset == 0x1a08) ProducedGold += value; else if (offset == 0x1a0c) ProducedMetal += value; return; }
+        if (owner >= 0 && owner < _aiBlocks.Length && _aiBlocks[owner] is { } block)
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(offset), System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(offset)) + value);
+    }
+
     private void CastleReceive(SkirmishActor castle)
     {
         var carrier = EntryVisitor(castle);
