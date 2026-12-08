@@ -13,6 +13,9 @@ public sealed class EffectRecords : IEnumerable<byte[]>
 
     public int Count => _count;
 
+    /// <summary>The record of the slot (null when it is free).</summary>
+    public byte[]? this[int slot] => _slot[slot];
+
     /// <summary>9727: the lowest free slot. False when the pool is full.</summary>
     public bool Add(byte[] record)
     {

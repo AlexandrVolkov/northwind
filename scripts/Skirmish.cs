@@ -142,7 +142,7 @@ public sealed partial class Skirmish : IDisposable
         {
             if (_fx != null) return _fx;
             using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
-            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this));
+            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones);
         }
     }
     /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
@@ -992,6 +992,7 @@ public sealed partial class Skirmish : IDisposable
         int plane = Occupancy.Width * Occupancy.Height;
         foreach (var stone in Stones.ToArray())
         {
+            if (IsPoolDriven(stone)) continue;
             if (stone[0] == OriginalCatapultRules.Stone && OriginalCatapultRules.Step(stone, (uint)(Map.Width * 32), (uint)(Map.Height * 32)) is var (x, y))
             {
                 var struck = new List<SkirmishActor>();
@@ -1107,6 +1108,8 @@ public sealed partial class Skirmish : IDisposable
     public List<byte[]> Sparks => _fx?.Records(0, 4, 5) ?? [];
     /// <summary>The live records of the pool of the army whose type is among the given ones (for the drawing).</summary>
     public List<byte[]>? PoolEffects(byte army, params byte[] types) => _fx?.Records(army, types);
+    /// <summary>True for a record of <see cref="Stones"/> that the effect scripts of the armies drive (sparks, the dust of the cargo and of the gates): the skirmish does not step or draw them itself.</summary>
+    public bool IsPoolDriven(byte[] record) => _fx?.Drives(record) ?? false;
     private void AddSpark(byte[] effect, uint x, uint y) => Fx.Adopt(0, effect[0], effect[5], x, y, effect);
 
     /// <summary>The axe of a worker at a tree (effect type 6, WRK 762): the hit on the cell, a chopped-tree sound and chips (hard spark).</summary>
