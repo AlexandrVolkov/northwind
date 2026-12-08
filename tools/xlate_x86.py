@@ -377,6 +377,20 @@ def seeds_tile(k):
     return out
 
 
+def seeds_rle(k):
+    """The RLE sprite blit (LE:1 19466..194B1, the point comes from the kept stub 3EEA): the table of the rows [91AE + 4 * EBX], the screen [68E] and the data at ESI: per row two runs (a skip, then a literal 80h | n or the other way round) that sum up to the width. Returns the seeds and the overrides of the registers."""
+    w = 2 + k % 6; rows = 1 + k % 3; out = [(0x68e, 4, 0x30008000)] + [(0x91ae + 4 * i, 4, 0x400 * i) for i in range(4)]
+    d = 0x30009000; pos = 0
+    for r in range(rows):
+        a = 1 + (r + k) % (w - 1)
+        for j, n in enumerate((a, w - a)):
+            lit = (r + k + j) % 2 == 0
+            out.append((d + pos, 1, (0x80 | n) if lit else n)); pos += 1
+            if lit:
+                for q in range(n): out.append((d + pos, 1, (k * 31 + r * 7 + j * 3 + q * 5) & 0xff)); pos += 1
+    return out, {0: k % 5, 1: w, 2: rows, 3: k % 4, 5: d}
+
+
 def seeds_blit(k):
     """The registers of the copy loops of the screen (rep movs between two buffers, a count of bytes per row, the rows and the stride): small counts, so that a loop ends, and two pointers into the memory of the check. Returns the overrides of the registers."""
     return {0: 1 + k % 12, 1: 1 + (k // 2) % 10, 2: 1 + k % 3, 3: k % 8, 5: 0x30008000 + 0x40 * (k % 4), 6: 0x30009000 + 0x40 * (k % 3)}
@@ -426,7 +440,9 @@ class Oracle:
     EXCEPTIONS = {0, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14}   # CPU exceptions (divide error, invalid opcode, general protection, page fault ...) arrive at the same hook as the INT instruction
 
     def on_int(self, uc, number, data):
-        if number in self.EXCEPTIONS: self.exc = True; uc.emu_stop(); return
+        if number in self.EXCEPTIONS:
+            if os.environ.get('XLATE_DEBUG'): print('EXC', number, [hex(x) for x in self.trace])
+            self.exc = True; uc.emu_stop(); return
         n = self.ncall; self.ncall += 1; e, c, d = mix(0x1000 + number, n); self.log += struct.pack('<cB', b'I', number)
         uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
         f = uc.reg_read(UC_X86_REG_EFLAGS); uc.reg_write(UC_X86_REG_EFLAGS, (f & ~1) | (e & 1))
@@ -440,7 +456,7 @@ class Oracle:
         self.ncall += 1; self.log += struct.pack('<cHBI', b'O', port, size, value & {1: 0xff, 2: 0xffff, 4: 0xffffffff}[size])
 
     def on_code(self, uc, address, size, data):
-        t = address - OFF
+        t = address - OFF; self.last = address; self.trace = (getattr(self, 'trace', []) + [t])[-6:]
         if t in self.indirect:
             sz, spec, mn = self.indirect[t]
             if spec[0] == 'reg': target = uc.reg_read(spec[1])
@@ -531,6 +547,9 @@ def main():
                     sd, over = seeds_walk(k, a.seed == 'walk')
                     for j_, v_ in over.items(): regs[j_] = v_
                 elif a.seed == 'tile': sd = seeds_tile(k)
+                elif a.seed == 'rle':
+                    sd, over = seeds_rle(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
                 elif a.seed == 'blit':
                     for j_, v_ in seeds_blit(k).items(): regs[j_] = v_
                 elif a.seed == 'planes':
