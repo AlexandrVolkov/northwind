@@ -26,6 +26,12 @@ public partial class TestRunner
         int ticks = 0; for (; ticks < 1000 && fx.Live > 0; ticks++) fx.Update();
         Check(fx.Live == 0 && ticks is > 7 and < 600, $"and goes out after its frames ({ticks} updates)");
         Check(!fx.Create(2, 0x1a, 1, 0x4000, 0x200, parent, 0xa00) && !fx.Create(2, 0x00, 1, 0x100, 0x200, parent, 0xa00) && fx.Live == 0, "an effect beyond the limits of the map or of a type the pool does not run is refused");
+        // the dust that follows its creator (ARMY__02 type 7, script 16DD): stands while the creator has health, goes out when it has none
+        var creator = new byte[0x50]; creator[0x19] = 50; PoolWorld.Creator = creator;
+        Check(fx.Create(2, 7, 1, 0x100, 0x200, parent, 0xa00) && fx.Live == 1, "a dust that follows its creator is made");
+        for (int t = 0; t < 20; t++) fx.Update();
+        bool stays = fx.Live == 1; creator[0x19] = 0; fx.Update();
+        Check(stays && fx.Live == 0, "stays while the creator has health and goes out when it has none");
         int placed = 0; for (int i = 0; i < 2000 && fx.Create(2, 0x1a, 1, 0x100, 0x200, parent, 0xa00); i++) placed++;
         Check(placed is > 900 and < 1000 && fx.Live == placed, $"the pool is full after {placed} effects");
         Check(types.Script(1, 0) == 0 && types.Script(1, 200) == 0 && types.Count(1) >= 31 && types.Count(2) >= 40, "A type without a script or beyond the table has none");
@@ -35,7 +41,8 @@ public partial class TestRunner
     {
         private static T No<T>() => throw new InvalidOperationException("no service");
         public void Service(int slot, BuildingRegs g) => No<int>();
-        public byte[] ObjectAt(uint rel) => No<byte[]>();
+        public static byte[] Creator = new byte[0x50];
+        public byte[] ObjectAt(uint rel) => Creator;
         public byte[] Template71(uint rel) => No<byte[]>();
         public byte StateByte() => No<byte>();
         public void Sound35(uint eax) => No<int>();
