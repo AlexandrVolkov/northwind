@@ -281,7 +281,7 @@ public sealed partial class Skirmish
         {
             var unit = new WorkerInit(battle, actor);
             void Init(byte bl) => OriginalUnitScript.Worker2(unit, record, 0, bl, 0);   // 7F5 AH = 0 (verified: unit-scripts.json): +20 = FFh, +0F = 3Fh, the template FS:4D, +2E random
-            OriginalCarrierRules.Return(record, Init, (army, type, x, y) => battle.RequestEffect(army, type, x, y), BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x9ed);   // 9B2 (timber) / A9B (ore); the cargo effect FS:19 (1Ah / 26h) is only kept in Skirmish.EffectRequests: the pool 9727 is not driven here (debt)
+            OriginalCarrierRules.Return(record, Init, (army, type, x, y) => battle.RequestEffect(army, type, x, y, record, (uint)Math.Max(0, actor.PoolRecord)), BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x9ed);   // 9B2 (timber) / A9B (ore); the cargo effect FS:19 (1Ah / 26h) goes to the effect pool of the skirmish (Skirmish.Fx)
             Skirmish.ClearDelivery(actor); actor.Target = 0;
         }
         /// <summary>The services of the worker init 7F5 over the skirmish: FS:4D takes the template by +0E (ApplyWorkerTemplate), FS:109 the random byte; the rest is not called by the init.</summary>

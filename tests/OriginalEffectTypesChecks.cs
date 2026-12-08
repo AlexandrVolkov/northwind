@@ -3,10 +3,10 @@ using Northwind;
 
 public partial class TestRunner
 {
-    /// <summary>The effect tables of the armies (tests/fixtures/effect-types.json): the types the effect scripts of OriginalArmy00..02Effects set their own kind from have the entries of their scripts.</summary>
+    /// <summary>The effect tables of the armies (data/original_effect_types.json): the types the effect scripts of OriginalArmy00..02Effects set their own kind from have the entries of their scripts.</summary>
     private void OriginalEffectTypesChecks()
     {
-        using var reference = GameData.Read<JsonDocument>("res://tests/fixtures/effect-types.json");
+        using var reference = GameData.Read<JsonDocument>("res://data/original_effect_types.json");
         var types = OriginalEffectTypes.Load(reference.RootElement);
         // ARMY__01: the entries 10ED, 114C, 117B, 11A2, 11AC, 11B6, 11C0, 11CA, 120E, 1258, 12E5 are the scripts 0..10 of OriginalArmy01Effects (the kinds 9, 0Ah, 16h..1Ah, 1Bh, 1Ch, 1Dh, 1Eh)
         int[] army1Types = [9, 0xa, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e];
@@ -17,6 +17,38 @@ public partial class TestRunner
         // ARMY__00: 1267, 129D, 12EC, 13A3, 13F9, 143D, 1481, 14CE are the scripts 0..7 (types 27, 28, 29, 30, 31, 32, 33, 34)
         uint[] army0Scripts = [0x1267, 0x129d, 0x12ec, 0x13a3, 0x13f9, 0x143d, 0x1481, 0x14ce];
         Check(army0Scripts.Select((s, i) => types.Script(0, 27 + i) == s).All(x => x), "The effect table of ARMY__00 holds the scripts 0..7 at the types 27..34");
+        // the pool of the skirmish: the dust of the dropped cargo (ARMY__02 type 1Ah, the frame animation 18B8) lives in a record of the pool and goes out after its frames
+        var fx = new SkirmishEffects(types, 0x4000, 0x4000, new PoolWorld());
+        var parent = new byte[0x40]; parent[0x25] = 3;
+        bool made = fx.Create(2, 0x1a, 1, 0x100, 0x200, parent, 0xa00);
+        var made0 = fx.Record(0);
+        Check(made && fx.Live == 1 && made0[0] == 0x1a && made0[1] == 2 && BitConverter.ToUInt32(made0, 7) == 0x100 && BitConverter.ToUInt32(made0, 0xc) == 0x200 && BitConverter.ToUInt16(made0, 3) == 0x608 + (3 << 3), $"An effect of the dropped cargo stands in the pool (type {made0[0]:X}, frame {BitConverter.ToUInt16(made0, 3):X})");
+        int ticks = 0; for (; ticks < 1000 && fx.Live > 0; ticks++) fx.Update();
+        Check(fx.Live == 0 && ticks is > 7 and < 600, $"and goes out after its frames ({ticks} updates)");
+        Check(!fx.Create(2, 0x1a, 1, 0x4000, 0x200, parent, 0xa00) && !fx.Create(2, 0x00, 1, 0x100, 0x200, parent, 0xa00) && fx.Live == 0, "an effect beyond the limits of the map or of a type the pool does not run is refused");
+        int placed = 0; for (int i = 0; i < 2000 && fx.Create(2, 0x1a, 1, 0x100, 0x200, parent, 0xa00); i++) placed++;
+        Check(placed is > 900 and < 1000 && fx.Live == placed, $"the pool is full after {placed} effects");
         Check(types.Script(1, 0) == 0 && types.Script(1, 200) == 0 && types.Count(1) >= 31 && types.Count(2) >= 40, "A type without a script or beyond the table has none");
+    }
+
+    private sealed class PoolWorld : IArmy01EffectWorld
+    {
+        private static T No<T>() => throw new InvalidOperationException("no service");
+        public void Service(int slot, BuildingRegs g) => No<int>();
+        public byte[] ObjectAt(uint rel) => No<byte[]>();
+        public byte[] Template71(uint rel) => No<byte[]>();
+        public byte StateByte() => No<byte>();
+        public void Sound35(uint eax) => No<int>();
+        public byte Random() => No<byte>();
+        public byte Random10D() => No<byte>();
+        public byte[] Found => No<byte[]>();
+        public byte[] TemplateRaw => No<byte[]>();
+        public uint Limit0 => 0x4000;
+        public uint Limit4 => 0x4000;
+        public bool Effect19(uint eax, uint ebx, uint ecx, uint edx, uint a, uint b, uint c) => No<bool>();
+        public (byte[] Part, uint Ptr) Part6D() => No<(byte[], uint)>();
+        public byte[] Service1B7(byte al) => No<byte[]>();
+        public byte Tick => 0;
+        public void Jump(uint target, uint eax, uint ebx) => No<int>();
     }
 }

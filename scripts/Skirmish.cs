@@ -131,7 +131,44 @@ public sealed partial class Skirmish : IDisposable
     public List<BattleEffect> Effects { get; } = [];
     /// <summary>The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the request. ADAPTER: the effect pool 9727/96CD (OriginalEffectPool) is not driven in the skirmish; the requests are kept so that nothing is lost (the last 256).</summary>
     public List<(byte Army, byte Type, uint X, uint Y)> EffectRequests { get; } = [];
-    public void RequestEffect(byte army, byte type, uint x, uint y) { EffectRequests.Add((army, type, x, y)); if (EffectRequests.Count > 256) EffectRequests.RemoveAt(0); }
+    private SkirmishEffects? _fx;
+    /// <summary>The effect pool (9727/96CD) with the scripts of the armies; made when the first effect is asked for.</summary>
+    public SkirmishEffects Fx
+    {
+        get
+        {
+            if (_fx != null) return _fx;
+            using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
+            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this));
+        }
+    }
+    /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
+    public void RequestEffect(byte army, byte type, uint x, uint y, byte[]? parent = null, uint parentRel = 0, byte layer = 1)
+    {
+        EffectRequests.Add((army, type, x, y)); if (EffectRequests.Count > 256) EffectRequests.RemoveAt(0);
+        if (parent != null) Fx.Create(army, type, layer, x, y, parent, parentRel);
+    }
+    /// <summary>The world the effect scripts of the pool see; the services that no pure script calls are not there yet.</summary>
+    private sealed class SkirmishEffectWorld(Skirmish battle) : IArmy01EffectWorld
+    {
+        private static T No<T>() => throw new InvalidOperationException("This effect script needs a service the skirmish pool does not give yet");
+        public void Service(int slot, BuildingRegs g) => No<int>();
+        public byte[] ObjectAt(uint rel) => No<byte[]>();
+        public byte[] Template71(uint rel) => No<byte[]>();
+        public byte StateByte() => No<byte>();
+        public void Sound35(uint eax) => No<int>();
+        public byte Random() => (byte)battle._terrainCatalog.NextRandomByte();
+        public byte Random10D() => No<byte>();
+        public byte[] Found => No<byte[]>();
+        public byte[] TemplateRaw => No<byte[]>();
+        public uint Limit0 => (uint)battle.Map.Width * 32;
+        public uint Limit4 => (uint)battle.Map.Height * 32;
+        public bool Effect19(uint eax, uint ebx, uint ecx, uint edx, uint a, uint b, uint c) => No<bool>();
+        public (byte[] Part, uint Ptr) Part6D() => No<(byte[], uint)>();
+        public byte[] Service1B7(byte al) => No<byte[]>();
+        public byte Tick => battle._globalTick;
+        public void Jump(uint target, uint eax, uint ebx) => No<int>();
+    }
     public OriginalOccupancyMap Occupancy { get; }
     public List<string> Events { get; } = [];
     public string Outcome { get; private set; } = "";
@@ -654,7 +691,7 @@ public sealed partial class Skirmish : IDisposable
             OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
         }
         });
-        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds();
+        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds(); _fx?.Update();
         Prof("fog", TickFog);
         Prof("ai", TickAi); // 1E7EA follows the object update (LE:1 31D6)
         if (HasPlayer && !Hero.Alive)
