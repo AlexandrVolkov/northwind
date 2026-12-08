@@ -131,6 +131,9 @@ public sealed partial class Skirmish : IDisposable
     public List<BattleEffect> Effects { get; } = [];
     /// <summary>The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the request. ADAPTER: the effect pool 9727/96CD (OriginalEffectPool) is not driven in the skirmish; the requests are kept so that nothing is lost (the last 256).</summary>
     public List<(byte Army, byte Type, uint X, uint Y)> EffectRequests { get; } = [];
+    /// <summary>The reference of an effect's creator that stands outside the object pool (a building): this base plus its id (the pool of the original holds every object; the shadow pool only the units).</summary>
+    public const uint OffPoolBase = 0x40000000;
+    public static uint EffectParent(SkirmishActor actor) => actor.PoolRecord >= 0 ? (uint)actor.PoolRecord : OffPoolBase + (uint)actor.Id;
     private SkirmishEffects? _fx;
     /// <summary>The effect pool (9727/96CD) with the scripts of the armies; made when the first effect is asked for.</summary>
     public SkirmishEffects Fx
@@ -153,7 +156,7 @@ public sealed partial class Skirmish : IDisposable
     {
         private static T No<T>() => throw new InvalidOperationException("This effect script needs a service the skirmish pool does not give yet");
         public void Service(int slot, BuildingRegs g) => No<int>();
-        public byte[] ObjectAt(uint rel) => battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel)?.Record ?? new byte[0x50];   // the object behind the pointer; a gone one is a record with no health (the effect that follows it ends)
+        public byte[] ObjectAt(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase)?.Record : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel)?.Record) ?? new byte[0x50];   // the object behind the pointer; a gone one is a record with no health (the effect that follows it ends)
         public byte[] Template71(uint rel) => No<byte[]>();
         public byte StateByte() => No<byte>();
         public void Sound35(uint eax) => No<int>();

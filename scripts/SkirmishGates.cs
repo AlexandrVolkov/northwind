@@ -69,8 +69,8 @@ public sealed partial class Skirmish
             // 0xDE5: a finished gate starts automatic, its condition is set to 32h and two clouds of dust (ARMY__02 type 7, layer 1) rise at its sides (FS:19 at x − 23h and x + 1Fh, y + 8)
             r[0x14] = 4; r[0x15] = 0; r[0x23] = 0; r[0x19] = 0x32; gate.GateMode = 2;
             uint x = BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)) - 0x23, y = BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)) + 8;
-            RequestEffect(r[0], 7, x, y, r, (uint)Math.Max(0, gate.PoolRecord));
-            RequestEffect(r[0], 7, x + 0x42, y, r, (uint)Math.Max(0, gate.PoolRecord));
+            RequestEffect(r[0], 7, x, y, r, EffectParent(gate));
+            RequestEffect(r[0], 7, x + 0x42, y, r, EffectParent(gate));
         }
         if ((sbyte)r[0x19] <= 0x19 && r[0x14] != 3 && GateIsOpen(gate)) { r[0x14] = 3; r[0x15] = 0; r[0x23] = 0; }   // 0xDB2: a gate damaged to half closes itself
         switch (r[0x14] & 7)
