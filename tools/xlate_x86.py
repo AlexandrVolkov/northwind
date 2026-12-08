@@ -370,6 +370,13 @@ def seeds_vertices(k):
     return out, SEED_VERTICES
 
 
+def seeds_tile(k):
+    """The stamp of a 14 x 14 tile of the map on the screen (LE:1 391B..3A74): the screen [68E], the tile map [18EE] (words 0..2), its width [18DE] = 16 and the point [1906]/[190A], the tile set [18F2]. Returns the seeds."""
+    out = [(0x68e, 4, 0x30008000), (0x18ee, 4, 0x30002000), (0x18f2, 4, 0x30010000), (0x18de, 4, 16), (0x1906, 4, k % 3), (0x190a, 4, k % 2)]
+    out += [(0x30002000 + 2 * i, 2, (i + k) % 3) for i in range(64)]
+    return out
+
+
 def seeds_blit(k):
     """The registers of the copy loops of the screen (rep movs between two buffers, a count of bytes per row, the rows and the stride): small counts, so that a loop ends, and two pointers into the memory of the check. Returns the overrides of the registers."""
     return {0: 1 + k % 12, 1: 1 + (k // 2) % 10, 2: 1 + k % 3, 3: k % 8, 5: 0x30008000 + 0x40 * (k % 4), 6: 0x30009000 + 0x40 * (k % 3)}
@@ -523,6 +530,7 @@ def main():
                 elif a.seed in ('walk', 'rec'):
                     sd, over = seeds_walk(k, a.seed == 'walk')
                     for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed == 'tile': sd = seeds_tile(k)
                 elif a.seed == 'blit':
                     for j_, v_ in seeds_blit(k).items(): regs[j_] = v_
                 elif a.seed == 'planes':
