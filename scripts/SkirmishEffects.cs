@@ -22,18 +22,23 @@ public sealed class SkirmishEffects
     public const int SparkKind = 100, HardSparkKind = 101;
 
     private readonly OriginalEffectTypes _types;
-    private readonly EffectMemory _memory;
+    private readonly EffectRecords _store;
+    private readonly uint _limitX, _limitY;
     private readonly IArmy01EffectWorld _world;
 
-    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world)
+    /// <summary>The effects of the army scripts live in <paramref name="store"/>, the pool of the skirmish (<c>Skirmish.Stones</c>): they share its 963 slots with the effects the skirmish drives itself.</summary>
+    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null)
     {
-        _types = types; _world = world;
-        _memory = new EffectMemory { LimitX = limitX, LimitY = limitY };
-        Array.Fill(_memory.Pool, (byte)0xff, 0, 0x7fde + 0x22 * 2);
+        _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
     }
 
-    /// <summary>The effects alive in the pool.</summary>
-    public int Live { get { int n = 0; for (int o = 0; o < 0x7fde + 0x22; o += 0x22) if (_memory.Pool[o] != 0xff) n++; return n; } }
+    /// <summary>True for a record that the scripts of the armies drive (not the effects of the skirmish itself).</summary>
+    public bool Drives(byte[] r) => Driven(r);
+
+    private bool Driven(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) >= 0;
+
+    /// <summary>The effects of this dispatcher alive in the pool.</summary>
+    public int Live => _store.Count(Driven);
 
     /// <summary>The kind of script (the k of Run) of an effect of the type, or -1 when the army has no script of it among those the skirmish runs.</summary>
     public int Kind(int army, int type)
@@ -45,61 +50,57 @@ public sealed class SkirmishEffects
         return k >= 0 && Pure[army].Contains(k) ? k : -1;
     }
 
+    /// <summary>9727: a record in the lowest free slot with the type, the army, the point and the layer (+11 = 0); the points beyond the limits of the map, the types that are not run here and a full pool are refused.</summary>
+    private byte[]? Place(byte army, byte type, byte layer, uint x, uint y, Action<byte[]> script)
+    {
+        if (x >= _limitX || y >= _limitY || Kind(army, type) < 0) return null;
+        var r = new byte[0x22]; Array.Fill(r, (byte)0xff);
+        r[0] = type; r[1] = army; BitConverter.GetBytes(x).CopyTo(r, 7); BitConverter.GetBytes(y).CopyTo(r, 0xc); r[5] = layer; r[0x11] = 0;
+        if (!_store.Add(r)) return null;
+        script(r);
+        if (r[0] == 0xff) _store.Remove(r);
+        return r;
+    }
+
     /// <summary>9727: an effect of the type of the army at the point (x, y), the layer, made by <paramref name="parent"/> (the record of the creator, +25 gives its colour). False when the type is not run here or the pool is full.</summary>
     public bool Create(byte army, byte type, byte layer, uint x, uint y, byte[] parent, uint parentRel)
-    {
-        if (Kind(army, type) < 0) return false;
-        var g = new ActionRegs { Eax = army, Ebx = (uint)(type | layer << 8), Ecx = x, Edx = y };
-        OriginalEffectPool.Create(_memory, g, [parentRel, 0, 0], (eax, ebx, ecx, edx, edi, esi) => Run(0, edi, parent, ebx));
-        return g.Ah != 0xff;
-    }
+        => Place(army, type, layer, x, y, r => Run(0, r, parent, parentRel)) != null;
 
     /// <summary>9727 for an effect whose script has already run its first step (AH = 0) elsewhere, like the sparks that <c>CellHitEffect</c> and <c>StrikeEffect</c> make with the random byte they took: the pool gets the record with its frame
     /// (+3) and counters (+16, +17) and the updates go on from there. False when the type is not run here, the point is beyond the map or the pool is full.</summary>
     public bool Adopt(byte army, byte type, byte layer, uint x, uint y, byte[] record)
-    {
-        if (Kind(army, type) < 0) return false;
-        var g = new ActionRegs { Eax = army, Ebx = (uint)(type | layer << 8), Ecx = x, Edx = y };
-        OriginalEffectPool.Create(_memory, g, [0, 0, 0], (eax, ebx, ecx, edx, edi, esi) =>
-        {
-            int o = (int)(edi - _memory.Base);
-            _memory.Pool[o + 3] = record[3]; _memory.Pool[o + 4] = record[4]; _memory.Pool[o + 0x16] = record[0x16]; _memory.Pool[o + 0x17] = record[0x17];
-        });
-        return g.Ah != 0xff;
-    }
+        => Place(army, type, layer, x, y, r => { r[3] = record[3]; r[4] = record[4]; r[0x16] = record[0x16]; r[0x17] = record[0x17]; }) != null;
 
     /// <summary>The live records of the army whose type is among <paramref name="types"/> (copies, for the drawing and the tests).</summary>
     public List<byte[]> Records(byte army, params byte[] types)
     {
         var list = new List<byte[]>();
-        for (int o = 0; o < 0x7fde + 0x22; o += 0x22)
-            if (_memory.Pool[o] != 0xff && _memory.Pool[o + 1] == army && Array.IndexOf(types, _memory.Pool[o]) >= 0) list.Add(_memory.Pool[o..(o + 0x22)]);
+        foreach (var r in _store) if (r[0] != 0xff && r[1] == army && Array.IndexOf(types, r[0]) >= 0 && Driven(r)) list.Add((byte[])r.Clone());
         return list;
     }
 
-    /// <summary>96CD: one update of every live effect.</summary>
+    /// <summary>96CD: one update of every live effect of this dispatcher, slot by slot (a finished one frees its slot).</summary>
     public void Update()
     {
-        if (_memory.HighWater == 0) return;
-        OriginalEffectPool.Update(_memory, new ActionRegs(), true, (eax, ebx, ecx, edx, edi, esi) => Run(1, esi, [], 0));
+        foreach (var r in _store.ToArray())
+        {
+            if (!Driven(r)) continue;
+            Run(1, r, [], 0);
+            if (r[0] == 0xff) _store.Remove(r);
+        }
     }
 
-    /// <summary>The record of the effect in the pool (for the tests and the drawing).</summary>
-    public byte[] Record(int index) => _memory.Pool[(index * 0x22)..(index * 0x22 + 0x22)];
+    /// <summary>The record in the slot of the pool (for the tests).</summary>
+    public byte[] Record(int index) => (byte[])(_store[index] ?? throw new InvalidOperationException("empty slot")).Clone();
 
-    private void Run(int ah, uint address, byte[] parent, uint parentRel)
+    private void Run(int ah, byte[] r, byte[] parent, uint parentRel)
     {
-        int offset = (int)(address - _memory.Base);
-        byte type = _memory.Pool[offset], army = _memory.Pool[offset + 1];
-        int k = Kind(army, type);
-        if (k < 0) { _memory.Pool[offset] = 0xff; return; }   // the type of a record that is no more run here: gone
-        var r = _memory.Pool[offset..(offset + 0x22)];
-        switch (army)
+        int k = Kind(r[1], r[0]);
+        switch (r[1])
         {
             case 0: OriginalObjectScripts.Spark(_world.Random, r, ah, k == HardSparkKind); break;
             case 1: OriginalArmy01Effects.Run(_world, r, ah, k, parent, parentRel); break;
             case 2: OriginalArmy02Effects.Run(_world, r, ah, k, parent, parentRel); break;
         }
-        r.CopyTo(_memory.Pool, offset);
     }
 }
