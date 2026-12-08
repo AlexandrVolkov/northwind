@@ -15,6 +15,11 @@ public partial class TestRunner
             var image = Image.LoadFromFile(ProjectSettings.GlobalizePath(page == 0 ? "res://assets/imported/battle_frames.png" : "res://assets/imported/battle_frames_horde.png"));
             Check(image != null && image.GetHeight() >= (frames.Count + 31) / 32 * 128, $"Atlas page {page} image holds its cells");
         }
+        var page0Dust = Image.LoadFromFile(ProjectSettings.GlobalizePath("res://assets/imported/battle_frames.png"));
+        var dust = data.Frames.Where(f => f.TemplateFile == "ARMY__02.EFF" && f.TemplateIndex == 0x1a).ToList();
+        var dustFirst = dust.FirstOrDefault(f => f.Frame == 0x608);
+        int dustOpaque = 0; if (dustFirst != null) for (int y = 0; y < dustFirst.Height; y += 2) for (int x = 0; x < dustFirst.Width; x += 2) if (page0Dust.GetPixel(dustFirst.X + x, dustFirst.Y + y).A > 0) dustOpaque++;
+        Check(dust.Count == 64 && dustFirst is { Width: 62, Height: 62 } && dustOpaque > 0, $"The dust of the dropped cargo (ARMY__02 effect 1Ah): {dust.Count} frames of 62x62 with pixels ({dustOpaque})");
         var castle = data.Frames.First(f => f.TemplateFile == "ARMY__02.DAT" && f.TemplateIndex == 2);
         var page0 = Image.LoadFromFile(ProjectSettings.GlobalizePath("res://assets/imported/battle_frames.png"));
         int opaque = 0; for (int y = 0; y < castle.Height; y += 4) for (int x = 0; x < castle.Width; x += 4) if (page0.GetPixel(castle.X + x, castle.Y + y).A > 0) opaque++;

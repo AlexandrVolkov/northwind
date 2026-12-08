@@ -102,6 +102,8 @@ def prepare(source, output):
     for kind,frames in {2:range(0x19,0x39),3:range(0x72,0x7d),4:range(0x62,0x72),5:range(0x7d,0x85),8:range(0xbb,0xbc),10:range(0xbc,0xce),11:range(0x54,0x62),12:range(0x85,0x97),13:range(0x97,0xa9),14:range(0xa9,0xbb),0x11:range(0x19,0x39),0x12:range(0x49,0x54),0x13:range(0xce,0x104),0x14:range(0x104,0x13a),0x15:range(0x13a,0x170),0x1d:range(0x226,0x236),0x1e:range(0x1c6,0x1e6),0x18:range(0x18c,0x1a5),0x16:range(0x170,0x17a)}.items():wanted[('ARMY__00.EFF',kind)]=set(frames)   # 3: the blood splash (6C7, 11 frames)
     # ARMY__02 effect type 1, the corpse (161D): 62x62; after the first stage its frames are 235h + 3·variant + stage.
     wanted[('ARMY__02.EFF',1)]=set(range(0x235,0x235+25))
+    # ARMY__02 effect type 1Ah, the dust of a dropped cargo (18B8): 62x62, 8 frames from 608h + 8 per colour of the creator.
+    wanted[('ARMY__02.EFF',0x1a)]=set(range(0x608,0x608+64))
     entries=[];images=[];team_pixels=[];horde_images=[]
     for (filename,index),frames in sorted(wanted.items()):
         if filename=='ARMY__00.EFF':entry={'width':eff[t0+7*index],'height':eff[t0+7*index+1]};sprite_name='ARMY__00.SPR'

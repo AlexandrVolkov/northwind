@@ -1105,6 +1105,8 @@ public sealed partial class Skirmish : IDisposable
     }
     /// <summary>Sparks and chips (ARMY__00 effect types 4 and 5) alive in the effect pool: the records of 22h bytes (+0 type, +3 frame, +7/+0Ch point). 8 frames of 2 updates (WRK 6FE, 735).</summary>
     public List<byte[]> Sparks => _fx?.Records(0, 4, 5) ?? [];
+    /// <summary>The live records of the pool of the army whose type is among the given ones (for the drawing).</summary>
+    public List<byte[]>? PoolEffects(byte army, params byte[] types) => _fx?.Records(army, types);
     private void AddSpark(byte[] effect, uint x, uint y) => Fx.Adopt(0, effect[0], effect[5], x, y, effect);
 
     /// <summary>The axe of a worker at a tree (effect type 6, WRK 762): the hit on the cell, a chopped-tree sound and chips (hard spark).</summary>
