@@ -669,7 +669,6 @@ public sealed partial class Skirmish : IDisposable
         TickArrows(); // 96CD runs on every world step: twice per object update at the default speed
         TickArrows();
         TickStones(); TickStones();
-        for (int i = Sparks.Count - 1; i >= 0; i--) { var sp = Sparks[i]; Sparks[i] = sp with { Left = sp.Left - 1 }; if (sp.Left <= 1) Sparks.RemoveAt(i); }
         for (int i = Ruins.Count - 1; i >= 0; i--)
         {
             var ru = Ruins[i];
@@ -1101,8 +1100,9 @@ public sealed partial class Skirmish : IDisposable
         }
         public (int X, int Y) Drift => (battle.Wind.X, battle.Wind.Y);
     }
-    /// <summary>Sparks and chips (ARMY__00 effect types 4 and 5): type, first frame, point, updates left (8 frames, one per update).</summary>
-    public List<(byte Type, ushort Frame, Vector2 Point, int Left)> Sparks { get; } = [];
+    /// <summary>Sparks and chips (ARMY__00 effect types 4 and 5) alive in the effect pool: the records of 22h bytes (+0 type, +3 frame, +7/+0Ch point). 8 frames of 2 updates (WRK 6FE, 735).</summary>
+    public List<byte[]> Sparks => _fx?.Records(0, 4, 5) ?? [];
+    private void AddSpark(byte[] effect, uint x, uint y) => Fx.Adopt(0, effect[0], effect[5], x, y, effect);
 
     /// <summary>The axe of a worker at a tree (effect type 6, WRK 762): the hit on the cell, a chopped-tree sound and chips (hard spark).</summary>
     private void ChopHit(SkirmishActor worker, WorkerImpact hit)
@@ -1116,7 +1116,7 @@ public sealed partial class Skirmish : IDisposable
         int? sound = OriginalCombatRules.CellHitEffect(effect, worker.Record, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : worker.Parameters,
             victim != null ? found : found with { Reference = 0 }, _terrainCatalog.NextRandomByte);
         EffectSound(effect, sound);
-        if (effect[0] is 4 or 5) Sparks.Add((effect[0], BinaryPrimitives.ReadUInt16LittleEndian(effect.AsSpan(3)), new Vector2(hit.X, hit.Y), 8));
+        if (effect[0] is 4 or 5) AddSpark(effect, hit.X, hit.Y);
         if (victim is { Alive: false }) Kill(victim);
     }
 
@@ -1136,7 +1136,7 @@ public sealed partial class Skirmish : IDisposable
                 victim != null ? victim.Parameters : actor.Parameters, victim != null, _terrainCatalog.NextRandomByte);
             var point = new byte[0x22]; BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(0xc), impact.Y);
             EffectSound(point, strikeSound);
-            if (strike[0] is 4 or 5) Sparks.Add((strike[0], BinaryPrimitives.ReadUInt16LittleEndian(strike.AsSpan(3)), new Vector2(impact.X, impact.Y), 8));
+            if (strike[0] is 4 or 5) AddSpark(strike, impact.X, impact.Y);
             if (victim is { Alive: false }) Kill(victim);
             return;
         }
