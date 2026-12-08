@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Northwind;
 
@@ -51,6 +52,29 @@ public sealed class SkirmishEffects
         var g = new ActionRegs { Eax = army, Ebx = (uint)(type | layer << 8), Ecx = x, Edx = y };
         OriginalEffectPool.Create(_memory, g, [parentRel, 0, 0], (eax, ebx, ecx, edx, edi, esi) => Run(0, edi, parent, ebx));
         return g.Ah != 0xff;
+    }
+
+    /// <summary>9727 for an effect whose script has already run its first step (AH = 0) elsewhere, like the sparks that <c>CellHitEffect</c> and <c>StrikeEffect</c> make with the random byte they took: the pool gets the record with its frame
+    /// (+3) and counters (+16, +17) and the updates go on from there. False when the type is not run here, the point is beyond the map or the pool is full.</summary>
+    public bool Adopt(byte army, byte type, byte layer, uint x, uint y, byte[] record)
+    {
+        if (Kind(army, type) < 0) return false;
+        var g = new ActionRegs { Eax = army, Ebx = (uint)(type | layer << 8), Ecx = x, Edx = y };
+        OriginalEffectPool.Create(_memory, g, [0, 0, 0], (eax, ebx, ecx, edx, edi, esi) =>
+        {
+            int o = (int)(edi - _memory.Base);
+            _memory.Pool[o + 3] = record[3]; _memory.Pool[o + 4] = record[4]; _memory.Pool[o + 0x16] = record[0x16]; _memory.Pool[o + 0x17] = record[0x17];
+        });
+        return g.Ah != 0xff;
+    }
+
+    /// <summary>The live records of the army whose type is among <paramref name="types"/> (copies, for the drawing and the tests).</summary>
+    public List<byte[]> Records(byte army, params byte[] types)
+    {
+        var list = new List<byte[]>();
+        for (int o = 0; o < 0x7fde + 0x22; o += 0x22)
+            if (_memory.Pool[o] != 0xff && _memory.Pool[o + 1] == army && Array.IndexOf(types, _memory.Pool[o]) >= 0) list.Add(_memory.Pool[o..(o + 0x22)]);
+        return list;
     }
 
     /// <summary>96CD: one update of every live effect.</summary>

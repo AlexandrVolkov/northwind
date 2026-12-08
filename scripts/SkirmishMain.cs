@@ -676,9 +676,9 @@ public partial class SkirmishMain : Node2D
             int tile = (int)(Battle.Map.Cells[y * Battle.Map.Width + x] & 65535);
             DrawTextureRectRegion(_terrain, new Rect2(x * 32, y * 32, 32, 32), new Rect2(tile % 32 * 32, tile / 32 * 32, 32, 32));
         }
-        foreach (var (type, firstFrame, at, left) in Battle.Sparks)
-            if (_frames.TryGetValue(("ARMY__00.EFF", type, firstFrame + (8 - left)), out var spark))
-                DrawTextureRectRegion(_sprites, new Rect2(at - new Vector2(spark.Width / 2f, spark.Height / 2f), new Vector2(spark.Width, spark.Height)), new Rect2(spark.X, spark.Y, spark.Width, spark.Height));
+        foreach (var record in Battle.Sparks)
+            if (_frames.TryGetValue(("ARMY__00.EFF", record[0], BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(3))), out var spark))
+                DrawTextureRectRegion(_sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0xc))) - new Vector2(spark.Width / 2f, spark.Height / 2f), new Vector2(spark.Width, spark.Height)), new Rect2(spark.X, spark.Y, spark.Width, spark.Height));
         foreach (var pit in Battle.Pits)
         {
             var spot = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(8)));

@@ -39,6 +39,12 @@ public partial class TestRunner
         Check(s4 && s5 && f4 == 0x6a && f5 == 0x7d && fx.Live == 2, $"the sparks stand in the pool (frames {f4:X}, {f5:X})");
         int spark = 0; for (; spark < 100 && fx.Live > 0; spark++) fx.Update();
         Check(fx.Live == 0 && spark == 16, $"and burn out after 8 frames of 2 updates ({spark})");
+        var made4 = new byte[0x22]; made4[3] = 0x62; made4[0x16] = 2; made4[0x17] = 8;
+        Check(fx.Adopt(0, 4, 1, 0x100, 0x200, made4) && fx.Records(0, 4, 5).Count == 1 && fx.Records(0, 4, 5)[0][3] == 0x62, "a spark made elsewhere is adopted by the pool");
+        for (int u = 0; u < 4; u++) fx.Update();
+        Check(fx.Records(0, 4)[0][3] == 0x64, "and its frame goes on every 2 updates");
+        for (int u = 0; u < 12; u++) fx.Update();
+        Check(fx.Live == 0, "and goes out after 16 updates");
         Check(!fx.Create(0, 6, 1, 0x100, 0x200, parent, 0xa00), "the other types of ARMY__00 are not run in the pool yet");
         int placed = 0; for (int i = 0; i < 2000 && fx.Create(2, 0x1a, 1, 0x100, 0x200, parent, 0xa00); i++) placed++;
         Check(placed is > 900 and < 1000 && fx.Live == placed, $"the pool is full after {placed} effects");
