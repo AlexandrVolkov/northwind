@@ -4171,7 +4171,7 @@
       "status": "ported",
       "evidence": ["docs/rufin.md", "tests/fixtures/mage-cloak.json", "tools/verify_mage_cloak.py", "tests/OriginalMageCloakChecks.cs"],
       "implementation": ["scripts/OriginalMageCloak.cs", "scripts/SkirmishRufin.cs"],
-      "limitations": "FS:197 is a recorded stub; the vanishing action FS:105 (LE:1 878D) is an adapter in the skirmish (pace of the frames assumed)"
+      "limitations": "FS:197 is a recorded stub; the vanishing action FS:105 (LE:1 878D) is the ported OriginalUnitActions.F878D in the skirmish (8.12)"
     },
     {
       "id": "wrk3-mage-spell-flash",
@@ -4219,7 +4219,7 @@
       "status": "ported",
       "evidence": ["docs/rufin.md", "tests/fixtures/phantom.json", "tools/verify_phantom.py", "tests/OriginalPhantomChecks.cs"],
       "implementation": ["scripts/OriginalPhantom.cs", "scripts/SkirmishRufin.cs"],
-      "limitations": "FS:4D, FS:1D, FS:DD and FS:E1 are recorded stubs in the check; FS:105 (vanishing/appearing action) is an adapter in the skirmish"
+      "limitations": "FS:4D, FS:1D, FS:DD and FS:E1 are recorded stubs in the check; FS:105 (vanishing/appearing action) is the ported OriginalUnitActions.F878D in the skirmish (8.12)"
     },
     {
       "id": "le1-frame-range-94d1",
@@ -5791,7 +5791,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/mage-cloak.json", "tools/verify_mage_cloak.py", "tests/OriginalMageCloakChecks.cs"],
       "implementation": ["scripts/OriginalMageCloak.cs"],
-      "limitations": "FS:105 (the vanishing action) is an adapter in the skirmish"
+      "limitations": "FS:105 (the vanishing action) is the ported OriginalUnitActions.F878D in the skirmish (8.12)"
     },
     {
       "id": "le1-object-allocator-a758",
