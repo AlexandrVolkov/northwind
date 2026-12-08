@@ -1,0 +1,29 @@
+{
+ "format_version": 1,
+ "seed": "chains",
+ "stack": false,
+ "keep": [
+  16106
+ ],
+ "inputs": 24,
+ "addresses": [
+  9798
+ ],
+ "ranges": [
+  [
+   9798,
+   9973
+  ]
+ ],
+ "valid": {
+  "2646": 16777215
+ },
+ "per_function": {
+  "2646": "79fb9a7aa0"
+ },
+ "outside": [
+  26757,
+  42670
+ ],
+ "sha256": "79fb9a7aa06d93f2d6ceb5896b1389e65a7ed222540ba0a9b2d163034a6aacd0"
+}
