@@ -157,7 +157,7 @@ public partial class TestRunner
         Check(battle.Rocks.Count == 0, "Without anyone below, no rock falls");
         var fall = battle.Rockfalls[0]; var hero = battle.Hero;
         var below = new Vector2I((int)(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(fall.AsSpan(4)) >> 5), (int)(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(fall.AsSpan(8)) >> 5) + 2);
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)(below.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), (uint)(below.Y * 32 + 16));
+        Teleport(battle, hero, (uint)(below.X * 32 + 16), (uint)(below.Y * 32 + 16));   // the trap looks at the occupancy planes (FS:14B), not at the record
         int before = hero.Health, rocks = 0, dust = 0;
         for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); dust = Math.Max(dust, battle.Dust.Count); }
         Check(rocks > 0 && dust > 0, $"Rocks fall on a unit below (up to {rocks} in the air, {dust} puffs)");
