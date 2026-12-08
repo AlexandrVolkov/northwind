@@ -58,6 +58,24 @@ public partial class TestRunner
         s.R[0] = (uint)(1 + k % 12); s.R[1] = (uint)(1 + k / 2 % 10); s.R[2] = (uint)(1 + k % 3); s.R[3] = (uint)(k % 8);
         s.R[6] = 0x30008000u + 0x40u * (uint)(k % 4); s.R[7] = 0x30009000u + 0x40u * (uint)(k % 3);
     }
+    /// <summary>The RLE sprite blit (seeds_rle of tools/xlate_x86.py): the table of the rows, the screen, the dirty grid and per row two runs (a skip and a literal) that sum up to the width.</summary>
+    private static void SeedRle(X86State s, int k)
+    {
+        uint w = (uint)(2 + k % 6), rows = (uint)(1 + k % 3); s.M.Seed(0x68e, 4, 0x30008000); s.M.Seed(0x64c, 4, 0x30020000);
+        for (uint i = 0; i < 4; i++) s.M.Seed(0x91aeu + 4 * i, 4, 0x400 * i);
+        uint d = 0x30009000, pos = 0;
+        for (uint r = 0; r < rows; r++)
+        {
+            uint a = 1 + (r + (uint)k) % (w - 1);
+            for (uint j = 0; j < 2; j++)
+            {
+                uint n = j == 0 ? a : w - a; bool lit = (r + (uint)k + j) % 2 == 0;
+                s.M.Seed(d + pos, 1, lit ? (0x80 | n) : n); pos++;
+                if (lit) for (uint q = 0; q < n; q++) { s.M.Seed(d + pos, 1, ((uint)k * 31 + r * 7 + j * 3 + q * 5) & 0xff); pos++; }
+            }
+        }
+        s.R[0] = (uint)(k % 5); s.R[1] = w; s.R[2] = rows; s.R[3] = (uint)(k % 4); s.R[6] = d;
+    }
     /// <summary>The stamp of a 14 x 14 tile of the map (seeds_tile of tools/xlate_x86.py): the screen, the tile map, the tile set, the width of the map and the point.</summary>
     private static void SeedTile(X86State s, int k)
     {
@@ -121,7 +139,7 @@ public partial class TestRunner
                 for (int j = 0; j < 7; j++) { uint r = v[7 + j]; uint c = v[j] & 7; regs[j] = c switch { 0 => r & 0xf, 1 => r & 0xff, 2 => r & 0x7f, 3 => (r & 0x3ffff) | 0x1000, 4 => r & 0xfff, 5 => r & 0x3fffffff, 6 => r, _ => Extreme[r % 12] }; }
                 uint fl = v[13] & 7; var s = new X86State { W = new BlockWorld { Keep = keep } }; s.R[4] = X86Memory.StackLow + 0x8000; s.M.Write32(s.R[4], 0x7ffffff0);
                 s.R[0] = regs[0]; s.R[1] = regs[1]; s.R[2] = regs[2]; s.R[3] = regs[3]; s.R[5] = regs[4]; s.R[6] = regs[5]; s.R[7] = regs[6]; s.Cf = (fl & 1) != 0; s.Zf = ((fl >> 1) & 1) != 0; s.Sf = ((fl >> 2) & 1) != 0;
-                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "blit") SeedBlit(s, k); else if (seedKind == "tile") SeedTile(s, k); else if (seedKind == "walk") SeedWalk(s, k); else if (seedKind == "list") SeedList(s, k); else if (seedKind == "ddc") SeedDdc(s, k); else if (seedKind == "ovl") SeedOvl(s, k); else if (seedKind == "arm") SeedArm(s, k); else if (seedKind == "rec") SeedWalk(s, k, false);
+                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "blit") SeedBlit(s, k); else if (seedKind == "tile") SeedTile(s, k); else if (seedKind == "rle") SeedRle(s, k); else if (seedKind == "walk") SeedWalk(s, k); else if (seedKind == "list") SeedList(s, k); else if (seedKind == "ddc") SeedDdc(s, k); else if (seedKind == "ovl") SeedOvl(s, k); else if (seedKind == "arm") SeedArm(s, k); else if (seedKind == "rec") SeedWalk(s, k, false);
                 if (stackArgs) for (uint i = 0; i < 8; i++) s.M.Write32(s.R[4] + 4 + 4 * i, (address * 31 + (uint)k * 17 + i * 5) & 0x1f);   // the arguments above the return address (stack_args of tools/xlate_x86.py)
                 run(address, s);
                 var o = new List<byte>(); foreach (int r in new[] { 0, 1, 2, 3, 5, 6, 7 }) o.AddRange(BitConverter.GetBytes(s.R[r]));
@@ -145,6 +163,7 @@ public partial class TestRunner
         BlockPortCheck("G1D970", "res://tests/fixtures/block-g1d970.json", OriginalBlockG1D970.Run, OriginalBlockG1D970.Addresses);
         BlockPortCheck("G1CB69", "res://tests/fixtures/block-g1cb69.json", OriginalBlockG1CB69.Run, OriginalBlockG1CB69.Addresses);
         BlockPortCheck("G37CC", "res://tests/fixtures/block-g37cc.json", OriginalBlockG37CC.Run, OriginalBlockG37CC.Addresses);
+        BlockPortCheck("G19465", "res://tests/fixtures/block-g19465.json", OriginalBlockG19465.Run, OriginalBlockG19465.Addresses);
         BlockPortCheck("G1391B", "res://tests/fixtures/block-g1391b.json", OriginalBlockG1391B.Run, OriginalBlockG1391B.Addresses);
         BlockPortCheck("G1DEFE", "res://tests/fixtures/block-g1defe.json", OriginalBlockG1DEFE.Run, OriginalBlockG1DEFE.Addresses);
         BlockPortCheck("G13C8", "res://tests/fixtures/block-g13c8.json", OriginalBlockG13C8.Run, OriginalBlockG13C8.Addresses);

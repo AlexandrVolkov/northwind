@@ -15346,6 +15346,18 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1391b.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG1391B.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed tile: the screen [68E], the map [18EE] with words 0..2, the tile set [18F2], width 16, the point [1906]/[190A]; the oracle needs XLATE_STEPS=400000 because every rep iteration counts as a step); the descriptors at DS:33C.. are the hash of the address. The bytes 390F..391A before it are data parsed as code."
+    },
+    {
+      "id": "le1-block-g19465-19465",
+      "module": "LE:1",
+      "start": 103525,
+      "end": 103602,
+      "name": "RLE sprite blit to the screen (skip / literal runs per row, marks the dirty grid through 3EEA)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g19465.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG19465.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed rle --keep 3EEA: the width, the rows and the point are inputs, the table [91AE], the screen [68E], rows of two runs that sum up to the width); the call 3EEA (the dirty grid of the screen, which keeps EAX/ECX/EDX) is a recorded stub that keeps the registers. The palette routines 194B2..195C3 use ports and stay untranslated."
     }
   ]
 }
