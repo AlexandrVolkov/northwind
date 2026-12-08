@@ -8,7 +8,7 @@ namespace Northwind;
 /// and calls FS:91 (LE:1 D5B1, opening), FS:95 (D61D, closing) or FS:C1 (D689, automatic); the opening runs 32 steps of 3 updates, each raising the gate (+0C, +22) by one pixel;
 /// halfway (+22 = 16) the gate must find its cells free in plane 2 (AC63) and moves there (+0D = 2, passable), closing does the same back to plane 1. A unit in the way holds the
 /// gate for 30 updates. The automatic mode scans every 32 updates (D895: an enemy near closes the gate, none opens it) and opens or closes accordingly.
-/// The motion and the automaton are the ported OriginalGateMotion (D5B1, D61D, D689; the scan is D895: an enemy near closes the gate); ADAPTER: the dust effects at completion are not drawn.</summary>
+/// The motion and the automaton are the ported OriginalGateMotion (D5B1, D61D, D689; the scan is D895: an enemy near closes the gate); the two clouds of dust at completion are requested from the effect pool (drawn when the pool records are).</summary>
 public sealed partial class Skirmish
 {
 
@@ -64,7 +64,14 @@ public sealed partial class Skirmish
         int stage = Math.Clamp((full - Math.Min(full, (int)(sbyte)r[0x19])) * 6 / (full + 1), 0, 5);
         BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(1), (ushort)(gate.Template.InitialFrame + stage));
         if (gate.ConstructionRemaining > 0) return;
-        if ((r[0x14] & 0x80) != 0) { r[0x14] = 4; r[0x15] = 0; r[0x23] = 0; gate.GateMode = 2; }   // 0xDE5: a finished gate starts automatic
+        if ((r[0x14] & 0x80) != 0)
+        {
+            // 0xDE5: a finished gate starts automatic, its condition is set to 32h and two clouds of dust (ARMY__02 type 7, layer 1) rise at its sides (FS:19 at x − 23h and x + 1Fh, y + 8)
+            r[0x14] = 4; r[0x15] = 0; r[0x23] = 0; r[0x19] = 0x32; gate.GateMode = 2;
+            uint x = BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)) - 0x23, y = BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)) + 8;
+            RequestEffect(r[0], 7, x, y, r, (uint)Math.Max(0, gate.PoolRecord));
+            RequestEffect(r[0], 7, x + 0x42, y, r, (uint)Math.Max(0, gate.PoolRecord));
+        }
         if ((sbyte)r[0x19] <= 0x19 && r[0x14] != 3 && GateIsOpen(gate)) { r[0x14] = 3; r[0x15] = 0; r[0x23] = 0; }   // 0xDB2: a gate damaged to half closes itself
         switch (r[0x14] & 7)
         {
