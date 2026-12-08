@@ -510,3 +510,7 @@ python -m unittest discover -s tests -p 'test_*.py'
 ### 8.12 · перебор семян: G3C62, G1553E, G152CA, G186F7
 
 Фоновый перебор семян (walk/planes/…) по пробелам нашёл ещё четыре куска: 3C62..3CCA (105 Б, planes), 1553E..15599 (92 Б, walk), 152CA..1531F (86 Б, walk), 186F7..18740 (74 Б, planes); всего 357 Б, `--keep 3EEA`. Аннотации `le1-block-g3c62`, `-g1553e`, `-g152ca`, `-g186f7`.
+
+### 8.12 · G19CD6 (последняя находка перебора семян)
+
+19CD6..19D05 (48 Б, `--seed walk --keep 3EEA`): блок G19CD6, аннотация `le1-block-g19cd6`. Перебор walk/planes/tile/rle/list/ovl по пробелам ≥40 Б закончен; chains/blit/ddc/arm по пробелам 40–170 Б запущены отдельно.

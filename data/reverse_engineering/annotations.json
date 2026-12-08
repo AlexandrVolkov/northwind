@@ -15538,6 +15538,18 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g186f7.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG186F7.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed planes --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g19cd6",
+      "module": "LE:1",
+      "start": 105686,
+      "end": 105734,
+      "name": "Procedure 19CD6..19D05 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g19cd6.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG19CD6.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed walk --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
     }
   ]
 }
