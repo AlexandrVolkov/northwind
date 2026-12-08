@@ -13,10 +13,12 @@ public sealed class SkirmishObjectPool
     private readonly AllocMemory _m;
     private readonly Dictionary<ObjectRecord, int> _offsets = [];
 
-    public SkirmishObjectPool(byte[][] templateSizes)
+    public SkirmishObjectPool(byte[][] templateSizes, uint[][]? templateFlags = null)
     {
         _m = new AllocMemory { Pool = new byte[Owners * Span + 0x100], First = new uint[Owners], End = new uint[Owners], Hint = new uint[Owners], Size = new byte[templateSizes.Length][] };
         for (int a = 0; a < templateSizes.Length; a++) _m.Size[a] = templateSizes[a];
+        _m.Flags = new uint[templateSizes.Length][];
+        for (int a = 0; a < templateSizes.Length; a++) _m.Flags[a] = templateFlags != null && a < templateFlags.Length ? templateFlags[a] : new uint[templateSizes[a].Length];
         for (uint o = 0; o < Owners; o++) { _m.First[o] = _m.PoolBase + o * Span + 1; _m.End[o] = o * Span + 1; _m.Hint[o] = o * Span + 1; }   // the loader puts the file one byte behind the start of the 64 KiB block (docs/original-occupancy.md)
     }
 
@@ -50,6 +52,15 @@ public sealed class SkirmishObjectPool
         _m.Put(block + 0x10, keep);
         OriginalObjectAllocator.Fill(_m.Pool.AsSpan(o), army, (byte)owner, template, layer, x, y, condition, frame);
         return o;
+    }
+
+    /// <summary>D1BA (<see cref="OriginalObjectAllocator.Transfer"/>): the record at <paramref name="offset"/> is copied into the first-fit block of the chain of the new owner (the copy gets the owner and loses the flags
+    /// 80h and 200h of +17), the old record is marked dead (+17 |= 280h, &amp;= FEFFh, health 0). Returns the offset of the copy, or -1 when the chain of the new owner is full (the original answers AL = FFh). The notification
+    /// 9A8E that the original makes first for templates without the flags 148008h is not made here (ADAPTER: the skirmish has no listener of it).</summary>
+    public int Transfer(int offset, byte newOwner)
+    {
+        int copy = -1;
+        return OriginalObjectAllocator.Transfer(_m, _m.PoolBase + (uint)offset, newOwner, () => { }, at => copy = (int)at) ? copy : -1;
     }
 
     /// <summary>The offset of the record of a scenario object in the pool (-1: the object is not in the pool).</summary>

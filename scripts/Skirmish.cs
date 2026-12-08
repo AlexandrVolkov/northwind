@@ -186,6 +186,24 @@ public sealed partial class Skirmish : IDisposable
         if (block == null) return;
         BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(0x19f5), counters.Counter19F5); BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(0x19f9), counters.Counter19F9);
     }
+    /// <summary>D1BA for an actor (FS:193): the object passes to the participant <paramref name="newOwner"/>: the record is copied into the chain of the new owner of the pool and the old one dies there (<see cref="SkirmishObjectPool.Transfer"/>),
+    /// the actor goes over with its own record (owner +3, the flags 80h and 200h of +17 off) and the team of the new owner, its order ends. Returns false when the chain of the new owner is full.</summary>
+    public bool HandOver(SkirmishActor actor, byte newOwner)
+    {
+        var unit = actor.Record;
+        if (unit[3] == newOwner || newOwner >= SkirmishObjectPool.Owners) return false;
+        if (actor.PoolRecord >= 0 && unit.Length >= 0x10)
+        {
+            ObjectPool.Store(actor.PoolRecord, unit, unit[0], unit[0xe]);
+            int copy = ObjectPool.Transfer(actor.PoolRecord, newOwner);
+            if (copy < 0) return false;
+            actor.PoolRecord = copy;
+        }
+        unit[3] = newOwner; actor.Team = TeamOfSlot(newOwner);
+        BinaryPrimitives.WriteUInt16LittleEndian(unit.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.AsSpan(0x17)) & 0xfd7f));
+        actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.Route.Clear();
+        return true;
+    }
     private OriginalOccupancyMap? _detachGrid;
     /// <summary>The records of the actors are put into their places of the shadow pool (the actors of the scenario are found by their object, the objects of the skirmish have their address from the creation).</summary>
     public void SyncObjectPool()
@@ -227,13 +245,16 @@ public sealed partial class Skirmish : IDisposable
     private SkirmishObjectPool BuildObjectPool(ScenarioData scenario, TemplatesData templates)
     {
         var sizes = new byte[_armyFiles.Count][];
+        var flags = new uint[_armyFiles.Count][];
         for (int a = 0; a < sizes.Length; a++)
         {
             var list = templates.Armies.TryGetValue(_armyFiles[a], out var armyData) ? armyData.Templates : [];
             sizes[a] = new byte[Math.Max(list.Length, 1)];
             for (int i = 0; i < list.Length; i++) sizes[a][i] = (byte)Math.Max(list[i].RuntimeRecordBytes, 0x30);
+            flags[a] = new uint[sizes[a].Length];
+            for (int i = 0; i < list.Length; i++) { var raw = Convert.FromHexString(list[i].RawRecordHex); if (raw.Length >= 0x44) flags[a][i] = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x40)); }
         }
-        var pool = new SkirmishObjectPool(sizes);
+        var pool = new SkirmishObjectPool(sizes, flags);
         foreach (var slot in scenario.Slots)
             foreach (var obj in slot.Objects)
             {
