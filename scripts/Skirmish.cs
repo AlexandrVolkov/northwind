@@ -153,7 +153,7 @@ public sealed partial class Skirmish : IDisposable
     {
         private static T No<T>() => throw new InvalidOperationException("This effect script needs a service the skirmish pool does not give yet");
         public void Service(int slot, BuildingRegs g) => No<int>();
-        public byte[] ObjectAt(uint rel) => No<byte[]>();
+        public byte[] ObjectAt(uint rel) => battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel)?.Record ?? new byte[0x50];   // the object behind the pointer; a gone one is a record with no health (the effect that follows it ends)
         public byte[] Template71(uint rel) => No<byte[]>();
         public byte StateByte() => No<byte>();
         public void Sound35(uint eax) => No<int>();

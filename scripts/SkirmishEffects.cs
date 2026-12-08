@@ -14,8 +14,8 @@ public sealed class SkirmishEffects
         [0x10ed, 0x114c, 0x117b, 0x11a2, 0x11ac, 0x11b6, 0x11c0, 0x11ca, 0x120e, 0x1258, 0x12e5],
         [0x16dd, 0x170c, 0x1775, 0x1795, 0x1828, 0x18b8, 0x18fc, 0x1989, 0x1a06, 0x1a65, 0x1a8c, 0x1a96, 0x1aa0, 0x1aaa, 0x1ab4, 0x1abe, 0x1ac8],
     ];
-    /// <summary>The scripts that touch nothing but their own record and the creator's: ARMY__01 k = 0, 2..8, ARMY__02 k = 1, 2, 5, 8, 16.</summary>
-    private static readonly HashSet<int>[] Pure = [[], [0, 2, 3, 4, 5, 6, 7, 8], [1, 2, 5, 8, 16]];
+    /// <summary>The scripts that need no service but ObjectAt (the creator they follow): ARMY__01 k = 0..8, ARMY__02 k = 0, 1, 2, 5, 8, 16.</summary>
+    private static readonly HashSet<int>[] Pure = [[], [0, 1, 2, 3, 4, 5, 6, 7, 8], [0, 1, 2, 5, 8, 16]];
 
     private readonly OriginalEffectTypes _types;
     private readonly EffectMemory _memory;
