@@ -15358,6 +15358,30 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g19465.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG19465.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed rle --keep 3EEA: the width, the rows and the point are inputs, the table [91AE], the screen [68E], rows of two runs that sum up to the width); the call 3EEA (the dirty grid of the screen, which keeps EAX/ECX/EDX) is a recorded stub that keeps the registers. The palette routines 194B2..195C3 use ports and stay untranslated."
+    },
+    {
+      "id": "le1-block-g1df08-1df08",
+      "module": "LE:1",
+      "start": 122632,
+      "end": 122747,
+      "name": "Screen copy loops 1DF08 and 1DF3C (the counts come from the dirty grid, 3EEA)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1df08.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1DF08.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (--seed blit --keep 3EEA: small counts, two pointers into the memory of the check; the dirty grid 3EEA is a recorded stub that keeps EAX/ECX/EDX, the procedure itself is ported separately); the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g1e048-1e098",
+      "module": "LE:1",
+      "start": 123032,
+      "end": 123187,
+      "name": "Screen blit procedures after 1E048 (rows through the kept stub 3EEA)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1e048.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1E048.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (--seed blit --keep 3EEA: small counts, two pointers into the memory of the check; the dirty grid 3EEA is a recorded stub that keeps EAX/ECX/EDX, the procedure itself is ported separately); the rest of the memory is the hash of the address."
     }
   ]
 }
