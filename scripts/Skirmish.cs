@@ -129,6 +129,9 @@ public sealed partial class Skirmish : IDisposable
     public SkirmishRules Rules { get; }
     public List<SkirmishActor> Actors { get; } = [];
     public List<BattleEffect> Effects { get; } = [];
+    /// <summary>The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the request. ADAPTER: the effect pool 9727/96CD (OriginalEffectPool) is not driven in the skirmish; the requests are kept so that nothing is lost (the last 256).</summary>
+    public List<(byte Army, byte Type, uint X, uint Y)> EffectRequests { get; } = [];
+    public void RequestEffect(byte army, byte type, uint x, uint y) { EffectRequests.Add((army, type, x, y)); if (EffectRequests.Count > 256) EffectRequests.RemoveAt(0); }
     public OriginalOccupancyMap Occupancy { get; }
     public List<string> Events { get; } = [];
     public string Outcome { get; private set; } = "";
