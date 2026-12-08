@@ -46,6 +46,12 @@ public partial class TestRunner
         for (int u = 0; u < 12; u++) fx.Update();
         Check(fx.Live == 0, "and goes out after 16 updates");
         Check(!fx.Create(0, 6, 1, 0x100, 0x200, parent, 0xa00), "the other types of ARMY__00 are not run in the pool yet");
+        // the effects driven by the skirmish itself (stones, fire, smoke) keep the order of the pool: the lowest free slot, a freed slot again, 963 at most
+        var records = new EffectRecords(); byte[] a = new byte[0x22], b = new byte[0x22], c = new byte[0x22], d2 = new byte[0x22];
+        records.Add(a); records.Add(b); records.Add(c); records.Remove(b); records.Add(d2);
+        Check(records.SlotOf(a) == 0 && records.SlotOf(d2) == 1 && records.SlotOf(c) == 2 && records.Count == 3 && records.ToArray().SequenceEqual(new[] { a, d2, c }), "The effect records go to the lowest free slot and are walked by slot");
+        records.Clear(); int stored = 0; for (int i = 0; i < 2000; i++) if (records.Add(new byte[0x22])) stored++;
+        Check(stored == EffectRecords.Slots && records.Count == stored && EffectRecords.Slots == 963, $"The pool of the skirmish effects holds {stored} records and refuses the next");
         int placed = 0; for (int i = 0; i < 2000 && fx.Create(2, 0x1a, 1, 0x100, 0x200, parent, 0xa00); i++) placed++;
         Check(placed is > 900 and < 1000 && fx.Live == placed, $"the pool is full after {placed} effects");
         Check(types.Script(1, 0) == 0 && types.Script(1, 200) == 0 && types.Count(1) >= 31 && types.Count(2) >= 40, "A type without a script or beyond the table has none");
