@@ -984,7 +984,7 @@ public sealed partial class Skirmish : IDisposable
     }
     /// <summary>Live missile effects, 22h-byte records: catapult stones (type 8) and their explosions (10), fire shots (11h)
     /// and their smoke (12h).</summary>
-    public List<byte[]> Stones { get; } = [];
+    public EffectRecords Stones { get; } = new();
     /// <summary>Effect loop 96CD for stones: flight D6E6; on landing BD0F hits the cell (planes 0 and 1) and the stone
     /// becomes an explosion; the cell gets a crater (CFAC AX=300h).</summary>
     private void TickStones()
