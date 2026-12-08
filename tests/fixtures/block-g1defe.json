@@ -1,0 +1,36 @@
+{
+ "format_version": 1,
+ "seed": "blit",
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  122622,
+  122747
+ ],
+ "ranges": [
+  [
+   122622,
+   122632
+  ],
+  [
+   122747,
+   122952
+  ]
+ ],
+ "valid": {
+  "1defe": 16777215,
+  "1df7b": 2396745
+ },
+ "per_function": {
+  "1defe": "80d8c0f568",
+  "1df7b": "11eed7029e"
+ },
+ "outside": [
+  16178,
+  122952,
+  122954,
+  122994
+ ],
+ "sha256": "254def4adc6c93b8ef6730cb8e7ba896ece9af3b3bbe24c1503576048a5acb62"
+}

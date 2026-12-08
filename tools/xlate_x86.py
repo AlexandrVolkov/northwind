@@ -370,6 +370,11 @@ def seeds_vertices(k):
     return out, SEED_VERTICES
 
 
+def seeds_blit(k):
+    """The registers of the copy loops of the screen (rep movs between two buffers, a count of bytes per row, the rows and the stride): small counts, so that a loop ends, and two pointers into the memory of the check. Returns the overrides of the registers."""
+    return {0: 1 + k % 12, 1: 1 + (k // 2) % 10, 2: 1 + k % 3, 3: k % 8, 5: 0x30008000 + 0x40 * (k % 4), 6: 0x30009000 + 0x40 * (k % 3)}
+
+
 def stack_args(address, k):
     """The arguments above the return address ([esp+4..]) of the procedures that read them (`--stack`): 8 small dwords, a function of the address and the number of the input (C#: StackArgs in tests/BlockPortChecks.cs)."""
     return [((address * 31 + k * 17 + i * 5) & 0x1f) for i in range(8)]
@@ -518,6 +523,8 @@ def main():
                 elif a.seed in ('walk', 'rec'):
                     sd, over = seeds_walk(k, a.seed == 'walk')
                     for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed == 'blit':
+                    for j_, v_ in seeds_blit(k).items(): regs[j_] = v_
                 elif a.seed == 'planes':
                     sd, over = seeds_planes(k)
                     for j_, v_ in over.items(): regs[j_] = v_

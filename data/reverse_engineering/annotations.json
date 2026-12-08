@@ -15310,6 +15310,30 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); the calls 6885 and 219C3 are recorded stubs that ignore their inputs and keep EAX/ECX/EDX (assumption of the test, 6885 keeps registers and sets nothing the loop reads except EDI, which the seed fixes; the results of 219C3 are not reproduced)"
+    },
+    {
+      "id": "le1-block-g1defe-1defe",
+      "module": "LE:1",
+      "start": 122622,
+      "end": 122632,
+      "name": "Row copy loop of the screen blits (rep movsb per row)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1defe.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1DEFE.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (--seed blit: small counts of the copy loops, two pointers into the memory of the check); the rest of the memory is the hash of the address; calls to procedures that are not translated are recorded stubs. The neighbour copy loops 1DF08 and 1DF3C take their counts from the stub 3EEA and stay untranslated."
+    },
+    {
+      "id": "le1-block-g1defe-1df7b",
+      "module": "LE:1",
+      "start": 122747,
+      "end": 122952,
+      "name": "Screen blit procedures translated from the original instructions (chunk by chunk, xlate_chunks.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1defe.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1DEFE.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (--seed blit: small counts of the copy loops, two pointers into the memory of the check); the rest of the memory is the hash of the address; calls to procedures that are not translated are recorded stubs. The neighbour copy loops 1DF08 and 1DF3C take their counts from the stub 3EEA and stay untranslated."
     }
   ]
 }
