@@ -103,7 +103,7 @@ public sealed partial class Skirmish
             else if ((r[0x14] & 0x40) != 0) done = true;
             if (done) { r[0x14] = (byte)((r[0x14] >> 3) & 7); r[0x30] = 0; r[0x15] = 0; }
         }
-        OriginalVanishAction.Motion.Step(mage.Record, mage.Parameters);
+        SwingStep(mage, null);   // 9210 whole (OriginalUnitMotion: state 0 with the request 5 begins the frame range, state 5 plays it, 9275/92CA end it)
         if (IsPhantom(mage)) { OriginalPhantom.Continuation(r); return; }
         _mageDrop ??= new MageDrop(this);
         // the continuation after the FS:E1 table is the hermit's own (verified for all nine, tests/fixtures/mage-cloak.json)
