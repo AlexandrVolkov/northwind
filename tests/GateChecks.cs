@@ -22,6 +22,7 @@ public partial class TestRunner
         for (int t = 0; t < (int)(400 * 18.2) && gate!.ConstructionRemaining > 0; t++) battle.Advance(1 / 18.2);
         Check(gate!.ConstructionRemaining <= 0, "The gate is built");
         for (int t = 0; t < 2; t++) battle.Advance(1 / 18.2);
+        Check(gate.Record[0x14] == 0 && battle.Fx.Records(gate.Record[0], 7).Count == 0 && gate.Record[0x19] == gate.Template.InitialCondition, "A gate built by the player stays idle after the building (C8C9: 81h → state 0, the flag 80h of 0xDE5 is gone): no dust, no change of the condition");
         gate.Record[0x14] = 0x84; battle.Advance(1 / 18.2);   // a gate of the scenario (or one set to the state of its AH = 0, 0xD8F) shows its first update
         var dust = battle.Fx.Records(gate.Record[0], 7);
         Check(dust.Count == 2 && gate.Record[0x19] == 0x32 && BitConverter.ToUInt32(dust[1], 7) - BitConverter.ToUInt32(dust[0], 7) == 0x42, $"The gate on its first update (WRK 0xDE5) sets its condition to 32h and raises two clouds of dust 42h apart ({dust.Count})");
