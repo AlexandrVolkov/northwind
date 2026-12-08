@@ -169,6 +169,7 @@ public partial class TestRunner
         BlockPortCheck("G2646", "res://tests/fixtures/block-g2646.json", OriginalBlockG2646.Run, OriginalBlockG2646.Addresses);
         BlockPortCheck("G1C93F", "res://tests/fixtures/block-g1c93f.json", OriginalBlockG1C93F.Run, OriginalBlockG1C93F.Addresses);
         BlockPortCheck("G126C", "res://tests/fixtures/block-g126c.json", OriginalBlockG126C.Run, OriginalBlockG126C.Addresses);
+        BlockPortCheck("G176BF", "res://tests/fixtures/block-g176bf.json", OriginalBlockG176BF.Run, OriginalBlockG176BF.Addresses);
         BlockPortCheck("G19465", "res://tests/fixtures/block-g19465.json", OriginalBlockG19465.Run, OriginalBlockG19465.Addresses);
         BlockPortCheck("G1391B", "res://tests/fixtures/block-g1391b.json", OriginalBlockG1391B.Run, OriginalBlockG1391B.Addresses);
         BlockPortCheck("G1DF08", "res://tests/fixtures/block-g1df08.json", OriginalBlockG1DF08.Run, OriginalBlockG1DF08.Addresses);
