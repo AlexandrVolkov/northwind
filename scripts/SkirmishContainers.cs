@@ -70,6 +70,8 @@ public sealed partial class Skirmish
     private SkirmishItemWorld ItemWorld => _itemWorld ??= new SkirmishItemWorld(this);
     /// <summary>The inventory of a settlement (20 slots, participant +CD) for the checks of the discharge of the mages.</summary>
     public byte[] SettlementItems(byte owner) => ItemWorld.Inventory(owner);
+    /// <summary>124FD: the player uses an item of the inventory at a cell (the handler of the item decides; the window and the targeting mode of the original are not ported).</summary>
+    public void UseItem(byte item, byte cellX, byte cellY) => ItemRules.Use(ItemWorld, item, Rules.PlayerSlot, cellX, cellY, 0);
     private void TickItems() { if (Inventory.Any(i => i != 0)) ItemRules.Update(ItemWorld); }
 
     /// <summary>1243A (<see cref="OriginalItemRules.Pickup"/>): the handler of the item takes it (gold, cargo) or the item goes into the first free slot of the participant.</summary>
@@ -114,13 +116,15 @@ public sealed partial class Skirmish
         public void Send(byte type, byte other, byte receiver, byte bh, uint parameter) => battle._diplomacyRules.Send(battle.Diplomacy, type, other, receiver, bh, parameter);
         public void React(byte bl, byte bh, uint table) => battle._diplomacyRules.React(battle.Diplomacy, bl, bh, table);
         public void Give(byte item, byte owner) => battle.ItemRules.Pickup(this, item, owner);
-        // ADAPTER: the use of items needs the inventory window and a targeting mode, neither is ported (the placement AC63 and the layer DAT[77] are the original ones); Create/Setup/Effect stay inert
+        // ADAPTER: the use of items needs the inventory window and a targeting mode, neither is ported (the placement AC63 and the layer DAT[77] are the original ones); Effect stays inert, Create makes only the phantom of the jug
         public ItemTarget Target(uint reference) => battle.Find(reference) is { } a ? new((byte)a.Record[0], (byte)a.Record[0x0e], a.Record[0x0d], (uint)a.Position.X, (uint)a.Position.Y, 0) : default;
         private byte[] TemplateBytes(byte army, byte template) => Convert.FromHexString(battle._templates.Armies[$"ARMY__{army:00}.DAT"].Templates[template].RawRecordHex);
         public bool PlacementFree(byte al, byte ah, byte bl, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells,   // AC63 for the template (army AL, template AH) on the plane BL
             Math.Min((byte)(bl & 3), (byte)2), TemplateBytes(al, ah), x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status == BuilderProbe.Clear;
-        public (bool Created, uint Reference) Create(byte army, byte owner, byte template, byte layer, uint x, uint y) => (false, 0);
-        public void Setup(uint reference) { }
+        /// <summary>A758 for the phantom jug (army 3, template 3): the phantom of <see cref="Skirmish.SpawnPhantom"/> (its own set-up, AH = 0 of its script, is done there); the objects of ARMY__00 (items on the ground) are not made — ADAPTER.</summary>
+        public (bool Created, uint Reference) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
+        { if (army != 3 || template != 3) return (false, 0); var phantom = battle.SpawnPhantom(owner, template, layer, x, y); return phantom == null ? (false, 0) : (true, phantom.Id); }
+        public void Setup(uint reference) { }   // 43E5 is part of SpawnPhantom
         public void Effect(byte al, byte type, byte layer, uint x, uint y, uint argument) { }
         public byte TemplateLayer(byte army, byte template) => TemplateBytes(army, template)[0x77];   // DAT[77] of the template
     }
