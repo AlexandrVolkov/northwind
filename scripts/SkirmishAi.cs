@@ -280,41 +280,7 @@ public sealed partial class Skirmish
             else if ((order & 0xf8) == 0x58) { EnemyBuild(building); building.Record[0x14] = 0; }
         }
         foreach (var worker in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Worker)) EnemyWorkerCommand(worker);
-        foreach (var actor in Actors.Where(a => a.Team == _aiTeam && a.Alive && !a.Structure && !a.Worker && !BrainLed(a)))   // the units of the original brain read the commands in +14 themselves (8227 and its handlers)
-        {
-            byte value = actor.Record[0x14];
-            // A new unit's first update clears bit 7 of +14 (A839 sets 80h; the WRK entries start with TEST [ESI+14],80 / AND 7F).
-            if ((value & 0x80) != 0 && (value & 0x40) == 0) actor.Record[0x14] = value &= 0x7f;
-            uint target = BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(0x1c));
-            if ((value & 0x40) != 0)
-            {
-                // A new command restarts the unit's action: a pending swing (whose target +1C the group order B851 has just
-                // rewritten) is dropped unless the unit keeps attacking the same target.
-                if (!actor.Stepping && !((value & 0xf8) is 0x50 or 0x58 && target == actor.Target)) actor.Record[0x2d] = 0;
-                switch (value & 0xf8)
-                {
-                    case 0x40:
-                        actor.Goal = null; if (!actor.Stepping) actor.Route.Clear();
-                        actor.Record[0x14] = 0; break;
-                    case 0x48:
-                        actor.Record[0x14] = OrderMove(actor, new Vector2I(actor.Record[0x22], actor.Record[0x23])) ? (byte)1 : (byte)0; break;
-                    case 0x50: case 0x58:
-                        if (Find(target) is { } foe && AtWar(actor, foe))
-                        {
-                            actor.Target = foe.Id; actor.Goal = null; actor.Route.Clear(); actor.ReplanTimer = 0;
-                            actor.Record[0x14] = (byte)((value >> 3) & 7);
-                        }
-                        else actor.Record[0x14] = 0;
-                        break;
-                }
-                continue;
-            }
-            switch (value & 7)
-            {
-                case 1 when actor.Goal == null && actor.Route.Count == 0 && !actor.Stepping: actor.Record[0x14] = 0; break;
-                case 2 or 3 when actor.Target == 0 || Find(actor.Target) == null: actor.Record[0x14] = 0; break;
-            }
-        }
+        // the other units of the AI (soldiers, riders, mages, beasts, siege engines) read the commands in +14 themselves: the original brain (8227 and its handlers); the former adapter loop for units outside the brain is gone (8.12: no unit reached it in any test mode)
     }
 
     /// <summary>Commands in +14 of an enemy worker, from the AI (1F476/1F653) or from the worker's own WRK steps (123D3 gives
