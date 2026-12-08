@@ -17,6 +17,9 @@ public sealed class SkirmishEffects
     /// <summary>The scripts that need no service but ObjectAt (the creator they follow): ARMY__01 k = 0..8, ARMY__02 k = 0, 1, 2, 5, 8, 16.</summary>
     private static readonly HashSet<int>[] Pure = [[], [0, 1, 2, 3, 4, 5, 6, 7, 8], [0, 1, 2, 5, 8, 16]];
 
+    /// <summary>The kinds of the army 0 scripts the pool runs: the sparks 6FE (type 4) and 735 (type 5).</summary>
+    public const int SparkKind = 100, HardSparkKind = 101;
+
     private readonly OriginalEffectTypes _types;
     private readonly EffectMemory _memory;
     private readonly IArmy01EffectWorld _world;
@@ -35,6 +38,7 @@ public sealed class SkirmishEffects
     public int Kind(int army, int type)
     {
         if (army is < 0 or > 2) return -1;
+        if (army == 0) return _types.Script(0, type) switch { 0x6fe => SparkKind, 0x735 => HardSparkKind, _ => -1 };   // ARMY__00 types 4 and 5
         uint script = _types.Script(army, type);
         int k = Array.IndexOf(Scripts[army], script);
         return k >= 0 && Pure[army].Contains(k) ? k : -1;
@@ -68,6 +72,7 @@ public sealed class SkirmishEffects
         var r = _memory.Pool[offset..(offset + 0x22)];
         switch (army)
         {
+            case 0: OriginalObjectScripts.Spark(_world.Random, r, ah, k == HardSparkKind); break;
             case 1: OriginalArmy01Effects.Run(_world, r, ah, k, parent, parentRel); break;
             case 2: OriginalArmy02Effects.Run(_world, r, ah, k, parent, parentRel); break;
         }

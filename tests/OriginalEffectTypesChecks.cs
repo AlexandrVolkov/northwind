@@ -32,6 +32,14 @@ public partial class TestRunner
         for (int t = 0; t < 20; t++) fx.Update();
         bool stays = fx.Live == 1; creator[0x19] = 0; fx.Update();
         Check(stays && fx.Live == 0, "stays while the creator has health and goes out when it has none");
+        // the sparks of ARMY__00 (types 4, 5; scripts 6FE, 735): 8 frames of 2 updates, the first one by the random bit 8 (62h/6Ah) or 7Dh
+        PoolWorld.Rand = 8;
+        bool s4 = fx.Create(0, 4, 1, 0x100, 0x200, parent, 0xa00); ushort f4 = BitConverter.ToUInt16(fx.Record(0), 3);
+        bool s5 = fx.Create(0, 5, 1, 0x140, 0x200, parent, 0xa00); ushort f5 = BitConverter.ToUInt16(fx.Record(1), 3);
+        Check(s4 && s5 && f4 == 0x6a && f5 == 0x7d && fx.Live == 2, $"the sparks stand in the pool (frames {f4:X}, {f5:X})");
+        int spark = 0; for (; spark < 100 && fx.Live > 0; spark++) fx.Update();
+        Check(fx.Live == 0 && spark == 16, $"and burn out after 8 frames of 2 updates ({spark})");
+        Check(!fx.Create(0, 6, 1, 0x100, 0x200, parent, 0xa00), "the other types of ARMY__00 are not run in the pool yet");
         int placed = 0; for (int i = 0; i < 2000 && fx.Create(2, 0x1a, 1, 0x100, 0x200, parent, 0xa00); i++) placed++;
         Check(placed is > 900 and < 1000 && fx.Live == placed, $"the pool is full after {placed} effects");
         Check(types.Script(1, 0) == 0 && types.Script(1, 200) == 0 && types.Count(1) >= 31 && types.Count(2) >= 40, "A type without a script or beyond the table has none");
@@ -46,7 +54,8 @@ public partial class TestRunner
         public byte[] Template71(uint rel) => No<byte[]>();
         public byte StateByte() => No<byte>();
         public void Sound35(uint eax) => No<int>();
-        public byte Random() => No<byte>();
+        public static byte Rand = 0;
+        public byte Random() => Rand;
         public byte Random10D() => No<byte>();
         public byte[] Found => No<byte[]>();
         public byte[] TemplateRaw => No<byte[]>();
