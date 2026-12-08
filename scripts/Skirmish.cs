@@ -722,14 +722,9 @@ public sealed partial class Skirmish : IDisposable
                 return;
             }
             if (BrainLed(actor)) { if (BrainTrace) System.Console.Error.WriteLine($"U {actor.Id} {actor.Source.TemplateName} {actor.Cell} 14={actor.Record[0x14]:X2} 2D={actor.Record[0x2d]:X2} goal={actor.Goal} route={actor.Route.Count}"); OriginalBrainUpdate(actor); return; }
-            // The units that no table of the original leads (the chained warrior, a unit with the brain switched off) only walk to their goal; the fight, the search for the enemy and the approach belong to the original brain (OriginalBrainUpdate).
+            // The units that no table of the original leads (a peaceful phantom, a unit with the brain switched off) only finish a walk in progress: the fight, the search for the enemy, the approach and the order of the walk belong to the original brain (OriginalBrainUpdate).
+            // The adapter that planned a route to the goal of such a unit (Plan, ReplanTimer) never ran in any test mode (8.12: every unit that got here had no goal) and is gone.
             actor.Record[0x2e]++;   // 8227 counts every update of a living unit
-            if (!actor.Stepping && actor.Goal is { } goal && actor.Route.Count == 0 && actor.ReplanTimer <= 0)
-            {
-                if (actor.Cell == goal) actor.Goal = null;
-                else if (SearchTimeUp) actor.ReplanTimer = 0.25;
-                else { Plan(actor, goal); actor.ReplanTimer = ReplanDelay; }
-            }
             MoveTick(actor);
     }
     private long _tickStartStamp;
