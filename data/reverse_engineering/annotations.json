@@ -15382,6 +15382,78 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1e048.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG1E048.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (--seed blit --keep 3EEA: small counts, two pointers into the memory of the check; the dirty grid 3EEA is a recorded stub that keeps EAX/ECX/EDX, the procedure itself is ported separately); the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g1ca3a",
+      "module": "LE:1",
+      "start": 117306,
+      "end": 117609,
+      "name": "Procedures 1CA3A..1CB68 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1ca3a.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1CA3A.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g1a7ac",
+      "module": "LE:1",
+      "start": 108606,
+      "end": 108685,
+      "name": "Procedure 1A7AC..1A7FA translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1a7ac.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1A7AC.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g68d9",
+      "module": "LE:1",
+      "start": 26841,
+      "end": 27030,
+      "name": "Procedure 68D9..6995 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g68d9.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG68D9.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g2646",
+      "module": "LE:1",
+      "start": 9798,
+      "end": 9973,
+      "name": "Procedure 2646..26F4 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g2646.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG2646.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g1c93f",
+      "module": "LE:1",
+      "start": 117055,
+      "end": 117227,
+      "name": "Procedure 1C93F..1C9EC translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1c93f.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1C93F.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g126c",
+      "module": "LE:1",
+      "start": 4716,
+      "end": 4857,
+      "name": "Procedure 126C..12F8 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g126c.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG126C.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
     }
   ]
 }
