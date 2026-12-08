@@ -58,6 +58,32 @@ public partial class TestRunner
         Check(fx2.Create(2, 0x1a, 1, 0x100, 0x200, parent, 0xa00) && shared.SlotOf(foreign) == 0 && fx2.Live == 1 && shared.Count == 2 && !fx2.Drives(foreign), "an effect of the scripts goes to the next slot of the pool of the skirmish and does not claim the others");
         for (int i = 0; i < 2000 && fx2.Create(2, 0x1a, 1, 0x100, 0x200, parent, 0xa00); i++) { }
         Check(shared.Count == EffectRecords.Slots && fx2.Live == EffectRecords.Slots - 1 && !shared.Add(new byte[0x22]), "the effects of both kinds fill the 963 slots together");
+        // the placing of an effect (Place) against 9727 (the army and the point of the record are compared: the script of the type then rewrites the type, the frame, the layer and the counters) (OriginalEffectPool.Create, verified against the x86 by tools/verify_effect_pool.py) on generated inputs
+        var gen = new Random(97); int agree = 0, total = 0, withFlag = 0, refused = 0;
+        for (int n = 0; n < 30000; n++)
+        {
+            byte army = (byte)gen.Next(3), type = (byte)gen.Next(0x40), layer = (byte)gen.Next(4);
+            if (gen.Next(5) == 0) type |= 0x80;
+            uint x = (uint)(gen.Next(5) == 0 ? gen.Next(0x3f00, 0x4100) : gen.Next(0x3f00)), y = (uint)(gen.Next(5) == 0 ? gen.Next(0x3f00, 0x4100) : gen.Next(0x3f00));
+            bool full = gen.Next(6) == 0;
+            byte realArmy = (type & 0x80) != 0 ? (byte)0 : army, realType = (byte)(type & 0x7f);
+            if (types.Script(realArmy, realType) == 0 && fx.Kind(realArmy, realType) < 0) { }   // unknown types are refused by the skirmish only (it has no script for them)
+            if (fx.Kind(realArmy, realType) < 0) continue;
+            var memory = new EffectMemory { LimitX = 0x4000, LimitY = 0x4000 }; Array.Fill(memory.Pool, (byte)0xff, 0, 0x8100);
+            if (full) for (int o = 0; o <= 0x7fde; o += 0x22) memory.Pool[o] = 1;
+            var g = new ActionRegs { Eax = army, Ebx = (uint)(type | layer << 8), Ecx = x, Edx = y };
+            OriginalEffectPool.Create(memory, g, [0, 0, 0], (a, b, c, d, e, f) => { });
+            bool original = g.Ah != 0xff;
+            var store = new EffectRecords(); var fxn = new SkirmishEffects(types, 0x4000, 0x4000, new PoolWorld(), store);
+            if (full) for (int i = 0; i < EffectRecords.Slots; i++) store.Add(new byte[0x22]);
+            PoolWorld.Rand = 8;
+            bool ours = fxn.Create(army, type, layer, x, y, parent, 0xa00);
+            total++; if ((type & 0x80) != 0) withFlag++; if (!original) refused++;
+            bool same = original == ours;
+            if (same && original) { var rec = fxn.Record(0); same = rec[1] == memory.Pool[1] && rec.AsSpan(7, 4).SequenceEqual(memory.Pool.AsSpan(7, 4)) && rec.AsSpan(0xc, 4).SequenceEqual(memory.Pool.AsSpan(0xc, 4)); }
+            if (same) agree++;;
+        }
+        Check(total > 500 && agree == total && withFlag > 50 && refused > 50, $"Place agrees with 9727 on {agree} of {total} generated effects ({withFlag} with the army flag, {refused} refused)");
         int placed = 0; for (int i = 0; i < 2000 && fx.Create(2, 0x1a, 1, 0x100, 0x200, parent, 0xa00); i++) placed++;
         Check(placed is > 900 and < 1000 && fx.Live == placed, $"the pool is full after {placed} effects");
         Check(types.Script(1, 0) == 0 && types.Script(1, 200) == 0 && types.Count(1) >= 31 && types.Count(2) >= 40, "A type without a script or beyond the table has none");

@@ -53,7 +53,10 @@ public sealed class SkirmishEffects
     /// <summary>9727: a record in the lowest free slot with the type, the army, the point and the layer (+11 = 0); the points beyond the limits of the map, the types that are not run here and a full pool are refused.</summary>
     private byte[]? Place(byte army, byte type, byte layer, uint x, uint y, Action<byte[]> script)
     {
-        if (x >= _limitX || y >= _limitY || Kind(army, type) < 0) return null;
+        if (x >= _limitX || y >= _limitY) return null;
+        if ((type & 0x80) != 0) army = 0;   // 9727: bit 80h of BL clears the army
+        type &= 0x7f;
+        if (Kind(army, type) < 0) return null;
         var r = new byte[0x22]; Array.Fill(r, (byte)0xff);
         r[0] = type; r[1] = army; BitConverter.GetBytes(x).CopyTo(r, 7); BitConverter.GetBytes(y).CopyTo(r, 0xc); r[5] = layer; r[0x11] = 0;
         if (!_store.Add(r)) return null;
