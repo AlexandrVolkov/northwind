@@ -216,7 +216,7 @@ public sealed partial class Skirmish : IDisposable
     private double _accumulator;
     private bool _leaderGone;   // 44C0 has seen the dead leader ([1974] cleared)
     /// <summary>Bridge-only route replanning delay: 21 object updates (0.7 s at the former experimental 30/s).</summary>
-    private double ReplanDelay => 21 / Rules.TicksPerSecond;
+    public double ReplanDelay => 21 / Rules.TicksPerSecond;
     /// <summary>The shadow of the pool of the object records of the original (<see cref="SkirmishObjectPool"/>).</summary>
     public SkirmishObjectPool ObjectPool { get; private set; } = null!;
     internal const int PoolDetached = -2;
