@@ -665,6 +665,24 @@ public sealed partial class Skirmish : IDisposable
     private int _poolStep;   // 0 or 1: which of the two world steps of an update the pool scripts run in
     public WindState Wind;
     private byte _windTimer;   // [19E8]
+    /// <summary>The corner cell of the view ([1906], [190A]) — set by the screen; the heal of 11B4E leaves the 14 × 14 cells from it alone.</summary>
+    public Vector2I ViewCorner { get; set; }
+    /// <summary>11B4E (every world step, after D3E5): ten random cells (9E41 × width, 9E55 × height, high bytes) outside the rectangle of 0Eh × 0Eh cells at <see cref="ViewCorner"/>: a cell whose tile has the subtype 3 (the crater of a
+    /// stone, byte 1 of the descriptor &amp; 0Fh) is given a random surface of the subtype 0 again (CFAC AX = 0): out of sight the craters heal over.</summary>
+    private void HealStep()
+    {
+        for (int n = 0; n < 10; n++)
+        {
+            byte cl = (byte)((_terrainCatalog.NextRandomByte() * (byte)Map.Width) >> 8), ch = (byte)((_terrainCatalog.NextSecondaryByte() * (byte)Map.Height) >> 8);
+            byte dl = (byte)ViewCorner.X, dh = (byte)ViewCorner.Y;
+            bool outside = cl < dl || ch < dh || cl > (byte)(dl + 0x0d) || ch > (byte)(dh + 0x0d);
+            if (!outside) continue;
+            int cell = ch * Map.Width + cl; if (cell >= Map.Cells.Length) continue;
+            int tile = (int)(Map.Cells[cell] & 0xffff);
+            if (tile * 8 + 1 >= _properties.Length || (_properties[tile * 8 + 1] & 0xf) != 3) continue;
+            if (System.Environment.GetEnvironmentVariable("NOHEAL") == null && _terrainCatalog.Crater(Map.Cells, (byte)Map.Width, (byte)Map.Height, cl, ch, 0) > 0) TerrainRevision++;
+        }
+    }
     /// <summary>9BF9 at the end of a world step: [19E8] rises and 9E7D moves the wind (twice per object update, once after each step of the pool).</summary>
     private void WindStep()
     {
@@ -698,7 +716,7 @@ public sealed partial class Skirmish : IDisposable
             OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
         }
         });
-        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds(); _poolStep = 0; Fx.Update(); FinishStones(); WindStep(); _poolStep = 1; Fx.Update(); FinishStones(); WindStep(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds(); _poolStep = 0; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 1; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
         Prof("ai", TickAi); _aiSecondPass = true; Prof("ai", TickAi); _aiSecondPass = false; // 1E7EA runs in every world step (31D6): twice per object update
         if (HasPlayer && !Hero.Alive)
