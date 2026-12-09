@@ -10,7 +10,8 @@ public sealed partial class Skirmish
 {
     public const int FallTicks = 12, DustTicks = 30;
     private readonly List<byte[]> _rockfalls = [];
-    public List<(Vector2 Point, int Left, int Variant)> Rocks { get; } = [];
+    public List<byte[]> Rocks { get; } = [];
+    private readonly Dictionary<byte[], byte[]> _rockParents = new(ReferenceEqualityComparer.Instance);
     public List<(Vector2 Point, int Left)> Dust { get; } = [];
     public IReadOnlyList<byte[]> Rockfalls => _rockfalls;
 
@@ -29,11 +30,11 @@ public sealed partial class Skirmish
 
     private void TickRockfalls()
     {
-        for (int i = Rocks.Count - 1; i >= 0; i--)
+        foreach (var rock in Rocks.ToArray())   // the effect script 1012 once per step, like the other scripts of the pool (_fx.Update)
         {
-            var rock = Rocks[i];
-            if (rock.Left > 1) { Rocks[i] = rock with { Left = rock.Left - 1 }; continue; }
-            Rocks.RemoveAt(i); RockLands(rock.Point);
+            var trap = _rockParents[rock];
+            OriginalObjectScripts.Fx1012(new RockfallWorld(this, trap) { Rock = rock }, rock, 1, 0);
+            if (rock[0] == 0xff) { Rocks.Remove(rock); _rockParents.Remove(rock); }
         }
         for (int i = Dust.Count - 1; i >= 0; i--) { var d = Dust[i]; if (d.Left <= 1) Dust.RemoveAt(i); else Dust[i] = d with { Left = d.Left - 1 }; }
         foreach (var fall in _rockfalls) OriginalObjectScripts.Rockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189: every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
@@ -56,10 +57,60 @@ public sealed partial class Skirmish
             OriginalUnitActions.FS14B(world, g, record);
             return (g.Eax, g.Ebx, null);
         }
+        /// <summary>The rock being run (null for the trap's own script).</summary>
+        public byte[]? Rock { get; init; }
+        private uint _targetX, _targetY, _aimX, _aimY;
+        private uint WidthPx => (uint)(battle.Map.Width * 32);
+        private uint HeightPx => (uint)(battle.Map.Height * 32);
+        private static uint U32(byte[] r, int o) => BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(o));
+        private static void Put(byte[] r, int o, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(o), v);
+
+        /// <summary>FS:19 = 9727 with BL 98h (army 0, type 18h) and BH 1: the record appears at (x, the trap's y) — the script passes the target (x, y) on the stack —, then the script 1012 AH = 0 runs (kind frame,
+        /// FS:25 aim, FS:29 velocity 8). The point beyond the map refuses the effect.</summary>
         public void Effect(byte[] r, byte type, byte layer, uint x, uint y)
         {
             _point = new Vector2(x, y);
-            battle.Rocks.Add((_point, FallTicks, (battle._terrainCatalog.NextRandomByte() * 5) >> 8));
+            uint startY = U32(record, 8);
+            if (x >= WidthPx || startY >= HeightPx) return;
+            var rock = new byte[0x22];
+            rock[0] = (byte)(type & 0x7f); rock[1] = 0; rock[5] = layer; rock[0x11] = 0; Put(rock, 7, x); Put(rock, 0xc, startY);
+            var world = new RockfallWorld(battle, record) { Rock = rock, _targetX = x, _targetY = y, _point = _point };
+            OriginalObjectScripts.Fx1012(world, rock, 0, 0);
+            battle.Rocks.Add(rock); battle._rockParents[rock] = record;
+        }
+        /// <summary>FS:25 = 9A1B: the aim of the rock scatters by the distance from the trap (accuracy BL) around the target the script passed.</summary>
+        public void Service25(uint parent, byte bl)
+        {
+            (_aimX, _aimY) = OriginalArrowRules.Scatter(record, _targetX, _targetY, bl, WidthPx, HeightPx, battle._terrainCatalog.NextRandomByte, battle._terrainCatalog.NextSecondaryByte);
+        }
+        /// <summary>FS:29 = 996F: distance, velocity and arc towards the scattered aim.</summary>
+        public void Service29(byte bl) => OriginalArrowRules.Velocity(Rock!, _aimX, _aimY, bl);
+        /// <summary>FS:A5 = D6E6: one flight step; true when the rock has landed.</summary>
+        public bool ServiceA5() => !OriginalCatapultRules.Fly(Rock!, WidthPx, HeightPx);
+        /// <summary>FS:A9 = D740 with the strength AL and the kind AH: the blow on the object 982B finds at the rock; AL is the terrain class under it. The first landing leaves the puff of dust (adapter).</summary>
+        public byte ServiceA9(ushort ax)
+        {
+            var rock = Rock!; uint x = U32(rock, 7), y = U32(rock, 0xc);
+            int plane = battle.Occupancy.Width * battle.Occupancy.Height;
+            var found = OriginalCombatRules.FindStruck(x, y, rock[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
+            if (rock[0x16] == 3) battle.Dust.Add((new Vector2(x, y), DustTicks));
+            if (battle.Find(found.Reference) is { } victim && !victim.Scenery && !IsBird(victim))
+            {
+                OriginalCatapultRules.Blow(victim.Record, victim.Parameters, (byte)ax, (byte)(ax >> 8));
+                if (!victim.Alive) battle.Kill(victim);
+            }
+            return found.TerrainClass;
+        }
+        /// <summary>FS:AD = D77A: a random point around the rock (AL · 16 px, the two random streams), flight towards it with the speed BL.</summary>
+        public void ServiceAD(byte al, byte bl)
+        {
+            var rock = Rock!; byte limit = (byte)(al << 4);
+            uint dx = (uint)(((ushort)(Random() * limit) >> 8) * 2);
+            ushort second = (ushort)(Random2() * limit); uint dy = (uint)((second >> 8) * 2);
+            if ((second >> 8 & 1) == 0) dx = unchecked(0u - dx);
+            if ((second >> 8 & 2) == 0) dy = unchecked(0u - dy);
+            OriginalArrowRules.Velocity(rock, unchecked(dx + U32(rock, 7)), unchecked(dy + U32(rock, 0xc)), bl);
         }
         public void Sound(uint id) { if (battle.Sounds.Count < 64) battle.Sounds.Add(new("ARMY__03.FX", (int)id, battle.SoundRandom(), _point)); }
         public byte Tick => (byte)battle._globalTick;
@@ -72,15 +123,15 @@ public sealed partial class Skirmish
         public byte[]? FindObject(byte owner, byte army, byte template, byte skip) => No<byte[]>();
         public void ClearQuestField(byte[] r) => No<int>();
         public (bool Zf, byte Al, byte[] Object, uint Reference) ServiceA1() => No<(bool, byte, byte[], uint)>();
-        public byte ServiceA9(ushort ax) => No<byte>(); public byte[]? ObjectAt(uint reference) => No<byte[]>();
+        public byte[]? ObjectAt(uint reference) => No<byte[]>();
         public (bool Zf, uint Flags) Service119(ushort ax) => No<(bool, uint)>();
         public uint MapWidthPx => No<uint>(); public uint MapHeightPx => No<uint>(); public uint FoundFlags => No<uint>();
         public (bool Found, byte[]? Object) Scan17B(uint eax, uint ebx, uint ecx, uint edx, uint esi) => No<(bool, byte[]?)>();
         public void Say143(byte message, byte participant, byte speakerOwner) => No<int>(); public void Jump131() => No<int>(); public void Voice() => No<int>();
         public void Service115() => No<int>(); public uint TemplateFlagsOf71() => No<uint>(); public void Service13E() => No<int>(); public void Service1AF() => No<int>();
         public void Reshape(ushort ax, uint edx) => No<int>(); public bool BuildingDispatch() => No<bool>();
-        public void Service25(uint parent, byte bl) => No<int>(); public void Service29(byte bl) => No<int>(); public void Sound35(uint id) => No<int>();
-        public (bool Zf, byte Al) Service11(uint eax) => No<(bool, byte)>(); public bool ServiceA5() => No<bool>(); public void ServiceAD(byte al, byte bl) => No<int>();
+        public void Sound35(uint id) => No<int>();
+        public (bool Zf, byte Al) Service11(uint eax) => No<(bool, byte)>();
         public void LevelExit(byte mode) => No<int>(); public void Appearance(byte army) => No<int>();
         public (bool Found, uint Reference) ScanMasked(byte mode, uint mask) => No<(bool, uint)>(); public uint QuestField(byte[] r) => No<uint>();
         public uint AiStrength(byte owner) => No<uint>(); public byte ParticipantCount => No<byte>(); public uint TemplateSound => No<uint>();
@@ -89,17 +140,5 @@ public sealed partial class Skirmish
         public (bool Found, byte Al, byte Ah, byte Bl) Beside(byte al, byte ah) => No<(bool, byte, byte, byte)>();
         public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y) => No<(bool, byte[]?)>();
         public void Occupy(byte[] r) => No<int>(); public IEnumerable<byte> OwnTemplates(byte[] r) => No<IEnumerable<byte>>();
-    }
-
-    private void RockLands(Vector2 point)
-    {
-        if (point.X < 0 || point.Y < 0 || point.X >= Map.Width * 32 || point.Y >= Map.Height * 32) return;
-        byte cx = (byte)((int)point.X >> 5), cy = (byte)((int)point.Y >> 5); int plane = Occupancy.Width * Occupancy.Height;
-        var struck = new List<SkirmishActor>();
-        OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 2, 3, cx, cy, 1, 1, (byte)Map.Width, (byte)Map.Height,
-            (p, cell) => p * plane + cell < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + cell] : 0,
-            r => { if (Find(r) is not { } a || a.Scenery || IsBird(a)) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
-        foreach (var victim in struck) if (!victim.Alive) Kill(victim);
-        Dust.Add((point, DustTicks));
     }
 }

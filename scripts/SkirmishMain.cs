@@ -823,9 +823,12 @@ public partial class SkirmishMain : Node2D
             else if (stone[0] == OriginalBurnRules.Column) DrawCircle(at - new Vector2(0, 20), 7, new Color(.35f, .35f, .35f, stone[0x17] / 28f));
             else DrawCircle(at - new Vector2(0, 16), 6 + (0x12 - stone[0x17]), new Color(.55f, .5f, .45f, stone[0x17] / 36f));
         }
-        foreach (var (point, left, variant) in Battle.Rocks)   // a rock falls: 16×16 frames 18Ch + 5 per variant, lower as the time runs out
-            if (_frames.TryGetValue(("ARMY__00.EFF", 0x18, 0x18c + variant * 5 + left % 5), out var rockFrame))
-                DrawTextureRectRegion(_sprites, new Rect2(point - new Vector2(8, 8 + left * 10), new Vector2(16, 16)), new Rect2(rockFrame.X, rockFrame.Y, 16, 16));
+        foreach (var rock in Battle.Rocks)   // a rock flies: 16×16 frames of the record (+3), raised by the height +10 (8.8 px)
+            if (_frames.TryGetValue(("ARMY__00.EFF", 0x18, BinaryPrimitives.ReadUInt16LittleEndian(rock.AsSpan(3))), out var rockFrame))
+            {
+                var point = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(rock.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(rock.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(rock.AsSpan(0x10)) / 256f);
+                DrawTextureRectRegion(_sprites, new Rect2(point - new Vector2(8, 8), new Vector2(16, 16)), new Rect2(rockFrame.X, rockFrame.Y, 16, 16));
+            }
         foreach (var flash in Battle.MageFlashes)   // the mage's discharge: ARMY__03 effect 0, 72×72, frame F0h + 4·heading + stage
             if (_frames.TryGetValue(("ARMY__03.EFF", 0, BinaryPrimitives.ReadUInt16LittleEndian(flash.AsSpan(3))), out var flashFrame))
                 DrawTextureRectRegion(flashFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(flash.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(flash.AsSpan(0xc))) - new Vector2(36, 52), new Vector2(72, 72)), new Rect2(flashFrame.X, flashFrame.Y, 72, 72));
