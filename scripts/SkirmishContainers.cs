@@ -8,7 +8,7 @@ public sealed class OriginalItem { public string StaticHex { get; set; } = ""; p
 /// <summary>Jugs and chests of the first map (ARMY__03 1, 9, 10, 11, 30, 33; docs/campaign-items.md): hit by anyone of the player they break open
 /// (<see cref="OriginalContainer"/>), then a visiting unit takes the item (LE:1 902F → 12406 → 1243A): gold items (code 34, handler 11EE6) pay 5000 + 32·random into the
 /// wallet, the others go into the 20 slots of the participant's inventory (+CD). The visit is the original 902F (OriginalVisit) on a copy of the unit record, the walk to the object is an adapter; the
-/// effects of the stones, staffs and manuscripts (handlers 11F5B…122D6) are not ported — the items are only kept; the dust effect of a broken jug is not drawn.</summary>
+/// effects of the stones, staffs and manuscripts (handlers 11F5B…122D6) are not ported — the items are only kept; the remains of a broken jug are in the pool, not drawn.</summary>
 public sealed partial class Skirmish
 {
     public const int InventorySlots = 20, VisitRange = 56;
@@ -18,7 +18,24 @@ public sealed partial class Skirmish
     public byte[] Inventory { get; } = new byte[InventorySlots];   // participant +CD
     public string ItemName(int code) => code > 0 && code < ItemTable.Count ? ItemTable[code].Name : "";
     public static bool IsContainer(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is 1 or 9 or 10 or 11 or 30 or 33;
-    private sealed class ContainerServices : IContainerServices { public bool Removed; public void Redraw() { } public void Remove() => Removed = true; public void Effect(byte army, byte type, byte layer, uint x, uint y) { } }   // the dust effect (type 7) is not drawn
+    /// <summary>The services of a jug or chest script. FS:19 with the army 3 type 7 (the remains of a broken jug, ARMY__03.WRK 30A0 <see cref="OriginalObjectScripts.MageFx30a0"/>) puts the effect into the pool
+    /// <see cref="Stones"/> and runs its AH = 0; other effects are not made (the chests do not leave any). ADAPTER: the frame 11Bh of ARMY__03.EFF (32×32) is not imported yet, so the remains are not drawn.</summary>
+    private sealed class ContainerServices(Skirmish battle, byte[] container) : IContainerServices
+    {
+        public bool Removed;
+        public void Redraw() { }
+        public void Remove() => Removed = true;
+        public void Effect(byte army, byte type, byte layer, uint x, uint y)
+        {
+            if (army != 3 || type != 7 || x >= battle.Map.Width * 32 || y >= battle.Map.Height * 32) return;
+            var remains = new byte[0x22]; remains[0] = type; remains[1] = army; remains[5] = layer; remains[0x11] = 0;
+            BinaryPrimitives.WriteUInt32LittleEndian(remains.AsSpan(7), x); BinaryPrimitives.WriteUInt32LittleEndian(remains.AsSpan(0xc), y);
+            if (!battle.Stones.Add(remains)) return;
+            battle._rockParents[remains] = container;
+            OriginalObjectScripts.MageFx30a0(new RockfallWorld(battle, container) { Rock = remains }, remains, 0);
+            if (remains[0] == 0xff) { battle.Stones.Remove(remains); battle._rockParents.Remove(remains); }
+        }
+    }
     private static bool IsChest(SkirmishActor actor) => actor.Source.TemplateIndex is 9 or 10 or 11;
 
     private void TickContainers()
@@ -26,7 +43,7 @@ public sealed partial class Skirmish
         if (_scenery.Count == 0) return;
         foreach (var container in _scenery.Where(IsContainer).ToArray())
         {
-            var services = new ContainerServices(); OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
+            var services = new ContainerServices(this, container.Record); OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
             if (!services.Removed) continue;
             Occupancy.ClearReference(container.Id); Actors.Remove(container); _scenery.Remove(container);
             foreach (var unit in Actors.Where(a => a.VisitTarget == container.Id)) unit.VisitTarget = 0;

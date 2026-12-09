@@ -59,5 +59,12 @@ public partial class TestRunner
         Check(battle.Attack([hero.Id], jug2.Id), "The player may attack a jug (no war is declared)");
         for (int t = 0; t < 400 && jug2.Record[0x19] >= 100; t++) battle.Advance(1 / 18.2);
         Check(jug2.Record[0x19] < 100 && jug2.Record[0x14] != 0, $"Blows break the jug open (condition {jug2.Record[0x19]})");
+        // a jug that is done leaves its remains (ARMY__03 effect 7, script 30A0: frame 11Bh, a life of 1000 updates) in the pool, unless water or a bridge lies under it
+        int remains = battle.Stones.Count(r => r[0] == 7 && r[1] == 3);
+        jug2.Record[0x19] = 0;
+        for (int t = 0; t < 30 && battle.SceneryObjects.Contains(jug2); t++) battle.Advance(1 / 18.2);
+        var left = battle.Stones.FirstOrDefault(r => r[0] == 7 && r[1] == 3);
+        Check(!battle.SceneryObjects.Contains(jug2) && (left != null || battle.Stones.Count(r => r[0] == 7 && r[1] == 3) == remains), "A broken jug is removed");
+        if (left != null) Check(System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(left.AsSpan(3)) == 0x11b && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(left.AsSpan(0x18)) > 900, "The remains of a jug show the frame 11Bh and live ~1000 updates");
     }
 }

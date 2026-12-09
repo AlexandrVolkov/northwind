@@ -32,12 +32,18 @@ public sealed partial class Skirmish
 
     private void TickRockfalls()
     {
-        for (int step = 0; step < 2; step++)   // 96CD runs twice per object update (see Tick), the rocks are records of the same pool
-        foreach (var rock in Rocks.ToArray())
+        for (int step = 0; step < 2; step++)   // 96CD runs twice per object update (see Tick); the rocks and the remains of the jugs are records of the same pool
         {
-            var trap = _rockParents[rock];
-            OriginalObjectScripts.Fx1012(new RockfallWorld(this, trap) { Rock = rock }, rock, 1, 0);
-            if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
+            foreach (var remains in Stones.Where(r => r[0] == 7 && r[1] == 3).ToArray())   // ARMY__03 type 7: the remains of a jug (30A0), counted down 1000 updates
+            {
+                OriginalObjectScripts.MageFx30a0(new RockfallWorld(this, _rockParents[remains]) { Rock = remains }, remains, 1);
+                if (remains[0] == 0xff) { Stones.Remove(remains); _rockParents.Remove(remains); }
+            }
+            foreach (var rock in Rocks.ToArray())
+            {
+                OriginalObjectScripts.Fx1012(new RockfallWorld(this, _rockParents[rock]) { Rock = rock }, rock, 1, 0);
+                if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
+            }
         }
         for (int i = Dust.Count - 1; i >= 0; i--) { var d = Dust[i]; if (d.Left <= 1) Dust.RemoveAt(i); else Dust[i] = d with { Left = d.Left - 1 }; }
         foreach (var fall in _rockfalls) OriginalObjectScripts.Rockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189: every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
@@ -126,7 +132,14 @@ public sealed partial class Skirmish
         public void EffectAt(byte army, byte type, byte layer, uint x, uint y) => No<int>();
         public byte[]? FindObject(byte owner, byte army, byte template, byte skip) => No<byte[]>();
         public void ClearQuestField(byte[] r) => No<int>();
-        public (bool Zf, byte Al, byte[] Object, uint Reference) ServiceA1() => No<(bool, byte, byte[], uint)>();
+        /// <summary>FS:A1 = 982B at the point of the effect: the object under it and the terrain class (AL).</summary>
+        public (bool Zf, byte Al, byte[] Object, uint Reference) ServiceA1()
+        {
+            var rock = Rock!; int plane = battle.Occupancy.Width * battle.Occupancy.Height;
+            var found = OriginalCombatRules.FindStruck(U32(rock, 7), U32(rock, 0xc), rock[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
+            return (found.Reference == 0, found.TerrainClass, battle.Find(found.Reference)?.Record ?? new byte[0x40], found.Reference);
+        }
         public byte[]? ObjectAt(uint reference) => No<byte[]>();
         public (bool Zf, uint Flags) Service119(ushort ax) => No<(bool, uint)>();
         public uint MapWidthPx => No<uint>(); public uint MapHeightPx => No<uint>(); public uint FoundFlags => No<uint>();
