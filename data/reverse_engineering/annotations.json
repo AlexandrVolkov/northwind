@@ -15586,6 +15586,18 @@
       "evidence": ["docs/campaign-map.md", "tests/fixtures/campaign-widgets.json", "tools/verify_campaign_widgets.py", "tests/OriginalCampaignWidgetChecks.cs"],
       "implementation": ["scripts/OriginalCampaignWidgets.cs"],
       "limitations": "300 Unicorn cases (three entries, both tables, flag bit 0); the handlers called through the record pointers are recorded stubs, registers kept (checked). Not called by the port yet."
+    },
+    {
+      "id": "le1-name-lookup-19799",
+      "module": "LE:1",
+      "start": 104345,
+      "end": 104465,
+      "name": "Search a name in the pages of records (case-folding table ACBC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/continuation.md", "tests/fixtures/name-lookup.json", "tools/verify_name_lookup.py", "tests/OriginalNameLookupChecks.cs"],
+      "implementation": ["scripts/OriginalNameLookup.cs"],
+      "limitations": "300 Unicorn cases of the real code without stubs (empty and missing pages, empty records, case folding, names longer than records); the other registers are kept (checked). Not called by the port yet: its callers 1BADD, 1BF08 and 1C2E0 are screens."
     }
   ]
 }
