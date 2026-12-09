@@ -15598,6 +15598,18 @@
       "evidence": ["docs/continuation.md", "tests/fixtures/name-lookup.json", "tools/verify_name_lookup.py", "tests/OriginalNameLookupChecks.cs"],
       "implementation": ["scripts/OriginalNameLookup.cs"],
       "limitations": "300 Unicorn cases of the real code without stubs (empty and missing pages, empty records, case folding, names longer than records); the other registers are kept (checked). Not called by the port yet: its callers 1BADD, 1BF08 and 1C2E0 are screens."
+    },
+    {
+      "id": "le1-load-dialog-12e57",
+      "module": "LE:1",
+      "start": 77399,
+      "end": 77788,
+      "name": "Dialog that finds a record to load (three ways, cleanup, field numbers, handler by kind)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/continuation.md", "tests/fixtures/load-dialog.json", "tools/verify_load_dialog.py", "tests/OriginalLoadDialogChecks.cs"],
+      "implementation": ["scripts/OriginalLoadDialog.cs"],
+      "limitations": "300 Unicorn cases (all ways failing or succeeding, kinds over 2, the cleaned state); every service (12E20, 15501, 12FDC, 1310C, 131D0, 1346C, 13849, 15450, 14AA7, 13AFA and the kind handlers) is a recorded stub; registers kept (checked). Not called by the port yet: there is no load screen."
     }
   ]
 }
