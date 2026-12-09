@@ -15562,6 +15562,18 @@
       "evidence": ["docs/campaign-map.md", "tests/fixtures/campaign-mapinit.json", "tools/verify_campaign_mapinit.py", "tests/OriginalCampaignMapInitChecks.cs"],
       "implementation": ["scripts/OriginalCampaignMapInit.cs"],
       "limitations": "300 Unicorn cases (grid sizes including a product over 255, participants 0..11, failures of 14ADE/1A71F/F8E1); registers are kept (checked). Services 1C399, 14ADE, 1A71F, F8E1/F995/F967 and the square drawing 1A3E3 are recorded stubs. Not called by the port yet: CampaignMapWindow builds its flags from CampaignState."
+    },
+    {
+      "id": "le1-campaign-flagfit-1a7ac",
+      "module": "LE:1",
+      "start": 108460,
+      "end": 108606,
+      "name": "Push apart the flags of the campaign map (1A7AC, with 1A83E and C331)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/campaign-map.md", "tests/fixtures/campaign-flagfit.json", "tools/verify_campaign_flagfit.py", "tests/OriginalCampaignFlagFitChecks.cs"],
+      "implementation": ["scripts/OriginalCampaignFlagFit.cs"],
+      "limitations": "300 Unicorn cases of the real code with the real 1A83E and C331 (registers and ESI kept, checked); inputs on which the original loops for ever are not in the fixture. Not called by the port yet: CampaignMapFlags places the flags without the push-apart."
     }
   ]
 }
