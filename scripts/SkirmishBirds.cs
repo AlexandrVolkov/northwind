@@ -12,7 +12,6 @@ public sealed partial class Skirmish
     private readonly List<SkirmishActor> _birds = [];
     public IReadOnlyList<SkirmishActor> Birds => _birds;
     public IReadOnlyList<byte[]> Generators => _generators;
-    private const byte BirdOwner = 5;   // an empty, peaceful slot of the first map
     public static bool IsBird(SkirmishActor actor) => actor.Source.TemplateFile == FaunaFile && actor.Source.TemplateIndex == 0;
     /// <summary>Animals that are never drawn (wolves and bears live in the forest); birds are drawn.</summary>
     public static bool IsHiddenAnimal(SkirmishActor actor) => IsAnimal(actor) && !IsBird(actor);
@@ -20,8 +19,6 @@ public sealed partial class Skirmish
     private void InitializeBirds(ScenarioData scenario, TemplatesData templates)
     {
         if (!Rules.Fauna) return;
-        // The peaceful slot: at war with nobody (the scenario's relations of the empty slot are not trusted).
-        Diplomacy.Hostile[BirdOwner] = 0; for (int p = 0; p < Diplomacy.Count; p++) Diplomacy.Hostile[p] &= ~(1u << BirdOwner);
         foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == FaunaFile))
         {
             if (obj.TemplateIndex == 1) _generators.Add(Convert.FromHexString(obj.RawRecordHex));
@@ -58,7 +55,7 @@ public sealed partial class Skirmish
         }
     }
 
-    /// <summary>The services of the bird generator script (ARMY__05.WRK 70): the settlement is all birds and generators of the map (the port gives the birds the peaceful owner <see cref="BirdOwner"/>),
+    /// <summary>The services of the bird generator script (ARMY__05.WRK 70): the settlement is all birds and generators of the map,
     /// FS:16B is the ported 9064 (<see cref="OriginalSpotFinder"/> with the placement check AC63 of the bird), FS:45 creates the bird at that spot. The services the script does not call are not driven.</summary>
     private sealed class BirdGeneratorWorld(Skirmish battle, byte[] generator) : IFaunaWorld
     {

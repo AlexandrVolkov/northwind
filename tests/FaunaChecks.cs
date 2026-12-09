@@ -138,7 +138,7 @@ public partial class TestRunner
         using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         Check(battle.SceneryObjects.Count == 7, $"Seven decorations load: jugs, a chest, a manuscript, the mage ({battle.SceneryObjects.Count})");
-        Check(battle.SceneryObjects.All(a => a.Scenery && a.Alive && (a.Record[3] == 5 || Skirmish.IsMage(a) && a.Record[3] == 6)), "The decorations are neutral (the mage belongs to slot 6)");
+        Check(battle.SceneryObjects.All(a => a.Scenery && a.Alive && a.Record[3] == 6), "The decorations keep the owner of their record (slot 6, the mage's too)");
         for (int t = 0; t < (int)(120 * 18.2); t++) battle.Advance(1 / 18.2);
         Check(battle.SceneryObjects.All(a => a.Alive), "The decorations stay standing");
     }

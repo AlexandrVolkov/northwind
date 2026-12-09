@@ -21,7 +21,7 @@ public sealed partial class Skirmish
         {
             var template = templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex];
             var parameters = Convert.FromHexString(template.RawRecordHex);
-            var record = Convert.FromHexString(obj.RawRecordHex); if (obj.TemplateIndex != 13 || obj.TemplateFile != "ARMY__03.DAT") record[3] = BirdOwner;   // the mage stays slot 6: the war on him is the war with the forest
+            var record = Convert.FromHexString(obj.RawRecordHex);
             if ((sbyte)record[0x19] <= 0) record[0x19] = record[0x1a] = (byte)Math.Min(127, (int)template.InitialCondition);   // the mage's record holds a negative condition: he is a living figure
             var actor = new SkirmishActor { Source = obj, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(obj.TemplateFile, template, parameters), Team = 4, Scenery = true };
             if (!actor.Structure) actor.Route.Attach(_routes, actor.Record);
