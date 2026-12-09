@@ -192,6 +192,8 @@ public sealed partial class Skirmish
     }
 
     /// <summary>One turn of 1E7EA for the enemy settlement, a census for the player's block.</summary>
+    /// <summary>1E7EA runs in every world step, twice per object update: the second pass is the original's turn only (the port's own additions — the camps, the improved strategy and the command adapter — run once per update).</summary>
+    private bool _aiSecondPass;
     private void TickAi()
     {
         if (!AiEnabled || _aiStates == null || _aiMilitary == null) return;
@@ -203,10 +205,10 @@ public sealed partial class Skirmish
         if ((BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(1)) & 0x1f) == 0)
             OriginalAiRules.Census(mine, _participants[player], AiChain(player), (byte)Map.Width, (byte)Map.Height);
 
-        TickCamps();
+        if (!_aiSecondPass) TickCamps();
         foreach (int slot in AiSlots) { _aiSlot = slot; TurnOf((byte)slot); }
         _aiSlot = Rules.EnemySlot;
-        if (ImprovedAi) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
+        if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
     }
 
     /// <summary>Per-section timings of the world step (milliseconds, count), filled while <see cref="ProfileOn"/> is set.</summary>
@@ -251,7 +253,7 @@ public sealed partial class Skirmish
         Prof("ai.plans", () => OriginalAiPlans.Execute(_aiTurnWorld!, me, _aiThreat));
         OriginalAiResearch.Step(ai, me, _aiArmy, _aiTree, _aiTemplates, chain, _terrainCatalog.NextRandomByte);
         SyncDiplomacy();
-        Prof("ai.commands", ExecuteAiCommands);
+        if (!_aiSecondPass) Prof("ai.commands", ExecuteAiCommands);
     }
 
     /// <summary>Carries out the commands the AI wrote into OBE +14 of the enemy's units (adapter, see the class summary). A
