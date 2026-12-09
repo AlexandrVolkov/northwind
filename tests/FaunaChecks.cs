@@ -161,5 +161,12 @@ public partial class TestRunner
         int before = hero.Health, rocks = 0, dust = 0;
         for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); dust = Math.Max(dust, battle.Dust.Count); }
         Check(rocks > 0 && dust > 0, $"Rocks fall on a unit below (up to {rocks} in the air, {dust} puffs)");
+        for (int t = 0; t < 40 * 18 && battle.Rocks.Count > 0; t++) { battle.Advance(1 / 18.2); }
+        // D740: a blow of strength 10 on a living object with defence 3 takes 7 health and sets the flags (kind 1 << 3) | 3; a dead one is left alone
+        var target = new byte[0x40]; var template = new byte[0x80]; target[0x19] = 20; template[0x44] = 3;
+        OriginalCatapultRules.Blow(target, template, 10, 1);
+        Check(target[0x19] == 13 && (target[0x17] & 0x1f) == 0x0b, $"The blow D740 wounds by strength minus defence ({target[0x19]}, {target[0x17]:x})");
+        target[0x19] = 5; OriginalCatapultRules.Blow(target, template, 10, 2); Check(target[0x19] == 0, "A blow that overkills leaves no health below zero");
+        target[0x19] = 0; target[0x17] = 0; OriginalCatapultRules.Blow(target, template, 10, 1); Check(target[0x17] == 0, "The blow spares the dead");
     }
 }
