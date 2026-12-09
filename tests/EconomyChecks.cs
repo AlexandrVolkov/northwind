@@ -82,8 +82,13 @@ public partial class TestRunner
             var entry = battle.MillEntry(cell);
             var entryCell = new Vector2I((int)(entry.X >> 5), (int)(entry.Y >> 5)); var heroHome = battle.Hero.Cell;
             Check(battle.Move([battle.Hero.Id], entryCell) == 1 && battle.Hero.Goal == entryCell, "A friendly unit can block the receiver entrance");
-            for (int i = 0; i < 2400 && (battle.Hero.Cell != entryCell || battle.Hero.Stepping); i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
-            Check(battle.Hero.Cell == entryCell && !battle.Hero.Stepping, "Entrance blocker reaches its cell before delivery begins");
+            for (int i = 0; i < 2400 && (battle.Hero.Cell != entryCell || battle.Hero.Stepping); i++)
+            {
+                // the idle loaded worker wanders by the random streams and may stand in the entry: this check is about the hero, so the worker is put aside
+                if (worker.Cell == entryCell && !worker.Stepping) Teleport(battle, worker, (uint)((entryCell.X + 1) * 32 + 16), (uint)((entryCell.Y - 1) * 32 + 16));
+                battle.Advance(1.0 / battle.Rules.TicksPerSecond);
+            }
+            Check(battle.Hero.Cell == entryCell && !battle.Hero.Stepping, $"Entrance blocker reaches its cell before delivery begins (worker {worker.Cell} hero {battle.Hero.Cell} stepping {battle.Hero.Stepping} goal {battle.Hero.Goal} route {battle.Hero.Route.Count} to {entryCell} from {heroHome})");
             Check(battle.DeliverTimber([worker.Id], mill.Id), "A loaded worker accepts an explicit receiver order without a gathering task");
             for (int i = 0; i < 1200 && battle.Hero.Cell == entryCell; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
             Check(battle.Hero.Cell != entryCell && worker.Record[0x31] == 3 && battle.ProducedWood == 0,
