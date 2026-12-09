@@ -15550,6 +15550,18 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g19cd6.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG19CD6.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed walk --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-campaign-mapinit-1a24e",
+      "module": "LE:1",
+      "start": 107086,
+      "end": 107491,
+      "name": "Load the campaign map window (record 0x99, region block, window record, 3x3 squares)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/campaign-map.md", "tests/fixtures/campaign-mapinit.json", "tools/verify_campaign_mapinit.py", "tests/OriginalCampaignMapInitChecks.cs"],
+      "implementation": ["scripts/OriginalCampaignMapInit.cs"],
+      "limitations": "300 Unicorn cases (grid sizes including a product over 255, participants 0..11, failures of 14ADE/1A71F/F8E1); registers are kept (checked). Services 1C399, 14ADE, 1A71F, F8E1/F995/F967 and the square drawing 1A3E3 are recorded stubs. Not called by the port yet: CampaignMapWindow builds its flags from CampaignState."
     }
   ]
 }
