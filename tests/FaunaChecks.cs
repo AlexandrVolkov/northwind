@@ -172,7 +172,8 @@ public partial class TestRunner
         Check(stampCatalog.FindTile(6, 0) == stampProperties.Length / 8, "FindTile finds the first class-6 tile with equal turned bytes 2 and 3");
         var stampCells = (uint[])stampMap.Cells.Clone();
         int stamped = stampCatalog.StampClass(stampCells, (byte)stampMap.Width, (byte)stampMap.Height, 6, 0, 20, 20, 3, 3);
-        Check(stamped > 0 && stampCells.Skip(20 * stampMap.Width).Take(4 * stampMap.Width).Any(c => (c & 0xffff) == stampProperties.Length / 8), $"The stamp blends the class-6 tile into the rectangle ({stamped} cells)");
+        // the synthetic catalog has no variants for the neighbours' blends, so CD72 fails and (as in the original) nothing is committed
+        Check(stamped == 0 && stampCells.SequenceEqual(stampMap.Cells), $"A blend without variants commits nothing ({stamped} cells)");
         // D740: a blow of strength 10 on a living object with defence 3 takes 7 health and sets the flags (kind 1 << 3) | 3; a dead one is left alone
         var target = new byte[0x40]; var template = new byte[0x80]; target[0x19] = 20; template[0x44] = 3;
         OriginalCatapultRules.Blow(target, template, 10, 1);
