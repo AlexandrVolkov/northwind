@@ -158,9 +158,9 @@ public partial class TestRunner
         var fall = battle.Rockfalls[0]; var hero = battle.Hero;
         var below = new Vector2I((int)(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(fall.AsSpan(4)) >> 5), (int)(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(fall.AsSpan(8)) >> 5) + 2);
         Teleport(battle, hero, (uint)(below.X * 32 + 16), (uint)(below.Y * 32 + 16));   // the trap looks at the occupancy planes (FS:14B), not at the record
-        int before = hero.Health, rocks = 0, dust = 0;
-        for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); dust = Math.Max(dust, battle.Dust.Count); }
-        Check(rocks > 0 && dust > 0, $"Rocks fall on a unit below (up to {rocks} in the air, {dust} puffs)");
+        int before = hero.Health, rocks = 0;
+        for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); }
+        Check(rocks > 0, $"Rocks fall on a unit below (up to {rocks} in the air)");
         for (int t = 0; t < 40 * 18 && battle.Rocks.Count > 0; t++) { battle.Advance(1 / 18.2); }
         // D740: a blow of strength 10 on a living object with defence 3 takes 7 health and sets the flags (kind 1 << 3) | 3; a dead one is left alone
         var target = new byte[0x40]; var template = new byte[0x80]; target[0x19] = 20; template[0x44] = 3;

@@ -4,17 +4,14 @@ namespace Northwind;
 
 /// <summary>The rockfall trap of the first map (ARMY__03 2, WRK 189; docs/campaign-items.md): every fourth update (random byte &amp; 3 = 0) it looks for a living unit in
 /// the 4×4 cells from two cells left of it (the ported FS:14B with the mask +22 of the trap) and lets a rock fall at a random point of the strip
-/// (x ± 48, y + 50 .. 145 px, as WRK 1CF..1F5 computes it) — the trap itself runs the original script <see cref="OriginalObjectScripts.Rockfall"/>. The stone is an adapter for the effect chain (type 18h, WRK ARMY__00 1012, services A5/A9/AD): the rock falls for
-/// <see cref="FallTicks"/> updates, strikes the cell with the strength of a catapult hit and leaves a puff of dust (effect 16h, frames 170h..179h).</summary>
+/// (x ± 48, y + 50 .. 145 px, as WRK 1CF..1F5 computes it) — the trap itself runs the original script <see cref="OriginalObjectScripts.Rockfall"/>. The stone is the effect 18h of the pool (script 1012, <see cref="OriginalObjectScripts.Fx1012"/>): it flies at the scattered target, strikes what stands there (D740) and bounces three times.</summary>
 public sealed partial class Skirmish
 {
-    public const int FallTicks = 12, DustTicks = 30;
     private readonly List<byte[]> _rockfalls = [];
     public const byte RockType = 0x18;
     /// <summary>The rocks in the air: the records of type 18h of the effect pool <see cref="Stones"/> (they share its 963 slots).</summary>
     public List<byte[]> Rocks => Stones.Where(r => r[0] == RockType && r[1] == 0).ToList();
     private readonly Dictionary<byte[], byte[]> _rockParents = new(ReferenceEqualityComparer.Instance);
-    public List<(Vector2 Point, int Left)> Dust { get; } = [];
     public IReadOnlyList<byte[]> Rockfalls => _rockfalls;
 
     private void InitializeRockfalls(ScenarioData scenario)
@@ -45,7 +42,6 @@ public sealed partial class Skirmish
                 if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
             }
         }
-        for (int i = Dust.Count - 1; i >= 0; i--) { var d = Dust[i]; if (d.Left <= 1) Dust.RemoveAt(i); else Dust[i] = d with { Left = d.Left - 1 }; }
         foreach (var fall in _rockfalls) OriginalObjectScripts.Rockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189: every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
     }
 
@@ -97,14 +93,13 @@ public sealed partial class Skirmish
         public void Service29(byte bl) => OriginalArrowRules.Velocity(Rock!, _aimX, _aimY, bl);
         /// <summary>FS:A5 = D6E6: one flight step; true when the rock has landed.</summary>
         public bool ServiceA5() => !OriginalCatapultRules.Fly(Rock!, WidthPx, HeightPx);
-        /// <summary>FS:A9 = D740 with the strength AL and the kind AH: the blow on the object 982B finds at the rock; AL is the terrain class under it. The first landing leaves the puff of dust (adapter).</summary>
+        /// <summary>FS:A9 = D740 with the strength AL and the kind AH: the blow on the object 982B finds at the rock; AL is the terrain class under it.</summary>
         public byte ServiceA9(ushort ax)
         {
             var rock = Rock!; uint x = U32(rock, 7), y = U32(rock, 0xc);
             int plane = battle.Occupancy.Width * battle.Occupancy.Height;
             var found = OriginalCombatRules.FindStruck(x, y, rock[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
-            if (rock[0x16] == 3) battle.Dust.Add((new Vector2(x, y), DustTicks));
             if (battle.Find(found.Reference) is { } victim && !victim.Scenery && !IsBird(victim))
             {
                 OriginalCatapultRules.Blow(victim.Record, victim.Parameters, (byte)ax, (byte)(ax >> 8));

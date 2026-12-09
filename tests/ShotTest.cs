@@ -365,7 +365,7 @@ public partial class TestRunner
         var at = new Vector2I((int)(BitConverter.ToUInt32(fall, 4) >> 5), (int)(BitConverter.ToUInt32(fall, 8) >> 5) + 2);
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)(at.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), (uint)(at.Y * 32 + 16));
         Array.Fill(b.FogMap, (byte)0);
-        for (int t = 0; t < 400 && !(b.Rocks.Count > 1 && b.Dust.Count > 0); t++) b.Advance(1 / 18.2);
+        for (int t = 0; t < 400 && !(b.Rocks.Count > 1); t++) b.Advance(1 / 18.2);
         b.Paused = true; scene.FocusWorld(hero.Position + new Vector2(0, 40));
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);

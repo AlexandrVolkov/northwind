@@ -835,9 +835,6 @@ public partial class SkirmishMain : Node2D
         foreach (var flash in Battle.MageFlashes)   // the mage's discharge: ARMY__03 effect 0, 72×72, frame F0h + 4·heading + stage
             if (_frames.TryGetValue(("ARMY__03.EFF", 0, BinaryPrimitives.ReadUInt16LittleEndian(flash.AsSpan(3))), out var flashFrame))
                 DrawTextureRectRegion(flashFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(flash.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(flash.AsSpan(0xc))) - new Vector2(36, 52), new Vector2(72, 72)), new Rect2(flashFrame.X, flashFrame.Y, 72, 72));
-        foreach (var (point, left) in Battle.Dust)   // the puff after the impact: 62×62 frames 170h..179h
-            if (_frames.TryGetValue(("ARMY__00.EFF", 0x16, 0x170 + Math.Clamp((Skirmish.DustTicks - left) / 3, 0, 9)), out var dustFrame))
-                DrawTextureRectRegion(_sprites, new Rect2(point - new Vector2(31, 40), new Vector2(62, 62)), new Rect2(dustFrame.X, dustFrame.Y, 62, 62), new Color(1, 1, 1, Math.Min(1f, left / 10f)));
         foreach (var effect in Battle.Effects)
         {
             DrawLine(effect.From - new Vector2(0, 16), effect.To - new Vector2(0, 16), new Color(effect.Team == 0 ? "f0d88a" : "f57862"), 2);
