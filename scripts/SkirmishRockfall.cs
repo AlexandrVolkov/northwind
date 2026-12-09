@@ -32,7 +32,8 @@ public sealed partial class Skirmish
 
     private void TickRockfalls()
     {
-        foreach (var rock in Rocks.ToArray())   // the effect script 1012 once per step, like the other scripts of the pool (_fx.Update)
+        for (int step = 0; step < 2; step++)   // 96CD runs twice per object update (see Tick), the rocks are records of the same pool
+        foreach (var rock in Rocks.ToArray())
         {
             var trap = _rockParents[rock];
             OriginalObjectScripts.Fx1012(new RockfallWorld(this, trap) { Rock = rock }, rock, 1, 0);
