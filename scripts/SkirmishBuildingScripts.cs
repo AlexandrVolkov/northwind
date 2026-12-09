@@ -18,7 +18,7 @@ public sealed partial class Skirmish
             if (!building.Alive || !building.Structure || building.ConstructionRemaining > 0 || building.Source.TemplateName != "Замок" || building.Record.Length < 0x28 || building.Parameters.Length < 0x58) continue;
             byte state = building.Record[0x14];
             if ((state & 0x80) == 0 && (state & 7) != 1) continue;
-            OriginalBuildingScripts.Run(new CastleScriptWorld(building), building.Record, 1, 0, 9, null, out _); ran = true;
+            OriginalBuildingScripts.Run(new CastleScriptWorld(this, building), building.Record, 1, 0, 9, null, out _); ran = true;
         }
         return ran;
     }
@@ -26,7 +26,7 @@ public sealed partial class Skirmish
     /// <summary>How often the castle scripts called each service that the skirmish does not drive (test evidence: which services the start of a castle needs).</summary>
     internal static readonly System.Collections.Generic.Dictionary<int, int> ServiceCalls = [];
 
-    private sealed class CastleScriptWorld(SkirmishActor building) : IBuildingScriptWorld
+    private sealed class CastleScriptWorld(Skirmish battle, SkirmishActor building) : IBuildingScriptWorld
     {
         private static System.Collections.Generic.Dictionary<int, int> ServiceCalls => Skirmish.ServiceCalls;
         private static T No<T>(string what) => throw new InvalidOperationException($"castle script: {what}");
@@ -37,9 +37,18 @@ public sealed partial class Skirmish
                 case 0x3d: Maintenance(g); return;
                 // The services of the castle script are ported pieces of NORWIND.EXE that the skirmish does not drive from here yet (adapters elsewhere): 1D = 81D9 fog and occupancy, 85 = D0D5 stamp of the tile class 6 under the building,
                 // 19F = B319 hand-over of distant objects to another owner, 121 = CC7B the castle takes cargo from the worker in its entry (the port does it in TickDelivery / SkirmishMining), 19 = 9727 effects, 197 = 12588 drop of items.
-                case 0x1d or 0x85 or 0x19f or 0x121 or 0x19 or 0x197: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
+                case 0x85: StampGround(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // D0D5
+                case 0x1d or 0x19f or 0x121 or 0x19 or 0x197: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 default: No<int>($"FS:{slot:X}"); return;
             }
+        }
+        /// <summary>FS:85 = D0D5: the tile class 6 under the building (the rectangle of the template's size round its cell, corner at half the size back, byte arithmetic) through CF77. No tile of the
+        /// ten campaign maps has class 6 with byte 1 = 0 and the equal bytes 2 and 3 (tools: the catalogs of the maps 1..10), so the original stamps nothing there.</summary>
+        private void StampGround()
+        {
+            var r = building.Record; var t = building.Parameters; byte w = t[3], h = t[4];
+            byte x0 = (byte)((BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)) >> 5) - (uint)(w >> 1)), y0 = (byte)((BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)) >> 5) - (uint)(h >> 1));
+            if (battle._terrainCatalog.StampClass(battle.Map.Cells, (byte)battle.Map.Width, (byte)battle.Map.Height, 6, 0, x0, y0, w, h) > 0) battle.TerrainRevision++;
         }
         private void Maintenance(BuildingRegs g)
         {

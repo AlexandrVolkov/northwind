@@ -151,6 +151,31 @@ public sealed class OriginalTerrainCatalog
         }
         return 0;
     }
+    /// <summary>CF41: the first tile whose descriptor has the class <paramref name="terrainClass"/> (byte 0 &amp; 7), the byte 1 equal to <paramref name="byte1"/> and the bytes 2 and 3 equal after the
+    /// turn of one by 4 bits; -1 when there is none.</summary>
+    public int FindTile(byte terrainClass, byte byte1)
+    {
+        for (int tile = 0; tile < _properties.Length / 8; tile++)
+        {
+            int o = tile * 8;
+            if ((_properties[o] & 7) == terrainClass && _properties[o + 1] == byte1 && (byte)(_properties[o + 2] << 4 | _properties[o + 2] >> 4) == _properties[o + 3]) return tile;
+        }
+        return -1;
+    }
+
+    /// <summary>CF77 (D0D5 with the class 6 under a building): the first tile of <see cref="FindTile"/> is blended (CD72) round every cell of the rectangle (<paramref name="width"/> × <paramref name="height"/>
+    /// cells from the corner), row by row; no such tile: nothing happens. The corner arithmetic is of bytes, as the original's.</summary>
+    public int StampClass(uint[] cells, byte mapWidth, byte mapHeight, byte terrainClass, byte byte1, byte x0, byte y0, byte width, byte height)
+    {
+        int tile = FindTile(terrainClass, byte1);
+        if (tile < 0 || width == 0 || height == 0) return 0;
+        int changed = 0;
+        for (int row = 0; row < height; row++)
+            for (int column = 0; column < width; column++)
+                changed += Blend(cells, mapWidth, mapHeight, (byte)(x0 + column), (byte)(y0 + row), (ushort)tile);
+        return changed;
+    }
+
     private int Blend(uint[] cells, byte width, byte height, int x, int y, ushort anchor)
     {
         uint replacement = Descriptor(anchor);

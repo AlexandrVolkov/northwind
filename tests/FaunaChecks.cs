@@ -162,6 +162,18 @@ public partial class TestRunner
         for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); }
         Check(rocks > 0, $"Rocks fall on a unit below (up to {rocks} in the air)");
         for (int t = 0; t < 40 * 18 && battle.Rocks.Count > 0; t++) { battle.Advance(1 / 18.2); }
+        // CF41 / CF77 (D0D5, the tile class 6 under a castle): the catalog of the first map has no such tile, so nothing is stamped; with a class-6 tile added the rectangle is blended
+        var stampMap = GameData.Read<MapData>("res://assets/imported/map.json");
+        var stampProperties = Convert.FromHexString(stampMap.SegmentPropertiesHex);
+        var stampConstants = GameData.Read<OriginalTerrainData>("res://data/original_terrain.json");
+        Check(new OriginalTerrainCatalog(stampProperties, stampConstants).FindTile(6, 0) == -1, "No tile of class 6 in the catalog of the first map (D0D5 stamps nothing there)");
+        var extended = stampProperties.Concat(new byte[] { 6, 0, 0x11, 0x11, 0, 0, 0, 0 }).ToArray();
+        var stampCatalog = new OriginalTerrainCatalog(extended, stampConstants);
+        Check(stampCatalog.FindTile(6, 0) == stampProperties.Length / 8, "FindTile finds the first class-6 tile with equal turned bytes 2 and 3");
+        var stampCells = (uint[])stampMap.Cells.Clone();
+        int stamped = stampCatalog.StampClass(stampCells, (byte)stampMap.Width, (byte)stampMap.Height, 6, 0, 20, 20, 3, 3);
+        // the synthetic catalog has no variants for the neighbours' blends, so CD72 fails and (as in the original) nothing is committed
+        Check(stamped == 0 && stampCells.SequenceEqual(stampMap.Cells), $"A blend without variants commits nothing ({stamped} cells)");
         // D740: a blow of strength 10 on a living object with defence 3 takes 7 health and sets the flags (kind 1 << 3) | 3; a dead one is left alone
         var target = new byte[0x40]; var template = new byte[0x80]; target[0x19] = 20; template[0x44] = 3;
         OriginalCatapultRules.Blow(target, template, 10, 1);
