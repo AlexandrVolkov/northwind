@@ -991,16 +991,7 @@ public sealed partial class Skirmish : IDisposable
     {
         int plane = Occupancy.Width * Occupancy.Height;
         {
-            if (stone[0] == OriginalCatapultRules.Stone && OriginalCatapultRules.Step(stone, (uint)(Map.Width * 32), (uint)(Map.Height * 32)) is var (x, y))
-            {
-                var struck = new List<SkirmishActor>();
-                OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 2, 3, x, y, 1, 1, (byte)Map.Width, (byte)Map.Height,
-                    (p, cell) => p * plane + cell < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + cell] : 0,
-                    r => { if (Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
-                foreach (var victim in struck) if (!victim.Alive) Kill(victim);
-                if (_terrainCatalog.Crater(Map.Cells, (byte)Map.Width, (byte)Map.Height, x, y, 3) > 0) TerrainRevision++;   // CFAC AX=300h
-                EffectSound(stone, OriginalCatapultRules.Explode(stone));
-            }
+            if (stone[0] == OriginalCatapultRules.Stone) OriginalCatapultRules.StoneStep(new StoneBridge(this), stone);
             else if (stone[0] == OriginalCatapultRules.Explosion) OriginalCatapultRules.Smoke(stone, Wind.X, Wind.Y);
             else if (stone[0] == OriginalCatapultRules.Bolt)
             {
@@ -1059,6 +1050,26 @@ public sealed partial class Skirmish : IDisposable
     {
         foreach (var burnt in _fireWorld?.Touched ?? []) if (!burnt.Alive && Actors.Contains(burnt) && !burnt.Dying) Kill(burnt);
         _fireWorld?.Touched.Clear();
+    }
+    /// <summary>The services of the stone script (85A) over the skirmish: the cell is struck by BD0F with the attack 0Ah of kind 2 on planes 0 and 1, the crater is CFAC AX = 300h.</summary>
+    private sealed class StoneBridge(Skirmish battle) : OriginalCatapultRules.IStoneWorld
+    {
+        public uint WidthPixels => (uint)(battle.Map.Width * 32);
+        public uint HeightPixels => (uint)(battle.Map.Height * 32);
+        public void Sound(Span<byte> effect, int id) => battle.EffectSound(effect, id);
+        public void StrikeCell(byte x, byte y)
+        {
+            int plane = battle.Occupancy.Width * battle.Occupancy.Height;
+            var struck = new List<SkirmishActor>();
+            OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 2, 3, x, y, 1, 1, (byte)battle.Map.Width, (byte)battle.Map.Height,
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
+                r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
+            foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
+        }
+        public void Crater(byte x, byte y)
+        {
+            if (battle._terrainCatalog.Crater(battle.Map.Cells, (byte)battle.Map.Width, (byte)battle.Map.Height, x, y, 3) > 0) battle.TerrainRevision++;
+        }
     }
     private FireWorldBridge? _fireWorld;
     private FireWorldBridge FireWorld => _fireWorld ??= new(this);
