@@ -15574,6 +15574,18 @@
       "evidence": ["docs/campaign-map.md", "tests/fixtures/campaign-flagfit.json", "tools/verify_campaign_flagfit.py", "tests/OriginalCampaignFlagFitChecks.cs"],
       "implementation": ["scripts/OriginalCampaignFlagFit.cs"],
       "limitations": "300 Unicorn cases of the real code with the real 1A83E and C331 (registers and ESI kept, checked); inputs on which the original loops for ever are not in the fixture. Not called by the port yet: CampaignMapFlags places the flags without the push-apart."
+    },
+    {
+      "id": "le1-campaign-widgets-1b588",
+      "module": "LE:1",
+      "start": 112008,
+      "end": 112125,
+      "name": "Calls over the widget tables of the campaign screens (1B588, 1B5AD, 1B5D8)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/campaign-map.md", "tests/fixtures/campaign-widgets.json", "tools/verify_campaign_widgets.py", "tests/OriginalCampaignWidgetChecks.cs"],
+      "implementation": ["scripts/OriginalCampaignWidgets.cs"],
+      "limitations": "300 Unicorn cases (three entries, both tables, flag bit 0); the handlers called through the record pointers are recorded stubs, registers kept (checked). Not called by the port yet."
     }
   ]
 }
