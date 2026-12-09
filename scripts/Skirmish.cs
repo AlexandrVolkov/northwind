@@ -169,7 +169,7 @@ public sealed partial class Skirmish : IDisposable
         public bool Effect19(uint eax, uint ebx, uint ecx, uint edx, uint a, uint b, uint c) => No<bool>();
         public (byte[] Part, uint Ptr) Part6D() => No<(byte[], uint)>();
         public byte[] Service1B7(byte al) => No<byte[]>();
-        public byte Tick => battle._globalTick;
+        public byte Tick => (byte)(battle._globalTick * 2 + battle._poolStep);   // [19E9] rises in every world step (9BF9); a step of the pool is one of the two of an update
         public void Jump(uint target, uint eax, uint ebx) => No<int>();
     }
     public OriginalOccupancyMap Occupancy { get; }
@@ -659,6 +659,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The wind (9E7D), updated on every running timer tick (9BF9); its vector drifts smoke and carries fire.</summary>
     /// <summary>Real milliseconds one frame may spend on world steps; 0 = unlimited (tests, headless runs).</summary>
     public double FrameBudgetMs { get; set; }
+    private int _poolStep;   // 0 or 1: which of the two world steps of an update the pool scripts run in
     public WindState Wind;
     private byte _windTimer;   // [19E8]
     private void Tick(double dt)
@@ -693,7 +694,7 @@ public sealed partial class Skirmish : IDisposable
             OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
         }
         });
-        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds(); _fx?.Update(); _fx?.Update();   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds(); _poolStep = 0; _fx?.Update(); _poolStep = 1; _fx?.Update(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
         Prof("ai", TickAi); // 1E7EA follows the object update (LE:1 31D6)
         if (HasPlayer && !Hero.Alive)

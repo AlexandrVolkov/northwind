@@ -33,12 +33,12 @@ public sealed partial class Skirmish
         {
             foreach (var remains in Stones.Where(r => r[0] == 7 && r[1] == 3).ToArray())   // ARMY__03 type 7: the remains of a jug (30A0), counted down 1000 updates
             {
-                OriginalObjectScripts.MageFx30a0(new RockfallWorld(this, _rockParents[remains]) { Rock = remains }, remains, 1);
+                OriginalObjectScripts.MageFx30a0(new RockfallWorld(this, _rockParents[remains]) { Rock = remains, Step = step }, remains, 1);
                 if (remains[0] == 0xff) { Stones.Remove(remains); _rockParents.Remove(remains); }
             }
             foreach (var rock in Rocks.ToArray())
             {
-                OriginalObjectScripts.Fx1012(new RockfallWorld(this, _rockParents[rock]) { Rock = rock }, rock, 1, 0);
+                OriginalObjectScripts.Fx1012(new RockfallWorld(this, _rockParents[rock]) { Rock = rock, Step = step }, rock, 1, 0);
                 if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
             }
         }
@@ -118,7 +118,10 @@ public sealed partial class Skirmish
             OriginalArrowRules.Velocity(rock, unchecked(dx + U32(rock, 7)), unchecked(dy + U32(rock, 0xc)), bl);
         }
         public void Sound(uint id) { if (battle.Sounds.Count < 64) battle.Sounds.Add(new("ARMY__03.FX", (int)id, battle.SoundRandom(), _point)); }
-        public byte Tick => (byte)battle._globalTick;
+        /// <summary>The counter [19E9] (fs:[10]): 9BF9 raises it in every world step (11087 runs 96CD and 9BF9 together, docs/continuation.md 5.12), and an object update is two world steps, so the step
+        /// of the pool <see cref="Step"/> (0 or 1) sees twice the update counter plus the step.</summary>
+        public byte Tick => (byte)(battle._globalTick * 2 + Step);
+        public int Step { get; init; }
         private static T No<T>() => throw new NotSupportedException("a service the rockfall script does not call");
         public uint Reference(byte[] r) => No<uint>(); public uint Claim(uint eax, uint ebx, ushort cx) => No<uint>(); public byte Distance(uint x, uint y) => No<byte>();
         public void Spawn(ushort eax, byte bl, ushort cx, uint edx) => No<int>(); public void Redraw() => No<int>(); public void Remove(byte[] r) => No<int>();
