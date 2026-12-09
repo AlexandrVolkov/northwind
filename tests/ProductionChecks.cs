@@ -72,11 +72,11 @@ public partial class TestRunner
         }
         using (var battle=CreateSkirmish())
         {
-            var stocks=battle.Resources; int actors=battle.Actors.Count;
+            var stocks=battle.Resources; int Own()=>battle.Actors.Count(a=>a.Team==battle.PlayerCastle.Team); int actors=Own();   // wildlife may appear on the shared random stream
             for (int i=0;i<5;i++) Check(battle.QueueWorker(),"Units can queue before enough free people exist");
-            Check(!battle.QueueMilitia() && battle.RecruitmentCount==5 && battle.Resources==stocks && battle.Actors.Count==actors,"Five native queue slots reject a sixth order without spending or spawning");
+            Check(!battle.QueueMilitia() && battle.RecruitmentCount==5 && battle.Resources==stocks && Own()==actors,"Five native queue slots reject a sixth order without spending or spawning");
             battle.Advance(2);
-            Check(!battle.RecruitmentPaid && battle.Resources==stocks && battle.Actors.Count==actors,"An unpaid head waits without partial debits");
+            Check(!battle.RecruitmentPaid && battle.Resources==stocks && Own()==actors,"An unpaid head waits without partial debits");
             Check(battle.CancelRecruitment() && battle.RecruitmentCount==0 && battle.Resources==stocks,"Clearing an unpaid queue does not grant a refund");
         }
         using (var battle=CreateFundedSkirmish())

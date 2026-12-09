@@ -669,6 +669,7 @@ public partial class SkirmishMain : Node2D
         if (!_ready) return;
         var half = GetViewportRect().Size / Camera.Zoom / 2;
         var first = (Vector2I)((Camera.Position - half) / 32).Floor();
+        Battle.ViewCorner = first;
         var last = (Vector2I)((Camera.Position + half) / 32).Ceil();
         for (int y = Math.Max(0, first.Y); y < Math.Min(Battle.Map.Height, last.Y); y++)
         for (int x = Math.Max(0, first.X); x < Math.Min(Battle.Map.Width, last.X); x++)
