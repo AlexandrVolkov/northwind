@@ -92,6 +92,8 @@ def prepare(source, output):
         mvanish=mbase+8*(mage[0x4a]+mage[0x4b])+4*sum(mage[0x4f:0x53]);wanted[('ARMY__03.DAT',mi)].update(range(mvanish,mvanish+mage[0x78]))   # FS:105 (878D): the vanishing action plays DAT[78] frames after the death block
     # The discharge of the mages (ARMY__03 effect 0, 72x72): F0h + 4 per heading, four frames each.
     wanted[('ARMY__03.EFF',0)]=set(range(0xf0,0x110))
+    # ARMY__03 effect 7 (30A0), the remains of a broken jug: 32x32, frame 11Bh.
+    wanted[('ARMY__03.EFF',7)]={0x11b}
     # The birds of the first map (ARMY__05 0): 8 directions of DAT[4A] frames, 32x32.
     bird=bytes.fromhex(tables['ARMY__05.DAT']['templates'][0]['raw_record_hex']);wanted[('ARMY__05.DAT',0)]=set(range(struct.unpack_from('<H',bird,0x48)[0],struct.unpack_from('<H',bird,0x48)[0]+8*bird[0x4a]))
     # The pit trap (ARMY__03 12): 19 opening frames from 289h; its first frame is the closed pit.
@@ -108,7 +110,7 @@ def prepare(source, output):
     for (filename,index),frames in sorted(wanted.items()):
         if filename=='ARMY__00.EFF':entry={'width':eff[t0+7*index],'height':eff[t0+7*index+1]};sprite_name='ARMY__00.SPR'
         elif filename=='ARMY__02.EFF':entry={'width':62,'height':62};sprite_name='ARMY__02.SPR'
-        elif filename=='ARMY__03.EFF':entry={'width':72,'height':72};sprite_name='ARMY__03.SPR'
+        elif filename=='ARMY__03.EFF':entry={'width':{7:32}.get(index,72),'height':{7:32}.get(index,72)};sprite_name='ARMY__03.SPR'
         else:entry=tables[filename]['templates'][index];sprite_name=filename.replace('.DAT','.SPR')
         data=files[sprite_name].read_bytes();hashes[sprite_name]=hashlib.sha256(data).hexdigest()
         for frame in sorted(frames):

@@ -64313,11 +64313,21 @@
       "height": 72
     },
     {
+      "template_file": "ARMY__03.EFF",
+      "template_index": 7,
+      "frame": 283,
+      "page": 1,
+      "x": 2432,
+      "y": 9216,
+      "width": 32,
+      "height": 32
+    },
+    {
       "template_file": "ARMY__05.DAT",
       "template_index": 0,
       "frame": 4,
       "page": 1,
-      "x": 2432,
+      "x": 2560,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64327,7 +64337,7 @@
       "template_index": 0,
       "frame": 5,
       "page": 1,
-      "x": 2560,
+      "x": 2688,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64337,7 +64347,7 @@
       "template_index": 0,
       "frame": 6,
       "page": 1,
-      "x": 2688,
+      "x": 2816,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64347,7 +64357,7 @@
       "template_index": 0,
       "frame": 7,
       "page": 1,
-      "x": 2816,
+      "x": 2944,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64357,7 +64367,7 @@
       "template_index": 0,
       "frame": 8,
       "page": 1,
-      "x": 2944,
+      "x": 3072,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64367,7 +64377,7 @@
       "template_index": 0,
       "frame": 9,
       "page": 1,
-      "x": 3072,
+      "x": 3200,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64377,7 +64387,7 @@
       "template_index": 0,
       "frame": 10,
       "page": 1,
-      "x": 3200,
+      "x": 3328,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64387,7 +64397,7 @@
       "template_index": 0,
       "frame": 11,
       "page": 1,
-      "x": 3328,
+      "x": 3456,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64397,7 +64407,7 @@
       "template_index": 0,
       "frame": 12,
       "page": 1,
-      "x": 3456,
+      "x": 3584,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64407,7 +64417,7 @@
       "template_index": 0,
       "frame": 13,
       "page": 1,
-      "x": 3584,
+      "x": 3712,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64417,7 +64427,7 @@
       "template_index": 0,
       "frame": 14,
       "page": 1,
-      "x": 3712,
+      "x": 3840,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64427,7 +64437,7 @@
       "template_index": 0,
       "frame": 15,
       "page": 1,
-      "x": 3840,
+      "x": 3968,
       "y": 9216,
       "width": 32,
       "height": 32
@@ -64437,8 +64447,8 @@
       "template_index": 0,
       "frame": 16,
       "page": 1,
-      "x": 3968,
-      "y": 9216,
+      "x": 0,
+      "y": 9344,
       "width": 32,
       "height": 32
     },
@@ -64447,7 +64457,7 @@
       "template_index": 0,
       "frame": 17,
       "page": 1,
-      "x": 0,
+      "x": 128,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64457,7 +64467,7 @@
       "template_index": 0,
       "frame": 18,
       "page": 1,
-      "x": 128,
+      "x": 256,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64467,7 +64477,7 @@
       "template_index": 0,
       "frame": 19,
       "page": 1,
-      "x": 256,
+      "x": 384,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64477,7 +64487,7 @@
       "template_index": 0,
       "frame": 20,
       "page": 1,
-      "x": 384,
+      "x": 512,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64487,7 +64497,7 @@
       "template_index": 0,
       "frame": 21,
       "page": 1,
-      "x": 512,
+      "x": 640,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64497,7 +64507,7 @@
       "template_index": 0,
       "frame": 22,
       "page": 1,
-      "x": 640,
+      "x": 768,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64507,7 +64517,7 @@
       "template_index": 0,
       "frame": 23,
       "page": 1,
-      "x": 768,
+      "x": 896,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64517,7 +64527,7 @@
       "template_index": 0,
       "frame": 24,
       "page": 1,
-      "x": 896,
+      "x": 1024,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64527,7 +64537,7 @@
       "template_index": 0,
       "frame": 25,
       "page": 1,
-      "x": 1024,
+      "x": 1152,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64537,7 +64547,7 @@
       "template_index": 0,
       "frame": 26,
       "page": 1,
-      "x": 1152,
+      "x": 1280,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64547,7 +64557,7 @@
       "template_index": 0,
       "frame": 27,
       "page": 1,
-      "x": 1280,
+      "x": 1408,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64557,7 +64567,7 @@
       "template_index": 0,
       "frame": 28,
       "page": 1,
-      "x": 1408,
+      "x": 1536,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64567,7 +64577,7 @@
       "template_index": 0,
       "frame": 29,
       "page": 1,
-      "x": 1536,
+      "x": 1664,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64577,7 +64587,7 @@
       "template_index": 0,
       "frame": 30,
       "page": 1,
-      "x": 1664,
+      "x": 1792,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64587,7 +64597,7 @@
       "template_index": 0,
       "frame": 31,
       "page": 1,
-      "x": 1792,
+      "x": 1920,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64597,7 +64607,7 @@
       "template_index": 0,
       "frame": 32,
       "page": 1,
-      "x": 1920,
+      "x": 2048,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64607,7 +64617,7 @@
       "template_index": 0,
       "frame": 33,
       "page": 1,
-      "x": 2048,
+      "x": 2176,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64617,7 +64627,7 @@
       "template_index": 0,
       "frame": 34,
       "page": 1,
-      "x": 2176,
+      "x": 2304,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64627,7 +64637,7 @@
       "template_index": 0,
       "frame": 35,
       "page": 1,
-      "x": 2304,
+      "x": 2432,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64637,7 +64647,7 @@
       "template_index": 0,
       "frame": 36,
       "page": 1,
-      "x": 2432,
+      "x": 2560,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64647,7 +64657,7 @@
       "template_index": 0,
       "frame": 37,
       "page": 1,
-      "x": 2560,
+      "x": 2688,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64657,7 +64667,7 @@
       "template_index": 0,
       "frame": 38,
       "page": 1,
-      "x": 2688,
+      "x": 2816,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64667,7 +64677,7 @@
       "template_index": 0,
       "frame": 39,
       "page": 1,
-      "x": 2816,
+      "x": 2944,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64677,7 +64687,7 @@
       "template_index": 0,
       "frame": 40,
       "page": 1,
-      "x": 2944,
+      "x": 3072,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64687,7 +64697,7 @@
       "template_index": 0,
       "frame": 41,
       "page": 1,
-      "x": 3072,
+      "x": 3200,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64697,7 +64707,7 @@
       "template_index": 0,
       "frame": 42,
       "page": 1,
-      "x": 3200,
+      "x": 3328,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64707,7 +64717,7 @@
       "template_index": 0,
       "frame": 43,
       "page": 1,
-      "x": 3328,
+      "x": 3456,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64717,7 +64727,7 @@
       "template_index": 0,
       "frame": 44,
       "page": 1,
-      "x": 3456,
+      "x": 3584,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64727,7 +64737,7 @@
       "template_index": 0,
       "frame": 45,
       "page": 1,
-      "x": 3584,
+      "x": 3712,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64737,7 +64747,7 @@
       "template_index": 0,
       "frame": 46,
       "page": 1,
-      "x": 3712,
+      "x": 3840,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64747,7 +64757,7 @@
       "template_index": 0,
       "frame": 47,
       "page": 1,
-      "x": 3840,
+      "x": 3968,
       "y": 9344,
       "width": 32,
       "height": 32
@@ -64757,8 +64767,8 @@
       "template_index": 0,
       "frame": 48,
       "page": 1,
-      "x": 3968,
-      "y": 9344,
+      "x": 0,
+      "y": 9472,
       "width": 32,
       "height": 32
     },
@@ -64767,7 +64777,7 @@
       "template_index": 0,
       "frame": 49,
       "page": 1,
-      "x": 0,
+      "x": 128,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64777,7 +64787,7 @@
       "template_index": 0,
       "frame": 50,
       "page": 1,
-      "x": 128,
+      "x": 256,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64787,7 +64797,7 @@
       "template_index": 0,
       "frame": 51,
       "page": 1,
-      "x": 256,
+      "x": 384,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64797,7 +64807,7 @@
       "template_index": 0,
       "frame": 52,
       "page": 1,
-      "x": 384,
+      "x": 512,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64807,7 +64817,7 @@
       "template_index": 0,
       "frame": 53,
       "page": 1,
-      "x": 512,
+      "x": 640,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64817,7 +64827,7 @@
       "template_index": 0,
       "frame": 54,
       "page": 1,
-      "x": 640,
+      "x": 768,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64827,7 +64837,7 @@
       "template_index": 0,
       "frame": 55,
       "page": 1,
-      "x": 768,
+      "x": 896,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64837,7 +64847,7 @@
       "template_index": 0,
       "frame": 56,
       "page": 1,
-      "x": 896,
+      "x": 1024,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64847,7 +64857,7 @@
       "template_index": 0,
       "frame": 57,
       "page": 1,
-      "x": 1024,
+      "x": 1152,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64857,7 +64867,7 @@
       "template_index": 0,
       "frame": 58,
       "page": 1,
-      "x": 1152,
+      "x": 1280,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64867,7 +64877,7 @@
       "template_index": 0,
       "frame": 59,
       "page": 1,
-      "x": 1280,
+      "x": 1408,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64877,7 +64887,7 @@
       "template_index": 0,
       "frame": 60,
       "page": 1,
-      "x": 1408,
+      "x": 1536,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64887,7 +64897,7 @@
       "template_index": 0,
       "frame": 61,
       "page": 1,
-      "x": 1536,
+      "x": 1664,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64897,7 +64907,7 @@
       "template_index": 0,
       "frame": 62,
       "page": 1,
-      "x": 1664,
+      "x": 1792,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64907,7 +64917,7 @@
       "template_index": 0,
       "frame": 63,
       "page": 1,
-      "x": 1792,
+      "x": 1920,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64917,7 +64927,7 @@
       "template_index": 0,
       "frame": 64,
       "page": 1,
-      "x": 1920,
+      "x": 2048,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64927,7 +64937,7 @@
       "template_index": 0,
       "frame": 65,
       "page": 1,
-      "x": 2048,
+      "x": 2176,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64937,7 +64947,7 @@
       "template_index": 0,
       "frame": 66,
       "page": 1,
-      "x": 2176,
+      "x": 2304,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64947,7 +64957,7 @@
       "template_index": 0,
       "frame": 67,
       "page": 1,
-      "x": 2304,
+      "x": 2432,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64957,7 +64967,7 @@
       "template_index": 0,
       "frame": 68,
       "page": 1,
-      "x": 2432,
+      "x": 2560,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64967,7 +64977,7 @@
       "template_index": 0,
       "frame": 69,
       "page": 1,
-      "x": 2560,
+      "x": 2688,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64977,7 +64987,7 @@
       "template_index": 0,
       "frame": 70,
       "page": 1,
-      "x": 2688,
+      "x": 2816,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64987,7 +64997,7 @@
       "template_index": 0,
       "frame": 71,
       "page": 1,
-      "x": 2816,
+      "x": 2944,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -64997,7 +65007,7 @@
       "template_index": 0,
       "frame": 72,
       "page": 1,
-      "x": 2944,
+      "x": 3072,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -65007,7 +65017,7 @@
       "template_index": 0,
       "frame": 73,
       "page": 1,
-      "x": 3072,
+      "x": 3200,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -65017,7 +65027,7 @@
       "template_index": 0,
       "frame": 74,
       "page": 1,
-      "x": 3200,
+      "x": 3328,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -65027,7 +65037,7 @@
       "template_index": 0,
       "frame": 75,
       "page": 1,
-      "x": 3328,
+      "x": 3456,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -65037,7 +65047,7 @@
       "template_index": 0,
       "frame": 76,
       "page": 1,
-      "x": 3456,
+      "x": 3584,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -65047,7 +65057,7 @@
       "template_index": 0,
       "frame": 77,
       "page": 1,
-      "x": 3584,
+      "x": 3712,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -65057,7 +65067,7 @@
       "template_index": 0,
       "frame": 78,
       "page": 1,
-      "x": 3712,
+      "x": 3840,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -65067,7 +65077,7 @@
       "template_index": 0,
       "frame": 79,
       "page": 1,
-      "x": 3840,
+      "x": 3968,
       "y": 9472,
       "width": 32,
       "height": 32
@@ -65077,16 +65087,6 @@
       "template_index": 0,
       "frame": 80,
       "page": 1,
-      "x": 3968,
-      "y": 9472,
-      "width": 32,
-      "height": 32
-    },
-    {
-      "template_file": "ARMY__05.DAT",
-      "template_index": 0,
-      "frame": 81,
-      "page": 1,
       "x": 0,
       "y": 9600,
       "width": 32,
@@ -65095,7 +65095,7 @@
     {
       "template_file": "ARMY__05.DAT",
       "template_index": 0,
-      "frame": 82,
+      "frame": 81,
       "page": 1,
       "x": 128,
       "y": 9600,
@@ -65105,9 +65105,19 @@
     {
       "template_file": "ARMY__05.DAT",
       "template_index": 0,
-      "frame": 83,
+      "frame": 82,
       "page": 1,
       "x": 256,
+      "y": 9600,
+      "width": 32,
+      "height": 32
+    },
+    {
+      "template_file": "ARMY__05.DAT",
+      "template_index": 0,
+      "frame": 83,
+      "page": 1,
+      "x": 384,
       "y": 9600,
       "width": 32,
       "height": 32
