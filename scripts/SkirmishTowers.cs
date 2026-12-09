@@ -27,7 +27,7 @@ public sealed partial class Skirmish
             BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(7), x); BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(0xc), y);
             battle.EffectSound(arrow, OriginalArrowRules.Create(arrow, tower.Record, targetX, targetY, (uint)(battle.Map.Width * 32), (uint)(battle.Map.Height * 32),
                 battle._terrainCatalog.NextRandomByte, battle._terrainCatalog.NextSecondaryByte));
-            battle.Arrows.Add(arrow);
+            battle.Stones.Add(arrow);
         }
     }
 }

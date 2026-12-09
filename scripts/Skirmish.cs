@@ -670,8 +670,6 @@ public sealed partial class Skirmish : IDisposable
         OriginalWindRules.Step(ref Wind, _windTimer, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
         foreach (var effect in Effects) effect.Remaining -= dt;
         Effects.RemoveAll(e => e.Remaining <= 0);
-        TickArrows(); // 96CD runs on every world step: twice per object update at the default speed
-        TickArrows();
         for (int i = Ruins.Count - 1; i >= 0; i--)
         {
             var ru = Ruins[i];
@@ -962,12 +960,12 @@ public sealed partial class Skirmish : IDisposable
             new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(effect[7..]), BinaryPrimitives.ReadUInt32LittleEndian(effect[0xc..]))));
     }
     /// <summary>Live arrow effect records (22h bytes, ARMY__00.WRK type 2).</summary>
-    public List<byte[]> Arrows { get; } = [];
-    /// <summary>Effect loop 96CD for arrows: one AH=1 update per tick.</summary>
-    private void TickArrows()
+    public List<byte[]> Arrows => [.. Stones.Where(r => r[0] == ArrowType && r[1] == 0)];
+    public const byte ArrowType = 2;
+    /// <summary>One AH = 1 step of an arrow (type 2 of army 0, WRK 593) inside the pool pass of 96CD.</summary>
+    private void StepArrow(byte[] arrow)
     {
         int plane = Occupancy.Width * Occupancy.Height;
-        foreach (var arrow in Arrows.ToArray())
         {
             uint x = BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(7)), y = BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(0xc));
             var found = OriginalCombatRules.FindStruck(x, y, arrow[5], (byte)Map.Width, Map.Cells, _properties,
@@ -976,8 +974,8 @@ public sealed partial class Skirmish : IDisposable
             var (state, arrowSound, _) = OriginalArrowRules.Step(arrow, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : new byte[171],
                 victim != null, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
             EffectSound(arrow, arrowSound);
-            if (state == ArrowState.Flying) continue;
-            Arrows.Remove(arrow);
+            if (state == ArrowState.Flying) return;
+            Stones.Remove(arrow);
             if (state is ArrowState.Spark or ArrowState.HardSpark) Effects.Add(new BattleEffect { From = new Vector2(x, y) - new Vector2(8, 8), To = new Vector2(x, y), Team = 0, Remaining = .15 });
             if (victim is { Alive: false }) Kill(victim);
         }
@@ -989,6 +987,7 @@ public sealed partial class Skirmish : IDisposable
     /// becomes an explosion; the cell gets a crater (CFAC AX=300h).</summary>
     private void StepStone(byte[] stone)
     {
+        if (stone[0] == ArrowType) { StepArrow(stone); return; }
         int plane = Occupancy.Width * Occupancy.Height;
         {
             if (stone[0] == OriginalCatapultRules.Stone) OriginalCatapultRules.StoneStep(new StoneBridge(this), stone);
@@ -1169,7 +1168,7 @@ public sealed partial class Skirmish : IDisposable
             BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(0xc), impact.Y);
             EffectSound(arrow, OriginalArrowRules.Create(arrow, actor.Record, impact.TargetX, impact.TargetY, (uint)(Map.Width * 32), (uint)(Map.Height * 32),
                 _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte));
-            Arrows.Add(arrow); return;
+            Stones.Add(arrow); return;
         }
         if (impact.Code >= 128 && (impact.Code & 0x7f) == OriginalCatapultRules.Stone)
         {

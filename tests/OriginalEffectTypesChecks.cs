@@ -26,6 +26,11 @@ public partial class TestRunner
         int ticks = 0; for (; ticks < 1000 && fx.Live > 0; ticks++) fx.Update();
         Check(fx.Live == 0 && ticks is > 7 and < 600, $"and goes out after its frames ({ticks} updates)");
         Check(!fx.Create(2, 0x1a, 1, 0x4000, 0x200, parent, 0xa00) && !fx.Create(2, 0x00, 1, 0x100, 0x200, parent, 0xa00) && fx.Live == 0, "an effect beyond the limits of the map or of a type the pool does not run is refused");
+        var stepped = new System.Collections.Generic.List<byte>(); var stoneStore = new EffectRecords(); var stoneFx = new SkirmishEffects(types, 0x4000, 0x4000, new PoolWorld(), stoneStore, r => stepped.Add(r[0]));
+        var stoneRecord = new byte[0x22]; stoneRecord[0] = 8; stoneRecord[1] = 0; stoneStore.Add(stoneRecord); var arrowRecord = new byte[0x22]; arrowRecord[0] = 2; stoneStore.Add(arrowRecord);
+        stoneFx.Update();
+        Check(!stoneFx.Create(0, 8, 1, 0x100, 0x200, parent, 0xa00) && stoneStore.Count == 2 && stepped.SequenceEqual(new byte[] { 8, 2 }) && !stoneFx.Drawn(stoneRecord) && stoneFx.Drives(arrowRecord),
+            "the pool steps the stones and arrows slot by slot (96CD) but does not make them itself (their AH = 0 is the skirmish's) and leaves their drawing to it");
         // the dust that follows its creator (ARMY__02 type 7, script 16DD): stands while the creator has health, goes out when it has none
         var creator = new byte[0x50]; creator[0x19] = 50; PoolWorld.Creator = creator;
         Check(fx.Create(2, 7, 1, 0x100, 0x200, parent, 0xa00) && fx.Live == 1, "a dust that follows its creator is made");
