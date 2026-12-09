@@ -20,6 +20,11 @@ public sealed class SkirmishEffects
 
     /// <summary>The kinds of the army 0 scripts the pool runs: the sparks 6FE (type 4) and 735 (type 5).</summary>
     public const int SparkKind = 100, HardSparkKind = 101;
+    /// <summary>The kind of the army 0 effects that the skirmish steps through its own rules (<see cref="Skirmish"/> StepStone): the catapult stone and explosion, the bolt, the fire shot and its trail, the flames, the embers and the column.
+    /// They stand in the same slots and are stepped in the same slot-by-slot pass as the sparks (96CD); the drawing stays with the skirmish (<see cref="Drawn"/>).</summary>
+    public const int StoneKind = 102;
+    private static readonly HashSet<byte> StoneTypes = [8, 0x0a, 0x0b, 0x0c, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x1d];
+    private readonly Action<byte[]>? _stoneStep;
 
     private readonly OriginalEffectTypes _types;
     private readonly EffectRecords _store;
@@ -27,13 +32,16 @@ public sealed class SkirmishEffects
     private readonly IArmy01EffectWorld _world;
 
     /// <summary>The effects of the army scripts live in <paramref name="store"/>, the pool of the skirmish (<c>Skirmish.Stones</c>): they share its 963 slots with the effects the skirmish drives itself.</summary>
-    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null)
+    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null, Action<byte[]>? stoneStep = null)
     {
-        _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
+        _stoneStep = stoneStep; _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
     }
 
     /// <summary>True for a record that the scripts of the armies drive (not the effects of the skirmish itself).</summary>
     public bool Drives(byte[] r) => Driven(r);
+
+    /// <summary>True for a record the pool drives whose picture the pool code draws (the sparks and the army scripts' frames); the stones are drawn by the skirmish.</summary>
+    public bool Drawn(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) is >= 0 and not StoneKind;
 
     private bool Driven(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) >= 0;
 
@@ -44,6 +52,7 @@ public sealed class SkirmishEffects
     public int Kind(int army, int type)
     {
         if (army is < 0 or > 2) return -1;
+        if (army == 0 && _stoneStep != null && StoneTypes.Contains((byte)type)) return StoneKind;
         if (army == 0) return _types.Script(0, type) switch { 0x6fe => SparkKind, 0x735 => HardSparkKind, _ => -1 };   // ARMY__00 types 4 and 5
         uint script = _types.Script(army, type);
         int k = Array.IndexOf(Scripts[army], script);
@@ -101,6 +110,7 @@ public sealed class SkirmishEffects
         int k = Kind(r[1], r[0]);
         switch (r[1])
         {
+            case 0 when k == StoneKind: if (ah == 1) _stoneStep!(r); break;
             case 0: OriginalObjectScripts.Spark(_world.Random, r, ah, k == HardSparkKind); break;
             case 1: OriginalArmy01Effects.Run(_world, r, ah, k, parent, parentRel); break;
             case 2: OriginalArmy02Effects.Run(_world, r, ah, k, parent, parentRel); break;

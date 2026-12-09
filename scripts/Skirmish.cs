@@ -142,7 +142,7 @@ public sealed partial class Skirmish : IDisposable
         {
             if (_fx != null) return _fx;
             using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
-            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones);
+            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone);
         }
     }
     /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
@@ -672,7 +672,6 @@ public sealed partial class Skirmish : IDisposable
         Effects.RemoveAll(e => e.Remaining <= 0);
         TickArrows(); // 96CD runs on every world step: twice per object update at the default speed
         TickArrows();
-        TickStones(); TickStones();
         for (int i = Ruins.Count - 1; i >= 0; i--)
         {
             var ru = Ruins[i];
@@ -694,7 +693,7 @@ public sealed partial class Skirmish : IDisposable
             OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
         }
         });
-        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds(); _poolStep = 0; _fx?.Update(); _poolStep = 1; _fx?.Update(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds(); _poolStep = 0; Fx.Update(); FinishStones(); _poolStep = 1; Fx.Update(); FinishStones(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
         Prof("ai", TickAi); // 1E7EA follows the object update (LE:1 31D6)
         if (HasPlayer && !Hero.Alive)
@@ -988,12 +987,10 @@ public sealed partial class Skirmish : IDisposable
     public EffectRecords Stones { get; } = new();
     /// <summary>Effect loop 96CD for stones: flight D6E6; on landing BD0F hits the cell (planes 0 and 1) and the stone
     /// becomes an explosion; the cell gets a crater (CFAC AX=300h).</summary>
-    private void TickStones()
+    private void StepStone(byte[] stone)
     {
         int plane = Occupancy.Width * Occupancy.Height;
-        foreach (var stone in Stones.ToArray())
         {
-            if (IsPoolDriven(stone)) continue;
             if (stone[0] == OriginalCatapultRules.Stone && OriginalCatapultRules.Step(stone, (uint)(Map.Width * 32), (uint)(Map.Height * 32)) is var (x, y))
             {
                 var struck = new List<SkirmishActor>();
@@ -1055,8 +1052,11 @@ public sealed partial class Skirmish : IDisposable
             else if (stone[0] is OriginalBurnRules.Small or OriginalBurnRules.Medium or OriginalBurnRules.Large) { FireWorld.Current = stone; OriginalBurnRules.Step(stone, FireWorld); }
             else if (stone[0] == OriginalBurnRules.Embers) OriginalBurnRules.StepEmbers(stone);
             else if (stone[0] == OriginalBurnRules.Column) OriginalBurnRules.StepColumn(stone, Wind.X, Wind.Y, (uint)(Map.Width * 32), (uint)(Map.Height * 32));
-            if (stone[0] == 0xff) Stones.Remove(stone);
         }
+    }
+    /// <summary>After one pass of the pool: the objects that the fire touched and that died.</summary>
+    private void FinishStones()
+    {
         foreach (var burnt in _fireWorld?.Touched ?? []) if (!burnt.Alive && Actors.Contains(burnt) && !burnt.Dying) Kill(burnt);
         _fireWorld?.Touched.Clear();
     }
@@ -1111,6 +1111,8 @@ public sealed partial class Skirmish : IDisposable
     public List<byte[]>? PoolEffects(byte army, params byte[] types) => _fx?.Records(army, types);
     /// <summary>True for a record of <see cref="Stones"/> that the effect scripts of the armies drive (sparks, the dust of the cargo and of the gates): the skirmish does not step or draw them itself.</summary>
     public bool IsPoolDriven(byte[] record) => _fx?.Drives(record) ?? false;
+    /// <summary>True for a pool record whose picture is drawn from the pool (not the stones, which the skirmish draws).</summary>
+    public bool IsPoolDrawn(byte[] record) => _fx?.Drawn(record) ?? false;
     private void AddSpark(byte[] effect, uint x, uint y) => Fx.Adopt(0, effect[0], effect[5], x, y, effect);
 
     /// <summary>The axe of a worker at a tree (effect type 6, WRK 762): the hit on the cell, a chopped-tree sound and chips (hard spark).</summary>
