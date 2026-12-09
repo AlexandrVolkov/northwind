@@ -679,9 +679,9 @@ public partial class SkirmishMain : Node2D
         foreach (var record in Battle.Sparks)
             if (_frames.TryGetValue(("ARMY__00.EFF", record[0], BinaryPrimitives.ReadUInt16LittleEndian(record.AsSpan(3))), out var spark))
                 DrawTextureRectRegion(_sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0xc))) - new Vector2(spark.Width / 2f, spark.Height / 2f), new Vector2(spark.Width, spark.Height)), new Rect2(spark.X, spark.Y, spark.Width, spark.Height));
-        if (Battle.PoolEffects(2, 0x1a) is { Count: > 0 } clouds)   // the dust of a dropped cargo (ARMY__02 type 1Ah, 62x62) in the effect pool
+        if (Battle.PoolEffects(2, 0x1a, 7) is { Count: > 0 } clouds)   // the dust of a dropped cargo (ARMY__02 type 1Ah, 62x62) and the dust at the sides of a finished gate (type 7, 7x70, frame 663h) in the effect pool
             foreach (var cloud in clouds)
-                if (_frames.TryGetValue(("ARMY__02.EFF", 0x1a, BinaryPrimitives.ReadUInt16LittleEndian(cloud.AsSpan(3))), out var dustFrame))
+                if (_frames.TryGetValue(("ARMY__02.EFF", cloud[0], BinaryPrimitives.ReadUInt16LittleEndian(cloud.AsSpan(3))), out var dustFrame))
                     DrawTextureRectRegion(_sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(cloud.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(cloud.AsSpan(0xc))) - new Vector2(dustFrame.Width / 2f, dustFrame.Height - 16), new Vector2(dustFrame.Width, dustFrame.Height)), new Rect2(dustFrame.X, dustFrame.Y, dustFrame.Width, dustFrame.Height));
         foreach (var pit in Battle.Pits)
         {

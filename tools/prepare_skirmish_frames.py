@@ -106,10 +106,12 @@ def prepare(source, output):
     wanted[('ARMY__02.EFF',1)]=set(range(0x235,0x235+25))
     # ARMY__02 effect type 1Ah, the dust of a dropped cargo (18B8): 62x62, 8 frames from 608h + 8 per colour of the creator.
     wanted[('ARMY__02.EFF',0x1a)]=set(range(0x608,0x608+64))
+    # ARMY__02 effect type 7, the dust that rises at the sides of a finished gate (16DD, frame 663h): 7x70 (the table of ARMY__02.DAT).
+    wanted[('ARMY__02.EFF',7)]={0x663}
     entries=[];images=[];team_pixels=[];horde_images=[]
     for (filename,index),frames in sorted(wanted.items()):
         if filename=='ARMY__00.EFF':entry={'width':eff[t0+7*index],'height':eff[t0+7*index+1]};sprite_name='ARMY__00.SPR'
-        elif filename=='ARMY__02.EFF':entry={'width':62,'height':62};sprite_name='ARMY__02.SPR'
+        elif filename=='ARMY__02.EFF':entry={'width':{7:7}.get(index,62),'height':{7:70}.get(index,62)};sprite_name='ARMY__02.SPR'
         elif filename=='ARMY__03.EFF':entry={'width':{7:32}.get(index,72),'height':{7:32}.get(index,72)};sprite_name='ARMY__03.SPR'
         else:entry=tables[filename]['templates'][index];sprite_name=filename.replace('.DAT','.SPR')
         data=files[sprite_name].read_bytes();hashes[sprite_name]=hashlib.sha256(data).hexdigest()
