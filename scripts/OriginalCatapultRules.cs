@@ -49,6 +49,25 @@ public static class OriginalCatapultRules
         return ((byte)(U32(effect, 7) >> 5), (byte)(U32(effect, 0x0c) >> 5));
     }
 
+    /// <summary>The services of WRK 85A (the stone) that the world gives: FS:35 plays a sound, FS:69 strikes the cell (BD0F, attack 0Ah, kind 2 here: AH = 2, planes 3, the 1×1 area), FS:B9 stamps the crater (CFAC AX = 300h).</summary>
+    public interface IStoneWorld
+    {
+        void Sound(Span<byte> effect, int id);
+        void StrikeCell(byte x, byte y);
+        void Crater(byte x, byte y);
+        uint WidthPixels { get; }
+        uint HeightPixels { get; }
+    }
+
+    /// <summary>WRK 85A AH = 1 (the stone): a flight step (FS:A5 = D6E6); on landing the cell is struck (FS:69: attack 0Ah, kind 2, planes 3, 1×1), the crater is stamped (FS:B9, AL = 0, AH = 3, 1×1) and the effect becomes the
+    /// explosion (986 AH = 0: <see cref="Explode"/>, sound 7). While it flies nothing else happens.</summary>
+    public static void StoneStep(IStoneWorld w, byte[] r)
+    {
+        if (Step(r, w.WidthPixels, w.HeightPixels) is not var (x, y)) return;
+        w.StrikeCell(x, y); w.Crater(x, y);
+        w.Sound(r, Explode(r));
+    }
+
     /// <summary>D740: a blow of the strength BL and the kind BH on one object: a living one (signed +19 above 0) loses BL − DAT[44] when BL is greater (not below 0); +17 gets (kind &lt;&lt; 3) | 1, with bit 1 for a wound.</summary>
     public static void Blow(byte[] target, ReadOnlySpan<byte> template, byte strength, byte kind)
     {
