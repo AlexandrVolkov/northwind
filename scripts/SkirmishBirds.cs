@@ -33,7 +33,6 @@ public sealed partial class Skirmish
     {
         var template = _templates.Armies[FaunaFile].Templates[0];
         var parameters = Convert.FromHexString(template.RawRecordHex);
-        record[3] = BirdOwner;
         if (BirdBrain && OriginalBrain) { record[0x0f] = 7; record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x60); }   // the script of the bird, AH = 0 (OriginalFauna.Bird): hovers at rest (+F = 7, request 6)
         var bird = new SkirmishActor { Source = source, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(FaunaFile, template, parameters), Team = 4 };
         bird.Route.Attach(_routes, bird.Record);
@@ -81,7 +80,7 @@ public sealed partial class Skirmish
         public uint Create(byte al, byte ah, byte bl, byte bh, uint ecx, uint edx)
         {
             if (_x >= battle.Map.Width * 32 || _y >= battle.Map.Height * 32) return 0;
-            return battle.SpawnBirdAt(_x, _y).Id;
+            return battle.SpawnBirdAt(_x, _y, ah).Id;
         }
         public void Occupy(uint reference) { }   // 43E5: AddBird writes the footprint
         private static T No<T>() => throw new NotSupportedException("a service the bird generator does not call");
@@ -91,13 +90,13 @@ public sealed partial class Skirmish
         public (bool Zf, uint Flags) Lookup(byte[] r) => No<(bool, uint)>();
     }
 
-    private void SpawnBird(Vector2I cell) => SpawnBirdAt((uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16));
+    private void SpawnBird(Vector2I cell) => SpawnBirdAt((uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16), 7);
 
-    private SkirmishActor SpawnBirdAt(uint x, uint y)
+    private SkirmishActor SpawnBirdAt(uint x, uint y, byte owner)
     {
         var template = _templates.Armies[FaunaFile].Templates[0];
         var raw = new byte[template.RuntimeRecordBytes];
-        raw[0] = (byte)Math.Max(0, _armyFiles.IndexOf(FaunaFile)); raw[3] = BirdOwner; raw[0x0d] = (byte)(Convert.FromHexString(template.RawRecordHex)[0x77] & 3); raw[0x0e] = 0;
+        raw[0] = (byte)Math.Max(0, _armyFiles.IndexOf(FaunaFile)); raw[3] = owner; raw[0x0d] = (byte)(Convert.FromHexString(template.RawRecordHex)[0x77] & 3); raw[0x0e] = 0;
         raw[0x14] = 0x80; raw[0x19] = raw[0x1a] = template.InitialCondition; raw[0x20] = 0xff;
         BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(1), template.InitialFrame);
         BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(8), y);

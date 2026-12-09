@@ -117,7 +117,7 @@ public partial class TestRunner
         for (int t = 0; t < (int)(600 * 18.2); t++) battle.Advance(1 / 18.2);
         int alive = battle.Birds.Count(b => b.Alive);
         Check(alive > 1 && alive <= 24, $"The generators make birds, at most four per generator ({alive})");
-        Check(battle.Birds.All(b => b.Record[3] == 5 && b.Team == 4 && Skirmish.IsBird(b) && !Skirmish.IsHiddenAnimal(b)), "Birds are neutral and drawn");
+        Check(battle.Birds.All(b => b.Record[3] == 7 && b.Team == 4 && Skirmish.IsBird(b) && !Skirmish.IsHiddenAnimal(b)), "Birds keep the owner of their generator (slot 7, as in the original) and are drawn");
         var bird = battle.Birds.First(b => b.Alive); var start = bird.Cell;
         for (int t = 0; t < 30 * 18; t++) battle.Advance(1 / 18.2);
         Check(battle.Birds.Any(b => b.Alive && (b.Stepping || b.Goal != null || b.Cell != new Vector2I((int)(b.Source.RawX >> 5), (int)(b.Source.RawY >> 5)))), "Birds fly about");
