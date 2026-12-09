@@ -89,7 +89,14 @@ public sealed partial class Skirmish
     public byte[] SettlementItems(byte owner) => ItemWorld.Inventory(owner);
     /// <summary>124FD: the player uses an item of the inventory at a cell (the handler of the item decides; the window and the targeting mode of the original are not ported).</summary>
     public void UseItem(byte item, byte cellX, byte cellY) => ItemRules.Use(ItemWorld, item, Rules.PlayerSlot, cellX, cellY, 0);
-    private void TickItems() { if (Inventory.Any(i => i != 0)) ItemRules.Update(ItemWorld); }
+    private int _itemStep;
+    /// <summary>12383 runs in every world step (gated by [1C4E] only), so twice per object update: the timers of the held items run down twice and [19E9] differs by the step.</summary>
+    private void TickItems()
+    {
+        if (!Inventory.Any(i => i != 0)) return;
+        for (_itemStep = 0; _itemStep < 2; _itemStep++) ItemRules.Update(ItemWorld);
+        _itemStep = 0;
+    }
 
     /// <summary>1243A (<see cref="OriginalItemRules.Pickup"/>): the handler of the item takes it (gold, cargo) or the item goes into the first free slot of the participant.</summary>
     public bool PickUp(SkirmishActor unit, byte item)
@@ -118,7 +125,7 @@ public sealed partial class Skirmish
         public void AddGoldStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a08, value);   // 11EB0: [edx+1A08]
         public void AddMetalStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a0c, value);   // 11ECB: [edx+1A0C] (the metal)
         public byte Random1() => battle._terrainCatalog.NextRandomByte(); public byte Random2() => battle._terrainCatalog.NextSecondaryByte(); public byte Random3() => battle.SoundRandom();
-        public byte Tick19E9 => (byte)battle._globalTick; public byte Tick19EA => (byte)(battle._globalTick >> 1); public byte Global1EC5 => (byte)MapAssets.Current;   // [19E9] counts every tick (9C08), [19EA] every second one (42C8..42DB, with FS:10); [1EC5] = DS:1E2B[place] = the number of the map played (3321, 3164)
+        public byte Tick19E9 => battle.Tick19E9(battle._itemStep); public byte Tick19EA => battle._globalTick; public byte Global1EC5 => (byte)MapAssets.Current;   // [19E9] counts every tick (9C08), [19EA] every second one (42C8..42DB, with FS:10); [1EC5] = DS:1E2B[place] = the number of the map played (3321, 3164)
         public int PlayerOwner => battle.Rules.PlayerSlot; public int ParticipantCount => 8; public bool ItemsActive => true;
         public IReadOnlyList<ItemObject> Objects(int owner) => battle.Actors.Where(a => a.Alive && !a.Scenery && a.Record[3] == owner).Select(a => new ItemObject(a.Record, a.Structure)).ToList();
         public void FleeRequest(byte[] record) => OriginalCombatRules.Flee(record, (byte)battle.Map.Width, (byte)battle.Map.Height, battle._terrainCatalog);

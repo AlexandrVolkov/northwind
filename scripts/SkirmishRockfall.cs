@@ -120,7 +120,7 @@ public sealed partial class Skirmish
         public void Sound(uint id) { if (battle.Sounds.Count < 64) battle.Sounds.Add(new("ARMY__03.FX", (int)id, battle.SoundRandom(), _point)); }
         /// <summary>The counter [19E9] (fs:[10]): 9BF9 raises it in every world step (11087 runs 96CD and 9BF9 together, docs/continuation.md 5.12), and an object update is two world steps, so the step
         /// of the pool <see cref="Step"/> (0 or 1) sees twice the update counter plus the step.</summary>
-        public byte Tick => (byte)(battle._globalTick * 2 + Step);
+        public byte Tick => battle.Tick19E9(Step);
         public int Step { get; init; }
         private static T No<T>() => throw new NotSupportedException("a service the rockfall script does not call");
         public uint Reference(byte[] r) => No<uint>(); public uint Claim(uint eax, uint ebx, ushort cx) => No<uint>(); public byte Distance(uint x, uint y) => No<byte>();

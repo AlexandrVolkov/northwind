@@ -134,6 +134,9 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The reference of an effect's creator that stands outside the object pool (a building): this base plus its id (the pool of the original holds every object; the shadow pool only the units).</summary>
     public const uint OffPoolBase = 0x40000000;
     public static uint EffectParent(SkirmishActor actor) => actor.PoolRecord >= 0 ? (uint)actor.PoolRecord : OffPoolBase + (uint)actor.Id;
+    /// <summary>[19E9] as the effect scripts and the item handlers of world step <paramref name="step"/> (0 or 1) of the object update see it: 9BF9 raises it at the end of every world step and 42BB updates the objects (and raises
+    /// [19EA] with fs:[10], here <c>_globalTick</c>, before the update) on every second step, so during the update number k (<c>_globalTick</c> = k + 1) it is 2k + step.</summary>
+    internal byte Tick19E9(int step) => (byte)(2 * (_globalTick - 1) + step);
     private SkirmishEffects? _fx;
     /// <summary>The effect pool (9727/96CD) with the scripts of the armies; made when the first effect is asked for.</summary>
     public SkirmishEffects Fx
@@ -169,7 +172,7 @@ public sealed partial class Skirmish : IDisposable
         public bool Effect19(uint eax, uint ebx, uint ecx, uint edx, uint a, uint b, uint c) => No<bool>();
         public (byte[] Part, uint Ptr) Part6D() => No<(byte[], uint)>();
         public byte[] Service1B7(byte al) => No<byte[]>();
-        public byte Tick => (byte)(battle._globalTick * 2 + battle._poolStep);   // [19E9] rises in every world step (9BF9); a step of the pool is one of the two of an update
+        public byte Tick => battle.Tick19E9(battle._poolStep);   // [19E9] rises in every world step (9BF9); a step of the pool is one of the two of an update
         public void Jump(uint target, uint eax, uint ebx) => No<int>();
     }
     public OriginalOccupancyMap Occupancy { get; }
