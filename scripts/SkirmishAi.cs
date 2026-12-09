@@ -343,7 +343,7 @@ public sealed partial class Skirmish
         {
             if (_aiBlocks[slot] == null) continue;
             var population = _enemyPopulation.GetValueOrDefault(slot);
-            if ((_populationTick & 31) == 0 || population.Limit == 0)
+            if ((_enemyPopulationTick & 31) == 0 || population.Limit == 0)
             {
                 _enemyPopulation[slot] = population = PopulationOf((byte)slot);
                 // D453 keeps participant +28 (load) and +2C (farm support); the AI's census and 21E99 read them.
@@ -351,7 +351,7 @@ public sealed partial class Skirmish
                 W32(record, 0x28, population.Used); W32(record, 0x2c, population.FarmSupport);
             }
             var r = AiResources(slot);
-            uint people = OriginalPopulationRules.Grow(_populationTick, r.Fourth, population.Used, population.FarmSupport, population.Limit);
+            uint people = OriginalPopulationRules.Grow(_enemyPopulationTick, r.Fourth, population.Used, population.FarmSupport, population.Limit);
             if (people != r.Fourth) SetAiResources(slot, r with { Fourth = people });
         }
     }
