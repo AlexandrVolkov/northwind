@@ -10,7 +10,9 @@ public sealed partial class Skirmish
 {
     public const int FallTicks = 12, DustTicks = 30;
     private readonly List<byte[]> _rockfalls = [];
-    public List<byte[]> Rocks { get; } = [];
+    public const byte RockType = 0x18;
+    /// <summary>The rocks in the air: the records of type 18h of the effect pool <see cref="Stones"/> (they share its 963 slots).</summary>
+    public List<byte[]> Rocks => Stones.Where(r => r[0] == RockType && r[1] == 0).ToList();
     private readonly Dictionary<byte[], byte[]> _rockParents = new(ReferenceEqualityComparer.Instance);
     public List<(Vector2 Point, int Left)> Dust { get; } = [];
     public IReadOnlyList<byte[]> Rockfalls => _rockfalls;
@@ -34,7 +36,7 @@ public sealed partial class Skirmish
         {
             var trap = _rockParents[rock];
             OriginalObjectScripts.Fx1012(new RockfallWorld(this, trap) { Rock = rock }, rock, 1, 0);
-            if (rock[0] == 0xff) { Rocks.Remove(rock); _rockParents.Remove(rock); }
+            if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
         }
         for (int i = Dust.Count - 1; i >= 0; i--) { var d = Dust[i]; if (d.Left <= 1) Dust.RemoveAt(i); else Dust[i] = d with { Left = d.Left - 1 }; }
         foreach (var fall in _rockfalls) OriginalObjectScripts.Rockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189: every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
@@ -74,9 +76,10 @@ public sealed partial class Skirmish
             if (x >= WidthPx || startY >= HeightPx) return;
             var rock = new byte[0x22];
             rock[0] = (byte)(type & 0x7f); rock[1] = 0; rock[5] = layer; rock[0x11] = 0; Put(rock, 7, x); Put(rock, 0xc, startY);
+            if (!battle.Stones.Add(rock)) return;   // 9727: the lowest free slot of the pool, none free refuses the effect
+            battle._rockParents[rock] = record;
             var world = new RockfallWorld(battle, record) { Rock = rock, _targetX = x, _targetY = y, _point = _point };
             OriginalObjectScripts.Fx1012(world, rock, 0, 0);
-            battle.Rocks.Add(rock); battle._rockParents[rock] = record;
         }
         /// <summary>FS:25 = 9A1B: the aim of the rock scatters by the distance from the trap (accuracy BL) around the target the script passed.</summary>
         public void Service25(uint parent, byte bl)
