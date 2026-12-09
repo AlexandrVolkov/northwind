@@ -46,17 +46,9 @@ public sealed partial class Skirmish
     private void TickBirds()
     {
         if (_generators.Count == 0 && _birds.Count == 0) return;
-        if (_globalTick == 0 && _generators.Count > 0)
-        {
-            int alive = _birds.Count(b => b.Alive);
-            if (alive < _generators.Count * 4)
-            {
-                var generator = _generators[_terrainCatalog.NextRandomByte() % _generators.Count];
-                var at = new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(generator.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(generator.AsSpan(8)) >> 5))
-                    + new Vector2I(_terrainCatalog.NextRandomByte() % 5 - 2, _terrainCatalog.NextRandomByte() % 5 - 2);
-                if (Inside(at)) SpawnBird(at);
-            }
-        }
+        if (_globalTick == 0)
+            foreach (var generator in _generators.ToArray())   // WRK 70 AH = 1 of every generator (OriginalFauna.Generator): counter 0, fewer than four birds per generator, 9064 beside the generator, A758
+                OriginalFauna.Generator(new BirdGeneratorWorld(this, generator), 1, generator);
         foreach (var bird in _birds)
         {
             if (BrainLed(bird)) continue;   // the bird flies by 12B29 (state 0: rest, turn from a wall, the walk request)
@@ -67,17 +59,51 @@ public sealed partial class Skirmish
         }
     }
 
-    private void SpawnBird(Vector2I cell)
+    /// <summary>The services of the bird generator script (ARMY__05.WRK 70): the settlement is all birds and generators of the map (the port gives the birds the peaceful owner <see cref="BirdOwner"/>),
+    /// FS:16B is the ported 9064 (<see cref="OriginalSpotFinder"/> with the placement check AC63 of the bird), FS:45 creates the bird at that spot. The services the script does not call are not driven.</summary>
+    private sealed class BirdGeneratorWorld(Skirmish battle, byte[] generator) : IFaunaWorld
+    {
+        private uint _x, _y;
+        public uint RandomA() => battle._terrainCatalog.NextRandomByte();
+        public byte Tick => battle._globalTick;
+        public IReadOnlyList<byte> Children(byte owner) =>
+            [.. battle._birds.Where(b => b.Alive).Select(_ => (byte)0), .. battle._generators.Select(_ => (byte)1)];
+        public (bool None, uint Eax, uint Ebx) Spot(byte al, byte ah)
+        {
+            var bird = Convert.FromHexString(battle._templates.Armies[FaunaFile].Templates[0].RawRecordHex);
+            var parameters = Convert.FromHexString(battle._templates.Armies[FaunaFile].Templates[1].RawRecordHex);
+            var spot = OriginalSpotFinder.Find(generator, bird, parameters, battle._terrainCatalog.NextRandomByte, (layer, x, y) =>
+                OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2), bird, x, y,
+                    reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status == BuilderProbe.Clear);
+            _x = spot.X; _y = spot.Y;
+            return (!spot.Found, (uint)(ah << 8 | al), spot.Layer);
+        }
+        public uint Create(byte al, byte ah, byte bl, byte bh, uint ecx, uint edx)
+        {
+            if (_x >= battle.Map.Width * 32 || _y >= battle.Map.Height * 32) return 0;
+            return battle.SpawnBirdAt(_x, _y).Id;
+        }
+        public void Occupy(uint reference) { }   // 43E5: AddBird writes the footprint
+        private static T No<T>() => throw new NotSupportedException("a service the bird generator does not call");
+        public void Redraw() => No<int>(); public void Wounded(uint effect, uint mask) => No<int>(); public void Vitals() => No<int>(); public void UnitStep() => No<int>(); public void Tail(int kind) => No<int>();
+        public uint PoolBase => No<uint>(); public uint Mask(byte owner) => No<uint>(); public void SetMask(byte owner, uint value) => No<int>();
+        public (bool Found, uint Target) Scan(byte al, byte owner) => No<(bool, uint)>(); public uint TemplateFlags(uint target) => No<uint>(); public void Sound(uint eax, uint target) => No<int>();
+        public (bool Zf, uint Flags) Lookup(byte[] r) => No<(bool, uint)>();
+    }
+
+    private void SpawnBird(Vector2I cell) => SpawnBirdAt((uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16));
+
+    private SkirmishActor SpawnBirdAt(uint x, uint y)
     {
         var template = _templates.Armies[FaunaFile].Templates[0];
         var raw = new byte[template.RuntimeRecordBytes];
         raw[0] = (byte)Math.Max(0, _armyFiles.IndexOf(FaunaFile)); raw[3] = BirdOwner; raw[0x0d] = (byte)(Convert.FromHexString(template.RawRecordHex)[0x77] & 3); raw[0x0e] = 0;
         raw[0x14] = 0x80; raw[0x19] = raw[0x1a] = template.InitialCondition; raw[0x20] = 0xff;
         BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(1), template.InitialFrame);
-        BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(4), (uint)(cell.X * 32 + 16)); BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(8), (uint)(cell.Y * 32 + 16));
+        BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(8), y);
         BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x10), (uint)raw.Length);
         var source = new ObjectRecord { RuntimeReference = _nextEconomyId++, TemplateName = template.Name, TemplateFile = FaunaFile, TemplateIndex = 0, RecordBytes = raw.Length,
-            RawX = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(4)), RawY = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(8)), RawLayer = raw[0x0d] };
-        AddBird(source, raw);
+            RawX = x, RawY = y, RawLayer = raw[0x0d] };
+        return AddBird(source, raw);
     }
 }
