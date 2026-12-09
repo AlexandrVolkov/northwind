@@ -808,7 +808,7 @@ public partial class SkirmishMain : Node2D
         }
         foreach (var stone in Battle.Stones)
         {
-            if (Battle.IsPoolDriven(stone) || stone[0] == Skirmish.RockType || stone[1] == 3) continue;   // the rocks are drawn below, the remains of the jugs (army 3) are not drawn yet
+            if (Battle.IsPoolDriven(stone) || stone[0] == Skirmish.RockType || stone[1] == 3) continue;   // the rocks and the remains of the jugs (army 3) are drawn below
             var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(stone.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(stone.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(stone.AsSpan(0x10)) / 256f);
             if (stone[0] is 8 or 0x0a or 0x0b or 0x0c or 0x0d or 0x0e or 0x11 or 0x12 or 0x1d && DrawEffectSprite(stone[0], stone, at - new Vector2(0, 16))) { }
             else if (stone[0] is 0x13 or 0x14 or 0x15 && DrawEffectSprite(stone[0], stone, at - new Vector2(0, stone[0] switch { 0x13 => 8, 0x14 => 19, _ => 34 }))) { }   // flames stand on the burning point
@@ -829,6 +829,9 @@ public partial class SkirmishMain : Node2D
                 var point = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(rock.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(rock.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(rock.AsSpan(0x10)) / 256f);
                 DrawTextureRectRegion(_sprites, new Rect2(point - new Vector2(8, 8), new Vector2(16, 16)), new Rect2(rockFrame.X, rockFrame.Y, 16, 16));
             }
+        foreach (var remains in Battle.Stones.Where(r => r[0] == 7 && r[1] == 3))   // the remains of a broken jug (ARMY__03 effect 7): 32×32, the frame of the record
+            if (_frames.TryGetValue(("ARMY__03.EFF", 7, BinaryPrimitives.ReadUInt16LittleEndian(remains.AsSpan(3))), out var remainsFrame))
+                DrawTextureRectRegion(remainsFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(remains.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(remains.AsSpan(0xc))) - new Vector2(16, 16), new Vector2(32, 32)), new Rect2(remainsFrame.X, remainsFrame.Y, 32, 32));
         foreach (var flash in Battle.MageFlashes)   // the mage's discharge: ARMY__03 effect 0, 72×72, frame F0h + 4·heading + stage
             if (_frames.TryGetValue(("ARMY__03.EFF", 0, BinaryPrimitives.ReadUInt16LittleEndian(flash.AsSpan(3))), out var flashFrame))
                 DrawTextureRectRegion(flashFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(flash.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(flash.AsSpan(0xc))) - new Vector2(36, 52), new Vector2(72, 72)), new Rect2(flashFrame.X, flashFrame.Y, 72, 72));
