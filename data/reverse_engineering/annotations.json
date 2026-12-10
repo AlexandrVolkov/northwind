@@ -15610,6 +15610,26 @@
       "evidence": ["docs/continuation.md", "tests/fixtures/load-dialog.json", "tools/verify_load_dialog.py", "tests/OriginalLoadDialogChecks.cs"],
       "implementation": ["scripts/OriginalLoadDialog.cs"],
       "limitations": "300 Unicorn cases (all ways failing or succeeding, kinds over 2, the cleaned state); every service (12E20, 15501, 12FDC, 1310C, 131D0, 1346C, 13849, 15450, 14AA7, 13AFA and the kind handlers) is a recorded stub; registers kept (checked). Not called by the port yet: there is no load screen."
+    },
+    {
+      "id": "le1-block-g0d17-d17",
+      "module": "LE:1",
+      "start": 3351,
+      "end": 4455,
+      "name": "Formatter of one printf conversion of the runtime library (xlate_x86.py, --seed fmt)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g0d17.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0D17.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (specification record, argument cursor, strings; conversions d i u x X o s p P c S e E f g G F Z); calls to procedures that are not translated are recorded stubs; the loads of segment registers (mov es/ds/fs/gs, pop es) are not carried out in the oracle (Unicorn cannot load the null selector) and the generated code skips them as well (--skipseg), so the block is faithful only for a flat model with constant selectors; not called by the port yet (the port has no C runtime printf)"
     }
   ]
 }
