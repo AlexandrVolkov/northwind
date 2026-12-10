@@ -1,0 +1,27 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  1925
+ ],
+ "ranges": [
+  [
+   1925,
+   2566
+  ]
+ ],
+ "valid": {
+  "785": 14663615
+ },
+ "per_function": {
+  "785": "3f2a65e690"
+ },
+ "outside": [
+  2566,
+  3358
+ ],
+ "sha256": "3f2a65e690724cc4a20fa7a33ac11c89342b940f22143d3902e7e9c12a74c30f"
+}
