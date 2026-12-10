@@ -1,0 +1,26 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  8258
+ ],
+ "ranges": [
+  [
+   8258,
+   8343
+  ]
+ ],
+ "valid": {
+  "2042": 16777215
+ },
+ "per_function": {
+  "2042": "cff3970c18"
+ },
+ "outside": [
+  6376
+ ],
+ "sha256": "cff3970c18e8286d7597a6af0dd91943755aef5cdc6f5ffe2956007a776c8978"
+}

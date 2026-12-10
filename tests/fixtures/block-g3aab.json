@@ -1,0 +1,24 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  15019
+ ],
+ "ranges": [
+  [
+   15019,
+   15139
+  ]
+ ],
+ "valid": {
+  "3aab": 16777215
+ },
+ "per_function": {
+  "3aab": "0607584ba8"
+ },
+ "outside": [],
+ "sha256": "0607584ba83963e34e7006254f2eea4a0fdeeb9129189727a4edd2ffcf2a6093"
+}
