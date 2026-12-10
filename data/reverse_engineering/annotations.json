@@ -15710,6 +15710,30 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g0785.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG0785.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads, also the selector of LES, are skipped in the oracle and in the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g2213-2213",
+      "module": "LE:1",
+      "start": 8723,
+      "end": 9169,
+      "name": "Procedures of the runtime library with LSL translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g2213.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG2213.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment-register loads are skipped and LSL returns an all-ones limit with ZF=1 in the oracle and in the generated code (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1d02-1d02",
+      "module": "LE:1",
+      "start": 7426,
+      "end": 8136,
+      "name": "Procedures of the runtime library with LSL translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1d02.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1D02.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment-register loads are skipped and LSL returns an all-ones limit with ZF=1 in the oracle and in the generated code (--skipseg, flat model); not called by the port yet (C runtime heap)"
     }
   ]
 }
