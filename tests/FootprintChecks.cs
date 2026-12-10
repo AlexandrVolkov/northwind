@@ -4,7 +4,7 @@ using Northwind;
 public partial class TestRunner
 {
     /// <summary>The footprints of the walkers (ARMY__00.WRK 54A, B62, FD1; DAT[A2] of the template, 9727 at the end of a stride): an effect made on a cell of the terrain class 4 with nothing in it stays
-    /// 700 updates; on any other terrain, or with an object in the cell, the script ends it at once (and frees the slot). ADAPTER: not drawn, the step sound (FS:35) is not played.</summary>
+    /// 700 updates; on any other terrain, or with an object in the cell, the script ends it at once (and frees the slot). The step sound (FS:35 → A47E) is played; ADAPTER: not drawn.</summary>
     private void FootprintChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
@@ -21,7 +21,7 @@ public partial class TestRunner
             if (!empty) continue;
             if (Class(i) == 4) free4 ??= (x, y); else if (Class(i) == 0) other ??= (x, y);
         }
-        var creator = battle.Hero.Record; int live0 = battle.Fx.Live;
+        int sounds0 = battle.Sounds.Count; var creator = battle.Hero.Record; int live0 = battle.Fx.Live;
         Check(free4 != null && other != null, "The map has an empty cell of the terrain class 4 and one of another class");
         // The point of the effect is moved by (+1, +0Bh) pixels by the script of the type 10h: the point is the middle of the cell.
         bool made = battle.Fx.Create(0, 0x90 & 0x7f, 0, (uint)free4!.Value.X * 32 + 8, (uint)free4.Value.Y * 32 + 8, creator, 0);
@@ -29,7 +29,11 @@ public partial class TestRunner
         battle.Fx.Create(0, 1, 0, (uint)other!.Value.X * 32 + 8, (uint)other.Value.Y * 32 + 8, creator, 0);
         battle.Fx.Create(0, 0x17, 0, (uint)other.Value.X * 32 + 8, (uint)other.Value.Y * 32 + 8, creator, 0);
         Check(battle.Fx.Live == live0 + 1, $"A footprint made on any other terrain ends at once and frees its slot ({battle.Fx.Live - live0})");
-        for (int t = 0; t < 699; t++) battle.Fx.Update();
+        battle.Fx.Update(); battle.Fx.Update();
+        var stepIds = battle.Sounds.Skip(sounds0).Where(x => x.Bank == "ARMY__00.FX").Select(x => x.Id).ToList();
+        GD.Print($"Step sounds: {string.Join(",", stepIds)}");
+        Check(stepIds.Any(i => i is 0x0f or 0x10 or 0x11 or 0x17), $"A footprint plays a step sound of ARMY__00.FX ({string.Join(",", stepIds)})");
+        for (int t = 0; t < 697; t++) battle.Fx.Update();
         Check(battle.Fx.Live == live0 + 1, "The footprint lives 700 updates");
         battle.Fx.Update();
         Check(battle.Fx.Live == live0, "The footprint is gone after 700 updates");

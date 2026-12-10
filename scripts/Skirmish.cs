@@ -980,7 +980,7 @@ public sealed partial class Skirmish : IDisposable
         if (Sounds.Count < 64) Sounds.Add(new("WORK.FX", (int)id, SoundRandom(), new Vector2(cellX * 32 + 16, cellY * 32 + 16)));
     }
     /// <summary>A47E: a sound of the effect's army bank (+01) at the effect point (+07/+0C); number 0 is allowed.</summary>
-    private void EffectSound(ReadOnlySpan<byte> effect, int? id)
+    internal void EffectSound(ReadOnlySpan<byte> effect, int? id)
     {
         if (id is not { } sound || Sounds.Count >= 64) return;
         Sounds.Add(new($"ARMY__{effect[1]:00}.FX", sound, SoundRandom(),

@@ -4927,7 +4927,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-fx54a.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services (11, A5, AD, 35) are recorded stubs in the check; wired into the skirmish pool as the footprint of a stride (SkirmishEffects.FootKind, FS:11 over the cell of the point); ADAPTER: not drawn, the step sound FS:35 is not played"
+      "limitations": "FS services (11, A5, AD, 35) are recorded stubs in the check; wired into the skirmish pool as the footprint of a stride (SkirmishEffects.FootKind, FS:11 over the cell of the point); step sound FS:35 played (A47E); ADAPTER: not drawn"
     },
     {
       "id": "army00-fx6fe-6fe",
@@ -5023,7 +5023,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-fxb62.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services (11, A1, A5, A9, AD, 35, 19) are recorded stubs in the check; wired into the skirmish pool as the footprint of a stride (SkirmishEffects.FootKind, FS:11 over the cell of the point); ADAPTER: not drawn, the step sound FS:35 is not played"
+      "limitations": "FS services (11, A1, A5, A9, AD, 35, 19) are recorded stubs in the check; wired into the skirmish pool as the footprint of a stride (SkirmishEffects.FootKind, FS:11 over the cell of the point); step sound FS:35 played (A47E); ADAPTER: not drawn"
     },
     {
       "id": "army00-fxfd1-fd1",
@@ -5035,7 +5035,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-fxfd1.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; wired into the skirmish pool as the footprint of a stride (SkirmishEffects.FootKind, FS:11 over the cell of the point); ADAPTER: not drawn, the step sound FS:35 is not played"
+      "limitations": "FS services are recorded stubs in the check; wired into the skirmish pool as the footprint of a stride (SkirmishEffects.FootKind, FS:11 over the cell of the point); step sound FS:35 played (A47E); ADAPTER: not drawn"
     },
     {
       "id": "army00-fx1012-1012",
