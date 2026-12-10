@@ -239,7 +239,7 @@ public sealed partial class Skirmish
         {
             var target = battle.ResolveMovementObject(g.Esi - PoolBase); uint offset = BitConverter.ToUInt32(target.Template, 0x3b);
             string file = battle.ArmyFileName(target.Record[0]);
-            bool standardUnit = offset is 0 or 0x7f or 0x4f0 or 0x11b4 or 0xdef;
+            bool standardUnit = offset is 0 or 0x7f or 0x4f0 or 0x11b4 or 0xdef or 0x7f5;   // 7F5 (the worker): Worker2 does nothing for AH = 5, like the standard units
             if (standardUnit && g.Ah > 2) return;
             // The building scripts (OriginalBuildingScripts.Run): the kind k by the file and the offset of the script (ARMY__02.WRK 354 = building R, the lumbermill: k 11).
             if (g.Ah == 5 && BuildingKinds.TryGetValue((file, offset), out int kind))
