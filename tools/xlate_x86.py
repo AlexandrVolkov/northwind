@@ -426,6 +426,15 @@ def seeds_fmt(k):
     return out, {0: SEED_OUT, 2: SEED_AP, 3: SEED_FMT, 5: SEED_FMT}
 
 
+def seeds_heap(k):
+    """The list of the blocks of the heap of the runtime library (DS:2D44 = the head, DS:2D48 = the tail; a block: +0 size word, +4 previous, +8 next, +24h the pointer to the dword that holds the size): two blocks, some of them free (the size word = the dword + 2Ch). C#: SeedHeap."""
+    n1, n2, p1, p2 = 0x30006000, 0x30006100, 0x30007000, 0x30007100; free1, free2 = k % 2 == 0, k % 3 == 0
+    out = [(0x2d44, 4, 0 if k % 5 == 0 else n1), (0x2d48, 4, n1 if k % 2 else n2)]
+    for n, p, v, f, prev, nxt in ((n1, p1, 0x100, free1, 0, n2 if k % 4 != 1 else 0), (n2, p2, 0x200, free2, n1, 0)):
+        out += [(n + 0x24, 4, p), (p, 4, v), (n, 4, v + 0x2c if f else v + 1), (n + 4, 4, prev), (n + 8, 4, nxt)]
+    return out, {}
+
+
 def stack_args(address, k):
     """The arguments above the return address ([esp+4..]) of the procedures that read them (`--stack`): 8 small dwords, a function of the address and the number of the input (C#: StackArgs in tests/BlockPortChecks.cs)."""
     return [((address * 31 + k * 17 + i * 5) & 0x1f) for i in range(8)]
@@ -586,6 +595,8 @@ def main():
                 elif a.seed in ('walk', 'rec'):
                     sd, over = seeds_walk(k, a.seed == 'walk')
                     for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed == 'heap':
+                    sd, over = seeds_heap(k)
                 elif a.seed == 'fmt':
                     sd, over = seeds_fmt(k)
                     for j_, v_ in over.items(): regs[j_] = v_
@@ -610,7 +621,7 @@ def main():
         if not failing: break
         bad |= roots
     digest = hashlib.sha256()
-    for addr in good:
+    for addr in sorted(good):
         for r in outs[addr]: digest.update(r)
     groups = {}
     for e, g in good.items(): groups[g.start] = [g.start, g.end]
