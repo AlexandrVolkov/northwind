@@ -15734,6 +15734,114 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1d02.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG1D02.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment-register loads are skipped and LSL returns an all-ones limit with ZF=1 in the oracle and in the generated code (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-1af8",
+      "module": "LE:1",
+      "start": 6904,
+      "end": 7232,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-1c40",
+      "module": "LE:1",
+      "start": 7232,
+      "end": 7348,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-1d02",
+      "module": "LE:1",
+      "start": 7426,
+      "end": 8136,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-1fc8",
+      "module": "LE:1",
+      "start": 8136,
+      "end": 8255,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-20ac",
+      "module": "LE:1",
+      "start": 8364,
+      "end": 8371,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-20b3",
+      "module": "LE:1",
+      "start": 8371,
+      "end": 8376,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-211e",
+      "module": "LE:1",
+      "start": 8478,
+      "end": 8504,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-219c",
+      "module": "LE:1",
+      "start": 8604,
+      "end": 8652,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-2213",
+      "module": "LE:1",
+      "start": 8723,
+      "end": 9169,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
     }
   ]
 }

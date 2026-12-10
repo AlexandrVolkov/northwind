@@ -76,6 +76,14 @@ public partial class TestRunner
         }
         s.R[0] = (uint)(k % 5); s.R[1] = w; s.R[2] = rows; s.R[3] = (uint)(k % 4); s.R[6] = d;
     }
+    /// <summary>The list of the blocks of the heap of the runtime library (seeds_heap of tools/xlate_x86.py).</summary>
+    private static void SeedHeap(X86State s, int k)
+    {
+        const uint n1 = 0x30006000, n2 = 0x30006100, p1 = 0x30007000, p2 = 0x30007100; bool free1 = k % 2 == 0, free2 = k % 3 == 0;
+        s.M.Seed(0x2d44, 4, k % 5 == 0 ? 0u : n1); s.M.Seed(0x2d48, 4, k % 2 != 0 ? n1 : n2);
+        void Node(uint n, uint p, uint v, bool f, uint prev, uint next) { s.M.Seed(n + 0x24, 4, p); s.M.Seed(p, 4, v); s.M.Seed(n, 4, f ? v + 0x2c : v + 1); s.M.Seed(n + 4, 4, prev); s.M.Seed(n + 8, 4, next); }
+        Node(n1, p1, 0x100, free1, 0, k % 4 != 1 ? n2 : 0); Node(n2, p2, 0x200, free2, n1, 0);
+    }
     /// <summary>The formatter of one conversion of the printf of the runtime library (seeds_fmt of tools/xlate_x86.py): the record of the specification, the cursor of the arguments, the arguments and the string; EAX, EDX, EBX are overridden.</summary>
     private static void SeedFmt(X86State s, int k)
     {
@@ -154,7 +162,7 @@ public partial class TestRunner
                 for (int j = 0; j < 7; j++) { uint r = v[7 + j]; uint c = v[j] & 7; regs[j] = c switch { 0 => r & 0xf, 1 => r & 0xff, 2 => r & 0x7f, 3 => (r & 0x3ffff) | 0x1000, 4 => r & 0xfff, 5 => r & 0x3fffffff, 6 => r, _ => Extreme[r % 12] }; }
                 uint fl = v[13] & 7; var s = new X86State { W = new BlockWorld { Keep = keep } }; s.R[4] = X86Memory.StackLow + 0x8000; s.M.Write32(s.R[4], 0x7ffffff0);
                 s.R[0] = regs[0]; s.R[1] = regs[1]; s.R[2] = regs[2]; s.R[3] = regs[3]; s.R[5] = regs[4]; s.R[6] = regs[5]; s.R[7] = regs[6]; s.Cf = (fl & 1) != 0; s.Zf = ((fl >> 1) & 1) != 0; s.Sf = ((fl >> 2) & 1) != 0;
-                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "blit") SeedBlit(s, k); else if (seedKind == "fmt") SeedFmt(s, k); else if (seedKind == "tile") SeedTile(s, k); else if (seedKind == "rle") SeedRle(s, k); else if (seedKind == "walk") SeedWalk(s, k); else if (seedKind == "list") SeedList(s, k); else if (seedKind == "ddc") SeedDdc(s, k); else if (seedKind == "ovl") SeedOvl(s, k); else if (seedKind == "arm") SeedArm(s, k); else if (seedKind == "rec") SeedWalk(s, k, false);
+                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "blit") SeedBlit(s, k); else if (seedKind == "fmt") SeedFmt(s, k); else if (seedKind == "heap") SeedHeap(s, k); else if (seedKind == "tile") SeedTile(s, k); else if (seedKind == "rle") SeedRle(s, k); else if (seedKind == "walk") SeedWalk(s, k); else if (seedKind == "list") SeedList(s, k); else if (seedKind == "ddc") SeedDdc(s, k); else if (seedKind == "ovl") SeedOvl(s, k); else if (seedKind == "arm") SeedArm(s, k); else if (seedKind == "rec") SeedWalk(s, k, false);
                 if (stackArgs) for (uint i = 0; i < 8; i++) s.M.Write32(s.R[4] + 4 + 4 * i, (address * 31 + (uint)k * 17 + i * 5) & 0x1f);   // the arguments above the return address (stack_args of tools/xlate_x86.py)
                 run(address, s);
                 var o = new List<byte>(); foreach (int r in new[] { 0, 1, 2, 3, 5, 6, 7 }) o.AddRange(BitConverter.GetBytes(s.R[r]));
