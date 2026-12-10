@@ -19,7 +19,7 @@ public sealed partial class Skirmish
     public string ItemName(int code) => code > 0 && code < ItemTable.Count ? ItemTable[code].Name : "";
     public static bool IsContainer(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is 1 or 9 or 10 or 11 or 30 or 33;
     /// <summary>The services of a jug or chest script. FS:19 with the army 3 type 7 (the remains of a broken jug, ARMY__03.WRK 30A0 <see cref="OriginalObjectScripts.MageFx30a0"/>) puts the effect into the pool
-    /// <see cref="Stones"/> and runs its AH = 0; other effects are not made (the chests do not leave any). ADAPTER: the frame 11Bh of ARMY__03.EFF (32×32) is not imported yet, so the remains are not drawn.</summary>
+    /// <see cref="Stones"/> and runs its AH = 0; other effects are not made (the chests do not leave any). The remains are drawn by SkirmishMain (frame 11Bh of ARMY__03.EFF, 32×32).</summary>
     private sealed class ContainerServices(Skirmish battle, byte[] container) : IContainerServices
     {
         public bool Removed;

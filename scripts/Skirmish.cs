@@ -129,7 +129,7 @@ public sealed partial class Skirmish : IDisposable
     public SkirmishRules Rules { get; }
     public List<SkirmishActor> Actors { get; } = [];
     public List<BattleEffect> Effects { get; } = [];
-    /// <summary>The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the request. ADAPTER: the effect pool 9727/96CD (OriginalEffectPool) is not driven in the skirmish; the requests are kept so that nothing is lost (the last 256).</summary>
+    /// <summary>The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the request. The pool 9727/96CD is driven by <see cref="Fx"/>; ADAPTER: the requests of types the pool does not run are only kept (the last 256).</summary>
     public List<(byte Army, byte Type, uint X, uint Y)> EffectRequests { get; } = [];
     /// <summary>The reference of an effect's creator that stands outside the object pool (a building): this base plus its id (the pool of the original holds every object; the shadow pool only the units).</summary>
     public const uint OffPoolBase = 0x40000000;

@@ -352,7 +352,6 @@ public sealed partial class Skirmish
     /// <summary>A6AE when an enemy building is finished: kind 1 «after building template N» in the AI's tree.</summary>
     private void EnemyBuildingFinished(SkirmishActor building)
     {
-        if (IsEnemyProducer(building) && building.Record.Length >= 0x27) building.Record[0x0f] |= 0x24;
         var tree = TreeOf(building.Record[3]);
         if (tree.Length > 0) OriginalTechRules.Complete(tree, 1, (byte)building.Source.TemplateIndex);
         if (tree.Length > 0 && BinaryPrimitives.ReadUInt32LittleEndian(_participants[building.Record[3]].AsSpan(0x2c)) is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree, 2, 0);   // AFDB's end of a build: farms support 28h..32h
