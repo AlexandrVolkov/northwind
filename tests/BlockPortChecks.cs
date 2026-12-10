@@ -76,6 +76,21 @@ public partial class TestRunner
         }
         s.R[0] = (uint)(k % 5); s.R[1] = w; s.R[2] = rows; s.R[3] = (uint)(k % 4); s.R[6] = d;
     }
+    /// <summary>The formatter of one conversion of the printf of the runtime library (seeds_fmt of tools/xlate_x86.py): the record of the specification, the cursor of the arguments, the arguments and the string; EAX, EDX, EBX are overridden.</summary>
+    private static void SeedFmt(X86State s, int k)
+    {
+        const uint fmt = 0x30006000, ap = 0x30007000, args = 0x30007100, str = 0x30008000, outBuf = 0x30009000; byte conv = (byte)"diuxXospPcSeEfgGFZ"[k % 18];
+        uint flags = (new uint[] { 0, 1, 2, 4, 0x10, 0x20, 0x40, 0x80 }[(k / 3) % 8]) | (k % 5 == 0 ? 1u : 0u);
+        s.M.Seed(fmt + 4, 4, (uint)(3 + k % 9)); s.M.Seed(fmt + 8, 4, k % 3 == 0 ? 0xffffffffu : (uint)(k % 6)); s.M.Seed(fmt + 0xc, 4, 0); s.M.Seed(fmt + 0x14, 1, flags); s.M.Seed(fmt + 0x15, 1, conv); s.M.Seed(fmt + 0x16, 1, 0); s.M.Seed(fmt + 0x17, 4, 0); s.M.Seed(ap, 4, args);
+        for (uint i = 0; i < 8; i++)
+        {
+            uint v = (i == 0 && (conv == (byte)'s' || conv == (byte)'S')) || (i % 2 == 0 && (flags & 0x80) != 0) ? str + (uint)(k % 4) : (i % 2 == 1 && (flags & 0x80) != 0) ? 0u : unchecked((uint)((ulong)k * 2654435761UL + i * 40503UL));
+            s.M.Seed(args + 4 * i, 4, v);
+        }
+        byte[] text = { (byte)'H', (byte)'e', (byte)'l', (byte)'l', (byte)'o', (byte)',', (byte)' ', (byte)'w', (byte)'o', (byte)'r', (byte)'l', (byte)'d', 0 };
+        for (uint i = 0; i < text.Length; i++) s.M.Seed(str + i, 1, text[i]);
+        s.R[0] = outBuf; s.R[2] = ap; s.R[3] = fmt; s.R[6] = fmt;
+    }
     /// <summary>The stamp of a 14 x 14 tile of the map (seeds_tile of tools/xlate_x86.py): the screen, the tile map, the tile set, the width of the map and the point.</summary>
     private static void SeedTile(X86State s, int k)
     {
@@ -139,7 +154,7 @@ public partial class TestRunner
                 for (int j = 0; j < 7; j++) { uint r = v[7 + j]; uint c = v[j] & 7; regs[j] = c switch { 0 => r & 0xf, 1 => r & 0xff, 2 => r & 0x7f, 3 => (r & 0x3ffff) | 0x1000, 4 => r & 0xfff, 5 => r & 0x3fffffff, 6 => r, _ => Extreme[r % 12] }; }
                 uint fl = v[13] & 7; var s = new X86State { W = new BlockWorld { Keep = keep } }; s.R[4] = X86Memory.StackLow + 0x8000; s.M.Write32(s.R[4], 0x7ffffff0);
                 s.R[0] = regs[0]; s.R[1] = regs[1]; s.R[2] = regs[2]; s.R[3] = regs[3]; s.R[5] = regs[4]; s.R[6] = regs[5]; s.R[7] = regs[6]; s.Cf = (fl & 1) != 0; s.Zf = ((fl >> 1) & 1) != 0; s.Sf = ((fl >> 2) & 1) != 0;
-                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "blit") SeedBlit(s, k); else if (seedKind == "tile") SeedTile(s, k); else if (seedKind == "rle") SeedRle(s, k); else if (seedKind == "walk") SeedWalk(s, k); else if (seedKind == "list") SeedList(s, k); else if (seedKind == "ddc") SeedDdc(s, k); else if (seedKind == "ovl") SeedOvl(s, k); else if (seedKind == "arm") SeedArm(s, k); else if (seedKind == "rec") SeedWalk(s, k, false);
+                if (seedKind == "chains") SeedFor(s, k); else if (seedKind == "vertices") SeedVertices(s, k); else if (seedKind == "planes") SeedPlanes(s, k); else if (seedKind == "blit") SeedBlit(s, k); else if (seedKind == "fmt") SeedFmt(s, k); else if (seedKind == "tile") SeedTile(s, k); else if (seedKind == "rle") SeedRle(s, k); else if (seedKind == "walk") SeedWalk(s, k); else if (seedKind == "list") SeedList(s, k); else if (seedKind == "ddc") SeedDdc(s, k); else if (seedKind == "ovl") SeedOvl(s, k); else if (seedKind == "arm") SeedArm(s, k); else if (seedKind == "rec") SeedWalk(s, k, false);
                 if (stackArgs) for (uint i = 0; i < 8; i++) s.M.Write32(s.R[4] + 4 + 4 * i, (address * 31 + (uint)k * 17 + i * 5) & 0x1f);   // the arguments above the return address (stack_args of tools/xlate_x86.py)
                 run(address, s);
                 var o = new List<byte>(); foreach (int r in new[] { 0, 1, 2, 3, 5, 6, 7 }) o.AddRange(BitConverter.GetBytes(s.R[r]));

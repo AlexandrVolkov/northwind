@@ -47,6 +47,9 @@ def chunks(code, start, end):
     return md, out
 
 
+SKIPSEG = [False]
+
+
 class Translator:
     def __init__(self, md, starts): self.md = md; self.starts = starts
 
@@ -77,6 +80,7 @@ class Translator:
     def wr(self, op, n, expr):
         if self.seg(op) is not None:
             if self.seg(op) == 1: raise Unsupported('cs')
+            if SKIPSEG[0]: return f'_ = ({expr}) & 0xffffu;   // the load of the selector is not carried out (Unicorn cannot load the null selector: --skipseg)'
             return f's.Seg[{self.seg(op)}] = ({expr}) & 0xffffu;'
         if op.type == X86_OP_REG:
             r, bits, hi = self.reg(op)
@@ -396,6 +400,25 @@ def seeds_blit(k):
     return {0: 1 + k % 12, 1: 1 + (k // 2) % 10, 2: 1 + k % 3, 3: k % 8, 5: 0x30008000 + 0x40 * (k % 4), 6: 0x30009000 + 0x40 * (k % 3)}
 
 
+SEED_FMT = 0x30006000
+SEED_AP = 0x30007000
+SEED_ARGS = 0x30007100
+SEED_STR = 0x30008000
+SEED_OUT = 0x30009000
+FMT_CONV = b'diuxXospPcSeEfgGFZ'
+
+
+def seeds_fmt(k):
+    """The formatter of one conversion of the printf of the runtime library (LE:1 0D1E..1166): EAX = the output buffer, EBX = the record of the specification (+4 the width left, +8 the precision or -1, +14h the flags, +15h the conversion character),
+    EDX = the pointer to the cursor of the arguments (a dword that points at the next argument; the far pointers carry the selector 0), the strings at SEED_STR. Returns the seeds and the overrides of the registers."""
+    conv = FMT_CONV[k % len(FMT_CONV)]; flags = (0, 1, 2, 4, 0x10, 0x20, 0x40, 0x80)[(k // 3) % 8] | (1 if k % 5 == 0 else 0)
+    out = [(SEED_FMT + 4, 4, 3 + k % 9), (SEED_FMT + 8, 4, 0xffffffff if k % 3 == 0 else k % 6), (SEED_FMT + 0xc, 4, 0), (SEED_FMT + 0x14, 1, flags), (SEED_FMT + 0x15, 1, conv), (SEED_FMT + 0x16, 1, 0), (SEED_FMT + 0x17, 4, 0), (SEED_AP, 4, SEED_ARGS)]
+    for i in range(8): out.append((SEED_ARGS + 4 * i, 4, (SEED_STR + k % 4) if (i == 0 and conv in b'sS') or (i % 2 == 0 and flags & 0x80) else 0 if i % 2 == 1 and flags & 0x80 else (k * 2654435761 + i * 40503) & 0xffffffff))
+    text = b'Hello, world\x00'
+    for i, c in enumerate(text): out.append((SEED_STR + i, 1, c))
+    return out, {0: SEED_OUT, 2: SEED_AP, 3: SEED_FMT, 5: SEED_FMT}
+
+
 def stack_args(address, k):
     """The arguments above the return address ([esp+4..]) of the procedures that read them (`--stack`): 8 small dwords, a function of the address and the number of the input (C#: StackArgs in tests/BlockPortChecks.cs)."""
     return [((address * 31 + k * 17 + i * 5) & 0x1f) for i in range(8)]
@@ -412,8 +435,8 @@ def inputs(address, k):
 
 
 class Oracle:
-    def __init__(self, code, outside, indirect=None, keep=frozenset()):
-        self.keep = keep; self.uc = Uc(UC_ARCH_X86, UC_MODE_32); self.outside = outside; self.indirect = indirect or {}
+    def __init__(self, code, outside, indirect=None, keep=frozenset(), segskip=None):
+        self.segskip = segskip or {}; self.keep = keep; self.uc = Uc(UC_ARCH_X86, UC_MODE_32); self.outside = outside; self.indirect = indirect or {}
         size = (len(code) + 0xfff) & ~0xfff
         self.uc.mem_map(OFF, size); self.uc.mem_write(OFF, bytes(code)); self.uc.mem_map(STACK, 0x10000)
         self.uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self.fault); self.uc.hook_add(UC_HOOK_MEM_WRITE, self.on_write)
@@ -457,6 +480,10 @@ class Oracle:
 
     def on_code(self, uc, address, size, data):
         t = address - OFF; self.last = address; self.trace = (getattr(self, 'trace', []) + [t])[-40:]
+        if t in self.segskip:   # a load of a segment register (the null selector breaks the flat model of Unicorn): skipped; the pop of a segment register only drops its dword
+            size_, adj_ = self.segskip[t]
+            if adj_: uc.reg_write(UC_X86_REG_ESP, uc.reg_read(UC_X86_REG_ESP) + adj_)
+            uc.reg_write(UC_X86_REG_EIP, address + size_); return
         if t in self.indirect:
             sz, spec, mn = self.indirect[t]
             if spec[0] == 'reg': target = uc.reg_read(spec[1])
@@ -472,6 +499,7 @@ class Oracle:
         if t in self.outside and address != self.entry:
             n = self.ncall; self.ncall += 1; e, c, d = mix(t, n); self.log += struct.pack('<cI', b'C', t)
             esp = uc.reg_read(UC_X86_REG_ESP); ret = struct.unpack('<I', bytes(uc.mem_read(esp, 4)))[0]
+            if os.environ.get('XLATE_STUB'): print('STUB', hex(t), hex(esp), hex(ret), flush=True)
             if t not in self.keep: uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
             uc.reg_write(UC_X86_REG_ESP, esp + 4); uc.reg_write(UC_X86_REG_EIP, ret)
 
@@ -488,11 +516,12 @@ class Oracle:
         uc.reg_write(UC_X86_REG_EFLAGS, 2 | (flags & 1) | (((flags >> 1) & 1) << 6) | (((flags >> 2) & 1) << 7))
         try: uc.emu_start(OFF + address, SENTINEL, count=int(os.environ.get("XLATE_STEPS", "3000")))
         except UcError as e:
-            if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('UCERROR', e, hex(uc.reg_read(UC_X86_REG_EIP) - OFF), flush=True)
+            if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('UCERROR', e, hex(uc.reg_read(UC_X86_REG_EIP) - OFF), [hex(x) for x in getattr(self, 'trace', [])[-14:]], flush=True)
             self.reset(); return None
         if self.exc or uc.reg_read(UC_X86_REG_EIP) != SENTINEL:
             if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('NORETURN exc', self.exc, 'eip', hex(uc.reg_read(UC_X86_REG_EIP)), 'err', getattr(self, 'err', None), flush=True)
             self.reset(); return None
+        if os.environ.get('XLATE_TRACE') == f'{address:X}': print('TRACE', [hex(x) for x in self.trace], flush=True)
         f = uc.reg_read(UC_X86_REG_EFLAGS)
         out = struct.pack('<7I', *[uc.reg_read(r) for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)])
         self.reset()
@@ -503,7 +532,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--name', required=True)
     ap.add_argument('--start', type=lambda x: int(x, 16), required=True); ap.add_argument('--end', type=lambda x: int(x, 16), required=True)
     ap.add_argument('--skip', type=Path, nargs='*', default=[]); ap.add_argument('--out', type=Path, required=True); ap.add_argument('--fixture', type=Path, required=True)
-    ap.add_argument('--seed', nargs='?', const='chains', default=None); ap.add_argument('--stack', action='store_true'); ap.add_argument('--keep', nargs='*', default=[]); ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args()
+    ap.add_argument('--seed', nargs='?', const='chains', default=None); ap.add_argument('--stack', action='store_true'); ap.add_argument('--skipseg', action='store_true'); ap.add_argument('--keep', nargs='*', default=[]); ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args()
     _, code = analyze(a.game); code = bytes(code)
     skip = set()
     for f in a.skip: skip |= set(json.loads(f.read_text())['addresses'])
@@ -525,7 +554,7 @@ def main():
     cand = dict(good); bad = set()
     while True:
         good = {e: g for e, g in cand.items() if e not in bad}
-        w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); oracle = Oracle(code, outside, indirect_specs(md, good), frozenset(int(x, 16) for x in a.keep)); valid = {}; outs = {}; failing = set()
+        SKIPSEG[0] = a.skipseg; w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); segskip = ({i.address: (i.size, 4 if i.mnemonic == 'pop' else 0) for i in md.disasm(code[a.start:a.end], a.start) if (i.mnemonic == 'mov' and i.op_str.split(',')[0] in ('es', 'ds', 'fs', 'gs')) or (i.mnemonic == 'pop' and i.op_str in ('es', 'ds', 'fs', 'gs'))} if a.skipseg else {}); oracle = Oracle(code, outside, indirect_specs(md, good), frozenset(int(x, 16) for x in a.keep), segskip); valid = {}; outs = {}; failing = set()
         for addr in good:
             ok = []; hs = hashlib.sha256(); res = []
             for k in range(INPUTS):
@@ -545,6 +574,9 @@ def main():
                     for j_, v_ in over.items(): regs[j_] = v_
                 elif a.seed in ('walk', 'rec'):
                     sd, over = seeds_walk(k, a.seed == 'walk')
+                    for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed == 'fmt':
+                    sd, over = seeds_fmt(k)
                     for j_, v_ in over.items(): regs[j_] = v_
                 elif a.seed == 'tile': sd = seeds_tile(k)
                 elif a.seed == 'rle':
