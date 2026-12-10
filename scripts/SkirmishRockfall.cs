@@ -145,8 +145,15 @@ public sealed partial class Skirmish
         public void Say143(byte message, byte participant, byte speakerOwner) => No<int>(); public void Jump131() => No<int>(); public void Voice() => No<int>();
         public void Service115() => No<int>(); public uint TemplateFlagsOf71() => No<uint>(); public void Service13E() => No<int>(); public void Service1AF() => No<int>();
         public void Reshape(ushort ax, uint edx) => No<int>(); public bool BuildingDispatch() => No<bool>();
-        public void Sound35(uint id) => No<int>();
-        public (bool Zf, byte Al) Service11(uint eax) => No<(bool, byte)>();
+        /// <summary>FS:35: the sound of the footstep (ARMY__00.FX) — ADAPTER: the footprints are made without it, the step sounds are not played yet.</summary>
+        public void Sound35(uint id) { if (Rock is not { } r || r[0] is not (1 or 0x10 or 0x17 or 0xff)) No<int>(); }
+        /// <summary>FS:11 = 97C6 (<see cref="OriginalCombatRules.CellObject"/>) at the point of the footprint: ZF = no object in the cell, AL = the terrain class.</summary>
+        public (bool Zf, byte Al) Service11(uint eax)
+        {
+            var r = Rock ?? No<byte[]>(); int plane = battle.Occupancy.Width * battle.Occupancy.Height;
+            var found = OriginalCombatRules.CellObject(U32(r, 7), U32(r, 0xc), r[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties, (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0);
+            return (found.Reference == 0, found.TerrainClass);
+        }
         public void LevelExit(byte mode) => No<int>(); public void Appearance(byte army) => No<int>();
         public (bool Found, uint Reference) ScanMasked(byte mode, uint mask) => No<(bool, uint)>(); public uint QuestField(byte[] r) => No<uint>();
         public uint AiStrength(byte owner) => No<uint>(); public byte ParticipantCount => No<byte>(); public uint TemplateSound => No<uint>();
