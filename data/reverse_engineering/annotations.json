@@ -15650,6 +15650,54 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; the loads of segment registers are skipped in the oracle and in the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g1906-1906",
+      "module": "LE:1",
+      "start": 6406,
+      "end": 6569,
+      "name": "Procedure of the runtime library translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1906.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1906.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads are skipped in the oracle and the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g13c56-13c56",
+      "module": "LE:1",
+      "start": 80982,
+      "end": 81084,
+      "name": "Procedure of the runtime library translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g13c56.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG13C56.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads are skipped in the oracle and the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g40c4-40c4",
+      "module": "LE:1",
+      "start": 16580,
+      "end": 16622,
+      "name": "Procedure of the runtime library translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g40c4.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG40C4.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads are skipped in the oracle and the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g40c4-418a",
+      "module": "LE:1",
+      "start": 16778,
+      "end": 16838,
+      "name": "Procedure of the runtime library translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g40c4.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG40C4.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads are skipped in the oracle and the generated code (--skipseg); not called by the port yet (C runtime)"
     }
   ]
 }

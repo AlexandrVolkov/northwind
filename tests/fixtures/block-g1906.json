@@ -1,0 +1,24 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  6406
+ ],
+ "ranges": [
+  [
+   6406,
+   6569
+  ]
+ ],
+ "valid": {
+  "1906": 16777215
+ },
+ "per_function": {
+  "1906": "bf053da6d2"
+ },
+ "outside": [],
+ "sha256": "bf053da6d27d212c33b48df532004b417824ea457615e345f0a17c4d8475e9ad"
+}
