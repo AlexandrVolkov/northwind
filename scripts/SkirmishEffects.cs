@@ -25,6 +25,9 @@ public sealed class SkirmishEffects
     public const int StoneKind = 102;
     private static readonly HashSet<byte> StoneTypes = [2, 8, 0x0a, 0x0b, 0x0c, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x1d];
     private readonly Action<byte[]>? _stoneStep;
+    /// <summary>The kind of the army 0 footprint effects (types 1, 10h and 17h: ARMY__00.WRK 54A, B62 and FD1, <see cref="OriginalObjectScripts.Fx54a"/>): they live while FS:11 (97C6) finds the cell of the record empty and of the terrain class 4.</summary>
+    public const int FootKind = 103;
+    private readonly Func<byte[], IObjectScriptWorld>? _footWorld;
 
     private readonly OriginalEffectTypes _types;
     private readonly EffectRecords _store;
@@ -32,16 +35,16 @@ public sealed class SkirmishEffects
     private readonly IArmy01EffectWorld _world;
 
     /// <summary>The effects of the army scripts live in <paramref name="store"/>, the pool of the skirmish (<c>Skirmish.Stones</c>): they share its 963 slots with the effects the skirmish drives itself.</summary>
-    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null, Action<byte[]>? stoneStep = null)
+    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null, Action<byte[]>? stoneStep = null, Func<byte[], IObjectScriptWorld>? footWorld = null)
     {
-        _stoneStep = stoneStep; _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
+        _footWorld = footWorld; _stoneStep = stoneStep; _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
     }
 
     /// <summary>True for a record that the scripts of the armies drive (not the effects of the skirmish itself).</summary>
     public bool Drives(byte[] r) => Driven(r);
 
     /// <summary>True for a record the pool drives whose picture the pool code draws (the sparks and the army scripts' frames); the stones are drawn by the skirmish.</summary>
-    public bool Drawn(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) is >= 0 and not StoneKind;
+    public bool Drawn(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) is >= 0 and not StoneKind and not FootKind;
 
     private bool Driven(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) >= 0;
 
@@ -53,6 +56,7 @@ public sealed class SkirmishEffects
     {
         if (army is < 0 or > 2) return -1;
         if (army == 0 && _stoneStep != null && StoneTypes.Contains((byte)type)) return StoneKind;
+        if (army == 0 && _footWorld != null && type is 1 or 0x10 or 0x17) return FootKind;
         if (army == 0) return _types.Script(0, type) switch { 0x6fe => SparkKind, 0x735 => HardSparkKind, _ => -1 };   // ARMY__00 types 4 and 5
         uint script = _types.Script(army, type);
         int k = Array.IndexOf(Scripts[army], script);
@@ -111,6 +115,12 @@ public sealed class SkirmishEffects
         switch (r[1])
         {
             case 0 when k == StoneKind: if (ah == 1) _stoneStep!(r); break;
+            case 0 when k == FootKind:
+                {
+                    var world = _footWorld!(r);
+                    if (r[0] == 1) OriginalObjectScripts.Fx54a(world, r, ah, parent); else if (r[0] == 0x10) OriginalObjectScripts.Fx54aKind16(world, r, ah, parent); else OriginalObjectScripts.FxKind17(world, r, ah, parent);
+                    break;
+                }
             case 0: OriginalObjectScripts.Spark(_world.Random, r, ah, k == HardSparkKind); break;
             case 1: OriginalArmy01Effects.Run(_world, r, ah, k, parent, parentRel); break;
             case 2: OriginalArmy02Effects.Run(_world, r, ah, k, parent, parentRel); break;
