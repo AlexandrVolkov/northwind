@@ -352,6 +352,7 @@ public sealed partial class Skirmish : IDisposable
         InitializePits(scenario);
         InitializeRockfalls(scenario);
         StartBuildingScripts();
+        foreach (var producer in Actors.Where(a => a.Team != 0 && a.Alive && a.Structure && a.ConstructionRemaining <= 0 && a.Record.Length >= 0x27 && IsEnemyProducer(a))) producer.Record[0x0f] |= 0x24;   // ADAPTER (one-shot): the idle producers of the scenario start with WorkFlags 24h, the state 1 of their scripts is not driven
         Log("Выделите войско и атакуйте красный замок. Берегите предводителя.");
     }
     // Actors only grows (the fallen stay with Alive = false), so an index over the list is extended lazily with the new tail.

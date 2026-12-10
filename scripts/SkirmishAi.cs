@@ -265,13 +265,6 @@ public sealed partial class Skirmish
     {
         foreach (var building in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Structure).ToArray())
         {
-            // An idle producer can take work (WorkFlags bit 2, as the idle castle's 24h observed in DOSBox); the WRK that sets
-            // WorkFlags after construction and production is not ported (adapter).
-            if (IsEnemyProducer(building) && building.ConstructionRemaining <= 0 && building.Record.Length >= 0x27)
-            {
-                bool idle = building.Record[0x22] == 0xff && building.Record[0x15] == 0;
-                building.Record[0x0f] = idle ? (byte)(building.Record[0x0f] | 0x24) : (byte)(building.Record[0x0f] & ~4);
-            }
             // A building under construction carries 81h (command 80h, activity 1); the handled command leaves activity 1, which
             // 22E85 reads as «producer under construction». Completion (C80D path) gives the same next state for 81h and 1.
             if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0) building.Record[0x14] &= 7;
@@ -359,6 +352,7 @@ public sealed partial class Skirmish
     /// <summary>A6AE when an enemy building is finished: kind 1 «after building template N» in the AI's tree.</summary>
     private void EnemyBuildingFinished(SkirmishActor building)
     {
+        if (IsEnemyProducer(building) && building.Record.Length >= 0x27) building.Record[0x0f] |= 0x24;
         var tree = TreeOf(building.Record[3]);
         if (tree.Length > 0) OriginalTechRules.Complete(tree, 1, (byte)building.Source.TemplateIndex);
         if (tree.Length > 0 && BinaryPrimitives.ReadUInt32LittleEndian(_participants[building.Record[3]].AsSpan(0x2c)) is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree, 2, 0);   // AFDB's end of a build: farms support 28h..32h
