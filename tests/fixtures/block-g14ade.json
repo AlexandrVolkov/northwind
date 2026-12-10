@@ -1,0 +1,24 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  84702
+ ],
+ "ranges": [
+  [
+   84702,
+   84913
+  ]
+ ],
+ "valid": {
+  "14ade": 16777215
+ },
+ "per_function": {
+  "14ade": "1a50c87c10"
+ },
+ "outside": [],
+ "sha256": "1a50c87c1016dfbd53a4aaab679cd74900e5dd02d17175b8b2cac0e51f6f190b"
+}

@@ -15866,6 +15866,42 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g14e51.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG14E51.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; INT 21h file services and calls to procedures that are not translated are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1852d-1852d",
+      "module": "LE:1",
+      "start": 99629,
+      "end": 99917,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1852d.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1852D.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g26f8-26f8",
+      "module": "LE:1",
+      "start": 9976,
+      "end": 10217,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g26f8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG26F8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g14ade-14ade",
+      "module": "LE:1",
+      "start": 84702,
+      "end": 84913,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g14ade.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG14ADE.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
     }
   ]
 }
