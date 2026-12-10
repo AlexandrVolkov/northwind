@@ -145,8 +145,8 @@ public sealed partial class Skirmish
         public void Say143(byte message, byte participant, byte speakerOwner) => No<int>(); public void Jump131() => No<int>(); public void Voice() => No<int>();
         public void Service115() => No<int>(); public uint TemplateFlagsOf71() => No<uint>(); public void Service13E() => No<int>(); public void Service1AF() => No<int>();
         public void Reshape(ushort ax, uint edx) => No<int>(); public bool BuildingDispatch() => No<bool>();
-        /// <summary>FS:35: the sound of the footstep (ARMY__00.FX) — ADAPTER: the footprints are made without it, the step sounds are not played yet.</summary>
-        public void Sound35(uint id) { if (Rock is not { } r || r[0] is not (1 or 0x10 or 0x17 or 0xff)) No<int>(); }
+        /// <summary>FS:35: the sound of the footstep: A47E, the bank of the army of the effect (ARMY__00.FX), ids 0Fh/10h/11h/17h.</summary>
+        public void Sound35(uint id) { if (Rock is not { } r || r[0] is not (1 or 0x10 or 0x17 or 0xff)) No<int>(); else battle.EffectSound(r, (int)id); }
         /// <summary>FS:11 = 97C6 (<see cref="OriginalCombatRules.CellObject"/>) at the point of the footprint: ZF = no object in the cell, AL = the terrain class.</summary>
         public (bool Zf, byte Al) Service11(uint eax)
         {
