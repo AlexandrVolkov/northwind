@@ -15698,6 +15698,18 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g40c4.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG40C4.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads are skipped in the oracle and the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g0785-785",
+      "module": "LE:1",
+      "start": 1925,
+      "end": 2566,
+      "name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g0785.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG0785.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads, also the selector of LES, are skipped in the oracle and in the generated code (--skipseg); not called by the port yet (C runtime)"
     }
   ]
 }

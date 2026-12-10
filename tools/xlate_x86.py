@@ -103,6 +103,10 @@ class Translator:
             if m == 'movsx': v = f'(uint)(int)(' + {8: 'sbyte', 16: 'short'}[n] + f')({v})'
             L.append(self.wr(ops[0], ops[0].size * 8, v))
         elif m == 'lea': L.append(self.wr(ops[0], 32, self.addr(ops[1])))
+        elif m == 'les':   # the register gets the offset, ES the selector word after it (under --skipseg the selector is not loaded)
+            L.append(self.wr(ops[0], 32, f's.M.Read32({self.addr(ops[1])})'))
+            if SKIPSEG[0]: L.append(f'_ = s.M.Read16(unchecked({self.addr(ops[1])} + 4u));')
+            else: L.append(f's.Seg[0] = s.M.Read16(unchecked({self.addr(ops[1])} + 4u));')
         elif m in ALU:
             n = ops[0].size * 8; e = ALU[m].format(a=self.rd(ops[0], n), b=self.rd(ops[1], n), n=n); L.append(self.wr(ops[0], n, e))
         elif m == 'cmp': n = ops[0].size * 8; L.append(f'X86.Sub(s, {self.rd(ops[0], n)}, {self.rd(ops[1], n)}, {n});')
@@ -481,8 +485,10 @@ class Oracle:
     def on_code(self, uc, address, size, data):
         t = address - OFF; self.last = address; self.trace = (getattr(self, 'trace', []) + [t])[-40:]
         if t in self.segskip:   # a load of a segment register (the null selector breaks the flat model of Unicorn): skipped; the pop of a segment register only drops its dword
-            size_, adj_ = self.segskip[t]
+            size_, adj_ = self.segskip[t][:2]
             if adj_: uc.reg_write(UC_X86_REG_ESP, uc.reg_read(UC_X86_REG_ESP) + adj_)
+            if len(self.segskip[t]) > 2:   # les: the register gets the dword at the address
+                dest_, spec_ = self.segskip[t][2]; a_ = (spec_[3] + (uc.reg_read(spec_[0]) if spec_[0] else 0) + (uc.reg_read(spec_[1]) * spec_[2] if spec_[1] else 0)) & 0xffffffff; self.ensure(a_, 4); uc.reg_write(dest_, struct.unpack('<I', bytes(uc.mem_read(a_, 4)))[0])
             uc.reg_write(UC_X86_REG_EIP, address + size_); return
         if t in self.indirect:
             sz, spec, mn = self.indirect[t]
@@ -554,7 +560,7 @@ def main():
     cand = dict(good); bad = set()
     while True:
         good = {e: g for e, g in cand.items() if e not in bad}
-        SKIPSEG[0] = a.skipseg; w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); segskip = ({i.address: (i.size, 4 if i.mnemonic == 'pop' else 0) for i in md.disasm(code[a.start:a.end], a.start) if (i.mnemonic == 'mov' and i.op_str.split(',')[0] in ('es', 'ds', 'fs', 'gs')) or (i.mnemonic == 'pop' and i.op_str in ('es', 'ds', 'fs', 'gs'))} if a.skipseg else {}); oracle = Oracle(code, outside, indirect_specs(md, good), frozenset(int(x, 16) for x in a.keep), segskip); valid = {}; outs = {}; failing = set()
+        SKIPSEG[0] = a.skipseg; w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); segskip = ({i.address: (i.size, 4 if i.mnemonic == 'pop' else 0) for i in md.disasm(code[a.start:a.end], a.start) if (i.mnemonic == 'mov' and i.op_str.split(',')[0] in ('es', 'ds', 'fs', 'gs')) or (i.mnemonic == 'pop' and i.op_str in ('es', 'ds', 'fs', 'gs'))} if a.skipseg else {}); segskip.update({i.address: (i.size, 0, (UCREG[md.reg_name(i.operands[0].reg)], (UCREG[md.reg_name(i.operands[1].mem.base)] if i.operands[1].mem.base else None, UCREG[md.reg_name(i.operands[1].mem.index)] if i.operands[1].mem.index else None, i.operands[1].mem.scale, i.operands[1].mem.disp & 0xffffffff))) for i in md.disasm(code[a.start:a.end], a.start) if i.mnemonic == 'les'} if a.skipseg else {}); oracle = Oracle(code, outside, indirect_specs(md, good), frozenset(int(x, 16) for x in a.keep), segskip); valid = {}; outs = {}; failing = set()
         for addr in good:
             ok = []; hs = hashlib.sha256(); res = []
             for k in range(INPUTS):
