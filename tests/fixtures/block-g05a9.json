@@ -1,0 +1,24 @@
+{
+ "format_version": 1,
+ "seed": "fmt",
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  1525
+ ],
+ "ranges": [
+  [
+   1525,
+   1604
+  ]
+ ],
+ "valid": {
+  "5f5": 16777215
+ },
+ "per_function": {
+  "5f5": "02422cfb92"
+ },
+ "outside": [],
+ "sha256": "02422cfb929725d4647a96b0a4ae6f10a7970d3dd0f0a7256626c2825f0cd824"
+}

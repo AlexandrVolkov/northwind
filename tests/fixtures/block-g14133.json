@@ -1,0 +1,24 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  82227
+ ],
+ "ranges": [
+  [
+   82227,
+   82253
+  ]
+ ],
+ "valid": {
+  "14133": 16777215
+ },
+ "per_function": {
+  "14133": "9b3ea4965d"
+ },
+ "outside": [],
+ "sha256": "9b3ea4965d6efc22edbb29a0c2b55d268accda82e9a0a0bd3bb7bc6cf49c03ed"
+}
