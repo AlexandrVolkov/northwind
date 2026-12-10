@@ -15902,6 +15902,102 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g14ade.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG14ADE.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g14d74-14d74",
+      "module": "LE:1",
+      "start": 85364,
+      "end": 85535,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g14d74.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG14D74.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-gb94-b94",
+      "module": "LE:1",
+      "start": 2964,
+      "end": 3132,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-gb94.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockGB94.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1509a-1509a",
+      "module": "LE:1",
+      "start": 86170,
+      "end": 86230,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1509a.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1509A.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1509a-150d6",
+      "module": "LE:1",
+      "start": 86230,
+      "end": 86276,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1509a.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1509A.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1509a-15104",
+      "module": "LE:1",
+      "start": 86276,
+      "end": 86322,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1509a.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1509A.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g3aab-3aab",
+      "module": "LE:1",
+      "start": 15019,
+      "end": 15139,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g3aab.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG3AAB.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g2042-2042",
+      "module": "LE:1",
+      "start": 8258,
+      "end": 8343,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g2042.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG2042.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1cb4-1cb4",
+      "module": "LE:1",
+      "start": 7348,
+      "end": 7426,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1cb4.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1CB4.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
     }
   ]
 }
