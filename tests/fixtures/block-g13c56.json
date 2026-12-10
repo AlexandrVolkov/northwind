@@ -1,0 +1,27 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  80982
+ ],
+ "ranges": [
+  [
+   80982,
+   81084
+  ]
+ ],
+ "valid": {
+  "13c56": 16777215
+ },
+ "per_function": {
+  "13c56": "b9ffae6353"
+ },
+ "outside": [
+  81084,
+  81201
+ ],
+ "sha256": "b9ffae6353cccef601e825c39fbf605d8371bc92201854ec7c7d10b09efc133d"
+}

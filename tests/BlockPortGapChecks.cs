@@ -87,6 +87,9 @@ public partial class TestRunner
         BlockPortCheck("K140FB", "res://tests/fixtures/block-k140fb.json", OriginalBlockK140FB.Run, OriginalBlockK140FB.Addresses);
         BlockPortCheck("G0D17", "res://tests/fixtures/block-g0d17.json", OriginalBlockG0D17.Run, OriginalBlockG0D17.Addresses);
         BlockPortCheck("G13C8", "res://tests/fixtures/block-g13c8.json", OriginalBlockG13C8.Run, OriginalBlockG13C8.Addresses);
+        BlockPortCheck("G40C4", "res://tests/fixtures/block-g40c4.json", OriginalBlockG40C4.Run, OriginalBlockG40C4.Addresses);
+        BlockPortCheck("G13C56", "res://tests/fixtures/block-g13c56.json", OriginalBlockG13C56.Run, OriginalBlockG13C56.Addresses);
+        BlockPortCheck("G1906", "res://tests/fixtures/block-g1906.json", OriginalBlockG1906.Run, OriginalBlockG1906.Addresses);
     }
     /// <summary>The rarely used helpers of the x86 runtime against the documented semantics of the instructions (RCR, BSR, CDQ, CWDE).</summary>
     private void X86RuntimeEdgeChecks()
