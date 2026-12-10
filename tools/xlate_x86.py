@@ -48,6 +48,7 @@ def chunks(code, start, end):
 
 
 SKIPSEG = [False]
+ENTRIES = []   # --entry: the entry points of the procedure when it starts inside the range (a label before it is only a jump target)
 MERGEJCC = [False]   # --mergejcc: a conditional jump to the first instruction of another chunk joins the chunks into one procedure (not a tail call)
 
 
@@ -249,6 +250,7 @@ def build(code, start, end, skip, inside=None):
     for ns in members.values():
         instrs = sorted([i for n in ns for i in cs[n]], key=lambda x: x.address); entries = sorted({cs[n][0].address for n in ns} | extra.get(find(ns[0]), set()))
         local = {i.address for i in instrs}
+        if ENTRIES and any(e in local for e in ENTRIES): entries = sorted(e for e in ENTRIES if e in local)
         why = None
         try:
             for i in instrs:
@@ -553,7 +555,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--name', required=True)
     ap.add_argument('--start', type=lambda x: int(x, 16), required=True); ap.add_argument('--end', type=lambda x: int(x, 16), required=True)
     ap.add_argument('--skip', type=Path, nargs='*', default=[]); ap.add_argument('--out', type=Path, required=True); ap.add_argument('--fixture', type=Path, required=True)
-    ap.add_argument('--seed', nargs='?', const='chains', default=None); ap.add_argument('--stack', action='store_true'); ap.add_argument('--skipseg', action='store_true'); ap.add_argument('--mergejcc', action='store_true'); ap.add_argument('--keep', nargs='*', default=[]); ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args(); SKIPSEG[0] = a.skipseg; MERGEJCC[0] = a.mergejcc
+    ap.add_argument('--seed', nargs='?', const='chains', default=None); ap.add_argument('--stack', action='store_true'); ap.add_argument('--skipseg', action='store_true'); ap.add_argument('--mergejcc', action='store_true'); ap.add_argument('--entry', type=lambda x: int(x, 16), nargs='*', default=[]); ap.add_argument('--keep', nargs='*', default=[]); ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args(); SKIPSEG[0] = a.skipseg; MERGEJCC[0] = a.mergejcc; ENTRIES[:] = a.entry
     _, code = analyze(a.game); code = bytes(code)
     skip = set()
     for f in a.skip: skip |= set(json.loads(f.read_text())['addresses'])

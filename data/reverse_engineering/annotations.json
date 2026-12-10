@@ -16082,6 +16082,18 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g2df8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG2DF8.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; the DOS file services (INT 21h open, read, close), INT 31h memory and calls are recorded stubs with random results, so most inputs exercise the error exits; segment loads are skipped (--skipseg); not called by the port yet (assets come from the converters)"
+    },
+    {
+      "id": "le1-block-g19ae-19a9",
+      "module": "LE:1",
+      "start": 6569,
+      "end": 6841,
+      "name": "Heap free of the runtime library (entry 19AE after the early-exit stub 19A9) translated from the original instructions (xlate_x86.py, --entry)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g19ae.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG19AE.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet (C runtime heap)"
     }
   ]
 }
