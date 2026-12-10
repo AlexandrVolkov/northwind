@@ -26,6 +26,8 @@ public partial class TestRunner
         // The point of the effect is moved by (+1, +0Bh) pixels by the script of the type 10h: the point is the middle of the cell.
         bool made = battle.Fx.Create(0, 0x90 & 0x7f, 0, (uint)free4!.Value.X * 32 + 8, (uint)free4.Value.Y * 32 + 8, creator, 0);
         Check(made && battle.Fx.Live == live0 + 1, $"A footprint made on terrain of the class 4 stays in the pool ({battle.Fx.Live - live0})");
+        var shown = battle.PoolEffects(0, 1, 0x10, 0x17);
+        Check(shown is { Count: 1 } && shown[0][0] == 0x10 && BitConverter.ToUInt16(shown[0], 3) is >= 1 and <= 8, $"The footprint on the class 4 cell is offered for drawing with a frame of 1..8 ({shown?.Count})");
         battle.Fx.Create(0, 1, 0, (uint)other!.Value.X * 32 + 8, (uint)other.Value.Y * 32 + 8, creator, 0);
         battle.Fx.Create(0, 0x17, 0, (uint)other.Value.X * 32 + 8, (uint)other.Value.Y * 32 + 8, creator, 0);
         Check(battle.Fx.Live == live0 + 1, $"A footprint made on any other terrain ends at once and frees its slot ({battle.Fx.Live - live0})");

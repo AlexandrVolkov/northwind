@@ -23,6 +23,12 @@ public partial class TestRunner
         var gateDust = data.Frames.FirstOrDefault(f => f.TemplateFile == "ARMY__02.EFF" && f.TemplateIndex == 7 && f.Frame == 0x663);
         int gateOpaque = 0; if (gateDust != null) for (int y = 0; y < gateDust.Height; y++) for (int x = 0; x < gateDust.Width; x++) if (page0Dust.GetPixel(gateDust.X + x, gateDust.Y + y).A > 0) gateOpaque++;
         Check(gateDust is { Width: 7, Height: 70 } && gateOpaque > 0, $"The dust of a finished gate (ARMY__02 effect 7, frame 663h): 7x70 with pixels ({gateOpaque})");
+        foreach (var (kind, first) in new[] { (1, 9), (0x10, 1), (0x17, 0x11) })
+        {
+            var prints = data.Frames.Where(f => f.TemplateFile == "ARMY__00.EFF" && f.TemplateIndex == kind && f.Frame >= first && f.Frame < first + 8).ToList();
+            int printOpaque = 0; foreach (var f in prints) for (int y = 0; y < f.Height; y++) for (int x = 0; x < f.Width; x++) if (page0Dust.GetPixel(f.X + x, f.Y + y).A > 0) printOpaque++;
+            Check(prints.Count == 8 && prints.All(f => f.Width == (kind == 0x17 ? 62 : 32) && f.Height == f.Width) && printOpaque > 0, $"The footprint frames (ARMY__00 effect {kind:X}h, {first:X}h..{first + 7:X}h): {prints.Count} of {(kind == 0x17 ? 62 : 32)}² with pixels ({printOpaque})");
+        }
         var castle = data.Frames.First(f => f.TemplateFile == "ARMY__02.DAT" && f.TemplateIndex == 2);
         var page0 = Image.LoadFromFile(ProjectSettings.GlobalizePath("res://assets/imported/battle_frames.png"));
         int opaque = 0; for (int y = 0; y < castle.Height; y += 4) for (int x = 0; x < castle.Width; x += 4) if (page0.GetPixel(castle.X + x, castle.Y + y).A > 0) opaque++;
