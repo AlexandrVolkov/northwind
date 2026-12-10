@@ -15630,6 +15630,26 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (specification record, argument cursor, strings; conversions d i u x X o s p P c S e E f g G F Z); calls to procedures that are not translated are recorded stubs; the loads of segment registers (mov es/ds/fs/gs, pop es) are not carried out in the oracle (Unicorn cannot load the null selector) and the generated code skips them as well (--skipseg), so the block is faithful only for a flat model with constant selectors; not called by the port yet (the port has no C runtime printf)"
+    },
+    {
+      "id": "le1-block-g13c8-13c8",
+      "module": "LE:1",
+      "start": 5064,
+      "end": 5291,
+      "name": "Procedure of the runtime library translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g13c8.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG13C8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; the loads of segment registers are skipped in the oracle and in the generated code (--skipseg); not called by the port yet (C runtime)"
     }
   ]
 }
