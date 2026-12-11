@@ -476,7 +476,8 @@ public sealed partial class Skirmish : IDisposable
         {
             if (left > Map.Width - fw || top > Map.Height - fh) return false;
             int index = top * Map.Width + left;
-            if (cache[index] == 0) cache[index] = (OriginalBrain ? StepAdmission(actor, new Vector2I(left, top) + offset, false) == 0 : CanStand(actor, new Vector2I(left, top) + offset)) ? (byte)1 : (byte)2;
+            if (cache[index] == 0) cache[index] = (OriginalBrain ? StepAdmission(actor, new Vector2I(left, top) + offset, false) != 0xff :   // 7D4C: BL = [1F0A] (0 free, 1 a moving or commanded occupant, 2 head-on, 3 hostile) with ZF set, FFh with ZF clear; the callers (74FE, 75A5) test only JNE, so codes 0..3 are admitted
+                 CanStand(actor, new Vector2I(left, top) + offset)) ? (byte)1 : (byte)2;
             return cache[index] == 1;
         }
         List<Vector2I> NativePath(Vector2I destination)
