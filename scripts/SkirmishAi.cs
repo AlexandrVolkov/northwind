@@ -280,7 +280,7 @@ public sealed partial class Skirmish
 
     /// <summary>Commands in +14 of an enemy worker, from the AI (1F476/1F653) or from the worker's own WRK steps (123D3 gives
     /// 60h with a load, the return to the empty worker gives 58h), are handed to the port's worker jobs (adapter):
-    /// 58h — chop the tree +32/+33; 60h — with timber, deliver to the nearest own lumbermill; with ore, carry it to the
+    /// 58h — chop the tree +32/+33; 60h — with timber the request stays in +14 (the carrier brain 8659 finds the receiver); with ore, carry it to the
     /// castle; empty, work the mine +1C; 40h — stand; 48h — go to +22/+23. The activity left in +14 is 3 for timber work,
     /// 4 for mine work, 1 while walking and 0 (with +15 = 0) when the worker has no job; 206D5 takes members with 1 or 0/0.</summary>
     private void EnemyWorkerCommand(SkirmishActor worker)
@@ -299,11 +299,7 @@ public sealed partial class Skirmish
                     var tree = new Vector2I(worker.Record[0x32], worker.Record[0x33]);
                     if (cargo == 0 && Harvestable(tree)) { worker.GatherTree = tree; worker.MineJob = false; worker.Goal = null; worker.HarvestPrepared = false; worker.Route.Clear(); }
                     break;
-                case 0x60 when cargo == 3:
-                    var mill = Find(OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y,
-                        Actors.Where(a => a.Team == worker.Team).Select(ReceiverCandidate)));
-                    if (mill != null) { worker.PreferredMill = mill.Id; worker.MineJob = false; worker.Goal = null; }
-                    break;
+                case 0x60 when cargo == 3 && CarrierLed(worker): return;   // a loaded carrier: 8659 looks for the receiver itself (C439), the request stays in +14
                 case 0x60 when worker.MineJob: break;   // 123D3's 60h on a loaded carrier: the carrier phases go on
                 case 0x60:
                     uint mine = BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c));
