@@ -286,7 +286,7 @@ public sealed partial class Skirmish
     private void EnemyWorkerCommand(SkirmishActor worker)
     {
         byte value = worker.Record[0x14];
-        var job = (worker.GatherTree, worker.PreferredMill, worker.MineJob);
+        var job = (worker.GatherTree, worker.PreferredMill, worker.MineJob); bool brainWalk = false;
         if ((value & 0x40) != 0)
         {
             byte cargo = worker.Record[0x31];
@@ -294,7 +294,9 @@ public sealed partial class Skirmish
             {
                 case 0x40: worker.GatherTree = null; worker.PreferredMill = 0; worker.MineJob = false; worker.Goal = null; break;
                 case 0x48: worker.GatherTree = null; worker.PreferredMill = 0; worker.MineJob = false;
-                    OrderMove(worker, new Vector2I(worker.Record[0x22], worker.Record[0x23])); break;
+                    // B765 writes the same cell to every member of the squad and +14 = (+14 & 7) | 48h; the original does not spread workers out: the goal is that cell, 8273/7FA7 search the route (at most two 73F5 per order)
+                    worker.Goal = new Vector2I(worker.Record[0x22], worker.Record[0x23]); worker.Route.Clear(); worker.ResumeGoal = null; worker.Target = 0;
+                    brainWalk = WorkerLed(worker); break;   // the brain (8227) reads 48h in +14 itself
                 case 0x58:
                     var tree = new Vector2I(worker.Record[0x32], worker.Record[0x33]);
                     if (cargo == 0 && Harvestable(tree)) { worker.GatherTree = tree; worker.MineJob = false; worker.Goal = null; worker.HarvestPrepared = false; worker.Route.Clear(); }
@@ -315,8 +317,7 @@ public sealed partial class Skirmish
         // A changed job cancels a pending swing (+2D high nibble), as the player's orders do; otherwise the swing would
         // read the new job's +22/+23 as its target.
         if ((worker.GatherTree, worker.PreferredMill, worker.MineJob) != job) { worker.Record[0x2d] &= 15; worker.HarvestPrepared = false; }
-        // A walk whose route could not be planned (TickWorker set the replan delay, no route) ends there, as a soldier's does.
-        if (worker.Goal != null && worker.Route.Count == 0 && !worker.Stepping && worker.ReplanTimer > 0) worker.Goal = null;
+        if (brainWalk) return;   // +14 stays 48h for 8227; the end of the walk (blocked or arrived) clears +14, +15 and the goal in OriginalBrainUpdate
         if (worker.MineJob) worker.Record[0x14] = 4;
         else if (worker.GatherTree != null || worker.PreferredMill != 0) worker.Record[0x14] = 3;
         else if (worker.Goal != null || worker.Route.Count > 0 || worker.Stepping) worker.Record[0x14] = 1;
