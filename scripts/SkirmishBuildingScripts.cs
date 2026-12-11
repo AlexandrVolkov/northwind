@@ -17,8 +17,9 @@ public sealed partial class Skirmish
         {
             if (!building.Alive || !building.Structure || building.ConstructionRemaining > 0 || building.Source.TemplateName != "Замок" || building.Record.Length < 0x28 || building.Parameters.Length < 0x58) continue;
             byte state = building.Record[0x14];
-            if ((state & 0x80) == 0 && (state & 7) != 1) continue;
-            OriginalBuildingScripts.Run(new CastleScriptWorld(this, building), building.Record, 1, 0, 9, null, out _); ran = true;
+            // Every finished castle steps its script every update (AH = 1: the dispatcher 41 by the state +14 & 7, FS:121 = CC7B takes the cargo of the worker in the entry); only the start states 1 and 80h count for the start loop.
+            ran |= (state & 0x80) != 0 || (state & 7) == 1;
+            OriginalBuildingScripts.Run(new CastleScriptWorld(this, building), building.Record, 1, 0, 9, null, out _);
         }
         return ran;
     }
@@ -36,9 +37,11 @@ public sealed partial class Skirmish
             {
                 case 0x3d: Maintenance(g); return;
                 // The services of the castle script are ported pieces of NORWIND.EXE that the skirmish does not drive from here yet (adapters elsewhere): 1D = 81D9 fog and occupancy, 85 = D0D5 stamp of the tile class 6 under the building,
-                // 19F = B319 hand-over of distant objects to another owner, 121 = CC7B the castle takes cargo from the worker in its entry (the port does it in TickDelivery / SkirmishMining), 19 = 9727 effects, 197 = 12588 drop of items.
+                // 19F = B319 hand-over of distant objects to another owner, 121 = CC7B the castle takes cargo from the worker in its entry (driven below: CastleReceive), 19 = 9727 effects, 197 = 12588 drop of items.
                 case 0x85: StampGround(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // D0D5
-                case 0x1d or 0x19f or 0x121 or 0x19 or 0x197: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
+                case 0x121: battle.CastleReceive(building); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // CC7B
+                case 0x49 or 0x51 or 0x12d: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3, 4 and 5 of the idle castle: effects and sound (FS:51, FS:49, the tail FS:12D), not ported (adapter)
+                case 0x1d or 0x19f or 0x19 or 0x197: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 default: No<int>($"FS:{slot:X}"); return;
             }
         }

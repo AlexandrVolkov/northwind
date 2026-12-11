@@ -59,7 +59,6 @@ public sealed partial class Skirmish
             if (result == OreExtraction.Granted && before >= 100 && BinaryPrimitives.ReadUInt32LittleEndian(mine.Record.AsSpan(0x24)) == 0 && mine.Team == 0)
                 Log("Шахта истощена: руда закончилась.");
         }
-        foreach (var castle in Actors.Where(a => a.Alive && a.Source.TemplateName == "Замок").ToArray()) CastleReceive(castle);
     }
 
     /// <summary>The statistics dword of a participant: the player's in <see cref="ProducedGold"/> (+1A08) / <see cref="ProducedMetal"/> (+1A0C), the others' in the AI block.</summary>
@@ -70,7 +69,8 @@ public sealed partial class Skirmish
             System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(offset), System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(offset)) + value);
     }
 
-    private void CastleReceive(SkirmishActor castle)
+    /// <summary>CC7B through the castle script (FS:121, <see cref="CastleScriptWorld"/>): the castle takes the cargo of the worker in its entry.</summary>
+    internal void CastleReceive(SkirmishActor castle)
     {
         var carrier = EntryVisitor(castle);
         // 1243A goods other than ore use item slots that are not ported; such a visitor is left for the next update.
