@@ -118,7 +118,7 @@ public sealed partial class Skirmish
         MoveTick(worker);
     }
 
-    private sealed class MiningWorld(Skirmish battle, SkirmishActor worker) : IOreCarrierWorld
+    private sealed class MiningWorld(Skirmish battle, SkirmishActor worker, IUnitActionWorld? brain = null) : IOreCarrierWorld
     {
         public ReadOnlySpan<byte> Record(uint reference) => battle.Find(reference) is { } actor ? actor.Record : default;
         public OreApproach Approach()
@@ -153,9 +153,11 @@ public sealed partial class Skirmish
         }
         public uint FindReceiver() => OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y,
             battle.Actors.Where(a => a.Team == worker.Team).Select(ReceiverCandidate), 0x508, 0xf08);
-        // 8B0F is a bridge: step to the first free neighbouring cell so the entry is released.
+        // 8B0F: under the brain it is the ported F8B0F (A38A: a random direction 9E41, the probe 7A36, request 20h of the walk, the blocker is told to move by +17 bit 20h); the state +14 = 4 stays.
+        // ADAPTER (debt, 8.12): outside the brain (TickMining) it is still a bridge: step to the first free neighbouring cell so the entry is released.
         public void StepAside()
         {
+            if (brain != null) { OriginalUnitActions.F8B0F(brain, new ActionRegs { Esi = worker.Id }, worker.Record); return; }
             worker.Route.Clear();
             foreach (var d in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Down, Vector2I.Up, new(-1, 1), new(1, 1), new(-1, -1), new(1, -1) })
                 if (battle.CanStand(worker, worker.Cell + d) && battle.Plan(worker, worker.Cell + d)) return;

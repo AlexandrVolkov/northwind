@@ -170,7 +170,7 @@ public sealed partial class Skirmish
                 }
                 case 0x7a36: Probe(g); return;
                 case CarrierZero: Carrier(g); return;
-                case OreHandler: g.Zf = OriginalOreRules.CarrierStep(record, g.Bl != 0, new MiningWorld(battle, actor)); return;   // 86B6 over the skirmish (the services of MiningWorld)
+                case OreHandler: g.Zf = OriginalOreRules.CarrierStep(record, g.Bl != 0, new MiningWorld(battle, actor, this)); return;   // 86B6 over the skirmish (the services of MiningWorld)
                 case 0xc439:   // the ported C439 (OriginalUnitActions.FC439) over the pool of the objects of the owner (SkirmishObjectPool, the chain in the order of the original: pointer = ChainBase + the offset in the pool, the stride is +10h of the record)
                 {
                     int owner = record[3]; var pool = battle.ObjectPool;
