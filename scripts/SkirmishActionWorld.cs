@@ -60,6 +60,10 @@ public sealed partial class Skirmish
     public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") != "0";
     private bool CarrierLed(SkirmishActor actor) => CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.Record[0x31] == 3 && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT"
         && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x8fe && (Find(BitConverter.ToUInt32(actor.Record, 0x1c)) is not { } mill || mill.Team == actor.Team);   // no receiver yet (+15 = 0): 8659 looks for one itself (C439)
+    /// <summary>An idle worker of an AI settlement (no job, no walk, no load, +14 = 0) is led by the table: state 0 = 82C3 (rest, 8B37: +17 bit 20h makes it step aside by 8B0F). ADAPTER (debt, 8.12): only AI workers; the player's idle workers stay with TickWorker.</summary>
+    private bool IdleLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.GatherTree == null && actor.PreferredMill == 0 && actor.Goal == null && actor.Record[0x31] == 0
+        && (actor.Record[0x14] & 0x7f) == 0 && !actor.Stepping && (actor.Record[0x2d] & 0xff) == 0 && AiSlots.Contains(actor.Record[3]) && actor.Parameters[3] == 1 && actor.Parameters[4] == 1
+        && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;
     private bool WorkerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && (actor.GatherTree != null || (actor.Goal != null && actor.PreferredMill == 0 && actor.Parameters[3] == 1 && actor.Parameters[4] == 1)) && actor.Record[0x31] == 0
         && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;   // felling, or an order of the walk (state 1 = 8273, the route by 7FA7)
     internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
