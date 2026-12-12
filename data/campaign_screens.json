@@ -109,9 +109,11 @@
         640,
         480
       ],
-      "name": null,
-      "palette": null,
-      "indices_sha256": "cf51db4facfebbeaa3f810f6654a176e2b904fa285672a16537653c4781f50e3"
+      "name": "turn",
+      "palette": "COLOR1.PAL",
+      "indices_sha256": "cf51db4facfebbeaa3f810f6654a176e2b904fa285672a16537653c4781f50e3",
+      "unicorn_reference": "docs/reference/unicorn/screen-8.png",
+      "rgb_sha256": "f79d20dab639e468e9624d591b152a1cc3e66cd753d8e3dc118cf1660a220f0b"
     },
     {
       "index": 9,
@@ -119,9 +121,11 @@
         640,
         480
       ],
-      "name": null,
-      "palette": null,
-      "indices_sha256": "ed0011893671e2ecc15b6acc1cca7d7cc137de6918492e72d5534458dd862c73"
+      "name": "credits",
+      "palette": "FROM_AUT.PAL",
+      "indices_sha256": "ed0011893671e2ecc15b6acc1cca7d7cc137de6918492e72d5534458dd862c73",
+      "unicorn_reference": "docs/reference/unicorn/screen-9.png",
+      "rgb_sha256": "21be53b8dbd83191f151bf691a7f47fef0abdffd1649d62ed2ff508e8f3a04d7"
     },
     {
       "index": 10,
@@ -159,9 +163,11 @@
         640,
         480
       ],
-      "name": null,
-      "palette": null,
-      "indices_sha256": "4005a5660fe587b647f1d11d5c09f5762b183ad628755e7dc564e9d691661bd9"
+      "name": "victory",
+      "palette": "VICTORY.PAL",
+      "indices_sha256": "4005a5660fe587b647f1d11d5c09f5762b183ad628755e7dc564e9d691661bd9",
+      "unicorn_reference": "docs/reference/unicorn/screen-13.png",
+      "rgb_sha256": "4867b5b6909d2aa8df9241ed600ae15bcd82179770a26ba974b8c3b0f60e24b1"
     }
   ],
   "tables": [
