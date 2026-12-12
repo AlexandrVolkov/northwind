@@ -16899,6 +16899,46 @@
         "tests/fixtures/diplomacy-windows.json"
       ],
       "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c27-loop-176be",
+      "module": "LE:1",
+      "start": 95934,
+      "end": 96079,
+      "name": "Masked 4x4 block loop",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalPixelDispatch.cs"
+      ],
+      "evidence": [
+        "docs/gfx-block16.md",
+        "tools/verify_block16_loops.py",
+        "tests/fixtures/block16-loops.json",
+        "tests/OriginalPixelLoopsChecks.cs"
+      ],
+      "limitations": "300 runs. Valid nonempty frames and positive counters only. Source words injected, stop before 16A86 or at 9F71 continuation."
+    },
+    {
+      "id": "cx-c27-loop-1774f",
+      "module": "LE:1",
+      "start": 96079,
+      "end": 96200,
+      "name": "Direct 4x4 block loop",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalPixelDispatch.cs"
+      ],
+      "evidence": [
+        "docs/gfx-block16.md",
+        "tools/verify_block16_loops.py",
+        "tests/fixtures/block16-loops.json",
+        "tests/OriginalPixelLoopsChecks.cs"
+      ],
+      "limitations": "300 runs. Valid nonempty frames and positive counters only. Source words injected, stop before 16A86 or at 9F71 continuation."
     }
   ]
 }
