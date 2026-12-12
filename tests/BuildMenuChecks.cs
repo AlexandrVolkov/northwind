@@ -98,8 +98,10 @@ public partial class TestRunner
         while (MapAssets.Current != 1) scene.NextMap();
         Check(MapAssets.Current == 1 && scene.Battle.HasPlayer, "F2 returns to the first map (through the others)");
         { var report = new System.Collections.Generic.List<string>(); int total = MapAssets.Available().Count(), loaded = 0;
-          bool nine = false, tenOpen = false; for (int k = 0; k < total; k++) { scene.NextMap(); if (MapAssets.Current == 5) nine = scene.Battle.Diplomacy.Count == 9 && scene.Battle.Diplomacy.Relations[0, 8] == 1 && scene.Battle.Diplomacy.Relations[8, 8] == 1; for (int i = 0; i < 10; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } if (scene.Battle.Actors.Count > 0) loaded++; if (MapAssets.Current == 10) tenOpen = scene.Battle.Outcome == ""; report.Add($"{MapAssets.Current}:{scene.Battle.Actors.Count}"); }
+          bool nine = false, tenOpen = false, beasts5 = false; for (int k = 0; k < total; k++) { scene.NextMap(); if (MapAssets.Current == 5) beasts5 = scene.Battle.Animals.Count > 0;
+          if (MapAssets.Current == 5) nine = scene.Battle.Diplomacy.Count == 9 && scene.Battle.Diplomacy.Relations[0, 8] == 1 && scene.Battle.Diplomacy.Relations[8, 8] == 1; for (int i = 0; i < 10; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } if (scene.Battle.Actors.Count > 0) loaded++; if (MapAssets.Current == 10) tenOpen = scene.Battle.Outcome == ""; report.Add($"{MapAssets.Current}:{scene.Battle.Actors.Count}"); }
           Check(tenOpen, "Map 10 has no enemy: it is not won on the first updates");
+          Check(beasts5, "Map 5: the beasts of the last participant (slot 8) are on the map");
           Check(nine, "Map 5 has nine participants and everyone knows the last one (2DF8, 26D6)");
           Check(total == 12 && loaded >= 11 && MapAssets.Current == 1, $"All 12 imported maps load and run in the scene ({string.Join(' ', report)})"); }
         scene.QueueFree();
