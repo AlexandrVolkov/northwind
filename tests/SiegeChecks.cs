@@ -260,21 +260,25 @@ public partial class TestRunner
             Army(0, 0x900, 5, 12, 6, 9); Army(1, 0x900, 5, 24, 12, 4); Army(2, 0x7cf, 5, 1, 1, 1); Army(3, 0x900, 0, 30, 30, 2); Army(4, 0x900, 5, 2, 2, 5);
             Relation(0, 1, 2); Relation(0, 2, 2); Relation(0, 3, 2); Relation(0, 4, 0);   // 4: unknown to the player
             cs.Regions[2 * R + 1 + 3 * Rec + 0x20] = 7; cs.Regions[2 * R + 1 + 3 * Rec + 0x21] = 9;   // the leader of the army 3 (no flag: strength 0)
-            var all = CampaignMapFlags.Build(cs.Regions, 2, CampaignState.Armies, 0).ToArray();
+            var all = CampaignMapFlags.Build(cs.Regions, CampaignState.Armies, 0).ToArray();   // region 2 is the third square of the first row: scroll 100h, 0 (1A2A0)
             var flags = all.Where(f => f.Kind == CampaignMapFlags.Kind.Flag).ToArray();
             Check(flags.Length == 2 && flags[0].Own && flags[1].Army == 1, $"Flags: only known armies above 7CFh in population with strength ({flags.Length}: {string.Join(";", all.Select(f => $"{f.Kind}/{f.Army}/{f.Sprite}"))})");
             Check(CampaignMapFlags.Select(cs.Regions, 2, CampaignState.Armies, 0, 0, 0).First(f => f.Kind == CampaignMapFlags.Kind.Flag) == new CampaignMapFlags.Flag(2, 0, 12 * 0x1c0 / 0x180 + 0x56, 6 * 0x1c0 / 0x180 + 0x0c, 9, true), "The flag position is scaled 1C0h:180h with the shift 56h/0Ch (1A553)");
             Check(Math.Max(Math.Abs(flags[0].X - flags[1].X), Math.Abs(flags[0].Y - flags[1].Y)) >= 16, "The flags of two armies 14 apart are pushed to 16 apart (1A7AC)");
             var links = all.Where(f => f.Kind == CampaignMapFlags.Kind.Link).ToArray();
-            Check(links.Length == 1 && links[0].Army == 1 && links[0].Sprite == 0x34 && links[0].X == ((12 + 24) >> 1) * 0x1c0 / 0x180 + 0x56, "A line joins the flag of the player to the flag of an enemy (1A69B)");
-            var leaders = all.Where(f => f.Kind == CampaignMapFlags.Kind.Leader).ToArray();
+            Check(links.Length == 1 && links[0].Army == 1 && links[0].Sprite == 0x34 && links[0].X == (((12 + 24) >> 1) + 0x100) * 0x1c0 / 0x180 + 0x56, "A line joins the flag of the player to the flag of an enemy (1A69B)");
+            var leaders = all.Where(f => f.Kind == CampaignMapFlags.Kind.Leader && !f.Own).ToArray();
+            Check(all[0] == new CampaignMapFlags.Flag(-1, 0, 0x72, 0x26, 0x20, true, CampaignMapFlags.Kind.Leader), $"The summary record of the player comes first at the place of the tables C9CD/C9D9 (1A2A0): {all[0]}");
+            Check(CampaignMapFlags.Summary(2) is { X: 0x1f1, Y: 0x156, Sprite: 0x22 } && CampaignMapFlags.Summary(1) is { X: 0x6e, Y: 0x1a5 }, "The tables give Эйрик and Игорь their own places");
+            { var moved = (byte[])cs.Regions.Clone(); moved[2 * R + 1 + 0x20] = 60; moved[2 * R + 1 + 0x21] = 90; var m0 = CampaignMapFlags.Build(moved, CampaignState.Armies, 0);
+              Check(m0[0].Region == 2 && m0[0].X == (60 + 0x100) * 0x1c0 / 0x180 + 0x56 && m0[0].Y == 90 * 0x1c0 / 0x180 + 0x0c && m0.Count(f => f.Own && f.Kind == CampaignMapFlags.Kind.Leader) == 1, $"The player's own leader mark moves the summary record instead of making a new one (1A60A): {m0[0]}"); }
             Check(leaders.Length == 1 && leaders[0].Army == 3 && leaders[0].Sprite == 0x23 && leaders[0].Y == 9 * 0x1c0 / 0x180 + 0x0c, "The leader mark of a known army is drawn without a flag (1A60A)");
             var close = new List<CampaignMapFlags.Flag> { new(2, 0, 100, 100, 1, true), new(2, 1, 105, 103, 2, false) };
             CampaignMapFlags.PushApart(close);
             Check(Math.Max(Math.Abs(close[0].X - close[1].X), Math.Abs(close[0].Y - close[1].Y)) >= 16 && close[1].X == 105, $"Flags closer than 16 are pushed to the corner of the neighbour (1A7AC): {close[0].X},{close[0].Y}");
             var withLeaders = new List<CampaignMapFlags.Flag> { new(2, 1, 200, 200, 2, false), new(2, 2, 205, 203, 0x22, false, CampaignMapFlags.Kind.Leader), new(2, 3, 300, 300, 3, false), new(2, 0, 303, 302, 0x20, true, CampaignMapFlags.Kind.Leader) };
             CampaignMapFlags.PushApart(withLeaders);
-            Check(Math.Max(Math.Abs(withLeaders[0].X - withLeaders[1].X), Math.Abs(withLeaders[0].Y - withLeaders[1].Y)) >= 16 && withLeaders[1].X == 205 && withLeaders[2].X == 300 && withLeaders[3].X == 303, "A leader mark counts in the push-apart (handler 1A901), the player's own leader mark (summary record B1C0) does not");
+            Check(Math.Max(Math.Abs(withLeaders[0].X - withLeaders[1].X), Math.Abs(withLeaders[0].Y - withLeaders[1].Y)) >= 16 && withLeaders[1].X == 205 && Math.Max(Math.Abs(withLeaders[2].X - withLeaders[3].X), Math.Abs(withLeaders[2].Y - withLeaders[3].Y)) >= 16, "Leader marks and the summary record (handler 1A901, first in the list [B1BC]) count in the push-apart");
             foreach (bool large in new[] { false, true })
             {   // the layout of the settlement window against the ported 1AA12 (OriginalCampaignWindows.DrawSettlement, Codex C32)
                 var army = new byte[OriginalCampaignRegions.Record]; for (int k = 0; k < army.Length; k++) army[k] = (byte)(k * 7 + 3);
@@ -293,16 +297,15 @@ public partial class TestRunner
                     $"The settlement window layout ({(large ? "own, 51" : "other, 50")}) matches the ported 1AA12: {string.Join(" ", pictures)} | {string.Join(" ", numbers)} vs {string.Join(" ", myPictures)} | {string.Join(" ", myNumbers)}");
             }
             var window = new CampaignMapWindow { State = cs };
-            typeof(CampaignState).GetProperty(nameof(CampaignState.LastRegion))!.GetSetMethod(true)!.Invoke(cs, [2]);
             Godot.InputEventMouseButton Mouse(float x, float y, Godot.MouseButton button) => new() { Pressed = true, ButtonIndex = button, Position = new Godot.Vector2(x, y) };
             window._GuiInput(Mouse(400, 400, Godot.MouseButton.Left)); Check(window.Selected == null, "A click away from every flag opens nothing (_GuiInput)");
             window._GuiInput(Mouse(flags[0].X, flags[0].Y, Godot.MouseButton.Left)); Check(window.Selected is { Own: true }, "A left click on a flag opens its window (_GuiInput -> Click)");
-            window._GuiInput(Mouse(100, 100, Godot.MouseButton.Left)); Check(window.Selected != null, "A click inside the open window keeps it");
+            var inside = window.WindowRect().GetCenter(); window._GuiInput(Mouse(inside.X, inside.Y, Godot.MouseButton.Left)); Check(window.Selected != null, "A click inside the open window keeps it");
             window._GuiInput(Mouse(400, 400, Godot.MouseButton.Left)); Check(window.Selected == null, "A click outside the open window closes it");
-            window._GuiInput(Mouse(flags[0].X, flags[0].Y, Godot.MouseButton.Left)); window._GuiInput(Mouse(100, 100, Godot.MouseButton.Right)); Check(window.Selected == null, "A right click closes the open window even inside it");
+            window._GuiInput(Mouse(flags[0].X, flags[0].Y, Godot.MouseButton.Left)); window._GuiInput(Mouse(inside.X, inside.Y, Godot.MouseButton.Right)); Check(window.Selected == null, "A right click closes the open window even inside it");
             window.Free();
             cs.Regions[2 * R + 1 + 0 * Rec + 0x17] = 0xcf; cs.Regions[2 * R + 1 + 0 * Rec + 0x18] = 0x07; cs.Regions[2 * R + 1 + 0 * Rec + 0x19] = 0; cs.Regions[2 * R + 1 + 0 * Rec + 0x1a] = 0;
-            Check(!CampaignMapFlags.Build(cs.Regions, 2, CampaignState.Armies, 0).Any() && !CampaignMapFlags.Build(cs.Regions, 3, CampaignState.Armies, 0).Any(), "Without the army of the player above 7CFh (or in a missing region) nothing is drawn (1A41F)");
+            Check(CampaignMapFlags.Build(cs.Regions, CampaignState.Armies, 0).Count == 1, "Without the army of the player above 7CFh no square draws a mark (1A41F): only the summary record stays");
             Check(CampaignMapWindow.Place(100, 100, 250, 150) == new Godot.Rect2I(0, 25, 250, 150) && CampaignMapWindow.Place(600, 470, 250, 200) == new Godot.Rect2I(390, 280, 250, 200) && CampaignMapWindow.Place(300, 200, 250, 150) == new Godot.Rect2I(175, 125, 250, 150), "The window of a settlement is moved onto the screen (1B0D9)");
         }
         var state = new CampaignState();

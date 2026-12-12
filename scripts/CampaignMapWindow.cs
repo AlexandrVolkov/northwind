@@ -9,12 +9,10 @@ public partial class CampaignMapWindow : Control
     private Texture2D? _link, _map, _flags, _small, _large, _portraits;
     public CampaignState? State { get; set; }
     public byte Player { get; set; }
-    /// <summary>The region the map shows: the one of the last snapshot (1A3E3 takes the region of the mission).</summary>
-    public int Region => State?.LastRegion ?? -1;
     public CampaignMapFlags.Flag? Selected { get; private set; }
 
-    public CampaignMapFlags.Flag[] Marks() => State == null ? [] : CampaignMapFlags.Build(State.Regions, Region, CampaignState.Armies, Player).ToArray();
-    public CampaignMapFlags.Flag[] Flags() => State == null ? [] : CampaignMapFlags.Build(State.Regions, Region, CampaignState.Armies, Player).Where(f => f.Kind == CampaignMapFlags.Kind.Flag).ToArray();
+    public CampaignMapFlags.Flag[] Marks() => State == null ? [] : CampaignMapFlags.Build(State.Regions, CampaignState.Armies, Player).ToArray();
+    public CampaignMapFlags.Flag[] Flags() => State == null ? [] : CampaignMapFlags.Build(State.Regions, CampaignState.Armies, Player).Where(f => f.Kind == CampaignMapFlags.Kind.Flag).ToArray();
 
     public override void _Ready()
     {

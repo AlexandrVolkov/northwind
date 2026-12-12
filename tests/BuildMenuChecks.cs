@@ -15,7 +15,7 @@ public partial class TestRunner
         int eye = Array.FindIndex(commands, c => c is { Present: true, Sprite: 874 });
         Check(eye >= 0, $"The castle panel has the «eye» button (WORK sprite 874) at slot {eye}");
         scene.Hud.Click(scene.Hud.FromClassic(OriginalHud.Slot(eye).GetCenter()), MouseButton.Left);
-        Check(scene.BuildMenuVisible && scene.CastleBuildItems().Length == 5, "The «eye» opens the castle build list: barracks, sawmill, mine, farm, worker");
+        Check(scene.BuildMenuVisible && scene.CastleBuildItems().Length == 10, "The «eye» opens the castle build list in two columns (#168): barracks, sawmill, mine, farm, lab, factory, stable, mill, church, worker");
         Check(scene.Hud.BuildItemAt(scene.Hud.BuildItemRect(0).GetCenter())?.TemplateIndex == 3, "The first list item is the barracks at x = 380, y = 105");
         var price = Skirmish.Price(scene.Battle.BarracksTemplate);
         Check(price is { First: 50, Second: 80, Third: 150, Fourth: 2 }, "Barracks price matches the original hint: metal 50, wood 80, gold 150, people 2");
