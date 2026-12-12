@@ -33,6 +33,9 @@ public partial class OriginalMenus : Node2D
     private OriginalFont _introFont = null!, _menuFont = null!, _gameFont = null!, _hudFont = null!;
     private double _ticks, _screenTicks;
     private Vector2 _mouse;
+    /// <summary>The music of the screens (1CBF7/1CC32, docs/campaign-audio.md).</summary>
+    public OriginalMenuMusic Music { get; } = new();
+    private AudioStreamPlayer? _musicPlayer, _clickPlayer;
 
     public override void _Ready()
     {
@@ -44,7 +47,24 @@ public partial class OriginalMenus : Node2D
         _menuFont = OriginalFont.Load(_data, "MENU.FNT", "font_menu_menu2.png"); _gameFont = OriginalFont.Load(_data, "MENU2.FNT", "font_menu2_color1.png");
         _hudFont = OriginalFont.Load(_data, "FONT_01.FNT");
         if (DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Hidden;
+        PlayMusic(Current);
     }
+
+    private void PlayMusic(Screen screen)
+    {
+        if (OriginalMenuMusic.Track(screen) is not { } track || !Music.Request(track)) return;
+        _musicPlayer ??= AddSound();
+        _musicPlayer.Stream = OriginalMenuMusic.Stream(track, loop: true); _musicPlayer.Play();
+    }
+
+    /// <summary>1CC32: MENU.FX 1 once («Игра», «От авторов»).</summary>
+    private void PlayClick()
+    {
+        _clickPlayer ??= AddSound();
+        _clickPlayer.Stream = OriginalMenuMusic.Stream(OriginalMenuMusic.Click, loop: false); _clickPlayer.Play();
+    }
+
+    private AudioStreamPlayer AddSound() { var p = new AudioStreamPlayer(); AddChild(p); return p; }
 
     public override void _ExitTree() { if (Input.MouseMode == Input.MouseModeEnum.Hidden) Input.MouseMode = Input.MouseModeEnum.Visible; }
 
@@ -53,6 +73,7 @@ public partial class OriginalMenus : Node2D
     public void Show(Screen screen)
     {
         Current = screen; _screenTicks = 0; Message = ""; EditingSlot = -1; TypedName = ""; QueueRedraw();
+        PlayMusic(screen);
     }
 
     public override void _Process(double delta)
@@ -162,9 +183,9 @@ public partial class OriginalMenus : Node2D
         {
             case Screen.History: Show(Screen.Main); break;
             case Screen.Main:
-                if (SignGame.HasPoint(p)) Show(Screen.Slots);
+                if (SignGame.HasPoint(p)) { PlayClick(); Show(Screen.Slots); }
                 else if (SignExit.HasPoint(p)) GetTree().Quit();
-                else if (SignAuthors.HasPoint(p)) { }
+                else if (SignAuthors.HasPoint(p)) PlayClick();
                 else if (ScreenButton.HasPoint(p)) DisplaySettings.Open();   // «От авторов» (SCREENS.SCR #9, FROM.SMK) is not ported yet
                 break;
             case Screen.Slots:

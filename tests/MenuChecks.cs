@@ -9,6 +9,7 @@ public partial class TestRunner
         var menus = GD.Load<PackedScene>("res://scenes/menus.tscn").Instantiate<OriginalMenus>(); menus.MissionScene = ""; AddChild(menus);
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Check(menus.Current == OriginalMenus.Screen.History, "The game starts with the scrolling history");
+        Check(menus.Music.Playing == 0, "The history plays MENU.FX 0 looped (18780 -> 1CBF7)");
         Check(menus.HeroNames.SequenceEqual(["Олег", "Игорь", "Эйрик"]), "Hero names come from the EXE");
         int before = menus.HistoryOffset(); menus.AdvanceTicks(70);
         Check(menus.HistoryOffset() - before == 10, "History moves one pixel per 7 timer ticks (1B1B7)");
@@ -16,6 +17,7 @@ public partial class TestRunner
         if (DisplayServer.GetName() != "headless") { await Shot(menus, "menus-history"); Compare("menus-history", "original-history", 12); }
         menus.AdvanceTicks(1360 * 7 + 30 * 7 + 7);
         Check(menus.Current == OriginalMenus.Screen.Main, "The history ends after its last line leaves the screen");
+        Check(menus.Music.Playing == 5, "The main menu plays MENU.FX 5 looped (1879C -> 1CBF7)");
         if (DisplayServer.GetName() != "headless") { await Shot(menus, "menus-main"); Compare("menus-main", "original-main-menu", 12); }
         var (resolution, fullscreen, classic) = (DisplaySettings.Resolution, DisplaySettings.Fullscreen, DisplaySettings.ClassicLayout);
         menus.Click(OriginalMenus.ScreenButton.GetCenter());
@@ -33,6 +35,8 @@ public partial class TestRunner
         DisplaySettings.Set(resolution: resolution, fullscreen: fullscreen, classic: classic);
         menus.Click(OriginalMenus.SignGame.GetCenter());
         Check(menus.Current == OriginalMenus.Screen.Slots, "«Игра» opens the save chest");
+        Check(menus.Music.Playing == 5, "The chest of saves starts no track: the menu music goes on (1CBF7 not called, [9FC9] kept)");
+        { var m = new OriginalMenuMusic(); Check(m.Request(5) && !m.Request(5) && m.Request(0), "1CBF7 restarts only on a new number"); }
         if (DisplayServer.GetName() != "headless") { await Shot(menus, "menus-slots"); Compare("menus-slots", "original-save-slots", 12); }
         menus.Click(OriginalMenus.SlotRow(0).GetCenter());
         foreach (char c in "Алекс") menus.Key(Key.None, c);
