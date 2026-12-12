@@ -275,6 +275,23 @@ public partial class TestRunner
             var withLeaders = new List<CampaignMapFlags.Flag> { new(2, 1, 200, 200, 2, false), new(2, 2, 205, 203, 0x22, false, CampaignMapFlags.Kind.Leader), new(2, 3, 300, 300, 3, false), new(2, 0, 303, 302, 0x20, true, CampaignMapFlags.Kind.Leader) };
             CampaignMapFlags.PushApart(withLeaders);
             Check(Math.Max(Math.Abs(withLeaders[0].X - withLeaders[1].X), Math.Abs(withLeaders[0].Y - withLeaders[1].Y)) >= 16 && withLeaders[1].X == 205 && withLeaders[2].X == 300 && withLeaders[3].X == 303, "A leader mark counts in the push-apart (handler 1A901), the player's own leader mark (summary record B1C0) does not");
+            foreach (bool large in new[] { false, true })
+            {   // the layout of the settlement window against the ported 1AA12 (OriginalCampaignWindows.DrawSettlement, Codex C32)
+                var army = new byte[OriginalCampaignRegions.Record]; for (int k = 0; k < army.Length; k++) army[k] = (byte)(k * 7 + 3);
+                army[0] = (byte)(large ? 0 : 1); army[0x22] = 5;
+                var list = new byte[1 + 0x58]; OriginalCampaignMarks.AddFlag(list, army, 0x1000, 0, 0, 0);
+                var mark = list.AsSpan(1, 0x58).ToArray(); BitConverter.GetBytes(300u).CopyTo(mark, 0); BitConverter.GetBytes(200u).CopyTo(mark, 4); mark[0x21] |= 1;
+                var calls = new List<OriginalCampaignWindows.Call>(); uint sel = 0; byte color = 0;
+                OriginalCampaignWindows.Handle(mark, 0x2000, 2, default, ref sel, ref color, new LayoutDisplay(calls));
+                var corner = calls.First(c => c.Service == 0x1e098 && c.Value == (large ? 51u : 50u));
+                var mine = CampaignMapWindow.SettlementLayout(army, 0, large);
+                var pictures = calls.Where(c => c.Service == 0x1e098).Select(c => (c.X - corner.X, c.Y - corner.Y, c.Value)).ToArray();
+                var numbers = calls.Where(c => c.Service == 0x1b301).Select(c => (c.Y - corner.Y, c.Value)).ToArray();
+                var myPictures = mine.Where(i => i.Kind is "window" or "portrait" or "picture").Select(i => (i.X, i.Y, i.Value)).ToArray();
+                var myNumbers = mine.Where(i => i.Kind is "population" or "buildings" or "number").Select(i => (i.Kind == "number" ? i.Y : i.Y + (large ? 0 : 0), i.Value)).ToArray();
+                Check(pictures.SequenceEqual(myPictures) && numbers.Select(n => n.Value).SequenceEqual(myNumbers.Select(n => n.Value)) && numbers.Select(n => n.Item1).SequenceEqual(myNumbers.Select(n => n.Item1)),
+                    $"The settlement window layout ({(large ? "own, 51" : "other, 50")}) matches the ported 1AA12: {string.Join(" ", pictures)} | {string.Join(" ", numbers)} vs {string.Join(" ", myPictures)} | {string.Join(" ", myNumbers)}");
+            }
             var window = new CampaignMapWindow { State = cs };
             typeof(CampaignState).GetProperty(nameof(CampaignState.LastRegion))!.GetSetMethod(true)!.Invoke(cs, [2]);
             Godot.InputEventMouseButton Mouse(float x, float y, Godot.MouseButton button) => new() { Pressed = true, ButtonIndex = button, Position = new Godot.Vector2(x, y) };
@@ -298,4 +315,11 @@ public partial class TestRunner
         Check(won && state.State == 3, $"Seven regions without enemies and the empty third one: the campaign is won (state {state.State})");
         Check(!state.Advance(2048, 0) && state.State == 3, "A won campaign stays won");
     }
+}
+
+sealed class LayoutDisplay(List<OriginalCampaignWindows.Call> calls) : OriginalCampaignWindows.IDisplay
+{
+    public void Emit(OriginalCampaignWindows.Call call) => calls.Add(call);
+    public int Measure(uint text) => 40;
+    public int Text(uint text, int x, int y) => 60;
 }
