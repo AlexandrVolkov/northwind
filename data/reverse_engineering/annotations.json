@@ -17008,6 +17008,99 @@
         "docs/c27-gaps.md"
       ],
       "limitations": "1800 valid DOS inputs with flat selectors, PSP tail and environment supplied. Checks startup memory, not CPU register restoration or subsequent runtime initialization."
+    },
+    {
+      "id": "cx-c27-exit-45f",
+      "module": "LE:1",
+      "start": 1119,
+      "end": 1175,
+      "name": "Watcom console error and DOS exit",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeExit.cs"
+      ],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_exit.py",
+        "tests/fixtures/c27-exit.json",
+        "tests/OriginalRuntimeExitChecks.cs"
+      ],
+      "limitations": "600 traces per entry at 45F, 482, 4A1, 4A6, D17. DOS services, debugger resume and finalizer boundary simulated."
+    },
+    {
+      "id": "cx-c27-exit-4a1",
+      "module": "LE:1",
+      "start": 1185,
+      "end": 1219,
+      "name": "Watcom error entry and debugger dispatch",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeExit.cs"
+      ],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_exit.py",
+        "tests/fixtures/c27-exit.json",
+        "tests/OriginalRuntimeExitChecks.cs"
+      ],
+      "limitations": "600 traces per entry at 45F, 482, 4A1, 4A6, D17. DOS services, debugger resume and finalizer boundary simulated."
+    },
+    {
+      "id": "cx-c27-exit-644",
+      "module": "LE:1",
+      "start": 1604,
+      "end": 1624,
+      "name": "Watcom debugger trap",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeExit.cs"
+      ],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_exit.py",
+        "tests/fixtures/c27-exit.json",
+        "tests/OriginalRuntimeExitChecks.cs"
+      ],
+      "limitations": "600 traces per entry at 45F, 482, 4A1, 4A6, D17. DOS services, debugger resume and finalizer boundary simulated."
+    },
+    {
+      "id": "cx-c27-exit-658",
+      "module": "LE:1",
+      "start": 1624,
+      "end": 1630,
+      "name": "WVIDEO debugger signature",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_exit.py",
+        "tests/fixtures/c27-exit.json",
+        "tests/OriginalRuntimeExitChecks.cs"
+      ],
+      "limitations": "600 traces per entry at 45F, 482, 4A1, 4A6, D17. DOS services, debugger resume and finalizer boundary simulated."
+    },
+    {
+      "id": "cx-c27-exit-65e",
+      "module": "LE:1",
+      "start": 1630,
+      "end": 1642,
+      "name": "Watcom debugger return",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeExit.cs"
+      ],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_exit.py",
+        "tests/fixtures/c27-exit.json",
+        "tests/OriginalRuntimeExitChecks.cs"
+      ],
+      "limitations": "600 traces per entry at 45F, 482, 4A1, 4A6, D17. DOS services, debugger resume and finalizer boundary simulated."
     }
   ]
 }
