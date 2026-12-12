@@ -85,11 +85,10 @@ public sealed partial class Skirmish
                 case 0xbb26: BlowTarget(g); break;
                 case 0x73f5 when Live:   // the search for a route from the current cell to the goal of the order
                     _path = null; _g2730 = 0xffffffff;
-                    if (actor.Goal is { } goal && goal != actor.Cell && !(actor.Worker && actor.ReplanTimer > 0 && battle.AiSlots.Contains(actor.Record[3])))
+                    if (actor.Goal is { } goal && goal != actor.Cell)
                     {
                         var path = battle.SearchPath(actor, goal);
                         if (path.Count > 1) { _path = path; _g2730 = 0; }
-                        else if (actor.Worker && battle.AiSlots.Contains(actor.Record[3])) actor.ReplanTimer = battle.ReplanDelay;   // ADAPTER (debt, 8.12): an AI worker is led by the jobs of the port, not by the brain; when its goal has no route it waits before the next search, otherwise one worker spends the whole allowance [1C61] of the world every update and the army of the AI starves
                     }
                     break;
                 case 0x802c when Live:   // the route storage; 7FA7 starts again
