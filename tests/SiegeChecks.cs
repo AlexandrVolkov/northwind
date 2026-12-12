@@ -303,6 +303,12 @@ public partial class TestRunner
             var inside = window.WindowRect().GetCenter(); window._GuiInput(Mouse(inside.X, inside.Y, Godot.MouseButton.Left)); Check(window.Selected != null, "A click inside the open window keeps it");
             window._GuiInput(Mouse(400, 400, Godot.MouseButton.Left)); Check(window.Selected == null, "A click outside the open window closes it");
             window._GuiInput(Mouse(flags[0].X, flags[0].Y, Godot.MouseButton.Left)); window._GuiInput(Mouse(inside.X, inside.Y, Godot.MouseButton.Right)); Check(window.Selected == null, "A right click closes the open window even inside it");
+            window._GuiInput(Mouse(0x72, 0x26, Godot.MouseButton.Left));
+            Check(window.Selected is { Kind: CampaignMapFlags.Kind.Leader, Own: true, Region: -1 } && window.WindowRect() == CampaignMapWindow.Place(0x72 - 8, 0x26 - 8, 250, 200), $"A click on the player's summary mark opens its window 250x200 (1A901): {window.WindowRect()}");
+            window._GuiInput(Mouse(0x72, 0x26, Godot.MouseButton.Right)); Check(window.Selected == null, "A right click closes the summary window (1A9D2)");
+            var lead = window.Marks().First(m => m.Kind == CampaignMapFlags.Kind.Leader && !m.Own);
+            window._GuiInput(Mouse(lead.X, lead.Y, Godot.MouseButton.Left)); Check(window.Selected is { Kind: CampaignMapFlags.Kind.Leader } && window.WindowRect().Size == new Godot.Vector2I(250, 200), "A click on the leader mark of another army opens a window 250x200 (1A9BC)");
+            window._GuiInput(Mouse(5, 470, Godot.MouseButton.Left)); Check(window.Selected == null, "A click outside closes it");
             window.Free();
             cs.Regions[2 * R + 1 + 0 * Rec + 0x17] = 0xcf; cs.Regions[2 * R + 1 + 0 * Rec + 0x18] = 0x07; cs.Regions[2 * R + 1 + 0 * Rec + 0x19] = 0; cs.Regions[2 * R + 1 + 0 * Rec + 0x1a] = 0;
             Check(CampaignMapFlags.Build(cs.Regions, CampaignState.Armies, 0).Count == 1, "Without the army of the player above 7CFh no square draws a mark (1A41F): only the summary record stays");

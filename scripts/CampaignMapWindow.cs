@@ -39,7 +39,7 @@ public partial class CampaignMapWindow : Control
     }
 
     /// <summary>1AA12 mode 2 / 1AA71: the window of the selected flag is 250x150 (50), the one of the own army 250x200 (51), placed from the flag minus 8 (1AB2A, 1AC2C).</summary>
-    public Rect2I WindowRect() => Selected is { } f ? Place(f.X - 8, f.Y - 8, 250, f.Own ? 200 : 150) : default;
+    public Rect2I WindowRect() => Selected is { } f ? Place(f.X - 8, f.Y - 8, 250, f.Own || f.Kind == CampaignMapFlags.Kind.Leader ? 200 : 150) : default;
 
     /// <summary>1AA12 mode 1 (click): without an open window a click inside the flag (16x16 around its centre, 18699: the interior) opens it; with an open window a click outside it or a right click closes it (1AAC1..1AAD5).</summary>
     public void Click(Vector2 point, bool right)
@@ -49,7 +49,7 @@ public partial class CampaignMapWindow : Control
             var r = WindowRect(); bool inside = point.X > r.Position.X && point.Y > r.Position.Y && point.X < r.End.X && point.Y < r.End.Y;
             if (!inside || right) Selected = null;
         }
-        else foreach (var f in Flags())
+        else foreach (var f in Marks().Where(m => m.Kind != CampaignMapFlags.Kind.Link))   // 1A8A4 asks every record of the list; lines (1A8D1) ignore clicks, leader marks and the summary (1A901) open like flags
             if (point.X > f.X - 8 && point.Y > f.Y - 8 && point.X < f.X + 8 && point.Y < f.Y + 8) { Selected = f; break; }
         QueueRedraw();
     }
@@ -106,7 +106,11 @@ public partial class CampaignMapWindow : Control
             if (_flags != null) DrawTextureRectRegion(_flags, at, new Rect2(s % 8 * 16, s / 8 * 16, 16, 16));
             if (f.Own && f.Kind == CampaignMapFlags.Kind.Flag) DrawRect(new Rect2(f.X - 9, f.Y - 9, 18, 18), Colors.Yellow, false);
         }
-        if (Selected is { } sel && State != null)
+        if (Selected is { Kind: CampaignMapFlags.Kind.Leader } lead)
+        {   // 1A901 mode 2 with bit 0: 1AE0C draws the summary window 250x200; its contents (the sums [B1C0]+22h.., 1A40B) are not ported yet (Codex C39): the port shows the empty window (adapter)
+            if (_large != null) DrawTexture(_large, WindowRect().Position);
+        }
+        else if (Selected is { } sel && State != null)
         {
             var r = WindowRect(); var font = ThemeDB.FallbackFont;
             int rec = sel.Region * OriginalCampaignRegions.Region + 1 + sel.Army * OriginalCampaignRegions.Record;
