@@ -17196,6 +17196,44 @@
         "tests/OriginalSoundEnvironmentChecks.cs"
       ],
       "limitations": "1500 cases with simulated PSP, environment, DPMI and INT 66h driver. Models request and carry, not standalone general DPMI register handling."
+    },
+    {
+      "id": "cx-mixer-14279",
+      "module": "LE:1",
+      "start": 82553,
+      "end": 82716,
+      "name": "Stereo IRQ buffer selection and 255 voice dispatch",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalStereoMixer.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_stereo_mixer.py",
+        "tests/fixtures/stereo-mixer.json",
+        "tests/OriginalStereoMixerChecks.cs"
+      ],
+      "limitations": "2700 buffer updates with modes 0/1, positive lengths and stereo table 13329. DMA count supplied, no IRQ prologue, hardware control or scene wiring."
+    },
+    {
+      "id": "cx-mixer-1433d",
+      "module": "LE:1",
+      "start": 82749,
+      "end": 83050,
+      "name": "Positional and full volume mono voices",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalStereoMixer.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_stereo_mixer.py",
+        "tests/fixtures/stereo-mixer.json",
+        "tests/OriginalStereoMixerChecks.cs"
+      ],
+      "limitations": "2700 buffer updates with modes 0/1, positive lengths and stereo table 13329. DMA count supplied, no IRQ prologue, hardware control or scene wiring."
     }
   ]
 }
