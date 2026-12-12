@@ -1,0 +1,25 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  81201
+ ],
+ "ranges": [
+  [
+   81201,
+   81378
+  ]
+ ],
+ "valid": {
+  "13d31": 16777215
+ },
+ "per_function": {
+  "13d31": "da76f639b0"
+ },
+ "outside": [],
+ "sha256": "da76f639b09fa79b1fd17e21867559ea3ffa57483562f9c88e3a8f979ff03668",
+ "extended_flags": true
+}

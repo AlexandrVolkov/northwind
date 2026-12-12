@@ -144,13 +144,25 @@ class Translator:
             upd = {'bt': None, 'bts': 'a | (1u << (int)b)', 'btr': 'a & ~(1u << (int)b)', 'btc': 'a ^ (1u << (int)b)'}[m]
             L.append(f'{{ uint a = {self.rd(ops[0], n)}, b = {off}; s.Cf = ((a >> (int)b) & 1) != 0; ' + (self.wr(ops[0], n, upd) if upd else '') + ' }')
         elif m == 'cmc': L.append('s.Cf = !s.Cf;')
-        elif m in ('cli', 'sti'): pass
+        elif m in ('cli', 'sti', 'cld', 'std'):
+            flag = 'If' if m in ('cli', 'sti') else 'Df'
+            L.append(f's.{flag} = {"true" if m in ("sti", "std") else "false"};')
+        elif m in ('aaa', 'aas', 'daa', 'das'):
+            adjust = 'AdjustAscii' if m.startswith('a') else 'AdjustDecimal'
+            L.append(f'X86.{adjust}(s, {"true" if m.endswith("s") else "false"});')
+        elif m == 'pushfd': L.append('s.Push(s.Flags);')
+        elif m == 'pushf': L.append('s.Push16(s.Flags);')
+        elif m == 'popfd': L.append('s.SetFlags(s.Pop());')
+        elif m == 'popf': L.append('s.PopFlags16();')
         elif m == 'xchg':
             n = ops[0].size * 8; L.append(f'{{ uint t = {self.rd(ops[0], n)}; {self.wr(ops[0], n, self.rd(ops[1], n))} {self.wr(ops[1], n, "t")} }}')
         elif m == 'push':
-            L.append(f's.Push({self.rd(ops[0], 32)});')
+            n = 16 if 0x66 in i.prefix else 32
+            push = 'Push16' if n == 16 else 'Push'
+            L.append(f's.{push}({self.rd(ops[0], n)});')
         elif m == 'pop':
-            L.append(self.wr(ops[0], 32, 's.Pop()'))
+            n = 16 if 0x66 in i.prefix else 32
+            L.append(self.wr(ops[0], n, 's.Pop16()' if n == 16 else 's.Pop()'))
         elif m == 'pushal': L.append('s.PushAll();')
         elif m == 'popal': L.append('s.PopAll();')
         elif m.startswith('set') and m[3:] in ('e', 'ne', 'b', 'ae', 'be', 'a', 's', 'ns', 'l', 'ge', 'le', 'g', 'o', 'no'):
@@ -168,7 +180,7 @@ class Translator:
         elif m == 'cwde': L.append('X86.Cwde(s);')
         elif m == 'clc': L.append('s.Cf = false;')
         elif m == 'stc': L.append('s.Cf = true;')
-        elif m == 'cld' or m == 'nop': pass
+        elif m == 'nop': pass
         elif pre in ('rep', 'repe', 'repne'): 
             base = m.split(' ')[1]; rep = 'true'
             if base.startswith('movs'): L.append(f'X86.Movs(s, {self.sz(base)}, true);')
@@ -571,7 +583,7 @@ class Oracle:
         for p in self.pages: self.uc.mem_unmap(p, 0x1000)
         self.pages = []
 
-    def run(self, address, regs, flags, seed=(), stack=()):
+    def run(self, address, regs, flags, seed=(), stack=(), ext_flags=False):
         uc = self.uc; self.log = bytearray(); self.ncall = 0; self.entry = OFF + address; self.exc = False; self.trace = []
         for r, v in zip((UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI), regs): uc.reg_write(r, v)
         for a_, n_, v_ in seed: self.ensure(a_, n_); uc.mem_write(a_, struct.pack('<I', v_)[:n_])
@@ -589,13 +601,17 @@ class Oracle:
         f = uc.reg_read(UC_X86_REG_EFLAGS)
         out = struct.pack('<7I', *[uc.reg_read(r) for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)])
         self.reset()
-        return out + bytes([(f & 1) | (((f >> 6) & 1) << 1) | (((f >> 7) & 1) << 2) | (((f >> 11) & 1) << 3)]) + struct.pack('<I', len(self.log)) + self.log
+        status = (f & 1) | ((f >> 5) & 6) | ((f >> 8) & 8)
+        if ext_flags:
+            status |= (f & 16) | ((f & 4) << 3) | ((f >> 3) & 192)
+        return out + bytes([status]) + struct.pack('<I', len(self.log)) + self.log
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--name', required=True)
     ap.add_argument('--start', type=lambda x: int(x, 16), required=True); ap.add_argument('--end', type=lambda x: int(x, 16), required=True)
     ap.add_argument('--skip', type=Path, nargs='*', default=[]); ap.add_argument('--out', type=Path, required=True); ap.add_argument('--fixture', type=Path, required=True)
+    ap.add_argument('--ext-flags', action='store_true', help='Also compare AF, PF, IF and DF')
     ap.add_argument('--seed', nargs='?', const='chains', default=None); ap.add_argument('--stack', action='store_true'); ap.add_argument('--skipseg', action='store_true'); ap.add_argument('--mergejcc', action='store_true'); ap.add_argument('--entry', type=lambda x: int(x, 16), nargs='*', default=[]); ap.add_argument('--keep', nargs='*', default=[]); ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args(); SKIPSEG[0] = a.skipseg; MERGEJCC[0] = a.mergejcc; ENTRIES[:] = a.entry
     _, code = analyze(a.game); code = bytes(code)
     skip = set()
@@ -618,7 +634,7 @@ def main():
     cand = dict(good); bad = set()
     while True:
         good = {e: g for e, g in cand.items() if e not in bad}
-        SKIPSEG[0] = a.skipseg; w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); segskip = ({i.address: (i.size, 4 if i.mnemonic == 'pop' else 0) for i in md.disasm(code[a.start:a.end], a.start) if (i.mnemonic == 'mov' and i.op_str.split(',')[0] in ('es', 'ds', 'fs', 'gs')) or (i.mnemonic == 'pop' and i.op_str in ('es', 'ds', 'fs', 'gs'))} if a.skipseg else {}); segskip.update({i.address: (i.size, 0, (UCREG[md.reg_name(i.operands[0].reg)], (UCREG[md.reg_name(i.operands[1].mem.base)] if i.operands[1].mem.base else None, UCREG[md.reg_name(i.operands[1].mem.index)] if i.operands[1].mem.index else None, i.operands[1].mem.scale, i.operands[1].mem.disp & 0xffffffff))) for i in md.disasm(code[a.start:a.end], a.start) if i.mnemonic == 'les'} if a.skipseg else {}); segskip.update({i.address: (i.size, 0, None, UCREG[md.reg_name(i.operands[0].reg)]) for i in md.disasm(code[a.start:a.end], a.start) if i.mnemonic == 'lsl'} if a.skipseg else {}); oracle = Oracle(code, outside, indirect_specs(md, good), frozenset(int(x, 16) for x in a.keep), segskip); valid = {}; outs = {}; failing = set()
+        SKIPSEG[0] = a.skipseg; w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); segskip = ({i.address: (i.size, (2 if 0x66 in i.prefix else 4) if i.mnemonic == 'pop' else 0) for i in md.disasm(code[a.start:a.end], a.start) if (i.mnemonic == 'mov' and i.op_str.split(',')[0] in ('es', 'ds', 'fs', 'gs')) or (i.mnemonic == 'pop' and i.op_str in ('es', 'ds', 'fs', 'gs'))} if a.skipseg else {}); segskip.update({i.address: (i.size, 0, (UCREG[md.reg_name(i.operands[0].reg)], (UCREG[md.reg_name(i.operands[1].mem.base)] if i.operands[1].mem.base else None, UCREG[md.reg_name(i.operands[1].mem.index)] if i.operands[1].mem.index else None, i.operands[1].mem.scale, i.operands[1].mem.disp & 0xffffffff))) for i in md.disasm(code[a.start:a.end], a.start) if i.mnemonic == 'les'} if a.skipseg else {}); segskip.update({i.address: (i.size, 0, None, UCREG[md.reg_name(i.operands[0].reg)]) for i in md.disasm(code[a.start:a.end], a.start) if i.mnemonic == 'lsl'} if a.skipseg else {}); oracle = Oracle(code, outside, indirect_specs(md, good), frozenset(int(x, 16) for x in a.keep), segskip); valid = {}; outs = {}; failing = set()
         for addr in good:
             ok = []; hs = hashlib.sha256(); res = []
             for k in range(INPUTS):
@@ -656,7 +672,7 @@ def main():
                 elif a.seed == 'planes':
                     sd, over = seeds_planes(k)
                     for j_, v_ in over.items(): regs[j_] = v_
-                r = oracle.run(addr, regs, fl, sd, stack_args(addr, k) if a.stack else ())
+                r = oracle.run(addr, regs, fl, sd, stack_args(addr, k) if a.stack else (), ext_flags=a.ext_flags)
                 if r is not None: ok.append(k); hs.update(r); res.append(r)
                 if os.environ.get('XLATE_DEBUG') == f'{addr:X}': print('RUN', k, None if r is None else r.hex(), flush=True)
             if len(ok) >= a.min_valid: valid[addr] = (ok, hs.hexdigest()[:10]); outs[addr] = res
@@ -675,6 +691,7 @@ def main():
     spans = sorted({(a_, b_) for g in good.values() for a_, b_ in g.spans})
     fixture = {'format_version': 1, 'seed': a.seed or False, 'stack': bool(a.stack), 'keep': sorted(int(x, 16) for x in a.keep), 'inputs': INPUTS, 'addresses': sorted(good), 'ranges': [list(x) for x in spans], 'valid': {f'{x:x}': sum(1 << k for k in valid[x][0]) for x in good},
                'per_function': {f'{x:x}': valid[x][1] for x in good}, 'outside': sorted(outside), 'sha256': digest.hexdigest()}
+    if a.ext_flags: fixture['extended_flags'] = True
     a.fixture.write_text(json.dumps(fixture, indent=1) + '\n')
     lines = [f'// Generated by tools/xlate_x86.py from the procedures of LE:1 {a.start:X}..{a.end:X} of NORWIND.EXE (one statement per instruction; verified against the x86 in Unicorn, {a.fixture.as_posix()}).',
              'namespace Northwind;', '', f'/// <summary>Procedures of LE:1 {a.start:X}..{a.end:X} translated from the original instructions ({len(good)} procedures).</summary>', f'public static class OriginalBlock{a.name}', '{',

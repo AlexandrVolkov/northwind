@@ -38,7 +38,25 @@ public sealed class X86State
     /// <summary>The segment registers ES, CS, SS, DS, FS, GS of the check: all 0 (flat).</summary>
     public readonly uint[] Seg = new uint[6];
     public readonly uint[] SegBase = new uint[6];
-    public bool Cf, Zf, Sf, Of;
+    public bool Cf, Zf, Sf, Of, Af, Pf, Df, If;
+    private uint _otherFlags;
+
+    // Flat 32-bit model, with the fixed bit set and VM/RF cleared in PUSHFD.
+    public uint Flags => _otherFlags | 2u | (Cf ? 1u : 0) | (Pf ? 4u : 0) | (Af ? 16u : 0) |
+        (Zf ? 64u : 0) | (Sf ? 128u : 0) | (If ? 512u : 0) | (Df ? 1024u : 0) | (Of ? 2048u : 0);
+
+    public void SetFlags(uint value)
+    {
+        Cf = (value & 1) != 0; Pf = (value & 4) != 0; Af = (value & 16) != 0;
+        Zf = (value & 64) != 0; Sf = (value & 128) != 0; If = (value & 512) != 0;
+        Df = (value & 1024) != 0; Of = (value & 2048) != 0;
+        _otherFlags = value & 0x247100u; // TF, IOPL, NT, AC, ID
+    }
+
+    public void Push16(uint value) { R[4] -= 2; M.Write16(R[4], (ushort)value); }
+    public uint Pop16() { uint value = M.Read16(R[4]); R[4] += 2; return value; }
+    public void PopFlags16() => SetFlags((Flags & 0xffff0000u) | Pop16());
+    public uint Step(int bytes) => unchecked((uint)(Df ? -bytes : bytes));
     public X86Memory M = new(); public IX86World W = null!;
     public uint G32(int r) => R[r];
     public uint G16(int r) => R[r] & 0xffff;
@@ -54,26 +72,53 @@ public sealed class X86State
     public void PopAll() { R[7] = Pop(); R[6] = Pop(); R[5] = Pop(); R[4] += 4; R[3] = Pop(); R[2] = Pop(); R[1] = Pop(); R[0] = Pop(); }
 }
 
-/// <summary>The x86 operations of the translated procedures with the flags CF, ZF, SF, OF.</summary>
+/// <summary>The x86 operations of the translated procedures with arithmetic flags and string direction.</summary>
 public static class X86
 {
     private static uint Mask(int bits) => bits == 32 ? 0xffffffffu : (1u << bits) - 1;
     private static uint Sign(int bits) => 1u << (bits - 1);
-    private static uint Fin(X86State s, uint r, int bits) { r &= Mask(bits); s.Zf = r == 0; s.Sf = (r & Sign(bits)) != 0; return r; }
+    private static uint Fin(X86State s, uint r, int bits, bool auxiliary = false)
+    {
+        r &= Mask(bits);
+        s.Zf = r == 0;
+        s.Sf = (r & Sign(bits)) != 0;
+        s.Pf = (System.Numerics.BitOperations.PopCount(r & 255) & 1) == 0;
+        s.Af = auxiliary;
+        return r;
+    }
+
+    public static void AdjustAscii(X86State s, bool subtract)
+    {
+        bool adjust = (s.G8(0) & 15) > 9 || s.Af;
+        if (adjust) s.S16(0, unchecked(subtract ? s.G16(0)-0x106u : s.G16(0)+0x106u));
+        s.S8(0, s.G8(0) & 15);
+        s.Cf = s.Af = adjust;
+    }
+
+    public static void AdjustDecimal(X86State s, bool subtract)
+    {
+        uint old = s.G8(0);
+        bool low = (old & 15) > 9 || s.Af;
+        bool high = old > 0x99 || s.Cf;
+        uint adjustment = (low ? 6u : 0) + (high ? 0x60u : 0);
+        s.Cf = high || (subtract && low && old < 6);
+        s.S8(0, Fin(s, unchecked(subtract ? old-adjustment : old+adjustment), 8, low));
+    }
+
     public static uint Add(X86State s, uint a, uint b, int bits, uint c = 0)
     {
         uint m = Mask(bits); a &= m; b &= m; ulong full = (ulong)a + b + c; uint r = (uint)full & m;
-        s.Cf = full > m; s.Of = ((a ^ r) & (b ^ r) & Sign(bits)) != 0; return Fin(s, r, bits);
+        s.Cf = full > m; s.Of = ((a ^ r) & (b ^ r) & Sign(bits)) != 0; return Fin(s, r, bits, ((a ^ b ^ r) & 16) != 0);
     }
     public static uint Sub(X86State s, uint a, uint b, int bits, uint c = 0)
     {
         uint m = Mask(bits); a &= m; b &= m; long full = (long)a - b - c; uint r = (uint)full & m;
-        s.Cf = full < 0; s.Of = ((a ^ b) & (a ^ r) & Sign(bits)) != 0; return Fin(s, r, bits);
+        s.Cf = full < 0; s.Of = ((a ^ b) & (a ^ r) & Sign(bits)) != 0; return Fin(s, r, bits, ((a ^ b ^ r) & 16) != 0);
     }
     public static uint Logic(X86State s, uint r, int bits) { s.Cf = false; s.Of = false; return Fin(s, r, bits); }
-    public static uint Inc(X86State s, uint a, int bits) { uint m = Mask(bits); a &= m; uint r = (a + 1) & m; s.Of = a == Sign(bits) - 1; return Fin(s, r, bits); }
-    public static uint Dec(X86State s, uint a, int bits) { uint m = Mask(bits); a &= m; uint r = (a - 1) & m; s.Of = a == Sign(bits); return Fin(s, r, bits); }
-    public static uint Neg(X86State s, uint a, int bits) { uint m = Mask(bits); a &= m; uint r = (0u - a) & m; s.Cf = a != 0; s.Of = a == Sign(bits); return Fin(s, r, bits); }
+    public static uint Inc(X86State s, uint a, int bits) { uint m = Mask(bits); a &= m; uint r = (a + 1) & m; s.Of = a == Sign(bits) - 1; return Fin(s, r, bits, (a & 15) == 15); }
+    public static uint Dec(X86State s, uint a, int bits) { uint m = Mask(bits); a &= m; uint r = (a - 1) & m; s.Of = a == Sign(bits); return Fin(s, r, bits, (a & 15) == 0); }
+    public static uint Neg(X86State s, uint a, int bits) { uint m = Mask(bits); a &= m; uint r = (0u - a) & m; s.Cf = a != 0; s.Of = a == Sign(bits); return Fin(s, r, bits, (a & 15) != 0); }
     public static uint Shl(X86State s, uint a, uint count, int bits)
     {
         count &= 0x1f; uint m = Mask(bits); a &= m; if (count == 0) return a;
@@ -168,7 +213,7 @@ public static class X86
             if (rep && s.R[1] == 0) break;
             uint v = bytes == 1 ? s.M.Read8(s.R[6]) : bytes == 2 ? s.M.Read16(s.R[6]) : s.M.Read32(s.R[6]);
             if (bytes == 1) s.M.Write8(s.R[7], (byte)v); else if (bytes == 2) s.M.Write16(s.R[7], (ushort)v); else s.M.Write32(s.R[7], v);
-            s.R[6] += (uint)bytes; s.R[7] += (uint)bytes; if (rep) s.R[1]--;
+            s.R[6] += s.Step(bytes); s.R[7] += s.Step(bytes); if (rep) s.R[1]--;
         } while (rep);
     }
     public static void Stos(X86State s, int bytes, bool rep)
@@ -177,13 +222,13 @@ public static class X86
         {
             if (rep && s.R[1] == 0) break;
             if (bytes == 1) s.M.Write8(s.R[7], (byte)s.R[0]); else if (bytes == 2) s.M.Write16(s.R[7], (ushort)s.R[0]); else s.M.Write32(s.R[7], s.R[0]);
-            s.R[7] += (uint)bytes; if (rep) s.R[1]--;
+            s.R[7] += s.Step(bytes); if (rep) s.R[1]--;
         } while (rep);
     }
     public static void Lods(X86State s, int bytes)
     {
         if (bytes == 1) s.S8(0, s.M.Read8(s.R[6])); else if (bytes == 2) s.S16(0, s.M.Read16(s.R[6])); else s.R[0] = s.M.Read32(s.R[6]);
-        s.R[6] += (uint)bytes;
+        s.R[6] += s.Step(bytes);
     }
     /// <summary>SCAS (rep: 0 none, 1 REPE, 2 REPNE).</summary>
     public static void Scas(X86State s, int bytes, int rep)
@@ -192,7 +237,7 @@ public static class X86
         {
             if (rep != 0 && s.R[1] == 0) break;
             uint v = bytes == 1 ? s.M.Read8(s.R[7]) : bytes == 2 ? s.M.Read16(s.R[7]) : s.M.Read32(s.R[7]);
-            Sub(s, s.R[0], v, bytes * 8); s.R[7] += (uint)bytes; if (rep != 0) s.R[1]--;
+            Sub(s, s.R[0], v, bytes * 8); s.R[7] += s.Step(bytes); if (rep != 0) s.R[1]--;
             if (rep == 1 && !s.Zf) break; if (rep == 2 && s.Zf) break;
         } while (rep != 0);
     }

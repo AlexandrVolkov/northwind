@@ -148,6 +148,7 @@ public partial class TestRunner
     {
         using var reference = GameData.Read<JsonDocument>(fixture);
         var root = reference.RootElement; string seedKind = !root.TryGetProperty("seed", out var sd) ? "" : sd.ValueKind == JsonValueKind.String ? sd.GetString()! : sd.ValueKind == JsonValueKind.True ? "chains" : ""; bool stackArgs = root.TryGetProperty("stack", out var stk) && stk.ValueKind == JsonValueKind.True; var keep = root.TryGetProperty("keep", out var kp) ? kp.EnumerateArray().Select(x => x.GetUInt32()).ToHashSet() : new HashSet<uint>(); int inputs = root.GetProperty("inputs").GetInt32(); int bad = 0, count = 0;
+        bool extended = root.TryGetProperty("extended_flags", out var ext) && ext.GetBoolean();
         var list = root.GetProperty("addresses").EnumerateArray().Select(a => a.GetUInt32()).ToArray(); var valid = root.GetProperty("valid"); var per = root.GetProperty("per_function");
         using var total = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         foreach (uint address in list)
@@ -167,7 +168,9 @@ public partial class TestRunner
                 if (stackArgs) for (uint i = 0; i < 8; i++) s.M.Write32(s.R[4] + 4 + 4 * i, (address * 31 + (uint)k * 17 + i * 5) & 0x1f);   // the arguments above the return address (stack_args of tools/xlate_x86.py)
                 run(address, s);
                 var o = new List<byte>(); foreach (int r in new[] { 0, 1, 2, 3, 5, 6, 7 }) o.AddRange(BitConverter.GetBytes(s.R[r]));
-                o.Add((byte)((s.Cf ? 1 : 0) | (s.Zf ? 2 : 0) | (s.Sf ? 4 : 0) | (s.Of ? 8 : 0))); o.AddRange(BitConverter.GetBytes((uint)s.M.Log.Count)); o.AddRange(s.M.Log);
+                int status = (s.Cf ? 1 : 0) | (s.Zf ? 2 : 0) | (s.Sf ? 4 : 0) | (s.Of ? 8 : 0);
+                if (extended) status |= (s.Af ? 16 : 0) | (s.Pf ? 32 : 0) | (s.If ? 64 : 0) | (s.Df ? 128 : 0);
+                o.Add((byte)status); o.AddRange(BitConverter.GetBytes((uint)s.M.Log.Count)); o.AddRange(s.M.Log);
                 if (OS.GetEnvironment("BLOCK_DEBUG") == $"{address:X}") GD.Print($"RUN {k} " + Convert.ToHexStringLower(o.ToArray()));
                 each.AppendData(o.ToArray()); total.AppendData(o.ToArray()); count++;
             }
