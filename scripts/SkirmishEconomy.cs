@@ -49,7 +49,10 @@ public sealed partial class Skirmish
     public int TerrainRevision { get; private set; }
     public HashSet<Vector2I> ClearedGroves { get; } = [];
     private OriginalTerrainCatalog _terrainCatalog = null!;
-    public SkirmishActor PlayerCastle => Actors.Single(a => a.Team == 0 && a.Source.TemplateName == "Замок");
+    /// <summary>The castle of the player; a map whose slot of the player is empty (the map 2: the player comes from the campaign) has none (<see cref="SkirmishActor.Nobody"/>: dead; the callers of the world step check <see cref="HasPlayer"/>).</summary>
+    public SkirmishActor PlayerCastle => Actors.SingleOrDefault(a => a.Team == 0 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;
+    /// <summary>The player has objects on the map.</summary>
+    public bool HasPlayer => Actors.Any(a => a.Team == 0);
     public TemplateEntry BarracksTemplate => _templates.Armies["ARMY__02.DAT"].Templates[3];
     public TemplateEntry MineTemplate => _templates.Armies["ARMY__02.DAT"].Templates[6];
     public TemplateEntry MillTemplate => _templates.Armies["ARMY__02.DAT"].Templates[4];
@@ -65,8 +68,9 @@ public sealed partial class Skirmish
         var start = Rules.Economy.StartingResources ?? OriginalResourceRules.ReadScenario(Convert.FromHexString(slot.RawRecordHex));
         SetResources(new ResourceQuad(start.First * Rules.PlayerStartBoost, start.Second * Rules.PlayerStartBoost, start.Third * Rules.PlayerStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.PlayerStartBoost
         _terrainCatalog = new OriginalTerrainCatalog(_properties, GameData.Read<OriginalTerrainData>("res://data/original_terrain.json"));
-        _workerSeed = scenario.Slots.SelectMany(s => s.Objects)
-            .First(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 10);
+        // The record of a new worker is copied from a worker of the scenario; a map without one (the map 2) takes it from the first map (the record of a worker is the same: the template 10 of ARMY__02).
+        _workerSeed = scenario.Slots.SelectMany(s => s.Objects).FirstOrDefault(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 10)
+            ?? GameData.Read<ScenarioData>(MapAssets.Dir(1) + "/scenario.json").Slots.SelectMany(s => s.Objects).First(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 10);
     }
     /// <summary>The unit stands among trees (a timber cell): hidden from the others, visible to its owner only as a marker.</summary>
     public bool InForestCell(Vector2I cell) => Inside(cell) && (_properties[(int)(Map.Cells[cell.Y * Map.Width + cell.X] & 0xffff) * 8] & 7) == 1;
@@ -98,18 +102,17 @@ public sealed partial class Skirmish
         var template = _templates.Armies[file].Templates[templateIndex];
         var parameters = Convert.FromHexString(template.RawRecordHex);
         var raw = worker ? Convert.FromHexString(_workerSeed.RawRecordHex) : soldier ? Convert.FromHexString((_soldierSeeds.GetValueOrDefault(templateIndex) ?? _militiaSeed).RawRecordHex).AsSpan(0, template.RuntimeRecordBytes).ToArray() : new byte[template.RuntimeRecordBytes];
-        raw[0] = (byte)(_armyFiles.IndexOf(file) is var armyIndex and >= 0 ? armyIndex : file[7] - '0'); raw[3] = (byte)SlotOfTeam(team); raw[0x0d] = 1; raw[0x0e] = (byte)templateIndex;
-        raw[0x14] = 0x80; raw[0x19] = raw[0x1a] = template.InitialCondition; raw[0x20] = 0xff; // A855: visible to every owner
-        BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(1), template.InitialFrame);
+        byte army = (byte)(_armyFiles.IndexOf(file) is var armyIndex and >= 0 ? armyIndex : file[7] - '0');
+        uint x = worker ? (uint)(cell.X * 32 + 16) : OriginalWorkerDelivery.BuildingAnchor((byte)cell.X, parameters[3]), y = worker ? (uint)(cell.Y * 32 + 16) : OriginalWorkerDelivery.BuildingAnchor((byte)cell.Y, parameters[4]);
+        OriginalObjectAllocator.Fill(raw, army, (byte)SlotOfTeam(team), (byte)templateIndex, 1, x, y, template.InitialCondition, template.InitialFrame);   // the fields A758 writes (the record keeps the rest of its seed)
         BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(0x17), 0);
-        BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(4), worker ? (uint)(cell.X * 32 + 16) : OriginalWorkerDelivery.BuildingAnchor((byte)cell.X, parameters[3]));
-        BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(8), worker ? (uint)(cell.Y * 32 + 16) : OriginalWorkerDelivery.BuildingAnchor((byte)cell.Y, parameters[4]));
+        int poolRecord = ObjectPool.Place(SlotOfTeam(team), army, (byte)templateIndex, x, y, 1, template.InitialCondition, template.InitialFrame);   // the address of the new object in the pool of the original
         BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x10), (uint)raw.Length);
         if (worker || soldier) { raw[0x24] = 0; raw[0x25] = 0; raw[0x26] = 0; raw[0x2c] = 0; raw[0x2d] = 0; raw[0x30] = 0; if (worker) raw[0x31] = 0; }
         return new SkirmishActor { Source = new ObjectRecord { RuntimeReference = _nextEconomyId++, TemplateName = template.Name,
                 TemplateFile = file, TemplateIndex = templateIndex, RecordBytes = raw.Length,
                 RawX = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(4)), RawY = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(8)), RawLayer = 1 },
-            Template = template, Parameters = parameters, Record = raw, Rules = SpecOf(file, template, parameters), Team = team };
+            Template = template, Parameters = parameters, Record = raw, Rules = SpecOf(file, template, parameters), Team = team, PoolRecord = poolRecord };
     }
     public DeliveryPoint MillEntry(Vector2I cell)
     {
@@ -136,6 +139,7 @@ public sealed partial class Skirmish
     }
     public SkirmishActor? BuildMill(Vector2I cell)
     {
+        LogOrder("BuildMill", null, cell.X, cell.Y);
         if (Paused || Outcome != "" || !PlayerCastle.Alive) return null;
         if (ProbeMill(cell).Status != ConstructionPlacementStatus.Clear) { Log("Здесь нельзя строить: нужна свободная площадка рядом с замком."); return null; }
         if (!Spend(MillTemplate)) return null;
@@ -150,6 +154,7 @@ public sealed partial class Skirmish
     /// reaches DAT[45].</summary>
     public bool StartRepair(SkirmishActor building, bool byAi = false)
     {
+        LogOrder("Repair", [building.Id], byAi ? 1 : 0);
         if (Paused || Outcome != "" || (building.Team != 0 && !byAi) || !building.Structure || !building.Alive || building.Ruined || building.ConstructionRemaining > 0 || building.Repairing) return false;
         if ((sbyte)building.Record[0x19] >= building.Template.InitialCondition) { if (!byAi) Log($"{building.Source.TemplateName}: ремонт не нужен."); return false; }
         building.Repairing = true; building.RepairFlags = building.Record[0x0f]; building.Record[0x16] = 0;
@@ -182,6 +187,7 @@ public sealed partial class Skirmish
     /// <summary>The «Разрушить» button: the player pulls his own building down.</summary>
     public bool Demolish(SkirmishActor building)
     {
+        LogOrder("Demolish", [building.Id]);
         if (Paused || Outcome != "" || building.Team != 0 || !building.Structure || !building.Alive || building == PlayerCastle) return false;
         building.Repairing = false; building.ConstructionRemaining = 0; building.Record[0x19] = 0; Kill(building); return true;
     }
@@ -195,6 +201,7 @@ public sealed partial class Skirmish
     /// <summary>A building of the castle's or the factory's list at the cell (the factory 15, the tower 13): near the castle, paid up front, built over time.</summary>
     public SkirmishActor? BuildIndex(int index, Vector2I cell)
     {
+        LogOrder("BuildIndex", null, index, cell.X, cell.Y);
         if (Paused || Outcome != "" || !PlayerCastle.Alive) return null;
         var template = TemplateOf(index); string name = template.Name.ToLowerInvariant();
         if (ProbeIndex(index, cell).Status != ConstructionPlacementStatus.Clear) { Log($"Для постройки ({name}) нужна свободная площадка рядом с замком."); return null; }
@@ -212,6 +219,7 @@ public sealed partial class Skirmish
     public ConstructionPlacement ProbeBarracks(Vector2I cell) => ProbeEconomyBuilding(cell, BarracksTemplate);
     public SkirmishActor? BuildBarracks(Vector2I cell)
     {
+        LogOrder("BuildBarracks", null, cell.X, cell.Y);
         if (Paused || Outcome != "" || !PlayerCastle.Alive) return null;
         if (ProbeBarracks(cell).Status != ConstructionPlacementStatus.Clear) { Log("Для казармы нужна свободная площадка рядом с замком."); return null; }
         if (!Spend(BarracksTemplate)) return null;
@@ -234,6 +242,7 @@ public sealed partial class Skirmish
     public ConstructionPlacement ProbeMine(Vector2I cell) => ProbeEconomyBuilding(cell, MineTemplate);
     public SkirmishActor? BuildMine(Vector2I cell)
     {
+        LogOrder("BuildMine", null, cell.X, cell.Y);
         if (Paused || Outcome != "" || !PlayerCastle.Alive) return null;
         if (ProbeMine(cell).Status != ConstructionPlacementStatus.Clear) { Log("Для шахты нужна свободная площадка рядом с замком."); return null; }
         if (!Spend(MineTemplate)) return null;
@@ -249,6 +258,7 @@ public sealed partial class Skirmish
     }
     public int GatherTimber(IEnumerable<uint> ids, Vector2I tree)
     {
+        LogOrder("GatherTimber", ids, tree.X, tree.Y);
         if (Paused || Outcome != "" || !Harvestable(tree)) return 0;
         int count = 0;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker))
@@ -262,10 +272,12 @@ public sealed partial class Skirmish
     }
     public bool DeliverTimber(IEnumerable<uint> ids, uint millId)
     {
+        LogOrder("DeliverTimber", ids, (int)millId);
         if (Paused || Outcome != "" || Find(millId) is not { Team: 0 } mill || mill.Source.TemplateName != "Лесопилка") return false;
         bool accepted = false;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] == 3))
-        { ClearDelivery(worker); worker.MineJob = false; worker.PreferredMill = millId; worker.Route.Clear(); worker.Goal = null; worker.ReplanTimer = 0; accepted = true; }
+        { ClearDelivery(worker); worker.MineJob = false; worker.PreferredMill = millId; worker.Route.Clear(); worker.Goal = null; worker.ReplanTimer = 0; accepted = true;
+            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), millId); worker.Record[0x15] = 1; }   // the receiver chosen: what 8659 writes after C439 (+1C = it, +15 = 1)
         return accepted;
     }
     /// <summary>C8E0..CA48 for the buildings whose frames are in the atlas: the working animation, the stage frame that follows the condition
@@ -307,15 +319,17 @@ public sealed partial class Skirmish
                 var completed = OriginalBuildingLifecycle.CompleteCurrentAction(new(building.Record[0x14], building.Record[0x15], building.Record[0x0f]));
                 building.Record[0x14] = completed.EncodedState; building.Record[0x15] = completed.Auxiliary; building.Record[0x0f] = completed.WorkFlags;
                 BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(1), (ushort)(LineShapeFrames(building) + building.Template.InitialFrame + building.Parameters[0x4a]));
+                if (building.Source.TemplateName is "Казарма" or "Конюшня" or "Завод" or "Шатер" && building.Record.Length >= 0x19) { building.Record[0x0f] = 0x24; BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17)) | 0x100)); }   // the state 1 handler of the script of a producer (OriginalBuildingScripts (1, 1), (3, 1), (7, 1), (8, 1), (10, 1)) after FS:3D answers ZF: +0F = 24h, the mark +17 bit 100h of the made effect (the effect itself is not drawn)
                 if (building.Team == 0) { Log(building.Source.TemplateName + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } }   // AFDB's end: farm support 28h..32h is event (0, 2), as for the AI
                 if (building.Team != 0) { EnemyBuildingFinished(building); continue; }
             }
             if (building.Source.TemplateName != "Лесопилка") continue;
-            // The enemy's lumbermill credits the enemy's wood (participant +1C); its statistics are not kept (adapter).
+            // The lumbermill credits the wood of its owner (participant +1C) and the statistics +1A10 by ten (WRK 3E4..412); the player's statistics are ProducedWood, the others' are in the AI block of the owner.
             var wallet = Wallet(building.Team);
-            var state = OriginalLumbermillRules.Process(new(building.Record[0x23], building.Record[0x24], wallet.Second, building.Team == 0 ? ProducedWood : 0), building.Parameters[0x79]);
+            var stats = building.Team != 0 && building.Record[3] < _aiBlocks.Length ? _aiBlocks[building.Record[3]] : null;
+            var state = OriginalLumbermillRules.Process(new(building.Record[0x23], building.Record[0x24], wallet.Second, building.Team == 0 ? ProducedWood : stats is null ? 0 : BinaryPrimitives.ReadUInt32LittleEndian(stats.AsSpan(0x1a10))), building.Parameters[0x79]);
             building.Record[0x23] = state.Countdown; building.Record[0x24] = state.QueuedLoads;
-            if (building.Team == 0) { Wood = state.Stock; ProducedWood = state.Statistics; } else SetWallet(building.Team, wallet with { Second = state.Stock });
+            if (building.Team == 0) { Wood = state.Stock; ProducedWood = state.Statistics; } else { SetWallet(building.Team, wallet with { Second = state.Stock }); if (stats is not null) BinaryPrimitives.WriteUInt32LittleEndian(stats.AsSpan(0x1a10), state.Statistics); }
             uint visitorId = OriginalWorkerDelivery.WaitingWorker(Occupancy.Width, Occupancy.Height, Occupancy.Cells, building.Record[0x0d],
                 (uint)building.Position.X, (uint)building.Position.Y, building.Parameters);
             if (Find(visitorId) is { } visitor)
@@ -339,46 +353,6 @@ public sealed partial class Skirmish
     }
     private static DeliveryCandidate ReceiverCandidate(SkirmishActor actor) => new(actor.Id, (uint)actor.Position.X, (uint)actor.Position.Y,
         BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)), actor.Alive ? actor.Record[0x19] : (byte)0, actor.Parameters[0x46]);
-    private void TickDelivery(SkirmishActor worker)
-    {
-        uint targetId = BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c));
-        var mill = Find(targetId);
-        if (mill == null || mill.Team != worker.Team || OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y, [ReceiverCandidate(mill)]) == 0)
-        {
-            ClearDelivery(worker); worker.Route.Clear();
-            if (worker.Stepping) { worker.Record[0x2d] &= 15; worker.JobText = "Получатель недоступен"; MoveTick(worker); return; }
-            worker.Record[0x2d] = 0;
-            var preferred = Find(worker.PreferredMill);
-            uint selected = preferred != null && preferred.Team == worker.Team ? OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y, [ReceiverCandidate(preferred)]) : 0;
-            if (selected == 0) selected = OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y, Actors.Where(a => a.Team == worker.Team).Select(ReceiverCandidate));
-            mill = Find(selected);
-            if (mill == null) { worker.JobText = "С грузом · нужна лесопилка"; return; }
-            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), selected); worker.Record[0x15] = 1;
-            worker.Route.Clear(); worker.ReplanTimer = 0; worker.JobText = "Выбирает лесопилку"; return;
-        }
-        if ((worker.Record[0x30] & 15) == 2 && mill.ConstructionRemaining > 0)
-        { worker.JobText = "Ожидает строительства лесопилки"; return; }
-        var result = OriginalWorkerApproach.Step(worker.Record, mill.Record, worker.Parameters, mill.Parameters, (uint)(Map.Width * 32), (uint)(Map.Height * 32));
-        if (result.Status != WorkerApproachStatus.Pending)
-        {
-            ClearDelivery(worker); worker.Route.Clear(); worker.Record[0x2d] &= 15;
-            if (!worker.Stepping) worker.Record[0x2d] = 0;
-            worker.JobText = result.Status == WorkerApproachStatus.Blocked ? "Проход занят · повторяет выбор" : "Получатель недоступен · повторяет выбор";
-            if (worker.Stepping) MoveTick(worker); return;
-        }
-        if (result.StopRequested)
-        { worker.Route.Clear(); if (!worker.Stepping) worker.Record[0x2d] = 0; }
-        if (result.MoveRequested)
-        {
-            var goal = new Vector2I(worker.Record[0x22], worker.Record[0x23]);
-            Plan(worker, goal);
-            if (worker.Route.Count == 0) worker.Record[0x2d] = 0;
-            worker.JobText = "Доставляет древесину"; return;
-        }
-        worker.JobText = (worker.Record[0x30] & 15) switch {
-            3 => "Ожидает приём груза", 2 => "Поворачивается к лесопилке", _ => "Доставляет древесину" };
-        MoveTick(worker);
-    }
     private void TickWorker(SkirmishActor worker, double dt)
     {
         WorkerRetryTick(worker);
@@ -405,7 +379,7 @@ public sealed partial class Skirmish
             { if (worker.Cell == goal) worker.Goal = null; else { Plan(worker, goal); worker.ReplanTimer = ReplanDelay; } }
             MoveTick(worker); return;
         }
-        if (worker.Record[0x31] == 3) { TickDelivery(worker); return; }
+        if (worker.Record[0x31] == 3) return;   // a loaded carrier is led by the brain (CarrierLed); no adapter delivery is left
         var tree = worker.GatherTree!.Value;
         // Before (re)starting a load the worker checks that the tree can be felled: it still stands, nobody else fells it and a side is free to stand on; if not it
         // takes the nearest neighbouring free tree instead of waiting (user, 22.11).

@@ -36,13 +36,18 @@ public sealed class SkirmishUnitRules
 }
 public sealed class SkirmishActor
 {
+    /// <summary>The stand-in of the hero and the castle of a map whose slot of the player is empty (the map 2, docs/campaign-plan.md): dead, outside of the world, the id 0xFFFFFFFF; the screens and the checks of the player's side see a dead player.</summary>
+    public static readonly SkirmishActor Nobody = new() { Source = new ObjectRecord { RuntimeReference = uint.MaxValue }, Record = Empty() };
+    private static byte[] Empty() { var record = new byte[0x100]; Array.Fill(record, (byte)0xff, 0x22, 5); return record; }   // an empty queue of recruitment
     public uint Id => Source.RuntimeReference;
+    /// <summary>The offset of the record of the object in the shadow pool of the original (-1: not placed or the chain of the owner was full).</summary>
+    public int PoolRecord { get; set; } = -1;
     public ObjectRecord Source { get; init; } = new();
     public TemplateEntry Template { get; set; } = new();
     public byte[] Parameters { get; set; } = [];
     public byte[] Record { get; init; } = [];
     public SkirmishUnitRules Rules { get; init; } = new();
-    public int Team { get; init; }
+    public int Team { get; set; }
     /// <summary>Original condition byte OBE[19] (signed); damage, healing and death act on the record.</summary>
     public int Health { get => Math.Max(0, (int)(sbyte)Record[0x19]); set => Record[0x19] = (byte)Math.Clamp(value, 0, 127); }
     /// <summary>DAT initial condition. OBE[1A] is the condition at the previous update (42BB), not a maximum.</summary>
@@ -67,7 +72,6 @@ public sealed class SkirmishActor
     public Vector2I? ResumeGoal { get; set; }
     /// <summary>Closest the actor has come to its goal and when (adapter: an AI move that makes no progress ends, see
     /// <c>Skirmish.ExecuteAiCommands</c>).</summary>
-    public Vector2 LastPosition = new(float.NaN, float.NaN); public double StillSince;
     public uint Target { get; set; }
     /// <summary>Taken out of the original AI's squads by the improved logic: it is on an attack wave and invisible to the squad machinery.</summary>
     public bool Detached { get; set; }
@@ -101,7 +105,7 @@ public sealed class SkirmishActor
     public Vector2I? GatherTree { get; set; }
     /// <summary>The tree the felling order of the brain was written for (WORKER_BRAIN).</summary>
     public Vector2I? BrainTree { get; set; }
-    public byte BrainMill { get; set; }
+    public uint BrainMill { get; set; }
     public uint PreferredMill { get; set; }
     public bool HarvestPrepared { get; set; }
     /// <summary>Bridge flag for WRK action 4 (86B6, mine work).</summary>
@@ -125,11 +129,62 @@ public sealed partial class Skirmish : IDisposable
     public SkirmishRules Rules { get; }
     public List<SkirmishActor> Actors { get; } = [];
     public List<BattleEffect> Effects { get; } = [];
+    /// <summary>The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the request. The pool 9727/96CD is driven by <see cref="Fx"/>; ADAPTER: the requests of types the pool does not run are only kept (the last 256).</summary>
+    public List<(byte Army, byte Type, uint X, uint Y)> EffectRequests { get; } = [];
+    /// <summary>The reference of an effect's creator that stands outside the object pool (a building): this base plus its id (the pool of the original holds every object; the shadow pool only the units).</summary>
+    public const uint OffPoolBase = 0x40000000;
+    public static uint EffectParent(SkirmishActor actor) => actor.PoolRecord >= 0 ? (uint)actor.PoolRecord : OffPoolBase + (uint)actor.Id;
+    /// <summary>[19E9] as the effect scripts and the item handlers of world step <paramref name="step"/> (0 or 1) of the object update see it: 9BF9 raises it at the end of every world step and 42BB updates the objects (and raises
+    /// [19EA] with fs:[10], here <c>_globalTick</c>, before the update) on every second step, so during the update number k (<c>_globalTick</c> = k + 1) it is 2k + step.</summary>
+    internal byte Tick19E9(int step) => (byte)(2 * (_globalTick - 1) + step);
+    private SkirmishEffects? _fx;
+    /// <summary>The effect pool (9727/96CD) with the scripts of the armies; made when the first effect is asked for.</summary>
+    /// <summary>The footprint effects asked for by the walkers (9727 at the end of a stride, DAT[A2] of the template): most end at once off the terrain class 4.</summary>
+    public int FootstepCalls { get; private set; }
+    public SkirmishEffects Fx
+    {
+        get
+        {
+            if (_fx != null) return _fx;
+            using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
+            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, r => new RockfallWorld(this, r) { Rock = r });
+        }
+    }
+    /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
+    public void RequestEffect(byte army, byte type, uint x, uint y, byte[]? parent = null, uint parentRel = 0, byte layer = 1)
+    {
+        EffectRequests.Add((army, type, x, y)); if (EffectRequests.Count > 256) EffectRequests.RemoveAt(0);
+        if (parent != null) Fx.Create(army, type, layer, x, y, parent, parentRel);
+    }
+    /// <summary>The world the effect scripts of the pool see; the services that no pure script calls are not there yet.</summary>
+    private sealed class SkirmishEffectWorld(Skirmish battle) : IArmy01EffectWorld
+    {
+        private static T No<T>() => throw new InvalidOperationException("This effect script needs a service the skirmish pool does not give yet");
+        public void Service(int slot, BuildingRegs g) => No<int>();
+        public byte[] ObjectAt(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase)?.Record : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel)?.Record) ?? new byte[0x50];   // the object behind the pointer; a gone one is a record with no health (the effect that follows it ends)
+        public byte[] Template71(uint rel) => No<byte[]>();
+        public byte StateByte() => No<byte>();
+        public void Sound35(uint eax) => No<int>();
+        public byte Random() => (byte)battle._terrainCatalog.NextRandomByte();
+        public byte Random10D() => No<byte>();
+        public byte[] Found => No<byte[]>();
+        public byte[] TemplateRaw => No<byte[]>();
+        public uint Limit0 => (uint)battle.Map.Width * 32;
+        public uint Limit4 => (uint)battle.Map.Height * 32;
+        public bool Effect19(uint eax, uint ebx, uint ecx, uint edx, uint a, uint b, uint c) => No<bool>();
+        public (byte[] Part, uint Ptr) Part6D() => No<(byte[], uint)>();
+        public byte[] Service1B7(byte al) => No<byte[]>();
+        public byte Tick => battle.Tick19E9(battle._poolStep);   // [19E9] rises in every world step (9BF9); a step of the pool is one of the two of an update
+        public void Jump(uint target, uint eax, uint ebx) => No<int>();
+    }
     public OriginalOccupancyMap Occupancy { get; }
     public List<string> Events { get; } = [];
     public string Outcome { get; private set; } = "";
-    public bool Paused { get; set; }
+    private bool _paused;
+    public bool Paused { get => _paused; set { if (_paused != value) LogOrder("Pause", null, value ? 1 : 0); _paused = value; } }
     public double Elapsed { get; private set; }
+    /// <summary>How many world updates have run (the campaign layer counts them, docs/campaign-layer.md).</summary>
+    public long UpdatesRun { get; private set; }
     private readonly OriginalRouteSearch _search = new();
     private readonly AStarGrid2D _guidance = new();
     private readonly Dictionary<(int, int, int), (AStarGrid2D Grid, double At)> _guidanceGrids = [];
@@ -141,7 +196,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The unit is led by the original brain (<see cref="OriginalBrain"/>): orders become requests of the record, the route is found by 7FA7.</summary>
     private static readonly bool BrainTrace = System.Environment.GetEnvironmentVariable("BRAIN_TRACE") == "1";
     public bool IsBrainLed(SkirmishActor actor) => BrainLed(actor);
-    private bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
+    internal bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) || OreLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
     /// <summary>A hermit or a phantom at war is led by the brain too (<see cref="MageBrain"/>): the idle search, the walk and the strike of the standard unit step; the vanishing (state 3) and the continuation stay with MageStandardStep.</summary>
     private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor) && MageFights(actor) && BrainHandlers(actor) != null;
     private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);   // the hermits and phantoms fight by their own scripts (TickMages)
@@ -154,16 +209,64 @@ public sealed partial class Skirmish : IDisposable
     }
     public int GuidedRouteSearches { get; private set; }
     private readonly OriginalRoutePool _routes = new();
+    /// <summary>The routes of the owners (8192 bytes each), for the image of the state record.</summary>
+    internal OriginalRoutePool RoutePool => _routes;
     private readonly byte[] _properties;
     private readonly Dictionary<uint, MovementObject> _sourceMovementObjects = [];
     private readonly Func<uint, MovementObject> _resolveMovement;
     private readonly Dictionary<(Vector2I Cell, int Layer), uint> _reservations = [];
     private double _accumulator;
+    private bool _leaderGone;   // 44C0 has seen the dead leader ([1974] cleared)
     /// <summary>Bridge-only route replanning delay: 21 object updates (0.7 s at the former experimental 30/s).</summary>
-    private double ReplanDelay => 21 / Rules.TicksPerSecond;
-    public SkirmishActor Hero => Actors.Single(a => a.Team == 0 && a.Hero);
+    public double ReplanDelay => 21 / Rules.TicksPerSecond;
+    /// <summary>The shadow of the pool of the object records of the original (<see cref="SkirmishObjectPool"/>).</summary>
+    public SkirmishObjectPool ObjectPool { get; private set; } = null!;
+    internal const int PoolDetached = -2;
+    /// <summary>98DB at the end of a death: the record leaves the chain of the owner and the owner's loss counters [19F5]/[19F9] of its AI block count the object (OriginalAiRules reads 19F9 when it sizes an attack).</summary>
+    internal void DetachFromPool(SkirmishActor actor)
+    {
+        int owner = actor.Record[3];
+        if (actor.PoolRecord < 0 || owner >= SkirmishObjectPool.Owners || actor.Parameters.Length < 0x44) return;
+        var block = _aiBlocks[owner]; var counters = block == null ? default : new OriginalRemovalCounters(BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19f5)), BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19f9)));
+        _detachGrid ??= new OriginalOccupancyMap((byte)Map.Width, (byte)Map.Height);
+        if (!ObjectPool.Detach(owner, actor.PoolRecord, actor.Parameters[3], actor.Parameters[4], BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)), ref counters, _detachGrid)) return;
+        actor.PoolRecord = PoolDetached;
+        if (block == null) return;
+        BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(0x19f5), counters.Counter19F5); BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(0x19f9), counters.Counter19F9);
+    }
+    /// <summary>D1BA for an actor (FS:193): the object passes to the participant <paramref name="newOwner"/>: the record is copied into the chain of the new owner of the pool and the old one dies there (<see cref="SkirmishObjectPool.Transfer"/>),
+    /// the actor goes over with its own record (owner +3, the flags 80h and 200h of +17 off) and the team of the new owner, its order ends. Returns false when the chain of the new owner is full.</summary>
+    public bool HandOver(SkirmishActor actor, byte newOwner)
+    {
+        var unit = actor.Record;
+        if (unit[3] == newOwner || newOwner >= SkirmishObjectPool.Owners) return false;
+        if (actor.PoolRecord >= 0 && unit.Length >= 0x10)
+        {
+            ObjectPool.Store(actor.PoolRecord, unit, unit[0], unit[0xe]);
+            int copy = ObjectPool.Transfer(actor.PoolRecord, newOwner);
+            if (copy < 0) return false;
+            actor.PoolRecord = copy;
+        }
+        unit[3] = newOwner; actor.Team = TeamOfSlot(newOwner);
+        BinaryPrimitives.WriteUInt16LittleEndian(unit.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.AsSpan(0x17)) & 0xfd7f));
+        actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.Route.Clear();
+        return true;
+    }
+    private OriginalOccupancyMap? _detachGrid;
+    /// <summary>The records of the actors are put into their places of the shadow pool (the actors of the scenario are found by their object, the objects of the skirmish have their address from the creation).</summary>
+    public void SyncObjectPool()
+    {
+        foreach (var actor in Actors)
+        {
+            if (actor.PoolRecord == PoolDetached) continue;
+            if (actor.PoolRecord == -1) actor.PoolRecord = ObjectPool.OffsetOf(actor.Source);
+            if (actor.PoolRecord < 0 || actor.Record.Length < 0x10) continue;
+            ObjectPool.Store(actor.PoolRecord, actor.Record, actor.Record[0], actor.Record[0xe]);
+        }
+    }
+    public SkirmishActor Hero => Actors.SingleOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
     /// <summary>The enemy's first castle (the AI may found more later).</summary>
-    public SkirmishActor Objective => Actors.First(a => a.Team == 1 && a.Source.TemplateName == "Замок");
+    public SkirmishActor Objective => Actors.FirstOrDefault(a => a.Team == 1 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;   // a map without the enemy castle: nobody (adapter)
 
     /// <summary>The fog map [18DA]: one byte per cell, bit n set while participant n has not seen the cell (all set at the start).</summary>
     public byte[] FogMap { get; private set; } = [];
@@ -187,10 +290,33 @@ public sealed partial class Skirmish : IDisposable
     /// the table of its own slot.</summary>
     public int ColorTable(int slot) => _colorTables.GetValueOrDefault(slot, 2);
 
+    private SkirmishObjectPool BuildObjectPool(ScenarioData scenario, TemplatesData templates)
+    {
+        var sizes = new byte[_armyFiles.Count][];
+        var flags = new uint[_armyFiles.Count][];
+        for (int a = 0; a < sizes.Length; a++)
+        {
+            var list = templates.Armies.TryGetValue(_armyFiles[a], out var armyData) ? armyData.Templates : [];
+            sizes[a] = new byte[Math.Max(list.Length, 1)];
+            for (int i = 0; i < list.Length; i++) sizes[a][i] = (byte)Math.Max(list[i].RuntimeRecordBytes, 0x30);
+            flags[a] = new uint[sizes[a].Length];
+            for (int i = 0; i < list.Length; i++) { var raw = Convert.FromHexString(list[i].RawRecordHex); if (raw.Length >= 0x44) flags[a][i] = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x40)); }
+        }
+        var pool = new SkirmishObjectPool(sizes, flags);
+        foreach (var slot in scenario.Slots)
+            foreach (var obj in slot.Objects)
+            {
+                int army = _armyFiles.IndexOf(obj.TemplateFile);
+                if (army < 0 || slot.SlotIndex is < 0 or >= SkirmishObjectPool.Owners || obj.TemplateIndex >= sizes[army].Length) continue;
+                try { pool.Append(slot.SlotIndex, (byte)army, (byte)obj.TemplateIndex, obj, obj.RecordBytes); } catch (InvalidOperationException) { }
+            }
+        return pool;
+    }
+
     public Skirmish(MapData map, ScenarioData scenario, TemplatesData templates, SkirmishRules rules)
     {
         _resolveMovement = ResolveMovementObject;
-        _armyFiles = scenario.ArmyFiles.ToList();
+        _armyFiles = scenario.ArmyFiles.ToList(); _templateData = templates;
         foreach (var s in scenario.Slots) _colorTables[s.SlotIndex] = Convert.FromHexString(s.RawRecordHex)[0];
         Map = map; Rules = rules; _properties = Convert.FromHexString(map.SegmentPropertiesHex);
         var snapshot = OriginalOccupancySnapshot.Build(map, scenario, templates);
@@ -212,6 +338,7 @@ public sealed partial class Skirmish : IDisposable
         _guidance.DefaultComputeHeuristic = _guidance.DefaultEstimateHeuristic = AStarGrid2D.Heuristic.Chebyshev;
         _guidance.Update();
         foreach (var actor in Actors.Where(a => !a.Structure)) actor.Route.Attach(_routes, actor.Record);
+        ObjectPool = BuildObjectPool(scenario, templates);
         InitializeEconomy(scenario, templates);
         InitializePopulation(scenario);
         InitializeDiplomacy(scenario);
@@ -224,6 +351,8 @@ public sealed partial class Skirmish : IDisposable
         InitializeScenery(scenario, templates);
         InitializePits(scenario);
         InitializeRockfalls(scenario);
+        StartBuildingScripts();
+        foreach (var producer in Actors.Where(a => a.Team != 0 && a.Alive && a.Structure && a.ConstructionRemaining <= 0 && a.Record.Length >= 0x27 && IsEnemyProducer(a))) producer.Record[0x0f] |= 0x24;   // ADAPTER (one-shot): the idle producers of the scenario start with WorkFlags 24h, the state 1 of their scripts is not driven
         Log("Выделите войско и атакуйте красный замок. Берегите предводителя.");
     }
     // Actors only grows (the fallen stay with Alive = false), so an index over the list is extended lazily with the new tail.
@@ -297,6 +426,10 @@ public sealed partial class Skirmish : IDisposable
         if ((sbyte)o[0x19] <= 0) return;
         o[0x19] = 0; o[0x17] &= 0xe0; o[0x17] |= 0x11;
     }
+    /// <summary>7A36: is the cell next to the unit in the direction free (no reservations), and where is the first blocker (<see cref="OriginalMovementAdmission.ProbeNeighbour"/>).</summary>
+    internal (bool Free, uint Pointer) ProbeNeighbour(SkirmishActor actor, int direction) =>
+        OriginalMovementAdmission.ProbeNeighbour(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells, actor.Record, actor.Parameters, (byte)direction,
+            actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0, _resolveMovement, actor.Id);
     private static readonly Vector2I[] StepDirections = [new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1)];
     public bool CanStand(SkirmishActor actor, Vector2I cell) => StepAdmission(actor, cell) == 0;
     /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 2 wait, 3 contact, FFh blocked); the cell reservations of the skirmish (an adapter for the occupancy transfer in the middle of a step) read as 2.</summary>
@@ -343,7 +476,8 @@ public sealed partial class Skirmish : IDisposable
         {
             if (left > Map.Width - fw || top > Map.Height - fh) return false;
             int index = top * Map.Width + left;
-            if (cache[index] == 0) cache[index] = (OriginalBrain ? StepAdmission(actor, new Vector2I(left, top) + offset, false) == 0 : CanStand(actor, new Vector2I(left, top) + offset)) ? (byte)1 : (byte)2;
+            if (cache[index] == 0) cache[index] = (OriginalBrain ? StepAdmission(actor, new Vector2I(left, top) + offset, false) != 0xff :   // 7D4C: BL = [1F0A] (0 free, 1 a moving or commanded occupant, 2 head-on, 3 hostile) with ZF set, FFh with ZF clear; the callers (74FE, 75A5) test only JNE, so codes 0..3 are admitted
+                 CanStand(actor, new Vector2I(left, top) + offset)) ? (byte)1 : (byte)2;
             return cache[index] == 1;
         }
         List<Vector2I> NativePath(Vector2I destination)
@@ -421,6 +555,7 @@ public sealed partial class Skirmish : IDisposable
     }
     public int Move(IEnumerable<uint> ids, Vector2I destination)
     {
+        LogOrder("Move", ids, destination.X, destination.Y);
         if (Paused || Outcome != "" || !Inside(destination)) return 0;
         int accepted = 0; var used = new HashSet<(Vector2I Cell, int Layer)>();
         foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure))
@@ -449,6 +584,7 @@ public sealed partial class Skirmish : IDisposable
     }
     public bool Attack(IEnumerable<uint> ids, uint targetId)
     {
+        LogOrder("Attack", ids, (int)targetId);
         if (Paused || Outcome != "" || Find(targetId) is not { } foe || IsHidden(foe) || !(foe.Team == 1 || IsMage(foe) || IsContainer(foe))) return false;
         if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => a.Team == 0 && !a.Structure && !a.Worker) && !IsContainer(foe) && !DeclareWarByOrder(foe)) return false;
         bool accepted = false;
@@ -501,6 +637,7 @@ public sealed partial class Skirmish : IDisposable
     }
     public void Stop(IEnumerable<uint> ids)
     {
+        LogOrder("Stop", ids);
         if (Paused || Outcome != "") return;
         foreach (var actor in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0))
         { actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.LastJob = null; actor.Route.Clear(); actor.GatherTree = null; actor.PreferredMill = 0; actor.HarvestPrepared = false; actor.MineJob = false; if (actor.Worker) { actor.Record[0x2d] &= 15; ClearDelivery(actor); } actor.JobText = "Без задания"; }
@@ -517,29 +654,51 @@ public sealed partial class Skirmish : IDisposable
         long frameStart = System.Diagnostics.Stopwatch.GetTimestamp();
         double limit = FrameBudgetMs * System.Diagnostics.Stopwatch.Frequency / 1000.0;
         // A small tolerance keeps whole-tick requests (n / TicksPerSecond) from losing a tick to rounding.
+        int ran = 0;
         while (_accumulator >= step - 1e-9 && budget-- > 0 && Outcome == "")
         {
-            Tick(step); _accumulator -= step;
+            _inTick = true; try { Tick(step); } finally { _inTick = false; }
+            ran++; _accumulator -= step;
             if (FrameBudgetMs > 0 && System.Diagnostics.Stopwatch.GetTimestamp() - frameStart > limit) { _accumulator = Math.Min(_accumulator, 0.25); break; }
         }
+        UpdatesRun += ran; LogTicks(ran);
     }
     /// <summary>The wind (9E7D), updated on every running timer tick (9BF9); its vector drifts smoke and carries fire.</summary>
     /// <summary>Real milliseconds one frame may spend on world steps; 0 = unlimited (tests, headless runs).</summary>
     public double FrameBudgetMs { get; set; }
+    private int _poolStep;   // 0 or 1: which of the two world steps of an update the pool scripts run in
     public WindState Wind;
     private byte _windTimer;   // [19E8]
+    /// <summary>The corner cell of the view ([1906], [190A]) — set by the screen; the heal of 11B4E leaves the 14 × 14 cells from it alone.</summary>
+    public Vector2I ViewCorner { get; set; }
+    /// <summary>11B4E (every world step, after D3E5): ten random cells (9E41 × width, 9E55 × height, high bytes) outside the rectangle of 0Eh × 0Eh cells at <see cref="ViewCorner"/>: a cell whose tile has the subtype 3 (the crater of a
+    /// stone, byte 1 of the descriptor &amp; 0Fh) is given a random surface of the subtype 0 again (CFAC AX = 0): out of sight the craters heal over.</summary>
+    private void HealStep()
+    {
+        for (int n = 0; n < 10; n++)
+        {
+            byte cl = (byte)((_terrainCatalog.NextRandomByte() * (byte)Map.Width) >> 8), ch = (byte)((_terrainCatalog.NextSecondaryByte() * (byte)Map.Height) >> 8);
+            byte dl = (byte)ViewCorner.X, dh = (byte)ViewCorner.Y;
+            bool outside = cl < dl || ch < dh || cl > (byte)(dl + 0x0d) || ch > (byte)(dh + 0x0d);
+            if (!outside) continue;
+            int cell = ch * Map.Width + cl; if (cell >= Map.Cells.Length) continue;
+            int tile = (int)(Map.Cells[cell] & 0xffff);
+            if (tile * 8 + 1 >= _properties.Length || (_properties[tile * 8 + 1] & 0xf) != 3) continue;
+            if (System.Environment.GetEnvironmentVariable("NOHEAL") == null && _terrainCatalog.Crater(Map.Cells, (byte)Map.Width, (byte)Map.Height, cl, ch, 0) > 0) TerrainRevision++;
+        }
+    }
+    /// <summary>9BF9 at the end of a world step: [19E8] rises and 9E7D moves the wind (twice per object update, once after each step of the pool).</summary>
+    private void WindStep()
+    {
+        _windTimer++;
+        OriginalWindRules.Step(ref Wind, _windTimer, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
+    }
     private void Tick(double dt)
     {
         _rebuildBudget = 5;   // 9C23: [1C61] = 5 at every update of the counters
         Elapsed += dt; _tickStartStamp = System.Diagnostics.Stopwatch.GetTimestamp();
-        _windTimer++;
-        OriginalWindRules.Step(ref Wind, _windTimer, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
         foreach (var effect in Effects) effect.Remaining -= dt;
         Effects.RemoveAll(e => e.Remaining <= 0);
-        TickArrows(); // 96CD runs on every world step: twice per object update at the default speed
-        TickArrows();
-        TickStones(); TickStones();
-        for (int i = Sparks.Count - 1; i >= 0; i--) { var sp = Sparks[i]; Sparks[i] = sp with { Left = sp.Left - 1 }; if (sp.Left <= 1) Sparks.RemoveAt(i); }
         for (int i = Ruins.Count - 1; i >= 0; i--)
         {
             var ru = Ruins[i];
@@ -547,7 +706,7 @@ public sealed partial class Skirmish : IDisposable
             Ruins[i] = ru with { Left = ru.Left - 1 };
             if ((ru.Left & 3) == 0 && ru.Left > RuinTicks) CollapseDust(ru);   // dust rises while the walls fall
         }
-        Prof("deaths", TickDeaths); Prof("buildings", TickBuildings); Prof("mining", TickMining); Prof("frames", TickBuildingFrames); Prof("production", TickProduction); Prof("population", TickPopulation);
+        Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("mining", TickMining); Prof("frames", TickBuildingFrames); Prof("production", TickProduction); Prof("population", TickPopulation);
         // 42BB visits the settlements in order and each settlement's objects in pool order.
         Prof("units", () =>
         {
@@ -561,10 +720,16 @@ public sealed partial class Skirmish : IDisposable
             OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
         }
         });
-        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds();
+        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds(); _poolStep = 0; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 1; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
-        Prof("ai", TickAi); // 1E7EA follows the object update (LE:1 31D6)
-        if (!Hero.Alive) Outcome = "Поражение — предводитель погиб";
+        Prof("ai", TickAi); _aiSecondPass = true; Prof("ai", TickAi); _aiSecondPass = false; // 1E7EA runs in every world step (31D6): twice per object update
+        if (HasPlayer && !Hero.Alive)
+        {
+            // 44C0: the first frame after the death of the leader only clears [1974] (EDD5(0Eh), the entry of the participant gets FFh); the defeat ([1EC6] = 2) comes on a later frame
+            // when [1CAD] = -1 (no rotation of the participants in the port) and the low byte of the update counter [19EA] is 0: up to 256 updates later.
+            if (!_leaderGone) _leaderGone = true;
+            else if (_globalTick == 0) Outcome = "Поражение — предводитель погиб";
+        }
         else if (!Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
     }
     private void UpdateUnit(SkirmishActor actor, double dt)
@@ -591,12 +756,45 @@ public sealed partial class Skirmish : IDisposable
             }
             actor.Record[0x20] = actor.VisibleTo;
             long t0 = P0(); bool vitals = TickVitals(actor); P1("u.vitals", t0); if (vitals) return;
+            if (actor.Source.TemplateFile == "ARMY__01.DAT" && BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) == 0xf64)
+            {
+                // ARMY__01.WRK F64 (the chained warrior): the script only turns the frame +1 (every fourth update, 907h..911h) and never calls the unit step: it does not walk, search or strike.
+                if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;
+                if ((_globalTick & 3) == 0)
+                {
+                    ushort frame = (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(actor.Record.AsSpan(1)) + 1);
+                    if (frame >= 0x912) frame = 0x907;
+                    BinaryPrimitives.WriteUInt16LittleEndian(actor.Record.AsSpan(1), frame);
+                }
+                return;
+            }
+            if (OreLed(actor))   // the miner: the carrier 9ED / the worker 7F5 with the state 4 = 86B6 (OriginalOreRules.CarrierStep)
+            {
+                actor.BrainTree = null;
+                if (actor.Source.TemplateIndex == OriginalOreRules.OreWorker && actor.Record[0x31] == 0)   // ARMY__02.WRK A9B: the carrier without cargo becomes the empty worker (+14/+15 are kept)
+                { OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
+                if (actor.BrainMill != BitConverter.ToUInt32(actor.Record, 0x1c))
+                { actor.BrainMill = BitConverter.ToUInt32(actor.Record, 0x1c); actor.Record[0x14] = (byte)((actor.Record[0x14] & 0xc0) | 4); }   // the state 4 at once: the idle action 82C3 would drop the mine from +1C
+                OriginalBrainUpdate(actor);
+                uint mineTarget = BitConverter.ToUInt32(actor.Record, 0x1c);
+                if ((actor.Record[0x15] & 15) == 1 && mineTarget == 0) { actor.MineJob = false; actor.JobText = "Шахта недоступна · укажите другую"; }
+                else actor.JobText = (actor.Record[0x15] & 15, actor.Record[0x31]) switch
+                {
+                    (3, _) => "Ждёт и повторит попытку", (2, not 0) => $"Несёт {OreName(actor.Record[0x31])} в замок", (_, not 0) => "Ищет замок для сдачи руды",
+                    _ => (actor.Record[0x30] & 15) == 3 ? "Ждёт мешок у входа шахты" : "Идёт в шахту",
+                };
+                return;
+            }
             if (CarrierLed(actor))   // the carrier of timber walks to the sawmill by the table 8FE (state 4 = 8659)
             {
-                if (actor.BrainMill != actor.Record[0x1c]) { actor.BrainMill = actor.Record[0x1c]; actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x60); }
+                actor.BrainTree = null;   // back at the worker the felling order is written again
+                if (actor.BrainMill != BitConverter.ToUInt32(actor.Record, 0x1c)) { actor.BrainMill = BitConverter.ToUInt32(actor.Record, 0x1c); actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x60); }
                 OriginalBrainUpdate(actor); actor.JobText = "Доставляет древесину"; return;
             }
+            if (IdleLed(actor)) { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = "Без задания"; return; }
             if (actor.Worker && !WorkerLed(actor)) { actor.BrainTree = null; t0 = P0(); TickWorker(actor, dt); P1("u.worker", t0); return; }
+            if (actor.Worker && actor.GatherTree == null)   // the order of the walk: Plan wrote the state 1 and the request, 8273 and 7FA7 lead
+            { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = "Идёт на место"; return; }
             if (actor.Worker)   // the felling worker: the order (the tree +32/+33, the next state 3 = 84AA) is written once per tree, then the unit step 8227 leads
             {
                 var tree = actor.GatherTree!.Value;
@@ -607,27 +805,37 @@ public sealed partial class Skirmish : IDisposable
                     if (!(ImprovedAi && SwitchTree(actor, tree)) && !Harvestable(tree) && !FindNextGrove(actor)) return;
                     tree = actor.GatherTree!.Value;
                 }
-                if (actor.BrainTree != tree) { actor.BrainTree = tree; actor.Record[0x32] = (byte)tree.X; actor.Record[0x33] = (byte)tree.Y; actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x58); }   // the next state 3 = 84AA with the request flag (the idle action 82C3 hands over)
+                // The order is written once per tree, and again when the action 84AA has ended (state 0, no request): the worker still has its grove to fell; the receiver of an earlier load (+1C) is forgotten.
+                if (actor.BrainTree != tree || (actor.Record[0x14] & 0x7f) == 0) { actor.BrainTree = tree; BitConverter.TryWriteBytes(actor.Record.AsSpan(0x1c), 0u); actor.Target = 0; actor.Record[0x32] = (byte)tree.X; actor.Record[0x33] = (byte)tree.Y; actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x58); }   // the next state 3 = 84AA with the request flag (the idle action 82C3 hands over)
                 OriginalBrainUpdate(actor);
                 actor.HarvestPrepared = (actor.Record[0x34] & 31) != 0;   // the work counter runs: the flow adapters see that the tree is taken
                 actor.JobText = (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу";   // the text of the panel only
                 return;
             }
             if (BrainLed(actor)) { if (BrainTrace) System.Console.Error.WriteLine($"U {actor.Id} {actor.Source.TemplateName} {actor.Cell} 14={actor.Record[0x14]:X2} 2D={actor.Record[0x2d]:X2} goal={actor.Goal} route={actor.Route.Count}"); OriginalBrainUpdate(actor); return; }
-            // The units that no table of the original leads (the chained warrior, a unit with the brain switched off) only walk to their goal; the fight, the search for the enemy and the approach belong to the original brain (OriginalBrainUpdate).
+            // The units that no table of the original leads (a peaceful phantom, a unit with the brain switched off) only finish a walk in progress: the fight, the search for the enemy, the approach and the order of the walk belong to the original brain (OriginalBrainUpdate).
+            // The adapter that planned a route to the goal of such a unit (Plan, ReplanTimer) never ran in any test mode (8.12: every unit that got here had no goal) and is gone.
             actor.Record[0x2e]++;   // 8227 counts every update of a living unit
-            if (!actor.Stepping && actor.Goal is { } goal && actor.Route.Count == 0 && actor.ReplanTimer <= 0)
-            {
-                if (actor.Cell == goal) actor.Goal = null;
-                else if (SearchTimeUp) actor.ReplanTimer = 0.25;
-                else { Plan(actor, goal); actor.ReplanTimer = ReplanDelay; }
-            }
             MoveTick(actor);
     }
     private long _tickStartStamp;
     /// <summary>Real milliseconds of a world step after which no further route searches start (one failed search can scan the whole map); 0 = no limit (headless tests).</summary>
     public double SearchTimeLimitMs { get; set; }
-    private bool SearchTimeUp => SearchTimeLimitMs > 0 && (System.Diagnostics.Stopwatch.GetTimestamp() - _tickStartStamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency > SearchTimeLimitMs;
+    /// <summary>The route searches are cut by the clock: the only place where the world depends on real time. The numbers of the evaluations that answered «time is up» go into the journal, and a replay answers
+    /// the same at the same evaluations (the evaluations themselves are the same in both runs).</summary>
+    private bool SearchTimeUp
+    {
+        get
+        {
+            long n = _searchCalls++;
+            if (_searchReplay != null) return _searchReplay.Contains(n);
+            bool up = SearchTimeLimitMs > 0 && (System.Diagnostics.Stopwatch.GetTimestamp() - _tickStartStamp) * 1000.0 / System.Diagnostics.Stopwatch.Frequency > SearchTimeLimitMs;
+            if (up && Recording) _searchCuts.Add(n);
+            return up;
+        }
+    }
+    private long _searchCalls; private readonly List<long> _searchCuts = []; private HashSet<long>? _searchReplay;
+    public IReadOnlyList<long> SearchCuts => _searchCuts;
     private SkirmishWalkWorld? _walkWorld; private OriginalUnitWalk? _walkStep;
     private SkirmishMotionWorld? _motionWorld; private OriginalUnitMotion? _motion;
     /// <summary>When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>
@@ -644,7 +852,7 @@ public sealed partial class Skirmish : IDisposable
     {
         if (!MotionSwing) return target == null ? OriginalWorkerAnimation.Step(actor.Record, actor.Parameters) : OriginalWorkerAnimation.Step(actor.Record, actor.Parameters, target.Record);
         EnsureMotion();
-        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.MoveStepOf = bl => MoveStepOf(actor, bl); _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = 0xff; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
         _motionWorld.Resolver = id => target != null && id == target.Id ? target.Record : Find(id)?.Record;
         _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++; SwingSteps++;
@@ -653,14 +861,33 @@ public sealed partial class Skirmish : IDisposable
     private void EnsureMotion()
     {
         if (_motionWorld != null) return;
-        if (_walkWorld == null) { _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties); _walkStep = new OriginalUnitWalk(_walkWorld); }
+        if (_walkWorld == null) { _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = (army, type, x, y, creator) => { FootstepCalls++; Fx.Create(army, type, 0, x, y, creator, 0); } }; _walkStep = new OriginalUnitWalk(_walkWorld); }
         _motionWorld = new SkirmishMotionWorld(_walkStep!); _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion;
+    }
+    /// <summary>12930 (state 4 of the motion machine) for the actor: the pixel move along the heading toward the goal cell +22/+23 (the flight of the birds); AC63 (the place is free) is the admission of the cell, 43B0 the footprint.</summary>
+    private byte MoveStepOf(SkirmishActor actor, byte bl)
+    {
+        var mover = new OriginalUnitMove(new SkirmishMoveWorld(this, actor));
+        mover.Step(actor.Record, actor.Parameters, actor.Record[0x22], actor.Record[0x23], bl, actor.Id);
+        return mover.Flags;
+    }
+    private sealed class SkirmishMoveWorld(Skirmish battle, SkirmishActor actor) : IMoveWorld
+    {
+        public uint LimitX => (uint)battle.Map.Width * 32; public uint LimitY => (uint)battle.Map.Height * 32;
+        public uint Angle(uint goalX, uint x, uint goalY, uint y) => OriginalDirectionRules.Between(battle._arctangent, x, y, goalX, goalY);   // 6996
+        public void Occupancy(uint reference) => battle.Occupancy.WriteFootprint(actor.Parameters[3], actor.Parameters[4], actor.Record[0x0d],
+            BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), reference);
+        /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for the pixel (x, y) on the plane of the unit: the plane is empty under the footprint (the unit has taken its own off with 43B0) and the terrain bears it.</summary>
+        public bool Free(byte army, byte template, byte layer, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
+            battle.Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2), actor.Parameters, x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status == BuilderProbe.Clear;
+        public void RevealFog() { }
+        public void Finish() { actor.Record[0x2d] = (byte)((actor.Record[0x2d] & 0x0f) | 0x60); }   // 12BF2: the request 6 (rest)
     }
     private byte WalkOnce(SkirmishActor actor)
     {
         if (!MotionAutomaton) return _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0);
         EnsureMotion();
-        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.MoveStepOf = bl => MoveStepOf(actor, bl); _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = 0xff; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
         _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++;
         return _motionWorld.LastWalkFlags;
@@ -676,20 +903,17 @@ public sealed partial class Skirmish : IDisposable
         if (actor.Goal is not { } goal) return 2;
         return Plan(actor, goal) && actor.Route.Count > 0 ? (byte)1 : (byte)2;
     }
-    /// <summary>Workers, mages, animals and ARMY__03 units walk with the CanEnter adapter, not the ported 7FA7 (the soldiers do).</summary>
-    private bool WalksByAdapter(SkirmishActor actor) => (actor.Worker && !WorkerLed(actor) && !CarrierLed(actor)) || (IsMageUnit(actor) && !BrainLed(actor)) || (IsAnimal(actor) && !BrainLed(actor)) || actor.Source.TemplateFile == "ARMY__03.DAT";
     private void BindWalk(SkirmishActor actor)
     {
         if (_walkWorld == null)
         {
-            _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties); _walkStep = new OriginalUnitWalk(_walkWorld);
+            _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = (army, type, x, y, creator) => { FootstepCalls++; Fx.Create(army, type, 0, x, y, creator, 0); } }; _walkStep = new OriginalUnitWalk(_walkWorld);
         }
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = actor.Route.Live; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
         world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator; world.RouteWanted = () => OriginalBrain && actor.Goal != null && actor.Goal != actor.Cell; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
-        // The route step of the original (7FA7 with its waits and rebuilds) leads only the units whose scripts call it as the standard units do; the walk of the others (the mages with their own scripts) keeps the adapter: a refused step ends the walk and the planner searches anew.
-        if (WalksByAdapter(actor)) { world.Admission = null; world.OriginalStep = null; world.Rebuild = null; world.Contact = null; world.CanEnter = cell => CanStand(actor, cell); }
-        else world.CanEnter = null;
+        // Every unit walks by the route step of the original (7FA7 with its waits and rebuilds); the CanEnter adapter is gone (7.12).
+        world.CanEnter = null;
     }
     private void MoveTick(SkirmishActor actor)
     {
@@ -740,6 +964,15 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The army byte of an object (+00) indexes the scenario's list of army files (ARMY__00..03 and ARMY__05 on the first map).</summary>
     private string ArmyBank(byte army) => _armyFiles.Count > army ? _armyFiles[army].Replace(".DAT", ".FX") : $"ARMY__{army:00}.FX";
     private List<string> _armyFiles = [];
+    /// <summary>The template table of the army (0ABh bytes per template, the records of the DAT file), for the tables of the armies of the state record.</summary>
+    public byte[] ArmyTemplateTable(int army)
+    {
+        if (army >= _armyFiles.Count || !_templateData.Armies.TryGetValue(_armyFiles[army], out var data)) return [];
+        var table = new byte[data.Templates.Length * 0xab];
+        for (int i = 0; i < data.Templates.Length; i++) Convert.FromHexString(data.Templates[i].RawRecordHex).AsSpan(0, Math.Min(0xab, data.Templates[i].RawRecordHex.Length / 2)).CopyTo(table.AsSpan(i * 0xab));
+        return table;
+    }
+    private TemplatesData _templateData = new();
     private void ObjectSound(SkirmishActor actor, uint id)
     {
         if (id != 0 && Sounds.Count < 64) Sounds.Add(new(ArmyBank(actor.Record[0]), (int)id, SoundRandom(), actor.Position));
@@ -750,19 +983,19 @@ public sealed partial class Skirmish : IDisposable
         if (Sounds.Count < 64) Sounds.Add(new("WORK.FX", (int)id, SoundRandom(), new Vector2(cellX * 32 + 16, cellY * 32 + 16)));
     }
     /// <summary>A47E: a sound of the effect's army bank (+01) at the effect point (+07/+0C); number 0 is allowed.</summary>
-    private void EffectSound(ReadOnlySpan<byte> effect, int? id)
+    internal void EffectSound(ReadOnlySpan<byte> effect, int? id)
     {
         if (id is not { } sound || Sounds.Count >= 64) return;
         Sounds.Add(new($"ARMY__{effect[1]:00}.FX", sound, SoundRandom(),
             new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(effect[7..]), BinaryPrimitives.ReadUInt32LittleEndian(effect[0xc..]))));
     }
     /// <summary>Live arrow effect records (22h bytes, ARMY__00.WRK type 2).</summary>
-    public List<byte[]> Arrows { get; } = [];
-    /// <summary>Effect loop 96CD for arrows: one AH=1 update per tick.</summary>
-    private void TickArrows()
+    public List<byte[]> Arrows => [.. Stones.Where(r => r[0] == ArrowType && r[1] == 0)];
+    public const byte ArrowType = 2;
+    /// <summary>One AH = 1 step of an arrow (type 2 of army 0, WRK 593) inside the pool pass of 96CD.</summary>
+    private void StepArrow(byte[] arrow)
     {
         int plane = Occupancy.Width * Occupancy.Height;
-        foreach (var arrow in Arrows.ToArray())
         {
             uint x = BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(7)), y = BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(0xc));
             var found = OriginalCombatRules.FindStruck(x, y, arrow[5], (byte)Map.Width, Map.Cells, _properties,
@@ -771,32 +1004,23 @@ public sealed partial class Skirmish : IDisposable
             var (state, arrowSound, _) = OriginalArrowRules.Step(arrow, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : new byte[171],
                 victim != null, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
             EffectSound(arrow, arrowSound);
-            if (state == ArrowState.Flying) continue;
-            Arrows.Remove(arrow);
+            if (state == ArrowState.Flying) return;
+            Stones.Remove(arrow);
             if (state is ArrowState.Spark or ArrowState.HardSpark) Effects.Add(new BattleEffect { From = new Vector2(x, y) - new Vector2(8, 8), To = new Vector2(x, y), Team = 0, Remaining = .15 });
             if (victim is { Alive: false }) Kill(victim);
         }
     }
     /// <summary>Live missile effects, 22h-byte records: catapult stones (type 8) and their explosions (10), fire shots (11h)
     /// and their smoke (12h).</summary>
-    public List<byte[]> Stones { get; } = [];
+    public EffectRecords Stones { get; } = new();
     /// <summary>Effect loop 96CD for stones: flight D6E6; on landing BD0F hits the cell (planes 0 and 1) and the stone
     /// becomes an explosion; the cell gets a crater (CFAC AX=300h).</summary>
-    private void TickStones()
+    private void StepStone(byte[] stone)
     {
+        if (stone[0] == ArrowType) { StepArrow(stone); return; }
         int plane = Occupancy.Width * Occupancy.Height;
-        foreach (var stone in Stones.ToArray())
         {
-            if (stone[0] == OriginalCatapultRules.Stone && OriginalCatapultRules.Step(stone, (uint)(Map.Width * 32), (uint)(Map.Height * 32)) is var (x, y))
-            {
-                var struck = new List<SkirmishActor>();
-                OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 2, 3, x, y, 1, 1, (byte)Map.Width, (byte)Map.Height,
-                    (p, cell) => p * plane + cell < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + cell] : 0,
-                    r => { if (Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
-                foreach (var victim in struck) if (!victim.Alive) Kill(victim);
-                if (_terrainCatalog.Crater(Map.Cells, (byte)Map.Width, (byte)Map.Height, x, y, 3) > 0) TerrainRevision++;   // CFAC AX=300h
-                EffectSound(stone, OriginalCatapultRules.Explode(stone));
-            }
+            if (stone[0] == OriginalCatapultRules.Stone) OriginalCatapultRules.StoneStep(new StoneBridge(this), stone);
             else if (stone[0] == OriginalCatapultRules.Explosion) OriginalCatapultRules.Smoke(stone, Wind.X, Wind.Y);
             else if (stone[0] == OriginalCatapultRules.Bolt)
             {
@@ -848,10 +1072,33 @@ public sealed partial class Skirmish : IDisposable
             else if (stone[0] is OriginalBurnRules.Small or OriginalBurnRules.Medium or OriginalBurnRules.Large) { FireWorld.Current = stone; OriginalBurnRules.Step(stone, FireWorld); }
             else if (stone[0] == OriginalBurnRules.Embers) OriginalBurnRules.StepEmbers(stone);
             else if (stone[0] == OriginalBurnRules.Column) OriginalBurnRules.StepColumn(stone, Wind.X, Wind.Y, (uint)(Map.Width * 32), (uint)(Map.Height * 32));
-            if (stone[0] == 0xff) Stones.Remove(stone);
         }
+    }
+    /// <summary>After one pass of the pool: the objects that the fire touched and that died.</summary>
+    private void FinishStones()
+    {
         foreach (var burnt in _fireWorld?.Touched ?? []) if (!burnt.Alive && Actors.Contains(burnt) && !burnt.Dying) Kill(burnt);
         _fireWorld?.Touched.Clear();
+    }
+    /// <summary>The services of the stone script (85A) over the skirmish: the cell is struck by BD0F with the attack 0Ah of kind 2 on planes 0 and 1, the crater is CFAC AX = 300h.</summary>
+    private sealed class StoneBridge(Skirmish battle) : OriginalCatapultRules.IStoneWorld
+    {
+        public uint WidthPixels => (uint)(battle.Map.Width * 32);
+        public uint HeightPixels => (uint)(battle.Map.Height * 32);
+        public void Sound(Span<byte> effect, int id) => battle.EffectSound(effect, id);
+        public void StrikeCell(byte x, byte y)
+        {
+            int plane = battle.Occupancy.Width * battle.Occupancy.Height;
+            var struck = new List<SkirmishActor>();
+            OriginalCatapultRules.Hit(OriginalCatapultRules.Attack, 2, 3, x, y, 1, 1, (byte)battle.Map.Width, (byte)battle.Map.Height,
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
+                r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
+            foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
+        }
+        public void Crater(byte x, byte y)
+        {
+            if (battle._terrainCatalog.Crater(battle.Map.Cells, (byte)battle.Map.Width, (byte)battle.Map.Height, x, y, 3) > 0) battle.TerrainRevision++;
+        }
     }
     private FireWorldBridge? _fireWorld;
     private FireWorldBridge FireWorld => _fireWorld ??= new(this);
@@ -898,8 +1145,15 @@ public sealed partial class Skirmish : IDisposable
         }
         public (int X, int Y) Drift => (battle.Wind.X, battle.Wind.Y);
     }
-    /// <summary>Sparks and chips (ARMY__00 effect types 4 and 5): type, first frame, point, updates left (8 frames, one per update).</summary>
-    public List<(byte Type, ushort Frame, Vector2 Point, int Left)> Sparks { get; } = [];
+    /// <summary>Sparks and chips (ARMY__00 effect types 4 and 5) alive in the effect pool: the records of 22h bytes (+0 type, +3 frame, +7/+0Ch point). 8 frames of 2 updates (WRK 6FE, 735).</summary>
+    public List<byte[]> Sparks => _fx?.Records(0, 4, 5) ?? [];
+    /// <summary>The live records of the pool of the army whose type is among the given ones (for the drawing).</summary>
+    public List<byte[]>? PoolEffects(byte army, params byte[] types) => _fx?.Records(army, types);
+    /// <summary>True for a record of <see cref="Stones"/> that the effect scripts of the armies drive (sparks, the dust of the cargo and of the gates): the skirmish does not step or draw them itself.</summary>
+    public bool IsPoolDriven(byte[] record) => _fx?.Drives(record) ?? false;
+    /// <summary>True for a pool record whose picture is drawn from the pool (not the stones, which the skirmish draws).</summary>
+    public bool IsPoolDrawn(byte[] record) => _fx?.Drawn(record) ?? false;
+    private void AddSpark(byte[] effect, uint x, uint y) => Fx.Adopt(0, effect[0], effect[5], x, y, effect);
 
     /// <summary>The axe of a worker at a tree (effect type 6, WRK 762): the hit on the cell, a chopped-tree sound and chips (hard spark).</summary>
     private void ChopHit(SkirmishActor worker, WorkerImpact hit)
@@ -913,7 +1167,7 @@ public sealed partial class Skirmish : IDisposable
         int? sound = OriginalCombatRules.CellHitEffect(effect, worker.Record, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : worker.Parameters,
             victim != null ? found : found with { Reference = 0 }, _terrainCatalog.NextRandomByte);
         EffectSound(effect, sound);
-        if (effect[0] is 4 or 5) Sparks.Add((effect[0], BinaryPrimitives.ReadUInt16LittleEndian(effect.AsSpan(3)), new Vector2(hit.X, hit.Y), 8));
+        if (effect[0] is 4 or 5) AddSpark(effect, hit.X, hit.Y);
         if (victim is { Alive: false }) Kill(victim);
     }
 
@@ -933,7 +1187,7 @@ public sealed partial class Skirmish : IDisposable
                 victim != null ? victim.Parameters : actor.Parameters, victim != null, _terrainCatalog.NextRandomByte);
             var point = new byte[0x22]; BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(0xc), impact.Y);
             EffectSound(point, strikeSound);
-            if (strike[0] is 4 or 5) Sparks.Add((strike[0], BinaryPrimitives.ReadUInt16LittleEndian(strike.AsSpan(3)), new Vector2(impact.X, impact.Y), 8));
+            if (strike[0] is 4 or 5) AddSpark(strike, impact.X, impact.Y);
             if (victim is { Alive: false }) Kill(victim);
             return;
         }
@@ -944,7 +1198,7 @@ public sealed partial class Skirmish : IDisposable
             BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(arrow.AsSpan(0xc), impact.Y);
             EffectSound(arrow, OriginalArrowRules.Create(arrow, actor.Record, impact.TargetX, impact.TargetY, (uint)(Map.Width * 32), (uint)(Map.Height * 32),
                 _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte));
-            Arrows.Add(arrow); return;
+            Stones.Add(arrow); return;
         }
         if (impact.Code >= 128 && (impact.Code & 0x7f) == OriginalCatapultRules.Stone)
         {
@@ -1062,7 +1316,7 @@ public sealed partial class Skirmish : IDisposable
             }
             if (corpse[0] != 0xff) battle.Corpses.Add(corpse);
         }
-        public void Remove() => actor.Dying = false;
+        public void Remove() { actor.Dying = false; battle.DetachFromPool(actor); }
         public byte TerrainClass() => (byte)(battle._properties[(int)(battle.Map.Cells[actor.Cell.Y * battle.Map.Width + actor.Cell.X] & 0xffff) * 8] & 7);
     }
     /// <summary>90E9 unit prefix; returns true when the unit died this update.</summary>

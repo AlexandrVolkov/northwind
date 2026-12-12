@@ -1,0 +1,225 @@
+using Godot;
+namespace Northwind;
+
+/// <summary>One event of the journal of a skirmish: the number of world updates run since the previous event (Op "Ticks", Ints[0]) or an order of the player (Move, Attack, Stop, GatherTimber, DeliverTimber, WorkMine, Visit,
+/// the building orders, the queues of the producers, repair, demolition, gates, research, Pause; Ids the selected units, Ints the numbers of the order).</summary>
+public sealed record ReplayEvent(string Op, uint[] Ids, int[] Ints);
+
+/// <summary>The saves of the port by replay (docs/port-saves.md, variant 3): the world is deterministic (tests DeterminismChecks), so the journal of the orders of the player between whole
+/// updates restores it exactly. Orders given during an update (the AI) are not recorded: replaying the updates repeats them.</summary>
+public sealed partial class Skirmish
+{
+    /// <summary>The journal is written while this is set (before the first update).</summary>
+    public bool Recording { get; set; }
+    public List<ReplayEvent> Journal { get; } = [];
+    private bool _replaying, _inTick;
+
+    private void LogOrder(string op, IEnumerable<uint>? ids, params int[] ints)
+    {
+        if (!Recording || _replaying || _inTick) return;
+        Journal.Add(new ReplayEvent(op, ids?.ToArray() ?? [], ints));
+    }
+
+    private void LogTicks(int count)
+    {
+        if (!Recording || _replaying || count == 0) return;
+        if (Journal.Count > 0 && Journal[^1].Op == "Ticks") Journal[^1] = Journal[^1] with { Ints = [Journal[^1].Ints[0] + count] };
+        else Journal.Add(new ReplayEvent("Ticks", [], [count]));
+    }
+
+    /// <summary>Runs the journal on a fresh skirmish of the same data: the same updates and the same orders in the same order.</summary>
+    public void Replay(IEnumerable<ReplayEvent> journal, IReadOnlyList<long>? searchCuts = null)
+    {
+        _replaying = true; _searchReplay = [.. searchCuts ?? []];
+        try
+        {
+            double step = 1.0 / Rules.TicksPerSecond;
+            foreach (var e in journal)
+            {
+                switch (e.Op)
+                {
+                    case "Ticks": for (int n = e.Ints[0]; n > 0 && Outcome == ""; n--) { _inTick = true; try { Tick(step); } finally { _inTick = false; } } break;
+                    case "Move": Move(e.Ids, new Vector2I(e.Ints[0], e.Ints[1])); break;
+                    case "Attack": Attack(e.Ids, (uint)e.Ints[0]); break;
+                    case "Stop": Stop(e.Ids); break;
+                    case "GatherTimber": GatherTimber(e.Ids, new Vector2I(e.Ints[0], e.Ints[1])); break;
+                    case "DeliverTimber": DeliverTimber(e.Ids, (uint)e.Ints[0]); break;
+                    case "GrantPeople": GrantPeople((uint)e.Ints[0]); break;
+                    case "Queue": QueueRecruit(Find(e.Ids[0])!, (byte)e.Ints[0]); break;
+                    case "Cancel": CancelRecruitment(Find(e.Ids[0])!); break;
+                    case "BuildMill": BuildMill(new Vector2I(e.Ints[0], e.Ints[1])); break;
+                    case "BuildFarm": BuildFarm(new Vector2I(e.Ints[0], e.Ints[1])); break;
+                    case "BuildBarracks": BuildBarracks(new Vector2I(e.Ints[0], e.Ints[1])); break;
+                    case "BuildMine": BuildMine(new Vector2I(e.Ints[0], e.Ints[1])); break;
+                    case "BuildIndex": BuildIndex(e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2])); break;
+                    case "BuildBridge": BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
+                    case "Repair": StartRepair(Find(e.Ids[0])!, e.Ints[0] != 0); break;
+                    case "Demolish": Demolish(Find(e.Ids[0])!); break;
+                    case "GateMode": SetGateMode(Find(e.Ids[0])!, e.Ints[0]); break;
+                    case "Research": StartResearch(Find(e.Ids[0])!, ResearchRows().First(r => r.Id == e.Ints[0])); break;
+                    case "Visit": Visit(e.Ids, (uint)e.Ints[0]); break;
+                    case "WorkMine": WorkMine(e.Ids, (uint)e.Ints[0]); break;
+                    case "Answer": AnswerDialog(new DialogLine(e.Ints[0], (byte)e.Ints[1], "", [], 0), (byte)e.Ints[2]); break;
+                    case "Pause": Paused = e.Ints[0] != 0; break;
+                    default: throw new InvalidOperationException($"Unknown event of the journal: {e.Op}");
+                }
+            }
+        }
+        finally { _replaying = false; _searchReplay = null; if (searchCuts != null) _searchCuts.AddRange(searchCuts); }
+    }
+}
+
+/// <summary>The DOS calls of the save container over a real file (the name DS:2B8 is replaced by the path of the save).</summary>
+public sealed class FileSaveDos(string path) : ISaveDos
+{
+    private System.IO.FileStream? _file;
+    public void Close() { _file?.Dispose(); _file = null; }
+    public void Int21(DosRegs r, byte[] ds)
+    {
+        byte ah = (byte)(r.Eax >> 8), al = (byte)r.Eax;
+        try
+        {
+            switch (ah)
+            {
+                case 0x3d:
+                    if (!System.IO.File.Exists(path)) { r.Cf = true; r.Eax = 2; break; }
+                    Close(); _file = new System.IO.FileStream(path, System.IO.FileMode.Open, System.IO.FileAccess.ReadWrite); r.Cf = false; r.Eax = 5; break;
+                case 0x3c: Close(); System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path))!); _file = new System.IO.FileStream(path, System.IO.FileMode.Create, System.IO.FileAccess.ReadWrite); r.Cf = false; r.Eax = 5; break;
+                case 0x3e: Close(); r.Cf = false; break;
+                case 0x3f: { int n = _file == null ? 0 : _file.Read(ds, (int)r.Edx, (int)r.Ecx); r.Cf = _file == null; r.Eax = _file == null ? 6u : (uint)n; break; }
+                case 0x40: if (_file == null) { r.Cf = true; r.Eax = 6; break; } _file.Write(ds, (int)r.Edx, (int)r.Ecx); r.Cf = false; r.Eax = r.Ecx; break;
+                case 0x42:
+                {
+                    if (_file == null) { r.Cf = true; r.Eax = 6; break; }
+                    long offset = ((r.Ecx & 0xffff) << 16) | (r.Edx & 0xffff);
+                    _file.Seek(offset, al == 0 ? System.IO.SeekOrigin.Begin : al == 1 ? System.IO.SeekOrigin.Current : System.IO.SeekOrigin.End);
+                    uint pos = (uint)_file.Position; r.Cf = false; r.Eax = (r.Eax & ~0xffffu) | (pos & 0xffff); r.Edx = (r.Edx & ~0xffffu) | (pos >> 16);
+                    break;
+                }
+                default: throw new InvalidOperationException($"DOS function {ah:X}");
+            }
+        }
+        catch (System.IO.IOException) { r.Cf = true; r.Eax = 5; }
+    }
+}
+
+/// <summary>The save file of the port: a container of the original (docs/save-format.md) with the record 0x99 (the header of the slot) and the record 0x7001 (the skirmish by replay: the rules, the
+/// switches and the journal, docs/port-saves.md). The version is inside the record: 1.</summary>
+public static class SkirmishSave
+{
+    public const int Version = 3, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    private const int Buffer = 0x4000, Chunk = 0x2000;
+    private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "WorkerBrain", "CarrierBrain", "OreBrain", "BirdBrain",
+        "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
+
+    public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber);
+
+    public static Data Capture(Skirmish battle, string title)
+    {
+        var flags = new Dictionary<string, bool>();
+        foreach (var name in Switches) flags[name] = (bool)typeof(Skirmish).GetProperty(name)!.GetValue(battle)!;
+        return new Data(System.Text.Json.JsonSerializer.Serialize(battle.Rules), flags, battle.TreeKillPercent, [.. battle.Journal], title, [.. battle.SearchCuts], MapAssets.Current);
+    }
+
+    /// <summary>Builds the skirmish of the save: the same rules and switches, <paramref name="setup"/> (what the game does to a new skirmish before the first update) and the journal; the journal goes on being written.</summary>
+    public static Skirmish Restore(Data data, MapData map, ScenarioData scenario, TemplatesData templates, Action<Skirmish>? setup = null)
+    {
+        var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(data.RulesJson)!;
+        var battle = new Skirmish(map, scenario, templates, rules) { TreeKillPercent = data.TreeKillPercent };
+        foreach (var (name, value) in data.Switches) typeof(Skirmish).GetProperty(name)!.SetValue(battle, value);
+        setup?.Invoke(battle);
+        battle.Replay(data.Journal, data.SearchCuts);
+        battle.Journal.AddRange(data.Journal); battle.Recording = true;
+        return battle;
+    }
+
+    private static byte[] Encode(Data data)
+    {
+        using var stream = new System.IO.MemoryStream(); using var w = new System.IO.BinaryWriter(stream, System.Text.Encoding.UTF8);
+        w.Write(Version); w.Write(data.RulesJson); w.Write(data.TreeKillPercent); w.Write(data.Title); w.Write(data.Switches.Count);
+        foreach (var (name, value) in data.Switches) { w.Write(name); w.Write(value); }
+        w.Write(data.Journal.Count);
+        foreach (var e in data.Journal) { w.Write(e.Op); w.Write(e.Ids.Length); foreach (var id in e.Ids) w.Write(id); w.Write(e.Ints.Length); foreach (var v in e.Ints) w.Write(v); }
+        w.Write(data.SearchCuts.Count); foreach (var cut in data.SearchCuts) w.Write(cut);
+        w.Write(data.MapNumber);
+        return stream.ToArray();
+    }
+
+    private static Data Decode(byte[] bytes)
+    {
+        using var stream = new System.IO.MemoryStream(bytes); using var r = new System.IO.BinaryReader(stream, System.Text.Encoding.UTF8);
+        int version = r.ReadInt32();
+        if (version != Version) throw new System.IO.InvalidDataException($"The version {version} of the save is not supported");
+        string rules = r.ReadString(); int kill = r.ReadInt32(); string title = r.ReadString(); var flags = new Dictionary<string, bool>();
+        for (int n = r.ReadInt32(); n > 0; n--) flags[r.ReadString()] = r.ReadBoolean();
+        var journal = new List<ReplayEvent>();
+        for (int n = r.ReadInt32(); n > 0; n--)
+        {
+            string op = r.ReadString(); var ids = new uint[r.ReadInt32()]; for (int i = 0; i < ids.Length; i++) ids[i] = r.ReadUInt32();
+            var ints = new int[r.ReadInt32()]; for (int i = 0; i < ints.Length; i++) ints[i] = r.ReadInt32();
+            journal.Add(new ReplayEvent(op, ids, ints));
+        }
+        var cuts = new List<long>(); for (int n = r.ReadInt32(); n > 0; n--) cuts.Add(r.ReadInt64());
+        return new Data(rules, flags, kill, journal, title, cuts, r.ReadInt32());
+    }
+
+    /// <summary>Writes the file: the header of the slot (record 0x99: 19h bytes, 200h of text, no trees) and the record of the skirmish.</summary>
+    public static void Write(string path, Data data, Skirmish? battle = null, (uint X, uint Y) view = default, (byte X, byte Y) place = default)
+    {
+        if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+        var dos = new FileSaveDos(path); var ds = new byte[0x7000]; var box = new OriginalSaveContainer(ds, dos);
+        var slot = new byte[0x219]; System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        System.Text.Encoding.GetEncoding(866).GetBytes(data.Title.Length > 0x1f0 ? data.Title[..0x1f0] : data.Title).CopyTo(slot, 0x19);   // the text of the slot as the original (DOS code page 866)
+        WriteRecord(box, ds, TypeSlot, slot); WriteRecord(box, ds, TypeSkirmish, Encode(data));
+        if (battle != null) WriteState(dos, battle, view, place);
+        dos.Close();
+    }
+
+    private sealed class NoStateWorld : IStateWorld, IStateReadWorld { public void Snapshot(SlotRegs r) { } public void Message(SlotRegs r) { } public bool LoadMap(SlotRegs r) => false; }
+    /// <summary>F9: reads the state record 0x11 of the file with the ported reader (FC63) into the image of the loaded world and compares the regions: the names of the regions that differ (the replay must give back the saved world byte for byte),
+    /// null when the file has no record 0x11 (a save of an older version) or the sizes do not agree.</summary>
+    public static string[]? VerifyState(string path, Skirmish battle, (byte X, byte Y) place = default)
+    {
+        var expected = new OriginalSkirmishImage(battle, place.X, place.Y, 0); var saved = new OriginalSkirmishImage(battle, place.X, place.Y, 0);
+        foreach (var r in Regions(saved)) Array.Clear(saved.Ds, (int)r.At, r.Size);
+        var dos = new FileSaveDos(path); var reader = new OriginalStateReader(saved.Ds, dos, new NoStateWorld()); reader.Read(); dos.Close();
+        if (reader.Cf) return null;
+        return [.. Regions(expected).Where(r => !expected.Ds.AsSpan((int)r.At, r.Size).SequenceEqual(saved.Ds.AsSpan((int)r.At, r.Size))).Select(r => r.Name).Distinct()];
+    }
+    private static (string Name, uint At, int Size)[] Regions(OriginalSkirmishImage i) =>
+    new (string Name, uint At, int Size)[] {("fog", i.Fog, i.Width * i.Width), ("cells", i.Cells, 4 * i.Width * i.Width), ("planes", i.Planes, 12 * i.Width * i.Width), ("pool", i.Pool, OriginalSkirmishImage.Segments * 0x10000),
+     ("routes", i.Routes, OriginalSkirmishImage.Segments * 0x2000), ("ai", i.Parts, OriginalSkirmishImage.Participants * 0x1a35)}
+    .Concat(Enumerable.Range(0, 16).Select(n => (Name: "participants", At: (uint)(0x97a + 0xf5 * n + 9), Size: 0xec))).ToArray();   // FC63 restores 0ECh bytes of each 0F5h record (the first 9 bytes are not part of the record)
+    private sealed class NoSnapshot : IStateWorld { public void Snapshot(SlotRegs r) { } }
+    /// <summary>The state record 0x11 of the original (FAB4: the pool of the objects, the planes of occupancy, the fog and the header) after the records of the port; the reader of the port skips it (it finds the record 0x7001).
+    /// The key is built from the place of the map in the campaign (DS:1CC7/1CC8; (0,0) for a plain skirmish); the zero regions of the image are listed in docs/continuation.md.</summary>
+    public static void WriteState(FileSaveDos dos, Skirmish battle, (uint X, uint Y) view = default, (byte X, byte Y) place = default)
+    {
+        var image = new OriginalSkirmishImage(battle, place.X, place.Y, 0, view);
+        new OriginalStateWriter(image.Ds, dos, new NoSnapshot()).Write();
+    }
+
+    private static void WriteRecord(OriginalSaveContainer box, byte[] ds, uint key, byte[] body)
+    {
+        box.Create(key);
+        for (int at = 0; at < body.Length; at += Chunk)
+        {
+            int n = Math.Min(Chunk, body.Length - at); Array.Copy(body, at, ds, Buffer, n); box.Write((uint)n, Buffer);
+        }
+        box.Finish();
+    }
+
+    public static Data Read(string path)
+    {
+        var dos = new FileSaveDos(path); var ds = new byte[0x7000]; var box = new OriginalSaveContainer(ds, dos);
+        box.Find(TypeSkirmish);
+        if (box.Cf) { dos.Close(); throw new System.IO.InvalidDataException("No skirmish record in the save"); }
+        uint size = BitConverter.ToUInt32(ds, OriginalSaveContainer.Size); var body = new byte[size];
+        for (uint at = 0; at < size; at += Chunk)
+        {
+            uint n = Math.Min(Chunk, size - at); box.Read(n, Buffer); Array.Copy(ds, Buffer, body, at, n);
+        }
+        box.Finish(); dos.Close();
+        return Decode(body);
+    }
+}

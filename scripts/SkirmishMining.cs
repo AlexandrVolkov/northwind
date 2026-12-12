@@ -16,6 +16,7 @@ public sealed partial class Skirmish
     /// <summary>Player order: WRK action 4 (86B6) with the mine in OBE[1C].</summary>
     public bool WorkMine(IEnumerable<uint> ids, uint mineId)
     {
+        LogOrder("WorkMine", ids, (int)mineId);
         if (Paused || Outcome != "" || Find(mineId) is not { Team: 0 } mine || mine.Source.TemplateName != "Шахта") return false;
         int count = 0;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] is 0 or 1 or 2))
@@ -58,23 +59,37 @@ public sealed partial class Skirmish
             if (result == OreExtraction.Granted && before >= 100 && BinaryPrimitives.ReadUInt32LittleEndian(mine.Record.AsSpan(0x24)) == 0 && mine.Team == 0)
                 Log("Шахта истощена: руда закончилась.");
         }
-        foreach (var castle in Actors.Where(a => a.Alive && a.Source.TemplateName == "Замок").ToArray()) CastleReceive(castle);
     }
 
-    private void CastleReceive(SkirmishActor castle)
+    /// <summary>The statistics dword of a participant: the player's in <see cref="ProducedGold"/> (+1A08) / <see cref="ProducedMetal"/> (+1A0C), the others' in the AI block.</summary>
+    internal void AddStatistics(int owner, int offset, uint value)
+    {
+        if (owner == Rules.PlayerSlot) { if (offset == 0x1a08) ProducedGold += value; else if (offset == 0x1a0c) ProducedMetal += value; return; }
+        if (owner >= 0 && owner < _aiBlocks.Length && _aiBlocks[owner] is { } block)
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(offset), System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(offset)) + value);
+    }
+
+    /// <summary>CC7B through the castle script (FS:121, <see cref="CastleScriptWorld"/>): the castle takes the cargo of the worker in its entry.</summary>
+    internal void CastleReceive(SkirmishActor castle)
     {
         var carrier = EntryVisitor(castle);
         // 1243A goods other than ore use item slots that are not ported; such a visitor is left for the next update.
         if (carrier != null && carrier.Record.Length > 0x31 && carrier.Record[0x31] > 2) return;
-        // The enemy castle credits the enemy's metal and gold (participant +18/+20); its statistics are not kept (adapter).
+        // The castle credits the metal and the gold of its owner (participant +18/+20) and the statistics +1A0C / +1A08 by 100 (11ECB, 11EB0); the enemy's statistics live in its AI block.
         var wallet = Wallet(castle.Team);
-        var credit = castle.Team == 0 ? new OreCredit(Metal, Gold, ProducedMetal, ProducedGold) : new OreCredit(wallet.First, wallet.Third, 0, 0);
+        var stats = castle.Team != 0 && castle.Record[3] < _aiBlocks.Length ? _aiBlocks[castle.Record[3]] : null;
+        var credit = castle.Team == 0 ? new OreCredit(Metal, Gold, ProducedMetal, ProducedGold)
+            : new OreCredit(wallet.First, wallet.Third, stats is null ? 0 : System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(stats.AsSpan(0x1a0c)), stats is null ? 0 : System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(stats.AsSpan(0x1a08)));
         byte cargoBefore = carrier?.Record.Length > 0x31 ? carrier.Record[0x31] : (byte)0;
         if (OriginalOreRules.CastleReceive(castle.Record, _globalTick, carrier != null ? carrier.Record : Span<byte>.Empty,
                 carrier != null ? carrier.Parameters : ReadOnlySpan<byte>.Empty, ref credit) && cargoBefore != 0 && castle.Team == 0)
             Log($"В замок доставлено 100: {OreName(cargoBefore)}.");
         if (castle.Team == 0) { Metal = credit.Metal; Gold = credit.Gold; ProducedMetal = credit.MetalStatistics; ProducedGold = credit.GoldStatistics; }
-        else SetWallet(castle.Team, wallet with { First = credit.Metal, Third = credit.Gold });
+        else
+        {
+            SetWallet(castle.Team, wallet with { First = credit.Metal, Third = credit.Gold });
+            if (stats is not null) { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(stats.AsSpan(0x1a0c), credit.MetalStatistics); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(stats.AsSpan(0x1a08), credit.GoldStatistics); }
+        }
     }
 
     private void TickOreWorker(SkirmishActor worker)
@@ -103,7 +118,7 @@ public sealed partial class Skirmish
         MoveTick(worker);
     }
 
-    private sealed class MiningWorld(Skirmish battle, SkirmishActor worker) : IOreCarrierWorld
+    private sealed class MiningWorld(Skirmish battle, SkirmishActor worker, IUnitActionWorld? brain = null) : IOreCarrierWorld
     {
         public ReadOnlySpan<byte> Record(uint reference) => battle.Find(reference) is { } actor ? actor.Record : default;
         public OreApproach Approach()
@@ -121,8 +136,13 @@ public sealed partial class Skirmish
             if (result.StopRequested) { worker.Route.Clear(); if (!worker.Stepping) worker.Record[0x2d] = 0; }
             if (result.MoveRequested)
             {
-                battle.Plan(worker, new Vector2I(worker.Record[0x22], worker.Record[0x23]));
-                if (worker.Route.Count == 0) worker.Record[0x2d] = 0;
+                if (battle.BrainLed(worker))   // 8CA1 under the brain: the request of the walk (+2D high nibble 2, the point +22/+23); the state 4 stays and 7FA7 searches the route itself
+                { if ((worker.Record[0x2d] & 15) == 2) worker.Route.Clear(); worker.Record[0x2d] = (byte)((worker.Record[0x2d] & 0x0f) | 0x20); }
+                else
+                {
+                    battle.Plan(worker, new Vector2I(worker.Record[0x22], worker.Record[0x23]));
+                    if (worker.Route.Count == 0) worker.Record[0x2d] = 0;
+                }
             }
             return result.Status switch
             {
@@ -133,9 +153,11 @@ public sealed partial class Skirmish
         }
         public uint FindReceiver() => OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y,
             battle.Actors.Where(a => a.Team == worker.Team).Select(ReceiverCandidate), 0x508, 0xf08);
-        // 8B0F is a bridge: step to the first free neighbouring cell so the entry is released.
+        // 8B0F: under the brain it is the ported F8B0F (A38A: a random direction 9E41, the probe 7A36, request 20h of the walk, the blocker is told to move by +17 bit 20h); the state +14 = 4 stays.
+        // ADAPTER (debt, 8.12): outside the brain (TickMining) it is still a bridge: step to the first free neighbouring cell so the entry is released.
         public void StepAside()
         {
+            if (brain != null) { OriginalUnitActions.F8B0F(brain, new ActionRegs { Esi = worker.Id }, worker.Record); return; }
             worker.Route.Clear();
             foreach (var d in new[] { Vector2I.Left, Vector2I.Right, Vector2I.Down, Vector2I.Up, new(-1, 1), new(1, 1), new(-1, -1), new(1, -1) })
                 if (battle.CanStand(worker, worker.Cell + d) && battle.Plan(worker, worker.Cell + d)) return;

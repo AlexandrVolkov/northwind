@@ -1,0 +1,29 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  2964,
+  3000
+ ],
+ "ranges": [
+  [
+   2964,
+   3132
+  ]
+ ],
+ "valid": {
+  "b94": 16777215,
+  "bb8": 1851229
+ },
+ "per_function": {
+  "b94": "85dc9006ee",
+  "bb8": "fc3c881659"
+ },
+ "outside": [
+  5402
+ ],
+ "sha256": "ee2a48e92e985d6b0ae4556c8310572c3018d92b16e2c8e93bc7a9ad6b67786b"
+}

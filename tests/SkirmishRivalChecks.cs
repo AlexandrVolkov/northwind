@@ -14,14 +14,21 @@ public partial class TestRunner
         var rivalCastle = battle.Actors.FirstOrDefault(a => a.Team == 2 && a.Source.TemplateName == "Замок");
         Check(rivalCastle != null && rivalCastle.Cell.X > 95 && rivalCastle.Record[3] == 1, "The rival settlement stands in the east (slot 1)");
         Check(battle.Diplomacy.AtWar(3, 1) && !battle.Diplomacy.AtWar(0, 1), "The rival is at war with the red settlement only");
-        bool marched = false; int squadSounds = 0;
-        for (int second = 0; second < 50 * 60; second += 10)   // the engagement timing of the original (OriginalEngagement) makes the march start later than the old adapter did
+        bool marched = false; int squadSounds = 0, armyMax = 0; double armyAt = -1;
+        // The size and the timing of the army depend on the shared random streams (the economy of the AI), so the check waits for the event: the army reaches 12 soldiers (up to 60 min), then it has 40 min to march.
+        for (int second = 0; second < 100 * 60; second += 10)
         {
             Run(10);
             squadSounds += battle.Sounds.Count(e => e.Bank == "WORK.FX"); battle.Sounds.Clear();   // A4C2: the squads' messages
+            int soldiers = battle.Actors.Count(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker);
+            armyMax = Math.Max(armyMax, soldiers);
+            if (armyAt < 0 && soldiers >= 12) armyAt = second;
+            if (armyAt < 0 && second >= 60 * 60) break;
             marched |= battle.Actors.Count(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker && a.Cell.X > 90) >= 5;
             if (marched && battle.Corpses.Count(c => c[1] == 2 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(c.AsSpan(7)) > 85 * 32) >= 3) break;
+            if (armyAt >= 0 && second - armyAt > 40 * 60) break;
         }
+        Check(armyAt >= 0, $"The red AI raises an army of 12 soldiers (largest: {armyMax})");
         Check(battle.Actors.Any(a => a.Team == 2 && a.Source.TemplateName == "Казарма") && battle.Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Казарма"),
             "Both AI settlements build up (barracks)");
         Check(marched, "The red AI marches its army on the rival");

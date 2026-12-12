@@ -8,7 +8,7 @@ public sealed class OriginalItem { public string StaticHex { get; set; } = ""; p
 /// <summary>Jugs and chests of the first map (ARMY__03 1, 9, 10, 11, 30, 33; docs/campaign-items.md): hit by anyone of the player they break open
 /// (<see cref="OriginalContainer"/>), then a visiting unit takes the item (LE:1 902F → 12406 → 1243A): gold items (code 34, handler 11EE6) pay 5000 + 32·random into the
 /// wallet, the others go into the 20 slots of the participant's inventory (+CD). The visit is the original 902F (OriginalVisit) on a copy of the unit record, the walk to the object is an adapter; the
-/// effects of the stones, staffs and manuscripts (handlers 11F5B…122D6) are not ported — the items are only kept; the dust effect of a broken jug is not drawn.</summary>
+/// effects of the stones, staffs and manuscripts (handlers 11F5B…122D6) are not ported — the items are only kept; the remains of a broken jug are in the pool, not drawn.</summary>
 public sealed partial class Skirmish
 {
     public const int InventorySlots = 20, VisitRange = 56;
@@ -18,7 +18,24 @@ public sealed partial class Skirmish
     public byte[] Inventory { get; } = new byte[InventorySlots];   // participant +CD
     public string ItemName(int code) => code > 0 && code < ItemTable.Count ? ItemTable[code].Name : "";
     public static bool IsContainer(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is 1 or 9 or 10 or 11 or 30 or 33;
-    private sealed class ContainerServices : IContainerServices { public bool Removed; public void Redraw() { } public void Remove() => Removed = true; public void Effect(byte army, byte type, byte layer, uint x, uint y) { } }   // the dust effect (type 7) is not drawn
+    /// <summary>The services of a jug or chest script. FS:19 with the army 3 type 7 (the remains of a broken jug, ARMY__03.WRK 30A0 <see cref="OriginalObjectScripts.MageFx30a0"/>) puts the effect into the pool
+    /// <see cref="Stones"/> and runs its AH = 0; other effects are not made (the chests do not leave any). The remains are drawn by SkirmishMain (frame 11Bh of ARMY__03.EFF, 32×32).</summary>
+    private sealed class ContainerServices(Skirmish battle, byte[] container) : IContainerServices
+    {
+        public bool Removed;
+        public void Redraw() { }
+        public void Remove() => Removed = true;
+        public void Effect(byte army, byte type, byte layer, uint x, uint y)
+        {
+            if (army != 3 || type != 7 || x >= battle.Map.Width * 32 || y >= battle.Map.Height * 32) return;
+            var remains = new byte[0x22]; remains[0] = type; remains[1] = army; remains[5] = layer; remains[0x11] = 0;
+            BinaryPrimitives.WriteUInt32LittleEndian(remains.AsSpan(7), x); BinaryPrimitives.WriteUInt32LittleEndian(remains.AsSpan(0xc), y);
+            if (!battle.Stones.Add(remains)) return;
+            battle._rockParents[remains] = container;
+            OriginalObjectScripts.MageFx30a0(new RockfallWorld(battle, container) { Rock = remains }, remains, 0);
+            if (remains[0] == 0xff) { battle.Stones.Remove(remains); battle._rockParents.Remove(remains); }
+        }
+    }
     private static bool IsChest(SkirmishActor actor) => actor.Source.TemplateIndex is 9 or 10 or 11;
 
     private void TickContainers()
@@ -26,7 +43,7 @@ public sealed partial class Skirmish
         if (_scenery.Count == 0) return;
         foreach (var container in _scenery.Where(IsContainer).ToArray())
         {
-            var services = new ContainerServices(); OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
+            var services = new ContainerServices(this, container.Record); OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
             if (!services.Removed) continue;
             Occupancy.ClearReference(container.Id); Actors.Remove(container); _scenery.Remove(container);
             foreach (var unit in Actors.Where(a => a.VisitTarget == container.Id)) unit.VisitTarget = 0;
@@ -55,6 +72,7 @@ public sealed partial class Skirmish
     /// <summary>A right click of the player on a jug or chest: the selected units walk to it and take its item once it is open.</summary>
     public bool Visit(IEnumerable<uint> ids, uint containerId)
     {
+        LogOrder("Visit", ids, (int)containerId);
         if (Paused || Outcome != "" || Find(containerId) is not { } box || !IsContainer(box)) return false;
         var units = ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && !a.Worker && a.Alive).ToArray();
         if (units.Length == 0) return false;
@@ -69,7 +87,16 @@ public sealed partial class Skirmish
     private SkirmishItemWorld ItemWorld => _itemWorld ??= new SkirmishItemWorld(this);
     /// <summary>The inventory of a settlement (20 slots, participant +CD) for the checks of the discharge of the mages.</summary>
     public byte[] SettlementItems(byte owner) => ItemWorld.Inventory(owner);
-    private void TickItems() { if (Inventory.Any(i => i != 0)) ItemRules.Update(ItemWorld); }
+    /// <summary>124FD: the player uses an item of the inventory at a cell (the handler of the item decides; the window and the targeting mode of the original are not ported).</summary>
+    public void UseItem(byte item, byte cellX, byte cellY) => ItemRules.Use(ItemWorld, item, Rules.PlayerSlot, cellX, cellY, 0);
+    private int _itemStep;
+    /// <summary>12383 runs in every world step (gated by [1C4E] only), so twice per object update: the timers of the held items run down twice and [19E9] differs by the step.</summary>
+    private void TickItems()
+    {
+        if (!Inventory.Any(i => i != 0)) return;
+        for (_itemStep = 0; _itemStep < 2; _itemStep++) ItemRules.Update(ItemWorld);
+        _itemStep = 0;
+    }
 
     /// <summary>1243A (<see cref="OriginalItemRules.Pickup"/>): the handler of the item takes it (gold, cargo) or the item goes into the first free slot of the participant.</summary>
     public bool PickUp(SkirmishActor unit, byte item)
@@ -88,14 +115,17 @@ public sealed partial class Skirmish
     {
         private readonly byte[][] _inventories = Enumerable.Range(0, 8).Select(_ => new byte[InventorySlots]).ToArray();
         public byte[] Inventory(int owner) => owner == battle.Rules.PlayerSlot ? battle.Inventory : _inventories[owner & 7];
-        public uint Gold(int owner) => owner == battle.Rules.PlayerSlot ? battle.Gold : 0;
-        public void SetGold(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Gold = value; }
-        public uint Wood(int owner) => owner == battle.Rules.PlayerSlot ? battle.Wood : 0;
-        public void SetWood(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Wood = value; }
-        public void AddGoldStatistics(int owner, uint value) { }   // the statistics screen is not ported
-        public void AddWoodStatistics(int owner, uint value) { }
+        // Every participant has its purse in its record (+18 metal, +1C wood, +20 gold): the player's is the port's Metal/Gold, the others' are read and written in the record (the original credits any owner).
+        private bool Other(int owner) => owner != battle.Rules.PlayerSlot && owner >= 0 && owner < 8 && battle._participants[owner] is { Length: > 0x24 };
+        public uint Gold(int owner) => owner == battle.Rules.PlayerSlot ? battle.Gold : Other(owner) ? battle.AiResources(owner).Third : 0;
+        public void SetGold(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Gold = value; else if (Other(owner)) battle.SetAiResources(owner, battle.AiResources(owner) with { Third = value }); }
+        // The item handler 11ECB credits participant +18 and the statistics +1A0C: the metal of the port (Wallet.First), not its wood (+1C).
+        public uint Metal(int owner) => owner == battle.Rules.PlayerSlot ? battle.Metal : Other(owner) ? battle.AiResources(owner).First : 0;
+        public void SetMetal(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Metal = value; else if (Other(owner)) battle.SetAiResources(owner, battle.AiResources(owner) with { First = value }); }
+        public void AddGoldStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a08, value);   // 11EB0: [edx+1A08]
+        public void AddMetalStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a0c, value);   // 11ECB: [edx+1A0C] (the metal)
         public byte Random1() => battle._terrainCatalog.NextRandomByte(); public byte Random2() => battle._terrainCatalog.NextSecondaryByte(); public byte Random3() => battle.SoundRandom();
-        public byte Tick19E9 => (byte)battle._globalTick; public byte Tick19EA => (byte)battle._globalTick; public byte Global1EC5 => 0;   // ADAPTER: both counters are the update count, [1EC5] is unknown
+        public byte Tick19E9 => battle.Tick19E9(battle._itemStep); public byte Tick19EA => battle._globalTick; public byte Global1EC5 => (byte)MapAssets.Current;   // [19E9] counts every tick (9C08), [19EA] every second one (42C8..42DB, with FS:10); [1EC5] = DS:1E2B[place] = the number of the map played (3321, 3164)
         public int PlayerOwner => battle.Rules.PlayerSlot; public int ParticipantCount => 8; public bool ItemsActive => true;
         public IReadOnlyList<ItemObject> Objects(int owner) => battle.Actors.Where(a => a.Alive && !a.Scenery && a.Record[3] == owner).Select(a => new ItemObject(a.Record, a.Structure)).ToList();
         public void FleeRequest(byte[] record) => OriginalCombatRules.Flee(record, (byte)battle.Map.Width, (byte)battle.Map.Height, battle._terrainCatalog);
@@ -110,12 +140,16 @@ public sealed partial class Skirmish
         public void Send(byte type, byte other, byte receiver, byte bh, uint parameter) => battle._diplomacyRules.Send(battle.Diplomacy, type, other, receiver, bh, parameter);
         public void React(byte bl, byte bh, uint table) => battle._diplomacyRules.React(battle.Diplomacy, bl, bh, table);
         public void Give(byte item, byte owner) => battle.ItemRules.Pickup(this, item, owner);
-        // ADAPTER: the use of items needs the inventory window and a targeting mode, neither is ported; the world of the use handlers stays inert
+        // ADAPTER: the use of items needs the inventory window and a targeting mode, neither is ported (the placement AC63 and the layer DAT[77] are the original ones); Effect stays inert, Create makes only the phantom of the jug
         public ItemTarget Target(uint reference) => battle.Find(reference) is { } a ? new((byte)a.Record[0], (byte)a.Record[0x0e], a.Record[0x0d], (uint)a.Position.X, (uint)a.Position.Y, 0) : default;
-        public bool PlacementFree(byte al, byte ah, byte bl, uint x, uint y) => false;
-        public (bool Created, uint Reference) Create(byte army, byte owner, byte template, byte layer, uint x, uint y) => (false, 0);
-        public void Setup(uint reference) { }
+        private byte[] TemplateBytes(byte army, byte template) => Convert.FromHexString(battle._templates.Armies[$"ARMY__{army:00}.DAT"].Templates[template].RawRecordHex);
+        public bool PlacementFree(byte al, byte ah, byte bl, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells,   // AC63 for the template (army AL, template AH) on the plane BL
+            Math.Min((byte)(bl & 3), (byte)2), TemplateBytes(al, ah), x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status == BuilderProbe.Clear;
+        /// <summary>A758 for the phantom jug (army 3, template 3): the phantom of <see cref="Skirmish.SpawnPhantom"/> (its own set-up, AH = 0 of its script, is done there); the objects of ARMY__00 (items on the ground) are not made — ADAPTER.</summary>
+        public (bool Created, uint Reference) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
+        { if (army != 3 || template != 3) return (false, 0); var phantom = battle.SpawnPhantom(owner, template, layer, x, y); return phantom == null ? (false, 0) : (true, phantom.Id); }
+        public void Setup(uint reference) { }   // 43E5 is part of SpawnPhantom
         public void Effect(byte al, byte type, byte layer, uint x, uint y, uint argument) { }
-        public byte TemplateLayer(byte army, byte template) => 1;
+        public byte TemplateLayer(byte army, byte template) => TemplateBytes(army, template)[0x77];   // DAT[77] of the template
     }
 }

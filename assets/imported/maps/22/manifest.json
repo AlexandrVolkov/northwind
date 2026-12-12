@@ -1,0 +1,127 @@
+{
+  "importer_version": 11,
+  "files": {
+    "ARMY__00.DAT": {
+      "bytes": 5743,
+      "sha256": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385"
+    },
+    "ARMY__01.DAT": {
+      "bytes": 4394,
+      "sha256": "a8c5aa398ff63219eefcd58e56f89653b1135cd1443fed9d7cedd2cb03c61d6e"
+    },
+    "ARMY__02.DAT": {
+      "bytes": 5550,
+      "sha256": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475"
+    },
+    "ARMY__03.DAT": {
+      "bytes": 6884,
+      "sha256": "d6110b1bbdd2365dfd50df089f48a96b9ee2220ce2a6a4b66d5f1881c3437b1a"
+    },
+    "ARMY__04.DAT": {
+      "bytes": 201,
+      "sha256": "ca28d553d813348c3b93f2ff4b8ca8d5b64609cd9700f613c2473789610155c7"
+    },
+    "ARMY__05.DAT": {
+      "bytes": 951,
+      "sha256": "2ec96a210a3cca53c1c50cb5fbd52686e40e8878098010a9905891471660d013"
+    },
+    "SCENA_22.SCN": {
+      "bytes": 932,
+      "sha256": "87845d0bd92567a9230e9eb96844fe4c2525bc7a2ed10e36aa0887c2ef561c48"
+    },
+    "MAP_2201.OBE": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "MAP_2202.OBE": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "MAP_2203.OBE": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "MAP_2204.OBE": {
+      "bytes": 885,
+      "sha256": "de76d09f705f22ab94440e6344285b45a8f44bfef103ae7ed16a57c27421c13f"
+    },
+    "MAP_2205.OBE": {
+      "bytes": 240,
+      "sha256": "634a50e525e2f1ef356255c66f643b5e81f06aaea305e26c4edeacfb72111199"
+    },
+    "MAP_2206.OBE": {
+      "bytes": 704,
+      "sha256": "5e3f390fd4d274845605b96bb80f847f6e0404bdce7ad155a21742cf5911ecce"
+    },
+    "MAP_2207.OBE": {
+      "bytes": 197,
+      "sha256": "a5195448ca902f03783b547c10132ae8822bd7e5b74e729b7c89f05a317e03d2"
+    },
+    "MAP_2208.OBE": {
+      "bytes": 170,
+      "sha256": "de247061b7653e96b4fbe39557139a979778873cab3e26c443f63acd24ba0ec6"
+    },
+    "MAP_22.MAP": {
+      "bytes": 65561,
+      "sha256": "6599d9b4d8cba3636e9dc66a8e5954f72393b00ed953a542f1e890f004abe4b2"
+    },
+    "MAPSEG22.SEG": {
+      "bytes": 281886,
+      "sha256": "f6e20c7105708617fa4f26ef8a926d07d2ff45100b21ca044a9db037592be551"
+    },
+    "COLOR1.PAL": {
+      "bytes": 768,
+      "sha256": "022e87d1ccd4961b08d54e073da6bff5cf28a9aa9577dc78422b211407c33a32"
+    },
+    "ARMY__01.SPR": {
+      "bytes": 3234697,
+      "sha256": "fdd9ad3ae3d4b0eee3560bc25f543d34c0632d8f6e822bf9061700df41f4228c"
+    },
+    "ARMY__00.SPR": {
+      "bytes": 623741,
+      "sha256": "014ba1d6984166aeb82133b5d10e296bbb206ea273dbe47140457471450da5a0"
+    },
+    "ARMY__02.SPR": {
+      "bytes": 5197314,
+      "sha256": "a684ad0474ad9272ab08b0997753305f9a1297103ba83e054e736542dc00302f"
+    },
+    "ARMY__03.SPR": {
+      "bytes": 2223636,
+      "sha256": "5c26a245dd64ac2c9c969394b4bc3187d727ad58691562ec42d5b92426b52d81"
+    },
+    "ARMY__04.SPR": {
+      "bytes": 119027,
+      "sha256": "266bbae9d9aa162826544022524a9561cdea9725a37dea285e0213d2ee353a96"
+    },
+    "ARMY__05.SPR": {
+      "bytes": 59434,
+      "sha256": "3e122b8eb30fc32c6b1527ff239f6873eed0534a6328a5cab5ab017a05afbe55"
+    },
+    "ARMY__00.WRK": {
+      "bytes": 5403,
+      "sha256": "0bd52ad3622f86939facd203138676d4c7613c9005717ac46a4b66a09dc8ff33"
+    },
+    "ARMY__01.WRK": {
+      "bytes": 4951,
+      "sha256": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de"
+    },
+    "ARMY__02.WRK": {
+      "bytes": 6930,
+      "sha256": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b"
+    },
+    "ARMY__03.WRK": {
+      "bytes": 13412,
+      "sha256": "58154228904466ade158cf7419b61fa5bbc39a32d84c7241fd8f549c23cb5f27"
+    },
+    "ARMY__05.WRK": {
+      "bytes": 882,
+      "sha256": "75e339a4869a7466714661f036fb3b933acab4ba73aaf2898dfd60691a13fafb"
+    },
+    "NORWIND.EXE": {
+      "bytes": 503789,
+      "sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8"
+    }
+  },
+  "decoded_sprite_records": 2326,
+  "notes": "Graphics decoded; gameplay and terrain blocking are experimental."
+}

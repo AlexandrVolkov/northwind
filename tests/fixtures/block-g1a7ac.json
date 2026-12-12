@@ -1,0 +1,28 @@
+{
+ "format_version": 1,
+ "seed": "chains",
+ "stack": false,
+ "keep": [
+  16106
+ ],
+ "inputs": 24,
+ "addresses": [
+  108606
+ ],
+ "ranges": [
+  [
+   108606,
+   108685
+  ]
+ ],
+ "valid": {
+  "1a83e": 16777215
+ },
+ "per_function": {
+  "1a83e": "3ad45c33c1"
+ },
+ "outside": [
+  49969
+ ],
+ "sha256": "3ad45c33c1deeb12518ce91bdd96539519c42df6a3e0cd9aca98f98df0ce979a"
+}

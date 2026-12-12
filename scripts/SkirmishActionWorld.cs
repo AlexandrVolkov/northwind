@@ -41,23 +41,40 @@ public sealed partial class Skirmish
     public static readonly uint[] WolfHandlers = [HuntHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     public static readonly uint[] SecondWolfHandlers = [WoundOnlyHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The table of the worker 7F5 of ARMY__02.WRK (after FS:E1): [82C3, 8273, 839F, state 3 = FS:F9 = 84AA the timber, state 4 = FS:11D = 86B6 the ore (TickOreWorker leads it: not driven), state 5 = FS:101 = 877F].</summary>
-    public static readonly uint[] WorkerHandlers = [0x82c3, 0x8273, 0x839f, 0x84aa, 0xffff0000, 0x877f, 0xffff0000, 0xffff0000];
+    public static readonly uint[] WorkerHandlers = [0x82c3, 0x8273, 0x839f, 0x84aa, OreHandler, 0x877f, 0xffff0000, 0xffff0000];
     /// <summary>The felling workers are led by the brain (on by default; WORKER_BRAIN=0 returns TickWorker for the felling, docs/continuation.md).</summary>
     /// <summary>The pseudo address of the state 0 code of the timber carrier 8FE (ARMY__02.WRK 986): the return to the worker, the request of the state 4 with the cargo.</summary>
     private const uint CarrierZero = 0xf0000986;
     /// <summary>The table of the carrier 8FE (after FS:E1): [986 own, E9 = 8273, F1 = 839F, empty, FS:FD = 8659 the approach to the receiver, empty].</summary>
     public static readonly uint[] CarrierHandlers = [CarrierZero, 0x8273, 0x839f, 0xffff0000, 0x8659, 0xffff0000, 0xffff0000, 0xffff0000];
-    /// <summary>The carriers of timber under the brain (CARRIER_BRAIN=1, experimental, off: the handoff to the sawmill is not driven yet, docs/continuation.md).</summary>
-    public bool CarrierBrain { get; set; } = System.Environment.GetEnvironmentVariable("CARRIER_BRAIN") == "1";
+    /// <summary>The carriers of timber under the brain (on by default; CARRIER_BRAIN=0 leaves a loaded carrier idle: the adapter delivery TickDelivery is deleted, docs/continuation.md).</summary>
+    public bool CarrierBrain { get; set; } = System.Environment.GetEnvironmentVariable("CARRIER_BRAIN") != "0";
+    /// <summary>The pseudo address of the state 4 of the workers (FS:11D = 86B6, the ore carrier controller of <see cref="OriginalOreRules.CarrierStep"/>).</summary>
+    private const uint OreHandler = 0xf00086b6;
+    /// <summary>The table of the ore carrier 9ED (template 8): [a75 own = the state 0 of the carriers, E9 = 8273, empty, empty, FS:11D = 86B6, empty].</summary>
+    public static readonly uint[] OreCarrierHandlers = [CarrierZero, 0x8273, 0xffff0000, 0xffff0000, OreHandler, 0xffff0000, 0xffff0000, 0xffff0000];
+    /// <summary>The miners are led by the brain (on by default; ORE_BRAIN=0 returns TickOreWorker).</summary>
+    public bool OreBrain { get; set; } = System.Environment.GetEnvironmentVariable("ORE_BRAIN") != "0";
+    private bool OreLed(SkirmishActor actor) => OreBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && actor.MineJob && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT"
+        && BitConverter.ToUInt32(actor.Parameters, 0x3b) is 0x7f5 or 0x9ed;
     public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") != "0";
     private bool CarrierLed(SkirmishActor actor) => CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.Record[0x31] == 3 && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT"
-        && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x8fe && Find(BitConverter.ToUInt32(actor.Record, 0x1c)) is { } mill && mill.Team == actor.Team && mill.ConstructionRemaining <= 0;
-    private bool WorkerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.GatherTree != null && actor.Record[0x31] == 0
+        && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x8fe && (Find(BitConverter.ToUInt32(actor.Record, 0x1c)) is not { } mill || mill.Team == actor.Team);   // no receiver yet (+15 = 0): 8659 looks for one itself (C439)
+    /// <summary>An idle worker of an AI settlement (no job, no walk, no load, +14 = 0) is led by the table: state 0 = 82C3 (rest, 8B37: +17 bit 20h makes it step aside by 8B0F). ADAPTER (debt, 8.12): only AI workers; the player's idle workers stay with TickWorker.</summary>
+    private bool IdleLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.GatherTree == null && actor.PreferredMill == 0 && actor.Goal == null && actor.Record[0x31] == 0
+        && (actor.Record[0x14] & 0x7f) == 0 && !actor.Stepping && (actor.Record[0x2d] & 0xff) == 0 && AiSlots.Contains(actor.Record[3]) && actor.Parameters[3] == 1 && actor.Parameters[4] == 1
         && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;
+    private bool WorkerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && (actor.GatherTree != null || (actor.Goal != null && actor.PreferredMill == 0 && actor.Parameters[3] == 1 && actor.Parameters[4] == 1)) && actor.Record[0x31] == 0
+        && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;   // felling, or an order of the walk (state 1 = 8273, the route by 7FA7)
     internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
+    /// <summary>The table of the bird (ARMY__05.WRK 0, after FS:E1): [state 0 = FS:177 = 12B29 rest, turn from a wall, flight; state 1 = FS:15F = 12AE1 the walk to the point; state 2 = FS:173 = 12BA3; empty].</summary>
+    public static readonly uint[] BirdHandlers = [0x12b29, 0x12ae1, 0x12ba3, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
+    /// <summary>The birds fly by the original services 12B29/12AE1 (on by default; the pixel flight is the motion state 4 = 12930 over MoveStepOf). BIRD_BRAIN=0: the adapter of TickBirds, a random point every 64 updates.</summary>
+    public bool BirdBrain { get; set; } = System.Environment.GetEnvironmentVariable("BIRD_BRAIN") != "0";
     private uint[]? BrainHandlers(SkirmishActor actor)
     {
-        if (actor.Worker) return BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x8fe ? CarrierHandlers : WorkerHandlers;
+        if (BirdBrain && OriginalBrain && IsBird(actor)) return BirdHandlers;
+        if (actor.Worker) return BitConverter.ToUInt32(actor.Parameters, 0x3b) switch { 0x8fe => CarrierHandlers, 0x9ed => OreCarrierHandlers, _ => WorkerHandlers };
         string file = ArmyFileName(actor.Record[0]);
         if (file == "ARMY__03.DAT") return MageBrain && IsMageUnit(actor) ? MageHandlers : null;   // state 3 (the vanishing, FS:105) is done by MageStandardStep
         if (file == FaunaFile) return !FaunaBrain ? null : BitConverter.ToUInt32(actor.Parameters, 0x3b) switch { 0xea or 0x1a8 => WolfHandlers, 0x2a2 => SecondWolfHandlers, _ => null };   // the wolf and the bear hunt, the second wolf only draws the wound; the birds and the generators are not driven
@@ -100,10 +117,14 @@ public sealed partial class Skirmish
         if (actor.Goal is { } reached && reached == actor.Cell && !actor.Stepping) actor.Goal = null;   // arrived: the order is done (the adapters of UpdateUnit did the same)
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
         var world = new SkirmishActionWorld(this, actor, actor.Record);
+        BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(actor.Record[0]) + (uint)actor.Source.TemplateIndex * 0xab);   // [1C49]: the pointer to the template of the acting unit (12CB1 reads its +74 for the layers a target may stand on)
         try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, BrainHandlers(actor) ?? StandardUnitHandlers); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
         uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c);
         if (targetId != actor.Target) { actor.Target = targetId; if (targetId != 0 && actor.Goal != null) { actor.ResumeGoal = actor.Goal; actor.Goal = null; } }
+        // The walk of an AI worker ended (8273: AH = 1 after a failed 73F5, or arrival): no request, no step, state not 1 -> the goal is gone (the original has no goal of its own; here it mirrors +22/+23).
+        if (actor.Worker && actor.Goal != null && AiSlots.Contains(actor.Record[3]) && (actor.Record[0x2d] >> 4) != 2 && (actor.Record[0x2d] & 15) != 2 && (actor.Record[0x14] & 7) != 1 && (actor.Record[0x14] & 0x40) == 0)
+        { actor.Goal = null; actor.Route.Clear(); }
         // A walk request (+2D high nibble 2, the point +22/+23): the goal of the order; 7FA7 searches the route to it itself.
         if ((actor.Record[0x2d] >> 4) == 2 || (actor.Record[0x2d] & 15) == 2)
         {
@@ -126,7 +147,7 @@ public sealed partial class Skirmish
         public void Call(uint address, ActionRegs g)
         {
             if (address == 0xffff0000) { g.Al = 0; g.Zf = true; return; }
-            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && actor.Id == 99) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
+            if (System.Environment.GetEnvironmentVariable("BRAIN_CALLS") == "1" && (actor.Id == 99 || ((actor.Worker || IsBird(actor)) && System.Environment.GetEnvironmentVariable("BRAIN_CALLS_WORKERS") == "1"))) System.Console.Error.WriteLine($"C {address:X} al={g.Al:X} ah={g.Ah:X}");
             if (OrderCall(address, g)) return;
             switch (address)
             {
@@ -139,17 +160,12 @@ public sealed partial class Skirmish
                 case 0x8b5e: Reach(g); return;
                 case 0x8db0:   // the entry point of a visitor into the object EDI (OriginalWorkerDelivery): ECX, EDX the point in pixels, AL = 1 at the centre, BL = 0 inside the map (else AL = FFh)
                 {
-                    var other = battle.ResolveMovementObject(g.Edi - PoolBase); var t = other.Template; int dx = 0, dy = 0;
-                    if ((BitConverter.ToUInt32(t, 0x40) & 8) == 0) g.Al = 1;
-                    else
-                    {
-                        int offset = (actor.Parameters[3] & 0xfe) == 0 ? 0x53 : 0x55; dx = (sbyte)t[offset]; dy = (sbyte)t[offset + 1];
-                        g.Al = (byte)((dx | dy) == 0 ? 1 : 0);
-                    }
-                    uint x = unchecked((uint)dx + BitConverter.ToUInt32(other.Record, 4)), y = unchecked((uint)dy + BitConverter.ToUInt32(other.Record, 8));
-                    g.Ecx = x; g.Edx = y;
-                    if (x < (uint)battle.Map.Width * 32 && y < (uint)battle.Map.Height * 32) g.Ebx &= 0xffffff00; else g.Al = 0xff;
-                    return;
+                    var other = battle.ResolveMovementObject(g.Edi - PoolBase);
+                    var point = OriginalWorkerDelivery.Approach(actor.Parameters, other.Template, BitConverter.ToUInt32(other.Record, 4), BitConverter.ToUInt32(other.Record, 8), (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32);   // the ported 8DB0
+                    g.Al = point.IsCenter ? (byte)1 : (byte)0; g.Ecx = point.X; g.Edx = point.Y;
+                    bool inside = point.Valid;
+                    if (inside) g.Ebx &= 0xffffff00; else g.Al = 0xff;
+                    g.Zf = inside; return;   // ZF = BL is 0: the entry point lies inside the map (8F70 stops otherwise)
                 }
                 case 0x9b86:   // the gap between the footprints of the unit (ESI) and the object EDI
                 {
@@ -158,17 +174,21 @@ public sealed partial class Skirmish
                 }
                 case 0x7a36: Probe(g); return;
                 case CarrierZero: Carrier(g); return;
-                case 0xc439:   // the nearest object of the owner's chain (EAX = the key of the template flags & EBX, health above DAT[46], the Chebyshev distance, the later of equals): the chain is the list of the actors (adapter for the pool chain 9/0E of the participant)
+                case OreHandler: g.Zf = OriginalOreRules.CarrierStep(record, g.Bl != 0, new MiningWorld(battle, actor, this)); return;   // 86B6 over the skirmish (the services of MiningWorld)
+                case 0xc439:   // the ported C439 (OriginalUnitActions.FC439) over the pool of the objects of the owner (SkirmishObjectPool, the chain in the order of the original: pointer = ChainBase + the offset in the pool, the stride is +10h of the record)
                 {
-                    uint key = g.Eax, mask = g.Ebx; uint best = uint.MaxValue; uint found = 0;
-                    foreach (var o in battle.Actors)
+                    int owner = record[3]; var pool = battle.ObjectPool;
+                    foreach (var o in battle.Actors) if (o.Record[3] == owner)
                     {
-                        if (o.Record[3] != record[3] || (BitConverter.ToUInt32(o.Parameters, 0x40) & mask) != key || (sbyte)o.Record[0x19] <= (sbyte)o.Parameters[0x46]) continue;
-                        uint dx = (uint)Math.Abs((int)BitConverter.ToUInt32(o.Record, 4) - (int)BitConverter.ToUInt32(record, 4)), dy = (uint)Math.Abs((int)BitConverter.ToUInt32(o.Record, 8) - (int)BitConverter.ToUInt32(record, 8));
-                        uint distance = Math.Max(dx, dy);
-                        if (distance <= best) { best = distance; found = o.Id; }
+                        if (o.PoolRecord == -1) o.PoolRecord = pool.OffsetOf(o.Source);
+                        if (o.PoolRecord >= 0 && o.Record.Length >= 0x10) pool.Store(o.PoolRecord, o.Record, o.Record[0], o.Record[0xe]);
                     }
-                    Ds[0x1f35] = (byte)key; g.Edi = found; g.Zf = found == 0; return;
+                    var live = battle.Actors.Where(o => o.Record[3] == owner).Select(o => o.PoolRecord).ToHashSet();
+                    foreach (int at in pool.Chain(owner)) if (!live.Contains(at)) pool.Bury(at);   // a record without an actor is a dead object
+                    _part = new byte[0x20]; BitConverter.GetBytes(ChainBase + (uint)owner * SkirmishObjectPool.Span + pool.Length(owner)).CopyTo(_part, 9); BitConverter.GetBytes(ChainBase + pool.Hint(owner)).CopyTo(_part, 0xe);
+                    OriginalUnitActions.FC439(this, g, record);
+                    int found = g.Edi >= ChainBase ? (int)(g.Edi - ChainBase) : -1;
+                    g.Edi = found < 0 ? 0 : battle.Actors.FirstOrDefault(a => a.PoolRecord == found)?.Id ?? 0; g.Zf = g.Edi == 0; return;
                 }
                 case 0xc331: OriginalUnitActions.FC331(g); return;
                 case 0xd101:   // the class of the cell (CL, CH): the descriptor of its tile & F07h (the timber is 1)
@@ -208,6 +228,8 @@ public sealed partial class Skirmish
                     uint x = BitConverter.ToUInt32(record, 4), y = BitConverter.ToUInt32(record, 8);
                     battle.Occupancy.WriteFootprint(actor.Parameters[3], actor.Parameters[4], record[0x0d], x, y, g.Eax); g.Edx = g.Eax; return;
                 }
+                case 0x9688:   // the direction (0..7, FFh = the same point) from the unit (ESI) to the point (EAX, EBX): AL
+                    g.Eax = (g.Eax & 0xffffff00) | OriginalMotionPreparation.DirectionToward(BitConverter.ToUInt32(record, 4), BitConverter.ToUInt32(record, 8), g.Eax, g.Ebx); return;
                 case 0x960b:   // the heading toward the point (EAX, EBX; 32 pixels per cell) and the turn step 9653 (ZF = faces it)
                 {
                     byte heading = OriginalMotionPreparation.DirectionToward(BitConverter.ToUInt32(record, 4), BitConverter.ToUInt32(record, 8), g.Eax, g.Ebx);
@@ -224,7 +246,7 @@ public sealed partial class Skirmish
         {
             var target = battle.ResolveMovementObject(g.Esi - PoolBase); uint offset = BitConverter.ToUInt32(target.Template, 0x3b);
             string file = battle.ArmyFileName(target.Record[0]);
-            bool standardUnit = offset is 0 or 0x7f or 0x4f0 or 0x11b4 or 0xdef;
+            bool standardUnit = offset is 0 or 0x7f or 0x4f0 or 0x11b4 or 0xdef or 0x7f5;   // 7F5 (the worker): Worker2 does nothing for AH = 5, like the standard units
             if (standardUnit && g.Ah > 2) return;
             // The building scripts (OriginalBuildingScripts.Run): the kind k by the file and the offset of the script (ARMY__02.WRK 354 = building R, the lumbermill: k 11).
             if (g.Ah == 5 && BuildingKinds.TryGetValue((file, offset), out int kind))
@@ -261,16 +283,28 @@ public sealed partial class Skirmish
         /// <summary>ARMY__02.WRK 986, the state 0 of the carrier: a hit (+17 bit 0) sends it back to the worker (9B2); with the cargo and +2E = 0 it requests the state 4; ZF = (BL = 40h).</summary>
         private void Carrier(ActionRegs g)
         {
-            if ((BitConverter.ToUInt16(record, 0x17) & 1) != 0) { ReturnToWorker(); g.Al = 0; g.Zf = true; return; }
-            if (record[0x31] != 0 && record[0x2e] == 0) record[0x14] = (byte)((record[0x14] & 7) | 0x60);
-            g.Zf = g.Bl == 0x40;
+            if (OriginalCarrierRules.Step(record, (byte)g.Bl, out bool zf)) { ReturnToWorker(); g.Al = 0; g.Zf = true; return; }
+            g.Zf = zf;
         }
         /// <summary>9B2: +0E = 0Ah (the worker 7F5), its init (+20 = FFh, +0F = 3Fh, +2E random), +14 = 58h, +15 = 0; a cargo still carried is dropped.</summary>
         private void ReturnToWorker()
         {
-            record[0x0e] = 0x0a; record[0x20] = 0xff; record[0x0f] = 0x3f; record[0x2e] = (byte)battle._terrainCatalog.NextRandomByte();
-            record[0x14] = 0x58; record[0x15] = 0; record[0x31] = 0;
-            battle.ApplyWorkerTemplate(actor); Skirmish.ClearDelivery(actor);
+            var unit = new WorkerInit(battle, actor);
+            void Init(byte bl) => OriginalUnitScript.Worker2(unit, record, 0, bl, 0);   // 7F5 AH = 0 (verified: unit-scripts.json): +20 = FFh, +0F = 3Fh, the template FS:4D, +2E random
+            OriginalCarrierRules.Return(record, Init, (army, type, x, y) => battle.RequestEffect(army, type, x, y, record, (uint)Math.Max(0, actor.PoolRecord)), BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x9ed);   // 9B2 (timber) / A9B (ore); the cargo effect FS:19 (1Ah / 26h) goes to the effect pool of the skirmish (Skirmish.Fx)
+            Skirmish.ClearDelivery(actor); actor.Target = 0;
+        }
+        /// <summary>The services of the worker init 7F5 over the skirmish: FS:4D takes the template by +0E (ApplyWorkerTemplate), FS:109 the random byte; the rest is not called by the init.</summary>
+        private sealed class WorkerInit(Skirmish battle, SkirmishActor actor) : IUnitScriptWorld
+        {
+            public byte Random() => (byte)battle._terrainCatalog.NextRandomByte();
+            public void Appearance(byte army) => battle.ApplyWorkerTemplate(actor);
+            public void Voice() { }
+            public void Redraw() { }
+            public void Vitals() { }
+            public void Actions() { }
+            public void Effect(byte al, byte bl, byte bh, uint ecx, uint edx) { }
+            public void Service1BB() { }
         }
         /// <summary>8B5E (<see cref="OriginalCombatRules.Reach"/>): BL = 0 in reach, 1 too far, 2 too close, 3 cannot attack this target; ZF when in reach; the target is +1C of the unit.</summary>
         private void Reach(ActionRegs g)
@@ -287,26 +321,18 @@ public sealed partial class Skirmish
         /// <summary>7A36: is the cell next to the unit in direction AL (its own footprint is removed) free: ZF; when not, AL stays (7C58 pops EAX) and ECX points to the plane cell of the first blocker.</summary>
         private void Probe(ActionRegs g)
         {
-            int direction = g.Al & 7; var (dx, dy) = Deltas[direction]; var cell = actor.Cell + new Vector2I(dx, dy);
+            int direction = g.Al & 7;
             Ds[0x273f] = actor.Parameters[3]; Ds[0x2740] = actor.Parameters[4];
-            byte code = battle.StepAdmission(actor, cell, false);
-            if (code == 0) { g.Zf = true; return; }
-            g.Zf = false; g.Ecx = 0;   // 7C58: OR AL,FFh sets the flags, then POP EAX restores AL: the direction stays (A38A steps it)
-            if (cell.X >= 0 && cell.Y >= 0 && cell.X < battle.Map.Width && cell.Y < battle.Map.Height)
-            {
-                int area = battle.Occupancy.Width * battle.Occupancy.Height, layer = record[0x0d] & 3;
-                int fw = actor.Parameters[3], fh = actor.Parameters[4], left = cell.X - fw / 2, top = cell.Y - fh / 2;
-                for (int y = top; y < top + fh && g.Ecx == 0; y++) for (int x = left; x < left + fw; x++)
-                    if (x >= 0 && y >= 0 && x < battle.Map.Width && y < battle.Map.Height && battle.Occupancy.Cells[layer * area + y * battle.Map.Width + x] is var reference && reference != 0 && reference != actor.Id)
-                    { g.Ecx = PlaneBase + (uint)((layer * area + y * battle.Map.Width + x) * 4); break; }
-            }
+            var (free, pointer) = battle.ProbeNeighbour(actor, direction);
+            if (free) { g.Zf = true; return; }
+            g.Zf = false; g.Ecx = pointer == 0 ? 0 : PlaneBase + pointer;   // 7C58: OR AL,FFh sets the flags, then POP EAX restores AL: the direction stays (A38A steps it)
         }
         /// <summary>The services of the beast scripts (OriginalFauna.Hunt) over the skirmish: the participant's war mask is the diplomacy's, the search is D895, the tails jump to the standard handlers.</summary>
         private sealed class FaunaView(SkirmishActionWorld world, ActionRegs g) : IFaunaWorld
         {
             public uint RandomA() => world.Battle._terrainCatalog.NextRandomByte();
             public void Redraw() { }
-            public void Wounded(uint effect, uint mask) { }   // A444: the periodic voice of the animals stays with SkirmishFauna (adapter)
+            public void Wounded(uint effect, uint mask) => world.Battle.FaunaVoice(world.Actor, effect, mask);   // A444 (FS:129)
             public void Vitals() { }                           // 90E9 runs before the brain in UpdateUnit (TickVitals)
             public void UnitStep() => throw new ActionNotDriven("fauna UnitStep");
             public void Tail(int kind)
@@ -370,7 +396,8 @@ public sealed partial class Skirmish
         }
         public void Out(ushort port, byte value) => No<int>("out");
         private const uint TemplateBase = 0x80000000;
-        public byte[] ObjectAt(uint pointer) => pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
+        public byte[] ObjectAt(uint pointer) => pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
+        private byte[] ChainRecord(uint pointer) { int offset = (int)(pointer - ChainBase); return battle.ObjectPool.Record(offset, (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle.ObjectPool.Record(offset, 0x14)[0x10..])).ToArray(); }
         public byte[] Template => actor.Parameters;
         public byte[] Stats => No<byte[]>("Stats");
         public uint PoolBase => 0;
@@ -378,7 +405,8 @@ public sealed partial class Skirmish
         public uint G51A => _g51a; public uint G51E => _g51e;
         public byte G1C9F { get; set; } public byte G522 => _g522;
         public uint G50E { get; set; }
-        public byte[] PartOf(byte owner) => No<byte[]>("PartOf");
+        public byte[] PartOf(byte owner) => _part ?? No<byte[]>("PartOf");
+        private const uint ChainBase = 0x50000000; private byte[]? _part;
         public byte[] Ds => SharedData;   // one data segment for all worlds (single thread; the scratch cells 273F, 2740 and 19C3 are rewritten before each use)
         private static readonly byte[] SharedData = MakeData();
         private static byte[] MakeData() { var d = new byte[0x10000]; for (int i = 0; i < 8; i++) { d[0x19c7 + 2 * i] = (byte)(sbyte)Deltas[i].X; d[0x19c8 + 2 * i] = (byte)(sbyte)Deltas[i].Y; } return d; }

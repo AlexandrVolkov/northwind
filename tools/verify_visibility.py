@@ -45,6 +45,16 @@ def fog_bytes(case):
     return bytes(((c * 59 + case['seed']) ^ (c >> 1) ^ (case['seed'] >> 8)) & 255 | (0xff if c % 7 == 0 else 0) for c in range(case['w'] * case['h']))
 
 
+def clear_cases():
+    rng = random.Random(8197)
+    out = []
+    for n in range(3000):
+        w, h = rng.choice([(32, 32), (24, 40), (40, 24), (16, 16), (33, 31)])
+        out.append({'w': w, 'h': h, 'col': rng.randrange(w), 'row': rng.randrange(h), 'cw': rng.choice([1, 2, 5, 10, rng.randrange(1, 12)]), 'ch': rng.choice([1, 2, 5, 10, rng.randrange(1, 12)]),
+                    'p': rng.choice([0, 1, 2, 3, 4, 7, 7, 8, 9, 15]), 'seed': rng.randrange(1 << 16)})
+    return out
+
+
 def generate(game):
     constants = source_constants(game); report, code = analyze(game)
     o = FogOracle(code, report['fs_assignments'], constants)
@@ -61,9 +71,20 @@ def generate(game):
         o.mode = 'fog'; o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + 0x100); o.run(o.CODE + 0x813e)
         out = bytes(o.cpu.mem_read(FOG, case['w'] * case['h']))
         digest.update(out); case['sha256_prefix'] = hashlib.sha256(out).hexdigest()[:10]
-    return {'format_version': 1, 'source_sha256': {k: report['source_sha256'][k] for k in ['NORWIND.EXE', 'ARMY__02.DAT']},
+    clear = clear_cases(); cdigest = hashlib.sha256()
+    for case in clear:
+        o.prepare(case['w'], case['h'])
+        o.cpu.mem_write(0x18de, struct.pack('<II', case['w'], case['h']))
+        o.cpu.mem_write(0x18da, struct.pack('<I', FOG)); o.cpu.mem_write(FOG, bytes([0xaa]) * 0x2000); o.cpu.mem_write(FOG, fog_bytes(case))
+        o.mode = 'fog'
+        o.cpu.reg_write(UC_X86_REG_EAX, case['col']); o.cpu.reg_write(UC_X86_REG_EBX, case['row'])
+        o.cpu.reg_write(UC_X86_REG_ECX, case['cw'] | case['ch'] << 8); o.cpu.reg_write(UC_X86_REG_EDX, case['p'])
+        o.run(o.CODE + 0x8197)
+        out = bytes(o.cpu.mem_read(FOG, case['w'] * case['h']))
+        cdigest.update(out); case['sha256_prefix'] = hashlib.sha256(out).hexdigest()[:10]
+    return {'format_version': 1, 'clear_cases': clear, 'source_sha256': {k: report['source_sha256'][k] for k in ['NORWIND.EXE', 'ARMY__02.DAT']},
             'templates_sha256': {str(i): hashlib.sha256(template(i)).hexdigest() for i in TEMPLATES}, 'cases': all_cases,
-            'results': {'reveal': {'case_count': len(all_cases), 'sha256': digest.hexdigest()}}}
+            'results': {'reveal': {'case_count': len(all_cases), 'sha256': digest.hexdigest()}, 'clear': {'case_count': len(clear), 'sha256': cdigest.hexdigest()}}}
 
 
 if __name__ == '__main__':

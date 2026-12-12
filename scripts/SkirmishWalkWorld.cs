@@ -80,7 +80,9 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
         grid.ValidateFootprint(Template[3], Template[4], Record[0x0d], oldX, oldY); grid.ValidateFootprint(Template[3], Template[4], Record[0x0d], newX, newY);
         grid.WriteFootprint(Template[3], Template[4], Record[0x0d], oldX, oldY, 0); grid.WriteFootprint(Template[3], Template[4], Record[0x0d], newX, newY, Reference);
     }
-    public void Effect(byte army, byte type, uint x, uint y) { }
+    /// <summary>9727 with the footprint effect DAT[A2] of the template at the point of the walker (the record is the creator, EBX of the script).</summary>
+    public Action<byte, byte, uint, uint, byte[]>? Footstep { get; init; }
+    public void Effect(byte army, byte type, uint x, uint y) => Footstep?.Invoke(army, type, x, y, Record);
     public void RevealFog() { }
     public void ReleaseRoute() { }
     public void SearchEnemy(byte mode) { }

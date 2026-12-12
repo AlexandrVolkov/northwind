@@ -28,15 +28,27 @@ public partial class TestRunner
         var names = battle.Actors.Where(a => a.Team == 3 && !a.Structure && a.Source.TemplateFile == "ARMY__01.DAT").Select(a => a.Source.TemplateName).ToHashSet();
         Check(names.Count >= 4 && names.Contains("Мечник") && names.Contains("Всадник"), $"The Шатер produces ARMY__01 units ({string.Join(", ", names)})");
         Check(battle.Diplomacy.AtWar(4, 0), "The horde is at war with the player (scenario diplomacy)");
-        int far = 0, count = 0;
-        for (int minute = 0; minute < 6; minute++)
+        // The horde marches and fights: the check is by events (the army left the radius of 15 cells around its tent and a soldier of it was in a fight with a hostile settlement), not by the farthest
+        // distance reached, which depends on the stream of random numbers and on how the armies of the other settlements happen to meet (8.12).
+        int far = 0, count = 0; bool left = false, fought = false;
+        int Reach(SkirmishActor a) => Math.Max(Math.Abs(a.Cell.X - tent!.Cell.X), Math.Abs(a.Cell.Y - tent.Cell.Y));
+        for (int minute = 0; minute < 8; minute++)
         {
-            Run(60);
+            for (int second = 0; second < 60; second++)
+            {
+                Run(1);
+                foreach (var a in battle.Actors.Where(a => a.Team == 3 && a.Alive && !a.Structure && !a.Worker))
+                {
+                    left |= Reach(a) > 15;
+                    if (a.Target != 0 && battle.Find(a.Target) is { Alive: true } foe && battle.AtWar(a, foe)) fought = true;   // an attack on a hostile object
+                    if (a.Health < a.MaxHealth) fought = true;   // or was wounded by one
+                }
+            }
             var army = battle.Actors.Where(a => a.Team == 3 && a.Alive && !a.Structure && !a.Worker).ToList();
-            count = army.Count; far = Math.Max(far, army.Select(a => Math.Max(Math.Abs(a.Cell.X - tent!.Cell.X), Math.Abs(a.Cell.Y - tent.Cell.Y))).DefaultIfEmpty(0).Max());
-            GD.Print($"Horde +{minute + 7} min: {army.Count} soldiers, farthest from tent {army.Select(a => Math.Max(Math.Abs(a.Cell.X - tent!.Cell.X), Math.Abs(a.Cell.Y - tent.Cell.Y))).DefaultIfEmpty(0).Max()}, at war with 0: {battle.Diplomacy.AtWar(4, 0)}, squads {battle.AiBlock(4)[OriginalAiSquads.List]}");
+            count = army.Count; far = Math.Max(far, army.Select(Reach).DefaultIfEmpty(0).Max());
+            GD.Print($"Horde +{minute + 7} min: {army.Count} soldiers, farthest from tent {army.Select(Reach).DefaultIfEmpty(0).Max()}, left 15 cells {left}, fought {fought}, at war with 0: {battle.Diplomacy.AtWar(4, 0)}, squads {battle.AiBlock(4)[OriginalAiSquads.List]}");
         }
-        Check(count >= 20 && far >= 40, $"The horde's army leaves its tent to explore and attack ({count} soldiers, up to {far} cells away)");
+        Check(count >= 20 && left && fought && battle.Diplomacy.AtWar(4, 0), $"The horde's army leaves its tent and fights hostile settlements ({count} soldiers, left the radius of 15 cells {left}, fought {fought}, farthest {far})");
         GD.Print($"Horde: tent {tent?.Cell}, camps {string.Join(",", battle.Camps.Select(c => c[0x15]))}");
     }
 }

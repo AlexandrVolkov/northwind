@@ -1,0 +1,22 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "inputs": 24,
+ "addresses": [
+  16909
+ ],
+ "ranges": [
+  [
+   16909,
+   17009
+  ]
+ ],
+ "valid": {
+  "420d": 16777215
+ },
+ "per_function": {
+  "420d": "a76cd1434b"
+ },
+ "outside": [],
+ "sha256": "a76cd1434b7c8b069a11928fe453eddb0f223d7e064f55b011ceeb5ba755a96a"
+}

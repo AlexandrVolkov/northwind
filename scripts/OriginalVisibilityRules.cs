@@ -32,4 +32,18 @@ public static class OriginalVisibilityRules
             at += (byte)(mapWidth - width);   // SUB DL, BH: the row step wraps as a byte
         } while (--rows != 0);
     }
+
+    /// <summary>8197: clears the bit of the participant (DL; bit 8 and above leave the byte alone) in the rectangle of the map [18DA]: the corner (AL = column, BL = row), the width CL and the height CH (bytes: a zero count wraps around 256 times, the row step wraps as a byte).</summary>
+    public static void Clear(Span<byte> fog, byte mapWidth, byte column, byte row, byte width, byte height, byte participant)
+    {
+        byte mask = participant >= 8 && (participant & 31) >= 8 ? (byte)0xff : (byte)~(1 << (participant & 31));
+        int at = (ushort)(row * mapWidth) + column;
+        byte rows = height;
+        do
+        {
+            byte columns = width;
+            do { if (at < fog.Length) fog[at] &= mask; at++; } while (--columns != 0);
+            at += (byte)(mapWidth - width);
+        } while (--rows != 0);
+    }
 }

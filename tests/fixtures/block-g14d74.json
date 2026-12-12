@@ -1,21 +1,27 @@
 {
  "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
  "inputs": 24,
  "addresses": [
-  85535
+  85364
  ],
  "ranges": [
   [
-   85535,
-   85551
+   85364,
+   85535
   ]
  ],
  "valid": {
-  "14e1f": 16777215
+  "14d74": 16777215
  },
  "per_function": {
-  "14e1f": "c85c932394"
+  "14d74": "63d5faa757"
  },
- "outside": [],
- "sha256": "c85c93239408c03a9a16ac9e9a7a809458de72e73a76f59b87be91c30a68ee9e"
+ "outside": [
+  85535,
+  85551
+ ],
+ "sha256": "63d5faa7578bcdd8675097b67ee1a1b0faf6be5cc47b9a5288e0bb21a4803557"
 }

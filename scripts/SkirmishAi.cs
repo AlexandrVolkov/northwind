@@ -71,9 +71,11 @@ public sealed partial class Skirmish
     public ResourceQuad EnemyResources { get => AiResources(Rules.EnemySlot); set => SetAiResources(Rules.EnemySlot, value); }
     /// <summary>Metal, wood, gold and people of an AI settlement: participant +18, +1C, +20, +24.</summary>
     public ResourceQuad AiResources(int slot) { var p = _participants[slot]; return new(U32(p, 0x18), U32(p, 0x1c), U32(p, 0x20), U32(p, 0x24)); }
-    private void SetAiResources(int slot, ResourceQuad value)
+    internal void SetAiResources(int slot, ResourceQuad value)
     { var p = _participants[slot]; W32(p, 0x18, value.First); W32(p, 0x1c, value.Second); W32(p, 0x20, value.Third); W32(p, 0x24, value.Fourth); }
     public ReadOnlySpan<byte> AiBlock(int slot) => _aiBlocks[slot];
+    /// <summary>The record of the participant (0F5h bytes, DS:97A + F5h * slot), for the image of the state record.</summary>
+    public ReadOnlySpan<byte> ParticipantRecord(int slot) => _participants[slot];
     private static uint U32(byte[] raw, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(offset));
     private static void W32(byte[] raw, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(offset), value);
     public ReadOnlySpan<byte> EnemyAiBlock => _aiBlocks[Rules.EnemySlot];
@@ -82,8 +84,11 @@ public sealed partial class Skirmish
     private void InitializeAi(ScenarioData scenario, TemplatesData templates)
     {
         var data = GameData.Read<OriginalAiData>("res://data/original_ai.json");
-        var file = Actors.First(a => a.Team == 1).Source.TemplateFile;
-        var armyByte = Actors.First(a => a.Team == 1).Record[0];
+        // Adapter: the enemy of the first map is the team 1; a map without team 1 objects takes the first object that is not the player's (then any), the AI templates are of its army.
+        if (Actors.Count == 0) return;   // adapter: a place without movable objects has no AI to start
+        var enemy = Actors.FirstOrDefault(a => a.Team == 1) ?? Actors.FirstOrDefault(a => a.Team != 0) ?? Actors.First();
+        var file = enemy.Source.TemplateFile;
+        var armyByte = enemy.Record[0];
         foreach (int slot in AiSlots) _aiContexts[slot] = new AiContext { Army = armyByte, Templates = templates.Armies[file].Templates.Select(t => Convert.FromHexString(t.RawRecordHex)).ToArray() };
         var tech = GameData.Read<OriginalTechData>("res://data/original_tech.json");
         foreach (int slot in AiSlots) _aiTrees[slot] = tech.Armies[2].Build();
@@ -110,8 +115,6 @@ public sealed partial class Skirmish
             var start = OriginalResourceRules.ReadScenario(Horde && slot == Rules.HordeSlot ? Convert.FromHexString(scenario.Slots.Single(x => x.SlotIndex == slot).RawRecordHex) : enemyRaw);
             SetAiResources(slot, new ResourceQuad(start.First * Rules.AiStartBoost, start.Second * Rules.AiStartBoost, start.Third * Rules.AiStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.AiStartBoost
         }
-        // The enemy castle starts without WorkFlags; the player's castle shows 24h (observed in DOSBox, docs/interface.md).
-        foreach (var castle in Actors.Where(a => a.Team != 0 && a.Source.TemplateName == "Замок" && a.Record[0x0f] == 0)) castle.Record[0x0f] = 0x24;
         using (var producers = GameData.Read<System.Text.Json.JsonDocument>("res://data/original_producers.json"))
             foreach (var item in producers.RootElement.GetProperty("producers").EnumerateObject())
             {
@@ -189,6 +192,8 @@ public sealed partial class Skirmish
     }
 
     /// <summary>One turn of 1E7EA for the enemy settlement, a census for the player's block.</summary>
+    /// <summary>1E7EA runs in every world step, twice per object update: the second pass is the original's turn only (the port's own additions — the camps, the improved strategy and the command adapter — run once per update).</summary>
+    private bool _aiSecondPass;
     private void TickAi()
     {
         if (!AiEnabled || _aiStates == null || _aiMilitary == null) return;
@@ -200,10 +205,10 @@ public sealed partial class Skirmish
         if ((BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(1)) & 0x1f) == 0)
             OriginalAiRules.Census(mine, _participants[player], AiChain(player), (byte)Map.Width, (byte)Map.Height);
 
-        TickCamps();
+        if (!_aiSecondPass) TickCamps();
         foreach (int slot in AiSlots) { _aiSlot = slot; TurnOf((byte)slot); }
         _aiSlot = Rules.EnemySlot;
-        if (ImprovedAi) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
+        if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
     }
 
     /// <summary>Per-section timings of the world step (milliseconds, count), filled while <see cref="ProfileOn"/> is set.</summary>
@@ -248,7 +253,7 @@ public sealed partial class Skirmish
         Prof("ai.plans", () => OriginalAiPlans.Execute(_aiTurnWorld!, me, _aiThreat));
         OriginalAiResearch.Step(ai, me, _aiArmy, _aiTree, _aiTemplates, chain, _terrainCatalog.NextRandomByte);
         SyncDiplomacy();
-        Prof("ai.commands", ExecuteAiCommands);
+        if (!_aiSecondPass) Prof("ai.commands", ExecuteAiCommands);
     }
 
     /// <summary>Carries out the commands the AI wrote into OBE +14 of the enemy's units (adapter, see the class summary). A
@@ -260,13 +265,6 @@ public sealed partial class Skirmish
     {
         foreach (var building in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Structure).ToArray())
         {
-            // An idle producer can take work (WorkFlags bit 2, as the idle castle's 24h observed in DOSBox); the WRK that sets
-            // WorkFlags after construction and production is not ported (adapter).
-            if (IsEnemyProducer(building) && building.ConstructionRemaining <= 0 && building.Record.Length >= 0x27)
-            {
-                bool idle = building.Record[0x22] == 0xff && building.Record[0x15] == 0;
-                building.Record[0x0f] = idle ? (byte)(building.Record[0x0f] | 0x24) : (byte)(building.Record[0x0f] & ~4);
-            }
             // A building under construction carries 81h (command 80h, activity 1); the handled command leaves activity 1, which
             // 22E85 reads as «producer under construction». Completion (C80D path) gives the same next state for 81h and 1.
             if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0) building.Record[0x14] &= 7;
@@ -277,53 +275,18 @@ public sealed partial class Skirmish
             else if ((order & 0xf8) == 0x58) { EnemyBuild(building); building.Record[0x14] = 0; }
         }
         foreach (var worker in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Worker)) EnemyWorkerCommand(worker);
-        foreach (var actor in Actors.Where(a => a.Team == _aiTeam && a.Alive && !a.Structure && !a.Worker && !BrainLed(a)))   // the units of the original brain read the commands in +14 themselves (8227 and its handlers)
-        {
-            byte value = actor.Record[0x14];
-            // A new unit's first update clears bit 7 of +14 (A839 sets 80h; the WRK entries start with TEST [ESI+14],80 / AND 7F).
-            if ((value & 0x80) != 0 && (value & 0x40) == 0) actor.Record[0x14] = value &= 0x7f;
-            uint target = BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(0x1c));
-            if ((value & 0x40) != 0)
-            {
-                // A new command restarts the unit's action: a pending swing (whose target +1C the group order B851 has just
-                // rewritten) is dropped unless the unit keeps attacking the same target.
-                if (!actor.Stepping && !((value & 0xf8) is 0x50 or 0x58 && target == actor.Target)) actor.Record[0x2d] = 0;
-                switch (value & 0xf8)
-                {
-                    case 0x40:
-                        actor.Goal = null; if (!actor.Stepping) actor.Route.Clear();
-                        actor.Record[0x14] = 0; break;
-                    case 0x48:
-                        actor.Record[0x14] = OrderMove(actor, new Vector2I(actor.Record[0x22], actor.Record[0x23])) ? (byte)1 : (byte)0; break;
-                    case 0x50: case 0x58:
-                        if (Find(target) is { } foe && AtWar(actor, foe))
-                        {
-                            actor.Target = foe.Id; actor.Goal = null; actor.Route.Clear(); actor.ReplanTimer = 0;
-                            actor.Record[0x14] = (byte)((value >> 3) & 7);
-                        }
-                        else actor.Record[0x14] = 0;
-                        break;
-                }
-                continue;
-            }
-            switch (value & 7)
-            {
-                case 1 when actor.Goal == null && actor.Route.Count == 0 && !actor.Stepping: actor.Record[0x14] = 0; break;
-                case 1 when actor.Goal is { } goal && NoProgress(actor, goal): actor.Goal = null; actor.Route.Clear(); actor.Record[0x14] = 0; break;
-                case 2 or 3 when actor.Target == 0 || Find(actor.Target) == null: actor.Record[0x14] = 0; break;
-            }
-        }
+        // the other units of the AI (soldiers, riders, mages, beasts, siege engines) read the commands in +14 themselves: the original brain (8227 and its handlers); the former adapter loop for units outside the brain is gone (8.12: no unit reached it in any test mode)
     }
 
     /// <summary>Commands in +14 of an enemy worker, from the AI (1F476/1F653) or from the worker's own WRK steps (123D3 gives
     /// 60h with a load, the return to the empty worker gives 58h), are handed to the port's worker jobs (adapter):
-    /// 58h — chop the tree +32/+33; 60h — with timber, deliver to the nearest own lumbermill; with ore, carry it to the
+    /// 58h — chop the tree +32/+33; 60h — with timber the request stays in +14 (the carrier brain 8659 finds the receiver); with ore, carry it to the
     /// castle; empty, work the mine +1C; 40h — stand; 48h — go to +22/+23. The activity left in +14 is 3 for timber work,
     /// 4 for mine work, 1 while walking and 0 (with +15 = 0) when the worker has no job; 206D5 takes members with 1 or 0/0.</summary>
     private void EnemyWorkerCommand(SkirmishActor worker)
     {
         byte value = worker.Record[0x14];
-        var job = (worker.GatherTree, worker.PreferredMill, worker.MineJob);
+        var job = (worker.GatherTree, worker.PreferredMill, worker.MineJob); bool brainWalk = false;
         if ((value & 0x40) != 0)
         {
             byte cargo = worker.Record[0x31];
@@ -331,16 +294,14 @@ public sealed partial class Skirmish
             {
                 case 0x40: worker.GatherTree = null; worker.PreferredMill = 0; worker.MineJob = false; worker.Goal = null; break;
                 case 0x48: worker.GatherTree = null; worker.PreferredMill = 0; worker.MineJob = false;
-                    OrderMove(worker, new Vector2I(worker.Record[0x22], worker.Record[0x23])); break;
+                    // B765 writes the same cell to every member of the squad and +14 = (+14 & 7) | 48h; the original does not spread workers out: the goal is that cell, 8273/7FA7 search the route (at most two 73F5 per order)
+                    worker.Goal = new Vector2I(worker.Record[0x22], worker.Record[0x23]); worker.Route.Clear(); worker.ResumeGoal = null; worker.Target = 0;
+                    brainWalk = WorkerLed(worker); break;   // the brain (8227) reads 48h in +14 itself
                 case 0x58:
                     var tree = new Vector2I(worker.Record[0x32], worker.Record[0x33]);
                     if (cargo == 0 && Harvestable(tree)) { worker.GatherTree = tree; worker.MineJob = false; worker.Goal = null; worker.HarvestPrepared = false; worker.Route.Clear(); }
                     break;
-                case 0x60 when cargo == 3:
-                    var mill = Find(OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y,
-                        Actors.Where(a => a.Team == worker.Team).Select(ReceiverCandidate)));
-                    if (mill != null) { worker.PreferredMill = mill.Id; worker.MineJob = false; worker.Goal = null; }
-                    break;
+                case 0x60 when cargo == 3 && CarrierLed(worker): return;   // a loaded carrier: 8659 looks for the receiver itself (C439), the request stays in +14
                 case 0x60 when worker.MineJob: break;   // 123D3's 60h on a loaded carrier: the carrier phases go on
                 case 0x60:
                     uint mine = BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c));
@@ -356,23 +317,13 @@ public sealed partial class Skirmish
         // A changed job cancels a pending swing (+2D high nibble), as the player's orders do; otherwise the swing would
         // read the new job's +22/+23 as its target.
         if ((worker.GatherTree, worker.PreferredMill, worker.MineJob) != job) { worker.Record[0x2d] &= 15; worker.HarvestPrepared = false; }
-        // A walk whose route could not be planned (TickWorker set the replan delay, no route) ends there, as a soldier's does.
-        if (worker.Goal != null && worker.Route.Count == 0 && !worker.Stepping && worker.ReplanTimer > 0) worker.Goal = null;
+        if (brainWalk) return;   // +14 stays 48h for 8227; the end of the walk (blocked or arrived) clears +14, +15 and the goal in OriginalBrainUpdate
         if (worker.MineJob) worker.Record[0x14] = 4;
         else if (worker.GatherTree != null || worker.PreferredMill != 0) worker.Record[0x14] = 3;
         else if (worker.Goal != null || worker.Route.Count > 0 || worker.Stepping) worker.Record[0x14] = 1;
         else { worker.Record[0x14] = 0; worker.Record[0x15] = 0; }
     }
 
-    /// <summary>Adapter for the original's failed route search, which ends the move: an AI move whose goal has not come closer
-    /// for 20 seconds (an unreachable cell across the river) is dropped, so the squad sees it did not arrive (and orders a
-    /// bridge, 1FC28 → 1EB5C mode 0Ah).</summary>
-    /// <summary>Adapter: a unit that has not moved for 10 seconds ends its move (the original's stuck patrol never reports arrival).</summary>
-    private bool NoProgress(SkirmishActor actor, Vector2I goal)
-    {
-        if (actor.Position.DistanceTo(actor.LastPosition) > 1f || Elapsed < actor.StillSince) { actor.LastPosition = actor.Position; actor.StillSince = Elapsed; return false; }
-        return Elapsed - actor.StillSince > 10;
-    }
     private readonly Dictionary<int, PopulationTotals> _enemyPopulation = [];
     /// <summary>The free people (participant +24) of every AI settlement grow by the ported population rules, as the player's do.</summary>
     private void TickEnemyPopulation()
@@ -382,7 +333,7 @@ public sealed partial class Skirmish
         {
             if (_aiBlocks[slot] == null) continue;
             var population = _enemyPopulation.GetValueOrDefault(slot);
-            if ((_populationTick & 31) == 0 || population.Limit == 0)
+            if ((_enemyPopulationTick & 31) == 0 || population.Limit == 0)
             {
                 _enemyPopulation[slot] = population = PopulationOf((byte)slot);
                 // D453 keeps participant +28 (load) and +2C (farm support); the AI's census and 21E99 read them.
@@ -390,7 +341,7 @@ public sealed partial class Skirmish
                 W32(record, 0x28, population.Used); W32(record, 0x2c, population.FarmSupport);
             }
             var r = AiResources(slot);
-            uint people = OriginalPopulationRules.Grow(_populationTick, r.Fourth, population.Used, population.FarmSupport, population.Limit);
+            uint people = OriginalPopulationRules.Grow(_enemyPopulationTick, r.Fourth, population.Used, population.FarmSupport, population.Limit);
             if (people != r.Fourth) SetAiResources(slot, r with { Fourth = people });
         }
     }
@@ -442,7 +393,7 @@ public sealed partial class Skirmish
     {
         byte index = builder.Record[0x22];
         var templates = _templates.Armies["ARMY__02.DAT"].Templates;
-        if (index >= templates.Count() || !Rules.Units.ContainsKey(templates[index].Name) || templates[index].Name is "Замок") { builder.Record[0x22] = 0xff; return; }
+        if (index >= templates.Count()) { builder.Record[0x22] = 0xff; return; }
         int slot = builder.Record[3];
         var template = templates[index];
         // The builder engine AFDB (ported): pays per segment, probes, creates the segments and steps along a line (bridges, fences).
@@ -583,7 +534,6 @@ public sealed partial class Skirmish
             if (!Inside(goal) || !CanStand(actor, goal)) continue;
             if (!actor.Stepping && !Plan(actor, goal)) continue;
             actor.Target = 0; actor.Goal = goal; actor.ResumeGoal = null; actor.ReplanTimer = 0;
-            actor.LastPosition = actor.Position; actor.StillSince = Elapsed;
             if (actor.Stepping) actor.Route.Clear();
             return true;
         }
@@ -662,12 +612,10 @@ public sealed partial class Skirmish
         public uint Reference(byte[] record) { long t = battle.P0(); var id = battle.ActorOfRecord(record)?.Id ?? 0; battle.P1("w.reference", t); return id; }
         public IReadOnlyList<byte> Makes(byte template) => battle._aiMakes.TryGetValue(template, out var m) ? m : [];
         public byte TemplateCount => (byte)battle._aiTemplates.Length;
-        /// <summary>AF07 replaced by the port's building placement check (ProbePlacement), adapter.</summary>
-        public bool PlacementAllowed(byte template, byte army, byte participant, uint x, uint y)
-        {
-            var cell = new Vector2I((int)(x >> 5), (int)(y >> 5));
-            return battle.Inside(cell) && battle.EnemyPlacement(template, cell) == ConstructionPlacementStatus.Clear;
-        }
+        /// <summary>AF07 (ported, <see cref="OriginalBuildCheck"/>): the same permission as <see cref="BuildingSite"/>, for the points of the plan (pixels).</summary>
+        public bool PlacementAllowed(byte template, byte army, byte participant, uint x, uint y) =>
+            battle.Inside(new Vector2I((int)(x >> 5), (int)(y >> 5))) && OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(battle, participant),
+                Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[template].RawRecordHex), template, 2, participant, x, y);
         public byte TileClass(int cell) => cell >= 0 && cell < battle.Map.Cells.Length ? (byte)(battle._properties[(int)(battle.Map.Cells[cell] & 0xffff) * 8] & 7) : (byte)0;
         public byte[]? Fortification(uint index) => index == 0 && battle._aiFortification.Length > 0 ? battle._aiFortification : null;
         public bool TreeAllows(byte participant, byte template) => OriginalTechRules.Available(battle.TreeOf(participant), template);

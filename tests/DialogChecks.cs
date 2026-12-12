@@ -50,6 +50,26 @@ public partial class TestRunner
                 }
         int k = 0;
         foreach (var unit in group) { Teleport(battle, unit, (uint)(spot.X + (k == 1 ? 32 : 0)), (uint)(spot.Y + (k == 2 ? 32 : 0))); k++; unit.Goal = null; unit.Route.Clear(); }
+        // the phantom jug (item 35, handler 12316): used at a free cell it stands a phantom of the player up (A758 army 3 template 3)
+        {
+            int phantomsBefore = battle.Phantoms.Count(p => p.Record[3] == player);
+            Array.Clear(battle.Inventory); battle.Inventory[0] = 35;
+            var jugCell = battle.Hero.Cell;
+            for (int dx = 2; dx < 9 && battle.Phantoms.Count(p => p.Record[3] == player) == phantomsBefore; dx++) { battle.Inventory[0] = 35; battle.UseItem(35, (byte)(jugCell.X + dx), (byte)jugCell.Y); }
+            Check(battle.Phantoms.Count(p => p.Record[3] == player) == phantomsBefore + 1, $"The phantom jug stands a phantom up for the player ({phantomsBefore} → {battle.Phantoms.Count(p => p.Record[3] == player)})");
+            Array.Clear(battle.Inventory);
+        }
+        // D1BA (FS:193): a unit handed over to another participant gets a copy in the chain of the new owner, the old record dies in the old chain
+        {
+            battle.SyncObjectPool();
+            var victim = battle.Actors.First(x => x.Team == 0 && x.Alive && x.PoolRecord >= 0 && x.Record[3] == player && x != battle.Hero);
+            int old = victim.PoolRecord;
+            bool done = battle.HandOver(victim, (byte)mage);
+            var oldRecord = battle.ObjectPool.Record(old, 0x30);
+            Check(done && victim.Record[3] == mage && victim.PoolRecord != old && victim.PoolRecord / SkirmishObjectPool.Span == mage && oldRecord[0x19] == 0 && (System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(oldRecord[0x17..]) & 0x280) == 0x280
+                && battle.ObjectPool.Chain(mage).Contains(victim.PoolRecord),
+                $"A unit handed over (D1BA) has its copy in the chain of the new owner and a dead record in the old one ({old:X} → {victim.PoolRecord:X})");
+        }
         // With exactly two items in his settlement the discharge of the mage is the blast (OriginalMageSpell.Create: one item — fire at one target, none or three — the blast and a phantom one time in eight).
         { var items = battle.SettlementItems(rufin.Record[3]); System.Array.Clear(items); items[0] = 1; items[1] = 2; }
         var before3 = group.Select(u => u.Health).ToArray();

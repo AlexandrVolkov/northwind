@@ -1,0 +1,23 @@
+{
+ "format_version": 1,
+ "seed": "rec",
+ "stack": true,
+ "inputs": 24,
+ "addresses": [
+  84419
+ ],
+ "ranges": [
+  [
+   84419,
+   84647
+  ]
+ ],
+ "valid": {
+  "149c3": 2129985
+ },
+ "per_function": {
+  "149c3": "f638290ce7"
+ },
+ "outside": [],
+ "sha256": "f638290ce712cf9ca337e3f759489a5ec862ee909704b1cfaa537cf01a21afeb"
+}

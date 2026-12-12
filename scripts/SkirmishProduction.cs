@@ -64,6 +64,7 @@ public sealed partial class Skirmish
     public bool QueueBarracksMilitia(SkirmishActor barracks) => IsBarracks(barracks) && QueueRecruit(barracks, 0);
     private bool QueueRecruit(SkirmishActor producer, byte template)
     {
+        LogOrder("Queue", [producer.Id], template);
         if (Paused || Outcome != "" || !producer.Alive || producer.ConstructionRemaining > 0) return false;
         if (!OriginalProductionRules.Enqueue(producer.Record, template)) { Log("Очередь здания заполнена: пять заказов."); return false; }
         Log(_templates.Armies["ARMY__02.DAT"].Templates[template].Name + " добавлен в очередь. Оплата — при начале подготовки."); return true;
@@ -73,6 +74,7 @@ public sealed partial class Skirmish
     public bool CancelBarracksRecruitment(SkirmishActor barracks) => IsBarracks(barracks) && CancelRecruitment(barracks);
     private bool CancelRecruitment(SkirmishActor producer)
     {
+        LogOrder("Cancel", [producer.Id]);
         if (Paused || Outcome != "" || !producer.Alive || QueuedTemplate(producer) is not { } template) return false;
         if (producer.Record[0x15] != 0)
             SetResources(OriginalProductionRules.Refund(Resources, Price(template), producer.Record[0x27], template.InitialCondition));
@@ -84,7 +86,7 @@ public sealed partial class Skirmish
     { if (producer.Team != 0) return; if (producer == PlayerCastle) RecruitmentBlocked = blocked; else if (blocked) _blockedBarracks.Add(producer.Id); else _blockedBarracks.Remove(producer.Id); }
     private void TickProduction()
     {
-        TickProduction(PlayerCastle);
+        if (HasPlayer) TickProduction(PlayerCastle);
         foreach (var barracks in Actors.Where(IsPlayerProducer).ToArray()) TickProduction(barracks);
         foreach (var producer in Actors.Where(a => a.Alive && a.Team != 0 && IsEnemyProducer(a)).ToArray()) TickProduction(producer);
     }

@@ -5,6 +5,7 @@ public partial class TestRunner
     /// <summary>The gaps of LE:1 translated one by one by tools/xlate_gaps.py (each with its own stubs).</summary>
     private void BlockPortGapChecks()
     {
+        X86RuntimeEdgeChecks();
         BlockPortCheck("GB39", "res://tests/fixtures/block-gb39.json", OriginalBlockGB39.Run, OriginalBlockGB39.Addresses);
         BlockPortCheck("G135C", "res://tests/fixtures/block-g135c.json", OriginalBlockG135C.Run, OriginalBlockG135C.Addresses);
         BlockPortCheck("G17DE", "res://tests/fixtures/block-g17de.json", OriginalBlockG17DE.Run, OriginalBlockG17DE.Addresses);
@@ -84,5 +85,44 @@ public partial class TestRunner
         BlockPortCheck("K37CC", "res://tests/fixtures/block-k37cc.json", OriginalBlockK37CC.Run, OriginalBlockK37CC.Addresses);
         BlockPortCheck("K13820", "res://tests/fixtures/block-k13820.json", OriginalBlockK13820.Run, OriginalBlockK13820.Addresses);
         BlockPortCheck("K140FB", "res://tests/fixtures/block-k140fb.json", OriginalBlockK140FB.Run, OriginalBlockK140FB.Addresses);
+        BlockPortCheck("G0D17", "res://tests/fixtures/block-g0d17.json", OriginalBlockG0D17.Run, OriginalBlockG0D17.Addresses);
+        BlockPortCheck("G13C8", "res://tests/fixtures/block-g13c8.json", OriginalBlockG13C8.Run, OriginalBlockG13C8.Addresses);
+        BlockPortCheck("G19AE", "res://tests/fixtures/block-g19ae.json", OriginalBlockG19AE.Run, OriginalBlockG19AE.Addresses);
+        BlockPortCheck("G2DF8", "res://tests/fixtures/block-g2df8.json", OriginalBlockG2DF8.Run, OriginalBlockG2DF8.Addresses);
+        BlockPortCheck("G05A9", "res://tests/fixtures/block-g05a9.json", OriginalBlockG05A9.Run, OriginalBlockG05A9.Addresses);
+        BlockPortCheck("G14133", "res://tests/fixtures/block-g14133.json", OriginalBlockG14133.Run, OriginalBlockG14133.Addresses);
+        BlockPortCheck("G1569D", "res://tests/fixtures/block-g1569d.json", OriginalBlockG1569D.Run, OriginalBlockG1569D.Addresses);
+        BlockPortCheck("G37CC", "res://tests/fixtures/block-g37cc.json", OriginalBlockG37CC.Run, OriginalBlockG37CC.Addresses);
+        BlockPortCheck("G21CC", "res://tests/fixtures/block-g21cc.json", OriginalBlockG21CC.Run, OriginalBlockG21CC.Addresses);
+        BlockPortCheck("G2138", "res://tests/fixtures/block-g2138.json", OriginalBlockG2138.Run, OriginalBlockG2138.Addresses);
+        BlockPortCheck("G1CB4", "res://tests/fixtures/block-g1cb4.json", OriginalBlockG1CB4.Run, OriginalBlockG1CB4.Addresses);
+        BlockPortCheck("G2042", "res://tests/fixtures/block-g2042.json", OriginalBlockG2042.Run, OriginalBlockG2042.Addresses);
+        BlockPortCheck("G3AAB", "res://tests/fixtures/block-g3aab.json", OriginalBlockG3AAB.Run, OriginalBlockG3AAB.Addresses);
+        BlockPortCheck("G1509A", "res://tests/fixtures/block-g1509a.json", OriginalBlockG1509A.Run, OriginalBlockG1509A.Addresses);
+        BlockPortCheck("GB94", "res://tests/fixtures/block-gb94.json", OriginalBlockGB94.Run, OriginalBlockGB94.Addresses);
+        BlockPortCheck("G14D74", "res://tests/fixtures/block-g14d74.json", OriginalBlockG14D74.Run, OriginalBlockG14D74.Addresses);
+        BlockPortCheck("G14ADE", "res://tests/fixtures/block-g14ade.json", OriginalBlockG14ADE.Run, OriginalBlockG14ADE.Addresses);
+        BlockPortCheck("G26F8", "res://tests/fixtures/block-g26f8.json", OriginalBlockG26F8.Run, OriginalBlockG26F8.Addresses);
+        BlockPortCheck("G1852D", "res://tests/fixtures/block-g1852d.json", OriginalBlockG1852D.Run, OriginalBlockG1852D.Addresses);
+        BlockPortCheck("G14E51", "res://tests/fixtures/block-g14e51.json", OriginalBlockG14E51.Run, OriginalBlockG14E51.Addresses);
+        BlockPortCheck("G1AF8", "res://tests/fixtures/block-g1af8.json", OriginalBlockG1AF8.Run, OriginalBlockG1AF8.Addresses);
+        BlockPortCheck("G1D02", "res://tests/fixtures/block-g1d02.json", OriginalBlockG1D02.Run, OriginalBlockG1D02.Addresses);
+        BlockPortCheck("G2213", "res://tests/fixtures/block-g2213.json", OriginalBlockG2213.Run, OriginalBlockG2213.Addresses);
+        BlockPortCheck("G0785", "res://tests/fixtures/block-g0785.json", OriginalBlockG0785.Run, OriginalBlockG0785.Addresses);
+        BlockPortCheck("G40C4", "res://tests/fixtures/block-g40c4.json", OriginalBlockG40C4.Run, OriginalBlockG40C4.Addresses);
+        BlockPortCheck("G13C56", "res://tests/fixtures/block-g13c56.json", OriginalBlockG13C56.Run, OriginalBlockG13C56.Addresses);
+        BlockPortCheck("G1906", "res://tests/fixtures/block-g1906.json", OriginalBlockG1906.Run, OriginalBlockG1906.Addresses);
+    }
+    /// <summary>The rarely used helpers of the x86 runtime against the documented semantics of the instructions (RCR, BSR, CDQ, CWDE).</summary>
+    private void X86RuntimeEdgeChecks()
+    {
+        var s = new X86State { Cf = true };
+        Check(X86.Rcr(s, 0x01, 1, 8) == 0x80 && s.Cf, "RCR r8,1 of 01h with CF=1 gives 80h and CF=1 (the old CF enters at the top, the low bit leaves)");
+        s.Cf = false; Check(X86.Rcr(s, 0x01, 9, 8) == 0x01 && !s.Cf, "RCR r8,9 is a full turn through CF");
+        Check(X86.Bsr(s, 0x0100, 7, 16) == 8 && X86.Bsr(s, 0x80000001u, 7, 32) == 31, "BSR gives the index of the highest set bit");
+        Check(X86.Bsr(s, 0, 7, 32) == 7 && s.Zf, "BSR of 0 keeps the destination and sets ZF");
+        s.R[0] = 0x80000000u; X86.Cdq(s); Check(s.R[2] == 0xffffffffu, "CDQ copies the sign of EAX into EDX (negative)");
+        s.R[0] = 0x7fffffffu; X86.Cdq(s); Check(s.R[2] == 0, "CDQ copies the sign of EAX into EDX (positive)");
+        s.R[0] = 0x1234ff80u; X86.Cwde(s); Check(s.R[0] == 0xffffff80u, "CWDE extends AX with its sign into EAX");
     }
 }

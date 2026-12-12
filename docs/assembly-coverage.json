@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "5219eb380e9d5a41993ca5b140f8e53fabd7321bc16a9b0ac61bd38b3f091e58",
+  "annotation_sha256": "82c7c559e95f13c6e5d7ce5c87c0439867d72a45aa77a1c93e86ab19c4e9bafe",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,9 +32,9 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 6265,
-        "ported": 59980,
-        "unreviewed": 80540,
+        "partial": 5956,
+        "ported": 124859,
+        "unreviewed": 15970,
         "verified": 97
       },
       "linear_rows": 45008,
@@ -47,6 +47,519 @@
       "regions": [
         {
           "start": 0,
+          "end": 80,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 80,
+          "end": 459,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-start-50"
+          ]
+        },
+        {
+          "start": 459,
+          "end": 1219,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 1219,
+          "end": 1449,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-start-4c3"
+          ]
+        },
+        {
+          "start": 1449,
+          "end": 1642,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 1642,
+          "end": 1925,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-start-66a"
+          ]
+        },
+        {
+          "start": 1925,
+          "end": 2566,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 2566,
+          "end": 2788,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-start-a06"
+          ]
+        },
+        {
+          "start": 2788,
+          "end": 2797,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 2797,
+          "end": 2813,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-start-aed"
+          ]
+        },
+        {
+          "start": 2813,
+          "end": 2842,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 2842,
+          "end": 2873,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-start-b1a"
+          ]
+        },
+        {
+          "start": 2873,
+          "end": 2964,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-gb39-b39"
+          ]
+        },
+        {
+          "start": 2964,
+          "end": 3132,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 3132,
+          "end": 3351,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-gb94-c3c"
+          ]
+        },
+        {
+          "start": 3351,
+          "end": 4455,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 4455,
+          "end": 4670,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-gb94-1167"
+          ]
+        },
+        {
+          "start": 4670,
+          "end": 4691,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 4691,
+          "end": 4715,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-gb94-1253"
+          ]
+        },
+        {
+          "start": 4715,
+          "end": 4857,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 4857,
+          "end": 4956,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-start-12f9"
+          ]
+        },
+        {
+          "start": 4956,
+          "end": 5064,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g135c-135c"
+          ]
+        },
+        {
+          "start": 5064,
+          "end": 5402,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 5402,
+          "end": 5429,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13c8-151a"
+          ]
+        },
+        {
+          "start": 5429,
+          "end": 5447,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1535-1535"
+          ]
+        },
+        {
+          "start": 5447,
+          "end": 5557,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 5557,
+          "end": 5584,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13c8-15b5"
+          ]
+        },
+        {
+          "start": 5584,
+          "end": 5722,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g15d0-15d0"
+          ]
+        },
+        {
+          "start": 5722,
+          "end": 5787,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13c8-165a"
+          ]
+        },
+        {
+          "start": 5787,
+          "end": 5955,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g135c-169b"
+          ]
+        },
+        {
+          "start": 5955,
+          "end": 6089,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 6089,
+          "end": 6110,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-start-17c9"
+          ]
+        },
+        {
+          "start": 6110,
+          "end": 6227,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g17de-17de"
+          ]
+        },
+        {
+          "start": 6227,
+          "end": 6364,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-extra-1853",
+            "le1-block-start-1853"
+          ]
+        },
+        {
+          "start": 6364,
+          "end": 6376,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-extra-1853"
+          ]
+        },
+        {
+          "start": 6376,
+          "end": 6406,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-i18e8-18e8"
+          ]
+        },
+        {
+          "start": 6406,
+          "end": 6841,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 6841,
+          "end": 6904,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g18e8-1ab9"
+          ]
+        },
+        {
+          "start": 6904,
+          "end": 7232,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 7232,
+          "end": 7348,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g18e8-1c40"
+          ]
+        },
+        {
+          "start": 7348,
+          "end": 8136,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 8136,
+          "end": 8255,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g18e8-1fc8"
+          ]
+        },
+        {
+          "start": 8255,
+          "end": 8258,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-h203f-203f"
+          ]
+        },
+        {
+          "start": 8258,
+          "end": 8343,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 8343,
+          "end": 8364,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-h203f-2097"
+          ]
+        },
+        {
+          "start": 8364,
+          "end": 8376,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-start-20ac"
+          ]
+        },
+        {
+          "start": 8376,
+          "end": 8504,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g20b8-20b8"
+          ]
+        },
+        {
+          "start": 8504,
+          "end": 8598,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 8598,
+          "end": 8652,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g20b8-2196"
+          ]
+        },
+        {
+          "start": 8652,
+          "end": 8702,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 8702,
+          "end": 8723,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g20b8-21fe"
+          ]
+        },
+        {
+          "start": 8723,
+          "end": 9169,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 9169,
+          "end": 9300,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g20b8-23d1"
+          ]
+        },
+        {
+          "start": 9300,
+          "end": 9327,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-i2454-2454"
+          ]
+        },
+        {
+          "start": 9327,
+          "end": 9345,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 9345,
+          "end": 9798,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g2481-2481"
+          ]
+        },
+        {
+          "start": 9798,
+          "end": 9973,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 9973,
+          "end": 9976,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g20b8-26f5"
+          ]
+        },
+        {
+          "start": 9976,
+          "end": 10217,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 10217,
+          "end": 10334,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g20b8-27e9"
+          ]
+        },
+        {
+          "start": 10334,
+          "end": 11482,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-h285e-285e"
+          ]
+        },
+        {
+          "start": 11482,
+          "end": 11768,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-2cda"
+          ]
+        },
+        {
+          "start": 11768,
           "end": 12035,
           "status": "unreviewed",
           "classification": "unknown",
@@ -63,10 +576,19 @@
         },
         {
           "start": 12059,
-          "end": 13715,
+          "end": 12415,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 12415,
+          "end": 13715,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-load-307f"
+          ]
         },
         {
           "start": 13715,
@@ -74,15 +596,18 @@
           "status": "partial",
           "classification": "code",
           "claims": [
-            "dat-loader-evidence"
+            "dat-loader-evidence",
+            "le1-block-load-307f"
           ]
         },
         {
           "start": 13736,
           "end": 13753,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-load-307f"
+          ]
         },
         {
           "start": 13753,
@@ -90,11 +615,103 @@
           "status": "partial",
           "classification": "code",
           "claims": [
-            "wrk-base-loader-evidence"
+            "wrk-base-loader-evidence",
+            "le1-block-load-307f"
           ]
         },
         {
           "start": 13762,
+          "end": 14284,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-load-307f"
+          ]
+        },
+        {
+          "start": 14284,
+          "end": 14325,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 14325,
+          "end": 14606,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g37cc-37f5"
+          ]
+        },
+        {
+          "start": 14606,
+          "end": 14965,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 14965,
+          "end": 15019,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g37cc-3a75"
+          ]
+        },
+        {
+          "start": 15019,
+          "end": 15139,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 15139,
+          "end": 15368,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g37cc-3b23"
+          ]
+        },
+        {
+          "start": 15368,
+          "end": 15417,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-k37cc-3c08"
+          ]
+        },
+        {
+          "start": 15417,
+          "end": 15457,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g3c39-3c39"
+          ]
+        },
+        {
+          "start": 15457,
+          "end": 15563,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 15563,
+          "end": 15673,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-load-3ccb"
+          ]
+        },
+        {
+          "start": 15673,
           "end": 15680,
           "status": "unreviewed",
           "classification": "unknown",
@@ -207,10 +824,28 @@
         },
         {
           "start": 16875,
-          "end": 17083,
+          "end": 16909,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 16909,
+          "end": 17009,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g40c4b-420d"
+          ]
+        },
+        {
+          "start": 17009,
+          "end": 17083,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g40c4-4271"
+          ]
         },
         {
           "start": 17083,
@@ -484,9 +1119,11 @@
         {
           "start": 20908,
           "end": 21003,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-tool-ready-cursor-51ac"
+          ]
         },
         {
           "start": 21003,
@@ -554,9 +1191,11 @@
         {
           "start": 21684,
           "end": 21875,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-shop-menu-54b4"
+          ]
         },
         {
           "start": 21875,
@@ -632,10 +1271,30 @@
         },
         {
           "start": 22294,
+          "end": 22407,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-object-rows-5716"
+          ]
+        },
+        {
+          "start": 22407,
+          "end": 22730,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-object-panel-5787"
+          ]
+        },
+        {
+          "start": 22730,
           "end": 22880,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-command-panel-58ca"
+          ]
         },
         {
           "start": 22880,
@@ -658,9 +1317,11 @@
         {
           "start": 22984,
           "end": 23006,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g59c8-59c8"
+          ]
         },
         {
           "start": 23006,
@@ -692,9 +1353,11 @@
         {
           "start": 23598,
           "end": 23746,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-panel-slope-5c2e"
+          ]
         },
         {
           "start": 23746,
@@ -708,9 +1371,11 @@
         {
           "start": 23769,
           "end": 23973,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-panel-picture-5cd9"
+          ]
         },
         {
           "start": 23973,
@@ -1097,9 +1762,11 @@
         {
           "start": 27412,
           "end": 27555,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g6b14-6b14"
+          ]
         },
         {
           "start": 27555,
@@ -1176,10 +1843,21 @@
         },
         {
           "start": 28440,
+          "end": 28620,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-blit-trapezoid-6f18"
+          ]
+        },
+        {
+          "start": 28620,
           "end": 28690,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-blit-screen-6fcc"
+          ]
         },
         {
           "start": 28690,
@@ -1271,7 +1949,8 @@
           "status": "partial",
           "classification": "code",
           "claims": [
-            "route-prepare"
+            "route-prepare",
+            "le1-block-g73f5-73f5"
           ]
         },
         {
@@ -1280,7 +1959,8 @@
           "status": "partial",
           "classification": "code",
           "claims": [
-            "route-search-state-machine"
+            "route-search-state-machine",
+            "le1-block-g73f5-73f5"
           ]
         },
         {
@@ -1303,6 +1983,15 @@
         },
         {
           "start": 31286,
+          "end": 31520,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g7a36-7a36"
+          ]
+        },
+        {
+          "start": 31520,
           "end": 31609,
           "status": "unreviewed",
           "classification": "unknown",
@@ -2118,9 +2807,11 @@
         {
           "start": 40327,
           "end": 40513,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-saved-game-screen-9d87"
+          ]
         },
         {
           "start": 40513,
@@ -2152,9 +2843,11 @@
         {
           "start": 40760,
           "end": 41227,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-fog-draw-9f38"
+          ]
         },
         {
           "start": 41227,
@@ -2259,9 +2952,11 @@
         {
           "start": 42484,
           "end": 42611,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-command-list-a5f4"
+          ]
         },
         {
           "start": 42611,
@@ -2321,9 +3016,11 @@
         {
           "start": 43129,
           "end": 43195,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-a879"
+          ]
         },
         {
           "start": 43195,
@@ -2331,7 +3028,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "recruitment-resource-debit"
+            "recruitment-resource-debit",
+            "le1-block-rest-a879"
           ]
         },
         {
@@ -2340,7 +3038,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "recruitment-paid-start"
+            "recruitment-paid-start",
+            "le1-block-rest-a879"
           ]
         },
         {
@@ -2349,7 +3048,8 @@
           "status": "partial",
           "classification": "code",
           "claims": [
-            "recruitment-production-and-refund"
+            "recruitment-production-and-refund",
+            "le1-block-rest-a879"
           ]
         },
         {
@@ -2358,7 +3058,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "recruitment-timer-progress"
+            "recruitment-timer-progress",
+            "le1-block-rest-a879"
           ]
         },
         {
@@ -2367,7 +3068,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "recruitment-exit-coordinates"
+            "recruitment-exit-coordinates",
+            "le1-block-rest-a879"
           ]
         },
         {
@@ -2376,7 +3078,8 @@
           "status": "partial",
           "classification": "code",
           "claims": [
-            "recruitment-spawn-allocation"
+            "recruitment-spawn-allocation",
+            "le1-block-rest-a879"
           ]
         },
         {
@@ -2385,7 +3088,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "recruitment-queue-advance"
+            "recruitment-queue-advance",
+            "le1-block-rest-a879"
           ]
         },
         {
@@ -2403,7 +3107,8 @@
           "status": "partial",
           "classification": "code",
           "claims": [
-            "recruitment-refund-template-lookup"
+            "recruitment-refund-template-lookup",
+            "le1-block-rest-aa65"
           ]
         },
         {
@@ -2412,18 +3117,31 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "recruitment-progress-refund"
+            "recruitment-progress-refund",
+            "le1-block-rest-aa65"
           ]
         },
         {
           "start": 43697,
           "end": 43699,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-aa65"
+          ]
         },
         {
           "start": 43699,
+          "end": 44009,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-panel-counters-aab3",
+            "le1-block-rest-aa65"
+          ]
+        },
+        {
+          "start": 44009,
           "end": 44067,
           "status": "ported",
           "classification": "code",
@@ -2470,9 +3188,11 @@
         {
           "start": 44631,
           "end": 44807,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-cursor-frames-ae57"
+          ]
         },
         {
           "start": 44807,
@@ -2557,10 +3277,19 @@
         },
         {
           "start": 45972,
-          "end": 46071,
+          "end": 46006,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 46006,
+          "end": 46071,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-minimap-picture-b3b6"
+          ]
         },
         {
           "start": 46071,
@@ -2847,9 +3576,11 @@
         {
           "start": 49168,
           "end": 49398,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-palette-animation-c010"
+          ]
         },
         {
           "start": 49398,
@@ -2911,10 +3642,28 @@
         },
         {
           "start": 50647,
-          "end": 51213,
+          "end": 50816,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 50816,
+          "end": 51115,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-stat-numbers-c680"
+          ]
+        },
+        {
+          "start": 51115,
+          "end": 51213,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-gc7ab-c7ab"
+          ]
         },
         {
           "start": 51213,
@@ -2955,9 +3704,11 @@
         {
           "start": 51785,
           "end": 51836,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-health-frame-ca49"
+          ]
         },
         {
           "start": 51836,
@@ -3030,7 +3781,8 @@
           "status": "partial",
           "classification": "code",
           "claims": [
-            "forestry-patch"
+            "forestry-patch",
+            "le1-map-tile-stamp-cd72"
           ]
         },
         {
@@ -3065,11 +3817,22 @@
         },
         {
           "start": 53111,
+          "end": 53461,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "forestry-patch",
+            "le1-map-stamp-rect-cf77"
+          ]
+        },
+        {
+          "start": 53461,
           "end": 53505,
           "status": "partial",
           "classification": "code",
           "claims": [
-            "forestry-patch"
+            "forestry-patch",
+            "le1-building-ground-d0d5"
           ]
         },
         {
@@ -3160,7 +3923,7 @@
         {
           "start": 54705,
           "end": 55014,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "le1-gate-d5b1",
@@ -3365,6 +4128,15 @@
         },
         {
           "start": 57483,
+          "end": 58713,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-widget-draw-e08b"
+          ]
+        },
+        {
+          "start": 58713,
           "end": 58737,
           "status": "unreviewed",
           "classification": "unknown",
@@ -3442,10 +4214,66 @@
         },
         {
           "start": 59159,
+          "end": 59418,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-message-menu-e717"
+          ]
+        },
+        {
+          "start": 59418,
+          "end": 59888,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-message-list-e81a"
+          ]
+        },
+        {
+          "start": 59888,
+          "end": 60120,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-message-answers-e9f0"
+          ]
+        },
+        {
+          "start": 60120,
+          "end": 60376,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-message-title-ead8"
+          ]
+        },
+        {
+          "start": 60376,
+          "end": 60472,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-message-call-ebd8"
+          ]
+        },
+        {
+          "start": 60472,
+          "end": 60632,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-message-handlers-ec38"
+          ]
+        },
+        {
+          "start": 60632,
           "end": 60885,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-message-buttons-ecd8"
+          ]
         },
         {
           "start": 60885,
@@ -3453,15 +4281,27 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "diplomacy-edd5"
+            "diplomacy-edd5",
+            "le1-message-send-edd5"
           ]
         },
         {
           "start": 60984,
+          "end": 61001,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-gee38-ee38"
+          ]
+        },
+        {
+          "start": 61001,
           "end": 61033,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-message-queue-find-ee49"
+          ]
         },
         {
           "start": 61033,
@@ -3469,15 +4309,27 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "diplomacy-ee69"
+            "diplomacy-ee69",
+            "le1-message-queue-find-ee69"
           ]
         },
         {
           "start": 61074,
+          "end": 61115,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-message-queue-find-ee69"
+          ]
+        },
+        {
+          "start": 61115,
           "end": 61178,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-message-queue-expire-eebb"
+          ]
         },
         {
           "start": 61178,
@@ -3485,7 +4337,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "diplomacy-eefa"
+            "diplomacy-eefa",
+            "le1-message-queue-expire-eebb"
           ]
         },
         {
@@ -3525,9 +4378,11 @@
         {
           "start": 61596,
           "end": 61683,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-alliance-offer-f09c"
+          ]
         },
         {
           "start": 61683,
@@ -3541,9 +4396,11 @@
         {
           "start": 61780,
           "end": 62032,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-participant-handover-f154"
+          ]
         },
         {
           "start": 62032,
@@ -3655,10 +4512,48 @@
         },
         {
           "start": 63713,
+          "end": 64180,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-save-f8e1"
+          ]
+        },
+        {
+          "start": 64180,
+          "end": 64611,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-state-writer-fab4"
+          ]
+        },
+        {
+          "start": 64611,
+          "end": 65541,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-save-fc63"
+          ]
+        },
+        {
+          "start": 65541,
+          "end": 65586,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g10005-10005"
+          ]
+        },
+        {
+          "start": 65586,
           "end": 65653,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-save-10032"
+          ]
         },
         {
           "start": 65653,
@@ -3726,9 +4621,11 @@
         {
           "start": 66540,
           "end": 68306,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-beacon-103ec"
+          ]
         },
         {
           "start": 68306,
@@ -3743,9 +4640,11 @@
         {
           "start": 68469,
           "end": 68564,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-hero-select-10b75"
+          ]
         },
         {
           "start": 68564,
@@ -3786,9 +4685,11 @@
         {
           "start": 69767,
           "end": 69832,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-world-frames-11087"
+          ]
         },
         {
           "start": 69832,
@@ -3801,13 +4702,88 @@
         },
         {
           "start": 69968,
+          "end": 70339,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-menu-buttons-11150"
+          ]
+        },
+        {
+          "start": 70339,
+          "end": 70405,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g112c3-112c3"
+          ]
+        },
+        {
+          "start": 70405,
+          "end": 70430,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-menu-button-11305"
+          ]
+        },
+        {
+          "start": 70430,
+          "end": 70752,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-menu-sliders-1131e"
+          ]
+        },
+        {
+          "start": 70752,
+          "end": 71354,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-11460"
+          ]
+        },
+        {
+          "start": 71354,
+          "end": 71621,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-tribute-settlement-116ba"
+          ]
+        },
+        {
+          "start": 71621,
+          "end": 71823,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-tribute-transfer-117c5"
+          ]
+        },
+        {
+          "start": 71823,
           "end": 71979,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-tribute-check-1188f"
+          ]
         },
         {
           "start": 71979,
+          "end": 72003,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "horde-camp-11943",
+            "le1-tribute-check-1188f"
+          ]
+        },
+        {
+          "start": 72003,
           "end": 72525,
           "status": "ported",
           "classification": "code",
@@ -3833,10 +4809,28 @@
         },
         {
           "start": 72671,
-          "end": 72905,
+          "end": 72672,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 72672,
+          "end": 72730,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-find-nth-object-11be0"
+          ]
+        },
+        {
+          "start": 72730,
+          "end": 72905,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-area-objects-11c1a"
+          ]
         },
         {
           "start": 72905,
@@ -3849,10 +4843,19 @@
         },
         {
           "start": 73006,
-          "end": 73182,
+          "end": 73012,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 73012,
+          "end": 73182,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-nearest-hostile-11d34"
+          ]
         },
         {
           "start": 73182,
@@ -3899,7 +4902,8 @@
           "status": "partial",
           "classification": "code",
           "claims": [
-            "items-handler-manuscript"
+            "items-handler-manuscript",
+            "le1-inventory-items-11eff"
           ]
         },
         {
@@ -3923,9 +4927,11 @@
         {
           "start": 73820,
           "end": 73901,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-inventory-timed-1205c"
+          ]
         },
         {
           "start": 73901,
@@ -3939,9 +4945,11 @@
         {
           "start": 73954,
           "end": 74110,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-call-scroll-120e2"
+          ]
         },
         {
           "start": 74110,
@@ -3955,9 +4963,11 @@
         {
           "start": 74136,
           "end": 74213,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-darkness-scroll-12198"
+          ]
         },
         {
           "start": 74213,
@@ -3971,9 +4981,11 @@
         {
           "start": 74239,
           "end": 74326,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-summon-scroll-121ff"
+          ]
         },
         {
           "start": 74326,
@@ -4008,15 +5020,18 @@
           "status": "partial",
           "classification": "code",
           "claims": [
-            "worker-grant-timber"
+            "worker-grant-timber",
+            "le1-block-g123d3-123d3"
           ]
         },
         {
           "start": 74756,
           "end": 74758,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g123d3-123d3"
+          ]
         },
         {
           "start": 74758,
@@ -4040,9 +5055,11 @@
         {
           "start": 74917,
           "end": 74968,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-inventory-take-124a5"
+          ]
         },
         {
           "start": 74968,
@@ -4082,10 +5099,57 @@
         },
         {
           "start": 75214,
+          "end": 75382,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-item-list-125ce"
+          ]
+        },
+        {
+          "start": 75382,
+          "end": 75561,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-widget-list-12676"
+          ]
+        },
+        {
+          "start": 75561,
+          "end": 75693,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-item-hover-12729"
+          ]
+        },
+        {
+          "start": 75693,
+          "end": 75796,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-widget-picture-127ad"
+          ]
+        },
+        {
+          "start": 75796,
+          "end": 75904,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-widget-mask-12814"
+          ]
+        },
+        {
+          "start": 75904,
           "end": 76080,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-widget-scroll-12880"
+          ]
         },
         {
           "start": 76080,
@@ -4197,10 +5261,1548 @@
         },
         {
           "start": 77330,
-          "end": 124218,
+          "end": 77399,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-12e12"
+          ]
+        },
+        {
+          "start": 77399,
+          "end": 77788,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 77788,
+          "end": 78564,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-12fdc"
+          ]
+        },
+        {
+          "start": 78564,
+          "end": 78593,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 78593,
+          "end": 78956,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g132e4-13301"
+          ]
+        },
+        {
+          "start": 78956,
+          "end": 79115,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1346c"
+          ]
+        },
+        {
+          "start": 79115,
+          "end": 79173,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1350b-1350b"
+          ]
+        },
+        {
+          "start": 79173,
+          "end": 79383,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13545-13545"
+          ]
+        },
+        {
+          "start": 79383,
+          "end": 79575,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1350b-13617"
+          ]
+        },
+        {
+          "start": 79575,
+          "end": 79605,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 79605,
+          "end": 79904,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1350b-136f5"
+          ]
+        },
+        {
+          "start": 79904,
+          "end": 79945,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-k13820-13820"
+          ]
+        },
+        {
+          "start": 79945,
+          "end": 80006,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 80006,
+          "end": 80313,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-13886"
+          ]
+        },
+        {
+          "start": 80313,
+          "end": 80410,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g139b9-139b9"
+          ]
+        },
+        {
+          "start": 80410,
+          "end": 80696,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-13a1a"
+          ]
+        },
+        {
+          "start": 80696,
+          "end": 80713,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13b38-13b38"
+          ]
+        },
+        {
+          "start": 80713,
+          "end": 80856,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-13b49"
+          ]
+        },
+        {
+          "start": 80856,
+          "end": 80982,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13bd8-13bd8"
+          ]
+        },
+        {
+          "start": 80982,
+          "end": 81378,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 81378,
+          "end": 81533,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-13de2"
+          ]
+        },
+        {
+          "start": 81533,
+          "end": 82011,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13e7d-13e7d"
+          ]
+        },
+        {
+          "start": 82011,
+          "end": 82096,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 82096,
+          "end": 82166,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g13e7d-140b0"
+          ]
+        },
+        {
+          "start": 82166,
+          "end": 82171,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-pixel-shuffles-140f6"
+          ]
+        },
+        {
+          "start": 82171,
+          "end": 82227,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-k140fb-140fb"
+          ]
+        },
+        {
+          "start": 82227,
+          "end": 82253,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 82253,
+          "end": 82283,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g140fb-1414d"
+          ]
+        },
+        {
+          "start": 82283,
+          "end": 82357,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1416b"
+          ]
+        },
+        {
+          "start": 82357,
+          "end": 82467,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g141b5-141b5"
+          ]
+        },
+        {
+          "start": 82467,
+          "end": 82877,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 82877,
+          "end": 82910,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g141b5-143bd"
+          ]
+        },
+        {
+          "start": 82910,
+          "end": 83017,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-143de"
+          ]
+        },
+        {
+          "start": 83017,
+          "end": 83050,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g14449-14449"
+          ]
+        },
+        {
+          "start": 83050,
+          "end": 83129,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1446a"
+          ]
+        },
+        {
+          "start": 83129,
+          "end": 83162,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g144b9-144b9"
+          ]
+        },
+        {
+          "start": 83162,
+          "end": 83322,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-144da"
+          ]
+        },
+        {
+          "start": 83322,
+          "end": 83825,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1457a-1457a"
+          ]
+        },
+        {
+          "start": 83825,
+          "end": 83974,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-14771"
+          ]
+        },
+        {
+          "start": 83974,
+          "end": 84024,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g14806-14806"
+          ]
+        },
+        {
+          "start": 84024,
+          "end": 84316,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g14838-14838"
+          ]
+        },
+        {
+          "start": 84316,
+          "end": 84419,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g14806-1495c"
+          ]
+        },
+        {
+          "start": 84419,
+          "end": 84647,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g149c3-149c3"
+          ]
+        },
+        {
+          "start": 84647,
+          "end": 84702,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g14806-14aa7"
+          ]
+        },
+        {
+          "start": 84702,
+          "end": 84913,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 84913,
+          "end": 85167,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g14806-14bb1"
+          ]
+        },
+        {
+          "start": 85167,
+          "end": 85173,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-14caf"
+          ]
+        },
+        {
+          "start": 85173,
+          "end": 85242,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g14cb5-14cb5"
+          ]
+        },
+        {
+          "start": 85242,
+          "end": 85308,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 85308,
+          "end": 85340,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g14cb5-14d3c"
+          ]
+        },
+        {
+          "start": 85340,
+          "end": 85364,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-14d5c"
+          ]
+        },
+        {
+          "start": 85364,
+          "end": 85535,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 85535,
+          "end": 85551,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g14d74-14e1f"
+          ]
+        },
+        {
+          "start": 85551,
+          "end": 85577,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-14e2f"
+          ]
+        },
+        {
+          "start": 85577,
+          "end": 85585,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g14e49-14e49"
+          ]
+        },
+        {
+          "start": 85585,
+          "end": 86154,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 86154,
+          "end": 86170,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1508a"
+          ]
+        },
+        {
+          "start": 86170,
+          "end": 86322,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 86322,
+          "end": 86417,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1509a-15132"
+          ]
+        },
+        {
+          "start": 86417,
+          "end": 86420,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-pixel-shuffles-15191"
+          ]
+        },
+        {
+          "start": 86420,
+          "end": 86481,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g15194-15194"
+          ]
+        },
+        {
+          "start": 86481,
+          "end": 86483,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-pixel-shuffles-151d1"
+          ]
+        },
+        {
+          "start": 86483,
+          "end": 86499,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g151d3-151d3"
+          ]
+        },
+        {
+          "start": 86499,
+          "end": 86633,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-151e3"
+          ]
+        },
+        {
+          "start": 86633,
+          "end": 86730,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g15269-15269"
+          ]
+        },
+        {
+          "start": 86730,
+          "end": 86816,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 86816,
+          "end": 87120,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-15320"
+          ]
+        },
+        {
+          "start": 87120,
+          "end": 87358,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g15450-15450"
+          ]
+        },
+        {
+          "start": 87358,
+          "end": 87450,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 87450,
+          "end": 87607,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g15450-1559a"
+          ]
+        },
+        {
+          "start": 87607,
+          "end": 87630,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 87630,
+          "end": 87709,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g15450-1564e"
+          ]
+        },
+        {
+          "start": 87709,
+          "end": 87749,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 87749,
+          "end": 87826,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1569d-156c5"
+          ]
+        },
+        {
+          "start": 87826,
+          "end": 88127,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-15712"
+          ]
+        },
+        {
+          "start": 88127,
+          "end": 88203,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1583f-1583f"
+          ]
+        },
+        {
+          "start": 88203,
+          "end": 88540,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1588b"
+          ]
+        },
+        {
+          "start": 88540,
+          "end": 88552,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 88552,
+          "end": 88622,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-159e8"
+          ]
+        },
+        {
+          "start": 88622,
+          "end": 88983,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-late-15a2e"
+          ]
+        },
+        {
+          "start": 88983,
+          "end": 90106,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-late-15a2e",
+            "le1-block-pixel-15b97"
+          ]
+        },
+        {
+          "start": 90106,
+          "end": 90116,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 90116,
+          "end": 90225,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-16004"
+          ]
+        },
+        {
+          "start": 90225,
+          "end": 91260,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g16071-16071"
+          ]
+        },
+        {
+          "start": 91260,
+          "end": 91368,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 91368,
+          "end": 91498,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g16071-164e8"
+          ]
+        },
+        {
+          "start": 91498,
+          "end": 91504,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-pixel-shuffles-1656a"
+          ]
+        },
+        {
+          "start": 91504,
+          "end": 92104,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-i16570-16570"
+          ]
+        },
+        {
+          "start": 92104,
+          "end": 92607,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g16570-167c8"
+          ]
+        },
+        {
+          "start": 92607,
+          "end": 92814,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 92814,
+          "end": 95934,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-pixel-shuffles-16a8e"
+          ]
+        },
+        {
+          "start": 95934,
+          "end": 96927,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 96927,
+          "end": 99629,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g176be-17a9f"
+          ]
+        },
+        {
+          "start": 99629,
+          "end": 99917,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 99917,
+          "end": 100087,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1852d-1864d"
+          ]
+        },
+        {
+          "start": 100087,
+          "end": 100161,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 100161,
+          "end": 101164,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-18741"
+          ]
+        },
+        {
+          "start": 101164,
+          "end": 101503,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g18b2c-18b2c"
+          ]
+        },
+        {
+          "start": 101503,
+          "end": 101605,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-18c7f"
+          ]
+        },
+        {
+          "start": 101605,
+          "end": 102085,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g18ce5-18ce5"
+          ]
+        },
+        {
+          "start": 102085,
+          "end": 102100,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 102100,
+          "end": 102131,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g18ce5-18ed4"
+          ]
+        },
+        {
+          "start": 102131,
+          "end": 102133,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-pixel-shuffles-18ef3"
+          ]
+        },
+        {
+          "start": 102133,
+          "end": 102164,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g18ef5-18ef5"
+          ]
+        },
+        {
+          "start": 102164,
+          "end": 102166,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-pixel-shuffles-18f14"
+          ]
+        },
+        {
+          "start": 102166,
+          "end": 103033,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-18f16"
+          ]
+        },
+        {
+          "start": 103033,
+          "end": 103060,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g19279-19279"
+          ]
+        },
+        {
+          "start": 103060,
+          "end": 103461,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-19294"
+          ]
+        },
+        {
+          "start": 103461,
+          "end": 103478,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g19425-19425"
+          ]
+        },
+        {
+          "start": 103478,
+          "end": 103525,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-19436"
+          ]
+        },
+        {
+          "start": 103525,
+          "end": 103876,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 103876,
+          "end": 104345,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g19465-195c4"
+          ]
+        },
+        {
+          "start": 104345,
+          "end": 104465,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 104465,
+          "end": 104565,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g19465-19811"
+          ]
+        },
+        {
+          "start": 104565,
+          "end": 104567,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-pixel-shuffles-19875"
+          ]
+        },
+        {
+          "start": 104567,
+          "end": 104835,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-19877"
+          ]
+        },
+        {
+          "start": 104835,
+          "end": 104889,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g19983-19983"
+          ]
+        },
+        {
+          "start": 104889,
+          "end": 105156,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-199b9"
+          ]
+        },
+        {
+          "start": 105156,
+          "end": 105462,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g19ac4-19ac4"
+          ]
+        },
+        {
+          "start": 105462,
+          "end": 105685,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-19bf6"
+          ]
+        },
+        {
+          "start": 105685,
+          "end": 105734,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 105734,
+          "end": 106690,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-19d06"
+          ]
+        },
+        {
+          "start": 106690,
+          "end": 106717,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1a0c2-1a0c2"
+          ]
+        },
+        {
+          "start": 106717,
+          "end": 106738,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1a0dd"
+          ]
+        },
+        {
+          "start": 106738,
+          "end": 107086,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1a0f2-1a0f2"
+          ]
+        },
+        {
+          "start": 107086,
+          "end": 107491,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 107491,
+          "end": 107859,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1a3e3"
+          ]
+        },
+        {
+          "start": 107859,
+          "end": 108460,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1a553-1a553"
+          ]
+        },
+        {
+          "start": 108460,
+          "end": 108685,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 108685,
+          "end": 108753,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1a553-1a88d"
+          ]
+        },
+        {
+          "start": 108753,
+          "end": 108801,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-more-1a8d1"
+          ]
+        },
+        {
+          "start": 108801,
+          "end": 109354,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1a901"
+          ]
+        },
+        {
+          "start": 109354,
+          "end": 110092,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1ab2a-1ab2a"
+          ]
+        },
+        {
+          "start": 110092,
+          "end": 110738,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-more-1ae0c"
+          ]
+        },
+        {
+          "start": 110738,
+          "end": 110866,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1b092-1b092"
+          ]
+        },
+        {
+          "start": 110866,
+          "end": 111216,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1b112"
+          ]
+        },
+        {
+          "start": 111216,
+          "end": 111219,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-pixel-shuffles-1b270"
+          ]
+        },
+        {
+          "start": 111219,
+          "end": 111421,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1b273-1b273"
+          ]
+        },
+        {
+          "start": 111421,
+          "end": 111590,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-more-1b33d"
+          ]
+        },
+        {
+          "start": 111590,
+          "end": 111672,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1b3e6-1b3e6"
+          ]
+        },
+        {
+          "start": 111672,
+          "end": 111733,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-more-1b438"
+          ]
+        },
+        {
+          "start": 111733,
+          "end": 112008,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1b475-1b475"
+          ]
+        },
+        {
+          "start": 112008,
+          "end": 112125,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 112125,
+          "end": 113319,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1b475-1b5fd"
+          ]
+        },
+        {
+          "start": 113319,
+          "end": 113491,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-1baa7"
+          ]
+        },
+        {
+          "start": 113491,
+          "end": 113593,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1bb53-1bb53"
+          ]
+        },
+        {
+          "start": 113593,
+          "end": 114129,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-1bbb9"
+          ]
+        },
+        {
+          "start": 114129,
+          "end": 114145,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1bdd1-1bdd1"
+          ]
+        },
+        {
+          "start": 114145,
+          "end": 114646,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-1bde1"
+          ]
+        },
+        {
+          "start": 114646,
+          "end": 115120,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1bfd6-1bfd6"
+          ]
+        },
+        {
+          "start": 115120,
+          "end": 115609,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-1c1b0"
+          ]
+        },
+        {
+          "start": 115609,
+          "end": 115702,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1c399-1c399"
+          ]
+        },
+        {
+          "start": 115702,
+          "end": 115893,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 115893,
+          "end": 116140,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1c4b5"
+          ]
+        },
+        {
+          "start": 116140,
+          "end": 116176,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1c5ac-1c5ac"
+          ]
+        },
+        {
+          "start": 116176,
+          "end": 117054,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1c5d0"
+          ]
+        },
+        {
+          "start": 117054,
+          "end": 117229,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 117229,
+          "end": 117306,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1c9ed-1c9ed"
+          ]
+        },
+        {
+          "start": 117306,
+          "end": 117609,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 117609,
+          "end": 117926,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1cb69-1cb69"
+          ]
+        },
+        {
+          "start": 117926,
+          "end": 117965,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 117965,
+          "end": 118426,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1cb69-1cccd"
+          ]
+        },
+        {
+          "start": 118426,
+          "end": 118767,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-1ce9a"
+          ]
+        },
+        {
+          "start": 118767,
+          "end": 119335,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1cfef-1cfef"
+          ]
+        },
+        {
+          "start": 119335,
+          "end": 120342,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1d227-1d227"
+          ]
+        },
+        {
+          "start": 120342,
+          "end": 120547,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1cfef-1d616"
+          ]
+        },
+        {
+          "start": 120547,
+          "end": 120653,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 120653,
+          "end": 120875,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1cfef-1d74d"
+          ]
+        },
+        {
+          "start": 120875,
+          "end": 120910,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 120910,
+          "end": 121040,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1cfef-1d84e"
+          ]
+        },
+        {
+          "start": 121040,
+          "end": 121043,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-pixel-shuffles-1d8d0"
+          ]
+        },
+        {
+          "start": 121043,
+          "end": 121200,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1d8d3-1d8d3"
+          ]
+        },
+        {
+          "start": 121200,
+          "end": 121763,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1d970-1d970"
+          ]
+        },
+        {
+          "start": 121763,
+          "end": 122084,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1d8d3-1dba3"
+          ]
+        },
+        {
+          "start": 122084,
+          "end": 122248,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-j1dce4-1dce4"
+          ]
+        },
+        {
+          "start": 122248,
+          "end": 122622,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1d8d3-1dd88"
+          ]
+        },
+        {
+          "start": 122622,
+          "end": 123187,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 123187,
+          "end": 123219,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-sprite-address-1e133"
+          ]
+        },
+        {
+          "start": 123219,
+          "end": 124137,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-sprite-blitter-1e153"
+          ]
+        },
+        {
+          "start": 124137,
+          "end": 124218,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1e4e9-1e4e9"
+          ]
         },
         {
           "start": 124218,
@@ -4213,10 +6815,21 @@
         },
         {
           "start": 124610,
+          "end": 124736,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1e6c2-1e6c2"
+          ]
+        },
+        {
+          "start": 124736,
           "end": 124906,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-ai-character-1e740"
+          ]
         },
         {
           "start": 124906,
@@ -4409,9 +7022,11 @@
         {
           "start": 128555,
           "end": 128595,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1f62b-1f62b"
+          ]
         },
         {
           "start": 128595,
@@ -4489,9 +7104,11 @@
         {
           "start": 131792,
           "end": 131835,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g202d0-202d0"
+          ]
         },
         {
           "start": 131835,
@@ -4550,9 +7167,11 @@
         {
           "start": 132977,
           "end": 133067,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g20771-20771"
+          ]
         },
         {
           "start": 133067,
@@ -4565,10 +7184,21 @@
         },
         {
           "start": 133244,
+          "end": 133290,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g2087c-2087c"
+          ]
+        },
+        {
+          "start": 133290,
           "end": 133469,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g208aa-208aa"
+          ]
         },
         {
           "start": 133469,
@@ -4618,9 +7248,11 @@
         {
           "start": 136336,
           "end": 136387,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g21490-21490"
+          ]
         },
         {
           "start": 136387,
@@ -4651,10 +7283,21 @@
         },
         {
           "start": 137088,
+          "end": 137263,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g21780-21780"
+          ]
+        },
+        {
+          "start": 137263,
           "end": 137384,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g2182f-2182f"
+          ]
         },
         {
           "start": 137384,
@@ -4676,6 +7319,33 @@
         },
         {
           "start": 137728,
+          "end": 137853,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-clip-rectangles-21a00"
+          ]
+        },
+        {
+          "start": 137853,
+          "end": 138148,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g21a7d-21a7d"
+          ]
+        },
+        {
+          "start": 138148,
+          "end": 138394,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g21ba4-21ba4"
+          ]
+        },
+        {
+          "start": 138394,
           "end": 138400,
           "status": "unreviewed",
           "classification": "unknown",
@@ -4693,9 +7363,11 @@
         {
           "start": 138628,
           "end": 138708,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g21d84-21d84"
+          ]
         },
         {
           "start": 138708,
@@ -4835,9 +7507,11 @@
         {
           "start": 143597,
           "end": 143873,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g230ed-230ed"
+          ]
         },
         {
           "start": 143873,

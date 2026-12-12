@@ -1779,7 +1779,6 @@ public static class OriginalUnitActions
     }
 
     // ---- the hidden trap script (DB47..DEC7): the footprint list, the strength nearby, the construction automaton, the check of the place ----
-    private static void Flags8(ActionRegs g, uint result, bool carry) { g.Zf = (result & 0xff) == 0; g.Sf = (result & 0x80) != 0; g.Cf = carry; g.Of = false; }
     private static byte Add8(ActionRegs g, byte a, byte b) { uint r = (uint)a + b; g.Zf = (r & 0xff) == 0; g.Sf = (r & 0x80) != 0; g.Cf = r > 0xff; g.Of = ((a ^ r) & (b ^ r) & 0x80) != 0; return (byte)r; }
     private static byte Sub8(ActionRegs g, byte a, byte b) { g.Cmp(a, b, 8); return (byte)(a - b); }
     private static ushort Add16(ActionRegs g, ushort a, ushort b) { uint r = (uint)a + b; g.Zf = (r & 0xffff) == 0; g.Sf = (r & 0x8000) != 0; g.Cf = r > 0xffff; g.Of = ((a ^ r) & (b ^ r) & 0x8000) != 0; return (ushort)r; }

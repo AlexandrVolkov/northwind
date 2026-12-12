@@ -1,0 +1,28 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  5064
+ ],
+ "ranges": [
+  [
+   5064,
+   5291
+  ]
+ ],
+ "valid": {
+  "13c8": 16777215
+ },
+ "per_function": {
+  "13c8": "ce80fe5273"
+ },
+ "outside": [
+  6406,
+  7812,
+  8255
+ ],
+ "sha256": "ce80fe52736931a5ffd9de3b32697afecbe9e760eac2a011430bb80730bf4d54"
+}

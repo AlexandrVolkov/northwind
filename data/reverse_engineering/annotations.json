@@ -3976,10 +3976,10 @@
       "end": 55014,
       "name": "Gate services: open (FS:91), close (FS:95), automatic (FS:C1)",
       "classification": "code",
-      "status": "partial",
-      "evidence": ["docs/gates.md", "tests/GateChecks.cs"],
-      "implementation": ["scripts/SkirmishGates.cs"],
-      "limitations": "AC63 (plane check) is replaced by an occupancy test, D895 (scan) by 'a unit near'; the damage of a blocked gate (D5DF) is not applied; no Unicorn fixture"
+      "status": "ported",
+      "evidence": ["docs/gates.md", "tests/GateChecks.cs", "tests/fixtures/gate-motion.json"],
+      "implementation": ["scripts/SkirmishGates.cs", "scripts/OriginalGateMotion.cs"],
+      "limitations": "The skirmish runs OriginalGateMotion (AC63 = OriginalCreationPlacement.Probe, 43B0 = the occupancy, D895 = OriginalTargetRules.FindEnemy); the dust effects at completion are not drawn"
     },
     {
       "id": "visit-902f",
@@ -4195,7 +4195,7 @@
       "status": "ported",
       "evidence": ["docs/rufin.md", "tests/fixtures/mage-cloak.json", "tools/verify_mage_cloak.py", "tests/OriginalMageCloakChecks.cs"],
       "implementation": ["scripts/OriginalMageCloak.cs", "scripts/SkirmishRufin.cs"],
-      "limitations": "FS:197 is a recorded stub; the vanishing action FS:105 (LE:1 878D) is an adapter in the skirmish (pace of the frames assumed)"
+      "limitations": "FS:197 is a recorded stub; the vanishing action FS:105 (LE:1 878D) is the ported OriginalUnitActions.F878D in the skirmish (8.12)"
     },
     {
       "id": "wrk3-mage-spell-flash",
@@ -4243,7 +4243,7 @@
       "status": "ported",
       "evidence": ["docs/rufin.md", "tests/fixtures/phantom.json", "tools/verify_phantom.py", "tests/OriginalPhantomChecks.cs"],
       "implementation": ["scripts/OriginalPhantom.cs", "scripts/SkirmishRufin.cs"],
-      "limitations": "FS:4D, FS:1D, FS:DD and FS:E1 are recorded stubs in the check; FS:105 (vanishing/appearing action) is an adapter in the skirmish"
+      "limitations": "FS:4D, FS:1D, FS:DD and FS:E1 are recorded stubs in the check; FS:105 (vanishing/appearing action) is the ported OriginalUnitActions.F878D in the skirmish (8.12)"
     },
     {
       "id": "le1-frame-range-94d1",
@@ -4579,7 +4579,7 @@
       "status": "ported",
       "evidence": ["docs/bridges.md", "tests/fixtures/gate-motion.json", "tools/verify_gate_motion.py", "tests/OriginalGateMotionChecks.cs"],
       "implementation": ["scripts/OriginalGateMotion.cs"],
-      "limitations": "AC63, 43B0 and D895 are recorded stubs in the check; the skirmish keeps its own bridge animation (adapter) until this is wired"
+      "limitations": "AC63, 43B0 and D895 are recorded stubs in the check; the skirmish wires them to the ported AC63, the occupancy and D895 (SkirmishGates)"
     },
     {
       "id": "le1-unit-orders-8ca1",
@@ -4951,7 +4951,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-fx54a.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services (11, A5, AD, 35) are recorded stubs in the check; the skirmish draws sparks with its own adapter list"
+      "limitations": "FS services (11, A5, AD, 35) are recorded stubs in the check; wired into the skirmish pool as the footprint of a stride (SkirmishEffects.FootKind, FS:11 over the cell of the point); step sound FS:35 played (A47E); drawn by SkirmishMain (anchor not checked)"
     },
     {
       "id": "army00-fx6fe-6fe",
@@ -5047,7 +5047,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-fxb62.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services (11, A1, A5, A9, AD, 35, 19) are recorded stubs in the check; not wired into the skirmish"
+      "limitations": "FS services (11, A1, A5, A9, AD, 35, 19) are recorded stubs in the check; wired into the skirmish pool as the footprint of a stride (SkirmishEffects.FootKind, FS:11 over the cell of the point); step sound FS:35 played (A47E); drawn by SkirmishMain (anchor not checked)"
     },
     {
       "id": "army00-fxfd1-fd1",
@@ -5059,7 +5059,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-fxfd1.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not wired into the skirmish"
+      "limitations": "FS services are recorded stubs in the check; wired into the skirmish pool as the footprint of a stride (SkirmishEffects.FootKind, FS:11 over the cell of the point); step sound FS:35 played (A47E); drawn by SkirmishMain (anchor not checked)"
     },
     {
       "id": "army00-fx1012-1012",
@@ -5815,7 +5815,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/mage-cloak.json", "tools/verify_mage_cloak.py", "tests/OriginalMageCloakChecks.cs"],
       "implementation": ["scripts/OriginalMageCloak.cs"],
-      "limitations": "FS:105 (the vanishing action) is an adapter in the skirmish"
+      "limitations": "FS:105 (the vanishing action) is the ported OriginalUnitActions.F878D in the skirmish (8.12)"
     },
     {
       "id": "le1-object-allocator-a758",
@@ -6899,6 +6899,286 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "DEE4, AAB3, C7AB, FEC6, 151E3, 9D87, 68D8, 10005, 10032 are recorded stubs"
+    },
+    {
+      "id": "le1-block-g1d227-1d227",
+      "module": "LE:1",
+      "start": 119335,
+      "end": 120342,
+      "name": "Walkers of the object chains: visible objects of the participants and the dynamic list (1D227, 1D301, 1D3A4, 1D53F)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1d227.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1D227.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure with the seeded memory (--seed: the pool base [6AA], two participants with chains of 1..3 records of 40h bytes, the dynamic list of 22h-byte records, the counts); the rest of the memory is the hash of the address; calls to procedures that are not translated are recorded stubs"
+    },
+    {
+      "id": "le1-block-g1d970-1d970",
+      "module": "LE:1",
+      "start": 121200,
+      "end": 121763,
+      "name": "Polygon bounding box and fill walkers over a vertex list (1D970, 1DA8F, 1DAEB, 1DB64)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1d970.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1D970.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure with the seeded memory (--seed vertices: ESI points to a list of 1..4 vertices ended by 8000h); the rest of the memory is the hash of the address; calls to procedures that are not translated are recorded stubs"
+    },
+    {
+      "id": "le1-block-g1cb69-1cb69",
+      "module": "LE:1",
+      "start": 117609,
+      "end": 117926,
+      "name": "Menu mode helpers of the screens: clear and mode set procedures (1CB69..1CCA6)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1cb69.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1CB69.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; the procedure at 1CCA6 failed the oracle and is left out"
+    },
+    {
+      "id": "le1-block-g1cb69-1cccd",
+      "module": "LE:1",
+      "start": 117965,
+      "end": 118426,
+      "name": "Menu mode helper (1CCCD..1CE9A)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1cb69.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1CB69.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; the procedure at 1CCA6 failed the oracle and is left out"
+    },
+    {
+      "id": "le1-block-g37cc-37f5",
+      "module": "LE:1",
+      "start": 14325,
+      "end": 14606,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Graphics and sound helpers (3-chunk set 37F5..3C08)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g37cc.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG37CC.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g37cc-3a75",
+      "module": "LE:1",
+      "start": 14965,
+      "end": 15019,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Graphics and sound helpers (3-chunk set 37F5..3C08)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g37cc.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG37CC.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g37cc-3b23",
+      "module": "LE:1",
+      "start": 15139,
+      "end": 15368,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Graphics and sound helpers (3-chunk set 37F5..3C08)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g37cc.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG37CC.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g13c8-151a",
+      "module": "LE:1",
+      "start": 5402,
+      "end": 5429,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Small helpers of the 13C8..169B gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g13c8.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG13C8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g13c8-15b5",
+      "module": "LE:1",
+      "start": 5557,
+      "end": 5584,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Small helpers of the 13C8..169B gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g13c8.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG13C8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g13c8-165a",
+      "module": "LE:1",
+      "start": 5722,
+      "end": 5787,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Small helpers of the 13C8..169B gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g13c8.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG13C8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-g1852d-1864d",
+      "module": "LE:1",
+      "start": 99917,
+      "end": 100087,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Helpers of the 1852D..18741 gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1852d.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1852D.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-gb94-c3c",
+      "module": "LE:1",
+      "start": 3132,
+      "end": 3351,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Helpers of the B94..12F9 gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-gb94.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockGB94.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-gb94-1167",
+      "module": "LE:1",
+      "start": 4455,
+      "end": 4670,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Helpers of the B94..12F9 gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-gb94.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockGB94.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
+    },
+    {
+      "id": "le1-block-gb94-1253",
+      "module": "LE:1",
+      "start": 4691,
+      "end": 4715,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Helpers of the B94..12F9 gap",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-gb94.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockGB94.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs; procedures that failed the oracle are left out"
     },
     {
       "id": "le1-view-clamp-a320",
@@ -14477,6 +14757,25 @@
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
     },
     {
+      "id": "le1-state-writer-fab4",
+      "module": "LE:1",
+      "start": 64180,
+      "end": 64611,
+      "name": "Save the state record 0x11 of the mission (snapshot 10CA0, pool segments, message list)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/state-record.md",
+        "tests/fixtures/state-writer.json",
+        "tools/verify_state_writer.py",
+        "tests/OriginalStateWriterChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalStateWriter.cs"
+      ],
+      "limitations": "400 Unicorn cases (sizes, keys, bounds, sabotage 0x13 to 0x12). The memory of the original (pool, planes, participants of 1A35h) is not connected to the port: the port does not call the state record 0x11 (docs/campaign-slot.md); 15501 is a recorded stub."
+    },
+    {
       "id": "le1-block-save-fc63",
       "module": "LE:1",
       "start": 64611,
@@ -14715,6 +15014,1110 @@
         "scripts/X86Runtime.cs"
       ],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls, interrupts); calls to procedures that are not translated, indirect calls/jumps and INT are recorded stubs; memory is a fixed function of the address (the stack region is zero and not logged); ZF/SF after MUL/IMUL and OF after a shift by more than one bit follow the oracle (QEMU); DF is assumed clear"
+    },
+    {
+      "id": "le1-block-g21a7d-21a7d",
+      "module": "LE:1",
+      "start": 137853,
+      "end": 138148,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py --seed planes): count of the objects of an army that stand in a place and the scan of the planes of occupancy (21A7D, 21B16)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g21a7d.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG21A7D.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (registers, CF/ZF/SF/OF, memory writes, calls) with the seeds `planes` (the chains of the participants, the map 6 x 6, the planes of occupancy; the registers EAX/ECX/EDX are set small); calls to procedures that are not translated (2095D, 21BA4) are recorded stubs that ignore their inputs, so a change that only reaches the arguments of the call is not seen; 21BA4..21CA0 failed the oracle and is left out"
+    },
+    {
+      "id": "le1-block-g208aa-208aa",
+      "module": "LE:1",
+      "start": 133290,
+      "end": 133469,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py --seed walk): the nearest object of a participant under a mask (208AA)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g208aa.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG208AA.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls) with the seed `walk` (the chains of the participants and a record through ESI/EDI; EAX = EBX = 0 on the even inputs); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g2182f-2182f",
+      "module": "LE:1",
+      "start": 137263,
+      "end": 137384,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py --seed walk): search of the objects of a participant that stand in an area (2182F)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g2182f.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG2182F.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls) with the seed `walk` (the chains of the participants and a record through ESI/EDI; EAX = EBX = 0 on the even inputs); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g1535-1535",
+      "module": "LE:1",
+      "start": 5429,
+      "end": 5447,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 1535 (a call of 4A6 with EAX = 128h, EDX = 1)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1535.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1535.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g15d0-15d0",
+      "module": "LE:1",
+      "start": 5584,
+      "end": 5722,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedures 15D0 and 15DE",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g15d0.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG15D0.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g40c4b-420d",
+      "module": "LE:1",
+      "start": 16909,
+      "end": 17009,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 420D",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g40c4b.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG40C4B.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g1509a-15132",
+      "module": "LE:1",
+      "start": 86322,
+      "end": 86417,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedures 15132 and 1515F (strings written at DS:9135, calls of 151D3 and 15194)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1509a.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1509A.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g149c3-149c3",
+      "module": "LE:1",
+      "start": 84419,
+      "end": 84647,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 149C3 (a rectangle clamped to the map size [18DE]/[18E2], the pointer into [18EE])",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g149c3.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG149C3.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs with the seed `rec` (a record through ESI/EDI, the map 8 x 8, EAX/EBX = 13..37, the arguments above the return address are small numbers: `stack` in the fixture); a change of the clamp (a wrong operand) is caught, a change of a constant that only matters at the edge of a range is not"
+    },
+    {
+      "id": "le1-block-g13545-13545",
+      "module": "LE:1",
+      "start": 79173,
+      "end": 79383,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedures 13545 and 135DE (a record of an object through ESI)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g13545.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG13545.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs with the seed `walk` (EAX = EBX = 0 on the even inputs) and small stack arguments; the coverage is weak: the loops of the procedure run away for other inputs, so a change of the offsets that are read is not always caught"
+    },
+    {
+      "id": "le1-block-g3c39-3c39",
+      "module": "LE:1",
+      "start": 15417,
+      "end": 15457,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure at 3C39 (40 bytes)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g3c39.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG3C39.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g1569d-156c5",
+      "module": "LE:1",
+      "start": 87749,
+      "end": 87826,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 156C5 (a string walker: the codes FFh, 7Eh, the range B0h.. and the digits)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1569d.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1569D.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g21ba4-21ba4",
+      "module": "LE:1",
+      "start": 138148,
+      "end": 138394,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 21BA4 (a search in the list of 52h-byte records at DS:1F45 by the object's two bytes, and appending a record)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g21ba4.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG21BA4.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g1c9ed-1c9ed",
+      "module": "LE:1",
+      "start": 117229,
+      "end": 117306,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedures 1C9ED and 1CA3A (switches of the state byte DS:DDC6 and the fields of an object record)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g1c9ed.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1C9ED.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); calls to procedures that are not translated are recorded stubs that ignore their inputs"
+    },
+    {
+      "id": "le1-block-g14838-14838",
+      "module": "LE:1",
+      "start": 84024,
+      "end": 84316,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 14838 (refreshes the lists of the army tables through 1405B and recodes the first bytes of the 8-byte records at [18FE] by a table of eight values, then calls 1416B for six codes)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g14838.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG14838.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); the calls 1405B and 1416B are recorded stubs that ignore their inputs and keep EAX/ECX/EDX (both restore them in their epilogue; their memory writes are not reproduced)"
+    },
+    {
+      "id": "le1-block-g230ed-230ed",
+      "module": "LE:1",
+      "start": 143597,
+      "end": 143873,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedure 230ED (the bounds of the records of a participant in the pool: the minima and maxima of two fields of the records whose flags equal 8, then ten bytes of the rectangle at DS:1F45)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g230ed.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG230ED.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); the calls 6885 and 219C3 are recorded stubs that ignore their inputs and keep EAX/ECX/EDX (assumption of the test, 6885 keeps registers and sets nothing the loop reads except EDI, which the seed fixes; the results of 219C3 are not reproduced)"
+    },
+    {
+      "id": "le1-block-g2481-2481",
+      "module": "LE:1",
+      "start": 9345,
+      "end": 9798,
+      "name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): procedures 2481 and 2646 (the clearing of the world memory before a map: the route pool, the object list [6B2], the blocks 33Ch/64Ch, the fog [18DA] and the planes of the occupancy map)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g2481.json",
+        "tools/xlate_chunks.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG2481.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (registers, CF/ZF/SF/OF, memory writes, calls); the calls 6885 and 219C3 are recorded stubs that ignore their inputs and keep EAX/ECX/EDX (assumption of the test, 6885 keeps registers and sets nothing the loop reads except EDI, which the seed fixes; the results of 219C3 are not reproduced)"
+    },
+    {
+      "id": "le1-block-g1defe-1defe",
+      "module": "LE:1",
+      "start": 122622,
+      "end": 122632,
+      "name": "Row copy loop of the screen blits (rep movsb per row)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1defe.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1DEFE.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (--seed blit: small counts of the copy loops, two pointers into the memory of the check); the rest of the memory is the hash of the address; calls to procedures that are not translated are recorded stubs. The neighbour copy loops 1DF08 and 1DF3C take their counts from the stub 3EEA and stay untranslated."
+    },
+    {
+      "id": "le1-block-g1defe-1df7b",
+      "module": "LE:1",
+      "start": 122747,
+      "end": 122952,
+      "name": "Screen blit procedures translated from the original instructions (chunk by chunk, xlate_chunks.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1defe.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1DEFE.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (--seed blit: small counts of the copy loops, two pointers into the memory of the check); the rest of the memory is the hash of the address; calls to procedures that are not translated are recorded stubs. The neighbour copy loops 1DF08 and 1DF3C take their counts from the stub 3EEA and stay untranslated."
+    },
+    {
+      "id": "le1-block-g1391b-391b",
+      "module": "LE:1",
+      "start": 14619,
+      "end": 14965,
+      "name": "Stamp of a 14 x 14 tile of the map on the screen (rows of eight dwords from the tile set)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1391b.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1391B.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed tile: the screen [68E], the map [18EE] with words 0..2, the tile set [18F2], width 16, the point [1906]/[190A]; the oracle needs XLATE_STEPS=400000 because every rep iteration counts as a step); the descriptors at DS:33C.. are the hash of the address. The bytes 390F..391A before it are data parsed as code."
+    },
+    {
+      "id": "le1-block-g19465-19465",
+      "module": "LE:1",
+      "start": 103525,
+      "end": 103602,
+      "name": "RLE sprite blit to the screen (skip / literal runs per row, marks the dirty grid through 3EEA)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g19465.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG19465.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed rle --keep 3EEA: the width, the rows and the point are inputs, the table [91AE], the screen [68E], rows of two runs that sum up to the width); the call 3EEA (the dirty grid of the screen, which keeps EAX/ECX/EDX) is a recorded stub that keeps the registers. The palette routines 194B2..195C3 use ports and stay untranslated."
+    },
+    {
+      "id": "le1-block-g1df08-1df08",
+      "module": "LE:1",
+      "start": 122632,
+      "end": 122747,
+      "name": "Screen copy loops 1DF08 and 1DF3C (the counts come from the dirty grid, 3EEA)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1df08.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1DF08.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (--seed blit --keep 3EEA: small counts, two pointers into the memory of the check; the dirty grid 3EEA is a recorded stub that keeps EAX/ECX/EDX, the procedure itself is ported separately); the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g1e048-1e098",
+      "module": "LE:1",
+      "start": 123032,
+      "end": 123187,
+      "name": "Screen blit procedures after 1E048 (rows through the kept stub 3EEA)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1e048.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1E048.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (--seed blit --keep 3EEA: small counts, two pointers into the memory of the check; the dirty grid 3EEA is a recorded stub that keeps EAX/ECX/EDX, the procedure itself is ported separately); the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g1ca3a",
+      "module": "LE:1",
+      "start": 117306,
+      "end": 117609,
+      "name": "Procedures 1CA3A..1CB68 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1ca3a.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1CA3A.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g1a7ac",
+      "module": "LE:1",
+      "start": 108606,
+      "end": 108685,
+      "name": "Procedure 1A7AC..1A7FA translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1a7ac.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1A7AC.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g68d9",
+      "module": "LE:1",
+      "start": 26841,
+      "end": 27030,
+      "name": "Procedure 68D9..6995 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g68d9.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG68D9.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g2646",
+      "module": "LE:1",
+      "start": 9798,
+      "end": 9973,
+      "name": "Procedure 2646..26F4 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g2646.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG2646.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g1c93f",
+      "module": "LE:1",
+      "start": 117055,
+      "end": 117227,
+      "name": "Procedure 1C93F..1C9EC translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1c93f.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1C93F.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g126c",
+      "module": "LE:1",
+      "start": 4716,
+      "end": 4857,
+      "name": "Procedure 126C..12F8 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g126c.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG126C.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g176bf",
+      "module": "LE:1",
+      "start": 95935,
+      "end": 96927,
+      "name": "Procedure 176BF..17A9E translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g176bf.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG176BF.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed chains --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g23b8e",
+      "module": "LE:1",
+      "start": 146318,
+      "end": 146449,
+      "name": "Procedure 23B8E..23C10 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g23b8e.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG23B8E.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed walk --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-gc5d8",
+      "module": "LE:1",
+      "start": 50648,
+      "end": 50816,
+      "name": "Procedure C5D8..C67F translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-gc5d8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockGC5D8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed planes --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g3c62",
+      "module": "LE:1",
+      "start": 15458,
+      "end": 15563,
+      "name": "Procedure 3C62..3CCA translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g3c62.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG3C62.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed planes --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g1553e",
+      "module": "LE:1",
+      "start": 87358,
+      "end": 87450,
+      "name": "Procedure 1553E..15599 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1553e.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1553E.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed walk --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g152ca",
+      "module": "LE:1",
+      "start": 86730,
+      "end": 86816,
+      "name": "Procedure 152CA..1531F translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g152ca.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG152CA.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed walk --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g186f7",
+      "module": "LE:1",
+      "start": 100087,
+      "end": 100161,
+      "name": "Procedure 186F7..18740 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g186f7.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG186F7.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed planes --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-block-g19cd6",
+      "module": "LE:1",
+      "start": 105686,
+      "end": 105734,
+      "name": "Procedure 19CD6..19D05 translated from the original instructions",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g19cd6.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG19CD6.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs (--seed walk --keep 3EEA); calls to procedures that are not translated are recorded stubs that ignore their inputs; the rest of the memory is the hash of the address."
+    },
+    {
+      "id": "le1-campaign-mapinit-1a24e",
+      "module": "LE:1",
+      "start": 107086,
+      "end": 107491,
+      "name": "Load the campaign map window (record 0x99, region block, window record, 3x3 squares)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/campaign-map.md", "tests/fixtures/campaign-mapinit.json", "tools/verify_campaign_mapinit.py", "tests/OriginalCampaignMapInitChecks.cs"],
+      "implementation": ["scripts/OriginalCampaignMapInit.cs"],
+      "limitations": "300 Unicorn cases (grid sizes including a product over 255, participants 0..11, failures of 14ADE/1A71F/F8E1); registers are kept (checked). Services 1C399, 14ADE, 1A71F, F8E1/F995/F967 and the square drawing 1A3E3 are recorded stubs. Not called by the port yet: CampaignMapWindow builds its flags from CampaignState."
+    },
+    {
+      "id": "le1-campaign-flagfit-1a7ac",
+      "module": "LE:1",
+      "start": 108460,
+      "end": 108606,
+      "name": "Push apart the flags of the campaign map (1A7AC, with 1A83E and C331)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/campaign-map.md", "tests/fixtures/campaign-flagfit.json", "tools/verify_campaign_flagfit.py", "tests/OriginalCampaignFlagFitChecks.cs"],
+      "implementation": ["scripts/OriginalCampaignFlagFit.cs"],
+      "limitations": "300 Unicorn cases of the real code with the real 1A83E and C331 (registers and ESI kept, checked); inputs on which the original loops for ever are not in the fixture. Not called by the port yet: CampaignMapFlags places the flags without the push-apart."
+    },
+    {
+      "id": "le1-campaign-widgets-1b588",
+      "module": "LE:1",
+      "start": 112008,
+      "end": 112125,
+      "name": "Calls over the widget tables of the campaign screens (1B588, 1B5AD, 1B5D8)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/campaign-map.md", "tests/fixtures/campaign-widgets.json", "tools/verify_campaign_widgets.py", "tests/OriginalCampaignWidgetChecks.cs"],
+      "implementation": ["scripts/OriginalCampaignWidgets.cs"],
+      "limitations": "300 Unicorn cases (three entries, both tables, flag bit 0); the handlers called through the record pointers are recorded stubs, registers kept (checked). Not called by the port yet."
+    },
+    {
+      "id": "le1-name-lookup-19799",
+      "module": "LE:1",
+      "start": 104345,
+      "end": 104465,
+      "name": "Search a name in the pages of records (case-folding table ACBC)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/continuation.md", "tests/fixtures/name-lookup.json", "tools/verify_name_lookup.py", "tests/OriginalNameLookupChecks.cs"],
+      "implementation": ["scripts/OriginalNameLookup.cs"],
+      "limitations": "300 Unicorn cases of the real code without stubs (empty and missing pages, empty records, case folding, names longer than records); the other registers are kept (checked). Not called by the port yet: its callers 1BADD, 1BF08 and 1C2E0 are screens."
+    },
+    {
+      "id": "le1-load-dialog-12e57",
+      "module": "LE:1",
+      "start": 77399,
+      "end": 77788,
+      "name": "Dialog that finds a record to load (three ways, cleanup, field numbers, handler by kind)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/continuation.md", "tests/fixtures/load-dialog.json", "tools/verify_load_dialog.py", "tests/OriginalLoadDialogChecks.cs"],
+      "implementation": ["scripts/OriginalLoadDialog.cs"],
+      "limitations": "300 Unicorn cases (all ways failing or succeeding, kinds over 2, the cleaned state); every service (12E20, 15501, 12FDC, 1310C, 131D0, 1346C, 13849, 15450, 14AA7, 13AFA and the kind handlers) is a recorded stub; registers kept (checked). Not called by the port yet: there is no load screen."
+    },
+    {
+      "id": "le1-block-g0d17-d17",
+      "module": "LE:1",
+      "start": 3351,
+      "end": 4455,
+      "name": "Formatter of one printf conversion of the runtime library (xlate_x86.py, --seed fmt)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g0d17.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0D17.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs per procedure (specification record, argument cursor, strings; conversions d i u x X o s p P c S e E f g G F Z); calls to procedures that are not translated are recorded stubs; the loads of segment registers (mov es/ds/fs/gs, pop es) are not carried out in the oracle (Unicorn cannot load the null selector) and the generated code skips them as well (--skipseg), so the block is faithful only for a flat model with constant selectors; not called by the port yet (the port has no C runtime printf)"
+    },
+    {
+      "id": "le1-block-g13c8-13c8",
+      "module": "LE:1",
+      "start": 5064,
+      "end": 5291,
+      "name": "Procedure of the runtime library translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/block-translation.md",
+        "tests/fixtures/block-g13c8.json",
+        "tools/xlate_x86.py",
+        "tests/BlockPortChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG13C8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; the loads of segment registers are skipped in the oracle and in the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g1906-1906",
+      "module": "LE:1",
+      "start": 6406,
+      "end": 6569,
+      "name": "Procedure of the runtime library translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1906.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1906.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads are skipped in the oracle and the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g13c56-13c56",
+      "module": "LE:1",
+      "start": 80982,
+      "end": 81084,
+      "name": "Procedure of the runtime library translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g13c56.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG13C56.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads are skipped in the oracle and the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g40c4-40c4",
+      "module": "LE:1",
+      "start": 16580,
+      "end": 16622,
+      "name": "Procedure of the runtime library translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g40c4.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG40C4.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads are skipped in the oracle and the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g40c4-418a",
+      "module": "LE:1",
+      "start": 16778,
+      "end": 16838,
+      "name": "Procedure of the runtime library translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g40c4.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG40C4.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads are skipped in the oracle and the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g0785-785",
+      "module": "LE:1",
+      "start": 1925,
+      "end": 2566,
+      "name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g0785.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG0785.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment-register loads, also the selector of LES, are skipped in the oracle and in the generated code (--skipseg); not called by the port yet (C runtime)"
+    },
+    {
+      "id": "le1-block-g2213-2213",
+      "module": "LE:1",
+      "start": 8723,
+      "end": 9169,
+      "name": "Procedures of the runtime library with LSL translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g2213.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG2213.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment-register loads are skipped and LSL returns an all-ones limit with ZF=1 in the oracle and in the generated code (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1d02-1d02",
+      "module": "LE:1",
+      "start": 7426,
+      "end": 8136,
+      "name": "Procedures of the runtime library with LSL translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1d02.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1D02.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment-register loads are skipped and LSL returns an all-ones limit with ZF=1 in the oracle and in the generated code (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-1af8",
+      "module": "LE:1",
+      "start": 6904,
+      "end": 7232,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-1c40",
+      "module": "LE:1",
+      "start": 7232,
+      "end": 7348,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-1d02",
+      "module": "LE:1",
+      "start": 7426,
+      "end": 8136,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-1fc8",
+      "module": "LE:1",
+      "start": 8136,
+      "end": 8255,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-20ac",
+      "module": "LE:1",
+      "start": 8364,
+      "end": 8371,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-20b3",
+      "module": "LE:1",
+      "start": 8371,
+      "end": 8376,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-211e",
+      "module": "LE:1",
+      "start": 8478,
+      "end": 8504,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-219c",
+      "module": "LE:1",
+      "start": 8604,
+      "end": 8652,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g1af8-2213",
+      "module": "LE:1",
+      "start": 8723,
+      "end": 9169,
+      "name": "Heap procedures of the runtime library translated from the original instructions (xlate_x86.py, --seed heap)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1af8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1AF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs with a seeded list of two heap blocks; calls to procedures that are not translated, INT 21h/31h and IN/OUT are recorded stubs; segment loads are skipped and LSL returns all ones with ZF=1 (--skipseg, flat model); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "le1-block-g14e51-14e51",
+      "module": "LE:1",
+      "start": 85585,
+      "end": 85946,
+      "name": "File reader of the runtime library translated from the original instructions (xlate_x86.py, --mergejcc)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g14e51.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG14E51.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; INT 21h file services and calls to procedures that are not translated are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g14e51-15080",
+      "module": "LE:1",
+      "start": 86144,
+      "end": 86154,
+      "name": "File reader of the runtime library translated from the original instructions (xlate_x86.py, --mergejcc)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g14e51.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG14E51.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; INT 21h file services and calls to procedures that are not translated are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1852d-1852d",
+      "module": "LE:1",
+      "start": 99629,
+      "end": 99917,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1852d.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1852D.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g26f8-26f8",
+      "module": "LE:1",
+      "start": 9976,
+      "end": 10217,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g26f8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG26F8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g14ade-14ade",
+      "module": "LE:1",
+      "start": 84702,
+      "end": 84913,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g14ade.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG14ADE.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g14d74-14d74",
+      "module": "LE:1",
+      "start": 85364,
+      "end": 85535,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g14d74.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG14D74.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-gb94-b94",
+      "module": "LE:1",
+      "start": 2964,
+      "end": 3132,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-gb94.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockGB94.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1509a-1509a",
+      "module": "LE:1",
+      "start": 86170,
+      "end": 86230,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1509a.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1509A.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1509a-150d6",
+      "module": "LE:1",
+      "start": 86230,
+      "end": 86276,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1509a.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1509A.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1509a-15104",
+      "module": "LE:1",
+      "start": 86276,
+      "end": 86322,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1509a.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1509A.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g3aab-3aab",
+      "module": "LE:1",
+      "start": 15019,
+      "end": 15139,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g3aab.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG3AAB.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g2042-2042",
+      "module": "LE:1",
+      "start": 8258,
+      "end": 8343,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g2042.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG2042.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1cb4-1cb4",
+      "module": "LE:1",
+      "start": 7348,
+      "end": 7426,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1cb4.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1CB4.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g2138-2138",
+      "module": "LE:1",
+      "start": 8504,
+      "end": 8598,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g2138.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG2138.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g21cc-21cc",
+      "module": "LE:1",
+      "start": 8652,
+      "end": 8702,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g21cc.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG21CC.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g37cc-37cc",
+      "module": "LE:1",
+      "start": 14284,
+      "end": 14325,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g37cc.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG37CC.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g1569d-1569d",
+      "module": "LE:1",
+      "start": 87709,
+      "end": 87749,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g1569d.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG1569D.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g14133-14133",
+      "module": "LE:1",
+      "start": 82227,
+      "end": 82253,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g14133.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG14133.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g05a9-5f5",
+      "module": "LE:1",
+      "start": 1525,
+      "end": 1604,
+      "name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g05a9.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG05A9.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated and INT are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet"
+    },
+    {
+      "id": "le1-block-g2df8-2df8",
+      "module": "LE:1",
+      "start": 11768,
+      "end": 12415,
+      "name": "Level loader of one map (files through INT 21h) translated from the original instructions (xlate_x86.py)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g2df8.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG2DF8.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; the DOS file services (INT 21h open, read, close), INT 31h memory and calls are recorded stubs with random results, so most inputs exercise the error exits; segment loads are skipped (--skipseg); not called by the port yet (assets come from the converters)"
+    },
+    {
+      "id": "le1-block-g19ae-19a9",
+      "module": "LE:1",
+      "start": 6569,
+      "end": 6841,
+      "name": "Heap free of the runtime library (entry 19AE after the early-exit stub 19A9) translated from the original instructions (xlate_x86.py, --entry)",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/block-translation.md", "tests/fixtures/block-g19ae.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
+      "implementation": ["scripts/OriginalBlockG19AE.cs", "scripts/X86Runtime.cs"],
+      "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet (C runtime heap)"
     },
     {
       "id": "cx-c27-bounded-strings",

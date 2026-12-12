@@ -63,4 +63,113 @@ public partial class TestRunner
         }
         RemoveChild(scene); scene.Free();
     }
+
+    /// <summary>F5 and F9 of the game: the save of the skirmish and its load restore the world of the played game (the journal of the orders).</summary>
+    private async Task SaveLoadSceneChecks()
+    {
+        GetTree().Root.Size = new Vector2I(1280, 800);
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var hero = scene.Battle.Hero;
+        Check(scene.Battle.Recording, "The skirmish of the game writes the journal of the orders");
+        scene.Battle.Move([hero.Id], hero.Cell + new Vector2I(5, 3));
+        for (int i = 0; i < 60; i++) scene.Battle.Advance(1 / 18.2);
+        scene.SaveGame();
+        string before = WorldFingerprint(scene.Battle); var cellBefore = scene.Battle.Hero.Cell; double elapsed = scene.Battle.Elapsed;
+        for (int i = 0; i < 90; i++) scene.Battle.Advance(1 / 18.2);
+        Check(WorldFingerprint(scene.Battle) != before, "The world goes on after the save");
+        scene.LoadGame();
+        Check(WorldFingerprint(scene.Battle) == before && scene.Battle.Hero.Cell == cellBefore && Math.Abs(scene.Battle.Elapsed - elapsed) < 1e-9 && scene.Battle.Recording,
+            $"F9 returns the world of the save ({scene.Battle.Hero.Cell}, {scene.Battle.Elapsed:0.0} s)");
+        scene.QueueFree();
+    }
+
+    /// <summary>F2 of the game: the second map is watched without the player (docs/campaign-plan.md, step 2); the frames and the drawing go on without exceptions, F2 returns to the first map.</summary>
+    private async Task Map2SceneChecks()
+    {
+        GetTree().Root.Size = new Vector2I(1280, 800);
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        scene.NextMap();
+        Check(MapAssets.Current == 2 && !scene.Battle.HasPlayer, "F2 switches to the map 2 without the player");
+        for (int i = 0; i < 30; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        int rival = scene.Battle.Actors.Count(a => a.Team == 2 && a.Alive);
+        Check(scene.Battle.Outcome == "" && rival > 20, $"The map 2 runs in the scene with the settlement of Alexander at war ({rival} objects)");
+        while (MapAssets.Current != 1) scene.NextMap();
+        Check(MapAssets.Current == 1 && scene.Battle.HasPlayer, "F2 returns to the first map (through the others)");
+        { var report = new System.Collections.Generic.List<string>(); int total = MapAssets.Available().Count(), loaded = 0;
+          for (int k = 0; k < total; k++) { scene.NextMap(); for (int i = 0; i < 10; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } if (scene.Battle.Actors.Count > 0) loaded++; report.Add($"{MapAssets.Current}:{scene.Battle.Actors.Count}"); }
+          Check(total == 12 && loaded >= 11 && MapAssets.Current == 1, $"All 12 imported maps load and run in the scene ({string.Join(' ', report)})"); }
+        scene.QueueFree();
+    }
+
+    /// <summary>The leader at the edge of the first map goes to the second one (docs/campaign-transition.md): the world is the second map, the leader of the player stands on it, the frames go on.</summary>
+    private async Task BorderCrossingSceneChecks()
+    {
+        GetTree().Root.Size = new Vector2I(1280, 800);
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        scene.CampaignSavePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-border-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(scene.CampaignSavePath)) System.IO.File.Delete(scene.CampaignSavePath);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(!scene.CheckBorderCrossing() && MapAssets.Current == 1, "The leader in the middle of the first map stays on it");
+        Check(OriginalCampaignExit.Direction(0, 5, 64, 64) == 6 && OriginalCampaignExit.Direction(5, 0, 64, 64) == 0 && OriginalCampaignExit.Direction(0, 0, 64, 64) == 0 && OriginalCampaignExit.Direction(63, 5, 64, 64) == 2 && OriginalCampaignExit.Direction(5, 63, 64, 64) == 4 && OriginalCampaignExit.Direction(5, 5, 64, 64) == -1, "The border cell gives the direction in the order north, west, south, east (9302..932C)");
+        { var east = OriginalCampaignExit.Arrival(2, 1, 1, 2000, 600); var west = OriginalCampaignExit.Arrival(6, 1, 1, 30, 600); var south = OriginalCampaignExit.Arrival(4, 1, 1, 700, 4000); var north = OriginalCampaignExit.Arrival(0, 1, 1, 700, 20);
+          Check(east == (2, 1, 0x30, 600) && west == (0, 1, 0x30 + 0xfa0, 600) && south == (1, 2, 700, 0x20) && north == (1, 0, 700, 0x30 + 0xfa0), $"The arrival position of 10799 (east {east}, west {west}, south {south}, north {north})"); }
+        var hero = scene.Battle.Hero; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), 20); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), 600);
+        for (int i = 0; i < 200; i++) scene.Battle.Advance(1 / 18.2);   // the AI takes its census (strength and population) before the leader leaves
+        { var ds = new byte[0x1000]; "data\\scena_01.scn\0"u8.CopyTo(ds.AsSpan(0x100)); var rd = new CampaignDos(new FileSaveDos(System.IO.Path.GetTempFileName())); var q = new DosRegs { Eax = 0x3d00, Edx = 0x100 }; rd.Int21(q, ds);
+          var f = new DosRegs { Eax = 0x3f00, Ebx = q.Eax, Ecx = 0x400, Edx = 0x200 }; rd.Int21(f, ds);
+          Check(!q.Cf && f.Eax == 932 && System.Text.Encoding.ASCII.GetString(ds, 0x200 + 0x16, 12) == "map_1_01.obe", $"The transfer reads the original scenario SCENA_01.SCN (932 bytes, objects file name inside), got {f.Eax}"); }
+        Check(!scene.CheckBorderCrossing() && MapAssets.Current == 1, "The leader at the west edge of the first place has no neighbour there and stays");
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)(scene.Battle.Map.Width * 32 - 20));
+        { // D12C: on a cell of terrain class 1 the leader at the edge does not leave
+          var m = scene.Battle.Map; int cellX = m.Width - 1, cellY = 18; int at = cellY * m.Width + cellX; uint saved = m.Cells[at]; uint blocked = 0; bool found = false;
+          for (int c = 0; c < m.Cells.Length && !found; c++) if ((scene.Battle.TerrainByte(new Vector2I(c % m.Width, c / m.Width)) & 7) == 1) { blocked = m.Cells[c]; found = true; }
+          if (found) { m.Cells[at] = blocked; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), (uint)(cellY * 32 + 10)); }
+          bool stays = !scene.CheckBorderCrossing() && MapAssets.Current == 1; m.Cells[at] = saved; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), 600);
+          Check(found && stays, $"The leader on a border cell of terrain class 1 does not leave (D12C; class-1 cell found {found})"); }
+        bool crossed = scene.CheckBorderCrossing();
+        Check(crossed && MapAssets.Current == 2 && scene.Battle.HasPlayer && scene.Battle.Hero.Alive && scene.Battle.Hero.Team == 0, $"The leader at the edge goes to the second map (crossed {crossed}, map {MapAssets.Current}, player {scene.Battle.HasPlayer}, hero alive {scene.Battle.Hero.Alive}, team {scene.Battle.Hero.Team}, log {scene.Battle.Events.LastOrDefault()})");
+        for (int i = 0; i < 20; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        Check(scene.Battle.Outcome == "" && scene.Battle.Hero.Alive, "The second map goes on with the leader of the player");
+        { string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-cs-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(tmp)) System.IO.File.Delete(tmp);
+          var cs = new CampaignState { State = 3, PlaceX = 5 }; cs.Regions[11509] = 0; cs.Regions[12000] = 7; cs.Regions[25000] = 9; var d1 = new FileSaveDos(tmp); cs.Write(d1); d1.Close();
+          var back = new CampaignState(); var d2 = new FileSaveDos(tmp); bool ok = back.Read(d2); d2.Close(); int df = -1; for (int i = 0; ok && i < cs.Regions.Length; i++) if (back.Regions[i] != cs.Regions[i]) { df = i; break; }
+          Check(ok && df < 0 && back.State == 3, $"The state of the campaign alone reads back ({df}, file {new System.IO.FileInfo(tmp).Length})"); System.IO.File.Delete(tmp); }
+        var reread = new CampaignState(); var dos = new FileSaveDos(scene.CampaignSavePath); bool read = reread.Read(dos); dos.Close();
+        Check(read && reread.State == 1 && reread.PlaceX == 1 && reread.Missions == 1 && (reread.Regions[0] & 1) != 0, $"The campaign state is in the save file: leader gone, place {reread.PlaceX}, {reread.Missions} mission in the region of the first map");
+        int placed = 0; for (int a = 0; a < CampaignState.Armies; a++) { int r = 0 * OriginalCampaignRegions.Region + 1 + a * OriginalCampaignRegions.Record; if (reread.Regions[r + 0x15] != 0 || reread.Regions[r + 0x16] != 0) placed++; }
+        Check(placed >= 1, $"The region of the first map keeps the cells of the settlements of the armies ({placed} of them, +15/+16 from the AI blocks)");
+        var again = new FileSaveDos(scene.CampaignSavePath); var box2 = new CampaignState(); bool ok2 = box2.Read(again); int diff = -1; for (int i = 0; ok2 && i < box2.Regions.Length; i++) if (box2.Regions[i] != scene.Campaign.Regions[i]) { diff = i; break; } Check(ok2 && diff < 0, $"The regions read back as written (first difference {diff}: {(diff >= 0 ? box2.Regions[diff] : 0)} vs {(diff >= 0 ? scene.Campaign.Regions[diff] : 0)}, file {new System.IO.FileInfo(scene.CampaignSavePath).Length})"); again.Close();
+        { var vd = new FileSaveDos(scene.CampaignSavePath); Check(!CampaignState.HasVictory(vd), "A campaign in progress has no record 66h"); vd.Close();
+          scene.CampaignWon(); vd = new FileSaveDos(scene.CampaignSavePath); bool won = CampaignState.HasVictory(vd); vd.Close();
+          var after = new CampaignState(); var rd = new FileSaveDos(scene.CampaignSavePath); bool still = after.Read(rd); rd.Close();
+          Check(won && still && after.Missions == scene.Campaign.Missions, "The won campaign writes the record 66h and keeps the state record (32AA, FA79)"); }
+        var map = scene.ToggleCampaignMap(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var flagList = map.Flags();
+        Check(scene.CampaignMapOpen && flagList.Length >= 1, $"The campaign map opens and shows the flags of the armies of the first map ({flagList.Length})");
+        if (flagList.Length > 0) { var f = flagList[0]; var hit = map.FlagAt(new Vector2(f.X, f.Y)); Check(hit is { } h && h.Army == f.Army && h.Region == f.Region, "A point on a flag finds it (1A840)"); }
+        if (flagList.Length > 0)
+        {
+            var f = flagList[0]; map.Click(new Vector2(f.X, f.Y), false);
+            Check(map.Selected is { } sel0 && sel0.Army == f.Army, "A click on a flag opens the window of its settlement (1AA71)");
+            var r = map.WindowRect(); Check(r.Size.X == 250 && r.Size.Y == (f.Own ? 200 : 150) && r.Position.X >= 0 && r.End.X <= 640 && r.End.Y <= 480, $"The window is 250x{(f.Own ? 200 : 150)} on the screen ({r})");
+            map.Click(new Vector2(r.Position.X + 20, r.Position.Y + 20), false); Check(map.Selected != null, "A click inside the window keeps it");
+            map.Click(new Vector2(r.Position.X + 20, r.Position.Y + 20), true); Check(map.Selected == null, "A right click closes the window");
+            map.Click(new Vector2(f.X, f.Y), false); Check(map.Selected != null, "The flag opens the window again");
+            var outside = r.Position.X > 0 ? new Vector2(r.Position.X - 1, r.Position.Y + 20) : new Vector2(r.End.X + 1, r.End.Y - 20);
+            map.Click(outside, false); Check(map.Selected == null, "A click outside the window closes it (1AAC6)");
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        Check(map.FlagAt(new Vector2(-100, -100)) == null, "A point far from the flags finds nothing");
+        scene.ToggleCampaignMap(); Check(!scene.CampaignMapOpen, "The second press closes the map");
+        { // 44C0: the dead leader erases the entry of his participant in the episode block (FFh at DS:1CCB + 16h * participant), the slot record keeps it
+          var lost = new CampaignState(); bool before = lost.IsLost(0); lost.LeaderLost(0); string tmp2 = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-lost-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(tmp2)) System.IO.File.Delete(tmp2);
+          var w2 = new FileSaveDos(tmp2); lost.Write(w2); w2.Close(); var back2 = new CampaignState(); var r2 = new FileSaveDos(tmp2); bool okLost = back2.Read(r2); r2.Close(); System.IO.File.Delete(tmp2);
+          Check(!before && okLost && back2.IsLost(0) && !back2.IsLost(1) && back2.Episode[6 + 0x16 * 2] == lost.Episode[6 + 0x16 * 2], "The lost leader's entry (FFh) survives the slot record, the other entries stay");
+          scene.Battle.Hero.Health = 0; for (int i = 0; i < 600 && !scene.Battle.Outcome.StartsWith("Поражение"); i++) scene.Battle.Advance(1 / 18.2);
+          Check(scene.Battle.Outcome.StartsWith("Поражение"), "The dead leader of the second map ends the mission after the delay of 44C0");
+          scene.CampaignLeaderLost(); var d3 = new FileSaveDos(scene.CampaignSavePath); var fileState = new CampaignState(); bool ok3 = fileState.Read(d3); d3.Close();
+          Check(ok3 && fileState.IsLost((byte)scene.Battle.Rules.PlayerSlot), "The file of the campaign holds the erased entry of the lost leader"); }
+        MapAssets.Current = 1; scene.QueueFree(); System.IO.File.Delete(scene.CampaignSavePath);
+    }
 }

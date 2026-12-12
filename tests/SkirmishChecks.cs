@@ -116,7 +116,9 @@ public partial class TestRunner
         using (var battle = CreateSkirmish())
         {
             battle.Hero.Health = 0; battle.Advance(.1);
-            Check(battle.Outcome.StartsWith("Поражение") && battle.Move([], new(5, 5)) == 0, "Hero death ends the mission");
+            bool early = battle.Outcome == "";   // 44C0: the first frame only notes the dead leader, the defeat comes when the low byte of the update counter [19EA] is 0 (up to 256 updates)
+            for (int i = 0; i < 300 && battle.Outcome == ""; i++) battle.Advance(1 / 18.2);
+            Check(early && battle.Outcome.StartsWith("Поражение") && battle.Move([], new(5, 5)) == 0, $"Hero death ends the mission, not at once but within 256 updates (early {early}, outcome '{battle.Outcome}')");
         }
         var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
         for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

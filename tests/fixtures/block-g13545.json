@@ -1,0 +1,33 @@
+{
+ "format_version": 1,
+ "seed": "walk",
+ "stack": true,
+ "inputs": 24,
+ "addresses": [
+  79173,
+  79326
+ ],
+ "ranges": [
+  [
+   79173,
+   79326
+  ],
+  [
+   79326,
+   79383
+  ]
+ ],
+ "valid": {
+  "13545": 5592405,
+  "135de": 5592405
+ },
+ "per_function": {
+  "13545": "dc5d5211e9",
+  "135de": "110909c78b"
+ },
+ "outside": [
+  81378,
+  81501
+ ],
+ "sha256": "1d7676abb6a3b38e53568781bdaf406f6c7e209be0ba7271aad87c3be79c26bf"
+}

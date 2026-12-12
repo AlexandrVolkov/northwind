@@ -63,4 +63,236 @@ public partial class TestRunner
         for (int t = 0; t < 30 * 18 && foe.Alive && foe.Health >= before; t++) battle.Advance(1 / 18.2);
         Check(warrior.Alive && (!foe.Alive || foe.Health < before), $"The bewitched warrior hurts the soldier (brain-led {battle.IsBrainLed(warrior)}, health {before} → {foe.Health}, warrior {warrior.Cell}, foe {foe.Cell})");
     }
+
+    /// <summary>The chained warrior (ARMY__01.WRK F64) only turns its frame: it never walks, whatever the order, and its frame stays in 907h..911h.</summary>
+    private void ChainedWarriorChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        battle.AiEnabled = false;
+        Vector2I? at = null;
+        for (int r = 6; r <= 12 && at == null; r++)
+            for (int dx = -r; dx <= r && at == null; dx++) { var c = battle.PlayerCastle.Cell + new Vector2I(dx, r); if (battle.Inside(c + new Vector2I(4, 0)) && battle.CanStand(battle.Hero, c) && battle.CanStand(battle.Hero, c + new Vector2I(4, 0))) at = c; }
+        Check(at != null, "A place for the chained warrior");
+        // The first map holds no chained warrior and the template 20 has no seed for a spawn: a swordsman gets the script offset F64 in its template copy.
+        var warrior = battle.SpawnForTest(0, at!.Value, 0, "ARMY__01.DAT");
+        warrior.Parameters = (byte[])warrior.Parameters.Clone(); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(warrior.Parameters.AsSpan(0x3b), 0xf64);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(warrior.Record.AsSpan(1), 0x907);
+        battle.Move([warrior.Id], at.Value + new Vector2I(4, 0));
+        var frames = new HashSet<ushort>(); var start = warrior.Cell;
+        for (int t = 0; t < 200; t++) { battle.Advance(1 / 18.2); frames.Add(warrior.Frame); }
+        Check(warrior.Cell == start && !warrior.Stepping && frames.Count >= 5 && frames.All(f => f is >= 0x907 and < 0x912), $"The chained warrior does not walk and turns its frame in 907h..911h ({frames.Count} frames, {warrior.Cell})");
+    }
+
+    /// <summary>A worker with an order of the walk is led by the original brain (the state 1 = 8273, the route by 7FA7) and arrives at its place.</summary>
+    private void WorkerWalkChecks()
+    {
+        using var battle = CreateFundedSkirmish();
+        var worker = Recruit(battle, true) ?? throw new InvalidOperationException("Could not hire a worker");
+        var goal = worker.Cell + new Vector2I(-6, 3);
+        Check(battle.Move([worker.Id], goal) == 1, "The worker accepts an order of the walk");
+        bool led = false; long before = Skirmish.OriginalBrainSteps;
+        for (int t = 0; t < 40 * 18 && worker.Goal != null; t++) { battle.Advance(1 / 18.2); led |= battle.IsBrainLed(worker); }
+        Check(led && Skirmish.OriginalBrainSteps > before, $"The walking worker is led by the original brain ({Skirmish.OriginalBrainSteps - before} steps)");
+        Check(worker.Goal == null && Math.Max(Math.Abs(worker.Cell.X - goal.X), Math.Abs(worker.Cell.Y - goal.Y)) <= 5, $"The worker reaches the place of the order ({worker.Cell} of {goal})");
+    }
+
+    /// <summary>Two skirmishes of the same data and the same fixed step give the same world after the same updates (the base of the equivalence of the saves: docs/port-saves.md).</summary>
+    private void DeterminismChecks()
+    {
+        static string Fingerprint(Skirmish battle)
+        {
+            using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+            foreach (var a in battle.Actors) { hash.AppendData(a.Record); hash.AppendData(BitConverter.GetBytes(a.Health)); hash.AppendData(BitConverter.GetBytes(a.Alive)); }
+            hash.AppendData(BitConverter.GetBytes(battle.Wood)); hash.AppendData(BitConverter.GetBytes(battle.Metal)); hash.AppendData(BitConverter.GetBytes(battle.Gold));
+            hash.AppendData(BitConverter.GetBytes(battle.Actors.Count)); hash.AppendData(battle.FogMap);
+            return Convert.ToHexString(hash.GetHashAndReset());
+        }
+        string[] prints = new string[2];
+        for (int run = 0; run < 2; run++)
+        {
+            var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Fauna = true;
+            using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+                GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+            for (int t = 0; t < 300; t++) battle.Advance(1 / 18.2);
+            prints[run] = Fingerprint(battle);
+            // The same orders of the player (the hero walks, a worker is hired and sent to the timber) and 600 more updates.
+            battle.GrantPeople(5); battle.QueueWorker();
+            battle.Move([battle.Hero.Id], battle.Hero.Cell + new Vector2I(6, 4));
+            for (int t = 0; t < 600; t++)
+            {
+                battle.Advance(1 / 18.2);
+                if (t == 200 && battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Worker && a.Alive) is { } worker)
+                {
+                    Vector2I? tree = null;
+                    for (int r = 1; r < 14 && tree == null; r++) for (int dy = -r; dy <= r && tree == null; dy++) for (int dx = -r; dx <= r && tree == null; dx++)
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == r && battle.Harvestable(worker.Cell + new Vector2I(dx, dy))) tree = worker.Cell + new Vector2I(dx, dy);
+                    if (tree != null) battle.GatherTimber([worker.Id], tree.Value);
+                }
+            }
+            prints[run] += Fingerprint(battle);
+        }
+        Check(prints[0] == prints[1], $"Two runs of the same skirmish with the same orders give the same world after 900 updates ({prints[0][..12]} / {prints[1][..12]})");
+    }
+
+    private static string WorldFingerprint(Skirmish battle)
+    {
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        foreach (var a in battle.Actors) { hash.AppendData(a.Record); hash.AppendData(BitConverter.GetBytes(a.Health)); hash.AppendData(BitConverter.GetBytes(a.Alive)); }
+        hash.AppendData(BitConverter.GetBytes(battle.Wood)); hash.AppendData(BitConverter.GetBytes(battle.Metal)); hash.AppendData(BitConverter.GetBytes(battle.Gold));
+        hash.AppendData(BitConverter.GetBytes(battle.Actors.Count)); hash.AppendData(battle.FogMap);
+        return Convert.ToHexString(hash.GetHashAndReset());
+    }
+
+    /// <summary>The save by replay (docs/port-saves.md, variant 3): the journal of a played skirmish, run on a fresh one, gives the same world.</summary>
+    private void ReplaySaveChecks()
+    {
+        Skirmish New()
+        {
+            var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Fauna = true;
+            return new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+                GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        }
+        string played; List<ReplayEvent> journal; List<long> cuts; bool gathered = false; SkirmishSave.Data capture;
+        using (var battle = New())
+        {
+            battle.Recording = true; battle.SearchTimeLimitMs = 0.02;   // the clock cuts the route searches of the played game: the journal keeps where
+            for (int t = 0; t < 120; t++) battle.Advance(1 / 18.2);
+            battle.GrantPeople(5); battle.QueueWorker();
+            battle.Move([battle.Hero.Id], battle.Hero.Cell + new Vector2I(6, 4));
+            for (int t = 0; t < 700; t++)
+            {
+                battle.Advance(t % 7 == 0 ? 0.11 : 1 / 18.2);   // frames of different length
+                if (!gathered && t >= 150 && battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Worker && a.Alive) is { } worker)
+                {
+                    Vector2I? tree = null;
+                    for (int r = 1; r < 14 && tree == null; r++) for (int dy = -r; dy <= r && tree == null; dy++) for (int dx = -r; dx <= r && tree == null; dx++)
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == r && battle.Harvestable(worker.Cell + new Vector2I(dx, dy))) tree = worker.Cell + new Vector2I(dx, dy);
+                    if (tree != null) { battle.GatherTimber([worker.Id], tree.Value); gathered = true; }
+                }
+                if (t == 400) { battle.Paused = true; battle.Advance(1); battle.Paused = false; }
+                if (t == 500) battle.Stop([battle.Hero.Id]);
+                if (t == 520) battle.QueueWorker();
+                if (t == 530) battle.CancelRecruitment();
+                if (t == 560) battle.BuildMill(battle.PlayerCastle.Cell + new Vector2I(-9, 5));
+                if (t == 600) battle.StartRepair(battle.PlayerCastle);
+            }
+            played = WorldFingerprint(battle); journal = [.. battle.Journal]; cuts = [.. battle.SearchCuts]; capture = SkirmishSave.Capture(battle, "Схватка: проверка сохранения");
+        }
+        Check(journal.Count(e => e.Op == "Ticks") >= 5 && journal.Any(e => e.Op == "Move") && journal.Any(e => e.Op == "GatherTimber") && journal.Any(e => e.Op == "Pause") && journal.Any(e => e.Op == "Queue") && journal.Any(e => e.Op == "Cancel") && journal.Any(e => e.Op == "BuildMill"), $"The journal holds the updates and the orders ({journal.Count} events)");
+        using var again = New();
+        GD.Print($"Replay: the clock cut {cuts.Count} route searches of the played game (kept in the journal)");
+        again.Replay(journal, cuts);
+        Check(WorldFingerprint(again) == played, "The journal run on a fresh skirmish gives the world of the played one");
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "northwind_test_save", "game_00.sav");
+        SkirmishSave.Write(path, capture, again, default, (3, 2));
+        long withState = new System.IO.FileInfo(path).Length;
+        Check(withState > SkirmishObjectPool.Owners * SkirmishObjectPool.Span, $"The save file holds the state record 0x11 after the records of the port ({withState} bytes)");
+        { var d = new FileSaveDos(path); var ds = new byte[0x7000]; var b = new OriginalSaveContainer(ds, d); b.Find((2u << 24) | (3u << 16) | 0x11); Check(!b.Cf, "The state record 0x11 has the key of the place of the map ((y << 24) | (x << 16) | 11h)"); d.Close(); }
+        var read = SkirmishSave.Read(path);
+        Check(read.Journal.Count == journal.Count && read.Title == capture.Title && read.Switches.Count == capture.Switches.Count, $"The save file holds the journal ({read.Journal.Count} events, {new System.IO.FileInfo(path).Length} bytes)");
+        using var loaded = SkirmishSave.Restore(read, GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"), GameData.Read<TemplatesData>("res://assets/imported/templates.json"));
+        var differing = SkirmishSave.VerifyState(path, loaded, (3, 2));
+        GD.Print($"State 0x11 check after the load: {(differing == null ? "no record" : string.Join(",", differing))}");
+        Check(differing != null && differing.Length == 0, "The state record 0x11 of the file agrees with the loaded world in every region (the replay gives back the saved world)");
+        Check(WorldFingerprint(loaded) == played, "The world loaded from the save file is the world of the played game");
+        if (System.Environment.GetEnvironmentVariable("KEEP_SAVE") != "1") System.IO.File.Delete(path);
+    }
+
+    /// <summary>The files of the maps of the campaign (docs/campaign-plan.md): the first map lies where it lay, the second in assets/imported/maps/02 with its own scenario.</summary>
+    private void MapAssetsChecks()
+    {
+        Check(MapAssets.Dir(1) == "res://assets/imported" && MapAssets.Dir(2) == "res://assets/imported/maps/02" && MapAssets.Current == 1, "The first map keeps its place, the second has its own directory");
+        Check(MapAssets.Exists(1) && MapAssets.Exists(2), "The files of the maps 1 and 2 are in the project");
+        var map = GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"); var scenario = GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json");
+        Check(map.Width == 128 && map.Height == 128 && scenario.Slots.Length == 8, $"The map 2 is 128x128 with 8 participants ({map.Width}x{map.Height}, {scenario.Slots.Length})");
+        var counts = scenario.Slots.ToDictionary(sl => sl.SlotIndex, sl => sl.Objects.Length);
+        Check(counts[0] == 0 && counts[3] == 152 && counts[5] == 37 && counts[4] == 5, $"The participants of the map 2: the slot 0 is empty (the hero comes from the campaign), 3 → {counts[3]}, 4 → {counts[4]}, 5 → {counts[5]}");
+        Check(GD.Load<Texture2D>(MapAssets.Dir(2) + "/terrain.png") != null && GD.Load<Texture2D>(MapAssets.Dir(2) + "/minimap.png") != null, "The tiles and the minimap of the map 2 load");
+    }
+
+    /// <summary>The map 2 as an observer: the participants of the scenario run without the player (the slot 0 is empty: the hero and the army come from the campaign).</summary>
+    private void Map2ObserverChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Fauna = true; rules.HordeSlot = 4; rules.EnemySlot = 3; rules.RivalSlot = -1;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var teams = battle.Actors.GroupBy(a => a.Team).ToDictionary(g => g.Key, g => g.Count());
+        Check(!battle.HasPlayer && teams.GetValueOrDefault(1) == 152 && teams.GetValueOrDefault(4) > 0, $"The map 2 loads without the player: Sergey 152 objects, the animals {teams.GetValueOrDefault(4)}");
+        for (int t = 0; t < 400; t++) battle.Advance(1 / 18.2);
+        Check(battle.Outcome == "" && battle.Actors.Count(a => a.Team == 1 && a.Alive) > 100, $"The map 2 runs for 400 updates without the player and without exceptions ({battle.Actors.Count(a => a.Team == 1 && a.Alive)} of the army of Sergey alive)");
+    }
+
+    /// <summary>The hero of the first map goes to the second one through the record (place, 0x22) of a save file (docs/campaign-transition.md): <see cref="Skirmish.SendToMap"/> and <see cref="Skirmish.ReceiveFromMap"/>.</summary>
+    private void CampaignCarryChecks()
+    {
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-carry-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+        var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
+        var rules1 = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var first = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(1) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(1) + "/scenario.json"), templates, rules1);
+        var hero = first.Hero; var before = first.Resources;
+        var dos = new FileSaveDos(path);
+        bool sent = first.SendToMap(hero, 1, 0, 40 * 32, 60 * 32, dos); dos.Close();
+        Check(sent && !hero.Alive && System.IO.File.Exists(path), $"The hero leaves the first map through the record of the save file ({(sent ? "sent" : "refused")}, {(System.IO.File.Exists(path) ? new System.IO.FileInfo(path).Length : 0)} bytes)");
+        var rules2 = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules2.Fauna = true; rules2.HordeSlot = 4; rules2.EnemySlot = 3; rules2.RivalSlot = -1;
+        using var second = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json"), templates, rules2);
+        var wrongPlace = second.ReceiveFromMap(2, 0, new FileSaveDos(path));
+        Check(wrongPlace.Count == 0 && !second.HasPlayer, "Another place of the campaign gets nobody");
+        var baseline = second.Resources; var dos2 = new FileSaveDos(path); var arrived = second.ReceiveFromMap(1, 0, dos2); dos2.Close();
+        Check(arrived.Count == 1 && arrived[0].Hero && arrived[0].Alive && second.HasPlayer && arrived[0].Team == 0, $"The hero arrives on the second map ({arrived.Count} objects)");
+        Check(first.Resources.First == before.First / 2 && first.Resources.Second == before.Second / 2 && first.Resources.Third == before.Third / 2, $"The leader leaves with half of the stores ({before.First}/{before.Second}/{before.Third} -> {first.Resources.First}/{first.Resources.Second}/{first.Resources.Third})");
+        Check(second.Resources.First == baseline.First + before.First / 2 && second.Resources.Second == baseline.Second + before.Second / 2 && second.Resources.Third == baseline.Third + before.Third / 2, $"...and brings them to the second map ({second.Resources.First}/{second.Resources.Second}/{second.Resources.Third})");
+        if (arrived.Count == 1) Check(Math.Abs(arrived[0].Position.X - 40 * 32) < 200 && Math.Abs(arrived[0].Position.Y - 60 * 32) < 200, $"...near the position of the send ({arrived[0].Position})");
+        var again = new FileSaveDos(path); var second2 = second.ReceiveFromMap(1, 0, again); again.Close();
+        Check(second2.Count == 0, "The record is used up: the second arrival brings nobody");
+        System.IO.File.Delete(path);
+    }
+
+    /// <summary>The state of the campaign layer runs with the updates: the growth of the populations every 1024th update (10BD4) and the end of the campaign (110C8, [1EC6] = 3).</summary>
+    private void CampaignAdvanceChecks()
+    {
+        {
+            var cs = new CampaignState(); int R = OriginalCampaignRegions.Region, Rec = OriginalCampaignRegions.Record;
+            cs.Regions[2 * R] = 1; for (int a = 0; a < 8; a++) cs.Regions[2 * R + 1 + a * Rec] = (byte)a;   // the snapshot numbers every record
+            void Army(int a, uint pop, byte strength, byte x, byte y, byte sprite) { int r = 2 * R + 1 + a * Rec; cs.Regions[r] = (byte)a; BitConverter.GetBytes(pop).CopyTo(cs.Regions, r + 0x17); cs.Regions[r + 0x1b] = strength; cs.Regions[r + 0x15] = x; cs.Regions[r + 0x16] = y; cs.Regions[r + 0x22] = sprite; }
+            void Relation(int a, int other, byte value) => cs.Regions[2 * R + 1 + a * Rec + 1 + other] = value;
+            Army(0, 0x900, 5, 12, 6, 9); Army(1, 0x900, 5, 24, 12, 4); Army(2, 0x7cf, 5, 1, 1, 1); Army(3, 0x900, 0, 30, 30, 2); Army(4, 0x900, 5, 2, 2, 5);
+            Relation(0, 1, 2); Relation(0, 2, 2); Relation(0, 3, 2); Relation(0, 4, 0);   // 4: unknown to the player
+            cs.Regions[2 * R + 1 + 3 * Rec + 0x20] = 7; cs.Regions[2 * R + 1 + 3 * Rec + 0x21] = 9;   // the leader of the army 3 (no flag: strength 0)
+            var all = CampaignMapFlags.Build(cs.Regions, 2, CampaignState.Armies, 0).ToArray();
+            var flags = all.Where(f => f.Kind == CampaignMapFlags.Kind.Flag).ToArray();
+            Check(flags.Length == 2 && flags[0].Own && flags[1].Army == 1, $"Flags: only known armies above 7CFh in population with strength ({flags.Length}: {string.Join(";", all.Select(f => $"{f.Kind}/{f.Army}/{f.Sprite}"))})");
+            Check(CampaignMapFlags.Select(cs.Regions, 2, CampaignState.Armies, 0, 0, 0).First(f => f.Kind == CampaignMapFlags.Kind.Flag) == new CampaignMapFlags.Flag(2, 0, 12 * 0x1c0 / 0x180 + 0x56, 6 * 0x1c0 / 0x180 + 0x0c, 9, true), "The flag position is scaled 1C0h:180h with the shift 56h/0Ch (1A553)");
+            Check(Math.Max(Math.Abs(flags[0].X - flags[1].X), Math.Abs(flags[0].Y - flags[1].Y)) >= 16, "The flags of two armies 14 apart are pushed to 16 apart (1A7AC)");
+            var links = all.Where(f => f.Kind == CampaignMapFlags.Kind.Link).ToArray();
+            Check(links.Length == 1 && links[0].Army == 1 && links[0].Sprite == 0x34 && links[0].X == ((12 + 24) >> 1) * 0x1c0 / 0x180 + 0x56, "A line joins the flag of the player to the flag of an enemy (1A69B)");
+            var leaders = all.Where(f => f.Kind == CampaignMapFlags.Kind.Leader).ToArray();
+            Check(leaders.Length == 1 && leaders[0].Army == 3 && leaders[0].Sprite == 0x23 && leaders[0].Y == 9 * 0x1c0 / 0x180 + 0x0c, "The leader mark of a known army is drawn without a flag (1A60A)");
+            var close = new List<CampaignMapFlags.Flag> { new(2, 0, 100, 100, 1, true), new(2, 1, 105, 103, 2, false) };
+            CampaignMapFlags.PushApart(close);
+            Check(Math.Max(Math.Abs(close[0].X - close[1].X), Math.Abs(close[0].Y - close[1].Y)) >= 16 && close[1].X == 105, $"Flags closer than 16 are pushed to the corner of the neighbour (1A7AC): {close[0].X},{close[0].Y}");
+            var window = new CampaignMapWindow { State = cs };
+            typeof(CampaignState).GetProperty(nameof(CampaignState.LastRegion))!.GetSetMethod(true)!.Invoke(cs, [2]);
+            Godot.InputEventMouseButton Mouse(float x, float y, Godot.MouseButton button) => new() { Pressed = true, ButtonIndex = button, Position = new Godot.Vector2(x, y) };
+            window._GuiInput(Mouse(400, 400, Godot.MouseButton.Left)); Check(window.Selected == null, "A click away from every flag opens nothing (_GuiInput)");
+            window._GuiInput(Mouse(flags[0].X, flags[0].Y, Godot.MouseButton.Left)); Check(window.Selected is { Own: true }, "A left click on a flag opens its window (_GuiInput -> Click)");
+            window._GuiInput(Mouse(100, 100, Godot.MouseButton.Left)); Check(window.Selected != null, "A click inside the open window keeps it");
+            window._GuiInput(Mouse(400, 400, Godot.MouseButton.Left)); Check(window.Selected == null, "A click outside the open window closes it");
+            window._GuiInput(Mouse(flags[0].X, flags[0].Y, Godot.MouseButton.Left)); window._GuiInput(Mouse(100, 100, Godot.MouseButton.Right)); Check(window.Selected == null, "A right click closes the open window even inside it");
+            window.Free();
+            cs.Regions[2 * R + 1 + 0 * Rec + 0x17] = 0xcf; cs.Regions[2 * R + 1 + 0 * Rec + 0x18] = 0x07; cs.Regions[2 * R + 1 + 0 * Rec + 0x19] = 0; cs.Regions[2 * R + 1 + 0 * Rec + 0x1a] = 0;
+            Check(!CampaignMapFlags.Build(cs.Regions, 2, CampaignState.Armies, 0).Any() && !CampaignMapFlags.Build(cs.Regions, 3, CampaignState.Armies, 0).Any(), "Without the army of the player above 7CFh (or in a missing region) nothing is drawn (1A41F)");
+            Check(CampaignMapWindow.Place(100, 100, 250, 150) == new Godot.Rect2I(0, 25, 250, 150) && CampaignMapWindow.Place(600, 470, 250, 200) == new Godot.Rect2I(390, 280, 250, 200) && CampaignMapWindow.Place(300, 200, 250, 150) == new Godot.Rect2I(175, 125, 250, 150), "The window of a settlement is moved onto the screen (1B0D9)");
+        }
+        var state = new CampaignState();
+        for (int r = 0; r < 8; r++) state.Regions[r * OriginalCampaignRegions.Region] |= 1;
+        int rec = 1 + 0 * OriginalCampaignRegions.Record; BitConverter.GetBytes(0x800u).CopyTo(state.Regions, rec + 0x17); state.Regions[rec + 0x58] = 1;
+        for (int r = 3; r < 8; r++) { }   // the other regions hold no armies: no enemies of the player
+        Check(!state.Advance(1023, 0) && BitConverter.ToUInt32(state.Regions, rec + 0x17) == 0x800 && state.State == 0, "Before the 1024th update the populations do not grow");
+        bool won = state.Advance(1, 0);
+        Check(BitConverter.ToUInt32(state.Regions, rec + 0x17) == 0x80a, "The 1024th update grows the population of a settled army by 10");
+        Check(won && state.State == 3, $"Seven regions without enemies and the empty third one: the campaign is won (state {state.State})");
+        Check(!state.Advance(2048, 0) && state.State == 3, "A won campaign stays won");
+    }
 }

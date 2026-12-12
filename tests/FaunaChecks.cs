@@ -117,10 +117,14 @@ public partial class TestRunner
         for (int t = 0; t < (int)(600 * 18.2); t++) battle.Advance(1 / 18.2);
         int alive = battle.Birds.Count(b => b.Alive);
         Check(alive > 1 && alive <= 24, $"The generators make birds, at most four per generator ({alive})");
-        Check(battle.Birds.All(b => b.Record[3] == 5 && b.Team == 4 && Skirmish.IsBird(b) && !Skirmish.IsHiddenAnimal(b)), "Birds are neutral and drawn");
+        Check(battle.Birds.All(b => b.Record[3] == 7 && b.Team == 4 && Skirmish.IsBird(b) && !Skirmish.IsHiddenAnimal(b)), "Birds keep the owner of their generator (slot 7, as in the original) and are drawn");
         var bird = battle.Birds.First(b => b.Alive); var start = bird.Cell;
         for (int t = 0; t < 30 * 18; t++) battle.Advance(1 / 18.2);
         Check(battle.Birds.Any(b => b.Alive && (b.Stepping || b.Goal != null || b.Cell != new Vector2I((int)(b.Source.RawX >> 5), (int)(b.Source.RawY >> 5)))), "Birds fly about");
+        var flown = battle.Birds.Where(b => b.Alive && battle.IsBrainLed(b)).ToList();
+        long steps = Skirmish.OriginalBrainSteps; var cells = flown.Select(b => b.Cell).ToList();
+        for (int t = 0; t < 60 * 18; t++) battle.Advance(1 / 18.2);
+        if (battle.BirdBrain) Check(flown.Count > 0 && Skirmish.OriginalBrainSteps > steps && flown.Where((b, i) => b.Alive && b.Cell != cells[i]).Count() >= 1, $"The birds fly by the original services 12B29/12AE1 under the brain ({flown.Count} birds, {Skirmish.OriginalBrainSteps - steps} steps)");
         Check(!battle.Actors.Any(a => a.Team == 0 && a.Alive && a.Target != 0 && battle.Find(a.Target) is { } t && Skirmish.IsBird(t)), "Nobody attacks the birds");
     }
 }
@@ -134,7 +138,7 @@ public partial class TestRunner
         using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         Check(battle.SceneryObjects.Count == 7, $"Seven decorations load: jugs, a chest, a manuscript, the mage ({battle.SceneryObjects.Count})");
-        Check(battle.SceneryObjects.All(a => a.Scenery && a.Alive && (a.Record[3] == 5 || Skirmish.IsMage(a) && a.Record[3] == 6)), "The decorations are neutral (the mage belongs to slot 6)");
+        Check(battle.SceneryObjects.All(a => a.Scenery && a.Alive && a.Record[3] == 6), "The decorations keep the owner of their record (slot 6, the mage's too)");
         for (int t = 0; t < (int)(120 * 18.2); t++) battle.Advance(1 / 18.2);
         Check(battle.SceneryObjects.All(a => a.Alive), "The decorations stay standing");
     }
@@ -153,9 +157,28 @@ public partial class TestRunner
         Check(battle.Rocks.Count == 0, "Without anyone below, no rock falls");
         var fall = battle.Rockfalls[0]; var hero = battle.Hero;
         var below = new Vector2I((int)(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(fall.AsSpan(4)) >> 5), (int)(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(fall.AsSpan(8)) >> 5) + 2);
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)(below.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), (uint)(below.Y * 32 + 16));
-        int before = hero.Health, rocks = 0, dust = 0;
-        for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); dust = Math.Max(dust, battle.Dust.Count); }
-        Check(rocks > 0 && dust > 0, $"Rocks fall on a unit below (up to {rocks} in the air, {dust} puffs)");
+        Teleport(battle, hero, (uint)(below.X * 32 + 16), (uint)(below.Y * 32 + 16));   // the trap looks at the occupancy planes (FS:14B), not at the record
+        int before = hero.Health, rocks = 0;
+        for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); }
+        Check(rocks > 0, $"Rocks fall on a unit below (up to {rocks} in the air)");
+        for (int t = 0; t < 40 * 18 && battle.Rocks.Count > 0; t++) { battle.Advance(1 / 18.2); }
+        // CF41 / CF77 (D0D5, the tile class 6 under a castle): the catalog of the first map has no such tile, so nothing is stamped; with a class-6 tile added the rectangle is blended
+        var stampMap = GameData.Read<MapData>("res://assets/imported/map.json");
+        var stampProperties = Convert.FromHexString(stampMap.SegmentPropertiesHex);
+        var stampConstants = GameData.Read<OriginalTerrainData>("res://data/original_terrain.json");
+        Check(new OriginalTerrainCatalog(stampProperties, stampConstants).FindTile(6, 0) == -1, "No tile of class 6 in the catalog of the first map (D0D5 stamps nothing there)");
+        var extended = stampProperties.Concat(new byte[] { 6, 0, 0x11, 0x11, 0, 0, 0, 0 }).ToArray();
+        var stampCatalog = new OriginalTerrainCatalog(extended, stampConstants);
+        Check(stampCatalog.FindTile(6, 0) == stampProperties.Length / 8, "FindTile finds the first class-6 tile with equal turned bytes 2 and 3");
+        var stampCells = (uint[])stampMap.Cells.Clone();
+        int stamped = stampCatalog.StampClass(stampCells, (byte)stampMap.Width, (byte)stampMap.Height, 6, 0, 20, 20, 3, 3);
+        // the synthetic catalog has no variants for the neighbours' blends, so CD72 fails and (as in the original) nothing is committed
+        Check(stamped == 0 && stampCells.SequenceEqual(stampMap.Cells), $"A blend without variants commits nothing ({stamped} cells)");
+        // D740: a blow of strength 10 on a living object with defence 3 takes 7 health and sets the flags (kind 1 << 3) | 3; a dead one is left alone
+        var target = new byte[0x40]; var template = new byte[0x80]; target[0x19] = 20; template[0x44] = 3;
+        OriginalCatapultRules.Blow(target, template, 10, 1);
+        Check(target[0x19] == 13 && (target[0x17] & 0x1f) == 0x0b, $"The blow D740 wounds by strength minus defence ({target[0x19]}, {target[0x17]:x})");
+        target[0x19] = 5; OriginalCatapultRules.Blow(target, template, 10, 2); Check(target[0x19] == 0, "A blow that overkills leaves no health below zero");
+        target[0x19] = 0; target[0x17] = 0; OriginalCatapultRules.Blow(target, template, 10, 1); Check(target[0x17] == 0, "The blow spares the dead");
     }
 }

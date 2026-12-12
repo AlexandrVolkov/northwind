@@ -24,6 +24,8 @@ public sealed class X86Memory
     public byte Read8(uint a) => _written.TryGetValue(a, out var b) ? b : Stack(a) ? (byte)0 : Base(a);
     public ushort Read16(uint a) => (ushort)(Read8(a) | Read8(a + 1) << 8);
     public uint Read32(uint a) => (uint)(Read8(a) | Read8(a + 1) << 8 | Read8(a + 2) << 16 | Read8(a + 3) << 24);
+    /// <summary>A seed of the check (an unlogged write of the memory before the run, like the writes of the oracle before its start).</summary>
+    public void Seed(uint a, int size, uint v) { for (int i = 0; i < size; i++) _written[a + (uint)i] = (byte)(v >> (8 * i)); }
     public void Write8(uint a, byte v) { _written[a] = v; Note(a, 1, v); }
     public void Write16(uint a, ushort v) { _written[a] = (byte)v; _written[a + 1] = (byte)(v >> 8); Note(a, 2, v); }
     public void Write32(uint a, uint v) { for (int i = 0; i < 4; i++) _written[a + (uint)i] = (byte)(v >> (8 * i)); Note(a, 4, v); }

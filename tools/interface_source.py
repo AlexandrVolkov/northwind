@@ -112,7 +112,7 @@ MENU_GROUPS = {
     'menu_cursor': (0, 59, 32, 32, 'MENU1.PAL', (0, 0)),
 }
 # HISTORY.SPR (campaign map, COLOR1): buttons 90x25 and settlement flags 16x16.
-HISTORY_GROUPS = {'campaign_start': (44, 46, 90, 25, (0, 0)), 'campaign_exit': (47, 49, 90, 25, (0, 30)), 'campaign_flags': (0, 34, 16, 16, None)}
+HISTORY_GROUPS = {'campaign_start': (44, 46, 90, 25, (0, 0)), 'campaign_exit': (47, 49, 90, 25, (0, 30)), 'campaign_flags': (0, 34, 16, 16, None), 'campaign_link': (52, 52, 16, 16, None)}
 
 
 def exe_texts(game):
@@ -210,6 +210,9 @@ def convert(game, output):
     window = spr_records((game / 'HISTORY.SPR').read_bytes())[51]
     spr_image(window, 250, 200, colour).save(output / 'window_scroll.png')
     manifest['window_scroll'] = {'atlas': 'window_scroll.png', 'size': [250, 200], 'source': 'HISTORY.SPR 51'}
+    small = spr_records((game / 'HISTORY.SPR').read_bytes())[50]
+    spr_image(small, 250, 150, colour).save(output / 'window_settlement.png')
+    manifest['window_settlement'] = {'atlas': 'window_settlement.png', 'size': [250, 150], 'source': 'HISTORY.SPR 50 (window of a settlement of an army: 1AA12 draws 50, the own one 51)'}
     manifest['source_sha256'] = {n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ['SCREENS.SCR', 'WORK.SPR', 'ARMY__02.SPR', 'ARMY__02.DAT', 'MENU.SPR', 'HISTORY.SPR', 'NORWIND.EXE', 'COLOR1.PAL', *FONTS]}
     (output / 'interface.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 

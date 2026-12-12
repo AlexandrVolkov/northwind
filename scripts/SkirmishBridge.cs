@@ -85,6 +85,7 @@ public sealed partial class Skirmish
     /// <summary>Order the castle's command 58h: returns the number of segments laid (the line stops at the first segment the wallet or the terrain refuses).</summary>
     public int BuildBridge(Vector2I from, Vector2I to)
     {
+        LogOrder("BuildBridge", null, from.X, from.Y, to.X, to.Y);
         if (Paused || Outcome != "" || !Inside(from) || !Inside(to)) return 0;
         if (!Actors.Any(IsFactory)) { Log("Мосты, заборы и башни строят через завод."); return 0; }
         var (start, target, _) = BridgeLine(from, to);

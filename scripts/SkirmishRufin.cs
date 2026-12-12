@@ -62,13 +62,14 @@ public sealed partial class Skirmish
                 r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
+        private BuilderProbe Probe(byte[] template, byte layer, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
+            battle.Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2), template, x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
         public (bool Found, byte Layer, uint X, uint Y) FindSpot(byte template, byte army)   // 9064 beside the mage
         {
             var phantom = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[template].RawRecordHex);
             var spot = OriginalSpotFinder.Find(Attacker.Record, phantom, Attacker.Parameters, battle._terrainCatalog.NextRandomByte, (layer, x, y) =>
-            {
-                int cx = (int)(x >> 5), cy = (int)(y >> 5);   // ADAPTER: AC63 is a free cell of the layer in the occupancy
-                return cx >= 0 && cy >= 0 && cx < battle.Map.Width && cy < battle.Map.Height && battle.Occupancy.Cells[(layer & 3) * battle.Occupancy.Width * battle.Occupancy.Height + cy * battle.Occupancy.Width + cx] == 0;
+            {   // AC63 (OriginalCreationPlacement.Probe): the plane is empty under the footprint and the terrain bears the phantom
+                return Probe(phantom, layer, x, y) == BuilderProbe.Clear;
             });
             return (spot.Found, spot.Layer, spot.X, spot.Y);
         }
@@ -102,7 +103,7 @@ public sealed partial class Skirmish
             else if ((r[0x14] & 0x40) != 0) done = true;
             if (done) { r[0x14] = (byte)((r[0x14] >> 3) & 7); r[0x30] = 0; r[0x15] = 0; }
         }
-        OriginalVanishAction.Motion.Step(mage.Record, mage.Parameters);
+        if (!MageFights(mage) || IsVanishing(mage)) SwingStep(mage, null);   // the brain steps the motion machine of a mage at war (OriginalBrainUpdate) except while he vanishes (UpdateUnit leaves him alone); a second step would eat the impact frame of his swing
         if (IsPhantom(mage)) { OriginalPhantom.Continuation(r); return; }
         _mageDrop ??= new MageDrop(this);
         // the continuation after the FS:E1 table is the hermit's own (verified for all nine, tests/fixtures/mage-cloak.json)
@@ -235,6 +236,7 @@ public sealed partial class Skirmish
     /// <summary>The player chooses an answer of the dialog: the answer message goes from the player to the speaker (its handler makes the trade).</summary>
     public void AnswerDialog(DialogLine line, byte answerType)
     {
+        LogOrder("Answer", null, line.Speaker, line.Type, answerType);
         _diplomacyRules.Send(Diplomacy, answerType, (byte)line.Speaker, (byte)Rules.PlayerSlot, (byte)line.Speaker, 0);
         for (int s = 0; s < 8; s++) if (Diplomacy.Queue[line.Speaker, s].Type == line.Type && Diplomacy.Queue[line.Speaker, s].Other == Rules.PlayerSlot) Diplomacy.Queue[line.Speaker, s].Type = 0xff;
     }
@@ -248,17 +250,21 @@ public sealed partial class Skirmish
             return battle.Actors.Where(a => a.Alive && a.Record[3] == hermit[3] && !ReferenceEquals(a, self) && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & mask) == value && (sbyte)a.Record[0x19] > (sbyte)a.Parameters[0x46])
                 .OrderBy(a => Math.Max(Math.Abs(a.Position.X - self.Position.X), Math.Abs(a.Position.Y - self.Position.Y))).FirstOrDefault()?.Record;
         }
-        public void TakeOver(byte[] unit, byte newOwner) => battle.Log("Кочет переманивает бойца.");   // ADAPTER: the transfer of ownership D1BA is not ported
+        public void TakeOver(byte[] unit, byte newOwner)   // FS:193 = D1BA: the object passes to the participant (the copy in the pool chain of the new owner: Skirmish.HandOver)
+        {
+            if (battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, unit)) is not { } actor || unit[3] == newOwner) return;
+            if (battle.HandOver(actor, newOwner)) battle.Log("Кочет переманивает бойца.");
+        }
         public uint Time => (uint)(battle.Elapsed * 72.8165);
-        public uint Dim4 => (uint)battle.Map.Width * 32; public uint Dim0 => (uint)battle.Map.Height * 32;   // ADAPTER: FS:4 and FS:0 are taken as the map size in pixels (x from FS:4, y from FS:0)
+        public uint Dim4 => (uint)battle.Map.Width * 32; public uint Dim0 => (uint)battle.Map.Height * 32;   // FS:4 = [18E6] = the map width << 5 and FS:0 = [18EA] = the height << 5 (LE:1 3822..383D, 2613..2622)
         public byte Random2() => battle._terrainCatalog.NextSecondaryByte();
         public (bool Found, uint X, uint Y) FreeSpot(byte radius, byte army, byte flag, uint x, uint y)
         {
             var template = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[3].RawRecordHex);
             var found = OriginalCreationPlacement.Search(battle._terrainCatalog.NextRandomByte, battle._terrainCatalog.NextSecondaryByte, (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32, template, x, y, (px, py) =>
-            {   // ADAPTER: AC63 is a free cell of the layer in the occupancy
-                int cx = (int)(px >> 5), cy = (int)(py >> 5);
-                return cx >= 0 && cy >= 0 && cx < battle.Map.Width && cy < battle.Map.Height && battle.Occupancy.Cells[(flag & 3) * battle.Occupancy.Width * battle.Occupancy.Height + cy * battle.Occupancy.Width + cx] == 0 ? BuilderProbe.Clear : BuilderProbe.Blocked;
+            {   // AC63 on the plane of the flag
+                return OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min((byte)(flag & 3), (byte)2),
+                    template, px, py, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
             });
             return found;
         }
@@ -275,12 +281,20 @@ public sealed partial class Skirmish
             return null;
         }
         public void Say(byte message, byte participant, byte speakerOwner) { battle.Diplomacy.Time = (uint)(battle.Elapsed * 72.8165); battle._diplomacyRules.Send(battle.Diplomacy, message, participant, speakerOwner, participant, 0); }
-        public void Reveal(uint x, uint y, uint size)   // 11C3D: the player sees the area (10×10 cells around the point)
+        public void Reveal(uint x, uint y, uint size)   // 11C3D: 219C3 clips the area (size = DL width, DH height) round the cell, 8197 clears the bit of the player in it
         {
-            int cx = (int)(x >> 5), cy = (int)(y >> 5), w = battle.Map.Width, h = battle.Map.Height; byte mask = (byte)~(1 << (battle.Rules.PlayerSlot & 7));
-            for (int dy = -5; dy < 5; dy++) for (int dx = -5; dx < 5; dx++) { int px = cx + dx, py = cy + dy; if (px >= 0 && py >= 0 && px < w && py < h) battle.FogMap[py * w + px] &= mask; }
+            var area = OriginalTargetRules.Clip((byte)(x >> 5), (byte)(y >> 5), (byte)size, (byte)(size >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height);
+            OriginalVisibilityRules.Clear(battle.FogMap, (byte)battle.Map.Width, area.Left, area.Top, (byte)(area.Right - area.Left + 1), (byte)(area.Bottom - area.Top + 1), (byte)battle.Rules.PlayerSlot);
         }
-        public void Sweep(byte participant) => battle.Log("Руфин выгоняет чужие постройки со своей земли.");   // ADAPTER: the sweep 11C73 destroys the buildings of the participant in the territory; not ported
+        public void Sweep(byte participant)   // FS:16F = 11C73: the objects of the participant in the territory of the mage whose template has the bit 8 of +40 pass to the last participant (D1BA, AL = [6C6] - 1)
+        {
+            // the area is the territory of the participant of the mage: the corners [+63..+66] of its block of the statistics (1EAD8); without them (no census yet) the circle of 20 cells round the mage (ADAPTER)
+            var ai = battle._aiBlocks[_mage.Record[3]]; byte left = ai[0x63], top = ai[0x64], right = ai[0x65], bottom = ai[0x66];
+            bool territory = right >= left && bottom >= top && (right != 0 || bottom != 0);
+            foreach (var a in battle.Actors.Where(a => a.Alive && a.Record[3] == participant && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 8) != 0
+                         && (territory ? a.Cell.X >= left && a.Cell.X <= right && a.Cell.Y >= top && a.Cell.Y <= bottom : a.Position.DistanceTo(_mage.Position) < 20 * 32)).ToList())
+                TakeOver(a.Record, 7);
+        }
         public (bool Found, byte[]? Object) ScanAttacker(byte mode)
         {
             var found = OriginalTargetRules.FindEnemy(_mage.Id, _mage.Record, _mage.Parameters, true, new SearchWorld(battle, _mage.Record[3]));

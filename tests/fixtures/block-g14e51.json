@@ -1,0 +1,35 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  85585,
+  86144
+ ],
+ "ranges": [
+  [
+   85585,
+   85946
+  ],
+  [
+   86144,
+   86154
+  ]
+ ],
+ "valid": {
+  "14e51": 16777215,
+  "15080": 16777215
+ },
+ "per_function": {
+  "14e51": "01d1cd9ceb",
+  "15080": "f7f12521bb"
+ },
+ "outside": [
+  16106,
+  85535,
+  85946
+ ],
+ "sha256": "17097e4d73bd697a6665f96467df27cd727cbb9ea75bb0c9d1b079b49a2c1b8e"
+}

@@ -1,0 +1,27 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  8652
+ ],
+ "ranges": [
+  [
+   8652,
+   8702
+  ]
+ ],
+ "valid": {
+  "21cc": 16777215
+ },
+ "per_function": {
+  "21cc": "01104f9a90"
+ },
+ "outside": [
+  4961,
+  8343
+ ],
+ "sha256": "01104f9a905a3dc1a151c658e40e84278712bb14c009af428361754f6baa2f3f"
+}

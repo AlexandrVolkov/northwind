@@ -1,0 +1,33 @@
+{
+ "format_version": 1,
+ "seed": false,
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  7426,
+  7637
+ ],
+ "ranges": [
+  [
+   7426,
+   8136
+  ]
+ ],
+ "valid": {
+  "1d02": 16777215,
+  "1dd5": 16777215
+ },
+ "per_function": {
+  "1d02": "673a0bc4f1",
+  "1dd5": "eed2b2b432"
+ },
+ "outside": [
+  6904,
+  7232,
+  8136,
+  8504,
+  8914
+ ],
+ "sha256": "b6ed7f3ca7ea3f7ecdddcc9590454eeea763a33e56730d4583f5914dd09b7e23"
+}

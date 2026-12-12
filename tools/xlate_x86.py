@@ -47,6 +47,11 @@ def chunks(code, start, end):
     return md, out
 
 
+SKIPSEG = [False]
+ENTRIES = []   # --entry: the entry points of the procedure when it starts inside the range (a label before it is only a jump target)
+MERGEJCC = [False]   # --mergejcc: a conditional jump to the first instruction of another chunk joins the chunks into one procedure (not a tail call)
+
+
 class Translator:
     def __init__(self, md, starts): self.md = md; self.starts = starts
 
@@ -77,6 +82,7 @@ class Translator:
     def wr(self, op, n, expr):
         if self.seg(op) is not None:
             if self.seg(op) == 1: raise Unsupported('cs')
+            if SKIPSEG[0]: return f'_ = ({expr}) & 0xffffu;   // the load of the selector is not carried out (Unicorn cannot load the null selector: --skipseg)'
             return f's.Seg[{self.seg(op)}] = ({expr}) & 0xffffu;'
         if op.type == X86_OP_REG:
             r, bits, hi = self.reg(op)
@@ -99,6 +105,13 @@ class Translator:
             if m == 'movsx': v = f'(uint)(int)(' + {8: 'sbyte', 16: 'short'}[n] + f')({v})'
             L.append(self.wr(ops[0], ops[0].size * 8, v))
         elif m == 'lea': L.append(self.wr(ops[0], 32, self.addr(ops[1])))
+        elif m == 'lsl':   # the limit of a segment (flat model): all ones, ZF = 1 (the selector is valid); the oracle does the same under --skipseg
+            if not SKIPSEG[0]: raise Unsupported('lsl')
+            L.append(self.wr(ops[0], 32, '0xffffffffu')); L.append('s.Zf = true;')
+        elif m == 'les':   # the register gets the offset, ES the selector word after it (under --skipseg the selector is not loaded)
+            L.append(self.wr(ops[0], 32, f's.M.Read32({self.addr(ops[1])})'))
+            if SKIPSEG[0]: L.append(f'_ = s.M.Read16(unchecked({self.addr(ops[1])} + 4u));')
+            else: L.append(f's.Seg[0] = s.M.Read16(unchecked({self.addr(ops[1])} + 4u));')
         elif m in ALU:
             n = ops[0].size * 8; e = ALU[m].format(a=self.rd(ops[0], n), b=self.rd(ops[1], n), n=n); L.append(self.wr(ops[0], n, e))
         elif m == 'cmp': n = ops[0].size * 8; L.append(f'X86.Sub(s, {self.rd(ops[0], n)}, {self.rd(ops[1], n)}, {n});')
@@ -223,7 +236,7 @@ def build(code, start, end, skip, inside=None):
         for i in c:
             if (i.mnemonic in JCC or i.mnemonic in ('jmp', 'loop')) and i.operands and i.operands[0].type == X86_OP_IMM:
                 t = i.operands[0].imm
-                if t in owner and owner[t] != n and t != cs[owner[t]][0].address: parent[find(n)] = find(owner[t])
+                if t in owner and owner[t] != n and (t != cs[owner[t]][0].address or (MERGEJCC[0] and i.mnemonic in JCC)): parent[find(n)] = find(owner[t])
     members = {}
     for n in range(len(cs)): members.setdefault(find(n), []).append(n)
     extra = {}
@@ -237,6 +250,7 @@ def build(code, start, end, skip, inside=None):
     for ns in members.values():
         instrs = sorted([i for n in ns for i in cs[n]], key=lambda x: x.address); entries = sorted({cs[n][0].address for n in ns} | extra.get(find(ns[0]), set()))
         local = {i.address for i in instrs}
+        if ENTRIES and any(e in local for e in ENTRIES): entries = sorted(e for e in ENTRIES if e in local)
         why = None
         try:
             for i in instrs:
@@ -299,6 +313,136 @@ def mix(t, n):
     return v
 
 
+SEED_POOL = 0x30000000; SEED_LIST = 0x30002000
+
+
+def seeds(k):
+    """Globals of the walkers of the object chains (LE:1 1D227..1D616), seeded identically for the oracle and the C# replay (tests/BlockPortChecks.cs, SeedFor): the pool base [6AA], two participants whose chains
+    of 1..3 records of 40h bytes start at [97Ah+0Eh] and end at [97Ah+9] (step F5h), the number of participants [6C6], the list of the dynamic objects (22h bytes) [6B2]..[19E0], the count [ED10]."""
+    n = 1 + k % 3; m = 1 + k % 4; out = [(0x6aa, 4, SEED_POOL), (0x6c6, 1, 1 + k % 2), (0x6b2, 4, SEED_LIST), (0x19e0, 4, SEED_LIST + 0x22 * m), (0xed10, 4, 1 + k % 2)]
+    for q in range(2): out += [(0x97a + 0xf5 * q + 9, 4, 0x40 * n), (0x97a + 0xf5 * q + 0xe, 4, 0)]
+    for i in range(n): out.append((SEED_POOL + 0x40 * i + 0x10, 4, 0x40))
+    return out
+
+
+SEED_VERTICES = 0x30004000
+SEED_PLANES = 0x30010000
+SEED_RECORD = 0x30006000
+
+
+def seeds_list(k):
+    """The list of the 52h-byte records at DS:1F45 that 21BA4 walks (LE:1 21BA4..21CA0): 0..2 records with a nonzero first dword, then a zero dword; ESI is the offset of an object in the pool (40h apart), EBX/ECX/EDX small.
+    Returns the seeds (the chains of `seeds` and the list) and the overrides of the registers."""
+    n = k % 3
+    a, b, o = k % 4, (k // 2) % 3, 0x30000000 + 0x40 * (k % 2)
+    out = seeds(k) + [(0x1f45 + 0x52 * i, 4, 0x01010101 + i) for i in range(n)] + [(0x1f45 + 0x52 * n, 4, 0), (0x1f31, 4, k % 4), (o + 3, 1, a), (o + 0x1b, 1, b)]
+    if n and k % 5 < 3:
+        out.append((0x1f45 + 0x52 * (n - 1), 4, 0x01010000 | a | (b << 8)))
+    return out, {5: 0x40 * (k % 2)}
+
+
+def seeds_ddc(k):
+    """The state byte DS:DDC6 (0..4) and a record at SEED_RECORD whose dword +24h is a function of k, EDI = the record (LE:1 1C9ED..1CA3A, 1CA3A..1CAC0)."""
+    return seeds(k) + [(0xddc6, 1, k % 5), (0xddc7, 1, k % 3), (SEED_RECORD + 0x24, 4, 0x100 + k)], {6: SEED_RECORD}
+
+
+def seeds_ovl(k):
+    """The flags DS:9091/9092, the number of the armies [6C7], the buffer [6BF9] and a list of 1..3 eight-byte records at [18FE] ([1902] = their number) whose first byte has all the values 0..7 in its low bits (LE:1 14838..1495C)."""
+    n = 1 + k % 3; base = 0x30009000
+    out = seeds(k) + [(0x9091, 1, 0 if k % 5 == 0 else 1), (0x9092, 1, 0 if k % 4 == 0 else 1), (0x6c7, 1, 1 + k % 3), (0x6bf9, 4, 0x30008000), (0x18fe, 4, base), (0x1902, 4, n)]
+    for i in range(n): out += [(base + 8 * i, 1, (k + 3 * i) & 0xff), (base + 8 * i + 1, 1, (k * 37 + i * 11) & 0xff)]
+    return out, {}
+
+
+def seeds_arm(k):
+    """The participant record at DS:[ED2D] with the offsets +9 (end) and +0Eh (start) of a list of 1..3 records (stride [+10h] = 20h, fields +4 and +8 vary) in the pool, and EDI = a record whose dword +40h takes the values 8, 9, 48h, 0Ah (LE:1 230ED..23201)."""
+    n = 1 + k % 3; part = 0x30020000; lst = 0x3000; pool = 0x30000000
+    out = seeds(k) + [(0xed2d, 4, part), (part + 0xe, 4, lst), (part + 9, 4, lst + 0x20 * n)]
+    for i in range(n): out += [(pool + lst + 0x20 * i + 4, 4, (0x1000 + (k * 97 + i * 31) % 0x400) * 4), (pool + lst + 0x20 * i + 8, 4, (0x800 + (k * 53 + i * 17) % 0x300) * 4), (pool + lst + 0x20 * i + 0x10, 4, 0x20)]
+    out += [(SEED_RECORD + 0x40, 4, (8, 9, 0x48, 0xa)[k % 4])]
+    return out, {6: SEED_RECORD}
+
+
+def seeds_walk(k, zero=True):
+    """The walkers of the chain of a participant that take the record of an object through ESI/EDI (LE:1 208AA..2095D, 2182F..218A8): the chains of `seeds` and a record at SEED_RECORD whose byte +0 is the participant (0 or 1) and the
+    bytes +20h/+21h are small cells. Returns the seeds and the overrides of the registers (ESI = EDI = the record; for the even inputs EAX = EBX = 0, so that the mask test of 208AA passes)."""
+    return seeds(k) + ([] if zero else [(0x18de, 4, 8), (0x18e2, 4, 8)]) + [(SEED_RECORD, 1, k % 2), (SEED_RECORD + 0x20, 1, 1 + k % 3), (SEED_RECORD + 0x21, 1, 2 + k % 2)], {5: SEED_RECORD, 6: SEED_RECORD, **({0: 0, 3: 0} if zero and k % 2 == 0 else {} if zero else {0: 13 + (k % 5) * 6, 3: 13 + (k % 3) * 9})}
+
+
+def seeds_planes(k):
+    """The scan of the planes of occupancy (LE:1 21A7D..21CA0): the chains of `seeds`, the size of the map [18DE]/[18E2] = 6 x 6, the base of the planes [18CE] and three planes of 36 dwords with the references (offsets in the
+    pool, 40h apart) in every fourth cell. Returns the seeds and the overrides of the registers (EAX = the participant, ECX = the point, EDX = the size of the area)."""
+    out = seeds(k) + [(0x18de, 4, 6), (0x18e2, 4, 6), (0x18ce, 4, SEED_PLANES)]
+    n = 1 + k % 3
+    for i in range(108): out.append((SEED_PLANES + 4 * i, 4, 0x40 * (i % n) if i % 4 == k % 4 else 0))
+    return out, {0: k % 2, 1: (k % 3) | ((k % 2) << 8), 2: (1 + k % 3) | ((1 + k % 2) << 8)}
+
+
+def seeds_vertices(k):
+    """The list of the vertices that the polygon walkers read through ESI (LE:1 1D970..1DBA3): 1..4 steps of 4 bytes, the words at +4 are 0010h and the end mark 8000h comes after the last one. Returns the seeds and the value of ESI."""
+    n = 1 + k % 4; out = [(SEED_VERTICES + 4 * j + 4, 2, 0x10) for j in range(n)] + [(SEED_VERTICES + 4 * n + 4, 2, 0x8000)]
+    return out, SEED_VERTICES
+
+
+def seeds_tile(k):
+    """The stamp of a 14 x 14 tile of the map on the screen (LE:1 391B..3A74): the screen [68E], the tile map [18EE] (words 0..2), its width [18DE] = 16 and the point [1906]/[190A], the tile set [18F2]. Returns the seeds."""
+    out = [(0x68e, 4, 0x30008000), (0x18ee, 4, 0x30002000), (0x18f2, 4, 0x30010000), (0x18de, 4, 16), (0x1906, 4, k % 3), (0x190a, 4, k % 2)]
+    out += [(0x30002000 + 2 * i, 2, (i + k) % 3) for i in range(64)]
+    return out
+
+
+def seeds_rle(k):
+    """The RLE sprite blit (LE:1 19466..194B1, the point comes from the kept stub 3EEA): the table of the rows [91AE + 4 * EBX], the screen [68E] and the data at ESI: per row two runs (a skip, then a literal 80h | n or the other way round) that sum up to the width. Returns the seeds and the overrides of the registers."""
+    w = 2 + k % 6; rows = 1 + k % 3; out = [(0x68e, 4, 0x30008000), (0x64c, 4, 0x30020000)] + [(0x91ae + 4 * i, 4, 0x400 * i) for i in range(4)]
+    d = 0x30009000; pos = 0
+    for r in range(rows):
+        a = 1 + (r + k) % (w - 1)
+        for j, n in enumerate((a, w - a)):
+            lit = (r + k + j) % 2 == 0
+            out.append((d + pos, 1, (0x80 | n) if lit else n)); pos += 1
+            if lit:
+                for q in range(n): out.append((d + pos, 1, (k * 31 + r * 7 + j * 3 + q * 5) & 0xff)); pos += 1
+    return out, {0: k % 5, 1: w, 2: rows, 3: k % 4, 5: d}
+
+
+def seeds_blit(k):
+    """The registers of the copy loops of the screen (rep movs between two buffers, a count of bytes per row, the rows and the stride): small counts, so that a loop ends, and two pointers into the memory of the check. Returns the overrides of the registers."""
+    return {0: 1 + k % 12, 1: 1 + (k // 2) % 10, 2: 1 + k % 3, 3: k % 8, 5: 0x30008000 + 0x40 * (k % 4), 6: 0x30009000 + 0x40 * (k % 3)}
+
+
+SEED_FMT = 0x30006000
+SEED_AP = 0x30007000
+SEED_ARGS = 0x30007100
+SEED_STR = 0x30008000
+SEED_OUT = 0x30009000
+FMT_CONV = b'diuxXospPcSeEfgGFZ'
+
+
+def seeds_fmt(k):
+    """The formatter of one conversion of the printf of the runtime library (LE:1 0D1E..1166): EAX = the output buffer, EBX = the record of the specification (+4 the width left, +8 the precision or -1, +14h the flags, +15h the conversion character),
+    EDX = the pointer to the cursor of the arguments (a dword that points at the next argument; the far pointers carry the selector 0), the strings at SEED_STR. Returns the seeds and the overrides of the registers."""
+    conv = FMT_CONV[k % len(FMT_CONV)]; flags = (0, 1, 2, 4, 0x10, 0x20, 0x40, 0x80)[(k // 3) % 8] | (1 if k % 5 == 0 else 0)
+    out = [(SEED_FMT + 4, 4, 3 + k % 9), (SEED_FMT + 8, 4, 0xffffffff if k % 3 == 0 else k % 6), (SEED_FMT + 0xc, 4, 0), (SEED_FMT + 0x14, 1, flags), (SEED_FMT + 0x15, 1, conv), (SEED_FMT + 0x16, 1, 0), (SEED_FMT + 0x17, 4, 0), (SEED_AP, 4, SEED_ARGS)]
+    for i in range(8): out.append((SEED_ARGS + 4 * i, 4, (SEED_STR + k % 4) if (i == 0 and conv in b'sS') or (i % 2 == 0 and flags & 0x80) else 0 if i % 2 == 1 and flags & 0x80 else (k * 2654435761 + i * 40503) & 0xffffffff))
+    text = b'Hello, world\x00'
+    for i, c in enumerate(text): out.append((SEED_STR + i, 1, c))
+    return out, {0: SEED_OUT, 2: SEED_AP, 3: SEED_FMT, 5: SEED_FMT}
+
+
+def seeds_heap(k):
+    """The list of the blocks of the heap of the runtime library (DS:2D44 = the head, DS:2D48 = the tail; a block: +0 size word, +4 previous, +8 next, +24h the pointer to the dword that holds the size): two blocks, some of them free (the size word = the dword + 2Ch). C#: SeedHeap."""
+    n1, n2, p1, p2 = 0x30006000, 0x30006100, 0x30007000, 0x30007100; free1, free2 = k % 2 == 0, k % 3 == 0
+    out = [(0x2d44, 4, 0 if k % 5 == 0 else n1), (0x2d48, 4, n1 if k % 2 else n2)]
+    for n, p, v, f, prev, nxt in ((n1, p1, 0x100, free1, 0, n2 if k % 4 != 1 else 0), (n2, p2, 0x200, free2, n1, 0)):
+        out += [(n + 0x24, 4, p), (p, 4, v), (n, 4, v + 0x2c if f else v + 1), (n + 4, 4, prev), (n + 8, 4, nxt)]
+    return out, {}
+
+
+def stack_args(address, k):
+    """The arguments above the return address ([esp+4..]) of the procedures that read them (`--stack`): 8 small dwords, a function of the address and the number of the input (C#: StackArgs in tests/BlockPortChecks.cs)."""
+    return [((address * 31 + k * 17 + i * 5) & 0x1f) for i in range(8)]
+
+
 def inputs(address, k):
     x = (address * 0x9E3779B1 + k * 0x85EBCA6B + 99) & 0xffffffff or 1; v = []
     for _ in range(14): x ^= (x << 13) & 0xffffffff; x ^= x >> 17; x ^= (x << 5) & 0xffffffff; v.append(x)
@@ -310,8 +454,8 @@ def inputs(address, k):
 
 
 class Oracle:
-    def __init__(self, code, outside, indirect=None):
-        self.uc = Uc(UC_ARCH_X86, UC_MODE_32); self.outside = outside; self.indirect = indirect or {}
+    def __init__(self, code, outside, indirect=None, keep=frozenset(), segskip=None):
+        self.segskip = segskip or {}; self.keep = keep; self.uc = Uc(UC_ARCH_X86, UC_MODE_32); self.outside = outside; self.indirect = indirect or {}
         size = (len(code) + 0xfff) & ~0xfff
         self.uc.mem_map(OFF, size); self.uc.mem_write(OFF, bytes(code)); self.uc.mem_map(STACK, 0x10000)
         self.uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self.fault); self.uc.hook_add(UC_HOOK_MEM_WRITE, self.on_write)
@@ -338,7 +482,9 @@ class Oracle:
     EXCEPTIONS = {0, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14}   # CPU exceptions (divide error, invalid opcode, general protection, page fault ...) arrive at the same hook as the INT instruction
 
     def on_int(self, uc, number, data):
-        if number in self.EXCEPTIONS: self.exc = True; uc.emu_stop(); return
+        if number in self.EXCEPTIONS:
+            if os.environ.get('XLATE_DEBUG'): print('EXC', number, [hex(x) for x in self.trace])
+            self.exc = True; uc.emu_stop(); return
         n = self.ncall; self.ncall += 1; e, c, d = mix(0x1000 + number, n); self.log += struct.pack('<cB', b'I', number)
         uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
         f = uc.reg_read(UC_X86_REG_EFLAGS); uc.reg_write(UC_X86_REG_EFLAGS, (f & ~1) | (e & 1))
@@ -352,7 +498,15 @@ class Oracle:
         self.ncall += 1; self.log += struct.pack('<cHBI', b'O', port, size, value & {1: 0xff, 2: 0xffff, 4: 0xffffffff}[size])
 
     def on_code(self, uc, address, size, data):
-        t = address - OFF
+        t = address - OFF; self.last = address; self.trace = (getattr(self, 'trace', []) + [t])[-40:]
+        if t in self.segskip:   # a load of a segment register (the null selector breaks the flat model of Unicorn): skipped; the pop of a segment register only drops its dword
+            size_, adj_ = self.segskip[t][:2]
+            if adj_: uc.reg_write(UC_X86_REG_ESP, uc.reg_read(UC_X86_REG_ESP) + adj_)
+            if len(self.segskip[t]) > 3:   # lsl: all ones in the register, ZF = 1
+                uc.reg_write(self.segskip[t][3], 0xffffffff); uc.reg_write(UC_X86_REG_EFLAGS, uc.reg_read(UC_X86_REG_EFLAGS) | 0x40)
+            elif len(self.segskip[t]) > 2:   # les: the register gets the dword at the address
+                dest_, spec_ = self.segskip[t][2]; a_ = (spec_[3] + (uc.reg_read(spec_[0]) if spec_[0] else 0) + (uc.reg_read(spec_[1]) * spec_[2] if spec_[1] else 0)) & 0xffffffff; self.ensure(a_, 4); uc.reg_write(dest_, struct.unpack('<I', bytes(uc.mem_read(a_, 4)))[0])
+            uc.reg_write(UC_X86_REG_EIP, address + size_); return
         if t in self.indirect:
             sz, spec, mn = self.indirect[t]
             if spec[0] == 'reg': target = uc.reg_read(spec[1])
@@ -368,24 +522,29 @@ class Oracle:
         if t in self.outside and address != self.entry:
             n = self.ncall; self.ncall += 1; e, c, d = mix(t, n); self.log += struct.pack('<cI', b'C', t)
             esp = uc.reg_read(UC_X86_REG_ESP); ret = struct.unpack('<I', bytes(uc.mem_read(esp, 4)))[0]
-            uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d); uc.reg_write(UC_X86_REG_ESP, esp + 4); uc.reg_write(UC_X86_REG_EIP, ret)
+            if os.environ.get('XLATE_STUB'): print('STUB', hex(t), hex(esp), hex(ret), flush=True)
+            if t not in self.keep: uc.reg_write(UC_X86_REG_EAX, e); uc.reg_write(UC_X86_REG_ECX, c); uc.reg_write(UC_X86_REG_EDX, d)
+            uc.reg_write(UC_X86_REG_ESP, esp + 4); uc.reg_write(UC_X86_REG_EIP, ret)
 
     def reset(self):
         for p in self.pages: self.uc.mem_unmap(p, 0x1000)
         self.pages = []
 
-    def run(self, address, regs, flags):
-        uc = self.uc; self.log = b''; self.ncall = 0; self.entry = OFF + address; self.exc = False
+    def run(self, address, regs, flags, seed=(), stack=()):
+        uc = self.uc; self.log = b''; self.ncall = 0; self.entry = OFF + address; self.exc = False; self.trace = []
         for r, v in zip((UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI), regs): uc.reg_write(r, v)
+        for a_, n_, v_ in seed: self.ensure(a_, n_); uc.mem_write(a_, struct.pack('<I', v_)[:n_])
         uc.mem_write(STACK, bytes(0x10000)); esp = STACK + 0x8000; uc.mem_write(esp, struct.pack('<I', SENTINEL)); uc.reg_write(UC_X86_REG_ESP, esp)
+        for i_, v_ in enumerate(stack): uc.mem_write(esp + 4 + 4 * i_, struct.pack('<I', v_))
         uc.reg_write(UC_X86_REG_EFLAGS, 2 | (flags & 1) | (((flags >> 1) & 1) << 6) | (((flags >> 2) & 1) << 7))
-        try: uc.emu_start(OFF + address, SENTINEL, count=3000)
+        try: uc.emu_start(OFF + address, SENTINEL, count=int(os.environ.get("XLATE_STEPS", "3000")))
         except UcError as e:
-            if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('UCERROR', e, hex(uc.reg_read(UC_X86_REG_EIP) - OFF), flush=True)
+            if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('UCERROR', e, hex(uc.reg_read(UC_X86_REG_EIP) - OFF), [hex(x) for x in getattr(self, 'trace', [])[-14:]], flush=True)
             self.reset(); return None
         if self.exc or uc.reg_read(UC_X86_REG_EIP) != SENTINEL:
             if os.environ.get('XLATE_DEBUG') == f'{address:X}': print('NORETURN exc', self.exc, 'eip', hex(uc.reg_read(UC_X86_REG_EIP)), 'err', getattr(self, 'err', None), flush=True)
             self.reset(); return None
+        if os.environ.get('XLATE_TRACE') == f'{address:X}': print('TRACE', [hex(x) for x in self.trace], flush=True)
         f = uc.reg_read(UC_X86_REG_EFLAGS)
         out = struct.pack('<7I', *[uc.reg_read(r) for r in (UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI)])
         self.reset()
@@ -396,7 +555,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--game', type=Path, required=True); ap.add_argument('--name', required=True)
     ap.add_argument('--start', type=lambda x: int(x, 16), required=True); ap.add_argument('--end', type=lambda x: int(x, 16), required=True)
     ap.add_argument('--skip', type=Path, nargs='*', default=[]); ap.add_argument('--out', type=Path, required=True); ap.add_argument('--fixture', type=Path, required=True)
-    ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args()
+    ap.add_argument('--seed', nargs='?', const='chains', default=None); ap.add_argument('--stack', action='store_true'); ap.add_argument('--skipseg', action='store_true'); ap.add_argument('--mergejcc', action='store_true'); ap.add_argument('--entry', type=lambda x: int(x, 16), nargs='*', default=[]); ap.add_argument('--keep', nargs='*', default=[]); ap.add_argument('--min-valid', type=int, default=4); ap.add_argument('--gaps', type=Path); ap.add_argument('--exclude', type=lambda x: int(x, 16), nargs='*', default=[]); a = ap.parse_args(); SKIPSEG[0] = a.skipseg; MERGEJCC[0] = a.mergejcc; ENTRIES[:] = a.entry
     _, code = analyze(a.game); code = bytes(code)
     skip = set()
     for f in a.skip: skip |= set(json.loads(f.read_text())['addresses'])
@@ -418,11 +577,42 @@ def main():
     cand = dict(good); bad = set()
     while True:
         good = {e: g for e, g in cand.items() if e not in bad}
-        w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); oracle = Oracle(code, outside, indirect_specs(md, good)); valid = {}; outs = {}; failing = set()
+        SKIPSEG[0] = a.skipseg; w, outside = emit(tr, good, a.name); w, outside = emit(tr, good, a.name, frozenset(outside)); segskip = ({i.address: (i.size, 4 if i.mnemonic == 'pop' else 0) for i in md.disasm(code[a.start:a.end], a.start) if (i.mnemonic == 'mov' and i.op_str.split(',')[0] in ('es', 'ds', 'fs', 'gs')) or (i.mnemonic == 'pop' and i.op_str in ('es', 'ds', 'fs', 'gs'))} if a.skipseg else {}); segskip.update({i.address: (i.size, 0, (UCREG[md.reg_name(i.operands[0].reg)], (UCREG[md.reg_name(i.operands[1].mem.base)] if i.operands[1].mem.base else None, UCREG[md.reg_name(i.operands[1].mem.index)] if i.operands[1].mem.index else None, i.operands[1].mem.scale, i.operands[1].mem.disp & 0xffffffff))) for i in md.disasm(code[a.start:a.end], a.start) if i.mnemonic == 'les'} if a.skipseg else {}); segskip.update({i.address: (i.size, 0, None, UCREG[md.reg_name(i.operands[0].reg)]) for i in md.disasm(code[a.start:a.end], a.start) if i.mnemonic == 'lsl'} if a.skipseg else {}); oracle = Oracle(code, outside, indirect_specs(md, good), frozenset(int(x, 16) for x in a.keep), segskip); valid = {}; outs = {}; failing = set()
         for addr in good:
             ok = []; hs = hashlib.sha256(); res = []
             for k in range(INPUTS):
-                regs, fl = inputs(addr, k); r = oracle.run(addr, regs, fl)
+                regs, fl = inputs(addr, k); sd = ()
+                if a.seed == 'chains': sd = seeds(k)
+                elif a.seed == 'vertices': sd, regs[5] = seeds_vertices(k)
+                elif a.seed == 'arm':
+                    sd, over = seeds_arm(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed == 'ovl':
+                    sd, over = seeds_ovl(k)
+                elif a.seed == 'ddc':
+                    sd, over = seeds_ddc(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed == 'list':
+                    sd, over = seeds_list(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed in ('walk', 'rec'):
+                    sd, over = seeds_walk(k, a.seed == 'walk')
+                    for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed == 'heap':
+                    sd, over = seeds_heap(k)
+                elif a.seed == 'fmt':
+                    sd, over = seeds_fmt(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed == 'tile': sd = seeds_tile(k)
+                elif a.seed == 'rle':
+                    sd, over = seeds_rle(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed == 'blit':
+                    for j_, v_ in seeds_blit(k).items(): regs[j_] = v_
+                elif a.seed == 'planes':
+                    sd, over = seeds_planes(k)
+                    for j_, v_ in over.items(): regs[j_] = v_
+                r = oracle.run(addr, regs, fl, sd, stack_args(addr, k) if a.stack else ())
                 if r is not None: ok.append(k); hs.update(r); res.append(r)
                 if os.environ.get('XLATE_DEBUG') == f'{addr:X}': print('RUN', k, None if r is None else r.hex(), flush=True)
             if len(ok) >= a.min_valid: valid[addr] = (ok, hs.hexdigest()[:10]); outs[addr] = res
@@ -434,12 +624,12 @@ def main():
         if not failing: break
         bad |= roots
     digest = hashlib.sha256()
-    for addr in good:
+    for addr in sorted(good):
         for r in outs[addr]: digest.update(r)
     groups = {}
     for e, g in good.items(): groups[g.start] = [g.start, g.end]
     spans = sorted({(a_, b_) for g in good.values() for a_, b_ in g.spans})
-    fixture = {'format_version': 1, 'inputs': INPUTS, 'addresses': sorted(good), 'ranges': [list(x) for x in spans], 'valid': {f'{x:x}': sum(1 << k for k in valid[x][0]) for x in good},
+    fixture = {'format_version': 1, 'seed': a.seed or False, 'stack': bool(a.stack), 'keep': sorted(int(x, 16) for x in a.keep), 'inputs': INPUTS, 'addresses': sorted(good), 'ranges': [list(x) for x in spans], 'valid': {f'{x:x}': sum(1 << k for k in valid[x][0]) for x in good},
                'per_function': {f'{x:x}': valid[x][1] for x in good}, 'outside': sorted(outside), 'sha256': digest.hexdigest()}
     a.fixture.write_text(json.dumps(fixture, indent=1) + '\n')
     lines = [f'// Generated by tools/xlate_x86.py from the procedures of LE:1 {a.start:X}..{a.end:X} of NORWIND.EXE (one statement per instruction; verified against the x86 in Unicorn, {a.fixture.as_posix()}).',

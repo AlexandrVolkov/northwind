@@ -10,7 +10,9 @@ public sealed class SkirmishMotionWorld(OriginalUnitWalk walk) : IMotionWorld
     public WorkerImpact? Impact; public Func<uint, byte[]?>? Resolver;
     public byte PlayerOwner { get; set; } = 0xff; public byte MapWidth { get; set; } = 0; public byte MapHeight { get; set; } = 0;
     public byte WalkStep(uint request22) { Walked = true; LastWalkFlags = walk.Step(Record, Template, 2, 2, Motion!.Bl); return LastWalkFlags; }
-    public byte MoveStep(uint request22) => 0x40;
+    /// <summary>The move of state 4 (12930, <see cref="OriginalUnitMove"/>): supplied by the skirmish for the unit of this update (<c>Skirmish.MoveStepOf</c>); without it the move ends at once.</summary>
+    public Func<byte, byte>? MoveStepOf;
+    public byte MoveStep(uint request22) => MoveStepOf != null ? MoveStepOf(Motion!.Bl) : (byte)0x40;
     public bool TurnStep(byte target) => OriginalMotionPreparation.TurnToward(Record, target, Template);
     public byte BorderEvents() => 1;
     public bool DeathCheck() => false;

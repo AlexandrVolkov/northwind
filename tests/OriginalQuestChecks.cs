@@ -13,7 +13,7 @@ public partial class TestRunner
         public bool[] Stat5Flags = new bool[3]; public List<(byte[] Record, uint Flags)> Pool = []; public List<byte> Log = [];
         public byte[] Inventory(int owner) => Inventories[owner];
         public uint Gold(int owner) => BitConverter.ToUInt32(Participants[owner], 0x20); public void SetGold(int owner, uint v) => BitConverter.GetBytes(v).CopyTo(Participants[owner], 0x20);
-        public uint Wood(int owner) => BitConverter.ToUInt32(Participants[owner], 0x18); public void SetWood(int owner, uint v) => BitConverter.GetBytes(v).CopyTo(Participants[owner], 0x18);
+        public uint Metal(int owner) => BitConverter.ToUInt32(Participants[owner], 0x18); public void SetMetal(int owner, uint v) => BitConverter.GetBytes(v).CopyTo(Participants[owner], 0x18);
         public bool Stat5(int owner) => Stat5Flags[owner];
         public IReadOnlyList<QuestObject> QuestObjects(int owner) => Pool.Select(o => new QuestObject(o.Record, o.Flags, 10)).ToList();
         public byte PoolOwnerAt(uint reference) { int index = (int)(reference / 0x40); return index < Pool.Count && reference % 0x40 <= 0x3c ? Pool[index].Record[(int)(reference % 0x40) + 3] : (byte)0; }
@@ -22,7 +22,7 @@ public partial class TestRunner
         public void Give(byte item, byte owner) => Log.AddRange([(byte)'G', item, owner]);
         // the item world is not needed by the handlers
         public uint Gold_(int o) => 0;
-        public void AddGoldStatistics(int owner, uint value) { } public void AddWoodStatistics(int owner, uint value) { }
+        public void AddGoldStatistics(int owner, uint value) { } public void AddMetalStatistics(int owner, uint value) { }
         public byte Random1() => 0; public byte Random2() => 0; public byte Random3() => 0; public byte Tick19E9 => 0; public byte Tick19EA => 0; public byte Global1EC5 => 0;
         public int PlayerOwner => 0; public int ParticipantCount => 3; public bool ItemsActive => false;
         public IReadOnlyList<ItemObject> Objects(int owner) => []; public void FleeRequest(byte[] record) { } public void Message() { } public void Sound(byte id) { }

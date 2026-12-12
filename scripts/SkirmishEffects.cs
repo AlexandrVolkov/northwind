@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+
+namespace Northwind;
+
+/// <summary>The effect pool of the skirmish (LE:1 9727 and 96CD over <see cref="OriginalEffectPool"/>): the records of 22h bytes live in <see cref="EffectMemory"/>, the script of a type is the one the effect table of its army
+/// names (<see cref="OriginalEffectTypes"/>), run by <c>OriginalArmy0nEffects.Run</c>. ADAPTER: only the scripts that need no service of the world (the frame animations and the fragments, which keep to their own record and the creator's) are
+/// run; a request for another type is refused and stays in <see cref="Skirmish.EffectRequests"/> only. The records are not drawn yet.</summary>
+public sealed class SkirmishEffects
+{
+    /// <summary>The effect scripts of every army in the order of <c>OriginalArmy0nEffects.Run</c> (k = 0.. from the first one): ARMY__00 1267.., ARMY__01 10ED.., ARMY__02 16DD...</summary>
+    private static readonly uint[][] Scripts =
+    [
+        [0x1267, 0x129d, 0x12ec, 0x13a3, 0x13f9, 0x143d, 0x1481, 0x14ce],
+        [0x10ed, 0x114c, 0x117b, 0x11a2, 0x11ac, 0x11b6, 0x11c0, 0x11ca, 0x120e, 0x1258, 0x12e5],
+        [0x16dd, 0x170c, 0x1775, 0x1795, 0x1828, 0x18b8, 0x18fc, 0x1989, 0x1a06, 0x1a65, 0x1a8c, 0x1a96, 0x1aa0, 0x1aaa, 0x1ab4, 0x1abe, 0x1ac8],
+    ];
+    /// <summary>The scripts that need no service but ObjectAt (the creator they follow): ARMY__01 k = 0..8, ARMY__02 k = 0, 1, 2, 5, 8, 16.</summary>
+    private static readonly HashSet<int>[] Pure = [[], [0, 1, 2, 3, 4, 5, 6, 7, 8], [0, 1, 2, 5, 8, 16]];
+
+    /// <summary>The kinds of the army 0 scripts the pool runs: the sparks 6FE (type 4) and 735 (type 5).</summary>
+    public const int SparkKind = 100, HardSparkKind = 101;
+    /// <summary>The kind of the army 0 effects that the skirmish steps through its own rules (<see cref="Skirmish"/> StepStone): the catapult stone and explosion, the bolt, the fire shot and its trail, the flames, the embers and the column.
+    /// They stand in the same slots and are stepped in the same slot-by-slot pass as the sparks (96CD); the drawing stays with the skirmish (<see cref="Drawn"/>).</summary>
+    public const int StoneKind = 102;
+    private static readonly HashSet<byte> StoneTypes = [2, 8, 0x0a, 0x0b, 0x0c, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x1d];
+    private readonly Action<byte[]>? _stoneStep;
+    /// <summary>The kind of the army 0 footprint effects (types 1, 10h and 17h: ARMY__00.WRK 54A, B62 and FD1, <see cref="OriginalObjectScripts.Fx54a"/>): they live while FS:11 (97C6) finds the cell of the record empty and of the terrain class 4.</summary>
+    public const int FootKind = 103;
+    private readonly Func<byte[], IObjectScriptWorld>? _footWorld;
+
+    private readonly OriginalEffectTypes _types;
+    private readonly EffectRecords _store;
+    private readonly uint _limitX, _limitY;
+    private readonly IArmy01EffectWorld _world;
+
+    /// <summary>The effects of the army scripts live in <paramref name="store"/>, the pool of the skirmish (<c>Skirmish.Stones</c>): they share its 963 slots with the effects the skirmish drives itself.</summary>
+    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null, Action<byte[]>? stoneStep = null, Func<byte[], IObjectScriptWorld>? footWorld = null)
+    {
+        _footWorld = footWorld; _stoneStep = stoneStep; _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
+    }
+
+    /// <summary>True for a record that the scripts of the armies drive (not the effects of the skirmish itself).</summary>
+    public bool Drives(byte[] r) => Driven(r);
+
+    /// <summary>True for a record the pool drives whose picture the pool code draws (the sparks and the army scripts' frames); the stones are drawn by the skirmish.</summary>
+    public bool Drawn(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) is >= 0 and not StoneKind and not FootKind;
+
+    private bool Driven(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) >= 0;
+
+    /// <summary>The effects of this dispatcher alive in the pool.</summary>
+    public int Live => _store.Count(Driven);
+
+    /// <summary>The kind of script (the k of Run) of an effect of the type, or -1 when the army has no script of it among those the skirmish runs.</summary>
+    public int Kind(int army, int type)
+    {
+        if (army is < 0 or > 2) return -1;
+        if (army == 0 && _stoneStep != null && StoneTypes.Contains((byte)type)) return StoneKind;
+        if (army == 0 && _footWorld != null && type is 1 or 0x10 or 0x17) return FootKind;
+        if (army == 0) return _types.Script(0, type) switch { 0x6fe => SparkKind, 0x735 => HardSparkKind, _ => -1 };   // ARMY__00 types 4 and 5
+        uint script = _types.Script(army, type);
+        int k = Array.IndexOf(Scripts[army], script);
+        return k >= 0 && Pure[army].Contains(k) ? k : -1;
+    }
+
+    /// <summary>9727: a record in the lowest free slot with the type, the army, the point and the layer (+11 = 0); the points beyond the limits of the map, the types that are not run here and a full pool are refused.</summary>
+    private byte[]? Place(byte army, byte type, byte layer, uint x, uint y, Action<byte[]> script)
+    {
+        if (x >= _limitX || y >= _limitY) return null;
+        if ((type & 0x80) != 0) army = 0;   // 9727: bit 80h of BL clears the army
+        type &= 0x7f;
+        if (Kind(army, type) is < 0 or StoneKind) return null;   // the stones, arrows and fires are made by the skirmish with their own AH = 0 (the pool only steps them)
+        var r = new byte[0x22]; Array.Fill(r, (byte)0xff);
+        r[0] = type; r[1] = army; BitConverter.GetBytes(x).CopyTo(r, 7); BitConverter.GetBytes(y).CopyTo(r, 0xc); r[5] = layer; r[0x11] = 0;
+        if (!_store.Add(r)) return null;
+        script(r);
+        if (r[0] == 0xff) _store.Remove(r);
+        return r;
+    }
+
+    /// <summary>9727: an effect of the type of the army at the point (x, y), the layer, made by <paramref name="parent"/> (the record of the creator, +25 gives its colour). False when the type is not run here or the pool is full.</summary>
+    public bool Create(byte army, byte type, byte layer, uint x, uint y, byte[] parent, uint parentRel)
+        => Place(army, type, layer, x, y, r => Run(0, r, parent, parentRel)) != null;
+
+    /// <summary>9727 for an effect whose script has already run its first step (AH = 0) elsewhere, like the sparks that <c>CellHitEffect</c> and <c>StrikeEffect</c> make with the random byte they took: the pool gets the record with its frame
+    /// (+3) and counters (+16, +17) and the updates go on from there. False when the type is not run here, the point is beyond the map or the pool is full.</summary>
+    public bool Adopt(byte army, byte type, byte layer, uint x, uint y, byte[] record)
+        => Place(army, type, layer, x, y, r => { r[3] = record[3]; r[4] = record[4]; r[0x16] = record[0x16]; r[0x17] = record[0x17]; }) != null;
+
+    /// <summary>The live records of the army whose type is among <paramref name="types"/> (copies, for the drawing and the tests).</summary>
+    public List<byte[]> Records(byte army, params byte[] types)
+    {
+        var list = new List<byte[]>();
+        foreach (var r in _store) if (r[0] != 0xff && r[1] == army && Array.IndexOf(types, r[0]) >= 0 && Driven(r)) list.Add((byte[])r.Clone());
+        return list;
+    }
+
+    /// <summary>96CD: one update of every live effect of this dispatcher, slot by slot (a finished one frees its slot).</summary>
+    public void Update()
+    {
+        foreach (var r in _store.ToArray())
+        {
+            if (!Driven(r)) continue;
+            Run(1, r, [], 0);
+            if (r[0] == 0xff) _store.Remove(r);
+        }
+    }
+
+    /// <summary>The record in the slot of the pool (for the tests).</summary>
+    public byte[] Record(int index) => (byte[])(_store[index] ?? throw new InvalidOperationException("empty slot")).Clone();
+
+    private void Run(int ah, byte[] r, byte[] parent, uint parentRel)
+    {
+        int k = Kind(r[1], r[0]);
+        switch (r[1])
+        {
+            case 0 when k == StoneKind: if (ah == 1) _stoneStep!(r); break;
+            case 0 when k == FootKind:
+                {
+                    var world = _footWorld!(r);
+                    if (r[0] == 1) OriginalObjectScripts.Fx54a(world, r, ah, parent); else if (r[0] == 0x10) OriginalObjectScripts.Fx54aKind16(world, r, ah, parent); else OriginalObjectScripts.FxKind17(world, r, ah, parent);
+                    break;
+                }
+            case 0: OriginalObjectScripts.Spark(_world.Random, r, ah, k == HardSparkKind); break;
+            case 1: OriginalArmy01Effects.Run(_world, r, ah, k, parent, parentRel); break;
+            case 2: OriginalArmy02Effects.Run(_world, r, ah, k, parent, parentRel); break;
+        }
+    }
+}
