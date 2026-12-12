@@ -16345,6 +16345,82 @@
         "tests/OriginalScreenPlayersChecks.cs"
       ],
       "limitations": "300 cases per entry. Keyboard, text width and drawing are host services. Valid saved turn lists only."
+    },
+    {
+      "id": "cx-c33-32bb",
+      "module": "LE:1",
+      "start": 12987,
+      "end": 13059,
+      "name": "Campaign exits",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenExit.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_exit.py",
+        "tests/fixtures/screen-exit.json",
+        "tests/OriginalScreenExitChecks.cs"
+      ],
+      "limitations": "300 cases per path. Host services for DOS, DPMI, menu, slot and reset. VGA compared per frame without timing."
+    },
+    {
+      "id": "cx-c33-37a8",
+      "module": "LE:1",
+      "start": 14248,
+      "end": 14284,
+      "name": "Release DPMI block",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenExit.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_exit.py",
+        "tests/fixtures/screen-exit.json",
+        "tests/OriginalScreenExitChecks.cs"
+      ],
+      "limitations": "300 cases per path. Host services for DOS, DPMI, menu, slot and reset. VGA compared per frame without timing."
+    },
+    {
+      "id": "cx-c33-15450",
+      "module": "LE:1",
+      "start": 87120,
+      "end": 87167,
+      "name": "Write settings",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenExit.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_exit.py",
+        "tests/fixtures/screen-exit.json",
+        "tests/OriginalScreenExitChecks.cs"
+      ],
+      "limitations": "300 cases per path. Host services for DOS, DPMI, menu, slot and reset. VGA compared per frame without timing."
+    },
+    {
+      "id": "cx-c33-3c39",
+      "module": "LE:1",
+      "start": 15417,
+      "end": 15563,
+      "name": "Fade and replace VGA DAC",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenExit.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_exit.py",
+        "tests/fixtures/screen-exit.json",
+        "tests/OriginalScreenExitChecks.cs"
+      ],
+      "limitations": "300 cases per path. Host services for DOS, DPMI, menu, slot and reset. VGA compared per frame without timing."
     }
   ]
 }
