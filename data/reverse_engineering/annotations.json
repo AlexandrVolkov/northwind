@@ -17291,6 +17291,44 @@
         "tests/OriginalAmbientWeightsChecks.cs"
       ],
       "limitations": "3900 calls using 128-square maps. No scene integration."
+    },
+    {
+      "id": "cx-c39-1a42c",
+      "module": "LE:1",
+      "start": 107564,
+      "end": 107665,
+      "name": "Accumulate per-region player and relation totals",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignTotals.cs"
+      ],
+      "evidence": [
+        "docs/campaign-totals.md",
+        "tools/verify_campaign_totals.py",
+        "tests/fixtures/campaign-totals.json",
+        "tests/OriginalCampaignTotalsChecks.cs"
+      ],
+      "limitations": "900 full grid passes, no rendering. Use on original region data before self relations are overwritten."
+    },
+    {
+      "id": "cx-c39-1a3c8",
+      "module": "LE:1",
+      "start": 107464,
+      "end": 107479,
+      "name": "Halve both accumulated opponent losses",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignTotals.cs"
+      ],
+      "evidence": [
+        "docs/campaign-totals.md",
+        "tools/verify_campaign_totals.py",
+        "tests/fixtures/campaign-totals.json",
+        "tests/OriginalCampaignTotalsChecks.cs"
+      ],
+      "limitations": "900 full grid passes, no rendering. Use on original region data before self relations are overwritten."
     }
   ]
 }
