@@ -16785,6 +16785,120 @@
         "tests/OriginalCampaignSummaryChecks.cs"
       ],
       "limitations": "300 x86 traces. Host supplies font metrics and drawing."
+    },
+    {
+      "id": "cx-c36-e65b",
+      "module": "LE:1",
+      "start": 58971,
+      "end": 59159,
+      "name": "Diplomacy contacts",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c36-e717",
+      "module": "LE:1",
+      "start": 59159,
+      "end": 59418,
+      "name": "Incoming offers",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c36-e81a",
+      "module": "LE:1",
+      "start": 59418,
+      "end": 59888,
+      "name": "Outgoing offers",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c36-e9f0",
+      "module": "LE:1",
+      "start": 59888,
+      "end": 60120,
+      "name": "Diplomacy replies",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c36-ead8",
+      "module": "LE:1",
+      "start": 60120,
+      "end": 60376,
+      "name": "Contact portrait and relation",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c36-ebd8",
+      "module": "LE:1",
+      "start": 60376,
+      "end": 60472,
+      "name": "Diplomacy button and keyboard gate",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
     }
   ]
 }
