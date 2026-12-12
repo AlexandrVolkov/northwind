@@ -10,7 +10,9 @@ public sealed partial class Skirmish
     private readonly List<SkirmishActor> _fauna = [];
     public IReadOnlyList<SkirmishActor> Animals => _fauna;
     public static bool IsAnimal(SkirmishActor actor) => actor.Source.TemplateFile == FaunaFile;
-    private static bool IsFaunaSlot(int slot) => slot is 6 or 7;
+    /// <summary>The beasts are the last participant of the scenario (n − 1, character 6: docs/campaign-plan.md); map 5 has nine participants, so its beasts are in slot 8 (slot 7 is the mage Kevin). Slots 6 and 7 stay as before (adapter: the first map).</summary>
+    private bool IsFaunaSlot(int slot) => slot is 6 or 7 || (_lastSlot > 7 && slot == _lastSlot);
+    private int _lastSlot = 7;
 
     private void InitializeFauna(ScenarioData scenario, TemplatesData templates)
     {

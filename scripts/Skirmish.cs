@@ -603,6 +603,7 @@ public sealed partial class Skirmish : IDisposable
     {
         // The number of participants n is the first byte of the SCN header (2DF8: [6C6] = n, [1971] = n − 1); map 5 has nine, the others eight.
         int count = Math.Max(8, scenario.SlotCount);
+        _lastSlot = count - 1;
         Diplomacy = new DiplomacyState(count);
         // 2EF1/2F60: participant +12 from SCN +0F and relations +B9 from SCN +3A (all zero on the first map).
         foreach (var slot in scenario.Slots.Where(s => s.SlotIndex < count))
