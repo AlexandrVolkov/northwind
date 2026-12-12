@@ -23,7 +23,8 @@ def generate(game):
     cpu.emu_start(BASE+0x13e07, BASE+0x13e53, count=8000000)
     if cpu.reg_read(UC_X86_REG_EIP) != BASE+0x13e53:
         raise ValueError('Mix tables')
-    cpu.mem_write(0x7003, struct.pack('<II', BASE+0x1433d, BASE+0x143de))
+    cpu.mem_write(0x7003, struct.pack('<8I', *(BASE+a for a in
+        (0x1433d, 0x143de, 0x1446a, 0x144da, 0x1459f, 0x14609, 0x1467c, 0x146f4))))
     cpu.mem_write(0x1906, struct.pack('<II', 33, 33))
     cpu.mem_write(0x50000, bytes(range(256))*4)
 
@@ -34,7 +35,7 @@ def generate(game):
 
     cpu.hook_add(UC_HOOK_INSN, ack, None, 1, 0, UC_X86_INS_OUT)
     hashes = []
-    for group in range(3):
+    for group in range(5):
         digest = hashlib.sha256()
         for i in range(300):
             frames = 1+i%47
@@ -44,14 +45,26 @@ def generate(game):
             cpu.mem_write(0x7085, bytes([0, i%2]))
             cpu.mem_write(0x7092, bytes(8))
             cpu.mem_write(0x9098, bytes([i//2%2]))
+            cpu.mem_write(0x6bcf, bytes((i+n*13)%129 for n in range(32)))
             channels = bytearray(255*32)
-            for j, slot in enumerate([0, 117, 254][:3 if group == 2 else 1]):
+            for j, slot in enumerate([0, 117, 254][:3 if group in (2, 4) else 1]):
                 count = (1, frames, frames+1, 2*frames)[(i//3+j)%4]
                 source = 0x50000+i+j*128
                 x, y = 24+(i+7*j)%33, 24+(i//3+3*j)%33
                 mode = group if group < 2 else j%2
+                if group == 3:
+                    mode = 2
+                    fmt = i%4
+                    shift = (fmt&1)+(fmt>>1)
+                    count <<= shift
+                    y = shift | (fmt<<8)
+                    # These routines use the first pointer plus one, even if swapped.
+                    cpu.mem_write(0x9098, bytes([(i//4)%2]))
+                elif group == 4:
+                    mode = 3
+                    struct.pack_into('<I', channels, 32*slot+27, (i+3*j)%16)
                 struct.pack_into('<BBIIIIIIB', channels, 32*slot, 1, (i//4+j)%4,
-                                 count+5, source+1, count, source, x, y, 0x80|mode)
+                                 count+(8 if group == 3 else 5), source+1, count, source, x, y, 0x80|mode)
             cpu.mem_write(0x70a6, bytes(channels))
             for delta in (i%3-1, 1, 0):
                 cpu.reg_write(UC_X86_REG_ECX, half+delta)

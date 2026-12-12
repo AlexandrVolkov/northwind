@@ -2,7 +2,7 @@ using static System.Buffers.Binary.BinaryPrimitives;
 
 namespace Northwind;
 
-/// <summary>LE:1 14279..1431B, 1433D and 143DE. Unsigned eight-bit mono voices to stereo PCM.</summary>
+/// <summary>LE:1 14279..1431B, 1433D..1459A. PCM voices to stereo PCM.</summary>
 public sealed class OriginalStereoMixer
 {
     public const int VoiceCount = 255, VoiceSize = 32;
@@ -29,14 +29,46 @@ public sealed class OriginalStereoMixer
         if (gain == 0) return;
         foreach (byte sample in samples)
         {
-            int scaled = (sample-128)*gain/128;
+            int scaled = Math.Clamp((sample-128)*gain/128, -128, 127);
             output[start] = (byte)Math.Clamp(output[start]+scaled, 0, 255);
             start += 2;
         }
     }
 
+    // 1446A chooses a subroutine using bits 8..9 of the format word.
+    private static int MixPcm(Span<byte> output, int start, ReadOnlySpan<byte> samples,
+        Span<byte> voice, int frames)
+    {
+        int format = voice[23]&3;
+        bool stereo = (format&1) != 0, wide = (format&2) != 0;
+        int stride = (stereo ? 2 : 1)*(wide ? 2 : 1);
+        int count = Math.Min(frames, samples.Length >> (voice[22]&31));
+        if (count <= 0 || stride*count > samples.Length || start+count*2 > output.Length)
+            throw new ArgumentException("Invalid PCM block or missing output guard byte");
+        for (int i = 0; i < count; i++)
+        {
+            int source = i*stride+(wide ? 1 : 0);
+            int left = samples[source] ^ (wide ? 128 : 0);
+            int right = stereo ? samples[source+stride/2] ^ (wide ? 128 : 0) : left;
+            output[start] = (byte)Math.Clamp(output[start]+left-128, 0, 255);
+            output[start+1] = (byte)Math.Clamp(output[start+1]+right-128, 0, 255);
+            start += 2;
+        }
+        WriteUInt32LittleEndian(voice[18..], unchecked(ReadUInt32LittleEndian(voice[18..])+(uint)frames));
+        return count*stride;
+    }
+
+    // 1451F and 14551 read the current destination byte at +1F, including earlier voices.
+    private static void MixAmbient(Span<byte> output, int start, ReadOnlySpan<byte> samples, int weight)
+    {
+        if (weight == 0 || output[start+31] == 0) return;
+        int gain = Math.Max(10, ((weight*output[start+31]) >> 7)&255);
+        Mix(output, start, samples, gain);
+    }
+
     public bool Fill(Span<byte> output, int frames, uint dmaCount, bool swap,
-        Span<byte> voices, ReadOnlySpan<byte> samples, uint sampleBase, int cameraX, int cameraY)
+        Span<byte> voices, ReadOnlySpan<byte> samples, uint sampleBase, int cameraX, int cameraY,
+        ReadOnlySpan<byte> ambient = default)
     {
         if (frames <= 0 || frames > output.Length/4 || voices.Length < VoiceCount*VoiceSize)
             throw new ArgumentException("Invalid double buffer or voice table");
@@ -54,18 +86,34 @@ public sealed class OriginalStereoMixer
             if (voice[0] == 0) continue;
             int remaining = ReadInt32LittleEndian(voice[10..]);
             uint address = ReadUInt32LittleEndian(voice[14..]);
-            var (left, right) = (voice[26]&3) switch
+            int mode = voice[26]&3;
+            int consumed = frames;
+            int offset = checked((int)(address-sampleBase));
+            if (mode == 2)
+                consumed = MixPcm(output, LeftOffset, samples.Slice(offset, remaining), voice, frames);
+            else
             {
-                0 => Gains(ReadInt32LittleEndian(voice[18..])-cameraX-7, ReadInt32LittleEndian(voice[22..])-cameraY-7),
-                1 => (128, 128),
-                _ => throw new NotSupportedException("Only mixer modes 0 and 1 are supported")
-            };
-            var chunk = samples.Slice(checked((int)(address-sampleBase)), Math.Min(remaining, frames));
-            Mix(output, LeftOffset, chunk, left);
-            Mix(output, RightOffset, chunk, right);
-            WriteUInt32LittleEndian(voice[14..], address+(uint)frames);
-            if (remaining > frames)
-                WriteInt32LittleEndian(voice[10..], remaining-frames);
+                var chunk = samples.Slice(offset, Math.Min(remaining, frames));
+                if (mode == 3)
+                {
+                    int index = ReadInt32LittleEndian(voice[27..]);
+                    if ((uint)index >= 16 || ambient.Length < 32 || output.Length <= start+32)
+                        throw new ArgumentException("Missing ambient weights or output lookahead");
+                    MixAmbient(output, LeftOffset, chunk, ambient[index]);
+                    MixAmbient(output, RightOffset, chunk, ambient[16+index]);
+                }
+                else
+                {
+                    var (left, right) = mode == 0
+                        ? Gains(ReadInt32LittleEndian(voice[18..])-cameraX-7, ReadInt32LittleEndian(voice[22..])-cameraY-7)
+                        : (128, 128);
+                    Mix(output, LeftOffset, chunk, left);
+                    Mix(output, RightOffset, chunk, right);
+                }
+            }
+            WriteUInt32LittleEndian(voice[14..], address+(uint)consumed);
+            if (remaining > consumed)
+                WriteInt32LittleEndian(voice[10..], remaining-consumed);
             else if (voice[1] == 1)
                 voice[0] = 0;
             else

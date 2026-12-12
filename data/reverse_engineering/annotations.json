@@ -17234,6 +17234,44 @@
         "tests/OriginalStereoMixerChecks.cs"
       ],
       "limitations": "2700 buffer updates with modes 0/1, positive lengths and stereo table 13329. DMA count supplied, no IRQ prologue, hardware control or scene wiring."
+    },
+    {
+      "id": "cx-mixer-1446a",
+      "module": "LE:1",
+      "start": 83050,
+      "end": 83355,
+      "name": "PCM and ambient stereo voices",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalStereoMixer.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_stereo_mixer.py",
+        "tests/fixtures/stereo-mixer.json",
+        "tests/OriginalStereoMixerChecks.cs"
+      ],
+      "limitations": "900 updates per mode, valid source lengths and formats. Ambient weights supplied. Guard space for original swapped PCM pointer and lookahead. No scene integration."
+    },
+    {
+      "id": "cx-mixer-1459f",
+      "module": "LE:1",
+      "start": 83359,
+      "end": 83824,
+      "name": "8-bit and 16-bit mono and stereo PCM mixing",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalStereoMixer.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_stereo_mixer.py",
+        "tests/fixtures/stereo-mixer.json",
+        "tests/OriginalStereoMixerChecks.cs"
+      ],
+      "limitations": "900 updates per mode, valid source lengths and formats. Ambient weights supplied. Guard space for original swapped PCM pointer and lookahead. No scene integration."
     }
   ]
 }
