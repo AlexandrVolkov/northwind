@@ -17272,6 +17272,25 @@
         "tests/OriginalStereoMixerChecks.cs"
       ],
       "limitations": "900 updates per mode, valid source lengths and formats. Ambient weights supplied. Guard space for original swapped PCM pointer and lookahead. No scene integration."
+    },
+    {
+      "id": "cx-ambient-1495c",
+      "module": "LE:1",
+      "start": 84316,
+      "end": 84647,
+      "name": "Terrain weights for two ambient channels",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalAmbientWeights.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_ambient_weights.py",
+        "tests/fixtures/ambient-weights.json",
+        "tests/OriginalAmbientWeightsChecks.cs"
+      ],
+      "limitations": "3900 calls using 128-square maps. No scene integration."
     }
   ]
 }
