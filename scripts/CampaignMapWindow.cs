@@ -72,6 +72,30 @@ public partial class CampaignMapWindow : Control
         return sb.ToString();
     }
 
+    /// <summary>One element of the settlement window: a text or a number at a place inside the window, or a picture (HISTORY/WORK number) of a size.</summary>
+    public readonly record struct Item(string Kind, int X, int Y, uint Value, int W = 0, int H = 0);
+
+    /// <summary>1AA12 mode 2 (OriginalCampaignWindows.DrawSettlement, verified in Unicorn by Codex, C32): the places inside the window, relative to its corner. The own window (51, 250x200) has the portrait at 64, the note at 139,
+    /// the rows at 40/56 and three rows of resources (pictures 137h, 139h, 138h with the values +4Fh, +53h, +4Bh of the army record); the other one (50, 250x150) the portrait at 40, the note at 115, the rows at 37/53.</summary>
+    public static Item[] SettlementLayout(byte[] regions, int record, bool large)
+    {
+        uint U32(int o) => System.BitConverter.ToUInt32(regions, record + o);
+        int row = large ? 40 : 37;
+        var items = new System.Collections.Generic.List<Item>
+        {
+            new("window", 0, 0, large ? 51u : 50u, 250, large ? 200 : 150),
+            new("name", 0, 5, 0), new("portrait", 162, large ? 64 : 40, 195u + regions[record + 0x22], 64, 70), new("note", 194, large ? 139 : 115, 0),
+            new("population", 16, row, U32(0x1c)), new("buildings", 16, row + 16, regions[record + 0x1b]),
+        };
+        if (large)
+        {
+            items.Add(new("picture", 16, 112, 0x137, 32, 16)); items.Add(new("number", 50, 116, U32(0x4f)));
+            items.Add(new("picture", 16, 132, 0x139, 32, 16)); items.Add(new("number", 50, 136, U32(0x53)));
+            items.Add(new("picture", 16, 152, 0x138, 32, 16)); items.Add(new("number", 50, 156, U32(0x4b)));
+        }
+        return items.ToArray();
+    }
+
     public override void _Draw()
     {
         if (_map != null) DrawTexture(_map, Vector2.Zero);
@@ -90,11 +114,20 @@ public partial class CampaignMapWindow : Control
             int rec = sel.Region * OriginalCampaignRegions.Region + 1 + sel.Army * OriginalCampaignRegions.Record;
             var back = sel.Own ? _large : _small; if (back != null) DrawTexture(back, r.Position);
             string name = Cp866(State.Regions, rec + 0x37, 20), note = Cp866(State.Regions, rec + 0x23, 20);
-            DrawString(font, new Vector2(r.Position.X + 5, r.Position.Y + 18), name, HorizontalAlignment.Center, 240, 16, Colors.White);   // 1AB66: the name over the width of the window
-            if (_portraits != null) { int n = State.Regions[rec + 0x22] & 31; DrawTextureRectRegion(_portraits, new Rect2(r.Position.X + 0xa2, r.Position.Y + 0x28, 64, 70), new Rect2(n % 8 * 64, n / 8 * 70, 64, 70)); }
-            DrawString(font, new Vector2(r.Position.X + 0x10, r.Position.Y + 0x73 + 12), note, HorizontalAlignment.Left, -1, 14, Colors.White);
-            DrawString(font, new Vector2(r.Position.X + 0x10, r.Position.Y + 0x25 + 12), $"Население : {System.BitConverter.ToUInt32(State.Regions, rec + 0x1c)}", HorizontalAlignment.Left, -1, 14, Colors.White);
-            DrawString(font, new Vector2(r.Position.X + 0x10, r.Position.Y + 0x35 + 12), $"Постройки : {State.Regions[rec + 0x1b]}", HorizontalAlignment.Left, -1, 14, Colors.White);
+            foreach (var it in SettlementLayout(State.Regions, rec, sel.Own))
+            {
+                var at = r.Position + new Vector2(it.X, it.Y);
+                switch (it.Kind)
+                {
+                    case "name": DrawString(font, at + new Vector2(5, 13), name, HorizontalAlignment.Center, 240, 16, Colors.White); break;   // 1AB66: centred over the width
+                    case "portrait": if (_portraits != null) { int n = State.Regions[rec + 0x22] & 31; DrawTextureRectRegion(_portraits, new Rect2(at, new Vector2(64, 70)), new Rect2(n % 8 * 64, n / 8 * 70, 64, 70)); } break;
+                    case "note": DrawString(font, at + new Vector2(-font.GetStringSize(note, HorizontalAlignment.Left, -1, 14).X / 2, 12), note, HorizontalAlignment.Left, -1, 14, Colors.White); break;   // centred on 194
+                    case "population": DrawString(font, at + new Vector2(0, 12), $"Население : {it.Value}", HorizontalAlignment.Left, -1, 14, Colors.White); break;
+                    case "buildings": DrawString(font, at + new Vector2(0, 12), $"Постройки : {it.Value}", HorizontalAlignment.Left, -1, 14, Colors.White); break;
+                    case "picture": DrawRect(new Rect2(at, new Vector2(it.W, it.H)), new Color(0.4f, 0.35f, 0.25f)); break;   // resource pictures 137h..139h are not imported (adapter)
+                    case "number": DrawString(font, at + new Vector2(0, 12), it.Value.ToString(), HorizontalAlignment.Left, -1, 14, Colors.White); break;
+                }
+            }
         }
     }
 }
