@@ -33,6 +33,9 @@ public partial class OriginalMenus : Node2D
     private OriginalFont _introFont = null!, _menuFont = null!, _gameFont = null!, _hudFont = null!;
     private double _ticks, _screenTicks;
     private Vector2 _mouse;
+    /// <summary>The music of the screens (1CBF7/1CC32, docs/campaign-audio.md).</summary>
+    public OriginalMenuMusic Music { get; } = new();
+    private AudioStreamPlayer? _musicPlayer, _clickPlayer;
 
     public override void _Ready()
     {
@@ -44,15 +47,44 @@ public partial class OriginalMenus : Node2D
         _menuFont = OriginalFont.Load(_data, "MENU.FNT", "font_menu_menu2.png"); _gameFont = OriginalFont.Load(_data, "MENU2.FNT", "font_menu2_color1.png");
         _hudFont = OriginalFont.Load(_data, "FONT_01.FNT");
         if (DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Hidden;
+        PlayMusic(Current);
     }
 
-    public override void _ExitTree() { if (Input.MouseMode == Input.MouseModeEnum.Hidden) Input.MouseMode = Input.MouseModeEnum.Visible; }
+    private void PlayMusic(Screen screen)
+    {
+        if (OriginalMenuMusic.Track(screen) is not { } track || !Music.Request(track)) return;
+        _musicPlayer ??= AddSound();
+        Replace(_musicPlayer, OriginalMenuMusic.Stream(track, loop: true));
+    }
+
+    /// <summary>1CC32: MENU.FX 1 once («Игра», «От авторов»).</summary>
+    private void PlayClick()
+    {
+        _clickPlayer ??= AddSound();
+        Replace(_clickPlayer, OriginalMenuMusic.Stream(OriginalMenuMusic.Click, loop: false));
+    }
+
+    private static void Replace(AudioStreamPlayer player, AudioStream? stream)
+    {
+        var old = player.Stream; player.Stop(); player.Stream = stream; if (old != stream) old?.Dispose();
+        if (stream != null) player.Play();
+    }
+
+    private AudioStreamPlayer AddSound() { var p = new AudioStreamPlayer(); AddChild(p); return p; }
+
+    public override void _ExitTree()
+    {
+        if (Input.MouseMode == Input.MouseModeEnum.Hidden) Input.MouseMode = Input.MouseModeEnum.Visible;
+        foreach (var p in new[] { _musicPlayer, _clickPlayer })
+            if (p != null) Replace(p, null);   // the managed wrappers keep the WAVs alive until disposed
+    }
 
     private Texture2D Tex(string file) => _textures.TryGetValue(file, out var t) ? t : _textures[file] = GD.Load<Texture2D>(InterfaceData.Root + file);
 
     public void Show(Screen screen)
     {
         Current = screen; _screenTicks = 0; Message = ""; EditingSlot = -1; TypedName = ""; QueueRedraw();
+        PlayMusic(screen);
     }
 
     public override void _Process(double delta)
@@ -162,9 +194,9 @@ public partial class OriginalMenus : Node2D
         {
             case Screen.History: Show(Screen.Main); break;
             case Screen.Main:
-                if (SignGame.HasPoint(p)) Show(Screen.Slots);
+                if (SignGame.HasPoint(p)) { PlayClick(); Show(Screen.Slots); }
                 else if (SignExit.HasPoint(p)) GetTree().Quit();
-                else if (SignAuthors.HasPoint(p)) { }
+                else if (SignAuthors.HasPoint(p)) PlayClick();
                 else if (ScreenButton.HasPoint(p)) DisplaySettings.Open();   // «От авторов» (SCREENS.SCR #9, FROM.SMK) is not ported yet
                 break;
             case Screen.Slots:
@@ -193,9 +225,13 @@ public partial class OriginalMenus : Node2D
         if (Current != Screen.Slots || EditingSlot < 0) return;
         if (key == Godot.Key.Backspace) { if (TypedName.Length > 0) TypedName = TypedName[..^1]; }
         else if (key is Godot.Key.Enter or Godot.Key.KpEnter) SubmitName();
-        else if (ch >= ' ' && TypedName.Length < 12) TypedName += ch;
+        else if (ch >= ' ' && AcceptsLetter(TypedName, _menuFont.Width(TypedName))) TypedName += ch;
         QueueRedraw();
     }
+
+    /// <summary>1BDE1 (OriginalScreenPlayers.Edit, verified in Unicorn by Codex, C33): a letter is taken while the width of the name typed so far (156C5) is at most 138 pixels
+    /// and it has fewer than 18 letters.</summary>
+    public static bool AcceptsLetter(string typed, int width) => width <= 138 && typed.Length < 18;
 
     /// <summary>The original checks the name against the heroes stored in the EXE; other names get this message.</summary>
     public void SubmitName()
