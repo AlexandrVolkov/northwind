@@ -17139,6 +17139,44 @@
         "docs/c27-gaps.md"
       ],
       "limitations": "Four paths with 300 synthetic DOS/DPMI replies each, flat LDT. Checks memory, stack, tail and resize argument. No real OS changes."
+    },
+    {
+      "id": "cx-demo-11486",
+      "module": "LE:1",
+      "start": 70790,
+      "end": 70839,
+      "name": "Open DEM recording and prime first read",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalDemoPlayback.cs"
+      ],
+      "evidence": [
+        "docs/demo-playback.md",
+        "tools/verify_demo_playback.py",
+        "tests/fixtures/demo-playback.json",
+        "tests/OriginalDemoPlaybackChecks.cs"
+      ],
+      "limitations": "Successful opens and DOS short reads simulated in memory. No timing loop, recording, OS error path or scene integration. Projection compared with zero offsets and a 4096-square map."
+    },
+    {
+      "id": "cx-demo-11538",
+      "module": "LE:1",
+      "start": 70968,
+      "end": 71222,
+      "name": "Replay mouse records and project pointer coordinates",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalDemoPlayback.cs"
+      ],
+      "evidence": [
+        "docs/demo-playback.md",
+        "tools/verify_demo_playback.py",
+        "tests/fixtures/demo-playback.json",
+        "tests/OriginalDemoPlaybackChecks.cs"
+      ],
+      "limitations": "Successful opens and DOS short reads simulated in memory. No timing loop, recording, OS error path or scene integration. Projection compared with zero offsets and a 4096-square map."
     }
   ]
 }
