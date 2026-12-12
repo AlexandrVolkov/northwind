@@ -870,3 +870,7 @@ C8 — [три снимка видеобуфера Unicorn](credits-layout.md). 
 ## C39 — поля сводки игрока, 12.12.2026
 
 [Цепочка от 10CA0 через 99h до 1A40B](campaign-totals.md). OriginalCampaignTotals.Populate заполняет метку перед OriginalCampaignSummary.Draw. Важно применять до изменения отношений и не делить потери второй раз. 900 полных обходов под Unicorn, campaign-totals 3/3, simulation 6953/6953, Python 121/121. 1074 аннотации. Подключение окна за ведущим. Далее C40.
+
+## C40 — значки и шрифт окон карты, 12.12.2026
+
+[Готовые ресурсы и схема отрисовки](campaign-window-assets.md). Добавлены campaign_resources.png и campaign_window.json. FONT для текста и цифр общий, переиспользуется font_menu2_color1.png. Проверено на двух фонах для 3 значков, 253 символов и 300 чисел. Повторный экспорт в пустой каталог прошёл ту же проверку. Godot 4.7.2 import, simulation 6953/6953, Python 122/122. Сцена и основной конвертер не изменены.
