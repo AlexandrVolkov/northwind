@@ -16989,6 +16989,25 @@
         "docs/c27-gaps.md"
       ],
       "limitations": "Read-only NUL-terminated alphabet between RET and PUSH ECX."
+    },
+    {
+      "id": "cx-c27-startup-copies",
+      "module": "LE:1",
+      "start": 893,
+      "end": 1105,
+      "name": "Watcom command tail, environment scan and startup memory initialization",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalStartup.cs"
+      ],
+      "evidence": [
+        "tools/verify_c27_startup.py",
+        "tests/fixtures/c27-startup.json",
+        "tests/OriginalStartupChecks.cs",
+        "docs/c27-gaps.md"
+      ],
+      "limitations": "1800 valid DOS inputs with flat selectors, PSP tail and environment supplied. Checks startup memory, not CPU register restoration or subsequent runtime initialization."
     }
   ]
 }
