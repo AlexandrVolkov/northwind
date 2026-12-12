@@ -272,6 +272,9 @@ public partial class TestRunner
             var close = new List<CampaignMapFlags.Flag> { new(2, 0, 100, 100, 1, true), new(2, 1, 105, 103, 2, false) };
             CampaignMapFlags.PushApart(close);
             Check(Math.Max(Math.Abs(close[0].X - close[1].X), Math.Abs(close[0].Y - close[1].Y)) >= 16 && close[1].X == 105, $"Flags closer than 16 are pushed to the corner of the neighbour (1A7AC): {close[0].X},{close[0].Y}");
+            var withLeaders = new List<CampaignMapFlags.Flag> { new(2, 1, 200, 200, 2, false), new(2, 2, 205, 203, 0x22, false, CampaignMapFlags.Kind.Leader), new(2, 3, 300, 300, 3, false), new(2, 0, 303, 302, 0x20, true, CampaignMapFlags.Kind.Leader) };
+            CampaignMapFlags.PushApart(withLeaders);
+            Check(Math.Max(Math.Abs(withLeaders[0].X - withLeaders[1].X), Math.Abs(withLeaders[0].Y - withLeaders[1].Y)) >= 16 && withLeaders[1].X == 205 && withLeaders[2].X == 300 && withLeaders[3].X == 303, "A leader mark counts in the push-apart (handler 1A901), the player's own leader mark (summary record B1C0) does not");
             var window = new CampaignMapWindow { State = cs };
             typeof(CampaignState).GetProperty(nameof(CampaignState.LastRegion))!.GetSetMethod(true)!.Invoke(cs, [2]);
             Godot.InputEventMouseButton Mouse(float x, float y, Godot.MouseButton button) => new() { Pressed = true, ButtonIndex = button, Position = new Godot.Vector2(x, y) };

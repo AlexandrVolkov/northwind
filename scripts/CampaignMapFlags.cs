@@ -22,28 +22,30 @@ public static class CampaignMapFlags
         return list;
     }
 
-    /// <summary>1A7AC (OriginalCampaignFlagFit, verified in Unicorn): the flags of the list [B1BC], in the order they were made, are pushed apart; labels and lines (handler 1A8D1) are skipped. A bound of 64 passes keeps
+    /// <summary>1A7AC (OriginalCampaignFlagFit, verified in Unicorn): the flags of the list [B1BC], in the order they were made, are pushed apart; only the lines (handler 1A8D1) are skipped. A bound of 64 passes keeps
     /// the port from the inputs on which the original does not end (a flag at the same place as a neighbour).</summary>
     public static void PushApart(List<Flag> list)
     {
-        if (list.Count == 0) return;
+        // The records of the list [B1BC] in the order they were made: flags 1AA12, leader marks 1A901 (the mark of the player's own leader lives in the summary record [B1C0], not in the list: 1A60A), lines 1A8D1 (skipped by the pass).
+        var inList = Enumerable.Range(0, list.Count).Where(i => !(list[i].Kind == Kind.Leader && list[i].Own)).ToList();
+        if (inList.Count == 0) return;
         const int ListAt = 0xb300;
-        var m = new byte[ListAt + 1 + list.Count * 0x58 + 8];
+        var m = new byte[ListAt + 1 + inList.Count * 0x58 + 8];
         BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(0xb1bc), ListAt);
-        m[ListAt] = (byte)list.Count;
-        for (int i = 0; i < list.Count; i++)
+        m[ListAt] = (byte)inList.Count;
+        for (int k = 0; k < inList.Count; k++)
         {
-            int at = ListAt + 1 + i * 0x58;
-            BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(at), (uint)list[i].X);
-            BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(at + 4), (uint)list[i].Y);
-            BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(at + 0x14), list[i].Kind == Kind.Flag ? 0x1aa12u : OriginalCampaignFlagFit.Label);
+            var f = list[inList[k]]; int at = ListAt + 1 + k * 0x58;
+            BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(at), (uint)f.X);
+            BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(at + 4), (uint)f.Y);
+            BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(at + 0x14), f.Kind switch { Kind.Flag => 0x1aa12u, Kind.Leader => 0x1a901u, _ => OriginalCampaignFlagFit.Label });
         }
         OriginalCampaignFlagFit.Run(m, 64);
-        for (int i = 0; i < list.Count; i++)
+        for (int k = 0; k < inList.Count; k++)
         {
-            if (list[i].Kind != Kind.Flag) continue;
-            int at = ListAt + 1 + i * 0x58;
-            list[i] = list[i] with { X = BinaryPrimitives.ReadInt32LittleEndian(m.AsSpan(at)), Y = BinaryPrimitives.ReadInt32LittleEndian(m.AsSpan(at + 4)) };
+            if (list[inList[k]].Kind == Kind.Link) continue;
+            int at = ListAt + 1 + k * 0x58;
+            list[inList[k]] = list[inList[k]] with { X = BinaryPrimitives.ReadInt32LittleEndian(m.AsSpan(at)), Y = BinaryPrimitives.ReadInt32LittleEndian(m.AsSpan(at + 4)) };
         }
     }
 
