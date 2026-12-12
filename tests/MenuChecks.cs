@@ -42,6 +42,7 @@ public partial class TestRunner
         foreach (char c in "Алекс") menus.Key(Key.None, c);
         menus.Key(Key.Enter, '\0');
         Check(menus.Current == OriginalMenus.Screen.Slots && menus.Message.StartsWith("Такого персонажа"), "An unknown name is refused like in the original");
+        Check(OriginalMenus.AcceptsLetter(new string('a', 17), 138) && !OriginalMenus.AcceptsLetter(new string('a', 18), 100) && !OriginalMenus.AcceptsLetter("abc", 139), "A letter of the name is taken up to 18 letters and 138 pixels of width (1BDE1)");
         for (int i = 0; i < 5; i++) menus.Key(Key.Backspace, '\0');
         foreach (char c in "олег") menus.Key(Key.None, c);
         menus.Key(Key.Enter, '\0');
@@ -51,6 +52,7 @@ public partial class TestRunner
         Check(menus.Current == OriginalMenus.Screen.Loading, "«Старт» shows the loading screen");
         menus.Key(Key.Escape, '\0');
         RemoveChild(menus); menus.Free();
+        await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);   // the audio server drops the stopped playbacks on its next mix
         GetTree().Root.Size = new Vector2I(1280, 800);
     }
 
