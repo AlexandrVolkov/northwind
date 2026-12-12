@@ -94,6 +94,47 @@ public partial class CampaignMapWindow : Control
         return items.ToArray();
     }
 
+    private CampaignWindowFont? _font;
+
+    /// <summary>DS:C953..CA0D (LE:3 of NORWIND.EXE): the labels of the summary window («Население : », «Постройки : », «Ваши потери», «Потери врага», «Добыто», «Уничтожено», «Наций»,
+    /// «Варварских поселений», «Порабощено наций»), the tables C9CD.. and the names «Олег», «Игорь», «Эйрик» (FFh ends a string).</summary>
+    private static readonly byte[] Strings = System.Convert.FromHexString("8da0e1a5aba5ada8a5203a20ff8faee1e2e0aea9aaa8203a20ff82a0e8a820afaee2a5e0a8ff8faee2a5e0a820a2e0a0a3a0ff84aea1ebe2aeff93ada8e7e2aea6a5adaeff8da0e6a8a9ff82a0e0a2a0e0e1aaa8e520afaee1a5aba5ada8a9ff8faee0a0a1aee9a5adae20ada0e6a8a9ff8fe0a5a4aca5e2ebff720000006e000000f101000026000000a501000056010000fdc9000002ca000008ca00000100000000000000020000008eaba5a3ff88a3aee0ecff9da9e0a8aaff");
+    private const uint StringsAt = 0xc953, RegionText = 0x80000000;
+
+    /// <summary>The record 58h of the mark as the original holds it: x, y (+0, +4), the name pointer (+1Ch) and the portrait (+20h). The summary of the player (1A2FF: C9E5/C9F1) gets the sums of
+    /// the nine squares (OriginalCampaignTotals, 1A40B, Codex C39); the mark of another leader (1A60A: a new cleared record) has the note of its region record (+23h) and zero sums.</summary>
+    public static byte[] SummaryMark(byte[] regions, CampaignMapFlags.Flag mark, byte player)
+    {
+        var m = new byte[0x58];
+        System.BitConverter.GetBytes(mark.X).CopyTo(m, 0); System.BitConverter.GetBytes(mark.Y).CopyTo(m, 4);
+        if (mark.Own)
+        {
+            System.BitConverter.GetBytes(CampaignMapFlags.SummaryWord(0x18 + player * 4)).CopyTo(m, 0x1c); m[0x20] = (byte)CampaignMapFlags.SummaryWord(0x24 + player * 4);
+            OriginalCampaignTotals.Populate(m, regions, CampaignState.Armies, player);
+        }
+        else System.BitConverter.GetBytes(RegionText + (uint)(mark.Region * OriginalCampaignRegions.Region + 1 + mark.Army * OriginalCampaignRegions.Record + 0x23)).CopyTo(m, 0x1c);
+        return m;
+    }
+
+    /// <summary>The services the ported 1AE0C asks for, drawn on the map: 1E098 (HISTORY 51, WORK portraits 195 + n), 19465 (the resource icons 137h..139h of C40), 1B301/1B2C9/1B31F (MENU2.FNT).</summary>
+    private sealed class SummaryDisplay(CampaignMapWindow map, CampaignWindowFont font, byte[] regions) : OriginalCampaignWindows.IDisplay
+    {
+        private System.ReadOnlySpan<byte> Bytes(uint text) => text >= RegionText ? regions.AsSpan((int)(text - RegionText), System.Math.Min(20, regions.Length - (int)(text - RegionText)))
+            : text >= StringsAt && text - StringsAt < Strings.Length ? Strings.AsSpan((int)(text - StringsAt)) : default;
+        public int Measure(uint text) => font.Measure(Bytes(text));
+        public int Text(uint text, int x, int y) => font.Draw(map, Bytes(text), x, y);
+        public void Emit(OriginalCampaignWindows.Call c)
+        {
+            switch (c.Service)
+            {
+                case 0x1e098 when c.Value == 51: if (map._large != null) map.DrawTexture(map._large, new Vector2(c.X, c.Y)); break;
+                case 0x1e098 when c.Value >= 195: if (map._portraits != null) { int n = (int)(c.Value - 195) & 31; map.DrawTextureRectRegion(map._portraits, new Rect2(c.X, c.Y, 64, 70), new Rect2(n % 8 * 64, n / 8 * 70, 64, 70)); } break;
+                case 0x19465: map.DrawTextureRectRegion(font.Resources, new Rect2(c.X, c.Y, 32, 16), new Rect2((c.Value - 0x137) * 32, 0, 32, 16)); break;
+                case 0x1b301: font.Number(map, c.Value, c.X, c.Y); break;
+            }
+        }
+    }
+
     public override void _Draw()
     {
         if (_map != null) DrawTexture(_map, Vector2.Zero);
@@ -106,9 +147,10 @@ public partial class CampaignMapWindow : Control
             if (_flags != null) DrawTextureRectRegion(_flags, at, new Rect2(s % 8 * 16, s / 8 * 16, 16, 16));
             if (f.Own && f.Kind == CampaignMapFlags.Kind.Flag) DrawRect(new Rect2(f.X - 9, f.Y - 9, 18, 18), Colors.Yellow, false);
         }
-        if (Selected is { Kind: CampaignMapFlags.Kind.Leader } lead)
-        {   // 1A901 mode 2 with bit 0: 1AE0C draws the summary window 250x200; its contents (the sums [B1C0]+22h.., 1A40B) are not ported yet (Codex C39): the port shows the empty window (adapter)
-            if (_large != null) DrawTexture(_large, WindowRect().Position);
+        if (Selected is { Kind: CampaignMapFlags.Kind.Leader } lead && State != null)
+        {   // 1A901 mode 2 with bit 0: 1AE0C (OriginalCampaignSummary, Codex) draws the window 250x200 of the mark
+            _font ??= CampaignWindowFont.Load();
+            OriginalCampaignSummary.Draw(SummaryMark(State.Regions, lead, Player), new SummaryDisplay(this, _font, State.Regions));
         }
         else if (Selected is { } sel && State != null)
         {

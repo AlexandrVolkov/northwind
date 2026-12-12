@@ -306,6 +306,16 @@ public partial class TestRunner
             window._GuiInput(Mouse(0x72, 0x26, Godot.MouseButton.Left));
             Check(window.Selected is { Kind: CampaignMapFlags.Kind.Leader, Own: true, Region: -1 } && window.WindowRect() == CampaignMapWindow.Place(0x72 - 8, 0x26 - 8, 250, 200), $"A click on the player's summary mark opens its window 250x200 (1A901): {window.WindowRect()}");
             window._GuiInput(Mouse(0x72, 0x26, Godot.MouseButton.Right)); Check(window.Selected == null, "A right click closes the summary window (1A9D2)");
+            {   // the contents of the summary: the sums of the nine squares (OriginalCampaignTotals, C39) in the mark drawn by 1AE0C
+                var own = window.Marks()[0]; var mark = CampaignMapWindow.SummaryMark(cs.Regions, own, 0);
+                var expect = new byte[0x58]; OriginalCampaignTotals.Populate(expect, cs.Regions, CampaignState.Armies, 0);
+                var calls = new List<OriginalCampaignWindows.Call>(); OriginalCampaignSummary.Draw(mark, new LayoutDisplay(calls));
+                Check(BitConverter.ToUInt32(mark, 0x1c) == 0xc9fd && mark[0x20] == 1 && mark.AsSpan(0x22, 0x22).SequenceEqual(expect.AsSpan(0x22, 0x22)) && BitConverter.ToInt32(mark, 0) == own.X
+                    && calls.Count(c => c.Service == 0x19465) == 3 && calls.Any(c => c.Service == 0x1e098 && c.Value == 51 && c.X == CampaignMapWindow.Place(own.X - 8, own.Y - 8, 250, 200).Position.X),
+                    $"The summary window of Олег (C9FD, portrait 1) shows the totals of the squares and three resource icons ({calls.Count} calls)");
+                var other = window.Marks().First(m => m.Kind == CampaignMapFlags.Kind.Leader && !m.Own); var om = CampaignMapWindow.SummaryMark(cs.Regions, other, 0);
+                Check(om.AsSpan(0x20, 0x24).IndexOfAnyExcept((byte)0) < 0 && BitConverter.ToUInt32(om, 0x1c) == 0x80000000u + (uint)(other.Region * R + 1 + other.Army * Rec + 0x23), "Another leader's mark is a new cleared record with the note of its region (1A60A)");
+            }
             var lead = window.Marks().First(m => m.Kind == CampaignMapFlags.Kind.Leader && !m.Own);
             window._GuiInput(Mouse(lead.X, lead.Y, Godot.MouseButton.Left)); Check(window.Selected is { Kind: CampaignMapFlags.Kind.Leader } && window.WindowRect().Size == new Godot.Vector2I(250, 200), "A click on the leader mark of another army opens a window 250x200 (1A9BC)");
             window._GuiInput(Mouse(5, 470, Godot.MouseButton.Left)); Check(window.Selected == null, "A click outside closes it");
