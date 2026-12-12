@@ -734,8 +734,11 @@ public sealed partial class Skirmish : IDisposable
             if (!_leaderGone) _leaderGone = true;
             else if (_globalTick == 0) Outcome = "Поражение — предводитель погиб";
         }
-        else if (!Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
+        else if (!_enemyKnown && Actors.Any(a => a.Team == 1)) _enemyKnown = true;
+        if (!(HasPlayer && !Hero.Alive) && _enemyKnown && !Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
     }
+    /// <summary>The victory of the skirmish is the port's own (the original has only the campaign victory 110C8, docs/campaign-plan.md): it needs an enemy that once stood on the map, so a map without one (10, 21) is not won on the first update.</summary>
+    private bool _enemyKnown;
     private void UpdateUnit(SkirmishActor actor, double dt)
     {
             if (!actor.Alive || (actor.Scenery && !MageFights(actor)) || IsVanishing(actor)) return;   // decorations do nothing; a mage at war acts like a unit
