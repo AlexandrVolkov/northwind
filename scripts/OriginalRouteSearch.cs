@@ -9,6 +9,20 @@ public sealed class OriginalRouteSearch
 {
     private static readonly (int X, int Y)[] DirectionDeltas = [(0,-1),(1,-1),(1,0),(1,1),(0,1),(-1,1),(-1,0),(-1,-1)];
     public static ReadOnlySpan<(int X, int Y)> Deltas => DirectionDeltas;
+    /// <summary>Run the contour search with the ported 7D4C admission rule.</summary>
+    public OriginalRouteSearchResult FindWithAdmission(byte width, byte height, ReadOnlySpan<uint> cells,
+        ReadOnlySpan<byte> properties, ReadOnlySpan<uint> occupancy, ReadOnlySpan<byte> template,
+        byte layer, uint ownerMask, Func<uint, MovementObject> resolve, RouteCell start, RouteCell target,
+        uint ignoreReference = 0, bool windowed = true)
+    {
+        // Spans cannot be captured by the search callback; copy once per search.
+        var terrainCells = cells.ToArray(); var terrainProperties = properties.ToArray();
+        var occupied = occupancy.ToArray(); var movingTemplate = template.ToArray();
+        return Find(width, height, movingTemplate[3], movingTemplate[4], start, target,
+            (left, top, direction) => OriginalMovementAdmission.ProbeArea(width, height,
+                terrainCells, terrainProperties, occupied, movingTemplate, layer, left, top,
+                direction, ownerMask, resolve, ignoreReference).Clear, windowed);
+    }
     private const int BufferStart = 0x1f45, BufferLimit = 0x2723, OutputLimit = 0x272b, StackStart = 0x2786;
     private readonly byte[] _work = new byte[0x2800];
     private Func<byte, byte, byte, bool> _admit = null!;

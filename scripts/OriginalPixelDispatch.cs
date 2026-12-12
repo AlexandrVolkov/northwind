@@ -1,0 +1,73 @@
+namespace Northwind;
+
+/// <summary>LE:1 16A8E..176BD: 256 handlers selected by the source pixel mask.</summary>
+public static class OriginalPixelDispatch
+{
+    public readonly record struct RowStep(uint Destination, uint Edi, uint Budget, uint RowLeft, uint LinesLeft);
+    // Generated from native x86 execution by tools/verify_block16.py.
+    private static readonly byte[] Selectors = Convert.FromBase64String(
+        "AgAAAAIAAAADAAACAAAAAgIDAAACAAAAAwMAAAICAAAAAgMAAgAAAAECAwACAAAAAAMDAAIAAAIBAwMAAgIAAAAAAgMCAAAAAwAC" +
+        "AwIAAAAAAQIDAgAAAAEBAgMAAAACAAIDAwAAAAIBAgMBAgAAAAIDAQECAAAAAQMDAQICAAAAAAACAwAAAgMAAAIDAAACAgMAAAMA" +
+        "AAIDAQACAwAAAgACAwADAAACAQIDAAMAAAIAAQMAAwAAAgMBAQIDAAACAAACAwMAAAIBAAIDAwAAAgABAgMDAAACAQECAwMAAAIA" +
+        "AgMBAwAAAgECAwEDAAACAgMBAQMAAAIBAQMBAwAAAgIAAAACAwAAAwAAAgIDAAACAwAAAgMAAAEDAAACAwAAAAIDAAIDAAABAgMA" +
+        "AgMAAAABAwACAwAAAwEBAgIDAAAAAAIDAgMAAAEAAgMCAwAAAAECAwIDAAABAQIDAgMAAAACAwECAwAAAQIDAQIDAAACAwEBAgMA" +
+        "AAEBAwECAwAAAgIAAAMDAAADAAACAwEAAgIDAAABAwAAAwEAAgMBAAIAAAECAwMAAgECAwADAQICAAEDAAEDAAADAQECAwMAAgAA" +
+        "AgMBAwAAAQACAwMBAAIAAQIDAwEAAgEBAgMDAQACAAIDAQMBAAIBAgMBAwECAgIDAQEDAQACAQEDAQMBAgICAAAAAAIDAAMAAAIA" +
+        "AgMAAgMAAAACAwABAwAAAAIDAAACAwAAAgMAAQIDAAACAwAAAQMAAAIDAAEBAwACAgMAAAACAwACAwADAAIDAAABAgABAgMAAgMA" +
+        "AQECAwACAwAAAgMBAAIDAAECAwEAAgMAAgMBAQACAwABAQMBAgIDAAIAAAABAgMAAwAAAgMAAQICAwAAAwABAgEDAAABAgMAAAAB" +
+        "AgMAAQIBAgMAAQIDAAABAwABAgMAAQEDAAECAwAAAAIDAQIDAAEAAgMBAgMAAAECAwECAwABAQIDAQIDAAAAAQMBAgMAAQIDAQEC" +
+        "AwACAwEBAQIDAAEBAwEBAgMAAgIAAAADAwADAAACAAEDAAIDAAAAAQMAAQMAAAABAwAAAgMAAAEDAAECAwAAAQMAAAEDAAABAwAB" +
+        "AQMAAAEDAAAAAgMAAQECAQICAwABAwAAAQIDAAEDAAEBAgMAAQECAgABAQABAQIBAgMBAAEBAgIDAQEAAQMAAQMDAQIBAQICAgAA" +
+        "AQMDAAMAAAIDAQECAgMAAAMBAQIDAQACAwEBAgICAwABAQMAAQIDAAEBAwAAAQMAAQEDAAMBAQIDAQECAAICAwEBAwABAAIDAwEB" +
+        "AgABAgMBAQMAAQECAwMBAQIAAgMBAwEBAgECAwEDAQECAgMBAQMBAQIBAQMBAwEBAgIAAAAAAAIDAwAAAgAAAgMCAwAAAAACAwED" +
+        "AAAAAAIDAAIDAAAAAgMDAAECAAACAwABAQIAAAIDAQEDAAACAgMAAAIDAAACAwEAAgMAAAIDAAECAwAAAgMBAQIDAAACAwACAwEA" +
+        "AAIDAQIDAQAAAgMCAwEBAAACAwEBAwEAAgIDAgAAAAMAAgMDAAACAwACAwIDAAABAAIDAwEAAgEAAgMAAgMAAQICAwMAAQIDAAID" +
+        "AAEDAAECAgMDAQECAwACAwAAAgMBAAIDAQACAwEAAgMAAQIDAQACAwEBAgMBAAIDAAIDAQEAAgMBAgMBAQICAwIDAQEBAAIDAQED" +
+        "AQECAgMAAAACAAECAwMAAAIAAQIDAgMAAAABAgMBAwAAAAECAwACAwAAAQIDAwABAgABAgMAAQMAAAECAwEBAwAAAQIDAAACAwAB" +
+        "AgMBAAIDAAECAwABAgMAAQIDAQECAwABAgMCAAEBAAECAwECAwEAAQIDAgMBAQABAgMBAQMBAAECAwIAAAADAQIDAwAAAgEBAgMC" +
+        "AwAAAQECAwMBAAIBAQIDAAIDAAEBAgMDAAECAQECAwABAQIBAQIDAwEBAgEBAgMAAAIDAQECAwEAAgMBAQIDAAECAwEBAgMBAQID" +
+        "AQECAwACAwEBAQIDAQIDAQEBAgMCAwEBAQECAwEBAwEBAQIDAAAAAgACAwMDAAACAAIDAwIDAAAAAgMBAwEAAgACAwEAAgMAAgID" +
+        "AQMAAQIAAgMDAAEDAAAAAQMBAQMAAgIDAQAAAgMAAgMBAQACAwACAwEAAQIDAAIDAQEBAgMAAgMBAAIDAQACAwEBAgMBAAIDAQID" +
+        "AQECAAEBAQEDAQICAwECAAAAAQIDAQMAAAIBAgMBAgMAAAECAwEDAQACAQIDAQACAwABAgMBAQIDAAECAwEAAQECAQIDAQMBAQIB" +
+        "AgMBAAACAwECAwEBAAIDAQIDAQABAgMBAgMBAQECAwECAwEAAgMBAQIDAQECAwEBAgMBAgMBAQECAwEBAQMBAQIDAQIAAAACAwEB" +
+        "AwAAAgIDAQECAwAAAgMBAQMBAAICAwEBAAIDAAIDAQEBAgMAAgMBAQABAQICAwEBAwEBAgIDAQEAAAIDAgMBAQEAAgMCAwEBAAEC" +
+        "AwIDAQEBAQIDAgMBAQIAAQECAwEBAQIDAQIDAQECAwEBAgMBAQEDAQECAwEBAgIAAAEDAwEDAAACAQEDAQIDAAABAQMBAwECAgEB" +
+        "AwECAgMAAQEDAQECAwABAQMBAgEBAgEDAwEDAQECAQEDAQAAAgMBAQMBAQICAwEBAwEAAQIDAQEDAQEBAgMBAQMBAgIDAQEBAwEB" +
+        "AgMBAQEDAQIDAQEBAwEBAQEDAQEBAwE=");
+
+    public static (uint First, uint Second) Expand(byte mask, uint source)
+    {
+        int offset = mask * 8;
+        uint first = 0, second = 0;
+        for (int i = 0; i < 4; i++) first |= ((source >> (8 * Selectors[offset + i])) & 255u) << (8 * i);
+        for (int i = 0; i < 4; i++) second |= ((source >> (8 * Selectors[offset + 4 + i])) & 255u) << (8 * i);
+        return (first, second);
+    }
+
+    /// <summary>176C4..17704: expand two control bytes into four consecutive plane writes.</summary>
+    public static (uint First, uint Second, uint Third, uint Fourth) ExpandQuad(uint packed)
+    {
+        uint highWord = packed >> 16;
+        uint source = (packed & 0xffff0000u) | highWord;
+        var first = Expand((byte)packed, source);
+        var second = Expand((byte)(packed >> 8), source);
+        return (first.First, first.Second, second.First, second.Second);
+    }
+
+    /// <summary>17704..1774A; destination 0 repeats 176BE, 1 enters 1774A, 2 exits through 9F71.</summary>
+    public static RowStep AdvanceRow(uint edi, uint budget, uint rowLeft, uint linesLeft,
+        uint rowBack, uint nextLine, uint resetRow)
+    {
+        edi = unchecked(edi - rowBack);
+        rowLeft = unchecked(rowLeft - 1);
+        if (rowLeft == 0)
+        {
+            linesLeft = unchecked(linesLeft - 1);
+            if (linesLeft == 0) return new(1, edi, budget, rowLeft, linesLeft);
+            edi = unchecked(edi + nextLine);
+            rowLeft = resetRow;
+        }
+        budget = unchecked(budget - 1);
+        return new(budget == 0 ? 2u : 0u, edi, budget, rowLeft, linesLeft);
+    }
+}

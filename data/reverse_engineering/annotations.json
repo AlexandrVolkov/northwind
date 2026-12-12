@@ -2,6 +2,30 @@
   "format_version": 1,
   "regions": [
     {
+      "id": "cx-block16-direct-row-step",
+      "module": "LE:1",
+      "start": 96129,
+      "end": 96195,
+      "name": "Direct pixel source row counters",
+      "classification": "code",
+      "status": "partial",
+      "evidence": ["docs/gfx-block16.md", "tools/verify_block16_row_step.py", "tests/fixtures/block16-row-step-direct.json"],
+      "implementation": ["scripts/OriginalPixelDispatch.cs"],
+      "limitations": "128 состояний счётчиков и EDI сверены; четыре внешних вызова источника 9F69 до этого хвоста не включены."
+    },
+    {
+      "id": "cx-block16-pixel-caller",
+      "module": "LE:1",
+      "start": 95934,
+      "end": 96074,
+      "name": "Four plane writes and row counters",
+      "classification": "code",
+      "status": "partial",
+      "evidence": ["docs/gfx-block16.md", "tools/verify_block16_caller.py", "tools/verify_block16_row_step.py", "tests/fixtures/block16-caller.json", "tests/fixtures/block16-row-step.json"],
+      "implementation": ["scripts/OriginalPixelDispatch.cs"],
+      "limitations": "512 входов сверяют четыре dword, 128 состояний — счётчики и EDI; внешний источник 9F6D заменён памятью, переходы за 1774A/9F71 не перенесены."
+    },
+    {
       "id": "status-bar-raster",
       "module": "LE:1",
       "start": 28143,
@@ -385,7 +409,7 @@
       "implementation": [
         "scripts/OriginalRouteSearch.cs"
       ],
-      "limitations": "Маршруты, конечное состояние и порядок проверок совпали на 294 картах; код использует переданный callback и карты до 128x128. Весь диапазон не объявляется побайтово полностью перенесённым: блок 7976..79B5 не имеет отдельной перенесённой достижимой ветви C#."
+      "limitations": "Маршруты, конечное состояние и порядок проверок совпали на 294 картах также с OriginalMovementAdmission.ProbeArea вместо упрощённого callback; область карт до 128x128. Блок 7976..79B5 статически недостижим от 73F5. Runtime-адаптер Skirmish.SearchPath всё ещё применяет консервативный CanStand; связка с полной игровой занятостью не сверена."
     },
     {
       "id": "route-heading",
@@ -16094,6 +16118,877 @@
       "evidence": ["docs/block-translation.md", "tests/fixtures/block-g19ae.json", "tools/xlate_x86.py", "tests/BlockPortChecks.cs"],
       "implementation": ["scripts/OriginalBlockG19AE.cs", "scripts/X86Runtime.cs"],
       "limitations": "Generated one statement per instruction and verified in Unicorn on 24 inputs; calls to procedures that are not translated are recorded stubs; segment loads are skipped (--skipseg); not called by the port yet (C runtime heap)"
+    },
+    {
+      "id": "cx-c27-bounded-strings",
+      "module": "LE:1",
+      "start": 2964,
+      "end": 3035,
+      "name": "Bounded zero-terminated byte and 16-bit string lengths",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_strings.py", "tests/fixtures/c27-strings.json"],
+      "implementation": ["scripts/OriginalStringBounds.cs"],
+      "limitations": "686 native cases with ES selector zero and mapped source; only the returned count is modeled. Caller supplies the source span, so segment setup and arbitrary protected-mode selectors are outside this API."
+    },
+    {
+      "id": "cx-c27-hex-padding",
+      "module": "LE:1",
+      "start": 3035,
+      "end": 3132,
+      "name": "Hexadecimal integer conversion with zero padding",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_hex_format.py", "tests/fixtures/c27-hex-format.json"],
+      "implementation": ["scripts/OriginalHexPad.cs"],
+      "limitations": "624 values and widths 0..12 match native BDB with real 151A/14D0 helpers; API limits width to 64 and returns visible bytes including NUL, not adjacent memory writes."
+    },
+    {
+      "id": "cx-c27-fixed-format",
+      "module": "LE:1",
+      "start": 3132,
+      "end": 3351,
+      "name": "Signed 16.16 fixed-point decimal formatter",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_fixed_format.py", "tests/fixtures/c27-fixed-format.json"],
+      "implementation": ["scripts/OriginalFixedFormat.cs"],
+      "limitations": "651 native cases with precision -1/0/1/2/3/4/6, including sign and rounding boundaries; API accepts precision 0..9 and returns text plus updated precision, not the original buffer pointer."
+    },
+    {
+      "id": "cx-c27-ascii-uppercase",
+      "module": "LE:1",
+      "start": 4455,
+      "end": 4479,
+      "name": "Uppercase ASCII bytes of a zero-terminated string",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_ascii_case.py", "tests/fixtures/c27-ascii-case.json"],
+      "implementation": ["scripts/OriginalAsciiCase.cs"],
+      "limitations": "256 native strings with real 15D0 helper; only the modified bytes are modeled. The C# API requires a bounded span with a terminator; the original accepts an arbitrary memory pointer."
+    },
+    {
+      "id": "cx-c27-ascii-uppercase-byte",
+      "module": "LE:1",
+      "start": 5584,
+      "end": 5598,
+      "name": "Uppercase one ASCII byte",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_ascii_byte.py", "tests/fixtures/c27-ascii-byte.json"],
+      "implementation": ["scripts/OriginalAsciiCase.cs"],
+      "limitations": "All 256 byte inputs executed natively and compared with C#; only the output AL is modeled, flags after the final CMP are not part of this API."
+    },
+    {
+      "id": "cx-c27-format-char-branch",
+      "module": "LE:1",
+      "start": 3358,
+      "end": 4455,
+      "name": "General formatter, character, string, decimal, and literal branches",
+      "classification": "code",
+      "status": "partial",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_format_char.py", "tests/fixtures/c27-format-char.json", "tools/verify_c27_format_literal.py", "tests/fixtures/c27-format-literal.json", "tools/verify_c27_format_string.py", "tests/fixtures/c27-format-string.json", "tools/verify_c27_format_decimal.py", "tests/fixtures/c27-format-decimal.json", "tools/verify_c27_format_unsigned.py", "tests/fixtures/c27-format-unsigned.json", "tools/verify_c27_format_hex.py", "tests/fixtures/c27-format-hex.json", "tools/verify_c27_format_octal.py", "tests/fixtures/c27-format-octal.json", "tools/verify_c27_format_pointer.py", "tests/fixtures/c27-format-pointer.json"],
+      "implementation": ["scripts/OriginalFormatChar.cs", "scripts/OriginalFormatString.cs", "scripts/OriginalFormatDecimal.cs", "scripts/OriginalFormatPointer.cs"],
+      "limitations": "Specifier c, s/S, d/i, u, x/X, o, p/P, and literal fallback are ported on 1260, 1728, 2016, 1008, 2016, 1008, 4320, and 1575 native cases. Floating point branches and full D1E calling context remain unported."
+    },
+    {
+      "id": "cx-c27-unsigned-radix",
+      "module": "LE:1",
+      "start": 5484,
+      "end": 5557,
+      "name": "Unsigned integer radix formatter",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_radix.py", "tests/fixtures/c27-radix.json"],
+      "implementation": ["scripts/OriginalRadixFormat.cs"],
+      "limitations": "1785 native cases cover all bases 2..36 and selected uint32 values. Invalid bases and register preservation are outside the C# API."
+    },
+    {
+      "id": "cx-c27-signed-radix",
+      "module": "LE:1",
+      "start": 5557,
+      "end": 5584,
+      "name": "Signed decimal radix wrapper",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_signed_radix.py", "tests/fixtures/c27-signed-radix.json"],
+      "implementation": ["scripts/OriginalRadixFormat.cs"],
+      "limitations": "1750 native cases cover all bases 2..36, including int32 minimum; invalid bases and register preservation are outside the C# API."
+    },
+    {
+      "id": "cx-c27-legacy-unsigned-radix",
+      "module": "LE:1",
+      "start": 5328,
+      "end": 5402,
+      "name": "Older unsigned integer radix formatter",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_legacy_radix.py", "tests/fixtures/c27-legacy-radix.json"],
+      "implementation": ["scripts/OriginalRadixFormat.cs"],
+      "limitations": "1750 native cases across bases 2..36 agree with the shared unsigned C# formatter; invalid bases and register preservation are outside the API."
+    },
+    {
+      "id": "cx-c27-legacy-signed-radix",
+      "module": "LE:1",
+      "start": 5402,
+      "end": 5428,
+      "name": "Older signed decimal radix wrapper",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_legacy_radix.py", "tests/fixtures/c27-legacy-radix.json"],
+      "implementation": ["scripts/OriginalRadixFormat.cs"],
+      "limitations": "1750 native cases across bases 2..36 agree with the shared signed C# formatter; invalid bases and register preservation are outside the API."
+    },
+    {
+      "id": "cx-c27-watcom-runtime-banner",
+      "module": "LE:1",
+      "start": 462,
+      "end": 582,
+      "name": "Watcom runtime banner and skipped startup data",
+      "classification": "data",
+      "status": "verified",
+      "evidence": ["docs/c27-gaps.md", "tools/verify_c27_watcom_banner.py"],
+      "implementation": [],
+      "limitations": "The jump at 1CC skips 1CE..245 and resumes executable startup at 246. This marks data and alignment, not game logic; DOS startup from 246 remains unported."
+    },
+    {
+      "id": "cx-c32-marks",
+      "module": "LE:1",
+      "start": 107859,
+      "end": 108319,
+      "name": "Campaign flag, leader and link creation",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/c32-map.md",
+        "tools/verify_campaign_marks.py",
+        "tests/fixtures/campaign-marks.json",
+        "tests/OriginalCampaignMarksChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalCampaignMarks.cs"
+      ],
+      "limitations": "300 Unicorn cases per entry. Existing list storage supplied by caller."
+    },
+    {
+      "id": "cx-c32-windows",
+      "module": "LE:1",
+      "start": 108753,
+      "end": 110092,
+      "name": "Campaign link, leader and settlement window handlers",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/c32-map.md",
+        "tools/verify_campaign_windows.py",
+        "tests/fixtures/campaign-windows.json",
+        "tests/OriginalCampaignWindowsChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalCampaignWindows.cs"
+      ],
+      "limitations": "300 Unicorn cases per handler. Drawing, fonts, invalidation and player summary recorded as calls. No scene integration."
+    },
+    {
+      "id": "cx-c33-1b5fe",
+      "module": "LE:1",
+      "start": 112126,
+      "end": 113042,
+      "name": "Save and hero rows",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenPlayers.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_players.py",
+        "tests/fixtures/screen-players.json",
+        "tests/OriginalScreenPlayersChecks.cs"
+      ],
+      "limitations": "300 cases per entry. Keyboard, text width and drawing are host services. Valid saved turn lists only."
+    },
+    {
+      "id": "cx-c33-1bbb9",
+      "module": "LE:1",
+      "start": 113593,
+      "end": 113708,
+      "name": "Select player field",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenPlayers.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_players.py",
+        "tests/fixtures/screen-players.json",
+        "tests/OriginalScreenPlayersChecks.cs"
+      ],
+      "limitations": "300 cases per entry. Keyboard, text width and drawing are host services. Valid saved turn lists only."
+    },
+    {
+      "id": "cx-c33-1bde1",
+      "module": "LE:1",
+      "start": 114145,
+      "end": 114646,
+      "name": "Player name editor",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenPlayers.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_players.py",
+        "tests/fixtures/screen-players.json",
+        "tests/OriginalScreenPlayersChecks.cs"
+      ],
+      "limitations": "300 cases per entry. Keyboard, text width and drawing are host services. Valid saved turn lists only."
+    },
+    {
+      "id": "cx-c33-32bb",
+      "module": "LE:1",
+      "start": 12987,
+      "end": 13059,
+      "name": "Campaign exits",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenExit.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_exit.py",
+        "tests/fixtures/screen-exit.json",
+        "tests/OriginalScreenExitChecks.cs"
+      ],
+      "limitations": "300 cases per path. Host services for DOS, DPMI, menu, slot and reset. VGA compared per frame without timing."
+    },
+    {
+      "id": "cx-c33-37a8",
+      "module": "LE:1",
+      "start": 14248,
+      "end": 14284,
+      "name": "Release DPMI block",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenExit.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_exit.py",
+        "tests/fixtures/screen-exit.json",
+        "tests/OriginalScreenExitChecks.cs"
+      ],
+      "limitations": "300 cases per path. Host services for DOS, DPMI, menu, slot and reset. VGA compared per frame without timing."
+    },
+    {
+      "id": "cx-c33-15450",
+      "module": "LE:1",
+      "start": 87120,
+      "end": 87167,
+      "name": "Write settings",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenExit.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_exit.py",
+        "tests/fixtures/screen-exit.json",
+        "tests/OriginalScreenExitChecks.cs"
+      ],
+      "limitations": "300 cases per path. Host services for DOS, DPMI, menu, slot and reset. VGA compared per frame without timing."
+    },
+    {
+      "id": "cx-c33-3c39",
+      "module": "LE:1",
+      "start": 15417,
+      "end": 15563,
+      "name": "Fade and replace VGA DAC",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenExit.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_exit.py",
+        "tests/fixtures/screen-exit.json",
+        "tests/OriginalScreenExitChecks.cs"
+      ],
+      "limitations": "300 cases per path. Host services for DOS, DPMI, menu, slot and reset. VGA compared per frame without timing."
+    },
+    {
+      "id": "cx-c34-5aa",
+      "module": "LE:1",
+      "start": 1450,
+      "end": 1525,
+      "name": "Runtime initializer callback selection",
+      "classification": "code",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py"
+      ],
+      "limitations": "Static dispatch and table analysis only. No execution claim."
+    },
+    {
+      "id": "cx-c34-169bf",
+      "module": "LE:1",
+      "start": 92607,
+      "end": 92814,
+      "name": "Smacker setup and dispatch",
+      "classification": "code",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py"
+      ],
+      "limitations": "Static dispatch and table analysis only. No execution claim."
+    },
+    {
+      "id": "cx-c34-e559",
+      "module": "LE:1",
+      "start": 58713,
+      "end": 58737,
+      "name": "Panel callback loop",
+      "classification": "code",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py"
+      ],
+      "limitations": "Static dispatch and table analysis only. No execution claim."
+    },
+    {
+      "id": "cx-c34-18ec5",
+      "module": "LE:1",
+      "start": 102085,
+      "end": 102100,
+      "name": "Menu callback loop",
+      "classification": "code",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py"
+      ],
+      "limitations": "Static dispatch and table analysis only. No execution claim."
+    },
+    {
+      "id": "cx-c35-123e",
+      "module": "LE:1",
+      "start": 4670,
+      "end": 4691,
+      "classification": "code",
+      "name": "Watcom, \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u0441\u0442\u0435\u043a\u0430, \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 8000h \u0438 \u043f\u0443\u0441\u0442\u043e\u0439 \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u0447\u0438\u043a.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x123E.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x123e.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-1743",
+      "module": "LE:1",
+      "start": 5955,
+      "end": 6089,
+      "classification": "code",
+      "name": "Watcom, \u043f\u043e\u0438\u0441\u043a \u0432 \u0434\u0432\u0443\u0445 \u0441\u0432\u044f\u0437\u0430\u043d\u043d\u044b\u0445 \u0441\u043f\u0438\u0441\u043a\u0430\u0445, \u043f\u0435\u0440\u0435\u043d\u043e\u0441 \u0443\u0437\u043b\u0430 \u0438 \u043e\u0447\u0438\u0441\u0442\u043a\u0430.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x1743.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x1743.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-3d39",
+      "module": "LE:1",
+      "start": 15673,
+      "end": 15680,
+      "classification": "code",
+      "name": "\u041e\u0448\u0438\u0431\u043a\u0430 \u0438\u043d\u0438\u0446\u0438\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438 \u043c\u044b\u0448\u0438, EAX=13h \u0438 CF=1.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x3D39.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x3d39.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-3e77",
+      "module": "LE:1",
+      "start": 15991,
+      "end": 16106,
+      "classification": "code",
+      "name": "\u0412\u044b\u0432\u043e\u0434 \u0441\u0442\u0440\u043e\u043a \u0447\u0435\u0440\u0435\u0437 \u043e\u043a\u043d\u043e A0000, \u0432\u043a\u043b\u044e\u0447\u0430\u044f \u0441\u043c\u0435\u043d\u0443 \u0431\u0430\u043d\u043a\u0430 \u0443 B0000.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x3E77.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x3e77.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-11d2e",
+      "module": "LE:1",
+      "start": 73006,
+      "end": 73012,
+      "classification": "code",
+      "name": "\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u044f \u043a\u0430\u043c\u043f\u0430\u043d\u0438\u0438 [1EC6] \u0438\u0437 AL.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x11D2E.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x11d2e.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-136d7",
+      "module": "LE:1",
+      "start": 79575,
+      "end": 79605,
+      "classification": "code",
+      "name": "\u0417\u0430\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u0435 \u0437\u0432\u0443\u043a\u043e\u0432\u043e\u0433\u043e \u0431\u0443\u0444\u0435\u0440\u0430 65536 \u0431\u0430\u0439\u0442 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435\u043c 80h.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x136D7.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x136d7.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-1405b",
+      "module": "LE:1",
+      "start": 82011,
+      "end": 82096,
+      "classification": "code",
+      "name": "\u041e\u0431\u0445\u043e\u0434 \u0432\u043b\u043e\u0436\u0435\u043d\u043d\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446 \u0437\u0432\u0443\u043a\u043e\u0432 \u0441 \u0432\u044b\u0437\u043e\u0432\u043e\u043c 140B0.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x1405B.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x1405b.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-14cfa",
+      "module": "LE:1",
+      "start": 85242,
+      "end": 85308,
+      "classification": "code",
+      "name": "\u041e\u0447\u0438\u0441\u0442\u043a\u0430 640\u00d7480 \u0438 \u0437\u0430\u043f\u0440\u043e\u0441 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f \u0447\u0435\u0440\u0435\u0437 3EEA \u0438 3DF2.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x14CFA.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x14cfa.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-14fba",
+      "module": "LE:1",
+      "start": 85946,
+      "end": 86144,
+      "classification": "code",
+      "name": "\u041f\u043e\u0441\u0442\u0440\u043e\u0447\u043d\u043e\u0435 \u0434\u0435\u043a\u043e\u0434\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435 RLE, \u0432\u043a\u043b\u044e\u0447\u0430\u044f \u043f\u0435\u0440\u0435\u043d\u043e\u0441 \u043f\u043e\u0432\u0442\u043e\u0440\u0430 \u043c\u0435\u0436\u0434\u0443 \u0431\u043b\u043e\u043a\u0430\u043c\u0438.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x14FBA.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x14fba.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-15637",
+      "module": "LE:1",
+      "start": 87607,
+      "end": 87630,
+      "classification": "code",
+      "name": "\u0417\u0430\u043c\u0435\u043d\u0430 \u0438\u043d\u0434\u0435\u043a\u0441\u0430 \u0446\u0432\u0435\u0442\u0430 AL \u043d\u0430 AH \u0432 \u0431\u0443\u0444\u0435\u0440\u0435 [9116].",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x15637.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x15637.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-159dc",
+      "module": "LE:1",
+      "start": 88540,
+      "end": 88552,
+      "classification": "code",
+      "name": "\u0421\u0431\u0440\u043e\u0441 \u0431\u0430\u0439\u0442\u0430 \u043f\u043e \u0443\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u044e \u0438\u0437 \u043a\u043e\u043d\u0442\u0435\u043a\u0441\u0442\u0430 Smacker.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x159DC.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x159dc.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-15ffa",
+      "module": "LE:1",
+      "start": 90106,
+      "end": 90116,
+      "classification": "code",
+      "name": "\u0423\u0441\u043b\u043e\u0432\u043d\u044b\u0439 \u0432\u044b\u0437\u043e\u0432 \u0441\u043b\u0443\u0436\u0431\u044b 14BB1 \u043f\u0440\u0438 \u043d\u0435\u043d\u0443\u043b\u0435\u0432\u043e\u043c EAX.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x15FFA.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x15ffa.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-1647c",
+      "module": "LE:1",
+      "start": 91260,
+      "end": 91368,
+      "classification": "code",
+      "name": "\u041f\u043e\u0441\u0442\u0440\u043e\u0435\u043d\u0438\u0435 \u0442\u0430\u0431\u043b\u0438\u0446\u044b \u043f\u0435\u0440\u0435\u0445\u043e\u0434\u043e\u0432 \u043f\u043e \u0431\u0438\u0442\u0430\u043c \u0434\u0435\u0440\u0435\u0432\u0430 Smacker.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x1647C.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x1647c.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-1cca6",
+      "module": "LE:1",
+      "start": 117926,
+      "end": 117965,
+      "classification": "code",
+      "name": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u044d\u043a\u0440\u0430\u043d\u0430 640\u00d7480 \u0438\u0437 [68E] \u0432 [A06F].",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x1CCA6.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x1cca6.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-1d82b",
+      "module": "LE:1",
+      "start": 120875,
+      "end": 120910,
+      "classification": "code",
+      "name": "\u0420\u0438\u0441\u043e\u0432\u0430\u043d\u0438\u0435 \u043e\u0442\u0440\u0435\u0437\u043a\u0430 \u0441 \u043f\u0435\u0440\u0435\u043d\u043e\u0441\u043e\u043c \u043d\u0430 \u0441\u0442\u0440\u043e\u043a\u0443 640 \u043f\u0440\u0438 \u043f\u0435\u0440\u0435\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u0438 \u043d\u0430\u043a\u043e\u043f\u0438\u0442\u0435\u043b\u044f.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x1D82B.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x1d82b.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c36-1ae0c",
+      "module": "LE:1",
+      "start": 110092,
+      "end": 110809,
+      "name": "Player summary, labels and resource icons",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummary.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_campaign_windows.py",
+        "tests/fixtures/campaign-summary.json",
+        "tests/OriginalCampaignSummaryChecks.cs"
+      ],
+      "limitations": "300 x86 traces. Host supplies font metrics and drawing."
+    },
+    {
+      "id": "cx-c36-e65b",
+      "module": "LE:1",
+      "start": 58971,
+      "end": 59159,
+      "name": "Diplomacy contacts",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c36-e717",
+      "module": "LE:1",
+      "start": 59159,
+      "end": 59418,
+      "name": "Incoming offers",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c36-e81a",
+      "module": "LE:1",
+      "start": 59418,
+      "end": 59888,
+      "name": "Outgoing offers",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c36-e9f0",
+      "module": "LE:1",
+      "start": 59888,
+      "end": 60120,
+      "name": "Diplomacy replies",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c36-ead8",
+      "module": "LE:1",
+      "start": 60120,
+      "end": 60376,
+      "name": "Contact portrait and relation",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c36-ebd8",
+      "module": "LE:1",
+      "start": 60376,
+      "end": 60472,
+      "name": "Diplomacy button and keyboard gate",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummaryDiplomacy.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_diplomacy_windows.py",
+        "tests/OriginalDiplomacyWindowChecks.cs",
+        "tests/fixtures/diplomacy-windows.json"
+      ],
+      "limitations": "Widget commands only, host input and metrics. 300 runs per panel and gate. EAD8 tested within panel calls."
+    },
+    {
+      "id": "cx-c27-loop-176be",
+      "module": "LE:1",
+      "start": 95934,
+      "end": 96079,
+      "name": "Masked 4x4 block loop",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalPixelDispatch.cs"
+      ],
+      "evidence": [
+        "docs/gfx-block16.md",
+        "tools/verify_block16_loops.py",
+        "tests/fixtures/block16-loops.json",
+        "tests/OriginalPixelLoopsChecks.cs"
+      ],
+      "limitations": "300 runs. Valid nonempty frames and positive counters only. Source words injected, stop before 16A86 or at 9F71 continuation."
+    },
+    {
+      "id": "cx-c27-loop-1774f",
+      "module": "LE:1",
+      "start": 96079,
+      "end": 96200,
+      "name": "Direct 4x4 block loop",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalPixelDispatch.cs"
+      ],
+      "evidence": [
+        "docs/gfx-block16.md",
+        "tools/verify_block16_loops.py",
+        "tests/fixtures/block16-loops.json",
+        "tests/OriginalPixelLoopsChecks.cs"
+      ],
+      "limitations": "300 runs. Valid nonempty frames and positive counters only. Source words injected, stop before 16A86 or at 9F71 continuation."
+    },
+    {
+      "id": "cx-c27-format-fixed",
+      "module": "LE:1",
+      "start": 3669,
+      "end": 3711,
+      "name": "Watcom fixed-point f/F argument dispatch",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalFormatFixed.cs",
+        "scripts/OriginalFixedFormat.cs"
+      ],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_format_fixed.py",
+        "tests/fixtures/c27-format-fixed.json",
+        "tests/OriginalFormatFixedChecks.cs"
+      ],
+      "limitations": "1936 cases per specifier, flag 10h set, precision -1..9. Floating-point runtime fallback E7F excluded."
+    },
+    {
+      "id": "cx-c27-digits-14ab",
+      "module": "LE:1",
+      "start": 5291,
+      "end": 5328,
+      "name": "Watcom base-36 alphabet read at 14F4",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "tools/verify_c27_digits.py",
+        "docs/c27-gaps.md"
+      ],
+      "limitations": "Read-only NUL-terminated alphabet between RET and PUSH ECX."
+    },
+    {
+      "id": "cx-c27-digits-1547",
+      "module": "LE:1",
+      "start": 5447,
+      "end": 5484,
+      "name": "Watcom base-36 alphabet read at 1593",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "tools/verify_c27_digits.py",
+        "docs/c27-gaps.md"
+      ],
+      "limitations": "Read-only NUL-terminated alphabet between RET and PUSH ECX."
     }
   ]
 }

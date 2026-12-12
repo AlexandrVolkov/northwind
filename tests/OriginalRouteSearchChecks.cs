@@ -6,6 +6,7 @@ public partial class TestRunner
 {
     private void OriginalRouteSearchChecks()
     {
+        OriginalPixelDispatchChecks();
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/route-search.json"); var root = doc.RootElement;
         Check(root.GetProperty("format_version").GetInt32() == 1, "Contour search fixture version");
         using var aggregate = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -16,16 +17,24 @@ public partial class TestRunner
             int[] Get(string name) => c.GetProperty(name).EnumerateArray().Select(v => v.GetInt32()).ToArray();
             var size = Get("size"); var footprint = Get("footprint"); var start = Get("start"); var target = Get("target");
             var blocked = Convert.FromHexString(c.GetProperty("blocked").GetString()!); var trace = new List<byte>();
+            var terrain = blocked.Select(value => (uint)value).ToArray();
+            byte[] properties = new byte[16]; properties[8] = 1;
+            var occupancy = new uint[3 * blocked.Length];
+            byte[] template = new byte[171]; template[3] = (byte)footprint[0]; template[4] = (byte)footprint[1]; template[0x58] = 8;
             bool Probe(byte x, byte y, byte direction)
             {
                 trace.AddRange(new byte[] { x, y, direction });
-                if (x > size[0] - footprint[0] || y > size[1] - footprint[1]) return false;
-                for (int yy = y; yy < y + footprint[1]; yy++) for (int xx = x; xx < x + footprint[0]; xx++)
-                    if (blocked[yy * size[0] + xx] != 0) return false;
-                return true;
+                return OriginalMovementAdmission.ProbeArea((byte)size[0], (byte)size[1], terrain, properties,
+                    occupancy, template, 1, x, y, direction, 0,
+                    _ => throw new InvalidOperationException("No objects in the route fixture")).Clear;
             }
             var result = search.Find((byte)size[0], (byte)size[1], (byte)footprint[0], (byte)footprint[1],
                 new((byte)start[0], (byte)start[1]), new((byte)target[0], (byte)target[1]), Probe);
+            var integrated = search.FindWithAdmission((byte)size[0], (byte)size[1], terrain, properties,
+                occupancy, template, 1, 0, _ => throw new InvalidOperationException("No objects in the route fixture"),
+                new((byte)start[0], (byte)start[1]), new((byte)target[0], (byte)target[1]));
+            Check(integrated.Found == result.Found && integrated.SearchEnd == result.SearchEnd &&
+                integrated.Directions.SequenceEqual(result.Directions), $"Contour route with 7D4C admission: {c.GetProperty("name").GetString()}");
             using var stream = new MemoryStream(); using var writer = new BinaryWriter(stream);
             writer.Write(result.Found); writer.Write((ushort)result.Directions.Length); writer.Write(result.Directions);
             writer.Write(result.SearchEnd.X); writer.Write(result.SearchEnd.Y); writer.Write(trace.Count / 3); writer.Write(trace.ToArray()); writer.Flush();

@@ -1,0 +1,27 @@
+{
+ "format_version": 1,
+ "seed": "screen",
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  85242
+ ],
+ "ranges": [
+  [
+   85242,
+   85308
+  ]
+ ],
+ "valid": {
+  "14cfa": 16777215
+ },
+ "per_function": {
+  "14cfa": "228c90e88e"
+ },
+ "outside": [
+  15858,
+  16106
+ ],
+ "sha256": "228c90e88ee35cef8314f9bd91de55e6e24b8385b4ffbc497d0054330ad8b091"
+}

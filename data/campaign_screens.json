@@ -1,0 +1,515 @@
+{
+  "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "screens_sha256": "1625a8088cb61a51bea2d7f449b7026625813e950fad38e2b396b406a3f6e1fc",
+  "screens": [
+    {
+      "index": 0,
+      "size": [
+        640,
+        480
+      ],
+      "name": "game_frame",
+      "palette": "COLOR1.PAL",
+      "indices_sha256": "f86f40fe0e5d85f86de771eb8bf29ee9b5c3b2f042f4967862f05f95bcb06275"
+    },
+    {
+      "index": 1,
+      "size": [
+        640,
+        128
+      ],
+      "name": "loading",
+      "palette": "COLOR1.PAL",
+      "indices_sha256": "c68a3f21dc0ecd1cc625a84eff0d57a382d2f1c6d7389e80426c9f3d838b075b"
+    },
+    {
+      "index": 2,
+      "size": [
+        176,
+        480
+      ],
+      "name": "panel_menu",
+      "palette": "COLOR1.PAL",
+      "indices_sha256": "1664a17b870eb1e34406752d08fb9b12d3f125b3f9cbceb899588cdcc5711547"
+    },
+    {
+      "index": 3,
+      "size": [
+        176,
+        480
+      ],
+      "name": "panel_commands",
+      "palette": "COLOR1.PAL",
+      "indices_sha256": "47dfd20d173c5e27d9597da27428cc600ae68cf40d6ab8e378de1c5dc7160265"
+    },
+    {
+      "index": 4,
+      "size": [
+        640,
+        480
+      ],
+      "name": "main_menu",
+      "palette": "MENU1.PAL",
+      "indices_sha256": "4df55b740756564506dd9be59c7188be1987873d8b5e0c7f599ae8e965019dbb",
+      "reference": "main-menu",
+      "mean_rgb_error": [
+        1.7934,
+        1.5839,
+        1.7372
+      ],
+      "reference_rgb_sha256": "79867040497d2835bbebb5605c2c39939f9d75fd2f7573fac360361613c1bef0"
+    },
+    {
+      "index": 5,
+      "size": [
+        640,
+        480
+      ],
+      "name": "save_slots",
+      "palette": "MENU2.PAL",
+      "indices_sha256": "7fa52b4395531d9b423452bb0114ad445ab2c0c13e2c363d22f24e7f64bf4050",
+      "reference": "save-slots",
+      "mean_rgb_error": [
+        4.3868,
+        3.0927,
+        1.1256
+      ],
+      "reference_rgb_sha256": "53b8201b0a6b42986b581be4ba659d02677cbf4792f3a31096a8f3807e576cc2"
+    },
+    {
+      "index": 6,
+      "size": [
+        640,
+        480
+      ],
+      "name": "campaign_map",
+      "palette": "COLOR1.PAL",
+      "indices_sha256": "a0de4a7ed326a3f3faf61c2be91617fcac777660141b68b8d831e4495e00776b",
+      "reference": "campaign-map",
+      "mean_rgb_error": [
+        1.7661,
+        1.6169,
+        1.8877
+      ],
+      "reference_rgb_sha256": "18cd7dfca6ab08741dc5d02adcedf2325d07071bf4f1d0b3735b629cebf53b59"
+    },
+    {
+      "index": 7,
+      "size": [
+        640,
+        480
+      ],
+      "name": "intro_map",
+      "palette": "INTRO.PAL",
+      "indices_sha256": "6f87d9a3120a9e8ec0ae79cebc17ad95fae52bda77ca9cb11903940c7b0384f4"
+    },
+    {
+      "index": 8,
+      "size": [
+        640,
+        480
+      ],
+      "name": "turn",
+      "palette": "COLOR1.PAL",
+      "indices_sha256": "cf51db4facfebbeaa3f810f6654a176e2b904fa285672a16537653c4781f50e3",
+      "unicorn_reference": "docs/reference/unicorn/screen-8.png",
+      "rgb_sha256": "f79d20dab639e468e9624d591b152a1cc3e66cd753d8e3dc118cf1660a220f0b"
+    },
+    {
+      "index": 9,
+      "size": [
+        640,
+        480
+      ],
+      "name": "credits",
+      "palette": "FROM_AUT.PAL",
+      "indices_sha256": "ed0011893671e2ecc15b6acc1cca7d7cc137de6918492e72d5534458dd862c73",
+      "unicorn_reference": "docs/reference/unicorn/screen-9.png",
+      "rgb_sha256": "21be53b8dbd83191f151bf691a7f47fef0abdffd1649d62ed2ff508e8f3a04d7"
+    },
+    {
+      "index": 10,
+      "size": [
+        640,
+        480
+      ],
+      "name": "stone_a",
+      "palette": "MENU1.PAL",
+      "indices_sha256": "cf7ef4bc59998745b4b8d4588f6c57259760633f3e9eb544164ffa11b27e3c47"
+    },
+    {
+      "index": 11,
+      "size": [
+        640,
+        480
+      ],
+      "name": "stone_b",
+      "palette": "MENU1.PAL",
+      "indices_sha256": "75819c4e3ee65e53d6081d745511d88c91555dd9df1398e1749c65c0881653c1"
+    },
+    {
+      "index": 12,
+      "size": [
+        640,
+        480
+      ],
+      "name": "stone_c",
+      "palette": "MENU1.PAL",
+      "indices_sha256": "f7242f2c9a08b99570e65325dcabd68de25a8ac79957421a0374bde8c938d03a"
+    },
+    {
+      "index": 13,
+      "size": [
+        640,
+        480
+      ],
+      "name": "victory",
+      "palette": "VICTORY.PAL",
+      "indices_sha256": "4005a5660fe587b647f1d11d5c09f5762b183ad628755e7dc564e9d691661bd9",
+      "unicorn_reference": "docs/reference/unicorn/screen-13.png",
+      "rgb_sha256": "4867b5b6909d2aa8df9241ed600ae15bcd82179770a26ba974b8c3b0f60e24b1"
+    }
+  ],
+  "tables": [
+    {
+      "address": 45508,
+      "rows": [
+        [
+          156,
+          148,
+          150,
+          25,
+          8,
+          114890,
+          8,
+          0,
+          0
+        ],
+        [
+          326,
+          148,
+          150,
+          25,
+          8,
+          113042,
+          46714,
+          0,
+          0
+        ],
+        [
+          326,
+          148,
+          150,
+          25,
+          8,
+          115120,
+          40912,
+          0,
+          0
+        ],
+        [
+          156,
+          173,
+          150,
+          25,
+          8,
+          112126,
+          0,
+          0,
+          0
+        ],
+        [
+          156,
+          198,
+          150,
+          25,
+          8,
+          112126,
+          1,
+          0,
+          0
+        ],
+        [
+          156,
+          223,
+          150,
+          25,
+          8,
+          112126,
+          2,
+          0,
+          0
+        ],
+        [
+          156,
+          248,
+          150,
+          25,
+          8,
+          112126,
+          3,
+          0,
+          0
+        ],
+        [
+          156,
+          273,
+          150,
+          25,
+          8,
+          112126,
+          4,
+          0,
+          0
+        ],
+        [
+          156,
+          298,
+          150,
+          25,
+          8,
+          112126,
+          5,
+          0,
+          0
+        ],
+        [
+          156,
+          323,
+          150,
+          25,
+          8,
+          112126,
+          6,
+          0,
+          0
+        ],
+        [
+          156,
+          348,
+          150,
+          25,
+          8,
+          112126,
+          7,
+          0,
+          0
+        ],
+        [
+          326,
+          173,
+          150,
+          25,
+          8,
+          112733,
+          0,
+          0,
+          0
+        ],
+        [
+          326,
+          198,
+          150,
+          25,
+          8,
+          112733,
+          1,
+          0,
+          0
+        ],
+        [
+          326,
+          223,
+          150,
+          25,
+          8,
+          112733,
+          2,
+          0,
+          0
+        ],
+        [
+          326,
+          248,
+          150,
+          25,
+          8,
+          112733,
+          3,
+          0,
+          0
+        ],
+        [
+          326,
+          273,
+          150,
+          25,
+          8,
+          112733,
+          4,
+          0,
+          0
+        ],
+        [
+          326,
+          298,
+          150,
+          25,
+          8,
+          112733,
+          5,
+          0,
+          0
+        ],
+        [
+          326,
+          323,
+          150,
+          25,
+          8,
+          112733,
+          6,
+          0,
+          0
+        ],
+        [
+          326,
+          348,
+          150,
+          25,
+          8,
+          112733,
+          7,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 46025,
+      "rows": [
+        [
+          156,
+          148,
+          150,
+          25,
+          8,
+          114704,
+          46707,
+          0,
+          0
+        ],
+        [
+          326,
+          148,
+          150,
+          25,
+          8,
+          113491,
+          46725,
+          0,
+          0
+        ],
+        [
+          156,
+          173,
+          150,
+          25,
+          8,
+          113593,
+          0,
+          0,
+          0
+        ],
+        [
+          156,
+          198,
+          150,
+          25,
+          8,
+          113593,
+          1,
+          0,
+          0
+        ],
+        [
+          156,
+          223,
+          150,
+          25,
+          8,
+          113593,
+          2,
+          0,
+          0
+        ],
+        [
+          156,
+          273,
+          150,
+          25,
+          8,
+          114734,
+          46791,
+          0,
+          0
+        ],
+        [
+          326,
+          173,
+          150,
+          25,
+          8,
+          114145,
+          0,
+          0,
+          0
+        ],
+        [
+          326,
+          198,
+          150,
+          25,
+          8,
+          114145,
+          1,
+          0,
+          0
+        ],
+        [
+          326,
+          223,
+          150,
+          25,
+          8,
+          114145,
+          2,
+          0,
+          0
+        ],
+        [
+          326,
+          273,
+          150,
+          25,
+          8,
+          114754,
+          46805,
+          0,
+          0
+        ],
+        [
+          326,
+          298,
+          150,
+          25,
+          8,
+          113708,
+          46780,
+          0,
+          0
+        ]
+      ]
+    }
+  ]
+}
