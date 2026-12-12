@@ -16421,6 +16421,66 @@
         "tests/OriginalScreenExitChecks.cs"
       ],
       "limitations": "300 cases per path. Host services for DOS, DPMI, menu, slot and reset. VGA compared per frame without timing."
+    },
+    {
+      "id": "cx-c34-5aa",
+      "module": "LE:1",
+      "start": 1450,
+      "end": 1525,
+      "name": "Runtime initializer callback selection",
+      "classification": "code",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py"
+      ],
+      "limitations": "Static dispatch and table analysis only. No execution claim."
+    },
+    {
+      "id": "cx-c34-169bf",
+      "module": "LE:1",
+      "start": 92607,
+      "end": 92814,
+      "name": "Smacker setup and dispatch",
+      "classification": "code",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py"
+      ],
+      "limitations": "Static dispatch and table analysis only. No execution claim."
+    },
+    {
+      "id": "cx-c34-e559",
+      "module": "LE:1",
+      "start": 58713,
+      "end": 58737,
+      "name": "Panel callback loop",
+      "classification": "code",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py"
+      ],
+      "limitations": "Static dispatch and table analysis only. No execution claim."
+    },
+    {
+      "id": "cx-c34-18ec5",
+      "module": "LE:1",
+      "start": 102085,
+      "end": 102100,
+      "name": "Menu callback loop",
+      "classification": "code",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py"
+      ],
+      "limitations": "Static dispatch and table analysis only. No execution claim."
     }
   ]
 }
