@@ -16939,6 +16939,26 @@
         "tests/OriginalPixelLoopsChecks.cs"
       ],
       "limitations": "300 runs. Valid nonempty frames and positive counters only. Source words injected, stop before 16A86 or at 9F71 continuation."
+    },
+    {
+      "id": "cx-c27-format-fixed",
+      "module": "LE:1",
+      "start": 3669,
+      "end": 3711,
+      "name": "Watcom fixed-point f/F argument dispatch",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalFormatFixed.cs",
+        "scripts/OriginalFixedFormat.cs"
+      ],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_format_fixed.py",
+        "tests/fixtures/c27-format-fixed.json",
+        "tests/OriginalFormatFixedChecks.cs"
+      ],
+      "limitations": "1936 cases per specifier, flag 10h set, precision -1..9. Floating-point runtime fallback E7F excluded."
     }
   ]
 }
