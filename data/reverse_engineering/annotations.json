@@ -16959,6 +16959,36 @@
         "tests/OriginalFormatFixedChecks.cs"
       ],
       "limitations": "1936 cases per specifier, flag 10h set, precision -1..9. Floating-point runtime fallback E7F excluded."
+    },
+    {
+      "id": "cx-c27-digits-14ab",
+      "module": "LE:1",
+      "start": 5291,
+      "end": 5328,
+      "name": "Watcom base-36 alphabet read at 14F4",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "tools/verify_c27_digits.py",
+        "docs/c27-gaps.md"
+      ],
+      "limitations": "Read-only NUL-terminated alphabet between RET and PUSH ECX."
+    },
+    {
+      "id": "cx-c27-digits-1547",
+      "module": "LE:1",
+      "start": 5447,
+      "end": 5484,
+      "name": "Watcom base-36 alphabet read at 1593",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "tools/verify_c27_digits.py",
+        "docs/c27-gaps.md"
+      ],
+      "limitations": "Read-only NUL-terminated alphabet between RET and PUSH ECX."
     }
   ]
 }
