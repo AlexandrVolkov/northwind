@@ -16250,6 +16250,44 @@
       "evidence": ["docs/c27-gaps.md", "tools/verify_c27_watcom_banner.py"],
       "implementation": [],
       "limitations": "The jump at 1CC skips 1CE..245 and resumes executable startup at 246. This marks data and alignment, not game logic; DOS startup from 246 remains unported."
+    },
+    {
+      "id": "cx-c32-marks",
+      "module": "LE:1",
+      "start": 107859,
+      "end": 108319,
+      "name": "Campaign flag, leader and link creation",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/c32-map.md",
+        "tools/verify_campaign_marks.py",
+        "tests/fixtures/campaign-marks.json",
+        "tests/OriginalCampaignMarksChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalCampaignMarks.cs"
+      ],
+      "limitations": "300 Unicorn cases per entry. Existing list storage supplied by caller."
+    },
+    {
+      "id": "cx-c32-windows",
+      "module": "LE:1",
+      "start": 108753,
+      "end": 110092,
+      "name": "Campaign link, leader and settlement window handlers",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/c32-map.md",
+        "tools/verify_campaign_windows.py",
+        "tests/fixtures/campaign-windows.json",
+        "tests/OriginalCampaignWindowsChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalCampaignWindows.cs"
+      ],
+      "limitations": "300 Unicorn cases per handler. Drawing, fonts, invalidation and player summary recorded as calls. No scene integration."
     }
   ]
 }
