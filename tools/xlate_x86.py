@@ -44,6 +44,12 @@ def chunks(code, start, end):
     for i in md.disasm(code[start:end], start):
         cur.append(i)
         if i.mnemonic in ('ret', 'retf'): out.append(cur); cur = []
+    # Some functions end with a backward branch after their last RET (3E77).
+    # Include that continuation only for an explicitly selected entry.
+    if (cur and start in ENTRIES and cur[-1].mnemonic == 'jmp'
+            and cur[-1].operands[0].type == X86_OP_IMM
+            and start <= cur[-1].operands[0].imm < cur[0].address):
+        out.append(cur)
     return md, out
 
 
@@ -429,6 +435,41 @@ def seeds_fmt(k):
     return out, {0: SEED_OUT, 2: SEED_AP, 3: SEED_FMT, 5: SEED_FMT}
 
 
+def seeds_screen(address, k):
+    """C35. Bounded buffers and lists for the remaining runtime and display routines."""
+    base = 0x30010000
+    if address in (0x1743, 0x177c, 0x179a):
+        head = 0 if k % 4 == 0 else base
+        return [(0x2de4, 4, head), (0x2de0, 4, head if address == 0x177c else 0),
+                (base, 4, base+32), (base+4, 4, base+64), (base+32, 4, 0),
+                (base+36, 4, base+96)], {0: base+64+32*(k % 3)}
+    if address == 0x3e77:
+        return [(0x68e, 4, base)], {1: 4*(1+k % 8), 2: 1+k % 4, 6: 0xfff8 if k % 2 else k*640}
+    if address == 0x136d7:
+        return [(base+14, 4, base+0x1000)], {5: base}
+    if address == 0x1405b:
+        return [(base, 2, 1), (base+2, 4, 28), (base+32, 2, k % 3),
+                (base+34, 4, 32), (base+38, 4, 64)], {5: base}
+    if address in (0x14cfa, 0x1cca6):
+        return [(0x68e, 4, base), (0xa06f, 4, base+0x50000)], {}
+    if address == 0x14fba:
+        # Literal, repeat, split repeat header and continuation across calls.
+        source = base+0x1000
+        pixels = ([1, 0xc3, k], [2, 3, 4, 5], [0xc2], [k, 99])[k % 4]
+        return ([(0x696, 4, base), (0x9185, 4, base), (0x9191, 4, base+2),
+                 (0x9189, 4, base+0x2000), (0x918d, 4, k), (0x9195, 4, source+len(pixels)),
+                 (0x91a9, 1, 2 if k % 4 == 3 else 0)]
+                + [(source+j, 1, v) for j, v in enumerate(pixels)]), {5: source}
+    if address == 0x1647c:
+        return [(0x9b32, 4, base), (0x9b3a, 4, k+1), (0x9b36, 1, k % 9),
+                (base, 4, 0x10000), (base+4, 4, 1), (base+8, 4, 2)], {2: base, 6: base+0x1000}
+    if address == 0x15637:
+        return [(0x9112, 4, k+1), (0x9116, 4, base), (base+k//2, 1, k)], {0: 0x8000+k}
+    if address == 0x1d82b:
+        return [], {1: 1+k, 2: k//2, 5: 1 if k % 2 else 0xffffffff, 6: base}
+    raise ValueError(f'No screen seed for {address:X}')
+
+
 def seeds_heap(k):
     """The list of the blocks of the heap of the runtime library (DS:2D44 = the head, DS:2D48 = the tail; a block: +0 size word, +4 previous, +8 next, +24h the pointer to the dword that holds the size): two blocks, some of them free (the size word = the dword + 2Ch). C#: SeedHeap."""
     n1, n2, p1, p2 = 0x30006000, 0x30006100, 0x30007000, 0x30007100; free1, free2 = k % 2 == 0, k % 3 == 0
@@ -531,7 +572,7 @@ class Oracle:
         self.pages = []
 
     def run(self, address, regs, flags, seed=(), stack=()):
-        uc = self.uc; self.log = b''; self.ncall = 0; self.entry = OFF + address; self.exc = False; self.trace = []
+        uc = self.uc; self.log = bytearray(); self.ncall = 0; self.entry = OFF + address; self.exc = False; self.trace = []
         for r, v in zip((UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EBX, UC_X86_REG_EBP, UC_X86_REG_ESI, UC_X86_REG_EDI), regs): uc.reg_write(r, v)
         for a_, n_, v_ in seed: self.ensure(a_, n_); uc.mem_write(a_, struct.pack('<I', v_)[:n_])
         uc.mem_write(STACK, bytes(0x10000)); esp = STACK + 0x8000; uc.mem_write(esp, struct.pack('<I', SENTINEL)); uc.reg_write(UC_X86_REG_ESP, esp)
@@ -597,6 +638,9 @@ def main():
                     for j_, v_ in over.items(): regs[j_] = v_
                 elif a.seed in ('walk', 'rec'):
                     sd, over = seeds_walk(k, a.seed == 'walk')
+                    for j_, v_ in over.items(): regs[j_] = v_
+                elif a.seed == 'screen':
+                    sd, over = seeds_screen(addr, k)
                     for j_, v_ in over.items(): regs[j_] = v_
                 elif a.seed == 'heap':
                     sd, over = seeds_heap(k)

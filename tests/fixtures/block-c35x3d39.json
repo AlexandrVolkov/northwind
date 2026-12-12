@@ -1,0 +1,24 @@
+{
+ "format_version": 1,
+ "seed": "chains",
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  15673
+ ],
+ "ranges": [
+  [
+   15673,
+   15680
+  ]
+ ],
+ "valid": {
+  "3d39": 16777215
+ },
+ "per_function": {
+  "3d39": "8f56e60706"
+ },
+ "outside": [],
+ "sha256": "8f56e607060485d7a8f4cbaa45bfc627985dd87019b14e13aebd0a6fd85f696d"
+}

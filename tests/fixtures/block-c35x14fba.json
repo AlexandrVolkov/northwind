@@ -1,0 +1,24 @@
+{
+ "format_version": 1,
+ "seed": "screen",
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  85946
+ ],
+ "ranges": [
+  [
+   85946,
+   86144
+  ]
+ ],
+ "valid": {
+  "14fba": 16777215
+ },
+ "per_function": {
+  "14fba": "73cbf0d02b"
+ },
+ "outside": [],
+ "sha256": "73cbf0d02b1047f05b6eeba380202b732345d6c63c468d3196ce58f8b00998b0"
+}

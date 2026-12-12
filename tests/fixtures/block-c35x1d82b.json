@@ -1,0 +1,24 @@
+{
+ "format_version": 1,
+ "seed": "screen",
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  120875
+ ],
+ "ranges": [
+  [
+   120875,
+   120910
+  ]
+ ],
+ "valid": {
+  "1d82b": 16777215
+ },
+ "per_function": {
+  "1d82b": "9a86ba22e6"
+ },
+ "outside": [],
+ "sha256": "9a86ba22e6b191a3abc9713d1401dcf7c464696d1fa7bba55ad779164eb9c748"
+}

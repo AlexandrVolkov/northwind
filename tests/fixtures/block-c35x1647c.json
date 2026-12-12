@@ -1,0 +1,24 @@
+{
+ "format_version": 1,
+ "seed": "screen",
+ "stack": false,
+ "keep": [],
+ "inputs": 24,
+ "addresses": [
+  91260
+ ],
+ "ranges": [
+  [
+   91260,
+   91368
+  ]
+ ],
+ "valid": {
+  "1647c": 16777215
+ },
+ "per_function": {
+  "1647c": "3401d86660"
+ },
+ "outside": [],
+ "sha256": "3401d86660075faab093a4760b854d5ad5d9449a77a3f124df12c227df3105a8"
+}

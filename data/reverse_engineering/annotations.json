@@ -16481,6 +16481,291 @@
         "tools/indirect_jumps.py"
       ],
       "limitations": "Static dispatch and table analysis only. No execution claim."
+    },
+    {
+      "id": "cx-c35-123e",
+      "module": "LE:1",
+      "start": 4670,
+      "end": 4691,
+      "classification": "code",
+      "name": "Watcom, \u043e\u0441\u0442\u0430\u0442\u043e\u043a \u0441\u0442\u0435\u043a\u0430, \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 8000h \u0438 \u043f\u0443\u0441\u0442\u043e\u0439 \u043e\u0431\u0440\u0430\u0431\u043e\u0442\u0447\u0438\u043a.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x123E.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x123e.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-1743",
+      "module": "LE:1",
+      "start": 5955,
+      "end": 6089,
+      "classification": "code",
+      "name": "Watcom, \u043f\u043e\u0438\u0441\u043a \u0432 \u0434\u0432\u0443\u0445 \u0441\u0432\u044f\u0437\u0430\u043d\u043d\u044b\u0445 \u0441\u043f\u0438\u0441\u043a\u0430\u0445, \u043f\u0435\u0440\u0435\u043d\u043e\u0441 \u0443\u0437\u043b\u0430 \u0438 \u043e\u0447\u0438\u0441\u0442\u043a\u0430.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x1743.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x1743.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-3d39",
+      "module": "LE:1",
+      "start": 15673,
+      "end": 15680,
+      "classification": "code",
+      "name": "\u041e\u0448\u0438\u0431\u043a\u0430 \u0438\u043d\u0438\u0446\u0438\u0430\u043b\u0438\u0437\u0430\u0446\u0438\u0438 \u043c\u044b\u0448\u0438, EAX=13h \u0438 CF=1.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x3D39.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x3d39.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-3e77",
+      "module": "LE:1",
+      "start": 15991,
+      "end": 16106,
+      "classification": "code",
+      "name": "\u0412\u044b\u0432\u043e\u0434 \u0441\u0442\u0440\u043e\u043a \u0447\u0435\u0440\u0435\u0437 \u043e\u043a\u043d\u043e A0000, \u0432\u043a\u043b\u044e\u0447\u0430\u044f \u0441\u043c\u0435\u043d\u0443 \u0431\u0430\u043d\u043a\u0430 \u0443 B0000.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x3E77.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x3e77.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-11d2e",
+      "module": "LE:1",
+      "start": 73006,
+      "end": 73012,
+      "classification": "code",
+      "name": "\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u043a\u0430 \u0441\u043e\u0441\u0442\u043e\u044f\u043d\u0438\u044f \u043a\u0430\u043c\u043f\u0430\u043d\u0438\u0438 [1EC6] \u0438\u0437 AL.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x11D2E.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x11d2e.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-136d7",
+      "module": "LE:1",
+      "start": 79575,
+      "end": 79605,
+      "classification": "code",
+      "name": "\u0417\u0430\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u0435 \u0437\u0432\u0443\u043a\u043e\u0432\u043e\u0433\u043e \u0431\u0443\u0444\u0435\u0440\u0430 65536 \u0431\u0430\u0439\u0442 \u0437\u043d\u0430\u0447\u0435\u043d\u0438\u0435\u043c 80h.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x136D7.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x136d7.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-1405b",
+      "module": "LE:1",
+      "start": 82011,
+      "end": 82096,
+      "classification": "code",
+      "name": "\u041e\u0431\u0445\u043e\u0434 \u0432\u043b\u043e\u0436\u0435\u043d\u043d\u044b\u0445 \u0442\u0430\u0431\u043b\u0438\u0446 \u0437\u0432\u0443\u043a\u043e\u0432 \u0441 \u0432\u044b\u0437\u043e\u0432\u043e\u043c 140B0.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x1405B.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x1405b.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-14cfa",
+      "module": "LE:1",
+      "start": 85242,
+      "end": 85308,
+      "classification": "code",
+      "name": "\u041e\u0447\u0438\u0441\u0442\u043a\u0430 640\u00d7480 \u0438 \u0437\u0430\u043f\u0440\u043e\u0441 \u043e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u044f \u0447\u0435\u0440\u0435\u0437 3EEA \u0438 3DF2.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x14CFA.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x14cfa.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-14fba",
+      "module": "LE:1",
+      "start": 85946,
+      "end": 86144,
+      "classification": "code",
+      "name": "\u041f\u043e\u0441\u0442\u0440\u043e\u0447\u043d\u043e\u0435 \u0434\u0435\u043a\u043e\u0434\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435 RLE, \u0432\u043a\u043b\u044e\u0447\u0430\u044f \u043f\u0435\u0440\u0435\u043d\u043e\u0441 \u043f\u043e\u0432\u0442\u043e\u0440\u0430 \u043c\u0435\u0436\u0434\u0443 \u0431\u043b\u043e\u043a\u0430\u043c\u0438.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x14FBA.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x14fba.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-15637",
+      "module": "LE:1",
+      "start": 87607,
+      "end": 87630,
+      "classification": "code",
+      "name": "\u0417\u0430\u043c\u0435\u043d\u0430 \u0438\u043d\u0434\u0435\u043a\u0441\u0430 \u0446\u0432\u0435\u0442\u0430 AL \u043d\u0430 AH \u0432 \u0431\u0443\u0444\u0435\u0440\u0435 [9116].",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x15637.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x15637.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-159dc",
+      "module": "LE:1",
+      "start": 88540,
+      "end": 88552,
+      "classification": "code",
+      "name": "\u0421\u0431\u0440\u043e\u0441 \u0431\u0430\u0439\u0442\u0430 \u043f\u043e \u0443\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u044e \u0438\u0437 \u043a\u043e\u043d\u0442\u0435\u043a\u0441\u0442\u0430 Smacker.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x159DC.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x159dc.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-15ffa",
+      "module": "LE:1",
+      "start": 90106,
+      "end": 90116,
+      "classification": "code",
+      "name": "\u0423\u0441\u043b\u043e\u0432\u043d\u044b\u0439 \u0432\u044b\u0437\u043e\u0432 \u0441\u043b\u0443\u0436\u0431\u044b 14BB1 \u043f\u0440\u0438 \u043d\u0435\u043d\u0443\u043b\u0435\u0432\u043e\u043c EAX.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x15FFA.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x15ffa.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-1647c",
+      "module": "LE:1",
+      "start": 91260,
+      "end": 91368,
+      "classification": "code",
+      "name": "\u041f\u043e\u0441\u0442\u0440\u043e\u0435\u043d\u0438\u0435 \u0442\u0430\u0431\u043b\u0438\u0446\u044b \u043f\u0435\u0440\u0435\u0445\u043e\u0434\u043e\u0432 \u043f\u043e \u0431\u0438\u0442\u0430\u043c \u0434\u0435\u0440\u0435\u0432\u0430 Smacker.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x1647C.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x1647c.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-1cca6",
+      "module": "LE:1",
+      "start": 117926,
+      "end": 117965,
+      "classification": "code",
+      "name": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435 \u044d\u043a\u0440\u0430\u043d\u0430 640\u00d7480 \u0438\u0437 [68E] \u0432 [A06F].",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x1CCA6.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x1cca6.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c35-1d82b",
+      "module": "LE:1",
+      "start": 120875,
+      "end": 120910,
+      "classification": "code",
+      "name": "\u0420\u0438\u0441\u043e\u0432\u0430\u043d\u0438\u0435 \u043e\u0442\u0440\u0435\u0437\u043a\u0430 \u0441 \u043f\u0435\u0440\u0435\u043d\u043e\u0441\u043e\u043c \u043d\u0430 \u0441\u0442\u0440\u043e\u043a\u0443 640 \u043f\u0440\u0438 \u043f\u0435\u0440\u0435\u043f\u043e\u043b\u043d\u0435\u043d\u0438\u0438 \u043d\u0430\u043a\u043e\u043f\u0438\u0442\u0435\u043b\u044f.",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockC35x1D82B.cs"
+      ],
+      "evidence": [
+        "docs/assembly-gaps.md",
+        "tools/xlate_x86.py",
+        "tests/OriginalGapsChecks.cs",
+        "tests/fixtures/block-c35x1d82b.json"
+      ],
+      "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
     }
   ]
 }
