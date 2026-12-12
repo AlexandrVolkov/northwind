@@ -16288,6 +16288,63 @@
         "scripts/OriginalCampaignWindows.cs"
       ],
       "limitations": "300 Unicorn cases per handler. Drawing, fonts, invalidation and player summary recorded as calls. No scene integration."
+    },
+    {
+      "id": "cx-c33-1b5fe",
+      "module": "LE:1",
+      "start": 112126,
+      "end": 113042,
+      "name": "Save and hero rows",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenPlayers.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_players.py",
+        "tests/fixtures/screen-players.json",
+        "tests/OriginalScreenPlayersChecks.cs"
+      ],
+      "limitations": "300 cases per entry. Keyboard, text width and drawing are host services. Valid saved turn lists only."
+    },
+    {
+      "id": "cx-c33-1bbb9",
+      "module": "LE:1",
+      "start": 113593,
+      "end": 113708,
+      "name": "Select player field",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenPlayers.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_players.py",
+        "tests/fixtures/screen-players.json",
+        "tests/OriginalScreenPlayersChecks.cs"
+      ],
+      "limitations": "300 cases per entry. Keyboard, text width and drawing are host services. Valid saved turn lists only."
+    },
+    {
+      "id": "cx-c33-1bde1",
+      "module": "LE:1",
+      "start": 114145,
+      "end": 114646,
+      "name": "Player name editor",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScreenPlayers.cs"
+      ],
+      "evidence": [
+        "docs/c33-screens.md",
+        "tools/verify_screen_players.py",
+        "tests/fixtures/screen-players.json",
+        "tests/OriginalScreenPlayersChecks.cs"
+      ],
+      "limitations": "300 cases per entry. Keyboard, text width and drawing are host services. Valid saved turn lists only."
     }
   ]
 }
