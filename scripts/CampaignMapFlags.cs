@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Buffers.Binary;
 using Northwind;
 
@@ -15,6 +16,38 @@ public static class CampaignMapFlags
     private static (int X, int Y) Scale(int x, int y, int scrollX, int scrollY) => ((x + scrollX) * 0x1c0 / 0x180 + 0x56, (y + scrollY) * 0x1c0 / 0x180 + 0x0c);   // 1A22F: mul, div
 
     public static IEnumerable<Flag> Build(byte[] regions, int region, int armies, byte player, int scrollX = 0, int scrollY = 0)
+    {
+        var list = Select(regions, region, armies, player, scrollX, scrollY).ToList();
+        PushApart(list);
+        return list;
+    }
+
+    /// <summary>1A7AC (OriginalCampaignFlagFit, verified in Unicorn): the flags of the list [B1BC], in the order they were made, are pushed apart; labels and lines (handler 1A8D1) are skipped. A bound of 64 passes keeps
+    /// the port from the inputs on which the original does not end (a flag at the same place as a neighbour).</summary>
+    public static void PushApart(List<Flag> list)
+    {
+        if (list.Count == 0) return;
+        const int ListAt = 0xb300;
+        var m = new byte[ListAt + 1 + list.Count * 0x58 + 8];
+        BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(0xb1bc), ListAt);
+        m[ListAt] = (byte)list.Count;
+        for (int i = 0; i < list.Count; i++)
+        {
+            int at = ListAt + 1 + i * 0x58;
+            BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(at), (uint)list[i].X);
+            BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(at + 4), (uint)list[i].Y);
+            BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(at + 0x14), list[i].Kind == Kind.Flag ? 0x1aa12u : OriginalCampaignFlagFit.Label);
+        }
+        OriginalCampaignFlagFit.Run(m, 64);
+        for (int i = 0; i < list.Count; i++)
+        {
+            if (list[i].Kind != Kind.Flag) continue;
+            int at = ListAt + 1 + i * 0x58;
+            list[i] = list[i] with { X = BinaryPrimitives.ReadInt32LittleEndian(m.AsSpan(at)), Y = BinaryPrimitives.ReadInt32LittleEndian(m.AsSpan(at + 4)) };
+        }
+    }
+
+    public static IEnumerable<Flag> Select(byte[] regions, int region, int armies, byte player, int scrollX = 0, int scrollY = 0)
     {
         int first = region * OriginalCampaignRegions.Region;
         if (first < 0 || first + OriginalCampaignRegions.Region > regions.Length || (regions[first] & 1) == 0 || armies == 0) yield break;

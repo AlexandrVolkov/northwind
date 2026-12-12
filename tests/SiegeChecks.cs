@@ -263,11 +263,15 @@ public partial class TestRunner
             var all = CampaignMapFlags.Build(cs.Regions, 2, CampaignState.Armies, 0).ToArray();
             var flags = all.Where(f => f.Kind == CampaignMapFlags.Kind.Flag).ToArray();
             Check(flags.Length == 2 && flags[0].Own && flags[1].Army == 1, $"Flags: only known armies above 7CFh in population with strength ({flags.Length}: {string.Join(";", all.Select(f => $"{f.Kind}/{f.Army}/{f.Sprite}"))})");
-            Check(flags[0] == new CampaignMapFlags.Flag(2, 0, 12 * 0x1c0 / 0x180 + 0x56, 6 * 0x1c0 / 0x180 + 0x0c, 9, true), "The flag position is scaled 1C0h:180h with the shift 56h/0Ch (1A553)");
+            Check(CampaignMapFlags.Select(cs.Regions, 2, CampaignState.Armies, 0, 0, 0).First(f => f.Kind == CampaignMapFlags.Kind.Flag) == new CampaignMapFlags.Flag(2, 0, 12 * 0x1c0 / 0x180 + 0x56, 6 * 0x1c0 / 0x180 + 0x0c, 9, true), "The flag position is scaled 1C0h:180h with the shift 56h/0Ch (1A553)");
+            Check(Math.Max(Math.Abs(flags[0].X - flags[1].X), Math.Abs(flags[0].Y - flags[1].Y)) >= 16, "The flags of two armies 14 apart are pushed to 16 apart (1A7AC)");
             var links = all.Where(f => f.Kind == CampaignMapFlags.Kind.Link).ToArray();
             Check(links.Length == 1 && links[0].Army == 1 && links[0].Sprite == 0x34 && links[0].X == ((12 + 24) >> 1) * 0x1c0 / 0x180 + 0x56, "A line joins the flag of the player to the flag of an enemy (1A69B)");
             var leaders = all.Where(f => f.Kind == CampaignMapFlags.Kind.Leader).ToArray();
             Check(leaders.Length == 1 && leaders[0].Army == 3 && leaders[0].Sprite == 0x23 && leaders[0].Y == 9 * 0x1c0 / 0x180 + 0x0c, "The leader mark of a known army is drawn without a flag (1A60A)");
+            var close = new List<CampaignMapFlags.Flag> { new(2, 0, 100, 100, 1, true), new(2, 1, 105, 103, 2, false) };
+            CampaignMapFlags.PushApart(close);
+            Check(Math.Max(Math.Abs(close[0].X - close[1].X), Math.Abs(close[0].Y - close[1].Y)) >= 16 && close[1].X == 105, $"Flags closer than 16 are pushed to the corner of the neighbour (1A7AC): {close[0].X},{close[0].Y}");
             var window = new CampaignMapWindow { State = cs };
             typeof(CampaignState).GetProperty(nameof(CampaignState.LastRegion))!.GetSetMethod(true)!.Invoke(cs, [2]);
             Godot.InputEventMouseButton Mouse(float x, float y, Godot.MouseButton button) => new() { Pressed = true, ButtonIndex = button, Position = new Godot.Vector2(x, y) };
