@@ -98,7 +98,8 @@ public partial class TestRunner
         while (MapAssets.Current != 1) scene.NextMap();
         Check(MapAssets.Current == 1 && scene.Battle.HasPlayer, "F2 returns to the first map (through the others)");
         { var report = new System.Collections.Generic.List<string>(); int total = MapAssets.Available().Count(), loaded = 0;
-          for (int k = 0; k < total; k++) { scene.NextMap(); for (int i = 0; i < 10; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } if (scene.Battle.Actors.Count > 0) loaded++; report.Add($"{MapAssets.Current}:{scene.Battle.Actors.Count}"); }
+          bool nine = false; for (int k = 0; k < total; k++) { scene.NextMap(); if (MapAssets.Current == 5) nine = scene.Battle.Diplomacy.Count == 9 && scene.Battle.Diplomacy.Relations[0, 8] == 1 && scene.Battle.Diplomacy.Relations[8, 8] == 1; for (int i = 0; i < 10; i++) { scene.Battle.Advance(1 / 18.2); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } if (scene.Battle.Actors.Count > 0) loaded++; report.Add($"{MapAssets.Current}:{scene.Battle.Actors.Count}"); }
+          Check(nine, "Map 5 has nine participants and everyone knows the last one (2DF8, 26D6)");
           Check(total == 12 && loaded >= 11 && MapAssets.Current == 1, $"All 12 imported maps load and run in the scene ({string.Join(' ', report)})"); }
         scene.QueueFree();
     }

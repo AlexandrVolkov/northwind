@@ -601,14 +601,18 @@ public sealed partial class Skirmish : IDisposable
     public bool AtWar(SkirmishActor a, SkirmishActor b) => Diplomacy.AtWar(a.Record[3], b.Record[3]);
     private void InitializeDiplomacy(ScenarioData scenario)
     {
-        Diplomacy = new DiplomacyState(8);
+        // The number of participants n is the first byte of the SCN header (2DF8: [6C6] = n, [1971] = n − 1); map 5 has nine, the others eight.
+        int count = Math.Max(8, scenario.SlotCount);
+        Diplomacy = new DiplomacyState(count);
         // 2EF1/2F60: participant +12 from SCN +0F and relations +B9 from SCN +3A (all zero on the first map).
-        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex < 8))
+        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex < count))
         {
             var raw = Convert.FromHexString(slot.RawRecordHex);
             Diplomacy.Hostile[slot.SlotIndex] = BitConverter.ToUInt32(raw, 0x0f);
-            for (int q = 0; q < 8; q++) Diplomacy.Relations[slot.SlotIndex, q] = raw[0x3a + q];
+            for (int q = 0; q < 16 && q < count; q++) Diplomacy.Relations[slot.SlotIndex, q] = raw[0x3a + q];
         }
+        // 26D6 (2646): every participant knows the last one from the start ([+B9 + [1971]] = 1).
+        for (int p = 0; p < count; p++) Diplomacy.Relations[p, count - 1] = 1;
         _diplomacyRules = new OriginalDiplomacyRules(GameData.Read<OriginalDiplomacyData>("res://data/original_diplomacy.json"));
         // the dialog handlers (LE:1 F072..F5CE): the type they leave in the queue may differ from the one sent
         _diplomacyRules.QuestHandler = (handler, regs, record) =>
