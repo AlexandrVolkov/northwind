@@ -19,6 +19,9 @@ public static class CampaignMapFlags
     /// (<see cref="OriginalCampaignMapInit"/>, verified in Unicorn) writes into the first record of the list, the summary [B1C0]: size 16x16, handler 1A901, sprite 20h + [1972].</summary>
     private static readonly byte[] SummaryTables = System.Convert.FromHexString("720000006e000000f101000026000000a501000056010000fdc9000002ca000008ca0000010000000000000002000000");
 
+    /// <summary>A double word of the tables C9CD.. at the offset (0 past their end): +18h + 4·player is the name pointer (C9E5), +24h + 4·player the portrait (C9F1).</summary>
+    public static uint SummaryWord(int offset) => offset >= 0 && offset + 4 <= SummaryTables.Length ? BinaryPrimitives.ReadUInt32LittleEndian(SummaryTables.AsSpan(offset)) : 0;
+
     /// <summary>The summary record [B1C0] of the player before the squares are drawn (1A2FF..1A337): the place of the tables (read past their end as the original does, zero beyond the 48 bytes).</summary>
     public static Flag Summary(byte player)
     {
