@@ -17177,6 +17177,25 @@
         "tests/OriginalDemoPlaybackChecks.cs"
       ],
       "limitations": "Successful opens and DOS short reads simulated in memory. No timing loop, recording, OS error path or scene integration. Projection compared with zero offsets and a 4096-square map."
+    },
+    {
+      "id": "cx-sound-driver-environment",
+      "module": "LE:1",
+      "start": 80982,
+      "end": 81378,
+      "name": "Sound driver environment search and real mode request",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSoundEnvironment.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_sound_environment.py",
+        "tests/fixtures/sound-environment.json",
+        "tests/OriginalSoundEnvironmentChecks.cs"
+      ],
+      "limitations": "1500 cases with simulated PSP, environment, DPMI and INT 66h driver. Models request and carry, not standalone general DPMI register handling."
     }
   ]
 }
