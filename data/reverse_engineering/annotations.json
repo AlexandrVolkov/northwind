@@ -16989,6 +16989,289 @@
         "docs/c27-gaps.md"
       ],
       "limitations": "Read-only NUL-terminated alphabet between RET and PUSH ECX."
+    },
+    {
+      "id": "cx-c27-startup-copies",
+      "module": "LE:1",
+      "start": 893,
+      "end": 1105,
+      "name": "Watcom command tail, environment scan and startup memory initialization",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalStartup.cs"
+      ],
+      "evidence": [
+        "tools/verify_c27_startup.py",
+        "tests/fixtures/c27-startup.json",
+        "tests/OriginalStartupChecks.cs",
+        "docs/c27-gaps.md"
+      ],
+      "limitations": "1800 valid DOS inputs with flat selectors, PSP tail and environment supplied. Checks startup memory, not CPU register restoration or subsequent runtime initialization."
+    },
+    {
+      "id": "cx-c27-exit-45f",
+      "module": "LE:1",
+      "start": 1119,
+      "end": 1175,
+      "name": "Watcom console error and DOS exit",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeExit.cs"
+      ],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_exit.py",
+        "tests/fixtures/c27-exit.json",
+        "tests/OriginalRuntimeExitChecks.cs"
+      ],
+      "limitations": "600 traces per entry at 45F, 482, 4A1, 4A6, D17. DOS services, debugger resume and finalizer boundary simulated."
+    },
+    {
+      "id": "cx-c27-exit-4a1",
+      "module": "LE:1",
+      "start": 1185,
+      "end": 1219,
+      "name": "Watcom error entry and debugger dispatch",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeExit.cs"
+      ],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_exit.py",
+        "tests/fixtures/c27-exit.json",
+        "tests/OriginalRuntimeExitChecks.cs"
+      ],
+      "limitations": "600 traces per entry at 45F, 482, 4A1, 4A6, D17. DOS services, debugger resume and finalizer boundary simulated."
+    },
+    {
+      "id": "cx-c27-exit-644",
+      "module": "LE:1",
+      "start": 1604,
+      "end": 1624,
+      "name": "Watcom debugger trap",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeExit.cs"
+      ],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_exit.py",
+        "tests/fixtures/c27-exit.json",
+        "tests/OriginalRuntimeExitChecks.cs"
+      ],
+      "limitations": "600 traces per entry at 45F, 482, 4A1, 4A6, D17. DOS services, debugger resume and finalizer boundary simulated."
+    },
+    {
+      "id": "cx-c27-exit-658",
+      "module": "LE:1",
+      "start": 1624,
+      "end": 1630,
+      "name": "WVIDEO debugger signature",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_exit.py",
+        "tests/fixtures/c27-exit.json",
+        "tests/OriginalRuntimeExitChecks.cs"
+      ],
+      "limitations": "600 traces per entry at 45F, 482, 4A1, 4A6, D17. DOS services, debugger resume and finalizer boundary simulated."
+    },
+    {
+      "id": "cx-c27-exit-65e",
+      "module": "LE:1",
+      "start": 1630,
+      "end": 1642,
+      "name": "Watcom debugger return",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeExit.cs"
+      ],
+      "evidence": [
+        "docs/c27-gaps.md",
+        "tools/verify_c27_exit.py",
+        "tests/fixtures/c27-exit.json",
+        "tests/OriginalRuntimeExitChecks.cs"
+      ],
+      "limitations": "600 traces per entry at 45F, 482, 4A1, 4A6, D17. DOS services, debugger resume and finalizer boundary simulated."
+    },
+    {
+      "id": "cx-c27-extender-1cc",
+      "module": "LE:1",
+      "start": 460,
+      "end": 462,
+      "name": "Watcom entry jump",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalExtender.cs"
+      ],
+      "evidence": [
+        "tools/verify_c27_extenders.py",
+        "tests/fixtures/c27-extenders.json",
+        "tests/OriginalExtenderChecks.cs",
+        "docs/c27-gaps.md"
+      ],
+      "limitations": "Four paths with 300 synthetic DOS/DPMI replies each, flat LDT. Checks memory, stack, tail and resize argument. No real OS changes."
+    },
+    {
+      "id": "cx-c27-extender-246",
+      "module": "LE:1",
+      "start": 582,
+      "end": 893,
+      "name": "Watcom DOS extender selection and startup addresses",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalExtender.cs"
+      ],
+      "evidence": [
+        "tools/verify_c27_extenders.py",
+        "tests/fixtures/c27-extenders.json",
+        "tests/OriginalExtenderChecks.cs",
+        "docs/c27-gaps.md"
+      ],
+      "limitations": "Four paths with 300 synthetic DOS/DPMI replies each, flat LDT. Checks memory, stack, tail and resize argument. No real OS changes."
+    },
+    {
+      "id": "cx-demo-11486",
+      "module": "LE:1",
+      "start": 70790,
+      "end": 70839,
+      "name": "Open DEM recording and prime first read",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalDemoPlayback.cs"
+      ],
+      "evidence": [
+        "docs/demo-playback.md",
+        "tools/verify_demo_playback.py",
+        "tests/fixtures/demo-playback.json",
+        "tests/OriginalDemoPlaybackChecks.cs"
+      ],
+      "limitations": "Successful opens and DOS short reads simulated in memory. No timing loop, recording, OS error path or scene integration. Projection compared with zero offsets and a 4096-square map."
+    },
+    {
+      "id": "cx-demo-11538",
+      "module": "LE:1",
+      "start": 70968,
+      "end": 71222,
+      "name": "Replay mouse records and project pointer coordinates",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalDemoPlayback.cs"
+      ],
+      "evidence": [
+        "docs/demo-playback.md",
+        "tools/verify_demo_playback.py",
+        "tests/fixtures/demo-playback.json",
+        "tests/OriginalDemoPlaybackChecks.cs"
+      ],
+      "limitations": "Successful opens and DOS short reads simulated in memory. No timing loop, recording, OS error path or scene integration. Projection compared with zero offsets and a 4096-square map."
+    },
+    {
+      "id": "cx-sound-driver-environment",
+      "module": "LE:1",
+      "start": 80982,
+      "end": 81378,
+      "name": "Sound driver environment search and real mode request",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSoundEnvironment.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_sound_environment.py",
+        "tests/fixtures/sound-environment.json",
+        "tests/OriginalSoundEnvironmentChecks.cs"
+      ],
+      "limitations": "1500 cases with simulated PSP, environment, DPMI and INT 66h driver. Models request and carry, not standalone general DPMI register handling."
+    },
+    {
+      "id": "cx-mixer-14279",
+      "module": "LE:1",
+      "start": 82553,
+      "end": 82716,
+      "name": "Stereo IRQ buffer selection and 255 voice dispatch",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalStereoMixer.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_stereo_mixer.py",
+        "tests/fixtures/stereo-mixer.json",
+        "tests/OriginalStereoMixerChecks.cs"
+      ],
+      "limitations": "2700 buffer updates with modes 0/1, positive lengths and stereo table 13329. DMA count supplied, no IRQ prologue, hardware control or scene wiring."
+    },
+    {
+      "id": "cx-mixer-1433d",
+      "module": "LE:1",
+      "start": 82749,
+      "end": 83050,
+      "name": "Positional and full volume mono voices",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalStereoMixer.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_stereo_mixer.py",
+        "tests/fixtures/stereo-mixer.json",
+        "tests/OriginalStereoMixerChecks.cs"
+      ],
+      "limitations": "2700 buffer updates with modes 0/1, positive lengths and stereo table 13329. DMA count supplied, no IRQ prologue, hardware control or scene wiring."
+    },
+    {
+      "id": "cx-mixer-1446a",
+      "module": "LE:1",
+      "start": 83050,
+      "end": 83355,
+      "name": "PCM and ambient stereo voices",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalStereoMixer.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_stereo_mixer.py",
+        "tests/fixtures/stereo-mixer.json",
+        "tests/OriginalStereoMixerChecks.cs"
+      ],
+      "limitations": "900 updates per mode, valid source lengths and formats. Ambient weights supplied. Guard space for original swapped PCM pointer and lookahead. No scene integration."
+    },
+    {
+      "id": "cx-mixer-1459f",
+      "module": "LE:1",
+      "start": 83359,
+      "end": 83824,
+      "name": "8-bit and 16-bit mono and stereo PCM mixing",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalStereoMixer.cs"
+      ],
+      "evidence": [
+        "docs/sound-driver.md",
+        "tools/verify_stereo_mixer.py",
+        "tests/fixtures/stereo-mixer.json",
+        "tests/OriginalStereoMixerChecks.cs"
+      ],
+      "limitations": "900 updates per mode, valid source lengths and formats. Ambient weights supplied. Guard space for original swapped PCM pointer and lookahead. No scene integration."
     }
   ]
 }
