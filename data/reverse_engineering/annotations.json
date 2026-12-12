@@ -16766,6 +16766,25 @@
         "tests/fixtures/block-c35x1d82b.json"
       ],
       "limitations": "24 Unicorn replays per entry. Calls outside each range are recorded stubs. See assembly-gaps.md for preserved registers."
+    },
+    {
+      "id": "cx-c36-1ae0c",
+      "module": "LE:1",
+      "start": 110092,
+      "end": 110809,
+      "name": "Player summary, labels and resource icons",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCampaignSummary.cs"
+      ],
+      "evidence": [
+        "docs/c36-summary.md",
+        "tools/verify_campaign_windows.py",
+        "tests/fixtures/campaign-summary.json",
+        "tests/OriginalCampaignSummaryChecks.cs"
+      ],
+      "limitations": "300 x86 traces. Host supplies font metrics and drawing."
     }
   ]
 }

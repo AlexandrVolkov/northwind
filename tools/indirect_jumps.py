@@ -94,7 +94,7 @@ def report(db):
     add('DF1E', 'ESI+4', [word(data, a+4) for a in panels], 'DEE4, заголовок 9 байт, выборка панелей ниже')
     add('E561', 'ESI+C', [v for a in panels for v in table(data, a+9+12, word(data, a)//30, 30)],
         'DF03 копирует записи в 7F2, E565 шаг 1E до [DCE]. Выборка панелей ниже')
-    add('EE2A', 'EFB + 13h×DL + 8', table(data, 0xf03, 30, 19), 'EDFE..EE05, 30 типов из verify_diplomacy.py')
+    add('EE2A', 'EFB + 13h×DL + 8', table(data, 0xf03, 145, 19), 'EDFE..EE05, граница 91h в E9E2. Только ненулевые кандидаты')
     add('123B6 12462 12542', '4195 + 19h×код', table(data, 0x4195+25, 35, 25),
         '123A2, 1244F, 12522. Предметы 1..35, AH=1/2/3')
     add('12FCE', '6A3D + 4×EBX', table(data, 0x6a3d, 3), 'Три установщика звуковых служб')
