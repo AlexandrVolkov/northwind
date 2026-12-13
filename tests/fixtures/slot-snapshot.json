@@ -1,0 +1,473 @@
+{
+  "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "cases": [
+    {
+      "seed": 68768,
+      "count": 1,
+      "armies": 2,
+      "pos": 0,
+      "player": 0,
+      "found": 0,
+      "obj": [
+        32,
+        3145
+      ],
+      "sha256": "06cd9de2b8b5295cfda6c25205d9224e6204801b9a661d8834e64e143e0dbb0d"
+    },
+    {
+      "seed": 68769,
+      "count": 9,
+      "armies": 2,
+      "pos": 1,
+      "player": 1,
+      "found": 1,
+      "obj": [
+        55,
+        3108
+      ],
+      "sha256": "6bda3407d07d65cf34031763f5ce2cd920a9ed9006c244182bdafa92d5ac30e7"
+    },
+    {
+      "seed": 68770,
+      "count": 12,
+      "armies": 2,
+      "pos": 5,
+      "player": 0,
+      "found": 0,
+      "obj": [
+        78,
+        3071
+      ],
+      "sha256": "c219a5320d40af279545105ffb608161d9717d0b3bc585740a933a1003be7e37"
+    },
+    {
+      "seed": 68771,
+      "count": 1,
+      "armies": 8,
+      "pos": 0,
+      "player": 7,
+      "found": 1,
+      "obj": [
+        101,
+        3034
+      ],
+      "sha256": "7968ae6fab6617509273dc390ca53457faf6cfefbcfa90f8513e86d09c9410df"
+    },
+    {
+      "seed": 68772,
+      "count": 9,
+      "armies": 8,
+      "pos": 4,
+      "player": 4,
+      "found": 0,
+      "obj": [
+        124,
+        2997
+      ],
+      "sha256": "ade54520806530a973bb84a709a7302eb13b2275031ac317b2df6c03d162a4f9"
+    },
+    {
+      "seed": 68773,
+      "count": 12,
+      "armies": 8,
+      "pos": 2,
+      "player": 1,
+      "found": 1,
+      "obj": [
+        147,
+        2960
+      ],
+      "sha256": "a3c96a3d36a0c916c10c28aa34bfd5ce249c0f9b92a865a5185cd46b03fcedce"
+    },
+    {
+      "seed": 68774,
+      "count": 1,
+      "armies": 9,
+      "pos": 0,
+      "player": 3,
+      "found": 0,
+      "obj": [
+        170,
+        2923
+      ],
+      "sha256": "9916d439fcd468dc82f74b61b8c33f0f3ffe5b2f0eb93e14f9121ff083cf5267"
+    },
+    {
+      "seed": 68775,
+      "count": 9,
+      "armies": 9,
+      "pos": 7,
+      "player": 8,
+      "found": 1,
+      "obj": [
+        193,
+        2886
+      ],
+      "sha256": "fdb32c11e42969ca63ad88e8cee2ae4c52cd362cdad02732a4458945621233e3"
+    },
+    {
+      "seed": 68776,
+      "count": 12,
+      "armies": 9,
+      "pos": 11,
+      "player": 4,
+      "found": 0,
+      "obj": [
+        216,
+        2849
+      ],
+      "sha256": "bc6c416fffdda401aa0c27ab2416210bf8c94183280315ff489c6ccddd377d5e"
+    },
+    {
+      "seed": 68777,
+      "count": 1,
+      "armies": 16,
+      "pos": 0,
+      "player": 13,
+      "found": 1,
+      "obj": [
+        239,
+        2812
+      ],
+      "sha256": "8165bc4be7b5cc48e5befadbd4b284aa0e4367e0bb581de64796dafafeda566b"
+    },
+    {
+      "seed": 68778,
+      "count": 9,
+      "armies": 16,
+      "pos": 1,
+      "player": 2,
+      "found": 0,
+      "obj": [
+        262,
+        2775
+      ],
+      "sha256": "609031003f610c88a674f567796c9d2a3baf21ba7c3c20ad67eb854044f71dab"
+    },
+    {
+      "seed": 68779,
+      "count": 12,
+      "armies": 16,
+      "pos": 8,
+      "player": 7,
+      "found": 1,
+      "obj": [
+        285,
+        2738
+      ],
+      "sha256": "c81a5d9ee781c800cc1699fb10d4c1395075afaae312426b15abce3f8e3feb87"
+    },
+    {
+      "seed": 68780,
+      "count": 1,
+      "armies": 2,
+      "pos": 0,
+      "player": 0,
+      "found": 0,
+      "obj": [
+        308,
+        2701
+      ],
+      "sha256": "716cd9d6b8227741d863c8057d8c00d11592f9ec4d7f26fa4e2ed1ce43474513"
+    },
+    {
+      "seed": 68781,
+      "count": 9,
+      "armies": 2,
+      "pos": 4,
+      "player": 1,
+      "found": 1,
+      "obj": [
+        331,
+        2664
+      ],
+      "sha256": "c32df6bd64871015b4ef2413421124e4866c00e9b923430414abf158bb197e67"
+    },
+    {
+      "seed": 68782,
+      "count": 12,
+      "armies": 2,
+      "pos": 5,
+      "player": 0,
+      "found": 0,
+      "obj": [
+        354,
+        2627
+      ],
+      "sha256": "0958a8932429bf04d740749a6cd5781209e0bbe4899951f124e33e9b10a27438"
+    },
+    {
+      "seed": 68783,
+      "count": 1,
+      "armies": 8,
+      "pos": 0,
+      "player": 3,
+      "found": 1,
+      "obj": [
+        377,
+        2590
+      ],
+      "sha256": "3d74de6a394770d44999e1a2ad1829ed33a4bee086ac3da916bf0a7a9f14ee09"
+    },
+    {
+      "seed": 68784,
+      "count": 9,
+      "armies": 8,
+      "pos": 7,
+      "player": 0,
+      "found": 0,
+      "obj": [
+        400,
+        2553
+      ],
+      "sha256": "3bddf9dc06a3ac551d28cdc5b5364d43b1a7fcae8dc8efe6d0ab6fb1361958b8"
+    },
+    {
+      "seed": 68785,
+      "count": 12,
+      "armies": 8,
+      "pos": 2,
+      "player": 5,
+      "found": 1,
+      "obj": [
+        423,
+        2516
+      ],
+      "sha256": "b21315f3776117e4b6506283d1ac06133d050ad759ace5d9de458aa304267843"
+    },
+    {
+      "seed": 68786,
+      "count": 1,
+      "armies": 9,
+      "pos": 0,
+      "player": 0,
+      "found": 0,
+      "obj": [
+        446,
+        2479
+      ],
+      "sha256": "c18e1c44aa7dffa21b5e30536a6d36c49c61da76664649f1f5514160127f07b3"
+    },
+    {
+      "seed": 68787,
+      "count": 9,
+      "armies": 9,
+      "pos": 1,
+      "player": 5,
+      "found": 1,
+      "obj": [
+        469,
+        2442
+      ],
+      "sha256": "39cdbd26204bd69349527188047eba287409d91679dc8a581d07055f5ece5cb4"
+    },
+    {
+      "seed": 68788,
+      "count": 12,
+      "armies": 9,
+      "pos": 11,
+      "player": 1,
+      "found": 0,
+      "obj": [
+        492,
+        2405
+      ],
+      "sha256": "76842eebcff020f031069898069f2459e30c3873331c8bd99e66d101904a6808"
+    },
+    {
+      "seed": 68789,
+      "count": 1,
+      "armies": 16,
+      "pos": 0,
+      "player": 9,
+      "found": 1,
+      "obj": [
+        515,
+        2368
+      ],
+      "sha256": "09b4cd934939a9f02d69096ff47ee0ce3b295033769ffdd9c0b7e9d5dd4be66d"
+    },
+    {
+      "seed": 68790,
+      "count": 9,
+      "armies": 16,
+      "pos": 4,
+      "player": 14,
+      "found": 0,
+      "obj": [
+        538,
+        2331
+      ],
+      "sha256": "bf5d1bf1d05c8382302452b197f9a1cdd7a54b037dc9586f02d2c4fe7dd6de04"
+    },
+    {
+      "seed": 68791,
+      "count": 12,
+      "armies": 16,
+      "pos": 8,
+      "player": 3,
+      "found": 1,
+      "obj": [
+        561,
+        2294
+      ],
+      "sha256": "f1c7d2f7964b76d5678b3313b9363943672a6c6f6384c7b75e3384c528e2ea0f"
+    },
+    {
+      "seed": 68792,
+      "count": 1,
+      "armies": 2,
+      "pos": 0,
+      "player": 0,
+      "found": 0,
+      "obj": [
+        584,
+        2257
+      ],
+      "sha256": "ae5c9266b83a5161b14eb0c873f5789f6ffc5a07d724cbd6d9cc36baf1b0a81c"
+    },
+    {
+      "seed": 68793,
+      "count": 9,
+      "armies": 2,
+      "pos": 7,
+      "player": 1,
+      "found": 1,
+      "obj": [
+        607,
+        2220
+      ],
+      "sha256": "e64ecc9fc1403b266fa3733b77a040866b2e1a0df873aef4bb63b385a68226fb"
+    },
+    {
+      "seed": 68794,
+      "count": 12,
+      "armies": 2,
+      "pos": 5,
+      "player": 0,
+      "found": 0,
+      "obj": [
+        630,
+        2183
+      ],
+      "sha256": "54244817ea747faef63770955e1da1b8df2635c0fb400876c20afc8aef37fb8a"
+    },
+    {
+      "seed": 68795,
+      "count": 1,
+      "armies": 8,
+      "pos": 0,
+      "player": 7,
+      "found": 1,
+      "obj": [
+        653,
+        2146
+      ],
+      "sha256": "058d671918e25df23d8e98285c7de1c22b23dd7e8e2ac291b32f910173395e6a"
+    },
+    {
+      "seed": 68796,
+      "count": 9,
+      "armies": 8,
+      "pos": 1,
+      "player": 4,
+      "found": 0,
+      "obj": [
+        676,
+        2109
+      ],
+      "sha256": "3a6aaa9d786cf50dafb1312af163713e9061e7a0f0d50cb040e574720ea80153"
+    },
+    {
+      "seed": 68797,
+      "count": 12,
+      "armies": 8,
+      "pos": 2,
+      "player": 1,
+      "found": 1,
+      "obj": [
+        699,
+        2072
+      ],
+      "sha256": "8c4ce98513e7c44719e4d846494845f405e559f4cae6c1ee9cb904de8ed3aff8"
+    },
+    {
+      "seed": 68798,
+      "count": 1,
+      "armies": 9,
+      "pos": 0,
+      "player": 6,
+      "found": 0,
+      "obj": [
+        722,
+        2035
+      ],
+      "sha256": "02460d26fdfc06e17e9ad0597a3b61f81d4f49f26fc89e556f03330d15b33f6e"
+    },
+    {
+      "seed": 68799,
+      "count": 9,
+      "armies": 9,
+      "pos": 4,
+      "player": 2,
+      "found": 1,
+      "obj": [
+        745,
+        1998
+      ],
+      "sha256": "4f8e2b1261c219e73b329eb3d152a6f798795f4a7503059cc165b3ba4816c651"
+    },
+    {
+      "seed": 68800,
+      "count": 12,
+      "armies": 9,
+      "pos": 11,
+      "player": 7,
+      "found": 0,
+      "obj": [
+        768,
+        1961
+      ],
+      "sha256": "983147554014c440324ead0766111feccd12b89da932178af4dfa17f4476a3a5"
+    },
+    {
+      "seed": 68801,
+      "count": 1,
+      "armies": 16,
+      "pos": 0,
+      "player": 5,
+      "found": 1,
+      "obj": [
+        791,
+        1924
+      ],
+      "sha256": "384d61023dcd02e4c755f2796b30f999a960e67e760b000d86dd1535d3c035b8"
+    },
+    {
+      "seed": 68802,
+      "count": 9,
+      "armies": 16,
+      "pos": 7,
+      "player": 10,
+      "found": 0,
+      "obj": [
+        814,
+        1887
+      ],
+      "sha256": "9648043391abbce66961b7a334def0da8be372e9e85a3306d756a4ed1520cedf"
+    },
+    {
+      "seed": 68803,
+      "count": 12,
+      "armies": 16,
+      "pos": 8,
+      "player": 15,
+      "found": 1,
+      "obj": [
+        837,
+        1850
+      ],
+      "sha256": "049033fd11e075190cf87d4cae9b6b56436ad96e75c4f5e6ea5cc3f500e18ab1"
+    }
+  ]
+}
