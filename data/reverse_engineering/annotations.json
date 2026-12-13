@@ -17435,6 +17435,63 @@
         "tests/OriginalCampaignTotalsChecks.cs"
       ],
       "limitations": "900 full grid passes, no rendering. Use on original region data before self relations are overwritten."
+    },
+    {
+      "id": "cx-c42-194b2",
+      "module": "LE:1",
+      "start": 103602,
+      "end": 103704,
+      "name": "VGA fade down",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPaletteCycles.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_palette_cycles.py",
+        "tests/fixtures/palette-cycles.json",
+        "tests/OriginalPaletteCyclesChecks.cs"
+      ],
+      "limitations": "Host presents RGB6 frames and handles external calls. Physical retrace timing excluded."
+    },
+    {
+      "id": "cx-c42-19518",
+      "module": "LE:1",
+      "start": 103704,
+      "end": 103876,
+      "name": "VGA palette ramp up",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPaletteCycles.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_palette_cycles.py",
+        "tests/fixtures/palette-cycles.json",
+        "tests/OriginalPaletteCyclesChecks.cs"
+      ],
+      "limitations": "Host presents RGB6 frames and handles external calls. Physical retrace timing excluded."
+    },
+    {
+      "id": "cx-c42-1c3f6",
+      "module": "LE:1",
+      "start": 115702,
+      "end": 115893,
+      "name": "Centered message until key or click",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMessageLoop.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_message_loop.py",
+        "tests/fixtures/message-loop.json",
+        "tests/OriginalMessageLoopChecks.cs"
+      ],
+      "limitations": "Host provides text measurement, drawing, menu dispatch and polling. One Frame per iteration."
     }
   ]
 }
