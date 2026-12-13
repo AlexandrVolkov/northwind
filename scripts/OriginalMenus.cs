@@ -233,12 +233,39 @@ public partial class OriginalMenus : Node2D
     /// and it has fewer than 18 letters.</summary>
     public static bool AcceptsLetter(string typed, int width) => width <= 138 && typed.Length < 18;
 
-    /// <summary>The original checks the name against the heroes stored in the EXE; other names get this message.</summary>
+    /// <summary>Accepting the name (1BDE1 → 1BAA7 → 19799, C33): the original looks the typed name up in the pages of 195C4. Their pattern at DS:9FA9 is «game.epi», so the one page is the first
+    /// 8 bytes of the file name and 160h bytes of GAME.EPI from offset 6 (8 records of 16h bytes, the name ends with FFh). Every letter must be equal to the one of the record or its other case
+    /// (table DS:ACBC = OriginalSoundEnvironment.OtherCase); nothing is trimmed. An empty field is not checked (1BAA7 returns at once). Unknown: the message at DS:DC3A.</summary>
     public void SubmitName()
     {
-        var hero = _data.HeroNames.FirstOrDefault(n => string.Equals(n, TypedName.Trim(), StringComparison.OrdinalIgnoreCase));
-        if (hero == null) { Message = "Такого персонажа в игре нет, смотри от авторов"; return; }
-        GameSession.HeroName = hero; GameSession.Slot = EditingSlot; Show(Screen.Campaign);
+        if (TypedName.Length == 0) return;
+        int record = HeroRecord(TypedName, CampaignEpisode.Load().Raw);
+        if (record < 0) { Message = "Такого персонажа в игре нет, смотри от авторов"; return; }
+        GameSession.HeroName = RecordName(CampaignEpisode.Load().Raw, record); GameSession.Slot = EditingSlot; Show(Screen.Campaign);
+    }
+
+    private const int PageAt = 0xb000, NameAt = 0xc000;
+    private static System.Text.Encoding Cp866 { get { System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance); return System.Text.Encoding.GetEncoding(866); } }
+
+    /// <summary>The number of the GAME.EPI record whose name is <paramref name="typed"/> (195C4 page and 19799 search), or −1.</summary>
+    public static int HeroRecord(string typed, byte[] episode)
+    {
+        var m = new byte[0x10000];
+        for (int c = 0; c < 256; c++) m[0xacbc + c] = OriginalSoundEnvironment.OtherCase((byte)c);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(0x9fa1), PageAt);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(m.AsSpan(0x9fa5), 1);
+        "GAME.EPI"u8.CopyTo(m.AsSpan(PageAt));
+        episode.AsSpan(6, Math.Min(0x160, episode.Length - 6)).CopyTo(m.AsSpan(PageAt + 8));
+        var name = Cp866.GetBytes(typed); name.CopyTo(m, NameAt); m[NameAt + name.Length] = 0xff;
+        uint eax = 0, esi = NameAt;
+        return OriginalNameLookup.Find(m, ref eax, ref esi) ? -1 : (int)eax;
+    }
+
+    /// <summary>The name of the GAME.EPI record (20 bytes from 6 + 16h·n, up to FFh).</summary>
+    public static string RecordName(byte[] episode, int record)
+    {
+        var raw = episode.AsSpan(6 + 0x16 * record, 20); int end = raw.IndexOf((byte)0xff);
+        return Cp866.GetString(end < 0 ? raw : raw[..end]);
     }
 
     private void StartMission()

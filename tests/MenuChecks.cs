@@ -43,6 +43,10 @@ public partial class TestRunner
         menus.Key(Key.Enter, '\0');
         Check(menus.Current == OriginalMenus.Screen.Slots && menus.Message.StartsWith("Такого персонажа"), "An unknown name is refused like in the original");
         Check(OriginalMenus.AcceptsLetter(new string('a', 17), 138) && !OriginalMenus.AcceptsLetter(new string('a', 18), 100) && !OriginalMenus.AcceptsLetter("abc", 139), "A letter of the name is taken up to 18 letters and 138 pixels of width (1BDE1)");
+        { var epi = CampaignEpisode.Load().Raw;
+          Check(OriginalMenus.HeroRecord("олЕГ", epi) == 0 && OriginalMenus.HeroRecord("ИГОРЬ", epi) == 1 && OriginalMenus.HeroRecord("эйрик", epi) == 2 && OriginalMenus.RecordName(epi, 2) == "Эйрик",
+              "The name is found in the GAME.EPI page letter by letter in either case (195C4, 19799, DS:ACBC)");
+          Check(OriginalMenus.HeroRecord("Олег ", epi) < 0 && OriginalMenus.HeroRecord("Оле", epi) < 0 && OriginalMenus.HeroRecord("Олега", epi) < 0, "A space, a shorter or a longer name is another name (nothing is trimmed)"); }
         for (int i = 0; i < 5; i++) menus.Key(Key.Backspace, '\0');
         foreach (char c in "олег") menus.Key(Key.None, c);
         menus.Key(Key.Enter, '\0');
