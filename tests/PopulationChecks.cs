@@ -113,6 +113,9 @@ public partial class TestRunner
         Check(reached > 2 && climb.Zip(climb.Skip(1)).All(p => p.First <= p.Second) && climb.Distinct().Count() > 2 && stageFrames.All(f => f >= firstStage && f < animationEnd) && stageFrames.Skip(reached).All(f => f >= lastStage),
             $"The barracks climbs through its stage frames while it is raised and, at the last stage (the first frame of the working animation), the tail animates it (C8E0 after the handler's ZF = 0, OriginalBuildingFrames): {string.Join(",", stageFrames.Distinct())}; stages {firstStage}..{lastStage}, animation to {animationEnd - 1}");
         Check(barracks.ConstructionRemaining == 0 && scene.Battle.BarracksReady, "Barracks construction completes before recruiting militia");
+        var playerFarm = scene.Battle.Actors.First(a => a.Source.TemplateName == "Ферма" && a.Team == 0);
+        Check(scene.Battle.ConstructionScriptKind(barracks) == 10 && scene.Battle.ConstructionScriptKind(playerFarm) == 12 && barracks.Record[0x0f] == 0x24 && (BitConverter.ToUInt16(barracks.Record, 0x17) & 0x100) != 0 && (barracks.Record[0x14] & 0x87) == 0,
+            $"The WRK scripts lead the construction (barracks ARMY__02.WRK 263 = k 10, farm 756 = k 12): the state 1 handler of the barracks marks WorkFlags 24h and +17 bit 100h, the dispatcher completes the action: k={scene.Battle.ConstructionScriptKind(barracks)}/{scene.Battle.ConstructionScriptKind(playerFarm)} DAT={barracks.Parameters.Length:X} rec={barracks.Record.Length:X} file={scene.Battle.ArmyFileName(barracks.Record[0])} +0F={barracks.Record[0x0f]:X}, +17={BitConverter.ToUInt16(barracks.Record, 0x17):X}, +14={barracks.Record[0x14]:X}");
         scene.Selection.Clear(); scene.Selection.Add(barracks.Id);
         uint previousRecruit = scene.Battle.LastRecruitId; scene.HireMilitia();
         Check(scene.Battle.BarracksRecruitmentCount == 1, "Militia order enters barracks queue");

@@ -2,9 +2,12 @@ using System;
 using System.Buffers.Binary;
 namespace Northwind;
 
-/// <summary>The start of a castle of the scenario (its record holds 81h at +14 and 0 at +0F): the ported WRK script of the castle (ARMY__02.WRK 0FE = kind 9 of the port; ARMY__01.WRK 0FE is kind 0 and differs: the step calls FS:19F too, <see cref="OriginalBuildingScripts.Run"/> with AH = 1)
-/// is stepped every update until it leaves the state 1: it clears the new-object bit, then the state 1 handler runs the maintenance kernel C80D (FS:3D, <see cref="OriginalBuildingRules.StepMaintenance"/>)
-/// and, when that finishes, sets WorkFlags 24h (the idle castle shows «Выбор» and «Разрушить»). The visual and sound services (FS:1D, 85, 19F, 121, 19, 197) are not ported and do nothing here (adapter).</summary>
+/// <summary>The WRK scripts of the buildings (<see cref="OriginalBuildingScripts.Run"/> with AH = 1, the kind k by the file and DAT[3B], <see cref="OriginalBuildingScripts.KindOf"/>) step:
+/// the castles of the scenario every update (ARMY__02.WRK 0FE = kind 9 of the port; ARMY__01.WRK 0FE is kind 0 and differs: the step calls FS:19F too) and every building under construction (the record 81h or 1 at +14 from
+/// <see cref="OriginalBuildingLifecycle.MarkConstruction"/>) until it leaves the state 1. The new-object bit 80h runs the first services (FS:85 the ground, FS:6D the farm support, FS:59 the ore of the mine), the state 1 handler runs the
+/// maintenance kernel C80D (FS:3D, <see cref="OriginalBuildingRules.StepMaintenance"/>) and, when that finishes, the handler of the kind marks the done building (WorkFlags 24h of the producers, +17 bit 100h with the effect FS:19)
+/// and the dispatcher completes the action (C8C9, <see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>). The scripts of the gates (kinds 5, 15), the unit-like and effect scripts (20 and above) and the lines without a script
+/// keep the construction adapter of <see cref="TickBuildings"/>. The visual and sound services (FS:1D, 19, 19F, 197, 49, 51, 12D) are not ported and do nothing here (adapter).</summary>
 public sealed partial class Skirmish
 {
     /// <summary>The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the level loads; at most 255 updates, the interval of the maintenance kernel).</summary>
@@ -13,24 +16,53 @@ public sealed partial class Skirmish
     private bool TickBuildingScripts()
     {
         bool ran = false;
-        foreach (var building in Actors)
+        foreach (var building in Actors.ToArray())
         {
-            if (!building.Alive || !building.Structure || building.ConstructionRemaining > 0 || building.Source.TemplateName != "Замок" || building.Record.Length < 0x28 || building.Parameters.Length < 0x58) continue;
+            if (!building.Alive || !building.Structure) continue;
+            if (building.ConstructionRemaining > 0) { StepConstructionScript(building); continue; }
+            if (building.Source.TemplateName != "Замок" || building.Record.Length < 0x28 || building.Parameters.Length < 0x58) continue;
             byte state = building.Record[0x14];
             // Every finished castle steps its script every update (AH = 1: the dispatcher 41 by the state +14 & 7, FS:121 = CC7B takes the cargo of the worker in the entry); only the start states 1 and 80h count for the start loop.
             ran |= (state & 0x80) != 0 || (state & 7) == 1;
-            OriginalBuildingScripts.Run(new CastleScriptWorld(this, building), building.Record, 1, 0, 9, null, out _);
+            OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, 9, null, out _);
         }
         return ran;
     }
 
-    /// <summary>How often the castle scripts called each service that the skirmish does not drive (test evidence: which services the start of a castle needs).</summary>
+    /// <summary>The kind of the WRK script that leads the construction of the building, -1 when the construction adapter of <see cref="TickBuildings"/> leads it (the gates 5 and 15, the unit-like scripts 20 and above, no script).</summary>
+    internal int ConstructionScriptKind(SkirmishActor building)
+    {
+        if (building.Parameters.Length < 0x98 || building.Record.Length < 0x1b) return -1;
+        int k = OriginalBuildingScripts.KindOf(ArmyFileName(building.Record[0]), BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x3b)));
+        if (k is 4 or 6 or 11 or 13 or 14 && building.Record.Length < 0x28) return -1;   // FS:BD (CB77) and the mine's ore fields use the record up to +27
+        return k is < 0 or 5 or 15 or >= 20 ? -1 : k;
+    }
+
+    /// <summary>One update of a building under construction by its WRK script; when the state 1 is left the building is done (<see cref="FinishConstruction"/>).</summary>
+    private void StepConstructionScript(SkirmishActor building)
+    {
+        int kind = ConstructionScriptKind(building);
+        if (kind < 0) return;
+        var r = building.Record;
+        OriginalBuildingScripts.Run(new ScriptWorld(this, building), r, 1, 0, kind, null, out _);
+        if (!building.Alive) return;
+        if ((r[0x14] & 7) == 1)
+        {
+            building.ConstructionRemaining = ((building.Template.InitialCondition - r[0x19] + 1) * Math.Max(1, (int)building.Parameters[0x57]) - r[0x16]) / (double)Rules.TicksPerSecond;
+            if (building.ConstructionRemaining <= 0) building.ConstructionRemaining = 1.0 / Rules.TicksPerSecond;   // still in the state 1: the next update finishes it
+            return;
+        }
+        building.ConstructionRemaining = 0;
+        FinishConstruction(building);
+    }
+
+    /// <summary>How often the building scripts called each service that the skirmish does not drive (test evidence: which services the start of a castle needs).</summary>
     internal static readonly System.Collections.Generic.Dictionary<int, int> ServiceCalls = [];
 
-    private sealed class CastleScriptWorld(Skirmish battle, SkirmishActor building) : IBuildingScriptWorld
+    private sealed class ScriptWorld(Skirmish battle, SkirmishActor building) : IBuildingScriptWorld
     {
         private static System.Collections.Generic.Dictionary<int, int> ServiceCalls => Skirmish.ServiceCalls;
-        private static T No<T>(string what) => throw new InvalidOperationException($"castle script: {what}");
+        private T No<T>(string what) => throw new InvalidOperationException($"building script {building.Source.TemplateName}: {what}");
         public void Service(int slot, BuildingRegs g)
         {
             switch (slot)
@@ -40,6 +72,8 @@ public sealed partial class Skirmish
                 // 19F = B319 hand-over of distant objects to another owner, 121 = CC7B the castle takes cargo from the worker in its entry (driven below: CastleReceive), 19 = 9727 effects, 197 = 12588 drop of items.
                 case 0x85: StampGround(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // D0D5
                 case 0x121: battle.CastleReceive(building); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // CC7B
+                case 0xbd: Conversion(g); return;   // CB77
+                case 0x59: OreCount(g); return;     // B3F7
                 case 0x49 or 0x51 or 0x12d: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3, 4 and 5 of the idle castle: effects and sound (FS:51, FS:49, the tail FS:12D), not ported (adapter)
                 case 0x1d or 0x19f or 0x19 or 0x197: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 default: No<int>($"FS:{slot:X}"); return;
@@ -53,17 +87,35 @@ public sealed partial class Skirmish
             byte x0 = (byte)((BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)) >> 5) - (uint)(w >> 1)), y0 = (byte)((BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)) >> 5) - (uint)(h >> 1));
             if (battle._terrainCatalog.StampClass(battle.Map.Cells, (byte)battle.Map.Width, (byte)battle.Map.Height, 6, 0, x0, y0, w, h) > 0) battle.TerrainRevision++;
         }
+        /// <summary>FS:3D = C80D: the limit DAT[45], the interval DAT[57] and the costs DAT[8C, 90, 94] of the template, the stores of the owner (debited only while WorkFlags ≠ 0).</summary>
         private void Maintenance(BuildingRegs g)
         {
-            var r = building.Record;
+            var r = building.Record; var t = building.Parameters; var wallet = r[0x0f] != 0 ? battle.Wallet(building.Team) : default;   // C80D reads the stores only while WorkFlags ≠ 0
             var result = OriginalBuildingRules.StepMaintenance(new(r[0x19], r[0x16], r[0x0f], BinaryPrimitives.ReadUInt16LittleEndian(r.AsSpan(0x17))),
-                new(building.Template.InitialCondition, building.Parameters[0x57], default), default, (g.Ebx & 0x40) != 0);
+                new(building.Template.InitialCondition, t[0x57], t.Length >= 0x98 ? new(BinaryPrimitives.ReadUInt32LittleEndian(t.AsSpan(0x8c)), BinaryPrimitives.ReadUInt32LittleEndian(t.AsSpan(0x90)), BinaryPrimitives.ReadUInt32LittleEndian(t.AsSpan(0x94))) : default),
+                new(wallet.First, wallet.Second, wallet.Third), (g.Ebx & 0x40) != 0);
+            if (result.Balances != new ResourceTriple(wallet.First, wallet.Second, wallet.Third)) battle.SetWallet(building.Team, new ResourceQuad(result.Balances.First, result.Balances.Second, result.Balances.Third, wallet.Fourth));
             r[0x19] = result.State.Condition; r[0x16] = result.State.Counter; r[0x0f] = result.State.WorkFlags;
             BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(0x17), result.State.ObjectFlags);
             g.Zf = !result.ContinueAction;
             if (g.Zf) g.Ebx = (g.Ebx & 0xffffff00) | result.Signal;
         }
-        public (byte[] Participant, byte[] Template, uint Pointer) Participant6D() => No<(byte[], byte[], uint)>("FS:6D");
+        /// <summary>FS:BD = CB77 (the ported <see cref="OriginalUnitActions.FCB77"/> over the action world of the building): the counter +22 of the conversion of a target.</summary>
+        private void Conversion(BuildingRegs g)
+        {
+            var a = new ActionRegs { Eax = g.Eax, Ebx = g.Ebx, Ecx = g.Ecx, Edx = g.Edx, Esi = building.Id, Zf = g.Zf };
+            try { new SkirmishActionWorld(battle, building, building.Record).Call(0xcb77, a); }
+            catch (ActionNotDriven e) { No<int>($"FS:BD needs {e.Message}"); }
+            g.Eax = a.Eax; g.Ebx = a.Ebx; g.Ecx = a.Ecx; g.Edx = a.Edx; g.Zf = a.Zf;
+        }
+        /// <summary>FS:59 = B3F7 with AH = 1: EAX = the count of the cells of the ore kind AL round the point (ECX, EDX) (<see cref="OriginalMineRules.Count"/>).</summary>
+        private void OreCount(BuildingRegs g)
+        {
+            if (((g.Eax >> 8) & 0xff) != 1) No<int>($"FS:59 AH={(g.Eax >> 8) & 0xff:X}");
+            g.Eax = (uint)OriginalMineRules.Count(battle.Map.Cells, battle.Map.Width, battle.Map.Height, g.Ecx, g.Edx, (byte)g.Eax);
+        }
+        /// <summary>FS:6D: the participant record of the owner (+2C the farm support the farm raises by DAT[78]) and the template.</summary>
+        public (byte[] Participant, byte[] Template, uint Pointer) Participant6D() => building.Record[3] < battle._participants.Length ? (battle._participants[building.Record[3]], building.Parameters, building.Record[3]) : No<(byte[], byte[], uint)>("FS:6D owner");
         public byte[] DispatchTemplate() => building.Parameters;
         public uint TemplateFlags71() => No<uint>("FS:71");
         public (bool Zf, byte[] Object, uint Flags) Service79() => No<(bool, byte[], uint)>("FS:79");
