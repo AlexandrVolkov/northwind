@@ -129,7 +129,7 @@ public partial class SkirmishMain : Node2D
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
         }
         // The loop of [1EC6] = 1 (3180..): 3C61 darkens the screen before the next mission is loaded (3321). Only as the game's scene: a nested skirmish (the tests) loads at once.
-        if (GetTree().CurrentScene == this) FadeOut(Arrive); else Arrive();
+        if (GetTree().CurrentScene == this) FadeOut(Arrive, 0x4b); else Arrive();   // 15501(4Bh): « Переход на новую карту...»
         return true;
     }
     /// <summary>F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player.</summary>
@@ -510,9 +510,10 @@ public partial class SkirmishMain : Node2D
     public int FadeStep => _fade == null ? 0 : System.Math.Min(64, (int)(_fadeTime * RetraceHz));
     /// <summary>3C61 (<see cref="OriginalScreenExit.Fade"/>): 64 steps, one per vertical retrace, each lowering every six-bit DAC component by 1 (not below 0); the game loop waits meanwhile.
     /// The port subtracts step/63 from every channel over the frame (subtractive blending), which is the same on the six-bit values. Then <paramref name="then"/> runs (14CFA clears the screen).</summary>
-    public void FadeOut(System.Action then)
+    public void FadeOut(System.Action then, byte? message = null)
     {
         if (_fade != null) return;
+        _fadeMessage = message is { } code ? LoadingMessage(code) : null; _messageFrames = 0;
         _fadeLayer = new CanvasLayer { Layer = 100 }; AddChild(_fadeLayer);
         _fade = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore, Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Sub } };
         _fade.SetAnchorsPreset(Control.LayoutPreset.FullRect); _fadeLayer.AddChild(_fade);
@@ -521,13 +522,28 @@ public partial class SkirmishMain : Node2D
     private bool StepFade(double delta)
     {
         if (_fade == null) return false;
-        _fadeTime += delta; float v = FadeStep / 63f; _fade.Color = new Color(v, v, v, 1);
-        if (FadeStep < 64) return true;
-        var after = _afterFade; _afterFade = null;
+        _fadeTime += delta;
+        if (FadeStep < 64) { float v = FadeStep / 63f; _fade.Color = new Color(v, v, v, 1); return true; }
+        if (_fadeMessage != null && _messageFrames == 0)
+        {
+            // 15501: on the screen cleared by 14CFA (the palette back), 1553E moves the rows 272..479 up by 16 and 6C66 writes the message at (0, 1D0h) in the font [19EE] (FONT_01.FNT).
+            _fade.Material = null; _fade.Color = Colors.Black;
+            var text = new Node2D { Position = HudOrigin, Scale = Vector2.One * HudScale }; _fadeLayer!.AddChild(text);
+            var font = OriginalFont.Load(InterfaceData.Load(), "FONT_01.FNT"); string message = _fadeMessage;
+            text.Draw += () => font.Draw(text, new Vector2(0, 0x1d0), message);
+            text.QueueRedraw(); MessageShown = message; _messageFrames = 1; return true;
+        }
+        if (_messageFrames is > 0 and < 3) { _messageFrames++; return true; }   // let the message reach the screen before the next map loads
+        var after = _afterFade; _afterFade = null; _fadeMessage = null; _messageFrames = 0;
         _fadeLayer!.QueueFree(); _fadeLayer = null; _fade = null;   // 3C61 ends by restoring the palette ([686]) over the cleared screen (14CFA)
         after?.Invoke();
         return true;
     }
+    private string? _fadeMessage; private int _messageFrames;
+    /// <summary>The last message written by 15501 after a fade (tests).</summary>
+    public string MessageShown { get; private set; } = "";
+    /// <summary>15501(AL): when [908D] ≠ 0 (1 in the data of the EXE; 0 only without MESSAGES.TXT or for the slot of a hot seat, FF43) the message AL of MESSAGES.TXT.</summary>
+    public static string? LoadingMessage(byte code) => OriginalMessageCatalog.Load().Find(code)?.Text;
     /// <summary>Colours of the sides: the player green, the red settlement red, the observed rival blue.</summary>
     public static Color TeamColor(int team) => new(team switch { 0 => "63e3bd", 2 => "6fa8f5", _ => "f37769" });
     private OriginalSoundBank? _soundBank;

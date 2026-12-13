@@ -21,6 +21,16 @@ public partial class TestRunner
         Check(scene.Fading && !done && middle > 10 && middle < 60 && scene.Battle.UpdatesRun == updates, $"3C61 darkens step by step while the world waits (step {middle})");
         await ToSignal(GetTree().CreateTimer(0.9), SceneTreeTimer.SignalName.Timeout);
         Check(done && !scene.Fading, "After 64 steps (about 1.07 s at 60 Hz) the exit follows and the palette is back");
+        done = false; scene.FadeOut(() => done = true, 0x4b);
+        if (DisplayServer.GetName() != "headless")
+        {
+            for (int i = 0; i < 600 && scene.MessageShown == ""; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng("res://build/scene-map-message.png");
+        }
+        await ToSignal(GetTree().CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
+        for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(done && scene.MessageShown == " Переход на новую карту..." && !scene.Fading, $"Before the next map 15501(4Bh) writes the message of MESSAGES.TXT on the cleared screen ('{scene.MessageShown}')");
         RemoveChild(scene); scene.Free();
     }
 }
