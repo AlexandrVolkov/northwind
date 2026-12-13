@@ -81,9 +81,9 @@
       "name": "Update health gauge value and threshold color",
       "classification": "code",
       "status": "partial",
-      "evidence": ["docs/interface.md", "tests/fixtures/status-bars.json"],
-      "implementation": ["scripts/OriginalStatusBarRules.cs", "scripts/OriginalHud.cs"],
-      "limitations": "Перенесён выбор цвета по половине и четверти исходного предела. Runtime-буфер виджета и его dirty-флаг не воспроизводятся."
+      "evidence": ["docs/interface.md", "tests/fixtures/status-bars.json", "tests/fixtures/unit-actions.json"],
+      "implementation": ["scripts/OriginalStatusBarRules.cs", "scripts/OriginalHud.cs", "scripts/OriginalUnitActions.cs"],
+      "limitations": "Весь 63CB перенесён и сверен с x86 как OriginalUnitActions.F63CB (unit-actions: +14, цвет +16, бит перерисовки +0). HUD рисует полосу через OriginalStatusBarRules без runtime-буфера виджета: partial только из-за этой замены отрисовки."
     },
     {
       "id": "cursor-animation-step",
@@ -3845,10 +3845,10 @@
       "end": 73392,
       "name": "FS:14B: hostile and other objects in a rectangle (nearest hostile, counts)",
       "classification": "code",
-      "status": "partial",
-      "evidence": ["docs/campaign-items.md"],
-      "implementation": [],
-      "limitations": "Identified from the loader's FS table and disassembly; calls 21A00 (rectangle list), D7B1, C344, D157; not ported"
+      "status": "ported",
+      "evidence": ["docs/campaign-items.md", "tests/fixtures/unit-actions.json"],
+      "implementation": ["scripts/OriginalUnitActions.cs", "scripts/SkirmishPits.cs", "scripts/SkirmishRockfall.cs"],
+      "limitations": "Перенесён как OriginalUnitActions.FS14B вместе с 21A00, D7B1, C344, D157 и сверен с x86 (tools/verify_unit_actions.py, fs14b); в схватке его вызывают ямы-ловушки и камнепад. Прежняя пометка «not ported» устарела (см. le1-unit-actions-11dde)."
     },
     {
       "id": "fs-157-claim-crush-d2d1",
@@ -4328,7 +4328,7 @@
       "status": "partial",
       "evidence": ["docs/rufin.md", "tests/DialogChecks.cs"],
       "implementation": ["scripts/OriginalVanishAction.cs", "scripts/SkirmishRufin.cs"],
-      "limitations": "the action is ported from the disassembly and exercised by DialogChecks, not Unicorn-verified; 9210 around state 5 is an adapter"
+      "limitations": "878D целиком — OriginalUnitActions.F878D, сверен с x86 в unit-actions (tools/verify_unit_actions.py); 8D89/8D0B — перенесённые помощники приказов, 8C98 (and +2D, 0Fh; ZF) повторён одной строкой. Адаптер — воспроизведение кадров 9210 около состояния 5 (Skirmish.SwingStep)."
     },
     {
       "id": "le1-unit-motion-9210",
