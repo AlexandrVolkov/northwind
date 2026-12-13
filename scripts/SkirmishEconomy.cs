@@ -297,8 +297,10 @@ public sealed partial class Skirmish
             catch (Exception e) when (e is DivideByZeroException or OverflowException) { }
             // The object update 42BB keeps OBE[1A] = the condition of the previous update, so that a drop is seen (and its frame chosen) once.
             if (building.Alive) building.Record[0x1a] = building.Record[0x19];
-            else if (building.Demolished && (sbyte)building.Record[0x19] < 0) Kill(building);   // «Разрушить»: the tail made the condition negative; the skirmish's collapse (Kill: ruin, dust, removal) stands in for the countdown to FAh and 98CC (adapter).
-            // Debt: the other buildings that reach a negative condition here (a worn mine, a decayed farm) become dead actors without Kill (no ruin, their cells stay taken); collapsing them changes the AI war (SkirmishRivalChecks), a separate slice.
+            else if ((sbyte)building.Record[0x19] < 0) Remove(building, building.Demolished);
+            // The tail made the condition negative (the demolished building, a worn mine, a decayed farm, a building beaten down to the frame share 0): the original counts it down to FAh and removes it (98CC,
+            // the cells are freed); the skirmish's collapse (Kill: ruin, dust, removal) stands in for that (adapter). The port's debris that hurts the units around (CollapseDebris) is given only to the demolished
+            // building here: with it on the worn and decayed buildings the red AI loses the soldiers of its march (SkirmishRivalChecks) — debt, docs/continuation.md.
         }
     }
 

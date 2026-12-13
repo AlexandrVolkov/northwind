@@ -1273,13 +1273,15 @@ public sealed partial class Skirmish : IDisposable
         }
         if (hurt > 0 && building.Team == 0) Log($"Обломки {building.Source.TemplateName.ToLowerInvariant()} задели бойцов: {hurt}.");
     }
-    private void Kill(SkirmishActor target)
+    private void Kill(SkirmishActor target) => Remove(target, true);
+    /// <summary>Kill, with the port's debris that hurts the units around a collapsing building only when <paramref name="debris"/> is set.</summary>
+    private void Remove(SkirmishActor target, bool debris)
     {
         if (IsContainer(target)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer)
         Occupancy.ClearReference(target.Id);
         ReleaseStep(target.Id); target.Route.Clear(); target.Stepping = false;
         target.Dying = !target.Structure;
-        if (target.Structure) { CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks + RuinTicks)); }
+        if (target.Structure) { if (debris) CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks + RuinTicks)); }
         if (IsAnimal(target)) AnimalDied(target);
         Log($"{target.Source.TemplateName} {(target.Team == 0 ? "потерян" : "уничтожен")}.");
     }
