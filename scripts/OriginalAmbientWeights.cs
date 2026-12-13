@@ -10,10 +10,27 @@ public sealed class OriginalAmbientWeights
     public int CameraX { get; private set; } = -1;
     public int CameraY { get; private set; } = -1;
 
-    public OriginalAmbientWeights(MapData map)
+    /// <summary>The weights over the records as they lie on disk (the verified 1495C alone).</summary>
+    public OriginalAmbientWeights(MapData map) : this(map, Convert.FromHexString(map.SegmentPropertiesHex)) { }
+
+    private OriginalAmbientWeights(MapData map, byte[] properties)
     {
         _map = map;
-        _properties = Convert.FromHexString(map.SegmentPropertiesHex);
+        _properties = properties;
+    }
+
+    /// <summary>The weights of a running mission: 14838 rewrites the ambient indices of SEG2 before the world plays (<see cref="Classify"/>).</summary>
+    public static OriginalAmbientWeights ForMission(MapData map) => new(map, Classify(Convert.FromHexString(map.SegmentPropertiesHex)));
+
+    /// <summary>LE:1 14877..148DB (in 14838, the start of the mission sound): the ambient index of every SEG2 record (high nibble of byte 1) becomes the one of its terrain class (byte 0 &amp; 7):
+    /// 0→3, 1→1, 2→0, 3→4, 4→5, 5→2, 6→6, 7→7. The six looped MAP_1.FX channels (148ED..14956: sounds 3, 1, 0, 4, 5, 2; 141E0 stores the sound number in the voice +1Bh)
+    /// take the weights of the bin of their own sound. Verified with tools/verify_ambient_classes.py (the 12 maps and all values).</summary>
+    public static byte[] Classify(byte[] properties)
+    {
+        ReadOnlySpan<byte> index = [3, 1, 0, 4, 5, 2, 6, 7];
+        var result = (byte[])properties.Clone();
+        for (int at = 0; at + 1 < result.Length; at += 8) result[at + 1] = (byte)((result[at + 1] & 0x0f) | index[result[at] & 7] << 4);
+        return result;
     }
 
     public void Update(int x, int y, bool enabled, bool active)
