@@ -279,22 +279,19 @@ public partial class TestRunner
             var withLeaders = new List<CampaignMapFlags.Flag> { new(2, 1, 200, 200, 2, false), new(2, 2, 205, 203, 0x22, false, CampaignMapFlags.Kind.Leader), new(2, 3, 300, 300, 3, false), new(2, 0, 303, 302, 0x20, true, CampaignMapFlags.Kind.Leader) };
             CampaignMapFlags.PushApart(withLeaders);
             Check(Math.Max(Math.Abs(withLeaders[0].X - withLeaders[1].X), Math.Abs(withLeaders[0].Y - withLeaders[1].Y)) >= 16 && withLeaders[1].X == 205 && Math.Max(Math.Abs(withLeaders[2].X - withLeaders[3].X), Math.Abs(withLeaders[2].Y - withLeaders[3].Y)) >= 16, "Leader marks and the summary record (handler 1A901, first in the list [B1BC]) count in the push-apart");
-            foreach (bool large in new[] { false, true })
-            {   // the layout of the settlement window against the ported 1AA12 (OriginalCampaignWindows.DrawSettlement, Codex C32)
-                var army = new byte[OriginalCampaignRegions.Record]; for (int k = 0; k < army.Length; k++) army[k] = (byte)(k * 7 + 3);
-                army[0] = (byte)(large ? 0 : 1); army[0x22] = 5;
-                var list = new byte[1 + 0x58]; OriginalCampaignMarks.AddFlag(list, army, 0x1000, 0, 0, 0);
-                var mark = list.AsSpan(1, 0x58).ToArray(); BitConverter.GetBytes(300u).CopyTo(mark, 0); BitConverter.GetBytes(200u).CopyTo(mark, 4); mark[0x21] |= 1;
+            foreach (var f in all)
+            {   // every mark of the map is the record of the original (OriginalCampaignMarks, Codex C32) and draws itself through the ported handlers in mode 2
+                var record = CampaignMapWindow.MarkRecord(cs.Regions, f, 0, open: true);
                 var calls = new List<OriginalCampaignWindows.Call>(); uint sel = 0; byte color = 0;
-                OriginalCampaignWindows.Handle(mark, 0x2000, 2, default, ref sel, ref color, new LayoutDisplay(calls));
-                var corner = calls.First(c => c.Service == 0x1e098 && c.Value == (large ? 51u : 50u));
-                var mine = CampaignMapWindow.SettlementLayout(army, 0, large);
-                var pictures = calls.Where(c => c.Service == 0x1e098).Select(c => (c.X - corner.X, c.Y - corner.Y, c.Value)).ToArray();
-                var numbers = calls.Where(c => c.Service == 0x1b301).Select(c => (c.Y - corner.Y, c.Value)).ToArray();
-                var myPictures = mine.Where(i => i.Kind is "window" or "portrait" or "picture").Select(i => (i.X, i.Y, i.Value)).ToArray();
-                var myNumbers = mine.Where(i => i.Kind is "population" or "buildings" or "number").Select(i => (i.Kind == "number" ? i.Y : i.Y + (large ? 0 : 0), i.Value)).ToArray();
-                Check(pictures.SequenceEqual(myPictures) && numbers.Select(n => n.Value).SequenceEqual(myNumbers.Select(n => n.Value)) && numbers.Select(n => n.Item1).SequenceEqual(myNumbers.Select(n => n.Item1)),
-                    $"The settlement window layout ({(large ? "own, 51" : "other, 50")}) matches the ported 1AA12: {string.Join(" ", pictures)} | {string.Join(" ", numbers)} vs {string.Join(" ", myPictures)} | {string.Join(" ", myNumbers)}");
+                OriginalCampaignWindows.Handle(record, 0, 2, default, ref sel, ref color, new LayoutDisplay(calls));
+                bool sprite = calls.Count > 0 && calls[0].Service == 0x186c6 && calls[0].X == f.X - 8 && calls[0].Y == f.Y - 8 && calls[0].Value == (uint)f.Sprite;
+                bool window0 = f.Kind switch
+                {
+                    CampaignMapFlags.Kind.Flag => calls.Any(c => c.Service == 0x1e098 && c.Value == (f.Own ? 51u : 50u)) && calls.Any(c => c.Service == 0x1b2e5 && c.X == f.X - 5 && c.Y == f.Y + 12),
+                    CampaignMapFlags.Kind.Leader => calls.Any(c => c.Service == 0x1ae0c) && color == 0xf9,
+                    _ => calls.Count == 1,
+                };
+                Check(sprite && window0, $"The {f.Kind} mark of the army {f.Army} draws its sprite, label and open window through the ported handler ({string.Join(" ", calls.Select(c => c.Service.ToString("x")))})");
             }
             var window = new CampaignMapWindow { State = cs };
             Godot.InputEventMouseButton Mouse(float x, float y, Godot.MouseButton button) => new() { Pressed = true, ButtonIndex = button, Position = new Godot.Vector2(x, y) };

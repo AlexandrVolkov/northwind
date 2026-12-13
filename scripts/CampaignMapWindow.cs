@@ -59,42 +59,16 @@ public partial class CampaignMapWindow : Control
         if (e is InputEventMouseButton { Pressed: true } b && b.ButtonIndex is MouseButton.Left or MouseButton.Right) { Click(b.Position, b.ButtonIndex == MouseButton.Right); AcceptEvent(); }
     }
 
-    private static string Cp866(byte[] data, int at, int length)
-    {
-        var sb = new System.Text.StringBuilder();
-        for (int i = 0; i < length && data[at + i] != 0; i++)
-        {
-            int c = data[at + i];
-            sb.Append(c < 0x80 ? (char)c : c < 0xb0 ? (char)(0x410 + c - 0x80) : c >= 0xe0 && c < 0xf0 ? (char)(0x440 + c - 0xe0) : '?');
-        }
-        return sb.ToString();
-    }
-
-    /// <summary>One element of the settlement window: a text or a number at a place inside the window, or a picture (HISTORY/WORK number) of a size.</summary>
-    public readonly record struct Item(string Kind, int X, int Y, uint Value, int W = 0, int H = 0);
-
-    /// <summary>1AA12 mode 2 (OriginalCampaignWindows.DrawSettlement, verified in Unicorn by Codex, C32): the places inside the window, relative to its corner. The own window (51, 250x200) has the portrait at 64, the note at 139,
-    /// the rows at 40/56 and three rows of resources (pictures 137h, 139h, 138h with the values +4Fh, +53h, +4Bh of the army record); the other one (50, 250x150) the portrait at 40, the note at 115, the rows at 37/53.</summary>
-    public static Item[] SettlementLayout(byte[] regions, int record, bool large)
-    {
-        uint U32(int o) => System.BitConverter.ToUInt32(regions, record + o);
-        int row = large ? 40 : 37;
-        var items = new System.Collections.Generic.List<Item>
-        {
-            new("window", 0, 0, large ? 51u : 50u, 250, large ? 200 : 150),
-            new("name", 0, 5, 0), new("portrait", 162, large ? 64 : 40, 195u + regions[record + 0x22], 64, 70), new("note", 194, large ? 139 : 115, 0),
-            new("population", 16, row, U32(0x1c)), new("buildings", 16, row + 16, regions[record + 0x1b]),
-        };
-        if (large)
-        {
-            items.Add(new("picture", 16, 112, 0x137, 32, 16)); items.Add(new("number", 50, 116, U32(0x4f)));
-            items.Add(new("picture", 16, 132, 0x139, 32, 16)); items.Add(new("number", 50, 136, U32(0x53)));
-            items.Add(new("picture", 16, 152, 0x138, 32, 16)); items.Add(new("number", 50, 156, U32(0x4b)));
-        }
-        return items.ToArray();
-    }
-
     private CampaignWindowFont? _font;
+
+    /// <summary>186C6: the HISTORY sprite of a mark at its corner. HISTORY 35.. (the leader marks of the armies 3..7) are large pictures that are not imported: a yellow dot (adapter).</summary>
+    private void Sprite(OriginalCampaignWindows.Call c)
+    {
+        int s = (int)c.Value & 0x7f; var at = new Rect2(c.X, c.Y, 16, 16);
+        if (s == 52) { if (_link != null) DrawTexture(_link, at.Position); }
+        else if (s > 34) DrawCircle(at.GetCenter(), 4, Colors.Yellow);
+        else if (_flags != null) DrawTextureRectRegion(_flags, at, new Rect2(s % 8 * 16, s / 8 * 16, 16, 16));
+    }
 
     /// <summary>DS:C953..CA0D (LE:3 of NORWIND.EXE): the labels of the summary window («Население : », «Постройки : », «Ваши потери», «Потери врага», «Добыто», «Уничтожено», «Наций»,
     /// «Варварских поселений», «Порабощено наций»), the tables C9CD.. and the names «Олег», «Игорь», «Эйрик» (FFh ends a string).</summary>
@@ -107,10 +81,12 @@ public partial class CampaignMapWindow : Control
     {
         var m = new byte[0x58];
         System.BitConverter.GetBytes(mark.X).CopyTo(m, 0); System.BitConverter.GetBytes(mark.Y).CopyTo(m, 4);
+        m[8] = m[0xc] = 0x10; System.BitConverter.GetBytes((uint)mark.Sprite).CopyTo(m, 0x10); System.BitConverter.GetBytes((uint)OriginalCampaignMarks.Leader).CopyTo(m, 0x14);
         if (mark.Own)
         {
             System.BitConverter.GetBytes(CampaignMapFlags.SummaryWord(0x18 + player * 4)).CopyTo(m, 0x1c); m[0x20] = (byte)CampaignMapFlags.SummaryWord(0x24 + player * 4);
             OriginalCampaignTotals.Populate(m, regions, CampaignState.Armies, player);
+            if (mark.Region >= 0) System.BitConverter.GetBytes(RegionText + (uint)(mark.Region * OriginalCampaignRegions.Region + 1 + player * OriginalCampaignRegions.Record + 0x23)).CopyTo(m, 0x1c);   // 1A60A writes the note of the region over the name
         }
         else System.BitConverter.GetBytes(RegionText + (uint)(mark.Region * OriginalCampaignRegions.Region + 1 + mark.Army * OriginalCampaignRegions.Record + 0x23)).CopyTo(m, 0x1c);
         return m;
@@ -127,6 +103,10 @@ public partial class CampaignMapWindow : Control
         {
             switch (c.Service)
             {
+                case 0x186c6: map.Sprite(c); break;
+                case 0x1b2e5: Text(c.Value, c.X, c.Y); break;   // the label of the mark; the colour shift F9h ([1F10]) is not drawn (adapter)
+                case 0x1e098 when c.Value == 50: if (map._small != null) map.DrawTexture(map._small, new Vector2(c.X, c.Y)); break;
+                case 0x1e098 when c.Value is >= 0x137 and <= 0x139: map.DrawTextureRectRegion(font.Resources, new Rect2(c.X, c.Y, 32, 16), new Rect2((c.Value - 0x137) * 32, 0, 32, 16)); break;
                 case 0x1e098 when c.Value == 51: if (map._large != null) map.DrawTexture(map._large, new Vector2(c.X, c.Y)); break;
                 case 0x1e098 when c.Value >= 195: if (map._portraits != null) { int n = (int)(c.Value - 195) & 31; map.DrawTextureRectRegion(map._portraits, new Rect2(c.X, c.Y, 64, 70), new Rect2(n % 8 * 64, n / 8 * 70, 64, 70)); } break;
                 case 0x19465: map.DrawTextureRectRegion(font.Resources, new Rect2(c.X, c.Y, 32, 16), new Rect2((c.Value - 0x137) * 32, 0, 32, 16)); break;
@@ -135,43 +115,47 @@ public partial class CampaignMapWindow : Control
         }
     }
 
+    /// <summary>The record 58h of a mark of the list as the original makes it (OriginalCampaignMarks, Codex): a flag by 1A553 (AddFlag: the name +18h and the note +1Ch of the region record, the values
+    /// +22h.. of the settlement), a line by 1A69B, a leader mark or the summary by <see cref="SummaryMark"/>; the place is the one after the push-apart; bit 0 of +21h is the open window.</summary>
+    public static byte[] MarkRecord(byte[] regions, CampaignMapFlags.Flag f, byte player, bool open)
+    {
+        byte[] m;
+        if (f.Kind == CampaignMapFlags.Kind.Leader) m = SummaryMark(regions, f, player);
+        else
+        {
+            var list = new byte[1 + OriginalCampaignMarks.Size];
+            int rec = f.Region * OriginalCampaignRegions.Region + 1 + f.Army * OriginalCampaignRegions.Record;
+            var army = regions.AsSpan(rec, OriginalCampaignRegions.Record);
+            if (f.Kind == CampaignMapFlags.Kind.Flag) OriginalCampaignMarks.AddFlag(list, army, RegionText + (uint)rec, player, 0, 0);
+            else OriginalCampaignMarks.AddLink(list, army, army, 0, 0);
+            m = list.AsSpan(1, OriginalCampaignMarks.Size).ToArray();
+            System.BitConverter.GetBytes(f.X).CopyTo(m, 0); System.BitConverter.GetBytes(f.Y).CopyTo(m, 4);
+        }
+        if (open) m[0x21] |= 1;
+        return m;
+    }
+
+    /// <summary>1A8A4: every record of the list draws itself in mode 2 in the order of the list (OriginalCampaignWindows.Handle: 1A8D1, 1A901, 1AA12, Codex C32): its sprite (186C6), its label (1B2E5) and,
+    /// when open, its window (1AA12: 50/51; 1A901: 1AE0C), so a later mark is drawn over an earlier window as in the original.</summary>
     public override void _Draw()
     {
         if (_map != null) DrawTexture(_map, Vector2.Zero);
+        if (State == null) return;
+        _font ??= CampaignWindowFont.Load();
+        var display = new SummaryDisplay(this, _font, State.Regions);
         foreach (var f in Marks())
         {
-            var at = new Rect2(f.X - 8, f.Y - 8, 16, 16);
-            if (f.Kind == CampaignMapFlags.Kind.Link) { if (_link != null) DrawTexture(_link, at.Position); continue; }
-            int s = f.Sprite & 0x7f;
-            if (s > 34) { DrawCircle(at.GetCenter(), 4, Colors.Yellow); continue; }   // HISTORY 35.. (leader marks of the armies 3..7) are large pictures: not imported, adapter
-            if (_flags != null) DrawTextureRectRegion(_flags, at, new Rect2(s % 8 * 16, s / 8 * 16, 16, 16));
-            if (f.Own && f.Kind == CampaignMapFlags.Kind.Flag) DrawRect(new Rect2(f.X - 9, f.Y - 9, 18, 18), Colors.Yellow, false);
+            var record = MarkRecord(State.Regions, f, Player, Selected == f);
+            uint selected = 0; byte color = 0;
+            OriginalCampaignWindows.Handle(record, 0, 2, default, ref selected, ref color, new MarkDisplay(display, record));
         }
-        if (Selected is { Kind: CampaignMapFlags.Kind.Leader } lead && State != null)
-        {   // 1A901 mode 2 with bit 0: 1AE0C (OriginalCampaignSummary, Codex) draws the window 250x200 of the mark
-            _font ??= CampaignWindowFont.Load();
-            OriginalCampaignSummary.Draw(SummaryMark(State.Regions, lead, Player), new SummaryDisplay(this, _font, State.Regions));
-        }
-        else if (Selected is { } sel && State != null)
-        {
-            var r = WindowRect(); var font = ThemeDB.FallbackFont;
-            int rec = sel.Region * OriginalCampaignRegions.Region + 1 + sel.Army * OriginalCampaignRegions.Record;
-            var back = sel.Own ? _large : _small; if (back != null) DrawTexture(back, r.Position);
-            string name = Cp866(State.Regions, rec + 0x37, 20), note = Cp866(State.Regions, rec + 0x23, 20);
-            foreach (var it in SettlementLayout(State.Regions, rec, sel.Own))
-            {
-                var at = r.Position + new Vector2(it.X, it.Y);
-                switch (it.Kind)
-                {
-                    case "name": DrawString(font, at + new Vector2(5, 13), name, HorizontalAlignment.Center, 240, 16, Colors.White); break;   // 1AB66: centred over the width
-                    case "portrait": if (_portraits != null) { int n = State.Regions[rec + 0x22] & 31; DrawTextureRectRegion(_portraits, new Rect2(at, new Vector2(64, 70)), new Rect2(n % 8 * 64, n / 8 * 70, 64, 70)); } break;
-                    case "note": DrawString(font, at + new Vector2(-font.GetStringSize(note, HorizontalAlignment.Left, -1, 14).X / 2, 12), note, HorizontalAlignment.Left, -1, 14, Colors.White); break;   // centred on 194
-                    case "population": DrawString(font, at + new Vector2(0, 12), $"Население : {it.Value}", HorizontalAlignment.Left, -1, 14, Colors.White); break;
-                    case "buildings": DrawString(font, at + new Vector2(0, 12), $"Постройки : {it.Value}", HorizontalAlignment.Left, -1, 14, Colors.White); break;
-                    case "picture": DrawRect(new Rect2(at, new Vector2(it.W, it.H)), new Color(0.4f, 0.35f, 0.25f)); break;   // resource pictures 137h..139h are not imported (adapter)
-                    case "number": DrawString(font, at + new Vector2(0, 12), it.Value.ToString(), HorizontalAlignment.Left, -1, 14, Colors.White); break;
-                }
-            }
-        }
+    }
+
+    /// <summary>Mode 2 of one record: 1AE0C draws the summary of this record; everything else goes to <see cref="SummaryDisplay"/>.</summary>
+    private sealed class MarkDisplay(SummaryDisplay inner, byte[] record) : OriginalCampaignWindows.IDisplay
+    {
+        public int Measure(uint text) => inner.Measure(text);
+        public int Text(uint text, int x, int y) => inner.Text(text, x, y);
+        public void Emit(OriginalCampaignWindows.Call c) { if (c.Service == 0x1ae0c) OriginalCampaignSummary.Draw(record, inner); else inner.Emit(c); }
     }
 }
