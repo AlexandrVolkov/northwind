@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "0101abd086890ac06a4574734b1583fe65955d2e7e3a6d43a3866fa1d5fca65f",
+  "annotation_sha256": "5b4959e4621c9c605dcb12057362d154a4e79e5c461cc65b51a3fc63c8ed06f3",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -9307,8 +9307,8 @@
       "sha256": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
       "byte_status": {
         "partial": 609,
-        "ported": 5803,
-        "unreviewed": 518
+        "ported": 6294,
+        "unreviewed": 27
       },
       "linear_rows": 2285,
       "flow_candidate_instructions": 1520,
@@ -9689,9 +9689,11 @@
         {
           "start": 2766,
           "end": 3257,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "wrk2-lab-ace"
+          ]
         },
         {
           "start": 3257,
