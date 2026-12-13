@@ -12,11 +12,7 @@ from interface_source import SCREENS, image, screens
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def extract(game):
-    exe = (game / 'NORWIND.EXE').read_bytes()
-    if hashlib.sha256(exe).hexdigest() != EXE_SHA256:
-        raise ValueError('Unexpected executable')
-    data = read_le_objects(exe, INNER_MZ)[1][2]['payload']
+def widget_tables(data):
     tables = []
     for start, limit in [(0xb1c4, 0xb3c9), (0xb3c9, 0xb50e)]:
         rows = []
@@ -30,6 +26,15 @@ def extract(game):
         if data[pos:pos+4] != bytes([255])*4:
             raise ValueError('Missing terminator')
         tables.append(dict(address=start, rows=rows))
+    return tables
+
+
+def extract(game):
+    exe = (game / 'NORWIND.EXE').read_bytes()
+    if hashlib.sha256(exe).hexdigest() != EXE_SHA256:
+        raise ValueError('Unexpected executable')
+    data = read_le_objects(exe, INNER_MZ)[1][2]['payload']
+    tables = widget_tables(data)
     transitions = {8: ('turn', 'COLOR1.PAL'), 9: ('credits', 'FROM_AUT.PAL'),
                    13: ('victory', 'VICTORY.PAL')}
     records = []
