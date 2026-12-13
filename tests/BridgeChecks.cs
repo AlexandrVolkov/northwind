@@ -297,6 +297,8 @@ public partial class TestRunner
         Check(Build(15, new(0, 10), new(10, 0), new(-10, 0), new(0, -11)) != null, "The factory is built");
         var lab = Build(12, new(12, 12), new(-12, 12), new(12, -12), new(-12, -12), new(0, 13));
         Check(lab != null && Skirmish.IsPlayerLab(lab), "The laboratory is built");
+        Check(battle.ConstructionScriptKind(lab!) == 29 && lab!.Record[0x0f] == 0x24 && (lab.Record[0x14] & 0x87) == 0,
+            $"The laboratory is built by its WRK script (ARMY__02.WRK ACE = k 29, verified against x86): the state 1 handler C83 sets +0F = 24h and C8C9 completes the action (+0F {lab!.Record[0x0f]:X}, +14 {lab.Record[0x14]:X})");
         var rows = battle.ResearchRows();
         GD.Print("RESEARCH " + string.Join(" | ", rows.Select(r => $"{r.Id}:{r.Text}:{r.Cost}")));
         Check(rows.Count > 0 && rows.All(r => r.Text.Length > 0), $"The laboratory lists researchable items ({rows.Count})");

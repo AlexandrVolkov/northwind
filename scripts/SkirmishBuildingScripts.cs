@@ -6,7 +6,7 @@ namespace Northwind;
 /// the castles of the scenario every update (ARMY__02.WRK 0FE = kind 9 of the port; ARMY__01.WRK 0FE is kind 0 and differs: the step calls FS:19F too) and every building under construction (the record 81h or 1 at +14 from
 /// <see cref="OriginalBuildingLifecycle.MarkConstruction"/>) until it leaves the state 1. The new-object bit 80h runs the first services (FS:85 the ground, FS:6D the farm support, FS:59 the ore of the mine), the state 1 handler runs the
 /// maintenance kernel C80D (FS:3D, <see cref="OriginalBuildingRules.StepMaintenance"/>) and, when that finishes, the handler of the kind marks the done building (WorkFlags 24h of the producers, +17 bit 100h with the effect FS:19)
-/// and the dispatcher completes the action (C8C9, <see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>). The scripts of the gates (kinds 5, 15), the unit-like and effect scripts (20 and above) and the lines without a script
+/// and the dispatcher completes the action (C8C9, <see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>). The gates (kinds 5, 15) step in TickGate; the unit-like and effect scripts (20..28) and the lines without a script
 /// keep the construction adapter of <see cref="TickBuildings"/>. The visual and sound services (FS:1D, 19, 19F, 197, 49, 51, 12D) are not ported and do nothing here (adapter).</summary>
 public sealed partial class Skirmish
 {
@@ -37,7 +37,7 @@ public sealed partial class Skirmish
         if (k is 4 or 6 or 11 or 14 && building.Record.Length < 0x23) return -1;   // FS:BD (CB77) uses +17, +19, +1C..+1F and +22 (the sawmill and the tower have 25h-byte records)
         if (k == 13 && building.Record.Length < 0x28) return -1;   // the mine's ore fields +23, +24..+27
         if (k is 5 or 15 && building.Record.Length < 0x24) return -1;   // the gate script uses +22, +23
-        return k is < 0 or >= 20 ? -1 : k;
+        return k is < 0 or (>= 20 and < 29) ? -1 : k;   // 29: the laboratory ACE
     }
 
     /// <summary>One update of a building under construction by its WRK script; when the state 1 is left the building is done (<see cref="FinishConstruction"/>).</summary>

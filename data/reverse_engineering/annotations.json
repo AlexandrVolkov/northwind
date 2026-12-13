@@ -4019,6 +4019,18 @@
       "limitations": "FS services 1D, 6D, 15 are recorded stubs in the check"
     },
     {
+      "id": "wrk2-lab-ace",
+      "module": "ARMY__02.WRK",
+      "start": 2766,
+      "end": 3257,
+      "name": "Laboratory script ACE: AH=0 rate +22/+23, AH=6 table B51, step (FS:1D, FS:85, dispatcher FS:41: research FS:81 and FS:99, FS:3D with +0F = 24h, FS:12D), data table",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["tests/fixtures/building-scripts.json", "tools/verify_building_scripts.py", "tests/OriginalBuildingScriptChecks.cs", "tests/BridgeChecks.cs"],
+      "implementation": ["scripts/OriginalBuildingScripts.cs", "scripts/SkirmishBuildingScripts.cs"],
+      "limitations": "200 x86 cases (k 29); the skirmish runs it while the laboratory is built, the research state 0 is still driven by OriginalLabResearch outside the script for the AI"
+    },
+    {
       "id": "wrk2-gate-d85",
       "module": "ARMY__02.WRK",
       "start": 3461,
