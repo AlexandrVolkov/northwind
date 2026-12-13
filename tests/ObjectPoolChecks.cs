@@ -61,6 +61,13 @@ public partial class TestRunner
         int secondAt = second.PoolRecord; battle.DetachFromPool(second);
         var tail = battle.SpawnForTest(19, at + new Vector2I(1, 1), 0, "ARMY__01.DAT");
         Check(tail.PoolRecord >= 0 && (tail.PoolRecord == secondAt || tail.PoolRecord < secondAt + first.Record.Length), $"A new object takes the place of the dead record behind it ({tail.PoolRecord} of {secondAt})");
+        // The farm of the scenario (slot 3, 81h with the condition 70) steps its script (ARMY__02.WRK 756 = k 12) like a new building: 80h → FS:6D, the state 1 → C80D up to DAT[45], then C8C9.
+        if (battle.Actors.FirstOrDefault(a => a.Structure && a.Alive && a.Source.TemplateName == "Ферма" && a.ConstructionRemaining <= 0) is { } farm)
+        {
+            for (int t = 0; t < 20000 && (farm.Record[0x14] & 0x87) != 0 && farm.Alive; t++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
+            Check((farm.Record[0x14] & 0x87) == 0 && (sbyte)farm.Record[0x19] == farm.Template.InitialCondition,
+                $"The farm of the scenario runs its script out of 81h: the state 1 raises its condition to DAT[45] and the action completes (+14 {farm.Record[0x14]:X}, +19 {farm.Record[0x19]}, DAT[45] {farm.Template.InitialCondition})");
+        }
     }
 }
 
