@@ -1,0 +1,39 @@
+{
+  "source_sha256": {
+    "HISTORY.SPR": "51d646c7c4ef0c39673fa4e96313b32ec1c1ec0d56f15f0936241e93b1cfe46a",
+    "COLOR1.PAL": "022e87d1ccd4961b08d54e073da6bff5cf28a9aa9577dc78422b211407c33a32"
+  },
+  "history_records": 53,
+  "groups": [
+    {
+      "atlas": "history_leaders.png",
+      "first": 32,
+      "count": 3,
+      "cell": [
+        16,
+        16
+      ],
+      "columns": 3,
+      "rgba_sha256": "b11905c1360516d5c6fa50c41f51988d5d953cc6142bcaf5eda53d1fa43d325b"
+    },
+    {
+      "atlas": "history_overlays.png",
+      "first": 35,
+      "count": 9,
+      "cell": [
+        182,
+        182
+      ],
+      "columns": 3,
+      "rgba_sha256": "26e7d8e849a8095a8769ef43da1e99f37a1241f99248e75061a8cd4a0f366c55"
+    }
+  ],
+  "map_one_candidates": [
+    {
+      "slot": 0,
+      "object_index": 2,
+      "template": 20,
+      "file": "MAP_1_01.OBE"
+    }
+  ]
+}
