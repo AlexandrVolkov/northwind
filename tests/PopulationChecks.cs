@@ -106,7 +106,12 @@ public partial class TestRunner
         Check(!scene.PlacingBuilding && scene.Battle.Find(scene.Selection.Single())?.Source.TemplateName == "Ферма", $"Mouse places and selects a farm through the castle build flow: placing={scene.PlacingBuilding}, cell={cell}, screen={screen}, events={string.Join(";", scene.Battle.Events)}");
         for (int i = 0; i < 4200 && scene.Battle.FreePeople < 3; i++) scene.Battle.Advance(1.0 / scene.Battle.Rules.TicksPerSecond);
         var barracks = scene.Battle.BuildBarracks(BarracksSite(scene.Battle))!;
-        for (int i = 0; i < 700 && barracks.ConstructionRemaining > 0; i++) scene.Battle.Advance(1.0 / scene.Battle.Rules.TicksPerSecond);
+        var stageFrames = new List<int>();
+        for (int i = 0; i < 700 && barracks.ConstructionRemaining > 0; i++) { scene.Battle.Advance(1.0 / scene.Battle.Rules.TicksPerSecond); stageFrames.Add(BitConverter.ToUInt16(barracks.Record, 1)); }
+        int firstStage = barracks.Template.InitialFrame, lastStage = firstStage + barracks.Parameters[0x4a], animationEnd = lastStage + barracks.Parameters[0x4b];
+        int reached = stageFrames.IndexOf(lastStage); var climb = reached < 0 ? stageFrames : stageFrames.Take(reached + 1).ToList();
+        Check(reached > 2 && climb.Zip(climb.Skip(1)).All(p => p.First <= p.Second) && climb.Distinct().Count() > 2 && stageFrames.All(f => f >= firstStage && f < animationEnd) && stageFrames.Skip(reached).All(f => f >= lastStage),
+            $"The barracks climbs through its stage frames while it is raised and, at the last stage (the first frame of the working animation), the tail animates it (C8E0 after the handler's ZF = 0, OriginalBuildingFrames): {string.Join(",", stageFrames.Distinct())}; stages {firstStage}..{lastStage}, animation to {animationEnd - 1}");
         Check(barracks.ConstructionRemaining == 0 && scene.Battle.BarracksReady, "Barracks construction completes before recruiting militia");
         scene.Selection.Clear(); scene.Selection.Add(barracks.Id);
         uint previousRecruit = scene.Battle.LastRecruitId; scene.HireMilitia();
