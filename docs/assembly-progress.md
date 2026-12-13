@@ -4,7 +4,7 @@
 
 | Модуль | Байт | Не разобрано | Частично | Проверено | Перенесено | Неразрешённые косвенные переходы |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| LE:1 | 146882 | 0 | 5865 | 326 | 140691 | 64 |
+| LE:1 | 146882 | 0 | 5667 | 326 | 140889 | 64 |
 | LE:2 | 15872 | 15872 | 0 | 0 | 0 | 0 |
 | LE:3 | 61833 | 61086 | 0 | 0 | 747 | 0 |
 | ARMY__00.WRK | 5403 | 0 | 100 | 0 | 5303 | 0 |
@@ -547,7 +547,7 @@
 | LE:1 `0x9E69..0x9E7D` | Random byte stream [19ED] over table DS:297E | ported | [ai.md](../docs/ai.md); [ai-garrison.json](../tests/fixtures/ai-garrison.json) |  |
 | LE:1 `0x9E7D..0x9F38` | Wind vector, direction and random acceleration | ported | [combat.md](../docs/combat.md); [wind.json](../tests/fixtures/wind.json) |  |
 | LE:1 `0x9F38..0xA10B` | Draw the fog of war over the 14 x 14 visible cells (9F38) | ported | [unit-actions.md](../docs/unit-actions.md); [unit-actions.json](../tests/fixtures/unit-actions.json); [verify_unit_actions.py](../tools/verify_unit_actions.py); [OriginalUnitActionChecks.cs](../tests/OriginalUnitActionChecks.cs) | the blend table (64 KB) and the tile data are flat test regions in the video window; the map width is fixed at 32 in the fixture |
-| LE:1 `0xA10B..0xA1D1` | Game speed gate and slow-tick flags | partial | [game-timing.md](../docs/game-timing.md) | Перенесены частота и шаг по умолчанию; клавиши смены скорости и флаги [19E7] не подключены. |
+| LE:1 `0xA10B..0xA1D1` | Game speed gate and slow-tick flags | ported | [game-timing.md](../docs/game-timing.md); [unit-actions.json](../tests/fixtures/unit-actions.json); [SkirmishChecks.cs](../tests/SkirmishChecks.cs) | OriginalUnitActions.SpeedGate (тело FA10B, сверено с x86 в unit-actions) ведёт схватку: SkirmishMain.RunClock крутит счётчик [19E4] с частотой таймера 72,82 Гц, шаг мира по [1C4E], объекты — каждый второй шаг (счётчик [1C4F] из 42BB). Удержание «−»/«+» на цифровой клавиатуре кладёт 4Ah/4Eh в [1C35]. Флаги [19E7] вычисляются, но кроме смены скорости их потребители (fs:[13Dh]) в схватке пока не подключены. Начальное значение [1C4F] (2) не подтверждено. |
 | LE:1 `0xA10B..0xA1D1` | Game speed gate and slow-tick flags (A10B) | ported | [unit-actions.md](../docs/unit-actions.md); [unit-actions.json](../tests/fixtures/unit-actions.json); [verify_unit_actions.py](../tools/verify_unit_actions.py); [OriginalUnitActionChecks.cs](../tests/OriginalUnitActionChecks.cs) | The callees outside the function are recorded stubs in the check; the skirmish keeps its own pace gate and walk end |
 | LE:1 `0xA1D1..0xA320` | Minimap: one byte per map cell with fog, objects and the view frame (A1D1) | ported | [unit-actions.md](../docs/unit-actions.md); [unit-actions.json](../tests/fixtures/unit-actions.json); [verify_unit_actions.py](../tools/verify_unit_actions.py); [OriginalUnitActionChecks.cs](../tests/OriginalUnitActionChecks.cs) | 3EEA is a recorded stub; the map word of a cell is taken as the cell index (the check maps tile = cell); the planes and the picture are the flat test regions |
 | LE:1 `0xA320..0xA38A` | View corner clamp and cache invalidation (A320) | ported | [unit-actions.md](../docs/unit-actions.md); [unit-actions.json](../tests/fixtures/unit-actions.json); [verify_unit_actions.py](../tools/verify_unit_actions.py); [OriginalUnitActionChecks.cs](../tests/OriginalUnitActionChecks.cs) |  |

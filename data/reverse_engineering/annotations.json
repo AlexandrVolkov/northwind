@@ -1958,15 +1958,17 @@
       "end": 41425,
       "name": "Game speed gate and slow-tick flags",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/game-timing.md"
+        "docs/game-timing.md",
+        "tests/fixtures/unit-actions.json",
+        "tests/SkirmishChecks.cs"
       ],
       "implementation": [
-        "scripts/Skirmish.cs",
-        "data/skirmish.json"
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishMain.cs"
       ],
-      "limitations": "Перенесены частота и шаг по умолчанию; клавиши смены скорости и флаги [19E7] не подключены."
+      "limitations": "OriginalUnitActions.SpeedGate (тело FA10B, сверено с x86 в unit-actions) ведёт схватку: SkirmishMain.RunClock крутит счётчик [19E4] с частотой таймера 72,82 Гц, шаг мира по [1C4E], объекты — каждый второй шаг (счётчик [1C4F] из 42BB). Удержание «−»/«+» на цифровой клавиатуре кладёт 4Ah/4Eh в [1C35]. Флаги [19E7] вычисляются, но кроме смены скорости их потребители (fs:[13Dh]) в схватке пока не подключены. Начальное значение [1C4F] (2) не подтверждено."
     },
     {
       "id": "timing-42bb",

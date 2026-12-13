@@ -894,17 +894,19 @@ public static class OriginalUnitActions
 
     /// <summary>A10B: the game speed gate: the update counter [19E4] against the allowance ([908E] raised or lowered by the keys 4Eh / 4Ah) decides [1C4E] (whether the world steps), every 5 and every 2
     /// counts raise the bits of [19E7] that fs:[13Dh] mirrors.</summary>
-    public static void FA10B(IUnitActionWorld w, ActionRegs g)
+    public static void FA10B(IUnitActionWorld w, ActionRegs g) { if (SpeedGate(w.Ds, g) is byte fs13d) w.Fs13D = fs13d; }
+
+    /// <summary>The body of A10B on the data segment alone; returns the byte it stores in fs:[13Dh], or null when [4169] skips the gate.</summary>
+    public static byte? SpeedGate(byte[] d, ActionRegs g)
     {
-        var d = w.Ds;
         g.Cmp(d[0x4169], 0, 8);
-        if (!g.Zf) return;
+        if (!g.Zf) return null;
         g.Test(d[0x19e7], 1, 8);
         if (!g.Zf)
         {
-            g.Cmp(DsW(w, 0x1c35), 0x4a, 16);
+            g.Cmp(BitConverter.ToUInt16(d, 0x1c35), 0x4a, 16);
             if (g.Zf) { g.Cmp(d[0x908e], 0xf0, 8); if (!g.Zf) d[0x908e]--; }
-            g.Cmp(DsW(w, 0x1c35), 0x4e, 16);
+            g.Cmp(BitConverter.ToUInt16(d, 0x1c35), 0x4e, 16);
             if (g.Zf) { g.Cmp(d[0x908e], 0xfe, 8); if (!g.Zf) d[0x908e]++; }
         }
         g.Ebx = (g.Ebx & 0xffff0000) | 0xff; g.Bl = (byte)(g.Bl - d[0x908e]);
@@ -916,7 +918,7 @@ public static class OriginalUnitActions
         d[0x19e7] &= 0xfd;
         g.Al = d[0x19e4]; g.Ah = g.Al; g.Al = (byte)(g.Al - d[0x19e6]); g.Cmp(g.Al, 2, 8);
         if (!g.Jb) { d[0x19e6] = g.Ah; d[0x19e7] |= 2; }
-        g.Al = d[0x19e7]; w.Fs13D = g.Al;
+        g.Al = d[0x19e7]; return g.Al;
     }
 
     /// <summary>9A8E: the end of the move of state 2: the unit is moved by the rest of its step (+2C of 20h) along its heading (the vectors at 19C7), the occupancy is carried over (4442, 43B7, 43B0) and the route released.</summary>
