@@ -8,6 +8,12 @@ public partial class TestRunner
         GetTree().Root.Size = new Vector2I(1280, 800);
         var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
         for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        {   // the sound of the world (14838, 1495C): six looped MAP_1.FX channels weighted by the bins of their own sound
+            var cam = scene.AmbientCamera(); var expect = OriginalAmbientWeights.ForMission(scene.Battle.Map); expect.Update(cam.X, cam.Y, true, true);
+            bool same = scene.Ambient != null && SkirmishMain.AmbientSounds.All(n => Mathf.IsEqualApprox(scene.AmbientVolume(n).Left, expect.Weights[n] / 128f) && Mathf.IsEqualApprox(scene.AmbientVolume(n).Right, expect.Weights[16 + n] / 128f));
+            Check(same && scene.Ambient!.CameraX == cam.X, $"Six ambient channels follow the weights of the camera cell {cam} ({string.Join(",", SkirmishMain.AmbientSounds.Select(n => $"{n}:{scene.AmbientVolume(n).Left:0.00}/{scene.AmbientVolume(n).Right:0.00}"))})");
+            Check(SkirmishMain.AmbientSounds.Any(n => expect.Weights[n] > 0 || expect.Weights[16 + n] > 0), "Some ambient channel is audible on the first map");
+        }
         var castle = scene.Battle.PlayerCastle;
         scene.Selection.Clear(); scene.Selection.Add(castle.Id); scene.FocusWorld(castle.Position);
         for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

@@ -113,7 +113,9 @@ public partial class TestRunner : Node
                 case "skirmish-ai": SiegeChecks(); BewitchedChecks(); ChainedWarriorChecks(); WorkerWalkChecks(); DebrisChecks(); BridgeChecks(); FenceChecks(); RepairChecks(); FlowChecks(); ChopNearbyChecks(); TreeFallChecks(); ProducerChecks(); LabChecks(); FaunaChecks(); BirdChecks(); SceneryChecks(); FaunaBehaviourChecks(); TowerChecks(); GateChecks(); ContainerChecks(); DialogChecks(); PitChecks(); RockfallChecks(); SkirmishHordeChecks(); SkirmishAiChecks(); SkirmishRivalChecks(); SkirmishImprovedChecks(); break;
                 default: throw new ArgumentException($"Unknown test mode: {mode}");
             }
-            GD.Print($"C# {mode}: PASS ({_checks} checks)"); GetTree().Quit();
+            GD.Print($"C# {mode}: PASS ({_checks} checks)");
+            await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);   // freed scenes and the audio server drop their stopped playbacks (the looped channels of the menus and the mission)
+            GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }
     }
