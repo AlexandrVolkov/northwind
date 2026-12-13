@@ -1,0 +1,26 @@
+using Godot;
+using Northwind;
+
+public partial class TestRunner
+{
+    /// <summary>3C61 on the exits of the mission: 64 steps at the vertical retrace, the world stopped meanwhile, then the exit.</summary>
+    private async Task FadeSceneChecks()
+    {
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        bool done = false; long updates = scene.Battle.UpdatesRun;
+        scene.FadeOut(() => done = true);
+        await ToSignal(GetTree().CreateTimer(0.4), SceneTreeTimer.SignalName.Timeout);
+        int middle = scene.FadeStep;
+        if (DisplayServer.GetName() != "headless")
+        {
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build"));
+            GetViewport().GetTexture().GetImage().SavePng("res://build/scene-fade.png");
+        }
+        Check(scene.Fading && !done && middle > 10 && middle < 60 && scene.Battle.UpdatesRun == updates, $"3C61 darkens step by step while the world waits (step {middle})");
+        await ToSignal(GetTree().CreateTimer(0.9), SceneTreeTimer.SignalName.Timeout);
+        Check(done && scene.FadeStep == 64, "After 64 steps (about 1.07 s at 60 Hz) the exit follows");
+        RemoveChild(scene); scene.Free();
+    }
+}
