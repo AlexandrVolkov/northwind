@@ -84,11 +84,17 @@ public partial class TestRunner
         GameSession.Ending = 3; GameSession.VictoryTotals = totals;
         menus = GD.Load<PackedScene>("res://scenes/menus.tscn").Instantiate<OriginalMenus>(); menus.MissionScene = ""; AddChild(menus);
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(menus.VictoryFadeLevel > 40 && menus.Music.Playing != 4 && menus.VictoryOffset() == 0, $"19518: the victory screen fades in first, without music or scroll (level {menus.VictoryFadeLevel})");
+        menus.AdvanceTicks(menus.FadeInTicks * 0.5);
+        int half = menus.VictoryFadeLevel;
+        if (DisplayServer.GetName() != "headless") await Shot(menus, "menus-victory-fadein");
+        menus.AdvanceTicks(menus.FadeInTicks);
+        Check(half is > 20 and < 40 && menus.VictoryFadeLevel == -1, $"The fade-in lowers [B8BA] once per retrace, 64 steps in all (half way {half})");
         Check(menus.Current == OriginalMenus.Screen.Victory && menus.Music.Playing == 4 && menus.VictoryLines.Count == 22 && menus.VictoryLines[10].Text == "Золота  1234"
             && menus.VictoryLines[21].Text == "Уничтожено наций 3" && menus.VictoryLines[8].Text == "Ваши успехи и неудачи.",
             "The victory screen: MENU.FX 4 and the 22 lines of DDDC with the texts of 1CCCD from the totals");
         int start = menus.VictoryOffset(); menus.AdvanceTicks(50);
-        Check(start < 5 && menus.VictoryOffset() - start == 10 && menus.VictoryScrolling, "The lines move up one pixel every 5 ticks (1D094)");
+        Check(start < 20 && menus.VictoryOffset() - start == 10 && menus.VictoryScrolling, "The lines move up one pixel every 5 ticks (1D094)");
         menus.AdvanceTicks(5 * 380);
         if (DisplayServer.GetName() != "headless") await Shot(menus, "menus-victory");
         menus.AdvanceTicks(5 * 2000);
