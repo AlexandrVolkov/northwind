@@ -726,7 +726,7 @@ public sealed partial class Skirmish : IDisposable
             OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
         }
         });
-        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickPlayerLabs(); TickBirds(); _poolStep = 0; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 1; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 1; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
         Prof("ai", TickAi); _aiSecondPass = true; Prof("ai", TickAi); _aiSecondPass = false; // 1E7EA runs in every world step (31D6): twice per object update
         if (HasPlayer && !Hero.Alive)
