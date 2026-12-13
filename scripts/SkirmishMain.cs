@@ -416,14 +416,39 @@ public partial class SkirmishMain : Node2D
         center = new Vector2(Mathf.Clamp(center.X, half.X, Math.Max(half.X, size.X - half.X)), Mathf.Clamp(center.Y, half.Y, Math.Max(half.Y, size.Y - half.Y)));
         Camera.Position = center - shift;
     }
-    /// <summary>«Игра» [908E]: F0h..FEh, default FDh; the world steps every FFh − [908E] timer ticks (A10B), so the multiplier of the
-    /// default pace (2 ticks) is 2 / (FFh − [908E]). −/+ change it by one (LE:1 11364).</summary>
-    public byte GameSpeed { get; private set; } = 0xfd;
+    /// <summary>The timer of the original: channel 0 of the PIT with the divisor 4000h (418A), so the counter [19E4] runs at 1193182 / 16384 Hz (41C6).</summary>
+    public const double TimerHz = 1193182.0 / 16384;
+    /// <summary>The cells of the data segment the clock uses: [19E4] the timer counter, [19E5]/[19E6]/[19E7] the 5- and 2-tick flags, [1C35] the key held down,
+    /// [1C4D]/[1C4E] the last step and the step permission, [908E] «Игра», [4169] (zero: the gate runs).</summary>
+    private readonly byte[] _clock = NewClock();
+    private static byte[] NewClock() { var ds = new byte[0x10000]; ds[0x908e] = 0xfd; return ds; }   // 11293/112BB: the default FDh
+    private readonly ActionRegs _clockRegs = new();
+    private double _timerTicks;
+    private int _objectCountdown = 2;   // [1C4F] of 42BB
+    /// <summary>«Игра» [908E]: F0h..FEh, default FDh; the world steps every FFh − [908E] timer ticks (A10B), the objects every second step (42BB).
+    /// The keys 4Ah / 4Eh held down ([1C35]) lower / raise it once per five ticks (A10B); the buttons of the menu by one (LE:1 11364).</summary>
+    public byte GameSpeed => _clock[0x908e];
+    /// <summary>The scan code the clock sees in [1C35] (40EE keeps the key held down): 4Ah numpad −, 4Eh numpad +, 0 none.</summary>
+    public ushort HeldKey { get => BitConverter.ToUInt16(_clock, 0x1c35); set => BitConverter.TryWriteBytes(_clock.AsSpan(0x1c35), value); }
     public void ChangeSpeed(int step)
     {
         int next = GameSpeed + step;
-        if (next is >= 0xf0 and <= 0xfe) GameSpeed = (byte)next;
-        Speed = 2f / (0xff - GameSpeed); RefreshUi();
+        if (next is >= 0xf0 and <= 0xfe) _clock[0x908e] = (byte)next;
+        RefreshUi();
+    }
+    /// <summary>Runs the timer for <paramref name="seconds"/>: each tick raises [19E4] and runs the speed gate A10B (<see cref="OriginalUnitActions.SpeedGate"/>); a permitted
+    /// world step ([1C4E]) counts down [1C4F] of 42BB, and every second one is an update of the objects. Returns the number of object updates.</summary>
+    public int RunClock(double seconds)
+    {
+        _timerTicks += Math.Max(0, seconds) * TimerHz;
+        int updates = 0;
+        while (_timerTicks >= 1)
+        {
+            _timerTicks -= 1; _clock[0x19e4]++;
+            OriginalUnitActions.SpeedGate(_clock, _clockRegs);
+            if (_clock[0x1c4e] != 0 && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
+        }
+        return updates;
     }
     public void ChangeScrollSpeed(int step) => Pan = OriginalScrollRules.ChangePan(Pan, step);
     /// <summary>Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.</summary>
@@ -578,7 +603,7 @@ public partial class SkirmishMain : Node2D
         if (!_ready) return;
         Layout();
         if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
-        long before = Battle.UpdatesRun; Battle.Advance(delta * Speed);
+        long before = Battle.UpdatesRun; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
         if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
         if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение")) { CampaignLeaderLost(); LeaveForDefeat(); }
         CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
@@ -641,6 +666,12 @@ public partial class SkirmishMain : Node2D
     public override void _UnhandledInput(InputEvent e)
     {
         if (!_ready) return;
+        if (e is InputEventKey { Echo: false } held && held.PhysicalKeycode is Key.KpSubtract or Key.KpAdd)
+        {
+            ushort scan = held.PhysicalKeycode == Key.KpAdd ? (ushort)0x4e : (ushort)0x4a;   // 40EE: a press puts the scan code into [1C35], its release clears it
+            if (held.Pressed) HeldKey = scan; else if (HeldKey == scan) HeldKey = 0;
+            return;
+        }
         if (Battle.Paused)
         {
             if (e is InputEventKey { Pressed: true, Echo: false } resume && resume.PhysicalKeycode is Key.Escape or Key.Space) TogglePause();
