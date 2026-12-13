@@ -273,7 +273,7 @@ public sealed partial class Skirmish
         private Dictionary<byte[], SkirmishActor> _byRecord = new(ReferenceEqualityComparer.Instance);
         public void Prepare(SkirmishActor mage) { _mage = mage; }
         public DiplomacyState Diplomacy => battle.Diplomacy;
-        public int ParticipantCount => 8; public byte Tick => (byte)battle._globalTick;
+        public int ParticipantCount => battle._participantCount; /* [6C6] */ public byte Tick => (byte)battle._globalTick;
         public bool HasItem(int participant, byte item) => Array.IndexOf(battle.ItemWorld.Inventory(participant), item) >= 0;
         public byte[]? FindObject(int owner, byte army, byte template, int skip)
         {
