@@ -17492,6 +17492,101 @@
         "tests/OriginalMessageLoopChecks.cs"
       ],
       "limitations": "Host provides text measurement, drawing, menu dispatch and polling. One Frame per iteration."
+    },
+    {
+      "id": "cx-c42-40ee",
+      "module": "LE:1",
+      "start": 16622,
+      "end": 16778,
+      "name": "Keyboard interrupt and restore",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalInputInterrupts.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_input_interrupts.py",
+        "tests/fixtures/input-interrupts.json",
+        "tests/OriginalInputInterruptsChecks.cs"
+      ],
+      "limitations": "Flat selectors, host events for DOS, I/O and prior handler. Stop before IRETD."
+    },
+    {
+      "id": "cx-c42-41c6",
+      "module": "LE:1",
+      "start": 16838,
+      "end": 16909,
+      "name": "Timer chaining and restore",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalInputInterrupts.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_input_interrupts.py",
+        "tests/fixtures/input-interrupts.json",
+        "tests/OriginalInputInterruptsChecks.cs"
+      ],
+      "limitations": "Flat selectors, host events for DOS, I/O and prior handler. Stop before IRETD."
+    },
+    {
+      "id": "cx-c42-1d6e3",
+      "module": "LE:1",
+      "start": 120547,
+      "end": 120653,
+      "name": "Line preview and axis constraint",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPlacementEntries.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_placement_entries.py",
+        "tests/fixtures/placement-entries.json",
+        "tests/OriginalPlacementEntriesChecks.cs"
+      ],
+      "limitations": "Preview traces limited to 32 visits. Builder and probe compared to their continuation boundaries."
+    },
+    {
+      "id": "cx-c42-afdb",
+      "module": "LE:1",
+      "start": 45019,
+      "end": 45104,
+      "name": "Builder entry and single placement arguments",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPlacementEntries.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_placement_entries.py",
+        "tests/fixtures/placement-entries.json",
+        "tests/OriginalPlacementEntriesChecks.cs"
+      ],
+      "limitations": "Preview traces limited to 32 visits. Builder and probe compared to their continuation boundaries."
+    },
+    {
+      "id": "cx-c42-7b20",
+      "module": "LE:1",
+      "start": 31520,
+      "end": 31609,
+      "name": "Neighbour bounds and map pointers",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPlacementEntries.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_placement_entries.py",
+        "tests/fixtures/placement-entries.json",
+        "tests/OriginalPlacementEntriesChecks.cs"
+      ],
+      "limitations": "Preview traces limited to 32 visits. Builder and probe compared to their continuation boundaries."
     }
   ]
 }

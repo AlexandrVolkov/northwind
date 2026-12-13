@@ -1,0 +1,26 @@
+{
+  "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "hashes": {
+    "1D6E3": "3c3d102deec8c585f4b32fcdac6ad3de8fd68b88e4d044760ba8ba5a048256b0",
+    "AFDB": "4ec37ac7d3da7ef8e98fa56b74934fa9e39410372dcbc9bce19592fbff417d02",
+    "7B20": "ee4eeb65ba42c628c3a0cfb9953649e565720a816a0860518cec5d8eb8010029"
+  },
+  "offsets": [
+    0,
+    255,
+    1,
+    255,
+    1,
+    0,
+    1,
+    1,
+    0,
+    1,
+    255,
+    1,
+    255,
+    0,
+    255,
+    255
+  ]
+}
