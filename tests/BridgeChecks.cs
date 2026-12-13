@@ -127,6 +127,10 @@ public partial class TestRunner
         int updates = 0;
         for (; updates < 10 && factory.Alive; updates++) battle.Advance(1 / 18.2);
         Check(!factory.Alive && factory.Record[0x19] == 0xff && battle.Ruins.Count > 0, $"A demolished building falls apart: CCC4 leaves the condition 1, the frame tail C8E0 turns the drop into FFh ({updates} updates, +19 {factory.Record[0x19]:X})");
+        // A building whose condition drops to the frame share 0 (here the AI barracks, from full to 1): the tail C8E0 makes it FFh and the building is removed with its ruin (98CC, the skirmish's collapse).
+        int ruins = battle.Ruins.Count; barracks.Record[0x19] = 1;
+        for (int t = 0; t < 5 && barracks.Alive; t++) battle.Advance(1 / 18.2);
+        Check(!barracks.Alive && barracks.Record[0x19] == 0xff && battle.Ruins.Count > ruins, $"A building beaten down to the frame share 0 collapses into a ruin (+19 {barracks.Record[0x19]:X}, ruins {ruins} → {battle.Ruins.Count})");
         Run(2);
         Check(battle.Ruins.Count > 0 && battle.Stones.Count > 0, "The falling building raises dust");
         Run(Skirmish.CollapseTicks / 18.2 + 1);
