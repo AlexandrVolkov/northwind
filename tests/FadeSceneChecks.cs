@@ -20,7 +20,7 @@ public partial class TestRunner
         }
         Check(scene.Fading && !done && middle > 10 && middle < 60 && scene.Battle.UpdatesRun == updates, $"3C61 darkens step by step while the world waits (step {middle})");
         await ToSignal(GetTree().CreateTimer(0.9), SceneTreeTimer.SignalName.Timeout);
-        Check(done && scene.FadeStep == 64, "After 64 steps (about 1.07 s at 60 Hz) the exit follows");
+        Check(done && !scene.Fading, "After 64 steps (about 1.07 s at 60 Hz) the exit follows and the palette is back");
         RemoveChild(scene); scene.Free();
     }
 }

@@ -120,11 +120,16 @@ public partial class SkirmishMain : Node2D
         bool sent = Battle.SendToMap(Battle.Hero, (byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
         Campaign.Snapshot(leaving, armies, (byte)here.Value.X, (byte)here.Value.Y); Campaign.State = 1;   // 10CA0 and the state "the leader has left" ([1EC6] = 1)
-        MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures(); Restart();
-        var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
-        dos = new FileSaveDos(CampaignSavePath); var arrived = Battle.ReceiveFromMap((byte)nx, (byte)ny, dos); dos.Close();
-        Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
-        if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
+        void Arrive()
+        {
+            MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures(); Restart();
+            var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
+            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.ReceiveFromMap((byte)nx, (byte)ny, receiving); receiving.Close();
+            Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
+            if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
+        }
+        // The loop of [1EC6] = 1 (3180..): 3C61 darkens the screen before the next mission is loaded (3321). Only as the game's scene: a nested skirmish (the tests) loads at once.
+        if (GetTree().CurrentScene == this) FadeOut(Arrive); else Arrive();
         return true;
     }
     /// <summary>F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player.</summary>
@@ -494,7 +499,7 @@ public partial class SkirmishMain : Node2D
     }
     /// <summary>Pointer scrolling at the screen edge (can be turned off for tests).</summary>
     public bool EdgeScrolling { get; set; } = true;
-    /// <summary>The exit to the menu (states 2, 3, FFh): 3C61 first darkens the screen.</summary>
+    /// <summary>The exit to the menu (states 2, 3, FFh): 3C61 first darkens the screen (also before the next map, state 1).</summary>
     public void ExitMission() => FadeOut(() => GetTree().ChangeSceneToFile("res://scenes/menus.tscn"));
 
     private CanvasLayer? _fadeLayer; private ColorRect? _fade; private double _fadeTime; private System.Action? _afterFade;
@@ -517,7 +522,10 @@ public partial class SkirmishMain : Node2D
     {
         if (_fade == null) return false;
         _fadeTime += delta; float v = FadeStep / 63f; _fade.Color = new Color(v, v, v, 1);
-        if (FadeStep >= 64 && _afterFade != null) { var then = _afterFade; _afterFade = null; then(); }
+        if (FadeStep < 64) return true;
+        var after = _afterFade; _afterFade = null;
+        _fadeLayer!.QueueFree(); _fadeLayer = null; _fade = null;   // 3C61 ends by restoring the palette ([686]) over the cleared screen (14CFA)
+        after?.Invoke();
         return true;
     }
     /// <summary>Colours of the sides: the player green, the red settlement red, the observed rival blue.</summary>
