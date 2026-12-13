@@ -50,9 +50,9 @@ public partial class OriginalMenus : Node2D
         // 18780: 19D06 shows the history only once ([A06E]); then 18785..18797 show 19C6E for [1EC6] = 2 before the main menu.
         if (GameSession.HistoryShown) Current = GameSession.Ending switch { 2 => Screen.Defeat, 3 when VictorySaved() => Screen.Victory, _ => Screen.Main };
         if (Current == Screen.Main) GameSession.Ending = 0;
-        if (Current == Screen.Victory) StartVictory();
+        if (Current == Screen.Victory) { StartVictory(); StepVictoryFade(); }
         GameSession.HistoryShown = true;
-        PlayMusic(Current);
+        if (Current != Screen.Victory) PlayMusic(Current);   // 1CF40: the victory music starts after the fade-in
     }
 
     private void PlayMusic(Screen screen)
@@ -97,7 +97,7 @@ public partial class OriginalMenus : Node2D
         var size = GetViewportRect().Size;
         Scale = Math.Max(.25f, Math.Min(size.X / Size.X, size.Y / Size.Y)); Origin = ((size - Size * Scale) / 2).Floor();
         double step = Math.Max(0, delta) * _data.IntroText.TimerHz;
-        _ticks += step; _screenTicks += step;
+        _ticks += step; _screenTicks += step; StepVictoryFade();
         _mouse = (GetViewport().GetMousePosition() - Origin) / Scale;
         if (Current == Screen.History && HistoryFinished()) Show(Screen.Main);
         if (Current == Screen.Loading && _screenTicks >= LoadingSeconds * _data.IntroText.TimerHz) StartMission();
@@ -110,7 +110,7 @@ public partial class OriginalMenus : Node2D
     public bool HistoryFinished() => _data.IntroText.Lines[^1].Y - HistoryOffset() + 0x1e < 0;
 
     /// <summary>Advance the timer by original ticks (tests).</summary>
-    public void AdvanceTicks(double ticks) { _ticks += ticks; _screenTicks += ticks; if (Current == Screen.History && HistoryFinished()) Show(Screen.Main); }
+    public void AdvanceTicks(double ticks) { _ticks += ticks; _screenTicks += ticks; StepVictoryFade(); if (Current == Screen.History && HistoryFinished()) Show(Screen.Main); }
 
     public override void _Draw()
     {
@@ -228,8 +228,39 @@ public partial class OriginalMenus : Node2D
 
     /// <summary>1D094: every 5 ticks of [19E4] every line moves up one pixel. 1CFA1: the loop goes on while the line 8 ([DF00]) is below 100 (unsigned); the frame drawn before the
     /// step that reaches 100 stays on the screen (the wait 1CFB6 does not draw).</summary>
-    public int VictoryOffset() => _victoryLines.Count <= 8 ? 0 : Math.Min((int)(_screenTicks / 5), _victoryLines[8].Y - 100 - 1);
-    public bool VictoryScrolling => _victoryLines.Count > 8 && (int)(_screenTicks / 5) < _victoryLines[8].Y - 100;
+    public int VictoryOffset() => _victoryLines.Count <= 8 ? 0 : Math.Min((int)(ScrollTicks / 5), _victoryLines[8].Y - 100 - 1);
+    public bool VictoryScrolling => _victoryLines.Count > 8 && (int)(ScrollTicks / 5) < _victoryLines[8].Y - 100;
+    /// <summary>The timer ticks since the scroll began (after the fade-in).</summary>
+    private double ScrollTicks => Math.Max(0, _screenTicks - FadeInTicks);
+
+    /// <summary>The refresh that 19518 waits for (port 3DAh bit 3, once per step); 60 Hz assumed, as for 3C61.</summary>
+    public const double RetraceHz = 60;
+    /// <summary>The length of the fade-in in timer ticks: 64 retraces.</summary>
+    public double FadeInTicks => 64 / RetraceHz * _data.IntroText.TimerHz;
+    /// <summary>The value subtracted from every six-bit component by 19518 now: 63 first, one less at every retrace, 0 at the end (−1 once it is done).</summary>
+    public int VictoryFadeLevel => Current != Screen.Victory ? -1 : _screenTicks >= FadeInTicks ? -1 : 63 - Math.Min(63, (int)(_screenTicks / _data.IntroText.TimerHz * RetraceHz));
+    private CanvasLayer? _fadeLayer; private ColorRect? _fadeRect;
+
+    /// <summary>19518 (1CF30): the palette is set to black, the screen is shown (3DF2), then 64 steps at the vertical retrace set every component to max(0, palette − [B8BA]) with
+    /// [B8BA] = 3Fh, 3Eh, … 0; 3C39 sets the palette itself; only then 1CF40 starts MENU.FX 4 and the scroll begins. The port subtracts [B8BA]/63 over the screen (subtractive blending).</summary>
+    private void StepVictoryFade()
+    {
+        if (Current != Screen.Victory) { if (_fadeLayer != null) { _fadeLayer.QueueFree(); _fadeLayer = null; _fadeRect = null; } return; }
+        int level = VictoryFadeLevel;
+        if (level < 0)
+        {
+            if (_fadeLayer != null) { _fadeLayer.QueueFree(); _fadeLayer = null; _fadeRect = null; }
+            PlayMusic(Screen.Victory);   // 1CBF7 does nothing on a repeated number
+            return;
+        }
+        if (_fadeLayer == null)
+        {
+            _fadeLayer = new CanvasLayer { Layer = 100 }; AddChild(_fadeLayer);
+            _fadeRect = new ColorRect { MouseFilter = Control.MouseFilterEnum.Ignore, Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Sub } };
+            _fadeRect.SetAnchorsPreset(Control.LayoutPreset.FullRect); _fadeLayer.AddChild(_fadeRect);
+        }
+        float v = level / 63f; _fadeRect!.Color = new Color(v, v, v, 1);
+    }
 
     /// <summary>1D029: a line is drawn while 0 ≤ y &lt; 1D0h (1B258, 6C66); 1CF62/1CF75 (186F7) put the background back over the strips 0..15 and 464..479.</summary>
     private void DrawVictory()
