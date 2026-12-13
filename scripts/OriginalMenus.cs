@@ -5,7 +5,7 @@ namespace Northwind;
 /// (docs/interface.md «Экраны до миссии»): scrolling history, main menu, save chest with hero name entry, campaign map, loading.</summary>
 public partial class OriginalMenus : Node2D
 {
-    public enum Screen { History, Main, Slots, Campaign, Loading, Defeat }
+    public enum Screen { History, Main, Slots, Campaign, Loading, Defeat, Victory }
     public static readonly Vector2 Size = new(640, 480);
     public const int Slots = 8;
     // Measured on DOSBox screenshots (docs/reference): sign hit areas, chest rows, the ball «Выход», campaign buttons.
@@ -48,7 +48,9 @@ public partial class OriginalMenus : Node2D
         _hudFont = OriginalFont.Load(_data, "FONT_01.FNT");
         if (DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Hidden;
         // 18780: 19D06 shows the history only once ([A06E]); then 18785..18797 show 19C6E for [1EC6] = 2 before the main menu.
-        if (GameSession.HistoryShown) Current = GameSession.Ending == 2 ? Screen.Defeat : Screen.Main;
+        if (GameSession.HistoryShown) Current = GameSession.Ending switch { 2 => Screen.Defeat, 3 when VictorySaved() => Screen.Victory, _ => Screen.Main };
+        if (Current == Screen.Main) GameSession.Ending = 0;
+        if (Current == Screen.Victory) StartVictory();
         GameSession.HistoryShown = true;
         PlayMusic(Current);
     }
@@ -131,6 +133,9 @@ public partial class OriginalMenus : Node2D
             case Screen.Defeat:
                 DrawTexture(InterfaceData.Screen(DefeatScreen(GameSession.HeroRecord)), Vector2.Zero);
                 break;
+            case Screen.Victory:
+                DrawVictory();
+                break;
             case Screen.Main:
                 DrawTexture(InterfaceData.Screen("main_menu"), Vector2.Zero);
                 DrawGroup("menu_bush", PingPong(_ticks / 3, Group("menu_bush").Frames));
@@ -193,8 +198,60 @@ public partial class OriginalMenus : Node2D
     /// <summary>19CD5..19CD3: any key ([1C35]) or click ([193A]) ends the screen; 14201 stops the music, [1EC6] = 0, then 1879C requests MENU.FX 5.</summary>
     private void LeaveDefeat() { GameSession.Ending = 0; Show(Screen.Main); }
 
+    /// <summary>The save file of the mission (SkirmishMain.SavePath); tests replace it.</summary>
+    public static string VictorySavePath { get; set; } = SkirmishMain.SavePath;
+    private static bool VictorySaved()
+    {
+        if (!System.IO.File.Exists(ProjectSettings.GlobalizePath(VictorySavePath))) return false;
+        var dos = new FileSaveDos(VictorySavePath); bool found = CampaignState.HasSlot(dos); dos.Close(); return found;
+    }
+
+    private readonly List<(int X, int Y, string Text)> _victoryLines = [];
+    private OriginalFont? _victoryFont;
+    public IReadOnlyList<(int X, int Y, string Text)> VictoryLines => _victoryLines;
+
+    /// <summary>1CE9A: SCREENS 13 with [A083] = victory.pal, MENU.FX 4, the font [A093] = scrollv.fnt; 1CFEF(0) puts the 22 lines of DS:DDDC at their start (data/original_victory_scroll.json),
+    /// whose texts E25E.. 1CCCD has filled from the totals of the summary record.</summary>
+    private void StartVictory()
+    {
+        _victoryFont ??= OriginalFont.Load(_data, "SCROLLV.FNT");
+        using var file = Godot.FileAccess.Open("res://data/original_victory_scroll.json", Godot.FileAccess.ModeFlags.Read);
+        using var json = System.Text.Json.JsonDocument.Parse(file.GetAsText());
+        var texts = OriginalVictoryText.Texts(GameSession.VictoryTotals ?? new byte[0x22]);
+        _victoryLines.Clear();
+        foreach (var r in json.RootElement.GetProperty("records").EnumerateArray())
+        {
+            int at = r.GetProperty("text_le3").GetInt32(), filled = Array.FindIndex(OriginalVictoryText.Lines, l => l.Buffer == at);
+            _victoryLines.Add((r.GetProperty("initial_x").GetInt32(), r.GetProperty("initial_y").GetInt32(), filled >= 0 ? texts[filled] : r.GetProperty("text").GetString()!));
+        }
+    }
+
+    /// <summary>1D094: every 5 ticks of [19E4] every line moves up one pixel. 1CFA1: the loop goes on while the line 8 ([DF00]) is below 100 (unsigned); the frame drawn before the
+    /// step that reaches 100 stays on the screen (the wait 1CFB6 does not draw).</summary>
+    public int VictoryOffset() => _victoryLines.Count <= 8 ? 0 : Math.Min((int)(_screenTicks / 5), _victoryLines[8].Y - 100 - 1);
+    public bool VictoryScrolling => _victoryLines.Count > 8 && (int)(_screenTicks / 5) < _victoryLines[8].Y - 100;
+
+    /// <summary>1D029: a line is drawn while 0 ≤ y &lt; 1D0h (1B258, 6C66); 1CF62/1CF75 (186F7) put the background back over the strips 0..15 and 464..479.</summary>
+    private void DrawVictory()
+    {
+        var back = InterfaceData.Screen("victory");
+        DrawTexture(back, Vector2.Zero);
+        int offset = VictoryOffset();
+        foreach (var (x, y0, text) in _victoryLines)
+        {
+            int y = y0 - offset;
+            if (y >= 0 && y < 0x1d0 && text != "") _victoryFont!.Draw(this, new Vector2(x, y), text);
+        }
+        DrawTextureRectRegion(back, new Rect2(0, 0, 640, 16), new Rect2(0, 0, 640, 16));
+        DrawTextureRectRegion(back, new Rect2(0, 0x1d0, 640, 16), new Rect2(0, 0x1d0, 640, 16));
+    }
+
+    /// <summary>1CFAA/1CFB6: a key ([1C35]) ends the screen; 14201 stops the music, [1EC6] = 0 (19C7D), then 1879C requests MENU.FX 5.</summary>
+    private void LeaveVictory() { GameSession.Ending = 0; GameSession.VictoryTotals = null; Show(Screen.Main); }
+
     public override void _UnhandledInput(InputEvent e)
     {
+        if (Current == Screen.Victory) { if (e is InputEventKey { Pressed: true }) LeaveVictory(); return; }
         if (Current == Screen.Defeat && e is InputEventMouseButton { Pressed: true } or InputEventKey { Pressed: true }) { LeaveDefeat(); return; }
         if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } b) Click((b.Position - Origin) / Scale);
         else if (e is InputEventKey { Pressed: true } key) Key(key.Keycode, (char)key.Unicode);
@@ -230,6 +287,7 @@ public partial class OriginalMenus : Node2D
     {
         if (Current == Screen.History) { if (key is Godot.Key.Escape or Godot.Key.Space or Godot.Key.Enter) Show(Screen.Main); return; }
         if (Current == Screen.Defeat) { LeaveDefeat(); return; }
+        if (Current == Screen.Victory) { LeaveVictory(); return; }
         if (key == Godot.Key.Escape)
         {
             if (Current == Screen.Slots && EditingSlot >= 0) { EditingSlot = -1; TypedName = ""; }

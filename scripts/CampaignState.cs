@@ -74,6 +74,12 @@ public sealed class CampaignState
         var box = new OriginalSaveContainer(ds, dos); box.FindOrCreate(VictoryKey); box.Finish();
     }
     /// <summary>Whether the file holds the record of a finished campaign (196A0).</summary>
+    /// <summary>1CE9A: F8E1 looks for the slot record 0x99; the victory screen is shown only when it is found.</summary>
+    public static bool HasSlot(ISaveDos dos)
+    {
+        var ds = new byte[0x20000]; "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(OriginalSaveContainer.Name));
+        var box = new OriginalSaveContainer(ds, dos); box.Find(OriginalCampaignSlot.Key); bool found = !box.Cf; box.Finish(); return found;
+    }
     public static bool HasVictory(ISaveDos dos)
     {
         var ds = new byte[0x20000]; "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(OriginalSaveContainer.Name));

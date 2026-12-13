@@ -72,6 +72,32 @@ public partial class TestRunner
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Check(menus.Current == OriginalMenus.Screen.Main, "A later menu without an ending opens on the main menu");
         RemoveChild(menus); menus.Free();
+        // Victory ([1EC6] = 3): 1CE9A shows SCREENS 13 only when the save has the slot record 99h.
+        string save = ProjectSettings.GlobalizePath("user://test_victory.sav"); if (System.IO.File.Exists(save)) System.IO.File.Delete(save);
+        OriginalMenus.VictorySavePath = save; GameSession.Ending = 3;
+        menus = GD.Load<PackedScene>("res://scenes/menus.tscn").Instantiate<OriginalMenus>(); menus.MissionScene = ""; AddChild(menus);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(menus.Current == OriginalMenus.Screen.Main && GameSession.Ending == 0, "Without the slot record 99h the victory screen is skipped (1CED7 jb)");
+        RemoveChild(menus); menus.Free();
+        { var dos = new FileSaveDos(save); new CampaignState().Write(dos); dos.Close(); }
+        var totals = new byte[0x22]; BitConverter.GetBytes(1234).CopyTo(totals, 0); totals[0x14] = 3;
+        GameSession.Ending = 3; GameSession.VictoryTotals = totals;
+        menus = GD.Load<PackedScene>("res://scenes/menus.tscn").Instantiate<OriginalMenus>(); menus.MissionScene = ""; AddChild(menus);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(menus.Current == OriginalMenus.Screen.Victory && menus.Music.Playing == 4 && menus.VictoryLines.Count == 22 && menus.VictoryLines[10].Text == "Золота  1234"
+            && menus.VictoryLines[21].Text == "Уничтожено наций 3" && menus.VictoryLines[8].Text == "Ваши успехи и неудачи.",
+            "The victory screen: MENU.FX 4 and the 22 lines of DDDC with the texts of 1CCCD from the totals");
+        int start = menus.VictoryOffset(); menus.AdvanceTicks(50);
+        Check(start < 5 && menus.VictoryOffset() - start == 10 && menus.VictoryScrolling, "The lines move up one pixel every 5 ticks (1D094)");
+        menus.AdvanceTicks(5 * 380);
+        if (DisplayServer.GetName() != "headless") await Shot(menus, "menus-victory");
+        menus.AdvanceTicks(5 * 2000);
+        Check(!menus.VictoryScrolling && menus.VictoryOffset() == 799 && menus.Current == OriginalMenus.Screen.Victory, "The scroll stops when the line 8 reaches y = 100 ([DF00], 1CFA1) and the screen waits");
+        menus.Click(new Vector2(320, 240));
+        Check(menus.Current == OriginalMenus.Screen.Victory, "A click does not end the victory screen (1CFB6 waits for [1C35] only)");
+        menus.Key(Key.Space, ' ');
+        Check(menus.Current == OriginalMenus.Screen.Main && menus.Music.Playing == 5 && GameSession.Ending == 0, "A key ends the victory screen: the main menu with MENU.FX 5");
+        RemoveChild(menus); menus.Free(); System.IO.File.Delete(save); OriginalMenus.VictorySavePath = SkirmishMain.SavePath;
         GameSession.HistoryShown = false;
         await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);   // the audio server drops the stopped playbacks on its next mix
         GetTree().Root.Size = new Vector2I(1280, 800);

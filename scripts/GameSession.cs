@@ -10,6 +10,8 @@ public static class GameSession
     public static int HeroRecord { get; set; }
     /// <summary>[A06E]: the history has been shown (19D27); 19D06 does not show it again.</summary>
     public static bool HistoryShown { get; set; }
-    /// <summary>[1EC6] with which the mission left for the menu: 2 is the defeat (44C0), shown by 19C6E before the main menu.</summary>
+    /// <summary>[1EC6] with which the mission left for the menu: 2 is the defeat (44C0), 3 the victory (11148); 19C6E shows them before the main menu.</summary>
     public static byte Ending { get; set; }
+    /// <summary>The totals of the player's summary record ([B1C0] + 22h, 22h bytes, OriginalCampaignTotals) for the texts of the victory screen (1CCCD); null when unknown.</summary>
+    public static byte[]? VictoryTotals { get; set; }
 }

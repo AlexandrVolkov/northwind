@@ -18,6 +18,7 @@ public sealed class OriginalMenuMusic
         OriginalMenus.Screen.Main => 5,
         OriginalMenus.Screen.Loading => 5,
         OriginalMenus.Screen.Defeat => 3,   // 19CB8: MENU.FX 3 looped until a key
+        OriginalMenus.Screen.Victory => 4,  // 1CF40: MENU.FX 4 looped
         _ => null,
     };
 

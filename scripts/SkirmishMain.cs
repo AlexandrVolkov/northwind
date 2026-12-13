@@ -148,6 +148,17 @@ public partial class SkirmishMain : Node2D
     {
         var dos = new FileSaveDos(CampaignSavePath); CampaignState.WriteVictory(dos); dos.Close();
         Battle.Log("Кампания выиграна ([1EC6] = 3): запись 66h в файле."); QueueRedraw();
+        // 1CE9A rebuilds the list of the marks (1A0DD) with [1972] = [90CB]; 1CCCD reads the totals of its summary record ([B1C0] + 22h).
+        byte player = (byte)Battle.Rules.PlayerSlot;
+        var marks = CampaignMapFlags.Build(Campaign.Regions, CampaignState.Armies, player).ToArray();
+        GameSession.VictoryTotals = marks.Length > 0 ? CampaignMapWindow.SummaryMark(Campaign.Regions, marks[0], player)[0x22..0x44] : null;
+        GameSession.Ending = 3;
+        if (GetTree().CurrentScene == this)
+        {
+            // The exit of [1EC6] = 3 after the record 66h is that of 2: FEC6 writes the slot record 0x99, which 1CE9A looks for.
+            var slot = new FileSaveDos(CampaignSavePath); Campaign.Write(slot); slot.Close();
+            ExitMission();
+        }
     }
 
     private CampaignMapWindow? _campaignMap;
@@ -193,7 +204,7 @@ public partial class SkirmishMain : Node2D
     {
         // The idle castle shows «Выбор» and «Разрушить» (WorkFlags 24h) although its scenario record holds 0: the ported castle script sets them (Skirmish.TickBuildingScripts).
     }
-    private static string SavePath => ProjectSettings.GlobalizePath("user://save/game_00.sav");
+    public static string SavePath => ProjectSettings.GlobalizePath("user://save/game_00.sav");
     /// <summary>F5: the save of the skirmish (the journal) in the file of the container of the original: user://save/game_00.sav.</summary>
     public void SaveGame()
     {

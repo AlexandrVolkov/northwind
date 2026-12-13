@@ -18,7 +18,8 @@ from analyze_executable import read_le_objects, INNER_MZ, EXE_SHA256
 SCREENS = {0: ('game_frame', 'COLOR1.PAL'), 1: ('loading', 'COLOR1.PAL'), 2: ('panel_menu', 'COLOR1.PAL'),
            3: ('panel_commands', 'COLOR1.PAL'), 4: ('main_menu', 'MENU1.PAL'), 5: ('save_slots', 'MENU2.PAL'),
            6: ('campaign_map', 'COLOR1.PAL'), 7: ('intro_map', 'INTRO.PAL'), 10: ('stone_a', 'MENU1.PAL'),
-           11: ('stone_b', 'MENU1.PAL'), 12: ('stone_c', 'MENU1.PAL')}
+           11: ('stone_b', 'MENU1.PAL'), 12: ('stone_c', 'MENU1.PAL'),
+           13: ('victory', 'VICTORY.PAL')}   # 1CF11 draws #13, 1CF2A/1CF35 apply [A083] = victory.pal (18A08)
 MAP_WINDOW = (16, 16, 448, 448)
 FONT_VARIANTS = {'MENU.FNT': ['MENU2.PAL'], 'MENU2.FNT': ['COLOR1.PAL']}
 FONTS = {'FONT_01.FNT': 'COLOR1.PAL', 'MENU.FNT': 'MENU1.PAL', 'MENU2.FNT': 'MENU2.PAL', 'SCROLL.FNT': 'INTRO.PAL', 'SCROLLV.FNT': 'VICTORY.PAL'}
