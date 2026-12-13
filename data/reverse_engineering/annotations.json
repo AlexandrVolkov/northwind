@@ -16469,13 +16469,19 @@
       "end": 1525,
       "name": "Runtime initializer callback selection",
       "classification": "code",
-      "status": "partial",
-      "implementation": [],
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCallbackLoops.cs"
+      ],
       "evidence": [
         "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py"
+        "tools/indirect_jumps.py",
+        "docs/c41.md",
+        "tools/verify_callback_loops.py",
+        "tests/fixtures/callback-loops.json",
+        "tests/OriginalCallbackLoopsChecks.cs"
       ],
-      "limitations": "Static dispatch and table analysis only. No execution claim."
+      "limitations": "Indirect call bodies are supplied by the caller. Tested with table mutations during dispatch."
     },
     {
       "id": "cx-c34-169bf",
@@ -16499,13 +16505,19 @@
       "end": 58737,
       "name": "Panel callback loop",
       "classification": "code",
-      "status": "partial",
-      "implementation": [],
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCallbackLoops.cs"
+      ],
       "evidence": [
         "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py"
+        "tools/indirect_jumps.py",
+        "docs/c41.md",
+        "tools/verify_callback_loops.py",
+        "tests/fixtures/callback-loops.json",
+        "tests/OriginalCallbackLoopsChecks.cs"
       ],
-      "limitations": "Static dispatch and table analysis only. No execution claim."
+      "limitations": "Indirect call bodies are supplied by the caller. Tested with table mutations during dispatch."
     },
     {
       "id": "cx-c34-18ec5",
@@ -16514,13 +16526,19 @@
       "end": 102100,
       "name": "Menu callback loop",
       "classification": "code",
-      "status": "partial",
-      "implementation": [],
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalCallbackLoops.cs"
+      ],
       "evidence": [
         "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py"
+        "tools/indirect_jumps.py",
+        "docs/c41.md",
+        "tools/verify_callback_loops.py",
+        "tests/fixtures/callback-loops.json",
+        "tests/OriginalCallbackLoopsChecks.cs"
       ],
-      "limitations": "Static dispatch and table analysis only. No execution claim."
+      "limitations": "Indirect call bodies are supplied by the caller. Tested with table mutations during dispatch."
     },
     {
       "id": "cx-c35-123e",
