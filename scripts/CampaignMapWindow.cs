@@ -104,7 +104,7 @@ public partial class CampaignMapWindow : Control
             switch (c.Service)
             {
                 case 0x186c6: map.Sprite(c); break;
-                case 0x1b2e5: Text(c.Value, c.X, c.Y); break;   // the label of the mark; the colour shift F9h ([1F10]) is not drawn (adapter)
+                case 0x1b2e5: font.Draw(map, Bytes(c.Value), c.X, c.Y, 0xf9); break;   // 1B2E5: the label of the mark with the shift [1F10] = F9h that Handle sets before it (6C6D keeps it)
                 case 0x1e098 when c.Value == 50: if (map._small != null) map.DrawTexture(map._small, new Vector2(c.X, c.Y)); break;
                 case 0x1e098 when c.Value is >= 0x137 and <= 0x139: map.DrawTextureRectRegion(font.Resources, new Rect2(c.X, c.Y, 32, 16), new Rect2((c.Value - 0x137) * 32, 0, 32, 16)); break;
                 case 0x1e098 when c.Value == 51: if (map._large != null) map.DrawTexture(map._large, new Vector2(c.X, c.Y)); break;
