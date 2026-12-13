@@ -17,6 +17,7 @@ public sealed class OriginalMenuMusic
         OriginalMenus.Screen.History => 0,
         OriginalMenus.Screen.Main => 5,
         OriginalMenus.Screen.Loading => 5,
+        OriginalMenus.Screen.Defeat => 3,   // 19CB8: MENU.FX 3 looped until a key
         _ => null,
     };
 

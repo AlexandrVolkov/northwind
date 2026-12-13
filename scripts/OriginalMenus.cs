@@ -5,7 +5,7 @@ namespace Northwind;
 /// (docs/interface.md «Экраны до миссии»): scrolling history, main menu, save chest with hero name entry, campaign map, loading.</summary>
 public partial class OriginalMenus : Node2D
 {
-    public enum Screen { History, Main, Slots, Campaign, Loading }
+    public enum Screen { History, Main, Slots, Campaign, Loading, Defeat }
     public static readonly Vector2 Size = new(640, 480);
     public const int Slots = 8;
     // Measured on DOSBox screenshots (docs/reference): sign hit areas, chest rows, the ball «Выход», campaign buttons.
@@ -47,6 +47,9 @@ public partial class OriginalMenus : Node2D
         _menuFont = OriginalFont.Load(_data, "MENU.FNT", "font_menu_menu2.png"); _gameFont = OriginalFont.Load(_data, "MENU2.FNT", "font_menu2_color1.png");
         _hudFont = OriginalFont.Load(_data, "FONT_01.FNT");
         if (DisplayServer.GetName() != "headless") Input.MouseMode = Input.MouseModeEnum.Hidden;
+        // 18780: 19D06 shows the history only once ([A06E]); then 18785..18797 show 19C6E for [1EC6] = 2 before the main menu.
+        if (GameSession.HistoryShown) Current = GameSession.Ending == 2 ? Screen.Defeat : Screen.Main;
+        GameSession.HistoryShown = true;
         PlayMusic(Current);
     }
 
@@ -125,6 +128,9 @@ public partial class OriginalMenus : Node2D
                 int clip = _data.IntroText.ClipBottom;
                 DrawTextureRectRegion(InterfaceData.Screen("intro_map"), new Rect2(0, clip, 640, 480 - clip), new Rect2(0, clip, 640, 480 - clip));
                 break;
+            case Screen.Defeat:
+                DrawTexture(InterfaceData.Screen(DefeatScreen(GameSession.HeroRecord)), Vector2.Zero);
+                break;
             case Screen.Main:
                 DrawTexture(InterfaceData.Screen("main_menu"), Vector2.Zero);
                 DrawGroup("menu_bush", PingPong(_ticks / 3, Group("menu_bush").Frames));
@@ -181,8 +187,15 @@ public partial class OriginalMenus : Node2D
         DrawTextureRectRegion(Tex(g.Atlas), at, g.Region(at.HasPoint(_mouse) ? 1 : 0));
     }
 
+    /// <summary>19C9F..19CAE: the background of the defeat is SCREENS 10 + [90CB] (the stones, palette [A073] = menu1.pal).</summary>
+    public static string DefeatScreen(int heroRecord) => "stone_" + (char)('a' + Math.Clamp(heroRecord, 0, 2));
+
+    /// <summary>19CD5..19CD3: any key ([1C35]) or click ([193A]) ends the screen; 14201 stops the music, [1EC6] = 0, then 1879C requests MENU.FX 5.</summary>
+    private void LeaveDefeat() { GameSession.Ending = 0; Show(Screen.Main); }
+
     public override void _UnhandledInput(InputEvent e)
     {
+        if (Current == Screen.Defeat && e is InputEventMouseButton { Pressed: true } or InputEventKey { Pressed: true }) { LeaveDefeat(); return; }
         if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } b) Click((b.Position - Origin) / Scale);
         else if (e is InputEventKey { Pressed: true } key) Key(key.Keycode, (char)key.Unicode);
     }
@@ -193,6 +206,7 @@ public partial class OriginalMenus : Node2D
         switch (Current)
         {
             case Screen.History: Show(Screen.Main); break;
+            case Screen.Defeat: LeaveDefeat(); break;
             case Screen.Main:
                 if (SignGame.HasPoint(p)) { PlayClick(); Show(Screen.Slots); }
                 else if (SignExit.HasPoint(p)) GetTree().Quit();
@@ -215,6 +229,7 @@ public partial class OriginalMenus : Node2D
     public void Key(Key key, char ch)
     {
         if (Current == Screen.History) { if (key is Godot.Key.Escape or Godot.Key.Space or Godot.Key.Enter) Show(Screen.Main); return; }
+        if (Current == Screen.Defeat) { LeaveDefeat(); return; }
         if (key == Godot.Key.Escape)
         {
             if (Current == Screen.Slots && EditingSlot >= 0) { EditingSlot = -1; TypedName = ""; }
@@ -241,7 +256,7 @@ public partial class OriginalMenus : Node2D
         if (TypedName.Length == 0) return;
         int record = HeroRecord(TypedName, CampaignEpisode.Load().Raw);
         if (record < 0) { Message = "Такого персонажа в игре нет, смотри от авторов"; return; }
-        GameSession.HeroName = RecordName(CampaignEpisode.Load().Raw, record); GameSession.Slot = EditingSlot; Show(Screen.Campaign);
+        GameSession.HeroName = RecordName(CampaignEpisode.Load().Raw, record); GameSession.HeroRecord = record; GameSession.Slot = EditingSlot; Show(Screen.Campaign);
     }
 
     private const int PageAt = 0xb000, NameAt = 0xc000;

@@ -6,6 +6,7 @@ public partial class TestRunner
     private async Task MenuChecks()
     {
         GetTree().Root.Size = new Vector2I(1280, 960);
+        GameSession.HistoryShown = false; GameSession.Ending = 0;
         var menus = GD.Load<PackedScene>("res://scenes/menus.tscn").Instantiate<OriginalMenus>(); menus.MissionScene = ""; AddChild(menus);
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Check(menus.Current == OriginalMenus.Screen.History, "The game starts with the scrolling history");
@@ -56,6 +57,22 @@ public partial class TestRunner
         Check(menus.Current == OriginalMenus.Screen.Loading, "«Старт» shows the loading screen");
         menus.Key(Key.Escape, '\0');
         RemoveChild(menus); menus.Free();
+        Check(GameSession.HistoryShown && GameSession.HeroRecord == 0, "The history is marked shown ([A06E]) and the hero record kept ([90CB] = 0, Олег)");
+        // A mission lost ([1EC6] = 2): the next menu skips the history and shows the stone of the hero (19C6E) with MENU.FX 3 until a key.
+        GameSession.Ending = 2; GameSession.HeroRecord = 2;
+        menus = GD.Load<PackedScene>("res://scenes/menus.tscn").Instantiate<OriginalMenus>(); menus.MissionScene = ""; AddChild(menus);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(menus.Current == OriginalMenus.Screen.Defeat && menus.Music.Playing == 3 && OriginalMenus.DefeatScreen(2) == "stone_c" && OriginalMenus.DefeatScreen(0) == "stone_a",
+            "After the defeat the menu shows SCREENS 10 + [90CB] with MENU.FX 3 looped, without the history (19D06 [A06E], 19C6E)");
+        if (DisplayServer.GetName() != "headless") await Shot(menus, "menus-defeat");
+        menus.Key(Key.Space, ' ');
+        Check(menus.Current == OriginalMenus.Screen.Main && menus.Music.Playing == 5 && GameSession.Ending == 0, "A key ends the defeat screen: [1EC6] = 0 and the main menu with MENU.FX 5 (19CD5, 1879C)");
+        RemoveChild(menus); menus.Free();
+        menus = GD.Load<PackedScene>("res://scenes/menus.tscn").Instantiate<OriginalMenus>(); menus.MissionScene = ""; AddChild(menus);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(menus.Current == OriginalMenus.Screen.Main, "A later menu without an ending opens on the main menu");
+        RemoveChild(menus); menus.Free();
+        GameSession.HistoryShown = false;
         await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);   // the audio server drops the stopped playbacks on its next mix
         GetTree().Root.Size = new Vector2I(1280, 800);
     }

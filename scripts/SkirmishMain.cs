@@ -137,6 +137,13 @@ public partial class SkirmishMain : Node2D
         var dos = new FileSaveDos(CampaignSavePath); Campaign.Write(dos); dos.Close();
         Battle.Log("Предводитель потерян: запись участника в файле стёрта (FFh).");
     }
+    /// <summary>[1EC6] = 2 (319F loop): the mission leaves for the menu (3C61 fade not ported), which shows the defeat screen 19C6E. Only when the skirmish runs as the
+    /// game's scene: a skirmish placed inside another scene (the tests) keeps it.</summary>
+    private void LeaveForDefeat()
+    {
+        GameSession.Ending = 2;
+        if (GetTree().CurrentScene == this) ExitMission();
+    }
     public void CampaignWon()
     {
         var dos = new FileSaveDos(CampaignSavePath); CampaignState.WriteVictory(dos); dos.Close();
@@ -512,7 +519,7 @@ public partial class SkirmishMain : Node2D
         if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
         long before = Battle.UpdatesRun; Battle.Advance(delta * Speed);
         if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
-        if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение")) CampaignLeaderLost();
+        if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение")) { CampaignLeaderLost(); LeaveForDefeat(); }
         CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
         Selection.RemoveWhere(id => Battle.Find(id) == null);
         ScrollMap(delta);

@@ -6,4 +6,10 @@ public static class GameSession
     /// <summary>Hero chosen on the save screen; the original accepts only the names stored in the EXE (Олег, Игорь, Эйрик).</summary>
     public static string HeroName { get; set; } = "Олег";
     public static int Slot { get; set; }
+    /// <summary>[90CB]: the GAME.EPI record of the player's hero (0 Олег, 1 Игорь, 2 Эйрик), copied from [1972] when the campaign starts (18863).</summary>
+    public static int HeroRecord { get; set; }
+    /// <summary>[A06E]: the history has been shown (19D27); 19D06 does not show it again.</summary>
+    public static bool HistoryShown { get; set; }
+    /// <summary>[1EC6] with which the mission left for the menu: 2 is the defeat (44C0), shown by 19C6E before the main menu.</summary>
+    public static byte Ending { get; set; }
 }
