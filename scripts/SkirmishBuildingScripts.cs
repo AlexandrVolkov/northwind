@@ -34,7 +34,8 @@ public sealed partial class Skirmish
     {
         if (building.Parameters.Length < 0x98 || building.Record.Length < 0x1b) return -1;
         int k = OriginalBuildingScripts.KindOf(ArmyFileName(building.Record[0]), BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x3b)));
-        if (k is 4 or 6 or 11 or 13 or 14 && building.Record.Length < 0x28) return -1;   // FS:BD (CB77) and the mine's ore fields use the record up to +27
+        if (k is 4 or 6 or 11 or 14 && building.Record.Length < 0x23) return -1;   // FS:BD (CB77) uses +17, +19, +1C..+1F and +22 (the sawmill and the tower have 25h-byte records)
+        if (k == 13 && building.Record.Length < 0x28) return -1;   // the mine's ore fields +23, +24..+27
         if (k is 5 or 15 && building.Record.Length < 0x24) return -1;   // the gate script uses +22, +23
         return k is < 0 or >= 20 ? -1 : k;
     }
