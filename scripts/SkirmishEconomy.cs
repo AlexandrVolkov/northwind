@@ -295,6 +295,13 @@ public sealed partial class Skirmish
         }
     }
 
+    /// <summary>The end of a construction: the player's message and the events of the tech tree (AFDB's end: farm support 28h..32h is event (0, 2), as for the AI), the AI's bookkeeping; false for an enemy building.</summary>
+    private bool FinishConstruction(SkirmishActor building)
+    {
+        if (building.Team == 0) { Log(building.Source.TemplateName + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
+        EnemyBuildingFinished(building); return false;
+    }
+
     private void TickBuildings()
     {
         foreach (var building in Actors.Where(a => a.Alive && a.Structure && (a.ConstructionRemaining > 0 || a.Source.TemplateName is "Лесопилка" or "Ферма" or "Казарма" or "Шахта" or "Мост")).ToArray())
@@ -302,6 +309,7 @@ public sealed partial class Skirmish
             if (building.Team != 0 && building.ConstructionRemaining <= 0 && building.Source.TemplateName != "Лесопилка") continue;
             if (building.ConstructionRemaining > 0)
             {
+                if (ConstructionScriptKind(building) >= 0) continue;   // the WRK script leads it (StepConstructionScript)
                 var maintenance = OriginalBuildingRules.StepMaintenance(new(building.Record[0x19], building.Record[0x16], building.Record[0x0f],
                         BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17))),
                     new(building.Template.InitialCondition, building.Parameters[0x57], new(
@@ -318,8 +326,7 @@ public sealed partial class Skirmish
                 building.Record[0x14] = completed.EncodedState; building.Record[0x15] = completed.Auxiliary; building.Record[0x0f] = completed.WorkFlags;
                 BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(1), (ushort)(LineShapeFrames(building) + building.Template.InitialFrame + building.Parameters[0x4a]));
                 if (building.Source.TemplateName is "Казарма" or "Конюшня" or "Завод" or "Шатер" && building.Record.Length >= 0x19) { building.Record[0x0f] = 0x24; BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17)) | 0x100)); }   // the state 1 handler of the script of a producer (OriginalBuildingScripts (1, 1), (3, 1), (7, 1), (8, 1), (10, 1)) after FS:3D answers ZF: +0F = 24h, the mark +17 bit 100h of the made effect (the effect itself is not drawn)
-                if (building.Team == 0) { Log(building.Source.TemplateName + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } }   // AFDB's end: farm support 28h..32h is event (0, 2), as for the AI
-                if (building.Team != 0) { EnemyBuildingFinished(building); continue; }
+                if (!FinishConstruction(building)) continue;
             }
             if (building.Source.TemplateName != "Лесопилка") continue;
             // The lumbermill credits the wood of its owner (participant +1C) and the statistics +1A10 by ten (WRK 3E4..412); the player's statistics are ProducedWood, the others' are in the AI block of the owner.
