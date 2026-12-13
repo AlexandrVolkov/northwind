@@ -23,8 +23,14 @@ namespace Northwind;
 /// </list></summary>
 public sealed partial class Skirmish
 {
-    private readonly byte[][] _aiBlocks = new byte[8][];
-    private readonly byte[][] _participants = Enumerable.Range(0, 8).Select(_ => new byte[0xf5]).ToArray();
+    /// <summary>The table DS:97A holds 16 participants of F5h bytes (97Ah..18CAh, Codex C38); [6C6] is the number of the map (the first byte of SCN: 9 on map 5, 8 elsewhere).</summary>
+    public const int ParticipantCapacity = 16;
+    private readonly byte[][] _aiBlocks = new byte[ParticipantCapacity][];
+    private readonly byte[][] _participants = Enumerable.Range(0, ParticipantCapacity).Select(_ => new byte[0xf5]).ToArray();
+    /// <summary>[6C6], the number of participants of the map.</summary>
+    public int ParticipantCount => _participantCount;
+    /// <summary>The record F5h of the participant at DS:97A + F5h · index.</summary>
+    public ReadOnlySpan<byte> Participant(int index) => _participants[index];
     private readonly uint[] _aiThreat = new uint[16];
     private readonly Dictionary<int, byte[]> _aiTrees = [];
     /// <summary>The AI settlement whose turn runs now (the original keeps it in [ED20]/[ED2C]).</summary>
@@ -85,6 +91,7 @@ public sealed partial class Skirmish
     {
         var data = GameData.Read<OriginalAiData>("res://data/original_ai.json");
         // Adapter: the enemy of the first map is the team 1; a map without team 1 objects takes the first object that is not the player's (then any), the AI templates are of its army.
+        _participantCount = (byte)Math.Min(ParticipantCapacity, scenario.SlotCount);   // 2E46: [6C6] = the first byte of SCN (also on a map without movable objects)
         if (Actors.Count == 0) return;   // adapter: a place without movable objects has no AI to start
         var enemy = Actors.FirstOrDefault(a => a.Team == 1) ?? Actors.FirstOrDefault(a => a.Team != 0) ?? Actors.First();
         var file = enemy.Source.TemplateFile;
@@ -99,8 +106,7 @@ public sealed partial class Skirmish
             _aiTrees[Rules.HordeSlot] = tech.Armies[1].Build();
         }
         _aiSlot = Rules.EnemySlot;
-        _participantCount = (byte)Math.Min(8, scenario.Slots.Count(s => s.SlotIndex < 8));
-        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex < 8))
+        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex < ParticipantCapacity))
         {
             var raw = Convert.FromHexString(slot.RawRecordHex);
             _participants[slot.SlotIndex][0] = Horde && slot.SlotIndex == Rules.HordeSlot ? (byte)1 : armyByte;
@@ -161,7 +167,7 @@ public sealed partial class Skirmish
             _aiBlocks[p] = new byte[OriginalAiRules.BlockSize];
             OriginalAiRules.Initialize(_aiBlocks[p], _participants[p], p, (byte)Rules.PlayerSlot, characters, AiChain(p), (uint)Map.Width, (uint)Map.Height);
         }
-        for (int p = 0; p < 8; p++) _aiBlocks[p] ??= new byte[OriginalAiRules.BlockSize];
+        for (int p = 0; p < _aiBlocks.Length; p++) _aiBlocks[p] ??= new byte[OriginalAiRules.BlockSize];
     }
 
     private List<(byte[] Record, byte[] Template)> AiChain(byte participant) =>
@@ -170,7 +176,7 @@ public sealed partial class Skirmish
     /// <summary>Participant records from the diplomacy state: +12 war mask, +34 message queue, +B9 relations.</summary>
     private void SyncParticipants()
     {
-        for (int p = 0; p < Math.Min(8, Diplomacy.Count); p++)
+        for (int p = 0; p < Math.Min(ParticipantCapacity, Diplomacy.Count); p++)
         {
             var raw = _participants[p];
             BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x12), Diplomacy.Hostile[p]);
@@ -182,7 +188,7 @@ public sealed partial class Skirmish
     /// <summary>Back to the diplomacy state: war masks, relations and messages the AI marked as read.</summary>
     private void SyncDiplomacy()
     {
-        for (int p = 0; p < Math.Min(8, Diplomacy.Count); p++)
+        for (int p = 0; p < Math.Min(ParticipantCapacity, Diplomacy.Count); p++)
         {
             var raw = _participants[p];
             Diplomacy.Hostile[p] = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x12));

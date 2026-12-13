@@ -57,7 +57,7 @@ public sealed partial class Skirmish
     {
         var ds = new byte[CampaignMemorySize];
         void W32(uint at, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan((int)at), v);
-        CampaignEpisode.Load().CopyTo(ds); ds[0x6c6] = 8; ds[0x6c7] = (byte)_armyFiles.Count; ds[0x1972] = (byte)Rules.PlayerSlot;
+        CampaignEpisode.Load().CopyTo(ds); ds[0x6c6] = _participantCount; ds[0x6c7] = (byte)_armyFiles.Count; ds[0x1972] = (byte)Rules.PlayerSlot;
         "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(0x2b8));
         W32(0x696, CampaignBuffer); W32(0x6aa, CampaignPool); W32(0x18e6, (uint)Map.Width * 32); W32(0x18ea, (uint)Map.Height * 32);
         for (int army = 0; army < _armyFiles.Count; army++)
@@ -66,7 +66,7 @@ public sealed partial class Skirmish
             var templates = _templates.Armies[_armyFiles[army]].Templates;
             for (int i = 0; i < templates.Length; i++) { var raw = Convert.FromHexString(templates[i].RawRecordHex); raw.AsSpan(0, Math.Min(raw.Length, 0xab)).CopyTo(ds.AsSpan((int)(CampaignTemplates + army * 0x8000 + i * 0xab))); }
         }
-        for (int slot = 0; slot < 8; slot++) _participants[slot].CopyTo(ds, 0x97a + 0xf5 * slot);
+        for (int slot = 0; slot < _participants.Length; slot++) _participants[slot].CopyTo(ds, 0x97a + 0xf5 * slot);   // the 16 places of DS:97A..18CA (FADF copies F50h bytes)
         return ds;
     }
     private void CampaignPlayerToMemory(byte[] ds)
@@ -112,7 +112,7 @@ public sealed partial class Skirmish
         send.Send(Object, placeX, placeY, px, py);
         if ((send.Eax & 0xff) != 0) return false;
         ds.AsSpan((int)Object, actor.Record.Length).CopyTo(actor.Record);
-        for (int slot = 0; slot < 8; slot++) ds.AsSpan(0x97a + 0xf5 * slot, 0xf5).CopyTo(_participants[slot]);
+        for (int slot = 0; slot < _participants.Length; slot++) ds.AsSpan(0x97a + 0xf5 * slot, 0xf5).CopyTo(_participants[slot]);
         if (actor.Team == 0 && actor.Hero) TakePlayerStores(ds);   // the leader leaves with half of the stores (the record of the participant, 106F4..)
         return true;
     }

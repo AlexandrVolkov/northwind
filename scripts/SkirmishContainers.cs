@@ -126,7 +126,7 @@ public sealed partial class Skirmish
         public void AddMetalStatistics(int owner, uint value) => battle.AddStatistics(owner, 0x1a0c, value);   // 11ECB: [edx+1A0C] (the metal)
         public byte Random1() => battle._terrainCatalog.NextRandomByte(); public byte Random2() => battle._terrainCatalog.NextSecondaryByte(); public byte Random3() => battle.SoundRandom();
         public byte Tick19E9 => battle.Tick19E9(battle._itemStep); public byte Tick19EA => battle._globalTick; public byte Global1EC5 => (byte)MapAssets.Current;   // [19E9] counts every tick (9C08), [19EA] every second one (42C8..42DB, with FS:10); [1EC5] = DS:1E2B[place] = the number of the map played (3321, 3164)
-        public int PlayerOwner => battle.Rules.PlayerSlot; public int ParticipantCount => 8; public bool ItemsActive => true;
+        public int PlayerOwner => battle.Rules.PlayerSlot; public int ParticipantCount => battle._participantCount; /* [6C6] */ public bool ItemsActive => true;
         public IReadOnlyList<ItemObject> Objects(int owner) => battle.Actors.Where(a => a.Alive && !a.Scenery && a.Record[3] == owner).Select(a => new ItemObject(a.Record, a.Structure)).ToList();
         public void FleeRequest(byte[] record) => OriginalCombatRules.Flee(record, (byte)battle.Map.Width, (byte)battle.Map.Height, battle._terrainCatalog);
         public void Message() { }
