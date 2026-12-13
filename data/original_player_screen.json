@@ -1,0 +1,355 @@
+{
+  "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "tables": [
+    {
+      "address": 45508,
+      "widgets": [
+        {
+          "x": 156,
+          "y": 148,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 114890,
+          "parameter": 8,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 148,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 113042,
+          "parameter": 46714,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 148,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 115120,
+          "parameter": 40912,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 173,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112126,
+          "parameter": 0,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 198,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112126,
+          "parameter": 1,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 223,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112126,
+          "parameter": 2,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 248,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112126,
+          "parameter": 3,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 273,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112126,
+          "parameter": 4,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 298,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112126,
+          "parameter": 5,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 323,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112126,
+          "parameter": 6,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 348,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112126,
+          "parameter": 7,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 173,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112733,
+          "parameter": 0,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 198,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112733,
+          "parameter": 1,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 223,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112733,
+          "parameter": 2,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 248,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112733,
+          "parameter": 3,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 273,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112733,
+          "parameter": 4,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 298,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112733,
+          "parameter": 5,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 323,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112733,
+          "parameter": 6,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 348,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 112733,
+          "parameter": 7,
+          "tick": 0,
+          "flags": 0
+        }
+      ]
+    },
+    {
+      "address": 46025,
+      "widgets": [
+        {
+          "x": 156,
+          "y": 148,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 114704,
+          "parameter": 46707,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 148,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 113491,
+          "parameter": 46725,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 173,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 113593,
+          "parameter": 0,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 198,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 113593,
+          "parameter": 1,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 223,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 113593,
+          "parameter": 2,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 156,
+          "y": 273,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 114734,
+          "parameter": 46791,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 173,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 114145,
+          "parameter": 0,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 198,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 114145,
+          "parameter": 1,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 223,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 114145,
+          "parameter": 2,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 273,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 114754,
+          "parameter": 46805,
+          "tick": 0,
+          "flags": 0
+        },
+        {
+          "x": 326,
+          "y": 298,
+          "width": 150,
+          "height": 25,
+          "state": 8,
+          "handler": 113708,
+          "parameter": 46780,
+          "tick": 0,
+          "flags": 0
+        }
+      ]
+    }
+  ],
+  "messages": {
+    "already_selected": {
+      "address": 56425,
+      "text": "Такой персонаж уже есть"
+    },
+    "hero_dead": {
+      "address": 56449,
+      "text": "Герой с таким именем погиб"
+    }
+  }
+}
