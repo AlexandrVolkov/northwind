@@ -308,6 +308,11 @@ public partial class TestRunner
         for (int t = 0; t < (int)(4000 * 18.2) && lab!.Record[0x15] != 0; t++) battle.Advance(1 / 18.2);
         Check(lab!.Record[0x15] == 0 && battle.Gold < gold, $"The research is paid and finished (gold {gold} → {battle.Gold})");
         Check(!battle.ResearchRows().Any(r => r.Id == tower.Id), "A finished item leaves the list");
+        // The laboratory of an AI participant: its WRK script (k 29) in the state 0 (C91) calls FS:81 = CCCB, which picks a random researchable item (+28, cost +24, flag +15).
+        Check(battle.HandOver(lab!, (byte)battle.Rules.EnemySlot) && lab!.Team != 0, "The laboratory passes to the AI");
+        for (int t = 0; t < 3 && lab!.Record[0x15] == 0; t++) battle.Advance(1 / 18.2);
+        Check(lab!.Record[0x15] == 1 && (lab.Record[0x14] & 0x87) == 0 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(lab.Record.AsSpan(0x24)) > 0,
+            $"The AI laboratory researches through its script (state 0 → FS:81 = CCCB: +15 {lab.Record[0x15]}, item {lab.Record[0x28]}, cost {System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(lab.Record.AsSpan(0x24))})");
     }
 }
 

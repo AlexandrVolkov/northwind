@@ -4028,7 +4028,7 @@
       "status": "ported",
       "evidence": ["tests/fixtures/building-scripts.json", "tools/verify_building_scripts.py", "tests/OriginalBuildingScriptChecks.cs", "tests/BridgeChecks.cs"],
       "implementation": ["scripts/OriginalBuildingScripts.cs", "scripts/SkirmishBuildingScripts.cs"],
-      "limitations": "200 x86 cases (k 29); the skirmish runs it while the laboratory is built, the research state 0 is still driven by OriginalLabResearch outside the script for the AI"
+      "limitations": "200 x86 cases (k 29); the skirmish runs it while the laboratory is built, the AI laboratory steps it after the build too (state 0: FS:81 = CCCB, FS:99 = BE6F; the effect 8Bh is not made by the pool); the player laboratory keeps TickPlayerLabs"
     },
     {
       "id": "wrk2-gate-d85",

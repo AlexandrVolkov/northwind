@@ -144,6 +144,8 @@ public sealed partial class Skirmish
     private sealed class SkirmishActionWorld(Skirmish battle, SkirmishActor actor, byte[] record) : IUnitActionWorld
     {
         private static T No<T>(string what) => throw new ActionNotDriven(what);
+        /// <summary>9727 (an effect at ECX, EDX: BL the type, AL the army, BH the layer) for the callers that make one; without it the call is not driven.</summary>
+        public Action<ActionRegs>? Effect9727 { get; init; }
         public void Call(uint address, ActionRegs g)
         {
             if (address == 0xffff0000) { g.Al = 0; g.Zf = true; return; }
@@ -154,6 +156,7 @@ public sealed partial class Skirmish
                 case 0x8c98: record[0x2d] &= 0x0f; g.Zf = record[0x2d] == 0; return;   // clear a pending request
                 case 0x8c7c: record[0x22] = 0xff; record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x30); g.Zf = false; return;   // request 3: the swing
                 case 0x9e41: g.Eax = battle._terrainCatalog.NextRandomByte(); return;   // random stream [19EB]
+                case 0x9727 when Effect9727 != null: Effect9727(g); return;
                 case 0x9e55: g.Eax = battle._terrainCatalog.NextSecondaryByte(); return;   // random stream [19EC]
                 case 0x68bd: g.Edx = TemplateBase + g.Edi; return;
                 case 0xd182: ScriptCall(g); return;
