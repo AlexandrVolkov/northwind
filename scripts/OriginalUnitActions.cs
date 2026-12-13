@@ -5911,9 +5911,10 @@ public static class OriginalUnitActions
     }
 
     /// <summary>BF55: the scroll widget (type bit 1): above the middle of the widget (+14 / 2 + +8 against the pointer [1951]) the position +17 grows (cursor 18000Fh) while below +1C - 1 + +1A, below the pointer it falls to +1A (cursor 2C0023h); the type 9 steps it and marks the widget.</summary>
-    public static void FBF55(IUnitActionWorld w, ActionRegs g, byte[] r)
+    public static void FBF55(IUnitActionWorld w, ActionRegs g, byte[] r) => FBF55(w.Ds, g, r);
+    public static void FBF55(byte[] d, ActionRegs g, byte[] r)
     {
-        var d = w.Ds; g.Test(r[3], 1, 8); if (g.Zf) return;
+        g.Test(r[3], 1, 8); if (g.Zf) return;
         g.Eax = (uint)U16(r, 0x14); g.Eax = g.Shr(g.Eax, 1, 32); g.Add(g.Eax, U32(r, 8)); g.Eax += U32(r, 8); g.Cmp(U32(d, 0x1951), g.Eax, 32);
         if (!(g.Cf || g.Zf))
         {
