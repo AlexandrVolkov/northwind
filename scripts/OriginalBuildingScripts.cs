@@ -116,13 +116,8 @@ public static class OriginalBuildingScripts
 
     private static void Dispatch(IBuildingScriptWorld w, byte[] r, BuildingRegs g, int k)
     {
-        int state = r[0x14] & 7; uint bh = 0;
-        if (state == 0)
-        {
-            r[0x0f] |= 2; bh = r[0x19];
-            if (bh == w.DispatchTemplate()[0x45]) r[0x0f] &= 0xfd;
-        }
-        g.Eax = (uint)state; g.Ebx = (g.Ebx & 0xffff0000) | (bh << 8) | (uint)(r[0x14] & 0x40);
+        (g.Eax, g.Ebx) = OriginalBuildingDispatch.Front(r, w.DispatchTemplate()[0x45], g.Ebx);   // C89B..C8B4: BH stays as the caller left it unless the state is 0
+        int state = (int)g.Eax;
         int handler = Handlers[k][state]; g.Edx = (uint)handler;
         w.BeforeHandler(state, g.Ebx, g.Edx, g.Ecx);
         Handler(w, r, g, Base(k), state, k >= 14);

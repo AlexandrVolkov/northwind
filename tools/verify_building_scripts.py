@@ -89,7 +89,7 @@ def generate(game):
     def dispatch():
         esp = reg(UC_X86_REG_ESP); ret = struct.unpack('<I', bytes(o.cpu.mem_read(esp, 4)))[0]
         esi = reg(UC_X86_REG_ESI); f14 = bytes(o.cpu.mem_read(esi + 0x14, 1))[0]
-        st = f14 & 7; bl = f14 & 0x40; bh = 0
+        st = f14 & 7; bl = f14 & 0x40; bh = (reg(UC_X86_REG_EBX) >> 8) & 0xff   # C88C keeps BH unless the state is 0 (tools/verify_building_dispatch.py runs the real C88C)
         if st == 0:
             f = bytes(o.cpu.mem_read(esi + 0x0f, 1))[0] | 2; bh = bytes(o.cpu.mem_read(esi + 0x19, 1))[0]
             if bh == bytes(o.cpu.mem_read(o.POOL + TMPL + 0x45, 1))[0]: f &= 0xfd
