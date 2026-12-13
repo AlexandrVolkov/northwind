@@ -96,7 +96,13 @@ public sealed partial class Skirmish
                 case 0x59: OreCount(g); return;     // B3F7
                 case 0x81: Research(); return;      // CCCB
                 case 0x99: Smoke(g); return;        // BE6F
-                case 0x49 or 0x51 or 0x12d: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3, 4 and 5 of the idle castle: effects and sound (FS:51, FS:49, the tail FS:12D), not ported (adapter)
+                case 0x12d:   // CCC4 (the ported FCCC4): the state 5 «Разрушить» (docs/order-buttons.md: slot 5, 25D → FS:12D) leaves the building with the condition 1; the frame tail C8E0 lets a ruin decay to 0 and collapse
+                    {
+                        var a = new ActionRegs { Eax = g.Eax, Ebx = g.Ebx, Ecx = g.Ecx, Edx = g.Edx, Esi = building.Id, Zf = g.Zf };
+                        OriginalUnitActions.FCCC4(a, building.Record); g.Eax = a.Eax; g.Zf = a.Zf;
+                        ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
+                    }
+                case 0x49 or 0x51: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3 and 4 of the idle castle: effects and sound (FS:51 = AFDB, FS:49 = A879), not ported (adapter)
                 case 0x1d or 0x19f or 0x19 or 0x197: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 default: No<int>($"FS:{slot:X}"); return;
             }
