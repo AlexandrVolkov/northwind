@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "f3481ee0534d85345e69b565dc17d616e825c1162cf1fcbb13594737743322ea",
+  "annotation_sha256": "0101abd086890ac06a4574734b1583fe65955d2e7e3a6d43a3866fa1d5fca65f",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -9306,8 +9306,8 @@
       "zero_fill_bytes": 0,
       "sha256": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
       "byte_status": {
-        "partial": 855,
-        "ported": 5557,
+        "partial": 609,
+        "ported": 5803,
         "unreviewed": 518
       },
       "linear_rows": 2285,
@@ -9721,7 +9721,7 @@
         {
           "start": 3461,
           "end": 3707,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "wrk2-gate-d85",

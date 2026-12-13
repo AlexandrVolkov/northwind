@@ -49,41 +49,14 @@ public sealed partial class Skirmish
         public bool SearchEnemy(byte mode) => OriginalTargetRules.FindEnemy(gate.Id, gate.Record, gate.Parameters, mode != 0, new SearchWorld(battle, gate.Record[3])).Target != 0;
         public uint Reference => gate.Id;
     }
-    /// <summary>D5B1 (open, true) / D61D (close, false) — one call; returns true when the movement is finished (bl bit 0x40).</summary>
-    private bool GateStep(SkirmishActor gate, bool opening)
-    {
-        var world = new GateWorld(this, gate);
-        return ((opening ? OriginalGateMotion.Raise(gate.Record, world) : OriginalGateMotion.Lower(gate.Record, world)) & 0x40) != 0;
-    }
-
+    /// <summary>A finished gate steps its WRK script (ARMY__02.WRK D85 = k 15, <see cref="OriginalBuildingScripts.Run"/> AH = 1): the frame by the condition (FS:8D = CA49), the half-damage closing,
+    /// the commands 2 (FS:91 = D5B1), 3 (FS:95 = D61D) and 4 (FS:C1 = D689) and the removal of a collapsed gate (FS:15). The construction is the same script (StepConstructionScript): its first update sets 32h and the automatic state.</summary>
     private void TickGate(SkirmishActor gate)
     {
-        var r = gate.Record;
-        // frame: the stage follows the condition downwards (frame 0 whole … 5 nearly destroyed)
-        int full = Math.Max(1, (int)gate.Template.InitialCondition);
-        int stage = Math.Clamp((full - Math.Min(full, (int)(sbyte)r[0x19])) * 6 / (full + 1), 0, 5);
-        BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(1), (ushort)(gate.Template.InitialFrame + stage));
-        if (gate.ConstructionRemaining > 0) return;
-        if ((r[0x14] & 0x80) != 0)
-        {
-            // 0xDE5: a finished gate starts automatic, its condition is set to 32h and two clouds of dust (ARMY__02 type 7, layer 1) rise at its sides (FS:19 at x − 23h and x + 1Fh, y + 8)
-            r[0x14] = 4; r[0x15] = 0; r[0x23] = 0; r[0x19] = 0x32; gate.GateMode = 2;
-            uint x = BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)) - 0x23, y = BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)) + 8;
-            RequestEffect(r[0], 7, x, y, r, EffectParent(gate));
-            RequestEffect(r[0], 7, x + 0x42, y, r, EffectParent(gate));
-        }
-        if ((sbyte)r[0x19] <= 0x19 && r[0x14] != 3 && GateIsOpen(gate)) { r[0x14] = 3; r[0x15] = 0; r[0x23] = 0; }   // 0xDB2: a gate damaged to half closes itself
-        switch (r[0x14] & 7)
-        {
-            case 2: r[0x0f] = 0x18; if (GateStep(gate, true)) { r[0x14] = 0; r[0x15] = 0; r[0x23] = 0; } break;
-            case 3: if (r[0x0f] != 0) r[0x0f] = 0x14; if (GateStep(gate, false)) { r[0x14] = 0; r[0x15] = 0; r[0x23] = 0; } break;
-            case 4: GateAutomatic(gate); break;
-        }
-    }
-    /// <summary>D689: every 32 updates the scan (D895: an enemy near closes the gate, none opens it); then +23 = 1 (opening) or 2 (closing) until the movement is done.</summary>
-    private void GateAutomatic(SkirmishActor gate)
-    {
-        var world = new GateWorld(this, gate);
-        OriginalGateMotion.Step(gate.Record, world, () => world.SearchEnemy(0));
+        int kind = ConstructionScriptKind(gate);
+        if (kind is not (5 or 15)) return;
+        OriginalBuildingScripts.Run(new ScriptWorld(this, gate), gate.Record, 1, 0, kind, null, out _);
+        gate.GateMode = (gate.Record[0x14] & 7) switch { 2 => 1, 3 => 0, 4 => 2, _ => gate.GateMode };
+        if (gate.ConstructionRemaining > 0 && gate.Alive && (gate.Record[0x14] & 0x87) != 1) { gate.ConstructionRemaining = 0; FinishConstruction(gate); }   // the first update (0xDE5) finishes the gate
     }
 }

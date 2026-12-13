@@ -35,14 +35,15 @@ public sealed partial class Skirmish
         if (building.Parameters.Length < 0x98 || building.Record.Length < 0x1b) return -1;
         int k = OriginalBuildingScripts.KindOf(ArmyFileName(building.Record[0]), BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x3b)));
         if (k is 4 or 6 or 11 or 13 or 14 && building.Record.Length < 0x28) return -1;   // FS:BD (CB77) and the mine's ore fields use the record up to +27
-        return k is < 0 or 5 or 15 or >= 20 ? -1 : k;
+        if (k is 5 or 15 && building.Record.Length < 0x24) return -1;   // the gate script uses +22, +23
+        return k is < 0 or >= 20 ? -1 : k;
     }
 
     /// <summary>One update of a building under construction by its WRK script; when the state 1 is left the building is done (<see cref="FinishConstruction"/>).</summary>
     private void StepConstructionScript(SkirmishActor building)
     {
         int kind = ConstructionScriptKind(building);
-        if (kind < 0) return;
+        if (kind is < 0 or 5 or 15) return;   // the gates step in TickGate
         var r = building.Record;
         OriginalBuildingScripts.Run(new ScriptWorld(this, building), r, 1, 0, kind, null, out _);
         if (!building.Alive) return;
@@ -73,6 +74,13 @@ public sealed partial class Skirmish
                 case 0x85: StampGround(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // D0D5
                 case 0x121: battle.CastleReceive(building); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // CC7B
                 case 0xbd: Conversion(g); return;   // CB77
+                case 0x8d: Frame(g); return;        // CA49
+                case 0x91: { var gw = new GateWorld(battle, building); g.Ebx = (g.Ebx & 0xffffff00) | OriginalGateMotion.Raise(building.Record, gw); return; }   // D5B1
+                case 0x95: { var gw = new GateWorld(battle, building); g.Ebx = (g.Ebx & 0xffffff00) | OriginalGateMotion.Lower(building.Record, gw); return; }   // D61D
+                case 0xc1: { var gw = new GateWorld(battle, building); OriginalGateMotion.Step(building.Record, gw, () => gw.SearchEnemy(0)); return; }   // D689
+                case 0x15: battle.Kill(building); return;   // the collapsed gate is removed
+                case 0x19 when OriginalBuildingScripts.KindOf(battle.ArmyFileName(building.Record[0]), BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x3b))) is 5 or 15:
+                    battle.RequestEffect((byte)g.Eax, (byte)g.Ebx, g.Ecx, g.Edx, building.Record, EffectParent(building), (byte)(g.Ebx >> 8)); return;   // 9727: the dust of the gate (the effects of the other buildings are not made yet)
                 case 0x59: OreCount(g); return;     // B3F7
                 case 0x49 or 0x51 or 0x12d: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3, 4 and 5 of the idle castle: effects and sound (FS:51, FS:49, the tail FS:12D), not ported (adapter)
                 case 0x1d or 0x19f or 0x19 or 0x197: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
@@ -106,6 +114,16 @@ public sealed partial class Skirmish
             var a = new ActionRegs { Eax = g.Eax, Ebx = g.Ebx, Ecx = g.Ecx, Edx = g.Edx, Esi = building.Id, Zf = g.Zf };
             try { new SkirmishActionWorld(battle, building, building.Record).Call(0xcb77, a); }
             catch (ActionNotDriven e) { No<int>($"FS:BD needs {e.Message}"); }
+            g.Eax = a.Eax; g.Ebx = a.Ebx; g.Ecx = a.Ecx; g.Edx = a.Edx; g.Zf = a.Zf;
+        }
+        /// <summary>FS:8D = CA49 (the ported <see cref="OriginalUnitActions.FCA49"/>): the frame of the building by its condition against the template [1C49].</summary>
+        private void Frame(BuildingRegs g)
+        {
+            var world = new SkirmishActionWorld(battle, building, building.Record);
+            BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(building.Record[0]) + (uint)building.Source.TemplateIndex * 0xab);
+            var a = new ActionRegs { Eax = g.Eax, Ebx = g.Ebx, Ecx = g.Ecx, Edx = g.Edx, Esi = building.Id, Zf = g.Zf };
+            try { world.Call(0xca49, a); }
+            catch (ActionNotDriven e) { No<int>($"FS:8D needs {e.Message}"); }
             g.Eax = a.Eax; g.Ebx = a.Ebx; g.Ecx = a.Ecx; g.Edx = a.Edx; g.Zf = a.Zf;
         }
         /// <summary>FS:59 = B3F7 with AH = 1: EAX = the count of the cells of the ore kind AL round the point (ECX, EDX) (<see cref="OriginalMineRules.Count"/>).</summary>
