@@ -124,11 +124,12 @@
   },
   {
    "index": 13,
+   "name": "victory",
    "size": [
     640,
     480
    ],
-   "palette": null
+   "palette": "VICTORY.PAL"
   }
  ],
  "fonts": [
