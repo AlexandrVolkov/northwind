@@ -19,13 +19,10 @@ public partial class TestRunner
                     if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == r && battle.ProbeIndex(14, cell).Status == ConstructionPlacementStatus.Clear) gate = battle.BuildIndex(14, cell);
                 }
         Check(gate != null && gate.Source.TemplateName == "Ворота", "The player builds a gate");
-        for (int t = 0; t < (int)(400 * 18.2) && gate!.ConstructionRemaining > 0; t++) battle.Advance(1 / 18.2);
-        Check(gate!.ConstructionRemaining <= 0, "The gate is built");
-        for (int t = 0; t < 2; t++) battle.Advance(1 / 18.2);
-        Check(gate.Record[0x14] == 0 && battle.Fx.Records(gate.Record[0], 7).Count == 0 && gate.Record[0x19] == gate.Template.InitialCondition, "A gate built by the player stays idle after the building (C8C9: 81h → state 0, the flag 80h of 0xDE5 is gone): no dust, no change of the condition");
-        gate.Record[0x14] = 0x84; battle.Advance(1 / 18.2);   // a gate of the scenario (or one set to the state of its AH = 0, 0xD8F) shows its first update
-        var dust = battle.Fx.Records(gate.Record[0], 7);
-        Check(dust.Count == 2 && gate.Record[0x19] == 0x32 && BitConverter.ToUInt32(dust[1], 7) - BitConverter.ToUInt32(dust[0], 7) == 0x42, $"The gate on its first update (WRK 0xDE5) sets its condition to 32h and raises two clouds of dust 42h apart ({dust.Count})");
+        battle.Advance(1 / 18.2);   // the first update of the gate's script (WRK 0xDE5): the record 81h of the construction (B16A) finishes the gate at once
+        var dust = battle.Fx.Records(gate!.Record[0], 7);
+        Check(gate.ConstructionRemaining <= 0 && gate.Record[0x14] == 4 && gate.Record[0x19] == 0x32 && dust.Count == 2 && BitConverter.ToUInt32(dust[1], 7) - BitConverter.ToUInt32(dust[0], 7) == 0x42,
+            $"The gate script (ARMY__02.WRK D85) finishes the new gate on its first update: condition 32h, the automatic state 4, two clouds of dust 42h apart (remaining {gate.ConstructionRemaining}, +14 {gate.Record[0x14]:X}, +19 {gate.Record[0x19]:X}, dust {dust.Count})");
         // a finished gate starts in the automatic mode (WRK 0xDE5); switch to closed to test the commands
         battle.SetGateMode(gate, 0); for (int t = 0; t < 5; t++) battle.Advance(1 / 18.2);
         Check(!battle.GateIsOpen(gate) && battle.Occupancy.Cells.Contains(gate.Id) && gate.Record[0x22] == 0, "The closed gate is in plane 1, not lifted, and blocks its cells");

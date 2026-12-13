@@ -4025,10 +4025,10 @@
       "end": 3707,
       "name": "Gate script (D85): command states 2/3/4, completion in automatic mode, half-damage closing",
       "classification": "code",
-      "status": "partial",
-      "evidence": ["docs/gates.md", "tests/GateChecks.cs"],
-      "implementation": ["scripts/SkirmishGates.cs"],
-      "limitations": "effects 7 at completion (FS:19) and FS:8D (building common) are not part of the port; no Unicorn fixture"
+      "status": "ported",
+      "evidence": ["docs/gates.md", "tests/GateChecks.cs", "tests/fixtures/building-scripts.json", "tools/verify_building_scripts.py"],
+      "implementation": ["scripts/OriginalBuildingScripts.cs", "scripts/SkirmishGates.cs", "scripts/SkirmishBuildingScripts.cs"],
+      "limitations": "the skirmish runs the verified Script7A0 (k 15); the services are the ported CA49, D5B1, D61D, D689 and the effect pool; FS:15 removes the gate (Kill)"
     },
     {
       "id": "le1-gate-d5b1",
