@@ -4037,10 +4037,10 @@
       "end": 3146,
       "name": "Laboratory screen «Вход» (tool 9 = 54B4, block 0B59 of the table B51): widget callbacks BBD (slider of the rate +23, frames 69Ah+, FS:135/FS:139), BE5 (slider of the staff +22 up to 0Eh against the participant +24, FS:6D, frames 6A4h+), C2E (animation 6B3h..6D0h by FS:13D)",
       "classification": "code",
-      "status": "partial",
-      "evidence": ["docs/tech.md"],
-      "implementation": [],
-      "limitations": "Read from the disassembly; not ported and not verified: FS:135, FS:139 and FS:13D are not identified, the skirmish has no screen for the rate and the staff"
+      "status": "ported",
+      "evidence": ["tests/fixtures/lab-screen.json", "tools/verify_lab_screen.py", "tests/OriginalLabScreenChecks.cs"],
+      "implementation": ["scripts/OriginalLabScreen.cs"],
+      "limitations": "600 x86 cases (200 per callback) with the original BF55 for FS:139; FS:135 = DS:1969 (the selected object), FS:13D = the speed gate byte of FA10B, FS:6D is a stub (the participant in ECX); the skirmish has no screen «Вход» yet, so nothing calls these callbacks in play"
     },
     {
       "id": "wrk2-gate-d85",
