@@ -79,6 +79,7 @@ public partial class TestRunner
             Check(mill.ConstructionRemaining > 0 && battle.Wood == before - Skirmish.Price(battle.MillTemplate).Second &&
                 battle.ProbeMill(cell).Status == ConstructionPlacementStatus.Occupied,
                 "Construction debits wood and immediately reserves the source footprint");
+            Check(battle.ConstructionScriptKind(mill) == 11, $"The sawmill (ARMY__02.WRK 354 = k 11, a 25h-byte record) is built by its WRK script: k = {battle.ConstructionScriptKind(mill)}");
             var entry = battle.MillEntry(cell);
             var entryCell = new Vector2I((int)(entry.X >> 5), (int)(entry.Y >> 5)); var heroHome = battle.Hero.Cell;
             Check(battle.Move([battle.Hero.Id], entryCell) == 1 && battle.Hero.Goal == entryCell, "A friendly unit can block the receiver entrance");
