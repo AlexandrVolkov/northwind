@@ -189,7 +189,11 @@ public sealed partial class Skirmish
     {
         LogOrder("Demolish", [building.Id]);
         if (Paused || Outcome != "" || building.Team != 0 || !building.Structure || !building.Alive || building == PlayerCastle) return false;
-        building.Repairing = false; building.ConstructionRemaining = 0; building.Record[0x19] = 0; Kill(building); return true;
+        building.Repairing = false;
+        // The order «Разрушить» (slot 5: 25D) puts the script into the state 5, whose handler ends in FS:12D = CCC4 (the condition 1); the frame tail C8E0 then turns the drop into a negative condition
+        // and the building collapses (the skirmish's collapse, see TickBuildingFrames). Setting +14 = 5 stands in for the order handlers of the panel (adapter); the buildings without a script, the gates and those under construction keep the direct removal.
+        if (building.ConstructionRemaining <= 0 && FramesDriven(building) && ConstructionScriptKind(building) is >= 0 and not 5 and not 15) { building.Record[0x14] = 5; building.Demolished = true; return true; }
+        building.ConstructionRemaining = 0; building.Record[0x19] = 0; Kill(building); return true;
     }
     public TemplateEntry FactoryTemplate => _templates.Armies["ARMY__02.DAT"].Templates[15];
     public static bool IsFactory(SkirmishActor actor) => actor.Alive && actor.Team == 0 && actor.Source.TemplateName == "Завод" && actor.ConstructionRemaining <= 0;
@@ -283,15 +287,18 @@ public sealed partial class Skirmish
     /// <summary>C8E0..CA48 for the buildings whose frames are in the atlas: the working animation, the stage frame that follows the condition
     /// (also while a building is raised, its condition climbing, and while it is damaged),
     /// the slow decay of a ruin. Debris (9727) is not drawn; a collapsed building (condition below zero) is removed.</summary>
+    private static bool FramesDriven(SkirmishActor a) => a.Structure && a.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24;
     private void TickBuildingFrames()
     {
         foreach (var gate in Actors.Where(a => a.Structure && a.Alive && ConstructionScriptKind(a) is 5 or 15).ToArray()) TickGate(gate);
-        foreach (var building in Actors.Where(a => a.Structure && (sbyte)a.Record[0x19] > 0 && a.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24).ToArray())
+        foreach (var building in Actors.Where(a => FramesDriven(a) && (sbyte)a.Record[0x19] > 0).ToArray())   // a negative condition (set by the tail when the frame share drops to 0) is a dead actor here: the collapse of the skirmish (CollapseTicks) stands in for the countdown to FAh and 98CC (adapter)
         {
             try { OriginalBuildingFrames.Update(building.Record, building.Parameters, _globalTick, (_, _, _, _) => { }, () => { building.Record[0x19] = 0; Kill(building); }); }
             catch (Exception e) when (e is DivideByZeroException or OverflowException) { }
             // The object update 42BB keeps OBE[1A] = the condition of the previous update, so that a drop is seen (and its frame chosen) once.
             if (building.Alive) building.Record[0x1a] = building.Record[0x19];
+            else if (building.Demolished && (sbyte)building.Record[0x19] < 0) Kill(building);   // «Разрушить»: the tail made the condition negative; the skirmish's collapse (Kill: ruin, dust, removal) stands in for the countdown to FAh and 98CC (adapter).
+            // Debt: the other buildings that reach a negative condition here (a worn mine, a decayed farm) become dead actors without Kill (no ruin, their cells stay taken); collapsing them changes the AI war (SkirmishRivalChecks), a separate slice.
         }
     }
 

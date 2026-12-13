@@ -26,8 +26,8 @@ public sealed partial class Skirmish
                 // and the handler that marks it done (WorkFlags 24h of the producers). The later states keep the adapters of production (not driven here); the gates step in TickGate.
                 // The laboratory of an AI participant (k 29) steps its script in every state after the start: the state 0 (C91) researches through FS:81 = CCCB (the player's laboratory keeps TickPlayerLabs: the player picks the item).
                 byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
-                bool first = (s & 0x80) != 0 || (s & 7) == 1, lab = k == 29 && !starting && building.Team != 0 && building.Record.Length >= 0x29;
-                if (k is < 0 or 5 or 15 || !(first || lab)) continue;
+                bool first = (s & 0x80) != 0 || (s & 7) == 1, lab = k == 29 && !starting && building.Team != 0 && building.Record.Length >= 0x29, demolish = (s & 7) == 5 && !starting;
+                if (k is < 0 or 5 or 15 || !(first || lab || demolish)) continue;   // the state 5 («Разрушить»): its handler calls FS:12D = CCC4
                 ran |= first;
                 OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, k, null, out _);
                 continue;

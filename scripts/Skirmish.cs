@@ -77,6 +77,8 @@ public sealed class SkirmishActor
     public bool Detached { get; set; }
     /// <summary>The building is being repaired: the maintenance step C80D pays its price at every condition step (WorkFlags = 1).</summary>
     public bool Repairing { get; set; }
+    /// <summary>The player ordered «Разрушить» (state 5 of the script): the frame tail that makes the condition negative hands the building to the collapse of the skirmish.</summary>
+    public bool Demolished { get; set; }
     /// <summary>Gate mode (docs/gates.md): 0 closed, 1 open, 2 automatic; GateIsOpen is what is drawn and what blocks the footprint.</summary>
     public int GateMode { get; set; }
     /// <summary>A decoration of the first map (jug, chest, manuscript, the mage): drawn, never attacked, not on the minimap (docs/world.md).</summary>
