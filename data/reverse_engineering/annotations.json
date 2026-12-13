@@ -276,12 +276,18 @@
       "end": 13736,
       "name": "DAT header and record stride",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/executable-analysis.md"
+        "docs/executable-analysis.md",
+        "docs/c41.md",
+        "tools/verify_dat_wrk.py",
+        "tests/fixtures/dat-wrk.json",
+        "tests/OriginalDatWrkChecks.cs"
       ],
-      "implementation": [],
-      "limitations": "Статически подтверждён участок чтения заголовка и шага 171; полный загрузчик, ошибки и релокации не перенесены."
+      "implementation": [
+        "scripts/OriginalDatWrk.cs"
+      ],
+      "limitations": "DOS calls and WRK callback bodies supplied externally. No file I/O or general object traversal in this region."
     },
     {
       "id": "wrk-base-loader-evidence",
@@ -290,12 +296,18 @@
       "end": 13762,
       "name": "WRK base assignment",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/executable-analysis.md"
+        "docs/executable-analysis.md",
+        "docs/c41.md",
+        "tools/verify_dat_wrk.py",
+        "tests/fixtures/dat-wrk.json",
+        "tests/OriginalDatWrkChecks.cs"
       ],
-      "implementation": [],
-      "limitations": "Подтверждено сохранение адреса WRK; это не весь загрузчик."
+      "implementation": [
+        "scripts/OriginalDatWrk.cs"
+      ],
+      "limitations": "DOS calls and WRK callback bodies supplied externally. No file I/O or general object traversal in this region."
     },
     {
       "id": "wrk-callback-dispatch",
@@ -304,12 +316,18 @@
       "end": 17228,
       "name": "DAT to WRK callback dispatch",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/executable-analysis.md"
+        "docs/executable-analysis.md",
+        "docs/c41.md",
+        "tools/verify_dat_wrk.py",
+        "tests/fixtures/dat-wrk.json",
+        "tests/OriginalDatWrkChecks.cs"
       ],
-      "implementation": [],
-      "limitations": "Подтверждены выбор DAT[3B], AH=1 и косвенный вызов; общий цикл обновления не перенесён."
+      "implementation": [
+        "scripts/OriginalDatWrk.cs"
+      ],
+      "limitations": "DOS calls and WRK callback bodies supplied externally. No file I/O or general object traversal in this region."
     },
     {
       "id": "occupancy-write-caller",
