@@ -494,7 +494,32 @@ public partial class SkirmishMain : Node2D
     }
     /// <summary>Pointer scrolling at the screen edge (can be turned off for tests).</summary>
     public bool EdgeScrolling { get; set; } = true;
-    public void ExitMission() => GetTree().ChangeSceneToFile("res://scenes/menus.tscn");
+    /// <summary>The exit to the menu (states 2, 3, FFh): 3C61 first darkens the screen.</summary>
+    public void ExitMission() => FadeOut(() => GetTree().ChangeSceneToFile("res://scenes/menus.tscn"));
+
+    private CanvasLayer? _fadeLayer; private ColorRect? _fade; private double _fadeTime; private System.Action? _afterFade;
+    /// <summary>The refresh of the 640×480 mode that 3C61 waits for (port 3DAh bit 3, once per step); 60 Hz assumed.</summary>
+    public const double RetraceHz = 60;
+    public bool Fading => _fade != null;
+    /// <summary>The steps of 3C61 done so far (0..64).</summary>
+    public int FadeStep => _fade == null ? 0 : System.Math.Min(64, (int)(_fadeTime * RetraceHz));
+    /// <summary>3C61 (<see cref="OriginalScreenExit.Fade"/>): 64 steps, one per vertical retrace, each lowering every six-bit DAC component by 1 (not below 0); the game loop waits meanwhile.
+    /// The port subtracts step/63 from every channel over the frame (subtractive blending), which is the same on the six-bit values. Then <paramref name="then"/> runs (14CFA clears the screen).</summary>
+    public void FadeOut(System.Action then)
+    {
+        if (_fade != null) return;
+        _fadeLayer = new CanvasLayer { Layer = 100 }; AddChild(_fadeLayer);
+        _fade = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore, Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Sub } };
+        _fade.SetAnchorsPreset(Control.LayoutPreset.FullRect); _fadeLayer.AddChild(_fade);
+        _fadeTime = 0; _afterFade = then;
+    }
+    private bool StepFade(double delta)
+    {
+        if (_fade == null) return false;
+        _fadeTime += delta; float v = FadeStep / 63f; _fade.Color = new Color(v, v, v, 1);
+        if (FadeStep >= 64 && _afterFade != null) { var then = _afterFade; _afterFade = null; then(); }
+        return true;
+    }
     /// <summary>Colours of the sides: the player green, the red settlement red, the observed rival blue.</summary>
     public static Color TeamColor(int team) => new(team switch { 0 => "63e3bd", 2 => "6fa8f5", _ => "f37769" });
     private OriginalSoundBank? _soundBank;
@@ -519,6 +544,7 @@ public partial class SkirmishMain : Node2D
     public double ProcessMs, DrawMs, StepsMs, ProcessMaxMs; public int ProfiledFrames;
     public override void _Process(double delta)
     {
+        if (StepFade(delta)) return;
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
         ProcessBody(delta);
         double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; ProcessMs += ms; ProcessMaxMs = Math.Max(ProcessMaxMs, ms); ProfiledFrames++;
