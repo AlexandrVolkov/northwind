@@ -122,7 +122,11 @@ public partial class TestRunner
         var aiAfter = battle.AiResources(3);
         Check(aiAfter.First != aiBefore.First || aiAfter.Second != aiBefore.Second || aiAfter.Third != aiBefore.Third, "The AI's repair is paid from its stores");
         // Collapse: the construction frames run backwards, the building then vanishes for good.
-        Check(battle.Demolish(factory) && battle.Ruins.Count > 0 && !factory.Alive, "A demolished building starts to fall apart");
+        // «Разрушить»: the script's state 5 ends in FS:12D = CCC4 (condition 1), the frame tail C8E0 makes the condition negative and lets it fall to FAh, then removes the building (98CC).
+        Check(battle.Demolish(factory) && factory.Alive && factory.Record[0x14] == 5, "The order «Разрушить» puts the factory script into the state 5");
+        int updates = 0;
+        for (; updates < 10 && factory.Alive; updates++) battle.Advance(1 / 18.2);
+        Check(!factory.Alive && factory.Record[0x19] == 0xff && battle.Ruins.Count > 0, $"A demolished building falls apart: CCC4 leaves the condition 1, the frame tail C8E0 turns the drop into FFh ({updates} updates, +19 {factory.Record[0x19]:X})");
         Run(2);
         Check(battle.Ruins.Count > 0 && battle.Stones.Count > 0, "The falling building raises dust");
         Run(Skirmish.CollapseTicks / 18.2 + 1);
