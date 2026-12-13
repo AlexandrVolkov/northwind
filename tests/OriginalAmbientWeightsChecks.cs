@@ -46,4 +46,22 @@ public partial class TestRunner
                 $"1495C ambient weights on map {number} match 300 x86 calls");
         }
     }
+
+    private void OriginalAmbientClassChecks()
+    {
+        using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/ambient-classes.json");
+        foreach (var group in fixture.RootElement.GetProperty("hashes").EnumerateObject())
+        {
+            int number = int.Parse(group.Name);
+            byte[] table;
+            if (number == 0)
+            {
+                var list = new List<byte>();
+                for (int a = 0; a < 256; a++) for (int b = 0; b < 256; b += 17) list.AddRange([(byte)a, (byte)b, (byte)(a ^ b), 1, 2, 3, 4, 5]);
+                table = list.ToArray();
+            }
+            else table = Convert.FromHexString(GameData.Read<MapData>(number == 1 ? "res://assets/imported/map.json" : $"res://assets/imported/maps/{number:D2}/map.json").SegmentPropertiesHex);
+            Check(Convert.ToHexStringLower(SHA256.HashData(OriginalAmbientWeights.Classify(table))) == group.Value.GetString(), $"14877 rewrites the ambient indices of SEG2 on map {number} like the x86 code");
+        }
+    }
 }

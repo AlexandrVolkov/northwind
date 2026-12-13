@@ -2,6 +2,18 @@
   "format_version": 1,
   "regions": [
     {
+      "id": "claude-ambient-classes",
+      "module": "LE:1",
+      "start": 84087,
+      "end": 84189,
+      "name": "Mission ambient indices of SEG2 from the terrain class",
+      "classification": "code",
+      "status": "ported",
+      "evidence": ["docs/sound-driver.md", "tools/verify_ambient_classes.py", "tests/fixtures/ambient-classes.json"],
+      "implementation": ["scripts/OriginalAmbientWeights.cs"],
+      "limitations": "14877..148DB: 12 карт и синтетическая таблица всех значений байтов 0/1 сверены в Unicorn; вызовы 1405B перед циклом (14845..14872) не перенесены"
+    },
+    {
       "id": "cx-block16-direct-row-step",
       "module": "LE:1",
       "start": 96129,
