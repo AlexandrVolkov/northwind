@@ -43,6 +43,36 @@ class CoverageTests(unittest.TestCase):
         r=dict(region(0,1),module='m',evidence=['docs/nonexistent-proof.json'],implementation=[])
         with self.assertRaises(ValueError):validate_annotations([r],{'m':5})
 
+    def test_report_from_checked_in_files_and_repair_without_database(self):
+        import json
+        import subprocess
+        import tempfile
+
+        repo = Path(__file__).resolve().parents[1]
+        script = repo/'tools/assembly_database.py'
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            output = work/'progress.md'
+            report = [sys.executable, script, 'report', '--output', output]
+            subprocess.run(report, cwd=work, check=True, capture_output=True)
+            expected = output.read_bytes()
+            self.assertIn(b'| LE:1 |', expected)
+            summary = work/'summary.json'
+            original = json.loads((repo/'docs/assembly-coverage.json').read_bytes())
+            damaged = json.loads(json.dumps(original))
+            damaged['annotation_sha256'] = 'stale'
+            damaged['modules'][0].update(regions=[], byte_status={})
+            summary.write_text(json.dumps(damaged))
+            stale = subprocess.run(report+['--summary', summary], cwd=work, capture_output=True)
+            self.assertNotEqual(stale.returncode, 0)
+            self.assertIn(b'Annotation ledger changed', stale.stderr)
+            subprocess.run([sys.executable, script, 'sync', '--summary', summary],
+                           cwd=work, check=True, capture_output=True)
+            self.assertEqual(json.loads(summary.read_bytes()), original)
+            output.unlink()
+            subprocess.run(report+['--summary', summary], cwd=work, check=True, capture_output=True)
+            self.assertEqual(output.read_bytes(), expected)
+
     def test_sync_preserves_analysis_and_accounts_changed_status(self):
         import json, sqlite3, tempfile
         with tempfile.TemporaryDirectory()as directory:

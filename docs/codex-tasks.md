@@ -74,7 +74,7 @@
 
 Цель — 100 % покрытия LE:1.
 
-### C43. Отчёт `assembly_database.py report` — в работе (Codex)
+### C43. Отчёт `assembly_database.py report` — готово, ждёт проверки
 `python3 tools/assembly_database.py report` падает с ошибкой «Annotation ledger changed; regenerate coverage before publishing progress»: хэш `annotations.json` в сводке устарел.
 
 Нужно:
@@ -84,7 +84,7 @@
 
 Это служебная задача, логику игры она не меняет.
 
-### C44. Службы экрана победы 1CCA6 и 18E05 — открыта
+### C44. Службы экрана победы 1CCA6 и 18E05 — в работе (Codex)
 В `docs/campaign-audio.md` они указаны как «не перенесено». Нужно:
 1. Выяснить, что делают 1CCA6 (вызывается из 1CE9A перед прокруткой) и 18E05.
 2. Перенести их в отдельный файл (например, `scripts/OriginalVictoryServices.cs`) со сверкой в Unicorn.
