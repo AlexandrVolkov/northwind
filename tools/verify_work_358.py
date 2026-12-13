@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import struct
 
+from PIL import Image
 from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBX, UC_X86_REG_ECX,
                                UC_X86_REG_EDX, UC_X86_REG_EDI, UC_X86_REG_EIP, UC_X86_REG_ESP, UC_X86_REG_ESI)
@@ -65,12 +66,46 @@ def check_widget_events(cpu, ds):
             raise ValueError('Diplomacy icon changed')
 
 
+def check_reference(game, records, manifest):
+    # No guessed dimensions for 358. Compare horizontal 16-pixel fragments with
+    # at least five different palette indices, using two known buttons as controls.
+    source = (game/'COLOR1.PAL').read_bytes()
+    if hashlib.sha256(source).hexdigest() != manifest['palette_sha256']:
+        raise ValueError('Unexpected COLOR1.PAL')
+    palette = bytes((v & 252) | (v >> 6) for v in source)
+    samples = {}
+    for index in (351, 354, 358):
+        data = records[index]
+        samples[index] = {b''.join(palette[j*3:j*3+3] for j in data[k:k+16])
+                          for k in range(len(data)-15) if len(set(data[k:k+16])) >= 5}
+    controls = False
+    paths = sorted((ROOT/'docs/reference').glob('original-*.png'))
+    for path in paths:
+        with Image.open(path) as image:
+            data = image.convert('RGB').tobytes()
+            stride = image.width*3
+        hits = {index: set() for index in samples}
+        for start in range(0, len(data), stride):
+            row = {data[j:j+48] for j in range(start, start+stride-45, 3)}
+            for index, fragments in samples.items():
+                hits[index].update(row.intersection(fragments))
+        if path.name == 'original-work-menu-panel.png':
+            controls = bool(hits[351] and hits[354])
+        if hits[358]:
+            print(f'Inspect {path.name}: {len(hits[358])} candidate fragments of 358')
+    if not controls:
+        raise ValueError('Reference search did not recover the two known buttons')
+    print(f'Compared {len(samples[358])} distinct fragments of 358 against {len(paths)} screenshots.')
+
+
 def check(game):
     raw = (game / 'WORK.SPR').read_bytes()
     manifest = json.loads((ROOT / 'assets/imported/work_large/manifest.json').read_text())
     if hashlib.sha256(raw).hexdigest() != manifest['source_sha256']:
         raise ValueError('Unexpected WORK.SPR')
-    data = spr_records(raw)[358]
+    records = spr_records(raw)
+    check_reference(game, records, manifest)
+    data = records[358]
     print('Record bytes, trailing zeroes:', len(data), len(data)-len(data.rstrip(b'\0')))
     cpu = machine(game)
     cpu.reg_write(UC_X86_REG_ESP, 0x80000)
