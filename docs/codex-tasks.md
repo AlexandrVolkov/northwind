@@ -53,7 +53,7 @@
 
 Участки движения, рабочих и экономики (`73F5..`, `7FA7..`, `8227..`, `8F70..`, `A758..`, `C4CD..`, `D2D1..`, `D40C..D5B1`) пока не трогать: это `Skirmish*.cs` Claude. По ним достаточно написать в `docs/` план, чего не хватает.
 
-### C42. Последние 1703 Б LE:1 без переноса — в работе (Codex)
+### C42. Последние 1703 Б LE:1 без переноса — готово, ждёт проверки
 Самые крупные дыры (начало..конец, байт):
 - `194B2..195C4` 274;
 - `1C3F6..1C4B5` 191;
@@ -74,7 +74,7 @@
 
 Цель — 100 % покрытия LE:1.
 
-### C43. Отчёт `assembly_database.py report` — открыта
+### C43. Отчёт `assembly_database.py report` — в работе (Codex)
 `python3 tools/assembly_database.py report` падает с ошибкой «Annotation ledger changed; regenerate coverage before publishing progress»: хэш `annotations.json` в сводке устарел.
 
 Нужно:

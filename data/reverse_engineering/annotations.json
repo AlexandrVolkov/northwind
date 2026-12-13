@@ -17663,6 +17663,518 @@
         "tests/OriginalClippedRowsChecks.cs"
       ],
       "limitations": "Valid clipped dimensions. Caller handles vertical clipping and palette selection."
+    },
+    {
+      "id": "cx-c42-0",
+      "module": "LE:1",
+      "start": 0,
+      "end": 3,
+      "name": "Debugger trap loop",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeEntries.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_runtime_entries.py",
+        "tests/fixtures/runtime-entries.json",
+        "tests/OriginalRuntimeEntriesChecks.cs"
+      ],
+      "limitations": "External procedures provided by host. Flat DS, trap resumed twice. Exit paths stop at 482."
+    },
+    {
+      "id": "cx-c42-10",
+      "module": "LE:1",
+      "start": 16,
+      "end": 80,
+      "name": "Startup service order and early returns",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeEntries.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_runtime_entries.py",
+        "tests/fixtures/runtime-entries.json",
+        "tests/OriginalRuntimeEntriesChecks.cs"
+      ],
+      "limitations": "External procedures provided by host. Flat DS, trap resumed twice. Exit paths stop at 482."
+    },
+    {
+      "id": "cx-c42-451",
+      "module": "LE:1",
+      "start": 1105,
+      "end": 1119,
+      "name": "Runtime start and termination handoff",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeEntries.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_runtime_entries.py",
+        "tests/fixtures/runtime-entries.json",
+        "tests/OriginalRuntimeEntriesChecks.cs"
+      ],
+      "limitations": "External procedures provided by host. Flat DS, trap resumed twice. Exit paths stop at 482."
+    },
+    {
+      "id": "cx-c42-497",
+      "module": "LE:1",
+      "start": 1175,
+      "end": 1185,
+      "name": "Reload data selector",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeEntries.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_runtime_entries.py",
+        "tests/fixtures/runtime-entries.json",
+        "tests/OriginalRuntimeEntriesChecks.cs"
+      ],
+      "limitations": "External procedures provided by host. Flat DS, trap resumed twice. Exit paths stop at 482."
+    },
+    {
+      "id": "cx-c42-ae4",
+      "module": "LE:1",
+      "start": 2788,
+      "end": 2797,
+      "name": "Short format modifier check",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeEntries.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_runtime_entries.py",
+        "tests/fixtures/runtime-entries.json",
+        "tests/OriginalRuntimeEntriesChecks.cs"
+      ],
+      "limitations": "External procedures provided by host. Flat DS, trap resumed twice. Exit paths stop at 482."
+    },
+    {
+      "id": "cx-c42-afd",
+      "module": "LE:1",
+      "start": 2813,
+      "end": 2842,
+      "name": "Length modifier flags",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeEntries.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_runtime_entries.py",
+        "tests/fixtures/runtime-entries.json",
+        "tests/OriginalRuntimeEntriesChecks.cs"
+      ],
+      "limitations": "External procedures provided by host. Flat DS, trap resumed twice. Exit paths stop at 482."
+    },
+    {
+      "id": "cx-c42-126b",
+      "module": "LE:1",
+      "start": 4715,
+      "end": 4737,
+      "name": "Finalization callbacks and exit handoff",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeEntries.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_runtime_entries.py",
+        "tests/fixtures/runtime-entries.json",
+        "tests/OriginalRuntimeEntriesChecks.cs"
+      ],
+      "limitations": "External procedures provided by host. Flat DS, trap resumed twice. Exit paths stop at 482."
+    },
+    {
+      "id": "cx-c42-246f",
+      "module": "LE:1",
+      "start": 9327,
+      "end": 9331,
+      "name": "Successful deletion return",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-2480",
+      "module": "LE:1",
+      "start": 9344,
+      "end": 9345,
+      "name": "Clear direction flag",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-390e",
+      "module": "LE:1",
+      "start": 14606,
+      "end": 14619,
+      "name": "Mode nine branch",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-68d8",
+      "module": "LE:1",
+      "start": 26840,
+      "end": 26847,
+      "name": "Read global template selection",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-b394",
+      "module": "LE:1",
+      "start": 45972,
+      "end": 46006,
+      "name": "Draw inline text list",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-c5d7",
+      "module": "LE:1",
+      "start": 50647,
+      "end": 50652,
+      "name": "Participant record stride",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-deda",
+      "module": "LE:1",
+      "start": 57050,
+      "end": 57060,
+      "name": "Panel action with saved ESI",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-e65a",
+      "module": "LE:1",
+      "start": 58970,
+      "end": 58971,
+      "name": "Widget cancel return",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-effb",
+      "module": "LE:1",
+      "start": 61435,
+      "end": 61440,
+      "name": "Diplomacy restart jump",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-11b4d",
+      "module": "LE:1",
+      "start": 72525,
+      "end": 72526,
+      "name": "Camp return",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-132e4",
+      "module": "LE:1",
+      "start": 78564,
+      "end": 78593,
+      "name": "Wait for fresh keyboard input",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-19cd5",
+      "module": "LE:1",
+      "start": 105685,
+      "end": 105694,
+      "name": "Clear key before display",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-1c93e",
+      "module": "LE:1",
+      "start": 117054,
+      "end": 117055,
+      "name": "Save registers before credits",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-1c9eb",
+      "module": "LE:1",
+      "start": 117227,
+      "end": 117229,
+      "name": "Restore registers on credits early exit",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-1ebea",
+      "module": "LE:1",
+      "start": 125930,
+      "end": 125935,
+      "name": "Increment index and return zero byte",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-21c9a",
+      "module": "LE:1",
+      "start": 138394,
+      "end": 138400,
+      "name": "Restore five registers and return",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_fragments.py",
+        "tests/fixtures/entry-fragments.json",
+        "tests/OriginalEntryFragmentsChecks.cs"
+      ],
+      "limitations": "Continuation offset, registers, defined flags and stack checked at the specified boundary. External calls recorded."
+    },
+    {
+      "id": "cx-c42-pad-3",
+      "module": "LE:1",
+      "start": 3,
+      "end": 16,
+      "name": "Alignment after unconditional transfer",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_padding.py"
+      ],
+      "limitations": "Checked filler and adjacent instructions. No executable behaviour claimed."
+    },
+    {
+      "id": "cx-c42-pad-1cb",
+      "module": "LE:1",
+      "start": 459,
+      "end": 460,
+      "name": "Alignment after unconditional transfer",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_padding.py"
+      ],
+      "limitations": "Checked filler and adjacent instructions. No executable behaviour claimed."
+    },
+    {
+      "id": "cx-c42-pad-5a9",
+      "module": "LE:1",
+      "start": 1449,
+      "end": 1450,
+      "name": "Alignment after unconditional transfer",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_padding.py"
+      ],
+      "limitations": "Checked filler and adjacent instructions. No executable behaviour claimed."
+    },
+    {
+      "id": "cx-c42-pad-2473",
+      "module": "LE:1",
+      "start": 9331,
+      "end": 9344,
+      "name": "Alignment after unconditional transfer",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_padding.py"
+      ],
+      "limitations": "Checked filler and adjacent instructions. No executable behaviour claimed."
+    },
+    {
+      "id": "cx-c42-pad-11bdf",
+      "module": "LE:1",
+      "start": 72671,
+      "end": 72672,
+      "name": "Alignment after unconditional transfer",
+      "classification": "data",
+      "status": "verified",
+      "implementation": [],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_entry_padding.py"
+      ],
+      "limitations": "Checked filler and adjacent instructions. No executable behaviour claimed."
     }
   ]
 }
