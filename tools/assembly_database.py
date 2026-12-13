@@ -229,32 +229,57 @@ def import_rea(db_path, directory, report_path):
     print(f'Imported REA assembly: {sum(m["exported_functions"]for m in summaries)} functions, {sum(m["instruction_rows"]for m in summaries)} instruction rows')
 
 
-def sync_annotations(db_path, summary_path, annotation_path):
-    ledger=json.loads(annotation_path.read_text());summary=json.loads(summary_path.read_text())
-    if ledger['format_version']!=1:raise ValueError('Unknown annotation schema')
-    db=sqlite3.connect(db_path.resolve().as_uri()+'?mode=rw',uri=True)
-    modules={m:(size,digest)for m,size,digest in db.execute('SELECT id,size,sha256 FROM modules')}
-    if dict(db.execute('SELECT name,sha256 FROM sources'))!=summary['source_sha256']:raise ValueError('Coverage/source database mismatch')
-    if {m['module']:(m['size'],m['sha256'])for m in summary['modules']}!=modules:raise ValueError('Coverage/module database mismatch')
-    regions=ledger['regions'];validate_annotations(regions,{m:v[0]for m,v in modules.items()})
-    with db:
+def update_database(db_path, summary, regions):
+    from contextlib import closing
+
+    with closing(sqlite3.connect(db_path.resolve().as_uri()+'?mode=rw', uri=True)) as db, db:
+        modules = {m: (size, digest) for m, size, digest in db.execute('SELECT id,size,sha256 FROM modules')}
+        if dict(db.execute('SELECT name,sha256 FROM sources'))!=summary['source_sha256']:raise ValueError('Coverage/source database mismatch')
+        if {m['module']:(m['size'],m['sha256'])for m in summary['modules']}!=modules:raise ValueError('Coverage/module database mismatch')
         db.execute('DELETE FROM annotations');db.execute('DELETE FROM coverage')
         for r in regions:
             db.execute('INSERT INTO annotations VALUES(?,?,?,?,?,?,?,?,?,?)',(r['id'],r['module'],r['start'],r['end'],r['name'],r['status'],r['classification'],json.dumps(r['evidence']),json.dumps(r['implementation']),r['limitations']))
-        for m in summary['modules']:
-            parts=partition(m['size'],[r for r in regions if r['module']==m['module']]);counts=Counter()
-            for part in parts:
-                counts[part['status']]+=part['end']-part['start']
-                db.execute('INSERT INTO coverage VALUES(?,?,?,?,?,?)',(m['module'],part['start'],part['end'],part['status'],part['classification'],json.dumps(part['claims'])))
-            m['regions']=parts;m['byte_status']=dict(sorted(counts.items()))
-    db.close();summary['annotation_sha256']=hashlib.sha256(annotation_path.read_bytes()).hexdigest()
-    summary_path.write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
+        for module in summary['modules']:
+            for part in module['regions']:
+                db.execute('INSERT INTO coverage VALUES(?,?,?,?,?,?)',
+                           (module['module'], part['start'], part['end'], part['status'],
+                            part['classification'], json.dumps(part['claims'])))
+
+
+def sync_annotations(db_path, summary_path, annotation_path):
+    """Refresh annotation-derived fields while preserving the pinned disassembly metadata."""
+    raw = annotation_path.read_bytes()
+    ledger = json.loads(raw)
+    summary = json.loads(summary_path.read_bytes())
+    if ledger['format_version'] != 1:
+        raise ValueError('Unknown annotation schema')
+    if db_path is None:
+        profile = json.loads((ROOT/'docs/code-analysis.json').read_bytes())
+        if summary.get('format_version') != 1 or summary['source_sha256'] != profile['source_sha256']:
+            raise ValueError('Coverage/source profile mismatch')
+    regions = ledger['regions']
+    sizes = {m['module']: m['size'] for m in summary['modules']}
+    validate_annotations(regions, sizes)
+    for module in summary['modules']:
+        claims = [r for r in regions if r['module'] == module['module']]
+        parts = partition(module['size'], claims)
+        counts = Counter()
+        for part in parts:
+            counts[part['status']] += part['end'] - part['start']
+        module['regions'] = parts
+        module['byte_status'] = dict(sorted(counts.items()))
+    summary['annotation_sha256'] = hashlib.sha256(raw).hexdigest()
+    if db_path is not None:
+        update_database(db_path, summary, regions)
+    summary_path.write_bytes((json.dumps(summary, ensure_ascii=False, indent=2)+'\n').encode('utf-8'))
     print(f'Synchronized {len(regions)} annotations without re-reading original game files')
 
 
 def progress(summary_path, output):
-    summary=json.loads(summary_path.read_text());ledger=json.loads((ROOT/'data/reverse_engineering/annotations.json').read_text())
-    if summary.get('annotation_sha256')!=hashlib.sha256((ROOT/'data/reverse_engineering/annotations.json').read_bytes()).hexdigest():raise ValueError('Annotation ledger changed; regenerate coverage before publishing progress')
+    summary = json.loads(summary_path.read_bytes())
+    raw = (ROOT/'data/reverse_engineering/annotations.json').read_bytes()
+    ledger = json.loads(raw)
+    if summary.get('annotation_sha256')!=hashlib.sha256(raw).hexdigest():raise ValueError('Annotation ledger changed; regenerate coverage before publishing progress')
     lines=['# Реестр покрытия ассемблера', '', 'Сгенерировано `tools/assembly_database.py report`. Статусы относятся к указанным участкам и ограничениям, а не к готовности всей игры. Полные локальные инструкции и REA Evidence находятся в `build/`; здесь нет оригинальных байтов.', '',
            '| Модуль | Байт | Не разобрано | Частично | Проверено | Перенесено | Неразрешённые косвенные переходы |', '| --- | ---: | ---: | ---: | ---: | ---: | ---: |']
     for m in summary['modules']:
@@ -272,7 +297,7 @@ def progress(summary_path, output):
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)
     b=sub.add_parser('build');b.add_argument('--game',required=True,type=Path);b.add_argument('--output',required=True,type=Path);b.add_argument('--summary',type=Path);b.add_argument('--annotations',type=Path,default=ROOT/'data/reverse_engineering/annotations.json')
-    s=sub.add_parser('sync');s.add_argument('--db',type=Path,required=True);s.add_argument('--summary',type=Path,default=ROOT/'docs/assembly-coverage.json');s.add_argument('--annotations',type=Path,default=ROOT/'data/reverse_engineering/annotations.json')
+    s=sub.add_parser('sync');s.add_argument('--db',type=Path,help='Also update a matching local assembly.sqlite');s.add_argument('--summary',type=Path,default=ROOT/'docs/assembly-coverage.json');s.add_argument('--annotations',type=Path,default=ROOT/'data/reverse_engineering/annotations.json')
     i=sub.add_parser('import-rea');i.add_argument('--db',type=Path,required=True);i.add_argument('--evidence',type=Path,required=True);i.add_argument('--report',type=Path)
     r=sub.add_parser('report');r.add_argument('--summary',type=Path,default=ROOT/'docs/assembly-coverage.json');r.add_argument('--output',type=Path,default=ROOT/'docs/assembly-progress.md')
     q=sub.add_parser('query');q.add_argument('--db',required=True,type=Path);q.add_argument('--module',required=True);q.add_argument('--address',required=True,type=lambda s:int(s,0));q.add_argument('--limit',type=int,default=20);q.add_argument('--view',choices=['flow-candidate','linear-candidate','rea'],default='flow-candidate')
