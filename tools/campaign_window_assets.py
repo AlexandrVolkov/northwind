@@ -10,6 +10,8 @@ from interface_source import glyphs, image, spr_image, spr_records
 OUTPUT = Path('assets/imported/interface')
 ICONS = (0x137, 0x138, 0x139)
 FONT = 'font_menu2_color1.png'
+# 6BA3 adds the shift [1F10] (7Eh prefix, or F9h set by 1B2E5 for the labels of the map marks) to every non-zero glyph index.
+SHIFTS = (0xf9,)
 
 
 def convert(game, output):
@@ -35,6 +37,16 @@ def convert(game, output):
                 raise ValueError('Existing shared MENU2 atlas differs from the source')
     else:
         sheet.save(output/FONT)
+    shifted = {}
+    for shift in SHIFTS:
+        name = f'font_menu2_color1_{shift:02x}.png'
+        layer = Image.new('RGBA', (width*16, height*16))
+        for index, (top, w, h, pixels) in font.items():
+            if w and h:
+                moved = bytes((p+shift) & 255 if p else 0 for p in pixels)
+                layer.paste(image(w, h, moved, palette, True), (index%16*width, index//16*height+top))
+        layer.save(output/name)
+        shifted[str(shift)] = name
     result = dict(format_version=1, palette='COLOR1.PAL',
                   sources={name: hashlib.sha256((game/name).read_bytes()).hexdigest()
                            for name in ('WORK.SPR', 'MENU2.FNT', 'COLOR1.PAL')},
@@ -42,7 +54,7 @@ def convert(game, output):
                   font=dict(atlas=FONT, columns=16, cell=[width, height], line_step=18,
                             advance_extra=1, newline=13, color_prefix=126, end=255,
                             entry_fields=['x', 'y', 'width', 'height', 'top'],
-                            by_code=[]))
+                            by_code=[], shifted=shifted))
     for code in range(256):
         index = code if code < 0xb0 else code-0x30
         top, w, h, _ = font[index]
