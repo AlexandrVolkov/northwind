@@ -164,7 +164,7 @@ public partial class SkirmishMain : Node2D
         MapAssets.Current = maps[(maps.IndexOf(MapAssets.Current) + 1) % maps.Count];
         LoadMapTextures(); Restart(); Battle.Log($"Карта {MapAssets.Current}.");
     }
-    public override void _ExitTree() { if (Battle != null) Battle.Dispose(); }
+    public override void _ExitTree() { StopAmbient(); if (Battle != null) Battle.Dispose(); }
     public void Restart()
     {
         if (Battle != null) Battle.Dispose();
@@ -513,7 +513,7 @@ public partial class SkirmishMain : Node2D
         long before = Battle.UpdatesRun; Battle.Advance(delta * Speed);
         if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
         if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение")) CampaignLeaderLost();
-        CheckBorderCrossing(); RefreshTerrain(); PlaySounds();
+        CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
         Selection.RemoveWhere(id => Battle.Find(id) == null);
         ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.
