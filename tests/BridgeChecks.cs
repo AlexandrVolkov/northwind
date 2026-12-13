@@ -314,6 +314,10 @@ public partial class TestRunner
         var open = OriginalTechRules.Researchable(battle.DevelopmentTree(battle.Rules.EnemySlot)).Count;
         Check(open == 0 ? lab!.Record[0x15] == 0 : lab!.Record[0x15] == 1 && (lab.Record[0x14] & 0x87) == 0,
             $"The AI laboratory researches through its script (state 0 → FS:81 = CCCB; {open} researchable items of the AI: +15 {lab.Record[0x15]}, item {lab.Record[0x28]}, cost {System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(lab.Record.AsSpan(0x24))})");
+        // The state 5 of a building script (the order «Разрушить») ends in FS:12D = CCC4: the condition becomes 1 (the laboratory, k 29: handler CB3).
+        byte full = lab!.Record[0x19]; lab.Record[0x14] = 5;
+        for (int t = 0; t < 5 && lab.Record[0x19] == full; t++) battle.Advance(1 / 18.2);
+        Check(lab.Record[0x19] == 1 || (sbyte)lab.Record[0x19] <= 0, $"The state 5 of the laboratory script calls FS:12D = CCC4 (the condition 1; +19 {full} → {lab.Record[0x19]}, +14 {lab.Record[0x14]:X})");
     }
 }
 
