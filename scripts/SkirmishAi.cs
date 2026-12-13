@@ -273,8 +273,7 @@ public sealed partial class Skirmish
         {
             // A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a script keep the adapter of TickBuildings).
             if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0 && ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7;
-            if (building.Index02 == 12 && building.ConstructionRemaining <= 0 && building.Record.Length >= 0x29)
-                OriginalLabResearch.Tick(new SkirmishLabWorld(this, building.Record[3]), building.Record, _participants[building.Record[3]], _aiBlocks[building.Record[3]] ?? [], _globalTick);
+            // the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), TickBuildingScripts
             byte order = building.Record[0x14];
             if ((order & 0xf8) == 0x60) building.Record[0x14] = 4;              // produce: the queue head +22 is the template
             else if ((order & 0xf8) == 0x58) { EnemyBuild(building); building.Record[0x14] = 0; }

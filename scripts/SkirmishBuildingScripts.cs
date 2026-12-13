@@ -11,9 +11,9 @@ namespace Northwind;
 public sealed partial class Skirmish
 {
     /// <summary>The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the level loads; at most 255 updates, the interval of the maintenance kernel).</summary>
-    private void StartBuildingScripts() { for (int i = 0; i < 255 && TickBuildingScripts(); i++) { } }
+    private void StartBuildingScripts() { for (int i = 0; i < 255 && TickBuildingScripts(true); i++) { } }
 
-    private bool TickBuildingScripts()
+    private bool TickBuildingScripts(bool starting = false)
     {
         bool ran = false;
         foreach (var building in Actors.ToArray())
@@ -24,9 +24,11 @@ public sealed partial class Skirmish
             {
                 // A finished building of the scenario that starts in 81h (or stays in the state 1) steps its script until it leaves the state 1: the new-object services, the maintenance C80D up to DAT[45]
                 // and the handler that marks it done (WorkFlags 24h of the producers). The later states keep the adapters of production (not driven here); the gates step in TickGate.
-                byte s = building.Record[0x14];
-                if (((s & 0x80) == 0 && (s & 7) != 1) || ConstructionScriptKind(building) is var k && k is < 0 or 5 or 15) continue;
-                ran = true;
+                // The laboratory of an AI participant (k 29) steps its script in every state after the start: the state 0 (C91) researches through FS:81 = CCCB (the player's laboratory keeps TickPlayerLabs: the player picks the item).
+                byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
+                bool first = (s & 0x80) != 0 || (s & 7) == 1, lab = k == 29 && !starting && building.Team != 0 && building.Record.Length >= 0x29;
+                if (k is < 0 or 5 or 15 || !(first || lab)) continue;
+                ran |= first;
                 OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, k, null, out _);
                 continue;
             }
@@ -92,6 +94,8 @@ public sealed partial class Skirmish
                 case 0x19 when OriginalBuildingScripts.KindOf(battle.ArmyFileName(building.Record[0]), BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x3b))) is 5 or 15:
                     battle.RequestEffect((byte)g.Eax, (byte)g.Ebx, g.Ecx, g.Edx, building.Record, EffectParent(building), (byte)(g.Ebx >> 8)); return;   // 9727: the dust of the gate (the effects of the other buildings are not made yet)
                 case 0x59: OreCount(g); return;     // B3F7
+                case 0x81: Research(); return;      // CCCB
+                case 0x99: Smoke(g); return;        // BE6F
                 case 0x49 or 0x51 or 0x12d: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3, 4 and 5 of the idle castle: effects and sound (FS:51, FS:49, the tail FS:12D), not ported (adapter)
                 case 0x1d or 0x19f or 0x19 or 0x197: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 default: No<int>($"FS:{slot:X}"); return;
@@ -134,6 +138,24 @@ public sealed partial class Skirmish
             var a = new ActionRegs { Eax = g.Eax, Ebx = g.Ebx, Ecx = g.Ecx, Edx = g.Edx, Esi = building.Id, Zf = g.Zf };
             try { world.Call(0xca49, a); }
             catch (ActionNotDriven e) { No<int>($"FS:8D needs {e.Message}"); }
+            g.Eax = a.Eax; g.Ebx = a.Ebx; g.Ecx = a.Ecx; g.Edx = a.Edx; g.Zf = a.Zf;
+        }
+        /// <summary>FS:81 = CCCB (<see cref="OriginalLabResearch"/>): the laboratory of an AI participant researches a random item and pays from the third store of the participant +20.</summary>
+        private void Research()
+        {
+            var r = building.Record; byte owner = r[3];
+            if (r.Length < 0x29 || owner >= battle._participants.Length || battle._participants[owner] is not { } participant) { No<int>("FS:81 without the participant or the research fields"); return; }
+            OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, participant, battle._aiBlocks[owner] ?? [], battle._globalTick);
+        }
+        /// <summary>FS:99 = BE6F (the ported <see cref="OriginalUnitActions.FBE6F"/>): with the chance 9E41 &amp; BH = 0 and the condition within a quarter of DAT[45] the effect 9727 (BL) at the offset ECX, EDX of the building.
+        /// The laboratory asks for 8Bh, the type 0Bh of the army 0, which the pool of the skirmish makes only through its own stones (refused here: the effect is logged, not made; adapter).</summary>
+        private void Smoke(BuildingRegs g)
+        {
+            var world = new SkirmishActionWorld(battle, building, building.Record) { Effect9727 = e => battle.RequestEffect(e.Al, e.Bl, e.Ecx, e.Edx, building.Record, EffectParent(building), e.Bh) };
+            BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(building.Record[0]) + (uint)building.Source.TemplateIndex * 0xab);
+            var a = new ActionRegs { Eax = g.Eax, Ebx = g.Ebx, Ecx = g.Ecx, Edx = g.Edx, Esi = building.Id, Zf = g.Zf };
+            try { world.Call(0xbe6f, a); }
+            catch (ActionNotDriven e) { No<int>($"FS:99 needs {e.Message}"); }
             g.Eax = a.Eax; g.Ebx = a.Ebx; g.Ecx = a.Ecx; g.Edx = a.Edx; g.Zf = a.Zf;
         }
         /// <summary>FS:59 = B3F7 with AH = 1: EAX = the count of the cells of the ore kind AL round the point (ECX, EDX) (<see cref="OriginalMineRules.Count"/>).</summary>
