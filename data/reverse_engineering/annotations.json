@@ -17587,6 +17587,82 @@
         "tests/OriginalPlacementEntriesChecks.cs"
       ],
       "limitations": "Preview traces limited to 32 visits. Builder and probe compared to their continuation boundaries."
+    },
+    {
+      "id": "cx-c42-14223",
+      "module": "LE:1",
+      "start": 82467,
+      "end": 82553,
+      "name": "Audio interrupt entry and reentry",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalAudioInterrupt.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_audio_interrupt.py",
+        "tests/fixtures/audio-interrupt.json",
+        "tests/OriginalAudioInterruptChecks.cs"
+      ],
+      "limitations": "Host stack and vectors, DMA source and external services. Mixer body verified separately."
+    },
+    {
+      "id": "cx-c42-1431c",
+      "module": "LE:1",
+      "start": 82716,
+      "end": 82749,
+      "name": "Audio interrupt return",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalAudioInterrupt.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_audio_interrupt.py",
+        "tests/fixtures/audio-interrupt.json",
+        "tests/OriginalAudioInterruptChecks.cs"
+      ],
+      "limitations": "Host stack and vectors, DMA source and external services. Mixer body verified separately."
+    },
+    {
+      "id": "cx-c42-13849",
+      "module": "LE:1",
+      "start": 79945,
+      "end": 80006,
+      "name": "Timed release of the audio block",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalAudioInterrupt.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_audio_interrupt.py",
+        "tests/fixtures/audio-interrupt.json",
+        "tests/OriginalAudioInterruptChecks.cs"
+      ],
+      "limitations": "Host stack and vectors, DMA source and external services. Mixer body verified separately."
+    },
+    {
+      "id": "cx-c42-1e048",
+      "module": "LE:1",
+      "start": 122952,
+      "end": 123032,
+      "name": "Horizontal clipping and rejected blits",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalClippedRows.cs"
+      ],
+      "evidence": [
+        "docs/c42.md",
+        "tools/verify_clipped_rows.py",
+        "tests/fixtures/clipped-rows.json",
+        "tests/OriginalClippedRowsChecks.cs"
+      ],
+      "limitations": "Valid clipped dimensions. Caller handles vertical clipping and palette selection."
     }
   ]
 }
