@@ -310,12 +310,14 @@ public partial class TestRunner
         var rows = battle.ResearchRows();
         GD.Print("RESEARCH " + string.Join(" | ", rows.Select(r => $"{r.Id}:{r.Text}:{r.Cost}")));
         Check(rows.Count > 0 && rows.All(r => r.Text.Length > 0), $"The laboratory lists researchable items ({rows.Count})");
-        var tower = rows.FirstOrDefault(r => r.Text.Contains("башни")) ?? rows[0];
-        double gold = battle.Gold; Check(battle.StartResearch(lab!, tower), "A research starts");
-        Check(!battle.StartResearch(lab!, rows[^1]) , "A busy laboratory takes no second item");
-        for (int t = 0; t < (int)(4000 * 18.2) && lab!.Record[0x15] != 0; t++) battle.Advance(1 / 18.2);
-        Check(lab!.Record[0x15] == 0 && battle.Gold < gold, $"The research is paid and finished (gold {gold} → {battle.Gold})");
-        Check(!battle.ResearchRows().Any(r => r.Id == tower.Id), "A finished item leaves the list");
+        // The original lets no player choose: the state 0 handler C91 calls FS:81 = CCCB, which takes a random researchable item for every owner (the screen «Вход» only sets the rate +23 and the staff +22).
+        double gold = battle.Gold;
+        for (int t = 0; t < 5 && lab!.Record[0x15] == 0; t++) battle.Advance(1 / 18.2);
+        byte item = lab!.Record[0x28];
+        Check(lab.Record[0x15] == 1 && rows.Any(r => r.Id == item) && !battle.StartResearch(lab, rows[0]), $"The player's laboratory picks a random researchable item itself (CCCB through its script; item {item}) and takes no choice");
+        for (int t = 0; t < (int)(4000 * 18.2) && lab.Record[0x28] == item && lab.Record[0x15] != 0; t++) battle.Advance(1 / 18.2);
+        Check(battle.Gold < gold && !battle.ResearchRows().Any(r => r.Id == item), $"The research is paid from the player's gold and finished (gold {gold} → {battle.Gold}); the item leaves the list");
+        lab.Record[0x15] = 0;   // the AI below starts with an idle laboratory
         // The laboratory of an AI participant: its WRK script (k 29) in the state 0 (C91) calls FS:81 = CCCB, which picks a random researchable item (+28, cost +24, flag +15).
         Check(battle.HandOver(lab!, (byte)battle.Rules.EnemySlot) && lab!.Team != 0, "The laboratory passes to the AI");
         for (int t = 0; t < 40 && lab!.Record[0x15] == 0; t++) battle.Advance(1 / 18.2);

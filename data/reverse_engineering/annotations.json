@@ -4028,7 +4028,19 @@
       "status": "ported",
       "evidence": ["tests/fixtures/building-scripts.json", "tools/verify_building_scripts.py", "tests/OriginalBuildingScriptChecks.cs", "tests/BridgeChecks.cs"],
       "implementation": ["scripts/OriginalBuildingScripts.cs", "scripts/SkirmishBuildingScripts.cs"],
-      "limitations": "200 x86 cases (k 29); the skirmish runs it while the laboratory is built, the AI laboratory steps it after the build too (state 0: FS:81 = CCCB, FS:99 = BE6F; the effect 8Bh is not made by the pool); the player laboratory keeps TickPlayerLabs"
+      "limitations": "200 x86 cases (k 29); the skirmish runs it while the laboratory is built, every laboratory steps it after the build too (state 0: FS:81 = CCCB picks a random item for every owner, FS:99 = BE6F; the effect 8Bh is not made by the pool); the widget callbacks of the screen 0BBD..0C4A are a separate partial region"
+    },
+    {
+      "id": "wrk2-lab-screen-widgets",
+      "module": "ARMY__02.WRK",
+      "start": 3005,
+      "end": 3146,
+      "name": "Laboratory screen «Вход» (tool 9 = 54B4, block 0B59 of the table B51): widget callbacks BBD (slider of the rate +23, frames 69Ah+, FS:135/FS:139), BE5 (slider of the staff +22 up to 0Eh against the participant +24, FS:6D, frames 6A4h+), C2E (animation 6B3h..6D0h by FS:13D)",
+      "classification": "code",
+      "status": "partial",
+      "evidence": ["docs/tech.md"],
+      "implementation": [],
+      "limitations": "Read from the disassembly; not ported and not verified: FS:135, FS:139 and FS:13D are not identified, the skirmish has no screen for the rate and the staff"
     },
     {
       "id": "wrk2-gate-d85",

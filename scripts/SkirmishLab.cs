@@ -32,7 +32,8 @@ public sealed partial class Skirmish
         return (at >= 0 ? TechText(at) : "Исследование", BinaryPrimitives.ReadUInt32LittleEndian(lab.Record.AsSpan(0x24)));
     }
 
-    /// <summary>The player picks an item: the laboratory takes it as CCCB would after its random pick (+28 the item, +24 the cost, +15 the flag).</summary>
+    /// <summary>Not in the original (port's addition, kept for the old replays and the list of the panel): the player would pick the item. The original's laboratory picks a random item itself (CCCB) as
+    /// soon as it is idle, so this only succeeds when the laboratory has nothing to research yet; the player's screen of the original sets the rate +23 and the staff +22 (not ported).</summary>
     public bool StartResearch(SkirmishActor lab, ResearchRow row)
     {
         LogOrder("Research", [lab.Id], row.Id);
@@ -40,18 +41,5 @@ public sealed partial class Skirmish
         lab.Record[0x28] = row.Id; BinaryPrimitives.WriteUInt32LittleEndian(lab.Record.AsSpan(0x24), row.Cost); lab.Record[0x15] = 1;
         Log($"Исследование начато: {row.Text}.");
         return true;
-    }
-
-    private void TickPlayerLabs()
-    {
-        foreach (var lab in Actors.Where(IsPlayerLab).ToArray())
-        {
-            if (lab.Record[0x15] == 0) continue;
-            var participant = new byte[0xf5]; BinaryPrimitives.WriteUInt32LittleEndian(participant.AsSpan(0x20), Gold);
-            string? text = Researching(lab)?.Text;
-            OriginalLabResearch.Tick(new SkirmishLabWorld(this, (byte)Rules.PlayerSlot), lab.Record, participant, _aiBlocks[Rules.PlayerSlot] ?? [], _globalTick);
-            SetResources(new ResourceQuad(Metal, Wood, BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x20)), FreePeople));
-            if (lab.Record[0x15] == 0) Log($"Исследование закончено: {text}.");
-        }
     }
 }

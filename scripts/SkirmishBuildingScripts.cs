@@ -24,9 +24,10 @@ public sealed partial class Skirmish
             {
                 // A finished building of the scenario that starts in 81h (or stays in the state 1) steps its script until it leaves the state 1: the new-object services, the maintenance C80D up to DAT[45]
                 // and the handler that marks it done (WorkFlags 24h of the producers). The later states keep the adapters of production (not driven here); the gates step in TickGate.
-                // The laboratory of an AI participant (k 29) steps its script in every state after the start: the state 0 (C91) researches through FS:81 = CCCB (the player's laboratory keeps TickPlayerLabs: the player picks the item).
+                // The laboratory (k 29) steps its script in every state after the start: the state 0 (C91) researches through FS:81 = CCCB, which picks a random researchable item for every owner, the player
+                // included (the player's screen «Вход», tool 9 = 54B4 with the widgets BBD/BE5/C2E of ARMY__02.WRK, only sets the rate +23 and the staff +22; docs/tech.md).
                 byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
-                bool first = (s & 0x80) != 0 || (s & 7) == 1, lab = k == 29 && !starting && building.Team != 0 && building.Record.Length >= 0x29, demolish = (s & 7) == 5 && !starting;
+                bool first = (s & 0x80) != 0 || (s & 7) == 1, lab = k == 29 && !starting && building.Record.Length >= 0x29, demolish = (s & 7) == 5 && !starting;
                 if (k is < 0 or 5 or 15 || !(first || lab || demolish)) continue;   // the state 5 («Разрушить»): its handler calls FS:12D = CCC4
                 ran |= first;
                 OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, k, null, out _);
@@ -151,7 +152,14 @@ public sealed partial class Skirmish
         {
             var r = building.Record; byte owner = r[3];
             if (r.Length < 0x29 || owner >= battle._participants.Length || battle._participants[owner] is not { } participant) { No<int>("FS:81 without the participant or the research fields"); return; }
-            OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, participant, battle._aiBlocks[owner] ?? [], battle._globalTick);
+            if (building.Team != 0) { OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, participant, battle._aiBlocks[owner] ?? [], battle._globalTick); return; }
+            // The player's stores live in the skirmish (Resources), not in his participant record: CCCB pays from a copy of +20 = gold that is written back.
+            var player = new byte[0xf5]; BinaryPrimitives.WriteUInt32LittleEndian(player.AsSpan(0x20), battle.Gold);
+            bool busy = r[0x15] != 0; string? text = battle.Researching(building)?.Text;
+            OriginalLabResearch.Tick(new SkirmishLabWorld(battle, owner), r, player, battle._aiBlocks[owner] ?? [], battle._globalTick);
+            battle.SetResources(new ResourceQuad(battle.Metal, battle.Wood, BinaryPrimitives.ReadUInt32LittleEndian(player.AsSpan(0x20)), battle.FreePeople));
+            if (!busy && r[0x15] != 0) battle.Log($"Лаборатория начала исследование: {battle.Researching(building)?.Text}.");
+            if (busy && r[0x15] == 0) battle.Log($"Исследование закончено: {text}.");
         }
         /// <summary>FS:99 = BE6F (the ported <see cref="OriginalUnitActions.FBE6F"/>): with the chance 9E41 &amp; BH = 0 and the condition within a quarter of DAT[45] the effect 9727 (BL) at the offset ECX, EDX of the building.
         /// The laboratory asks for 8Bh, the type 0Bh of the army 0, which the pool of the skirmish makes only through its own stones (refused here: the effect is logged, not made; adapter).</summary>
