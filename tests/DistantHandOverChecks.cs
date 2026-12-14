@@ -20,6 +20,16 @@ public partial class TestRunner
         if (near == null || far == null) return;
         for (int t = 0; t < (int)(600 * 18.2) && (near.ConstructionRemaining > 0 || far.ConstructionRemaining > 0); t++) battle.Advance(1 / 18.2);
         byte owner = castle.Record[3], last = (byte)(battle.ParticipantCount - 1);
+        // A758 takes the size of a template from DAT[0] (A78C), so after the allocations of the farms the steps +10h of every chain still end exactly at its end (with a larger size the first-fit slack underflowed)
+        var farmRow = battle.ObjectPool.TemplateRow(near.Record[0], near.Record[0xe]);
+        bool tiled = true;
+        for (int o = 0; o < SkirmishObjectPool.Owners; o++)
+        {
+            long at = o * SkirmishObjectPool.Span + 1;
+            foreach (var r in battle.ObjectPool.Chain(o)) at = r + BinaryPrimitives.ReadUInt32LittleEndian(battle.ObjectPool.Record(r, 0x14).Slice(0x10));
+            tiled &= at == o * SkirmishObjectPool.Span + battle.ObjectPool.Length(o);
+        }
+        Check(farmRow.Size == near.Parameters[0] && tiled, $"The pool sizes a template by DAT[0] ({farmRow.Size:X} = {near.Parameters[0]:X}h) and every chain ends at its end after the allocations");
         Check(near.Record[3] == owner && far.Record[3] == owner && near.ConstructionRemaining <= 0 && far.ConstructionRemaining <= 0, "Both farms are finished and still the player's");
         uint cx = BinaryPrimitives.ReadUInt32LittleEndian(castle.Record.AsSpan(4));
         BinaryPrimitives.WriteUInt32LittleEndian(far.Record.AsSpan(4), cx + 26 * 32);   // max(|dx|, |dy|) >> 5 = 26 > 25

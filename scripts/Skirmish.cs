@@ -275,8 +275,6 @@ public sealed partial class Skirmish : IDisposable
     private OriginalOccupancyMap? _detachGrid;
     /// <summary>FS:19F (B319) found a distant object in a pool chain that has no actor (it is not handed over).</summary>
     internal int DistantWithoutActor;
-    /// <summary>FS:19F (B319) met a chain of the shadow pool whose steps do not end at its end (records of the scenario shorter than their templates, after an allocation of A758 in it): not walked (adapter).</summary>
-    internal int DistantUntiledChain;
     /// <summary>How many objects FS:19F (B319) handed over to the last participant.</summary>
     internal int DistantHandedOver;
     /// <summary>The records of the actors are put into their places of the shadow pool (the actors of the scenario are found by their object, the objects of the skirmish have their address from the creation).</summary>
@@ -324,7 +322,7 @@ public sealed partial class Skirmish : IDisposable
         {
             var list = templates.Armies.TryGetValue(_armyFiles[a], out var armyData) ? armyData.Templates : [];
             sizes[a] = new byte[Math.Max(list.Length, 1)];
-            for (int i = 0; i < list.Length; i++) sizes[a][i] = (byte)Math.Max(list[i].RuntimeRecordBytes, 0x30);
+            for (int i = 0; i < list.Length; i++) sizes[a][i] = (byte)list[i].RuntimeRecordBytes;   // A758 and its first-fit walk take the size of a template from DAT[0] (movzx ecx, byte [edi] at A78C)
             flags[a] = new uint[sizes[a].Length];
             health[a] = new byte[sizes[a].Length]; frames[a] = new ushort[sizes[a].Length]; scripts[a] = new uint[sizes[a].Length];
             for (int i = 0; i < list.Length; i++)
