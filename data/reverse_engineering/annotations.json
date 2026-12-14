@@ -18362,6 +18362,526 @@
         "tests/test_le_data.py"
       ],
       "limitations": "Static data accounted for by layout checks. No executable instructions in this span."
+    },
+    {
+      "id": "cx-c60-61",
+      "module": "ARMY__03.WRK",
+      "start": 97,
+      "end": 121,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-c6",
+      "module": "ARMY__03.WRK",
+      "start": 198,
+      "end": 228,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-6ed",
+      "module": "ARMY__03.WRK",
+      "start": 1773,
+      "end": 1797,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-705",
+      "module": "ARMY__03.WRK",
+      "start": 1797,
+      "end": 1818,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-d19",
+      "module": "ARMY__03.WRK",
+      "start": 3353,
+      "end": 3365,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-d25",
+      "module": "ARMY__03.WRK",
+      "start": 3365,
+      "end": 3389,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-da7",
+      "module": "ARMY__03.WRK",
+      "start": 3495,
+      "end": 3519,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-11fd",
+      "module": "ARMY__03.WRK",
+      "start": 4605,
+      "end": 4629,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-127f",
+      "module": "ARMY__03.WRK",
+      "start": 4735,
+      "end": 4759,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-1636",
+      "module": "ARMY__03.WRK",
+      "start": 5686,
+      "end": 5702,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-16b0",
+      "module": "ARMY__03.WRK",
+      "start": 5808,
+      "end": 5832,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-1a08",
+      "module": "ARMY__03.WRK",
+      "start": 6664,
+      "end": 6688,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-1a56",
+      "module": "ARMY__03.WRK",
+      "start": 6742,
+      "end": 6766,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-1cd8",
+      "module": "ARMY__03.WRK",
+      "start": 7384,
+      "end": 7408,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-1d5a",
+      "module": "ARMY__03.WRK",
+      "start": 7514,
+      "end": 7538,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-1ed3",
+      "module": "ARMY__03.WRK",
+      "start": 7891,
+      "end": 7915,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-1f21",
+      "module": "ARMY__03.WRK",
+      "start": 7969,
+      "end": 7993,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-2077",
+      "module": "ARMY__03.WRK",
+      "start": 8311,
+      "end": 8335,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-20f9",
+      "module": "ARMY__03.WRK",
+      "start": 8441,
+      "end": 8465,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-2433",
+      "module": "ARMY__03.WRK",
+      "start": 9267,
+      "end": 9291,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-2481",
+      "module": "ARMY__03.WRK",
+      "start": 9345,
+      "end": 9369,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-2676",
+      "module": "ARMY__03.WRK",
+      "start": 9846,
+      "end": 9870,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-26f8",
+      "module": "ARMY__03.WRK",
+      "start": 9976,
+      "end": 10000,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-2bfc",
+      "module": "ARMY__03.WRK",
+      "start": 11260,
+      "end": 11284,
+      "name": "FS:E1 relative action table",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-2c14",
+      "module": "ARMY__03.WRK",
+      "start": 11284,
+      "end": 11293,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c60-2c61",
+      "module": "ARMY__03.WRK",
+      "start": 11361,
+      "end": 11373,
+      "name": "WRK unit step and action service bridges",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "evidence": [
+        "docs/c60.md",
+        "tools/verify_mage_dispatch.py",
+        "tests/MageDispatchChecks.cs",
+        "tests/fixtures/mage-dispatch.json"
+      ],
+      "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
     }
   ]
 }

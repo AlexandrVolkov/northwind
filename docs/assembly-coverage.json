@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "ab170449342e5ad34290601a7255c336e9311baa646ba4413ccf90662e26238f",
+  "annotation_sha256": "5b6c336a9270e953eb6fb7edd125cc76af0f7f6a55294d0eb2a80fffc4e18d6f",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -9889,8 +9889,7 @@
       "zero_fill_bytes": 0,
       "sha256": "58154228904466ade158cf7419b61fa5bbc39a32d84c7241fd8f549c23cb5f27",
       "byte_status": {
-        "ported": 12832,
-        "unreviewed": 580
+        "ported": 13412
       },
       "linear_rows": 4067,
       "flow_candidate_instructions": 3897,
@@ -9912,9 +9911,11 @@
         {
           "start": 97,
           "end": 121,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-61"
+          ]
         },
         {
           "start": 121,
@@ -9928,9 +9929,11 @@
         {
           "start": 198,
           "end": 228,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-c6"
+          ]
         },
         {
           "start": 228,
@@ -10006,10 +10009,21 @@
         },
         {
           "start": 1773,
+          "end": 1797,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-6ed"
+          ]
+        },
+        {
+          "start": 1797,
           "end": 1818,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-705"
+          ]
         },
         {
           "start": 1818,
@@ -10040,10 +10054,21 @@
         },
         {
           "start": 3353,
+          "end": 3365,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-d19"
+          ]
+        },
+        {
+          "start": 3365,
           "end": 3389,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-d25"
+          ]
         },
         {
           "start": 3389,
@@ -10057,9 +10082,11 @@
         {
           "start": 3495,
           "end": 3519,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-da7"
+          ]
         },
         {
           "start": 3519,
@@ -10073,9 +10100,11 @@
         {
           "start": 4605,
           "end": 4629,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-11fd"
+          ]
         },
         {
           "start": 4629,
@@ -10089,9 +10118,11 @@
         {
           "start": 4735,
           "end": 4759,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-127f"
+          ]
         },
         {
           "start": 4759,
@@ -10105,9 +10136,11 @@
         {
           "start": 5686,
           "end": 5702,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-1636"
+          ]
         },
         {
           "start": 5702,
@@ -10121,9 +10154,11 @@
         {
           "start": 5808,
           "end": 5832,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-16b0"
+          ]
         },
         {
           "start": 5832,
@@ -10137,9 +10172,11 @@
         {
           "start": 6664,
           "end": 6688,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-1a08"
+          ]
         },
         {
           "start": 6688,
@@ -10153,9 +10190,11 @@
         {
           "start": 6742,
           "end": 6766,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-1a56"
+          ]
         },
         {
           "start": 6766,
@@ -10169,9 +10208,11 @@
         {
           "start": 7384,
           "end": 7408,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-1cd8"
+          ]
         },
         {
           "start": 7408,
@@ -10185,9 +10226,11 @@
         {
           "start": 7514,
           "end": 7538,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-1d5a"
+          ]
         },
         {
           "start": 7538,
@@ -10201,9 +10244,11 @@
         {
           "start": 7891,
           "end": 7915,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-1ed3"
+          ]
         },
         {
           "start": 7915,
@@ -10217,9 +10262,11 @@
         {
           "start": 7969,
           "end": 7993,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-1f21"
+          ]
         },
         {
           "start": 7993,
@@ -10233,9 +10280,11 @@
         {
           "start": 8311,
           "end": 8335,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-2077"
+          ]
         },
         {
           "start": 8335,
@@ -10249,9 +10298,11 @@
         {
           "start": 8441,
           "end": 8465,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-20f9"
+          ]
         },
         {
           "start": 8465,
@@ -10265,9 +10316,11 @@
         {
           "start": 9267,
           "end": 9291,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-2433"
+          ]
         },
         {
           "start": 9291,
@@ -10281,9 +10334,11 @@
         {
           "start": 9345,
           "end": 9369,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-2481"
+          ]
         },
         {
           "start": 9369,
@@ -10297,9 +10352,11 @@
         {
           "start": 9846,
           "end": 9870,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-2676"
+          ]
         },
         {
           "start": 9870,
@@ -10313,9 +10370,11 @@
         {
           "start": 9976,
           "end": 10000,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-26f8"
+          ]
         },
         {
           "start": 10000,
@@ -10373,10 +10432,21 @@
         },
         {
           "start": 11260,
+          "end": 11284,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c60-2bfc"
+          ]
+        },
+        {
+          "start": 11284,
           "end": 11293,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-2c14"
+          ]
         },
         {
           "start": 11293,
@@ -10390,9 +10460,11 @@
         {
           "start": 11361,
           "end": 11373,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-2c61"
+          ]
         },
         {
           "start": 11373,
