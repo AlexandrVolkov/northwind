@@ -8718,6 +8718,43 @@
    }
   ]
  },
+ "item_pictures": {
+  "atlas": "item_pictures_fade.png",
+  "cell": [
+   80,
+   50
+  ],
+  "sprites": [
+   0,
+   382,
+   365,
+   364,
+   375,
+   374,
+   379,
+   373,
+   381,
+   380,
+   367,
+   370,
+   368,
+   372,
+   371,
+   369,
+   366,
+   376,
+   377,
+   378,
+   383,
+   384,
+   385,
+   386
+  ],
+  "first_table": 4,
+  "tables": 9,
+  "band_height": 150,
+  "source": "FADE_COL.TAB"
+ },
  "menu_sprites": {
   "menu_bush": {
    "atlas": "menu_bush.png",

@@ -8905,7 +8905,9 @@
         "docs/unit-actions.md",
         "tests/fixtures/unit-actions.json",
         "tools/verify_unit_actions.py",
-        "tests/OriginalUnitActionChecks.cs"
+        "tests/OriginalUnitActionChecks.cs",
+        "tools/make_inventory_window_oracle.py",
+        "tests/fixtures/inventory-window-passes.json"
       ],
       "implementation": [
         "scripts/OriginalUnitActions.cs"

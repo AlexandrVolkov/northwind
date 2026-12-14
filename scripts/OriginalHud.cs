@@ -1,4 +1,5 @@
 using Godot;
+using System.Buffers.Binary;
 namespace Northwind;
 
 /// <summary>Game screen of the original in its own 640×480 coordinates (docs/interface.md): frame SCREENS.SCR #0 with the
@@ -39,7 +40,7 @@ public partial class OriginalHud : Node2D
     public InterfaceArmy Army { get; private set; } = null!;
     private InterfaceAtlas _heroes = null!;
     private Texture2D? _fadedPortraits;
-    private Texture2D _portraits = null!, _buttons = null!, _heroAtlas = null!, _itemIcons = null!;
+    private Texture2D _portraits = null!, _buttons = null!, _heroAtlas = null!;
     private Texture2D _frame = null!, _menuPanel = null!, _blankButton = null!;
     private OriginalFont _font = null!, _red = null!;
     private InterfaceAtlas? _cursor;
@@ -62,8 +63,7 @@ public partial class OriginalHud : Node2D
             { _previousMouseMode = Input.MouseMode; Input.MouseMode = Input.MouseModeEnum.Hidden; }
         }
         _frame = InterfaceData.Screen("game_frame"); _menuPanel = InterfaceData.Screen("panel_menu"); _blankButton = InterfaceData.Screen("button_blank");
-        Army = data.Armies.Single(a => a.Army == 2); _heroes = data.HeroPortraits;
-        _itemIcons = GD.Load<Texture2D>("res://assets/imported/item_icons.png");
+        Army = data.Armies.Single(a => a.Army == 2); _heroes = data.HeroPortraits; _pictures = data.ItemPictures;
         _portraits = GD.Load<Texture2D>(InterfaceData.Root + Army.Portraits.Atlas); _buttons = GD.Load<Texture2D>(InterfaceData.Root + Army.Buttons.Atlas);
         _heroAtlas = GD.Load<Texture2D>(InterfaceData.Root + _heroes.Atlas);
         _font = OriginalFont.Load(data, "FONT_01.FNT"); _red = OriginalFont.Load(data, "FONT_01.FNT", "font_font_01_red.png");
@@ -226,28 +226,31 @@ public partial class OriginalHud : Node2D
         }
     }
 
-    /// <summary>The inventory window (I): 20 slots of the participant's items (LE:3 table icons = ARMY__02.SPR 364..386), the name of the hovered item on the bottom border.
-    /// The original draws it with 125CE; its positions here are the port's own.</summary>
-    public Rect2 InventorySlotRect(int k) => new(14 + Shift + 42 * (k % 5), 30 + 42 * (k / 5), 40, 40);
-    public int InventorySlotAt(Vector2 logical)
-    {
-        if (Game?.Battle == null || !Game.InventoryOpen || MenuOpen) return -1;
-        for (int k = 0; k < Skirmish.InventorySlots; k++) if (InventorySlotRect(k).HasPoint(logical)) return k;
-        return -1;
-    }
+    /// <summary>The inventory window of the original (<see cref="OriginalInventoryWindow"/>): every row is a type 5 widget (+14 = FFh) that E28F draws from the sprite file
+    /// [191A] = WORK.SPR (frame +15 = the word [4191h + 19h · code]) through the table FADE_COL.TAB + 100h · +10, like the group rows; 127AD writes the name of the hovered
+    /// item on the line under the map (6C66 at 14h, 1D0h).</summary>
     private void DrawInventory()
     {
-        if (!Game.InventoryOpen || MenuOpen) return;
-        DrawRect(new Rect2(8 + Shift, 22, 222, 182), new Color(.1f, .06f, .03f, .92f));
-        _font.Draw(this, new Vector2(14 + Shift, 24), "Предметы");
-        var inventory = Game.Battle.Inventory;
-        for (int k = 0; k < Skirmish.InventorySlots; k++)
+        if (Game.InventoryWindow is not { } window || MenuOpen) return;
+        var pictures = _pictures;
+        foreach (var w in window.Widgets())
         {
-            var rect = InventorySlotRect(k); DrawRect(rect, new Color(.22f, .14f, .07f, .95f));
-            if (inventory[k] == 0) continue;
-            DrawTextureRectRegion(_itemIcons, new Rect2(rect.Position + Vector2.One, new Vector2(38, 38)), new Rect2(62 * inventory[k], 0, 62, 62));   // the sheet is indexed by the item code
+            if ((w[0] & 0x7f) != 5 || pictures == null || OriginalInventoryWindow.Visible(w) is not { } r) continue;
+            int index = Array.IndexOf(pictures.Sprites, (int)BinaryPrimitives.ReadUInt16LittleEndian(w.AsSpan(0x15)));
+            if (index < 0 || pictures.Region(index, w[0x10]) is not { } cell) continue;
+            _itemPictures ??= GD.Load<Texture2D>(InterfaceData.Root + pictures.Atlas);
+            DrawTextureRectRegion(_itemPictures, new Rect2(r.X, r.Y, r.Width, r.Height), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
         }
-        if (InventorySlotAt(GetLocalMousePosition()) is var h and >= 0 && inventory[h] != 0) _font.Draw(this, new Vector2(20, 464), Game.Battle.ItemName(inventory[h]));
+        if (window.Shown is { } code) _font.Draw(this, new Vector2(OriginalInventoryWindow.NameX - Shift, OriginalInventoryWindow.NameY), Game.Battle.ItemName(code));
+    }
+    private Texture2D? _itemPictures; private InterfaceFadedAtlas? _pictures;
+    /// <summary>A row of the inventory window under the point.</summary>
+    public bool InventoryRowAt(Vector2 point)
+    {
+        if (Game?.InventoryWindow is not { } window) return false;
+        foreach (var w in window.Widgets())
+            if ((w[0] & 0x7f) == 5 && OriginalInventoryWindow.Visible(w) is { } r && new Rect2(r.X + Shift, r.Y, r.Width, r.Height).HasPoint(point)) return true;
+        return false;
     }
 
     /// <summary>The dialog window of the mages (the messages of the forest settlement to the player, docs/diplomacy.md): the speech over the map and a button per answer.</summary>
@@ -430,7 +433,7 @@ public partial class OriginalHud : Node2D
         if (Game.Battle.Paused) return true;
         if (button == MouseButton.Left && !MenuOpen && Game.Battle.CurrentDialog() is { } dialog)
             for (int k = 0; k < dialog.Answers.Count; k++) if (DialogAnswerRect(dialog, k).HasPoint(point)) { Game.Battle.AnswerDialog(dialog, dialog.Answers[k].Type); QueueRedraw(); return true; }
-        if (button == MouseButton.Left && InventorySlotAt(point) is var slot and >= 0) { Game.ClickInventory(slot); QueueRedraw(); return true; }
+        if (Game.InventoryActive && MapRect.HasPoint(point) || InventoryRowAt(point)) return true;   // the window reads the mouse itself on every pass (12729 / 486D / E08B)
         if (Game.LabDialog != null && LabScreenRect.HasPoint(point)) return true;   // the screen reads the mouse itself on every pass (114E8 / E08B)
         if (GroupRowAt(point) != null) return true;   // the group panel reads the mouse itself on every pass (608E / E08B)
         if (button == MouseButton.Left && LabRowAt(point) is { } row) { Game.StartLabResearch(row); QueueRedraw(); return true; }
