@@ -119,6 +119,28 @@ def army_panel(game, army, palette, output):
             'buttons': {'atlas': f'army{army:02d}_buttons.png', 'cell': bcell, 'sprites': buttons}, 'templates': templates}
 
 
+# The inventory window (5593 -> 125CE): every item row is a type-5 widget with +14 = FFh, so E28F reads the frame +15 = the word [4191h + 19h * code]
+# of the LE:3 item table from the sprite file [191A] (WORK.SPR: 3BAA reads DS:168 «work.spr» into it) and draws it at 80 x 50 through FADE_COL.TAB like the group rows.
+ITEM_TABLE, ITEM_ENTRY, ITEM_CODES = 0x4191, 0x19, 36
+
+
+def item_pictures(game, palette, output):
+    _, objects = read_le_objects((game / 'NORWIND.EXE').read_bytes(), INNER_MZ); le3 = objects[2]['payload']
+    sprites = []
+    for code in range(1, ITEM_CODES):
+        frame = struct.unpack_from('<H', le3, ITEM_TABLE + ITEM_ENTRY * code)[0]
+        if frame not in sprites: sprites.append(frame)
+    records = spr_records((game / 'WORK.SPR').read_bytes()); fade = (game / 'FADE_COL.TAB').read_bytes(); bands = []
+    for t in range(FADE_FIRST, FADE_LAST + 1):
+        bands.append(make_atlas([spr_image(records[i], 80, 50, palette, fade[256 * t:256 * (t + 1)]) for i in sprites], 8))
+    (sheet, cell) = bands[0]
+    faded = Image.new('RGBA', (sheet.width, sheet.height * len(bands)), (0, 0, 0, 0))
+    for k, (band, _) in enumerate(bands): faded.paste(band, (0, k * sheet.height))
+    faded.save(output / 'item_pictures_fade.png')
+    return {'atlas': 'item_pictures_fade.png', 'cell': cell, 'sprites': sprites, 'first_table': FADE_FIRST, 'tables': FADE_LAST - FADE_FIRST + 1,
+            'band_height': sheet.height, 'source': 'FADE_COL.TAB'}
+
+
 # The laboratory screen «Вход» (ARMY__02.WRK ACE, k 29): its AH = 6 table B51 = picture word + block offset; LE:1 54B4 reads the picture with 14E51 from
 # army__0N.pic (DS:200, the army digit at DS:207) into the map window (16, 16) and queues the block (DF7E/DEE4); E08B draws its widgets of 1Eh bytes.
 LAB_TABLE = 0xb51
@@ -254,6 +276,7 @@ def convert(game, output):
                                   'known': {'Олег': 196}}
     manifest['armies'] = [army_panel(game, 2, colour, output)]
     manifest['lab_screen'] = lab_screen(game, colour, output)
+    manifest['item_pictures'] = item_pictures(game, colour, output)
     manifest['menu_sprites'] = sprite_groups(spr_records((game / 'MENU.SPR').read_bytes()), MENU_GROUPS, output, lambda p: pal(p))
     manifest['campaign_sprites'] = sprite_groups(spr_records((game / 'HISTORY.SPR').read_bytes()), HISTORY_GROUPS, output, lambda p: colour)
     manifest['intro_text'], manifest['hero_names'] = exe_texts(game)

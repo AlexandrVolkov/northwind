@@ -290,8 +290,9 @@ public partial class TestRunner
         GetTree().Root.Size = new Vector2I(1280, 720);
         DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build"));
         var b = scene.Battle; foreach (byte item in new byte[] { 6, 12, 14, 7, 10, 20, 19, 31, 35, 4 }) b.PickUp(b.Hero, item);
-        scene.InventoryOpen = true; scene.Hud.QueueRedraw();
-        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        // the pickup opened the window (12491 -> 5593); the rows slide in by the speed +1B on the passes of the timer
+        Check(scene.InventoryWindow is { State: 0xb }, "A pickup by the player opens the inventory window (5593)");
+        for (int i = 0; i < 40; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng("res://build/shot-inventory.png");
         GetTree().Quit();

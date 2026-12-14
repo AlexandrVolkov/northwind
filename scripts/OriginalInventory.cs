@@ -7,6 +7,8 @@ namespace Northwind;
 public sealed class OriginalInventory
 {
     private readonly byte[] _panel, _item;
+    /// <summary>The panel LE:3 4677 and the row template 4695 (data/inventory_widgets.json).</summary>
+    public byte[] Panel => _panel; public byte[] Item => _item;
     public byte[] Hint { get; }
     private readonly List<OriginalItem> _items;
     public OriginalInventory()

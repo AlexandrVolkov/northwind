@@ -233,7 +233,7 @@ public partial class SkirmishMain : Node2D
     {
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingBridge = false; _bridgeStart = null;
-        PendingOrder = 0; Hud.MenuOpen = false;
+        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested += OpenInventory;
         _terrainRevision = -1; RefreshTerrain(); FocusHero(); RefreshUi(); QueueRedraw();
     }
     public void SelectArmy()
@@ -306,13 +306,6 @@ public partial class SkirmishMain : Node2D
     private BuildItem Item(int index, Action start) => new(Battle.TemplateOf(index), index, start, Battle.Available(index));
     private BuildItem UnitItem(SkirmishActor producer, int index) => new(Battle.TemplateOf(index), index, () => { Battle.QueueUnit(producer, index); RefreshUi(); }, Battle.Available(index));
     /// <summary>The castle's list: a building of any index of the list is placed like the factory (near the castle, paid up front).</summary>
-    public bool InventoryOpen;
-    /// <summary>A click on an inventory slot: the item is described in the message line (its use is the campaign's business: the stones and staffs are keys for the hermits' dialogs).</summary>
-    public void ClickInventory(int slot)
-    {
-        byte item = Battle.Inventory[slot]; if (item == 0) return;
-        Battle.Log($"{Battle.ItemName(item)}: предмет нельзя применить в схватке.");
-    }
     public void BeginCastlePlacement(int index)
     {
         if (Battle.Paused || Battle.Outcome != "" || !Selection.Contains(Battle.PlayerCastle.Id) || !Battle.PlayerCastle.Alive) return;
@@ -490,7 +483,7 @@ public partial class SkirmishMain : Node2D
         {
             _timerTicks -= 1; _clock[0x19e4]++;
             if (OriginalUnitActions.SpeedGate(_clock, _clockRegs) is byte fs13d) _fs13d = fs13d;
-            LabDialogPass(); GroupPanelPass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
+            LabDialogPass(); GroupPanelPass(); InventoryPass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
             if (_clock[0x1c4e] != 0 && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
         }
         return updates;
@@ -511,7 +504,8 @@ public partial class SkirmishMain : Node2D
             case (4, 4) when unit.Worker: PendingOrder = 4; break;
             case (8, 7) when unit.Worker: PendingOrder = 8; break;
             case var _ when slot.Sprite == 874 && unit.Id == Battle.PlayerCastle.Id: BuildMenuOpen = !BuildMenuOpen; break;
-            case (9, _) when Skirmish.IsPlayerLab(unit): OpenLabDialog(unit); break;   // «Вход»: 54B4 opens the screen of the block of the AH = 6 table
+            case (9, _) when Skirmish.IsPlayerLab(unit): OpenLabDialog(unit); break;
+            case (11, _) when unit.Hero: OpenInventory(); break;   // «Выбор» of the leader (ARMY__02 template 20): 61C7 dispatches the mode 0Bh to 5593   // «Вход»: 54B4 opens the screen of the block of the AH = 6 table
             case var _ when slot.Label == "Ремонт" && unit.Structure: Battle.StartRepair(unit); break;
             case (0, _) when slot.Label == "Построить" && Skirmish.ScriptProducer(unit): Battle.StartProduction(unit); break;   // slot 4: the next action 4, the script produces (FS:49)
             case var _ when slot.Label is "Открыть" or "Закрыть" or "Автомат" && unit.Source.TemplateName == "Ворота": Battle.SetGateMode(unit, slot.Label == "Открыть" ? 1 : slot.Label == "Закрыть" ? 0 : 2); break;
@@ -556,6 +550,11 @@ public partial class SkirmishMain : Node2D
             byte? cls = hovered == null ? null : OriginalOrderCursor.ObjectClass(BinaryPrimitives.ReadUInt32LittleEndian(hovered.Parameters.AsSpan(0x40)),
                 hovered.Record[3], (byte)Battle.Rules.PlayerSlot, 0xff, hovered.Record[3] != Battle.Rules.PlayerSlot && Battle.Diplomacy.AtWar(Battle.Rules.PlayerSlot, hovered.Record[3]));
             CursorFamily = OriginalOrderCursor.For(PendingOrder == 2 ? 1 : 2, cls); CursorHotSpot = OriginalOrderCursor.HotSpot;
+        }
+        if (InventoryWindow is { } inventory && inventory.Cursor != 0)   // E5AB over a row, 55E0 / 5679 over the map: [1946] = the frames, [1965] = the hot spot
+        {
+            CursorFamily = ((ushort)inventory.Cursor, (ushort)(inventory.Cursor >> 16));
+            CursorHotSpot = BinaryPrimitives.ReadUInt16LittleEndian(inventory.Ds.AsSpan(0x1965));
         }
         if (step.Dx != 0 || step.Dy != 0) { Camera.Position += new Vector2(step.Dx, step.Dy) * 32; ClampCamera(); }
         // Port convenience (requested): WASD scrolls smoothly in addition to the original arrow keys.
@@ -713,7 +712,7 @@ public partial class SkirmishMain : Node2D
     public override void _UnhandledInput(InputEvent e)
     {
         if (!_ready) return;
-        if (e is InputEventKey { Echo: false } held && (held.PhysicalKeycode is Key.KpSubtract or Key.KpAdd || (held.PhysicalKeycode == Key.Escape && (LabDialog != null || HeldKey == 1))))
+        if (e is InputEventKey { Echo: false } held && (held.PhysicalKeycode is Key.KpSubtract or Key.KpAdd || (held.PhysicalKeycode == Key.Escape && (LabDialog != null || InventoryActive || HeldKey == 1))))
         {
             ushort scan = held.PhysicalKeycode switch { Key.KpAdd => 0x4e, Key.KpSubtract => 0x4a, _ => 1 };   // 40EE: a press puts the scan code into [1C35], its release clears it
             if (held.Pressed) HeldKey = scan; else if (HeldKey == scan) HeldKey = 0;
@@ -732,7 +731,6 @@ public partial class SkirmishMain : Node2D
             {
                 case Key.Space: TogglePause(); break;
                 case Key.F: FocusHero(); break;
-                case Key.I: InventoryOpen = !InventoryOpen; Hud.QueueRedraw(); break;
                 case Key.End: FocusHero(); break;
                 case Key.T: FocusObjective(); break;
                 case Key.C: SelectCastle(); break;
