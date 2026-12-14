@@ -7,7 +7,7 @@ namespace Northwind;
 /// <see cref="OriginalBuildingLifecycle.MarkConstruction"/>) until it leaves the state 1. The new-object bit 80h runs the first services (FS:85 the ground, FS:6D the farm support, FS:59 the ore of the mine), the state 1 handler runs the
 /// maintenance kernel C80D (FS:3D, <see cref="OriginalBuildingRules.StepMaintenance"/>) and, when that finishes, the handler of the kind marks the done building (WorkFlags 24h of the producers, +17 bit 100h with the effect FS:19)
 /// and the dispatcher completes the action (C8C9, <see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>). The gates (kinds 5, 15) step in TickGate; the unit-like and effect scripts (20..28) and the lines without a script
-/// keep the construction adapter of <see cref="TickBuildings"/>. The visual and sound services (FS:1D, 19, 19F, 197, 49, 51, 12D) are not ported and do nothing here (adapter).</summary>
+/// keep the construction adapter of <see cref="TickBuildings"/>. The visual and sound services (FS:1D, 19, 19F, 49, 51, 12D) are not ported and do nothing here (adapter).</summary>
 public sealed partial class Skirmish
 {
     /// <summary>The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the level loads; at most 255 updates, the interval of the maintenance kernel).</summary>
@@ -109,7 +109,9 @@ public sealed partial class Skirmish
                 case 0x49 when battle.ScriptLed(building):   // A879: the production step of the state 4 (OriginalProductionStep over the skirmish)
                     g.Zf = battle.ProduceByScript(building, (byte)g.Ebx); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 case 0x49 or 0x51: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3 and 4 of the idle castle: effects and sound (FS:51 = AFDB, FS:49 = A879), not ported (adapter)
-                case 0x1d or 0x19f or 0x19 or 0x197 or 0x129: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 129 = A444 the voice of the idle stable (12DA) and factory (F02): a sound, its registers are not used after it (not played, adapter)
+                case 0x197:   // 12588 (2C69): the tail of the castle (k 0) and of ARMY__01 k 8/9 after a dispatcher ZF = 1 drops every item of the owner AH on the cell CL, CH (C54, Skirmish.DropItems)
+                    battle.DropItems((byte)(g.Eax >> 8), (byte)g.Ecx, (byte)(g.Ecx >> 8)); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
+                case 0x1d or 0x19f or 0x19 or 0x129: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 129 = A444 the voice of the idle stable (12DA) and factory (F02): a sound, its registers are not used after it (not played, adapter)
                 default: No<int>($"FS:{slot:X}"); return;
             }
         }
