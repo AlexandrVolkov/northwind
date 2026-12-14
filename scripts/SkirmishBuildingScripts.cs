@@ -111,9 +111,32 @@ public sealed partial class Skirmish
                 case 0x49 or 0x51: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3 and 4 of the idle castle: effects and sound (FS:51 = AFDB, FS:49 = A879), not ported (adapter)
                 case 0x197:   // 12588 (2C69): the tail of the castle (k 0) and of ARMY__01 k 8/9 after a dispatcher ZF = 1 drops every item of the owner AH on the cell CL, CH (C54, Skirmish.DropItems)
                     battle.DropItems((byte)(g.Eax >> 8), (byte)g.Ecx, (byte)(g.Ecx >> 8)); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
-                case 0x1d or 0x19f or 0x129: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 129 = A444 the voice of the idle stable (12DA) and factory (F02): a sound, its registers are not used after it (not played, adapter)
+                case 0x19f: HandOverDistant(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // B319 (C56)
+                case 0x1d or 0x129: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 129 = A444 the voice of the idle stable (12DA) and factory (F02): a sound, its registers are not used after it (not played, adapter)
                 default: No<int>($"FS:{slot:X}"); return;
             }
+        }
+        /// <summary>FS:19F = B319 (C56, docs/object-scripts.md): the chain of the building's owner +3 in the pool is walked, and each object whose template has DAT[40] &amp; 8, DAT[4E] ≠ FFh,
+        /// the signed +19 above DAT[46] and lies more than 25 cells (max(|dx|, |dy|) &gt;&gt; 5, the low byte) from the building is handed by D1BA (<see cref="Skirmish.HandOver"/>) to the last
+        /// participant [6C6] − 1. The records are read from the pool after <see cref="Skirmish.SyncObjectPool"/>; a record of the chain without an actor of the skirmish is not handed over
+        /// (counted in <see cref="Skirmish.DistantWithoutActor"/>; none is expected: every object of the pool chains has an actor). A chain that does not end exactly at its end is not walked (<see cref="Skirmish.DistantUntiledChain"/>).</summary>
+        private void HandOverDistant()
+        {
+            battle.SyncObjectPool();
+            var pool = battle.ObjectPool; int owner = building.Record[3];
+            if (owner >= SkirmishObjectPool.Owners) return;
+            var byOffset = battle.Actors.Where(a => a.PoolRecord >= 0).GroupBy(a => a.PoolRecord).ToDictionary(g => g.Key, g => g.First());
+            // The walk of B319 ends exactly at the end of the chain; a chain of the shadow pool that does not tile its block (a campaign map whose records are shorter than their templates, docs/object-scripts.md C56) is not walked (adapter).
+            uint chainEnd = (uint)(owner * SkirmishObjectPool.Span) + pool.Length(owner); long walked = owner * SkirmishObjectPool.Span + 1;
+            foreach (var at in pool.Chain(owner)) walked = at + BinaryPrimitives.ReadUInt32LittleEndian(pool.Record(at, 0x14).Slice(0x10));
+            if (walked != chainEnd) { battle.DistantUntiledChain++; return; }
+            var part = new byte[0x20];
+            BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(14), (uint)(owner * SkirmishObjectPool.Span + 1));
+            BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(9), (uint)(owner * SkirmishObjectPool.Span) + pool.Length(owner));
+            OriginalBuildingServices.TransferDistant(building.Record, part, (byte)battle._participantCount,
+                p => pool.Record((int)p, 0x20).ToArray(),
+                o => battle.ArmyTemplate(o[0], o[0xe]),   // the DAT of the record's army +0 and template +0E
+                (p, to) => { if (byOffset.GetValueOrDefault((int)p) is { } actor) { if (battle.HandOver(actor, to)) battle.DistantHandedOver++; } else battle.DistantWithoutActor++; });
         }
         /// <summary>FS:85 = D0D5: the tile class 6 under the building (the rectangle of the template's size round its cell, corner at half the size back, byte arithmetic) through CF77. No tile of the
         /// ten campaign maps has class 6 with byte 1 = 0 and the equal bytes 2 and 3 (tools: the catalogs of the maps 1..10), so the original stamps nothing there.</summary>
