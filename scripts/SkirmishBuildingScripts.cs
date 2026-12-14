@@ -119,17 +119,13 @@ public sealed partial class Skirmish
         /// <summary>FS:19F = B319 (C56, docs/object-scripts.md): the chain of the building's owner +3 in the pool is walked, and each object whose template has DAT[40] &amp; 8, DAT[4E] ≠ FFh,
         /// the signed +19 above DAT[46] and lies more than 25 cells (max(|dx|, |dy|) &gt;&gt; 5, the low byte) from the building is handed by D1BA (<see cref="Skirmish.HandOver"/>) to the last
         /// participant [6C6] − 1. The records are read from the pool after <see cref="Skirmish.SyncObjectPool"/>; a record of the chain without an actor of the skirmish is not handed over
-        /// (counted in <see cref="Skirmish.DistantWithoutActor"/>; none is expected: every object of the pool chains has an actor). A chain that does not end exactly at its end is not walked (<see cref="Skirmish.DistantUntiledChain"/>).</summary>
+        /// (counted in <see cref="Skirmish.DistantWithoutActor"/>; none is expected: every object of the pool chains has an actor).</summary>
         private void HandOverDistant()
         {
             battle.SyncObjectPool();
             var pool = battle.ObjectPool; int owner = building.Record[3];
             if (owner >= SkirmishObjectPool.Owners) return;
             var byOffset = battle.Actors.Where(a => a.PoolRecord >= 0).GroupBy(a => a.PoolRecord).ToDictionary(g => g.Key, g => g.First());
-            // The walk of B319 ends exactly at the end of the chain; a chain of the shadow pool that does not tile its block (a campaign map whose records are shorter than their templates, docs/object-scripts.md C56) is not walked (adapter).
-            uint chainEnd = (uint)(owner * SkirmishObjectPool.Span) + pool.Length(owner); long walked = owner * SkirmishObjectPool.Span + 1;
-            foreach (var at in pool.Chain(owner)) walked = at + BinaryPrimitives.ReadUInt32LittleEndian(pool.Record(at, 0x14).Slice(0x10));
-            if (walked != chainEnd) { battle.DistantUntiledChain++; return; }
             var part = new byte[0x20];
             BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(14), (uint)(owner * SkirmishObjectPool.Span + 1));
             BinaryPrimitives.WriteUInt32LittleEndian(part.AsSpan(9), (uint)(owner * SkirmishObjectPool.Span) + pool.Length(owner));
