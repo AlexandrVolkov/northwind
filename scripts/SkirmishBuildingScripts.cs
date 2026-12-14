@@ -200,8 +200,8 @@ public sealed partial class Skirmish
         public void BeforeHandler(int state, uint ebx, uint handler, uint ecx) { }
         /// <summary>C8C9..C8DF: a handler that returned ZF = 1 completes the action (<see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>).</summary>
         /// The ZF that the script sees after FS:41 is the one of the frame tail C8E0 (CA03..CA16, CA46: 1 when the state is not 1 and the condition +19 ≤ DAT[46] signed, i.e. the building is ruined):
-        /// the castle's tail (ARMY__02.WRK 197: +22 = +27 = FFh, FS:197 drops the items) runs then. The player's producers (castle, barracks, stable, factory), which produce through the script, take that ZF (the frames themselves
-        /// step in TickBuildingFrames); the other buildings keep the adapter (the ZF of the handler), see docs/continuation.md 5а.
+        /// the castle's tail (ARMY__02.WRK 197: +22 = +27 = FFh, FS:197 drops the items) runs then. Every building takes that ZF (the frames themselves, with the reset of a ruin C917..C935 and the collapse CA17,
+        /// step in TickBuildingFrames, so the condition read here is the one before this update's frame step).
         public bool AfterHandler(bool handlerZf)
         {
             var r = building.Record;
@@ -210,8 +210,7 @@ public sealed partial class Skirmish
                 var done = OriginalBuildingLifecycle.CompleteCurrentAction(new(r[0x14], r[0x15], r[0x0f]));
                 r[0x14] = done.EncodedState; r[0x15] = done.Auxiliary; r[0x0f] = done.WorkFlags;
             }
-            if (battle.ScriptLed(building)) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
-            return handlerZf;
+            return (r[0x14] & 7) != 1 && building.Parameters.Length > 0x46 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
         }
     }
 }

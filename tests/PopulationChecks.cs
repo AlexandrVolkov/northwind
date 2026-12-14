@@ -56,7 +56,11 @@ public partial class TestRunner
             battle.Paused = true; var condition = farm.Record[0x19]; battle.Advance(40);
             Check(farm.Record[0x19] == condition && battle.FreePeople == 0 && Recruit(battle, false) == null, "Pause freezes construction, population growth and recruitment");
             battle.Paused = false;
+            uint Support() => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle.Participant(battle.Rules.PlayerSlot).Slice(0x2c));
+            uint during = Support();
             for (int i = 0; i < 512 && farm.ConstructionRemaining > 0; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
+            // The end of the construction (C8C9) is not a ruin: the frame tail C8E0 answers ZF = 0, so the farm's tail (k 12: participant +2C −= DAT[78]) does not run.
+            Check(Support() >= during, $"The finished farm keeps its support: the script's tail runs only on the ZF of the frame tail C8E0 (+2C {during} → {Support()})");
             battle.Advance(32.0 / battle.Rules.TicksPerSecond);
             Check(farm.ConstructionRemaining == 0 && farm.Record[0x19] == farm.Template.InitialCondition && battle.Population.FarmSupport == 10,
                 "Completed farm participates in the original owner recount");
