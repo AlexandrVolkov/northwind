@@ -1,3 +1,6 @@
+import hashlib
+import json
+from pathlib import Path
 import sys
 import unittest
 sys.path.insert(0, 'tools')
@@ -5,6 +8,22 @@ from campaign_episode import decode
 
 
 class EpisodeTests(unittest.TestCase):
+    def test_all_bundled_episodes_match_catalog(self):
+        root = Path(__file__).resolve().parents[1]
+        catalog = json.loads((root/'data/original_episodes.json').read_bytes())['episodes']
+        self.assertEqual(set(catalog), {'GAME.EPI', 'DEMO.EPI', 'DEMO2.EPI'})
+        for name, entry in catalog.items():
+            with self.subTest(name=name):
+                path = root/'assets/imported/campaign'/(name.lower().replace('.', '_')+'.json')
+                episode = json.loads(path.read_bytes())
+                raw = bytes.fromhex(episode['raw_hex'])
+                self.assertEqual(hashlib.sha256(raw).hexdigest(), entry['source_sha256'])
+                self.assertEqual(decode(raw), episode)
+                self.assertEqual(episode['maps'], entry['area_ids'])
+                self.assertEqual(episode['tail'], entry['preload_ids'])
+                self.assertEqual(episode['participants'], [
+                    {'name': p['name'], 'place': p['start_area']} for p in entry['people'][:3]])
+
     def test_layout(self):
         data = bytearray(b'\xff' * 0x180)
         data[0:6] = bytes([4, 3, 1, 2, 5, 7])
