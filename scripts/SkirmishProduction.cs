@@ -204,7 +204,7 @@ public sealed partial class Skirmish
     }
 
     /// <summary>FS:49 = A879 of the player's castle and barracks (<see cref="OriginalProductionStep.Step"/>) over the skirmish. Adapters: the participant is the wallet of the team (+18..+24, written back),
-    /// AC63 and A758 are one attempt of <see cref="ReleaseRecruit"/> (a taken exit fails in A758, and the skirmish's ClearExit moves a unit away instead of the bit +17 20h of the original), 43E5 is done by it.</summary>
+    /// AC63 is the ported placement check (<see cref="PlaceCheck"/>), A758 is <see cref="ReleaseRecruit"/> (the port's own creation: it may still refuse where its occupancy or reservations disagree), 43E5 is done by it.</summary>
     private sealed class ProductionWorld(Skirmish battle, SkirmishActor producer) : IProductionWorld
     {
         private byte[]? _part;
@@ -230,7 +230,18 @@ public sealed partial class Skirmish
             return index < templates.Length ? Convert.FromHexString(templates[index].RawRecordHex) : new byte[0xab];
         }
         public byte[] Stats(byte owner) => owner < battle._aiBlocks.Length && battle._aiBlocks[owner] is { } block ? block : new byte[0x1a35];
-        public int PlaceCheck(byte template, byte army, byte layer, uint x, uint y, out byte[]? obstacle) { obstacle = null; return 0; }
+        /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for the unit's template at the exit on the plane layer &amp; 3: free → 0; an object on the plane → 2 with that object (A879 sets its +17 bit 20h,
+        /// which the brain's idle step 8B37 answers by stepping aside, 8B0F); the terrain bears it not → 1. The skirmish's ClearExit/EnemyClearExit still move an idle unit off a taken exit (adapter, for the units
+        /// outside the brain: the player's workers).</summary>
+        public int PlaceCheck(byte template, byte army, byte layer, uint x, uint y, out byte[]? obstacle)
+        {
+            int place = battle.ExitPlace(Template(army, template), layer, x, y, out obstacle);
+            if (place == 0) return 0;
+            var entry = battle._templates.Armies[battle.ArmyFileName(army)].Templates[template];
+            battle.SetBlocked(producer, true);
+            if (producer.Team != 0) battle.EnemyClearExit(producer, entry); else battle.ClearExit(producer, entry);
+            return place;
+        }
         public byte[]? Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
         {
             var entry = battle._templates.Armies[battle.ArmyFileName(army)].Templates[template];
@@ -241,6 +252,17 @@ public sealed partial class Skirmish
         }
         public void Register(byte[] created) { }
         public void Event(byte al, byte ah) { var tree = battle.TreeOf(producer.Record[3]); if (tree.Length > 0) OriginalTechRules.Complete(tree, ah, al); }
+    }
+    /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for a unit's template at the point on the plane layer &amp; 3 (at most 2), as A879 asks it at the producer's exit:
+    /// 0 free; 2 an object on the plane (<paramref name="obstacle"/>, CF); 1 the terrain does not bear it.</summary>
+    internal int ExitPlace(byte[] template, byte layer, uint x, uint y, out byte[]? obstacle)
+    {
+        obstacle = null;
+        var probe = OriginalCreationPlacement.Probe((byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2),
+            template, x, y, reference => { var o = ResolveMovementObject(reference); return (o.Record, o.Template); });
+        if (probe.Status == BuilderProbe.Clear) return 0;
+        if (probe.Status != BuilderProbe.Blocked) return 1;
+        obstacle = ResolveMovementObject(probe.Blocker).Record; return 2;
     }
     internal bool ProduceByScript(SkirmishActor producer, byte bl)
     {

@@ -128,6 +128,22 @@ public partial class TestRunner
             Check(battle.CancelRecruitment() && battle.Resources==new ResourceQuad(stocks.First-2,stocks.Second,stocks.Third-16,stocks.Fourth),
                 "Partial worker cancellation applies native progress refund and restores the full person");
         }
+        using (var battle=CreateFundedSkirmish())
+        {
+            // The castle's script (FS:49 = A879) with the ported AC63: the hero's reference on the exit's plane is the object in the way; A879 sets its +17 bit 20h and waits.
+            var exit=battle.RecruitExit(battle.WorkerTemplate);var cell=new Vector2I((int)(exit.X>>5),(int)(exit.Y>>5));
+            var grid=battle.Occupancy.Cells.ToArray();int index=(exit.Layer*battle.Map.Height+cell.Y)*battle.Map.Width+cell.X;uint old=grid[index];
+            var raw=Convert.FromHexString(battle.WorkerTemplate.RawRecordHex);
+            Check(battle.ExitPlace(raw,exit.Layer,exit.X,exit.Y,out _)==0,"AC63: the castle's exit is free for the worker");
+            grid[index]=battle.Hero.Id;battle.Occupancy.LoadCells(grid);int actors=battle.Actors.Count;
+            Check(battle.ExitPlace(raw,exit.Layer,exit.X,exit.Y,out var obstacle)==2 && obstacle==battle.Hero.Record,"AC63 finds the hero on the exit's plane: the object A879 asks to step away (+17 bit 20h)");
+            Check(battle.QueueWorker(),"The worker is queued");
+            for(int i=0;i<400 && !battle.RecruitmentBlocked;i++)battle.Advance(1.0/battle.Rules.TicksPerSecond);
+            Check(battle.RecruitmentBlocked && battle.Actors.Count==actors,$"The script's step waits at the taken exit (blocked {battle.RecruitmentBlocked})");
+            grid=battle.Occupancy.Cells.ToArray();grid[index]=old;battle.Occupancy.LoadCells(grid);
+            var worker=WaitForRecruit(battle,0);
+            Check(worker.Source.TemplateIndex==10 && !battle.RecruitmentBlocked,"The freed exit releases the worker");
+        }
         var scene=GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>();AddChild(scene);
         for(int i=0;i<4;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
         scene.SelectCastle();scene.HireWorker();
