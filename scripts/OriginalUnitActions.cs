@@ -6405,6 +6405,12 @@ public static class OriginalUnitActions
         g.Eax = a0; g.Al = g.Bl; g.Ebx = b0; g.Ecx = c0; g.Edx = d0;
     }
 
+    /// <summary>AE3A without the registers: +25 bits 0..2 = <paramref name="al"/> &amp; 7, the frame +1 = (al &amp; 7) · DAT[4A] + DAT[48] (16 bits) of the own template.</summary>
+    public static void Face(byte[] r, byte[] template, byte al)
+    {
+        int d = al & 7; r[0x25] = (byte)((r[0x25] & 0xf8) | d);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(1), (ushort)(d * template[0x4a] + System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(template.AsSpan(0x48))));
+    }
     /// <summary>AE3A: the unit faces the direction AL (0..7): +25 low bits, the frame +1 = direction * DAT[4A] + DAT[48].</summary>
     public static void FAE3A(IUnitActionWorld w, ActionRegs g, byte[] r)
     {

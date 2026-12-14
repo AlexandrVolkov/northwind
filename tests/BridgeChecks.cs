@@ -309,6 +309,17 @@ public partial class TestRunner
         for (int i = 0; i < interval; i++) battle.Advance(1 / 18.2);
         Check(producer.Record[0x27] == 1 && producer.Record[0x22] == template, $"The step counts +27 once every {interval} calls of the table's line (+27 {producer.Record[0x27]}, +28 {producer.Record[0x28]})");
         Check(battle.CancelRecruitment(producer) && producer.Record[0x22] == 0xff, "The order is cancelled");
+        // The release: A879 calls A758 with the stack argument DAT[70] of the producer, A758 clears and fills the record and calls the template script AH = 0 with it in BL
+        // (the siege weapon F86: +0F = 7, the face AE3A of BL & 7, +2E random, +32 = the army) — the record is not a copy of a scenario object.
+        producer.Record.AsSpan(0x22, 5).Fill(0xff); producer.Record[0x22] = template;
+        var before = battle.Actors.ToHashSet();
+        Check(battle.StartProduction(producer), "The order is given again");
+        for (int i = 0; i < 6000 && producer.Record[0x22] == template; i++) battle.Advance(1 / 18.2);
+        var made = battle.Actors.FirstOrDefault(a => !before.Contains(a) && a.Source.TemplateIndex == template && a.Team == producer.Team);
+        byte face = (byte)(producer.Parameters[0x70] & 7);
+        Check(made != null && made.Record[0x0f] == 7 && made.Record[0x32] == made.Record[0] && (made.Record[0x25] & 7) == face
+            && System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(made.Record.AsSpan(1)) == face * made.Parameters[0x4a] + System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(made.Parameters.AsSpan(0x48)),
+            $"The {t.Name} leaves the {producer.Source.TemplateName} as the cleared record of A758 with the init AH = 0 of its script (+0F {made?.Record[0x0f]:X}, +32 {made?.Record[0x32]:X}, +25 {made?.Record[0x25]:X}, face {face})");
     }
 
     /// <summary>The AI's command «produce» (22F76: +22 = the template, +14 = (+14 &amp; 7) | 60h) on the enemy's castle: its script (ARMY__02.WRK k 9) answers it like the player's «Построить» — the idle handler

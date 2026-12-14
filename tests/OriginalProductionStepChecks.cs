@@ -29,9 +29,9 @@ public partial class TestRunner
             log.Add((byte)'P'); Put(template | army << 8); Put(layer); Put(x); Put(y);
             int p = c.GetProperty("place").GetInt32(); obstacle = p == 2 ? Obstacle : null; return p;
         }
-        public byte[]? Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
+        public byte[]? Create(byte army, byte owner, byte template, byte layer, uint x, uint y, ushort script)
         {
-            log.Add((byte)'C'); Put((uint)(army | owner << 8)); Put((uint)(template | layer << 8)); Put(x); Put(y);
+            log.Add((byte)'C'); Put((uint)(army | owner << 8)); Put((uint)(template | layer << 8)); Put(x); Put(y); Put((uint)script);
             return c.GetProperty("create").GetInt32() != 0 ? Created : null;
         }
         public void Register(byte[] created) { log.Add((byte)'R'); Put(0xa00); }

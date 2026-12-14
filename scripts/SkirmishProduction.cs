@@ -173,14 +173,17 @@ public sealed partial class Skirmish
                 }
         return null;
     }
-    /// <summary>The release of a recruit at the exit of the producer (the skirmish's A758 with the place check AC63); null when the exit is taken. <paramref name="count"/>: the statistics AA07 (A879 of the script counts itself).</summary>
-    private SkirmishActor? ReleaseRecruit(SkirmishActor producer, TemplateEntry template, bool count = true)
+    /// <summary>The release of a recruit at the exit of the producer (the skirmish's A758 with the place check AC63); null when the exit is taken. <paramref name="count"/>: the statistics AA07 (A879 of the script counts itself);
+    /// <paramref name="script"/> (A879 of the script): BL of the template script AH = 0 that A758 calls; the record is then the cleared record of A758 with that init (<see cref="OriginalUnitInit"/>) instead of the copy of a scenario object.</summary>
+    private SkirmishActor? ReleaseRecruit(SkirmishActor producer, TemplateEntry template, bool count = true, int script = -1)
     {
         var exit = RecruitExit(producer, template); var cell = new Vector2I((int)(exit.X >> 5), (int)(exit.Y >> 5));
         if (!Inside(cell)) return null;
         string file = producer.Source.TemplateFile;
         bool worker = file == "ARMY__02.DAT" ? template.TemplateIndex == 10 : SpecOf(file, template, Convert.FromHexString(template.RawRecordHex)).Worker;
-        var recruit = NewEconomyActor(template.TemplateIndex, cell, worker, !worker, producer.Team, file);
+        uint offset = BinaryPrimitives.ReadUInt32LittleEndian(Convert.FromHexString(template.RawRecordHex).AsSpan(0x3b));
+        bool fresh = script >= 0 && !worker && OriginalUnitInit.Known(file, offset);
+        var recruit = NewEconomyActor(template.TemplateIndex, cell, worker, !worker, producer.Team, file, fresh);
         recruit.Record[0x0d] = exit.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(4), exit.X);
         BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
@@ -193,6 +196,7 @@ public sealed partial class Skirmish
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
         }
         recruit.Source.RawX = exit.X; recruit.Source.RawY = exit.Y; recruit.Source.RawLayer = exit.Layer;
+        if (fresh) OriginalUnitInit.Run(file, offset, recruit.Record, (byte)script, al => OriginalUnitActions.Face(recruit.Record, recruit.Parameters, al), () => (byte)_terrainCatalog.NextRandomByte());
         if (worker) OriginalWorkerDelivery.InitializeEmpty(recruit.Record, recruit.Parameters, _terrainCatalog.NextRandomByte());
         recruit.Record[0x17] |= 0x20;
         if (count) CountProduced(recruit);
@@ -242,10 +246,10 @@ public sealed partial class Skirmish
             battle.ClearExit(producer, entry);
             return place;
         }
-        public byte[]? Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
+        public byte[]? Create(byte army, byte owner, byte template, byte layer, uint x, uint y, ushort script)
         {
             var entry = battle._templates.Armies[battle.ArmyFileName(army)].Templates[template];
-            var recruit = battle.ReleaseRecruit(producer, entry, false);
+            var recruit = battle.ReleaseRecruit(producer, entry, false, script & 0xff);
             battle.SetBlocked(producer, recruit == null);
             if (recruit == null) { if (producer.Team != 0) battle.EnemyClearExit(producer, entry); else battle.ClearExit(producer, entry); }
             return recruit?.Record;

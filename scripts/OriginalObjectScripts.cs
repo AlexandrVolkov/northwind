@@ -707,9 +707,11 @@ public static class OriginalObjectScripts
     /// <summary>The siege weapons (the catapult WRK F86 and the ballista 1462 of ARMY__02.WRK; the same code): AH = 0 the first state, the appearance BL, the random +2E and the army in +32; AH = 1 the debris
     /// (effects 16h, 17h, 18h at its point) when its health is gone while it is dying (+17 bits 18h = 10h), the redraw, the vitals, FS:115 and — unless +31 = FF — the unit step; AH = 2 the voice;
     /// AH = 5 (can it be loaded?): with +31 = FF the template flag 1000h of the object. Returns ZF of AH = 5.</summary>
+    /// <summary>AH = 0 of the siege weapons: +0F = 7, the appearance BL (FS:4D), +2E random (FS:109), +32 = the army.</summary>
+    public static void SiegeInit(byte[] r, byte bl, Action<byte> appearance, Func<byte> random) { r[0x0f] = 7; appearance(bl); r[0x2e] = random(); r[0x32] = r[0]; }
     public static bool Siege(IObjectScriptWorld w, byte[] r, int ah, byte bl, bool ballista = false)
     {
-        if (ah == 0) { r[0x0f] = 7; w.Appearance(bl); r[0x2e] = w.Random(); r[0x32] = r[0]; return false; }
+        if (ah == 0) { SiegeInit(r, bl, w.Appearance, w.Random); return false; }
         if (ah == 2) { w.Voice(); return false; }
         if (ah == 5) { if (r[0x31] != 0xff) return false; return (~w.TemplateFlagsOf71() & 0x1000) == 0; }
         if (ah != 1) return false;
@@ -1018,5 +1020,39 @@ public static class OriginalUnitScript
         if (ah != 1) return;
         if ((r[0x14] & 0x80) != 0) { r[0x14] &= 0x7f; w.Redraw(); }
         w.Vitals(); w.Actions();
+    }
+}
+
+/// <summary>AH = 0 of the template script that A758 calls right after it fills the cleared record (BL = the stack argument of the caller), for the scripts of the units the producers make:
+/// the standard units (ARMY__01/02 0, 7F), the horsemen (ARMY__01 4F0, ARMY__02 11B4) and the siege weapons (ARMY__02 F86, 1462). Other scripts are not known here (<see cref="Known"/> false).</summary>
+public static class OriginalUnitInit
+{
+    private static int Kind(string file, uint script) => file switch
+    {
+        "ARMY__01.DAT" => script switch { 0 or 0x7f => 1, 0x4f0 => 2, _ => 0 },
+        "ARMY__02.DAT" => script switch { 0 or 0x7f => 1, 0x11b4 => 2, 0xf86 or 0x1462 => 3, _ => 0 },
+        _ => 0,
+    };
+    public static bool Known(string file, uint script) => Kind(file, script) != 0;
+    /// <summary>Runs AH = 0 of the script; <paramref name="appearance"/> is FS:4D (AE3A, <see cref="OriginalUnitActions.Face"/>), <paramref name="random"/> FS:109.</summary>
+    public static bool Run(string file, uint script, byte[] r, byte bl, Action<byte> appearance, Func<byte> random)
+    {
+        switch (Kind(file, script))
+        {
+            case 1 or 2: OriginalUnitScript.Run(new InitWorld(appearance, random), r, 0, bl, Kind(file, script) == 2); return true;
+            case 3: OriginalObjectScripts.SiegeInit(r, bl, appearance, random); return true;
+            default: return false;
+        }
+    }
+    private sealed class InitWorld(Action<byte> appearance, Func<byte> random) : IUnitScriptWorld
+    {
+        public byte Random() => random();
+        public void Appearance(byte army) => appearance(army);
+        public void Voice() => throw new InvalidOperationException("AH = 0: FS:D1");
+        public void Redraw() => throw new InvalidOperationException("AH = 0: FS:1D");
+        public void Vitals() => throw new InvalidOperationException("AH = 0: FS:DD");
+        public void Actions() => throw new InvalidOperationException("AH = 0: FS:E1");
+        public void Effect(byte al, byte bl, byte bh, uint ecx, uint edx) => throw new InvalidOperationException("AH = 0: FS:19");
+        public void Service1BB() => throw new InvalidOperationException("AH = 0: FS:1BB");
     }
 }
