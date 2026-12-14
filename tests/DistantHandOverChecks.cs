@@ -110,4 +110,37 @@ public partial class TestRunner
         Check(built > 0 && states3 > 0 && Skirmish.ServiceCalls.GetValueOrDefault(0x51) > calls,
             $"The AI castle builds through its script: 58h → the state 3 → FS:51 = AFDB lays a new building ({Skirmish.ServiceCalls.GetValueOrDefault(0x51) - calls} calls, {states3} updates in the state 3, built after {t / 18.2:0} s)");
     }
+
+    /// <summary>FS:51 = AFDB in the factory script (ARMY__02 k 16): the command 58h of 22F82 on an idle AI factory leads to the state 3, whose FS:51 lays the fence +22 = 5 of its table on the site +29/+2B.</summary>
+    private void FactoryBuildChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        SkirmishActor? factory = null;
+        for (int t = 0; t < (int)(900 * 18.2) && factory == null; t++)
+        {
+            battle.Advance(1 / 18.2);
+            factory = battle.Actors.FirstOrDefault(a => a.Alive && a.Source.TemplateName == "Завод" && battle.AiScriptBuilder(a) && (a.Record[0x14] & 0xc7) == 0);
+        }
+        Check(factory != null, "An AI factory led by its script stands idle on map 1");
+        if (factory == null) return;
+        int calls = Skirmish.ServiceCalls.GetValueOrDefault(0x51), fences = 0, tried = 0;
+        var at = factory.Cell;
+        for (int dy = -8; dy <= 8 && fences == 0; dy += 4)
+            for (int dx = -8; dx <= 8 && fences == 0; dx += 4)
+            {
+                if (dx == 0 && dy == 0 || (factory.Record[0x14] & 0xc7) != 0) continue;
+                tried++;
+                int before = battle.Actors.Count(a => a.Alive && a.Team == factory.Team && a.Source.TemplateName == "Забор");
+                var r = factory.Record; r[0x22] = 5; r[0x14] = (byte)((r[0x14] & 7) | 0x58);
+                ushort x = (ushort)((at.X + dx) * 32), y = (ushort)((at.Y + dy) * 32);
+                BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(0x29), x); BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(0x2d), x);
+                BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(0x2b), y); BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(0x2f), y);
+                for (int t = 0; t < 4; t++) battle.Advance(1 / 18.2);
+                fences += battle.Actors.Count(a => a.Alive && a.Team == factory.Team && a.Source.TemplateName == "Забор") - before;
+            }
+        Check(fences > 0 && Skirmish.ServiceCalls.GetValueOrDefault(0x51) > calls && (factory.Record[0x14] & 7) != 3,
+            $"The AI factory builds through its script: 58h → the state 3 → FS:51 = AFDB lays the fence of its table ({fences} fences, {Skirmish.ServiceCalls.GetValueOrDefault(0x51) - calls} calls, {tried} sites)");
+    }
 }
