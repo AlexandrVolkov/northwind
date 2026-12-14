@@ -848,6 +848,8 @@ public partial class SkirmishMain : Node2D
             if (OriginalFootsteps.Anchor(print, Battle.Fx.Types) is { } at && _frames.TryGetValue(("ARMY__00.EFF", print![0], BinaryPrimitives.ReadUInt16LittleEndian(print.AsSpan(3))), out var footFrame))
                 DrawTextureRectRegion(_sprites, new Rect2(at.X, at.Y, footFrame.Width, footFrame.Height), new Rect2(footFrame.X, footFrame.Y, footFrame.Width, footFrame.Height));
         }
+        // 1D53F: after the sorted list, the effects whose type has the mode bit 4 are drawn over it (C55: the flags of finished buildings and their sparks, ARMY__02 types 1Ch/1Dh and ARMY__01 types 1Dh/1Eh, mode 6).
+        foreach (var flag in (Battle.PoolEffects(2, 0x1c, 0x1d) ?? []).Concat(Battle.PoolEffects(1, 0x1d, 0x1e) ?? [])) DrawFlag(flag);
         if (_showFog)
             for (int y = Math.Max(0, first.Y); y < Math.Min(Battle.Map.Height, last.Y); y++)
             for (int x = Math.Max(0, first.X); x < Math.Min(Battle.Map.Width, last.X); x++)
@@ -1011,6 +1013,19 @@ public partial class SkirmishMain : Node2D
             var rect = new Rect2(inverse * _dragStart, inverse * _dragEnd - inverse * _dragStart).Abs();
             DrawRect(rect, new Color(.3f, .9f, .7f, .12f)); DrawRect(rect, new Color("88e7bf"), false, 1);
         }
+    }
+    /// <summary>A flag of a finished building or its spark (C55), as 1D53F draws an effect of mode 6: the frame +3 of ARMY__01/02.EFF (49×49 and 32×32 by the type table of the DAT)
+    /// at x − width / 2, y − height / 2 − the lift +11h; the mode bit 2 recolours it by the owner +2 (1E153 with the table 97B + F5h · owner, COLOR_NN.TAB like the units).
+    /// The original draws it in the layer +5 &amp; 3 of the record; the skirmish has one layer of objects. 1D53F does not look at the fog: the fog is drawn over it.</summary>
+    private void DrawFlag(byte[] flag)
+    {
+        string file = flag[1] == 1 ? "ARMY__01.EFF" : "ARMY__02.EFF";
+        if (!_frames.TryGetValue((file, flag[0], BinaryPrimitives.ReadUInt16LittleEndian(flag.AsSpan(3))), out var f)) return;
+        var size = new Vector2(f.Width, f.Height);
+        var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(flag.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(flag.AsSpan(0xc))) - size / 2 - new Vector2(0, flag[0x11]);
+        var texture = f.Page == 1 ? _spritesHorde : _sprites; var region = new Rect2(f.X, f.Y, f.Width, f.Height);
+        if (f.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(flag[2]), out var sheet)) { texture = sheet; region = new Rect2(f.TeamSlot % 64 * 64, f.TeamSlot / 64 * 64, f.Width, f.Height); }
+        DrawTextureRectRegion(texture, new Rect2(at, size), region);
     }
     /// <summary>An ARMY__00 effect (arrow, stone, explosions, smoke) from its original frame, centred on the point; false when the frame is not in the atlas.</summary>
     private bool DrawEffectSprite(byte type, ReadOnlySpan<byte> effect, Vector2 center)

@@ -115,10 +115,16 @@ def prepare(source, output):
     wanted[('ARMY__02.EFF',0x1a)]=set(range(0x608,0x608+64))
     # ARMY__02 effect type 7, the dust that rises at the sides of a finished gate (16DD, frame 663h): 7x70 (the table of ARMY__02.DAT).
     wanted[('ARMY__02.EFF',7)]={0x663}
+    # The flags of finished buildings and their sparks (C55, docs/object-scripts.md): ARMY__02 type 1Ch (18FC, 49x49) frames 81Ah + 5·((wind+8)&0Eh) + phase 0..9,
+    # type 1Dh (1989, 32x32) frames 86Ah..873h; ARMY__01 type 1Dh (1258) frames 89Bh.., type 1Eh (12E5) frames 8EBh..8F4h.
+    wanted[('ARMY__02.EFF',0x1c)]=set(range(0x81a,0x81a+80));wanted[('ARMY__02.EFF',0x1d)]=set(range(0x86a,0x874))
+    wanted[('ARMY__01.EFF',0x1d)]=set(range(0x89b,0x89b+80));wanted[('ARMY__01.EFF',0x1e)]=set(range(0x8eb,0x8f5))
+    def effect_size(name,index):   # the effect type table of an ARMY DAT: 2 + WORD[0] + 7·type holds width, height, u32 script, mode
+        dat=files[name].read_bytes();row=2+struct.unpack_from('<H',dat,0)[0]+7*index;return {'width':dat[row],'height':dat[row+1]}
     entries=[];images=[];team_pixels=[];horde_images=[]
     for (filename,index),frames in sorted(wanted.items()):
         if filename=='ARMY__00.EFF':entry={'width':eff[t0+7*index],'height':eff[t0+7*index+1]};sprite_name='ARMY__00.SPR'
-        elif filename=='ARMY__02.EFF':entry={'width':{7:7}.get(index,62),'height':{7:70}.get(index,62)};sprite_name='ARMY__02.SPR'
+        elif filename in ('ARMY__01.EFF','ARMY__02.EFF'):entry=effect_size(filename.replace('.EFF','.DAT'),index);sprite_name=filename.replace('.EFF','.SPR')
         elif filename=='ARMY__03.EFF':entry={'width':{7:32}.get(index,72),'height':{7:32}.get(index,72)};sprite_name='ARMY__03.SPR'
         else:entry=tables[filename]['templates'][index];sprite_name=filename.replace('.DAT','.SPR')
         data=files[sprite_name].read_bytes();hashes[sprite_name]=hashlib.sha256(data).hexdigest()
@@ -128,7 +134,7 @@ def prepare(source, output):
             image=Image.new('RGBA',(entry['width'],entry['height']))
             image.putdata([tuple((c&252)|(c>>6) for c in palette[table[v]*3:table[v]*3+3])+(255,) if v>=0 else (0,0,0,0) for v in pixels])
             # The frames of ARMY__01 (the horde) and ARMY__03 (the map's objects) fill a second page: one page of 128 cells cannot hold them under the 16384 px texture limit.
-            page=1 if filename in ('ARMY__01.DAT','ARMY__03.DAT','ARMY__03.EFF','ARMY__05.DAT') else 0;target=horde_images if page else images
+            page=1 if filename in ('ARMY__01.DAT','ARMY__01.EFF','ARMY__03.DAT','ARMY__03.EFF','ARMY__05.DAT') else 0;target=horde_images if page else images
             slot=len(target);target.append(image);team_pixels.append(pixels if any(v>=240 for v in pixels) else None)
             entries.append({'template_file':filename,'template_index':index,'frame':frame,'page':page,
                             'x':slot%32*128,'y':slot//32*128,'width':image.width,'height':image.height})
