@@ -3978,10 +3978,22 @@
       "end": 73563,
       "name": "Item handler of manuscripts (4, 24..30): pickup merges page bits into one slot",
       "classification": "code",
-      "status": "partial",
-      "evidence": ["docs/campaign-items.md", "tests/fixtures/items.json", "tools/verify_items.py", "tests/OriginalItemChecks.cs"],
-      "implementation": ["scripts/OriginalItems.cs", "scripts/SkirmishContainers.cs"],
-      "limitations": "AH=2 ported; AH=3 (reading, E5E6/DEE4) is not"
+      "status": "ported",
+      "evidence": [
+        "docs/campaign-items.md",
+        "tests/fixtures/items.json",
+        "tools/verify_items.py",
+        "tests/OriginalItemChecks.cs",
+        "tools/verify_manuscript_window.py",
+        "tests/ManuscriptWindowChecks.cs",
+        "tests/fixtures/manuscript-window.json"
+      ],
+      "implementation": [
+        "scripts/OriginalItems.cs",
+        "scripts/SkirmishContainers.cs",
+        "scripts/OriginalManuscriptWindow.cs"
+      ],
+      "limitations": "AH=3 implemented for items 4 and 24..30. Requires a complete free widget group, no active manuscript. 677F is a callback."
     },
     {
       "id": "items-handler-staff",

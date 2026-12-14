@@ -61,8 +61,8 @@ public sealed class OriginalManuscriptWindow
 
     public bool Open(byte item)
     {
-        if (item is < 24 or > 30 || Active) return false;
-        var (key, mask) = items[item-24];
+        if (item is not (4 or >= 24 and <= 30) || Active) return false;
+        var (key, mask) = items[item == 4 ? 0 : item-23];
         if (Tail < Queue || Tail > End || (Tail-Queue)%Size != 0) throw new InvalidDataException("Invalid widget queue");
         // Avoid a partial group. 12880 always walks exactly four widgets per selected bit.
         int needed = Size*(1+4*System.Numerics.BitOperations.PopCount((uint)mask));
@@ -110,7 +110,9 @@ public sealed class OriginalManuscriptWindow
             return;
         }
         if ((flags & 2) == 0) return;
-        int count = ds[start+0x1a], y = ReadInt32LittleEndian(ds.AsSpan(start+0x26));
+        int count = ds[start+0x1a];
+        if (count == 0) return;
+        int y = ReadInt32LittleEndian(ds.AsSpan(start+0x26));
         int dy = y >= -480*(count-1) && mouseY >= 410 ? -10 : y <= -10 && mouseY <= 70 ? 10 : 0;
         if (dy == 0) return;
         for (int j = 1; j <= count*4; j++)

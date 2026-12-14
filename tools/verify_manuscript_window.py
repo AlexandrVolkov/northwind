@@ -47,7 +47,7 @@ def generate(game):
         digest.update(bytes([read(p, 1)[0] for p in (0xdd3, 0x19c2, 0x1a1b)])+bytes([len(log)]))
 
     hashes = []
-    for mask in range(1, 8):
+    for mask in range(8):
         log.clear()
         digest = hashlib.sha256()
         w(0, bytes(20))
@@ -60,18 +60,18 @@ def generate(game):
             w(p, bytes([10, key])+bytes(28))
             put(p+12, 0xe65a)
         put(END, p+30)
-        cpu.reg_write(SI, 0x4191+25*(23+mask))
+        cpu.reg_write(SI, 0x4191+25*(23+mask if mask else 4))
         cpu.reg_write(AX, 0x300)
         run(0x11eff)
         for i in range(210):
-            w(0x19e7, bytes([0 if i == 0 else 2]))
+            w(0x19e7, bytes([0 if i == 0 or mask == 0 else 2]))
             put(0x1951, 409 if i == 1 else 410 if i < 104 else 71 if i == 104 else 70)
             w(0x194b, bytes([2 if i == 209 and mask&1 else 0]))
             w(0x1c35, struct.pack('<H', int(i == 209 and not mask&1)))
             run(0xe559)
         hashes.append(digest.hexdigest())
     return dict(exe=EXE_SHA256, controller=ds[0x475b:0x4782].hex(), page=ds[0x46da:0x475b].hex(),
-                items=[list(ds[0x4191+25*i+j] for j in (1, 21)) for i in range(24, 31)]), hashes
+                items=[list(ds[0x4191+25*i+j] for j in (1, 21)) for i in (4, *range(24, 31))]), hashes
 
 
 if __name__ == '__main__':
