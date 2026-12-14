@@ -6,11 +6,12 @@ public sealed class ProductionData
 {
     public Dictionary<int, byte> RecruitmentIntervals { get; set; } = [];
     public Dictionary<string, ProductionTable> Tables { get; set; } = [];
-    /// <summary>Interval of a template in the producer's WRK table (castle or barracks), else the supported recruits.</summary>
+    /// <summary>The key of the producer's WRK table in data/original_production.json: the castle 221, the barracks 336, the stable 130C, the factory F54 (ARMY__02.WRK).</summary>
+    public static string TableKey(string producer) => producer switch { "Казарма" => "barracks", "Конюшня" => "stable", "Завод" => "factory", _ => "castle" };
+    /// <summary>Interval of a template in the producer's WRK table, else the supported recruits.</summary>
     public byte Interval(string producer, byte template)
     {
-        string key = producer == "Казарма" ? "barracks" : "castle";
-        if (Tables.TryGetValue(key, out var table) && table.Entries.FirstOrDefault(e => e.Template == template) is { } entry) return entry.Interval;
+        if (Tables.TryGetValue(TableKey(producer), out var table) && table.Entries.FirstOrDefault(e => e.Template == template) is { } entry) return entry.Interval;
         return RecruitmentIntervals[template];
     }
 }
@@ -72,8 +73,8 @@ public sealed partial class Skirmish
         PressProduce(producer);
         Log(_templates.Armies["ARMY__02.DAT"].Templates[template].Name + " добавлен в очередь. Оплата — при начале подготовки."); return true;
     }
-    /// <summary>The player's castle and barracks produce through their WRK script: the state 4 calls FS:49 = A879 (<see cref="OriginalProductionStep"/>); the other producers and the AI keep <see cref="TickProduction"/>.</summary>
-    internal static bool ScriptProducer(SkirmishActor actor) => actor.Team == 0 && actor.Structure && actor.Source.TemplateName is "Замок" or "Казарма" && actor.Record.Length >= 0x29;
+    /// <summary>The player's castle, barracks, stable and factory produce through their WRK script: the state 4 calls FS:49 = A879 (<see cref="OriginalProductionStep"/>; ARMY__02.WRK 251, 32A, 1300, F74); the AI keeps <see cref="TickProduction"/>.</summary>
+    internal static bool ScriptProducer(SkirmishActor actor) => actor.Team == 0 && actor.Structure && actor.Source.TemplateName is "Замок" or "Казарма" or "Конюшня" or "Завод" && actor.Record.Length >= 0x29;
     /// <summary>The button «Построить» (slot 4, mode 0; 61C3 → 622F → 623D): +14 = (+14 &amp; 7) | 40h | 4 &lt;&lt; 3; the script ends the current action and starts the production.</summary>
     public bool StartProduction(SkirmishActor producer)
     {
@@ -82,7 +83,7 @@ public sealed partial class Skirmish
         producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 4); return true;
     }
     /// <summary>The template is a line of the producer's WRK table (the legacy QueueMilitia puts the militia, which the castle's table lacks, into the castle's queue: the adapter TickProduction makes it).</summary>
-    internal bool InTable(SkirmishActor producer, byte template) => _production.Tables[producer.Source.TemplateName == "Казарма" ? "barracks" : "castle"].Entries.Any(e => e.Template == template);
+    internal bool InTable(SkirmishActor producer, byte template) => _production.Tables[ProductionData.TableKey(producer.Source.TemplateName)].Entries.Any(e => e.Template == template);
     /// <summary>The script leads the queue: a script producer whose queued templates are all lines of its table (a legacy castle militia in the queue leaves the whole queue to the adapter).</summary>
     private bool ScriptQueue(SkirmishActor producer)
     {
@@ -95,10 +96,10 @@ public sealed partial class Skirmish
     {
         if (ScriptQueue(producer) && (producer.Record[0x14] & 7) != 4 && (producer.Record[0x14] & 0x40) == 0) producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 4);
     }
-    /// <summary>The table of the WRK line that calls FS:49 (ARMY__02.WRK 221 for the castle, 336 for the barracks): 7 header bytes, then (template, frame u16, interval), FFh; A879 reads the templates and the intervals.</summary>
+    /// <summary>The table of the WRK line that calls FS:49 (ARMY__02.WRK 221 for the castle, 336 for the barracks, 130C for the stable, F54 for the factory): 7 header bytes, then (template, frame u16, interval), FFh; A879 reads the templates and the intervals.</summary>
     internal byte[] ProductionTable(SkirmishActor producer)
     {
-        var entries = _production.Tables[producer.Source.TemplateName == "Казарма" ? "barracks" : "castle"].Entries;
+        var entries = _production.Tables[ProductionData.TableKey(producer.Source.TemplateName)].Entries;
         var table = new byte[7 + 4 * entries.Count + 1];
         for (int i = 0; i < entries.Count; i++) { table[7 + 4 * i] = entries[i].Template; table[10 + 4 * i] = entries[i].Interval; }
         table[^1] = 0xff; return table;
@@ -106,7 +107,7 @@ public sealed partial class Skirmish
     public bool CancelRecruitment() => CancelRecruitment(PlayerCastle);
     public bool CancelBarracksRecruitment() => PlayerBarracks is { } b && CancelRecruitment(b);
     public bool CancelBarracksRecruitment(SkirmishActor barracks) => IsBarracks(barracks) && CancelRecruitment(barracks);
-    private bool CancelRecruitment(SkirmishActor producer)
+    internal bool CancelRecruitment(SkirmishActor producer)
     {
         LogOrder("Cancel", [producer.Id]);
         if (Paused || Outcome != "" || !producer.Alive || QueuedTemplate(producer) is not { } template) return false;
@@ -141,7 +142,7 @@ public sealed partial class Skirmish
             if (!payment.Accepted) return;
             SetWallet(producer.Team, payment.Balances); OriginalProductionRules.StartPaid(record); SetBlocked(producer, false); return;
         }
-        byte interval = producer.Team == 0 && producer.Source.TemplateName is "Замок" or "Казарма" ? _production.Interval(producer.Source.TemplateName, record[0x22]) : EnemyInterval(producer, record[0x22]);
+        byte interval = producer.Team == 0 && producer.Source.TemplateName is "Замок" or "Казарма" or "Конюшня" or "Завод" ? _production.Interval(producer.Source.TemplateName, record[0x22]) : EnemyInterval(producer, record[0x22]);
         if (!OriginalProductionRules.Tick(record, interval, ProductionSpeedShift, template.InitialCondition)) return;
         if (ReleaseRecruit(producer, template) == null) { SetBlocked(producer, true); if (producer.Team != 0) EnemyClearExit(producer, template); else ClearExit(producer, template); return; }
         OriginalProductionRules.Complete(record); SetBlocked(producer, false); PressProduce(producer);

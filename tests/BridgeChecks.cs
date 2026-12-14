@@ -289,6 +289,28 @@ public partial class TestRunner
 
 public partial class TestRunner
 {
+    /// <summary>The player's producer (here the factory, ARMY__02.WRK F74: EDX = -2Bh, table F54) produces through its script: «Построить» (slot 4) gives the next action 4, the dispatcher leaves the state 0 (C8C9)
+    /// and the state 4 calls FS:49 = A879, which pays the head of the queue from the template's DAT costs and counts +27 every interval of the table's line (the adapter TickProduction does not touch it).</summary>
+    private void ScriptProductionChecks(Skirmish battle, SkirmishActor producer, byte template)
+    {
+        battle.GrantPeople(10);
+        producer.Record.AsSpan(0x22, 5).Fill(0xff); producer.Record[0x22] = template;   // the queue 62EF..635C (the tree's check of QueueUnit is not the subject here)
+        var stocks = battle.Resources; var t = battle.TemplateOf(template);
+        Check(Skirmish.ScriptProducer(producer) && battle.StartProduction(producer) && (producer.Record[0x14] & 0x40) != 0, $"«Построить» of the {producer.Source.TemplateName} gives the next action 4 (+14 {producer.Record[0x14]:X})");
+        battle.Advance(1 / 18.2);
+        Check((producer.Record[0x14] & 7) == 4 && producer.Record[0x15] == 0, $"The dispatcher leaves the state 0 for the state 4 (C8C9; +14 {producer.Record[0x14]:X})");
+        battle.Advance(1 / 18.2);
+        var raw = Convert.FromHexString(t.RawRecordHex);
+        var price = new ResourceQuad(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x7c)), System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x80)),
+            System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x84)), System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x88)));
+        Check(producer.Record[0x15] == 1 && producer.Record[0x27] == 0 && battle.Resources == new ResourceQuad(stocks.First - price.First, stocks.Second - price.Second, stocks.Third - price.Third, stocks.Fourth - price.Fourth),
+            $"FS:49 = A879 pays the {t.Name} from its DAT costs ({stocks} → {battle.Resources}, price {price})");
+        byte interval = GameData.Read<ProductionData>("res://data/original_production.json").Interval(producer.Source.TemplateName, template);
+        for (int i = 0; i < interval; i++) battle.Advance(1 / 18.2);
+        Check(producer.Record[0x27] == 1 && producer.Record[0x22] == template, $"The step counts +27 once every {interval} calls of the table's line (+27 {producer.Record[0x27]}, +28 {producer.Record[0x28]})");
+        Check(battle.CancelRecruitment(producer) && producer.Record[0x22] == 0xff, "The order is cancelled");
+    }
+
     /// <summary>The player chooses a research in his laboratory; the executor pays gold and completes the item, which opens the next buildings and units.</summary>
     private void LabChecks()
     {
@@ -302,7 +324,9 @@ public partial class TestRunner
             return null;
         }
         Check(Build(3, new(8, 8), new(-8, 8), new(8, -8)) != null && Build(4, new(-8, -8), new(0, -9), new(9, 0)) != null, "Barracks and sawmill built");
-        Check(Build(15, new(0, 10), new(10, 0), new(-10, 0), new(0, -11)) != null, "The factory is built");
+        var factory = Build(15, new(0, 10), new(10, 0), new(-10, 0), new(0, -11));
+        Check(factory != null, "The factory is built");
+        ScriptProductionChecks(battle, factory!, 16);
         var lab = Build(12, new(12, 12), new(-12, 12), new(12, -12), new(-12, -12), new(0, 13));
         Check(lab != null && Skirmish.IsPlayerLab(lab), "The laboratory is built");
         Check(battle.ConstructionScriptKind(lab!) == 29 && lab!.Record[0x0f] == 0x24 && (lab.Record[0x14] & 0x87) == 0,
