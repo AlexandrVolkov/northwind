@@ -122,7 +122,7 @@ public partial class TestRunner
         var root = reference.RootElement;
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         int only = int.TryParse(System.Environment.GetEnvironmentVariable("DEBUG_CASE"), out var dc) ? dc : -1;
-        int count = 0, firstMismatch = -1; var seen = new HashSet<string>();
+        int count = 0, firstMismatch = -1, labExitCases = 0, labExitMismatches = 0; var seen = new HashSet<string>();
         foreach (var c in root.GetProperty("cases").EnumerateArray())
         {
             string fn = c.GetProperty("fn").GetString()!; seen.Add(fn);
@@ -842,7 +842,26 @@ public partial class TestRunner
                         BitConverter.GetBytes(0x400900u).CopyTo(w.Ds, 0x1969); BitConverter.GetBytes((uint)c.GetProperty("ed20").GetInt32()).CopyTo(w.Ds, 0xed20); w.Ds[0x1c87] = (byte)c.GetProperty("b87").GetInt32();
                         w.Obj1[0x19] = (byte)c.GetProperty("hp").GetInt32(); w.Obj1[0xe] = 0; w.Obj1[0] = (byte)(c.GetProperty("sel").GetInt32() % 3);
                         Array.Clear(w.L3, 0x7d4, 0x604); for (int k = 0; k < c.GetProperty("qn").GetInt32(); k++) w.L3[0x7f2 + 0x1e * k + 1] = (byte)(k == 0 ? c.GetProperty("qid").GetInt32() : c.GetProperty("qid").GetInt32() + 1); BitConverter.GetBytes((uint)(0x7f2 + 0x1e * c.GetProperty("qn").GetInt32())).CopyTo(w.L3, 0xdce); w.L3[0] = (byte)c.GetProperty("l0q").GetInt32(); w.L3[1] = 0;
+                        bool? stays = null; int logged = log.Count;
+                        if (fn == "f5da5")
+                        {
+                            var t = new ActionRegs { Esi = 0x400900 }; OriginalUnitActions.F6885(w, t, w.Obj1);
+                            stays = OriginalLabDialog.Stays(BitConverter.ToUInt16(w.Ds, 0x1c35), BitConverter.ToUInt32(w.Ds, 0x193a), (sbyte)w.Obj1[0x19], (sbyte)w.ObjectAt(t.Edi)[0x46]);
+                        }
                         if (fn == "f5cc2") OriginalUnitActions.F5CC2(w, g); else if (fn == "f5da5") OriginalUnitActions.F5DA5(w, g); else OriginalUnitActions.F5DF6(w, g);
+                        if (stays is bool kept) { labExitCases++; if (kept != (log.Count == logged)) labExitMismatches++; }   // the exit path calls E5E6 first
+                        if (fn == "f5da5")   // the same rule over a sweep of the inputs of the x86-verified port (the decision falls before its first call)
+                            foreach (ushort key in new ushort[] { 0, 1, 2, 0x4e, 0x101 })
+                                foreach (uint mask in new uint[] { 0, 1, 2, 3, 4, 6, 0x10000 })
+                                    foreach (byte floor in new byte[] { 0, 10, 0x7f, 0x80, 0xf0 })
+                                        foreach (int dh in new[] { -1, 0, 1 })
+                                        {
+                                            var vlog = new List<byte>(); var v = new UnitActionReplay(c, vlog); byte hp = (byte)(floor + dh);
+                                            BitConverter.GetBytes(key).CopyTo(v.Ds, 0x1c35); BitConverter.GetBytes(mask).CopyTo(v.Ds, 0x193a); BitConverter.GetBytes(0x400900u).CopyTo(v.Ds, 0x1969);
+                                            v.Obj1[0x19] = hp; v.Obj1[0xe] = 0; v.Obj1[0] = 0; v.Template[0x46] = floor;
+                                            try { OriginalUnitActions.F5DA5(v, new ActionRegs()); } catch (Exception) when (vlog.Count > 0) { }   // the replay has no answers for the calls of the exit
+                                            labExitCases++; if (OriginalLabDialog.Stays(key, mask, (sbyte)hp, (sbyte)floor) != (vlog.Count == 0)) labExitMismatches++;
+                                        }
                         break;
                     }
                 case "f4409": OriginalUnitActions.F4409(w, g, r); break;
@@ -936,6 +955,7 @@ public partial class TestRunner
         }
         GD.Print($"Unit actions: first mismatch {firstMismatch}");
         var summary = root.GetProperty("results").GetProperty("actions");
+        Check(labExitCases >= 20 && labExitMismatches == 0, $"The exit rule of the laboratory screen (OriginalLabDialog.Stays) agrees with 5DA5 on its x86 cases ({labExitCases} cases, {labExitMismatches} mismatches)");
         Check(count == summary.GetProperty("case_count").GetInt32() && seen.Count == 337, $"Unit action reference coverage ({count} cases, {seen.Count} functions)");
         Check(Convert.ToHexStringLower(digest.GetHashAndReset()) == summary.GetProperty("sha256").GetString(), "Unit action handlers match original x86");
     }

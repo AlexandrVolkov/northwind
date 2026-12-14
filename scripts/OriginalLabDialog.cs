@@ -40,7 +40,7 @@ public sealed class LabScreenWidget
 /// (<see cref="OriginalLabScreen.RateSlider"/>), BE5 (<see cref="OriginalLabScreen.StaffSlider"/>), C2E (<see cref="OriginalLabScreen.Animation"/>) — and
 /// the mouse state +3 that E08B gives every widget for the next pass: ((DS:194B &lt;&lt; 2) | DS:193A) &lt;&lt; 1, bit 0 when the pointer DS:194D/1951 is in
 /// [+4, +4 + +12) × [+8, +8 + +14) (the mode L3[0] = 32h that 54B4 sets equals the key +1 of the widgets, so none is hidden). The callbacks change the laboratory
-/// (+23 the rate, +22 the staff) and the participant +24 (the free people).</summary>
+/// (+23 the rate, +22 the staff) and the participant +24 (the free people). The widget L3:35D (type 0Ah, key 32h, callback 5DA5) is queued first and decides the exit.</summary>
 public sealed class OriginalLabDialog
 {
     public const int WidgetSize = 0x1e;
@@ -61,10 +61,14 @@ public sealed class OriginalLabDialog
         Handlers = Array.ConvertAll(Widgets, w => BinaryPrimitives.ReadUInt32LittleEndian(w.AsSpan(0xc)));
     }
 
-    /// <summary>One pass: the poll (<paramref name="buttons"/> = the INT 33h mask, bit 0 the left button), the callbacks, then the mouse state of E08B.</summary>
-    public void Pass(byte[] lab, byte[] participant, byte fs13d, uint buttons, ushort x, ushort y)
+    /// <summary>One pass: the poll (<paramref name="buttons"/> = the INT 33h mask, bit 0 the left button; <paramref name="key"/> the scan code in [1C35]),
+    /// the callbacks, then the mouse state of E08B. Returns false when the first callback, 5DA5 of the widget L3:35D that 54B4 queues before the block,
+    /// leaves the screen (<see cref="Stays"/>): E5E6 then removes every widget of the key 32h, so the laboratory callbacks do not run in that pass.</summary>
+    public bool Pass(byte[] lab, sbyte floor, byte[] participant, byte fs13d, uint buttons, ushort x, ushort y, ushort key)
     {
         OriginalDefeatInput.Poll(_ds, buttons, x, y);
+        BinaryPrimitives.WriteUInt16LittleEndian(_ds.AsSpan(0x1c35), key);
+        if (!Stays(key, BinaryPrimitives.ReadUInt32LittleEndian(_ds.AsSpan(0x193a)), (sbyte)lab[0x19], floor)) return false;
         for (int k = 0; k < Widgets.Length; k++)
         {
             switch (Handlers[k])
@@ -83,7 +87,12 @@ public sealed class OriginalLabDialog
             w[3] = state;
             if (px >= wx && py >= wy && px < wx + BinaryPrimitives.ReadUInt16LittleEndian(w.AsSpan(0x12)) && py < wy + BinaryPrimitives.ReadUInt16LittleEndian(w.AsSpan(0x14))) w[3] |= 1;
         }
+        return true;
     }
+
+    /// <summary>5DA5 (<see cref="OriginalUnitActions.F5DA5"/>): the screen stays while the key word [1C35] is not 1 (Esc), the button mask [193A] has no bit 2
+    /// (the right button) and the health +19 of the selected object is above +46 of its template (signed); otherwise E5E6, E070 with 2Dh, F791 and 4938 restore the panel.</summary>
+    public static bool Stays(ushort key, uint buttons, sbyte health, sbyte floor) => key != 1 && (buttons & 2) == 0 && health > floor;
 
     /// <summary>The frame +17 a widget shows now.</summary>
     public int Frame(int k) => BinaryPrimitives.ReadUInt16LittleEndian(Widgets[k].AsSpan(0x17));
