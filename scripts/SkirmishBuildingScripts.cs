@@ -7,7 +7,7 @@ namespace Northwind;
 /// <see cref="OriginalBuildingLifecycle.MarkConstruction"/>) until it leaves the state 1. The new-object bit 80h runs the first services (FS:85 the ground, FS:6D the farm support, FS:59 the ore of the mine), the state 1 handler runs the
 /// maintenance kernel C80D (FS:3D, <see cref="OriginalBuildingRules.StepMaintenance"/>) and, when that finishes, the handler of the kind marks the done building (WorkFlags 24h of the producers, +17 bit 100h with the effect FS:19)
 /// and the dispatcher completes the action (C8C9, <see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>). The gates (kinds 5, 15) step in TickGate; the unit-like and effect scripts (20..28) and the lines without a script
-/// keep the construction adapter of <see cref="TickBuildings"/>. The visual and sound services (FS:1D, 19, 19F, 49, 51, 12D) are not ported and do nothing here (adapter).</summary>
+/// keep the construction adapter of <see cref="TickBuildings"/>. The visual and sound services (FS:1D, 19F, 49, 51, 12D) are not ported and do nothing here (adapter).</summary>
 public sealed partial class Skirmish
 {
     /// <summary>The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the level loads; at most 255 updates, the interval of the maintenance kernel).</summary>
@@ -95,8 +95,8 @@ public sealed partial class Skirmish
                 case 0x95: { var gw = new GateWorld(battle, building); g.Ebx = (g.Ebx & 0xffffff00) | OriginalGateMotion.Lower(building.Record, gw); return; }   // D61D
                 case 0xc1: { var gw = new GateWorld(battle, building); OriginalGateMotion.Step(building.Record, gw, () => gw.SearchEnemy(0)); return; }   // D689
                 case 0x15: battle.Kill(building); return;   // the collapsed gate is removed
-                case 0x19 when OriginalBuildingScripts.KindOf(battle.ArmyFileName(building.Record[0]), BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x3b))) is 5 or 15:
-                    battle.RequestEffect((byte)g.Eax, (byte)g.Ebx, g.Ecx, g.Edx, building.Record, EffectParent(building), (byte)(g.Ebx >> 8)); return;   // 9727: the dust of the gate (the effects of the other buildings are not made yet)
+                case 0x19:   // 9727: the dust of the gate (types 0Ah, 07) and the flag of a finished building (ARMY__01 1Dh → 1258, ARMY__02 1Ch → 18FC; docs/object-scripts.md «C55»), the building passed on the stack
+                    battle.RequestEffect((byte)g.Eax, (byte)g.Ebx, g.Ecx, g.Edx, building.Record, EffectParent(building), (byte)(g.Ebx >> 8)); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 case 0x59: OreCount(g); return;     // B3F7
                 case 0x81: Research(); return;      // CCCB
                 case 0x99: Smoke(g); return;        // BE6F
@@ -111,7 +111,7 @@ public sealed partial class Skirmish
                 case 0x49 or 0x51: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3 and 4 of the idle castle: effects and sound (FS:51 = AFDB, FS:49 = A879), not ported (adapter)
                 case 0x197:   // 12588 (2C69): the tail of the castle (k 0) and of ARMY__01 k 8/9 after a dispatcher ZF = 1 drops every item of the owner AH on the cell CL, CH (C54, Skirmish.DropItems)
                     battle.DropItems((byte)(g.Eax >> 8), (byte)g.Ecx, (byte)(g.Ecx >> 8)); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
-                case 0x1d or 0x19f or 0x19 or 0x129: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 129 = A444 the voice of the idle stable (12DA) and factory (F02): a sound, its registers are not used after it (not played, adapter)
+                case 0x1d or 0x19f or 0x129: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 129 = A444 the voice of the idle stable (12DA) and factory (F02): a sound, its registers are not used after it (not played, adapter)
                 default: No<int>($"FS:{slot:X}"); return;
             }
         }
