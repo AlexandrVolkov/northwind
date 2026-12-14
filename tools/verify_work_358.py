@@ -8,13 +8,56 @@ import struct
 from PIL import Image
 from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBX, UC_X86_REG_ECX,
-                               UC_X86_REG_EDX, UC_X86_REG_EDI, UC_X86_REG_EIP, UC_X86_REG_ESP, UC_X86_REG_ESI)
+                               UC_X86_REG_EDX, UC_X86_REG_EDI, UC_X86_REG_EIP, UC_X86_REG_ESP, UC_X86_REG_ESI,
+                               UC_X86_REG_EBP, UC_X86_REG_EFLAGS)
 from analyze_executable import INNER_MZ, read_le_objects
 from interface_source import spr_records
 from verify_campaign_marks import BASE, STOP, machine
 
 ROOT = Path(__file__).resolve().parents[1]
 BUFFER = 0x50000
+
+
+def check_rle_widths(game, records):
+    """Stop on the first run crossing a scanline, before byte wrap can hide it."""
+    cpu = machine(game)
+    cpu.mem_write(BASE+0x3eea, b'\xc3')
+    cpu.mem_write(0x68e, struct.pack('<I', 0x90000))
+    cpu.mem_write(0x70000, bytes(range(256)))
+    cpu.mem_write(0x80000, struct.pack('<I', STOP))
+
+    def after_sub(uc, address, size, _):
+        if uc.reg_read(UC_X86_REG_EFLAGS) & 1:
+            uc.emu_stop()
+
+    # Instructions immediately after SUB AL,CL or SUB CH,AL in the two blitters.
+    stops = (0x1e0ca, 0x1e0d3, 0x1e110, 0x1e118)
+    for at in stops:
+        cpu.hook_add(UC_HOOK_CODE, after_sub, begin=BASE+at, end=BASE+at)
+
+    def fits(entry, index, width, height):
+        for reg, value in ((UC_X86_REG_EAX, 0), (UC_X86_REG_EBX, 0), (UC_X86_REG_ECX, width),
+                           (UC_X86_REG_EDX, height), (UC_X86_REG_ESI, BUFFER),
+                           (UC_X86_REG_EBP, 0x70000), (UC_X86_REG_ESP, 0x80000)):
+            cpu.reg_write(reg, value)
+        cpu.mem_write(BUFFER, records[index])
+        cpu.emu_start(BASE+entry, STOP, count=20000)
+        ip = cpu.reg_read(UC_X86_REG_EIP)
+        if ip == STOP:
+            if index == 359 and cpu.reg_read(UC_X86_REG_ESI) != BUFFER+len(records[index]):
+                raise ValueError('Control 359 did not consume the entire record')
+            return True
+        if ip-BASE not in stops:
+            raise ValueError(f'Unexpected RLE stop {ip:x}')
+        return False
+
+    for entry in (0x1e098, 0x1e0de):
+        if not fits(entry, 359, 32, 32):
+            raise ValueError(f'Control 359 did not decode at {entry:x}')
+        for width in range(1, 256):
+            if fits(entry, 358, width, 3):
+                raise ValueError(f'Check possible RLE width {width} at {entry:x}')
+    print('Both RLE blitters cross a row within three rows at all 255 widths for 358.')
 
 
 def check_widget_events(cpu, ds):
@@ -104,6 +147,7 @@ def check(game):
     if hashlib.sha256(raw).hexdigest() != manifest['source_sha256']:
         raise ValueError('Unexpected WORK.SPR')
     records = spr_records(raw)
+    check_rle_widths(game, records)
     check_reference(game, records, manifest)
     data = records[358]
     print('Record bytes, trailing zeroes:', len(data), len(data)-len(data.rstrip(b'\0')))

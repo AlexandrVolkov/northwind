@@ -1,10 +1,10 @@
 using System;
-using System.Linq;
+using System.IO;
 using System.Text.Json;
 namespace Northwind;
 
-/// <summary>The episode file of the campaign (GAME.EPI, 375 bytes), which the original reads into DS:1CC5 (docs/campaign-episode.md): the grid of the places (columns, rows), the start place, the table of the
-/// maps of the places at DS:1E2B (+166h, one byte per place, row by row). Converted by tools/campaign_episode.py into assets/imported/campaign/game_epi.json.</summary>
+/// <summary>The episode file of the campaign (GAME.EPI, DEMO.EPI or DEMO2.EPI), which the original reads into DS:1CC5 (docs/campaign-episode.md): the grid of the places (columns, rows), the start place, the table of the
+/// maps of the places at DS:1E2B (+166h, one byte per place, row by row). Converted by tools/campaign_episode.py into assets/imported/campaign/.</summary>
 public sealed class CampaignEpisode
 {
     public const string Path = "res://assets/imported/campaign/game_epi.json";
@@ -15,13 +15,26 @@ public sealed class CampaignEpisode
     private CampaignEpisode(byte[] raw) { Raw = raw; }
 
     private static CampaignEpisode? _loaded;
-    public static CampaignEpisode Load()
+    public static CampaignEpisode Load() => _loaded ??= Load("GAME.EPI");
+
+    /// <summary>Load an independent copy by DOS filename. A demo never replaces the campaign cache.</summary>
+    public static CampaignEpisode Load(string filename)
     {
-        if (_loaded != null) return _loaded;
-        using var file = Godot.FileAccess.Open(Path, Godot.FileAccess.ModeFlags.Read);
-        using var document = JsonDocument.Parse(file.GetAsText());
-        return _loaded = new CampaignEpisode(Convert.FromHexString(document.RootElement.GetProperty("raw_hex").GetString()!));
+        string resource = filename.ToUpperInvariant() switch
+        {
+            "GAME.EPI" => Path,
+            "DEMO.EPI" => "res://assets/imported/campaign/demo_epi.json",
+            "DEMO2.EPI" => "res://assets/imported/campaign/demo2_epi.json",
+            _ => throw new ArgumentException("Unknown campaign episode", nameof(filename))
+        };
+        using var document = GameData.Read<JsonDocument>(resource);
+        byte[] raw = Convert.FromHexString(document.RootElement.GetProperty("raw_hex").GetString()!);
+        if (raw.Length < 0x166 || raw.Length > 512 || raw[0] == 0 || raw[1] == 0 ||
+            raw.Length != 0x166 + raw[0] * raw[1] + raw[4])
+            throw new InvalidDataException($"Invalid episode layout in {resource}");
+        return new CampaignEpisode(raw);
     }
+
     public static CampaignEpisode FromBytes(byte[] raw) => new(raw);
 
     /// <summary>The number of the map of the place (the table at +166h), 0 when the place is outside the grid.</summary>
