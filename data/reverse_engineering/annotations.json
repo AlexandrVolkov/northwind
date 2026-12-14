@@ -911,15 +911,20 @@
       "end": 43120,
       "name": "Allocate and initialize object record",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/building-command-lifecycle.md",
-        "tests/fixtures/building-lifecycle.json"
+        "tests/fixtures/building-lifecycle.json",
+        "tools/verify_pool_allocator.py",
+        "tests/PoolAllocatorChecks.cs",
+        "tests/fixtures/pool-allocator.json"
       ],
       "implementation": [
-        "scripts/OriginalBuildingLifecycle.cs"
+        "scripts/OriginalBuildingLifecycle.cs",
+        "scripts/OriginalPoolAllocator.cs",
+        "scripts/OriginalObjectAllocator.cs"
       ],
-      "limitations": "Перенесён лишь путь новой пустой цепочки для 49-байтового замка; поиск дыр, универсальный аллокатор и ошибки не покрыты."
+      "limitations": "A758 reads template rows loaded from DAT. Valid pool chains only. WRK initialization is a callback. See also tools/verify_object_alloc.py."
     },
     {
       "id": "construction-place",
