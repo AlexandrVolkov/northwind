@@ -38,6 +38,7 @@ public partial class OriginalHud : Node2D
     public static readonly Vector2 PortraitAt = new(482, 176);
     public InterfaceArmy Army { get; private set; } = null!;
     private InterfaceAtlas _heroes = null!;
+    private Texture2D? _fadedPortraits;
     private Texture2D _portraits = null!, _buttons = null!, _heroAtlas = null!, _itemIcons = null!;
     private Texture2D _frame = null!, _menuPanel = null!, _blankButton = null!;
     private OriginalFont _font = null!, _red = null!;
@@ -168,16 +169,19 @@ public partial class OriginalHud : Node2D
     /// <summary>The map window that 54B4 covers with the picture of army__02.pic (14E51 at 16, 16).</summary>
     public Rect2 LabScreenRect => _labScreen is { } d ? new(d.Origin[0], d.Origin[1], d.Size[0], d.Size[1]) : new(16, 16, 448, 448);
     /// <summary>The screen «Вход»: the picture in the map window and every widget's frame +17 at +4/+8 (E08B, type 0, +10 = 8: the opaque blit 1DF08).</summary>
-    /// <summary>The rows of the group panel (type 5: 1E153 draws the picture +15 of the army +14 at the row point + 10h, clipped to the 1C0h × 1C0h view). The picture table +10
-    /// (the fade of E571/E5AB) is not drawn: the colour tables of [19F6] are not exported (port).</summary>
+    /// <summary>The rows of the group panel (type 5: 1E153 draws the picture +15 of the army +14 at the row point + 10h, clipped to the 1C0h × 1C0h view) through
+    /// the colour table +10 (FADE_COL.TAB; the fade of E571/E5AB: 4 over the row, 0Ch pressed, 8 at rest, by steps of one).</summary>
     private void DrawGroupPanel()
     {
         if (Game.GroupPanel is not { } panel) return;
         for (int k = 0; k < panel.Rows.Count && k < Game.GroupPanelActors.Count; k++)
         {
             if (OriginalGroupPanel.Visible(panel.Rows[k]) is not { } r || Template(Game.GroupPanelActors[k]) is not { } template) continue;
-            var cell = Army.Portraits.Region(template.Portrait);
-            DrawTextureRectRegion(_portraits, new Rect2(r.X, r.Y, r.Width, r.Height), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
+            // E28F: the row is drawn through the table [19F6] + 100h * +10 (FADE_COL.TAB); +10 walks 4..0Ch by E571/E5AB.
+            var faded = Army.FadedPortraits.Region(template.Portrait, panel.Rows[k][0x10]);
+            var cell = faded ?? Army.Portraits.Region(template.Portrait);
+            var atlas = faded != null ? _fadedPortraits ??= GD.Load<Texture2D>(InterfaceData.Root + Army.FadedPortraits.Atlas) : _portraits;
+            DrawTextureRectRegion(atlas, new Rect2(r.X, r.Y, r.Width, r.Height), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
         }
     }
     /// <summary>The row of the group panel under the point, if any.</summary>

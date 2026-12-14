@@ -28,6 +28,19 @@ public sealed class InterfaceAtlas
     /// <summary>Source rectangle of entry <paramref name="index"/> in an 8-column atlas.</summary>
     public Rect2 Region(int index) => new(index % 8 * Cell[0], index / 8 * Cell[1], Cell[0], Cell[1]);
 }
+/// <summary>The portrait atlas passed through the colour tables FADE_COL.TAB ([19F6], LE:1 6B78) FirstTable.. (one band per table, stacked downwards);
+/// E28F draws a type 5 widget through the table +10 of the widget (1E153: every drawn index AL = [table + AL]).</summary>
+public sealed class InterfaceFadedAtlas
+{
+    public string Atlas { get; set; } = "";
+    public int[] Cell { get; set; } = [];
+    public int FirstTable { get; set; }
+    public int Tables { get; set; }
+    public int BandHeight { get; set; }
+    /// <summary>Source rectangle of entry <paramref name="index"/> through the table <paramref name="table"/>; null for a table outside the exported ones.</summary>
+    public Rect2? Region(int index, int table) => table < FirstTable || table >= FirstTable + Tables || Cell.Length < 2 ? null
+        : new(index % 8 * Cell[0], (table - FirstTable) * BandHeight + index / 8 * Cell[1], Cell[0], Cell[1]);
+}
 public sealed class InterfaceSlot
 {
     public int Sprite { get; set; }
@@ -94,6 +107,7 @@ public sealed class InterfaceArmy
 {
     public int Army { get; set; }
     public InterfaceAtlas Portraits { get; set; } = new();
+    public InterfaceFadedAtlas FadedPortraits { get; set; } = new();
     public InterfaceAtlas Buttons { get; set; } = new();
     public List<InterfaceTemplate> Templates { get; set; } = [];
 }

@@ -62,11 +62,12 @@ def spr_records(data):
     return [data[base + a:base + b] for a, b in zip(offsets, ends)]
 
 
-def spr_image(record, width, height, palette):
+def spr_image(record, width, height, palette, table=None):
+    """A run sprite; with a 256-byte table every drawn index goes through it first (1E153: AL = [EBX + AL])."""
     pixels = bytearray(); mask = bytearray(); j = 0
     while j < len(record):
         b = record[j]; j += 1
-        if b & 0x80: k = b & 0x7f; pixels += record[j:j + k]; mask += b'\xff' * k; j += k
+        if b & 0x80: k = b & 0x7f; run = record[j:j + k]; pixels += run.translate(table) if table else run; mask += b'\xff' * k; j += k
         else: pixels += bytes(b); mask += bytes(b)
     if len(pixels) > width * height: raise ValueError('Sprite larger than its size')
     pixels = bytes(pixels.ljust(width * height, b'\0')); mask = bytes(mask.ljust(width * height, b'\0'))
@@ -79,6 +80,9 @@ def make_atlas(images, columns):
     sheet = Image.new('RGBA', (columns * w, -(-len(images) // columns) * h), (0, 0, 0, 0))
     for k, im in enumerate(images): sheet.paste(im, ((k % columns) * w, (k // columns) * h))
     return sheet, [w, h]
+
+
+FADE_FIRST, FADE_LAST = 4, 0xc
 
 
 def army_panel(game, army, palette, output):
@@ -99,9 +103,19 @@ def army_panel(game, army, palette, output):
         templates.append({'template': t, 'portrait': portraits.index(portrait), 'slots': slots})
     sheet, cell = make_atlas([spr_image(records[i], 80, 50, palette) for i in portraits], 8)
     sheet.save(output / f'army{army:02d}_portraits.png')
+    # The group panel rows (59DE, widget type 5) are drawn by E28F through the table [19F6] + 100h * +10: [19F6] is FADE_COL.TAB (2000h bytes,
+    # LE:1 6B78), +10 walks 4..0Ch (E571/E5AB with C04h). One band of the portrait atlas per table FADE_FIRST..FADE_LAST, stacked downwards.
+    fade = (game / 'FADE_COL.TAB').read_bytes(); bands = []
+    for t in range(FADE_FIRST, FADE_LAST + 1):
+        bands.append(make_atlas([spr_image(records[i], 80, 50, palette, fade[256 * t:256 * (t + 1)]) for i in portraits], 8)[0])
+    faded = Image.new('RGBA', (sheet.width, sheet.height * len(bands)), (0, 0, 0, 0))
+    for k, band in enumerate(bands): faded.paste(band, (0, k * sheet.height))
+    faded.save(output / f'army{army:02d}_portraits_fade.png')
     bsheet, bcell = make_atlas([spr_image(records[i], 69, 35, palette) for i in buttons], 8)
     bsheet.save(output / f'army{army:02d}_buttons.png')
     return {'army': army, 'portraits': {'atlas': f'army{army:02d}_portraits.png', 'cell': cell, 'sprites': portraits},
+            'faded_portraits': {'atlas': f'army{army:02d}_portraits_fade.png', 'cell': cell, 'sprites': portraits, 'first_table': FADE_FIRST,
+                                'tables': FADE_LAST - FADE_FIRST + 1, 'band_height': sheet.height, 'source': 'FADE_COL.TAB'},
             'buttons': {'atlas': f'army{army:02d}_buttons.png', 'cell': bcell, 'sprites': buttons}, 'templates': templates}
 
 
@@ -256,7 +270,7 @@ def convert(game, output):
     small = spr_records((game / 'HISTORY.SPR').read_bytes())[50]
     spr_image(small, 250, 150, colour).save(output / 'window_settlement.png')
     manifest['window_settlement'] = {'atlas': 'window_settlement.png', 'size': [250, 150], 'source': 'HISTORY.SPR 50 (window of a settlement of an army: 1AA12 draws 50, the own one 51)'}
-    manifest['source_sha256'] = {n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ['SCREENS.SCR', 'WORK.SPR', 'ARMY__02.SPR', 'ARMY__02.DAT', 'ARMY__02.WRK', 'ARMY__02.PIC', 'MENU.SPR', 'HISTORY.SPR', 'NORWIND.EXE', 'COLOR1.PAL', *FONTS]}
+    manifest['source_sha256'] = {n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ['SCREENS.SCR', 'WORK.SPR', 'ARMY__02.SPR', 'ARMY__02.DAT', 'ARMY__02.WRK', 'ARMY__02.PIC', 'MENU.SPR', 'HISTORY.SPR', 'NORWIND.EXE', 'COLOR1.PAL', 'FADE_COL.TAB', *FONTS]}
     (output / 'interface.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
