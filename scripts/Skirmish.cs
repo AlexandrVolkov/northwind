@@ -158,17 +158,35 @@ public sealed partial class Skirmish : IDisposable
         EffectRequests.Add((army, type, x, y)); if (EffectRequests.Count > 256) EffectRequests.RemoveAt(0);
         if (parent != null) Fx.Create(army, type, layer, x, y, parent, parentRel);
     }
-    /// <summary>The world the effect scripts of the pool see; the services that no pure script calls are not there yet.</summary>
-    private sealed class SkirmishEffectWorld(Skirmish battle) : IArmy01EffectWorld
+    /// <summary>The world the effect scripts of the pool see. The flags of the finished buildings and their sparks (ARMY__01 1258/12E5, ARMY__02 18FC/1989, docs/object-scripts.md «C55») call FS:AD, A5, A9
+    /// (<see cref="OriginalBuildingEffectServices.Service"/> on the record being run), FS:71 (the template of the building), the wind byte fs:[0Ch]+8 and FS:35; the other services are not there yet.</summary>
+    private sealed class SkirmishEffectWorld(Skirmish battle) : IArmy01EffectWorld, IEffectCursor
     {
         private static T No<T>() => throw new InvalidOperationException("This effect script needs a service the skirmish pool does not give yet");
-        public void Service(int slot, BuildingRegs g) => No<int>();
+        /// <summary>The record the pool is running (ESI/EDI of the services).</summary>
+        public byte[] Current { get; set; } = [];
+        public void Service(int slot, BuildingRegs g) => OriginalBuildingEffectServices.Service(slot, Current, g, (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32,
+            () => battle._terrainCatalog.NextRandomByte(), () => battle._terrainCatalog.NextSecondaryByte(), Strike);
+        /// <summary>FS:A9 = D740 (<see cref="OriginalBuildingEffectServices.Strike"/>): the blow of the strength AL and the kind AH on the object 982B finds under the record; AL = the terrain class. A victim killed by it dies
+        /// in the skirmish (Kill); the decorations and birds are not struck (as in the rockfall, adapter).</summary>
+        private byte Strike(ushort ax)
+        {
+            int plane = battle.Occupancy.Width * battle.Occupancy.Height; SkirmishActor? victim = null;
+            byte terrain = OriginalBuildingEffectServices.Strike(Current, ax, (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
+                r => battle.Find(r) is { Scenery: false } a && !IsBird(a) ? (victim = a) is { } v ? (v.Record, v.Parameters) : null : null);
+            if (victim is { Alive: false }) battle.Kill(victim);
+            return terrain;
+        }
         public byte[] ObjectAt(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase)?.Record : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel)?.Record) ?? new byte[0x50];   // the object behind the pointer; a gone one is a record with no health (the effect that follows it ends)
-        public byte[] Template71(uint rel) => No<byte[]>();
-        public byte StateByte() => No<byte>();
-        public void Sound35(uint eax) => No<int>();
+        /// <summary>FS:71 = 68BD for the object behind the pointer: its template (DAT).</summary>
+        public byte[] Template71(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase) : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel))?.Parameters ?? new byte[0xab];
+        /// <summary>fs:[0Ch] = 1C8E (29FD), the wind: +8 is its direction (<see cref="WindState.Direction"/>).</summary>
+        public byte StateByte() => battle.Wind.Direction;
+        /// <summary>FS:35 = A47E (<see cref="OriginalBuildingEffectServices.Sound"/>): the sound of the bank of the effect's army at its point.</summary>
+        public void Sound35(uint eax) => battle.EffectSound(Current, (int)eax);
         public byte Random() => (byte)battle._terrainCatalog.NextRandomByte();
-        public byte Random10D() => No<byte>();
+        public byte Random10D() => battle._terrainCatalog.NextSecondaryByte();
         public byte[] Found => No<byte[]>();
         public byte[] TemplateRaw => No<byte[]>();
         public uint Limit0 => (uint)battle.Map.Width * 32;

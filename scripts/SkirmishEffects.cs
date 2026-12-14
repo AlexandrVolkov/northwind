@@ -6,6 +6,9 @@ namespace Northwind;
 /// <summary>The effect pool of the skirmish (LE:1 9727 and 96CD over <see cref="OriginalEffectPool"/>): the records of 22h bytes live in <see cref="EffectMemory"/>, the script of a type is the one the effect table of its army
 /// names (<see cref="OriginalEffectTypes"/>), run by <c>OriginalArmy0nEffects.Run</c>. ADAPTER: only the scripts that need no service of the world (the frame animations and the fragments, which keep to their own record and the creator's) are
 /// run; a request for another type is refused and stays in <see cref="Skirmish.EffectRequests"/> only. The records are not drawn yet.</summary>
+/// <summary>A world of the effect scripts that is told which record the pool runs (the services FS:AD, A5, A9 and 35 work on it).</summary>
+public interface IEffectCursor { byte[] Current { set; } }
+
 public sealed class SkirmishEffects
 {
     /// <summary>The effect scripts of every army in the order of <c>OriginalArmy0nEffects.Run</c> (k = 0.. from the first one): ARMY__00 1267.., ARMY__01 10ED.., ARMY__02 16DD...</summary>
@@ -15,8 +18,9 @@ public sealed class SkirmishEffects
         [0x10ed, 0x114c, 0x117b, 0x11a2, 0x11ac, 0x11b6, 0x11c0, 0x11ca, 0x120e, 0x1258, 0x12e5],
         [0x16dd, 0x170c, 0x1775, 0x1795, 0x1828, 0x18b8, 0x18fc, 0x1989, 0x1a06, 0x1a65, 0x1a8c, 0x1a96, 0x1aa0, 0x1aaa, 0x1ab4, 0x1abe, 0x1ac8],
     ];
-    /// <summary>The scripts that need no service but ObjectAt (the creator they follow): ARMY__01 k = 0..8, ARMY__02 k = 0, 1, 2, 5, 8, 16.</summary>
-    private static readonly HashSet<int>[] Pure = [[], [0, 1, 2, 3, 4, 5, 6, 7, 8], [0, 1, 2, 5, 8, 16]];
+    /// <summary>The scripts the pool runs: those that need no service but ObjectAt (the creator they follow): ARMY__01 k = 0..8, ARMY__02 k = 0, 1, 2, 5, 8, 16; and the flags of the finished buildings with their sparks
+    /// (ARMY__01 k = 9, 10: 1258, 12E5; ARMY__02 k = 6, 7: 18FC, 1989), whose services FS:AD, A5, A9, 71, 35 and the wind the skirmish gives (docs/object-scripts.md «C55»).</summary>
+    private static readonly HashSet<int>[] Pure = [[], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 5, 6, 7, 8, 16]];
 
     /// <summary>The kinds of the army 0 scripts the pool runs: the sparks 6FE (type 4) and 735 (type 5).</summary>
     public const int SparkKind = 100, HardSparkKind = 101;
@@ -114,6 +118,7 @@ public sealed class SkirmishEffects
     private void Run(int ah, byte[] r, byte[] parent, uint parentRel)
     {
         int k = Kind(r[1], r[0]);
+        if (_world is IEffectCursor cursor) cursor.Current = r;
         switch (r[1])
         {
             case 0 when k == StoneKind: if (ah == 1) _stoneStep!(r); break;

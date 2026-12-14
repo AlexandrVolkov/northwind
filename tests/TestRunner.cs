@@ -54,7 +54,7 @@ public partial class TestRunner : Node
                 case "video": await VideoChecks(); break;
                 case "help": await HelpChecks(); break;
                 case "original-texts": OriginalTextsChecks(); break;
-                case "building-effect-services": BuildingEffectServiceChecks(); break;
+                case "building-effect-services": BuildingEffectServiceChecks(); BuildingFlagChecks(); break;
                 case "ground-items": GroundItemChecks(); GroundItemSkirmishChecks(); break;
                 case "complete-save": CompleteSaveChecks(); break;
                 case "footstep-frames": FootstepFrameChecks(); break;
