@@ -179,13 +179,19 @@
       "end": 1346,
       "name": "Mine event header",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/game-logic-map.md",
-        "docs/ore-extraction.md"
+        "docs/ore-extraction.md",
+        "tools/verify_wrk_worker.py",
+        "tests/WrkWorkerChecks.cs",
+        "tests/fixtures/wrk-worker.json"
       ],
-      "implementation": [],
-      "limitations": "Статически установлено ветвление AH=0/1/2/4/5. Ветви AH=5 и действие добычи (67D → B47F) разобраны в docs/ore-extraction.md; события 2/4 не перенесены."
+      "implementation": [
+        "scripts/OriginalBuildingScripts.cs",
+        "scripts/OriginalWrkWorker.cs"
+      ],
+      "limitations": "ARMY__02 events via OriginalBuildingScripts (k=12/13). FS services supplied by caller. See also tools/verify_building_scripts.py. No skirmish wiring."
     },
     {
       "id": "mine-deposit-initialization",
@@ -194,16 +200,21 @@
       "end": 1566,
       "name": "Mine first-update ore selection and reserve",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/mine-deposits.md",
-        "tests/fixtures/mine-deposits.json"
+        "tests/fixtures/mine-deposits.json",
+        "tools/verify_wrk_worker.py",
+        "tests/WrkWorkerChecks.cs",
+        "tests/fixtures/wrk-worker.json"
       ],
       "implementation": [
         "scripts/OriginalMineRules.cs",
-        "scripts/SkirmishEconomy.cs"
+        "scripts/SkirmishEconomy.cs",
+        "scripts/OriginalBuildingScripts.cs",
+        "scripts/OriginalWrkWorker.cs"
       ],
-      "limitations": "Перенесены выбор более частого типа 1/2 и начальный запас. Внешние вызовы и полный цикл обновления здания не включены."
+      "limitations": "ARMY__02 events via OriginalBuildingScripts (k=12/13). FS services supplied by caller. See also tools/verify_building_scripts.py. No skirmish wiring."
     },
     {
       "id": "farm-event-and-counter",
@@ -212,13 +223,19 @@
       "end": 1923,
       "name": "Farm update prefix and owner support increment",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/game-logic-map.md",
-        "docs/population-farms.md"
+        "docs/population-farms.md",
+        "tools/verify_wrk_worker.py",
+        "tests/WrkWorkerChecks.cs",
+        "tests/fixtures/wrk-worker.json"
       ],
-      "implementation": [],
-      "limitations": "Статически установлены регистрация и начальное добавление DAT.u32[78] в поле владельца +2C. По пересчёту D453 этот вклад фермы входит в показатель поддержки. Первые переходные события WRK не подключены буквально; исполнение полного WRK, глобальный такт и бунт не перенесены."
+      "implementation": [
+        "scripts/OriginalBuildingScripts.cs",
+        "scripts/OriginalWrkWorker.cs"
+      ],
+      "limitations": "ARMY__02 events via OriginalBuildingScripts (k=12/13). FS services supplied by caller. See also tools/verify_building_scripts.py. No skirmish wiring."
     },
     {
       "id": "farm-counter-decrement",
@@ -227,13 +244,19 @@
       "end": 1981,
       "name": "Farm owner support decrement branch",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/game-logic-map.md",
-        "docs/population-farms.md"
+        "docs/population-farms.md",
+        "tools/verify_wrk_worker.py",
+        "tests/WrkWorkerChecks.cs",
+        "tests/fixtures/wrk-worker.json"
       ],
-      "implementation": [],
-      "limitations": "Статически установлено условное уменьшение вклада поддержки +2C с ограничением нулём; назначение агрегата подтверждено пересчётом D453. Переходные события первого обновления и потери вклада WRK ещё не подключены буквально; полный жизненный цикл фермы и бунт не перенесены."
+      "implementation": [
+        "scripts/OriginalBuildingScripts.cs",
+        "scripts/OriginalWrkWorker.cs"
+      ],
+      "limitations": "ARMY__02 events via OriginalBuildingScripts (k=12/13). FS services supplied by caller. See also tools/verify_building_scripts.py. No skirmish wiring."
     },
     {
       "id": "worker-wrk-grant",
@@ -242,15 +265,21 @@
       "end": 2281,
       "name": "Worker callback timber branch",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/worker-delivery.md",
-        "tests/fixtures/worker-delivery.json"
+        "tests/fixtures/worker-delivery.json",
+        "tools/verify_wrk_worker.py",
+        "tests/WrkWorkerChecks.cs",
+        "tests/fixtures/wrk-worker.json"
       ],
       "implementation": [
-        "scripts/OriginalWorkerDelivery.cs"
+        "scripts/OriginalWorkerDelivery.cs",
+        "scripts/OriginalObjectScripts.cs",
+        "scripts/OriginalCarrierRules.cs",
+        "scripts/OriginalWrkWorker.cs"
       ],
-      "limitations": "Перенесена древесная ветвь пустого рабочего и нужные поля инициализации; диапазон содержит и другие неперенесённые ветви/вызовы."
+      "limitations": "Worker2 plus carrier callbacks 986/A75. FS:E1 and visual/audio services are external. See also tools/verify_unit_scripts.py."
     },
     {
       "id": "worker-wrk-return",
@@ -259,15 +288,21 @@
       "end": 2514,
       "name": "Return loaded worker to empty template",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/worker-delivery.md",
-        "tests/fixtures/worker-delivery.json"
+        "tests/fixtures/worker-delivery.json",
+        "tools/verify_wrk_worker.py",
+        "tests/WrkWorkerChecks.cs",
+        "tests/fixtures/wrk-worker.json"
       ],
       "implementation": [
-        "scripts/OriginalWorkerDelivery.cs"
+        "scripts/OriginalWorkerDelivery.cs",
+        "scripts/OriginalObjectScripts.cs",
+        "scripts/OriginalCarrierRules.cs",
+        "scripts/OriginalWrkWorker.cs"
       ],
-      "limitations": "Только пустой груз; ветвь сбрасываемого груза/эффекта после 09D0 и смерть не перенесены."
+      "limitations": "Worker2 plus carrier callbacks 986/A75. FS:E1 and visual/audio services are external. See also tools/verify_unit_scripts.py."
     },
     {
       "id": "dat-loader-evidence",
@@ -1566,15 +1601,21 @@
       "end": 2715,
       "name": "Ore worker handler header, init and action table",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/ore-extraction.md",
-        "tests/fixtures/ore-extraction.json"
+        "tests/fixtures/ore-extraction.json",
+        "tools/verify_wrk_worker.py",
+        "tests/WrkWorkerChecks.cs",
+        "tests/fixtures/wrk-worker.json"
       ],
       "implementation": [
-        "scripts/OriginalOreRules.cs"
+        "scripts/OriginalOreRules.cs",
+        "scripts/OriginalObjectScripts.cs",
+        "scripts/OriginalCarrierRules.cs",
+        "scripts/OriginalWrkWorker.cs"
       ],
-      "limitations": "Перенесены инициализация A09 и переход A37..A43; общий префикс 90E9 и диспетчер 8227 не перенесены."
+      "limitations": "Worker2 plus carrier callbacks 986/A75. FS:E1 and visual/audio services are external. See also tools/verify_unit_scripts.py."
     },
     {
       "id": "ore-worker-return-empty",

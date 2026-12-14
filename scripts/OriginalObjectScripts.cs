@@ -942,9 +942,7 @@ public static class OriginalUnitScript
         if ((r[0x14] & 0x80) != 0) { r[0x14] &= 0x7f; w.Redraw(); }
         if (kind != 0 && ((sbyte)r[0x19] <= 0 || r[0x31] == 0))
         {
-            r[0x0e] = 0x0a; Worker2(w, r, 0, r[0x25], 0);
-            if (kind == 1) { r[0x14] = 0x58; r[0x15] = 0; }
-            if (r[0x31] != 0) { r[0x31] = 0; w.Effect(r[0], kind == 1 ? (byte)0x1a : (byte)0x26, 1, BitConverter.ToUInt32(r, 4), BitConverter.ToUInt32(r, 8)); }
+            OriginalWrkWorker.Return(w, r, kind == 2);
         }
         w.Vitals(); w.Actions();
     }

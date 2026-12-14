@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "6cd2b1071807d27d2133d6196f594180d355f6d084d94990ba3b035206ef5b1d",
+  "annotation_sha256": "b2f719f0960b4fc4f3e05108a94735e62006249b72796dd76e03795ea7fe5a4a",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -9316,8 +9316,8 @@
       "zero_fill_bytes": 0,
       "sha256": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
       "byte_status": {
-        "partial": 609,
-        "ported": 6321
+        "partial": 72,
+        "ported": 6858
       },
       "linear_rows": 2285,
       "flow_candidate_instructions": 1520,
@@ -9498,7 +9498,7 @@
         {
           "start": 1316,
           "end": 1346,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "mine-event-dispatch",
@@ -9536,7 +9536,7 @@
         {
           "start": 1494,
           "end": 1566,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "mine-deposit-initialization",
@@ -9564,7 +9564,7 @@
         {
           "start": 1878,
           "end": 1923,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "farm-event-and-counter",
@@ -9583,7 +9583,7 @@
         {
           "start": 1949,
           "end": 1981,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "farm-counter-decrement",
@@ -9611,7 +9611,7 @@
         {
           "start": 2129,
           "end": 2215,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "worker-wrk-grant",
@@ -9622,7 +9622,7 @@
         {
           "start": 2215,
           "end": 2281,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "worker-wrk-grant",
@@ -9650,7 +9650,7 @@
         {
           "start": 2482,
           "end": 2514,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "worker-wrk-return",
@@ -9669,7 +9669,7 @@
         {
           "start": 2541,
           "end": 2715,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "ore-worker-dispatch",
