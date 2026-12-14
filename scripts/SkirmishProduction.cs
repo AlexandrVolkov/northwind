@@ -198,7 +198,7 @@ public sealed partial class Skirmish
         if (count) CountProduced(recruit);
         recruit.Route.Attach(_routes, recruit.Record); Actors.Add(recruit);
         Occupancy.WriteFootprint(recruit.Parameters[3], recruit.Parameters[4], exit.Layer, exit.X, exit.Y, recruit.Id);
-        if (producer.Team != 0) { EnemyRecruitLeaves(recruit); return recruit; }
+        if (producer.Team != 0) return recruit;   // A879: the recruit stays at the exit; the next release marks it +17 bit 20h and its brain steps it aside (8B37 → 8B0F)
         RecruitStepsAway(recruit, producer);
         LastRecruitId = recruit.Id; RecountPopulation(); Log(template.Name + " готов у выхода из " + producer.Source.TemplateName + "."); return recruit;
     }
