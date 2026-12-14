@@ -30,6 +30,8 @@ public partial class TestRunner
         Check(battle.Diplomacy.AtWar(4, 0), "The horde is at war with the player (scenario diplomacy)");
         // The horde marches and fights: the check is by events (the army left the radius of 15 cells around its tent and a soldier of it was in a fight with a hostile settlement), not by the farthest
         // distance reached, which depends on the stream of random numbers and on how the armies of the other settlements happen to meet (8.12).
+        // The army is counted at its largest over the minutes: read after a lost battle the count says nothing of what the horde raised (14.12: with AC63 at the AI's exits the horde marched
+        // three minutes earlier, had 45 soldiers at +10 min and 18 at +14 after its fight, with the same 82 releases as before).
         int far = 0, count = 0; bool left = false, fought = false;
         int Reach(SkirmishActor a) => Math.Max(Math.Abs(a.Cell.X - tent!.Cell.X), Math.Abs(a.Cell.Y - tent.Cell.Y));
         for (int minute = 0; minute < 8; minute++)
@@ -45,10 +47,10 @@ public partial class TestRunner
                 }
             }
             var army = battle.Actors.Where(a => a.Team == 3 && a.Alive && !a.Structure && !a.Worker).ToList();
-            count = army.Count; far = Math.Max(far, army.Select(Reach).DefaultIfEmpty(0).Max());
+            count = Math.Max(count, army.Count); far = Math.Max(far, army.Select(Reach).DefaultIfEmpty(0).Max());
             GD.Print($"Horde +{minute + 7} min: {army.Count} soldiers, farthest from tent {army.Select(Reach).DefaultIfEmpty(0).Max()}, left 15 cells {left}, fought {fought}, at war with 0: {battle.Diplomacy.AtWar(4, 0)}, squads {battle.AiBlock(4)[OriginalAiSquads.List]}");
         }
-        Check(count >= 20 && left && fought && battle.Diplomacy.AtWar(4, 0), $"The horde's army leaves its tent and fights hostile settlements ({count} soldiers, left the radius of 15 cells {left}, fought {fought}, farthest {far})");
+        Check(count >= 20 && left && fought && battle.Diplomacy.AtWar(4, 0), $"The horde's army leaves its tent and fights hostile settlements (at most {count} soldiers, left the radius of 15 cells {left}, fought {fought}, farthest {far})");
         GD.Print($"Horde: tent {tent?.Cell}, camps {string.Join(",", battle.Camps.Select(c => c[0x15]))}");
     }
 }
