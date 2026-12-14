@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "9be5ae011508d86ca67b490144a236277ccc9f42ed515ef0e24cc31f524b9f1c",
+  "annotation_sha256": "f73804a35eb93bf3c4c209456b5bbf9fa737b4053d427b00051c13755dfd0182",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,8 +32,8 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 5457,
-        "ported": 141099,
+        "partial": 5274,
+        "ported": 141282,
         "verified": 326
       },
       "linear_rows": 45008,
@@ -3520,7 +3520,7 @@
         {
           "start": 43296,
           "end": 43316,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "recruitment-production-and-refund",
@@ -3550,7 +3550,7 @@
         {
           "start": 43428,
           "end": 43574,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "recruitment-spawn-allocation",
@@ -3579,7 +3579,7 @@
         {
           "start": 43621,
           "end": 43638,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "recruitment-refund-template-lookup",
