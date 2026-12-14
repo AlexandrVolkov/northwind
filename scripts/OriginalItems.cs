@@ -85,7 +85,7 @@ public sealed class OriginalItemRules
         return false;
     }
 
-    /// <summary>12588: all items of the participant are dropped on the cell; a slot is emptied when its item became an object.</summary>
+    /// <summary>12588: all items of the participant are dropped on the cell; a slot is emptied for a nonzero class even if A758 fails.</summary>
     public void DropAll(IItemWorld world, int owner, byte cellX, byte cellY)
     {
         var inventory = world.Inventory(owner);
