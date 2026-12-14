@@ -63,9 +63,17 @@ public sealed class OriginalBuilder(byte[] arctangent)
     /// <summary>AFDB from B030: runs the build of <paramref name="builder"/>; the participant's resources are paid in place.</summary>
     public void Run(IBuilderWorld world, byte[] builder, ReadOnlySpan<byte> template, Span<byte> participant)
     {
-        byte index = builder[0x22], army = builder[0], owner = builder[3];
+        byte index = builder[0x22];
         uint x = BinaryPrimitives.ReadUInt16LittleEndian(builder.AsSpan(0x29)), y = BinaryPrimitives.ReadUInt16LittleEndian(builder.AsSpan(0x2b));
         uint x1 = BinaryPrimitives.ReadUInt16LittleEndian(builder.AsSpan(0x2d)), y1 = BinaryPrimitives.ReadUInt16LittleEndian(builder.AsSpan(0x2f));
+        RunAt(world, builder, template, participant, index, x, y, x1, y1);
+    }
+
+    // B069 is also reached by the WRK-relative branch of AFDB.
+    internal void RunAt(IBuilderWorld world, byte[] builder, ReadOnlySpan<byte> template, Span<byte> participant,
+        byte index, uint x, uint y, uint x1, uint y1)
+    {
+        byte army = builder[0], owner = builder[3];
         Toggle = 1;
         bool line = (U32(template, 0x40) & 0x80) != 0;
         while (true)
