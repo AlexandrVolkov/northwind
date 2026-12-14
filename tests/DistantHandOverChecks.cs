@@ -42,4 +42,26 @@ public partial class TestRunner
         Check(far.Record[3] == last && near.Record[3] == owner && battle.DistantHandedOver == 1 && battle.DistantWithoutActor == 0,
             $"FS:19F hands the distant farm over to the last participant {last} and keeps the one 25 cells away (owners {far.Record[3]}, {near.Record[3]}; handed {battle.DistantHandedOver})");
     }
+
+    /// <summary>FS:1D = 81D9 from a building's script (docs/object-scripts.md): with the bit 80h of +14 the castle's script ARMY__02.WRK FE clears the bit and calls FS:1D, which writes the castle into its
+    /// footprint of the occupancy plane +0D &amp; 3 and opens the fog round it for its owner (OriginalBuildingServices.Register).</summary>
+    private void BuildingRegisterChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var castle = battle.PlayerCastle; var r = castle.Record; var dat = castle.Parameters; var grid = battle.Occupancy;
+        uint x = BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)), y = BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8));
+        int plane = grid.Width * grid.Height, layer = r[0x0d] & 3, center = (int)((y >> 5) * (uint)grid.Width + (x >> 5));
+        battle.Advance(1 / 18.2);
+        Check(grid.Cells[layer * plane + center] == castle.Id, $"The castle stands in its plane {layer} ({grid.Cells[layer * plane + center]:X} = {castle.Id:X})");
+        grid.WriteFootprint(dat[3], dat[4], r[0x0d], x, y, 0);
+        System.Array.Fill(battle.FogMap, (byte)0xff);
+        int calls = Skirmish.ServiceCalls.GetValueOrDefault(0x1d);
+        r[0x14] |= 0x80;
+        battle.Advance(1 / 18.2);
+        int cleared = 0; for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) cleared += (battle.FogMap[center + dy * grid.Width + dx] >> r[3] & 1) == 0 ? 1 : 0;
+        Check((r[0x14] & 0x80) == 0 && Skirmish.ServiceCalls.GetValueOrDefault(0x1d) > calls && grid.Cells[layer * plane + center] == castle.Id && cleared == 9,
+            $"FS:1D (81D9) writes the castle back into its footprint and opens the fog round it for its owner ({grid.Cells[layer * plane + center]:X}, {cleared} of 9 cells seen)");
+    }
 }

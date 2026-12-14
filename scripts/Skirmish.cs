@@ -295,10 +295,12 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The fog map [18DA]: one byte per cell, bit n set while participant n has not seen the cell (all set at the start).</summary>
     public byte[] FogMap { get; private set; } = [];
     private readonly Dictionary<SkirmishActor, Vector2I> _revealedAt = [];
+    /// <summary>The fog map is made on first use, every bit set (nobody has seen a cell).</summary>
+    internal void EnsureFog() { if (FogMap.Length != Map.Width * Map.Height) { FogMap = new byte[Map.Width * Map.Height]; Array.Fill(FogMap, (byte)0xff); } }
     /// <summary>813E for every object that placed or finished a step (72B3, 81D9): opens the square around it for its owner.</summary>
     private void TickFog()
     {
-        if (FogMap.Length != Map.Width * Map.Height) { FogMap = new byte[Map.Width * Map.Height]; Array.Fill(FogMap, (byte)0xff); }
+        EnsureFog();
         foreach (var actor in Actors)
         {
             if (!actor.Alive) continue;

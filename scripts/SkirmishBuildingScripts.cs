@@ -85,7 +85,7 @@ public sealed partial class Skirmish
             switch (slot)
             {
                 case 0x3d: Maintenance(g); return;
-                // The services of the castle script are ported pieces of NORWIND.EXE that the skirmish does not drive from here yet (adapters elsewhere): 1D = 81D9 fog and occupancy, 85 = D0D5 stamp of the tile class 6 under the building,
+                // The services of the castle script (ported pieces of NORWIND.EXE): 1D = 81D9 fog and occupancy, 85 = D0D5 stamp of the tile class 6 under the building,
                 // 19F = B319 hand-over of distant objects to another owner, 121 = CC7B the castle takes cargo from the worker in its entry (driven below: CastleReceive), 19 = 9727 effects, 197 = 12588 drop of items.
                 case 0x85: StampGround(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // D0D5
                 case 0x121: battle.CastleReceive(building); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // CC7B
@@ -112,9 +112,22 @@ public sealed partial class Skirmish
                 case 0x197:   // 12588 (2C69): the tail of the castle (k 0) and of ARMY__01 k 8/9 after a dispatcher ZF = 1 drops every item of the owner AH on the cell CL, CH (C54, Skirmish.DropItems)
                     battle.DropItems((byte)(g.Eax >> 8), (byte)g.Ecx, (byte)(g.Ecx >> 8)); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 case 0x19f: HandOverDistant(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // B319 (C56)
-                case 0x1d or 0x129: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 129 = A444 the voice of the idle stable (12DA) and factory (F02): a sound, its registers are not used after it (not played, adapter)
+                case 0x1d: Register(g); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 81D9
+                case 0x129: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 129 = A444 the voice of the idle stable (12DA) and factory (F02): a sound, its registers are not used after it (not played, adapter)
                 default: No<int>($"FS:{slot:X}"); return;
             }
+        }
+        /// <summary>FS:1D = 81D9 for a building (docs/object-scripts.md «FS:1D → 81D9»): the ported <see cref="OriginalBuildingServices.Register"/> opens the fog round the building for its owner +3 (813E,
+        /// the sight DAT[47] and the experience +16), writes the reference of the building into the rectangle DAT[3] × DAT[4] of its plane +0D &amp; 3 (43E5, unless DAT[40] has 40000h) and answers the descriptor
+        /// of the central tile in EAX. The reference written is the skirmish's id of the actor (the convention of its occupancy grid: the runtime reference for the objects of the scenario).</summary>
+        private void Register(BuildingRegs g)
+        {
+            var r = building.Record; var grid = battle.Occupancy; int plane = grid.Width * grid.Height;
+            battle.EnsureFog();
+            var cells = grid.Cells.ToArray();
+            g.Eax = OriginalBuildingServices.Register(r, building.Parameters, building.Id, (byte)grid.Width, (byte)grid.Height, battle.FogMap,
+                cells.AsSpan((r[0x0d] & 3) * plane, plane), System.Runtime.InteropServices.MemoryMarshal.AsBytes(battle.Map.Cells.AsSpan()), battle._properties);
+            grid.LoadCells(cells);
         }
         /// <summary>FS:19F = B319 (C56, docs/object-scripts.md): the chain of the building's owner +3 in the pool is walked, and each object whose template has DAT[40] &amp; 8, DAT[4E] ≠ FFh,
         /// the signed +19 above DAT[46] and lies more than 25 cells (max(|dx|, |dy|) &gt;&gt; 5, the low byte) from the building is handed by D1BA (<see cref="Skirmish.HandOver"/>) to the last
