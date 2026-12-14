@@ -60,7 +60,7 @@ public partial class TestRunner : Node
                 case "complete-save": CompleteSaveChecks(); break;
                 case "footstep-frames": FootstepFrameChecks(); break;
                 case "inventory-window": InventoryWindowChecks(); break;
-                case "building-services": BuildingServicesChecks(); DistantHandOverChecks(); BuildingRegisterChecks(); BuildingVoiceChecks(); break;
+                case "building-services": BuildingServicesChecks(); DistantHandOverChecks(); BuildingRegisterChecks(); BuildingVoiceChecks(); CastleBuildChecks(); break;
                 case "episode-files": CampaignEpisodeFilesChecks(); break;
                 case "demo-recording": DemoRecordingChecks(); break;
                 case "slot-snapshot": SlotSnapshotChecks(); break;
