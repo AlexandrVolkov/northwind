@@ -87,8 +87,6 @@ public sealed partial class Skirmish
     private SkirmishItemWorld ItemWorld => _itemWorld ??= new SkirmishItemWorld(this);
     /// <summary>The inventory of a settlement (20 slots, participant +CD) for the checks of the discharge of the mages.</summary>
     public byte[] SettlementItems(byte owner) => ItemWorld.Inventory(owner);
-    /// <summary>124FD: the player uses an item of the inventory at a cell (the handler of the item decides; the window and the targeting mode of the original are not ported).</summary>
-    public void UseItem(byte item, byte cellX, byte cellY) => ItemRules.Use(ItemWorld, item, Rules.PlayerSlot, cellX, cellY, 0);
     private int _itemStep;
     /// <summary>12383 runs in every world step (gated by [1C4E] only), so twice per object update: the timers of the held items run down twice and [19E9] differs by the step.</summary>
     private void TickItems()
@@ -129,7 +127,7 @@ public sealed partial class Skirmish
         public int PlayerOwner => battle.Rules.PlayerSlot; public int ParticipantCount => battle._participantCount; /* [6C6] */ public bool ItemsActive => true;
         public IReadOnlyList<ItemObject> Objects(int owner) => battle.Actors.Where(a => a.Alive && !a.Scenery && a.Record[3] == owner).Select(a => new ItemObject(a.Record, a.Structure)).ToList();
         public void FleeRequest(byte[] record) => OriginalCombatRules.Flee(record, (byte)battle.Map.Width, (byte)battle.Map.Height, battle._terrainCatalog);
-        public void Message() { }
+        public void Message() => battle.RequestItemWindow();   // 12491: 5593 for the player
         public void Sound(byte id) { }
         // the dialog handlers (OriginalQuestRules)
         public DiplomacyState Diplomacy => battle.Diplomacy; public OriginalItemRules Items => battle.ItemRules;

@@ -55,7 +55,7 @@ public partial class TestRunner
             int phantomsBefore = battle.Phantoms.Count(p => p.Record[3] == player);
             Array.Clear(battle.Inventory); battle.Inventory[0] = 35;
             var jugCell = battle.Hero.Cell;
-            for (int dx = 2; dx < 9 && battle.Phantoms.Count(p => p.Record[3] == player) == phantomsBefore; dx++) { battle.Inventory[0] = 35; battle.UseItem(35, (byte)(jugCell.X + dx), (byte)jugCell.Y); }
+            for (int dx = 2; dx < 9 && battle.Phantoms.Count(p => p.Record[3] == player) == phantomsBefore; dx++) { battle.Inventory[0] = 35; battle.ApplyItem(new(35, (byte)battle.Rules.PlayerSlot, 0, (byte)(jugCell.X + dx), (byte)jugCell.Y, 0)); }
             Check(battle.Phantoms.Count(p => p.Record[3] == player) == phantomsBefore + 1, $"The phantom jug stands a phantom up for the player ({phantomsBefore} → {battle.Phantoms.Count(p => p.Record[3] == player)})");
             Array.Clear(battle.Inventory);
         }

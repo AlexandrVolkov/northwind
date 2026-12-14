@@ -37,6 +37,8 @@ public sealed class InterfaceFadedAtlas
     public int FirstTable { get; set; }
     public int Tables { get; set; }
     public int BandHeight { get; set; }
+    /// <summary>The sprite of every entry (the index of an entry is its place here).</summary>
+    public int[] Sprites { get; set; } = [];
     /// <summary>Source rectangle of entry <paramref name="index"/> through the table <paramref name="table"/>; null for a table outside the exported ones.</summary>
     public Rect2? Region(int index, int table) => table < FirstTable || table >= FirstTable + Tables || Cell.Length < 2 ? null
         : new(index % 8 * Cell[0], (table - FirstTable) * BandHeight + index / 8 * Cell[1], Cell[0], Cell[1]);
@@ -149,6 +151,8 @@ public sealed class InterfaceData
     public List<InterfaceScreen> Screens { get; set; } = [];
     public List<InterfaceFont> Fonts { get; set; } = [];
     public LabScreenData? LabScreen { get; set; }
+    /// <summary>The pictures of the items (WORK.SPR, the frames of the item table 4191h) through FADE_COL.TAB, for the inventory window.</summary>
+    public InterfaceFadedAtlas? ItemPictures { get; set; }
     public const string Root = "res://assets/imported/interface/";
     public static InterfaceData Load()
     {
