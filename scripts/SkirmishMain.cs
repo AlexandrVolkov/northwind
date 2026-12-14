@@ -251,6 +251,27 @@ public partial class SkirmishMain : Node2D
     /// <summary>Castle build list opened by the «eye» button (WORK sprite 874) as on DOSBox screenshots: barracks, sawmill, mine,
     /// farm, worker. The original greys the mine with full resources for a reason not found yet; the port greys unaffordable items.</summary>
     public bool BuildMenuOpen { get; set; }
+    /// <summary>The screen «Вход» of the player's laboratory (its slot 2, mode 9 = 54B4): open while that laboratory stays the only selected object
+    /// (closing on another selection and on the button again is the port's; the original leaves the mode by its panel, not ported).</summary>
+    public OriginalLabDialog? LabDialog { get; private set; }
+    public SkirmishActor? LabDialogLab { get; private set; }
+    private byte _fs13d;
+    public void ToggleLabDialog(SkirmishActor lab)
+    {
+        if (LabDialogLab == lab) { CloseLabDialog(); return; }
+        LabDialog = new OriginalLabDialog(Convert.FromHexString(InterfaceData.Load().LabScreen!.BlockHex), lab.Record[0]); LabDialogLab = lab;
+    }
+    public void CloseLabDialog() { LabDialog = null; LabDialogLab = null; }
+    /// <summary>One pass of the open laboratory screen with the mouse of the logical screen (left button = bit 0, right = bit 1 of INT 33h).</summary>
+    private void LabDialogPass()
+    {
+        if (LabDialog == null || LabDialogLab == null) return;
+        if (!Skirmish.IsPlayerLab(LabDialogLab) || Selection.Count != 1 || !Selection.Contains(LabDialogLab.Id)) { CloseLabDialog(); return; }
+        bool live = DisplayServer.GetName() != "headless";
+        var mouse = live ? ToHud(GetViewport().GetMousePosition()) : Vector2.Zero;
+        uint buttons = live ? (uint)((Input.IsMouseButtonPressed(MouseButton.Left) ? 1 : 0) | (Input.IsMouseButtonPressed(MouseButton.Right) ? 2 : 0)) : 0;
+        Battle.LabScreenPass(LabDialog, LabDialogLab, _fs13d, buttons, (ushort)Math.Clamp(mouse.X, 0, 639), (ushort)Math.Clamp(mouse.Y, 0, 479));
+    }
     /// <summary><paramref name="Enabled"/> false: the player's development tree does not allow it yet (greyed, a click does nothing).</summary>
     public sealed record BuildItem(TemplateEntry Template, int TemplateIndex, Action Start, bool Enabled = true);
     public BuildItem[] CastleBuildItems() =>
@@ -445,7 +466,8 @@ public partial class SkirmishMain : Node2D
         while (_timerTicks >= 1)
         {
             _timerTicks -= 1; _clock[0x19e4]++;
-            OriginalUnitActions.SpeedGate(_clock, _clockRegs);
+            if (OriginalUnitActions.SpeedGate(_clock, _clockRegs) is byte fs13d) _fs13d = fs13d;
+            LabDialogPass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
             if (_clock[0x1c4e] != 0 && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
         }
         return updates;
@@ -466,6 +488,7 @@ public partial class SkirmishMain : Node2D
             case (4, 4) when unit.Worker: PendingOrder = 4; break;
             case (8, 7) when unit.Worker: PendingOrder = 8; break;
             case var _ when slot.Sprite == 874 && unit.Id == Battle.PlayerCastle.Id: BuildMenuOpen = !BuildMenuOpen; break;
+            case (9, _) when Skirmish.IsPlayerLab(unit): ToggleLabDialog(unit); break;   // «Вход»: 54B4 opens the screen of the block of the AH = 6 table
             case var _ when slot.Label == "Ремонт" && unit.Structure: Battle.StartRepair(unit); break;
             case (0, _) when slot.Label == "Построить" && Skirmish.ScriptProducer(unit): Battle.StartProduction(unit); break;   // slot 4: the next action 4, the script produces (FS:49)
             case var _ when slot.Label is "Открыть" or "Закрыть" or "Автомат" && unit.Source.TemplateName == "Ворота": Battle.SetGateMode(unit, slot.Label == "Открыть" ? 1 : slot.Label == "Закрыть" ? 0 : 2); break;

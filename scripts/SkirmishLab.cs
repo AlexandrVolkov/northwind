@@ -8,6 +8,15 @@ public sealed partial class Skirmish
 {
     public sealed record ResearchRow(int Offset, byte Id, string Text, uint Cost);
     private Dictionary<int, string>? _techTexts;
+    /// <summary>One pass of the screen «Вход» of the player's laboratory (<see cref="OriginalLabDialog.Pass"/>): the participant of the player is his wallet, its +24
+    /// the free people that the staff slider BE5 hands to the laboratory (+22) and takes back.</summary>
+    public void LabScreenPass(OriginalLabDialog dialog, SkirmishActor lab, byte fs13d, uint buttons, ushort x, ushort y)
+    {
+        var participant = new byte[0xf5]; BinaryPrimitives.WriteUInt32LittleEndian(participant.AsSpan(0x24), FreePeople);
+        dialog.Pass(lab.Record, participant, fs13d, buttons, x, y);
+        uint free = BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x24));
+        if (free != FreePeople) SetResources(Resources with { Fourth = free });
+    }
     public static bool IsPlayerLab(SkirmishActor actor) => actor.Alive && actor.Team == 0 && actor.Structure && actor.Index02 == 12 && actor.ConstructionRemaining <= 0;
 
     private string TechText(int offset)

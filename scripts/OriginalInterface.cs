@@ -134,6 +134,7 @@ public sealed class InterfaceData
     public List<string> HeroNames { get; set; } = [];
     public List<InterfaceScreen> Screens { get; set; } = [];
     public List<InterfaceFont> Fonts { get; set; } = [];
+    public LabScreenData? LabScreen { get; set; }
     public const string Root = "res://assets/imported/interface/";
     public static InterfaceData Load()
     {

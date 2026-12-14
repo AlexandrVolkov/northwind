@@ -48,6 +48,7 @@ class InterfaceSourceTest(unittest.TestCase):
         self.assertEqual((lab['table'], lab['block'], lab['block_size'], lab['origin'], lab['size']), (0xb51, 0xb59, 0x5a, [16, 16], [448, 448]))
         self.assertEqual([(w['name'], w['x'], w['y'], w['width'], w['height'], w['first_frame'], w['last_frame']) for w in lab['widgets']],
                          [('rate', 262, 301, 86, 57, 0x69b, 0x6a4), ('staff', 373, 263, 88, 94, 0x6a5, 0x6b2), ('animation', 242, 16, 61, 106, 0x6b3, 0x6d0)])
+        self.assertEqual(len(bytes.fromhex(lab['block_hex'])), 9 + 0x5a)
         with Image.open(root / lab['screen']) as screen: self.assertEqual(screen.size, (448, 448))
         for w in lab['widgets']:
             with Image.open(root / w['atlas']) as atlas:

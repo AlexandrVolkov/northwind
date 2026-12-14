@@ -22,5 +22,38 @@ public partial class TestRunner
             if (outHex == c.GetProperty("out").GetString()) passed++; else if (first == "") first = $"{total - 1} {kind}";
         }
         Check(total == 600 && passed == total && moved > 20, $"The laboratory screen widgets BBD/BE5/C2E answer as ARMY__02.WRK with BF55 on every x86 case ({passed}/{total}, sliders moved {moved}; first difference {first})");
+        OriginalLabDialogChecks();
+    }
+
+    /// <summary>The screen «Вход» over the block 0B59 of ARMY__02.WRK (interface.json): a click (press, release) in the upper half of a slider steps it once on the pass
+    /// after E08B saw the release (+3 = 9), in the lower half back; the staff takes the people from the participant +24; the animation steps on an odd FS:13D.</summary>
+    private void OriginalLabDialogChecks()
+    {
+        var data = InterfaceData.Load().LabScreen!;
+        var dialog = new OriginalLabDialog(Convert.FromHexString(data.BlockHex), 2);
+        var lab = new byte[0x30]; lab[0x23] = 3; lab[0x22] = 2; var part = new byte[0xf5]; part[0x24] = 5;
+        Check(dialog.Widgets.Length == 3 && dialog.Handlers.SequenceEqual(new uint[] { 0xbbd, 0xbe5, 0xc2e }) && dialog.Widgets.All(w => w[0x16] == 2),
+            $"The block 0B59 gives the widgets BBD, BE5, C2E with the army of the laboratory in +16 ({string.Join(",", dialog.Handlers.Select(h => h.ToString("X")))})");
+        void Click(int k, bool upper, byte fs13d = 0)
+        {
+            var w = data.Widgets[k]; ushort x = (ushort)(w.X + w.Width / 2), y = (ushort)(w.Y + (upper ? 2 : w.Height - 2));
+            dialog.Pass(lab, part, fs13d, 1, x, y); dialog.Pass(lab, part, fs13d, 0, x, y); dialog.Pass(lab, part, fs13d, 0, x, y);
+        }
+        dialog.Pass(lab, part, 0, 0, 0, 0);
+        Check(lab[0x23] == 3 && lab[0x22] == 2 && part[0x24] == 5 && dialog.Frame(0) == 0x69d && dialog.Frame(1) == 0x6a6 && dialog.Frame(2) == 0x6b3,
+            $"A pass without the mouse shows the rate 3 and the staff 2 (frames {dialog.Frame(0):X}, {dialog.Frame(1):X}, {dialog.Frame(2):X})");
+        Click(0, true);
+        Check(lab[0x23] == 4 && dialog.Frame(0) == 0x69e, $"A click in the upper half of the rate slider raises the rate by one (+23 {lab[0x23]}, frame {dialog.Frame(0):X})");
+        Click(0, false);
+        Check(lab[0x23] == 3, $"A click in its lower half lowers it again (+23 {lab[0x23]})");
+        Click(1, true);
+        Check(lab[0x22] == 3 && part[0x24] == 4 && dialog.Frame(1) == 0x6a7, $"The staff slider takes one person from the participant +24 (+22 {lab[0x22]}, +24 {part[0x24]}, frame {dialog.Frame(1):X})");
+        var pressedOnly = (byte[])lab.Clone(); var w0 = data.Widgets[0];
+        dialog.Pass(lab, part, 0, 1, (ushort)(w0.X + 4), (ushort)(w0.Y + 2)); dialog.Pass(lab, part, 0, 1, (ushort)(w0.X + 4), (ushort)(w0.Y + 2));
+        Check(lab.SequenceEqual(pressedOnly), "A held button steps nothing until it is released");
+        dialog.Pass(lab, part, 0, 0, 600, 400); dialog.Pass(lab, part, 0, 0, 600, 400);
+        Check(lab.SequenceEqual(pressedOnly), "A release away from the slider steps nothing");
+        int frame = dialog.Frame(2); dialog.Pass(lab, part, 1, 0, 0, 0); int odd = dialog.Frame(2); dialog.Pass(lab, part, 2, 0, 0, 0);
+        Check(odd == frame + 1 && dialog.Frame(2) == odd, $"The animation steps on an odd FS:13D only ({frame:X} → {odd:X} → {dialog.Frame(2):X})");
     }
 }
