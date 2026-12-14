@@ -170,7 +170,7 @@ public partial class OriginalHud : Node2D
     public Rect2 LabScreenRect => _labScreen is { } d ? new(d.Origin[0], d.Origin[1], d.Size[0], d.Size[1]) : new(16, 16, 448, 448);
     /// <summary>The screen «Вход»: the picture in the map window and every widget's frame +17 at +4/+8 (E08B, type 0, +10 = 8: the opaque blit 1DF08).</summary>
     /// <summary>The rows of the group panel (type 5: 1E153 draws the picture +15 of the army +14 at the row point + 10h, clipped to the 1C0h × 1C0h view) through
-    /// the colour table +10 (FADE_COL.TAB; the fade of E571/E5AB: 4 over the row, 0Ch pressed, 8 at rest, by steps of one).</summary>
+    /// the colour table +10, and the name of the hovered kind (5CD9) (FADE_COL.TAB; the fade of E571/E5AB: 4 over the row, 0Ch pressed, 8 at rest, by steps of one).</summary>
     private void DrawGroupPanel()
     {
         if (Game.GroupPanel is not { } panel) return;
@@ -183,6 +183,11 @@ public partial class OriginalHud : Node2D
             var atlas = faded != null ? _fadedPortraits ??= GD.Load<Texture2D>(InterfaceData.Root + Army.FadedPortraits.Atlas) : _portraits;
             DrawTextureRectRegion(atlas, new Rect2(r.X, r.Y, r.Width, r.Height), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
         }
+        // 5CD9 of the record 2A0 (queued by 59DE): the name of the hovered kind on the line under the map (6C66 at 14h, 1D0h; 674F clears it when the pointer leaves).
+        if (panel.Shown is { } shown)
+            for (int k = 0; k < panel.Rows.Count && k < Game.GroupPanelActors.Count; k++)
+                if (panel.Rows[k][2] == shown.Template && panel.Rows[k][0x14] == shown.Army)
+                { _font.Draw(this, new Vector2(OriginalGroupPanel.NameX - Shift, OriginalGroupPanel.NameY), Game.GroupPanelActors[k].Source.TemplateName); break; }   // the line starts at the left edge of the map window, which a wide screen does not move
     }
     /// <summary>The row of the group panel under the point, if any.</summary>
     public int? GroupRowAt(Vector2 point)

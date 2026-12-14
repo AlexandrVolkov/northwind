@@ -20,10 +20,10 @@ def row_template(game):
     return objects[2]['payload'][ROW:ROW + 0x1e]
 
 
-def port_template(source):
+def port_template(source, name='RowTemplate'):
     text = source.read_text(encoding='utf-8')
-    match = re.search(r'RowTemplate = Convert\.FromHexString\(([^;]+)\);', text)
-    if not match: raise ValueError('RowTemplate not found')
+    match = re.search(name + r' = Convert\.FromHexString\(([^;]+)\);', text)
+    if not match: raise ValueError(f'{name} not found')
     return bytes.fromhex(''.join(re.findall(r'"([0-9A-Fa-f]*)"', match.group(1))))
 
 
@@ -33,6 +33,12 @@ if __name__ == '__main__':
     exe, port = row_template(args.game), port_template(args.source)
     print('L3:472', exe.hex(' ')); print('port  ', port.hex(' '))
     if exe != port: raise SystemExit('RowTemplate differs from L3:472h')
+    data = (args.game / 'NORWIND.EXE').read_bytes(); _, objects = ae.read_le_objects(data, ae.INNER_MZ); l3 = objects[2]['payload']
+    # 59DE ends with DEE4 on L3:297h (5950): size 1Eh, callback 5960, mode 2Ch, then the record 2A0h (callback 5CD9) that 608E finds with E03C (AX = FA2Ch).
+    if l3[0x297:0x2a0] != bytes.fromhex('1e00000060590000 2c'.replace(' ', '')): raise SystemExit(f'block 297h is {l3[0x297:0x2a0].hex(" ")}')
+    if objects[0]['payload'][0x594b:0x5955] != bytes.fromhex('be97020000e88f850000'): raise SystemExit('5950 does not queue the block 297h')
+    info = port_template(args.source, 'InfoTemplate'); print('L3:2A0', l3[0x2a0:0x2be].hex(' '))
+    if info != l3[0x2a0:0x2be]: raise SystemExit('InfoTemplate differs from L3:2A0h')
     data = (args.game / 'NORWIND.EXE').read_bytes(); _, objects = ae.read_le_objects(data, ae.INNER_MZ)
     code, ds = objects[0]['payload'], objects[1]['payload']
     # 6B78: mov edx, 220h; open; mov edx, [19F6h]; mov ecx, 2000h; read.
