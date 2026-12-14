@@ -67,7 +67,41 @@ public sealed partial class Skirmish
         LogOrder("Queue", [producer.Id], template);
         if (Paused || Outcome != "" || !producer.Alive || producer.ConstructionRemaining > 0) return false;
         if (!OriginalProductionRules.Enqueue(producer.Record, template)) { Log("Очередь здания заполнена: пять заказов."); return false; }
+        // Adapter: the original only appends the template here (62EF..635C, the group «Выбор»); the production starts with the button «Построить» (slot 4, mode 0: +14 next action 4 | 40h).
+        // The skirmish's queue presses it too while the building is not producing yet (one click instead of two).
+        PressProduce(producer);
         Log(_templates.Armies["ARMY__02.DAT"].Templates[template].Name + " добавлен в очередь. Оплата — при начале подготовки."); return true;
+    }
+    /// <summary>The player's castle and barracks produce through their WRK script: the state 4 calls FS:49 = A879 (<see cref="OriginalProductionStep"/>); the other producers and the AI keep <see cref="TickProduction"/>.</summary>
+    internal static bool ScriptProducer(SkirmishActor actor) => actor.Team == 0 && actor.Structure && actor.Source.TemplateName is "Замок" or "Казарма" && actor.Record.Length >= 0x29;
+    /// <summary>The button «Построить» (slot 4, mode 0; 61C3 → 622F → 623D): +14 = (+14 &amp; 7) | 40h | 4 &lt;&lt; 3; the script ends the current action and starts the production.</summary>
+    public bool StartProduction(SkirmishActor producer)
+    {
+        LogOrder("Produce", [producer.Id]);
+        if (Paused || Outcome != "" || !producer.Alive || producer.ConstructionRemaining > 0 || !ScriptProducer(producer)) return false;
+        producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 4); return true;
+    }
+    /// <summary>The template is a line of the producer's WRK table (the legacy QueueMilitia puts the militia, which the castle's table lacks, into the castle's queue: the adapter TickProduction makes it).</summary>
+    internal bool InTable(SkirmishActor producer, byte template) => _production.Tables[producer.Source.TemplateName == "Казарма" ? "barracks" : "castle"].Entries.Any(e => e.Template == template);
+    /// <summary>The script leads the queue: a script producer whose queued templates are all lines of its table (a legacy castle militia in the queue leaves the whole queue to the adapter).</summary>
+    private bool ScriptQueue(SkirmishActor producer)
+    {
+        if (!ScriptProducer(producer) || producer.Record[0x22] == 0xff) return false;
+        foreach (byte t in producer.Record.AsSpan(0x22, 5)) if (t != 0xff && !InTable(producer, t)) return false;
+        return true;
+    }
+    /// <summary>Adapter: the original's queue (62EF..635C) only appends; the production starts with «Построить» (slot 4). The skirmish presses it with the order while the building does not produce yet (one click instead of two).</summary>
+    private void PressProduce(SkirmishActor producer)
+    {
+        if (ScriptQueue(producer) && (producer.Record[0x14] & 7) != 4 && (producer.Record[0x14] & 0x40) == 0) producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 4);
+    }
+    /// <summary>The table of the WRK line that calls FS:49 (ARMY__02.WRK 221 for the castle, 336 for the barracks): 7 header bytes, then (template, frame u16, interval), FFh; A879 reads the templates and the intervals.</summary>
+    internal byte[] ProductionTable(SkirmishActor producer)
+    {
+        var entries = _production.Tables[producer.Source.TemplateName == "Казарма" ? "barracks" : "castle"].Entries;
+        var table = new byte[7 + 4 * entries.Count + 1];
+        for (int i = 0; i < entries.Count; i++) { table[7 + 4 * i] = entries[i].Template; table[10 + 4 * i] = entries[i].Interval; }
+        table[^1] = 0xff; return table;
     }
     public bool CancelRecruitment() => CancelRecruitment(PlayerCastle);
     public bool CancelBarracksRecruitment() => PlayerBarracks is { } b && CancelRecruitment(b);
@@ -86,8 +120,8 @@ public sealed partial class Skirmish
     { if (producer.Team != 0) return; if (producer == PlayerCastle) RecruitmentBlocked = blocked; else if (blocked) _blockedBarracks.Add(producer.Id); else _blockedBarracks.Remove(producer.Id); }
     private void TickProduction()
     {
-        if (HasPlayer) TickProduction(PlayerCastle);
-        foreach (var barracks in Actors.Where(IsPlayerProducer).ToArray()) TickProduction(barracks);
+        if (HasPlayer && !ScriptQueue(PlayerCastle)) TickProduction(PlayerCastle);
+        foreach (var barracks in Actors.Where(a => IsPlayerProducer(a) && !ScriptQueue(a)).ToArray()) TickProduction(barracks);
         foreach (var producer in Actors.Where(a => a.Alive && a.Team != 0 && IsEnemyProducer(a)).ToArray()) TickProduction(producer);
     }
     private ResourceQuad Wallet(int team) => team == 0 ? Resources : AiResources(SlotOfTeam(team));
@@ -109,8 +143,8 @@ public sealed partial class Skirmish
         }
         byte interval = producer.Team == 0 && producer.Source.TemplateName is "Замок" or "Казарма" ? _production.Interval(producer.Source.TemplateName, record[0x22]) : EnemyInterval(producer, record[0x22]);
         if (!OriginalProductionRules.Tick(record, interval, ProductionSpeedShift, template.InitialCondition)) return;
-        if (!ReleaseRecruit(producer, template)) { SetBlocked(producer, true); if (producer.Team != 0) EnemyClearExit(producer, template); else ClearExit(producer, template); return; }
-        OriginalProductionRules.Complete(record); SetBlocked(producer, false);
+        if (ReleaseRecruit(producer, template) == null) { SetBlocked(producer, true); if (producer.Team != 0) EnemyClearExit(producer, template); else ClearExit(producer, template); return; }
+        OriginalProductionRules.Complete(record); SetBlocked(producer, false); PressProduce(producer);
     }
     private Vector2I? EnemyExitCell(SkirmishActor recruit, Vector2I exit, byte layer)
     {
@@ -123,10 +157,11 @@ public sealed partial class Skirmish
                 }
         return null;
     }
-    private bool ReleaseRecruit(SkirmishActor producer, TemplateEntry template)
+    /// <summary>The release of a recruit at the exit of the producer (the skirmish's A758 with the place check AC63); null when the exit is taken. <paramref name="count"/>: the statistics AA07 (A879 of the script counts itself).</summary>
+    private SkirmishActor? ReleaseRecruit(SkirmishActor producer, TemplateEntry template, bool count = true)
     {
         var exit = RecruitExit(producer, template); var cell = new Vector2I((int)(exit.X >> 5), (int)(exit.Y >> 5));
-        if (!Inside(cell)) return false;
+        if (!Inside(cell)) return null;
         string file = producer.Source.TemplateFile;
         bool worker = file == "ARMY__02.DAT" ? template.TemplateIndex == 10 : SpecOf(file, template, Convert.FromHexString(template.RawRecordHex)).Worker;
         var recruit = NewEconomyActor(template.TemplateIndex, cell, worker, !worker, producer.Team, file);
@@ -136,7 +171,7 @@ public sealed partial class Skirmish
         if (!CanStand(recruit, cell) || _reservations.ContainsKey((cell, exit.Layer)))
         {
             // The exit is taken: the recruit takes the nearest free cell within 3 of it, else it waits while ClearExit moves the unit in the way (adapter).
-            if ((producer.Team == 0 && !FlowAdapters) || EnemyExitCell(recruit, cell, exit.Layer) is not { } free) return false;   // the original waits at a taken exit (the free cell nearby is an adapter)
+            if ((producer.Team == 0 && !FlowAdapters) || EnemyExitCell(recruit, cell, exit.Layer) is not { } free) return null;   // the original waits at a taken exit (the free cell nearby is an adapter)
             cell = free; exit = exit with { X = (uint)(free.X * 32 + 16), Y = (uint)(free.Y * 32 + 16) };
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(4), exit.X);
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
@@ -144,11 +179,59 @@ public sealed partial class Skirmish
         recruit.Source.RawX = exit.X; recruit.Source.RawY = exit.Y; recruit.Source.RawLayer = exit.Layer;
         if (worker) OriginalWorkerDelivery.InitializeEmpty(recruit.Record, recruit.Parameters, _terrainCatalog.NextRandomByte());
         recruit.Record[0x17] |= 0x20;
-        CountProduced(recruit);
+        if (count) CountProduced(recruit);
         recruit.Route.Attach(_routes, recruit.Record); Actors.Add(recruit);
         Occupancy.WriteFootprint(recruit.Parameters[3], recruit.Parameters[4], exit.Layer, exit.X, exit.Y, recruit.Id);
-        if (producer.Team != 0) { EnemyRecruitLeaves(recruit); return true; }
+        if (producer.Team != 0) { EnemyRecruitLeaves(recruit); return recruit; }
         RecruitStepsAway(recruit, producer);
-        LastRecruitId = recruit.Id; RecountPopulation(); Log(template.Name + " готов у выхода из " + producer.Source.TemplateName + "."); return true;
+        LastRecruitId = recruit.Id; RecountPopulation(); Log(template.Name + " готов у выхода из " + producer.Source.TemplateName + "."); return recruit;
+    }
+
+    /// <summary>FS:49 = A879 of the player's castle and barracks (<see cref="OriginalProductionStep.Step"/>) over the skirmish. Adapters: the participant is the wallet of the team (+18..+24, written back),
+    /// AC63 and A758 are one attempt of <see cref="ReleaseRecruit"/> (a taken exit fails in A758, and the skirmish's ClearExit moves a unit away instead of the bit +17 20h of the original), 43E5 is done by it.</summary>
+    private sealed class ProductionWorld(Skirmish battle, SkirmishActor producer) : IProductionWorld
+    {
+        private byte[]? _part;
+        private ResourceQuad _wallet;
+        public byte[] Participant(byte owner)
+        {
+            if (_part != null) return _part;
+            _part = new byte[0xf5]; _wallet = battle.Wallet(producer.Team);
+            BinaryPrimitives.WriteUInt32LittleEndian(_part.AsSpan(0x18), _wallet.First); BinaryPrimitives.WriteUInt32LittleEndian(_part.AsSpan(0x1c), _wallet.Second);
+            BinaryPrimitives.WriteUInt32LittleEndian(_part.AsSpan(0x20), _wallet.Third); BinaryPrimitives.WriteUInt32LittleEndian(_part.AsSpan(0x24), _wallet.Fourth);
+            return _part;
+        }
+        public void Commit()
+        {
+            if (_part == null) return;
+            var now = new ResourceQuad(BinaryPrimitives.ReadUInt32LittleEndian(_part.AsSpan(0x18)), BinaryPrimitives.ReadUInt32LittleEndian(_part.AsSpan(0x1c)), BinaryPrimitives.ReadUInt32LittleEndian(_part.AsSpan(0x20)), BinaryPrimitives.ReadUInt32LittleEndian(_part.AsSpan(0x24)));
+            if (now != _wallet) battle.SetWallet(producer.Team, now);
+        }
+        public byte[] Template(byte army, byte index)
+        {
+            if (army == producer.Record[0] && index == producer.Record[0x0e]) return producer.Parameters;
+            var templates = battle._templates.Armies[battle.ArmyFileName(army)].Templates;
+            return index < templates.Length ? Convert.FromHexString(templates[index].RawRecordHex) : new byte[0xab];
+        }
+        public byte[] Stats(byte owner) => owner < battle._aiBlocks.Length && battle._aiBlocks[owner] is { } block ? block : new byte[0x1a35];
+        public int PlaceCheck(byte template, byte army, byte layer, uint x, uint y, out byte[]? obstacle) { obstacle = null; return 0; }
+        public byte[]? Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
+        {
+            var entry = battle._templates.Armies[battle.ArmyFileName(army)].Templates[template];
+            var recruit = battle.ReleaseRecruit(producer, entry, false);
+            battle.SetBlocked(producer, recruit == null);
+            if (recruit == null) battle.ClearExit(producer, entry);
+            return recruit?.Record;
+        }
+        public void Register(byte[] created) { }
+        public void Event(byte al, byte ah) { var tree = battle.TreeOf(producer.Record[3]); if (tree.Length > 0) OriginalTechRules.Complete(tree, ah, al); }
+    }
+    internal bool ProduceByScript(SkirmishActor producer, byte bl)
+    {
+        // A head that is not in the table (empty queue, or the legacy castle militia of the adapter) is not a case of the original's interface: TickProduction makes it (adapter).
+        if (!ScriptQueue(producer)) return false;   // ZF = 0: the state 4 waits while TickProduction leads the queue (its end, AA48 in Complete, leaves the state 4)
+        var world = new ProductionWorld(this, producer);
+        bool zf = OriginalProductionStep.Step(world, producer.Record, ProductionTable(producer), bl);
+        world.Commit(); return zf;
     }
 }

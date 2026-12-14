@@ -28,7 +28,9 @@ public sealed partial class Skirmish
                 // included (the player's screen «Вход», tool 9 = 54B4 with the widgets BBD/BE5/C2E of ARMY__02.WRK, only sets the rate +23 and the staff +22; docs/tech.md).
                 byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
                 bool first = (s & 0x80) != 0 || (s & 7) == 1, lab = k == 29 && !starting && building.Record.Length >= 0x29, demolish = (s & 7) == 5 && !starting;
-                if (k is < 0 or 5 or 15 || !(first || lab || demolish)) continue;   // the state 5 («Разрушить»): its handler calls FS:12D = CCC4
+                // The player's barracks produces through its script: the next action 4 (bit 40h, the button «Построить») leaves the state 0 and the state 4 calls FS:49 = A879.
+                bool produce = !starting && ScriptProducer(building) && ((s & 7) == 4 || (s & 0x40) != 0);
+                if (k is < 0 or 5 or 15 || !(first || lab || demolish || produce)) continue;   // the state 5 («Разрушить»): its handler calls FS:12D = CCC4
                 ran |= first;
                 OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, k, null, out _);
                 continue;
@@ -103,6 +105,8 @@ public sealed partial class Skirmish
                         OriginalUnitActions.FCCC4(a, building.Record); g.Eax = a.Eax; g.Zf = a.Zf;
                         ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                     }
+                case 0x49 when ScriptProducer(building):   // A879: the production step of the state 4 (OriginalProductionStep over the skirmish)
+                    g.Zf = battle.ProduceByScript(building, (byte)g.Ebx); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 case 0x49 or 0x51: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3 and 4 of the idle castle: effects and sound (FS:51 = AFDB, FS:49 = A879), not ported (adapter)
                 case 0x1d or 0x19f or 0x19 or 0x197: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 default: No<int>($"FS:{slot:X}"); return;
@@ -194,13 +198,19 @@ public sealed partial class Skirmish
         public uint RecordAddress => No<uint>("record address");
         public void BeforeHandler(int state, uint ebx, uint handler, uint ecx) { }
         /// <summary>C8C9..C8DF: a handler that returned ZF = 1 completes the action (<see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>).</summary>
+        /// The ZF that the script sees after FS:41 is the one of the frame tail C8E0 (CA03..CA16, CA46: 1 when the state is not 1 and the condition +19 ≤ DAT[46] signed, i.e. the building is ruined):
+        /// the castle's tail (ARMY__02.WRK 197: +22 = +27 = FFh, FS:197 drops the items) runs then. The player's castle and barracks, which produce through the script, take that ZF (the frames themselves
+        /// step in TickBuildingFrames); the other buildings keep the adapter (the ZF of the handler), see docs/continuation.md 5а.
         public bool AfterHandler(bool handlerZf)
         {
-            if (!handlerZf) return false;
             var r = building.Record;
-            var done = OriginalBuildingLifecycle.CompleteCurrentAction(new(r[0x14], r[0x15], r[0x0f]));
-            r[0x14] = done.EncodedState; r[0x15] = done.Auxiliary; r[0x0f] = done.WorkFlags;
-            return true;
+            if (handlerZf)
+            {
+                var done = OriginalBuildingLifecycle.CompleteCurrentAction(new(r[0x14], r[0x15], r[0x0f]));
+                r[0x14] = done.EncodedState; r[0x15] = done.Auxiliary; r[0x0f] = done.WorkFlags;
+            }
+            if (ScriptProducer(building)) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
+            return handlerZf;
         }
     }
 }
