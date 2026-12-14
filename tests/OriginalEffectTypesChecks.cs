@@ -65,6 +65,7 @@ public partial class TestRunner
         Check(shared.Count == EffectRecords.Slots && fx2.Live == EffectRecords.Slots - 1 && !shared.Add(new byte[0x22]), "the effects of both kinds fill the 963 slots together");
         // the placing of an effect (Place) against 9727 (the army and the point of the record are compared: the script of the type then rewrites the type, the frame, the layer and the counters) (OriginalEffectPool.Create, verified against the x86 by tools/verify_effect_pool.py) on generated inputs
         var gen = new Random(97); int agree = 0, total = 0, withFlag = 0, refused = 0;
+        PoolWorld.Creator[0x19] = 1;   // a living building keeps the flags 1Ch (C55) its scripts raise, so the placed record stays to be compared
         for (int n = 0; n < 30000; n++)
         {
             byte army = (byte)gen.Next(3), type = (byte)gen.Next(0x40), layer = (byte)gen.Next(4);
@@ -88,6 +89,7 @@ public partial class TestRunner
             if (same && original) { var rec = fxn.Record(0); same = rec[1] == memory.Pool[1] && rec.AsSpan(7, 4).SequenceEqual(memory.Pool.AsSpan(7, 4)) && rec.AsSpan(0xc, 4).SequenceEqual(memory.Pool.AsSpan(0xc, 4)); }
             if (same) agree++;;
         }
+        PoolWorld.Creator[0x19] = 0;
         Check(total > 500 && agree == total && withFlag > 50 && refused > 50, $"Place agrees with 9727 on {agree} of {total} generated effects ({withFlag} with the army flag, {refused} refused)");
         int placed = 0; for (int i = 0; i < 2000 && fx.Create(2, 0x1a, 1, 0x100, 0x200, parent, 0xa00); i++) placed++;
         Check(placed is > 900 and < 1000 && fx.Live == placed, $"the pool is full after {placed} effects");
@@ -97,11 +99,11 @@ public partial class TestRunner
     private sealed class PoolWorld : IArmy01EffectWorld
     {
         private static T No<T>() => throw new InvalidOperationException("no service");
-        public void Service(int slot, BuildingRegs g) => No<int>();
+        public void Service(int slot, BuildingRegs g) { if (slot != 0xad) No<int>(); }   // AD: the sparks of the flags (C55) set their frame counters
         public static byte[] Creator = new byte[0x50];
         public byte[] ObjectAt(uint rel) => Creator;
-        public byte[] Template71(uint rel) => No<byte[]>();
-        public byte StateByte() => No<byte>();
+        public byte[] Template71(uint rel) => new byte[0x80];
+        public byte StateByte() => 0;   // the wind of the flags 1Ch (C55), which are pure scripts since 14.12
         public void Sound35(uint eax) => No<int>();
         public static byte Rand = 0;
         public byte Random() => Rand;
