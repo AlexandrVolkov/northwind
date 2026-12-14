@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "5b6c336a9270e953eb6fb7edd125cc76af0f7f6a55294d0eb2a80fffc4e18d6f",
+  "annotation_sha256": "6cd2b1071807d27d2133d6196f594180d355f6d084d94990ba3b035206ef5b1d",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -9087,8 +9087,7 @@
       "zero_fill_bytes": 0,
       "sha256": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
       "byte_status": {
-        "ported": 4924,
-        "unreviewed": 27
+        "ported": 4951
       },
       "linear_rows": 1625,
       "flow_candidate_instructions": 1219,
@@ -9182,9 +9181,11 @@
         {
           "start": 1919,
           "end": 1946,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c62-77f"
+          ]
         },
         {
           "start": 1946,
@@ -9316,8 +9317,7 @@
       "sha256": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
       "byte_status": {
         "partial": 609,
-        "ported": 6294,
-        "unreviewed": 27
+        "ported": 6321
       },
       "linear_rows": 2285,
       "flow_candidate_instructions": 1520,
@@ -9735,9 +9735,11 @@
         {
           "start": 3428,
           "end": 3455,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c62-d64"
+          ]
         },
         {
           "start": 3455,
@@ -10639,8 +10641,7 @@
       "zero_fill_bytes": 0,
       "sha256": "c419f791822084e83013a8988d792948cadb4f5f3b5606149b000300c9ee2316",
       "byte_status": {
-        "ported": 160,
-        "unreviewed": 251
+        "ported": 411
       },
       "linear_rows": 131,
       "flow_candidate_instructions": 53,
@@ -10661,10 +10662,30 @@
         },
         {
           "start": 160,
+          "end": 211,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c61-a0"
+          ]
+        },
+        {
+          "start": 211,
+          "end": 266,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c61-d3"
+          ]
+        },
+        {
+          "start": 266,
           "end": 411,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c61-10a"
+          ]
         }
       ]
     },

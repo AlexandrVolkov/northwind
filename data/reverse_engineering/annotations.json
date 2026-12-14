@@ -18882,6 +18882,101 @@
         "tests/fixtures/mage-dispatch.json"
       ],
       "limitations": "Real 8227. Other FS calls logged. Stops at the continuation after the table."
+    },
+    {
+      "id": "cx-c61-a0",
+      "module": "ARMY__04.WRK",
+      "start": 160,
+      "end": 211,
+      "name": "VolcanoScript",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalVolcanoScript.cs"
+      ],
+      "evidence": [
+        "docs/c61-c62.md",
+        "tools/verify_volcano_script.py",
+        "tests/VolcanoScriptChecks.cs",
+        "tests/fixtures/volcano-script.json"
+      ],
+      "limitations": "Effect records and service calls. External FS services replayed."
+    },
+    {
+      "id": "cx-c61-d3",
+      "module": "ARMY__04.WRK",
+      "start": 211,
+      "end": 266,
+      "name": "VolcanoScript",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalVolcanoScript.cs"
+      ],
+      "evidence": [
+        "docs/c61-c62.md",
+        "tools/verify_volcano_script.py",
+        "tests/VolcanoScriptChecks.cs",
+        "tests/fixtures/volcano-script.json"
+      ],
+      "limitations": "Effect records and service calls. External FS services replayed."
+    },
+    {
+      "id": "cx-c61-10a",
+      "module": "ARMY__04.WRK",
+      "start": 266,
+      "end": 411,
+      "name": "VolcanoScript",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalVolcanoScript.cs"
+      ],
+      "evidence": [
+        "docs/c61-c62.md",
+        "tools/verify_volcano_script.py",
+        "tests/VolcanoScriptChecks.cs",
+        "tests/fixtures/volcano-script.json"
+      ],
+      "limitations": "Effect records and service calls. External FS services replayed."
+    },
+    {
+      "id": "cx-c62-77f",
+      "module": "ARMY__01.WRK",
+      "start": 1919,
+      "end": 1946,
+      "name": "TowerTail",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalTowerTail.cs"
+      ],
+      "evidence": [
+        "docs/c61-c62.md",
+        "tools/verify_tower_tail.py",
+        "tests/TowerTailChecks.cs",
+        "tests/fixtures/tower-tail.json"
+      ],
+      "limitations": "Checked by direct entry. Not selected by the adjacent tower table."
+    },
+    {
+      "id": "cx-c62-d64",
+      "module": "ARMY__02.WRK",
+      "start": 3428,
+      "end": 3455,
+      "name": "TowerTail",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalTowerTail.cs"
+      ],
+      "evidence": [
+        "docs/c61-c62.md",
+        "tools/verify_tower_tail.py",
+        "tests/TowerTailChecks.cs",
+        "tests/fixtures/tower-tail.json"
+      ],
+      "limitations": "Checked by direct entry. Not selected by the adjacent tower table."
     }
   ]
 }
