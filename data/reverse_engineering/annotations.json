@@ -1222,14 +1222,10 @@
       "end": 43316,
       "name": "Production cancellation gate and participant speed lookup",
       "classification": "code",
-      "status": "partial",
-      "evidence": [
-        "docs/recruitment-production.md"
-      ],
-      "implementation": [
-        "scripts/SkirmishProduction.cs"
-      ],
-      "limitations": "Подтверждены внешние переходы и получение интервала/модификатора. Полный A879/C88C и исходный пересчёт AI не перенесены; адаптер использует модификатор 0 для текущего поселения."
+      "status": "ported",
+      "evidence": ["tests/fixtures/production-step.json", "tools/verify_production_step.py", "tests/OriginalProductionStepChecks.cs"],
+      "implementation": ["scripts/OriginalProductionStep.cs"],
+      "limitations": "A879 as a whole is ported readably (OriginalProductionStep.Step, IProductionWorld) and verified on 2000 x86 cases from the WRK lines of the castle (251) and the barracks (32A) with the original 6877/6885/68A0/68BD/1EAD8; AC63, A758, 43E5 and A6AE are recorded stubs there; the skirmish still produces through the adapter TickProduction (outside the script), Step is not called in play yet"
     },
     {
       "id": "recruitment-queue-capacity",
@@ -1323,12 +1319,10 @@
       "end": 43574,
       "name": "Check exit, allocate produced unit and update participant statistics",
       "classification": "code",
-      "status": "partial",
-      "evidence": [
-        "docs/recruitment-production.md"
-      ],
-      "implementation": [],
-      "limitations": "Исходные AC63/A758, сигналы блокирующему объекту и статистика не перенесены полностью. Для 1x1 юнитов используются существующие проходимость/занятость и runtime-адаптер."
+      "status": "ported",
+      "evidence": ["tests/fixtures/production-step.json", "tools/verify_production_step.py", "tests/OriginalProductionStepChecks.cs"],
+      "implementation": ["scripts/OriginalProductionStep.cs"],
+      "limitations": "A879 as a whole is ported readably (OriginalProductionStep.Step, IProductionWorld) and verified on 2000 x86 cases from the WRK lines of the castle (251) and the barracks (32A) with the original 6877/6885/68A0/68BD/1EAD8; AC63, A758, 43E5 and A6AE are recorded stubs there; the skirmish still produces through the adapter TickProduction (outside the script), Step is not called in play yet"
     },
     {
       "id": "recruitment-queue-advance",
@@ -1371,12 +1365,10 @@
       "end": 43638,
       "name": "Resolve producer owner and template for cancellation",
       "classification": "code",
-      "status": "partial",
-      "evidence": [
-        "docs/recruitment-production.md"
-      ],
-      "implementation": [],
-      "limitations": "Только указанный контракт, без полного WRK/C88C, интерфейса и исходного аллокатора."
+      "status": "ported",
+      "evidence": ["tests/fixtures/production-step.json", "tools/verify_production_step.py", "tests/OriginalProductionStepChecks.cs"],
+      "implementation": ["scripts/OriginalProductionStep.cs"],
+      "limitations": "A879 as a whole is ported readably (OriginalProductionStep.Step, IProductionWorld) and verified on 2000 x86 cases from the WRK lines of the castle (251) and the barracks (32A) with the original 6877/6885/68A0/68BD/1EAD8; AC63, A758, 43E5 and A6AE are recorded stubs there; the skirmish still produces through the adapter TickProduction (outside the script), Step is not called in play yet"
     },
     {
       "id": "recruitment-progress-refund",
