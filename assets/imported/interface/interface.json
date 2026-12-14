@@ -6871,6 +6871,44 @@
      2867
     ]
    },
+   "faded_portraits": {
+    "atlas": "army02_portraits_fade.png",
+    "cell": [
+     80,
+     50
+    ],
+    "sprites": [
+     0,
+     590,
+     871,
+     893,
+     920,
+     947,
+     1018,
+     1045,
+     3120,
+     1151,
+     1169,
+     1454,
+     1663,
+     1608,
+     1624,
+     1636,
+     1745,
+     2864,
+     285,
+     2212,
+     2781,
+     2797,
+     2824,
+     2842,
+     2867
+    ],
+    "first_table": 4,
+    "tables": 9,
+    "band_height": 200,
+    "source": "FADE_COL.TAB"
+   },
    "buttons": {
     "atlas": "army02_buttons.png",
     "cell": [
@@ -9115,6 +9153,7 @@
   "HISTORY.SPR": "51d646c7c4ef0c39673fa4e96313b32ec1c1ec0d56f15f0936241e93b1cfe46a",
   "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
   "COLOR1.PAL": "022e87d1ccd4961b08d54e073da6bff5cf28a9aa9577dc78422b211407c33a32",
+  "FADE_COL.TAB": "780d10e5bbea882c3d1e8157d72c3a454160e8e572044eff9d3175f1621e4b09",
   "FONT_01.FNT": "fdf78bb6045797667ccbe78b8a231cf47e8291cf24d9f3b31151bf8520040011",
   "MENU.FNT": "b71198c1507e34e6c53de44dc7dd308ddf835bae3c5052b8512edfe8ae4958d7",
   "MENU2.FNT": "4bd54da77a433b69647707b0d71904a2630b40c0af5e2d00d1a696fada30a9ca",

@@ -72,6 +72,13 @@ class InterfaceSourceTest(unittest.TestCase):
         self.assertEqual([im.getpixel((x, y))[3] for y in range(3) for x in range(2)], [0, 255, 255, 255, 0, 0])
         self.assertEqual(im.getpixel((0, 1))[0], 6)
 
+    def test_spr_through_a_colour_table(self):
+        record = bytes([1, 0x82, 5, 6])   # 1E153: the skipped pixel stays clear, every drawn index goes through the table
+        [only] = spr_records(struct.pack('<H', 1) + (0).to_bytes(3, 'little') + record)
+        grey = bytes(v for i in range(256) for v in (i, i, i)); table = bytes((i + 100) % 256 for i in range(256))
+        im = spr_image(only, 3, 1, grey, table)
+        self.assertEqual([im.getpixel((x, 0)) for x in range(3)], [(0, 0, 0, 0), (105, 105, 105, 255), (106, 106, 106, 255)])
+
     def test_glyphs(self):
         table = bytearray(512); body = bytearray()
         for code in range(256):

@@ -39,14 +39,22 @@ public partial class TestRunner
         Check(two.Rows.Count == 2 && restX == 0x16c && two.Rows[0][0x1b] == 0 && BinaryPrimitives.ReadInt32LittleEndian(two.Rows[0].AsSpan(8)) == 0xe0 - 2 * 0x1b,
             $"Two kinds give two rows that slide in to rest at x = 16Ch ({two.Rows.Count} rows, x {restX:X}, speed {two.Rows[0][0x1b]:X})");
         var spot = OriginalGroupPanel.Visible(two.Rows[1])!.Value; ushort px = (ushort)(spot.X + 5), py = (ushort)(spot.Y + 5);
-        for (int t = 0; t < 12; t++) two.Pass(group, 1, 0, px, py);
+        var seen = new HashSet<byte> { two.Rows[1][0x10] };
+        for (int t = 0; t < 12; t++) { two.Pass(group, 1, 0, px, py); seen.Add(two.Rows[1][0x10]); }
         byte hover = two.Rows[1][0x10], other = two.Rows[0][0x10];
-        for (int t = 0; t < 12; t++) two.Pass(group, 1, 1, px, py);
+        for (int t = 0; t < 12; t++) { two.Pass(group, 1, 1, px, py); seen.Add(two.Rows[1][0x10]); }
         byte pressed = two.Rows[1][0x10];
         var removed = two.Pass(group, 1, 0, px, py);
         Check(hover == 4 && other == 8 && pressed == 0xc, $"The picture table fades to 4 under the pointer and to 0Ch pressed, 8 elsewhere ({hover:X}, {pressed:X}, {other:X})");
         var released = two.Pass(group, 1, 0, px, py);
         Check(removed.Count == 0 && released.SequenceEqual(new uint[] { 101, 103 }), $"A release over the row of the template 1 takes its members out of the group ({string.Join(",", released)})");
+        for (int t = 0; t < 12; t++) { two.Pass(group, 1, 0, 0, 0); seen.Add(two.Rows[1][0x10]); }   // away: 4 steps up to 8
+        for (int t = 0; t < 12; t++) { two.Pass(group, 1, 1, px, py); seen.Add(two.Rows[1][0x10]); }
+        for (int t = 0; t < 12; t++) { two.Pass(group, 1, 1, 0, 0); seen.Add(two.Rows[1][0x10]); }   // pressed, then away: 0Ch steps down to 8
+        var faded = InterfaceData.Load().Armies.Single(a => a.Army == 2).FadedPortraits;
+        var missing = seen.Where(table => faded.Region(0, table) == null).ToList();
+        Check(seen.Contains(4) && seen.Contains(0xc) && seen.Contains(7) && seen.Contains(9) && missing.Count == 0 && faded.Region(0, 3) == null && faded.Region(9, 0xc) == new Godot.Rect2(80, 8 * faded.BandHeight + 50, 80, 50),
+            $"Every picture table the row walks through (608E steps it by E571 and again by E5AB: 4..0Ch) has a band of FADE_COL in the exported atlas ({string.Join(",", seen.Order())}; missing {string.Join(",", missing)})");
     }
 
     /// <summary>The memory of 59DE: the participant's chain (pool records with +10 = the step), the widget EDI, the templates of the armies (word +5 = the picture), the queue of L3 at 7F2h.</summary>
