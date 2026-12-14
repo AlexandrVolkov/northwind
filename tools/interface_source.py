@@ -141,7 +141,7 @@ def lab_screen(game, palette, output):
         if any(len(records[i]) != w['width'] * w['height'] for i in range(first, last + 1)): raise ValueError('A raw frame does not match its widget')
         sheet, cell = make_atlas([image(w['width'], w['height'], records[i], palette).convert('RGBA') for i in range(first, last + 1)], 8)
         sheet.save(output / f'army02_lab_{name}.png'); w['atlas'] = f'army02_lab_{name}.png'; w['cell'] = cell; w['first_frame'] = first; w['last_frame'] = last
-    return {'table': LAB_TABLE, 'picture': picture, 'block': block_at, 'block_size': size, 'screen': 'army02_lab_screen.png', 'origin': [MAP_WINDOW[0], MAP_WINDOW[1]],
+    return {'table': LAB_TABLE, 'picture': picture, 'block': block_at, 'block_size': size, 'block_hex': wrk[block_at:block_at + 9 + size].hex(), 'screen': 'army02_lab_screen.png', 'origin': [MAP_WINDOW[0], MAP_WINDOW[1]],
             'size': [page['width'], page['height']], 'widgets': widgets}
 
 

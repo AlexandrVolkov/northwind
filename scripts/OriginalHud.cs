@@ -157,10 +157,31 @@ public partial class OriginalHud : Node2D
     public Rect2 LabRowRect(int k) => new(262 + Shift, 105 + 22 * k, 198, 20);
     public Skirmish.ResearchRow? LabRowAt(Vector2 logical)
     {
-        if (Game?.Battle == null || Game.SelectedLab == null || MenuOpen) return null;
+        if (Game?.Battle == null || Game.SelectedLab == null || Game.LabDialog != null || MenuOpen) return null;
         var rows = Game.LabRows();
         for (int k = 0; k < rows.Count; k++) if (LabRowRect(k + 1).HasPoint(logical)) return rows[k];
         return null;
+    }
+    private LabScreenData? _labScreen;
+    private Texture2D? _labPicture;
+    private readonly Dictionary<string, Texture2D> _labAtlases = [];
+    /// <summary>The map window that 54B4 covers with the picture of army__02.pic (14E51 at 16, 16).</summary>
+    public Rect2 LabScreenRect => _labScreen is { } d ? new(d.Origin[0], d.Origin[1], d.Size[0], d.Size[1]) : new(16, 16, 448, 448);
+    /// <summary>The screen «Вход»: the picture in the map window and every widget's frame +17 at +4/+8 (E08B, type 0, +10 = 8: the opaque blit 1DF08).</summary>
+    private void DrawLabScreen()
+    {
+        _labScreen ??= InterfaceData.Load().LabScreen;
+        if (_labScreen == null || Game.LabDialog is not { } dialog) return;
+        _labPicture ??= GD.Load<Texture2D>(InterfaceData.Root + _labScreen.Screen);
+        DrawRect(MapRect, Colors.Black);   // port: on a screen wider than 640 the map window is wider than the 448 px of the picture; the rest stays black, the map is covered as in the original
+        DrawTexture(_labPicture, LabScreenRect.Position);
+        for (int k = 0; k < dialog.Widgets.Length && k < _labScreen.Widgets.Count; k++)
+        {
+            var w = _labScreen.Widgets[k];
+            if (w.Region(dialog.Frame(k)) is not { } region) continue;   // a frame outside the exported ones (rate 0 = 69Ah is no raw frame of this size) is not drawn
+            if (!_labAtlases.TryGetValue(w.Atlas, out var atlas)) _labAtlases[w.Atlas] = atlas = GD.Load<Texture2D>(InterfaceData.Root + w.Atlas);
+            DrawTextureRectRegion(atlas, new Rect2(w.X, w.Y, w.Width, w.Height), region);
+        }
     }
     private void DrawLabList(SkirmishActor lab)
     {
@@ -218,8 +239,10 @@ public partial class OriginalHud : Node2D
 
     private void DrawBuildList()
     {
+        if (Game.LabDialog != null) DrawLabScreen();   // under the dialogs and the inventory, like the map it replaces
         DrawDialog();
         DrawInventory();
+        if (Game.LabDialog != null) return;
         if (Game.SelectedLab is { } lab && !MenuOpen) { DrawLabList(lab); return; }
         if (!Game.BuildMenuVisible || MenuOpen) return;
         var items = Game.BuildItems();
@@ -379,6 +402,7 @@ public partial class OriginalHud : Node2D
         if (button == MouseButton.Left && !MenuOpen && Game.Battle.CurrentDialog() is { } dialog)
             for (int k = 0; k < dialog.Answers.Count; k++) if (DialogAnswerRect(dialog, k).HasPoint(point)) { Game.Battle.AnswerDialog(dialog, dialog.Answers[k].Type); QueueRedraw(); return true; }
         if (button == MouseButton.Left && InventorySlotAt(point) is var slot and >= 0) { Game.ClickInventory(slot); QueueRedraw(); return true; }
+        if (Game.LabDialog != null && LabScreenRect.HasPoint(point)) return true;   // the screen reads the mouse itself on every pass (114E8 / E08B)
         if (button == MouseButton.Left && LabRowAt(point) is { } row) { Game.StartLabResearch(row); QueueRedraw(); return true; }
         if (button == MouseButton.Left && BuildItemAt(point) is { } item) { if (item.Enabled) item.Start(); QueueRedraw(); return true; }
         if (MapRect.HasPoint(point)) return false;
