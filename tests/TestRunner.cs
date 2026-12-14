@@ -31,6 +31,7 @@ public partial class TestRunner : Node
                 case "bridge-shot": await BridgeShot(); break;
                 case "castle-shot": await CastleShot(); break;
                 case "tower-shot": await TowerShot(); break;
+                case "flag-shot": await FlagShot(); break;
                 case "fence-shot": await FenceShot(); break;
                 case "list-shot": await ListShot(); break;
                 case "rock-shot": await RockShot(); break;

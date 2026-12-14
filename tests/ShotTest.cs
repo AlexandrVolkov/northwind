@@ -401,3 +401,26 @@ public partial class TestRunner
         GetTree().Quit();
     }
 }
+public partial class TestRunner
+{
+    /// <summary>The flag of a finished barracks (C55, ARMY__02 type 1Ch drawn by SkirmishMain.DrawFlag): build/shot-flag.png.</summary>
+    private async System.Threading.Tasks.Task FlagShot()
+    {
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        GetTree().Root.Size = new Vector2I(1280, 720);
+        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build"));
+        var b = scene.Battle; b.GrantPeople(30); SkirmishActor? barracks = null;
+        foreach (var o in new Vector2I[] { new(8, 8), new(-8, 8), new(8, -8) })
+            if (b.BuildIndex(3, b.PlayerCastle.Cell + o) is { } built) { barracks = built; break; }
+        for (int t = 0; t < (int)(300 * 18.2) && barracks!.ConstructionRemaining > 0; t++) b.Advance(1 / 18.2);
+        for (int t = 0; t < 10; t++) b.Advance(1 / 18.2);
+        Array.Fill(b.FogMap, (byte)0);
+        GD.Print($"FLAGS {b.PoolEffects(2, 0x1c)?.Count ?? 0} + {b.PoolEffects(1, 0x1d)?.Count ?? 0}");
+        scene.FocusWorld(barracks!.Position);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        GetViewport().GetTexture().GetImage().SavePng("res://build/shot-flag.png");
+        GetTree().Quit();
+    }
+}

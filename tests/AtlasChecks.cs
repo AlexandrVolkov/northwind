@@ -23,6 +23,15 @@ public partial class TestRunner
         var gateDust = data.Frames.FirstOrDefault(f => f.TemplateFile == "ARMY__02.EFF" && f.TemplateIndex == 7 && f.Frame == 0x663);
         int gateOpaque = 0; if (gateDust != null) for (int y = 0; y < gateDust.Height; y++) for (int x = 0; x < gateDust.Width; x++) if (page0Dust.GetPixel(gateDust.X + x, gateDust.Y + y).A > 0) gateOpaque++;
         Check(gateDust is { Width: 7, Height: 70 } && gateOpaque > 0, $"The dust of a finished gate (ARMY__02 effect 7, frame 663h): 7x70 with pixels ({gateOpaque})");
+        // C55: the flags of finished buildings (49x49, 80 frames = 8 winds x 10 phases) and their sparks (32x32, 10 frames), in the owner's colours (mode 6 of the type table: 1D53F recolours them)
+        foreach (var (file, kind, first, count, size) in new[] { ("ARMY__02.EFF", 0x1c, 0x81a, 80, 49), ("ARMY__02.EFF", 0x1d, 0x86a, 10, 32), ("ARMY__01.EFF", 0x1d, 0x89b, 80, 49), ("ARMY__01.EFF", 0x1e, 0x8eb, 10, 32) })
+        {
+            var flags = data.Frames.Where(f => f.TemplateFile == file && f.TemplateIndex == kind && f.Frame >= first && f.Frame < first + count).ToList();
+            var page = Image.LoadFromFile(ProjectSettings.GlobalizePath(file == "ARMY__01.EFF" ? "res://assets/imported/battle_frames_horde.png" : "res://assets/imported/battle_frames.png"));
+            int flagOpaque = 0; foreach (var f in flags) for (int y = 0; y < f.Height; y++) for (int x = 0; x < f.Width; x++) if (page.GetPixel(f.X + x, f.Y + y).A > 0) flagOpaque++;
+            Check(flags.Count == count && flags.All(f => f.Width == size && f.Height == size && f.Page == (file == "ARMY__01.EFF" ? 1 : 0) && f.TeamSlot >= 0) && flagOpaque > count * 20,
+                $"The flag frames of finished buildings ({file} {kind:X}h, {first:X}h..{first + count - 1:X}h): {flags.Count} of {size}² in owner colours with pixels ({flagOpaque})");
+        }
         foreach (var (kind, first) in new[] { (1, 9), (0x10, 1), (0x17, 0x11) })
         {
             var prints = data.Frames.Where(f => f.TemplateFile == "ARMY__00.EFF" && f.TemplateIndex == kind && f.Frame >= first && f.Frame < first + 8).ToList();
