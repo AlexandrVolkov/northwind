@@ -1,0 +1,461 @@
+{
+  "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "cases": [
+    {
+      "index": 0,
+      "seed": 65222,
+      "count": 1,
+      "place": 0,
+      "w": 8,
+      "h": 8,
+      "armies": 1,
+      "players": 1,
+      "found": 0,
+      "obj": [
+        32,
+        3145
+      ],
+      "declared": 2,
+      "readable": 2,
+      "size": 121670,
+      "sha256": "32f6fa1d62283456e9a9c87ae94b46f302488a7cff5700c1018d7f499c27ec89"
+    },
+    {
+      "index": 1,
+      "seed": 65223,
+      "count": 1,
+      "place": 0,
+      "w": 9,
+      "h": 10,
+      "armies": 2,
+      "players": 2,
+      "found": 0,
+      "obj": [
+        55,
+        3108
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 203237,
+      "sha256": "efdd02f886917b934e830281ec3f13c003ff59edefebaff68084ee14af5d097c"
+    },
+    {
+      "index": 2,
+      "seed": 65224,
+      "count": 1,
+      "place": 0,
+      "w": 10,
+      "h": 12,
+      "armies": 3,
+      "players": 8,
+      "found": 0,
+      "obj": [
+        78,
+        3071
+      ],
+      "declared": 4,
+      "readable": 2,
+      "size": 687118,
+      "sha256": "024d412531c5bfc87851e32b9b08356b9f721f250c309936c00b90de3205d7cd"
+    },
+    {
+      "index": 3,
+      "seed": 65225,
+      "count": 1,
+      "place": 0,
+      "w": 11,
+      "h": 14,
+      "armies": 4,
+      "players": 9,
+      "found": 1,
+      "obj": [
+        101,
+        3034
+      ],
+      "declared": 2,
+      "readable": 2,
+      "size": 767955,
+      "sha256": "3a07ca86c7d82f869fe452a8137263a764932c66889de4f0b293875705f86bdb"
+    },
+    {
+      "index": 4,
+      "seed": 65226,
+      "count": 9,
+      "place": 257,
+      "w": 12,
+      "h": 9,
+      "armies": 5,
+      "players": 1,
+      "found": 1,
+      "obj": [
+        124,
+        2997
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 141928,
+      "sha256": "981ca759aaeb3d6876213cc5d49b188d6471c050ff20b688c3a1f855fa2d3263"
+    },
+    {
+      "index": 5,
+      "seed": 65227,
+      "count": 9,
+      "place": 2,
+      "w": 13,
+      "h": 11,
+      "armies": 1,
+      "players": 2,
+      "found": 1,
+      "obj": [
+        147,
+        2960
+      ],
+      "declared": 4,
+      "readable": 2,
+      "size": 220801,
+      "sha256": "72be2ac461a0fa556ceb443b82ed5e0c9bfd4aaadf656a78b1da1cd2b324afe3"
+    },
+    {
+      "index": 6,
+      "seed": 65228,
+      "count": 9,
+      "place": 0,
+      "w": 14,
+      "h": 13,
+      "armies": 2,
+      "players": 8,
+      "found": 0,
+      "obj": [
+        170,
+        2923
+      ],
+      "declared": 2,
+      "readable": 2,
+      "size": 704716,
+      "sha256": "98893ce4488f34147f2bd1800f2ef01c388a9eeaa5df96d432ed3027d1caaa80"
+    },
+    {
+      "index": 7,
+      "seed": 65229,
+      "count": 9,
+      "place": 513,
+      "w": 8,
+      "h": 8,
+      "armies": 3,
+      "players": 9,
+      "found": 0,
+      "obj": [
+        193,
+        2886
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 783874,
+      "sha256": "8f93d7362ff3dccc14896a8c0258476e9105a57a913da440f9a47d72ebc3f7de"
+    },
+    {
+      "index": 8,
+      "seed": 65230,
+      "count": 12,
+      "place": 770,
+      "w": 9,
+      "h": 10,
+      "armies": 4,
+      "players": 1,
+      "found": 0,
+      "obj": [
+        216,
+        2849
+      ],
+      "declared": 4,
+      "readable": 2,
+      "size": 147042,
+      "sha256": "312f89b7a7576db532e6be1315b709d68a13408fa932dac6d196d9cc77e1f770"
+    },
+    {
+      "index": 9,
+      "seed": 65231,
+      "count": 12,
+      "place": 512,
+      "w": 10,
+      "h": 12,
+      "armies": 5,
+      "players": 2,
+      "found": 1,
+      "obj": [
+        239,
+        2812
+      ],
+      "declared": 2,
+      "readable": 2,
+      "size": 227969,
+      "sha256": "824e6a30f07e89ff6b242c80aaed046e60907df8fb2eead7c105b8898fad7c0d"
+    },
+    {
+      "index": 10,
+      "seed": 65232,
+      "count": 12,
+      "place": 1,
+      "w": 11,
+      "h": 14,
+      "armies": 1,
+      "players": 8,
+      "found": 1,
+      "obj": [
+        262,
+        2775
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 708963,
+      "sha256": "6cb192f6a9a079fd4ac7c12fc8f628f299cb69383a9130c4e400c52afa4e7d65"
+    },
+    {
+      "index": 11,
+      "seed": 65233,
+      "count": 12,
+      "place": 514,
+      "w": 12,
+      "h": 9,
+      "armies": 2,
+      "players": 9,
+      "found": 1,
+      "obj": [
+        285,
+        2738
+      ],
+      "declared": 4,
+      "readable": 2,
+      "size": 790618,
+      "sha256": "74b9a9f730a6f225f45a534e018a119ba6d1df271a280dc39c76671ba38675c8"
+    },
+    {
+      "index": 12,
+      "seed": 65234,
+      "count": 1,
+      "place": 0,
+      "w": 13,
+      "h": 11,
+      "armies": 3,
+      "players": 1,
+      "found": 0,
+      "obj": [
+        308,
+        2701
+      ],
+      "declared": 2,
+      "readable": 2,
+      "size": 125262,
+      "sha256": "e22b3a482d4c88a988f4d50bbf4a9afda42dae9b5c10cebf0c1eed9a7cb15751"
+    },
+    {
+      "index": 13,
+      "seed": 65235,
+      "count": 1,
+      "place": 0,
+      "w": 14,
+      "h": 13,
+      "armies": 4,
+      "players": 2,
+      "found": 0,
+      "obj": [
+        331,
+        2664
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 206223,
+      "sha256": "252aa29324e3723477f85f389104aedc4d95d805ee6c00559e1d96189d710193"
+    },
+    {
+      "index": 14,
+      "seed": 65236,
+      "count": 1,
+      "place": 0,
+      "w": 8,
+      "h": 8,
+      "armies": 5,
+      "players": 8,
+      "found": 0,
+      "obj": [
+        354,
+        2627
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 944160,
+      "sha256": "09c1f17fb64eb7e1a1cd6e22d4ae5539c56c4b5d80e3d9d85efae7c8e4149ca8"
+    },
+    {
+      "index": 15,
+      "seed": 65237,
+      "count": 1,
+      "place": 0,
+      "w": 9,
+      "h": 10,
+      "armies": 1,
+      "players": 9,
+      "found": 1,
+      "obj": [
+        377,
+        2590
+      ],
+      "declared": 2,
+      "readable": 2,
+      "size": 765470,
+      "sha256": "f8bab8f407e3b39a2a1806ae2a74815d1360b31233fcb874bb05baa2eb11018f"
+    },
+    {
+      "index": 16,
+      "seed": 65238,
+      "count": 9,
+      "place": 513,
+      "w": 10,
+      "h": 12,
+      "armies": 2,
+      "players": 1,
+      "found": 1,
+      "obj": [
+        400,
+        2553
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 140057,
+      "sha256": "3eaaec12ae2a58a0981de42ce3d04d175927482b266015c1c1e5d477fe5b7a67"
+    },
+    {
+      "index": 17,
+      "seed": 65239,
+      "count": 9,
+      "place": 258,
+      "w": 11,
+      "h": 14,
+      "armies": 3,
+      "players": 2,
+      "found": 1,
+      "obj": [
+        423,
+        2516
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 944160,
+      "sha256": "766c39d4479a140e559bb36a35991a08a10f16154c7990b0e6c135883a579817"
+    },
+    {
+      "index": 18,
+      "seed": 65240,
+      "count": 9,
+      "place": 256,
+      "w": 12,
+      "h": 9,
+      "armies": 4,
+      "players": 8,
+      "found": 0,
+      "obj": [
+        446,
+        2479
+      ],
+      "declared": 2,
+      "readable": 2,
+      "size": 704873,
+      "sha256": "cd27761b0a18a32cb3a812daf7fbba5776ef3fd004d6f0cc87cf442a9d5bac74"
+    },
+    {
+      "index": 19,
+      "seed": 65241,
+      "count": 9,
+      "place": 1,
+      "w": 13,
+      "h": 11,
+      "armies": 5,
+      "players": 9,
+      "found": 0,
+      "obj": [
+        469,
+        2442
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 785924,
+      "sha256": "79e2b9a54d2a9d301a51a4cd0c2497e54d1d71d3cb357e0bfe326f39b18870bb"
+    },
+    {
+      "index": 20,
+      "seed": 65242,
+      "count": 12,
+      "place": 770,
+      "w": 14,
+      "h": 13,
+      "armies": 1,
+      "players": 1,
+      "found": 0,
+      "obj": [
+        492,
+        2405
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 944160,
+      "sha256": "9b607989d4b2581bb959514fe62aa419dc0d95ad60cc09d2490ec1b4590c6023"
+    },
+    {
+      "index": 21,
+      "seed": 65243,
+      "count": 12,
+      "place": 512,
+      "w": 8,
+      "h": 8,
+      "armies": 2,
+      "players": 2,
+      "found": 1,
+      "obj": [
+        515,
+        2368
+      ],
+      "declared": 2,
+      "readable": 2,
+      "size": 226219,
+      "sha256": "19a3e4a28b26c8975ac1baa8112226629918d26c53e4960f3286a2ada70eda49"
+    },
+    {
+      "index": 22,
+      "seed": 65244,
+      "count": 12,
+      "place": 1,
+      "w": 9,
+      "h": 10,
+      "armies": 3,
+      "players": 8,
+      "found": 1,
+      "obj": [
+        538,
+        2331
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 710110,
+      "sha256": "92b8976737345335dea92731a94709205557bd30a244f65d76984c257cf12a41"
+    },
+    {
+      "index": 23,
+      "seed": 65245,
+      "count": 12,
+      "place": 514,
+      "w": 10,
+      "h": 12,
+      "armies": 4,
+      "players": 9,
+      "found": 1,
+      "obj": [
+        561,
+        2294
+      ],
+      "declared": 3,
+      "readable": 3,
+      "size": 944160,
+      "sha256": "ec4fd6a3d732fef4b553301c6f6d6d17fa1ba747dc34d11459476ac131213eb0"
+    }
+  ]
+}

@@ -27,8 +27,7 @@ public readonly record struct ItemTarget(byte Army, byte Template, byte Layer, u
 public sealed record ItemObject(byte[] Record, bool Structure);
 
 /// <summary>The item machinery of LE:1 (docs/campaign-items.md): the per-update loop 12383, the pickup 1243A, the search 124D8 and the handlers of the item table (LE:3 +4191).
-/// Verified against the original x86 by tests/fixtures/items.json (tools/verify_items.py). Handlers with AH = 3 (use), the stones 12/16/19/20/35, the staff 8 and the lightnings
-/// 31..33 are not ported yet.</summary>
+/// Verified by verify_items.py and verify_item_use.py. OriginalInventory handles target selection, manuscripts and the sight ball.</summary>
 public sealed class OriginalItemRules
 {
     public const int Slots = 20, TableEntries = 36, EntrySize = 0x19, StateOffset = 0x15;
@@ -115,7 +114,7 @@ public sealed class OriginalItemRules
                     }
                 return (0xff, false);
             }
-            case "11F5B" when ah == 2: return (0xff, false);
+            case "11F5B" or "1205C" when ah == 2: return (0xff, false);
             case "11F64" or "11FC8" or "12022":
                 if (ah == 2) { BinaryPrimitives.WriteUInt32LittleEndian(entry.AsSpan(StateOffset), 10000); return (0xff, false); }
                 if (ah != 1) return (0, true);

@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 namespace Northwind;
 
 /// <summary>The services of the scripts of the map objects (recorded stubs in tools/verify_object_scripts.py).</summary>
-public interface IObjectScriptWorld
+public interface IObjectScriptWorld : IFootstepWorld
 {
     byte Random();                                    // FS:109 = 9E41
     byte Random2();                                   // FS:10D = 9E55
@@ -40,8 +40,6 @@ public interface IObjectScriptWorld
     bool BuildingDispatch();                          // FS:41 = C88C: the table of the building follows the call; returns ZF to the continuation
     void Service25(uint parent, byte bl);             // FS:25
     void Service29(byte bl);                          // FS:29
-    void Sound35(uint id);                            // FS:35
-    (bool Zf, byte Al) Service11(uint eax);           // FS:11
     bool ServiceA5();                                 // FS:A5: ZF
     void ServiceAD(byte al, byte bl);                 // FS:AD
     void LevelExit(byte mode);                        // FS:1A3
@@ -475,7 +473,7 @@ public static class OriginalObjectScripts
     /// <summary>The effect scripts of ARMY__00.WRK (records of 22h bytes: +0 the kind, +3 the frame, +16/+17 counters, +12 the lifetime). 54A (kind 1, a flame at the point of its creator, lives 2BCh updates
     /// or until FS:11 says it is over), 6FE and 735 (the kinds 4 and 5, sparks of 8 frames of 2 updates, 6FE starts on 62h or 6Ah), 7FE (kind 7, a smoke whose frame runs between 39h and 48h
     /// and back by the parity of its random +16; it ends when FS:A5 says so). <paramref name="parent"/> is the creator (EBX in AH = 0), <paramref name="bl"/> EBX.</summary>
-    public static void Fx54a(IObjectScriptWorld w, byte[] r, int ah, byte[] parent)
+    public static void Fx54a(IFootstepWorld w, byte[] r, int ah, byte[] parent)
     {
         if (ah == 1) { Put(r, 0x12, U32(r, 0x12) - 1); if (U32(r, 0x12) == 0) r[0] = 0xff; return; }
         Word(r, 3, (ushort)((parent[0x25] & 7) + 9)); Put(r, 0x12, 0x2bc); r[0] = 1;
@@ -510,7 +508,7 @@ public static class OriginalObjectScripts
         Word(r, 3, (ushort)((bl & 0xf) + 0x39)); r[0] = 7; r[0x16] = w.Random(); w.ServiceAD(3, 0x0e);
     }
 
-    public static void FxKind17(IObjectScriptWorld w, byte[] r, int ah, byte[] parent)   // FD1
+    public static void FxKind17(IFootstepWorld w, byte[] r, int ah, byte[] parent)   // FD1
     {
         if (ah == 1) { Put(r, 0x12, U32(r, 0x12) - 1); if (U32(r, 0x12) == 0) r[0] = 0xff; return; }
         Word(r, 3, (ushort)((parent[0x25] & 7) + 0x11)); Put(r, 0x12, 0x2bc); r[0] = 0x17;
@@ -768,7 +766,7 @@ public static class OriginalObjectScripts
         w.BuildingDispatch(); return 0;
     }
 
-    public static void Fx54aKind16(IObjectScriptWorld w, byte[] r, int ah, byte[] parent)   // B62
+    public static void Fx54aKind16(IFootstepWorld w, byte[] r, int ah, byte[] parent)   // B62
     {
         if (ah == 1) { Put(r, 0x12, U32(r, 0x12) - 1); if (U32(r, 0x12) == 0) r[0] = 0xff; return; }
         Word(r, 3, (ushort)((parent[0x25] & 7) + 1)); Put(r, 0x12, 0x2bc); r[0] = 0x10; Put(r, 7, U32(r, 7) + 1); Put(r, 0xc, U32(r, 0xc) + 0x0b);
