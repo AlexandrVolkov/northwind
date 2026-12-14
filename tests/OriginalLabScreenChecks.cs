@@ -31,15 +31,16 @@ public partial class TestRunner
     {
         var data = InterfaceData.Load().LabScreen!;
         var dialog = new OriginalLabDialog(Convert.FromHexString(data.BlockHex), 2);
-        var lab = new byte[0x30]; lab[0x23] = 3; lab[0x22] = 2; var part = new byte[0xf5]; part[0x24] = 5;
+        var lab = new byte[0x30]; lab[0x23] = 3; lab[0x22] = 2; lab[0x19] = 50; var part = new byte[0xf5]; part[0x24] = 5; sbyte floor = 10;
+        bool P(byte fs13d, uint buttons, ushort x, ushort y, ushort key = 0) => dialog.Pass(lab, floor, part, fs13d, buttons, x, y, key);
         Check(dialog.Widgets.Length == 3 && dialog.Handlers.SequenceEqual(new uint[] { 0xbbd, 0xbe5, 0xc2e }) && dialog.Widgets.All(w => w[0x16] == 2),
             $"The block 0B59 gives the widgets BBD, BE5, C2E with the army of the laboratory in +16 ({string.Join(",", dialog.Handlers.Select(h => h.ToString("X")))})");
         void Click(int k, bool upper, byte fs13d = 0)
         {
             var w = data.Widgets[k]; ushort x = (ushort)(w.X + w.Width / 2), y = (ushort)(w.Y + (upper ? 2 : w.Height - 2));
-            dialog.Pass(lab, part, fs13d, 1, x, y); dialog.Pass(lab, part, fs13d, 0, x, y); dialog.Pass(lab, part, fs13d, 0, x, y);
+            P(fs13d, 1, x, y); P(fs13d, 0, x, y); P(fs13d, 0, x, y);
         }
-        dialog.Pass(lab, part, 0, 0, 0, 0);
+        P(0, 0, 0, 0);
         Check(lab[0x23] == 3 && lab[0x22] == 2 && part[0x24] == 5 && dialog.Frame(0) == 0x69d && dialog.Frame(1) == 0x6a6 && dialog.Frame(2) == 0x6b3,
             $"A pass without the mouse shows the rate 3 and the staff 2 (frames {dialog.Frame(0):X}, {dialog.Frame(1):X}, {dialog.Frame(2):X})");
         Click(0, true);
@@ -49,11 +50,19 @@ public partial class TestRunner
         Click(1, true);
         Check(lab[0x22] == 3 && part[0x24] == 4 && dialog.Frame(1) == 0x6a7, $"The staff slider takes one person from the participant +24 (+22 {lab[0x22]}, +24 {part[0x24]}, frame {dialog.Frame(1):X})");
         var pressedOnly = (byte[])lab.Clone(); var w0 = data.Widgets[0];
-        dialog.Pass(lab, part, 0, 1, (ushort)(w0.X + 4), (ushort)(w0.Y + 2)); dialog.Pass(lab, part, 0, 1, (ushort)(w0.X + 4), (ushort)(w0.Y + 2));
+        P(0, 1, (ushort)(w0.X + 4), (ushort)(w0.Y + 2)); P(0, 1, (ushort)(w0.X + 4), (ushort)(w0.Y + 2));
         Check(lab.SequenceEqual(pressedOnly), "A held button steps nothing until it is released");
-        dialog.Pass(lab, part, 0, 0, 600, 400); dialog.Pass(lab, part, 0, 0, 600, 400);
+        P(0, 0, 600, 400); P(0, 0, 600, 400);
         Check(lab.SequenceEqual(pressedOnly), "A release away from the slider steps nothing");
-        int frame = dialog.Frame(2); dialog.Pass(lab, part, 1, 0, 0, 0); int odd = dialog.Frame(2); dialog.Pass(lab, part, 2, 0, 0, 0);
+        int frame = dialog.Frame(2); P(1, 0, 0, 0); int odd = dialog.Frame(2); P(2, 0, 0, 0);
         Check(odd == frame + 1 && dialog.Frame(2) == odd, $"The animation steps on an odd FS:13D only ({frame:X} → {odd:X} → {dialog.Frame(2):X})");
+
+        // 5DA5, the first callback: Esc ([1C35] = 1), the right button or the health +19 at +46 of the template or below leave the screen before the sliders run.
+        var w1 = data.Widgets[0]; ushort ux = (ushort)(w1.X + w1.Width / 2), uy = (ushort)(w1.Y + 2); var before = (byte[])lab.Clone();
+        bool pressed = P(0, 1, ux, uy), released = P(0, 0, ux, uy), escaped = P(0, 0, ux, uy, 1);
+        Check(pressed && released && !escaped && lab.SequenceEqual(before), $"Esc leaves the screen before the rate slider steps on a release ({pressed}, {released}, {escaped}, +23 {lab[0x23]})");
+        Check(P(0, 0, 0, 0, 0x4e) && !P(0, 2, 0, 0) && P(0, 0, 0, 0), "Another key stays, the right button leaves");
+        lab[0x19] = 11; bool above = P(0, 0, 0, 0); lab[0x19] = 10; bool at = P(0, 0, 0, 0); lab[0x19] = 0xf0; bool negative = P(0, 0, 0, 0);
+        Check(above && !at && !negative, $"The screen stays only while the health is above +46 of the template, signed ({above}, {at}, {negative})");
     }
 }

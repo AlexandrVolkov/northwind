@@ -315,7 +315,7 @@ public partial class TestRunner
         for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng("res://build/shot-lab.png");
-        scene.ToggleLabDialog(lab);   // «Вход»: the screen of the block 0B59 over the map window (its +22/+23 from the init of the script k 29)
+        scene.OpenLabDialog(lab);   // «Вход»: the screen of the block 0B59 over the map window (its +22/+23 from the init of the script k 29)
         for (int i = 0; i < 6; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng("res://build/shot-lab-screen.png");
