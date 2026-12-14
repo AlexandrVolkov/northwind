@@ -35,12 +35,17 @@ public sealed partial class Skirmish
     public byte[] DevelopmentTree(int slot) => TreeOf(slot);
     /// <summary>How often the animals' scripts reached A444 (test evidence).</summary>
     internal int FaunaVoiceCalls;
+    /// <summary>The ids of the objects A444 was asked about (test evidence; cleared by the tests).</summary>
+    internal readonly System.Collections.Generic.HashSet<uint> VoiceAsked = [];
     /// <summary>A444 (FS:129, <see cref="OriginalUnitActions.FA444"/>) for an animal in the state 0 of its script: a creature not below 3/4 of the health DAT[45] (signed) plays the object's own sound EFFECT (A416; 0 = none) when
     /// the low byte of (its pointer + the update counter [19EA]) has no bit of the mask (BL = FFh) and the random byte [19EB] has none of the high byte (BH = 7): about once in 2048 updates of an animal. The pointer of the pool object
     /// stands in as its id times the record size (adapter for the pool address).</summary>
-    internal void FaunaVoice(SkirmishActor animal, uint effect, uint mask)
+    internal void FaunaVoice(SkirmishActor animal, uint effect, uint mask) { FaunaVoiceCalls++; ObjectVoice(animal, effect, mask); }
+
+    /// <summary>The body of A444 for any object of the skirmish (the animals' state 0, the idle stable 12DA and factory F02 through FS:129 of their scripts): see <see cref="FaunaVoice"/>.</summary>
+    internal void ObjectVoice(SkirmishActor animal, uint effect, uint mask)
     {
-        FaunaVoiceCalls++;
+        if (VoiceAsked.Count < 4096) VoiceAsked.Add(animal.Id);
         byte max = animal.Parameters[0x45]; sbyte threshold = (sbyte)(max - (max >> 2));
         if ((sbyte)animal.Record[0x19] < threshold) return;
         byte key = (byte)(animal.Id * (uint)animal.Record.Length + _globalTick);

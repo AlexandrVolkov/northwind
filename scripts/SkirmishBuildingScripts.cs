@@ -113,7 +113,7 @@ public sealed partial class Skirmish
                     battle.DropItems((byte)(g.Eax >> 8), (byte)g.Ecx, (byte)(g.Ecx >> 8)); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 case 0x19f: HandOverDistant(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // B319 (C56)
                 case 0x1d: Register(g); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 81D9
-                case 0x129: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 129 = A444 the voice of the idle stable (12DA) and factory (F02): a sound, its registers are not used after it (not played, adapter)
+                case 0x129: battle.ObjectVoice(building, g.Eax, g.Ebx); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // A444: the voice of the idle stable (12DA) and factory (F02), as the animals' (Skirmish.ObjectVoice)
                 default: No<int>($"FS:{slot:X}"); return;
             }
         }
