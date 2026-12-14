@@ -7,6 +7,7 @@ import struct
 from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import (UC_X86_REG_EAX as AX, UC_X86_REG_ESI as SI, UC_X86_REG_EFLAGS as FLAGS,
                                UC_X86_REG_ESP as SP, UC_X86_REG_EIP as IP)
+from interface_source import spr_records
 from verify_campaign_marks import BASE, EXE_SHA256, STOP, machine
 
 ACTOR, DAT, EFFECT, WRK, BANK, FRAME = 0x20000, 0x21000, 0x30000, 0x40000, 0x80000, 0xa0000
@@ -59,6 +60,32 @@ def generate(game):
             rows.append(128+width)
             rows.extend((frame*11+x*3+y*7)&255 for x in range(width))
     w(BANK, struct.pack('<H', 25)+bytes(offsets+rows))
+    # Keep the original SPR header and first 25 records intact for a second
+    # comparison with transparent runs. Only the first 25 frames are addressed.
+    archive = (game/'ARMY__00.SPR').read_bytes()
+    records = spr_records(archive)
+    prefix = 2+3*len(records)+sum(map(len, records[:25]))
+    if prefix > 0x10000:
+        raise ValueError('Unexpected footprint bank size')
+    w(0x70000, archive[:prefix])
+    opaque = {}
+    for frame in range(1, 25):
+        record = records[frame]
+        width = 32 if frame <= 16 else 62
+        opaque[frame] = []
+        pos = cursor = 0
+        while pos < len(record):
+            token = record[pos]
+            pos += 1
+            length = token & 127
+            if token & 128:
+                for j in range(length):
+                    opaque[frame].append(((cursor+j)%width, (cursor+j)//width, record[pos+j]))
+                pos += length
+            cursor += length
+        if cursor > width*width:
+            raise ValueError(frame)
+    real = hashlib.sha256()
     digest = hashlib.sha256()
     pixels = hashlib.sha256()
     visible = 0
@@ -86,6 +113,23 @@ def generate(game):
         run(BASE+0x1d3a4)
         visible += int.from_bytes(read(0xed10, 4), 'little')
         pixels.update(read(FRAME, len(blank)))
+        put(0x6ca, 0x70000)
+        w(FRAME, blank)
+        run(BASE+0x1d3a4)
+        put(0x6ca, BANK)
+        actual = read(FRAME, len(blank))
+        expected = bytearray(blank)
+        if read(EFFECT, 1)[0] != 255:
+            sprite = int.from_bytes(read(EFFECT+3, 2), 'little')
+            radius = 16 if sprite <= 16 else 31
+            left = int.from_bytes(read(EFFECT+7, 4), 'little')-128-radius
+            top = int.from_bytes(read(EFFECT+12, 4), 'little')-128-radius
+            for dx, dy, color in opaque[sprite]:
+                if 0 <= left+dx < 448 and 0 <= top+dy < 448:
+                    expected[(16+top+dy)*640+16+left+dx] = color
+        if actual != expected:
+            raise ValueError(f'Original transparent sprite differs at case {i}')
+        real.update(actual)
         if read(EFFECT, 1)[0] != 255:
             put(EFFECT+18, 1+i%2)
             cpu.reg_write(AX, 256)
@@ -94,6 +138,7 @@ def generate(game):
             log.extend(read(EFFECT, 34))
         digest.update(log)
     return dict(source_sha256=EXE_SHA256, dat=hashlib.sha256(dat).hexdigest(), wrk=hashlib.sha256(wrk).hexdigest(),
+                spr=hashlib.sha256(archive).hexdigest(), original_pixels=real.hexdigest(),
                 cases=384, visible=visible, records=digest.hexdigest(), pixels=pixels.hexdigest())
 
 
