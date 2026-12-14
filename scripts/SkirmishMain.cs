@@ -830,10 +830,6 @@ public partial class SkirmishMain : Node2D
             foreach (var cloud in clouds)
                 if (_frames.TryGetValue(("ARMY__02.EFF", cloud[0], BinaryPrimitives.ReadUInt16LittleEndian(cloud.AsSpan(3))), out var dustFrame))
                     DrawTextureRectRegion(_sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(cloud.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(cloud.AsSpan(0xc))) - new Vector2(dustFrame.Width / 2f, dustFrame.Height - 16), new Vector2(dustFrame.Width, dustFrame.Height)), new Rect2(dustFrame.X, dustFrame.Y, dustFrame.Width, dustFrame.Height));
-        if (Battle.PoolEffects(0, 1, 0x10, 0x17) is { Count: > 0 } prints)   // the footprints of the walkers (ARMY__00 types 1, 10h, 17h, frame = heading + 9 / 1 / 11h, 32x32) lie on the ground under the sprites
-            foreach (var print in prints)
-                if (_frames.TryGetValue(("ARMY__00.EFF", print[0], BinaryPrimitives.ReadUInt16LittleEndian(print.AsSpan(3))), out var footFrame))
-                    DrawTextureRectRegion(_sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc))) - new Vector2(footFrame.Width / 2f, footFrame.Height / 2f), new Vector2(footFrame.Width, footFrame.Height)), new Rect2(footFrame.X, footFrame.Y, footFrame.Width, footFrame.Height));
         foreach (var pit in Battle.Pits)
         {
             var spot = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(8)));
@@ -842,7 +838,17 @@ public partial class SkirmishMain : Node2D
                 DrawTextureRectRegion(_spritesHorde, new Rect2(spot - new Vector2(pitFrame.Width, pitFrame.Height) / 2, new Vector2(pitFrame.Width, pitFrame.Height)), new Rect2(pitFrame.X, pitFrame.Y, pitFrame.Width, pitFrame.Height));
         }
         foreach (var actor in Battle.Actors.Where(a => a.Alive && a.Index02 == 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) DrawActor(actor);   // bridges lie under everything that walks
-        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7).OrderBy(a => a.Position.Y)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) DrawActor(actor);
+        // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
+        // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
+        var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
+        foreach (var print in Battle.PoolEffects(0, 1, 0x10, 0x17) ?? []) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), null, print));
+        foreach (var (_, _, actor, print) in layer.OrderBy(e => e.Y).ThenBy(e => e.X))
+        {
+            if (actor != null) { DrawActor(actor); continue; }
+            if (OriginalFootsteps.Anchor(print, Battle.Fx.Types) is { } at && _frames.TryGetValue(("ARMY__00.EFF", print![0], BinaryPrimitives.ReadUInt16LittleEndian(print.AsSpan(3))), out var footFrame))
+                DrawTextureRectRegion(_sprites, new Rect2(at.X, at.Y, footFrame.Width, footFrame.Height), new Rect2(footFrame.X, footFrame.Y, footFrame.Width, footFrame.Height));
+        }
         if (_showFog)
             for (int y = Math.Max(0, first.Y); y < Math.Min(Battle.Map.Height, last.Y); y++)
             for (int x = Math.Max(0, first.X); x < Math.Min(Battle.Map.Width, last.X); x++)

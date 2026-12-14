@@ -30,6 +30,8 @@ public sealed class SkirmishEffects
     private readonly Func<byte[], IObjectScriptWorld>? _footWorld;
 
     private readonly OriginalEffectTypes _types;
+    /// <summary>The 7-byte DAT records of the effect types (width, height, script, mode).</summary>
+    public OriginalEffectTypes Types => _types;
     private readonly EffectRecords _store;
     private readonly uint _limitX, _limitY;
     private readonly IArmy01EffectWorld _world;
