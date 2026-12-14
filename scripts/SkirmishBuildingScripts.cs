@@ -20,7 +20,7 @@ public sealed partial class Skirmish
         {
             if (!building.Alive || !building.Structure) continue;
             if (building.ConstructionRemaining > 0) { StepConstructionScript(building); continue; }
-            if (building.Source.TemplateName != "Замок" || building.Record.Length < 0x28 || building.Parameters.Length < 0x58)
+            if (!CastleScriptLed(building))
             {
                 // A finished building of the scenario that starts in 81h (or stays in the state 1) steps its script until it leaves the state 1: the new-object services, the maintenance C80D up to DAT[45]
                 // and the handler that marks it done (WorkFlags 24h of the producers). The later states keep the adapters of production (not driven here); the gates step in TickGate.
@@ -43,6 +43,10 @@ public sealed partial class Skirmish
         }
         return ran;
     }
+
+    /// <summary>A finished castle whose WRK script (ARMY__02 0FE) steps every update (TickBuildingScripts): its state 3 builds through FS:51 = AFDB.</summary>
+    internal bool CastleScriptLed(SkirmishActor building) => building.Alive && building.Structure && building.ConstructionRemaining <= 0
+        && building.Source.TemplateName == "Замок" && building.Record.Length >= 0x28 && building.Parameters.Length >= 0x58;
 
     /// <summary>The kind of the WRK script that leads the construction of the building, -1 when the construction adapter of <see cref="TickBuildings"/> leads it (the gates 5 and 15, the unit-like scripts 20 and above, no script).</summary>
     internal int ConstructionScriptKind(SkirmishActor building)
@@ -108,7 +112,9 @@ public sealed partial class Skirmish
                     }
                 case 0x49 when battle.ScriptLed(building):   // A879: the production step of the state 4 (OriginalProductionStep over the skirmish)
                     g.Zf = battle.ProduceByScript(building, (byte)g.Ebx); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
-                case 0x49 or 0x51: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3 and 4 of the idle castle: effects and sound (FS:51 = AFDB, FS:49 = A879), not ported (adapter)
+                case 0x51 when building.Team != 0:   // AFDB: the state 3 of the castle (0FE, EDX = 0Dh) builds the template +22 on the site +29/+2B (DAT[40] bit 8 of the castle: B030 → the ported OriginalBuilder.Run of EnemyBuild); the handler then clears +22..+26
+                    battle.EnemyBuild(building); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
+                case 0x49 or 0x51: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // FS:49 of the buildings outside ScriptLed, FS:51 of the player's castle (not reached: the player builds through the build menu, adapter)
                 case 0x197:   // 12588 (2C69): the tail of the castle (k 0) and of ARMY__01 k 8/9 after a dispatcher ZF = 1 drops every item of the owner AH on the cell CL, CH (C54, Skirmish.DropItems)
                     battle.DropItems((byte)(g.Eax >> 8), (byte)g.Ecx, (byte)(g.Ecx >> 8)); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 case 0x19f: HandOverDistant(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // B319 (C56)

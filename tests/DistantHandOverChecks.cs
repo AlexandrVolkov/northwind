@@ -91,4 +91,23 @@ public partial class TestRunner
         factory.Record[0x19] = health;
         Check(heard > 0 && wounded == 0, $"A444 with the factory's masks: a whole factory speaks (after {tries} updates), one below 3/4 of DAT[45] does not ({wounded})");
     }
+
+    /// <summary>FS:51 = AFDB in the castle script: the AI's build command 58h (22F82) is taken by the castle's idle handler (C8C9 → the state 3), and the state 3 builds the template +22 on the site +29/+2B.</summary>
+    private void CastleBuildChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        int calls = Skirmish.ServiceCalls.GetValueOrDefault(0x51), built = 0, states3 = 0, t = 0;
+        for (; t < (int)(600 * 18.2) && built == 0; t++)
+        {
+            int before = Skirmish.ServiceCalls.GetValueOrDefault(0x51), structures = battle.Actors.Count(a => a.Alive && a.Structure && a.Team != 0);
+            states3 += battle.Actors.Count(a => a.Alive && a.Team != 0 && a.Source.TemplateName == "Замок" && (a.Record[0x14] & 7) == 3);
+            battle.Advance(1 / 18.2);
+            if (Skirmish.ServiceCalls.GetValueOrDefault(0x51) > before && battle.Actors.Count(a => a.Alive && a.Structure && a.Team != 0 && a.ConstructionRemaining > 0) > 0
+                && battle.Actors.Count(a => a.Alive && a.Structure && a.Team != 0) > structures) built++;
+        }
+        Check(built > 0 && states3 > 0 && Skirmish.ServiceCalls.GetValueOrDefault(0x51) > calls,
+            $"The AI castle builds through its script: 58h → the state 3 → FS:51 = AFDB lays a new building ({Skirmish.ServiceCalls.GetValueOrDefault(0x51) - calls} calls, {states3} updates in the state 3, built after {t / 18.2:0} s)");
+    }
 }

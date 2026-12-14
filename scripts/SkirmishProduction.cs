@@ -150,6 +150,7 @@ public sealed partial class Skirmish
     {
         if (!producer.Alive || producer.ConstructionRemaining > 0 || QueuedTemplate(producer) is not { } template) return;
         var record = producer.Record;
+        if ((record[0x14] & 7) == 3 || (record[0x14] & 0xf8) == 0x58) return;   // the build of the castle (22F82: 58h, the state 3 → FS:51 = AFDB): +22 is the building's template, not a line of the queue (A879 steps only in the state 4)
         if (producer.Team != 0 && !EnemyFields(producer, record[0x22])) { OriginalProductionRules.Complete(record); return; }   // no rules, or a ranged unit without a seed record: dropped (adapter)
         if (record[0x15] == 0)
         {

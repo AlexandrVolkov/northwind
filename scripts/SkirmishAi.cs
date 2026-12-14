@@ -280,7 +280,8 @@ public sealed partial class Skirmish
             // produce (22F76: +22 = the template, +14 = (+14 & 7) | 60h): a producer led by its WRK script takes the next action 4 itself (the idle handler answers ZF, C8C9 gives the state 4, FS:49 = A879);
             // the others enter the state 4 here (adapter)
             if ((order & 0xf8) == 0x60) { if (!AiScriptProducer(building)) building.Record[0x14] = 4; }
-            else if ((order & 0xf8) == 0x58) { EnemyBuild(building); building.Record[0x14] = 0; }
+            // build (22F82: +22 = the template, +14 = (+14 & 7) | 58h): a castle led by its WRK script takes the next action 3 itself (the idle handler answers ZF, C8C9 gives the state 3, FS:51 = AFDB → EnemyBuild); the others build here (adapter)
+            else if ((order & 0xf8) == 0x58 && !CastleScriptLed(building)) { EnemyBuild(building); building.Record[0x14] = 0; }
         }
         foreach (var worker in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Worker)) EnemyWorkerCommand(worker);
         // the other units of the AI (soldiers, riders, mages, beasts, siege engines) read the commands in +14 themselves: the original brain (8227 and its handlers); the former adapter loop for units outside the brain is gone (8.12: no unit reached it in any test mode)
@@ -406,7 +407,7 @@ public sealed partial class Skirmish
     /// <summary>Command 58h of the enemy castle: build template +22 on the site +29/+2B (adapter). The building rules of the
     /// port are used: ProbePlacement on the site, payment from the enemy's resources, construction over time. Templates the
     /// skirmish has no rules for are not built. The castle's +22 (head of its production queue) is cleared afterwards.</summary>
-    private void EnemyBuild(SkirmishActor builder)
+    internal void EnemyBuild(SkirmishActor builder)
     {
         byte index = builder.Record[0x22];
         var templates = _templates.Armies["ARMY__02.DAT"].Templates;
