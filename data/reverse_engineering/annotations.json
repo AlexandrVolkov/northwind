@@ -1052,15 +1052,19 @@
       "end": 50647,
       "name": "Find waiting worker at building",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/worker-delivery.md",
-        "tests/fixtures/worker-delivery.json"
+        "tests/fixtures/worker-delivery.json",
+        "tools/verify_waiting_visitor.py",
+        "tests/WaitingVisitorChecks.cs",
+        "tests/fixtures/waiting-visitor.json"
       ],
       "implementation": [
-        "scripts/OriginalWorkerDelivery.cs"
+        "scripts/OriginalWorkerDelivery.cs",
+        "scripts/OriginalWaitingVisitor.cs"
       ],
-      "limitations": "Только фиксированный вход через DAT[53]/[54] и C591; общий обход периметра здания не включён."
+      "limitations": "Returns pool offset. Caller supplies building DAT and lookup. Scratch registers and returned template pointer omitted."
     },
     {
       "id": "building-maintenance",
