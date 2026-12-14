@@ -1,0 +1,47 @@
+{
+ "columns": 1,
+ "rows": 1,
+ "start": [
+  0,
+  0
+ ],
+ "armies": 5,
+ "field_5": 8,
+ "participants": [
+  {
+   "name": "Олег",
+   "place": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Игорь",
+   "place": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "Эйрик",
+   "place": [
+    0,
+    0
+   ]
+  }
+ ],
+ "maps": [
+  [
+   22
+  ]
+ ],
+ "tail": [
+  0,
+  1,
+  2,
+  3,
+  5
+ ],
+ "size": 364,
+ "raw_hex": "0101000005088eaba5a3ffffffffffffffffffffffffffffffff000088a3aee0ecffffffffffffffffffffffffffffff00009da9e0a8aaffffffffffffffffffffffffffffff0000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff160001020305"
+}
