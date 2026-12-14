@@ -50,5 +50,24 @@ public partial class TestRunner
         for (int t = 0; t < 10 && battle.GroundItems.Contains(target); t++) battle.Advance(1 / 18.2);
         Check(!battle.GroundItems.Contains(target) && battle.Find(target.Id) == null && battle.Occupancy.Cells[target.Record[0x0d] * plane + at] != target.Id,
             "The emptied object runs its health down to FAh and FS:15 removes it from the map");
+        GroundItemCastleChecks();
+    }
+
+    /// <summary>FS:197 = 12588 in the castle's tail (ARMY__02.WRK 0FE after the dispatcher): once the frame tail C8E0 answers ZF = 1 (the castle beaten down to DAT[46]), every item of the owner falls on the castle's cell.</summary>
+    private void GroundItemCastleChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        int player = rules.PlayerSlot; var castle = battle.PlayerCastle;
+        Array.Clear(battle.Inventory); battle.Inventory[0] = 0x14; battle.Inventory[1] = 0x0a;
+        for (int t = 0; t < 20; t++) battle.Advance(1 / 18.2);
+        Check(battle.GroundItems.Count == 0 && battle.Inventory[0] == 0x14, "A whole castle keeps the owner's items (the dispatcher answers ZF = 0)");
+        castle.Record[0x19] = castle.Parameters[0x46];   // beaten down to the threshold DAT[46]
+        for (int t = 0; t < 20 && battle.GroundItems.Count == 0; t++) battle.Advance(1 / 18.2);
+        uint cx = BinaryPrimitives.ReadUInt32LittleEndian(castle.Record.AsSpan(4)) >> 5, cy = BinaryPrimitives.ReadUInt32LittleEndian(castle.Record.AsSpan(8)) >> 5;
+        var items = battle.GroundItems.ToArray();
+        Check(items.Length == 2 && battle.Inventory.All(i => i == 0) && items.All(i => i.Record[3] == player && BinaryPrimitives.ReadUInt32LittleEndian(i.Record.AsSpan(4)) == cx * 32 + 16 && BinaryPrimitives.ReadUInt32LittleEndian(i.Record.AsSpan(8)) == cy * 32 + 16),
+            $"The beaten castle drops the owner's items on its cell through FS:197 = 12588 ({items.Length} objects at {cx},{cy})");
     }
 }
