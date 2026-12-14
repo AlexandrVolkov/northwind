@@ -29,8 +29,8 @@ public sealed partial class Skirmish
                 byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
                 bool first = (s & 0x80) != 0 || (s & 7) == 1, lab = k == 29 && !starting && building.Record.Length >= 0x29, demolish = (s & 7) == 5 && !starting;
                 // The player's producers (castle, barracks, stable, factory) produce through their script: the next action 4 (bit 40h, the button «Построить») leaves the state 0 and the state 4 calls FS:49 = A879.
-                // An AI producer steps it in the state 4 and on the command 60h of 22F76 (58h, the build of 22F82, stays with ExecuteAiCommands, which runs after the scripts).
-                bool produce = !starting && (ScriptProducer(building) && ((s & 7) == 4 || (s & 0x40) != 0) || AiScriptProducer(building) && ((s & 7) == 4 || (s & 0xf8) == 0x60));
+                // An AI producer steps it in the state 4 and on the command 60h of 22F76; an AI factory also in the state 3 and on the command 58h of 22F82 (its state 3 builds through FS:51 = AFDB).
+                bool produce = !starting && (ScriptProducer(building) && ((s & 7) == 4 || (s & 0x40) != 0) || AiScriptProducer(building) && ((s & 7) == 4 || (s & 0xf8) == 0x60) || AiScriptBuilder(building) && ((s & 7) == 3 || (s & 0xf8) == 0x58));
                 if (k is < 0 or 5 or 15 || !(first || lab || demolish || produce)) continue;   // the state 5 («Разрушить»): its handler calls FS:12D = CCC4
                 ran |= first;
                 OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, k, null, out _);
@@ -47,6 +47,9 @@ public sealed partial class Skirmish
     /// <summary>A finished castle whose WRK script (ARMY__02 0FE) steps every update (TickBuildingScripts): its state 3 builds through FS:51 = AFDB.</summary>
     internal bool CastleScriptLed(SkirmishActor building) => building.Alive && building.Structure && building.ConstructionRemaining <= 0
         && building.Source.TemplateName == "Замок" && building.Record.Length >= 0x28 && building.Parameters.Length >= 0x58;
+
+    /// <summary>An AI factory led by its WRK script (ARMY__01 k 3, ARMY__02 k 16): its state 3 builds the fences, bridges, towers, gates and siege engines of its FS:51 table (ARMY__01.WRK 4B9h, ARMY__02.WRK F47h) on the site +29/+2B.</summary>
+    internal bool AiScriptBuilder(SkirmishActor building) => AiScriptProducer(building) && ConstructionScriptKind(building) is 3 or 16;
 
     /// <summary>The kind of the WRK script that leads the construction of the building, -1 when the construction adapter of <see cref="TickBuildings"/> leads it (the gates 5 and 15, the unit-like scripts 20 and above, no script).</summary>
     internal int ConstructionScriptKind(SkirmishActor building)
