@@ -1151,15 +1151,19 @@
       "end": 54115,
       "name": "Conditional occupancy registration",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/original-occupancy.md",
-        "tests/fixtures/occupancy.json"
+        "tests/fixtures/occupancy.json",
+        "tools/verify_occupancy_claim.py",
+        "tests/OccupancyClaimChecks.cs",
+        "tests/fixtures/occupancy-claim.json"
       ],
       "implementation": [
-        "scripts/OriginalOccupancyMap.cs"
+        "scripts/OriginalOccupancyMap.cs",
+        "scripts/OriginalOccupancyClaim.cs"
       ],
-      "limitations": "Перенесена ветвь CL=0 с заменой совпавших ячеек и подсчётом конфликтов. Ветка повреждения чужих объектов не перенесена."
+      "limitations": "Valid nonempty rectangles on the three map planes. Caller resolves pool offsets. DS scratch and register residues omitted."
     },
     {
       "id": "owner-population-growth",
@@ -3894,10 +3898,17 @@
       "end": 54115,
       "name": "FS:157: claim a rectangle of the occupancy plane for an object, or crush the objects in it",
       "classification": "code",
-      "status": "partial",
-      "evidence": ["docs/campaign-items.md"],
-      "implementation": [],
-      "limitations": "Identified from the loader's FS table and disassembly; rectangle set up by 4409; not ported"
+      "status": "ported",
+      "evidence": [
+        "docs/campaign-items.md",
+        "tools/verify_occupancy_claim.py",
+        "tests/OccupancyClaimChecks.cs",
+        "tests/fixtures/occupancy-claim.json"
+      ],
+      "implementation": [
+        "scripts/OriginalOccupancyClaim.cs"
+      ],
+      "limitations": "Valid nonempty rectangles on the three map planes. Caller resolves pool offsets. DS scratch and register residues omitted."
     },
     {
       "id": "tower-fire-ca7c",

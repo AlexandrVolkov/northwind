@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "767661bf3d6e3446628e623e64b8c6a17ba4479bb164d9f303fae4a51f1b846a",
+  "annotation_sha256": "47dbbdc0aafe2480b5aace2bca5822ebaa581b3d4f5c0ec2f06030feb187d60e",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,8 +32,8 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 5182,
-        "ported": 141374,
+        "partial": 5036,
+        "ported": 141520,
         "verified": 326
       },
       "linear_rows": 45008,
@@ -4382,7 +4382,7 @@
         {
           "start": 53969,
           "end": 54115,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "occupancy-conditional",
