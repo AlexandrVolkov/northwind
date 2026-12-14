@@ -273,6 +273,28 @@ public partial class SkirmishMain : Node2D
         uint buttons = live ? (uint)((Input.IsMouseButtonPressed(MouseButton.Left) ? 1 : 0) | (Input.IsMouseButtonPressed(MouseButton.Right) ? 2 : 0)) : 0;
         if (!Battle.LabScreenPass(LabDialog, LabDialogLab, _fs13d, buttons, (ushort)Math.Clamp(mouse.X, 0, 639), (ushort)Math.Clamp(mouse.Y, 0, 479), HeldKey)) CloseLabDialog();
     }
+    /// <summary>The group panel of the original (59DE, <see cref="OriginalGroupPanel"/>) while more than one of the player's units is selected; rebuilt when the selection changes
+    /// (the port's selection stands for the group +1B = [1C87]; what makes the original call 59DE again is not traced). <see cref="GroupPanelActors"/>: a member of each row's kind.</summary>
+    public OriginalGroupPanel? GroupPanel { get; private set; }
+    public List<SkirmishActor> GroupPanelActors { get; } = [];
+    private readonly HashSet<uint> _groupPanelFor = [];
+    private void GroupPanelPass()
+    {
+        var members = Battle.Actors.Where(a => a.Team == 0 && a.Alive && Selection.Contains(a.Id)).ToList();
+        if (members.Count < 2 || LabDialog != null) { GroupPanel = null; GroupPanelActors.Clear(); _groupPanelFor.Clear(); return; }
+        var group = members.Select(a => new OriginalGroupPanel.Member(a.Id, a.Record)).ToList();
+        if (GroupPanel == null || !_groupPanelFor.SetEquals(Selection))
+        {
+            GroupPanel = new OriginalGroupPanel(group, (army, template) => members.First(a => a.Record[0] == army && a.Record[0xe] == template).Parameters is { Length: > 6 } t ? BinaryPrimitives.ReadUInt16LittleEndian(t.AsSpan(5)) : (ushort)0);
+            GroupPanelActors.Clear(); GroupPanelActors.AddRange(GroupPanel.Rows.Select(r => members.First(a => a.Record[0] == r[0x14] && a.Record[0xe] == r[2])));
+            _groupPanelFor.Clear(); _groupPanelFor.UnionWith(Selection);
+        }
+        bool live = DisplayServer.GetName() != "headless";
+        var mouse = live ? ToHud(GetViewport().GetMousePosition()) - new Vector2(Hud.Shift, 0) : Vector2.Zero;   // the rows lie at the right edge of the map window, which a wide screen moves by Shift
+        uint buttons = live ? (uint)((Input.IsMouseButtonPressed(MouseButton.Left) ? 1 : 0) | (Input.IsMouseButtonPressed(MouseButton.Right) ? 2 : 0)) : 0;
+        var removed = GroupPanel.Pass(group, _clock[0x19e7], buttons, (ushort)Math.Clamp(mouse.X, 0, 639), (ushort)Math.Clamp(mouse.Y, 0, 479));
+        if (removed.Count > 0) { Selection.ExceptWith(removed); RefreshUi(); }
+    }
     /// <summary><paramref name="Enabled"/> false: the player's development tree does not allow it yet (greyed, a click does nothing).</summary>
     public sealed record BuildItem(TemplateEntry Template, int TemplateIndex, Action Start, bool Enabled = true);
     public BuildItem[] CastleBuildItems() =>
@@ -468,7 +490,7 @@ public partial class SkirmishMain : Node2D
         {
             _timerTicks -= 1; _clock[0x19e4]++;
             if (OriginalUnitActions.SpeedGate(_clock, _clockRegs) is byte fs13d) _fs13d = fs13d;
-            LabDialogPass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
+            LabDialogPass(); GroupPanelPass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
             if (_clock[0x1c4e] != 0 && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
         }
         return updates;

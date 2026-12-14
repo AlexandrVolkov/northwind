@@ -321,6 +321,22 @@ public partial class TestRunner
         GetViewport().GetTexture().GetImage().SavePng("res://build/shot-lab-screen.png");
         GetTree().Quit();
     }
+    /// <summary>The group panel (59DE / 608E): every unit of the player selected, the rows slid in at the right edge of the map window.</summary>
+    private async System.Threading.Tasks.Task GroupShot()
+    {
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        GetTree().Root.Size = new Vector2I(1280, 720);
+        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build"));
+        scene.Selection.Clear();
+        foreach (var a in scene.Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure)) scene.Selection.Add(a.Id);
+        scene.RunClock(1.5);
+        for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        GetViewport().GetTexture().GetImage().SavePng("res://build/shot-group.png");
+        GD.Print($"Group shot: {scene.Selection.Count} selected, {scene.GroupPanel?.Rows.Count ?? 0} rows, x {string.Join(",", scene.GroupPanel?.Rows.Select(r => BitConverter.ToInt32(r, 4)) ?? [])} shift {scene.Hud.Shift} width {scene.Hud.Width}");
+        GetTree().Quit();
+    }
 }
 public partial class TestRunner
 {
