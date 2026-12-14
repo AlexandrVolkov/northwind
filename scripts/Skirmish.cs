@@ -295,16 +295,22 @@ public sealed partial class Skirmish : IDisposable
     private SkirmishObjectPool BuildObjectPool(ScenarioData scenario, TemplatesData templates)
     {
         var sizes = new byte[_armyFiles.Count][];
-        var flags = new uint[_armyFiles.Count][];
+        var flags = new uint[_armyFiles.Count][]; var health = new byte[_armyFiles.Count][]; var frames = new ushort[_armyFiles.Count][]; var scripts = new uint[_armyFiles.Count][];
         for (int a = 0; a < sizes.Length; a++)
         {
             var list = templates.Armies.TryGetValue(_armyFiles[a], out var armyData) ? armyData.Templates : [];
             sizes[a] = new byte[Math.Max(list.Length, 1)];
             for (int i = 0; i < list.Length; i++) sizes[a][i] = (byte)Math.Max(list[i].RuntimeRecordBytes, 0x30);
             flags[a] = new uint[sizes[a].Length];
-            for (int i = 0; i < list.Length; i++) { var raw = Convert.FromHexString(list[i].RawRecordHex); if (raw.Length >= 0x44) flags[a][i] = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x40)); }
+            health[a] = new byte[sizes[a].Length]; frames[a] = new ushort[sizes[a].Length]; scripts[a] = new uint[sizes[a].Length];
+            for (int i = 0; i < list.Length; i++)
+            {
+                var raw = Convert.FromHexString(list[i].RawRecordHex);
+                if (raw.Length >= 0x44) flags[a][i] = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x40));
+                if (raw.Length >= 0x4a) { health[a][i] = raw[0x45]; frames[a][i] = BinaryPrimitives.ReadUInt16LittleEndian(raw.AsSpan(0x48)); scripts[a][i] = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(0x3b)); }
+            }
         }
-        var pool = new SkirmishObjectPool(sizes, flags);
+        var pool = new SkirmishObjectPool(sizes, flags, health, frames, scripts);
         foreach (var slot in scenario.Slots)
             foreach (var obj in slot.Objects)
             {
@@ -726,7 +732,7 @@ public sealed partial class Skirmish : IDisposable
             OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
         }
         });
-        TickFauna(); TickPits(); TickContainers(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 1; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickFauna(); TickPits(); TickContainers(); TickGroundItems(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 1; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
         Prof("ai", TickAi); _aiSecondPass = true; Prof("ai", TickAi); _aiSecondPass = false; // 1E7EA runs in every world step (31D6): twice per object update
         if (HasPlayer && !Hero.Alive)

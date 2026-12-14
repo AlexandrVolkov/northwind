@@ -1,0 +1,110 @@
+using System.Buffers.Binary;
+using Godot;
+namespace Northwind;
+
+/// <summary>The items on the ground (docs/campaign-items.md «C54»): 12546 makes an object of ARMY__00 whose template is the class byte +0Ch of the item's table entry. The record is made by the ported A758 in the
+/// shadow pool (<see cref="SkirmishObjectPool.CreateGroundItem"/>: the first-fit block of the chain of the dropping owner, the fields of A758 and the AH = 0 of the item's script with BL = B7h). Every object update
+/// runs AH = 1 of its script (<see cref="OriginalObjectScripts.GroundItem"/>: the square is claimed through FS:157 = the ported D2D1, the frames turn, after the item is taken +19 runs down to FAh and FS:15 removes the
+/// object). A visitor (902F, <see cref="OriginalVisit"/>) gets the item through 12406 → AH = 8 (<see cref="OriginalObjectScripts.TakeGroundItem"/>) and 1243A.</summary>
+public sealed partial class Skirmish
+{
+    private readonly List<SkirmishActor> _groundItems = [];
+    public IReadOnlyList<SkirmishActor> GroundItems => _groundItems;
+    private GroundItemWorld? _groundItemWorld;
+
+    /// <summary>An object of ARMY__00 whose script (DAT+3B) is one of the item holders of ARMY__00.WRK 86..4F3.</summary>
+    public static bool IsGroundItem(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__00.DAT" && actor.Parameters.Length >= 0x3f
+        && OriginalObjectScripts.IsGroundItemScript(BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)));
+
+    /// <summary>12546 → A758 (army 0): the item object at the point (32·cell + 16) of the owner; null when the template holds no item or the chain of the owner is full (the original's AL = FFh).</summary>
+    internal SkirmishActor? SpawnGroundItem(byte owner, byte template, byte layer, uint x, uint y)
+    {
+        const string file = "ARMY__00.DAT";
+        if (_armyFiles.IndexOf(file) != 0 || owner >= SkirmishObjectPool.Owners || !_templates.Armies.TryGetValue(file, out var army) || template >= army.Templates.Length) return null;
+        var entry = army.Templates[template]; var parameters = Convert.FromHexString(entry.RawRecordHex);
+        if (parameters.Length < 0x4a || !OriginalObjectScripts.IsGroundItemScript(BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)))) return null;
+        int offset = ObjectPool.CreateGroundItem(owner, template, layer, x, y);
+        if (offset < 0) return null;
+        var record = ObjectPool.Record(offset, ObjectPool.TemplateRow(0, template).Size).ToArray();
+        var actor = new SkirmishActor { Source = new ObjectRecord { RuntimeReference = _nextEconomyId++, TemplateName = entry.Name, TemplateFile = file, TemplateIndex = template, RecordBytes = record.Length,
+                RawX = x, RawY = y, RawLayer = layer },
+            Template = entry, Parameters = parameters, Record = record, Rules = SpecOf(file, entry, parameters), Team = 4, Scenery = true, PoolRecord = offset };
+        Actors.Add(actor); _scenery.Add(actor); _groundItems.Add(actor);
+        return actor;
+    }
+
+    /// <summary>12588 (FS:197): every item of the participant falls on the cell (<see cref="OriginalItemRules.DropAll"/>).</summary>
+    public void DropItems(int owner, byte cellX, byte cellY) => ItemRules.DropAll(ItemWorld, owner, cellX, cellY);
+
+    /// <summary>AH = 1 of the script of every item on the ground, in the order they were made.</summary>
+    private void TickGroundItems()
+    {
+        if (_groundItems.Count == 0) return;
+        _groundItemWorld ??= new GroundItemWorld(this);
+        foreach (var item in _groundItems.ToArray())
+        {
+            _groundItemWorld.Current = item; _groundItemWorld.Removed = false;
+            OriginalObjectScripts.GroundItem(_groundItemWorld, item.Record, 1, BinaryPrimitives.ReadUInt32LittleEndian(item.Parameters.AsSpan(0x3b)));
+            if (_groundItemWorld.Removed) RemoveGroundItem(item);
+        }
+    }
+
+    /// <summary>FS:15 (98CC): the object leaves the map and the chain of its owner.</summary>
+    private void RemoveGroundItem(SkirmishActor item)
+    {
+        Occupancy.ClearReference(item.Id); DetachFromPool(item);
+        Actors.Remove(item); _scenery.Remove(item); _groundItems.Remove(item);
+        foreach (var unit in Actors.Where(a => a.VisitTarget == item.Id)) unit.VisitTarget = 0;
+    }
+
+    /// <summary>The services of the item scripts (ARMY__00.WRK 86..4F3): FS:8 (the reference), FS:157 = D2D1 (the ported <see cref="OriginalUnitActions.FD2D1"/> over the occupancy planes with the footprint DAT[3]×DAT[4] of
+    /// the object in [273F]/[2740]), FS:10 (the update counter [19E9] as the object pass sees it), DAT[48] and FS:15. The scripts call nothing else.</summary>
+    private sealed class GroundItemWorld(Skirmish battle) : IObjectScriptWorld
+    {
+        public SkirmishActor Current = SkirmishActor.Nobody; public bool Removed;
+        public uint Reference(byte[] r) => Current.Id;
+        public uint Claim(uint eax, uint ebx, ushort cx)
+        {
+            var world = new PitActionWorld(battle); world.SetMap();
+            world.Ds[0x273f] = Current.Parameters[3]; world.Ds[0x2740] = Current.Parameters[4];
+            var g = new ActionRegs { Eax = eax, Ebx = ebx, Cl = (byte)cx, Ch = (byte)(cx >> 8) };
+            OriginalUnitActions.FD2D1(world, g, Current.Record);
+            foreach (var a in world.Touched.ToArray()) if (!a.Alive) battle.Kill(a);
+            return g.Eax;
+        }
+        public byte Tick => battle.Tick19E9(0);
+        public ushort TemplateBase => BinaryPrimitives.ReadUInt16LittleEndian(Current.Parameters.AsSpan(0x48));
+        public void Remove(byte[] r) => Removed = true;
+
+        private static T No<T>() => throw new NotSupportedException("a service the item scripts do not call");
+        public byte Random() => No<byte>(); public byte Random2() => No<byte>();
+        public (uint Count, uint Hostile, byte[]? Object) Area(uint center, uint size) => No<(uint, uint, byte[]?)>();
+        public byte Distance(uint x, uint y) => No<byte>();
+        public void Spawn(ushort eax, byte bl, ushort cx, uint edx) => No<int>(); public void Redraw() => No<int>();
+        public void Vitals() => No<int>(); public void Actions() => No<int>();
+        public void Effect(byte[] r, byte type, byte layer, uint x, uint y) => No<int>(); public void Sound(uint id) => No<int>();
+        public byte TemplateByte3 => No<byte>();
+        public void EffectAt(byte army, byte type, byte layer, uint x, uint y) => No<int>();
+        public byte[]? FindObject(byte owner, byte army, byte template, byte skip) => No<byte[]>();
+        public void ClearQuestField(byte[] r) => No<int>();
+        public (bool Zf, byte Al, byte[] Object, uint Reference) ServiceA1() => No<(bool, byte, byte[], uint)>();
+        public byte ServiceA9(ushort ax) => No<byte>();
+        public byte[]? ObjectAt(uint reference) => No<byte[]>();
+        public (bool Zf, uint Flags) Service119(ushort ax) => No<(bool, uint)>();
+        public uint MapWidthPx => No<uint>(); public uint MapHeightPx => No<uint>(); public uint FoundFlags => No<uint>();
+        public (bool Found, byte[]? Object) Scan17B(uint eax, uint ebx, uint ecx, uint edx, uint esi) => No<(bool, byte[]?)>();
+        public void Say143(byte message, byte participant, byte speakerOwner) => No<int>(); public void Jump131() => No<int>(); public void Voice() => No<int>();
+        public void Service115() => No<int>(); public uint TemplateFlagsOf71() => No<uint>(); public void Service13E() => No<int>(); public void Service1AF() => No<int>();
+        public void Reshape(ushort ax, uint edx) => No<int>(); public bool BuildingDispatch() => No<bool>();
+        public void Service25(uint parent, byte bl) => No<int>(); public void Service29(byte bl) => No<int>(); public bool ServiceA5() => No<bool>(); public void ServiceAD(byte al, byte bl) => No<int>();
+        public void LevelExit(byte mode) => No<int>(); public void Appearance(byte army) => No<int>();
+        public (bool Found, uint Reference) ScanMasked(byte mode, uint mask) => No<(bool, uint)>();
+        public uint QuestField(byte[] record) => No<uint>(); public uint AiStrength(byte owner) => No<uint>(); public byte ParticipantCount => No<byte>();
+        public uint TemplateSound => No<uint>(); public void OccupyRef(uint reference) => No<int>(); public void Handler(byte slot) => No<int>(); public bool Service1BF(uint edx) => No<bool>();
+        public (bool Found, uint X, uint Y) FreeSpot(byte al, byte ah, byte bl, uint x, uint y) => No<(bool, uint, uint)>();
+        public (bool Found, byte Al, byte Ah, byte Bl) Beside(byte al, byte ah) => No<(bool, byte, byte, byte)>();
+        public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y) => No<(bool, byte[]?)>();
+        public void Occupy(byte[] record) => No<int>(); public IEnumerable<byte> OwnTemplates(byte[] record) => No<IEnumerable<byte>>();
+        public void Sound35(uint id) => No<int>(); public (bool Zf, byte Al) Service11(uint eax) => No<(bool, byte)>();
+    }
+}

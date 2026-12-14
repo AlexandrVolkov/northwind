@@ -1,0 +1,54 @@
+using System.Buffers.Binary;
+using Godot;
+using Northwind;
+
+public partial class TestRunner
+{
+    /// <summary>The items on the ground in the skirmish (docs/campaign-items.md «C54 в схватке»): 12588 drops the player's items as ARMY__00 objects made by the ported A758 in the shadow pool, AH = 1 claims the
+    /// square, the hero visits one (902F → 12406 → AH = 8 → 1243A) and the emptied object is removed after its health ran down to FAh.</summary>
+    private void GroundItemSkirmishChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json").Armies["ARMY__00.DAT"].Templates;
+        // the pool's army 0 rows are the template table of the EXE that tools/verify_ground_items.py took (size, DAT[45], DAT[48], DAT[3B])
+        using (var doc = GameData.Read<System.Text.Json.JsonDocument>("res://tests/fixtures/ground-items.json"))
+        {
+            int rows = 0, same = 0;
+            foreach (var prop in doc.RootElement.GetProperty("templates").EnumerateObject())
+            {
+                var a = prop.Value; var row = battle.ObjectPool.TemplateRow(0, byte.Parse(prop.Name)); rows++;
+                if (row.Size == a[0].GetByte() && row.Health == a[1].GetByte() && row.Frame == a[2].GetUInt16() && row.Script == a[3].GetUInt32()) same++;
+            }
+            Check(rows > 20 && same == rows, $"The shadow pool takes the size, health, frame and script of every item template of ARMY__00 as the EXE's tables ({same}/{rows})");
+        }
+        int player = rules.PlayerSlot; var hero = battle.Hero;
+        var cell = hero.Cell + new Vector2I(3, 0);
+        for (int dx = 3; dx < 12 && !battle.CanStand(hero, cell); dx++) cell = hero.Cell + new Vector2I(dx, 0);
+        Array.Clear(battle.Inventory);
+        byte[] dropped = [4, 0x0a, 0x23, 0x14];   // a manuscript (class 10h → 311: the code comes back as 18h), a staff (class 2 → 86: frame + 3), the phantom jug (29 → 499) and a stone (11 → 164)
+        dropped.CopyTo(battle.Inventory, 0);
+        battle.DropItems(player, (byte)cell.X, (byte)cell.Y);
+        var items = battle.GroundItems.ToArray();
+        Check(items.Length == 4 && battle.Inventory.All(i => i == 0), $"12588 empties the slots and A758 makes an object of ARMY__00 for every item ({items.Length} objects)");
+        var manuscript = items.FirstOrDefault(i => i.Source.TemplateIndex == 0x10); var staff = items.FirstOrDefault(i => i.Source.TemplateIndex == 2);
+        Check(manuscript?.Record[0x31] == 0x18 && staff != null && BinaryPrimitives.ReadUInt16LittleEndian(staff.Record.AsSpan(1)) == BinaryPrimitives.ReadUInt16LittleEndian(Convert.FromHexString(templates[2].RawRecordHex).AsSpan(0x48)) + 3,
+            $"AH = 0 of the item scripts: the manuscript holds 18h ({manuscript?.Record[0x31]:X}), the staff's frame is shifted by 3 (BL = B7h from 125B7)");
+        Check(items.All(i => i.PoolRecord >= 0 && battle.ObjectPool.Record(i.PoolRecord, 0x32).SequenceEqual(i.Record) && i.Record[0x14] == 0x80 && i.Record[0x19] == 0x64 && i.Record[3] == player),
+            "The record of every item is the record A758 wrote in the chain of the dropping owner (state 80h, health 64h)");
+        for (int t = 0; t < 4; t++) battle.Advance(1 / 18.2);
+        int plane = battle.Occupancy.Width * battle.Occupancy.Height, at = cell.Y * battle.Occupancy.Width + cell.X;
+        var claimed = items.Where(i => i.Record[0x14] == 0).ToArray();
+        Check(claimed.Length >= 1 && claimed.Any(i => battle.Occupancy.Cells[i.Record[0x0d] * plane + at] == i.Id), $"FS:157 (D2D1) claims the square of an item ({claimed.Length} claimed)");
+        // the hero visits the claimed item and takes it
+        var target = claimed[0]; byte code = target.Record[0x31];
+        Check(battle.Visit([hero.Id], target.Id), "The hero is sent to the item on the ground");
+        int ticks = 0;
+        for (; ticks < 1200 && !battle.Inventory.Contains(code); ticks++) battle.Advance(1 / 18.2);
+        Check(battle.Inventory.Contains(code) && target.Record[0x31] == 0, $"902F → 12406 → AH = 8 hands the item {code:X} over and empties the object ({ticks} updates)");
+        for (int t = 0; t < 10 && battle.GroundItems.Contains(target); t++) battle.Advance(1 / 18.2);
+        Check(!battle.GroundItems.Contains(target) && battle.Find(target.Id) == null && battle.Occupancy.Cells[target.Record[0x0d] * plane + at] != target.Id,
+            "The emptied object runs its health down to FAh and FS:15 removes it from the map");
+    }
+}
