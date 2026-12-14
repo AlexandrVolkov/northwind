@@ -29,7 +29,8 @@ public sealed partial class Skirmish
                 byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
                 bool first = (s & 0x80) != 0 || (s & 7) == 1, lab = k == 29 && !starting && building.Record.Length >= 0x29, demolish = (s & 7) == 5 && !starting;
                 // The player's producers (castle, barracks, stable, factory) produce through their script: the next action 4 (bit 40h, the button «Построить») leaves the state 0 and the state 4 calls FS:49 = A879.
-                bool produce = !starting && ScriptProducer(building) && ((s & 7) == 4 || (s & 0x40) != 0);
+                // An AI producer steps it in the state 4 and on the command 60h of 22F76 (58h, the build of 22F82, stays with ExecuteAiCommands, which runs after the scripts).
+                bool produce = !starting && (ScriptProducer(building) && ((s & 7) == 4 || (s & 0x40) != 0) || AiScriptProducer(building) && ((s & 7) == 4 || (s & 0xf8) == 0x60));
                 if (k is < 0 or 5 or 15 || !(first || lab || demolish || produce)) continue;   // the state 5 («Разрушить»): its handler calls FS:12D = CCC4
                 ran |= first;
                 OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, k, null, out _);
@@ -105,7 +106,7 @@ public sealed partial class Skirmish
                         OriginalUnitActions.FCCC4(a, building.Record); g.Eax = a.Eax; g.Zf = a.Zf;
                         ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                     }
-                case 0x49 when ScriptProducer(building):   // A879: the production step of the state 4 (OriginalProductionStep over the skirmish)
+                case 0x49 when battle.ScriptLed(building):   // A879: the production step of the state 4 (OriginalProductionStep over the skirmish)
                     g.Zf = battle.ProduceByScript(building, (byte)g.Ebx); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 case 0x49 or 0x51: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // the states 3 and 4 of the idle castle: effects and sound (FS:51 = AFDB, FS:49 = A879), not ported (adapter)
                 case 0x1d or 0x19f or 0x19 or 0x197 or 0x129: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // 129 = A444 the voice of the idle stable (12DA) and factory (F02): a sound, its registers are not used after it (not played, adapter)
@@ -209,7 +210,7 @@ public sealed partial class Skirmish
                 var done = OriginalBuildingLifecycle.CompleteCurrentAction(new(r[0x14], r[0x15], r[0x0f]));
                 r[0x14] = done.EncodedState; r[0x15] = done.Auxiliary; r[0x0f] = done.WorkFlags;
             }
-            if (ScriptProducer(building)) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
+            if (battle.ScriptLed(building)) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
             return handlerZf;
         }
     }

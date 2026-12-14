@@ -311,6 +311,28 @@ public partial class TestRunner
         Check(battle.CancelRecruitment(producer) && producer.Record[0x22] == 0xff, "The order is cancelled");
     }
 
+    /// <summary>The AI's command «produce» (22F76: +22 = the template, +14 = (+14 &amp; 7) | 60h) on the enemy's castle: its script (ARMY__02.WRK k 9) answers it like the player's «Построить» — the idle handler
+    /// gives ZF, C8C9 the state 4, and FS:49 = A879 pays the worker from the AI's participant (+18..+24) instead of the adapter TickProduction.</summary>
+    private void AiScriptProductionChecks()
+    {
+        using var battle = CreateSkirmish(); battle.AiEnabled = false;   // the AI's own turns would give other commands
+        var castle = battle.Actors.First(a => a.Alive && a.Team == 1 && a.Structure && a.Source.TemplateName == "Замок");
+        for (int t = 0; t < 5 && (castle.Record[0x14] & 0x87) != 0; t++) battle.Advance(1 / 18.2);
+        Check(battle.AiScriptProducer(castle) && battle.ScriptLed(castle), $"The enemy's castle is led by its WRK script (k {battle.ConstructionScriptKind(castle)}, table of data/original_producers.json = OriginalBuildingScripts.Tables)");
+        var stocks = battle.EnemyResources; var worker = battle.TemplateOf(10); var raw = Convert.FromHexString(worker.RawRecordHex);
+        uint Cost(int at) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(at));
+        castle.Record[0x22] = 10; castle.Record[0x14] = (byte)((castle.Record[0x14] & 7) | 0x60);
+        battle.Advance(1 / 18.2);
+        Check((castle.Record[0x14] & 7) == 4 && castle.Record[0x15] == 0, $"The command 60h leaves the state 0 for the state 4 in the script (C8C9; +14 {castle.Record[0x14]:X})");
+        battle.Advance(1 / 18.2);
+        Check(castle.Record[0x15] == 1 && battle.EnemyResources == new ResourceQuad(stocks.First - Cost(0x7c), stocks.Second - Cost(0x80), stocks.Third - Cost(0x84), stocks.Fourth - Cost(0x88)),
+            $"FS:49 = A879 pays the worker from the AI's participant ({stocks} → {battle.EnemyResources})");
+        int units = battle.Actors.Count(a => a.Team == 1 && a.Alive && !a.Structure);
+        for (int t = 0; t < 400 && castle.Record[0x22] == 10; t++) battle.Advance(1 / 18.2);
+        Check(castle.Record[0x22] == 0xff && battle.Actors.Count(a => a.Team == 1 && a.Alive && !a.Structure) == units + 1 && (castle.Record[0x14] & 7) == 0,
+            $"The script releases the worker and finishes the action (+22 {castle.Record[0x22]:X}, +14 {castle.Record[0x14]:X}, +27 {castle.Record[0x27]})");
+    }
+
     /// <summary>The player chooses a research in his laboratory; the executor pays gold and completes the item, which opens the next buildings and units.</summary>
     private void LabChecks()
     {
