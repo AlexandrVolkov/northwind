@@ -82,12 +82,17 @@ public sealed partial class Skirmish
         if (Paused || Outcome != "" || !producer.Alive || producer.ConstructionRemaining > 0 || !ScriptProducer(producer)) return false;
         producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 4); return true;
     }
-    /// <summary>The template is a line of the producer's WRK table (the legacy QueueMilitia puts the militia, which the castle's table lacks, into the castle's queue: the adapter TickProduction makes it).</summary>
-    internal bool InTable(SkirmishActor producer, byte template) => _production.Tables[ProductionData.TableKey(producer.Source.TemplateName)].Entries.Any(e => e.Template == template);
+    /// <summary>A producer led by its WRK script: the player's (<see cref="ScriptProducer"/>) or an AI's (<see cref="AiScriptProducer"/>).</summary>
+    internal bool ScriptLed(SkirmishActor actor) => ScriptProducer(actor) || AiScriptProducer(actor);
+    /// <summary>The template is a line of the producer's WRK table (the legacy QueueMilitia puts the militia, which the castle's table lacks, into the castle's queue: the adapter TickProduction makes it).
+    /// An AI producer's template must also be one the skirmish can field (<see cref="EnemyFields"/>).</summary>
+    internal bool InTable(SkirmishActor producer, byte template) => producer.Team != 0
+        ? Ctx(producer.Record[3]).Makes.TryGetValue((byte)producer.Source.TemplateIndex, out var makes) && makes.Contains(template) && EnemyFields(producer, template)
+        : _production.Tables[ProductionData.TableKey(producer.Source.TemplateName)].Entries.Any(e => e.Template == template);
     /// <summary>The script leads the queue: a script producer whose queued templates are all lines of its table (a legacy castle militia in the queue leaves the whole queue to the adapter).</summary>
     private bool ScriptQueue(SkirmishActor producer)
     {
-        if (!ScriptProducer(producer) || producer.Record[0x22] == 0xff) return false;
+        if (!ScriptLed(producer) || producer.Record[0x22] == 0xff) return false;
         foreach (byte t in producer.Record.AsSpan(0x22, 5)) if (t != 0xff && !InTable(producer, t)) return false;
         return true;
     }
@@ -99,9 +104,11 @@ public sealed partial class Skirmish
     /// <summary>The table of the WRK line that calls FS:49 (ARMY__02.WRK 221 for the castle, 336 for the barracks, 130C for the stable, F54 for the factory): 7 header bytes, then (template, frame u16, interval), FFh; A879 reads the templates and the intervals.</summary>
     internal byte[] ProductionTable(SkirmishActor producer)
     {
-        var entries = _production.Tables[ProductionData.TableKey(producer.Source.TemplateName)].Entries;
-        var table = new byte[7 + 4 * entries.Count + 1];
-        for (int i = 0; i < entries.Count; i++) { table[7 + 4 * i] = entries[i].Template; table[10 + 4 * i] = entries[i].Interval; }
+        (byte Template, byte Interval)[] entries = producer.Team != 0
+            ? Ctx(producer.Record[3]).Makes[(byte)producer.Source.TemplateIndex].Select(t => (t, EnemyInterval(producer, t))).ToArray()   // data/original_producers.json, the table AH = 6 of the AI's army
+            : _production.Tables[ProductionData.TableKey(producer.Source.TemplateName)].Entries.Select(e => (e.Template, e.Interval)).ToArray();
+        var table = new byte[7 + 4 * entries.Length + 1];
+        for (int i = 0; i < entries.Length; i++) { table[7 + 4 * i] = entries[i].Template; table[10 + 4 * i] = entries[i].Interval; }
         table[^1] = 0xff; return table;
     }
     public bool CancelRecruitment() => CancelRecruitment(PlayerCastle);
@@ -123,7 +130,19 @@ public sealed partial class Skirmish
     {
         if (HasPlayer && !ScriptQueue(PlayerCastle)) TickProduction(PlayerCastle);
         foreach (var barracks in Actors.Where(a => IsPlayerProducer(a) && !ScriptQueue(a)).ToArray()) TickProduction(barracks);
-        foreach (var producer in Actors.Where(a => a.Alive && a.Team != 0 && IsEnemyProducer(a)).ToArray()) TickProduction(producer);
+        foreach (var producer in Actors.Where(a => a.Alive && a.Team != 0 && IsEnemyProducer(a) && !ScriptQueue(a)).ToArray()) TickProduction(producer);
+    }
+    /// <summary>Adapter: the skirmish fields an AI's template only when it has rules for it (a worker; a fighter with damage; a ranged unit of ARMY__02 with a seed record, or the siege engines 16 and 26).
+    /// The others are dropped from the AI's queue by <see cref="TickProduction"/> before they are paid (the original makes every line of the table).</summary>
+    private bool EnemyFields(SkirmishActor producer, byte index)
+    {
+        string file = producer.Source.TemplateFile; var templates = _templates.Armies[file].Templates;
+        if (index >= templates.Length) return false;
+        var template = templates[index];
+        var unitRules = file == "ARMY__02.DAT" ? (Rules.Units.TryGetValue(template.Name, out var known) ? known : null) : SpecOf(file, template, Convert.FromHexString(template.RawRecordHex));
+        if (file == "ARMY__02.DAT" ? template.TemplateIndex == 10 : unitRules is { Worker: true }) return true;
+        return unitRules != null && unitRules.Damage != 0
+            && !(file == "ARMY__02.DAT" && !_soldierSeeds.ContainsKey(template.TemplateIndex) && unitRules.Range > 48 && template.TemplateIndex is not (16 or 26));
     }
     private ResourceQuad Wallet(int team) => team == 0 ? Resources : AiResources(SlotOfTeam(team));
     private void SetWallet(int team, ResourceQuad value) { if (team == 0) SetResources(value); else SetAiResources(SlotOfTeam(team), value); }
@@ -131,11 +150,7 @@ public sealed partial class Skirmish
     {
         if (!producer.Alive || producer.ConstructionRemaining > 0 || QueuedTemplate(producer) is not { } template) return;
         var record = producer.Record;
-        string file = producer.Source.TemplateFile;
-        var unitRules = file == "ARMY__02.DAT" ? (Rules.Units.TryGetValue(template.Name, out var known) ? known : null) : SpecOf(file, template, Convert.FromHexString(template.RawRecordHex));
-        if (producer.Team != 0 && !(file == "ARMY__02.DAT" ? template.TemplateIndex == 10 : unitRules is { Worker: true }) && (unitRules == null || unitRules.Damage == 0
-            || (file == "ARMY__02.DAT" && !_soldierSeeds.ContainsKey(template.TemplateIndex) && unitRules.Range > 48 && template.TemplateIndex is not (16 or 26))))
-        { OriginalProductionRules.Complete(record); return; }   // no rules, or a ranged unit without a seed record: dropped
+        if (producer.Team != 0 && !EnemyFields(producer, record[0x22])) { OriginalProductionRules.Complete(record); return; }   // no rules, or a ranged unit without a seed record: dropped (adapter)
         if (record[0x15] == 0)
         {
             var payment = OriginalConstructionRules.TryDebitUpfront(Wallet(producer.Team), Price(template));
@@ -221,7 +236,7 @@ public sealed partial class Skirmish
             var entry = battle._templates.Armies[battle.ArmyFileName(army)].Templates[template];
             var recruit = battle.ReleaseRecruit(producer, entry, false);
             battle.SetBlocked(producer, recruit == null);
-            if (recruit == null) battle.ClearExit(producer, entry);
+            if (recruit == null) { if (producer.Team != 0) battle.EnemyClearExit(producer, entry); else battle.ClearExit(producer, entry); }
             return recruit?.Record;
         }
         public void Register(byte[] created) { }

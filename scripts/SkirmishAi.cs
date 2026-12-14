@@ -49,6 +49,8 @@ public sealed partial class Skirmish
     {
         public byte Army; public byte[][] Templates = [];
         public Dictionary<byte, byte[]> Makes = [];
+        /// <summary>The offset of the producer's WRK table (AH = 6), which the state 4 of its script passes to FS:49 too.</summary>
+        public readonly Dictionary<byte, int> TableOffsets = [];
         public readonly Dictionary<(byte Producer, byte Made), byte> Intervals = [];
     }
     private readonly Dictionary<int, AiContext> _aiContexts = [];
@@ -129,7 +131,7 @@ public sealed partial class Skirmish
                 var intervals = item.Value.GetProperty("intervals").EnumerateArray().Select(v => (byte)v.GetInt32()).ToArray();
                 foreach (var context in _aiContexts.Values.Where(c => c.Army == armyByte))
                 {
-                    context.Makes[producer] = makes;
+                    context.Makes[producer] = makes; context.TableOffsets[producer] = item.Value.GetProperty("wrk_table_offset").GetInt32();
                     for (int i = 0; i < intervals.Length; i++) context.Intervals.TryAdd((producer, makes[i]), intervals[i]);
                 }
             }
@@ -142,7 +144,7 @@ public sealed partial class Skirmish
                 byte producer = byte.Parse(item.Name);
                 var makes = item.Value.GetProperty("makes").EnumerateArray().Select(v => (byte)v.GetInt32()).ToArray();
                 var intervals = item.Value.GetProperty("intervals").EnumerateArray().Select(v => (byte)v.GetInt32()).ToArray();
-                context.Makes[producer] = makes;
+                context.Makes[producer] = makes; context.TableOffsets[producer] = item.Value.GetProperty("wrk_table_offset").GetInt32();
                 for (int i = 0; i < intervals.Length; i++) context.Intervals.TryAdd((producer, makes[i]), intervals[i]);
             }
         }
@@ -275,7 +277,9 @@ public sealed partial class Skirmish
             if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0 && ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7;
             // the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), TickBuildingScripts
             byte order = building.Record[0x14];
-            if ((order & 0xf8) == 0x60) building.Record[0x14] = 4;              // produce: the queue head +22 is the template
+            // produce (22F76: +22 = the template, +14 = (+14 & 7) | 60h): a producer led by its WRK script takes the next action 4 itself (the idle handler answers ZF, C8C9 gives the state 4, FS:49 = A879);
+            // the others enter the state 4 here (adapter)
+            if ((order & 0xf8) == 0x60) { if (!AiScriptProducer(building)) building.Record[0x14] = 4; }
             else if ((order & 0xf8) == 0x58) { EnemyBuild(building); building.Record[0x14] = 0; }
         }
         foreach (var worker in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Worker)) EnemyWorkerCommand(worker);
@@ -361,6 +365,15 @@ public sealed partial class Skirmish
     /// <summary>Enemy objects that make something (WRK AH=6 table with rows): castle, barracks, factory, stable…</summary>
     private bool IsEnemyProducer(SkirmishActor actor) =>
         actor.Team != 0 && actor.Structure && Ctx(actor.Record[3]).Makes.TryGetValue((byte)actor.Source.TemplateIndex, out var makes) && makes.Length > 0;
+
+    /// <summary>An AI producer led by its WRK script: a finished building whose script kind (ARMY__01 k 0, 1, 3, 7, 8; ARMY__02 k 9, 10, 16, 17) has the table of data/original_producers.json
+    /// (<see cref="OriginalBuildingScripts.Tables"/>: the table of AH = 6 is the one the state 4 passes to FS:49 in EDX) with rows.</summary>
+    internal bool AiScriptProducer(SkirmishActor actor)
+    {
+        if (actor.Team == 0 || !actor.Structure || actor.Record.Length < 0x29 || actor.ConstructionRemaining > 0 || !IsEnemyProducer(actor)) return false;
+        int k = ConstructionScriptKind(actor);
+        return k >= 0 && k < OriginalBuildingScripts.Tables.Length && Ctx(actor.Record[3]).TableOffsets.TryGetValue((byte)actor.Source.TemplateIndex, out int at) && at == OriginalBuildingScripts.Tables[k];
+    }
 
     /// <summary>Production interval of the producer's WRK row for the template (data/original_producers.json).</summary>
     private byte EnemyInterval(SkirmishActor producer, byte template) =>
