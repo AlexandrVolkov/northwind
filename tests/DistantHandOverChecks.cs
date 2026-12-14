@@ -64,4 +64,31 @@ public partial class TestRunner
         Check((r[0x14] & 0x80) == 0 && Skirmish.ServiceCalls.GetValueOrDefault(0x1d) > calls && grid.Cells[layer * plane + center] == castle.Id && cleared == 9,
             $"FS:1D (81D9) writes the castle back into its footprint and opens the fog round it for its owner ({grid.Cells[layer * plane + center]:X}, {cleared} of 9 cells seen)");
     }
+
+    /// <summary>FS:129 = A444 from the script of an idle factory (ARMY__02.WRK F02, docs/object-scripts.md): the script reaches it with EAX = 0Ch (the sound) and BX = 11Fh (the masks); A444 (Skirmish.ObjectVoice)
+    /// lets a building whose health +19 is not below 3/4 of DAT[45] (signed) speak when the low byte of the key has no bit of BL and the random byte none of BH -- about once in 64 updates.</summary>
+    private void BuildingVoiceChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        BuildTestFactory(battle);
+        var factory = battle.Actors.First(a => Skirmish.IsFactory(a) && a.Team == 0);
+        for (int t = 0; t < (int)(300 * 18.2) && factory.ConstructionRemaining > 0; t++) battle.Advance(1 / 18.2);
+        int calls = Skirmish.ServiceCalls.GetValueOrDefault(0x129), asked = 0;
+        for (int t = 0; t < (int)(300 * 18.2) && asked == 0; t++) { battle.VoiceAsked.Clear(); battle.Advance(1 / 18.2); if (battle.Actors.Any(a => a.Structure && battle.VoiceAsked.Contains(a.Id))) asked++; }
+        Check(Skirmish.ServiceCalls.GetValueOrDefault(0x129) > calls && asked > 0, $"The scripts of the idle factories and stables (the AI's: +14 = 60h) reach FS:129 = A444 for their building ({Skirmish.ServiceCalls.GetValueOrDefault(0x129) - calls} calls, {asked} for a building)");
+        var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(factory.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(factory.Record.AsSpan(8)));
+        int heard = 0, tries = 0;
+        for (; tries < 2000 && heard == 0; tries++)
+        {
+            battle.Sounds.Clear(); battle.Advance(1 / 18.2); battle.Sounds.Clear();
+            battle.ObjectVoice(factory, 0x0c, 0x11f);
+            heard = battle.Sounds.Count(s => s.Bank == "ARMY__02.FX" && s.Position == at);
+        }
+        byte health = factory.Record[0x19]; factory.Record[0x19] = (byte)(factory.Parameters[0x45] - (factory.Parameters[0x45] >> 2) - 1);
+        int wounded = 0; for (int t = 0; t < 400; t++) { battle.Sounds.Clear(); battle.Advance(1 / 18.2); battle.Sounds.Clear(); battle.ObjectVoice(factory, 0x0c, 0x11f); wounded += battle.Sounds.Count(s => s.Bank == "ARMY__02.FX" && s.Position == at); }
+        factory.Record[0x19] = health;
+        Check(heard > 0 && wounded == 0, $"A444 with the factory's masks: a whole factory speaks (after {tries} updates), one below 3/4 of DAT[45] does not ({wounded})");
+    }
 }
