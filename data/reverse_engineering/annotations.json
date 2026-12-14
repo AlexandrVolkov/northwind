@@ -18205,6 +18205,163 @@
         "tools/verify_entry_padding.py"
       ],
       "limitations": "Checked filler and adjacent instructions. No executable behaviour claimed."
+    },
+    {
+      "id": "cx-c59-3",
+      "module": "LE:1",
+      "start": 3,
+      "end": 16,
+      "name": "Unreachable alignment padding",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "tools/verify_le_data.py"
+      ],
+      "evidence": [
+        "docs/c59.md",
+        "tests/test_le_data.py"
+      ],
+      "limitations": "Static data accounted for by layout checks. No executable instructions in this span."
+    },
+    {
+      "id": "cx-c59-1cb",
+      "module": "LE:1",
+      "start": 459,
+      "end": 460,
+      "name": "Unreachable alignment padding",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "tools/verify_le_data.py"
+      ],
+      "evidence": [
+        "docs/c59.md",
+        "tests/test_le_data.py"
+      ],
+      "limitations": "Static data accounted for by layout checks. No executable instructions in this span."
+    },
+    {
+      "id": "cx-c59-1ce",
+      "module": "LE:1",
+      "start": 462,
+      "end": 582,
+      "name": "Watcom runtime banner and console name",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "tools/verify_le_data.py"
+      ],
+      "evidence": [
+        "docs/c59.md",
+        "tests/test_le_data.py"
+      ],
+      "limitations": "Static data accounted for by layout checks. No executable instructions in this span."
+    },
+    {
+      "id": "cx-c59-5a9",
+      "module": "LE:1",
+      "start": 1449,
+      "end": 1450,
+      "name": "Unreachable alignment padding",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "tools/verify_le_data.py"
+      ],
+      "evidence": [
+        "docs/c59.md",
+        "tests/test_le_data.py"
+      ],
+      "limitations": "Static data accounted for by layout checks. No executable instructions in this span."
+    },
+    {
+      "id": "cx-c59-658",
+      "module": "LE:1",
+      "start": 1624,
+      "end": 1630,
+      "name": "WVIDEO signature",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "tools/verify_le_data.py"
+      ],
+      "evidence": [
+        "docs/c59.md",
+        "tests/test_le_data.py"
+      ],
+      "limitations": "Static data accounted for by layout checks. No executable instructions in this span."
+    },
+    {
+      "id": "cx-c59-14ab",
+      "module": "LE:1",
+      "start": 5291,
+      "end": 5328,
+      "name": "Radix alphabet",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "tools/verify_le_data.py",
+        "scripts/OriginalRadixFormat.cs"
+      ],
+      "evidence": [
+        "docs/c59.md",
+        "tests/test_le_data.py",
+        "tests/OriginalStringBoundsChecks.cs"
+      ],
+      "limitations": "Static data accounted for by layout checks. No executable instructions in this span."
+    },
+    {
+      "id": "cx-c59-1547",
+      "module": "LE:1",
+      "start": 5447,
+      "end": 5484,
+      "name": "Radix alphabet",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "tools/verify_le_data.py",
+        "scripts/OriginalRadixFormat.cs"
+      ],
+      "evidence": [
+        "docs/c59.md",
+        "tests/test_le_data.py",
+        "tests/OriginalStringBoundsChecks.cs"
+      ],
+      "limitations": "Static data accounted for by layout checks. No executable instructions in this span."
+    },
+    {
+      "id": "cx-c59-2473",
+      "module": "LE:1",
+      "start": 9331,
+      "end": 9344,
+      "name": "Unreachable alignment padding",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "tools/verify_le_data.py"
+      ],
+      "evidence": [
+        "docs/c59.md",
+        "tests/test_le_data.py"
+      ],
+      "limitations": "Static data accounted for by layout checks. No executable instructions in this span."
+    },
+    {
+      "id": "cx-c59-11bdf",
+      "module": "LE:1",
+      "start": 72671,
+      "end": 72672,
+      "name": "Unreachable alignment padding",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "tools/verify_le_data.py"
+      ],
+      "evidence": [
+        "docs/c59.md",
+        "tests/test_le_data.py"
+      ],
+      "limitations": "Static data accounted for by layout checks. No executable instructions in this span."
     }
   ]
 }

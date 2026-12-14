@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "edcbaef4393b066b427a128c02e55399d1bc644501ba2d67ff48ee14884232c0",
+  "annotation_sha256": "ab170449342e5ad34290601a7255c336e9311baa646ba4413ccf90662e26238f",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -59,7 +59,8 @@
           "status": "verified",
           "classification": "data",
           "claims": [
-            "cx-c42-pad-3"
+            "cx-c42-pad-3",
+            "cx-c59-3"
           ]
         },
         {
@@ -86,7 +87,8 @@
           "status": "verified",
           "classification": "data",
           "claims": [
-            "cx-c42-pad-1cb"
+            "cx-c42-pad-1cb",
+            "cx-c59-1cb"
           ]
         },
         {
@@ -104,7 +106,8 @@
           "status": "verified",
           "classification": "data",
           "claims": [
-            "cx-c27-watcom-runtime-banner"
+            "cx-c27-watcom-runtime-banner",
+            "cx-c59-1ce"
           ]
         },
         {
@@ -176,7 +179,8 @@
           "status": "verified",
           "classification": "data",
           "claims": [
-            "cx-c42-pad-5a9"
+            "cx-c42-pad-5a9",
+            "cx-c59-5a9"
           ]
         },
         {
@@ -212,7 +216,8 @@
           "status": "verified",
           "classification": "data",
           "claims": [
-            "cx-c27-exit-658"
+            "cx-c27-exit-658",
+            "cx-c59-658"
           ]
         },
         {
@@ -464,7 +469,8 @@
           "status": "verified",
           "classification": "data",
           "claims": [
-            "cx-c27-digits-14ab"
+            "cx-c27-digits-14ab",
+            "cx-c59-14ab"
           ]
         },
         {
@@ -510,7 +516,8 @@
           "status": "verified",
           "classification": "data",
           "claims": [
-            "cx-c27-digits-1547"
+            "cx-c27-digits-1547",
+            "cx-c59-1547"
           ]
         },
         {
@@ -854,7 +861,8 @@
           "status": "verified",
           "classification": "data",
           "claims": [
-            "cx-c42-pad-2473"
+            "cx-c42-pad-2473",
+            "cx-c59-2473"
           ]
         },
         {
@@ -5377,7 +5385,8 @@
           "status": "verified",
           "classification": "data",
           "claims": [
-            "cx-c42-pad-11bdf"
+            "cx-c42-pad-11bdf",
+            "cx-c59-11bdf"
           ]
         },
         {
