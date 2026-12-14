@@ -13,8 +13,8 @@ public interface IProductionWorld
     byte[] Stats(byte owner);
     /// <summary>AC63: the place of a new unit (template, army, layer &amp; 3, the point): 0 = free (ZF), 1 = taken for good (no CF), 2 = taken by the object <paramref name="obstacle"/> that is asked to step away (CF).</summary>
     int PlaceCheck(byte template, byte army, byte layer, uint x, uint y, out byte[]? obstacle);
-    /// <summary>A758: a new object (army, owner, template, the layer byte BH, the point); null when the pool refuses it (ZF = 0).</summary>
-    byte[]? Create(byte army, byte owner, byte template, byte layer, uint x, uint y);
+    /// <summary>A758: a new object (army, owner, template, the layer byte BH, the point; the stack argument <c>script</c> becomes EBX of the template script AH = 0); null when the pool refuses it (ZF = 0).</summary>
+    byte[]? Create(byte army, byte owner, byte template, byte layer, uint x, uint y, ushort script);   // A758; script: the stack argument A758 hands to the template script AH = 0 as EBX (BL = DAT[70] of the producer, BH = DAT[77] of the unit)
     /// <summary>43E5 with the new object: it joins the lists of the world.</summary>
     void Register(byte[] created);
     /// <summary>A6AE: the event AL of the group AH (8 and 9 of the group 2 when the count of the kinds 8 and 9 is 10).</summary>
@@ -51,7 +51,7 @@ public static class OriginalProductionStep
         byte layer = unit[0x77];
         int place = w.PlaceCheck(r[0x22], r[0], (byte)(layer & 3), x, y, out var obstacle);
         if (place != 0) { if (place == 2 && obstacle != null) Or16(obstacle, 0x17, 0x20); return Wait(r); }
-        var created = w.Create(r[0], r[3], r[0x22], layer, x, y);
+        var created = w.Create(r[0], r[3], r[0x22], layer, x, y, (ushort)(producer[0x70] | layer << 8));
         if (created == null) return Wait(r);
         w.Register(created);
         Or16(created, 0x17, 0x20);

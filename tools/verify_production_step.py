@@ -93,7 +93,8 @@ def generate(game):
         if p == 2: o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + OBST)
         o.ret()
     def a758():
-        log.append(b'C' + struct.pack('<IIII', reg(UC_X86_REG_EAX) & 0xffff, reg(UC_X86_REG_EBX) & 0xffff, reg(UC_X86_REG_ECX), reg(UC_X86_REG_EDX)))
+        arg = struct.unpack('<I', bytes(o.cpu.mem_read(reg(UC_X86_REG_ESP) + 4, 4)))[0] & 0xffff   # the stack argument: A758 hands it to the template script AH = 0 as EBX (BL = DAT[70] of the producer, BH = DAT[77] of the unit)
+        log.append(b'C' + struct.pack('<IIIII', reg(UC_X86_REG_EAX) & 0xffff, reg(UC_X86_REG_EBX) & 0xffff, reg(UC_X86_REG_ECX), reg(UC_X86_REG_EDX), arg))
         ok = state['create']; setflags(ok, False)
         if ok: o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + NEW)
         o.ret()
