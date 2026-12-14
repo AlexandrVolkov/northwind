@@ -8751,12 +8751,14 @@
         "docs/unit-actions.md",
         "tests/fixtures/unit-actions.json",
         "tools/verify_unit_actions.py",
-        "tests/OriginalUnitActionChecks.cs"
+        "tests/OriginalUnitActionChecks.cs",
+        "tests/OriginalGroupPanelChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalUnitActions.cs"
+        "scripts/OriginalUnitActions.cs",
+        "scripts/OriginalGroupPanel.cs"
       ],
-      "limitations": "E03C, E571, E5AB are recorded stubs; writes into chain objects are not part of the compared output"
+      "limitations": "E03C, E571, E5AB are recorded stubs; writes into chain objects are not part of the compared output; the skirmish runs it for the rows of the group panel (OriginalGroupPanel: E03C finds no widget 2Ch/FAh, E571/E5AB are the ported ones, the chain is a pool of copies of the selected units); the clearing loop 6105..6123 was read against the disassembly and its writes are checked by a release over a row in OriginalGroupPanelChecks"
     },
     {
       "id": "le1-msg-612b",
@@ -9245,12 +9247,15 @@
         "docs/unit-actions.md",
         "tests/fixtures/unit-actions.json",
         "tools/verify_unit_actions.py",
-        "tests/OriginalUnitActionChecks.cs"
+        "tests/OriginalUnitActionChecks.cs",
+        "tests/OriginalGroupPanelChecks.cs",
+        "tools/verify_group_panel.py"
       ],
       "implementation": [
-        "scripts/OriginalUnitActions.cs"
+        "scripts/OriginalUnitActions.cs",
+        "scripts/OriginalGroupPanel.cs"
       ],
-      "limitations": "DEE4 and 1416B are recorded stubs; DF7E, 68A0 and A4A9 run as the ported code; the record DS:472 is read through Peek (zero in the check)"
+      "limitations": "DEE4 and 1416B are recorded stubs; DF7E, 68A0 and A4A9 run as the ported code; the record DS:472 is read through Peek (zero in the check); the skirmish builds the group panel by OriginalGroupPanel, compared with the ported 59DE on 300 random chains; the record L3:472 is checked against NORWIND.EXE by tools/verify_group_panel.py"
     },
     {
       "id": "le1-route-plan-72fe",

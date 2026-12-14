@@ -168,6 +168,26 @@ public partial class OriginalHud : Node2D
     /// <summary>The map window that 54B4 covers with the picture of army__02.pic (14E51 at 16, 16).</summary>
     public Rect2 LabScreenRect => _labScreen is { } d ? new(d.Origin[0], d.Origin[1], d.Size[0], d.Size[1]) : new(16, 16, 448, 448);
     /// <summary>The screen «Вход»: the picture in the map window and every widget's frame +17 at +4/+8 (E08B, type 0, +10 = 8: the opaque blit 1DF08).</summary>
+    /// <summary>The rows of the group panel (type 5: 1E153 draws the picture +15 of the army +14 at the row point + 10h, clipped to the 1C0h × 1C0h view). The picture table +10
+    /// (the fade of E571/E5AB) is not drawn: the colour tables of [19F6] are not exported (port).</summary>
+    private void DrawGroupPanel()
+    {
+        if (Game.GroupPanel is not { } panel) return;
+        for (int k = 0; k < panel.Rows.Count && k < Game.GroupPanelActors.Count; k++)
+        {
+            if (OriginalGroupPanel.Visible(panel.Rows[k]) is not { } r || Template(Game.GroupPanelActors[k]) is not { } template) continue;
+            var cell = Army.Portraits.Region(template.Portrait);
+            DrawTextureRectRegion(_portraits, new Rect2(r.X, r.Y, r.Width, r.Height), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
+        }
+    }
+    /// <summary>The row of the group panel under the point, if any.</summary>
+    public int? GroupRowAt(Vector2 point)
+    {
+        if (Game?.GroupPanel is not { } panel) return null;
+        for (int k = 0; k < panel.Rows.Count; k++)
+            if (OriginalGroupPanel.Visible(panel.Rows[k]) is { } r && new Rect2(r.X + Shift, r.Y, r.Width, r.Height).HasPoint(point)) return k;
+        return null;
+    }
     private void DrawLabScreen()
     {
         _labScreen ??= InterfaceData.Load().LabScreen;
@@ -299,7 +319,7 @@ public partial class OriginalHud : Node2D
             // +16 is experience for living units; buildings use it as a maintenance counter.
             DrawBar(ExperienceBar, unit.Structure ? (byte)0 : (byte)Math.Min(127, (int)unit.Record[0x16]), 127, 0x94);
         }
-        else if (Game.Selection.Count > 1) _font.Draw(this, new Vector2(482, 160), $"Выбрано: {Game.Selection.Count}");
+        else if (Game.Selection.Count > 1) { _font.Draw(this, new Vector2(482, 160), $"Выбрано: {Game.Selection.Count}"); DrawGroupPanel(); }
         var commands = Commands();
         for (int k = 0; k < commands.Length; k++)
             if (commands[k] is { Present: true, Button: { } button } command)
@@ -403,6 +423,7 @@ public partial class OriginalHud : Node2D
             for (int k = 0; k < dialog.Answers.Count; k++) if (DialogAnswerRect(dialog, k).HasPoint(point)) { Game.Battle.AnswerDialog(dialog, dialog.Answers[k].Type); QueueRedraw(); return true; }
         if (button == MouseButton.Left && InventorySlotAt(point) is var slot and >= 0) { Game.ClickInventory(slot); QueueRedraw(); return true; }
         if (Game.LabDialog != null && LabScreenRect.HasPoint(point)) return true;   // the screen reads the mouse itself on every pass (114E8 / E08B)
+        if (GroupRowAt(point) != null) return true;   // the group panel reads the mouse itself on every pass (608E / E08B)
         if (button == MouseButton.Left && LabRowAt(point) is { } row) { Game.StartLabResearch(row); QueueRedraw(); return true; }
         if (button == MouseButton.Left && BuildItemAt(point) is { } item) { if (item.Enabled) item.Start(); QueueRedraw(); return true; }
         if (MapRect.HasPoint(point)) return false;
