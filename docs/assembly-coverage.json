@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "b7043c0ac7292da1aebfe9b50055902c92aaf292f536dd095ee7da1361844118",
+  "annotation_sha256": "9c090a0da18e383de6fdfa93b39e011ba6ac5537fcf75e5060d95cd8ab331748",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,8 +32,8 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 4490,
-        "ported": 142066,
+        "partial": 4069,
+        "ported": 142487,
         "verified": 326
       },
       "linear_rows": 45008,
@@ -4411,7 +4411,7 @@
         {
           "start": 54284,
           "end": 54355,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "owner-population-growth",
@@ -4421,7 +4421,7 @@
         {
           "start": 54355,
           "end": 54705,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "owner-population-recount",

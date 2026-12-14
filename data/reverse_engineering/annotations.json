@@ -1181,15 +1181,20 @@
       "end": 54355,
       "name": "Owner free population growth",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/population-farms.md",
-        "tests/fixtures/population.json"
+        "tests/fixtures/population.json",
+        "tools/verify_population_pool.py",
+        "tests/PopulationPoolChecks.cs",
+        "tests/fixtures/population-pool.json"
       ],
       "implementation": [
-        "scripts/OriginalPopulationRules.cs"
+        "scripts/OriginalPopulationRules.cs",
+        "scripts/OriginalPopulationPool.cs",
+        "scripts/OriginalParticipantStats.cs"
       ],
-      "limitations": "Подтверждён контракт одного участника: три итоговых счётчика +28/+2C/+30 и четыре байта границ +C9..+CC, а также числовой шаг прироста +24. Полный глобальный такт, общие min/max-глобалы, буквальный обход native owner-chain, полный WRK фермы и бунт не перенесены."
+      "limitations": "Caller supplies participant records, pool and template lookup. D453 and D40C verified with 68BD and 219C3. Timing remains external."
     },
     {
       "id": "owner-population-recount",
@@ -1198,15 +1203,20 @@
       "end": 54705,
       "name": "Owner population demand, support and limit recount",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/population-farms.md",
-        "tests/fixtures/population.json"
+        "tests/fixtures/population.json",
+        "tools/verify_population_pool.py",
+        "tests/PopulationPoolChecks.cs",
+        "tests/fixtures/population-pool.json"
       ],
       "implementation": [
-        "scripts/OriginalPopulationRules.cs"
+        "scripts/OriginalPopulationRules.cs",
+        "scripts/OriginalPopulationPool.cs",
+        "scripts/OriginalParticipantStats.cs"
       ],
-      "limitations": "Подтверждён контракт одного участника: три итоговых счётчика +28/+2C/+30 и четыре байта границ +C9..+CC, а также числовой шаг прироста +24. Полный глобальный такт, общие min/max-глобалы, буквальный обход native owner-chain, полный WRK фермы и бунт не перенесены."
+      "limitations": "Caller supplies participant records, pool and template lookup. D453 and D40C verified with 68BD and 219C3. Timing remains external."
     },
     {
       "id": "worker-grant-timber",
