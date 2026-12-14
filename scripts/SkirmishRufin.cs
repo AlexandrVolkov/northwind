@@ -82,7 +82,7 @@ public sealed partial class Skirmish
 
     // ---- the vanishing of the hurt mage (docs/rufin.md): the continuation of the unit step and the action FS:105
     private sealed class MageDrop(Skirmish battle) : IMageWorld
-    { public void DropItems(byte cellX, byte cellY, byte owner) => battle.ItemRules.DropAll(battle.ItemWorld, owner, cellX, cellY); }
+    { public void DropItems(byte cellX, byte cellY, byte owner) => battle.DropItems(owner, cellX, cellY); }
     private MageDrop? _mageDrop;
 
     public void MageVitals(SkirmishActor mage) { (_vitalsWorld ??= new(this)).Current = mage; OriginalCombatRules.Vitals(mage.Record, mage.Parameters, (byte)_globalTick, (byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, _terrainCatalog, _vitalsWorld); }

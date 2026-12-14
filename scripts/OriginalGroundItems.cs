@@ -14,6 +14,10 @@ public static partial class OriginalObjectScripts
         _ => throw new ArgumentOutOfRangeException(nameof(script))
     };
 
+    /// <summary>True for the ARMY__00 scripts (DAT+3B) of the objects that hold an item on the ground (the entries of <see cref="GroundEntry"/>).</summary>
+    public static bool IsGroundItemScript(uint script) => script is 0x86 or 0xf1 or 0xfb or 0x105 or 0x10f or 0x120 or 0x131 or 0x142 or 0x153 or 0x164 or 0x1f2
+        or 0x203 or 0x214 or 0x488 or 0x29b or 0x311 or 0x3f0 or 0x46a or 0x477 or 0x499;
+
     /// <summary>A758 saves ESI. Its [ESP+8] is the return address of 12546 (125B7), passed to AH=0 in EBX.</summary>
     public static (bool Created, uint Reference) CreateGroundItem(AllocMemory memory, byte owner,
         byte template, byte layer, uint x, uint y)

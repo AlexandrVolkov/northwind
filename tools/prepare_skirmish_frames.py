@@ -82,6 +82,13 @@ def prepare(source, output):
         for obj in slot['objects']:
             if obj['template_file'] in ('ARMY__03.DAT','ARMY__00.DAT') and obj['template_index'] in (1,9,10,11,13,24,25,26,29,30,33):
                 wanted.setdefault((obj['template_file'],obj['template_index']),set()).add(struct.unpack_from('<H',bytes.fromhex(obj['raw_record_hex']),1)[0])
+    # The items on the ground (ARMY__00 objects that 12546 makes, ARMY__00.WRK 86..4F3, OriginalObjectScripts.Pickup): the staffs show base + (BL & 7)/2 (up to 3), the stones cycle 6 frames from the base,
+    # the crystal balls 1BBh..1BFh, the disease 1C0h..1C4h, the lightnings 8 frames from the base; the manuscripts and the jug stand on their base frame.
+    for index in list(range(2,23))+list(range(25,30)):
+        raw=bytes.fromhex(tables['ARMY__00.DAT']['templates'][index]['raw_record_hex']);base=struct.unpack_from('<H',raw,0x48)[0]
+        frames={base}|(set(range(base,base+4)) if index<=10 else set(range(base,base+6)) if index<=13 else set(range(0x1bb,0x1c0)) if index in (14,28)
+                       else set(range(0x1c0,0x1c5)) if index==15 else set(range(base,base+8)) if index in (25,26,27) else set())
+        wanted.setdefault(('ARMY__00.DAT',index),set()).update(frames)
     # Jugs (ARMY__03 1, 30, 33: frames 110h..11Ah, the breaking animation of WRK E4) and the chest (9: 11Ch..127h).
     for jug in (1,30,33):wanted[('ARMY__03.DAT',jug)]=wanted.get(('ARMY__03.DAT',jug),set())|set(range(0x110,0x11b))
     wanted[('ARMY__03.DAT',9)]=wanted.get(('ARMY__03.DAT',9),set())|set(range(0x11c,0x128))
@@ -145,17 +152,6 @@ def prepare(source, output):
             image.putdata([tuple((c&252)|(c>>6) for c in palette[recolor[v]*3:recolor[v]*3+3])+(255,) if v>=0 else (0,0,0,0) for v in pixels])
             sheet.paste(image,(slot%64*64,slot//64*64))
         sheet.save(output/f'battle_frames_team_{number:02d}.png')
-    # The pictures of the items for the inventory window: the map object a dropped item becomes (the class byte +0C of the item table is its ARMY__00 template; its first frame).
-    items=json.loads((Path(__file__).resolve().parents[1]/'data/original_items.json').read_text(encoding='utf-8'))['items']
-    army0=files['ARMY__00.SPR'].read_bytes();icons=Image.new('RGBA',(62*36,62))
-    for item in items:
-        cls=int(item['static_hex'][:2],16)
-        if not cls:continue
-        entry=tables['ARMY__00.DAT']['templates'][cls];pixels=decode_spr_frame(army0,entry['initial_frame'])
-        if len(pixels)!=entry['width']*entry['height']:continue
-        icon=Image.new('RGBA',(entry['width'],entry['height']));icon.putdata([tuple((c&252)|(c>>6) for c in palette[table[v]*3:table[v]*3+3])+(255,) if v>=0 else (0,0,0,0) for v in pixels])
-        icons.paste(icon,(62*item['code']+(62-entry['width'])//2,(62-entry['height'])//2))
-    icons.save(output/'item_icons.png')
     (output/'battle_frames.json').write_text(json.dumps({'format_version':1,'source_sha256':hashes,'team_tables':tables_used,'frames':entries},indent=2)+'\n',encoding='utf-8')
     print(f'Prepared {len(images)} frames, {len(team)} with owner colours in {len(tables_used)} tables; playback timing and anchors remain experimental.')
 

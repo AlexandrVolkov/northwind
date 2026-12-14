@@ -50,7 +50,7 @@ public sealed partial class Skirmish
         }
         foreach (var unit in Actors.Where(a => a.VisitTarget != 0 && a.Alive).ToArray())
         {
-            if (Find(unit.VisitTarget) is not { } box || !IsContainer(box)) { unit.VisitTarget = 0; continue; }
+            if (Find(unit.VisitTarget) is not { } box || !IsVisitable(box)) { unit.VisitTarget = 0; continue; }
             if (unit.Stepping) continue;
             // 902F on a copy of the unit's record: the original's movement requests (+2D, +22) belong to its own action machine, only the turn (+25) is taken over.
             var visitor = unit.Record.ToArray(); visitor[0x2d] &= 0xf0; visitor[0x2d] = 0;
@@ -58,22 +58,25 @@ public sealed partial class Skirmish
             OriginalVisit.Visit(visitor, unit.Parameters, box.Record, box.Parameters, box.Id, world);
             unit.Record[0x25] = visitor[0x25];
             if (world.Taken) unit.VisitTarget = 0;
-            else if (box.Record[0x14] is not (0 or 1 or 2)) unit.VisitTarget = 0;   // spent: nothing to wait for
+            else if (IsContainer(box) && box.Record[0x14] is not (0 or 1 or 2)) unit.VisitTarget = 0;   // spent: nothing to wait for
+            else if (IsGroundItem(box) && box.Record[0x31] == 0) unit.VisitTarget = 0;   // taken by another visitor
         }
     }
 
     private sealed class VisitWorld(Skirmish battle, SkirmishActor unit, SkirmishActor box) : IVisitWorld
     {
         public bool Taken;
-        public (byte Al, bool Zf) Service() => OriginalContainer.Visit(box.Record, IsChest(box));
+        public (byte Al, bool Zf) Service() => IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : OriginalContainer.Visit(box.Record, IsChest(box));   // 12406 → WRK AH = 8 (an item on the ground answers ZF = 1)
         public void Pickup(byte item, byte owner) { if (item != 0) { battle.PickUp(unit, item); Taken = true; } }
     }
 
-    /// <summary>A right click of the player on a jug or chest: the selected units walk to it and take its item once it is open.</summary>
+    /// <summary>A jug, a chest or an item on the ground: the objects a unit visits for an item.</summary>
+    public static bool IsVisitable(SkirmishActor actor) => IsContainer(actor) || IsGroundItem(actor);
+    /// <summary>A right click of the player on a jug, a chest or an item on the ground: the selected units walk to it and take its item once it is open.</summary>
     public bool Visit(IEnumerable<uint> ids, uint containerId)
     {
         LogOrder("Visit", ids, (int)containerId);
-        if (Paused || Outcome != "" || Find(containerId) is not { } box || !IsContainer(box)) return false;
+        if (Paused || Outcome != "" || Find(containerId) is not { } box || !IsVisitable(box)) return false;
         var units = ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && !a.Worker && a.Alive).ToArray();
         if (units.Length == 0) return false;
         foreach (var unit in units) unit.VisitTarget = containerId;
@@ -143,9 +146,13 @@ public sealed partial class Skirmish
         private byte[] TemplateBytes(byte army, byte template) => Convert.FromHexString(battle._templates.Armies[$"ARMY__{army:00}.DAT"].Templates[template].RawRecordHex);
         public bool PlacementFree(byte al, byte ah, byte bl, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells,   // AC63 for the template (army AL, template AH) on the plane BL
             Math.Min((byte)(bl & 3), (byte)2), TemplateBytes(al, ah), x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status == BuilderProbe.Clear;
-        /// <summary>A758 for the phantom jug (army 3, template 3): the phantom of <see cref="Skirmish.SpawnPhantom"/> (its own set-up, AH = 0 of its script, is done there); the objects of ARMY__00 (items on the ground) are not made — ADAPTER.</summary>
+        /// <summary>A758 for the phantom jug (army 3, template 3): the phantom of <see cref="Skirmish.SpawnPhantom"/> (its own set-up, AH = 0 of its script, is done there); for army 0 (12546, an item that falls on the
+        /// ground) the ported A758 with the item's script (<see cref="Skirmish.SpawnGroundItem"/>). Other objects are not made (ADAPTER).</summary>
         public (bool Created, uint Reference) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
-        { if (army != 3 || template != 3) return (false, 0); var phantom = battle.SpawnPhantom(owner, template, layer, x, y); return phantom == null ? (false, 0) : (true, phantom.Id); }
+        {
+            if (army == 0) { var item = battle.SpawnGroundItem(owner, template, layer, x, y); return item == null ? (false, 0) : (true, item.Id); }
+            if (army != 3 || template != 3) return (false, 0); var phantom = battle.SpawnPhantom(owner, template, layer, x, y); return phantom == null ? (false, 0) : (true, phantom.Id);
+        }
         public void Setup(uint reference) { }   // 43E5 is part of SpawnPhantom
         public void Effect(byte al, byte type, byte layer, uint x, uint y, uint argument) { }
         public byte TemplateLayer(byte army, byte template) => TemplateBytes(army, template)[0x77];   // DAT[77] of the template

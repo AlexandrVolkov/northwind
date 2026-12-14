@@ -4151,8 +4151,8 @@
       "classification": "code",
       "status": "ported",
       "evidence": ["docs/campaign-items.md", "tests/fixtures/item-use.json", "tools/verify_item_use.py", "tests/OriginalItemUseChecks.cs"],
-      "implementation": ["scripts/OriginalItems.cs"],
-      "limitations": "A758 (object creation) and 68A0 as recorded/real; the skirmish does not create the object yet"
+      "implementation": ["scripts/OriginalItems.cs", "scripts/SkirmishGroundItems.cs"],
+      "limitations": "A758 (object creation) and 68A0 as recorded/real; in the skirmish the object is made by the ported A758 in the shadow pool (14.12)"
     },
     {
       "id": "items-drop-all-12588",

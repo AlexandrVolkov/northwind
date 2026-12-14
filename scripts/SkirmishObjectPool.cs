@@ -13,12 +13,19 @@ public sealed class SkirmishObjectPool
     private readonly AllocMemory _m;
     private readonly Dictionary<ObjectRecord, int> _offsets = [];
 
-    public SkirmishObjectPool(byte[][] templateSizes, uint[][]? templateFlags = null)
+    public SkirmishObjectPool(byte[][] templateSizes, uint[][]? templateFlags = null, byte[][]? templateHealth = null, ushort[][]? templateFrames = null, uint[][]? templateScripts = null)
     {
         _m = new AllocMemory { Pool = new byte[Owners * Span + 0x100], First = new uint[Owners], End = new uint[Owners], Hint = new uint[Owners], Size = new byte[templateSizes.Length][] };
         for (int a = 0; a < templateSizes.Length; a++) _m.Size[a] = templateSizes[a];
         _m.Flags = new uint[templateSizes.Length][];
         for (int a = 0; a < templateSizes.Length; a++) _m.Flags[a] = templateFlags != null && a < templateFlags.Length ? templateFlags[a] : new uint[templateSizes[a].Length];
+        _m.Hp = new byte[templateSizes.Length][]; _m.Frame = new ushort[templateSizes.Length][]; _m.Script = new uint[templateSizes.Length][];
+        for (int a = 0; a < templateSizes.Length; a++)   // A758 reads DAT[45] (the health), DAT[48] (the frame) and DAT[3B] (the script) of the template
+        {
+            _m.Hp[a] = templateHealth != null && a < templateHealth.Length ? templateHealth[a] : new byte[templateSizes[a].Length];
+            _m.Frame[a] = templateFrames != null && a < templateFrames.Length ? templateFrames[a] : new ushort[templateSizes[a].Length];
+            _m.Script[a] = templateScripts != null && a < templateScripts.Length ? templateScripts[a] : new uint[templateSizes[a].Length];
+        }
         for (uint o = 0; o < Owners; o++) { _m.First[o] = _m.PoolBase + o * Span + 1; _m.End[o] = o * Span + 1; _m.Hint[o] = o * Span + 1; }   // the loader puts the file one byte behind the start of the 64 KiB block (docs/original-occupancy.md)
     }
 
@@ -53,6 +60,16 @@ public sealed class SkirmishObjectPool
         OriginalObjectAllocator.Fill(_m.Pool.AsSpan(o), army, (byte)owner, template, layer, x, y, condition, frame);
         return o;
     }
+
+    /// <summary>12546 → A758 for an item on the ground (army 0, <see cref="OriginalObjectScripts.CreateGroundItem"/>): the first-fit block of the chain of the owner, the fields of A758 and the AH = 0 of the item's
+    /// script. Returns the offset of the record, or -1 when the chain of the owner is full.</summary>
+    public int CreateGroundItem(int owner, byte template, byte layer, uint x, uint y)
+    {
+        var (created, reference) = OriginalObjectScripts.CreateGroundItem(_m, (byte)owner, template, layer, x, y);
+        return created ? (int)reference : -1;
+    }
+    /// <summary>The health, frame and script A758 takes from the template (DAT[45], DAT[48], DAT[3B]).</summary>
+    public (byte Health, ushort Frame, uint Script, byte Size) TemplateRow(byte army, byte template) => (_m.Hp[army][template], _m.Frame[army][template], _m.Script[army][template], _m.Size[army][template]);
 
     /// <summary>D1BA (<see cref="OriginalObjectAllocator.Transfer"/>): the record at <paramref name="offset"/> is copied into the first-fit block of the chain of the new owner (the copy gets the owner and loses the flags
     /// 80h and 200h of +17), the old record is marked dead (+17 |= 280h, &amp;= FEFFh, health 0). Returns the offset of the copy, or -1 when the chain of the new owner is full (the original answers AL = FFh). The notification
