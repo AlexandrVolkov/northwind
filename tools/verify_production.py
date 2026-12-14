@@ -112,7 +112,7 @@ def generate(game):
         for c in inputs:digest.update(execute[name](c))
         result[name]=dict(cases=inputs,case_count=len(inputs),sha256=digest.hexdigest());print(name,len(inputs),digest.hexdigest(),flush=True)
     wrk=(game/'ARMY__02.WRK').read_bytes();tables={}
-    for name,base in [('castle',0x221),('barracks',0x336)]:
+    for name,base in [('castle',0x221),('barracks',0x336),('stable',0x130c),('factory',0xf54)]:
         entries=[];offset=base+7
         while wrk[offset]!=255:
             entry=wrk[offset:offset+4];entries.append(dict(template=entry[0],icon_frame=int.from_bytes(entry[1:3],'little'),interval=entry[3],raw_hex=entry.hex()));offset+=4
@@ -120,7 +120,7 @@ def generate(game):
     native={name:{e['template']:e['interval'] for e in t['entries']} for name,t in tables.items()}
     data=dict(format_version=1,source_file='ARMY__02.WRK',source_sha256=hashlib.sha256(wrk).hexdigest(),tables=tables,
               recruitment_intervals={'10':native['castle'][10],'0':native['barracks'][0]},
-              limitations='Militia retains the experimental castle menu, but its interval belongs to barracks. Seven-byte headers are not production rows.')
+              limitations='Militia uses the barracks menu and its separate queue. A legacy laboratory API still permits direct castle enqueue. Seven-byte headers are not production rows. The stable (1300: EDX = 1, table 130C) and the factory (F74: EDX = -2Bh, table F54) call FS:49 like the barracks; their tables are read the same way.')
     if data['recruitment_intervals']!={'10':30,'0':40}:raise ValueError('Unexpected supported production intervals')
     return result,data
 

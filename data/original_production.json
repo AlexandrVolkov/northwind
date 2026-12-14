@@ -98,11 +98,65 @@
           "raw_hex": "121d0128"
         }
       ]
+    },
+    "stable": {
+      "table_offset": 4876,
+      "raw_header_hex": "00000000000080",
+      "entries": [
+        {
+          "template": 21,
+          "icon_frame": 2212,
+          "interval": 60,
+          "raw_hex": "15a4083c"
+        }
+      ]
+    },
+    "factory": {
+      "table_offset": 3924,
+      "raw_header_hex": "00000000000080",
+      "entries": [
+        {
+          "template": 5,
+          "icon_frame": 947,
+          "interval": 1,
+          "raw_hex": "05b30301"
+        },
+        {
+          "template": 14,
+          "icon_frame": 1624,
+          "interval": 1,
+          "raw_hex": "0e580601"
+        },
+        {
+          "template": 7,
+          "icon_frame": 1045,
+          "interval": 1,
+          "raw_hex": "07150401"
+        },
+        {
+          "template": 13,
+          "icon_frame": 1608,
+          "interval": 8,
+          "raw_hex": "0d480608"
+        },
+        {
+          "template": 16,
+          "icon_frame": 1745,
+          "interval": 90,
+          "raw_hex": "10d1065a"
+        },
+        {
+          "template": 26,
+          "icon_frame": 2867,
+          "interval": 90,
+          "raw_hex": "1a330b5a"
+        }
+      ]
     }
   },
   "recruitment_intervals": {
     "10": 30,
     "0": 40
   },
-  "limitations": "Militia uses the barracks menu and its separate queue. A legacy laboratory API still permits direct castle enqueue. Seven-byte headers are not production rows."
+  "limitations": "Militia uses the barracks menu and its separate queue. A legacy laboratory API still permits direct castle enqueue. Seven-byte headers are not production rows. The stable (1300: EDX = 1, table 130C) and the factory (F74: EDX = -2Bh, table F54) call FS:49 like the barracks; their tables are read the same way."
 }
