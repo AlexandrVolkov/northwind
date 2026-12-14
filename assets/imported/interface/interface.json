@@ -8581,6 +8581,104 @@
    ]
   }
  ],
+ "lab_screen": {
+  "table": 2897,
+  "picture": 0,
+  "block": 2905,
+  "block_size": 90,
+  "screen": "army02_lab_screen.png",
+  "origin": [
+   16,
+   16
+  ],
+  "size": [
+   448,
+   448
+  ],
+  "widgets": [
+   {
+    "type": 0,
+    "flags": 128,
+    "key": 50,
+    "id": 1,
+    "state": 0,
+    "x": 262,
+    "y": 301,
+    "handler": 3005,
+    "blit": 8,
+    "byte11": 8,
+    "width": 86,
+    "height": 57,
+    "army": 0,
+    "frame": 1691,
+    "byte19": 0,
+    "low": 1691,
+    "count": 10,
+    "name": "rate",
+    "atlas": "army02_lab_rate.png",
+    "cell": [
+     86,
+     57
+    ],
+    "first_frame": 1691,
+    "last_frame": 1700
+   },
+   {
+    "type": 0,
+    "flags": 128,
+    "key": 50,
+    "id": 2,
+    "state": 0,
+    "x": 373,
+    "y": 263,
+    "handler": 3045,
+    "blit": 8,
+    "byte11": 8,
+    "width": 88,
+    "height": 94,
+    "army": 0,
+    "frame": 1701,
+    "byte19": 0,
+    "low": 1701,
+    "count": 14,
+    "name": "staff",
+    "atlas": "army02_lab_staff.png",
+    "cell": [
+     88,
+     94
+    ],
+    "first_frame": 1701,
+    "last_frame": 1714
+   },
+   {
+    "type": 0,
+    "flags": 128,
+    "key": 50,
+    "id": 3,
+    "state": 0,
+    "x": 242,
+    "y": 16,
+    "handler": 3118,
+    "blit": 8,
+    "byte11": 8,
+    "width": 61,
+    "height": 106,
+    "army": 0,
+    "frame": 1715,
+    "byte19": 0,
+    "low": 0,
+    "count": 0,
+    "name": "animation",
+    "atlas": "army02_lab_animation.png",
+    "cell": [
+     61,
+     106
+    ],
+    "first_frame": 1715,
+    "last_frame": 1744
+   }
+  ]
+ },
  "menu_sprites": {
   "menu_bush": {
    "atlas": "menu_bush.png",
@@ -9010,6 +9108,8 @@
   "WORK.SPR": "27d8d82fb49a41e6ec8786af996ba1fe24e15090202a1588dea117b538e22e0d",
   "ARMY__02.SPR": "a684ad0474ad9272ab08b0997753305f9a1297103ba83e054e736542dc00302f",
   "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+  "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
+  "ARMY__02.PIC": "a079154d0c49bfc6c6d101142a5a6865cf357f3c864c8084194db7164ae1a822",
   "MENU.SPR": "d112bb0527dcd8837ad033d0d3188e2f06ffb64dfcbdf3e192f866f0ea317766",
   "HISTORY.SPR": "51d646c7c4ef0c39673fa4e96313b32ec1c1ec0d56f15f0936241e93b1cfe46a",
   "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
