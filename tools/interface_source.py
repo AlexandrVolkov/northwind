@@ -14,6 +14,7 @@ import struct
 from PIL import Image
 from import_game import decode_template_commands
 from analyze_executable import read_le_objects, INNER_MZ, EXE_SHA256
+from texts_source import pictures
 
 SCREENS = {0: ('game_frame', 'COLOR1.PAL'), 1: ('loading', 'COLOR1.PAL'), 2: ('panel_menu', 'COLOR1.PAL'),
            3: ('panel_commands', 'COLOR1.PAL'), 4: ('main_menu', 'MENU1.PAL'), 5: ('save_slots', 'MENU2.PAL'),
@@ -102,6 +103,46 @@ def army_panel(game, army, palette, output):
     bsheet.save(output / f'army{army:02d}_buttons.png')
     return {'army': army, 'portraits': {'atlas': f'army{army:02d}_portraits.png', 'cell': cell, 'sprites': portraits},
             'buttons': {'atlas': f'army{army:02d}_buttons.png', 'cell': bcell, 'sprites': buttons}, 'templates': templates}
+
+
+# The laboratory screen «Вход» (ARMY__02.WRK ACE, k 29): its AH = 6 table B51 = picture word + block offset; LE:1 54B4 reads the picture with 14E51 from
+# army__0N.pic (DS:200, the army digit at DS:207) into the map window (16, 16) and queues the block (DF7E/DEE4); E08B draws its widgets of 1Eh bytes.
+LAB_TABLE = 0xb51
+
+
+def dialog_widgets(block):
+    """The widgets of a dialog block (dword size, dword +4, byte +8, then records of 1Eh bytes up to 9 + size): the fields E08B reads for the types 0/4."""
+    size = struct.unpack_from('<I', block)[0]; out = []
+    for at in range(9, 9 + size, 0x1e):
+        r = block[at:at + 0x1e]
+        if len(r) < 0x1e: raise ValueError('Truncated dialog widget')
+        out.append({'type': r[0] & 0x3f, 'flags': r[0] & 0xc0, 'key': r[1], 'id': r[2], 'state': r[3], 'x': struct.unpack_from('<I', r, 4)[0],
+                    'y': struct.unpack_from('<I', r, 8)[0], 'handler': struct.unpack_from('<I', r, 0xc)[0], 'blit': r[0x10], 'byte11': r[0x11],
+                    'width': struct.unpack_from('<H', r, 0x12)[0], 'height': struct.unpack_from('<H', r, 0x14)[0], 'army': r[0x16],
+                    'frame': struct.unpack_from('<H', r, 0x17)[0], 'byte19': r[0x19], 'low': struct.unpack_from('<H', r, 0x1a)[0],
+                    'count': struct.unpack_from('<H', r, 0x1c)[0]})
+    return size, out
+
+
+def lab_screen(game, palette, output):
+    """The picture of army__02.pic, the widgets of the block and their ARMY__02.SPR frames (each at the size of its widget)."""
+    wrk = (game / 'ARMY__02.WRK').read_bytes(); picture, block_at = struct.unpack_from('<HI', wrk, LAB_TABLE)
+    size, widgets = dialog_widgets(wrk[block_at:])
+    page = pictures((game / 'ARMY__02.PIC').read_bytes())[picture]
+    image(page['width'], page['height'], page['pixels'], palette).save(output / 'army02_lab_screen.png')
+    records = spr_records((game / 'ARMY__02.SPR').read_bytes()); handlers = {0xbbd: 'rate', 0xbe5: 'staff', 0xc2e: 'animation'}
+    # The frames a widget shows: the sliders BBD/BE5 write +17 = 69Ah + rate / 6A4h + staff and BF55 keeps it in +1A .. +1A + +1C - 1
+    # (the staff's +1C is rewritten by BE5 to at most 0Eh, the block's own value); the animation C2E steps +17 from 6B3h up to 6D0h (6D1h wraps to 6B3h).
+    for w in widgets:
+        name = handlers[w['handler']]; w['name'] = name
+        first, last = (0x6b3, 0x6d0) if name == 'animation' else (w['low'], w['low'] + w['count'] - 1)
+        # +10 = 8: E08B blits with 1DF08, an opaque copy of width x height raw bytes (rows of 640 on the screen); other values go to 1DF3C.
+        if w['blit'] != 8: raise ValueError('The laboratory widgets are raw frames (+10 = 8)')
+        if any(len(records[i]) != w['width'] * w['height'] for i in range(first, last + 1)): raise ValueError('A raw frame does not match its widget')
+        sheet, cell = make_atlas([image(w['width'], w['height'], records[i], palette).convert('RGBA') for i in range(first, last + 1)], 8)
+        sheet.save(output / f'army02_lab_{name}.png'); w['atlas'] = f'army02_lab_{name}.png'; w['cell'] = cell; w['first_frame'] = first; w['last_frame'] = last
+    return {'table': LAB_TABLE, 'picture': picture, 'block': block_at, 'block_size': size, 'screen': 'army02_lab_screen.png', 'origin': [MAP_WINDOW[0], MAP_WINDOW[1]],
+            'size': [page['width'], page['height']], 'widgets': widgets}
 
 
 # MENU.SPR groups: first, last, width, height, palette, position (from the LE:3 widget records / matched on screenshots).
@@ -198,6 +239,7 @@ def convert(game, output):
     manifest['hero_portraits'] = {'atlas': 'hero_portraits.png', 'cell': cell, 'first_sprite': 195, 'source': 'WORK.SPR',
                                   'known': {'Олег': 196}}
     manifest['armies'] = [army_panel(game, 2, colour, output)]
+    manifest['lab_screen'] = lab_screen(game, colour, output)
     manifest['menu_sprites'] = sprite_groups(spr_records((game / 'MENU.SPR').read_bytes()), MENU_GROUPS, output, lambda p: pal(p))
     manifest['campaign_sprites'] = sprite_groups(spr_records((game / 'HISTORY.SPR').read_bytes()), HISTORY_GROUPS, output, lambda p: colour)
     manifest['intro_text'], manifest['hero_names'] = exe_texts(game)
@@ -214,7 +256,7 @@ def convert(game, output):
     small = spr_records((game / 'HISTORY.SPR').read_bytes())[50]
     spr_image(small, 250, 150, colour).save(output / 'window_settlement.png')
     manifest['window_settlement'] = {'atlas': 'window_settlement.png', 'size': [250, 150], 'source': 'HISTORY.SPR 50 (window of a settlement of an army: 1AA12 draws 50, the own one 51)'}
-    manifest['source_sha256'] = {n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ['SCREENS.SCR', 'WORK.SPR', 'ARMY__02.SPR', 'ARMY__02.DAT', 'MENU.SPR', 'HISTORY.SPR', 'NORWIND.EXE', 'COLOR1.PAL', *FONTS]}
+    manifest['source_sha256'] = {n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ['SCREENS.SCR', 'WORK.SPR', 'ARMY__02.SPR', 'ARMY__02.DAT', 'ARMY__02.WRK', 'ARMY__02.PIC', 'MENU.SPR', 'HISTORY.SPR', 'NORWIND.EXE', 'COLOR1.PAL', *FONTS]}
     (output / 'interface.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 

@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from interface_source import unpack_screen, glyphs, spr_records, spr_image  # noqa: E402
+from interface_source import unpack_screen, glyphs, spr_records, spr_image, dialog_widgets  # noqa: E402
 
 
 class InterfaceSourceTest(unittest.TestCase):
@@ -33,6 +33,26 @@ class InterfaceSourceTest(unittest.TestCase):
                 self.assertEqual(slot['sprite'], command['icon_frame'])
                 for key in ['present', 'mode', 'raw_group', 'label', 'hotkey_scan_code']:
                     self.assertEqual(slot[key], command[key])
+
+    def test_dialog_widgets(self):
+        widget = bytes([0x80, 0x32, 1, 0]) + struct.pack('<IIIBBHHB', 262, 301, 0xbbd, 8, 8, 86, 57, 0) + struct.pack('<HBHH', 0x69b, 0, 0x69b, 10)
+        size, widgets = dialog_widgets(struct.pack('<IIB', 0x1e, 0xbbc, 0x32) + widget)
+        self.assertEqual(size, 0x1e)
+        self.assertEqual({k: widgets[0][k] for k in ['type', 'flags', 'key', 'id', 'x', 'y', 'handler', 'blit', 'width', 'height', 'frame', 'low', 'count']},
+                         {'type': 0, 'flags': 0x80, 'key': 0x32, 'id': 1, 'x': 262, 'y': 301, 'handler': 0xbbd, 'blit': 8, 'width': 86, 'height': 57, 'frame': 0x69b, 'low': 0x69b, 'count': 10})
+        with self.assertRaises(ValueError): dialog_widgets(struct.pack('<IIB', 0x1e, 0, 0) + widget[:-1])
+
+    def test_bundled_laboratory_screen(self):
+        root = Path(__file__).resolve().parents[1] / 'assets/imported/interface'
+        lab = json.loads((root / 'interface.json').read_text())['lab_screen']
+        self.assertEqual((lab['table'], lab['block'], lab['block_size'], lab['origin'], lab['size']), (0xb51, 0xb59, 0x5a, [16, 16], [448, 448]))
+        self.assertEqual([(w['name'], w['x'], w['y'], w['width'], w['height'], w['first_frame'], w['last_frame']) for w in lab['widgets']],
+                         [('rate', 262, 301, 86, 57, 0x69b, 0x6a4), ('staff', 373, 263, 88, 94, 0x6a5, 0x6b2), ('animation', 242, 16, 61, 106, 0x6b3, 0x6d0)])
+        with Image.open(root / lab['screen']) as screen: self.assertEqual(screen.size, (448, 448))
+        for w in lab['widgets']:
+            with Image.open(root / w['atlas']) as atlas:
+                count = w['last_frame'] - w['first_frame'] + 1
+                self.assertEqual(atlas.size, (8 * w['width'], -(-count // 8) * w['height']))
 
     def test_screen_rle(self):
         packed = bytes([0xc3, 7, 5, 0xc1, 0xc8, 0xc3, 1])   # 3×7, 5, literal C8h escaped as a run of one, 3×1
