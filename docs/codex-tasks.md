@@ -81,7 +81,7 @@
 
 По каждой записи: дописать недостающие ветви в отдельном файле (`scripts/OriginalWrkWorker.cs` или подобном), сверить в Unicorn, обновить `limitations` и статус. `Skirmish*.cs` не трогать.
 
-### C64. ARMY__00.WRK `strike-spark-effects` 6FE..762
+### C64. ARMY__00.WRK `strike-spark-effects` 6FE..762 — готово, ждёт проверки
 Перенесено только создание (AH=0). Нужно: перенести обновление кадров (AH=1 и др.) в `scripts/OriginalEffect*.cs`-подобный отдельный файл, сверка в Unicorn.
 
 ### C65. Чтение рукописи: 11EFF AH=3 (E5E6, DEE4)

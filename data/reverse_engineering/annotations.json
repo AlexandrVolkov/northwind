@@ -1762,15 +1762,19 @@
       "end": 1890,
       "name": "Spark effect types 4/5 creation and countdown",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/combat.md",
-        "tests/fixtures/combat.json"
+        "tests/fixtures/combat.json",
+        "tools/verify_effect_sparks.py",
+        "tests/EffectSparkChecks.cs",
+        "tests/fixtures/effect-sparks.json"
       ],
       "implementation": [
-        "scripts/OriginalCombatRules.cs"
+        "scripts/OriginalCombatRules.cs",
+        "scripts/OriginalEffectSparks.cs"
       ],
-      "limitations": "Перенесено создание (AH=0); обновление кадров не подключено."
+      "limitations": "AH=1 updates ESI. Other events initialize EDI. FS:109 supplied by caller."
     },
     {
       "id": "attack-target-alive",

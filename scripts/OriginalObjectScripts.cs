@@ -425,16 +425,7 @@ public static partial class OriginalObjectScripts
 
     /// <summary>The same spark with only the random byte FS:109 (the pool of the skirmish has no more to give it).</summary>
     public static void Spark(Func<byte> random, byte[] r, int ah, bool kind5)
-    {
-        if (ah == 1)
-        {
-            r[0x16]--; if (r[0x16] != 0) return;
-            r[0x16] = 2; Word(r, 3, (ushort)(Word(r, 3) + 1)); r[0x17]--; if (r[0x17] == 0) r[0] = 0xff; return;
-        }
-        if (kind5) { Word(r, 3, 0x7d); r[0] = 5; }
-        else { Word(r, 3, (ushort)((random() & 8) + 0x62)); r[0] = 4; }
-        r[0x16] = 2; r[0x17] = 8;
-    }
+        => OriginalEffectSparks.Run(random, r, r, ah, kind5);
 
     public static void Fx7fe(IObjectScriptWorld w, byte[] r, int ah, byte bl)
     {
