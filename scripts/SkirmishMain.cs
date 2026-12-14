@@ -467,6 +467,7 @@ public partial class SkirmishMain : Node2D
             case (8, 7) when unit.Worker: PendingOrder = 8; break;
             case var _ when slot.Sprite == 874 && unit.Id == Battle.PlayerCastle.Id: BuildMenuOpen = !BuildMenuOpen; break;
             case var _ when slot.Label == "Ремонт" && unit.Structure: Battle.StartRepair(unit); break;
+            case (0, _) when slot.Label == "Построить" && Skirmish.ScriptProducer(unit): Battle.StartProduction(unit); break;   // slot 4: the next action 4, the script produces (FS:49)
             case var _ when slot.Label is "Открыть" or "Закрыть" or "Автомат" && unit.Source.TemplateName == "Ворота": Battle.SetGateMode(unit, slot.Label == "Открыть" ? 1 : slot.Label == "Закрыть" ? 0 : 2); break;
             case var _ when slot.Label == "Разрушить" && unit.Structure: Battle.Demolish(unit); break;
             default: Battle.Log($"Приказ «{slot.Label}» ещё не перенесён."); break;

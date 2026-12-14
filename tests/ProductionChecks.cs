@@ -118,10 +118,11 @@ public partial class TestRunner
         }
         using (var battle=CreateFundedSkirmish())
         {
-            var stocks=battle.Resources;battle.QueueWorker();battle.Advance(1.0/battle.Rules.TicksPerSecond);
+            // The castle produces through its script: the first update leaves the state 0 for the state 4 (C8C9), the second pays (A879).
+            var stocks=battle.Resources;battle.QueueWorker();battle.Advance(2.0/battle.Rules.TicksPerSecond);
             Check(battle.CancelRecruitment() && battle.Resources==new ResourceQuad(stocks.First-5,stocks.Second,stocks.Third-40,stocks.Fourth),
                 "Zero-progress cancellation returns the person and no materials");
-            stocks=battle.Resources;battle.QueueWorker();battle.Advance(1.0/battle.Rules.TicksPerSecond);
+            stocks=battle.Resources;battle.QueueWorker();battle.Advance(2.0/battle.Rules.TicksPerSecond);
             for(int i=0;i<90;i++)battle.Advance(1.0/battle.Rules.TicksPerSecond);
             Check(battle.PlayerCastle.Record[0x27]==3,"Cancellation sample reaches three of five source progress steps");
             Check(battle.CancelRecruitment() && battle.Resources==new ResourceQuad(stocks.First-2,stocks.Second,stocks.Third-16,stocks.Fourth),

@@ -1225,7 +1225,7 @@
       "status": "ported",
       "evidence": ["tests/fixtures/production-step.json", "tools/verify_production_step.py", "tests/OriginalProductionStepChecks.cs"],
       "implementation": ["scripts/OriginalProductionStep.cs"],
-      "limitations": "A879 as a whole is ported readably (OriginalProductionStep.Step, IProductionWorld) and verified on 2000 x86 cases from the WRK lines of the castle (251) and the barracks (32A) with the original 6877/6885/68A0/68BD/1EAD8; AC63, A758, 43E5 and A6AE are recorded stubs there; the skirmish still produces through the adapter TickProduction (outside the script), Step is not called in play yet"
+      "limitations": "A879 as a whole is ported readably (OriginalProductionStep.Step, IProductionWorld) and verified on 2000 x86 cases from the WRK lines of the castle (251) and the barracks (32A) with the original 6877/6885/68A0/68BD/1EAD8; AC63, A758, 43E5 and A6AE are recorded stubs there; the player's castle and barracks call it from their script in the state 4 (Skirmish.ProduceByScript: the participant is the team's wallet, AC63+A758 are one attempt of ReleaseRecruit), the other producers and the AI keep the adapter TickProduction"
     },
     {
       "id": "recruitment-queue-capacity",
@@ -1322,7 +1322,7 @@
       "status": "ported",
       "evidence": ["tests/fixtures/production-step.json", "tools/verify_production_step.py", "tests/OriginalProductionStepChecks.cs"],
       "implementation": ["scripts/OriginalProductionStep.cs"],
-      "limitations": "A879 as a whole is ported readably (OriginalProductionStep.Step, IProductionWorld) and verified on 2000 x86 cases from the WRK lines of the castle (251) and the barracks (32A) with the original 6877/6885/68A0/68BD/1EAD8; AC63, A758, 43E5 and A6AE are recorded stubs there; the skirmish still produces through the adapter TickProduction (outside the script), Step is not called in play yet"
+      "limitations": "A879 as a whole is ported readably (OriginalProductionStep.Step, IProductionWorld) and verified on 2000 x86 cases from the WRK lines of the castle (251) and the barracks (32A) with the original 6877/6885/68A0/68BD/1EAD8; AC63, A758, 43E5 and A6AE are recorded stubs there; the player's castle and barracks call it from their script in the state 4 (Skirmish.ProduceByScript: the participant is the team's wallet, AC63+A758 are one attempt of ReleaseRecruit), the other producers and the AI keep the adapter TickProduction"
     },
     {
       "id": "recruitment-queue-advance",
@@ -1368,7 +1368,7 @@
       "status": "ported",
       "evidence": ["tests/fixtures/production-step.json", "tools/verify_production_step.py", "tests/OriginalProductionStepChecks.cs"],
       "implementation": ["scripts/OriginalProductionStep.cs"],
-      "limitations": "A879 as a whole is ported readably (OriginalProductionStep.Step, IProductionWorld) and verified on 2000 x86 cases from the WRK lines of the castle (251) and the barracks (32A) with the original 6877/6885/68A0/68BD/1EAD8; AC63, A758, 43E5 and A6AE are recorded stubs there; the skirmish still produces through the adapter TickProduction (outside the script), Step is not called in play yet"
+      "limitations": "A879 as a whole is ported readably (OriginalProductionStep.Step, IProductionWorld) and verified on 2000 x86 cases from the WRK lines of the castle (251) and the barracks (32A) with the original 6877/6885/68A0/68BD/1EAD8; AC63, A758, 43E5 and A6AE are recorded stubs there; the player's castle and barracks call it from their script in the state 4 (Skirmish.ProduceByScript: the participant is the team's wallet, AC63+A758 are one attempt of ReleaseRecruit), the other producers and the AI keep the adapter TickProduction"
     },
     {
       "id": "recruitment-progress-refund",
