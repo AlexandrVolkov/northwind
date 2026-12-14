@@ -231,15 +231,17 @@ public sealed partial class Skirmish
         }
         public byte[] Stats(byte owner) => owner < battle._aiBlocks.Length && battle._aiBlocks[owner] is { } block ? block : new byte[0x1a35];
         /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for the unit's template at the exit on the plane layer &amp; 3: free → 0; an object on the plane → 2 with that object (A879 sets its +17 bit 20h,
-        /// which the brain's idle step 8B37 answers by stepping aside, 8B0F); the terrain bears it not → 1. The skirmish's ClearExit/EnemyClearExit still move an idle unit off a taken exit (adapter, for the units
+        /// which the brain's idle step 8B37 answers by stepping aside, 8B0F); the terrain bears it not → 1. The skirmish's ClearExit still moves an idle unit off a taken exit (adapter, for the units
         /// outside the brain: the player's workers).</summary>
         public int PlaceCheck(byte template, byte army, byte layer, uint x, uint y, out byte[]? obstacle)
         {
+            obstacle = null;
+            if (producer.Team != 0) return 0;   // ADAPTER (6) of docs/continuation.md 5а: an AI producer leaves the exit to ReleaseRecruit, which takes a free cell within 3 of a taken exit (EnemyExitCell)
             int place = battle.ExitPlace(Template(army, template), layer, x, y, out obstacle);
             if (place == 0) return 0;
             var entry = battle._templates.Armies[battle.ArmyFileName(army)].Templates[template];
             battle.SetBlocked(producer, true);
-            if (producer.Team != 0) battle.EnemyClearExit(producer, entry); else battle.ClearExit(producer, entry);
+            battle.ClearExit(producer, entry);
             return place;
         }
         public byte[]? Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
