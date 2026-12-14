@@ -6516,7 +6516,7 @@
       "status": "ported",
       "evidence": ["docs/object-allocator.md", "tests/fixtures/object-transfer.json", "tools/verify_object_transfer.py", "tests/OriginalObjectTransferChecks.cs"],
       "implementation": ["scripts/OriginalObjectAllocator.cs"],
-      "limitations": "The notification 9A8E and the change message 43B0 are recorded callbacks; the skirmish does not use the ported pool yet (the hand-over there is still a log entry)"
+      "limitations": "The notification 9A8E and the change message 43B0 are recorded callbacks; the skirmish hands over through it (Skirmish.HandOver: FS:193, FS:19F = B319)"
     },
     {
       "id": "le1-unit-actions-b9eb",

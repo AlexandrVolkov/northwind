@@ -49,7 +49,7 @@ public static class OriginalBuildingServices
                 long dx = Math.Abs((long)D(r, 4) - D(o, 4)), dy = Math.Abs((long)D(r, 8) - D(o, 8));
                 if ((byte)(Math.Max(dx, dy) >> 5) > 25) transfer(p, (byte)(participantCount - 1));
             }
-            p += D(o, 0x10);
+            p += D(record(p), 0x10);   // B319 reads +10 of the record after D1BA
         }
     }
 

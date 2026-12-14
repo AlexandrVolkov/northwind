@@ -273,6 +273,10 @@ public sealed partial class Skirmish : IDisposable
         return true;
     }
     private OriginalOccupancyMap? _detachGrid;
+    /// <summary>FS:19F (B319) found a distant object in a pool chain that has no actor (it is not handed over).</summary>
+    internal int DistantWithoutActor;
+    /// <summary>How many objects FS:19F (B319) handed over to the last participant.</summary>
+    internal int DistantHandedOver;
     /// <summary>The records of the actors are put into their places of the shadow pool (the actors of the scenario are found by their object, the objects of the skirmish have their address from the creation).</summary>
     public void SyncObjectPool()
     {
