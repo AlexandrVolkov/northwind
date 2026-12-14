@@ -331,10 +331,17 @@ public partial class TestRunner
         scene.Selection.Clear();
         foreach (var a in scene.Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure)) scene.Selection.Add(a.Id);
         scene.RunClock(1.5);
+        if (scene.GroupPanel is { } panel && OriginalGroupPanel.Visible(panel.Rows[0]) is { } row)
+        {   // the pointer over the first row (no mouse in a headless shot): 608E marks the record 2A0, 5CD9 shows the name under the map
+            scene.SetProcess(false); scene.SetPhysicsProcess(false);   // the live clock would poll the real pointer again
+            var group = scene.Battle.Actors.Where(a => scene.Selection.Contains(a.Id)).Select(a => new OriginalGroupPanel.Member(a.Id, a.Record)).ToList();
+            for (int i = 0; i < 3; i++) panel.Pass(group, 1, 0, (ushort)(row.X + 10), (ushort)(row.Y + 10));
+            scene.Hud.QueueRedraw();
+        }
         for (int i = 0; i < 4; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng("res://build/shot-group.png");
-        GD.Print($"Group shot: {scene.Selection.Count} selected, {scene.GroupPanel?.Rows.Count ?? 0} rows, x {string.Join(",", scene.GroupPanel?.Rows.Select(r => BitConverter.ToInt32(r, 4)) ?? [])} shift {scene.Hud.Shift} width {scene.Hud.Width}");
+        GD.Print($"Group shot: shown {scene.GroupPanel?.Shown}, {scene.Selection.Count} selected, {scene.GroupPanel?.Rows.Count ?? 0} rows, x {string.Join(",", scene.GroupPanel?.Rows.Select(r => BitConverter.ToInt32(r, 4)) ?? [])} shift {scene.Hud.Shift} width {scene.Hud.Width}");
         GetTree().Quit();
     }
 }

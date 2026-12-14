@@ -41,14 +41,17 @@ public partial class TestRunner
         var spot = OriginalGroupPanel.Visible(two.Rows[1])!.Value; ushort px = (ushort)(spot.X + 5), py = (ushort)(spot.Y + 5);
         var seen = new HashSet<byte> { two.Rows[1][0x10] };
         for (int t = 0; t < 12; t++) { two.Pass(group, 1, 0, px, py); seen.Add(two.Rows[1][0x10]); }
-        byte hover = two.Rows[1][0x10], other = two.Rows[0][0x10];
+        byte hover = two.Rows[1][0x10], other = two.Rows[0][0x10]; var shownOver = two.Shown;
         for (int t = 0; t < 12; t++) { two.Pass(group, 1, 1, px, py); seen.Add(two.Rows[1][0x10]); }
         byte pressed = two.Rows[1][0x10];
         var removed = two.Pass(group, 1, 0, px, py);
         Check(hover == 4 && other == 8 && pressed == 0xc, $"The picture table fades to 4 under the pointer and to 0Ch pressed, 8 elsewhere ({hover:X}, {pressed:X}, {other:X})");
         var released = two.Pass(group, 1, 0, px, py);
         Check(removed.Count == 0 && released.SequenceEqual(new uint[] { 101, 103 }), $"A release over the row of the template 1 takes its members out of the group ({string.Join(",", released)})");
+        var shownAfter = two.Shown;
         for (int t = 0; t < 12; t++) { two.Pass(group, 1, 0, 0, 0); seen.Add(two.Rows[1][0x10]); }   // away: 4 steps up to 8
+        Check(shownOver == (1, 1) && shownAfter == (1, 1) && two.Shown == null && two.Info[0x1a] == 0xff && two.Info[0x1b] == 0xff && two.Info[0x1c] == 1,
+            $"Over a row 608E gives the record 2A0 (E03C, FA2Ch) its kind and 5CD9 shows the name; away from the rows 674F clears it ({shownOver}, {shownAfter}, {two.Shown})");
         for (int t = 0; t < 12; t++) { two.Pass(group, 1, 1, px, py); seen.Add(two.Rows[1][0x10]); }
         for (int t = 0; t < 12; t++) { two.Pass(group, 1, 1, 0, 0); seen.Add(two.Rows[1][0x10]); }   // pressed, then away: 0Ch steps down to 8
         var faded = InterfaceData.Load().Armies.Single(a => a.Army == 2).FadedPortraits;
