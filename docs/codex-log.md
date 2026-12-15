@@ -1154,3 +1154,6 @@ Unicorn 3108 входов, обнаружены три поломки. Godot inp
 
 ## C90. Палитры и выбор таблицы цвета участника
 Unicorn проверил 97 записей SCN и 10 номеров таблиц. Совпали три эталона затухания и тумана. Godot palette-cycles 2, campaign-c33 1203, fog 37. Python 152. Подробности в docs/palettes.md.
+
+## C91. Сверка остатка WRK и вызовов производителей через FS:49
+Из 168 байтов partial проверены 16 JMP и две таблицы. В Unicorn совпали адреса всех 21 строк четырёх производителей. verify_production воспроизвёл данные и эталон, Godot production 43 и original-production-step 1. См. docs/wrk-remaining.md.
