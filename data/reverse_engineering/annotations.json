@@ -20820,6 +20820,51 @@
       ],
       "implementation": [],
       "limitations": "18EC6 проверяет FFFFFFFF. Конец только для списка ADBC."
+    },
+    {
+      "id": "cx-c78-2ae0",
+      "module": "LE:2",
+      "start": 10976,
+      "end": 10980,
+      "name": "Initial memory limit",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c78-le2.md",
+        "tools/check_le2_startup.py"
+      ],
+      "implementation": [],
+      "limitations": "252 сохраняет ESP, 2AC заменяет на округлённое значение для DX. Проверена только ветвь DX до 292."
+    },
+    {
+      "id": "cx-c78-2af4",
+      "module": "LE:2",
+      "start": 10996,
+      "end": 11000,
+      "name": "Saved initial ESP",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c78-le2.md",
+        "tools/check_le2_startup.py"
+      ],
+      "implementation": [],
+      "limitations": "24C сохраняет ESP. 22DA сравнивает EAX с границей. Проверена только ветвь DX до 292."
+    },
+    {
+      "id": "cx-c78-3dfc",
+      "module": "LE:2",
+      "start": 15868,
+      "end": 15872,
+      "name": "First stack push on DX path",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c78-le2.md",
+        "tools/check_le2_startup.py"
+      ],
+      "implementation": [],
+      "limitations": "291 пишет dword под начальным ESP. Предел глубины стека неизвестен. Проверена только ветвь DX до 292."
     }
   ]
 }
