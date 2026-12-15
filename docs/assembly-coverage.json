@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "8ead353c0b49a0262c03096037ea901debec64c14615f02a78883f6b03170c79",
+  "annotation_sha256": "7e1f4458e348223d74a5274b5b2382348955bca47c260520261895e4bb0d66fb",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -3618,11 +3618,21 @@
         },
         {
           "start": 39116,
-          "end": 39279,
+          "end": 39131,
           "status": "ported",
           "classification": "code",
           "claims": [
             "object-detach"
+          ]
+        },
+        {
+          "start": 39131,
+          "end": 39279,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "object-detach",
+            "cx-c84-98db"
           ]
         },
         {

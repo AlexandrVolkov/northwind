@@ -5,6 +5,7 @@ public partial class TestRunner
 {
     private void PoolAllocatorChecks()
     {
+        PoolCycleFrameChecks();
         var hashes = GameData.Read<string[]>("res://tests/fixtures/pool-allocator.json");
         int index = 0;
         foreach (int gap in new[] { 0, 64 })

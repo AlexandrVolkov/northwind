@@ -20884,6 +20884,25 @@
         "tests/RoutePreparationChecks.cs"
       ],
       "limitations": "Сверены 512 полных образов DS до 7497. Регистры, флаги и подключение к схватке не проверялись."
+    },
+    {
+      "id": "cx-c84-98db",
+      "module": "LE:1",
+      "start": 39131,
+      "end": 39279,
+      "name": "Remove pool record and update counters",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPoolRelease.cs"
+      ],
+      "evidence": [
+        "docs/c84-pool-frames.md",
+        "tools/make_pool_cycle_oracle.py",
+        "tests/PoolCycleFrameChecks.cs",
+        "tests/fixtures/pool-cycle-frames.json"
+      ],
+      "limitations": "Сверены записи, цепочки и счётчики на валидных входах. Регистры выхода не сравниваются. WRK при выделении заменён RET."
     }
   ]
 }
