@@ -1,0 +1,227 @@
+{
+  "format_version": 1,
+  "encoding": "cp866",
+  "scope": [
+    "episode names",
+    "victory scroll"
+  ],
+  "strings": [
+    {
+      "source": "DEMO.EPI",
+      "offset": 6,
+      "length": 4,
+      "text": "Илья",
+      "styles": []
+    },
+    {
+      "source": "DEMO.EPI",
+      "offset": 28,
+      "length": 9,
+      "text": "Александр",
+      "styles": []
+    },
+    {
+      "source": "DEMO.EPI",
+      "offset": 50,
+      "length": 4,
+      "text": "Эрик",
+      "styles": []
+    },
+    {
+      "source": "DEMO2.EPI",
+      "offset": 6,
+      "length": 4,
+      "text": "Олег",
+      "styles": []
+    },
+    {
+      "source": "DEMO2.EPI",
+      "offset": 28,
+      "length": 5,
+      "text": "Игорь",
+      "styles": []
+    },
+    {
+      "source": "DEMO2.EPI",
+      "offset": 50,
+      "length": 5,
+      "text": "Эйрик",
+      "styles": []
+    },
+    {
+      "source": "GAME.EPI",
+      "offset": 6,
+      "length": 4,
+      "text": "Олег",
+      "styles": []
+    },
+    {
+      "source": "GAME.EPI",
+      "offset": 28,
+      "length": 5,
+      "text": "Игорь",
+      "styles": []
+    },
+    {
+      "source": "GAME.EPI",
+      "offset": 50,
+      "length": 5,
+      "text": "Эйрик",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57624,
+      "length": 48,
+      "text": "    Вы встали на землю драконов, огнем и железом",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57673,
+      "length": 23,
+      "text": " прокладывая себе путь.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57697,
+      "length": 49,
+      "text": "    Многие воины Ваши лежат недвижимы под солнцем",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57747,
+      "length": 49,
+      "text": "Семиречия, враги Ваши залечивают раны и готовятся",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57797,
+      "length": 49,
+      "text": "к новым битвам,колдуны семи рек пристально следят",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57847,
+      "length": 8,
+      "text": "за Вами.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57856,
+      "length": 35,
+      "text": "    Вы уже сильны, но еще победимы.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57892,
+      "length": 27,
+      "text": " Готовы ли Вы идти дальше ?",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57920,
+      "length": 22,
+      "text": "Ваши успехи и неудачи.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57943,
+      "length": 6,
+      "text": "Добыто",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57950,
+      "length": 12,
+      "text": "НЕТ ДАННЫХ !",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 58218,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 58474,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 58730,
+      "length": 11,
+      "text": "Ваши потери",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 58742,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 58998,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 59254,
+      "length": 12,
+      "text": "Потери врага",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 59267,
+      "length": 10,
+      "text": "нет данных",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 59533,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 59789,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60045,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60301,
+      "length": 0,
+      "text": "",
+      "styles": []
+    }
+  ]
+}
