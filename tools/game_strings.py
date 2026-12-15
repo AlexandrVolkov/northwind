@@ -54,7 +54,49 @@ def armies(root=ROOT):
     return json.loads((root / 'assets/imported/templates.json').read_bytes())['armies']
 
 
-def index(data=ROOT / 'data'):
+def terminated(data, start, end, terminator):
+    """Bounded records. A style value can equal the terminator."""
+    p = start
+    while p < end:
+        if data[p] == terminator:
+            if p != start:
+                yield start, data[start:p]
+            start = p + 1
+        p += 2 if data[p] == 0x7e else 1
+    if start != end:
+        raise ValueError(f'Unterminated string at {start:X}')
+
+
+def executable_strings(exe):
+    from analyze_executable import INNER_MZ, EXE_SHA256, read_le_objects
+    if hashlib.sha256(exe).hexdigest() != EXE_SHA256:
+        raise ValueError('Unknown EXE')
+    code, _, ds = (o['payload'] for o in read_le_objects(exe, INNER_MZ)[1])
+    yield 'LE:1', 0x1ce, code[0x1ce:code.index(b'\x8d', 0x1ce)]
+    for addr in (0x242, 0x14ab, 0x1547):
+        yield 'LE:1', addr, code[addr:code.index(0, addr)]
+    # Diplomacy: count byte at the start of each group, not part of the text.
+    # Some extra strings between groups have no direct type pointer.
+    for addr, text in terminated(ds, 0x1a56, 0x3b27, 255):
+        if 1 <= text[0] <= 4:
+            addr += 1
+            text = text[1:]
+        yield 'LE:3', addr, text
+    for a, b in [(0x438, 0x44b), (0x4b7, 0x4f0), (0x3b4e, 0x3b5d), (0x3b84, 0x3b94),
+                 (0x3bbb, 0x3bcc), (0x3bf3, 0x3c01), (0x4515, 0x466e), (0x9fe5, 0xa01e),
+                 (0xb673, 0xb70b), (0xb8bb, 0xb8c4), (0xc953, 0xc9cd), (0xc9fd, 0xca0e),
+                 (0xd062, 0xd949), (0xdc3a, 0xdc9c), (0xe776, 0xe78e)]:
+        for addr, text in terminated(ds, a, b, 255):
+            yield 'LE:3', addr, text
+    for a, b in [(0x911e, 0x9135), (0x9fa9, 0x9fbf), (0xa01e, 0xa06c), (0xec8f, 0xecfc)]:
+        for addr, text in terminated(ds, a, b, 0):
+            yield 'LE:3', addr, text
+    for a in [0x7a3, 0x416a, 0x488a, 0x4cd6, 0x539e, 0x57ea, 0x5e69, 0x62b5,
+              0x6a76, 0x6bc6, 0x9932, 0xb8cd]:
+        yield 'LE:3', a, ds[a:ds.index(0, a)]
+
+
+def index(data=ROOT / 'data', exe=None):
     episodes = json.loads((data / 'original_episodes.json').read_bytes())['episodes']
     victory = json.loads((data / 'original_victory_scroll.json').read_bytes())
     rows = {}
@@ -82,7 +124,10 @@ def index(data=ROOT / 'data'):
                 add(name, cmd['tooltip_offset']+2, raw[2:-1])
     for record in victory['records']:
         add('LE:3', record['text_le3'], record['text'].encode('cp866'))
-    return dict(format_version=1, encoding='cp866', scope=['episode names', 'victory scroll', 'DAT names and command labels'],
+    if exe is not None:
+        for name, address, raw in executable_strings(exe):
+            add(name, address, raw)
+    return dict(format_version=1, encoding='cp866', scope=['episode names', 'victory scroll', 'DAT names and command labels'] + (['LE:1 runtime', 'LE:3 dialogue, interface and resources'] if exe is not None else []),
                 strings=[rows[key] for key in sorted(rows)])
 
 
@@ -110,10 +155,9 @@ def verify(game, result):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--game', type=Path)
+    parser.add_argument('--game', type=Path, required=True)
     parser.add_argument('--output', type=Path, default=ROOT/'data/strings.json')
     args = parser.parse_args()
-    result = index()
-    if args.game:
-        verify(args.game, result)
+    result = index(exe=(args.game/'NORWIND.EXE').read_bytes())
+    verify(args.game, result)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n', encoding='utf8')
