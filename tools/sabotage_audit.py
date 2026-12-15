@@ -1,0 +1,63 @@
+"""C89. Join verifier names, ledger evidence and literal fixture paths in tests."""
+from collections import defaultdict
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'tests'))
+from test_native_mutations import CHANGES
+
+
+def inventory():
+    tests = defaultdict(set)
+    mapped = defaultdict(set)
+    for path in (ROOT/'tests').rglob('*.cs'):
+        for fixture in re.findall(r'tests/fixtures/([\w.-]+\.json)', path.read_text(encoding='utf8')):
+            tests[fixture].add(path.relative_to(ROOT))
+    regions = json.loads((ROOT/'data/reverse_engineering/annotations.json').read_bytes())['regions']
+    for r in regions:
+        for filename in r['evidence']:
+            if filename.startswith('tools/verify_'):
+                mapped[filename].update(Path(p) for p in r['evidence'] if p.endswith('.cs'))
+                for item in r['evidence']:
+                    if item.startswith('tests/fixtures/'):
+                        mapped[filename].update(tests[Path(item).name])
+    for path in sorted((ROOT/'tools').glob('verify_*.py')):
+        name = path.stem[7:]
+        direct = tests[name.replace('_', '-')+'.json']
+        found = direct or mapped[path.relative_to(ROOT).as_posix()]
+        state = 'открыто'
+        if name in CHANGES:
+            a, old, new = CHANGES[name]
+            state = f'Unicorn {a:X}, {old:02X} → {new:02X}'
+        elif name in ('key_translation', 'route_preparation'):
+            state = 'три замены операндов'
+        elif name.startswith('c27_') and re.search(r'\bmutation\b', path.read_text(encoding='utf8')):
+            state = 'встроенная проверка модели'
+        yield path, sorted(found), state
+
+
+def render():
+    rows = list(inventory())
+    lines = ['# C89. Аудит намеренных поломок', '',
+             f'Всего {len(rows)} проверок. Для {sum(bool(t) for _, t, _ in rows)} найдены ссылки на повтор C#. '
+             f'Открыто {sum(s == "открыто" for _, _, s in rows)} строк.', '',
+             'Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. '
+             'Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.', '',
+             'Для строк с адресами [тест](../tests/test_native_mutations.py) сначала воспроизводит эталон, '
+             'затем меняет один операнд в памяти Unicorn и требует отличия результата. Ошибка выполнения не считается обнаружением. '
+             'Запуск через `NORTHWIND_GAME="$GAME" python -m unittest discover -s tests -p test_native_mutations.py`.', '',
+             'У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. '
+             'Для 18659 и 73F5 замены операндов входят в генераторы. Для остальных строк предстоит проверить воспроизводимость поломок.', '',
+             'Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.', '',
+             '| Генератор | Связанный тест C# | Проверка |', '|---|---|---|']
+    for path, cases, state in rows:
+        links = ', '.join(f'[{p.stem}](../{p.as_posix()})' for p in cases)
+        lines.append(f'| [{path.stem}](../tools/{path.name}) | {links or "—"} | {state} |')
+    return '\n'.join(lines)
+
+
+if __name__ == '__main__':
+    print(render())

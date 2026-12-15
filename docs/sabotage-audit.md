@@ -1,0 +1,241 @@
+# C89. Аудит намеренных поломок
+
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открыто 200 строк.
+
+Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
+
+Для строк с адресами [тест](../tests/test_native_mutations.py) сначала воспроизводит эталон, затем меняет один операнд в памяти Unicorn и требует отличия результата. Ошибка выполнения не считается обнаружением. Запуск через `NORTHWIND_GAME="$GAME" python -m unittest discover -s tests -p test_native_mutations.py`.
+
+У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. Для 18659 и 73F5 замены операндов входят в генераторы. Для остальных строк предстоит проверить воспроизводимость поломок.
+
+Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.
+
+| Генератор | Связанный тест C# | Проверка |
+|---|---|---|
+| [verify_ai_census](../tools/verify_ai_census.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
+| [verify_ai_economy](../tools/verify_ai_economy.py) | [OriginalAiEconomyChecks](../tests/OriginalAiEconomyChecks.cs) | открыто |
+| [verify_ai_formations](../tools/verify_ai_formations.py) | [OriginalAiFormationChecks](../tests/OriginalAiFormationChecks.cs) | открыто |
+| [verify_ai_garrison](../tools/verify_ai_garrison.py) | [OriginalAiGarrisonChecks](../tests/OriginalAiGarrisonChecks.cs) | открыто |
+| [verify_ai_init](../tools/verify_ai_init.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
+| [verify_ai_military](../tools/verify_ai_military.py) | [OriginalAiMilitaryChecks](../tests/OriginalAiMilitaryChecks.cs) | открыто |
+| [verify_ai_orders](../tools/verify_ai_orders.py) | [OriginalAiOrderChecks](../tests/OriginalAiOrderChecks.cs) | открыто |
+| [verify_ai_plans](../tools/verify_ai_plans.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
+| [verify_ai_research](../tools/verify_ai_research.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
+| [verify_ai_squad_states](../tools/verify_ai_squad_states.py) | [OriginalAiSquadStateChecks](../tests/OriginalAiSquadStateChecks.cs) | открыто |
+| [verify_ai_squad_steps](../tools/verify_ai_squad_steps.py) | [OriginalAiSquadStepChecks](../tests/OriginalAiSquadStepChecks.cs) | открыто |
+| [verify_ai_squads](../tools/verify_ai_squads.py) | [OriginalAiSquadChecks](../tests/OriginalAiSquadChecks.cs) | открыто |
+| [verify_ai_turn](../tools/verify_ai_turn.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
+| [verify_ai_upkeep](../tools/verify_ai_upkeep.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
+| [verify_ai_visibility_filter](../tools/verify_ai_visibility_filter.py) | — | открыто |
+| [verify_ai_workers](../tools/verify_ai_workers.py) | [OriginalAiWorkerChecks](../tests/OriginalAiWorkerChecks.cs) | открыто |
+| [verify_ambient_classes](../tools/verify_ambient_classes.py) | [OriginalAmbientWeightsChecks](../tests/OriginalAmbientWeightsChecks.cs) | Unicorn 14886, 07 → 03 |
+| [verify_ambient_weights](../tools/verify_ambient_weights.py) | [OriginalAmbientWeightsChecks](../tests/OriginalAmbientWeightsChecks.cs) | Unicorn 149B1, 0E → 0D |
+| [verify_army01_effects](../tools/verify_army01_effects.py) | [OriginalArmy01EffectChecks](../tests/OriginalArmy01EffectChecks.cs) | открыто |
+| [verify_arrow](../tools/verify_arrow.py) | [OriginalArrowChecks](../tests/OriginalArrowChecks.cs) | открыто |
+| [verify_attack](../tools/verify_attack.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | открыто |
+| [verify_audio_interrupt](../tools/verify_audio_interrupt.py) | [OriginalAudioInterruptChecks](../tests/OriginalAudioInterruptChecks.cs) | открыто |
+| [verify_block16](../tools/verify_block16.py) | — | открыто |
+| [verify_block16_caller](../tools/verify_block16_caller.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | открыто |
+| [verify_block16_loops](../tools/verify_block16_loops.py) | [OriginalPixelLoopsChecks](../tests/OriginalPixelLoopsChecks.cs) | открыто |
+| [verify_block16_row_step](../tools/verify_block16_row_step.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | открыто |
+| [verify_buildcheck](../tools/verify_buildcheck.py) | [OriginalBuildCheckChecks](../tests/OriginalBuildCheckChecks.cs) | открыто |
+| [verify_builder](../tools/verify_builder.py) | [OriginalBuilderChecks](../tests/OriginalBuilderChecks.cs), [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | открыто |
+| [verify_building_calls](../tools/verify_building_calls.py) | — | открыто |
+| [verify_building_dispatch](../tools/verify_building_dispatch.py) | [OriginalBuildingDispatchChecks](../tests/OriginalBuildingDispatchChecks.cs) | открыто |
+| [verify_building_effect_services](../tools/verify_building_effect_services.py) | [BuildingEffectServiceChecks](../tests/BuildingEffectServiceChecks.cs) | открыто |
+| [verify_building_frames](../tools/verify_building_frames.py) | [OriginalBuildingFramesChecks](../tests/OriginalBuildingFramesChecks.cs) | открыто |
+| [verify_building_kernel](../tools/verify_building_kernel.py) | [OriginalBuildingChecks](../tests/OriginalBuildingChecks.cs) | открыто |
+| [verify_building_lifecycle](../tools/verify_building_lifecycle.py) | [OriginalLifecycleChecks](../tests/OriginalLifecycleChecks.cs) | открыто |
+| [verify_building_scripts](../tools/verify_building_scripts.py) | [OriginalBuildingScriptChecks](../tests/OriginalBuildingScriptChecks.cs) | открыто |
+| [verify_building_services](../tools/verify_building_services.py) | [BuildingServicesChecks](../tests/BuildingServicesChecks.cs) | открыто |
+| [verify_burn](../tools/verify_burn.py) | [OriginalBurnChecks](../tests/OriginalBurnChecks.cs) | открыто |
+| [verify_c27_ascii_byte](../tools/verify_c27_ascii_byte.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | открыто |
+| [verify_c27_ascii_case](../tools/verify_c27_ascii_case.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_digits](../tools/verify_c27_digits.py) | — | открыто |
+| [verify_c27_exit](../tools/verify_c27_exit.py) | [OriginalRuntimeExitChecks](../tests/OriginalRuntimeExitChecks.cs) | открыто |
+| [verify_c27_extenders](../tools/verify_c27_extenders.py) | [OriginalExtenderChecks](../tests/OriginalExtenderChecks.cs) | открыто |
+| [verify_c27_fixed_format](../tools/verify_c27_fixed_format.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_format_char](../tools/verify_c27_format_char.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_format_decimal](../tools/verify_c27_format_decimal.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_format_fixed](../tools/verify_c27_format_fixed.py) | [OriginalFormatFixedChecks](../tests/OriginalFormatFixedChecks.cs) | открыто |
+| [verify_c27_format_hex](../tools/verify_c27_format_hex.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_format_literal](../tools/verify_c27_format_literal.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_format_octal](../tools/verify_c27_format_octal.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_format_pointer](../tools/verify_c27_format_pointer.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_format_string](../tools/verify_c27_format_string.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_format_unsigned](../tools/verify_c27_format_unsigned.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_hex_format](../tools/verify_c27_hex_format.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_legacy_radix](../tools/verify_c27_legacy_radix.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_radix](../tools/verify_c27_radix.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_signed_radix](../tools/verify_c27_signed_radix.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_startup](../tools/verify_c27_startup.py) | [OriginalStartupChecks](../tests/OriginalStartupChecks.cs) | открыто |
+| [verify_c27_strings](../tools/verify_c27_strings.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
+| [verify_c27_watcom_banner](../tools/verify_c27_watcom_banner.py) | — | открыто |
+| [verify_callback_loops](../tools/verify_callback_loops.py) | [OriginalCallbackLoopsChecks](../tests/OriginalCallbackLoopsChecks.cs) | открыто |
+| [verify_camp](../tools/verify_camp.py) | [OriginalCampChecks](../tests/OriginalCampChecks.cs) | открыто |
+| [verify_campaign_arrival](../tools/verify_campaign_arrival.py) | [OriginalCampaignChecks](../tests/OriginalCampaignChecks.cs) | открыто |
+| [verify_campaign_arrive](../tools/verify_campaign_arrive.py) | [OriginalCampaignArriveChecks](../tests/OriginalCampaignArriveChecks.cs) | открыто |
+| [verify_campaign_audio](../tools/verify_campaign_audio.py) | — | открыто |
+| [verify_campaign_catchup](../tools/verify_campaign_catchup.py) | [OriginalCampaignCatchupChecks](../tests/OriginalCampaignCatchupChecks.cs) | открыто |
+| [verify_campaign_flagfit](../tools/verify_campaign_flagfit.py) | [OriginalCampaignFlagFitChecks](../tests/OriginalCampaignFlagFitChecks.cs) | открыто |
+| [verify_campaign_leaders](../tools/verify_campaign_leaders.py) | [OriginalCampaignLeaderFramesChecks](../tests/OriginalCampaignLeaderFramesChecks.cs) | открыто |
+| [verify_campaign_losses](../tools/verify_campaign_losses.py) | [OriginalCampaignLossChecks](../tests/OriginalCampaignLossChecks.cs) | открыто |
+| [verify_campaign_mapinit](../tools/verify_campaign_mapinit.py) | [OriginalCampaignMapInitChecks](../tests/OriginalCampaignMapInitChecks.cs) | открыто |
+| [verify_campaign_marks](../tools/verify_campaign_marks.py) | [OriginalCampaignMarksChecks](../tests/OriginalCampaignMarksChecks.cs) | открыто |
+| [verify_campaign_regions](../tools/verify_campaign_regions.py) | [OriginalCampaignRegionChecks](../tests/OriginalCampaignRegionChecks.cs) | открыто |
+| [verify_campaign_roles](../tools/verify_campaign_roles.py) | [CampaignRolesChecks](../tests/CampaignRolesChecks.cs) | открыто |
+| [verify_campaign_slot](../tools/verify_campaign_slot.py) | [OriginalCampaignSlotChecks](../tests/OriginalCampaignSlotChecks.cs) | открыто |
+| [verify_campaign_totals](../tools/verify_campaign_totals.py) | [OriginalCampaignTotalsChecks](../tests/OriginalCampaignTotalsChecks.cs) | открыто |
+| [verify_campaign_transfer](../tools/verify_campaign_transfer.py) | [OriginalCampaignTransferChecks](../tests/OriginalCampaignTransferChecks.cs) | открыто |
+| [verify_campaign_transitions](../tools/verify_campaign_transitions.py) | [OriginalCampaignTransitionsChecks](../tests/OriginalCampaignTransitionsChecks.cs) | открыто |
+| [verify_campaign_widgets](../tools/verify_campaign_widgets.py) | [OriginalCampaignWidgetChecks](../tests/OriginalCampaignWidgetChecks.cs) | открыто |
+| [verify_campaign_window_assets](../tools/verify_campaign_window_assets.py) | — | открыто |
+| [verify_campaign_windows](../tools/verify_campaign_windows.py) | [OriginalCampaignWindowsChecks](../tests/OriginalCampaignWindowsChecks.cs) | открыто |
+| [verify_carrier_986](../tools/verify_carrier_986.py) | [OriginalCarrierChecks](../tests/OriginalCarrierChecks.cs) | открыто |
+| [verify_catapult](../tools/verify_catapult.py) | [OriginalCatapultChecks](../tests/OriginalCatapultChecks.cs) | открыто |
+| [verify_cfac_calls](../tools/verify_cfac_calls.py) | [CfacCallsChecks](../tests/CfacCallsChecks.cs) | открыто |
+| [verify_clipped_rows](../tools/verify_clipped_rows.py) | [OriginalClippedRowsChecks](../tests/OriginalClippedRowsChecks.cs) | открыто |
+| [verify_combat](../tools/verify_combat.py) | [OriginalCombatChecks](../tests/OriginalCombatChecks.cs) | открыто |
+| [verify_command_panel](../tools/verify_command_panel.py) | [HudChecks](../tests/HudChecks.cs) | открыто |
+| [verify_complete_save](../tools/verify_complete_save.py) | [CompleteSaveChecks](../tests/CompleteSaveChecks.cs) | открыто |
+| [verify_construction](../tools/verify_construction.py) | [OriginalConstructionChecks](../tests/OriginalConstructionChecks.cs) | открыто |
+| [verify_container](../tools/verify_container.py) | [OriginalContainerChecks](../tests/OriginalContainerChecks.cs) | открыто |
+| [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | открыто |
+| [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | открыто |
+| [verify_cursor_animation](../tools/verify_cursor_animation.py) | [CursorChecks](../tests/CursorChecks.cs) | открыто |
+| [verify_dat_wrk](../tools/verify_dat_wrk.py) | [OriginalDatWrkChecks](../tests/OriginalDatWrkChecks.cs) | открыто |
+| [verify_death](../tools/verify_death.py) | [OriginalDeathChecks](../tests/OriginalDeathChecks.cs) | открыто |
+| [verify_defeat_input](../tools/verify_defeat_input.py) | [OriginalDefeatInputChecks](../tests/OriginalDefeatInputChecks.cs) | открыто |
+| [verify_demo_playback](../tools/verify_demo_playback.py) | [OriginalDemoPlaybackChecks](../tests/OriginalDemoPlaybackChecks.cs) | Unicorn 11623, 06 → 05 |
+| [verify_demo_recording](../tools/verify_demo_recording.py) | [DemoRecordingChecks](../tests/DemoRecordingChecks.cs) | Unicorn 11512, 03 → 02 |
+| [verify_diplomacy](../tools/verify_diplomacy.py) | [OriginalDiplomacyChecks](../tests/OriginalDiplomacyChecks.cs) | открыто |
+| [verify_diplomacy_windows](../tools/verify_diplomacy_windows.py) | [OriginalDiplomacyWindowChecks](../tests/OriginalDiplomacyWindowChecks.cs) | открыто |
+| [verify_effect_pool](../tools/verify_effect_pool.py) | [OriginalEffectPoolChecks](../tests/OriginalEffectPoolChecks.cs) | открыто |
+| [verify_effect_sparks](../tools/verify_effect_sparks.py) | [EffectSparkChecks](../tests/EffectSparkChecks.cs) | открыто |
+| [verify_enemy_search](../tools/verify_enemy_search.py) | [OriginalTargetChecks](../tests/OriginalTargetChecks.cs) | открыто |
+| [verify_entry_fragments](../tools/verify_entry_fragments.py) | [OriginalEntryFragmentsChecks](../tests/OriginalEntryFragmentsChecks.cs) | открыто |
+| [verify_entry_padding](../tools/verify_entry_padding.py) | — | открыто |
+| [verify_episode_files](../tools/verify_episode_files.py) | [CampaignEpisodeFilesChecks](../tests/CampaignEpisodeFilesChecks.cs) | открыто |
+| [verify_extended_flags](../tools/verify_extended_flags.py) | [ExtendedFlagsChecks](../tests/ExtendedFlagsChecks.cs) | открыто |
+| [verify_fauna](../tools/verify_fauna.py) | [OriginalFaunaChecks](../tests/OriginalFaunaChecks.cs) | открыто |
+| [verify_fire](../tools/verify_fire.py) | [OriginalFireChecks](../tests/OriginalFireChecks.cs) | открыто |
+| [verify_fog_minimap](../tools/verify_fog_minimap.py) | — | открыто |
+| [verify_fog_pass](../tools/verify_fog_pass.py) | [FogPassChecks](../tests/FogPassChecks.cs) | открыто |
+| [verify_fog_raster](../tools/verify_fog_raster.py) | [OriginalFogChecks](../tests/OriginalFogChecks.cs) | открыто |
+| [verify_fog_readers](../tools/verify_fog_readers.py) | [FogReadersChecks](../tests/FogReadersChecks.cs) | открыто |
+| [verify_footstep_frames](../tools/verify_footstep_frames.py) | [FootstepFrameChecks](../tests/FootstepFrameChecks.cs) | открыто |
+| [verify_forestry](../tools/verify_forestry.py) | [OriginalForestryChecks](../tests/OriginalForestryChecks.cs) | открыто |
+| [verify_format_dispatch](../tools/verify_format_dispatch.py) | [OriginalFormatDispatchChecks](../tests/OriginalFormatDispatchChecks.cs) | открыто |
+| [verify_frame_range](../tools/verify_frame_range.py) | [OriginalFrameRangeChecks](../tests/OriginalFrameRangeChecks.cs) | открыто |
+| [verify_gate_motion](../tools/verify_gate_motion.py) | [OriginalGateMotionChecks](../tests/OriginalGateMotionChecks.cs) | открыто |
+| [verify_goods_dispatch](../tools/verify_goods_dispatch.py) | [GoodsDispatchChecks](../tests/GoodsDispatchChecks.cs) | открыто |
+| [verify_ground_items](../tools/verify_ground_items.py) | [GroundItemChecks](../tests/GroundItemChecks.cs), [GroundItemSkirmishChecks](../tests/GroundItemSkirmishChecks.cs) | открыто |
+| [verify_group_panel](../tools/verify_group_panel.py) | [OriginalGroupPanelChecks](../tests/OriginalGroupPanelChecks.cs), [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs) | открыто |
+| [verify_hermit](../tools/verify_hermit.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | открыто |
+| [verify_input_interrupts](../tools/verify_input_interrupts.py) | [OriginalInputInterruptsChecks](../tests/OriginalInputInterruptsChecks.cs) | открыто |
+| [verify_inventory_window](../tools/verify_inventory_window.py) | [InventoryWindowChecks](../tests/InventoryWindowChecks.cs) | открыто |
+| [verify_item_use](../tools/verify_item_use.py) | [OriginalItemUseChecks](../tests/OriginalItemUseChecks.cs) | открыто |
+| [verify_items](../tools/verify_items.py) | [OriginalItemChecks](../tests/OriginalItemChecks.cs) | открыто |
+| [verify_key_translation](../tools/verify_key_translation.py) | [KeyTranslationChecks](../tests/KeyTranslationChecks.cs) | три замены операндов |
+| [verify_lab](../tools/verify_lab.py) | [OriginalLabResearchChecks](../tests/OriginalLabResearchChecks.cs) | открыто |
+| [verify_lab_screen](../tools/verify_lab_screen.py) | [OriginalLabScreenChecks](../tests/OriginalLabScreenChecks.cs) | открыто |
+| [verify_le_data](../tools/verify_le_data.py) | — | открыто |
+| [verify_load_dialog](../tools/verify_load_dialog.py) | [OriginalLoadDialogChecks](../tests/OriginalLoadDialogChecks.cs) | открыто |
+| [verify_lumbermill](../tools/verify_lumbermill.py) | [OriginalLumbermillChecks](../tests/OriginalLumbermillChecks.cs) | открыто |
+| [verify_mage_cloak](../tools/verify_mage_cloak.py) | [OriginalMageCloakChecks](../tests/OriginalMageCloakChecks.cs) | открыто |
+| [verify_mage_dispatch](../tools/verify_mage_dispatch.py) | [MageDispatchChecks](../tests/MageDispatchChecks.cs) | открыто |
+| [verify_mage_spell](../tools/verify_mage_spell.py) | [OriginalMageSpellChecks](../tests/OriginalMageSpellChecks.cs) | открыто |
+| [verify_manuscript_window](../tools/verify_manuscript_window.py) | [ManuscriptWindowChecks](../tests/ManuscriptWindowChecks.cs) | открыто |
+| [verify_menu_animation](../tools/verify_menu_animation.py) | [OriginalMenuAnimationChecks](../tests/OriginalMenuAnimationChecks.cs) | открыто |
+| [verify_menu_button_hover](../tools/verify_menu_button_hover.py) | [OriginalMenuPlaqueHoverChecks](../tests/OriginalMenuPlaqueHoverChecks.cs) | открыто |
+| [verify_menu_button_press](../tools/verify_menu_button_press.py) | [OriginalMenuPlaqueChecks](../tests/OriginalMenuPlaqueChecks.cs) | открыто |
+| [verify_menu_cursor](../tools/verify_menu_cursor.py) | — | открыто |
+| [verify_menu_cycle](../tools/verify_menu_cycle.py) | — | открыто |
+| [verify_menu_hourglass](../tools/verify_menu_hourglass.py) | [OriginalMenuHourglassChecks](../tests/OriginalMenuHourglassChecks.cs) | открыто |
+| [verify_menu_orb](../tools/verify_menu_orb.py) | — | открыто |
+| [verify_menu_widgets](../tools/verify_menu_widgets.py) | [OriginalMenuWidgetChecks](../tests/OriginalMenuWidgetChecks.cs) | открыто |
+| [verify_message_loop](../tools/verify_message_loop.py) | [OriginalMessageLoopChecks](../tests/OriginalMessageLoopChecks.cs) | открыто |
+| [verify_mine_deposits](../tools/verify_mine_deposits.py) | [MineChecks](../tests/MineChecks.cs) | открыто |
+| [verify_motion_preparation](../tools/verify_motion_preparation.py) | [OriginalMotionPreparationChecks](../tests/OriginalMotionPreparationChecks.cs) | открыто |
+| [verify_movement_admission](../tools/verify_movement_admission.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | открыто |
+| [verify_music](../tools/verify_music.py) | [MusicChecks](../tests/MusicChecks.cs) | открыто |
+| [verify_name_lookup](../tools/verify_name_lookup.py) | [OriginalNameLookupChecks](../tests/OriginalNameLookupChecks.cs) | открыто |
+| [verify_neighbors](../tools/verify_neighbors.py) | [OriginalLineNeighborChecks](../tests/OriginalLineNeighborChecks.cs) | открыто |
+| [verify_object_alloc](../tools/verify_object_alloc.py) | [OriginalObjectAllocChecks](../tests/OriginalObjectAllocChecks.cs) | открыто |
+| [verify_object_cycle](../tools/verify_object_cycle.py) | [ObjectCycleChecks](../tests/ObjectCycleChecks.cs) | Unicorn 42DA, 02 → 03 |
+| [verify_object_scripts](../tools/verify_object_scripts.py) | [OriginalObjectScriptChecks](../tests/OriginalObjectScriptChecks.cs) | открыто |
+| [verify_object_transfer](../tools/verify_object_transfer.py) | [OriginalObjectTransferChecks](../tests/OriginalObjectTransferChecks.cs) | открыто |
+| [verify_occupancy](../tools/verify_occupancy.py) | [OriginalOccupancyChecks](../tests/OriginalOccupancyChecks.cs) | открыто |
+| [verify_occupancy_claim](../tools/verify_occupancy_claim.py) | [OccupancyClaimChecks](../tests/OccupancyClaimChecks.cs) | открыто |
+| [verify_order_dispatch](../tools/verify_order_dispatch.py) | [OriginalOrderDispatchChecks](../tests/OriginalOrderDispatchChecks.cs) | открыто |
+| [verify_ore_extraction](../tools/verify_ore_extraction.py) | [OriginalOreChecks](../tests/OriginalOreChecks.cs) | открыто |
+| [verify_palette_cycles](../tools/verify_palette_cycles.py) | [OriginalPaletteCyclesChecks](../tests/OriginalPaletteCyclesChecks.cs) | открыто |
+| [verify_participant_capacity](../tools/verify_participant_capacity.py) | — | открыто |
+| [verify_participant_stats](../tools/verify_participant_stats.py) | [OriginalParticipantStatsChecks](../tests/OriginalParticipantStatsChecks.cs) | открыто |
+| [verify_phantom](../tools/verify_phantom.py) | [OriginalPhantomChecks](../tests/OriginalPhantomChecks.cs) | открыто |
+| [verify_pit](../tools/verify_pit.py) | [OriginalPitChecks](../tests/OriginalPitChecks.cs) | открыто |
+| [verify_pixel_shuffles](../tools/verify_pixel_shuffles.py) | [PixelShuffleChecks](../tests/PixelShuffleChecks.cs) | открыто |
+| [verify_placement](../tools/verify_placement.py) | [OriginalPlacementChecks](../tests/OriginalPlacementChecks.cs) | открыто |
+| [verify_placement_entries](../tools/verify_placement_entries.py) | [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | открыто |
+| [verify_player_screen](../tools/verify_player_screen.py) | [PlayerScreenDataChecks](../tests/PlayerScreenDataChecks.cs) | открыто |
+| [verify_pool_allocator](../tools/verify_pool_allocator.py) | [PoolAllocatorChecks](../tests/PoolAllocatorChecks.cs) | Unicorn A83C, 80 → 40 |
+| [verify_population](../tools/verify_population.py) | [PopulationChecks](../tests/PopulationChecks.cs) | открыто |
+| [verify_population_pool](../tools/verify_population_pool.py) | [PopulationPoolChecks](../tests/PopulationPoolChecks.cs) | Unicorn D42D, 05 → 04 |
+| [verify_probe](../tools/verify_probe.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | открыто |
+| [verify_production](../tools/verify_production.py) | [ProductionChecks](../tests/ProductionChecks.cs) | открыто |
+| [verify_production_step](../tools/verify_production_step.py) | [OriginalProductionStepChecks](../tests/OriginalProductionStepChecks.cs) | открыто |
+| [verify_quest](../tools/verify_quest.py) | [OriginalQuestChecks](../tests/OriginalQuestChecks.cs) | открыто |
+| [verify_resources](../tools/verify_resources.py) | [ResourceChecks](../tests/ResourceChecks.cs) | открыто |
+| [verify_route_contact](../tools/verify_route_contact.py) | [RouteContactChecks](../tests/RouteContactChecks.cs) | Unicorn 811E, 20 → 21 |
+| [verify_route_plan](../tools/verify_route_plan.py) | [OriginalRouteSearchChecks](../tests/OriginalRouteSearchChecks.cs) | открыто |
+| [verify_route_pool](../tools/verify_route_pool.py) | [OriginalRoutePoolChecks](../tests/OriginalRoutePoolChecks.cs) | открыто |
+| [verify_route_preparation](../tools/verify_route_preparation.py) | [RoutePreparationChecks](../tests/RoutePreparationChecks.cs) | три замены операндов |
+| [verify_route_reachability](../tools/verify_route_reachability.py) | — | открыто |
+| [verify_route_search](../tools/verify_route_search.py) | [OriginalRouteSearchChecks](../tests/OriginalRouteSearchChecks.cs) | открыто |
+| [verify_rufin](../tools/verify_rufin.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | открыто |
+| [verify_runtime_entries](../tools/verify_runtime_entries.py) | [OriginalRuntimeEntriesChecks](../tests/OriginalRuntimeEntriesChecks.cs) | открыто |
+| [verify_save_container](../tools/verify_save_container.py) | [OriginalSaveContainerChecks](../tests/OriginalSaveContainerChecks.cs) | открыто |
+| [verify_scenario_tail](../tools/verify_scenario_tail.py) | — | открыто |
+| [verify_screen_exit](../tools/verify_screen_exit.py) | [OriginalScreenExitChecks](../tests/OriginalScreenExitChecks.cs) | открыто |
+| [verify_screen_players](../tools/verify_screen_players.py) | [OriginalScreenPlayersChecks](../tests/OriginalScreenPlayersChecks.cs) | открыто |
+| [verify_scroll](../tools/verify_scroll.py) | [ScrollChecks](../tests/ScrollChecks.cs) | открыто |
+| [verify_slot_snapshot](../tools/verify_slot_snapshot.py) | [SlotSnapshotChecks](../tests/SlotSnapshotChecks.cs) | открыто |
+| [verify_smacker_blocks](../tools/verify_smacker_blocks.py) | [OriginalSmackerBlocksChecks](../tests/OriginalSmackerBlocksChecks.cs) | открыто |
+| [verify_snapshot_route](../tools/verify_snapshot_route.py) | — | открыто |
+| [verify_sound](../tools/verify_sound.py) | [SoundChecks](../tests/SoundChecks.cs) | открыто |
+| [verify_sound_environment](../tools/verify_sound_environment.py) | [OriginalSoundEnvironmentChecks](../tests/OriginalSoundEnvironmentChecks.cs) | открыто |
+| [verify_spatial](../tools/verify_spatial.py) | [OriginalSpatialChecks](../tests/OriginalSpatialChecks.cs) | открыто |
+| [verify_spot](../tools/verify_spot.py) | [OriginalSpotChecks](../tests/OriginalSpotChecks.cs) | открыто |
+| [verify_state_reader](../tools/verify_state_reader.py) | [OriginalStateReaderChecks](../tests/OriginalStateReaderChecks.cs) | открыто |
+| [verify_state_writer](../tools/verify_state_writer.py) | [OriginalStateWriterChecks](../tests/OriginalStateWriterChecks.cs) | открыто |
+| [verify_status_bars](../tools/verify_status_bars.py) | [StatusBarChecks](../tests/StatusBarChecks.cs) | открыто |
+| [verify_stereo_mixer](../tools/verify_stereo_mixer.py) | [OriginalStereoMixerChecks](../tests/OriginalStereoMixerChecks.cs) | открыто |
+| [verify_tech](../tools/verify_tech.py) | [OriginalTechChecks](../tests/OriginalTechChecks.cs) | открыто |
+| [verify_texts](../tools/verify_texts.py) | [TextsChecks](../tests/TextsChecks.cs) | открыто |
+| [verify_tower](../tools/verify_tower.py) | [OriginalTowerChecks](../tests/OriginalTowerChecks.cs) | открыто |
+| [verify_tower_tail](../tools/verify_tower_tail.py) | [TowerTailChecks](../tests/TowerTailChecks.cs) | открыто |
+| [verify_transition_screens](../tools/verify_transition_screens.py) | — | открыто |
+| [verify_unit_actions](../tools/verify_unit_actions.py) | [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs) | открыто |
+| [verify_unit_motion](../tools/verify_unit_motion.py) | [OriginalUnitMotionChecks](../tests/OriginalUnitMotionChecks.cs) | открыто |
+| [verify_unit_move](../tools/verify_unit_move.py) | [OriginalUnitMoveChecks](../tests/OriginalUnitMoveChecks.cs) | открыто |
+| [verify_unit_orders](../tools/verify_unit_orders.py) | [OriginalUnitOrdersChecks](../tests/OriginalUnitOrdersChecks.cs) | открыто |
+| [verify_unit_scripts](../tools/verify_unit_scripts.py) | [OriginalUnitScriptChecks](../tests/OriginalUnitScriptChecks.cs) | открыто |
+| [verify_unit_walk](../tools/verify_unit_walk.py) | [OriginalUnitWalkChecks](../tests/OriginalUnitWalkChecks.cs) | открыто |
+| [verify_update_tail](../tools/verify_update_tail.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | открыто |
+| [verify_victory_services](../tools/verify_victory_services.py) | [OriginalVictoryServicesChecks](../tests/OriginalVictoryServicesChecks.cs) | открыто |
+| [verify_victory_text](../tools/verify_victory_text.py) | [OriginalVictoryTextChecks](../tests/OriginalVictoryTextChecks.cs) | открыто |
+| [verify_visibility](../tools/verify_visibility.py) | [OriginalVisibilityChecks](../tests/OriginalVisibilityChecks.cs) | открыто |
+| [verify_visit](../tools/verify_visit.py) | [OriginalVisitChecks](../tests/OriginalVisitChecks.cs) | открыто |
+| [verify_volcano](../tools/verify_volcano.py) | [OriginalVolcanoChecks](../tests/OriginalVolcanoChecks.cs) | открыто |
+| [verify_volcano_script](../tools/verify_volcano_script.py) | [VolcanoScriptChecks](../tests/VolcanoScriptChecks.cs) | открыто |
+| [verify_waiting_visitor](../tools/verify_waiting_visitor.py) | [WaitingVisitorChecks](../tests/WaitingVisitorChecks.cs) | открыто |
+| [verify_wind](../tools/verify_wind.py) | [OriginalWindChecks](../tests/OriginalWindChecks.cs) | открыто |
+| [verify_work_358](../tools/verify_work_358.py) | — | открыто |
+| [verify_work_sprites](../tools/verify_work_sprites.py) | [WorkSpriteChecks](../tests/WorkSpriteChecks.cs) | открыто |
+| [verify_worker_animation](../tools/verify_worker_animation.py) | [OriginalWorkerAnimationChecks](../tests/OriginalWorkerAnimationChecks.cs) | открыто |
+| [verify_worker_approach](../tools/verify_worker_approach.py) | [OriginalWorkerApproachChecks](../tests/OriginalWorkerApproachChecks.cs) | открыто |
+| [verify_worker_cycle](../tools/verify_worker_cycle.py) | [WorkerCycleChecks](../tests/WorkerCycleChecks.cs) | Unicorn 85D8, 05 → 04 |
+| [verify_worker_delivery](../tools/verify_worker_delivery.py) | [OriginalWorkerDeliveryChecks](../tests/OriginalWorkerDeliveryChecks.cs) | открыто |
+| [verify_worker_motion](../tools/verify_worker_motion.py) | [WorkerMotionChecks](../tests/WorkerMotionChecks.cs) | Unicorn 93C2, 05 → 04 |
+| [verify_worker_receivers](../tools/verify_worker_receivers.py) | [WorkerCycleChecks](../tests/WorkerCycleChecks.cs) | открыто |
+| [verify_wrk_worker](../tools/verify_wrk_worker.py) | [WrkWorkerChecks](../tests/WrkWorkerChecks.cs) | открыто |
