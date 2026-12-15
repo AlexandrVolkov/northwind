@@ -20865,6 +20865,25 @@
       ],
       "implementation": [],
       "limitations": "291 пишет dword под начальным ESP. Предел глубины стека неизвестен. Проверена только ветвь DX до 292."
+    },
+    {
+      "id": "cx-c81-73f5",
+      "module": "LE:1",
+      "start": 29685,
+      "end": 29847,
+      "name": "Prepare route search in DS",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRoutePreparation.cs"
+      ],
+      "evidence": [
+        "docs/native-route-search.md",
+        "tools/verify_route_preparation.py",
+        "tests/fixtures/route-preparation.json",
+        "tests/RoutePreparationChecks.cs"
+      ],
+      "limitations": "Сверены 512 полных образов DS до 7497. Регистры, флаги и подключение к схватке не проверялись."
     }
   ]
 }
