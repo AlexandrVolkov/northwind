@@ -20619,6 +20619,207 @@
       ],
       "implementation": [],
       "limitations": "1F078, одиннадцать состояний отряда. Статические цели (11): 1F0D5 1F1DF 1F31E 1F3F5 1F476 1F653 1F72C 1F7CA 1F8CF 1FA01 1FAD9. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c77-466e",
+      "module": "LE:3",
+      "start": 18030,
+      "end": 18039,
+      "name": "Inventory message header",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/verify_inventory_window.py",
+        "data/inventory_widgets.json"
+      ],
+      "implementation": [],
+      "limitations": "55A9 → DEF1/DF1E. Размер 1E, ключ 30. Размечен заголовок без отдельной проверки всех полей."
+    },
+    {
+      "id": "cx-c77-46b3",
+      "module": "LE:3",
+      "start": 18099,
+      "end": 18108,
+      "name": "Inventory message header",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/verify_inventory_window.py",
+        "data/inventory_widgets.json"
+      ],
+      "implementation": [],
+      "limitations": "12661 → DEF1/DF1E. Размер 1E, ключ 30. Размечен заголовок без отдельной проверки всех полей."
+    },
+    {
+      "id": "cx-c77-adbc",
+      "module": "LE:3",
+      "start": 44476,
+      "end": 44525,
+      "name": "Menu widget, callback 18F16",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/menu_widgets_source.py",
+        "data/original_menu_widgets.json",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "187BA → 18EC6..18ECE. Известны длина и обработчик. Не все параметры интерпретированы."
+    },
+    {
+      "id": "cx-c77-aded",
+      "module": "LE:3",
+      "start": 44525,
+      "end": 44574,
+      "name": "Menu widget, callback 18F16",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/menu_widgets_source.py",
+        "data/original_menu_widgets.json",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "187BA → 18EC6..18ECE. Известны длина и обработчик. Не все параметры интерпретированы."
+    },
+    {
+      "id": "cx-c77-ae1e",
+      "module": "LE:3",
+      "start": 44574,
+      "end": 44623,
+      "name": "Menu widget, callback 18F16",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/menu_widgets_source.py",
+        "data/original_menu_widgets.json",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "187BA → 18EC6..18ECE. Известны длина и обработчик. Не все параметры интерпретированы."
+    },
+    {
+      "id": "cx-c77-ae4f",
+      "module": "LE:3",
+      "start": 44623,
+      "end": 44668,
+      "name": "Menu widget, callback 19063",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/menu_widgets_source.py",
+        "data/original_menu_widgets.json",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "187BA → 18EC6..18ECE. Известны длина и обработчик. Не все параметры интерпретированы."
+    },
+    {
+      "id": "cx-c77-ae7c",
+      "module": "LE:3",
+      "start": 44668,
+      "end": 44713,
+      "name": "Menu widget, callback 190ED",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/menu_widgets_source.py",
+        "data/original_menu_widgets.json",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "187BA → 18EC6..18ECE. Известны длина и обработчик. Не все параметры интерпретированы."
+    },
+    {
+      "id": "cx-c77-aea9",
+      "module": "LE:3",
+      "start": 44713,
+      "end": 44758,
+      "name": "Menu widget, callback 19063",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/menu_widgets_source.py",
+        "data/original_menu_widgets.json",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "187BA → 18EC6..18ECE. Известны длина и обработчик. Не все параметры интерпретированы."
+    },
+    {
+      "id": "cx-c77-aed6",
+      "module": "LE:3",
+      "start": 44758,
+      "end": 44807,
+      "name": "Menu widget, callback 18F16",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/menu_widgets_source.py",
+        "data/original_menu_widgets.json",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "187BA → 18EC6..18ECE. Известны длина и обработчик. Не все параметры интерпретированы."
+    },
+    {
+      "id": "cx-c77-af07",
+      "module": "LE:3",
+      "start": 44807,
+      "end": 44856,
+      "name": "Menu widget, callback 1923B",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/menu_widgets_source.py",
+        "data/original_menu_widgets.json",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "187BA → 18EC6..18ECE. Известны длина и обработчик. Не все параметры интерпретированы."
+    },
+    {
+      "id": "cx-c77-af38",
+      "module": "LE:3",
+      "start": 44856,
+      "end": 44901,
+      "name": "Menu widget, callback 19185",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/menu_widgets_source.py",
+        "data/original_menu_widgets.json",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "187BA → 18EC6..18ECE. Известны длина и обработчик. Не все параметры интерпретированы."
+    },
+    {
+      "id": "cx-c77-af65",
+      "module": "LE:3",
+      "start": 44901,
+      "end": 44905,
+      "name": "Menu terminator",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/menu_widgets_source.py",
+        "data/original_menu_widgets.json"
+      ],
+      "implementation": [],
+      "limitations": "18EC6 проверяет FFFFFFFF. Конец только для списка ADBC."
     }
   ]
 }

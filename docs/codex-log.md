@@ -1112,3 +1112,6 @@ OriginalItemRules.Pickup принимает необязательное окн�
 
 ## C79: подтвердить воспроизведение и запись дискового DEMO1.DEM — 15.12.2026
 Вновь полученные Unicorn-фикстуры playback и recording совпали через cmp. На Godot 4.7.2 .NET с NORTHWIND_DEMO прошли demo-playback 5, demo-recording 4 и simulation 7649. Ранее scene 92. diff --check прошёл.
+
+## C77: проверить заголовки сообщений и девять виджетов меню — 15.12.2026
+Новые экспорты инвентаря, рукописи, меню и обе фикстуры Unicorn совпали через cmp. Размечены 2 заголовка, 9 записей и терминатор. sync с базой, report, Python 144 и diff --check прошли.
