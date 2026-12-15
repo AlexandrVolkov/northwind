@@ -28,3 +28,37 @@ class DispatchTables(unittest.TestCase):
             self.assertEqual(list(actions(db, {'a': data}, 1)), [('a', 8, [0, 9, 9, 10, 11, 31])])
             with self.assertRaises(ValueError):
                 list(actions(db, {'a': data[:-4] + struct.pack('<i', 24)}, 1))
+
+    def test_mixer_tables(self):
+        from indirect_jumps import audio_targets
+        code = bytearray(0x13500)
+        for start in (0x13329, 0x133a2, 0x1341b):
+            for j in range(4):
+                struct.pack_into('<2sII', code, start+j*10, b'\xc7\x05', 0x7003+4*j, start+j)
+        self.assertEqual(audio_targets(code), [base+i for base in (0x13329, 0x133a2, 0x1341b) for i in range(4)])
+        code[0x1332b] ^= 1
+        with self.assertRaises(ValueError):
+            audio_targets(code)
+
+    def test_wrk_jump_needs_fs_and_table_target(self):
+        from indirect_jumps import wrk_sites
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE annotations(id, module, start);
+                CREATE TABLE edges(module, address, kind, target_module, target);
+                CREATE TABLE instructions(module, address, size, view);
+                INSERT INTO edges VALUES('ARMY__01.WRK',0,'call','LE:1',0x8227);
+                INSERT INTO edges VALUES('ARMY__01.WRK',34,'unresolved-indirect',NULL,NULL);
+                INSERT INTO instructions VALUES('ARMY__01.WRK',0,6,'flow-candidate');
+            """)
+            code = bytearray(0x3000)
+            for pos, slot, dest in [(0x2ac5, 0xe9, 0x8273), (0x2c23, 0x177, 0x12b29)]:
+                struct.pack_into('<4sHI', code, pos, bytes.fromhex('6467c706'), slot, dest)
+            raw = bytearray(64)
+            struct.pack_into('<6i', raw, 6, 27, 0, 0, 0, 0, 0)
+            raw[33:39] = bytes.fromhex('6467ff26e900')
+            files = {'ARMY__01.WRK':raw}
+            self.assertEqual(wrk_sites(db, files, code), [('ARMY__01.WRK', 34, 6, 33, 0xe9, 0x8273)])
+            raw[33] = 0
+            with self.assertRaises(ValueError):
+                wrk_sites(db, files, code)
