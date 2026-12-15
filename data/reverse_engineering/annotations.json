@@ -19511,6 +19511,91 @@
       ],
       "implementation": [],
       "limitations": "Таблица 2D6 после CALL 8227. Кандидат 2F2 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c77-4677",
+      "module": "LE:3",
+      "start": 18039,
+      "end": 18069,
+      "name": "Inventory panel",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/campaign-items.md",
+        "data/inventory_widgets.json",
+        "tools/verify_inventory_window.py",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "5593 → DEE4(466E), 125CE → 4677. Границы по экспорту. Назначение всех полей не установлено."
+    },
+    {
+      "id": "cx-c77-4695",
+      "module": "LE:3",
+      "start": 18069,
+      "end": 18099,
+      "name": "Inventory item",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/campaign-items.md",
+        "data/inventory_widgets.json",
+        "tools/verify_inventory_window.py",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "125CE → 4695, обработчик 12729. Границы по экспорту. Назначение всех полей не установлено."
+    },
+    {
+      "id": "cx-c77-46bc",
+      "module": "LE:3",
+      "start": 18108,
+      "end": 18138,
+      "name": "Inventory hint",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/campaign-items.md",
+        "data/inventory_widgets.json",
+        "tools/verify_inventory_window.py",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "5593 → DEE4(46B3), обработчик 127AD. Границы по экспорту. Назначение всех полей не установлено."
+    },
+    {
+      "id": "cx-c77-46da",
+      "module": "LE:3",
+      "start": 18138,
+      "end": 18267,
+      "name": "Manuscript page",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/campaign-items.md",
+        "data/manuscript_widgets.json",
+        "tools/verify_manuscript_window.py",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "12814 → DEE4(46DA), 127E9 меняет +15 у четырёх записей. Границы по экспорту. Назначение всех полей не установлено."
+    },
+    {
+      "id": "cx-c77-475b",
+      "module": "LE:3",
+      "start": 18267,
+      "end": 18306,
+      "name": "Manuscript controller",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/campaign-items.md",
+        "data/manuscript_widgets.json",
+        "tools/verify_manuscript_window.py",
+        "tests/test_widget_ranges.py"
+      ],
+      "implementation": [],
+      "limitations": "11EFF → E5E6 → DEE4(475B), инициализатор 12814. Границы по экспорту. Назначение всех полей не установлено."
     }
   ]
 }
