@@ -1225,15 +1225,20 @@
       "end": 74756,
       "name": "Grant timber through worker callback",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/worker-delivery.md",
-        "tests/fixtures/worker-delivery.json"
+        "tests/fixtures/worker-delivery.json",
+        "tools/verify_goods_dispatch.py",
+        "tests/GoodsDispatchChecks.cs",
+        "tests/fixtures/goods-dispatch.json"
       ],
       "implementation": [
-        "scripts/OriginalWorkerDelivery.cs"
+        "scripts/OriginalWorkerDelivery.cs",
+        "scripts/OriginalGoodsDispatch.cs",
+        "scripts/OriginalObjectScripts.cs"
       ],
-      "limitations": "Живой рабочий, флаг 20000, пустой груз и AL=3. Другие грузы, непустой груз и все WRK-получатели не перенесены."
+      "limitations": "Original WRK receiver set. FS:4D and FS:109 are caller supplied. Unknown mod scripts are not executed."
     },
     {
       "id": "scenario-resource-stock-copy",
@@ -1556,15 +1561,21 @@
       "end": 74917,
       "name": "Goods handler dispatch and item slots",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/ore-extraction.md",
-        "tests/fixtures/ore-extraction.json"
+        "tests/fixtures/ore-extraction.json",
+        "tools/verify_goods_dispatch.py",
+        "tests/GoodsDispatchChecks.cs",
+        "tests/fixtures/goods-dispatch.json"
       ],
       "implementation": [
-        "scripts/OriginalOreRules.cs"
+        "scripts/OriginalOreRules.cs",
+        "scripts/OriginalGoodsDispatch.cs",
+        "scripts/OriginalItems.cs",
+        "scripts/OriginalInventoryWindow.cs"
       ],
-      "limitations": "Перенесены коды 0..2. Слоты +CD, UI/звук для локального игрока (5593/A4A9) не перенесены."
+      "limitations": "1243A with optional original inventory panel. Caller supplies audio and statistics. No live interface changes."
     },
     {
       "id": "goods-gold-credit",
