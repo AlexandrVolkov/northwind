@@ -7,6 +7,7 @@ public partial class TestRunner
 {
     private void OriginalInputInterruptsChecks()
     {
+        KeyTranslationChecks();
         using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/input-interrupts.json");
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         byte[] memory = new byte[0x2000];

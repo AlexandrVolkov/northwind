@@ -20903,6 +20903,47 @@
         "tests/fixtures/pool-cycle-frames.json"
       ],
       "limitations": "Сверены записи, цепочки и счётчики на валидных входах. Регистры выхода не сравниваются. WRK при выделении заменён RET."
+    },
+    {
+      "id": "cx-c86-18659",
+      "module": "LE:1",
+      "start": 99929,
+      "end": 99993,
+      "name": "Scan translation for text input",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalKeyTranslation.cs"
+      ],
+      "evidence": [
+        "docs/keys.md",
+        "tools/verify_key_translation.py",
+        "tests/fixtures/key-translation.json",
+        "tests/KeyTranslationChecks.cs",
+        "tools/key_index.py"
+      ],
+      "limitations": "Две раскладки, выходной байт и ZF. Экран ввода не подключён."
+    },
+    {
+      "id": "cx-c86-b75a",
+      "module": "LE:3",
+      "start": 46938,
+      "end": 47290,
+      "name": "Four scan tables with pointer directory",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalKeyTranslation.cs",
+        "data/keys.json"
+      ],
+      "evidence": [
+        "docs/keys.md",
+        "tools/verify_key_translation.py",
+        "tests/fixtures/key-translation.json",
+        "tests/KeyTranslationChecks.cs",
+        "tools/key_index.py"
+      ],
+      "limitations": "18661, 1867C и 18691. Проверены две раскладки по 84 байта для каждого регистра."
     }
   ]
 }
