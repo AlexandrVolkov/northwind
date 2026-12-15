@@ -19223,6 +19223,38 @@
         "tests/fixtures/worker-motion.json"
       ],
       "limitations": "9727 through WRK sparks. Caller selects WRK initialization for other effects."
+    },
+    {
+      "id": "cx-c75-1422c",
+      "module": "LE:1",
+      "start": 82476,
+      "end": 82482,
+      "name": "CALL 702B:702F → Прежний вектор INT 08h зависит от среды DOS",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "1357A..1358B сохраняет ES:EBX через INT 21h AX=3508h, 13597 устанавливает 14223. Статический анализ, вызовы не исполнялись."
+    },
+    {
+      "id": "cx-c75-1430d",
+      "module": "LE:1",
+      "start": 82701,
+      "end": 82708,
+      "name": "CALL 7003 + 4×EAX → 1433D 143DE 1446A 144DA 1459B 1459C 1459D 1459E",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "14307..1430A берёт два младших бита +1A. Записи 13329, 133A2 и 1341B. Статический анализ, вызовы не исполнялись."
     }
   ]
 }

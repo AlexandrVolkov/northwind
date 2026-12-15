@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "92927e7f433fc4f2ce97ea504913388bca930470c04a9178a23663b9f989ca95",
+  "annotation_sha256": "20345d3024cf151642e2dd5b7c79b3e6f1a0a8d25d9b6d3393ea8191a517cfd3",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,8 +32,8 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 2592,
-        "ported": 143964,
+        "partial": 2605,
+        "ported": 143951,
         "verified": 326
       },
       "linear_rows": 45008,
@@ -6129,6 +6129,25 @@
         },
         {
           "start": 82467,
+          "end": 82476,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c42-14223"
+          ]
+        },
+        {
+          "start": 82476,
+          "end": 82482,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-c42-14223",
+            "cx-c75-1422c"
+          ]
+        },
+        {
+          "start": 82482,
           "end": 82553,
           "status": "ported",
           "classification": "code",
@@ -6138,6 +6157,25 @@
         },
         {
           "start": 82553,
+          "end": 82701,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-mixer-14279"
+          ]
+        },
+        {
+          "start": 82701,
+          "end": 82708,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-mixer-14279",
+            "cx-c75-1430d"
+          ]
+        },
+        {
+          "start": 82708,
           "end": 82716,
           "status": "ported",
           "classification": "code",

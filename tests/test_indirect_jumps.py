@@ -62,3 +62,13 @@ class DispatchTables(unittest.TestCase):
             raw[33] = 0
             with self.assertRaises(ValueError):
                 wrk_sites(db, files, code)
+
+    def test_timer_ranges(self):
+        import json
+        root = Path(__file__).resolve().parents[1]
+        regions = json.loads((root / 'data/reverse_engineering/annotations.json').read_text(encoding='utf8'))['regions']
+        indexed = {r['id']: r for r in regions}
+        for site, operand in [(0x1422c, 'ff1d2b700000'), (0x1430d, 'ff148503700000')]:
+            r = indexed[f'cx-c75-{site:x}']
+            self.assertEqual((r['module'], r['start'], r['end']),
+                             ('LE:1', site, site + len(bytes.fromhex(operand))))
