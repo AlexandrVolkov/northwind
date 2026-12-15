@@ -2059,15 +2059,20 @@
       "end": 17166,
       "name": "Object update gate every second world step and global tick",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/game-timing.md"
+        "docs/game-timing.md",
+        "tools/verify_object_cycle.py",
+        "tests/ObjectCycleChecks.cs",
+        "tests/fixtures/object-cycle.json"
       ],
       "implementation": [
         "scripts/Skirmish.cs",
-        "data/skirmish.json"
+        "data/skirmish.json",
+        "scripts/OriginalObjectCycle.cs",
+        "scripts/OriginalCombatRules.cs"
       ],
-      "limitations": "Обход цепочек объектов по участникам не перенесён."
+      "limitations": "Object chain traversal and timing are implemented. Callback receives the template and script addresses. WRK body is external."
     },
     {
       "id": "search-d895",
@@ -2184,14 +2189,19 @@
       "end": 17229,
       "name": "Traverse settlements and object chains, dispatch AH=1",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/game-timing.md"
+        "docs/game-timing.md",
+        "tools/verify_object_cycle.py",
+        "tests/ObjectCycleChecks.cs",
+        "tests/fixtures/object-cycle.json"
       ],
       "implementation": [
-        "scripts/Skirmish.cs"
+        "scripts/Skirmish.cs",
+        "scripts/OriginalObjectCycle.cs",
+        "scripts/OriginalCombatRules.cs"
       ],
-      "limitations": "Юниты обходятся по владельцу; здания и юниты не в одной цепочке пула."
+      "limitations": "Object chain traversal and timing are implemented. Callback receives the template and script addresses. WRK body is external."
     },
     {
       "id": "diplomacy-edd5",
