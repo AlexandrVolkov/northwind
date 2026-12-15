@@ -19596,6 +19596,37 @@
       ],
       "implementation": [],
       "limitations": "11EFF → E5E6 → DEE4(475B), инициализатор 12814. Границы по экспорту. Назначение всех полей не установлено."
+    },
+    {
+      "id": "cx-c78-19c7",
+      "module": "LE:2",
+      "start": 6599,
+      "end": 6615,
+      "name": "Eight signed dx/dy pairs",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/ai.md",
+        "tools/verify_campaign_arrival.py",
+        "tools/verify_route_contact.py"
+      ],
+      "implementation": [],
+      "limitations": "6996 использует пары смещений. Только таблица, без окружающих данных."
+    },
+    {
+      "id": "cx-c78-19d7",
+      "module": "LE:2",
+      "start": 6615,
+      "end": 6624,
+      "name": "Heading lookup (3 × 3)",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c71-workers.md",
+        "tools/verify_motion_preparation.py"
+      ],
+      "implementation": [],
+      "limitations": "9688..96CD выбирает направление, центр FF. Назначение соседних байтов не проверено."
     }
   ]
 }
