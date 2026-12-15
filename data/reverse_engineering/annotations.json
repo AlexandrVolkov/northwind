@@ -19627,6 +19627,998 @@
       ],
       "implementation": [],
       "limitations": "9688..96CD выбирает направление, центр FF. Назначение соседних байтов не проверено."
+    },
+    {
+      "id": "cx-c75-5e7",
+      "module": "LE:1",
+      "start": 1511,
+      "end": 1513,
+      "name": "CALL LE:2 2DCC",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "5B1..5DD, две записи по 6, адрес +2. Статические цели (2): 144 1281. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-637",
+      "module": "LE:1",
+      "start": 1591,
+      "end": 1593,
+      "name": "CALL LE:2 2DD8",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "5FD..62D, одна запись приоритета. Статические цели (1): 12F9. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-824",
+      "module": "LE:1",
+      "start": 2084,
+      "end": 2088,
+      "name": "CALL ESP+44",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "516 → 51D вызывает 785, 78E сохраняет ECX для вывода символа. Статические цели (1): 4C4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-8e6",
+      "module": "LE:1",
+      "start": 2278,
+      "end": 2282,
+      "name": "CALL ESP+44",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "516 → 51D вызывает 785, 78E сохраняет ECX для вывода символа. Статические цели (1): 4C4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-8ff",
+      "module": "LE:1",
+      "start": 2303,
+      "end": 2307,
+      "name": "CALL ESP+44",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "516 → 51D вызывает 785, 78E сохраняет ECX для вывода символа. Статические цели (1): 4C4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-91d",
+      "module": "LE:1",
+      "start": 2333,
+      "end": 2337,
+      "name": "CALL ESP+44",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "516 → 51D вызывает 785, 78E сохраняет ECX для вывода символа. Статические цели (1): 4C4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-948",
+      "module": "LE:1",
+      "start": 2376,
+      "end": 2380,
+      "name": "CALL ESP+44",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "516 → 51D вызывает 785, 78E сохраняет ECX для вывода символа. Статические цели (1): 4C4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-97b",
+      "module": "LE:1",
+      "start": 2427,
+      "end": 2431,
+      "name": "CALL ESP+44",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "516 → 51D вызывает 785, 78E сохраняет ECX для вывода символа. Статические цели (1): 4C4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-99c",
+      "module": "LE:1",
+      "start": 2460,
+      "end": 2464,
+      "name": "CALL ESP+44",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "516 → 51D вызывает 785, 78E сохраняет ECX для вывода символа. Статические цели (1): 4C4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-9bb",
+      "module": "LE:1",
+      "start": 2491,
+      "end": 2495,
+      "name": "CALL ESP+44",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "516 → 51D вызывает 785, 78E сохраняет ECX для вывода символа. Статические цели (1): 4C4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-9f4",
+      "module": "LE:1",
+      "start": 2548,
+      "end": 2552,
+      "name": "CALL ESP+44",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "516 → 51D вызывает 785, 78E сохраняет ECX для вывода символа. Статические цели (1): 4C4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-d17",
+      "module": "LE:1",
+      "start": 3351,
+      "end": 3357,
+      "name": "CALL LE:2 2D50",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Исходный указатель среды выполнения. Статические цели (1): 1535. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1256",
+      "module": "LE:1",
+      "start": 4694,
+      "end": 4700,
+      "name": "CALL LE:2 2D38/3C/40",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Все три указателя ведут на RET. Статические цели (1): 1252. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-125c",
+      "module": "LE:1",
+      "start": 4700,
+      "end": 4706,
+      "name": "CALL LE:2 2D38/3C/40",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Все три указателя ведут на RET. Статические цели (1): 1252. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-126e",
+      "module": "LE:1",
+      "start": 4718,
+      "end": 4724,
+      "name": "CALL LE:2 2D38/3C/40",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Все три указателя ведут на RET. Статические цели (1): 1252. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1274",
+      "module": "LE:1",
+      "start": 4724,
+      "end": 4730,
+      "name": "CALL LE:2 2D38/3C/40",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Все три указателя ведут на RET. Статические цели (1): 1252. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-41de",
+      "module": "LE:1",
+      "start": 16862,
+      "end": 16868,
+      "name": "CALL 1C42:1C46",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "41A5 и 41AC сохраняют ES:EBX до установки 41C6. Статические цели (?): Прежний вектор INT 08h зависит от DOS. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-4346",
+      "module": "LE:1",
+      "start": 17222,
+      "end": 17228,
+      "name": "CALL 19C3",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "433A..433D и аналогичные записи. База WRK + шаблон DAT[3B]. Статические цели (111): См. входы WRK. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-970a",
+      "module": "LE:1",
+      "start": 38666,
+      "end": 38672,
+      "name": "CALL 19C3",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "433A..433D и аналогичные записи. База WRK + шаблон DAT[3B]. Статические цели (111): См. входы WRK. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-97a6",
+      "module": "LE:1",
+      "start": 38822,
+      "end": 38828,
+      "name": "CALL 19C3",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "433A..433D и аналогичные записи. База WRK + шаблон DAT[3B]. Статические цели (111): См. входы WRK. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-a866",
+      "module": "LE:1",
+      "start": 43110,
+      "end": 43116,
+      "name": "CALL 19C3",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "433A..433D и аналогичные записи. База WRK + шаблон DAT[3B]. Статические цели (111): См. входы WRK. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-af7d",
+      "module": "LE:1",
+      "start": 44925,
+      "end": 44931,
+      "name": "CALL 19C3",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "433A..433D и аналогичные записи. База WRK + шаблон DAT[3B]. Статические цели (111): См. входы WRK. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-d196",
+      "module": "LE:1",
+      "start": 53654,
+      "end": 53660,
+      "name": "JMP 19C3",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "433A..433D и аналогичные записи. База WRK + шаблон DAT[3B]. Статические цели (111): См. входы WRK. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-d1b4",
+      "module": "LE:1",
+      "start": 53684,
+      "end": 53690,
+      "name": "JMP 19C3",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "433A..433D и аналогичные записи. База WRK + шаблон DAT[3B]. Статические цели (111): См. входы WRK. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-d3d2",
+      "module": "LE:1",
+      "start": 54226,
+      "end": 54232,
+      "name": "CALL 19C3",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "433A..433D и аналогичные записи. База WRK + шаблон DAT[3B]. Статические цели (111): См. входы WRK. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-123f9",
+      "module": "LE:1",
+      "start": 74745,
+      "end": 74751,
+      "name": "CALL 19C3",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "433A..433D и аналогичные записи. База WRK + шаблон DAT[3B]. Статические цели (111): См. входы WRK. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1242a",
+      "module": "LE:1",
+      "start": 74794,
+      "end": 74800,
+      "name": "CALL 19C3",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "433A..433D и аналогичные записи. База WRK + шаблон DAT[3B]. Статические цели (111): См. входы WRK. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-4930",
+      "module": "LE:1",
+      "start": 18736,
+      "end": 18743,
+      "name": "CALL 14 + 4×[2]",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "4929, после 14 указателей начинается панель 4E с префиксом. Статические цели (14): 4965 4D50 4E40 500D 50F4 520B 52A6 53A8 53D3 5572 5580 55B5 55E0 5679. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-8255",
+      "module": "LE:1",
+      "start": 33365,
+      "end": 33371,
+      "name": "CALL 50E",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "8227 берёт адрес возврата, пропускает 18h байт. Индекс +14 AND 7, значения 6 и 7 вне таблицы. Статические цели (159): Таблицы WRK ниже (34). Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-c8c1",
+      "module": "LE:1",
+      "start": 51393,
+      "end": 51399,
+      "name": "CALL 50E",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "C88C берёт адрес возврата, пропускает 18h байт. Индекс +14 AND 7, значения 6 и 7 вне таблицы. Статические цели (101): Таблицы WRK ниже (24). Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-df1e",
+      "module": "LE:1",
+      "start": 57118,
+      "end": 57121,
+      "name": "CALL ESI+4",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "DEE4, заголовок 9 байт, выборка панелей ниже. Статические цели (17): 5716 5787 58CA 5960 5969 59C8 59DE 64AD E65A E65B E717 E81A E9F0 11187 125CE 127E9 12814. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-e561",
+      "module": "LE:1",
+      "start": 58721,
+      "end": 58724,
+      "name": "CALL ESI+C",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "DF03 копирует записи в 7F2, E565 шаг 1E до [DCE]. Выборка панелей ниже. Статические цели (39): 5AF6 5B55 5C2E 5CD9 5DF6 5E1C 5F0A 5FC5 6057 612B 6142 63CB 645B 658A 66BB E636 E65A EBD8 ECA3 11150 11234 11280 1129B 112AF 112C3 112E5 11305 1131E 1132F 11351 11364 11386 11397 113CC 11410 11441 12676 127AD 12880. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-ee2a",
+      "module": "LE:1",
+      "start": 60970,
+      "end": 60973,
+      "name": "CALL EFB + 13h×DL + 8",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "EDFE..EE05, граница 91h в E9E2. Только ненулевые кандидаты. Статические цели (34): E65A F000 F057 F072 F09C F0F3 F12B F14B F154 F250 F28B F29C F2AD F2BE F2DE F2FE F31E F33E F370 F395 F3AD F3D2 F3EA F40F F427 F4BC F4DD F4FE F51F F53B F55C F58E F599 F5A4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-123b6",
+      "module": "LE:1",
+      "start": 74678,
+      "end": 74681,
+      "name": "CALL 4195 + 19h×код",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "123A2, 1244F, 12522. Предметы 1..35, AH=1/2/3. Статические цели (20): E65A 11EB0 11ECB 11EE6 11EFF 11F5B 11F64 11FC8 12022 1205C 120AD 120E2 1217E 12198 121E5 121FF 12256 12296 122D6 12316. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-12462",
+      "module": "LE:1",
+      "start": 74850,
+      "end": 74856,
+      "name": "CALL 4195 + 19h×код",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "123A2, 1244F, 12522. Предметы 1..35, AH=1/2/3. Статические цели (20): E65A 11EB0 11ECB 11EE6 11EFF 11F5B 11F64 11FC8 12022 1205C 120AD 120E2 1217E 12198 121E5 121FF 12256 12296 122D6 12316. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-12542",
+      "module": "LE:1",
+      "start": 75074,
+      "end": 75077,
+      "name": "CALL 4195 + 19h×код",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "123A2, 1244F, 12522. Предметы 1..35, AH=1/2/3. Статические цели (20): E65A 11EB0 11ECB 11EE6 11EFF 11F5B 11F64 11FC8 12022 1205C 120AD 120E2 1217E 12198 121E5 121FF 12256 12296 122D6 12316. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-12fce",
+      "module": "LE:1",
+      "start": 77774,
+      "end": 77781,
+      "name": "CALL 6A3D + 4×EBX",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Три установщика звуковых служб. Статические цели (3): 13301 1337A 133F3. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-112de",
+      "module": "LE:1",
+      "start": 70366,
+      "end": 70372,
+      "name": "CALL 69E9",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Начальное значение и записи 13301 1337A 133F3. Статические цели (4): 13733 137C7 1381D 14770. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-134cb",
+      "module": "LE:1",
+      "start": 79051,
+      "end": 79057,
+      "name": "CALL 69E9",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Начальное значение и записи 13301 1337A 133F3. Статические цели (4): 13733 137C7 1381D 14770. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-134bc",
+      "module": "LE:1",
+      "start": 79036,
+      "end": 79042,
+      "name": "CALL 69ED",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Начальное значение и записи 1330B 13384 133FD. Статические цели (4): 13794 137E5 1381E 14770. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-134ec",
+      "module": "LE:1",
+      "start": 79084,
+      "end": 79090,
+      "name": "CALL 69F1",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Начальное значение и записи 13315 1338E 13407. Статические цели (4): 1375D 13800 1381F 14770. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1449a",
+      "module": "LE:1",
+      "start": 83098,
+      "end": 83105,
+      "name": "CALL 7013 + 4×EAX",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "1448C маска 3, записи 13351/133CA/13443. Статические цели (4): 1459F 14609 1467C 146F4. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-16a84",
+      "module": "LE:1",
+      "start": 92804,
+      "end": 92806,
+      "name": "JMP EAX → 9F71",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "16A74 и 16A79, продолжение декодера. Статические цели (1): 1789C. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1771a",
+      "module": "LE:1",
+      "start": 96026,
+      "end": 96032,
+      "name": "JMP EAX → 9F71",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "16A74 и 16A79, продолжение декодера. Статические цели (1): 1789C. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-17744",
+      "module": "LE:1",
+      "start": 96068,
+      "end": 96074,
+      "name": "JMP EAX → 9F71",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "16A74 и 16A79, продолжение декодера. Статические цели (1): 1789C. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-17797",
+      "module": "LE:1",
+      "start": 96151,
+      "end": 96157,
+      "name": "JMP EAX → 9F71",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "16A74 и 16A79, продолжение декодера. Статические цели (1): 1789C. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-177bd",
+      "module": "LE:1",
+      "start": 96189,
+      "end": 96195,
+      "name": "JMP EAX → 9F71",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "16A74 и 16A79, продолжение декодера. Статические цели (1): 1789C. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-176be",
+      "module": "LE:1",
+      "start": 95934,
+      "end": 95940,
+      "name": "CALL 9F6D",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Запись 16A6A. Статические цели (1): 17A9F. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1774f",
+      "module": "LE:1",
+      "start": 96079,
+      "end": 96085,
+      "name": "CALL 9F69",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Запись 16A60. Статические цели (1): 1795F. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1775d",
+      "module": "LE:1",
+      "start": 96093,
+      "end": 96099,
+      "name": "CALL 9F69",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Запись 16A60. Статические цели (1): 1795F. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1776b",
+      "module": "LE:1",
+      "start": 96107,
+      "end": 96113,
+      "name": "CALL 9F69",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Запись 16A60. Статические цели (1): 1795F. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-17779",
+      "module": "LE:1",
+      "start": 96121,
+      "end": 96127,
+      "name": "CALL 9F69",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Запись 16A60. Статические цели (1): 1795F. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-176d5",
+      "module": "LE:1",
+      "start": 95957,
+      "end": 95964,
+      "name": "CALL 9B69 + 4×EAX",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Индекс байтовой маски, конец у 9F69. Статические цели (256): См. маски ниже. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-176f3",
+      "module": "LE:1",
+      "start": 95987,
+      "end": 95994,
+      "name": "CALL 9B69 + 4×EAX",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Индекс байтовой маски, конец у 9F69. Статические цели (256): См. маски ниже. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-18ecb",
+      "module": "LE:1",
+      "start": 102091,
+      "end": 102094,
+      "name": "CALL EDI+6",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "187BA, 1A0CC, 1C4EF. 18ECE прибавляет длину до FFFFFFFF. Статические цели (8): 18F16 19063 190ED 19185 1923B 1C5D0 1C6F7 1C802. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1905b",
+      "module": "LE:1",
+      "start": 102491,
+      "end": 102494,
+      "name": "CALL EDI+A",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Действия 18F16 в ADBC и B8E5. Статические цели (6): 19279 193EB 19425 19436 1A236 1A242. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1c6ef",
+      "module": "LE:1",
+      "start": 116463,
+      "end": 116466,
+      "name": "CALL EDI+A",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Действия 1C5D0 в DC9C. Статические цели (4): 1C917 1C93E 1C9ED 1CA3A. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1a8bf",
+      "module": "LE:1",
+      "start": 108735,
+      "end": 108738,
+      "name": "CALL ESI+14",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Заполнение 1A553, 1A60A, 1A69B. Обход с шагом 58h или выбор [C94F]. Статические цели (3): 1A8D1 1A901 1AA12. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1a8cc",
+      "module": "LE:1",
+      "start": 108748,
+      "end": 108751,
+      "name": "CALL ESI+14",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Заполнение 1A553, 1A60A, 1A69B. Обход с шагом 58h или выбор [C94F]. Статические цели (3): 1A8D1 1A901 1AA12. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1b5a3",
+      "module": "LE:1",
+      "start": 112035,
+      "end": 112038,
+      "name": "CALL EDI+11",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "1B588, две таблицы из campaign_screens.py. Статические цели (12): 1B5FE 1B85D 1B992 1BB53 1BBB9 1BC2C 1BDE1 1C010 1C02E 1C042 1C0CA 1C1B0. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1ed5f",
+      "module": "LE:1",
+      "start": 126303,
+      "end": 126310,
+      "name": "CALL F06A + 4×EAX",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "1ED26, шесть шагов отряда. Статические цели (6): 1ED77 1ED78 1ED87 1EE02 1EF26 1EFCC. Достижимость не проверена."
+    },
+    {
+      "id": "cx-c75-1f0b3",
+      "module": "LE:1",
+      "start": 127155,
+      "end": 127162,
+      "name": "CALL F083 + 4×EAX",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "1F078, одиннадцать состояний отряда. Статические цели (11): 1F0D5 1F1DF 1F31E 1F3F5 1F476 1F653 1F72C 1F7CA 1F8CF 1FA01 1FAD9. Достижимость не проверена."
     }
   ]
 }

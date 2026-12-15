@@ -92,3 +92,21 @@ class DispatchTables(unittest.TestCase):
             counts[module] += 1
         self.assertFalse(sites)
         self.assertEqual(counts, {f'ARMY__0{i}.WRK': n for i, n in [(1, 7), (2, 6), (3, 1), (5, 2)]})
+
+    def test_all_le_sites_have_annotations(self):
+        import json
+        root = Path(__file__).resolve().parents[1]
+        ledger = json.loads((root / 'data/reverse_engineering/annotations.json').read_bytes())
+        sites = {r['start']: r for r in ledger['regions'] if r['id'].startswith('cx-c75-')}
+        self.assertEqual(len(sites), 64)
+        for row in (root / 'docs/indirect-jumps.md').read_text(encoding='utf8').splitlines():
+            if row.startswith('| Модуль'):
+                break
+            if not row.startswith('| ') or row.startswith('| Инструкции'):
+                continue
+            for address in row.split('|')[1].split():
+                site = int(address, 16)
+                r = sites.pop(site)
+                self.assertEqual((r['module'], r['id']), ('LE:1', f'cx-c75-{site:x}'))
+                self.assertTrue(2 <= r['end'] - site <= 15)
+        self.assertFalse(sites)

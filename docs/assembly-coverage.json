@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "c6bf488499adf514c404df617841f5168b939f5e8fe7cb10ab753a2cd989fcb3",
+  "annotation_sha256": "dd3251bb48c106734baf1156bbad286d94b93c05aec72d140ae51ce632b88cae",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,9 +32,9 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 2605,
-        "ported": 143951,
-        "verified": 326
+        "partial": 2921,
+        "ported": 143641,
+        "verified": 320
       },
       "linear_rows": 45008,
       "flow_candidate_instructions": 39770,
@@ -185,6 +185,25 @@
         },
         {
           "start": 1450,
+          "end": 1511,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c34-5aa"
+          ]
+        },
+        {
+          "start": 1511,
+          "end": 1513,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-c34-5aa",
+            "cx-c75-5e7"
+          ]
+        },
+        {
+          "start": 1513,
           "end": 1525,
           "status": "ported",
           "classification": "code",
@@ -194,6 +213,25 @@
         },
         {
           "start": 1525,
+          "end": 1591,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g05a9-5f5"
+          ]
+        },
+        {
+          "start": 1591,
+          "end": 1593,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g05a9-5f5",
+            "cx-c75-637"
+          ]
+        },
+        {
+          "start": 1593,
           "end": 1604,
           "status": "ported",
           "classification": "code",
@@ -240,6 +278,177 @@
         },
         {
           "start": 1925,
+          "end": 2084,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785"
+          ]
+        },
+        {
+          "start": 2084,
+          "end": 2088,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785",
+            "cx-c75-824"
+          ]
+        },
+        {
+          "start": 2088,
+          "end": 2278,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785"
+          ]
+        },
+        {
+          "start": 2278,
+          "end": 2282,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785",
+            "cx-c75-8e6"
+          ]
+        },
+        {
+          "start": 2282,
+          "end": 2303,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785"
+          ]
+        },
+        {
+          "start": 2303,
+          "end": 2307,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785",
+            "cx-c75-8ff"
+          ]
+        },
+        {
+          "start": 2307,
+          "end": 2333,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785"
+          ]
+        },
+        {
+          "start": 2333,
+          "end": 2337,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785",
+            "cx-c75-91d"
+          ]
+        },
+        {
+          "start": 2337,
+          "end": 2376,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785"
+          ]
+        },
+        {
+          "start": 2376,
+          "end": 2380,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785",
+            "cx-c75-948"
+          ]
+        },
+        {
+          "start": 2380,
+          "end": 2427,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785"
+          ]
+        },
+        {
+          "start": 2427,
+          "end": 2431,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785",
+            "cx-c75-97b"
+          ]
+        },
+        {
+          "start": 2431,
+          "end": 2460,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785"
+          ]
+        },
+        {
+          "start": 2460,
+          "end": 2464,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785",
+            "cx-c75-99c"
+          ]
+        },
+        {
+          "start": 2464,
+          "end": 2491,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785"
+          ]
+        },
+        {
+          "start": 2491,
+          "end": 2495,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785",
+            "cx-c75-9bb"
+          ]
+        },
+        {
+          "start": 2495,
+          "end": 2548,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785"
+          ]
+        },
+        {
+          "start": 2548,
+          "end": 2552,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0785-785",
+            "cx-c75-9f4"
+          ]
+        },
+        {
+          "start": 2552,
           "end": 2566,
           "status": "ported",
           "classification": "code",
@@ -333,6 +542,16 @@
         },
         {
           "start": 3351,
+          "end": 3357,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g0d17-d17",
+            "cx-c75-d17"
+          ]
+        },
+        {
+          "start": 3357,
           "end": 3358,
           "status": "ported",
           "classification": "code",
@@ -401,6 +620,35 @@
         },
         {
           "start": 4691,
+          "end": 4694,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-gb94-1253"
+          ]
+        },
+        {
+          "start": 4694,
+          "end": 4700,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-gb94-1253",
+            "cx-c75-1256"
+          ]
+        },
+        {
+          "start": 4700,
+          "end": 4706,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-gb94-1253",
+            "cx-c75-125c"
+          ]
+        },
+        {
+          "start": 4706,
           "end": 4715,
           "status": "ported",
           "classification": "code",
@@ -419,6 +667,38 @@
         },
         {
           "start": 4716,
+          "end": 4718,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g126c",
+            "cx-c42-126b"
+          ]
+        },
+        {
+          "start": 4718,
+          "end": 4724,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g126c",
+            "cx-c42-126b",
+            "cx-c75-126e"
+          ]
+        },
+        {
+          "start": 4724,
+          "end": 4730,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g126c",
+            "cx-c42-126b",
+            "cx-c75-1274"
+          ]
+        },
+        {
+          "start": 4730,
           "end": 4737,
           "status": "ported",
           "classification": "code",
@@ -1272,6 +1552,27 @@
         },
         {
           "start": 16838,
+          "end": 16862,
+          "status": "verified",
+          "classification": "code",
+          "claims": [
+            "timing-41c6",
+            "cx-c42-41c6"
+          ]
+        },
+        {
+          "start": 16862,
+          "end": 16868,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "timing-41c6",
+            "cx-c42-41c6",
+            "cx-c75-41de"
+          ]
+        },
+        {
+          "start": 16868,
           "end": 16875,
           "status": "verified",
           "classification": "code",
@@ -1340,13 +1641,25 @@
         },
         {
           "start": 17210,
-          "end": 17228,
+          "end": 17222,
           "status": "ported",
           "classification": "code",
           "claims": [
             "wrk-callback-dispatch",
             "update-traversal",
             "le1-object-cycle-42bb"
+          ]
+        },
+        {
+          "start": 17222,
+          "end": 17228,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "wrk-callback-dispatch",
+            "update-traversal",
+            "le1-object-cycle-42bb",
+            "cx-c75-4346"
           ]
         },
         {
@@ -1461,6 +1774,25 @@
         },
         {
           "start": 18541,
+          "end": 18736,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-minimap-486d"
+          ]
+        },
+        {
+          "start": 18736,
+          "end": 18743,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-minimap-486d",
+            "cx-c75-4930"
+          ]
+        },
+        {
+          "start": 18743,
           "end": 18744,
           "status": "ported",
           "classification": "code",
@@ -2575,6 +2907,25 @@
         },
         {
           "start": 33359,
+          "end": 33365,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-unit-actions-8227"
+          ]
+        },
+        {
+          "start": 33365,
+          "end": 33371,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-unit-actions-8227",
+            "cx-c75-8255"
+          ]
+        },
+        {
+          "start": 33371,
           "end": 33395,
           "status": "ported",
           "classification": "code",
@@ -3201,6 +3552,44 @@
         },
         {
           "start": 38605,
+          "end": 38666,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-effect-pool-96cd"
+          ]
+        },
+        {
+          "start": 38666,
+          "end": 38672,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-effect-pool-96cd",
+            "cx-c75-970a"
+          ]
+        },
+        {
+          "start": 38672,
+          "end": 38822,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-effect-pool-96cd"
+          ]
+        },
+        {
+          "start": 38822,
+          "end": 38828,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-effect-pool-96cd",
+            "cx-c75-97a6"
+          ]
+        },
+        {
+          "start": 38828,
           "end": 38854,
           "status": "ported",
           "classification": "code",
@@ -3490,6 +3879,27 @@
         },
         {
           "start": 42840,
+          "end": 43110,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "castle-create-outer",
+            "le1-object-allocator-a758"
+          ]
+        },
+        {
+          "start": 43110,
+          "end": 43116,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "castle-create-outer",
+            "le1-object-allocator-a758",
+            "cx-c75-a866"
+          ]
+        },
+        {
+          "start": 43116,
           "end": 43120,
           "status": "ported",
           "classification": "code",
@@ -3690,6 +4100,25 @@
         },
         {
           "start": 44807,
+          "end": 44925,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "build-check-af07"
+          ]
+        },
+        {
+          "start": 44925,
+          "end": 44931,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "build-check-af07",
+            "cx-c75-af7d"
+          ]
+        },
+        {
+          "start": 44931,
           "end": 45019,
           "status": "ported",
           "classification": "code",
@@ -4195,6 +4624,25 @@
         },
         {
           "start": 51340,
+          "end": 51393,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "building-dispatch"
+          ]
+        },
+        {
+          "start": 51393,
+          "end": 51399,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "building-dispatch",
+            "cx-c75-c8c1"
+          ]
+        },
+        {
+          "start": 51399,
           "end": 51401,
           "status": "ported",
           "classification": "code",
@@ -4374,11 +4822,40 @@
         },
         {
           "start": 53634,
-          "end": 53690,
+          "end": 53654,
           "status": "ported",
           "classification": "code",
           "claims": [
             "le1-unit-actions-d182"
+          ]
+        },
+        {
+          "start": 53654,
+          "end": 53660,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-unit-actions-d182",
+            "cx-c75-d196"
+          ]
+        },
+        {
+          "start": 53660,
+          "end": 53684,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-unit-actions-d182"
+          ]
+        },
+        {
+          "start": 53684,
+          "end": 53690,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-unit-actions-d182",
+            "cx-c75-d1b4"
           ]
         },
         {
@@ -4403,6 +4880,25 @@
         },
         {
           "start": 54115,
+          "end": 54226,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "site-check-d363"
+          ]
+        },
+        {
+          "start": 54226,
+          "end": 54232,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "site-check-d363",
+            "cx-c75-d3d2"
+          ]
+        },
+        {
+          "start": 54232,
           "end": 54245,
           "status": "ported",
           "classification": "code",
@@ -4577,6 +5073,25 @@
         },
         {
           "start": 57060,
+          "end": 57118,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-msg-put-dee4"
+          ]
+        },
+        {
+          "start": 57118,
+          "end": 57121,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-msg-put-dee4",
+            "cx-c75-df1e"
+          ]
+        },
+        {
+          "start": 57121,
           "end": 57130,
           "status": "ported",
           "classification": "code",
@@ -4658,6 +5173,25 @@
         },
         {
           "start": 58713,
+          "end": 58721,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c34-e559"
+          ]
+        },
+        {
+          "start": 58721,
+          "end": 58724,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-c34-e559",
+            "cx-c75-e561"
+          ]
+        },
+        {
+          "start": 58724,
           "end": 58737,
           "status": "ported",
           "classification": "code",
@@ -4808,6 +5342,27 @@
         },
         {
           "start": 60885,
+          "end": 60970,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "diplomacy-edd5",
+            "le1-message-send-edd5"
+          ]
+        },
+        {
+          "start": 60970,
+          "end": 60973,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "diplomacy-edd5",
+            "le1-message-send-edd5",
+            "cx-c75-ee2a"
+          ]
+        },
+        {
+          "start": 60973,
           "end": 60984,
           "status": "ported",
           "classification": "code",
@@ -5254,6 +5809,25 @@
         },
         {
           "start": 70339,
+          "end": 70366,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g112c3-112c3"
+          ]
+        },
+        {
+          "start": 70366,
+          "end": 70372,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g112c3-112c3",
+            "cx-c75-112de"
+          ]
+        },
+        {
+          "start": 70372,
           "end": 70405,
           "status": "ported",
           "classification": "code",
@@ -5595,6 +6169,25 @@
         },
         {
           "start": 74627,
+          "end": 74678,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "items-update-12383"
+          ]
+        },
+        {
+          "start": 74678,
+          "end": 74681,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "items-update-12383",
+            "cx-c75-123b6"
+          ]
+        },
+        {
+          "start": 74681,
           "end": 74707,
           "status": "ported",
           "classification": "code",
@@ -5604,6 +6197,27 @@
         },
         {
           "start": 74707,
+          "end": 74745,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "worker-grant-timber",
+            "le1-block-g123d3-123d3"
+          ]
+        },
+        {
+          "start": 74745,
+          "end": 74751,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "worker-grant-timber",
+            "le1-block-g123d3-123d3",
+            "cx-c75-123f9"
+          ]
+        },
+        {
+          "start": 74751,
           "end": 74756,
           "status": "ported",
           "classification": "code",
@@ -5623,6 +6237,25 @@
         },
         {
           "start": 74758,
+          "end": 74794,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "visitor-service-12406"
+          ]
+        },
+        {
+          "start": 74794,
+          "end": 74800,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "visitor-service-12406",
+            "cx-c75-1242a"
+          ]
+        },
+        {
+          "start": 74800,
           "end": 74810,
           "status": "ported",
           "classification": "code",
@@ -5632,6 +6265,27 @@
         },
         {
           "start": 74810,
+          "end": 74850,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "goods-credit-dispatch",
+            "items-pickup-1243a"
+          ]
+        },
+        {
+          "start": 74850,
+          "end": 74856,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "goods-credit-dispatch",
+            "items-pickup-1243a",
+            "cx-c75-12462"
+          ]
+        },
+        {
+          "start": 74856,
           "end": 74917,
           "status": "ported",
           "classification": "code",
@@ -5660,6 +6314,25 @@
         },
         {
           "start": 75005,
+          "end": 75074,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "items-use-124fd"
+          ]
+        },
+        {
+          "start": 75074,
+          "end": 75077,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "items-use-124fd",
+            "cx-c75-12542"
+          ]
+        },
+        {
+          "start": 75077,
           "end": 75078,
           "status": "ported",
           "classification": "code",
@@ -5858,6 +6531,25 @@
         },
         {
           "start": 77399,
+          "end": 77774,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-load-dialog-12e57"
+          ]
+        },
+        {
+          "start": 77774,
+          "end": 77781,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-load-dialog-12e57",
+            "cx-c75-12fce"
+          ]
+        },
+        {
+          "start": 77781,
           "end": 77788,
           "status": "ported",
           "classification": "code",
@@ -5894,6 +6586,63 @@
         },
         {
           "start": 78956,
+          "end": 79036,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1346c"
+          ]
+        },
+        {
+          "start": 79036,
+          "end": 79042,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1346c",
+            "cx-c75-134bc"
+          ]
+        },
+        {
+          "start": 79042,
+          "end": 79051,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1346c"
+          ]
+        },
+        {
+          "start": 79051,
+          "end": 79057,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1346c",
+            "cx-c75-134cb"
+          ]
+        },
+        {
+          "start": 79057,
+          "end": 79084,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1346c"
+          ]
+        },
+        {
+          "start": 79084,
+          "end": 79090,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1346c",
+            "cx-c75-134ec"
+          ]
+        },
+        {
+          "start": 79090,
           "end": 79115,
           "status": "ported",
           "classification": "code",
@@ -6233,6 +6982,27 @@
         },
         {
           "start": 83050,
+          "end": 83098,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1446a",
+            "cx-mixer-1446a"
+          ]
+        },
+        {
+          "start": 83098,
+          "end": 83105,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1446a",
+            "cx-mixer-1446a",
+            "cx-c75-1449a"
+          ]
+        },
+        {
+          "start": 83105,
           "end": 83129,
           "status": "ported",
           "classification": "code",
@@ -6828,6 +7598,25 @@
         },
         {
           "start": 92607,
+          "end": 92804,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c34-169bf"
+          ]
+        },
+        {
+          "start": 92804,
+          "end": 92806,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-c34-169bf",
+            "cx-c75-16a84"
+          ]
+        },
+        {
+          "start": 92806,
           "end": 92814,
           "status": "ported",
           "classification": "code",
@@ -6847,22 +7636,116 @@
         {
           "start": 95934,
           "end": 95935,
-          "status": "ported",
+          "status": "partial",
           "classification": "code",
           "claims": [
             "cx-block16-pixel-caller",
-            "cx-c27-loop-176be"
+            "cx-c27-loop-176be",
+            "cx-c75-176be"
           ]
         },
         {
           "start": 95935,
-          "end": 96074,
+          "end": 95940,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-block16-pixel-caller",
+            "le1-block-g176bf",
+            "cx-c27-loop-176be",
+            "cx-c75-176be"
+          ]
+        },
+        {
+          "start": 95940,
+          "end": 95957,
           "status": "ported",
           "classification": "code",
           "claims": [
             "cx-block16-pixel-caller",
             "le1-block-g176bf",
             "cx-c27-loop-176be"
+          ]
+        },
+        {
+          "start": 95957,
+          "end": 95964,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-block16-pixel-caller",
+            "le1-block-g176bf",
+            "cx-c27-loop-176be",
+            "cx-c75-176d5"
+          ]
+        },
+        {
+          "start": 95964,
+          "end": 95987,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-block16-pixel-caller",
+            "le1-block-g176bf",
+            "cx-c27-loop-176be"
+          ]
+        },
+        {
+          "start": 95987,
+          "end": 95994,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-block16-pixel-caller",
+            "le1-block-g176bf",
+            "cx-c27-loop-176be",
+            "cx-c75-176f3"
+          ]
+        },
+        {
+          "start": 95994,
+          "end": 96026,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-block16-pixel-caller",
+            "le1-block-g176bf",
+            "cx-c27-loop-176be"
+          ]
+        },
+        {
+          "start": 96026,
+          "end": 96032,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-block16-pixel-caller",
+            "le1-block-g176bf",
+            "cx-c27-loop-176be",
+            "cx-c75-1771a"
+          ]
+        },
+        {
+          "start": 96032,
+          "end": 96068,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-block16-pixel-caller",
+            "le1-block-g176bf",
+            "cx-c27-loop-176be"
+          ]
+        },
+        {
+          "start": 96068,
+          "end": 96074,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-block16-pixel-caller",
+            "le1-block-g176bf",
+            "cx-c27-loop-176be",
+            "cx-c75-17744"
           ]
         },
         {
@@ -6877,6 +7760,80 @@
         },
         {
           "start": 96079,
+          "end": 96085,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g176bf",
+            "cx-c27-loop-1774f",
+            "cx-c75-1774f"
+          ]
+        },
+        {
+          "start": 96085,
+          "end": 96093,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g176bf",
+            "cx-c27-loop-1774f"
+          ]
+        },
+        {
+          "start": 96093,
+          "end": 96099,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g176bf",
+            "cx-c27-loop-1774f",
+            "cx-c75-1775d"
+          ]
+        },
+        {
+          "start": 96099,
+          "end": 96107,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g176bf",
+            "cx-c27-loop-1774f"
+          ]
+        },
+        {
+          "start": 96107,
+          "end": 96113,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g176bf",
+            "cx-c27-loop-1774f",
+            "cx-c75-1776b"
+          ]
+        },
+        {
+          "start": 96113,
+          "end": 96121,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g176bf",
+            "cx-c27-loop-1774f"
+          ]
+        },
+        {
+          "start": 96121,
+          "end": 96127,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g176bf",
+            "cx-c27-loop-1774f",
+            "cx-c75-17779"
+          ]
+        },
+        {
+          "start": 96127,
           "end": 96129,
           "status": "ported",
           "classification": "code",
@@ -6887,13 +7844,48 @@
         },
         {
           "start": 96129,
-          "end": 96195,
+          "end": 96151,
           "status": "ported",
           "classification": "code",
           "claims": [
             "cx-block16-direct-row-step",
             "le1-block-g176bf",
             "cx-c27-loop-1774f"
+          ]
+        },
+        {
+          "start": 96151,
+          "end": 96157,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-block16-direct-row-step",
+            "le1-block-g176bf",
+            "cx-c27-loop-1774f",
+            "cx-c75-17797"
+          ]
+        },
+        {
+          "start": 96157,
+          "end": 96189,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-block16-direct-row-step",
+            "le1-block-g176bf",
+            "cx-c27-loop-1774f"
+          ]
+        },
+        {
+          "start": 96189,
+          "end": 96195,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-block16-direct-row-step",
+            "le1-block-g176bf",
+            "cx-c27-loop-1774f",
+            "cx-c75-177bd"
           ]
         },
         {
@@ -6989,6 +7981,25 @@
         },
         {
           "start": 102085,
+          "end": 102091,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c34-18ec5"
+          ]
+        },
+        {
+          "start": 102091,
+          "end": 102094,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-c34-18ec5",
+            "cx-c75-18ecb"
+          ]
+        },
+        {
+          "start": 102094,
           "end": 102100,
           "status": "ported",
           "classification": "code",
@@ -7034,6 +8045,25 @@
         },
         {
           "start": 102166,
+          "end": 102491,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-18f16"
+          ]
+        },
+        {
+          "start": 102491,
+          "end": 102494,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-18f16",
+            "cx-c75-1905b"
+          ]
+        },
+        {
+          "start": 102494,
           "end": 103033,
           "status": "ported",
           "classification": "code",
@@ -7344,6 +8374,44 @@
         },
         {
           "start": 108685,
+          "end": 108735,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1a553-1a88d"
+          ]
+        },
+        {
+          "start": 108735,
+          "end": 108738,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1a553-1a88d",
+            "cx-c75-1a8bf"
+          ]
+        },
+        {
+          "start": 108738,
+          "end": 108748,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1a553-1a88d"
+          ]
+        },
+        {
+          "start": 108748,
+          "end": 108751,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1a553-1a88d",
+            "cx-c75-1a8cc"
+          ]
+        },
+        {
+          "start": 108751,
           "end": 108753,
           "status": "ported",
           "classification": "code",
@@ -7475,6 +8543,25 @@
         },
         {
           "start": 112008,
+          "end": 112035,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-campaign-widgets-1b588"
+          ]
+        },
+        {
+          "start": 112035,
+          "end": 112038,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-campaign-widgets-1b588",
+            "cx-c75-1b5a3"
+          ]
+        },
+        {
+          "start": 112038,
           "end": 112125,
           "status": "ported",
           "classification": "code",
@@ -7622,6 +8709,25 @@
         },
         {
           "start": 116176,
+          "end": 116463,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1c5d0"
+          ]
+        },
+        {
+          "start": 116463,
+          "end": 116466,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-pixel-1c5d0",
+            "cx-c75-1c6ef"
+          ]
+        },
+        {
+          "start": 116466,
           "end": 117054,
           "status": "ported",
           "classification": "code",
@@ -8046,6 +9152,25 @@
         },
         {
           "start": 126246,
+          "end": 126303,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "ai-squad-steps"
+          ]
+        },
+        {
+          "start": 126303,
+          "end": 126310,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "ai-squad-steps",
+            "cx-c75-1ed5f"
+          ]
+        },
+        {
+          "start": 126310,
           "end": 126758,
           "status": "ported",
           "classification": "code",
@@ -8091,6 +9216,25 @@
         },
         {
           "start": 127096,
+          "end": 127155,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "ai-squad-states"
+          ]
+        },
+        {
+          "start": 127155,
+          "end": 127162,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "ai-squad-states",
+            "cx-c75-1f0b3"
+          ]
+        },
+        {
+          "start": 127162,
           "end": 128118,
           "status": "ported",
           "classification": "code",
@@ -9225,11 +10369,11 @@
         "ported": 4909
       },
       "linear_rows": 1625,
-      "flow_candidate_instructions": 1219,
-      "flow_candidate_bytes": 3788,
-      "edges": 430,
-      "unresolved_indirect_edges": 7,
-      "decode_issues": 7,
+      "flow_candidate_instructions": 1221,
+      "flow_candidate_bytes": 3802,
+      "edges": 433,
+      "unresolved_indirect_edges": 0,
+      "decode_issues": 13,
       "inline_table_bytes": 240,
       "regions": [
         {
@@ -9588,11 +10732,11 @@
         "ported": 6822
       },
       "linear_rows": 2285,
-      "flow_candidate_instructions": 1520,
-      "flow_candidate_bytes": 4651,
-      "edges": 554,
-      "unresolved_indirect_edges": 6,
-      "decode_issues": 6,
+      "flow_candidate_instructions": 1532,
+      "flow_candidate_bytes": 4706,
+      "edges": 558,
+      "unresolved_indirect_edges": 0,
+      "decode_issues": 12,
       "inline_table_bytes": 336,
       "regions": [
         {
@@ -10279,11 +11423,11 @@
         "ported": 13406
       },
       "linear_rows": 4067,
-      "flow_candidate_instructions": 3897,
-      "flow_candidate_bytes": 12833,
-      "edges": 1271,
-      "unresolved_indirect_edges": 1,
-      "decode_issues": 0,
+      "flow_candidate_instructions": 3908,
+      "flow_candidate_bytes": 12898,
+      "edges": 1282,
+      "unresolved_indirect_edges": 0,
+      "decode_issues": 1,
       "inline_table_bytes": 0,
       "regions": [
         {
@@ -11048,9 +12192,9 @@
         "ported": 411
       },
       "linear_rows": 131,
-      "flow_candidate_instructions": 53,
-      "flow_candidate_bytes": 160,
-      "edges": 13,
+      "flow_candidate_instructions": 131,
+      "flow_candidate_bytes": 411,
+      "edges": 33,
       "unresolved_indirect_edges": 0,
       "decode_issues": 0,
       "inline_table_bytes": 0,
@@ -11106,11 +12250,11 @@
         "ported": 870
       },
       "linear_rows": 270,
-      "flow_candidate_instructions": 211,
-      "flow_candidate_bytes": 620,
+      "flow_candidate_instructions": 209,
+      "flow_candidate_bytes": 616,
       "edges": 55,
-      "unresolved_indirect_edges": 2,
-      "decode_issues": 0,
+      "unresolved_indirect_edges": 0,
+      "decode_issues": 2,
       "inline_table_bytes": 0,
       "regions": [
         {
