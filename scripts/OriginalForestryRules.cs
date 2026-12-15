@@ -114,6 +114,11 @@ public sealed class OriginalTerrainCatalog
         byte value = NextRandomByte();
         tile = candidates[(value * candidates.Count) >> 8]; return true;
     }
+    /// <summary>CFAC for a single cell (CX=101h at every known caller). AX=0 restores subtype zero.</summary>
+    public int ApplyCfac(uint[] cells, byte width, byte height, int x, int y, ushort ax) =>
+        (byte)ax == 0 ? Crater(cells, width, height, x, y, (byte)(ax >> 8))
+                      : Scorch(cells, width, height, x, y, (byte)(ax >> 8));
+
     /// <summary>CFAC with AX = 201h (the woodcutter's seventh load): the forest cell becomes cleared ground.</summary>
     public int ClearTimber(uint[] cells, byte width, byte height, int x, int y) => Scorch(cells, width, height, x, y, 2);
 

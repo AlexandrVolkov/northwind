@@ -113,7 +113,7 @@
 ### C71. Рабочие: 8585, 8F70, 90E9, 9210, 93AD, 945C — готово, ждёт проверки
 У частичных участков рабочего (`forestry-work`, `worker-approach`, `worker-common-update`, `worker-animation-dispatch`, `worker-strike-init`, `worker-strike-effect-args`) не хватает ветвей, перечисленных в `limitations`. Нужно: дописать их в отдельном классе (не в `OriginalUnitActions.cs`), сверить в Unicorn, обновить записи `annotations.json` своими `cx-…`.
 
-### C72. CD72..D101: CFAC для других AX
+### C72. CD72..D101: CFAC для других AX — готово, ждёт проверки
 `forestry-patch` сверен для AX = 201h, 101h и 300h. Нужно: найти все значения AX, с которыми CFAC вызывают в LE:1 и WRK, и сверить остальные.
 
 ### C73. Маршруты: 7FA7 и 809D целиком

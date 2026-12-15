@@ -1126,15 +1126,18 @@
       "end": 53505,
       "name": "Terrain blend and forest replacement",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/native-forestry.md",
-        "tests/fixtures/forestry.json"
+        "tests/fixtures/forestry.json",
+        "tools/verify_cfac_calls.py",
+        "tests/CfacCallsChecks.cs",
+        "tests/fixtures/cfac-calls.json"
       ],
       "implementation": [
         "scripts/OriginalForestryRules.cs"
       ],
-      "limitations": "Перенесены логические правила смены тайлов и масок; CFAC сверен для AX=201h (лесоруб), 101h (огонь) и 300h (воронка катапульты). Отрисовка, dirty-cache и исходные глобальные эффекты не объявляются полностью перенесёнными."
+      "limitations": "All four known CFAC AX values, CX=101h only. No renderer dirty cache emulation. See docs/c72-cfac.md."
     },
     {
       "id": "forestry-tile",

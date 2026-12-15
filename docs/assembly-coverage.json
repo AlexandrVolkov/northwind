@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "44b7e4ba1f75c101fc37a3f55f39d5e74d56f63f365d9e23227afbac35811ae9",
+  "annotation_sha256": "87f7fa1a0e8454696a88ac899b445b16195a3a13de42f3c58a56f4e3df035c89",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,8 +32,8 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 3913,
-        "ported": 142643,
+        "partial": 3002,
+        "ported": 143554,
         "verified": 326
       },
       "linear_rows": 45008,
@@ -4297,7 +4297,7 @@
         {
           "start": 52594,
           "end": 52893,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "forestry-patch",
@@ -4307,7 +4307,7 @@
         {
           "start": 52893,
           "end": 52999,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "forestry-patch",
@@ -4317,7 +4317,7 @@
         {
           "start": 52999,
           "end": 53057,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "forestry-patch",
@@ -4327,7 +4327,7 @@
         {
           "start": 53057,
           "end": 53111,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "forestry-patch",
@@ -4337,7 +4337,7 @@
         {
           "start": 53111,
           "end": 53461,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "forestry-patch",
@@ -4347,7 +4347,7 @@
         {
           "start": 53461,
           "end": 53505,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "forestry-patch",
