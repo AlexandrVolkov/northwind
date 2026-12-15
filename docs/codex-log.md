@@ -1157,3 +1157,6 @@ Unicorn проверил 97 записей SCN и 10 номеров таблиц
 
 ## C91. Сверка остатка WRK и вызовов производителей через FS:49
 Из 168 байтов partial проверены 16 JMP и две таблицы. В Unicorn совпали адреса всех 21 строк четырёх производителей. verify_production воспроизвёл данные и эталон, Godot production 43 и original-production-step 1. См. docs/wrk-remaining.md.
+
+## C92. Сравнение растров тумана на картах с предельной шириной
+120 кадров Unicorn. Шесть расхождений ShadeViewport локализованы справа на ширине 14. OriginalFogPass совпал с оригиналом. Сборка без ошибок, Godot fog-pass 124, simulation 10769, scene 92.

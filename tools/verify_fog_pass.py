@@ -12,7 +12,7 @@ def generate(game):
     o = FogOracle(game)
     cpu = o.cpu
     cases = []
-    for width, height in [(14, 14), (15, 18), (33, 27), (160, 160)]:
+    for width, height in [(14, 14), (15, 18), (33, 27), (160, 160), (14, 18), (19, 14)]:
         for x, y in [(0, 0), (width-14, 0), (0, height-14), (width-14, height-14),
                      ((width-14)//2, (height-14)//2)]:
             for player in (0, 3, 7, 8):
