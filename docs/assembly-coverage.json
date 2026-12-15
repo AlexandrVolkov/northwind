@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "4350638eb3ff0dfb27b517d5e403226959ceac49e9c562033905f6ef7b48bbf6",
+  "annotation_sha256": "44b7e4ba1f75c101fc37a3f55f39d5e74d56f63f365d9e23227afbac35811ae9",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -2671,7 +2671,8 @@
           "classification": "code",
           "claims": [
             "forestry-work",
-            "le1-unit-actions-84aa"
+            "le1-unit-actions-84aa",
+            "cx-c71-harvest"
           ]
         },
         {
@@ -2680,7 +2681,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "le1-unit-actions-84aa"
+            "le1-unit-actions-84aa",
+            "cx-c71-harvest"
           ]
         },
         {
@@ -2690,7 +2692,8 @@
           "classification": "code",
           "claims": [
             "forestry-modifier",
-            "le1-unit-actions-84aa"
+            "le1-unit-actions-84aa",
+            "cx-c71-harvest"
           ]
         },
         {
@@ -2991,7 +2994,8 @@
           "classification": "code",
           "claims": [
             "worker-approach",
-            "le1-unit-actions-8f70"
+            "le1-unit-actions-8f70",
+            "cx-c71-approach"
           ]
         },
         {
@@ -3021,7 +3025,8 @@
           "classification": "code",
           "claims": [
             "worker-common-update",
-            "unit-vitals-prefix"
+            "unit-vitals-prefix",
+            "cx-c71-vitals"
           ]
         },
         {
@@ -3030,7 +3035,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "unit-vitals-prefix"
+            "unit-vitals-prefix",
+            "cx-c71-vitals"
           ]
         },
         {
@@ -3040,7 +3046,8 @@
           "classification": "code",
           "claims": [
             "worker-animation-dispatch",
-            "le1-unit-motion-9210"
+            "le1-unit-motion-9210",
+            "cx-c71-dispatch"
           ]
         },
         {
@@ -3078,7 +3085,8 @@
           "classification": "code",
           "claims": [
             "worker-strike-init",
-            "le1-unit-motion-9210"
+            "le1-unit-motion-9210",
+            "cx-c71-swing"
           ]
         },
         {
@@ -3089,7 +3097,8 @@
           "claims": [
             "worker-strike-init",
             "swing-object-target",
-            "le1-unit-motion-9210"
+            "le1-unit-motion-9210",
+            "cx-c71-swing"
           ]
         },
         {
@@ -3099,7 +3108,8 @@
           "classification": "code",
           "claims": [
             "worker-strike-init",
-            "le1-unit-motion-9210"
+            "le1-unit-motion-9210",
+            "cx-c71-swing"
           ]
         },
         {
@@ -3119,7 +3129,8 @@
           "classification": "code",
           "claims": [
             "worker-strike-effect-args",
-            "le1-unit-motion-9210"
+            "le1-unit-motion-9210",
+            "cx-c71-impact"
           ]
         },
         {

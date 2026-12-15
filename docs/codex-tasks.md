@@ -110,7 +110,7 @@
 
 Перенести в отдельном файле, сверить в Unicorn.
 
-### C71. Рабочие: 8585, 8F70, 90E9, 9210, 93AD, 945C
+### C71. Рабочие: 8585, 8F70, 90E9, 9210, 93AD, 945C — готово, ждёт проверки
 У частичных участков рабочего (`forestry-work`, `worker-approach`, `worker-common-update`, `worker-animation-dispatch`, `worker-strike-init`, `worker-strike-effect-args`) не хватает ветвей, перечисленных в `limitations`. Нужно: дописать их в отдельном классе (не в `OriginalUnitActions.cs`), сверить в Unicorn, обновить записи `annotations.json` своими `cx-…`.
 
 ### C72. CD72..D101: CFAC для других AX

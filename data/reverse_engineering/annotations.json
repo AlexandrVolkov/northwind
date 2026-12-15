@@ -19075,6 +19075,133 @@
         "tests/fixtures/tower-tail.json"
       ],
       "limitations": "Checked by direct entry. Not selected by the adjacent tower table."
+    },
+    {
+      "id": "cx-c71-harvest",
+      "module": "LE:1",
+      "start": 34181,
+      "end": 34274,
+      "name": "Worker harvest",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalWorkerCycle.cs",
+        "scripts/OriginalGoodsDispatch.cs",
+        "scripts/OriginalForestryRules.cs"
+      ],
+      "evidence": [
+        "docs/c71-workers.md",
+        "tests/WorkerCycleChecks.cs",
+        "tools/verify_worker_cycle.py",
+        "tests/fixtures/worker-cycle.json"
+      ],
+      "limitations": "CFAC 0201 is an external call verified separately. Both worker WRK scripts executed."
+    },
+    {
+      "id": "cx-c71-approach",
+      "module": "LE:1",
+      "start": 36720,
+      "end": 36911,
+      "name": "Worker approach",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalWorkerCycle.cs",
+        "scripts/OriginalWorkerApproach.cs",
+        "scripts/OriginalOreRules.cs"
+      ],
+      "evidence": [
+        "docs/c71-workers.md",
+        "tests/WorkerCycleChecks.cs",
+        "tools/verify_worker_receivers.py",
+        "tests/fixtures/worker-receivers.json"
+      ],
+      "limitations": "Castle, mine and mill AH=5. Other validators supplied by caller. Path execution external."
+    },
+    {
+      "id": "cx-c71-vitals",
+      "module": "LE:1",
+      "start": 37097,
+      "end": 37392,
+      "name": "Worker vitals",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalWorkerCycle.cs",
+        "scripts/OriginalCombatRules.cs"
+      ],
+      "evidence": [
+        "docs/c71-workers.md",
+        "tests/WorkerMotionChecks.cs",
+        "tools/verify_combat.py",
+        "tests/fixtures/combat.json",
+        "tools/verify_worker_motion.py",
+        "tests/fixtures/worker-motion.json"
+      ],
+      "limitations": "95D3 and sound remain callbacks."
+    },
+    {
+      "id": "cx-c71-dispatch",
+      "module": "LE:1",
+      "start": 37392,
+      "end": 37628,
+      "name": "Worker dispatch",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalWorkerCycle.cs",
+        "scripts/OriginalUnitMotion.cs"
+      ],
+      "evidence": [
+        "docs/c71-workers.md",
+        "tests/WorkerMotionChecks.cs",
+        "tools/verify_unit_motion.py",
+        "tests/fixtures/unit-motion.json",
+        "tools/verify_worker_motion.py",
+        "tests/fixtures/worker-motion.json"
+      ],
+      "limitations": "Movement, border and death services supplied by caller."
+    },
+    {
+      "id": "cx-c71-swing",
+      "module": "LE:1",
+      "start": 37805,
+      "end": 37929,
+      "name": "Worker swing",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerMotion.cs"
+      ],
+      "evidence": [
+        "docs/c71-workers.md",
+        "tests/WorkerMotionChecks.cs",
+        "tools/verify_worker_motion.py",
+        "tests/fixtures/worker-motion.json"
+      ],
+      "limitations": "Cell and live target. Valid pool reference required."
+    },
+    {
+      "id": "cx-c71-impact",
+      "module": "LE:1",
+      "start": 37980,
+      "end": 38040,
+      "name": "Worker impact",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerMotion.cs",
+        "scripts/OriginalEffectPool.cs"
+      ],
+      "evidence": [
+        "docs/c71-workers.md",
+        "tests/WorkerMotionChecks.cs",
+        "tools/verify_worker_motion.py",
+        "tests/fixtures/worker-motion.json"
+      ],
+      "limitations": "9727 through WRK sparks. Caller selects WRK initialization for other effects."
     }
   ]
 }
