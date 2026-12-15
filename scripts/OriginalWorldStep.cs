@@ -6,6 +6,28 @@ public sealed class OriginalWorldStep(IUnitActionWorld world, byte[][] participa
     private readonly OriginalObjectCycle cycle = new();
     private readonly ActionRegs regs = new();
 
+    /// <summary>ARMY__02.WRK AH=1. FS:DD updates this record before FS:E1 reads its state.</summary>
+    private sealed class UnitServices(IUnitActionWorld services, byte[] record, uint table, uint[] handlers)
+        : IUnitScriptWorld
+    {
+        private readonly ActionRegs g = new() { Eax = 0x100 };
+        public void Redraw() => services.Call(0x81d9, g);
+        public void Vitals() => services.Call(0x90e9, g);
+        public void Actions() => OriginalUnitActions.F8227(services, g, record, table, handlers);
+        public byte Random() => throw new NotSupportedException();
+        public void Appearance(byte army) => throw new NotSupportedException();
+        public void Voice() => throw new NotSupportedException();
+        public void Effect(byte al, byte bl, byte bh, uint ecx, uint edx) => throw new NotSupportedException();
+        public void Service1BB() => throw new NotSupportedException();
+    }
+
+    public static void Militia(IUnitActionWorld services, byte[] record, uint script)
+    {
+        var unit = new UnitServices(services, record, script+0x4c,
+            [script+0x6d, script+0x67, script+0x73, script+0x79, script+0x64, script+0x64]);
+        OriginalUnitScript.Run(unit, record, 1, 0, false);
+    }
+
     public void Step(Func<byte, byte, OriginalObjectCycle.Template> resolve,
         Action<OriginalObjectCycle.Update> dispatch, Func<byte, byte, byte[]> template,
         Action effects, Action ai, Action fog)

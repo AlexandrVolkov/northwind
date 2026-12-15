@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_ESP
+from forestry_source import source_constants
 from verify_fog_raster import BASE, FogOracle, exploration
 
 STUBS = (0x114e8, 0x3f79, 0x390e, 0xeebb, 0x1188f, 0x11b4e, 0x12383,
@@ -14,13 +15,23 @@ FIELDS = [(0x10, 1), (0x13d, 1), (0x17f, 4), (0x19e4, 7), (0x1c4d, 3),
           (0x1ca9, 4), (0x1c61, 1), (0x908e, 1), (0x19e0, 4)]
 
 
-def generate(game):
+def generate(game, militia=False):
     o = FogOracle(game)
     cpu = o.cpu
     trace = []
     ai_calls = []
     cpu.hook_add(UC_HOOK_CODE, lambda *args: ai_calls.append(True),
                  begin=BASE+0x1e7ea, end=BASE+0x1e7ea)
+    if militia:
+        cpu.mem_write(0x297e, bytes(source_constants(game)['random_values']))
+        o.put32(0x18ee, 0x31000)
+        o.put32(0x18fe, 0x32000)
+        cpu.mem_write(0x40000, (game/'ARMY__02.WRK').read_bytes())
+        cpu.mem_write(0x52000, (game/'ARMY__02.DAT').read_bytes()[2:173])
+        o.put32(0x6ca+2*86+4, 0x52000)
+        o.put32(0x6ca+2*86+9, 0x40000)
+        for slot, address in [(0xdd, 0x90e9), (0xe1, 0x8227), (0xed, 0x82c3)]:
+            o.put32(slot, BASE+address)
     for target in STUBS:
         cpu.mem_write(BASE+target, b'\xc3')
         cpu.hook_add(UC_HOOK_CODE, lambda u, pc, size, data: trace.append(pc-BASE),
@@ -42,6 +53,17 @@ def generate(game):
         o.put32(p+9, owner*64)
         o.put32(p+14, owner*64)
         o.put32(p+36, 2, 3, 98, 40)
+        if militia:
+            start = 16+49*owner
+            o.put32(p+9, start+49)
+            o.put32(p+14, start)
+            record = bytearray(49)
+            record[0], record[3], record[16] = 2, owner, 49
+            record[20], record[21] = 64, 2
+            record[23], record[25], record[46] = 7+128*owner, 10, 253
+            record[28] = 65 if owner == 0 else 16
+            cpu.mem_write(0x60000+start, bytes(record))
+    fields = FIELDS + ([(0x50e, 4), (0x1c9f, 1), (0x19eb, 2)] if militia else [])
     frames = []
     states = []
     for i in range(256):
@@ -58,7 +80,7 @@ def generate(game):
         state = (cpu.mem_read(0x97a, 490)+cpu.mem_read(0x60000, 128)).hex()
         if state not in states:
             states.append(state)
-        frames.append([states.index(state), ''.join(cpu.mem_read(a,n).hex() for a,n in FIELDS),
+        frames.append([states.index(state), ''.join(cpu.mem_read(a,n).hex() for a,n in fields),
                        hashlib.sha256(cpu.mem_read(o.FRAME, 640*480)+cpu.mem_read(0x33c,784)).hexdigest(),
                        list(trace)])
     return dict(states=states, frames=frames)
@@ -68,5 +90,6 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--game', type=Path, required=True)
     p.add_argument('--fixture', type=Path, required=True)
+    p.add_argument('--militia', action='store_true')
     args = p.parse_args()
-    args.fixture.write_text(json.dumps(generate(args.game), separators=(',', ':'))+'\n')
+    args.fixture.write_text(json.dumps(generate(args.game, args.militia), separators=(',', ':'))+'\n')
