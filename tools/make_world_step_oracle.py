@@ -1,0 +1,72 @@
+"""C93. Execute the mission loop from 319F up to the 3221 state check."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from unicorn import UC_HOOK_CODE
+from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_ESP
+from verify_fog_raster import BASE, FogOracle, exploration
+
+STUBS = (0x114e8, 0x3f79, 0x390e, 0xeebb, 0x1188f, 0x11b4e, 0x12383,
+         0x44c0, 0xf5ce, 0x1d616, 0x1ddcd, 0xa1d1, 0x3fa1, 0x1495c, 0xe08b,
+         0x3db5, 0x3d67, 0x3df2, 0x3d40, 0x9e7d, 0xc06e, 0xc0a4, 0xaab3, 0xfec6)
+FIELDS = [(0x10, 1), (0x13d, 1), (0x17f, 4), (0x19e4, 7), (0x1c4d, 3),
+          (0x1ca9, 4), (0x1c61, 1), (0x908e, 1), (0x19e0, 4)]
+
+
+def generate(game):
+    o = FogOracle(game)
+    cpu = o.cpu
+    trace = []
+    ai_calls = []
+    cpu.hook_add(UC_HOOK_CODE, lambda *args: ai_calls.append(True),
+                 begin=BASE+0x1e7ea, end=BASE+0x1e7ea)
+    for target in STUBS:
+        cpu.mem_write(BASE+target, b'\xc3')
+        cpu.hook_add(UC_HOOK_CODE, lambda u, pc, size, data: trace.append(pc-BASE),
+                     begin=BASE+target, end=BASE+target)
+    o.put32(0x18da, o.MAP, 16, 16)
+    cpu.mem_write(o.MAP, exploration(16, 16, 2))
+    o.put32(0x6aa, 0x60000)
+    o.put32(0x6b2, 0x70000)
+    o.put32(0x19e0, 0x70000)
+    cpu.mem_write(0x70000, b'\xff'*34)
+    cpu.mem_write(0x6c6, b'\x02')
+    cpu.mem_write(0x908e, b'\xfc')
+    cpu.mem_write(0x1c4f, b'\x02')
+    cpu.mem_write(0x19e9, b'\xff\xfe')
+    o.put32(0x1ca9, 0xfffffffe, 0xffffffff)
+    cpu.mem_write(0x60000, bytes(range(128)))
+    for owner in range(2):
+        p = 0x97a+owner*245
+        o.put32(p+9, owner*64)
+        o.put32(p+14, owner*64)
+        o.put32(p+36, 2, 3, 98, 40)
+    frames = []
+    states = []
+    for i in range(256):
+        trace.clear()
+        ai_calls.clear()
+        cpu.mem_write(0x19e4, bytes([(i*2)&255]))
+        o.put32(0x1c35, {7: 0x4a, 16: 0x4e}.get(i, 0))
+        cpu.reg_write(UC_X86_REG_ESP, 0x80000)
+        cpu.emu_start(BASE+0x319f, BASE+0x3221, count=4000000)
+        if cpu.reg_read(UC_X86_REG_EIP) != BASE+0x3221 or cpu.reg_read(UC_X86_REG_ESP) != 0x80000:
+            raise ValueError(i)
+        if len(ai_calls) != 1:
+            raise ValueError(f"Frame {i} saw {len(ai_calls)} AI entries")
+        state = (cpu.mem_read(0x97a, 490)+cpu.mem_read(0x60000, 128)).hex()
+        if state not in states:
+            states.append(state)
+        frames.append([states.index(state), ''.join(cpu.mem_read(a,n).hex() for a,n in FIELDS),
+                       hashlib.sha256(cpu.mem_read(o.FRAME, 640*480)+cpu.mem_read(0x33c,784)).hexdigest(),
+                       list(trace)])
+    return dict(states=states, frames=frames)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser()
+    p.add_argument('--game', type=Path, required=True)
+    p.add_argument('--fixture', type=Path, required=True)
+    args = p.parse_args()
+    args.fixture.write_text(json.dumps(generate(args.game), separators=(',', ':'))+'\n')
