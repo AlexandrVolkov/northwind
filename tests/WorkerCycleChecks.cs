@@ -5,6 +5,7 @@ public partial class TestRunner
 {
     private void WorkerCycleChecks()
     {
+        WorkerFrameChecks();
         var hashes = GameData.Read<string[]>("res://tests/fixtures/worker-cycle.json");
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         foreach (byte army in new byte[] { 1, 2 })

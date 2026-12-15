@@ -3,7 +3,7 @@ using Northwind;
 
 public partial class TestRunner
 {
-    private sealed class WorkerTargets(byte[] target) : IMotionWorld
+    private sealed class WorkerTargets(byte[] target, Action? impact = null) : IMotionWorld
     {
         public byte PlayerOwner => 0;
         public byte MapWidth => 16;
@@ -14,7 +14,7 @@ public partial class TestRunner
         public byte BorderEvents() => throw new InvalidOperationException();
         public bool DeathCheck() => throw new InvalidOperationException();
         public void Die() => throw new InvalidOperationException();
-        public void Effect(byte army, byte type, byte layer, uint x, uint y, uint self, uint tx, uint ty) => throw new InvalidOperationException();
+        public void Effect(byte army, byte type, byte layer, uint x, uint y, uint self, uint tx, uint ty) => (impact ?? throw new InvalidOperationException())();
         public byte[]? Resolve(uint reference) => reference == 128 ? target : null;
     }
 
