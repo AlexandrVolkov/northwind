@@ -5,7 +5,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from game_strings import episode_bytes, field, index
+from game_strings import episode_bytes, field, index, encode_field
 from episode_source import parse_episode
 
 
@@ -30,3 +30,12 @@ class GameStrings(unittest.TestCase):
             styles=[dict(offset=0, value=0), dict(offset=3, value=255)]))
         with self.assertRaises(ValueError):
             field(b'~')
+
+    def test_lossless_fields(self):
+        rows = index()['strings']
+        self.assertEqual(len(rows), len({(r['source'], r['offset']) for r in rows}))
+        for row in rows:
+            self.assertEqual(field(encode_field(row)), {k: row[k] for k in ('length', 'text', 'styles')})
+        self.assertEqual(encode_field(field(b'~\xff~\x00\x80')), b'~\xff~\x00\x80')
+        with self.assertRaises(ValueError):
+            encode_field(dict(length=2, text='', styles=[dict(offset=1, value=1)]))

@@ -3,9 +3,1402 @@
   "encoding": "cp866",
   "scope": [
     "episode names",
-    "victory scroll"
+    "victory scroll",
+    "DAT names and command labels"
   ],
   "strings": [
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5377,
+      "length": 6,
+      "text": "Лагерь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5384,
+      "length": 11,
+      "text": "Выключатель",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5396,
+      "length": 12,
+      "text": "Посох Руфина",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5409,
+      "length": 11,
+      "text": "Посох Ониса",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5421,
+      "length": 12,
+      "text": "Посох Мирона",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5434,
+      "length": 12,
+      "text": "Посох Кочета",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5447,
+      "length": 12,
+      "text": "Посох Ирвила",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5460,
+      "length": 12,
+      "text": "Посох Магуса",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5473,
+      "length": 12,
+      "text": "Посох Кевина",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5486,
+      "length": 12,
+      "text": "Посох Гарикa",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5499,
+      "length": 11,
+      "text": "Посох Эфила",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5511,
+      "length": 12,
+      "text": "Синий камень",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5524,
+      "length": 9,
+      "text": "Сиреневый",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5534,
+      "length": 7,
+      "text": "Розовый",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5542,
+      "length": 9,
+      "text": "Хруст.шар",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5552,
+      "length": 7,
+      "text": "Болезнь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5560,
+      "length": 12,
+      "text": "Рукопись 001",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5573,
+      "length": 12,
+      "text": "Рукопись 010",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5586,
+      "length": 12,
+      "text": "Рукопись 011",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5599,
+      "length": 12,
+      "text": "Рукопись 100",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5612,
+      "length": 12,
+      "text": "Рукопись 101",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5625,
+      "length": 12,
+      "text": "Рукопись 110",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5638,
+      "length": 12,
+      "text": "Рукопись 111",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5651,
+      "length": 12,
+      "text": "Выключатель2",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5664,
+      "length": 5,
+      "text": "Выход",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5670,
+      "length": 14,
+      "text": "Красная молния",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5685,
+      "length": 14,
+      "text": "Зеленая молния",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5700,
+      "length": 14,
+      "text": "Голубая молния",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5715,
+      "length": 13,
+      "text": "Шар прозрения",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5729,
+      "length": 13,
+      "text": "Кувш. фантома",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 3995,
+      "length": 6,
+      "text": "Мечник",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4002,
+      "length": 6,
+      "text": "Лучник",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4009,
+      "length": 5,
+      "text": "Замок",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4015,
+      "length": 7,
+      "text": "Казарма",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4023,
+      "length": 5,
+      "text": "Ферма",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4029,
+      "length": 4,
+      "text": "Мавр",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4034,
+      "length": 5,
+      "text": "Завод",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4040,
+      "length": 7,
+      "text": "Всадник",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4048,
+      "length": 5,
+      "text": "Забор",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4054,
+      "length": 4,
+      "text": "Мост",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4059,
+      "length": 5,
+      "text": "Башня",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4065,
+      "length": 6,
+      "text": "Ворота",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4072,
+      "length": 11,
+      "text": "Поджигатель",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4084,
+      "length": 9,
+      "text": "Лесопилка",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4094,
+      "length": 7,
+      "text": "Конюшня",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4102,
+      "length": 7,
+      "text": "Рабочий",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4110,
+      "length": 5,
+      "text": "Шатер",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4116,
+      "length": 12,
+      "text": "Заговоренный",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4129,
+      "length": 15,
+      "text": "Закованный воин",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4145,
+      "length": 6,
+      "text": "Тюрьма",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4154,
+      "length": 8,
+      "text": "Идти",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4165,
+      "length": 11,
+      "text": "Оборона",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4179,
+      "length": 13,
+      "text": "Атаковать",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4195,
+      "length": 16,
+      "text": "ESC - отмена",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4214,
+      "length": 10,
+      "text": "Ремонт",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4227,
+      "length": 9,
+      "text": "Выбор",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4239,
+      "length": 13,
+      "text": "Построить",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4255,
+      "length": 10,
+      "text": "Стоять",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4268,
+      "length": 14,
+      "text": "Рубить лес",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4285,
+      "length": 18,
+      "text": "Отнести бревно",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4322,
+      "length": 11,
+      "text": "Открыть",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4336,
+      "length": 11,
+      "text": "Закрыть",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4350,
+      "length": 11,
+      "text": "Автомат",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4364,
+      "length": 13,
+      "text": "Захватить",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4380,
+      "length": 13,
+      "text": "Разрушить",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5077,
+      "length": 9,
+      "text": "Ополченец",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5087,
+      "length": 6,
+      "text": "Лучник",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5094,
+      "length": 5,
+      "text": "Замок",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5100,
+      "length": 7,
+      "text": "Казарма",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5108,
+      "length": 9,
+      "text": "Лесопилка",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5118,
+      "length": 5,
+      "text": "Забор",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5124,
+      "length": 5,
+      "text": "Шахта",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5130,
+      "length": 4,
+      "text": "Мост",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5135,
+      "length": 5,
+      "text": "Ферма",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5141,
+      "length": 7,
+      "text": "Рабочий",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5149,
+      "length": 11,
+      "text": "Лаборатория",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5161,
+      "length": 5,
+      "text": "Башня",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5167,
+      "length": 6,
+      "text": "Ворота",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5174,
+      "length": 5,
+      "text": "Завод",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5180,
+      "length": 10,
+      "text": "Катапульта",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5191,
+      "length": 11,
+      "text": "Поджигатель",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5203,
+      "length": 6,
+      "text": "Рыцарь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5210,
+      "length": 11,
+      "text": "Яма-Ловушка",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5222,
+      "length": 12,
+      "text": "Предводитель",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5235,
+      "length": 7,
+      "text": "Всадник",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5243,
+      "length": 7,
+      "text": "Конюшня",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5251,
+      "length": 8,
+      "text": "Мельница",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5260,
+      "length": 7,
+      "text": "Церковь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5268,
+      "length": 7,
+      "text": "Балиста",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5276,
+      "length": 11,
+      "text": "Непобедимый",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5290,
+      "length": 8,
+      "text": "Идти",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5301,
+      "length": 10,
+      "text": "Стоять",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5314,
+      "length": 13,
+      "text": "Атаковать",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5330,
+      "length": 10,
+      "text": "Отмена",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5343,
+      "length": 10,
+      "text": "Ремонт",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5356,
+      "length": 9,
+      "text": "Разрушить",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5368,
+      "length": 9,
+      "text": "Выбор",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5380,
+      "length": 13,
+      "text": "Построить",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5396,
+      "length": 14,
+      "text": "Рубить лес",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5413,
+      "length": 21,
+      "text": "Обслуживать шахту",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5437,
+      "length": 18,
+      "text": "Отнести бревно",
+      "styles": [
+        {
+          "offset": 2,
+          "value": 225
+        },
+        {
+          "offset": 5,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5458,
+      "length": 17,
+      "text": "Отнести мешок",
+      "styles": [
+        {
+          "offset": 2,
+          "value": 225
+        },
+        {
+          "offset": 5,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5478,
+      "length": 7,
+      "text": "Открыть",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5488,
+      "length": 7,
+      "text": "Закрыть",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5498,
+      "length": 7,
+      "text": "Автомат",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5508,
+      "length": 13,
+      "text": "Захватить",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5524,
+      "length": 8,
+      "text": "Вход",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5535,
+      "length": 14,
+      "text": "Вырыть яму",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6476,
+      "length": 3,
+      "text": "Маг",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6480,
+      "length": 6,
+      "text": "Кувшин",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6487,
+      "length": 8,
+      "text": "Камнепад",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6496,
+      "length": 6,
+      "text": "Фантом",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6503,
+      "length": 13,
+      "text": "Каменное лицо",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6517,
+      "length": 14,
+      "text": "Каменная стена",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6532,
+      "length": 13,
+      "text": "Голова рыцаря",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6546,
+      "length": 10,
+      "text": "Живая елка",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6557,
+      "length": 5,
+      "text": "Ворон",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6563,
+      "length": 13,
+      "text": "Сундук+сирен.",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6577,
+      "length": 13,
+      "text": "Cундук+розов.",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6591,
+      "length": 10,
+      "text": "Сундук+шар",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6602,
+      "length": 11,
+      "text": "Яма-Ловушка",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6614,
+      "length": 5,
+      "text": "Руфин",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6620,
+      "length": 4,
+      "text": "Онис",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6625,
+      "length": 5,
+      "text": "Ирвил",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6631,
+      "length": 5,
+      "text": "Мирон",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6637,
+      "length": 5,
+      "text": "Магус",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6643,
+      "length": 5,
+      "text": "Кевин",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6649,
+      "length": 5,
+      "text": "Гарик",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6655,
+      "length": 4,
+      "text": "Эфил",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6660,
+      "length": 5,
+      "text": "Кочет",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6666,
+      "length": 5,
+      "text": "Фарих",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6672,
+      "length": 5,
+      "text": "Закир",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6678,
+      "length": 10,
+      "text": "Рукопись 1",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6689,
+      "length": 10,
+      "text": "Рукопись 2",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6700,
+      "length": 10,
+      "text": "Рукопись 3",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6711,
+      "length": 6,
+      "text": "Дракон",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6718,
+      "length": 9,
+      "text": "Генератор",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6728,
+      "length": 12,
+      "text": "Сундук+птицы",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6741,
+      "length": 13,
+      "text": "Кувшин+золото",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6755,
+      "length": 10,
+      "text": "Яма много.",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6766,
+      "length": 13,
+      "text": "Кувшин+фантом",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6780,
+      "length": 9,
+      "text": "Говорящее",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6790,
+      "length": 13,
+      "text": "Говорящ. лицо",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6804,
+      "length": 8,
+      "text": "Камнепад",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6815,
+      "length": 4,
+      "text": "Идти",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6822,
+      "length": 7,
+      "text": "Оборона",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6832,
+      "length": 9,
+      "text": "Атаковать",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6844,
+      "length": 19,
+      "text": "Исчезнуть/Появиться",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6866,
+      "length": 17,
+      "text": "Телепортироваться",
+      "styles": []
+    },
+    {
+      "source": "ARMY__04.DAT",
+      "offset": 194,
+      "length": 6,
+      "text": "Вулкан",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 864,
+      "length": 5,
+      "text": "Птица",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 870,
+      "length": 13,
+      "text": "Генерат. птиц",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 884,
+      "length": 4,
+      "text": "Волк",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 889,
+      "length": 7,
+      "text": "Медведь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 899,
+      "length": 6,
+      "text": "Лететь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 908,
+      "length": 6,
+      "text": "Парить",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 917,
+      "length": 9,
+      "text": "Атаковать",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 929,
+      "length": 8,
+      "text": "Идти",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 940,
+      "length": 10,
+      "text": "Стоять",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
     {
       "source": "DEMO.EPI",
       "offset": 6,
