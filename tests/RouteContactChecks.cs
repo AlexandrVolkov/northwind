@@ -6,6 +6,7 @@ public partial class TestRunner
 {
     private void RouteContactChecks()
     {
+        RouteCycleFrameChecks();
         var hashes = GameData.Read<string[]>("res://tests/fixtures/route-contact.json");
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         for (int mode = 0; mode < 16; mode++)
