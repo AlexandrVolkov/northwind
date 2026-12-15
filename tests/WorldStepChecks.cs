@@ -18,6 +18,7 @@ public partial class TestRunner
                     UpdateUnit();
                     break;
                 case 0x4006d:
+                case 0x408b0:
                     OriginalUnitActions.F82C3(this, g, Current);
                     break;
                 case 0x8d89:
@@ -74,21 +75,23 @@ public partial class TestRunner
     {
         CheckWorldFrames(false);
         CheckWorldFrames(true);
+        CheckWorldFrames(true, workers: true);
     }
 
-    private void CheckWorldFrames(bool militia)
+    private void CheckWorldFrames(bool militia, bool workers = false)
     {
-        string suffix = militia ? "-militia" : "";
+        string suffix = workers ? "-workers" : militia ? "-militia" : "";
         using var doc = GameData.Read<JsonDocument>($"res://tests/fixtures/world-step{suffix}.json");
         using var dat = GameData.Read<JsonDocument>("res://assets/imported/templates.json");
-        var unit = dat.RootElement.GetProperty("armies").GetProperty("ARMY__02.DAT").GetProperty("templates")[0];
-        byte[] militiaTemplate = Convert.FromHexString(unit.GetProperty("raw_record_hex").GetString()!);
+        var templates = dat.RootElement.GetProperty("armies").GetProperty("ARMY__02.DAT").GetProperty("templates");
+        byte[] militiaTemplate = Convert.FromHexString(templates[0].GetProperty("raw_record_hex").GetString()!);
+        byte[] workerTemplate = Convert.FromHexString(templates[10].GetProperty("raw_record_hex").GetString()!);
         var states = doc.RootElement.GetProperty("states").EnumerateArray()
             .Select(e => Convert.FromHexString(e.GetString()!)).ToArray();
         var w = new FrameWorld();
         var d = w.Ds;
         byte[][] owners = [new byte[245], new byte[245]];
-        var pool = Enumerable.Range(0, 128).Select(i => (byte)i).ToArray();
+        var pool = Enumerable.Range(0, workers ? 240 : 128).Select(i => (byte)i).ToArray();
         for (int k = 0; k < 2; k++)
         {
             owners[k][9] = owners[k][14] = (byte)(64*k);
@@ -97,9 +100,10 @@ public partial class TestRunner
             owners[k][44] = 98;
             owners[k][48] = 40;
             if (!militia) continue;
-            int start = 16+49*k;
+            int stride = workers ? 103 : 49;
+            int start = 16+stride*k;
             owners[k][14] = (byte)start;
-            owners[k][9] = (byte)(start+49);
+            owners[k][9] = (byte)(start+stride);
             Span<byte> r = pool.AsSpan(start,49);
             r.Clear();
             r[0] = 2;
@@ -110,7 +114,19 @@ public partial class TestRunner
             r[23] = (byte)(7+128*k);
             r[25] = 10;
             r[46] = 253;
-            r[28] = (byte)(k == 0 ? 65 : 16);
+            r[28] = (byte)(k == 0 ? 16+stride : 16);
+            if (!workers) continue;
+            var worker = pool.AsSpan(start+49,54);
+            worker.Clear();
+            worker[0] = 2;
+            worker[3] = (byte)k;
+            worker[14] = 10;
+            worker[16] = 54;
+            worker[21] = 2;
+            worker[22] = 32;
+            worker[25] = 5;
+            worker[26] = 7;
+            worker[46] = 240;
         }
         d[0x18de] = d[0x18e2] = 16;
         d[0x908e] = 0xfc;
@@ -141,26 +157,37 @@ public partial class TestRunner
         var random = new OriginalTerrainCatalog(props, terrain);
         var vitals = new VitalsProbe((-1,-1));
         var motion = new WorkerTargets([]);
+        uint currentOffset = 0;
         w.UpdateUnit = () =>
         {
-            OriginalWorkerCycle.Update(w.Current, militiaTemplate, d[0x19ea], cells, props,
-                random, vitals, motion, 0x60000u + owners[w.Current[3]][14]);
+            OriginalWorkerCycle.Update(w.Current, Template(w.Current[0], w.Current[14]), d[0x19ea], cells, props,
+                random, vitals, motion, 0x60000u + currentOffset);
             d[0x19eb] = random.RandomIndex;
             d[0x19ec] = random.SecondaryIndex;
         };
-        byte[] Template(byte army, byte kind) => militia && army == 2 && kind == 0
-            ? militiaTemplate : throw new InvalidDataException();
+        byte[] Template(byte army, byte kind) => (army, kind) switch
+        {
+            (2, 0) when militia => militiaTemplate,
+            (2, 10) when workers => workerTemplate,
+            _ => throw new InvalidDataException()
+        };
         OriginalObjectCycle.Template Resolve(byte army, byte kind)
         {
             var t = Template(army, kind);
-            return new(0x52000, 0x40000+BitConverter.ToUInt32(t,59), t[3], t[4]);
+            return new(0x52000u+171u*kind, 0x40000+BitConverter.ToUInt32(t,59), t[3], t[4]);
         }
         void Dispatch(OriginalObjectCycle.Update update)
         {
-            if (update.Template.Script != 0x40000 || update.Ah != 1) throw new InvalidDataException();
-            var r = pool.AsSpan((int)update.Offset,49);
+            if (update.Ah != 1) throw new InvalidDataException();
+            currentOffset = update.Offset;
+            var r = pool.AsSpan((int)update.Offset, pool[update.Offset+16]);
             w.Current = r.ToArray();
-            OriginalWorldStep.Militia(w, w.Current, update.Template.Script);
+            switch (update.Template.Script)
+            {
+                case 0x40000: OriginalWorldStep.Militia(w, w.Current, 0x40000); break;
+                case 0x407f5: OriginalWorldStep.Worker(w, w.Current, 0x40000); break;
+                default: throw new InvalidDataException();
+            }
             w.Current.CopyTo(r);
         }
         int i = 0;

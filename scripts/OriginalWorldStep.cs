@@ -28,6 +28,14 @@ public sealed class OriginalWorldStep(IUnitActionWorld world, byte[][] participa
         OriginalUnitScript.Run(unit, record, 1, 0, false);
     }
 
+    /// <summary>ARMY__02.WRK 07F5, unladen worker. The handler offsets are relative to 088F.</summary>
+    public static void Worker(IUnitActionWorld services, byte[] record, uint wrk)
+    {
+        var unit = new UnitServices(services, record, wrk+0x88f,
+            [wrk+0x8b0, wrk+0x8aa, wrk+0x8b6, wrk+0x8bc, wrk+0x8c2, wrk+0x8c8]);
+        OriginalUnitScript.Worker2(unit, record, 1, 0, 0);
+    }
+
     public void Step(Func<byte, byte, OriginalObjectCycle.Template> resolve,
         Action<OriginalObjectCycle.Update> dispatch, Func<byte, byte, byte[]> template,
         Action effects, Action ai, Action fog)

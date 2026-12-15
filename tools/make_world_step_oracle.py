@@ -15,7 +15,8 @@ FIELDS = [(0x10, 1), (0x13d, 1), (0x17f, 4), (0x19e4, 7), (0x1c4d, 3),
           (0x1ca9, 4), (0x1c61, 1), (0x908e, 1), (0x19e0, 4)]
 
 
-def generate(game, militia=False):
+def generate(game, militia=False, workers=False):
+    militia = militia or workers
     o = FogOracle(game)
     cpu = o.cpu
     trace = []
@@ -27,7 +28,7 @@ def generate(game, militia=False):
         o.put32(0x18ee, 0x31000)
         o.put32(0x18fe, 0x32000)
         cpu.mem_write(0x40000, (game/'ARMY__02.WRK').read_bytes())
-        cpu.mem_write(0x52000, (game/'ARMY__02.DAT').read_bytes()[2:173])
+        cpu.mem_write(0x52000, (game/'ARMY__02.DAT').read_bytes()[2:2+171*11])
         o.put32(0x6ca+2*86+4, 0x52000)
         o.put32(0x6ca+2*86+9, 0x40000)
         for slot, address in [(0xdd, 0x90e9), (0xe1, 0x8227), (0xed, 0x82c3)]:
@@ -47,22 +48,30 @@ def generate(game, militia=False):
     cpu.mem_write(0x1c4f, b'\x02')
     cpu.mem_write(0x19e9, b'\xff\xfe')
     o.put32(0x1ca9, 0xfffffffe, 0xffffffff)
-    cpu.mem_write(0x60000, bytes(range(128)))
+    pool_size = 240 if workers else 128
+    cpu.mem_write(0x60000, bytes(range(pool_size)))
     for owner in range(2):
         p = 0x97a+owner*245
         o.put32(p+9, owner*64)
         o.put32(p+14, owner*64)
         o.put32(p+36, 2, 3, 98, 40)
         if militia:
-            start = 16+49*owner
-            o.put32(p+9, start+49)
+            stride = 103 if workers else 49
+            start = 16+stride*owner
+            o.put32(p+9, start+stride)
             o.put32(p+14, start)
             record = bytearray(49)
             record[0], record[3], record[16] = 2, owner, 49
             record[20], record[21] = 64, 2
             record[23], record[25], record[46] = 7+128*owner, 10, 253
-            record[28] = 65 if owner == 0 else 16
+            record[28] = 16+stride if owner == 0 else 16
             cpu.mem_write(0x60000+start, bytes(record))
+            if workers:
+                worker = bytearray(54)
+                worker[0], worker[3], worker[14], worker[16] = 2, owner, 10, 54
+                worker[20], worker[21], worker[25] = 0, 2, 5
+                worker[26], worker[22], worker[46] = 7, 32, 240
+                cpu.mem_write(0x60000+start+49, bytes(worker))
     fields = FIELDS + ([(0x50e, 4), (0x1c9f, 1), (0x19eb, 2)] if militia else [])
     frames = []
     states = []
@@ -77,7 +86,7 @@ def generate(game, militia=False):
             raise ValueError(i)
         if len(ai_calls) != 1:
             raise ValueError(f"Frame {i} saw {len(ai_calls)} AI entries")
-        state = (cpu.mem_read(0x97a, 490)+cpu.mem_read(0x60000, 128)).hex()
+        state = (cpu.mem_read(0x97a, 490)+cpu.mem_read(0x60000, pool_size)).hex()
         if state not in states:
             states.append(state)
         frames.append([states.index(state), ''.join(cpu.mem_read(a,n).hex() for a,n in fields),
@@ -91,5 +100,6 @@ if __name__ == '__main__':
     p.add_argument('--game', type=Path, required=True)
     p.add_argument('--fixture', type=Path, required=True)
     p.add_argument('--militia', action='store_true')
+    p.add_argument('--workers', action='store_true')
     args = p.parse_args()
-    args.fixture.write_text(json.dumps(generate(args.game, args.militia), separators=(',', ':'))+'\n')
+    args.fixture.write_text(json.dumps(generate(args.game, args.militia, args.workers), separators=(',', ':'))+'\n')
