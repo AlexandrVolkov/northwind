@@ -36,6 +36,20 @@ public sealed class OriginalWorldStep(IUnitActionWorld world, byte[][] participa
         OriginalUnitScript.Worker2(unit, record, 1, 0, 0);
     }
 
+    /// <summary>FS:41 after the WRK handler returns to C8C7.</summary>
+    public static bool FinishBuilding(byte[] r, byte[] template, byte tick, bool handlerZf,
+        Action<byte, ushort, uint, uint> effect, Action remove)
+    {
+        if (handlerZf)
+        {
+            var next = OriginalBuildingLifecycle.CompleteCurrentAction(new(r[20], r[21], r[15]));
+            r[20] = next.EncodedState;
+            r[21] = next.Auxiliary;
+            r[15] = next.WorkFlags;
+        }
+        return OriginalBuildingFrames.Update(r, template, tick, effect, remove);
+    }
+
     public void Step(Func<byte, byte, OriginalObjectCycle.Template> resolve,
         Action<OriginalObjectCycle.Update> dispatch, Func<byte, byte, byte[]> template,
         Action effects, Action ai, Action fog)

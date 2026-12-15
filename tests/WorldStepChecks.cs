@@ -4,7 +4,7 @@ using Northwind;
 
 public partial class TestRunner
 {
-    private sealed class FrameWorld : IUnitActionWorld
+    private sealed class FrameWorld : IUnitActionWorld, IBuildingScriptWorld
     {
         public byte[] Ds { get; } = new byte[65536];
         public List<uint> Calls { get; } = [];
@@ -14,6 +14,9 @@ public partial class TestRunner
         {
             switch (address)
             {
+                case 0xc4cd:
+                    OriginalUnitActions.FC4CD(this, g, Current);
+                    break;
                 case 0x90e9:
                     UpdateUnit();
                     break;
@@ -40,9 +43,38 @@ public partial class TestRunner
         public byte Fs13D { get => Ds[0x13d]; set => Ds[0x13d] = value; }
         public uint Fs17F { get => BitConverter.ToUInt32(Ds, 0x17f); set => Put(0x17f, value); }
         public void Put(int offset, uint value) => BitConverter.GetBytes(value).CopyTo(Ds, offset);
+        public void Service(int slot, BuildingRegs g)
+        {
+            if (slot != 0x121) throw new InvalidDataException($"Unexpected FS:{slot:X}");
+            OriginalUnitActions.FCC7B(this, new ActionRegs(), Current);
+        }
+        public byte[] DispatchTemplate() => Template;
+        public void BeforeHandler(int state, uint ebx, uint handler, uint ecx) => G50E = 0x40000+handler;
+        public bool AfterHandler(bool handlerZf) => OriginalWorldStep.FinishBuilding(Current, Template,
+            Ds[0x19ea], handlerZf, (_, _, _, _) => throw new InvalidDataException(),
+            () => throw new InvalidDataException());
+        public (byte[] Participant, byte[] Template, uint Pointer) Participant6D() => throw new NotSupportedException();
+        public uint TemplateFlags71() => throw new NotSupportedException();
+        public (bool Zf, byte[] Object, uint Flags) Service79() => throw new NotSupportedException();
+        public byte[] Service1B7(byte al) => throw new NotSupportedException();
+        public byte Random() => throw new NotSupportedException();
+        public void Appearance(byte army) => throw new NotSupportedException();
+        public void Voice() => throw new NotSupportedException();
+        public void Vitals() => throw new NotSupportedException();
+        public void Service115() => throw new NotSupportedException();
+        public uint TemplateFlagsA1() => throw new NotSupportedException();
+        public byte[] Created => throw new NotSupportedException();
+        public uint CreatedRel => throw new NotSupportedException();
+        public uint Edi75Rel => throw new NotSupportedException();
+        public byte Tick => throw new NotSupportedException();
+        public byte ParticipantCount => throw new NotSupportedException();
+        public uint ParentAddress => throw new NotSupportedException();
+        public void ServiceC5(byte[] r) => throw new NotSupportedException();
+        public void Actions() => throw new NotSupportedException();
+        public uint RecordAddress => throw new NotSupportedException();
         public void Out(ushort port, byte value) => throw new NotSupportedException();
         public byte[] ObjectAt(uint pointer) => throw new NotSupportedException();
-        public byte[] Template => throw new NotSupportedException();
+        public byte[] Template { get; set; } = [];
         public byte[] Stats => throw new NotSupportedException();
         public uint PoolBase => throw new NotSupportedException();
         public uint G512 { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
@@ -52,10 +84,10 @@ public partial class TestRunner
         public byte G522 => throw new NotSupportedException();
         public uint G50E { get => BitConverter.ToUInt32(Ds, 0x50e); set => Put(0x50e, value); }
         public byte[] PartOf(byte owner) => throw new NotSupportedException();
-        public uint PlanePointer(uint k) => throw new NotSupportedException();
-        public uint PlaneRead(uint address) => throw new NotSupportedException();
+        public uint PlanePointer(uint k) => k == 0 ? 0x33000u : throw new InvalidDataException();
+        public uint PlaneRead(uint address) => address is >= 0x33000 and < 0x34000 ? 0u : throw new InvalidDataException();
         public void PlaneWrite(uint address, uint value) => throw new NotSupportedException();
-        public uint ArmyTable(byte army) => throw new NotSupportedException();
+        public uint ArmyTable(byte army) => army == 2 ? 0x52000u : throw new InvalidDataException();
         public byte TableByte(uint address) => throw new NotSupportedException();
         public byte G525 => throw new NotSupportedException();
         public byte G526 => throw new NotSupportedException();
@@ -76,22 +108,24 @@ public partial class TestRunner
         CheckWorldFrames(false);
         CheckWorldFrames(true);
         CheckWorldFrames(true, workers: true);
+        CheckWorldFrames(true, workers: true, castle: true);
     }
 
-    private void CheckWorldFrames(bool militia, bool workers = false)
+    private void CheckWorldFrames(bool militia, bool workers = false, bool castle = false)
     {
-        string suffix = workers ? "-workers" : militia ? "-militia" : "";
+        string suffix = castle ? "-castle" : workers ? "-workers" : militia ? "-militia" : "";
         using var doc = GameData.Read<JsonDocument>($"res://tests/fixtures/world-step{suffix}.json");
         using var dat = GameData.Read<JsonDocument>("res://assets/imported/templates.json");
         var templates = dat.RootElement.GetProperty("armies").GetProperty("ARMY__02.DAT").GetProperty("templates");
         byte[] militiaTemplate = Convert.FromHexString(templates[0].GetProperty("raw_record_hex").GetString()!);
+        byte[] castleTemplate = Convert.FromHexString(templates[2].GetProperty("raw_record_hex").GetString()!);
         byte[] workerTemplate = Convert.FromHexString(templates[10].GetProperty("raw_record_hex").GetString()!);
         var states = doc.RootElement.GetProperty("states").EnumerateArray()
             .Select(e => Convert.FromHexString(e.GetString()!)).ToArray();
         var w = new FrameWorld();
         var d = w.Ds;
         byte[][] owners = [new byte[245], new byte[245]];
-        var pool = Enumerable.Range(0, workers ? 240 : 128).Select(i => (byte)i).ToArray();
+        var pool = Enumerable.Range(0, castle ? 288 : workers ? 240 : 128).Select(i => unchecked((byte)i)).ToArray();
         for (int k = 0; k < 2; k++)
         {
             owners[k][9] = owners[k][14] = (byte)(64*k);
@@ -128,7 +162,22 @@ public partial class TestRunner
             worker[26] = 7;
             worker[46] = 240;
         }
-        d[0x18de] = d[0x18e2] = 16;
+        if (castle)
+        {
+            BitConverter.GetBytes(271).CopyTo(owners[1],9);
+            var building = pool.AsSpan(222,49);
+            building.Clear();
+            building[0] = building[14] = 2;
+            building[3] = 1;
+            building[16] = 49;
+            building[25] = building[26] = 127;
+            building.Slice(34,6).Fill(255);
+            building[1] = 0x74;
+            building[2] = 3;
+            building[4] = building[8] = 224;
+        }
+        byte size = castle ? (byte)32 : (byte)16;
+        d[0x18de] = d[0x18e2] = size;
         d[0x908e] = 0xfc;
         d[0x1c4f] = 2;
         d[0x19e9] = 255;
@@ -146,17 +195,17 @@ public partial class TestRunner
             w.Put(0x19e0, effects.HighWater);
         }
         var fog = new OriginalFogPass(OriginalFogGraphics.Load());
-        var (map, _) = FogInputs(16, 16, 2);
+        var (map, _) = FogInputs(size, size, 2);
         byte[] frame = new byte[640*480+784];
         (int Address, int Size)[] fields = [(16,1),(0x13d,1),(0x17f,4),(0x19e4,7),(0x1c4d,3),
             (0x1ca9,4),(0x1c61,1),(0x908e,1),(0x19e0,4)];
         if (militia) fields = [..fields, (0x50e,4), (0x1c9f,1), (0x19eb,2)];
         var terrain = GameData.Read<OriginalTerrainData>("res://data/original_terrain.json");
         var props = new byte[8];
-        var cells = new uint[256];
+        var cells = new uint[size*size];
         var random = new OriginalTerrainCatalog(props, terrain);
         var vitals = new VitalsProbe((-1,-1));
-        var motion = new WorkerTargets([]);
+        var motion = new WorkerTargets([], side: size);
         uint currentOffset = 0;
         w.UpdateUnit = () =>
         {
@@ -168,6 +217,7 @@ public partial class TestRunner
         byte[] Template(byte army, byte kind) => (army, kind) switch
         {
             (2, 0) when militia => militiaTemplate,
+            (2, 2) when castle => castleTemplate,
             (2, 10) when workers => workerTemplate,
             _ => throw new InvalidDataException()
         };
@@ -182,9 +232,13 @@ public partial class TestRunner
             currentOffset = update.Offset;
             var r = pool.AsSpan((int)update.Offset, pool[update.Offset+16]);
             w.Current = r.ToArray();
+            w.Template = Template(r[0], r[14]);
             switch (update.Template.Script)
             {
                 case 0x40000: OriginalWorldStep.Militia(w, w.Current, 0x40000); break;
+                case 0x400fe:
+                    OriginalBuildingScripts.Run(w, w.Current, 1, 0, 9, null, out _);
+                    break;
                 case 0x407f5: OriginalWorldStep.Worker(w, w.Current, 0x40000); break;
                 default: throw new InvalidDataException();
             }
@@ -198,7 +252,7 @@ public partial class TestRunner
             w.Put(0x1c35, i switch { 7 => 0x4au, 16 => 0x4eu, _ => 0u });
             step.Step(Resolve, Dispatch, Template, UpdateEffects,
                 () => throw new InvalidDataException(),
-                () => fog.Draw(frame, d.AsSpan(0x33c,784), map, 16, 16, 0, 0, 0));
+                () => fog.Draw(frame, d.AsSpan(0x33c,784), map, size, size, 0, 0, 0));
             d.AsSpan(0x33c,784).CopyTo(frame.AsSpan(640*480));
             var state = states[row[0].GetInt32()];
             Compare(0x97a, owners[0], state.AsSpan(0,245));
@@ -206,10 +260,10 @@ public partial class TestRunner
             Compare(0x60000, pool, state.AsSpan(490));
             var counters = Convert.FromHexString(row[1].GetString()!);
             int offset = 0;
-            foreach (var (address, size) in fields)
+            foreach (var (address, length) in fields)
             {
-                Compare(address, d.AsSpan(address,size), counters.AsSpan(offset,size));
-                offset += size;
+                Compare(address, d.AsSpan(address,length), counters.AsSpan(offset,length));
+                offset += length;
             }
             Check(Convert.ToHexStringLower(SHA256.HashData(frame)) == row[2].GetString(), $"World fog frame {i}");
             Check(w.Calls.SequenceEqual(row[3].EnumerateArray().Select(e => e.GetUInt32())), $"World calls frame {i}");

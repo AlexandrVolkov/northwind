@@ -3,11 +3,11 @@ using Northwind;
 
 public partial class TestRunner
 {
-    private sealed class WorkerTargets(byte[] target, Action? impact = null) : IMotionWorld
+    private sealed class WorkerTargets(byte[] target, Action? impact = null, byte side = 16) : IMotionWorld
     {
         public byte PlayerOwner => 0;
-        public byte MapWidth => 16;
-        public byte MapHeight => 16;
+        public byte MapWidth => side;
+        public byte MapHeight => side;
         public byte WalkStep(uint request) => throw new InvalidOperationException();
         public byte MoveStep(uint request) => throw new InvalidOperationException();
         public bool TurnStep(byte heading) => throw new InvalidOperationException();
