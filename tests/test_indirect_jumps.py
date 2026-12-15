@@ -72,3 +72,23 @@ class DispatchTables(unittest.TestCase):
             r = indexed[f'cx-c75-{site:x}']
             self.assertEqual((r['module'], r['start'], r['end']),
                              ('LE:1', site, site + len(bytes.fromhex(operand))))
+
+    def test_wrk_annotation_boundaries(self):
+        import json
+        from collections import Counter
+        root = Path(__file__).resolve().parents[1]
+        regions = json.loads((root / 'data/reverse_engineering/annotations.json').read_text(encoding='utf8'))['regions']
+        sites = {(r['module'], r['start']): r for r in regions if r['id'].startswith('cx-c76-')}
+        counts = Counter()
+        for row in (root / 'docs/indirect-jumps.md').read_text(encoding='utf8').splitlines():
+            if not row.startswith('| ARMY'):
+                continue
+            module, candidate, table, site, slot, target = row.strip('| ').split(' | ')
+            start = int(site, 16)
+            self.assertEqual(int(candidate, 16), start + 1)
+            region = sites.pop((module, start))
+            self.assertEqual(region['end'], start + 6)
+            self.assertEqual(region['name'], f'JMP FS:[{slot}] → LE:1 {target}')
+            counts[module] += 1
+        self.assertFalse(sites)
+        self.assertEqual(counts, {f'ARMY__0{i}.WRK': n for i, n in [(1, 7), (2, 6), (3, 1), (5, 2)]})

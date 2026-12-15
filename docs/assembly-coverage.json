@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "20345d3024cf151642e2dd5b7c79b3e6f1a0a8d25d9b6d3393ea8191a517cfd3",
+  "annotation_sha256": "b189487428cdf723e88024807be568caea75051c9f188fe6a64afc07e356eb61",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -9135,7 +9135,8 @@
       "zero_fill_bytes": 0,
       "sha256": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
       "byte_status": {
-        "ported": 4951
+        "partial": 42,
+        "ported": 4909
       },
       "linear_rows": 1625,
       "flow_candidate_instructions": 1219,
@@ -9147,6 +9148,25 @@
       "regions": [
         {
           "start": 0,
+          "end": 103,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__01-unit-script-0"
+          ]
+        },
+        {
+          "start": 103,
+          "end": 109,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__01-unit-script-0",
+            "cx-c76-01-67"
+          ]
+        },
+        {
+          "start": 109,
           "end": 127,
           "status": "ported",
           "classification": "code",
@@ -9156,6 +9176,25 @@
         },
         {
           "start": 127,
+          "end": 230,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__01-unit-script-7f"
+          ]
+        },
+        {
+          "start": 230,
+          "end": 236,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__01-unit-script-7f",
+            "cx-c76-01-e6"
+          ]
+        },
+        {
+          "start": 236,
           "end": 254,
           "status": "ported",
           "classification": "code",
@@ -9201,6 +9240,25 @@
         },
         {
           "start": 1264,
+          "end": 1367,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__01-unit-script-4f0"
+          ]
+        },
+        {
+          "start": 1367,
+          "end": 1373,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__01-unit-script-4f0",
+            "cx-c76-01-557"
+          ]
+        },
+        {
+          "start": 1373,
           "end": 1385,
           "status": "ported",
           "classification": "code",
@@ -9273,6 +9331,25 @@
         },
         {
           "start": 2679,
+          "end": 2817,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__01-worker-a77"
+          ]
+        },
+        {
+          "start": 2817,
+          "end": 2823,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__01-worker-a77",
+            "cx-c76-01-b01"
+          ]
+        },
+        {
+          "start": 2823,
           "end": 2895,
           "status": "ported",
           "classification": "code",
@@ -9282,6 +9359,25 @@
         },
         {
           "start": 2895,
+          "end": 3019,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__01-worker-b4f"
+          ]
+        },
+        {
+          "start": 3019,
+          "end": 3025,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__01-worker-b4f",
+            "cx-c76-01-bcb"
+          ]
+        },
+        {
+          "start": 3025,
           "end": 3100,
           "status": "ported",
           "classification": "code",
@@ -9291,6 +9387,25 @@
         },
         {
           "start": 3100,
+          "end": 3224,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__01-worker-c1c"
+          ]
+        },
+        {
+          "start": 3224,
+          "end": 3230,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__01-worker-c1c",
+            "cx-c76-01-c98"
+          ]
+        },
+        {
+          "start": 3230,
           "end": 3299,
           "status": "ported",
           "classification": "code",
@@ -9309,6 +9424,25 @@
         },
         {
           "start": 3567,
+          "end": 3922,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__01-spawner-def"
+          ]
+        },
+        {
+          "start": 3922,
+          "end": 3928,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__01-spawner-def",
+            "cx-c76-01-f52"
+          ]
+        },
+        {
+          "start": 3928,
           "end": 3940,
           "status": "ported",
           "classification": "code",
@@ -9364,8 +9498,8 @@
       "zero_fill_bytes": 0,
       "sha256": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
       "byte_status": {
-        "partial": 72,
-        "ported": 6858
+        "partial": 108,
+        "ported": 6822
       },
       "linear_rows": 2285,
       "flow_candidate_instructions": 1520,
@@ -9377,6 +9511,25 @@
       "regions": [
         {
           "start": 0,
+          "end": 103,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__02-unit-script-0"
+          ]
+        },
+        {
+          "start": 103,
+          "end": 109,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__02-unit-script-0",
+            "cx-c76-02-67"
+          ]
+        },
+        {
+          "start": 109,
           "end": 127,
           "status": "ported",
           "classification": "code",
@@ -9386,6 +9539,25 @@
         },
         {
           "start": 127,
+          "end": 230,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__02-unit-script-7f"
+          ]
+        },
+        {
+          "start": 230,
+          "end": 236,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__02-unit-script-7f",
+            "cx-c76-02-e6"
+          ]
+        },
+        {
+          "start": 236,
           "end": 254,
           "status": "ported",
           "classification": "code",
@@ -9829,6 +10001,25 @@
         },
         {
           "start": 4152,
+          "end": 4198,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army02-catapult-f86"
+          ]
+        },
+        {
+          "start": 4198,
+          "end": 4204,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army02-catapult-f86",
+            "cx-c76-02-1066"
+          ]
+        },
+        {
+          "start": 4204,
           "end": 4216,
           "status": "ported",
           "classification": "code",
@@ -9856,6 +10047,25 @@
         },
         {
           "start": 4532,
+          "end": 4635,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__02-unit-script-11b4"
+          ]
+        },
+        {
+          "start": 4635,
+          "end": 4641,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__02-unit-script-11b4",
+            "cx-c76-02-121b"
+          ]
+        },
+        {
+          "start": 4641,
           "end": 4653,
           "status": "ported",
           "classification": "code",
@@ -9892,6 +10102,27 @@
         },
         {
           "start": 5218,
+          "end": 5436,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army02-ballista-1462",
+            "army__02-unit-1462"
+          ]
+        },
+        {
+          "start": 5436,
+          "end": 5442,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army02-ballista-1462",
+            "army__02-unit-1462",
+            "cx-c76-02-153c"
+          ]
+        },
+        {
+          "start": 5442,
           "end": 5454,
           "status": "ported",
           "classification": "code",
@@ -9902,6 +10133,25 @@
         },
         {
           "start": 5454,
+          "end": 5643,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army__02-script-154e"
+          ]
+        },
+        {
+          "start": 5643,
+          "end": 5649,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army__02-script-154e",
+            "cx-c76-02-160b"
+          ]
+        },
+        {
+          "start": 5649,
           "end": 5661,
           "status": "ported",
           "classification": "code",
@@ -9939,7 +10189,8 @@
       "zero_fill_bytes": 0,
       "sha256": "58154228904466ade158cf7419b61fa5bbc39a32d84c7241fd8f549c23cb5f27",
       "byte_status": {
-        "ported": 13412
+        "partial": 6,
+        "ported": 13406
       },
       "linear_rows": 4067,
       "flow_candidate_instructions": 3897,
@@ -10068,6 +10319,25 @@
         },
         {
           "start": 1797,
+          "end": 1800,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "cx-c60-705"
+          ]
+        },
+        {
+          "start": 1800,
+          "end": 1806,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "cx-c60-705",
+            "cx-c76-03-708"
+          ]
+        },
+        {
+          "start": 1806,
           "end": 1818,
           "status": "ported",
           "classification": "code",
@@ -10746,7 +11016,8 @@
       "zero_fill_bytes": 0,
       "sha256": "75e339a4869a7466714661f036fb3b933acab4ba73aaf2898dfd60691a13fafb",
       "byte_status": {
-        "ported": 882
+        "partial": 12,
+        "ported": 870
       },
       "linear_rows": 270,
       "flow_candidate_instructions": 211,
@@ -10758,6 +11029,25 @@
       "regions": [
         {
           "start": 0,
+          "end": 94,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army05-bird-0"
+          ]
+        },
+        {
+          "start": 94,
+          "end": 100,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army05-bird-0",
+            "cx-c76-05-5e"
+          ]
+        },
+        {
+          "start": 100,
           "end": 112,
           "status": "ported",
           "classification": "code",
@@ -10794,6 +11084,25 @@
         },
         {
           "start": 674,
+          "end": 753,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "army05-wolf-2a2"
+          ]
+        },
+        {
+          "start": 753,
+          "end": 759,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "army05-wolf-2a2",
+            "cx-c76-05-2f1"
+          ]
+        },
+        {
+          "start": 759,
           "end": 787,
           "status": "ported",
           "classification": "code",

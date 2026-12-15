@@ -19255,6 +19255,262 @@
       ],
       "implementation": [],
       "limitations": "14307..1430A берёт два младших бита +1A. Записи 13329, 133A2 и 1341B. Статический анализ, вызовы не исполнялись."
+    },
+    {
+      "id": "cx-c76-01-67",
+      "module": "ARMY__01.WRK",
+      "start": 103,
+      "end": 109,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица 4C после CALL 8227. Кандидат 68 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-01-e6",
+      "module": "ARMY__01.WRK",
+      "start": 230,
+      "end": 236,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица CB после CALL 8227. Кандидат E7 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-01-557",
+      "module": "ARMY__01.WRK",
+      "start": 1367,
+      "end": 1373,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица 53C после CALL 8227. Кандидат 558 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-01-b01",
+      "module": "ARMY__01.WRK",
+      "start": 2817,
+      "end": 2823,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица AE6 после CALL 8227. Кандидат B02 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-01-bcb",
+      "module": "ARMY__01.WRK",
+      "start": 3019,
+      "end": 3025,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица BB0 после CALL 8227. Кандидат BCC пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-01-c98",
+      "module": "ARMY__01.WRK",
+      "start": 3224,
+      "end": 3230,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица C7D после CALL 8227. Кандидат C99 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-01-f52",
+      "module": "ARMY__01.WRK",
+      "start": 3922,
+      "end": 3928,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица F31 после CALL 8227. Кандидат F53 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-02-67",
+      "module": "ARMY__02.WRK",
+      "start": 103,
+      "end": 109,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица 4C после CALL 8227. Кандидат 68 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-02-e6",
+      "module": "ARMY__02.WRK",
+      "start": 230,
+      "end": 236,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица CB после CALL 8227. Кандидат E7 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-02-1066",
+      "module": "ARMY__02.WRK",
+      "start": 4198,
+      "end": 4204,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица 104B после CALL 8227. Кандидат 1067 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-02-121b",
+      "module": "ARMY__02.WRK",
+      "start": 4635,
+      "end": 4641,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица 1200 после CALL 8227. Кандидат 121C пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-02-153c",
+      "module": "ARMY__02.WRK",
+      "start": 5436,
+      "end": 5442,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица 1521 после CALL 8227. Кандидат 153D пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-02-160b",
+      "module": "ARMY__02.WRK",
+      "start": 5643,
+      "end": 5649,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица 15F0 после CALL 8227. Кандидат 160C пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-03-708",
+      "module": "ARMY__03.WRK",
+      "start": 1800,
+      "end": 1806,
+      "name": "JMP FS:[177] → LE:1 12B29",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица 6ED после CALL 8227. Кандидат 709 пропускает FS. Загрузчик 2C23. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-05-5e",
+      "module": "ARMY__05.WRK",
+      "start": 94,
+      "end": 100,
+      "name": "JMP FS:[177] → LE:1 12B29",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица 43 после CALL 8227. Кандидат 5F пропускает FS. Загрузчик 2C23. Статическая цель, состояние игры не проверено."
+    },
+    {
+      "id": "cx-c76-05-2f1",
+      "module": "ARMY__05.WRK",
+      "start": 753,
+      "end": 759,
+      "name": "JMP FS:[E9] → LE:1 8273",
+      "classification": "code",
+      "status": "partial",
+      "evidence": [
+        "docs/indirect-jumps.md",
+        "tools/indirect_jumps.py",
+        "tests/test_indirect_jumps.py"
+      ],
+      "implementation": [],
+      "limitations": "Таблица 2D6 после CALL 8227. Кандидат 2F2 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
     }
   ]
 }
