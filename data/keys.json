@@ -1,0 +1,111 @@
+{
+  "exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "keyboard_le1": 16622,
+  "current_word": 7221,
+  "menu": [
+    {
+      "scan_le3": 44490,
+      "scan": 48,
+      "action_le1": 103033
+    },
+    {
+      "scan_le3": 44539,
+      "scan": 32,
+      "action_le1": 103461
+    },
+    {
+      "scan_le3": 44588,
+      "scan": 36,
+      "action_le1": 103403
+    },
+    {
+      "scan_le3": 44637,
+      "scan": 0,
+      "action_le1": 0
+    },
+    {
+      "scan_le3": 44682,
+      "scan": 0,
+      "action_le1": 0
+    },
+    {
+      "scan_le3": 44727,
+      "scan": 0,
+      "action_le1": 0
+    },
+    {
+      "scan_le3": 44772,
+      "scan": 65535,
+      "action_le1": 103478
+    },
+    {
+      "scan_le3": 44821,
+      "scan": 0,
+      "action_le1": 0
+    },
+    {
+      "scan_le3": 44870,
+      "scan": 0,
+      "action_le1": 0
+    }
+  ],
+  "tick": [
+    {
+      "entry_le1": 40023,
+      "key": "F10",
+      "scan": 68,
+      "calls_le1": [
+        51115,
+        65222
+      ]
+    },
+    {
+      "entry_le1": 40023,
+      "key": "F12",
+      "scan": 88,
+      "calls_le1": [
+        86499
+      ]
+    },
+    {
+      "entry_le1": 40023,
+      "key": "Tab",
+      "scan": 15,
+      "calls_le1": [
+        40327
+      ]
+    },
+    {
+      "entry_le1": 40023,
+      "key": "F1",
+      "scan": 59,
+      "calls_le1": [
+        26840
+      ]
+    },
+    {
+      "entry_le1": 40023,
+      "key": "F2",
+      "scan": 60,
+      "calls_le1": [
+        65541
+      ]
+    },
+    {
+      "entry_le1": 40023,
+      "key": "F3",
+      "scan": 61,
+      "calls_le1": [
+        65586
+      ]
+    }
+  ],
+  "cancel_tool": {
+    "entry_le1": 19792,
+    "key": "Esc",
+    "scan": 1,
+    "calls_le1": [
+      18744
+    ]
+  }
+}
