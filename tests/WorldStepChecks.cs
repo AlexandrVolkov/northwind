@@ -9,6 +9,8 @@ public partial class TestRunner
         public byte[] Ds { get; } = new byte[65536];
         public List<uint> Calls { get; } = [];
         public byte[] Current = [];
+        public byte[] Properties = [];
+        public uint[] Cells = [];
         public Action UpdateUnit = () => throw new InvalidDataException();
         public void Call(uint address, ActionRegs g)
         {
@@ -19,6 +21,19 @@ public partial class TestRunner
                     break;
                 case 0x90e9:
                     UpdateUnit();
+                    break;
+                case 0x408bc:
+                    OriginalUnitActions.F84AA(this, g, Current);
+                    break;
+                case 0xd101:
+                    uint tile = Cells[g.Ch*Ds[0x18de]+g.Cl] & 0xffff;
+                    g.Eax = OriginalForestryRules.TerrainCode(BitConverter.ToUInt32(Properties, (int)tile*8));
+                    break;
+                case 0x8af4:
+                    OriginalUnitActions.F8AF4(this, g, Current);
+                    break;
+                case 0x8c89:
+                    OriginalUnitActions.F8C89(this, g, Current);
                     break;
                 case 0x4006d:
                 case 0x408b0:
@@ -105,15 +120,16 @@ public partial class TestRunner
 
     private void WorldStepChecks()
     {
-        CheckWorldFrames(false);
-        CheckWorldFrames(true);
-        CheckWorldFrames(true, workers: true);
-        CheckWorldFrames(true, workers: true, castle: true);
+        foreach (string name in new[] { "", "-militia", "-workers", "-castle", "-forest" })
+            CheckWorldFrames(name);
     }
 
-    private void CheckWorldFrames(bool militia, bool workers = false, bool castle = false)
+    private void CheckWorldFrames(string suffix)
     {
-        string suffix = castle ? "-castle" : workers ? "-workers" : militia ? "-militia" : "";
+        bool forest = suffix == "-forest";
+        bool castle = forest || suffix == "-castle";
+        bool workers = castle || suffix == "-workers";
+        bool militia = workers || suffix == "-militia";
         using var doc = GameData.Read<JsonDocument>($"res://tests/fixtures/world-step{suffix}.json");
         using var dat = GameData.Read<JsonDocument>("res://assets/imported/templates.json");
         var templates = dat.RootElement.GetProperty("armies").GetProperty("ARMY__02.DAT").GetProperty("templates");
@@ -161,6 +177,15 @@ public partial class TestRunner
             worker[25] = 5;
             worker[26] = 7;
             worker[46] = 240;
+            if (forest)
+            {
+                worker[20] = 3;
+                worker[50] = (byte)(7+2*k);
+                worker[51] = (byte)(7+k);
+                worker[52] = 20;
+                BitConverter.TryWriteBytes(worker[4..], 32*worker[50]-16);
+                BitConverter.TryWriteBytes(worker[8..], 32*worker[51]+16);
+            }
         }
         if (castle)
         {
@@ -201,11 +226,16 @@ public partial class TestRunner
             (0x1ca9,4),(0x1c61,1),(0x908e,1),(0x19e0,4)];
         if (militia) fields = [..fields, (0x50e,4), (0x1c9f,1), (0x19eb,2)];
         var terrain = GameData.Read<OriginalTerrainData>("res://data/original_terrain.json");
-        var props = new byte[8];
-        var cells = new uint[size*size];
+        var props = w.Properties = new byte[16];
+        var cells = w.Cells = new uint[size*size];
+        if (forest)
+        {
+            props[8] = 1;
+            cells[7*size+7] = cells[8*size+9] = 1;
+        }
         var random = new OriginalTerrainCatalog(props, terrain);
         var vitals = new VitalsProbe((-1,-1));
-        var motion = new WorkerTargets([], side: size);
+        var motion = new WorkerTargets([], () => w.Calls.Add(0x9727), side: size);
         uint currentOffset = 0;
         w.UpdateUnit = () =>
         {
@@ -265,8 +295,8 @@ public partial class TestRunner
                 Compare(address, d.AsSpan(address,length), counters.AsSpan(offset,length));
                 offset += length;
             }
-            Check(Convert.ToHexStringLower(SHA256.HashData(frame)) == row[2].GetString(), $"World fog frame {i}");
-            Check(w.Calls.SequenceEqual(row[3].EnumerateArray().Select(e => e.GetUInt32())), $"World calls frame {i}");
+            Check(Convert.ToHexStringLower(SHA256.HashData(frame)) == row[2].GetString(), $"World{suffix} fog frame {i}");
+            Check(w.Calls.SequenceEqual(row[3].EnumerateArray().Select(e => e.GetUInt32())), $"World{suffix} calls frame {i}");
             i++;
         }
         Check(i == 256, "World frame count");
@@ -275,7 +305,7 @@ public partial class TestRunner
         {
             for (int j = 0; j < expected.Length; j++)
                 if (actual[j] != expected[j])
-                    throw new InvalidDataException($"Frame {i} at {address+j:X} expected {expected[j]:X2} got {actual[j]:X2}");
+                    throw new InvalidDataException($"World{suffix} frame {i} at {address+j:X} expected {expected[j]:X2} got {actual[j]:X2}");
         }
     }
 }

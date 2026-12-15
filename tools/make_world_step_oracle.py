@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import struct
 from pathlib import Path
 from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_ESP
@@ -15,7 +16,8 @@ FIELDS = [(0x10, 1), (0x13d, 1), (0x17f, 4), (0x19e4, 7), (0x1c4d, 3),
           (0x1ca9, 4), (0x1c61, 1), (0x908e, 1), (0x19e0, 4)]
 
 
-def generate(game, militia=False, workers=False, castle=False):
+def generate(game, militia=False, workers=False, castle=False, forest=False):
+    castle = castle or forest
     workers = workers or castle
     militia = militia or workers
     o = FogOracle(game)
@@ -38,7 +40,12 @@ def generate(game, militia=False, workers=False, castle=False):
         o.put32(0x121, BASE+0xcc7b)
         o.put32(0x41, BASE+0xc88c)
         o.put32(0x18ce, 0x33000)
-    for target in STUBS:
+    if forest:
+        o.put32(0xf9, BASE+0x84aa)
+        o.put32(0x32008, 1)
+        for cell in (7+7*32, 9+8*32):
+            o.put32(0x31000+cell*4, 1)
+    for target in STUBS + ((0x9727,) if forest else ()):
         cpu.mem_write(BASE+target, b'\xc3')
         cpu.hook_add(UC_HOOK_CODE, lambda u, pc, size, data: trace.append(pc-BASE),
                      begin=BASE+target, end=BASE+target)
@@ -77,6 +84,10 @@ def generate(game, militia=False, workers=False, castle=False):
                 worker[0], worker[3], worker[14], worker[16] = 2, owner, 10, 54
                 worker[20], worker[21], worker[25] = 0, 2, 5
                 worker[26], worker[22], worker[46] = 7, 32, 240
+                if forest:
+                    worker[20] = 3
+                    worker[50:53] = bytes((7+owner*2, 7+owner, 20))
+                    worker[4:12] = struct.pack('<II', worker[50]*32-16, worker[51]*32+16)
                 cpu.mem_write(0x60000+start+49, bytes(worker))
     if castle:
         building = bytearray(49)
@@ -117,5 +128,6 @@ if __name__ == '__main__':
     p.add_argument('--militia', action='store_true')
     p.add_argument('--workers', action='store_true')
     p.add_argument('--castle', action='store_true')
+    p.add_argument('--forest', action='store_true')
     args = p.parse_args()
-    args.fixture.write_text(json.dumps(generate(args.game, args.militia, args.workers, args.castle), separators=(',', ':'))+'\n')
+    args.fixture.write_text(json.dumps(generate(args.game, args.militia, args.workers, args.castle, args.forest), separators=(',', ':'))+'\n')
