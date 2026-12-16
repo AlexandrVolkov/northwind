@@ -1199,3 +1199,6 @@ Godot pointer-commands PASS 1024. Повторная генерация в Unico
 
 ## C98. Таймер курсора и одиночное выделение
 224 комбинации в Unicorn. Godot pointer-commands PASS 1248. На предшествующем срезе simulation PASS 17051, scene PASS 92.
+
+## C99. Проверка предводителя и ротация участников кампании
+Unicorn 44C0 и 9C6C. Godot mission-rules PASS 1680. Состав по GAME.EPI и C87. Ограничения в docs/mission-rules.md.
