@@ -16,7 +16,7 @@ FIELDS = [(0x10, 1), (0x13d, 1), (0x17f, 4), (0x19e4, 7), (0x1c4d, 3),
           (0x1ca9, 4), (0x1c61, 1), (0x908e, 1), (0x19e0, 4)]
 
 
-def generate(game, militia=False, workers=False, castle=False, forest=False, settlement=False):
+def generate(game, militia=False, workers=False, castle=False, forest=False, settlement=False, observe=None):
     forest = forest or settlement
     castle = castle or forest
     workers = workers or castle
@@ -113,6 +113,8 @@ def generate(game, militia=False, workers=False, castle=False, forest=False, set
     frames = []
     states = []
     for i in range(256):
+        if observe is not None:
+            observe(cpu, i)
         trace.clear()
         ai_calls.clear()
         cpu.mem_write(0x19e4, bytes([(i*2)&255]))
