@@ -115,6 +115,28 @@ public sealed class OriginalPointerCommands
         return hits;
     }
 
+    public uint PreviousTarget { get; private set; }
+    public void BeginAttack() => PreviousTarget = 0; // 4E27
+
+    // 4E40 after a map click. Offsets are relative to the current pool.
+    public bool ConfirmAttack(uint offset, uint selected, byte kind, byte owner, byte player,
+        byte memberGroup, byte selectedGroup, Span<byte> participant, out ushort? message)
+    {
+        message = null;
+        if (offset == 0 || offset == selected || (kind & 8) != 0) return false;
+        if (selectedGroup != 0 && owner == player && memberGroup == selectedGroup) return false;
+        if ((kind & 3) != 2) return true;
+        if (PreviousTarget == offset)
+        {
+            message = (ushort)((owner << 8) | 5);
+            return true;
+        }
+        PreviousTarget = offset;
+        OriginalAiPlans.Consume(participant, 0x93, player);
+        message = (ushort)((player << 8) | 0x93);
+        return false;
+    }
+
     public readonly record struct Cell(byte X, byte Y);
     public readonly record struct Destination(uint Offset, Cell Position);
 

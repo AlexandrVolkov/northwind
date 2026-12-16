@@ -118,6 +118,36 @@ def generate(game):
                 orders.append([mode, grouped, x, y, cpu.mem_read(0x19c0, 1)[0],
                                cpu.mem_read(0x19c2, 1)[0], cpu.mem_read(0x40040, 64).hex(),
                                cpu.mem_read(0x609e0, 82).hex()])
+    # 4E27 clears the previous target. 4E40 uses identity, not elapsed ticks.
+    repeats = []
+    messages = []
+    write(BASE+0xedd5, b'\xc3')
+    cpu.hook_add(UC_HOOK_CODE, lambda uc, *_: messages.append(uc.reg_read(UC_X86_REG_EAX) & 65535),
+                 begin=BASE+0xedd5, end=BASE+0xedd5)
+    write(0x1c89, b'\0')
+    write(0x1972, b'\x01')
+    write(0x19c0, b'\x50')
+    for index in range(-1, 8):
+        write(0x9ae+245, bytes(112))
+        if index >= 0:
+            write(0x9ae+245+14*index, bytes([0x93])+bytes(8)+bytes([1]))
+        write(0x40040, bytes(64))
+        run(0x4e27)
+        sequence = []
+        for tick, offset, kind in [(0,128,2), (1,192,2), (250,192,2), (2,128,10),
+                                   (3,64,2), (4,128,2), (5,128,2), (6,192,1)]:
+            messages.clear()
+            write(0x19e4, bytes([tick]))
+            write(0x19c2, bytes(1))
+            write(4, bytes([9]))
+            put(5, 0x40000+offset)
+            write(0x40000+offset+3, bytes([3]))
+            write(13, bytes([kind]))
+            run(0x4e40)
+            sequence.append([offset, kind, int.from_bytes(cpu.mem_read(14,4),'little')-0x40000,
+                             cpu.mem_read(0x19c2,1)[0], int.from_bytes(cpu.mem_read(0x4005c,4),'little'),
+                             list(messages), list(cpu.mem_read(0x9ae+245,112)[::14])])
+        repeats.append(sequence)
     commands = []
     targets = []
     for pc in (0x50f4,0x4d50,0x53d3,0x52a6,0x4e40):
@@ -141,7 +171,7 @@ def generate(game):
         write(0x19c0,bytes([255]))
         run(0x4c46)
         commands.append([cpu.mem_read(4,1)[0],cpu.mem_read(0x19c0,1)[0],*targets])
-    return dict(orders=orders, clicks=clicks, objects=objects, drags=drags, commands=commands)
+    return dict(repeats=repeats, orders=orders, clicks=clicks, objects=objects, drags=drags, commands=commands)
 
 
 if __name__ == '__main__':

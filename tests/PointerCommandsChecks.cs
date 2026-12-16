@@ -61,6 +61,31 @@ public partial class TestRunner
             Check(result == new OriginalPointerCommands.Cursor(row[2].GetByte(), row[3].GetUInt32(),
                 row[4].GetUInt32(), row[5].GetUInt32()), $"Idle {row}");
         }
+        int slot = -1;
+        var attack = new OriginalPointerCommands();
+        foreach (var sequence in root.GetProperty("repeats").EnumerateArray())
+        {
+            attack.BeginAttack();
+            var participant = new byte[245];
+            if (slot >= 0)
+            {
+                participant[0x34 + slot*14] = 0x93;
+                participant[0x34 + slot*14 + 9] = 1;
+            }
+            var unit = new byte[64];
+            foreach (var row in sequence.EnumerateArray())
+            {
+                uint address = row[0].GetUInt32();
+                bool confirmed = attack.ConfirmAttack(address, 64, row[1].GetByte(), 3, 1, 0, 0, participant, out var message);
+                if (confirmed)
+                    OriginalPointerCommands.CommitOrder(new(9, 0x50, 0x4e40), unit, false, default, new(address, default), default);
+                Check(attack.PreviousTarget == row[2].GetUInt32() && confirmed == (row[3].GetByte() != 0)
+                    && BitConverter.ToUInt32(unit, 0x1c) == row[4].GetUInt32()
+                    && message == (row[5].GetArrayLength() == 0 ? (ushort?)null : row[5][0].GetUInt16())
+                    && Enumerable.Range(0, 8).All(k => participant[0x34+k*14] == row[6][k].GetByte()), $"Attack {slot} {row}");
+            }
+            slot++;
+        }
         int i = 0;
         byte[] ds = new byte[65536];
         foreach (var row in root.GetProperty("orders").EnumerateArray())
