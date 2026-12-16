@@ -23069,6 +23069,139 @@
       ],
       "implementation": [],
       "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[43] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-52d",
+      "module": "LE:3",
+      "start": 1325,
+      "end": 1326,
+      "name": "Palette timer",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/PaletteClockChecks.cs",
+        "tools/make_palette_clock.py",
+        "tests/fixtures/palette-clock.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "C075 в LE:1. Сверены записи DAC и состояние за 513 отсчётов. Применение к экрану Godot вне проверки."
+    },
+    {
+      "id": "cx-c77-52e",
+      "module": "LE:3",
+      "start": 1326,
+      "end": 1336,
+      "name": "Fade FF",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/PaletteClockChecks.cs",
+        "tools/make_palette_clock.py",
+        "tests/fixtures/palette-clock.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "C085 в LE:1. Сверены записи DAC и состояние за 513 отсчётов. Применение к экрану Godot вне проверки."
+    },
+    {
+      "id": "cx-c77-538",
+      "module": "LE:3",
+      "start": 1336,
+      "end": 1346,
+      "name": "Fade FE",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/PaletteClockChecks.cs",
+        "tools/make_palette_clock.py",
+        "tests/fixtures/palette-clock.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "C08F в LE:1. Сверены записи DAC и состояние за 513 отсчётов. Применение к экрану Godot вне проверки."
+    },
+    {
+      "id": "cx-c77-542",
+      "module": "LE:3",
+      "start": 1346,
+      "end": 1356,
+      "name": "Fade FD",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/PaletteClockChecks.cs",
+        "tools/make_palette_clock.py",
+        "tests/fixtures/palette-clock.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "C099 в LE:1. Сверены записи DAC и состояние за 513 отсчётов. Применение к экрану Godot вне проверки."
+    },
+    {
+      "id": "cx-c77-54c",
+      "module": "LE:3",
+      "start": 1356,
+      "end": 1456,
+      "name": "Palette F0-F4",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/PaletteClockChecks.cs",
+        "tools/make_palette_clock.py",
+        "tests/fixtures/palette-clock.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "9C38 в LE:1. Сверены записи DAC и состояние за 513 отсчётов. Применение к экрану Godot вне проверки."
+    },
+    {
+      "id": "cx-c77-5b0",
+      "module": "LE:3",
+      "start": 1456,
+      "end": 1861,
+      "name": "Palette 18-1F and 10-17",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/PaletteClockChecks.cs",
+        "tools/make_palette_clock.py",
+        "tests/fixtures/palette-clock.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "9C42 в LE:1. Сверены записи DAC и состояние за 513 отсчётов. Применение к экрану Godot вне проверки."
+    },
+    {
+      "id": "cx-c77-745",
+      "module": "LE:3",
+      "start": 1861,
+      "end": 1946,
+      "name": "Palette F5-F9",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/PaletteClockChecks.cs",
+        "tools/make_palette_clock.py",
+        "tests/fixtures/palette-clock.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "9C4C в LE:1. Сверены записи DAC и состояние за 513 отсчётов. Применение к экрану Godot вне проверки."
     }
   ]
 }
