@@ -6,6 +6,34 @@ public sealed class OriginalPointerCommands
     public byte Mode { get; private set; }
     public byte DragState { get; private set; }
     private int anchorX, anchorY;
+    public byte PendingGroup { get; private set; }
+
+    public readonly record struct Selection(uint Individual, byte Group, byte WidgetCount, uint WidgetMember);
+
+    // 4B79..4C45. Member addresses are relative to the pool, in participant chain order.
+    public static Selection Finish(int hits, byte group, byte[] settlement,
+        IEnumerable<(uint Offset, byte[] Record)> chain, Selection current)
+    {
+        if (hits < 2)
+        {
+            if (hits == 1)
+            {
+                var member = chain.First(m => m.Record[0x1b] == group);
+                member.Record[0x1b] = 0;
+                current = current with { Individual = member.Offset };
+            }
+            OriginalAiSquads.Remove(settlement, group);
+            OriginalAiSquads.Release(settlement, group);
+            return current;
+        }
+        current = current with { Group = group };
+        if (current.WidgetCount >= 15) return current;
+        return current with
+        {
+            WidgetCount = (byte)(current.WidgetCount + 1),
+            WidgetMember = chain.First(m => m.Record[0x1b] == group).Offset
+        };
+    }
     public readonly record struct Target(uint Flags, byte Kind);
     public readonly record struct Tool(byte Buttons, byte Slot, uint Handler);
 
@@ -69,6 +97,7 @@ public sealed class OriginalPointerCommands
         DragState = 0;
         int group = OriginalAiSquads.Create(settlement, chain);
         if (group < 0) return null;
+        PendingGroup = settlement[group+1];
         int hits = 0;
         for (int row = Math.Min(anchorY,y)>>5; row <= Math.Max(anchorY,y)>>5; row++)
         for (int col = Math.Min(anchorX,x)>>5; col <= Math.Max(anchorX,x)>>5; col++)

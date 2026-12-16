@@ -20,6 +20,7 @@ public partial class TestRunner
             records.Add(r);
             grid[o[2].GetInt32(),o[0].GetInt32(),o[1].GetInt32()] = (uint)records.Count*64;
         }
+        int dragIndex = 0;
         foreach (var row in root.GetProperty("drags").EnumerateArray())
         {
             var p = row[0];
@@ -39,6 +40,18 @@ public partial class TestRunner
                     && hits == (j == 2 ? row[2].GetInt32() : (int?)null), $"Drag {p}, event {j}");
             }
             Check(records.Select(r => r[27]).SequenceEqual(row[3].EnumerateArray().Select(e => e.GetByte())), $"Group {p}");
+            var expected = row[4];
+            byte group = pointer.PendingGroup;
+            var selected = OriginalPointerCommands.Finish(row[2].GetInt32(), group, ai,
+                records.Select((r, k) => ((uint)(k+1)*64, r)).Where(m => m.r[3] == ai[0]),
+                new(0, 0, (byte)(dragIndex++ % 16), 0));
+            uint address = selected.Individual == 0 ? 0 : 0x40000 + selected.Individual;
+            Check(ai[OriginalAiSquads.List] == expected[0].GetByte()
+                && ai[OriginalAiSquads.Ids+group] == expected[1].GetByte()
+                && address == expected[2].GetUInt32() && selected.Group == expected[3].GetByte()
+                && selected.WidgetCount == expected[4].GetByte() && selected.WidgetMember == expected[5].GetUInt32()
+                && records.Select(r => r[27]).SequenceEqual(expected[6].EnumerateArray().Select(e => e.GetByte())),
+                $"Finish selection {p}");
         }
         foreach (var row in root.GetProperty("clicks").EnumerateArray())
         {

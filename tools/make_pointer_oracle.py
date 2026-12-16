@@ -37,9 +37,22 @@ def generate(game):
         write(p+14, bytes([i,active]))
         put(0x50000+171*i+64,flags)
         put(0x30000+4*(layer*256+y*16+x),64*(i+1))
+    for pc in (0x6a73, 0xa4a9, 0x6acd, 0x205fb, 0x1f3e9, 0x65df):
+        write(BASE+pc, b'\xc3')
+    # Substitute the widget allocation only, returning a fixed EDI.
+    write(BASE+0xdf7e, b'\xbf' + struct.pack('<I', 0x72000) + b'\xc3')
+    for j in range(24):
+        put(0x40000+64*(j+1)+16, 128)
     drags = []
     for i in range(128):
         owner = i%2
+        put(0x983+245*owner, 64*(25+owner))
+        put(0x988+245*owner, 64*(1+owner))
+        write(0x1972, bytes([owner]))
+        put(0x1969, 0)
+        write(0x1c87, bytes(1))
+        write(0x4c, bytes([i % 16]))
+        write(0x72000, bytes(32))
         x,y = (i*11)%16,(i//4*3)%16
         ex,ey = (i*3+1)%16,(i//8*5)%16
         write(0,bytes(18))
@@ -48,6 +61,7 @@ def generate(game):
         for j in range(24):
             write(0x40000+64*(j+1)+27,bytes([0]))
         points = []
+        cpu.ctl_remove_cache(BASE+0x4b79, BASE+0x4b82)
         for a,b,buttons in [(x,y,3),(ex,ey,3),(ex,ey,1)]:
             put(0x1955,a*32+17,b*32+8)
             write(4,bytes([buttons]))
@@ -55,9 +69,16 @@ def generate(game):
             points.append([cpu.mem_read(0,1)[0],cpu.mem_read(0x1c86,1)[0]])
         drags.append([[x,y,ex,ey,owner,i%5], points, cpu.reg_read(UC_X86_REG_EAX),
                       [cpu.mem_read(0x40000+64*(j+1)+27,1)[0] for j in range(24)]])
+        group = cpu.mem_read(0x1c88, 1)[0]
+        cpu.emu_start(BASE+0x4b79, STOP, count=10000)
+        if cpu.reg_read(UC_X86_REG_EIP) != STOP:
+            raise ValueError(i)
+        drags[-1].append([cpu.mem_read(0x609df, 1)[0], cpu.mem_read(0x6007b+group, 1)[0],
+                          int.from_bytes(cpu.mem_read(0x1969, 4), 'little'),
+                          cpu.mem_read(0x1c87, 1)[0], cpu.mem_read(0x4c, 1)[0],
+                          int.from_bytes(cpu.mem_read(0x72018, 4), 'little'),
+                          [cpu.mem_read(0x40000+64*(j+1)+27, 1)[0] for j in range(24)]])
     clicks = []
-    for pc in (0x6a73, 0xa4a9):
-        write(BASE+pc, b'\xc3')
     for delay in (0, 1, 2, 127, 128, 129, 255):
         for i in range(32):
             write(0, bytes(18))
