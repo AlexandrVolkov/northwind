@@ -1202,3 +1202,6 @@ Godot pointer-commands PASS 1024. Повторная генерация в Unico
 
 ## C99. Проверка предводителя и ротация участников кампании
 Unicorn 44C0 и 9C6C. Godot mission-rules PASS 1680. Состав по GAME.EPI и C87. Ограничения в docs/mission-rules.md.
+
+## C100. Начальный делитель и пропуски прерываний между кадрами
+Godot frame-clock PASS 1440. Инструкция 2577 ставит 1. Для Claude отмечено расхождение в начальной фазе. Подробности в docs/timing.md.
