@@ -9,6 +9,46 @@ public sealed class OriginalPointerCommands
     public byte DragState { get; private set; }
     private int anchorX, anchorY;
     public byte PendingGroup { get; private set; }
+    public readonly record struct MapEvent(uint X, uint Y, uint CursorX, uint CursorY, byte Buttons, uint Address, Target? Object);
+
+    // 11538 then 486D..4929 in a flat DS image, before dispatch to the selected tool.
+    public static MapEvent Poll(byte[] ds, uint buttons, ushort x, ushort y)
+    {
+        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
+        OriginalDefeatInput.Poll(ds, buttons, x, y);
+        ds.AsSpan(4, 5).Clear();
+        var result = new MapEvent(Read(0x1955), Read(0x1959), Read(0x195d), Read(0x1961), 0, 0, null);
+        if (ds[0] is not (0 or 0x28)) return result;
+        ds[4] = (byte)(((ds[0x194b] << 2) | ds[0x193a]) << 1);
+        if (x is < 16 or >= 464 || y is < 16 or >= 464) return result with { Buttons = ds[4] };
+        ds[4] |= 1;
+        result = result with { Buttons = ds[4] };
+        int cell = ((x-16) >> 5) + (int)Read(0x1906)
+            + (byte)(((y-16) >> 5) + Read(0x190a)) * ds[0x18de];
+        int player = ds[0x1972];
+        if ((ds[Read(0x18da)+cell] & (1 << player)) != 0) return result;
+        uint offset = 0;
+        for (int layer = 2; layer >= 0 && offset == 0; layer--)
+            offset = Read((int)Read(0x18ce+4*layer) + cell*4);
+        if (offset == 0) return result;
+        int obj = (int)(Read(0x6aa)+offset);
+        int template = (int)Read(0x6ce+86*ds[obj]) + 171*ds[obj+14];
+        uint flags = Read(template+64);
+        if ((flags & 0x8000) != 0 || unchecked((sbyte)ds[obj+25]) <= 0) return result;
+        int owner = ds[obj+3];
+        int kind = 1 + (int)((flags & 4) | ((flags & 0x18000) >> 12));
+        if (owner != player)
+        {
+            ushort tile = BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan((int)Read(0x18ee)+cell*4));
+            if ((ds[Read(0x18fe)+8*tile] & 7) == 1 || (ds[obj+32] & ds[0x1ca8]) == 0) return result;
+            if (owner != ds[0x1971]) kind += 1 + ((ds[0x98c+245*player+owner/8] >> (owner%8)) & 1);
+        }
+        BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(5), obj);
+        BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(9), template);
+        ds[13] = (byte)kind;
+        return result with { Address = (uint)obj, Object = new(flags, (byte)kind) };
+    }
+
 
     public readonly record struct Selection(uint Individual, byte Group, byte WidgetCount, uint WidgetMember);
 

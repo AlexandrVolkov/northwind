@@ -5,7 +5,7 @@ from pathlib import Path
 import struct
 
 from unicorn import UC_HOOK_CODE
-from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
+from unicorn.x86_const import UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
 from verify_campaign_marks import BASE, STOP, machine
 
 
@@ -171,7 +171,42 @@ def generate(game):
         write(0x19c0,bytes([255]))
         run(0x4c46)
         commands.append([cpu.mem_read(4,1)[0],cpu.mem_read(0x19c0,1)[0],*targets])
-    return dict(repeats=repeats, orders=orders, clicks=clicks, objects=objects, drags=drags, commands=commands)
+    samples = []
+    put(0x18ce, 0x30000, 0x30400, 0x30800, 0x32000)
+    put(0x18e6, 512, 512)
+    put(0x18ee, 0x33000)
+    put(0x18fe, 0x34000)
+    put(0x1906, 2, 1, 64, 32)
+    put(0x1965, 0xf000f)
+    write(0x1971, bytes([3, 0]))
+    write(0x1ca8, bytes([1]))
+    put(0x98c, 4)
+    write(0x30000, bytes(3072))
+    for i in range(512):
+        x = (15, 16, 463, 464, 17, 45, 396, 639)[i % 8]
+        y = (16, 463, 464, 15, 47, 96, 240, 479)[i//8 % 8]
+        mode = (0, 40, 0, 1)[i//64 % 4]
+        previous, buttons = i//4 % 4, (i*17//7)%4
+        write(0, bytes([mode])+bytes(17))
+        put(0x193a, previous)
+        cpu.reg_write(UC_X86_REG_EBX, buttons)
+        cpu.reg_write(UC_X86_REG_ECX, x)
+        cpu.reg_write(UC_X86_REG_EDX, y)
+        run(0x11538)
+        cell = (max(0,x-16)//32+2) + (max(0,y-16)//32+1)*16
+        for layer in range(3):
+            put(0x30000+1024*layer+cell*4, 64*(layer+1) if (i*37//13) & (1 << layer) else 0)
+            write(0x40040+64*layer+3, bytes([layer+1]))
+            write(0x40040+64*layer+14, bytes([layer]))
+            write(0x40040+64*layer+25, bytes([1 if i%5 else 0]))
+            write(0x40040+64*layer+32, bytes([1]))
+            put(0x50000+171*layer+64, (0, 4, 0x8000, 0x10000)[i//7%4])
+        write(0x32000+cell, bytes([int(i%7 == 0)]))
+        write(0x34000, bytes([int(i%11 == 0)]))
+        run(0x486d, BASE+0x4929)
+        samples.append([x,y,mode,previous,buttons,*struct.unpack('<4I',cpu.mem_read(0x1955,16)),
+                        cpu.mem_read(4,1)[0],int.from_bytes(cpu.mem_read(5,4),'little'),cpu.mem_read(13,1)[0]])
+    return dict(samples=samples, repeats=repeats, orders=orders, clicks=clicks, objects=objects, drags=drags, commands=commands)
 
 
 if __name__ == '__main__':

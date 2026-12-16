@@ -7,6 +7,51 @@ public partial class TestRunner
     {
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/pointer-commands.json");
         var root = doc.RootElement;
+        byte[] map = new byte[0x51000];
+        void Put(int p, int value) => System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(map.AsSpan(p), value);
+        Put(0x18de, 16);
+        Put(0x18e6, 512);
+        Put(0x18ea, 512);
+        Put(0x18da, 0x32000);
+        Put(0x18ee, 0x33000);
+        Put(0x18fe, 0x34000);
+        Put(0x1906, 2);
+        Put(0x190a, 1);
+        Put(0x190e, 64);
+        Put(0x1912, 32);
+        Put(0x1965, 0xf000f);
+        Put(0x6aa, 0x40000);
+        Put(0x6ce, 0x50000);
+        map[0x1971] = 3;
+        map[0x1ca8] = 1;
+        map[0x98c] = 4;
+        int sample = 0;
+        foreach (var row in root.GetProperty("samples").EnumerateArray())
+        {
+            ushort x = row[0].GetUInt16(), y = row[1].GetUInt16();
+            map[0] = row[2].GetByte();
+            Put(0x193a, row[3].GetByte());
+            int cell = Math.Max(0,x-16)/32+2 + (Math.Max(0,y-16)/32+1)*16;
+            for (int layer = 0; layer < 3; layer++)
+            {
+                int plane = 0x30000 + 1024*layer;
+                Put(0x18ce+4*layer, plane);
+                Put(plane+cell*4, (sample*37/13 & (1<<layer)) != 0 ? 64*(layer+1) : 0);
+                int obj = 0x40040 + 64*layer;
+                map[obj+3] = (byte)(layer+1);
+                map[obj+14] = (byte)layer;
+                map[obj+25] = (byte)(sample%5 == 0 ? 0 : 1);
+                map[obj+32] = 1;
+                Put(0x50040+171*layer, new[] {0,4,0x8000,0x10000}[sample/7%4]);
+            }
+            map[0x32000+cell] = (byte)(sample%7 == 0 ? 1 : 0);
+            map[0x34000] = (byte)(sample%11 == 0 ? 1 : 0);
+            var e = OriginalPointerCommands.Poll(map, row[4].GetByte(), x, y);
+            Check(e.X == row[5].GetUInt32() && e.Y == row[6].GetUInt32() &&
+                e.CursorX == row[7].GetUInt32() && e.CursorY == row[8].GetUInt32() &&
+                e.Buttons == row[9].GetByte() && e.Address == row[10].GetUInt32() &&
+                (e.Object?.Kind ?? 0) == row[11].GetByte(), $"Map input {sample++}");
+        }
         var grid = new uint[3,16,16];
         var records = new List<byte[]>();
         var flags = new List<uint>();
