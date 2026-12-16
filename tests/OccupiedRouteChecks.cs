@@ -9,7 +9,7 @@ public partial class TestRunner
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/occupied-routes.json");
         var search = new OriginalRouteSearch();
         var objects = new Dictionary<uint, MovementObject>();
-        for (byte k = 1; k <= 5; k++)
+        for (byte k = 1; k <= 9; k++)
         {
             byte[] r = new byte[54], t = new byte[171];
             r[0] = 2;
@@ -18,6 +18,13 @@ public partial class TestRunner
             if (k == 1) r[20] = 64;
             if (k == 2) { r[45] = 32; r[37] = 6; }
             if (k >= 4) t[64] = 8;
+            if (k >= 6)
+            {
+                r[25] = k switch { 6 => 11, 7 => 10, 8 => 128, _ => 30 };
+                t[64] = 2;
+                t[70] = 10;
+                t[63] = k == 9 ? (byte)9 : (byte)10;
+            }
             objects[64u*k] = new(r, t);
         }
         var mover = new byte[171];
@@ -34,6 +41,12 @@ public partial class TestRunner
             var occupancy = Enumerable.Repeat(256u, 360).ToArray();
             var grid = Convert.FromHexString(c[3].GetString()!);
             for (int k = 0; k < grid.Length; k++) occupancy[120+k] = 64u * grid[k];
+            if (c.GetArrayLength() == 8)
+            {
+                terrain = Convert.FromHexString(c[6].GetString()!).Select(b => (uint)b).ToArray();
+                var support = Convert.FromHexString(c[7].GetString()!);
+                for (int k = 0; k < support.Length; k++) occupancy[k] = 64u * support[k];
+            }
             RouteCell start = new(0, 4), target = new(10, c[2].GetByte());
             var trace = new List<byte>();
             bool Probe(byte x, byte y, byte d)
@@ -59,6 +72,6 @@ public partial class TestRunner
             Check(integrated.Found == route.Found && integrated.SearchEnd == route.SearchEnd &&
                 Convert.ToHexStringLower(integrated.Directions) == c[4].GetString(), $"Occupied route {index++} admission");
         }
-        Check(index == 120, "All occupied routes checked");
+        Check(index == 240, "All occupied routes checked");
     }
 }
