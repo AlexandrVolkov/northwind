@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import struct
 
+from analyze_executable import read_le_objects, INNER_MZ
+from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_ESP
 from verify_campaign_marks import BASE, STOP, machine
 
@@ -94,7 +96,47 @@ def generate(game):
         actual = cpu.mem_read(FRAME, len(BACKGROUND))
         changed = [[i,b] for i,b in enumerate(actual) if BACKGROUND[i] != b]
         results.append(dict(mode=mode, entries=entries, changed=changed))
-    return dict(sprites=[s.hex() for s in frames], cases=results)
+    # 1D659 selects the layer, 1D6E3 walks the line. Record calls at the drawing boundary.
+    data = read_le_objects((game/'NORWIND.EXE').read_bytes(), INNER_MZ)[1][1]['payload']
+    for start, end in ((0x19c7, 0x19d7), (0x287e, 0x297e)):
+        w(start, data[start:end])
+    preview = []
+    points = []
+
+    def visit(uc, *_):
+        points.append([uc.mem_read(0x1c48, 1)[0], *struct.unpack('<II', uc.mem_read(0x2841, 8))])
+
+    w(BASE+0xaea8, bytes([0xc3]))
+    cpu.hook_add(UC_HOOK_CODE, visit, begin=BASE+0xaea8, end=BASE+0xaea8)
+    put(0x6c6, 1)
+    put(0x97a+9, 64)
+    put(0x19e0, 0x40000)
+    put(0x2849, 0x55000)
+    w(0x55003, bytes([1, 1]))
+    for mode in (0, 3, 5, 9, 10):
+        for layer in range(4):
+            for line in range(3):
+                points.clear()
+                w(2, bytes([mode]))
+                w(0x55077, bytes([layer, int(line == 2)]))
+                w(0x4f0, bytes(16))
+                w(0x2841, bytes(8))
+                w(0x27f4, bytes(1))
+                if line:
+                    put(0x4f0, 160)
+                    put(0x4f4, 192)
+                put(0x1932, 0x100a7)
+                put(0x1936, 95)
+                put(0x27ec, 16)
+                put(0x27f0, 16)
+                put(0x80000, STOP)
+                cpu.reg_write(UC_X86_REG_ESP, 0x80000)
+                cpu.emu_start(BASE+0x1d616, STOP, count=50000)
+                if cpu.reg_read(UC_X86_REG_EIP) != STOP:
+                    raise ValueError((mode, layer, line))
+                preview.append([mode, layer, line, points.copy(), cpu.mem_read(0x27f4,1)[0],
+                                cpu.mem_read(0x4f8,8).hex(), cpu.mem_read(0x2841,8).hex()])
+    return dict(sprites=[s.hex() for s in frames], cases=results, preview=preview)
 
 
 if __name__ == '__main__':

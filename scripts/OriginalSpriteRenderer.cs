@@ -7,6 +7,27 @@ public static class OriginalSpriteRenderer
         byte Width, byte Height, byte[] Runs, byte? EffectFlags = null,
         uint TemplateFlags = 0, ushort Status = 0, byte Visibility = 255, byte Terrain = 0);
 
+    public sealed record Preview(byte[] Ds, OriginalBuilder Builder, Func<byte, uint, uint, bool> Place)
+    {
+        // 1D659. Use the same backing DS for the endpoint and each placement test.
+        public void Draw(byte layer)
+        {
+            uint Read(int offset) => BitConverter.ToUInt32(Ds, offset);
+            void Write(int offset, uint value) => BitConverter.TryWriteBytes(Ds.AsSpan(offset), value);
+            int template = checked((int)Read(0x2849));
+            if (Ds[template+0x77] != layer) return;
+            Ds[0x27f4] = 1;
+            uint x = (Read(0x1932) & 0xffe0) + Read(0x27ec) + Read(0x190e);
+            uint y = (Read(0x1936) & 0xffe0) + Read(0x27f0) + Read(0x1912);
+            Write(0x2841, x);
+            Write(0x2845, y);
+            Write(0x4f8, x);
+            Write(0x4fc, y);
+            if (Read(0x4f0) == 0) Place(layer, x, y);
+            else OriginalPlacementEntries.Preview(Ds, template, x, y, Builder, (px, py) => Place(layer, px, py));
+        }
+    }
+
     // 1D1D0 puts the newest entry before ties, even across the object/effect boundary.
     private static void Insert(List<Item> list, Item item)
     {
@@ -30,7 +51,7 @@ public static class OriginalSpriteRenderer
     /// <summary>Pass participant chains in owner order, then the separate 22h-stride effect pool.</summary>
     public static void Draw(byte[] frame, IReadOnlyList<Item> units, IReadOnlyList<Item> effects,
         byte[][] colors, byte viewer, byte mode, Action<Item>? hiddenOwn = null,
-        Action<byte>? placement = null)
+        Preview? placement = null)
     {
         if (mode == 9) return;
         if (frame.Length != 640*480) throw new ArgumentException("Expected a 640x480 frame");
@@ -58,7 +79,7 @@ public static class OriginalSpriteRenderer
             foreach (var fx in effects)
                 if ((fx.Layer & 3) == layer && (fx.EffectFlags & 5) == 4 && Visible(fx))
                     Blit(frame, fx, colors);
-            if (mode is 3 or 5 or 10) placement?.Invoke(layer);
+            if (mode is 3 or 5 or 10) placement?.Draw(layer);
         }
     }
 
