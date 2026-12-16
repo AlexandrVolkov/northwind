@@ -16,7 +16,8 @@ FIELDS = [(0x10, 1), (0x13d, 1), (0x17f, 4), (0x19e4, 7), (0x1c4d, 3),
           (0x1ca9, 4), (0x1c61, 1), (0x908e, 1), (0x19e0, 4)]
 
 
-def generate(game, militia=False, workers=False, castle=False, forest=False):
+def generate(game, militia=False, workers=False, castle=False, forest=False, settlement=False):
+    forest = forest or settlement
     castle = castle or forest
     workers = workers or castle
     militia = militia or workers
@@ -45,7 +46,17 @@ def generate(game, militia=False, workers=False, castle=False, forest=False):
         o.put32(0x32008, 1)
         for cell in (7+7*32, 9+8*32):
             o.put32(0x31000+cell*4, 1)
-    for target in STUBS + ((0x9727,) if forest else ()):
+    external = STUBS + ((0x9727,) if forest else ())
+    if settlement:
+        o.put32(0x6ba, 0x72000)
+        cpu.mem_write(0x6c8, b'\x01')
+        cpu.mem_write(0x72000, b'\x01')
+        o.put32(0x72001, 224)
+        o.put32(0x7206b, 99)
+        o.put32(0xa6f+24, 301, 100, 73)
+        cpu.mem_write(0xa6f+0xb9, bytes([4]))
+        previous = bytes(0x1a35)
+    for target in external:
         cpu.mem_write(BASE+target, b'\xc3')
         cpu.hook_add(UC_HOOK_CODE, lambda u, pc, size, data: trace.append(pc-BASE),
                      begin=BASE+target, end=BASE+target)
@@ -118,6 +129,10 @@ def generate(game, militia=False, workers=False, castle=False, forest=False):
         frames.append([states.index(state), ''.join(cpu.mem_read(a,n).hex() for a,n in fields),
                        hashlib.sha256(cpu.mem_read(o.FRAME, 640*480)+cpu.mem_read(0x33c,784)).hexdigest(),
                        list(trace)])
+        if settlement:
+            current = cpu.mem_read(0x72000, 0x1a35)
+            frames[-1].append([[j, b] for j, b in enumerate(current) if previous[j] != b])
+            previous = current
     return dict(states=states, frames=frames)
 
 
@@ -129,5 +144,6 @@ if __name__ == '__main__':
     p.add_argument('--workers', action='store_true')
     p.add_argument('--castle', action='store_true')
     p.add_argument('--forest', action='store_true')
+    p.add_argument('--settlement', action='store_true')
     args = p.parse_args()
-    args.fixture.write_text(json.dumps(generate(args.game, args.militia, args.workers, args.castle, args.forest), separators=(',', ':'))+'\n')
+    args.fixture.write_text(json.dumps(generate(args.game, args.militia, args.workers, args.castle, args.forest, args.settlement), separators=(',', ':'))+'\n')

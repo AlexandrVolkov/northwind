@@ -120,13 +120,14 @@ public partial class TestRunner
 
     private void WorldStepChecks()
     {
-        foreach (string name in new[] { "", "-militia", "-workers", "-castle", "-forest" })
+        foreach (string name in new[] { "", "-militia", "-workers", "-castle", "-forest", "-settlement" })
             CheckWorldFrames(name);
     }
 
     private void CheckWorldFrames(string suffix)
     {
-        bool forest = suffix == "-forest";
+        bool settlement = suffix == "-settlement";
+        bool forest = settlement || suffix == "-forest";
         bool castle = forest || suffix == "-castle";
         bool workers = castle || suffix == "-workers";
         bool militia = workers || suffix == "-militia";
@@ -274,20 +275,56 @@ public partial class TestRunner
             }
             w.Current.CopyTo(r);
         }
+        var ai = new AiTurnProbe(2);
+        var expectedBlock = new byte[OriginalAiRules.BlockSize];
+        if (settlement)
+        {
+            d[0x6c8] = 1;
+            ai.Block(1)[0] = 1;
+            ai.Block(1)[1] = 224;
+            ai.Block(1)[0x6b] = 99;
+            owners[1][0xb9] = 4;
+            BitConverter.GetBytes(301).CopyTo(owners[1], 24);
+            owners[1][28] = 100;
+            owners[1][32] = 73;
+        }
+        IEnumerable<(byte[], byte[])> Chain()
+        {
+            int end = BitConverter.ToInt32(owners[1], 9);
+            for (int pos = BitConverter.ToInt32(owners[1], 14); pos < end;)
+            {
+                int stride = BitConverter.ToInt32(pool, pos+16);
+                if (stride < 32 || stride > end-pos) throw new InvalidDataException();
+                yield return (pool[pos..(pos+stride)], Template(pool[pos], pool[pos+14]));
+                pos += stride;
+            }
+        }
+        void Settlement()
+        {
+            if (!settlement) throw new InvalidDataException();
+            for (int k = 0; k < 2; k++) owners[k].CopyTo(ai.Participant(k));
+            OriginalWorldStep.Settlement(ai, 1, Chain(), map);
+            for (int k = 0; k < 2; k++) ai.Participant(k).CopyTo(owners[k]);
+        }
         int i = 0;
         foreach (var row in doc.RootElement.GetProperty("frames").EnumerateArray())
         {
             w.Calls.Clear();
             d[0x19e4] = unchecked((byte)(2*i));
             w.Put(0x1c35, i switch { 7 => 0x4au, 16 => 0x4eu, _ => 0u });
-            step.Step(Resolve, Dispatch, Template, UpdateEffects,
-                () => throw new InvalidDataException(),
+            step.Step(Resolve, Dispatch, Template, UpdateEffects, Settlement,
                 () => fog.Draw(frame, d.AsSpan(0x33c,784), map, size, size, 0, 0, 0));
             d.AsSpan(0x33c,784).CopyTo(frame.AsSpan(640*480));
             var state = states[row[0].GetInt32()];
             Compare(0x97a, owners[0], state.AsSpan(0,245));
             Compare(0xa6f, owners[1], state.AsSpan(245,245));
             Compare(0x60000, pool, state.AsSpan(490));
+            if (settlement)
+            {
+                foreach (var delta in row[4].EnumerateArray())
+                    expectedBlock[delta[0].GetInt32()] = delta[1].GetByte();
+                Compare(0x72000, ai.Block(1), expectedBlock);
+            }
             var counters = Convert.FromHexString(row[1].GetString()!);
             int offset = 0;
             foreach (var (address, length) in fields)

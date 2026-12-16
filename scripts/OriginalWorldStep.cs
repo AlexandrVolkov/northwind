@@ -50,6 +50,24 @@ public sealed class OriginalWorldStep(IUnitActionWorld world, byte[][] participa
         return OriginalBuildingFrames.Update(r, template, tick, effect, remove);
     }
 
+    /// <summary>1E7EA with no squads or active plans. Includes census, exploration and tribute.</summary>
+    public static void Settlement(IAiTurnWorld world, byte owner,
+        IEnumerable<(byte[] Record, byte[] Template)> chain, byte[] fog)
+    {
+        var block = world.Block(owner);
+        if (block[0] != owner || block[0x9df] != 0 || (block[0x19e4] & 1) != 0 ||
+            (block[0x1a15] & 1) != 0 || (block[0x19ff] & 1) != 0 || (block[0x1a27] & 1) != 0 ||
+            (block[0x1a34] & 1) != 0 || block[0x1a14] != 0)
+            throw new NotSupportedException("Expected a settlement without squads or active plans");
+        uint turn = unchecked(BitConverter.ToUInt32(block[1..]) + 1);
+        BitConverter.TryWriteBytes(block[1..], turn);
+        if ((turn & 31) == 0)
+            OriginalAiRules.Census(block, world.Participant(owner), chain,
+                world.MapWidth, world.MapHeight, cell => fog[cell]);
+        if (OriginalAiTurn.Decide(world, owner, 0, world.MapWidth, new uint[16]))
+            throw new NotSupportedException("Construction plans require a separate settlement adapter");
+    }
+
     public void Step(Func<byte, byte, OriginalObjectCycle.Template> resolve,
         Action<OriginalObjectCycle.Update> dispatch, Func<byte, byte, byte[]> template,
         Action effects, Action ai, Action fog)
