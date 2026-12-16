@@ -1,0 +1,94 @@
+namespace Northwind;
+
+/// <summary>1D616. Coordinates are centres relative to the camera, before elevation.</summary>
+public static class OriginalSpriteRenderer
+{
+    public readonly record struct Item(int X, int Y, byte Z, byte Layer, byte Owner,
+        byte Width, byte Height, byte[] Runs, byte? EffectFlags = null,
+        uint TemplateFlags = 0, ushort Status = 0, byte Visibility = 255, byte Terrain = 0);
+
+    // 1D1D0 puts the newest entry before ties, even across the object/effect boundary.
+    private static void Insert(List<Item> list, Item item)
+    {
+        if (list.Count >= 506) return;
+        int at = list.Count;
+        while (at > 0)
+        {
+            var prev = list[at-1];
+            if (prev.Y < item.Y || (prev.Y == item.Y && prev.X < item.X)) break;
+            at--;
+        }
+        list.Insert(at, item);
+    }
+
+    private static bool Visible(Item item)
+    {
+        int x = item.X-item.Width/2, y = item.Y-item.Height/2-item.Z;
+        return x < 448 && y < 448 && x > -item.Width && y > -item.Height;
+    }
+
+    /// <summary>Pass participant chains in owner order, then the separate 22h-stride effect pool.</summary>
+    public static void Draw(byte[] frame, IReadOnlyList<Item> units, IReadOnlyList<Item> effects,
+        byte[][] colors, byte viewer, byte mode, Action<Item>? hiddenOwn = null,
+        Action<byte>? placement = null)
+    {
+        if (mode == 9) return;
+        if (frame.Length != 640*480) throw new ArgumentException("Expected a 640x480 frame");
+        var list = new List<Item>(506);
+        for (byte layer = 0; layer < 3; layer++)
+        {
+            list.Clear();
+            foreach (var unit in units)
+                if ((unit.Layer & 3) == layer && (unit.Status & 128) == 0 &&
+                    (unit.TemplateFlags & 0x80000) == 0 && Visible(unit))
+                    Insert(list, unit);
+            foreach (var fx in effects)
+                if ((fx.Layer & 3) == layer && (fx.EffectFlags & 5) == 0 && Visible(fx))
+                    Insert(list, fx);
+            foreach (var item in list)
+            {
+                if (item.EffectFlags == null && layer != 2 &&
+                    (item.Terrain == 1 || (item.Visibility & (byte)(1 << viewer)) == 0))
+                {
+                    if (item.Owner == viewer) hiddenOwn?.Invoke(item);
+                    continue;
+                }
+                Blit(frame, item, colors);
+            }
+            foreach (var fx in effects)
+                if ((fx.Layer & 3) == layer && (fx.EffectFlags & 5) == 4 && Visible(fx))
+                    Blit(frame, fx, colors);
+            if (mode is 3 or 5 or 10) placement?.Invoke(layer);
+        }
+    }
+
+    // 1E153 and 1E325. High bit denotes a literal run, clear denotes untouched pixels.
+    private static void Blit(byte[] frame, Item item, byte[][] colors)
+    {
+        byte[]? palette = item.EffectFlags is byte flags && (flags & 2) == 0 ? null : colors[item.Owner];
+        int left = item.X-item.Width/2, top = item.Y-item.Height/2-item.Z;
+        var runs = item.Runs;
+        int pos = 0;
+        for (int y = 0; y < item.Height; y++)
+        {
+            int row = top+y;
+            for (int x = 0; x < item.Width;)
+            {
+                byte control = runs[pos++];
+                int length = control & 127;
+                if (length == 0 || x+length > item.Width) throw new InvalidDataException("Invalid SPR run");
+                if (control >= 128)
+                {
+                    if ((uint)row < 448)
+                        for (int j = Math.Max(0, -left-x); j < Math.Min(length, 448-left-x); j++)
+                        {
+                            byte index = runs[pos+j];
+                            frame[(row+16)*640+16+left+x+j] = palette == null ? index : palette[index];
+                        }
+                    pos += length;
+                }
+                x += length;
+            }
+        }
+    }
+}
