@@ -1,0 +1,88 @@
+"""C98. Real mouse drag to 4B79, and command selection at 4C46."""
+import argparse
+import json
+from pathlib import Path
+import struct
+
+from unicorn import UC_HOOK_CODE
+from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESP
+from verify_campaign_marks import BASE, STOP, machine
+
+
+def generate(game):
+    cpu = machine(game)
+    write = cpu.mem_write
+    def put(a, *values):
+        write(a, struct.pack(f'<{len(values)}I',*values))
+
+    def run(entry, until=STOP):
+        cpu.reg_write(UC_X86_REG_ESP, 0x80000)
+        put(0x80000, STOP)
+        cpu.emu_start(BASE+entry, until, count=200000)
+        if cpu.reg_read(UC_X86_REG_EIP) != until:
+            raise ValueError((entry,hex(cpu.reg_read(UC_X86_REG_EIP))))
+
+    put(0x6aa, 0x40000)
+    put(0x6ce, 0x50000)
+    put(0x18ce, 0x30000)
+    put(0x18de, 16,16)
+    put(0xed20,0x60000)
+    objects = []
+    for i in range(24):
+        x, y, layer = (i*5)%16, (i*7)%16, i%3
+        owner, flags, active = i%2, (0,4,8,0,0)[i%5], int(i%7 != 0)
+        objects.append([x,y,layer,owner,flags,active])
+        p = 0x40000+64*(i+1)
+        write(p+3, bytes([owner]))
+        write(p+14, bytes([i,active]))
+        put(0x50000+171*i+64,flags)
+        put(0x30000+4*(layer*256+y*16+x),64*(i+1))
+    drags = []
+    for i in range(128):
+        owner = i%2
+        x,y = (i*11)%16,(i//4*3)%16
+        ex,ey = (i*3+1)%16,(i//8*5)%16
+        write(0,bytes(18))
+        write(0x60000, bytes([owner])+bytes(0x1a34))
+        write(0x6007b+255-i%5+1,bytes([1])*(i%5))
+        for j in range(24):
+            write(0x40000+64*(j+1)+27,bytes([0]))
+        points = []
+        for a,b,buttons in [(x,y,3),(ex,ey,3),(ex,ey,1)]:
+            put(0x1955,a*32+17,b*32+8)
+            write(4,bytes([buttons]))
+            run(0x4965, BASE+0x4b79 if buttons==1 else STOP)
+            points.append([cpu.mem_read(0,1)[0],cpu.mem_read(0x1c86,1)[0]])
+        drags.append([[x,y,ex,ey,owner,i%5], points, cpu.reg_read(UC_X86_REG_EAX),
+                      [cpu.mem_read(0x40000+64*(j+1)+27,1)[0] for j in range(24)]])
+    commands = []
+    targets = []
+    for pc in (0x50f4,0x4d50,0x53d3,0x52a6,0x4e40):
+        write(BASE+pc, bytes([195]))
+        cpu.hook_add(UC_HOOK_CODE, lambda uc,a,*_: targets.append(a-BASE),begin=BASE+pc,end=BASE+pc)
+    put(0x18ee,0x70000)
+    put(0x18fe,0x71000)
+    put(0x1955,0,0)
+    for i in range(512):
+        targets.clear()
+        write(0,bytes(18))
+        write(4,bytes([5 if i&1 else 17]))
+        put(5, 0x40040 if i&2 else 0, 0x50000)
+        put(0x50040,0x400 if i&4 else 0)
+        write(13,bytes([16 if i&8 else 0]))
+        put(0x71000,1 if i&16 else 0)
+        for p,mask,command in [(0x1986,32,1),(0x1992,64,2),(0x199e,128,6 if i&2 else 4),(0x19aa,256,8)]:
+            write(p,bytes([int(bool(i&mask))]))
+            write(p+4,bytes([command]))
+        write(0x19c0,bytes([255]))
+        run(0x4c46)
+        commands.append([cpu.mem_read(4,1)[0],cpu.mem_read(0x19c0,1)[0],*targets])
+    return dict(objects=objects, drags=drags, commands=commands)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser()
+    p.add_argument('--game', type=Path, required=True)
+    p.add_argument('--fixture', type=Path, required=True)
+    args = p.parse_args()
+    args.fixture.write_text(json.dumps(generate(args.game),separators=(',',':'))+'\n')

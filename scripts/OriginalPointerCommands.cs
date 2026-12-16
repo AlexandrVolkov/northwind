@@ -1,0 +1,70 @@
+namespace Northwind;
+
+/// <summary>Map pointer events from 4965 to the selection and tool dispatch boundaries.</summary>
+public sealed class OriginalPointerCommands
+{
+    public byte Mode { get; private set; }
+    public byte DragState { get; private set; }
+    private int anchorX, anchorY;
+    public readonly record struct Target(uint Flags, byte Kind);
+    public readonly record struct Tool(byte Buttons, byte Slot, uint Handler);
+
+    // 4C46: the command table contains handlers, not a fixed meaning for each target.
+    public static Tool Choose(byte buttons, Target? target, uint terrain, ReadOnlySpan<byte> ds)
+    {
+        byte next = (byte)(((buttons >> 1) & 10) | 1);
+        if (target is not Target obj)
+        {
+            if (ds[0x199e] != 0 && ds[0x19a2] == 4 && OriginalForestryRules.TerrainCode(terrain) == 1)
+                return new(next, 0x58, 0x50f4);
+            if (ds[0x1986] != 0 && ds[0x198a] == 1) return new(next, 0x48, 0x4d50);
+        }
+        else
+        {
+            if ((obj.Flags & 0xf00) == 0x400 && ds[0x19aa] != 0 && ds[0x19ae] == 8)
+                return new(next, 0x60, 0x53d3);
+            if ((obj.Kind & 16) != 0 && ds[0x199e] != 0 && ds[0x19a2] == 6)
+                return new(next, 0x58, 0x52a6);
+            if (ds[0x1992] != 0 && ds[0x1996] == 2) return new(next, 0x50, 0x4e40);
+        }
+        return new(next, ds[0x19c0], 0);
+    }
+
+    /// <summary>4965, 4B03, 4B12. Returns the B616 count before 4B79 handles zero, one or many hits.</summary>
+    public int? Drag(int x, int y, byte buttons, byte[] settlement, IEnumerable<byte[]> chain,
+        Func<int,int,int,uint> occupant, Func<uint,byte[]> record, Func<byte,byte,uint> flags)
+    {
+        if (DragState != 2)
+        {
+            if (Mode == 0x28) Mode = 0;
+            if (buttons != 3) { DragState = 0; return null; }
+            if (DragState == 0)
+            {
+                anchorX = x;
+                anchorY = y;
+                DragState = 1;
+                return null;
+            }
+            if (x == anchorX && y == anchorY) { DragState = 0; return null; }
+            Mode = 0x28;
+            DragState = 2;
+        }
+        if ((buttons & 2) != 0) return null;
+        DragState = 0;
+        int group = OriginalAiSquads.Create(settlement, chain);
+        if (group < 0) return null;
+        int hits = 0;
+        for (int row = Math.Min(anchorY,y)>>5; row <= Math.Max(anchorY,y)>>5; row++)
+        for (int col = Math.Min(anchorX,x)>>5; col <= Math.Max(anchorX,x)>>5; col++)
+        for (int layer = 2; layer >= 0; layer--)
+        {
+            uint offset = occupant(layer,col,row);
+            if (offset == 0) continue;
+            var r = record(offset);
+            if (r[3] != settlement[group] || (flags(r[0],r[14]) & 12) != 0 || r[15] == 0) continue;
+            r[27] = settlement[group+1];
+            hits++;
+        }
+        return hits;
+    }
+}
