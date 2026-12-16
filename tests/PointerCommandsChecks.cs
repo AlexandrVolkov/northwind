@@ -40,6 +40,14 @@ public partial class TestRunner
             }
             Check(records.Select(r => r[27]).SequenceEqual(row[3].EnumerateArray().Select(e => e.GetByte())), $"Group {p}");
         }
+        foreach (var row in root.GetProperty("clicks").EnumerateArray())
+        {
+            int bits = row[1].GetInt32();
+            var result = OriginalPointerCommands.Idle(new(row[0].GetByte(), 0x123456, 0x987654, 0x40080),
+                (bits & 16) != 0 ? 0x40040u : 0u, (byte)(bits & 7), (byte)((bits & 8) | 1));
+            Check(result == new OriginalPointerCommands.Cursor(row[2].GetByte(), row[3].GetUInt32(),
+                row[4].GetUInt32(), row[5].GetUInt32()), $"Idle {row}");
+        }
         int i = 0;
         byte[] ds = new byte[65536];
         foreach (var row in root.GetProperty("commands").EnumerateArray())

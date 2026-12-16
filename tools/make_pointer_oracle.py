@@ -55,6 +55,22 @@ def generate(game):
             points.append([cpu.mem_read(0,1)[0],cpu.mem_read(0x1c86,1)[0]])
         drags.append([[x,y,ex,ey,owner,i%5], points, cpu.reg_read(UC_X86_REG_EAX),
                       [cpu.mem_read(0x40000+64*(j+1)+27,1)[0] for j in range(24)]])
+    clicks = []
+    for pc in (0x6a73, 0xa4a9):
+        write(BASE+pc, b'\xc3')
+    for delay in (0, 1, 2, 127, 128, 129, 255):
+        for i in range(32):
+            write(0, bytes(18))
+            write(3, bytes([delay, 9 if i & 8 else 1]))
+            put(5, 0x40040 if i & 16 else 0)
+            write(13, bytes([i & 7]))
+            put(0x1946, 0x123456)
+            put(0x1965, 0x987654, 0x40080)
+            run(0x4965)
+            def read32(address):
+                return struct.unpack('<I', cpu.mem_read(address, 4))[0]
+            clicks.append([delay, i, cpu.mem_read(3, 1)[0], read32(0x1946),
+                           read32(0x1965), read32(0x1969)])
     commands = []
     targets = []
     for pc in (0x50f4,0x4d50,0x53d3,0x52a6,0x4e40):
@@ -77,7 +93,7 @@ def generate(game):
         write(0x19c0,bytes([255]))
         run(0x4c46)
         commands.append([cpu.mem_read(4,1)[0],cpu.mem_read(0x19c0,1)[0],*targets])
-    return dict(objects=objects, drags=drags, commands=commands)
+    return dict(clicks=clicks, objects=objects, drags=drags, commands=commands)
 
 
 if __name__ == '__main__':

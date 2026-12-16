@@ -9,6 +9,22 @@ public sealed class OriginalPointerCommands
     public readonly record struct Target(uint Flags, byte Kind);
     public readonly record struct Tool(byte Buttons, byte Slot, uint Handler);
 
+    public readonly record struct Cursor(byte Delay, uint Frames, uint Hotspot, uint Selected);
+
+    // 4985..49EC and 4AC8..4B02, idle map, no hotkey or right button.
+    public static Cursor Idle(Cursor current, uint target, byte kind, byte buttons)
+    {
+        byte delay = unchecked((byte)(current.Delay - 1));
+        bool visible = target != 0 && (kind & 4) == 0;
+        if (delay < 128) current = current with { Delay = delay };
+        else if (visible)
+        {
+            uint frames = (kind & 3) switch { 1 => 0x400037u, 2 => 0x54004bu, _ => 0x4a0041u };
+            current = current with { Frames = frames, Hotspot = 0xf000f };
+        }
+        return visible && (buttons & 8) != 0 ? current with { Selected = target } : current;
+    }
+
     // 4C46: the command table contains handlers, not a fixed meaning for each target.
     public static Tool Choose(byte buttons, Target? target, uint terrain, ReadOnlySpan<byte> ds)
     {

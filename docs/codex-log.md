@@ -1196,3 +1196,6 @@ Unicorn проверил 97 записей SCN и 10 номеров таблиц
 
 ## C98. Рамка выделения и выбор команды по цели
 Godot pointer-commands PASS 1024. Повторная генерация в Unicorn дала тот же файл. Граница сверки и открытые ветви описаны в docs/pointer-commands.md.
+
+## C98. Таймер курсора и одиночное выделение
+224 комбинации в Unicorn. Godot pointer-commands PASS 1248. На предшествующем срезе simulation PASS 17051, scene PASS 92.
