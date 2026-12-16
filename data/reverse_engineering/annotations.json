@@ -23202,6 +23202,406 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "9C4C в LE:1. Сверены записи DAC и состояние за 513 отсчётов. Применение к экрану Godot вне проверки."
+    },
+    {
+      "id": "cx-c77-3e8f",
+      "module": "LE:3",
+      "start": 16015,
+      "end": 16024,
+      "name": "In-game panel header",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DEF1 → DF1E. Проверена инициализация 11187, загрузка картинки 14E51 заменена возвратом."
+    },
+    {
+      "id": "cx-c77-3e98",
+      "module": "LE:3",
+      "start": 16024,
+      "end": 16054,
+      "name": "Panel widget 3E98",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11234. Позиция (504, 0). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3eb6",
+      "module": "LE:3",
+      "start": 16054,
+      "end": 16084,
+      "name": "Panel widget 3EB6",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11280. Позиция (504, 32). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3ed4",
+      "module": "LE:3",
+      "start": 16084,
+      "end": 16114,
+      "name": "Panel widget 3ED4",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 1129B. Позиция (506, 70). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3ef2",
+      "module": "LE:3",
+      "start": 16114,
+      "end": 16144,
+      "name": "Panel widget 3EF2",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 1132F. Позиция (488, 76). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3f10",
+      "module": "LE:3",
+      "start": 16144,
+      "end": 16174,
+      "name": "Panel widget 3F10",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 1132F. Позиция (600, 76). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3f2e",
+      "module": "LE:3",
+      "start": 16174,
+      "end": 16204,
+      "name": "Panel widget 3F2E",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 1131E. Позиция (491, 103). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3f4c",
+      "module": "LE:3",
+      "start": 16204,
+      "end": 16234,
+      "name": "Panel widget 3F4C",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 1131E. Позиция (491, 108). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3f6a",
+      "module": "LE:3",
+      "start": 16234,
+      "end": 16264,
+      "name": "Panel widget 3F6A",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 112AF. Позиция (506, 118). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3f88",
+      "module": "LE:3",
+      "start": 16264,
+      "end": 16294,
+      "name": "Panel widget 3F88",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11364. Позиция (488, 124). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3fa6",
+      "module": "LE:3",
+      "start": 16294,
+      "end": 16324,
+      "name": "Panel widget 3FA6",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11364. Позиция (600, 124). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3fc4",
+      "module": "LE:3",
+      "start": 16324,
+      "end": 16354,
+      "name": "Panel widget 3FC4",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11351. Позиция (491, 151). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-3fe2",
+      "module": "LE:3",
+      "start": 16354,
+      "end": 16384,
+      "name": "Panel widget 3FE2",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11351. Позиция (491, 156). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-4000",
+      "module": "LE:3",
+      "start": 16384,
+      "end": 16414,
+      "name": "Panel widget 4000",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 112C3. Позиция (506, 214). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-401e",
+      "module": "LE:3",
+      "start": 16414,
+      "end": 16444,
+      "name": "Panel widget 401E",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11397. Позиция (488, 220). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-403c",
+      "module": "LE:3",
+      "start": 16444,
+      "end": 16474,
+      "name": "Panel widget 403C",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11397. Позиция (600, 220). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-405a",
+      "module": "LE:3",
+      "start": 16474,
+      "end": 16504,
+      "name": "Panel widget 405A",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11386. Позиция (491, 247). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-4078",
+      "module": "LE:3",
+      "start": 16504,
+      "end": 16534,
+      "name": "Panel widget 4078",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11386. Позиция (491, 252). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-4096",
+      "module": "LE:3",
+      "start": 16534,
+      "end": 16564,
+      "name": "Panel widget 4096",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 113CC. Позиция (488, 260). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-40b4",
+      "module": "LE:3",
+      "start": 16564,
+      "end": 16594,
+      "name": "Panel widget 40B4",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11410. Позиция (486, 276). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-40d2",
+      "module": "LE:3",
+      "start": 16594,
+      "end": 16624,
+      "name": "Panel widget 40D2",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 112E5. Позиция (489, 404). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-40f0",
+      "module": "LE:3",
+      "start": 16624,
+      "end": 16654,
+      "name": "Panel widget 40F0",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11305. Позиция (489, 433). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-410e",
+      "module": "LE:3",
+      "start": 16654,
+      "end": 16684,
+      "name": "Panel widget 410E",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → E65A. Позиция (484, 323). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-412c",
+      "module": "LE:3",
+      "start": 16684,
+      "end": 16714,
+      "name": "Panel widget 412C",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11441. Позиция (492, 370). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c77-414a",
+      "module": "LE:3",
+      "start": 16714,
+      "end": 16744,
+      "name": "Panel widget 414A",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_game_menu_table.py",
+        "docs/work-large-sprites.md"
+      ],
+      "implementation": [],
+      "limitations": "1117C → DF0B → E561 → 11441. Позиция (492, 375). Сверена очередь и цель вызова, без исполнения тела."
     }
   ]
 }
