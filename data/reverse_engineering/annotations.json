@@ -23622,6 +23622,91 @@
         "tests/fixtures/occupied-routes.json"
       ],
       "limitations": "Для 7497 допускаются коды 0..3. Сверено на 120 картах с занятостью и 294 картах с рельефом. Интеграция с адаптером схватки отдельно."
+    },
+    {
+      "id": "cx-c85-6a49",
+      "module": "LE:3",
+      "start": 27209,
+      "end": 27216,
+      "name": "Sound diagnostic: Port",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/strings.md",
+        "tools/game_strings.py",
+        "tests/test_sound_labels.py",
+        "data/strings.json"
+      ],
+      "implementation": [],
+      "limitations": "LE:1 12F30. В Unicorn сверена сборка строки до 13B15. Вывод текста проверяется отдельно."
+    },
+    {
+      "id": "cx-c85-6a50",
+      "module": "LE:3",
+      "start": 27216,
+      "end": 27229,
+      "name": "Sound diagnostic: IRQ",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/strings.md",
+        "tools/game_strings.py",
+        "tests/test_sound_labels.py",
+        "data/strings.json"
+      ],
+      "implementation": [],
+      "limitations": "LE:1 12F45. В Unicorn сверена сборка строки до 13B15. Вывод текста проверяется отдельно."
+    },
+    {
+      "id": "cx-c85-6a5d",
+      "module": "LE:3",
+      "start": 27229,
+      "end": 27241,
+      "name": "Sound diagnostic: DMA",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/strings.md",
+        "tools/game_strings.py",
+        "tests/test_sound_labels.py",
+        "data/strings.json"
+      ],
+      "implementation": [],
+      "limitations": "LE:1 12F5A. В Unicorn сверена сборка строки до 13B15. Вывод текста проверяется отдельно."
+    },
+    {
+      "id": "cx-c85-6a69",
+      "module": "LE:3",
+      "start": 27241,
+      "end": 27254,
+      "name": "Sound diagnostic: DSP",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/strings.md",
+        "tools/game_strings.py",
+        "tests/test_sound_labels.py",
+        "data/strings.json"
+      ],
+      "implementation": [],
+      "limitations": "LE:1 12F6F. В Unicorn сверена сборка строки до 13B15. Вывод текста проверяется отдельно."
+    },
+    {
+      "id": "cx-c85-6a76",
+      "module": "LE:3",
+      "start": 27254,
+      "end": 27270,
+      "name": "Sound diagnostic: Hex digits",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/strings.md",
+        "tools/game_strings.py",
+        "tests/test_sound_labels.py",
+        "data/strings.json"
+      ],
+      "implementation": [],
+      "limitations": "LE:1 13BC5. В Unicorn сверена сборка строки до 13B15. Вывод текста проверяется отдельно."
     }
   ]
 }

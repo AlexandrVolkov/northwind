@@ -3004,6 +3004,34 @@
     },
     {
       "source": "LE:3",
+      "offset": 27209,
+      "length": 6,
+      "text": " порт ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 27216,
+      "length": 12,
+      "text": " прерывание ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 27229,
+      "length": 11,
+      "text": " дма канал ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 27241,
+      "length": 12,
+      "text": " версия DSP ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
       "offset": 27254,
       "length": 16,
       "text": "0123456789ABCDEF",
