@@ -23602,6 +23602,26 @@
       ],
       "implementation": [],
       "limitations": "1117C → DF0B → E561 → 11441. Позиция (492, 375). Сверена очередь и цель вызова, без исполнения тела."
+    },
+    {
+      "id": "cx-c81-contour-zf",
+      "module": "LE:1",
+      "start": 32529,
+      "end": 32564,
+      "name": "Contour admission status and ZF",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRouteSearch.cs",
+        "scripts/OriginalMovementAdmission.cs"
+      ],
+      "evidence": [
+        "docs/c81-occupied-routes.md",
+        "tools/make_occupied_routes.py",
+        "tests/OccupiedRouteChecks.cs",
+        "tests/fixtures/occupied-routes.json"
+      ],
+      "limitations": "Для 7497 допускаются коды 0..3. Сверено на 120 картах с занятостью и 294 картах с рельефом. Интеграция с адаптером схватки отдельно."
     }
   ]
 }
