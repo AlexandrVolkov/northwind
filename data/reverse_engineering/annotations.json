@@ -21556,6 +21556,1519 @@
       ],
       "implementation": [],
       "limitations": "Код 35. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-ca0e",
+      "module": "LE:3",
+      "start": 51726,
+      "end": 51762,
+      "name": "Intro line record 0",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[0]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ca32",
+      "module": "LE:3",
+      "start": 51762,
+      "end": 51798,
+      "name": "Intro line record 1",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[1]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ca56",
+      "module": "LE:3",
+      "start": 51798,
+      "end": 51834,
+      "name": "Intro line record 2",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[2]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ca7a",
+      "module": "LE:3",
+      "start": 51834,
+      "end": 51870,
+      "name": "Intro line record 3",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[3]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ca9e",
+      "module": "LE:3",
+      "start": 51870,
+      "end": 51906,
+      "name": "Intro line record 4",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[4]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cac2",
+      "module": "LE:3",
+      "start": 51906,
+      "end": 51942,
+      "name": "Intro line record 5",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[5]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cae6",
+      "module": "LE:3",
+      "start": 51942,
+      "end": 51978,
+      "name": "Intro line record 6",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[6]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cb0a",
+      "module": "LE:3",
+      "start": 51978,
+      "end": 52014,
+      "name": "Intro line record 7",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[7]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cb2e",
+      "module": "LE:3",
+      "start": 52014,
+      "end": 52050,
+      "name": "Intro line record 8",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[8]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cb52",
+      "module": "LE:3",
+      "start": 52050,
+      "end": 52086,
+      "name": "Intro line record 9",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[9]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cb76",
+      "module": "LE:3",
+      "start": 52086,
+      "end": 52122,
+      "name": "Intro line record 10",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[10]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cb9a",
+      "module": "LE:3",
+      "start": 52122,
+      "end": 52158,
+      "name": "Intro line record 11",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[11]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cbbe",
+      "module": "LE:3",
+      "start": 52158,
+      "end": 52194,
+      "name": "Intro line record 12",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[12]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cbe2",
+      "module": "LE:3",
+      "start": 52194,
+      "end": 52230,
+      "name": "Intro line record 13",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[13]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cc06",
+      "module": "LE:3",
+      "start": 52230,
+      "end": 52266,
+      "name": "Intro line record 14",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[14]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cc2a",
+      "module": "LE:3",
+      "start": 52266,
+      "end": 52302,
+      "name": "Intro line record 15",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[15]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cc4e",
+      "module": "LE:3",
+      "start": 52302,
+      "end": 52338,
+      "name": "Intro line record 16",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[16]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cc72",
+      "module": "LE:3",
+      "start": 52338,
+      "end": 52374,
+      "name": "Intro line record 17",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[17]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cc96",
+      "module": "LE:3",
+      "start": 52374,
+      "end": 52410,
+      "name": "Intro line record 18",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[18]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ccba",
+      "module": "LE:3",
+      "start": 52410,
+      "end": 52446,
+      "name": "Intro line record 19",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[19]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ccde",
+      "module": "LE:3",
+      "start": 52446,
+      "end": 52482,
+      "name": "Intro line record 20",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[20]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cd02",
+      "module": "LE:3",
+      "start": 52482,
+      "end": 52518,
+      "name": "Intro line record 21",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[21]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cd26",
+      "module": "LE:3",
+      "start": 52518,
+      "end": 52554,
+      "name": "Intro line record 22",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[22]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cd4a",
+      "module": "LE:3",
+      "start": 52554,
+      "end": 52590,
+      "name": "Intro line record 23",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[23]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cd6e",
+      "module": "LE:3",
+      "start": 52590,
+      "end": 52626,
+      "name": "Intro line record 24",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[24]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cd92",
+      "module": "LE:3",
+      "start": 52626,
+      "end": 52662,
+      "name": "Intro line record 25",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[25]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cdb6",
+      "module": "LE:3",
+      "start": 52662,
+      "end": 52698,
+      "name": "Intro line record 26",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[26]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cdda",
+      "module": "LE:3",
+      "start": 52698,
+      "end": 52734,
+      "name": "Intro line record 27",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[27]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cdfe",
+      "module": "LE:3",
+      "start": 52734,
+      "end": 52770,
+      "name": "Intro line record 28",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[28]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ce22",
+      "module": "LE:3",
+      "start": 52770,
+      "end": 52806,
+      "name": "Intro line record 29",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[29]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ce46",
+      "module": "LE:3",
+      "start": 52806,
+      "end": 52842,
+      "name": "Intro line record 30",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[30]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ce6a",
+      "module": "LE:3",
+      "start": 52842,
+      "end": 52878,
+      "name": "Intro line record 31",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[31]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ce8e",
+      "module": "LE:3",
+      "start": 52878,
+      "end": 52914,
+      "name": "Intro line record 32",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[32]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ceb2",
+      "module": "LE:3",
+      "start": 52914,
+      "end": 52950,
+      "name": "Intro line record 33",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[33]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-ced6",
+      "module": "LE:3",
+      "start": 52950,
+      "end": 52986,
+      "name": "Intro line record 34",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[34]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cefa",
+      "module": "LE:3",
+      "start": 52986,
+      "end": 53022,
+      "name": "Intro line record 35",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[35]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cf1e",
+      "module": "LE:3",
+      "start": 53022,
+      "end": 53058,
+      "name": "Intro line record 36",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[36]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cf42",
+      "module": "LE:3",
+      "start": 53058,
+      "end": 53094,
+      "name": "Intro line record 37",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[37]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cf66",
+      "module": "LE:3",
+      "start": 53094,
+      "end": 53130,
+      "name": "Intro line record 38",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[38]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cf8a",
+      "module": "LE:3",
+      "start": 53130,
+      "end": 53166,
+      "name": "Intro line record 39",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[39]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cfae",
+      "module": "LE:3",
+      "start": 53166,
+      "end": 53202,
+      "name": "Intro line record 40",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[40]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cfd2",
+      "module": "LE:3",
+      "start": 53202,
+      "end": 53238,
+      "name": "Intro line record 41",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[41]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-cff6",
+      "module": "LE:3",
+      "start": 53238,
+      "end": 53274,
+      "name": "Intro line record 42",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[42]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-d01a",
+      "module": "LE:3",
+      "start": 53274,
+      "end": 53310,
+      "name": "Intro line record 43",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B134, 1B137, 1B151, 1B173. intro_text.lines[43]. Сверены координаты и указатель, без растеризации."
+    },
+    {
+      "id": "cx-c77-d04e",
+      "module": "LE:3",
+      "start": 53326,
+      "end": 53330,
+      "name": "Intro table end pointer",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B12E и 1B151. Нулевой указатель останавливает оба обхода."
+    },
+    {
+      "id": "cx-c77-d062",
+      "module": "LE:3",
+      "start": 53346,
+      "end": 53406,
+      "name": "Intro text 0",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[0] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d09e",
+      "module": "LE:3",
+      "start": 53406,
+      "end": 53460,
+      "name": "Intro text 1",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[1] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d0d4",
+      "module": "LE:3",
+      "start": 53460,
+      "end": 53519,
+      "name": "Intro text 2",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[2] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d10f",
+      "module": "LE:3",
+      "start": 53519,
+      "end": 53584,
+      "name": "Intro text 3",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[3] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d150",
+      "module": "LE:3",
+      "start": 53584,
+      "end": 53640,
+      "name": "Intro text 4",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[4] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d188",
+      "module": "LE:3",
+      "start": 53640,
+      "end": 53699,
+      "name": "Intro text 5",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[5] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d1c3",
+      "module": "LE:3",
+      "start": 53699,
+      "end": 53727,
+      "name": "Intro text 6",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[6] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d1df",
+      "module": "LE:3",
+      "start": 53727,
+      "end": 53783,
+      "name": "Intro text 7",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[7] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d217",
+      "module": "LE:3",
+      "start": 53783,
+      "end": 53836,
+      "name": "Intro text 8",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[8] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d24c",
+      "module": "LE:3",
+      "start": 53836,
+      "end": 53893,
+      "name": "Intro text 9",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[9] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d285",
+      "module": "LE:3",
+      "start": 53893,
+      "end": 53951,
+      "name": "Intro text 10",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[10] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d2bf",
+      "module": "LE:3",
+      "start": 53951,
+      "end": 53997,
+      "name": "Intro text 11",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[11] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d2ed",
+      "module": "LE:3",
+      "start": 53997,
+      "end": 54051,
+      "name": "Intro text 12",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[12] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d323",
+      "module": "LE:3",
+      "start": 54051,
+      "end": 54078,
+      "name": "Intro text 13",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[13] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d33e",
+      "module": "LE:3",
+      "start": 54078,
+      "end": 54132,
+      "name": "Intro text 14",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[14] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d374",
+      "module": "LE:3",
+      "start": 54132,
+      "end": 54186,
+      "name": "Intro text 15",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[15] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d3aa",
+      "module": "LE:3",
+      "start": 54186,
+      "end": 54242,
+      "name": "Intro text 16",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[16] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d3e2",
+      "module": "LE:3",
+      "start": 54242,
+      "end": 54290,
+      "name": "Intro text 17",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[17] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d412",
+      "module": "LE:3",
+      "start": 54290,
+      "end": 54349,
+      "name": "Intro text 18",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[18] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d44d",
+      "module": "LE:3",
+      "start": 54349,
+      "end": 54406,
+      "name": "Intro text 19",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[19] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d486",
+      "module": "LE:3",
+      "start": 54406,
+      "end": 54462,
+      "name": "Intro text 20",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[20] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d4be",
+      "module": "LE:3",
+      "start": 54462,
+      "end": 54517,
+      "name": "Intro text 21",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[21] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d4f5",
+      "module": "LE:3",
+      "start": 54517,
+      "end": 54576,
+      "name": "Intro text 22",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[22] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d530",
+      "module": "LE:3",
+      "start": 54576,
+      "end": 54578,
+      "name": "Intro text 23",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[23] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d532",
+      "module": "LE:3",
+      "start": 54578,
+      "end": 54640,
+      "name": "Intro text 24",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[24] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d570",
+      "module": "LE:3",
+      "start": 54640,
+      "end": 54703,
+      "name": "Intro text 25",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[25] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d5af",
+      "module": "LE:3",
+      "start": 54703,
+      "end": 54762,
+      "name": "Intro text 26",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[26] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d5ea",
+      "module": "LE:3",
+      "start": 54762,
+      "end": 54820,
+      "name": "Intro text 27",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[27] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d624",
+      "module": "LE:3",
+      "start": 54820,
+      "end": 54882,
+      "name": "Intro text 28",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[28] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d662",
+      "module": "LE:3",
+      "start": 54882,
+      "end": 54939,
+      "name": "Intro text 29",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[29] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d69b",
+      "module": "LE:3",
+      "start": 54939,
+      "end": 54997,
+      "name": "Intro text 30",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[30] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d6d5",
+      "module": "LE:3",
+      "start": 54997,
+      "end": 55025,
+      "name": "Intro text 31",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[31] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d6f1",
+      "module": "LE:3",
+      "start": 55025,
+      "end": 55063,
+      "name": "Intro text 32",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[32] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d717",
+      "module": "LE:3",
+      "start": 55063,
+      "end": 55118,
+      "name": "Intro text 33",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[33] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d74e",
+      "module": "LE:3",
+      "start": 55118,
+      "end": 55177,
+      "name": "Intro text 34",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[34] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d789",
+      "module": "LE:3",
+      "start": 55177,
+      "end": 55235,
+      "name": "Intro text 35",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[35] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d7c3",
+      "module": "LE:3",
+      "start": 55235,
+      "end": 55295,
+      "name": "Intro text 36",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[36] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d7ff",
+      "module": "LE:3",
+      "start": 55295,
+      "end": 55351,
+      "name": "Intro text 37",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[37] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d837",
+      "module": "LE:3",
+      "start": 55351,
+      "end": 55410,
+      "name": "Intro text 38",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[38] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d872",
+      "module": "LE:3",
+      "start": 55410,
+      "end": 55463,
+      "name": "Intro text 39",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[39] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d8a7",
+      "module": "LE:3",
+      "start": 55463,
+      "end": 55465,
+      "name": "Intro text 40",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[40] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d8a9",
+      "module": "LE:3",
+      "start": 55465,
+      "end": 55521,
+      "name": "Intro text 41",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[41] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d8e1",
+      "module": "LE:3",
+      "start": 55521,
+      "end": 55581,
+      "name": "Intro text 42",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[42] до FF, без вывода."
+    },
+    {
+      "id": "cx-c77-d91d",
+      "module": "LE:3",
+      "start": 55581,
+      "end": 55625,
+      "name": "Intro text 43",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_intro_table.py",
+        "tools/interface_source.py",
+        "assets/imported/interface/interface.json"
+      ],
+      "implementation": [],
+      "limitations": "1B173 → 1B258 → 1B273 → 6C75. Проверена строка intro_text.lines[43] до FF, без вывода."
     }
   ]
 }
