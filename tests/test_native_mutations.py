@@ -11,6 +11,28 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
 
 CHANGES = {
+    'audio_interrupt': (0x142b2, 1, 0),
+    'building_dispatch': (0xc8a2, 64, 65),
+    'building_effect_services': (0xd799, 1, 0),
+    'building_services': (0x8149, 40, 41),
+    'c27_startup': (0x390, 240, 241),
+    'campaign_roles': (0x110da, 1, 0),
+    'campaign_totals': (0x1a3f4, 1, 0),
+    'campaign_transitions': (0x18936, 4, 5),
+    'fog_raster': (0x9f5a, 1, 0),
+    'footstep_frames': (0x727c, 15, 14),
+    'format_dispatch': (0xd46, 105, 104),
+    'goods_dispatch': (0x11eb2, 2, 3),
+    'input_interrupts': (0x4109, 224, 225),
+    'mage_dispatch': (0x8248, 64, 65),
+    'occupancy_claim': (0x4439, 3, 2),
+    'placement_entries': (0x6a3a, 6, 7),
+    'player_screen': (0x1b594, 1, 0),
+    'runtime_entries': (0xae6, 104, 105),
+    'screen_players': (0x1b604, 1, 0),
+    'sound_environment': (0x13cfd, 61, 60),
+    'stereo_mixer': (0x13f57, 128, 129),
+    'waiting_visitor': (0xc5bc, 3, 2),
     'ambient_classes': (0x14886, 7, 3),
     'ambient_weights': (0x149b1, 14, 13),
     'demo_playback': (0x11623, 6, 5),
@@ -28,10 +50,18 @@ CHANGES = {
 class NativeMutations(unittest.TestCase):
     def test_immediate_operands(self):
         game = Path(os.environ['NORTHWIND_GAME'])
-        for name, (site, old, new) in CHANGES.items():
-            with self.subTest(name=name):
-                mod = importlib.import_module('verify_'+name)
-                saved = ROOT/'tests/fixtures'/(name.replace('_', '-')+'.json')
+        cases = [('verify_'+name, name.replace('_', '-'), *change) for name, change in CHANGES.items()]
+        cases.extend([
+            ('make_pointer_oracle', 'pointer-commands', 0x49a3, 4, 2),
+            ('make_pointer_oracle', 'pointer-commands', 0x4c50, 1, 0),
+            ('make_mission_rules', 'mission-rules', 0x44d6, 0, 1),
+            ('make_mission_rules', 'mission-rules', 0x4524, 44, 45),
+            ('make_timing', 'timing', 0xa155, 255, 254),
+        ])
+        for name, fixture, site, old, new in cases:
+            with self.subTest(name=name, site=hex(site)):
+                mod = importlib.import_module(name)
+                saved = ROOT/'tests/fixtures'/(fixture+'.json')
                 expected = json.loads(saved.read_bytes())
                 self.assertEqual(mod.generate(game), expected)
                 create = mod.machine
