@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+
 namespace Northwind;
 
 /// <summary>Map pointer events from 4965 to the selection and tool dispatch boundaries.</summary>
@@ -111,5 +113,68 @@ public sealed class OriginalPointerCommands
             hits++;
         }
         return hits;
+    }
+
+    public readonly record struct Cell(byte X, byte Y);
+    public readonly record struct Destination(uint Offset, Cell Position);
+
+    // After the target checks and confirmation, immediately before 4938.
+    // Pass the record returned by 20232 for a group and the selected object otherwise.
+    public static void CommitOrder(Tool tool, Span<byte> record, bool grouped, Cell cursor,
+        Destination target, Cell dimensions)
+    {
+        if ((tool.Buttons & 9) != 9 || tool.Handler is not (0x4d50 or 0x50f4 or 0x4e40 or 0x52a6 or 0x53d3))
+            throw new ArgumentException("Expected a confirmed map order", nameof(tool));
+        if (!grouped)
+        {
+            if (tool.Handler is 0x4d50 or 0x50f4)
+            {
+                int p = tool.Handler == 0x4d50 ? 0x22 : 0x32;
+                record[p] = cursor.X;
+                record[p+1] = cursor.Y;
+            }
+            else BinaryPrimitives.WriteUInt32LittleEndian(record[0x1c..], target.Offset);
+            record[0x14] = (byte)((record[0x14] & 7) | tool.Slot);
+            return;
+        }
+
+        record[5] = 0;
+        switch (tool.Handler)
+        {
+            case 0x4d50: // 1F464
+                record[2] = 1;
+                record[4] = 0x80;
+                record[13] = cursor.X;
+                record[14] = cursor.Y;
+                break;
+            case 0x50f4: // 1F62B
+                record[2] = 9;
+                record[5] = 1;
+                record.Slice(15, 4).Clear();
+                record[0x1f] = 0;
+                record[0x4b] = 2;
+                Area(record[0x4d..], cursor, dimensions);
+                break;
+            case 0x4e40: // 1F306
+                record[2] = 2;
+                record[4] = 0x80;
+                Area(record[0x13..], target.Position, dimensions);
+                break;
+            case 0x52a6: // 1FB9C
+            case 0x53d3: // 1F71A
+                record[2] = tool.Handler == 0x52a6 ? (byte)5 : (byte)10;
+                if (tool.Handler == 0x52a6) record[4] = 0x96;
+                BinaryPrimitives.WriteUInt32LittleEndian(record[15..], target.Offset);
+                break;
+        }
+    }
+
+    // 219C3 with DX = 0A0Ah, inclusive end coordinates and byte overflow.
+    private static void Area(Span<byte> area, Cell center, Cell dimensions)
+    {
+        area[0] = (byte)Math.Max(0, center.X - 5);
+        area[1] = (byte)Math.Max(0, center.Y - 5);
+        area[2] = unchecked((byte)(Math.Min(dimensions.X, (center.X + 5) & 255) - 1));
+        area[3] = unchecked((byte)(Math.Min(dimensions.Y, (center.Y + 5) & 255) - 1));
     }
 }

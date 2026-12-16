@@ -63,6 +63,29 @@ public partial class TestRunner
         }
         int i = 0;
         byte[] ds = new byte[65536];
+        foreach (var row in root.GetProperty("orders").EnumerateArray())
+        {
+            int mode = row[0].GetInt32();
+            bool grouped = row[1].GetByte() != 0;
+            byte x = row[2].GetByte(), y = row[3].GetByte();
+            ds[0x1986] = ds[0x1992] = ds[0x199e] = ds[0x19aa] = 1;
+            ds[0x198a] = 1;
+            ds[0x1996] = 2;
+            ds[0x19a2] = mode >= 2 ? (byte)6 : (byte)4;
+            ds[0x19ae] = 8;
+            var tool = OriginalPointerCommands.Choose(17, mode < 2 ? null :
+                new OriginalPointerCommands.Target(mode == 4 ? 0x400u : 0u, mode == 3 ? (byte)17 : (byte)1),
+                mode == 1 ? 1u : 0u, ds);
+            var obj = Enumerable.Repeat((byte)(0xf0+x), 64).ToArray();
+            var squad = Enumerable.Repeat((byte)0xa5, 82).ToArray();
+            squad[0] = 0;
+            squad[1] = 37;
+            OriginalPointerCommands.CommitOrder(tool, grouped ? squad : obj, grouped, new(x, y),
+                new(128, new(y, x)), new(16, 16));
+            Check(tool.Slot == row[4].GetByte() && row[5].GetByte() == 1 &&
+                Convert.ToHexStringLower(obj) == row[6].GetString() &&
+                Convert.ToHexStringLower(squad) == row[7].GetString(), $"Order {mode} {grouped} {x}");
+        }
         foreach (var row in root.GetProperty("commands").EnumerateArray())
         {
             bool Bit(int mask) => (i & mask) != 0;

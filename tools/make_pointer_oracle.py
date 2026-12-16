@@ -92,10 +92,37 @@ def generate(game):
                 return struct.unpack('<I', cpu.mem_read(address, 4))[0]
             clicks.append([delay, i, cpu.mem_read(3, 1)[0], read32(0x1946),
                            read32(0x1965), read32(0x1969)])
+    orders = []
+    put(0x18ee, 0x70000)
+    put(0x18fe, 0x71000)
+    put(0x1969, 0x40040)
+    for mode in range(5):
+        for grouped in (0, 1):
+            for x in range(16):
+                y = (x*7+2) % 16
+                write(0, bytes(18))
+                write(4, bytes([17]))
+                put(5, 0x40080 if mode >= 2 else 0, 0x50000)
+                put(0x40084, y*32+9, x*32+1)
+                put(0x50040, 0x400 if mode == 4 else 0)
+                write(13, bytes([17 if mode == 3 else 1]))
+                write(0x40040, bytes([0xf0+x])*64)
+                write(0x609df, bytes([1, 0, 37])+bytes([0xa5])*80)
+                write(0x1c87, bytes([37, 0, grouped]))
+                write(0x19c2, b'\x00')
+                put(0x1955, x*32+7, y*32+9)
+                put(0x71000, int(mode == 1))
+                for p,cmd in [(0x1986,1),(0x1992,2),(0x199e,6 if mode >= 2 else 4),(0x19aa,8)]:
+                    write(p, bytes([1, 0, 0, 0, cmd]))
+                run(0x4965)
+                orders.append([mode, grouped, x, y, cpu.mem_read(0x19c0, 1)[0],
+                               cpu.mem_read(0x19c2, 1)[0], cpu.mem_read(0x40040, 64).hex(),
+                               cpu.mem_read(0x609e0, 82).hex()])
     commands = []
     targets = []
     for pc in (0x50f4,0x4d50,0x53d3,0x52a6,0x4e40):
         write(BASE+pc, bytes([195]))
+        cpu.ctl_remove_cache(BASE+pc, BASE+pc+32)
         cpu.hook_add(UC_HOOK_CODE, lambda uc,a,*_: targets.append(a-BASE),begin=BASE+pc,end=BASE+pc)
     put(0x18ee,0x70000)
     put(0x18fe,0x71000)
@@ -114,7 +141,7 @@ def generate(game):
         write(0x19c0,bytes([255]))
         run(0x4c46)
         commands.append([cpu.mem_read(4,1)[0],cpu.mem_read(0x19c0,1)[0],*targets])
-    return dict(clicks=clicks, objects=objects, drags=drags, commands=commands)
+    return dict(orders=orders, clicks=clicks, objects=objects, drags=drags, commands=commands)
 
 
 if __name__ == '__main__':
