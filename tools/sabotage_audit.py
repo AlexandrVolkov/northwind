@@ -8,9 +8,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tests'))
 from test_native_mutations import CHANGES
+from replay_mutations import FIELDS, names
 
 
 def inventory():
+    replays = set(names())
     tests = defaultdict(set)
     mapped = defaultdict(set)
     for path in (ROOT/'tests').rglob('*.cs'):
@@ -36,6 +38,10 @@ def inventory():
             state = 'три замены операндов'
         elif name.startswith('c27_') and re.search(r'\bmutation\b', path.read_text(encoding='utf8')):
             state = 'встроенная проверка модели'
+        fixture = name.replace('_', '-')
+        if fixture in replays:
+            detail = f"C# {FIELDS.get(fixture, 'seed')} XOR 1"
+            state = detail if state == 'открыто' else state + ', ' + detail
         yield path, sorted(found), state
 
 
@@ -51,6 +57,11 @@ def render():
              'Запуск через `NORTHWIND_GAME="$GAME" python -m unittest discover -s tests -p test_native_mutations.py`.', '',
              'У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. '
              'Для 18659 и 73F5 замены операндов входят в генераторы. Для остальных строк предстоит проверить воспроизводимость поломок.', '',
+             'Для отметок C# [скрипт](../tools/replay_mutations.py) сначала запускает штатные методы сравнения с исходными данными. '
+             'Затем во временном проекте он меняет один младший бит выбранного входа во всех сценариях соответствующей фикстуры. '
+             'Эталонные хэши остаются прежними. Учитывается только отказ TestRunner.Check. '
+             'Проверка измеряет чувствительность набора в целом. Она не утверждает, что каждый сценарий зависит от этого бита.', '',
+             'После сборки и импорта проекта выполнить `python tools/replay_mutations.py --godot /путь/к/godot`.', '',
              'Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.', '',
              '| Генератор | Связанный тест C# | Проверка |', '|---|---|---|']
     for path, cases, state in rows:
