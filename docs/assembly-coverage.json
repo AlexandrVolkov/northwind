@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "37e390f548f2c6b8bae84bc1dd6430353c8b047bcd116ecd3bd794aa02e968bf",
+  "annotation_sha256": "775db99b5bc79a53914b5cccf3c84aedfc81ac0efb8c8ae53b15883fc0cc65ad",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -9991,9 +9991,9 @@
       "zero_fill_bytes": 64,
       "sha256": "4132774a01f6e36ffae04af2eecbf50e08f64981ec6de1a04d9dcec99ba3398d",
       "byte_status": {
-        "partial": 705,
+        "partial": 1605,
         "ported": 1099,
-        "unreviewed": 60029
+        "unreviewed": 59129
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -10005,6 +10005,337 @@
       "regions": [
         {
           "start": 0,
+          "end": 16785,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 16785,
+          "end": 16810,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4191"
+          ]
+        },
+        {
+          "start": 16810,
+          "end": 16835,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-41aa"
+          ]
+        },
+        {
+          "start": 16835,
+          "end": 16860,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-41c3"
+          ]
+        },
+        {
+          "start": 16860,
+          "end": 16885,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-41dc"
+          ]
+        },
+        {
+          "start": 16885,
+          "end": 16910,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-41f5"
+          ]
+        },
+        {
+          "start": 16910,
+          "end": 16935,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-420e"
+          ]
+        },
+        {
+          "start": 16935,
+          "end": 16960,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4227"
+          ]
+        },
+        {
+          "start": 16960,
+          "end": 16985,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4240"
+          ]
+        },
+        {
+          "start": 16985,
+          "end": 17010,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4259"
+          ]
+        },
+        {
+          "start": 17010,
+          "end": 17035,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4272"
+          ]
+        },
+        {
+          "start": 17035,
+          "end": 17060,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-428b"
+          ]
+        },
+        {
+          "start": 17060,
+          "end": 17085,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-42a4"
+          ]
+        },
+        {
+          "start": 17085,
+          "end": 17110,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-42bd"
+          ]
+        },
+        {
+          "start": 17110,
+          "end": 17135,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-42d6"
+          ]
+        },
+        {
+          "start": 17135,
+          "end": 17160,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-42ef"
+          ]
+        },
+        {
+          "start": 17160,
+          "end": 17185,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4308"
+          ]
+        },
+        {
+          "start": 17185,
+          "end": 17210,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4321"
+          ]
+        },
+        {
+          "start": 17210,
+          "end": 17235,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-433a"
+          ]
+        },
+        {
+          "start": 17235,
+          "end": 17260,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4353"
+          ]
+        },
+        {
+          "start": 17260,
+          "end": 17285,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-436c"
+          ]
+        },
+        {
+          "start": 17285,
+          "end": 17310,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4385"
+          ]
+        },
+        {
+          "start": 17310,
+          "end": 17335,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-439e"
+          ]
+        },
+        {
+          "start": 17335,
+          "end": 17360,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-43b7"
+          ]
+        },
+        {
+          "start": 17360,
+          "end": 17385,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-43d0"
+          ]
+        },
+        {
+          "start": 17385,
+          "end": 17410,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-43e9"
+          ]
+        },
+        {
+          "start": 17410,
+          "end": 17435,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4402"
+          ]
+        },
+        {
+          "start": 17435,
+          "end": 17460,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-441b"
+          ]
+        },
+        {
+          "start": 17460,
+          "end": 17485,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4434"
+          ]
+        },
+        {
+          "start": 17485,
+          "end": 17510,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-444d"
+          ]
+        },
+        {
+          "start": 17510,
+          "end": 17535,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4466"
+          ]
+        },
+        {
+          "start": 17535,
+          "end": 17560,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-447f"
+          ]
+        },
+        {
+          "start": 17560,
+          "end": 17585,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-4498"
+          ]
+        },
+        {
+          "start": 17585,
+          "end": 17610,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-44b1"
+          ]
+        },
+        {
+          "start": 17610,
+          "end": 17635,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-44ca"
+          ]
+        },
+        {
+          "start": 17635,
+          "end": 17660,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-44e3"
+          ]
+        },
+        {
+          "start": 17660,
+          "end": 17685,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-44fc"
+          ]
+        },
+        {
+          "start": 17685,
           "end": 18030,
           "status": "unreviewed",
           "classification": "unknown",

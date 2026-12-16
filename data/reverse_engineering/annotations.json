@@ -20944,6 +20944,618 @@
         "tools/key_index.py"
       ],
       "limitations": "18661, 1867C и 18691. Проверены две раскладки по 84 байта для каждого регистра."
+    },
+    {
+      "id": "cx-c77-4191",
+      "module": "LE:3",
+      "start": 16785,
+      "end": 16810,
+      "name": "Inventory item 0 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 0. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-41aa",
+      "module": "LE:3",
+      "start": 16810,
+      "end": 16835,
+      "name": "Inventory item 1 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 1. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-41c3",
+      "module": "LE:3",
+      "start": 16835,
+      "end": 16860,
+      "name": "Inventory item 2 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 2. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-41dc",
+      "module": "LE:3",
+      "start": 16860,
+      "end": 16885,
+      "name": "Inventory item 3 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 3. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-41f5",
+      "module": "LE:3",
+      "start": 16885,
+      "end": 16910,
+      "name": "Inventory item 4 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 4. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-420e",
+      "module": "LE:3",
+      "start": 16910,
+      "end": 16935,
+      "name": "Inventory item 5 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 5. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4227",
+      "module": "LE:3",
+      "start": 16935,
+      "end": 16960,
+      "name": "Inventory item 6 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 6. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4240",
+      "module": "LE:3",
+      "start": 16960,
+      "end": 16985,
+      "name": "Inventory item 7 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 7. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4259",
+      "module": "LE:3",
+      "start": 16985,
+      "end": 17010,
+      "name": "Inventory item 8 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 8. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4272",
+      "module": "LE:3",
+      "start": 17010,
+      "end": 17035,
+      "name": "Inventory item 9 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 9. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-428b",
+      "module": "LE:3",
+      "start": 17035,
+      "end": 17060,
+      "name": "Inventory item 10 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 10. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-42a4",
+      "module": "LE:3",
+      "start": 17060,
+      "end": 17085,
+      "name": "Inventory item 11 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 11. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-42bd",
+      "module": "LE:3",
+      "start": 17085,
+      "end": 17110,
+      "name": "Inventory item 12 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 12. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-42d6",
+      "module": "LE:3",
+      "start": 17110,
+      "end": 17135,
+      "name": "Inventory item 13 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 13. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-42ef",
+      "module": "LE:3",
+      "start": 17135,
+      "end": 17160,
+      "name": "Inventory item 14 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 14. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4308",
+      "module": "LE:3",
+      "start": 17160,
+      "end": 17185,
+      "name": "Inventory item 15 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 15. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4321",
+      "module": "LE:3",
+      "start": 17185,
+      "end": 17210,
+      "name": "Inventory item 16 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 16. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-433a",
+      "module": "LE:3",
+      "start": 17210,
+      "end": 17235,
+      "name": "Inventory item 17 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 17. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4353",
+      "module": "LE:3",
+      "start": 17235,
+      "end": 17260,
+      "name": "Inventory item 18 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 18. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-436c",
+      "module": "LE:3",
+      "start": 17260,
+      "end": 17285,
+      "name": "Inventory item 19 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 19. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4385",
+      "module": "LE:3",
+      "start": 17285,
+      "end": 17310,
+      "name": "Inventory item 20 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 20. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-439e",
+      "module": "LE:3",
+      "start": 17310,
+      "end": 17335,
+      "name": "Inventory item 21 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 21. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-43b7",
+      "module": "LE:3",
+      "start": 17335,
+      "end": 17360,
+      "name": "Inventory item 22 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 22. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-43d0",
+      "module": "LE:3",
+      "start": 17360,
+      "end": 17385,
+      "name": "Inventory item 23 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 23. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-43e9",
+      "module": "LE:3",
+      "start": 17385,
+      "end": 17410,
+      "name": "Inventory item 24 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 24. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4402",
+      "module": "LE:3",
+      "start": 17410,
+      "end": 17435,
+      "name": "Inventory item 25 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 25. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-441b",
+      "module": "LE:3",
+      "start": 17435,
+      "end": 17460,
+      "name": "Inventory item 26 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 26. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4434",
+      "module": "LE:3",
+      "start": 17460,
+      "end": 17485,
+      "name": "Inventory item 27 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 27. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-444d",
+      "module": "LE:3",
+      "start": 17485,
+      "end": 17510,
+      "name": "Inventory item 28 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 28. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4466",
+      "module": "LE:3",
+      "start": 17510,
+      "end": 17535,
+      "name": "Inventory item 29 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 29. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-447f",
+      "module": "LE:3",
+      "start": 17535,
+      "end": 17560,
+      "name": "Inventory item 30 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 30. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-4498",
+      "module": "LE:3",
+      "start": 17560,
+      "end": 17585,
+      "name": "Inventory item 31 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 31. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-44b1",
+      "module": "LE:3",
+      "start": 17585,
+      "end": 17610,
+      "name": "Inventory item 32 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 32. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-44ca",
+      "module": "LE:3",
+      "start": 17610,
+      "end": 17635,
+      "name": "Inventory item 33 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 33. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-44e3",
+      "module": "LE:3",
+      "start": 17635,
+      "end": 17660,
+      "name": "Inventory item 34 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 34. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
+    },
+    {
+      "id": "cx-c77-44fc",
+      "module": "LE:3",
+      "start": 17660,
+      "end": 17685,
+      "name": "Inventory item 35 and icon",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_item_table.py",
+        "tools/items_source.py",
+        "data/original_items.json"
+      ],
+      "implementation": [],
+      "limitations": "Код 35. 12643 → 12649 → 1264B. Сверены адрес и картинка. Динамические поля и обработчик +4 отдельно."
     }
   ]
 }
