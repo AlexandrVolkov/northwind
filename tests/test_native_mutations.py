@@ -52,6 +52,11 @@ ECONOMY = {
     'tech': (0xa6d0, 128, 64),
 }
 
+CLEAR_ROUTES = {
+    'route_search': (0x7459, 5, 6),
+    'route_plan': (0x73cb, 255, 254),
+}
+
 HARVEST = {
     'mine_deposits': (0xb3fa, 5, 6),
     'ore_extraction': (0xccad, 191, 255),
@@ -137,6 +142,9 @@ class NativeMutations(unittest.TestCase):
     def test_economy_operands(self):
         self.check_oracles(ECONOMY)
 
+    def test_clear_routes(self):
+        self.check_oracles(CLEAR_ROUTES)
+
     def test_harvest_operands(self):
         self.check_oracles(HARVEST)
 
@@ -172,7 +180,18 @@ class NativeMutations(unittest.TestCase):
                 saved = ROOT/'tests/fixtures'/(name.replace('_', '-') + '.json')
                 expected = json.loads(saved.read_bytes())
                 inputs = (game, ROOT) if name in ('mine_deposits', 'ore_extraction') else (game,)
-                self.assertTrue(fixture_output(mod, *inputs) == expected, f"Baseline mismatch: {name}")
+                def replay():
+                    if name not in CLEAR_ROUTES:
+                        return fixture_output(mod, *inputs)
+                    make = mod.make_cases
+                    with patch.object(mod, 'make_cases', lambda: make()[:64]):
+                        return fixture_output(mod, *inputs)['cases']
+
+                if name in CLEAR_ROUTES:
+                    expected = expected['cases'][:64]
+                    self.assertEqual({c['name'] for c in expected},
+                                     {f'clear-{x}-{y}' for x in range(8) for y in range(8)})
+                self.assertTrue(replay() == expected, f"Baseline mismatch: {name}")
 
                 def changed(oracle, *args, **kwargs):
                     init(oracle, *args, **kwargs)
@@ -186,7 +205,7 @@ class NativeMutations(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, r'^Converter disagrees with native selection: WORK\.FX/18/52$'):
                             fixture_output(mod, *inputs)
                     else:
-                        self.assertTrue(fixture_output(mod, *inputs) != expected, f"Undetected mutation: {name}")
+                        self.assertTrue(replay() != expected, f"Undetected mutation: {name}")
 
     def test_immediate_operands(self):
         game = Path(os.environ['NORTHWIND_GAME'])
