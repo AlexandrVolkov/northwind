@@ -25,7 +25,20 @@ SERVICES = {
     'status_bars': (0x63ec, 34, 35),
 }
 
+HARVEST = {
+    'mine_deposits': (0xb3fa, 5, 6),
+    'ore_extraction': (0xccad, 191, 255),
+    'forestry': (0xd127, 7, 6),
+}
+
+LUMBERMILL = (0x40a, 10, 11)
+
 CHANGES = {
+    'campaign_leaders': (0x1a67b, 16, 17),
+    'campaign_marks': (0x1a566, 128, 129),
+    'defeat_input': (0x11571, 16, 17),
+    'palette_cycles': (0x1951e, 63, 62),
+    'victory_services': (0x18e0b, 64, 65),
     'audio_interrupt': (0x142b2, 1, 0),
     'building_dispatch': (0xc8a2, 64, 65),
     'building_effect_services': (0xd799, 1, 0),
@@ -61,6 +74,11 @@ CHANGES = {
 }
 
 
+def fixture_output(module, *inputs):
+    # Compare exactly what the generator serializes (integer keys and tuple rows included).
+    return json.loads(json.dumps(module.generate(*inputs)))
+
+
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
     def test_worker_operands(self):
@@ -68,6 +86,31 @@ class NativeMutations(unittest.TestCase):
 
     def test_service_operands(self):
         self.check_oracles(SERVICES)
+
+    def test_harvest_operands(self):
+        self.check_oracles(HARVEST)
+
+    def test_lumbermill_credit(self):
+        import verify_lumbermill as mod
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/lumbermill.json').read_bytes())
+        self.assertEqual(fixture_output(mod, game), expected)
+        site, old, new = LUMBERMILL
+        start = mod.LumbermillOracle.start
+
+        def changed(oracle, entry):
+            # The generator loads ARMY__02.WRK after constructing the oracle.
+            if not getattr(oracle, '_credit_changed', False):
+                address = oracle.WRK + site
+                self.assertEqual(oracle.cpu.mem_read(address, 1)[0], old)
+                oracle.cpu.mem_write(address, bytes([new]))
+                oracle._credit_changed = True
+            return start(oracle, entry)
+
+        with patch.object(mod.LumbermillOracle, 'start', changed):
+            actual = fixture_output(mod, game)
+        self.assertNotEqual(actual['process']['sha256'], expected['process']['sha256'])
+        self.assertEqual(actual['receive'], expected['receive'])
 
     def check_oracles(self, changes):
         from verify_occupancy import OccupancyOracle
@@ -78,7 +121,8 @@ class NativeMutations(unittest.TestCase):
                 mod = importlib.import_module('verify_' + name)
                 saved = ROOT/'tests/fixtures'/(name.replace('_', '-') + '.json')
                 expected = json.loads(saved.read_bytes())
-                self.assertEqual(mod.generate(game), expected)
+                inputs = (game, ROOT) if name in ('mine_deposits', 'ore_extraction') else (game,)
+                self.assertEqual(fixture_output(mod, *inputs), expected)
 
                 def changed(oracle, *args, **kwargs):
                     init(oracle, *args, **kwargs)
@@ -90,9 +134,9 @@ class NativeMutations(unittest.TestCase):
                     if name == 'sound':
                         # The converter catches the bad index before the generator returns.
                         with self.assertRaisesRegex(ValueError, r'^Converter disagrees with native selection: WORK\.FX/18/52$'):
-                            mod.generate(game)
+                            fixture_output(mod, *inputs)
                     else:
-                        self.assertNotEqual(mod.generate(game), expected)
+                        self.assertNotEqual(fixture_output(mod, *inputs), expected)
 
     def test_immediate_operands(self):
         game = Path(os.environ['NORTHWIND_GAME'])
@@ -109,7 +153,7 @@ class NativeMutations(unittest.TestCase):
                 mod = importlib.import_module(name)
                 saved = ROOT/'tests/fixtures'/(fixture+'.json')
                 expected = json.loads(saved.read_bytes())
-                self.assertEqual(mod.generate(game), expected)
+                self.assertEqual(fixture_output(mod, game), expected)
                 create = mod.machine
 
                 def changed(path):
@@ -120,4 +164,4 @@ class NativeMutations(unittest.TestCase):
                     return cpu
 
                 with patch.object(mod, 'machine', changed):
-                    self.assertNotEqual(mod.generate(game), expected)
+                    self.assertNotEqual(fixture_output(mod, game), expected)

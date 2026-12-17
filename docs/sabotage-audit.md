@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открыто 109 строк.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открыто 100 строк.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -82,10 +82,10 @@
 | [verify_campaign_audio](../tools/verify_campaign_audio.py) | — | открыто |
 | [verify_campaign_catchup](../tools/verify_campaign_catchup.py) | [OriginalCampaignCatchupChecks](../tests/OriginalCampaignCatchupChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_flagfit](../tools/verify_campaign_flagfit.py) | [OriginalCampaignFlagFitChecks](../tests/OriginalCampaignFlagFitChecks.cs) | C# recs[].x XOR 1 |
-| [verify_campaign_leaders](../tools/verify_campaign_leaders.py) | [OriginalCampaignLeaderFramesChecks](../tests/OriginalCampaignLeaderFramesChecks.cs) | открыто |
+| [verify_campaign_leaders](../tools/verify_campaign_leaders.py) | [OriginalCampaignLeaderFramesChecks](../tests/OriginalCampaignLeaderFramesChecks.cs) | Unicorn 1A67B, 10 → 11 |
 | [verify_campaign_losses](../tools/verify_campaign_losses.py) | [OriginalCampaignLossChecks](../tests/OriginalCampaignLossChecks.cs) | C# population XOR 1 |
 | [verify_campaign_mapinit](../tools/verify_campaign_mapinit.py) | [OriginalCampaignMapInitChecks](../tests/OriginalCampaignMapInitChecks.cs) | C# seed XOR 1 |
-| [verify_campaign_marks](../tools/verify_campaign_marks.py) | [OriginalCampaignMarksChecks](../tests/OriginalCampaignMarksChecks.cs) | открыто |
+| [verify_campaign_marks](../tools/verify_campaign_marks.py) | [OriginalCampaignMarksChecks](../tests/OriginalCampaignMarksChecks.cs) | Unicorn 1A566, 80 → 81 |
 | [verify_campaign_regions](../tools/verify_campaign_regions.py) | [OriginalCampaignRegionChecks](../tests/OriginalCampaignRegionChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_roles](../tools/verify_campaign_roles.py) | [CampaignRolesChecks](../tests/CampaignRolesChecks.cs) | Unicorn 110DA, 01 → 00 |
 | [verify_campaign_slot](../tools/verify_campaign_slot.py) | [OriginalCampaignSlotChecks](../tests/OriginalCampaignSlotChecks.cs) | C# seed XOR 1 |
@@ -109,7 +109,7 @@
 | [verify_cursor_animation](../tools/verify_cursor_animation.py) | [CursorChecks](../tests/CursorChecks.cs) | Unicorn 3DCA, 04 → 03 |
 | [verify_dat_wrk](../tools/verify_dat_wrk.py) | [OriginalDatWrkChecks](../tests/OriginalDatWrkChecks.cs) | открыто |
 | [verify_death](../tools/verify_death.py) | [OriginalDeathChecks](../tests/OriginalDeathChecks.cs) | открыто |
-| [verify_defeat_input](../tools/verify_defeat_input.py) | [OriginalDefeatInputChecks](../tests/OriginalDefeatInputChecks.cs) | открыто |
+| [verify_defeat_input](../tools/verify_defeat_input.py) | [OriginalDefeatInputChecks](../tests/OriginalDefeatInputChecks.cs) | Unicorn 11571, 10 → 11 |
 | [verify_demo_playback](../tools/verify_demo_playback.py) | [OriginalDemoPlaybackChecks](../tests/OriginalDemoPlaybackChecks.cs) | Unicorn 11623, 06 → 05 |
 | [verify_demo_recording](../tools/verify_demo_recording.py) | [DemoRecordingChecks](../tests/DemoRecordingChecks.cs) | Unicorn 11512, 03 → 02 |
 | [verify_diplomacy](../tools/verify_diplomacy.py) | [OriginalDiplomacyChecks](../tests/OriginalDiplomacyChecks.cs) | C# time XOR 1 |
@@ -128,7 +128,7 @@
 | [verify_fog_raster](../tools/verify_fog_raster.py) | [OriginalFogChecks](../tests/OriginalFogChecks.cs) | Unicorn 9F5A, 01 → 00 |
 | [verify_fog_readers](../tools/verify_fog_readers.py) | [FogReadersChecks](../tests/FogReadersChecks.cs) | открыто |
 | [verify_footstep_frames](../tools/verify_footstep_frames.py) | [FootstepFrameChecks](../tests/FootstepFrameChecks.cs) | Unicorn 727C, 0F → 0E |
-| [verify_forestry](../tools/verify_forestry.py) | [OriginalForestryChecks](../tests/OriginalForestryChecks.cs) | открыто |
+| [verify_forestry](../tools/verify_forestry.py) | [OriginalForestryChecks](../tests/OriginalForestryChecks.cs) | Unicorn D127, 07 → 06 |
 | [verify_format_dispatch](../tools/verify_format_dispatch.py) | [OriginalFormatDispatchChecks](../tests/OriginalFormatDispatchChecks.cs) | Unicorn D46, 69 → 68 |
 | [verify_frame_range](../tools/verify_frame_range.py) | [OriginalFrameRangeChecks](../tests/OriginalFrameRangeChecks.cs) | C# base XOR 1 |
 | [verify_gate_motion](../tools/verify_gate_motion.py) | [OriginalGateMotionChecks](../tests/OriginalGateMotionChecks.cs) | C# f17 XOR 1 |
@@ -145,7 +145,7 @@
 | [verify_lab_screen](../tools/verify_lab_screen.py) | [OriginalLabScreenChecks](../tests/OriginalLabScreenChecks.cs) | открыто |
 | [verify_le_data](../tools/verify_le_data.py) | — | открыто |
 | [verify_load_dialog](../tools/verify_load_dialog.py) | [OriginalLoadDialogChecks](../tests/OriginalLoadDialogChecks.cs) | открыто |
-| [verify_lumbermill](../tools/verify_lumbermill.py) | [OriginalLumbermillChecks](../tests/OriginalLumbermillChecks.cs) | открыто |
+| [verify_lumbermill](../tools/verify_lumbermill.py) | [OriginalLumbermillChecks](../tests/OriginalLumbermillChecks.cs) | Unicorn ARMY__02.WRK+40A, 0A → 0B |
 | [verify_mage_cloak](../tools/verify_mage_cloak.py) | [OriginalMageCloakChecks](../tests/OriginalMageCloakChecks.cs) | C# charge XOR 1 |
 | [verify_mage_dispatch](../tools/verify_mage_dispatch.py) | [MageDispatchChecks](../tests/MageDispatchChecks.cs) | Unicorn 8248, 40 → 41 |
 | [verify_mage_spell](../tools/verify_mage_spell.py) | [OriginalMageSpellChecks](../tests/OriginalMageSpellChecks.cs) | C# seed XOR 1 |
@@ -159,7 +159,7 @@
 | [verify_menu_orb](../tools/verify_menu_orb.py) | — | открыто |
 | [verify_menu_widgets](../tools/verify_menu_widgets.py) | [OriginalMenuWidgetChecks](../tests/OriginalMenuWidgetChecks.cs) | открыто |
 | [verify_message_loop](../tools/verify_message_loop.py) | [OriginalMessageLoopChecks](../tests/OriginalMessageLoopChecks.cs) | открыто |
-| [verify_mine_deposits](../tools/verify_mine_deposits.py) | [MineChecks](../tests/MineChecks.cs) | открыто |
+| [verify_mine_deposits](../tools/verify_mine_deposits.py) | [MineChecks](../tests/MineChecks.cs) | Unicorn B3FA, 05 → 06 |
 | [verify_motion_preparation](../tools/verify_motion_preparation.py) | [OriginalMotionPreparationChecks](../tests/OriginalMotionPreparationChecks.cs) | открыто |
 | [verify_movement_admission](../tools/verify_movement_admission.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | открыто |
 | [verify_music](../tools/verify_music.py) | [MusicChecks](../tests/MusicChecks.cs) | открыто |
@@ -172,8 +172,8 @@
 | [verify_occupancy](../tools/verify_occupancy.py) | [OriginalOccupancyChecks](../tests/OriginalOccupancyChecks.cs) | открыто |
 | [verify_occupancy_claim](../tools/verify_occupancy_claim.py) | [OccupancyClaimChecks](../tests/OccupancyClaimChecks.cs) | Unicorn 4439, 03 → 02 |
 | [verify_order_dispatch](../tools/verify_order_dispatch.py) | [OriginalOrderDispatchChecks](../tests/OriginalOrderDispatchChecks.cs) | открыто |
-| [verify_ore_extraction](../tools/verify_ore_extraction.py) | [OriginalOreChecks](../tests/OriginalOreChecks.cs) | открыто |
-| [verify_palette_cycles](../tools/verify_palette_cycles.py) | [OriginalPaletteCyclesChecks](../tests/OriginalPaletteCyclesChecks.cs) | открыто |
+| [verify_ore_extraction](../tools/verify_ore_extraction.py) | [OriginalOreChecks](../tests/OriginalOreChecks.cs) | Unicorn CCAD, BF → FF |
+| [verify_palette_cycles](../tools/verify_palette_cycles.py) | [OriginalPaletteCyclesChecks](../tests/OriginalPaletteCyclesChecks.cs) | Unicorn 1951E, 3F → 3E |
 | [verify_participant_capacity](../tools/verify_participant_capacity.py) | — | открыто |
 | [verify_participant_stats](../tools/verify_participant_stats.py) | [OriginalParticipantStatsChecks](../tests/OriginalParticipantStatsChecks.cs) | C# tick XOR 1 |
 | [verify_phantom](../tools/verify_phantom.py) | [OriginalPhantomChecks](../tests/OriginalPhantomChecks.cs) | C# seed XOR 1 |
@@ -226,7 +226,7 @@
 | [verify_unit_scripts](../tools/verify_unit_scripts.py) | [OriginalUnitScriptChecks](../tests/OriginalUnitScriptChecks.cs) | C# seed XOR 1 |
 | [verify_unit_walk](../tools/verify_unit_walk.py) | [OriginalUnitWalkChecks](../tests/OriginalUnitWalkChecks.cs) | открыто |
 | [verify_update_tail](../tools/verify_update_tail.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | открыто |
-| [verify_victory_services](../tools/verify_victory_services.py) | [OriginalVictoryServicesChecks](../tests/OriginalVictoryServicesChecks.cs) | открыто |
+| [verify_victory_services](../tools/verify_victory_services.py) | [OriginalVictoryServicesChecks](../tests/OriginalVictoryServicesChecks.cs) | Unicorn 18E0B, 40 → 41 |
 | [verify_victory_text](../tools/verify_victory_text.py) | [OriginalVictoryTextChecks](../tests/OriginalVictoryTextChecks.cs) | открыто |
 | [verify_visibility](../tools/verify_visibility.py) | [OriginalVisibilityChecks](../tests/OriginalVisibilityChecks.cs) | C# seed XOR 1 |
 | [verify_visit](../tools/verify_visit.py) | [OriginalVisitChecks](../tests/OriginalVisitChecks.cs) | открыто |

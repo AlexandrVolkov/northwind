@@ -7,11 +7,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tests'))
-from test_native_mutations import CHANGES, WORKERS, SERVICES
+from test_native_mutations import CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
 
 from replay_mutations import FIELDS, LIMITED, MASKS, names
 
-OPERANDS = CHANGES | WORKERS | SERVICES
+OPERANDS = CHANGES | HARVEST | SERVICES | WORKERS
+
 
 def inventory():
     replays = set(names())
@@ -36,6 +37,9 @@ def inventory():
         if name in OPERANDS:
             a, old, new = OPERANDS[name]
             state = f'Unicorn {a:X}, {old:02X} → {new:02X}'
+        elif name == "lumbermill":
+            a, old, new = LUMBERMILL
+            state = f"Unicorn ARMY__02.WRK+{a:X}, {old:02X} → {new:02X}"
         elif name in ('key_translation', 'route_preparation'):
             state = 'три замены операндов'
         elif name.startswith('c27_') and re.search(r'\bmutation\b', path.read_text(encoding='utf8')):
