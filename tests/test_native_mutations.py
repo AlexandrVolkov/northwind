@@ -10,6 +10,13 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
 
+WORKERS = {
+    'worker_animation': (0x9466, 7, 6),
+    'worker_approach': (0x9665, 4, 3),
+    'worker_delivery': (0x900a, 0xf3, 0xe3),
+    'worker_receivers': (0x8fa3, 0x91, 0x90),
+}
+
 CHANGES = {
     'audio_interrupt': (0x142b2, 1, 0),
     'building_dispatch': (0xc8a2, 64, 65),
@@ -48,6 +55,26 @@ CHANGES = {
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def test_worker_operands(self):
+        from verify_occupancy import OccupancyOracle
+        game = Path(os.environ['NORTHWIND_GAME'])
+        init = OccupancyOracle.__init__
+        for name, (site, old, new) in WORKERS.items():
+            with self.subTest(name=name):
+                mod = importlib.import_module('verify_' + name)
+                saved = ROOT/'tests/fixtures'/(name.replace('_', '-') + '.json')
+                expected = json.loads(saved.read_bytes())
+                self.assertEqual(mod.generate(game), expected)
+
+                def changed(oracle, *args, **kwargs):
+                    init(oracle, *args, **kwargs)
+                    address = oracle.CODE + site
+                    self.assertEqual(oracle.cpu.mem_read(address, 1)[0], old)
+                    oracle.cpu.mem_write(address, bytes([new]))
+
+                with patch.object(OccupancyOracle, '__init__', changed):
+                    self.assertNotEqual(mod.generate(game), expected)
+
     def test_immediate_operands(self):
         game = Path(os.environ['NORTHWIND_GAME'])
         cases = [('verify_'+name, name.replace('_', '-'), *change) for name, change in CHANGES.items()]

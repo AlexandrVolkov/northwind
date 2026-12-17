@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открыто 118 строк.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открыто 114 строк.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -236,10 +236,10 @@
 | [verify_wind](../tools/verify_wind.py) | [OriginalWindChecks](../tests/OriginalWindChecks.cs) | открыто |
 | [verify_work_358](../tools/verify_work_358.py) | — | открыто |
 | [verify_work_sprites](../tools/verify_work_sprites.py) | [WorkSpriteChecks](../tests/WorkSpriteChecks.cs) | открыто |
-| [verify_worker_animation](../tools/verify_worker_animation.py) | [OriginalWorkerAnimationChecks](../tests/OriginalWorkerAnimationChecks.cs) | открыто |
-| [verify_worker_approach](../tools/verify_worker_approach.py) | [OriginalWorkerApproachChecks](../tests/OriginalWorkerApproachChecks.cs) | открыто |
+| [verify_worker_animation](../tools/verify_worker_animation.py) | [OriginalWorkerAnimationChecks](../tests/OriginalWorkerAnimationChecks.cs) | Unicorn 9466, 07 → 06 |
+| [verify_worker_approach](../tools/verify_worker_approach.py) | [OriginalWorkerApproachChecks](../tests/OriginalWorkerApproachChecks.cs) | Unicorn 9665, 04 → 03 |
 | [verify_worker_cycle](../tools/verify_worker_cycle.py) | [WorkerCycleChecks](../tests/WorkerCycleChecks.cs) | Unicorn 85D8, 05 → 04 |
-| [verify_worker_delivery](../tools/verify_worker_delivery.py) | [OriginalWorkerDeliveryChecks](../tests/OriginalWorkerDeliveryChecks.cs) | открыто |
+| [verify_worker_delivery](../tools/verify_worker_delivery.py) | [OriginalWorkerDeliveryChecks](../tests/OriginalWorkerDeliveryChecks.cs) | Unicorn 900A, F3 → E3 |
 | [verify_worker_motion](../tools/verify_worker_motion.py) | [WorkerMotionChecks](../tests/WorkerMotionChecks.cs) | Unicorn 93C2, 05 → 04 |
-| [verify_worker_receivers](../tools/verify_worker_receivers.py) | [WorkerCycleChecks](../tests/WorkerCycleChecks.cs) | открыто |
+| [verify_worker_receivers](../tools/verify_worker_receivers.py) | [WorkerCycleChecks](../tests/WorkerCycleChecks.cs) | Unicorn 8FA3, 91 → 90 |
 | [verify_wrk_worker](../tools/verify_wrk_worker.py) | [WrkWorkerChecks](../tests/WrkWorkerChecks.cs) | открыто |

@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tests'))
-from test_native_mutations import CHANGES
+from test_native_mutations import CHANGES, WORKERS
 from replay_mutations import FIELDS, LIMITED, MASKS, names
 
 
@@ -31,8 +31,8 @@ def inventory():
         direct = tests[name.replace('_', '-')+'.json']
         found = direct or mapped[path.relative_to(ROOT).as_posix()]
         state = 'открыто'
-        if name in CHANGES:
-            a, old, new = CHANGES[name]
+        if name in CHANGES or name in WORKERS:
+            a, old, new = (CHANGES | WORKERS)[name]
             state = f'Unicorn {a:X}, {old:02X} → {new:02X}'
         elif name in ('key_translation', 'route_preparation'):
             state = 'три замены операндов'
