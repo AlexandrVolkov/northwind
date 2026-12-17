@@ -17,6 +17,14 @@ WORKERS = {
     'worker_receivers': (0x8fa3, 0x91, 0x90),
 }
 
+SERVICES = {
+    'campaign_arrival': (0x107b9, 32, 33),
+    'cursor_animation': (0x3dca, 4, 3),
+    'spatial': (0x7206, 2, 3),
+    'sound': (0x14191, 8, 9),
+    'status_bars': (0x63ec, 34, 35),
+}
+
 CHANGES = {
     'audio_interrupt': (0x142b2, 1, 0),
     'building_dispatch': (0xc8a2, 64, 65),
@@ -56,10 +64,16 @@ CHANGES = {
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
     def test_worker_operands(self):
+        self.check_oracles(WORKERS)
+
+    def test_service_operands(self):
+        self.check_oracles(SERVICES)
+
+    def check_oracles(self, changes):
         from verify_occupancy import OccupancyOracle
         game = Path(os.environ['NORTHWIND_GAME'])
         init = OccupancyOracle.__init__
-        for name, (site, old, new) in WORKERS.items():
+        for name, (site, old, new) in changes.items():
             with self.subTest(name=name):
                 mod = importlib.import_module('verify_' + name)
                 saved = ROOT/'tests/fixtures'/(name.replace('_', '-') + '.json')
@@ -73,7 +87,12 @@ class NativeMutations(unittest.TestCase):
                     oracle.cpu.mem_write(address, bytes([new]))
 
                 with patch.object(OccupancyOracle, '__init__', changed):
-                    self.assertNotEqual(mod.generate(game), expected)
+                    if name == 'sound':
+                        # The converter catches the bad index before the generator returns.
+                        with self.assertRaisesRegex(ValueError, r'^Converter disagrees with native selection: WORK\.FX/18/52$'):
+                            mod.generate(game)
+                    else:
+                        self.assertNotEqual(mod.generate(game), expected)
 
     def test_immediate_operands(self):
         game = Path(os.environ['NORTHWIND_GAME'])

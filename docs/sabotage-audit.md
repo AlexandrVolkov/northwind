@@ -1,10 +1,10 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открыто 114 строк.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открыто 109 строк.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
-Для строк с адресами [тест](../tests/test_native_mutations.py) сначала воспроизводит эталон, затем меняет один операнд в памяти Unicorn и требует отличия результата. Ошибка выполнения не считается обнаружением. Запуск через `NORTHWIND_GAME="$GAME" python -m unittest discover -s tests -p test_native_mutations.py`.
+Для строк с адресами [тест](../tests/test_native_mutations.py) сначала воспроизводит эталон, затем меняет один операнд в памяти Unicorn и требует отличия результата. Ошибка выполнения не считается обнаружением. Для verify_sound сдвиг на 9 вместо 8 обязан дать расхождение с конвертером на WORK.FX, звук 18, значение 52. Запуск через `NORTHWIND_GAME="$GAME" python -m unittest discover -s tests -p test_native_mutations.py`.
 
 У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. Для 18659 и 73F5 замены операндов входят в генераторы. Для остальных строк предстоит проверить воспроизводимость поломок.
 
@@ -77,7 +77,7 @@
 | [verify_c27_watcom_banner](../tools/verify_c27_watcom_banner.py) | — | открыто |
 | [verify_callback_loops](../tools/verify_callback_loops.py) | [OriginalCallbackLoopsChecks](../tests/OriginalCallbackLoopsChecks.cs) | открыто |
 | [verify_camp](../tools/verify_camp.py) | [OriginalCampChecks](../tests/OriginalCampChecks.cs) | C# timer XOR 1 (первые 100) |
-| [verify_campaign_arrival](../tools/verify_campaign_arrival.py) | [OriginalCampaignChecks](../tests/OriginalCampaignChecks.cs) | открыто |
+| [verify_campaign_arrival](../tools/verify_campaign_arrival.py) | [OriginalCampaignChecks](../tests/OriginalCampaignChecks.cs) | Unicorn 107B9, 20 → 21 |
 | [verify_campaign_arrive](../tools/verify_campaign_arrive.py) | [OriginalCampaignArriveChecks](../tests/OriginalCampaignArriveChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_audio](../tools/verify_campaign_audio.py) | — | открыто |
 | [verify_campaign_catchup](../tools/verify_campaign_catchup.py) | [OriginalCampaignCatchupChecks](../tests/OriginalCampaignCatchupChecks.cs) | C# seed XOR 1 |
@@ -106,7 +106,7 @@
 | [verify_container](../tools/verify_container.py) | [OriginalContainerChecks](../tests/OriginalContainerChecks.cs) | C# timer XOR 1 |
 | [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | открыто |
 | [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | открыто |
-| [verify_cursor_animation](../tools/verify_cursor_animation.py) | [CursorChecks](../tests/CursorChecks.cs) | открыто |
+| [verify_cursor_animation](../tools/verify_cursor_animation.py) | [CursorChecks](../tests/CursorChecks.cs) | Unicorn 3DCA, 04 → 03 |
 | [verify_dat_wrk](../tools/verify_dat_wrk.py) | [OriginalDatWrkChecks](../tests/OriginalDatWrkChecks.cs) | открыто |
 | [verify_death](../tools/verify_death.py) | [OriginalDeathChecks](../tests/OriginalDeathChecks.cs) | открыто |
 | [verify_defeat_input](../tools/verify_defeat_input.py) | [OriginalDefeatInputChecks](../tests/OriginalDefeatInputChecks.cs) | открыто |
@@ -206,13 +206,13 @@
 | [verify_slot_snapshot](../tools/verify_slot_snapshot.py) | [SlotSnapshotChecks](../tests/SlotSnapshotChecks.cs) | C# seed XOR 1 |
 | [verify_smacker_blocks](../tools/verify_smacker_blocks.py) | [OriginalSmackerBlocksChecks](../tests/OriginalSmackerBlocksChecks.cs) | открыто |
 | [verify_snapshot_route](../tools/verify_snapshot_route.py) | — | открыто |
-| [verify_sound](../tools/verify_sound.py) | [SoundChecks](../tests/SoundChecks.cs) | открыто |
+| [verify_sound](../tools/verify_sound.py) | [SoundChecks](../tests/SoundChecks.cs) | Unicorn 14191, 08 → 09 |
 | [verify_sound_environment](../tools/verify_sound_environment.py) | [OriginalSoundEnvironmentChecks](../tests/OriginalSoundEnvironmentChecks.cs) | Unicorn 13CFD, 3D → 3C |
-| [verify_spatial](../tools/verify_spatial.py) | [OriginalSpatialChecks](../tests/OriginalSpatialChecks.cs) | открыто |
+| [verify_spatial](../tools/verify_spatial.py) | [OriginalSpatialChecks](../tests/OriginalSpatialChecks.cs) | Unicorn 7206, 02 → 03 |
 | [verify_spot](../tools/verify_spot.py) | [OriginalSpotChecks](../tests/OriginalSpotChecks.cs) | C# seed XOR 1 |
 | [verify_state_reader](../tools/verify_state_reader.py) | [OriginalStateReaderChecks](../tests/OriginalStateReaderChecks.cs) | C# seed XOR 1 |
 | [verify_state_writer](../tools/verify_state_writer.py) | [OriginalStateWriterChecks](../tests/OriginalStateWriterChecks.cs) | C# seed XOR 1 |
-| [verify_status_bars](../tools/verify_status_bars.py) | [StatusBarChecks](../tests/StatusBarChecks.cs) | открыто |
+| [verify_status_bars](../tools/verify_status_bars.py) | [StatusBarChecks](../tests/StatusBarChecks.cs) | Unicorn 63EC, 22 → 23 |
 | [verify_stereo_mixer](../tools/verify_stereo_mixer.py) | [OriginalStereoMixerChecks](../tests/OriginalStereoMixerChecks.cs) | Unicorn 13F57, 80 → 81 |
 | [verify_tech](../tools/verify_tech.py) | [OriginalTechChecks](../tests/OriginalTechChecks.cs) | открыто |
 | [verify_texts](../tools/verify_texts.py) | [TextsChecks](../tests/TextsChecks.cs) | открыто |

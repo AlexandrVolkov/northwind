@@ -7,9 +7,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tests'))
-from test_native_mutations import CHANGES, WORKERS
+from test_native_mutations import CHANGES, WORKERS, SERVICES
+
 from replay_mutations import FIELDS, LIMITED, MASKS, names
 
+OPERANDS = CHANGES | WORKERS | SERVICES
 
 def inventory():
     replays = set(names())
@@ -31,8 +33,8 @@ def inventory():
         direct = tests[name.replace('_', '-')+'.json']
         found = direct or mapped[path.relative_to(ROOT).as_posix()]
         state = 'открыто'
-        if name in CHANGES or name in WORKERS:
-            a, old, new = (CHANGES | WORKERS)[name]
+        if name in OPERANDS:
+            a, old, new = OPERANDS[name]
             state = f'Unicorn {a:X}, {old:02X} → {new:02X}'
         elif name in ('key_translation', 'route_preparation'):
             state = 'три замены операндов'
@@ -56,6 +58,7 @@ def render():
              'Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.', '',
              'Для строк с адресами [тест](../tests/test_native_mutations.py) сначала воспроизводит эталон, '
              'затем меняет один операнд в памяти Unicorn и требует отличия результата. Ошибка выполнения не считается обнаружением. '
+             "Для verify_sound сдвиг на 9 вместо 8 обязан дать расхождение с конвертером на WORK.FX, звук 18, значение 52. "
              'Запуск через `NORTHWIND_GAME="$GAME" python -m unittest discover -s tests -p test_native_mutations.py`.', '',
              'У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. '
              'Для 18659 и 73F5 замены операндов входят в генераторы. Для остальных строк предстоит проверить воспроизводимость поломок.', '',
