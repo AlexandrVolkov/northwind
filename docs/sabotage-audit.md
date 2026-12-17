@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 78.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 74.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -183,11 +183,11 @@
 | [verify_placement_entries](../tools/verify_placement_entries.py) | [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | Unicorn 6A3A, 06 → 07 |
 | [verify_player_screen](../tools/verify_player_screen.py) | [PlayerScreenDataChecks](../tests/PlayerScreenDataChecks.cs) | Unicorn 1B594, 01 → 00 |
 | [verify_pool_allocator](../tools/verify_pool_allocator.py) | [PoolAllocatorChecks](../tests/PoolAllocatorChecks.cs) | Unicorn A83C, 80 → 40 |
-| [verify_population](../tools/verify_population.py) | [PopulationChecks](../tests/PopulationChecks.cs) | открыто |
+| [verify_population](../tools/verify_population.py) | [PopulationChecks](../tests/PopulationChecks.cs) | Unicorn D42D, 05 → 06 |
 | [verify_population_pool](../tools/verify_population_pool.py) | [PopulationPoolChecks](../tests/PopulationPoolChecks.cs) | Unicorn D42D, 05 → 04 |
 | [verify_probe](../tools/verify_probe.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | Unicorn 7A7A, 03 → 02 |
-| [verify_production](../tools/verify_production.py) | [ProductionChecks](../tests/ProductionChecks.cs) | открыто |
-| [verify_production_step](../tools/verify_production_step.py) | [OriginalProductionStepChecks](../tests/OriginalProductionStepChecks.cs) | открыто |
+| [verify_production](../tools/verify_production.py) | [ProductionChecks](../tests/ProductionChecks.cs) | Unicorn A94B, 00 → 01 |
+| [verify_production_step](../tools/verify_production_step.py) | [OriginalProductionStepChecks](../tests/OriginalProductionStepChecks.cs) | Unicorn A94B, 00 → 01 |
 | [verify_quest](../tools/verify_quest.py) | [OriginalQuestChecks](../tests/OriginalQuestChecks.cs) | C# parameter XOR 1 |
 | [verify_resources](../tools/verify_resources.py) | [ResourceChecks](../tests/ResourceChecks.cs) | открыто |
 | [verify_route_contact](../tools/verify_route_contact.py) | [RouteContactChecks](../tests/RouteContactChecks.cs) | Unicorn 811E, 20 → 21 |
@@ -214,7 +214,7 @@
 | [verify_state_writer](../tools/verify_state_writer.py) | [OriginalStateWriterChecks](../tests/OriginalStateWriterChecks.cs) | C# seed XOR 1 |
 | [verify_status_bars](../tools/verify_status_bars.py) | [StatusBarChecks](../tests/StatusBarChecks.cs) | Unicorn 63EC, 22 → 23 |
 | [verify_stereo_mixer](../tools/verify_stereo_mixer.py) | [OriginalStereoMixerChecks](../tests/OriginalStereoMixerChecks.cs) | Unicorn 13F57, 80 → 81 |
-| [verify_tech](../tools/verify_tech.py) | [OriginalTechChecks](../tests/OriginalTechChecks.cs) | открыто |
+| [verify_tech](../tools/verify_tech.py) | [OriginalTechChecks](../tests/OriginalTechChecks.cs) | Unicorn A6D0, 80 → 40 |
 | [verify_texts](../tools/verify_texts.py) | [TextsChecks](../tests/TextsChecks.cs) | открыто |
 | [verify_tower](../tools/verify_tower.py) | [OriginalTowerChecks](../tests/OriginalTowerChecks.cs) | C# condition XOR 1 |
 | [verify_tower_tail](../tools/verify_tower_tail.py) | [TowerTailChecks](../tests/TowerTailChecks.cs) | открыто |

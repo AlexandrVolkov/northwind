@@ -45,6 +45,13 @@ MOVEMENT = {
     'unit_walk': (0x70f2, 255, 254),
 }
 
+ECONOMY = {
+    'population': (0xd42d, 5, 6),
+    'production': (0xa94b, 0, 1),
+    'production_step': (0xa94b, 0, 1),
+    'tech': (0xa6d0, 128, 64),
+}
+
 HARVEST = {
     'mine_deposits': (0xb3fa, 5, 6),
     'ore_extraction': (0xccad, 191, 255),
@@ -108,6 +115,8 @@ def fixture_output(module, *inputs):
     output = module.generate(*inputs)
     if module.__name__ in ("verify_inventory_window", "verify_manuscript_window"):
         _, output = output  # The other export is widget data.
+    if module.__name__ == "verify_production":
+        output, _ = output  # The second export contains recruitment tables.
     return json.loads(json.dumps(output))
 
 
@@ -124,6 +133,9 @@ class NativeMutations(unittest.TestCase):
 
     def test_movement_operands(self):
         self.check_oracles(MOVEMENT)
+
+    def test_economy_operands(self):
+        self.check_oracles(ECONOMY)
 
     def test_harvest_operands(self):
         self.check_oracles(HARVEST)
