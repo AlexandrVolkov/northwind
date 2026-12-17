@@ -26,6 +26,16 @@ SERVICES = {
     'status_bars': (0x63ec, 34, 35),
 }
 
+BATTLE = {
+    'arrow': (0x9a45, 4, 5),
+    'attack': (0x8bb0, 5, 6),
+    'catapult': (0xd70b, 8, 9),
+    'corpse': (0x9858, 7, 0),
+    'death': (0x95e5, 244, 245),
+    'fire': (0xd70b, 8, 9),
+    'route_pool': (0x7fc3, 15, 14),
+}
+
 HARVEST = {
     'mine_deposits': (0xb3fa, 5, 6),
     'ore_extraction': (0xccad, 191, 255),
@@ -100,6 +110,9 @@ class NativeMutations(unittest.TestCase):
     def test_service_operands(self):
         self.check_oracles(SERVICES)
 
+    def test_battle_operands(self):
+        self.check_oracles(BATTLE)
+
     def test_harvest_operands(self):
         self.check_oracles(HARVEST)
 
@@ -135,7 +148,7 @@ class NativeMutations(unittest.TestCase):
                 saved = ROOT/'tests/fixtures'/(name.replace('_', '-') + '.json')
                 expected = json.loads(saved.read_bytes())
                 inputs = (game, ROOT) if name in ('mine_deposits', 'ore_extraction') else (game,)
-                self.assertEqual(fixture_output(mod, *inputs), expected)
+                self.assertTrue(fixture_output(mod, *inputs) == expected, f"Baseline mismatch: {name}")
 
                 def changed(oracle, *args, **kwargs):
                     init(oracle, *args, **kwargs)
@@ -149,7 +162,7 @@ class NativeMutations(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, r'^Converter disagrees with native selection: WORK\.FX/18/52$'):
                             fixture_output(mod, *inputs)
                     else:
-                        self.assertNotEqual(fixture_output(mod, *inputs), expected)
+                        self.assertTrue(fixture_output(mod, *inputs) != expected, f"Undetected mutation: {name}")
 
     def test_immediate_operands(self):
         game = Path(os.environ['NORTHWIND_GAME'])

@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 91.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 84.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -35,8 +35,8 @@
 | [verify_ambient_classes](../tools/verify_ambient_classes.py) | [OriginalAmbientWeightsChecks](../tests/OriginalAmbientWeightsChecks.cs) | Unicorn 14886, 07 → 03 |
 | [verify_ambient_weights](../tools/verify_ambient_weights.py) | [OriginalAmbientWeightsChecks](../tests/OriginalAmbientWeightsChecks.cs) | Unicorn 149B1, 0E → 0D |
 | [verify_army01_effects](../tools/verify_army01_effects.py) | [OriginalArmy01EffectChecks](../tests/OriginalArmy01EffectChecks.cs) | C# tick XOR 1 |
-| [verify_arrow](../tools/verify_arrow.py) | [OriginalArrowChecks](../tests/OriginalArrowChecks.cs) | открыто |
-| [verify_attack](../tools/verify_attack.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | открыто |
+| [verify_arrow](../tools/verify_arrow.py) | [OriginalArrowChecks](../tests/OriginalArrowChecks.cs) | Unicorn 9A45, 04 → 05 |
+| [verify_attack](../tools/verify_attack.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | Unicorn 8BB0, 05 → 06 |
 | [verify_audio_interrupt](../tools/verify_audio_interrupt.py) | [OriginalAudioInterruptChecks](../tests/OriginalAudioInterruptChecks.cs) | Unicorn 142B2, 01 → 00 |
 | [verify_block16](../tools/verify_block16.py) | — | открыто |
 | [verify_block16_caller](../tools/verify_block16_caller.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | открыто |
@@ -96,7 +96,7 @@
 | [verify_campaign_window_assets](../tools/verify_campaign_window_assets.py) | — | открыто |
 | [verify_campaign_windows](../tools/verify_campaign_windows.py) | [OriginalCampaignWindowsChecks](../tests/OriginalCampaignWindowsChecks.cs) | открыто |
 | [verify_carrier_986](../tools/verify_carrier_986.py) | [OriginalCarrierChecks](../tests/OriginalCarrierChecks.cs) | C# f14 XOR 1 |
-| [verify_catapult](../tools/verify_catapult.py) | [OriginalCatapultChecks](../tests/OriginalCatapultChecks.cs) | открыто |
+| [verify_catapult](../tools/verify_catapult.py) | [OriginalCatapultChecks](../tests/OriginalCatapultChecks.cs) | Unicorn D70B, 08 → 09 |
 | [verify_cfac_calls](../tools/verify_cfac_calls.py) | [CfacCallsChecks](../tests/CfacCallsChecks.cs) | открыто |
 | [verify_clipped_rows](../tools/verify_clipped_rows.py) | [OriginalClippedRowsChecks](../tests/OriginalClippedRowsChecks.cs) | Unicorn 1E051, 80 → 7F |
 | [verify_combat](../tools/verify_combat.py) | [OriginalCombatChecks](../tests/OriginalCombatChecks.cs) | открыто |
@@ -104,11 +104,11 @@
 | [verify_complete_save](../tools/verify_complete_save.py) | [CompleteSaveChecks](../tests/CompleteSaveChecks.cs) | C# seed XOR 1 |
 | [verify_construction](../tools/verify_construction.py) | [OriginalConstructionChecks](../tests/OriginalConstructionChecks.cs) | открыто |
 | [verify_container](../tools/verify_container.py) | [OriginalContainerChecks](../tests/OriginalContainerChecks.cs) | C# timer XOR 1 |
-| [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | открыто |
+| [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | Unicorn 9858, 07 → 00 |
 | [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | открыто |
 | [verify_cursor_animation](../tools/verify_cursor_animation.py) | [CursorChecks](../tests/CursorChecks.cs) | Unicorn 3DCA, 04 → 03 |
 | [verify_dat_wrk](../tools/verify_dat_wrk.py) | [OriginalDatWrkChecks](../tests/OriginalDatWrkChecks.cs) | открыто |
-| [verify_death](../tools/verify_death.py) | [OriginalDeathChecks](../tests/OriginalDeathChecks.cs) | открыто |
+| [verify_death](../tools/verify_death.py) | [OriginalDeathChecks](../tests/OriginalDeathChecks.cs) | Unicorn 95E5, F4 → F5 |
 | [verify_defeat_input](../tools/verify_defeat_input.py) | [OriginalDefeatInputChecks](../tests/OriginalDefeatInputChecks.cs) | Unicorn 11571, 10 → 11 |
 | [verify_demo_playback](../tools/verify_demo_playback.py) | [OriginalDemoPlaybackChecks](../tests/OriginalDemoPlaybackChecks.cs) | Unicorn 11623, 06 → 05 |
 | [verify_demo_recording](../tools/verify_demo_recording.py) | [DemoRecordingChecks](../tests/DemoRecordingChecks.cs) | Unicorn 11512, 03 → 02 |
@@ -122,7 +122,7 @@
 | [verify_episode_files](../tools/verify_episode_files.py) | [CampaignEpisodeFilesChecks](../tests/CampaignEpisodeFilesChecks.cs) | открыто |
 | [verify_extended_flags](../tools/verify_extended_flags.py) | [ExtendedFlagsChecks](../tests/ExtendedFlagsChecks.cs) | открыто |
 | [verify_fauna](../tools/verify_fauna.py) | [OriginalFaunaChecks](../tests/OriginalFaunaChecks.cs) | C# health XOR 1 |
-| [verify_fire](../tools/verify_fire.py) | [OriginalFireChecks](../tests/OriginalFireChecks.cs) | открыто |
+| [verify_fire](../tools/verify_fire.py) | [OriginalFireChecks](../tests/OriginalFireChecks.cs) | Unicorn D70B, 08 → 09 |
 | [verify_fog_minimap](../tools/verify_fog_minimap.py) | — | открыто |
 | [verify_fog_pass](../tools/verify_fog_pass.py) | [FogPassChecks](../tests/FogPassChecks.cs) | открыто |
 | [verify_fog_raster](../tools/verify_fog_raster.py) | [OriginalFogChecks](../tests/OriginalFogChecks.cs) | Unicorn 9F5A, 01 → 00 |
@@ -192,7 +192,7 @@
 | [verify_resources](../tools/verify_resources.py) | [ResourceChecks](../tests/ResourceChecks.cs) | открыто |
 | [verify_route_contact](../tools/verify_route_contact.py) | [RouteContactChecks](../tests/RouteContactChecks.cs) | Unicorn 811E, 20 → 21 |
 | [verify_route_plan](../tools/verify_route_plan.py) | [OriginalRouteSearchChecks](../tests/OriginalRouteSearchChecks.cs) | открыто |
-| [verify_route_pool](../tools/verify_route_pool.py) | [OriginalRoutePoolChecks](../tests/OriginalRoutePoolChecks.cs) | открыто |
+| [verify_route_pool](../tools/verify_route_pool.py) | [OriginalRoutePoolChecks](../tests/OriginalRoutePoolChecks.cs) | Unicorn 7FC3, 0F → 0E |
 | [verify_route_preparation](../tools/verify_route_preparation.py) | [RoutePreparationChecks](../tests/RoutePreparationChecks.cs) | три замены операндов |
 | [verify_route_reachability](../tools/verify_route_reachability.py) | — | открыто |
 | [verify_route_search](../tools/verify_route_search.py) | [OriginalRouteSearchChecks](../tests/OriginalRouteSearchChecks.cs) | открыто |

@@ -7,11 +7,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tests'))
-from test_native_mutations import CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
+from test_native_mutations import BATTLE, CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
 
 from replay_mutations import FIELDS, LIMITED, MASKS, names
 
-OPERANDS = CHANGES | HARVEST | SERVICES | WORKERS
+OPERANDS = BATTLE | CHANGES | HARVEST | SERVICES | WORKERS
 
 
 def inventory():

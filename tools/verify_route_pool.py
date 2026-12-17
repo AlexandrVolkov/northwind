@@ -88,10 +88,10 @@ def generate(game):
                         count += 1
     save('read_release',digest,count)
     # Release from every possible nibble in an owner's arena, plus the absent cursor.
+    pool = bytes((i*37+7)&255 for i in range(8192))
     digest = hashlib.sha256(); count = 0
     for owner in result['owners']:
         for cursor in [0xffffffff]+[owner*16384+i for i in range(16384)]:
-            pool = bytes((i*37+7)&255 for i in range(8192))
             o.cpu.mem_write(o.ROUTES+owner*8192,pool)
             record = bytearray(49); record[3] = owner; struct.pack_into('<I',record,0x28,cursor)
             after = o.run('release',0x8120,record)
