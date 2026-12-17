@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 84.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 78.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -99,7 +99,7 @@
 | [verify_catapult](../tools/verify_catapult.py) | [OriginalCatapultChecks](../tests/OriginalCatapultChecks.cs) | Unicorn D70B, 08 → 09 |
 | [verify_cfac_calls](../tools/verify_cfac_calls.py) | [CfacCallsChecks](../tests/CfacCallsChecks.cs) | открыто |
 | [verify_clipped_rows](../tools/verify_clipped_rows.py) | [OriginalClippedRowsChecks](../tests/OriginalClippedRowsChecks.cs) | Unicorn 1E051, 80 → 7F |
-| [verify_combat](../tools/verify_combat.py) | [OriginalCombatChecks](../tests/OriginalCombatChecks.cs) | открыто |
+| [verify_combat](../tools/verify_combat.py) | [OriginalCombatChecks](../tests/OriginalCombatChecks.cs) | Unicorn BFFD, 01 → 02 |
 | [verify_command_panel](../tools/verify_command_panel.py) | [HudChecks](../tests/HudChecks.cs) | открыто |
 | [verify_complete_save](../tools/verify_complete_save.py) | [CompleteSaveChecks](../tests/CompleteSaveChecks.cs) | C# seed XOR 1 |
 | [verify_construction](../tools/verify_construction.py) | [OriginalConstructionChecks](../tests/OriginalConstructionChecks.cs) | открыто |
@@ -185,7 +185,7 @@
 | [verify_pool_allocator](../tools/verify_pool_allocator.py) | [PoolAllocatorChecks](../tests/PoolAllocatorChecks.cs) | Unicorn A83C, 80 → 40 |
 | [verify_population](../tools/verify_population.py) | [PopulationChecks](../tests/PopulationChecks.cs) | открыто |
 | [verify_population_pool](../tools/verify_population_pool.py) | [PopulationPoolChecks](../tests/PopulationPoolChecks.cs) | Unicorn D42D, 05 → 04 |
-| [verify_probe](../tools/verify_probe.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | открыто |
+| [verify_probe](../tools/verify_probe.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | Unicorn 7A7A, 03 → 02 |
 | [verify_production](../tools/verify_production.py) | [ProductionChecks](../tests/ProductionChecks.cs) | открыто |
 | [verify_production_step](../tools/verify_production_step.py) | [OriginalProductionStepChecks](../tests/OriginalProductionStepChecks.cs) | открыто |
 | [verify_quest](../tools/verify_quest.py) | [OriginalQuestChecks](../tests/OriginalQuestChecks.cs) | C# parameter XOR 1 |
@@ -220,11 +220,11 @@
 | [verify_tower_tail](../tools/verify_tower_tail.py) | [TowerTailChecks](../tests/TowerTailChecks.cs) | открыто |
 | [verify_transition_screens](../tools/verify_transition_screens.py) | — | открыто |
 | [verify_unit_actions](../tools/verify_unit_actions.py) | [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | открыто |
-| [verify_unit_motion](../tools/verify_unit_motion.py) | [OriginalUnitMotionChecks](../tests/OriginalUnitMotionChecks.cs) | открыто |
-| [verify_unit_move](../tools/verify_unit_move.py) | [OriginalUnitMoveChecks](../tests/OriginalUnitMoveChecks.cs) | открыто |
-| [verify_unit_orders](../tools/verify_unit_orders.py) | [OriginalUnitOrdersChecks](../tests/OriginalUnitOrdersChecks.cs) | открыто |
+| [verify_unit_motion](../tools/verify_unit_motion.py) | [OriginalUnitMotionChecks](../tests/OriginalUnitMotionChecks.cs) | Unicorn 9227, 40 → 41 |
+| [verify_unit_move](../tools/verify_unit_move.py) | [OriginalUnitMoveChecks](../tests/OriginalUnitMoveChecks.cs) | Unicorn 1295B, FF → FE |
+| [verify_unit_orders](../tools/verify_unit_orders.py) | [OriginalUnitOrdersChecks](../tests/OriginalUnitOrdersChecks.cs) | Unicorn 8CAA, 0F → 0E |
 | [verify_unit_scripts](../tools/verify_unit_scripts.py) | [OriginalUnitScriptChecks](../tests/OriginalUnitScriptChecks.cs) | C# seed XOR 1 |
-| [verify_unit_walk](../tools/verify_unit_walk.py) | [OriginalUnitWalkChecks](../tests/OriginalUnitWalkChecks.cs) | открыто |
+| [verify_unit_walk](../tools/verify_unit_walk.py) | [OriginalUnitWalkChecks](../tests/OriginalUnitWalkChecks.cs) | Unicorn 70F2, FF → FE |
 | [verify_update_tail](../tools/verify_update_tail.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | открыто |
 | [verify_victory_services](../tools/verify_victory_services.py) | [OriginalVictoryServicesChecks](../tests/OriginalVictoryServicesChecks.cs) | Unicorn 18E0B, 40 → 41 |
 | [verify_victory_text](../tools/verify_victory_text.py) | [OriginalVictoryTextChecks](../tests/OriginalVictoryTextChecks.cs) | открыто |

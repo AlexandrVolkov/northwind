@@ -36,6 +36,15 @@ BATTLE = {
     'route_pool': (0x7fc3, 15, 14),
 }
 
+MOVEMENT = {
+    'combat': (0xbffd, 1, 2),
+    'probe': (0x7a7a, 3, 2),
+    'unit_motion': (0x9227, 64, 65),
+    'unit_move': (0x1295b, 255, 254),
+    'unit_orders': (0x8caa, 15, 14),
+    'unit_walk': (0x70f2, 255, 254),
+}
+
 HARVEST = {
     'mine_deposits': (0xb3fa, 5, 6),
     'ore_extraction': (0xccad, 191, 255),
@@ -112,6 +121,9 @@ class NativeMutations(unittest.TestCase):
 
     def test_battle_operands(self):
         self.check_oracles(BATTLE)
+
+    def test_movement_operands(self):
+        self.check_oracles(MOVEMENT)
 
     def test_harvest_operands(self):
         self.check_oracles(HARVEST)
