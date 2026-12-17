@@ -1,4 +1,4 @@
-"""C89. Perturb immediate operands in private Unicorn instances only."""
+"""C89. Perturb operands in private Unicorn instances only."""
 import importlib
 import json
 import os
@@ -55,6 +55,16 @@ ECONOMY = {
 CLEAR_ROUTES = {
     'route_search': (0x7459, 5, 6),
     'route_plan': (0x73cb, 255, 254),
+}
+
+MENU = {
+    'menu_animation': (0x18ede, 19, 18),
+    'menu_button_hover': (0x18ee8, 40, 36),
+    'menu_button_press': (0x18ede, 19, 18),
+    'menu_cursor': (0x18ceb, 64, 65),
+    'menu_hourglass': (0x18ee8, 40, 36),
+    'menu_orb': (0x1944d, 3, 2),
+    'menu_widgets': (0x18ee8, 40, 36),
 }
 
 HARVEST = {
@@ -145,6 +155,9 @@ class NativeMutations(unittest.TestCase):
     def test_clear_routes(self):
         self.check_oracles(CLEAR_ROUTES)
 
+    def test_menu_operands(self):
+        self.check_oracles(MENU)
+
     def test_harvest_operands(self):
         self.check_oracles(HARVEST)
 
@@ -173,7 +186,9 @@ class NativeMutations(unittest.TestCase):
     def check_oracles(self, changes):
         from verify_occupancy import OccupancyOracle
         game = Path(os.environ['NORTHWIND_GAME'])
-        init = OccupancyOracle.__init__
+        from verify_texts import TextsOracle
+        base = TextsOracle if changes.keys() <= MENU.keys() else OccupancyOracle
+        init = base.__init__
         for name, (site, old, new) in changes.items():
             with self.subTest(name=name):
                 mod = importlib.import_module('verify_' + name)
@@ -199,11 +214,22 @@ class NativeMutations(unittest.TestCase):
                     self.assertEqual(oracle.cpu.mem_read(address, 1)[0], old)
                     oracle.cpu.mem_write(address, bytes([new]))
 
-                with patch.object(OccupancyOracle, '__init__', changed):
+                with patch.object(base, '__init__', changed):
                     if name == 'sound':
                         # The converter catches the bad index before the generator returns.
                         with self.assertRaisesRegex(ValueError, r'^Converter disagrees with native selection: WORK\.FX/18/52$'):
                             fixture_output(mod, *inputs)
+                    elif name == 'menu_button_hover':
+                        with self.assertRaises(ValueError) as error:
+                            replay()
+                        self.assertEqual(str(error.exception),
+                                         'Mismatch (0, True, False, False, 3, 0, 0): '
+                                         'native (254, 3, 0, 0) expected (255, 3, 0, 0)')
+                    elif name == 'menu_orb':
+                        with self.assertRaises(ValueError) as error:
+                            replay()
+                        changed_phase = dict(expected, phase=2)
+                        self.assertEqual(str(error.exception), f'Unexpected native orb action: {changed_phase}')
                     else:
                         self.assertTrue(replay() != expected, f"Undetected mutation: {name}")
 

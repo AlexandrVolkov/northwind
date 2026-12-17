@@ -1,10 +1,10 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 72.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 65.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
-Для строк с адресами [тест](../tests/test_native_mutations.py) сначала воспроизводит эталон, затем меняет один операнд в памяти Unicorn и требует отличия результата. Ошибка выполнения не считается обнаружением. Для verify_sound сдвиг на 9 вместо 8 обязан дать расхождение с конвертером на WORK.FX, звук 18, значение 52. Запуск через `NORTHWIND_GAME="$GAME" python -m unittest discover -s tests -p test_native_mutations.py`.
+Для строк с адресами [тест](../tests/test_native_mutations.py) сначала воспроизводит эталон, затем меняет один операнд в памяти Unicorn и требует отличия результата. Ошибка выполнения не считается обнаружением. Для verify_sound сдвиг на 9 вместо 8 обязан дать расхождение с конвертером на WORK.FX, звук 18, значение 52. Для menu_button_hover проверяется точное расхождение кадров 254 и 255, для menu_orb — смена фазы с 3 на 2 при прежних остальных полях. Запуск через `NORTHWIND_GAME="$GAME" python -m unittest discover -s tests -p test_native_mutations.py`.
 
 У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. Для 18659 и 73F5 замены операндов входят в генераторы. Для остальных строк предстоит проверить воспроизводимость поломок.
 
@@ -150,14 +150,14 @@
 | [verify_mage_dispatch](../tools/verify_mage_dispatch.py) | [MageDispatchChecks](../tests/MageDispatchChecks.cs) | Unicorn 8248, 40 → 41 |
 | [verify_mage_spell](../tools/verify_mage_spell.py) | [OriginalMageSpellChecks](../tests/OriginalMageSpellChecks.cs) | C# seed XOR 1 |
 | [verify_manuscript_window](../tools/verify_manuscript_window.py) | [ManuscriptWindowChecks](../tests/ManuscriptWindowChecks.cs) | Unicorn 11F06, 03 → 04 |
-| [verify_menu_animation](../tools/verify_menu_animation.py) | [OriginalMenuAnimationChecks](../tests/OriginalMenuAnimationChecks.cs) | открыто |
-| [verify_menu_button_hover](../tools/verify_menu_button_hover.py) | [OriginalMenuPlaqueHoverChecks](../tests/OriginalMenuPlaqueHoverChecks.cs) | открыто |
-| [verify_menu_button_press](../tools/verify_menu_button_press.py) | [OriginalMenuPlaqueChecks](../tests/OriginalMenuPlaqueChecks.cs) | открыто |
-| [verify_menu_cursor](../tools/verify_menu_cursor.py) | — | открыто |
+| [verify_menu_animation](../tools/verify_menu_animation.py) | [OriginalMenuAnimationChecks](../tests/OriginalMenuAnimationChecks.cs) | Unicorn 18EDE, 13 → 12 |
+| [verify_menu_button_hover](../tools/verify_menu_button_hover.py) | [OriginalMenuPlaqueHoverChecks](../tests/OriginalMenuPlaqueHoverChecks.cs) | Unicorn 18EE8, 28 → 24 |
+| [verify_menu_button_press](../tools/verify_menu_button_press.py) | [OriginalMenuPlaqueChecks](../tests/OriginalMenuPlaqueChecks.cs) | Unicorn 18EDE, 13 → 12 |
+| [verify_menu_cursor](../tools/verify_menu_cursor.py) | — | Unicorn 18CEB, 40 → 41 |
 | [verify_menu_cycle](../tools/verify_menu_cycle.py) | — | открыто |
-| [verify_menu_hourglass](../tools/verify_menu_hourglass.py) | [OriginalMenuHourglassChecks](../tests/OriginalMenuHourglassChecks.cs) | открыто |
-| [verify_menu_orb](../tools/verify_menu_orb.py) | — | открыто |
-| [verify_menu_widgets](../tools/verify_menu_widgets.py) | [OriginalMenuWidgetChecks](../tests/OriginalMenuWidgetChecks.cs) | открыто |
+| [verify_menu_hourglass](../tools/verify_menu_hourglass.py) | [OriginalMenuHourglassChecks](../tests/OriginalMenuHourglassChecks.cs) | Unicorn 18EE8, 28 → 24 |
+| [verify_menu_orb](../tools/verify_menu_orb.py) | — | Unicorn 1944D, 03 → 02 |
+| [verify_menu_widgets](../tools/verify_menu_widgets.py) | [OriginalMenuWidgetChecks](../tests/OriginalMenuWidgetChecks.cs) | Unicorn 18EE8, 28 → 24 |
 | [verify_message_loop](../tools/verify_message_loop.py) | [OriginalMessageLoopChecks](../tests/OriginalMessageLoopChecks.cs) | Unicorn 1C419, 00 → 01 |
 | [verify_mine_deposits](../tools/verify_mine_deposits.py) | [MineChecks](../tests/MineChecks.cs) | Unicorn B3FA, 05 → 06 |
 | [verify_motion_preparation](../tools/verify_motion_preparation.py) | [OriginalMotionPreparationChecks](../tests/OriginalMotionPreparationChecks.cs) | открыто |

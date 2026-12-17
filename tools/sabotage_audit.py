@@ -7,11 +7,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tests'))
-from test_native_mutations import BATTLE, CLEAR_ROUTES, ECONOMY, MOVEMENT, CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
+from test_native_mutations import BATTLE, MENU, CLEAR_ROUTES, ECONOMY, MOVEMENT, CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
 
 from replay_mutations import FIELDS, LIMITED, MASKS, names
 
-OPERANDS = BATTLE | CLEAR_ROUTES | ECONOMY | MOVEMENT | CHANGES | HARVEST | SERVICES | WORKERS
+OPERANDS = BATTLE | MENU | CLEAR_ROUTES | ECONOMY | MOVEMENT | CHANGES | HARVEST | SERVICES | WORKERS
 
 
 def inventory():
@@ -65,6 +65,7 @@ def render():
              'Для строк с адресами [тест](../tests/test_native_mutations.py) сначала воспроизводит эталон, '
              'затем меняет один операнд в памяти Unicorn и требует отличия результата. Ошибка выполнения не считается обнаружением. '
              "Для verify_sound сдвиг на 9 вместо 8 обязан дать расхождение с конвертером на WORK.FX, звук 18, значение 52. "
+             "Для menu_button_hover проверяется точное расхождение кадров 254 и 255, для menu_orb — смена фазы с 3 на 2 при прежних остальных полях. "
              'Запуск через `NORTHWIND_GAME="$GAME" python -m unittest discover -s tests -p test_native_mutations.py`.', '',
              'У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. '
              'Для 18659 и 73F5 замены операндов входят в генераторы. Для остальных строк предстоит проверить воспроизводимость поломок.', '',
