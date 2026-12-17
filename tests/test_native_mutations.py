@@ -18,6 +18,7 @@ WORKERS = {
 }
 
 SERVICES = {
+    'items': (0x11f28, 24, 25),
     'campaign_arrival': (0x107b9, 32, 33),
     'cursor_animation': (0x3dca, 4, 3),
     'spatial': (0x7206, 2, 3),
@@ -34,6 +35,15 @@ HARVEST = {
 LUMBERMILL = (0x40a, 10, 11)
 
 CHANGES = {
+    'block16_loops': (0x176d1, 255, 254),
+    'c27_exit': (0x489, 255, 254),
+    'callback_loops': (0xe567, 30, 60),
+    'clipped_rows': (0x1e051, 128, 127),
+    'fog_readers': (0x5b0f, 5, 6),
+    'ground_items': (0x125c8, 20, 19),
+    'inventory_window': (0x125e2, 20, 19),
+    'manuscript_window': (0x11f06, 3, 4),
+    'message_loop': (0x1c419, 0, 1),
     'campaign_leaders': (0x1a67b, 16, 17),
     'campaign_marks': (0x1a566, 128, 129),
     'defeat_input': (0x11571, 16, 17),
@@ -76,7 +86,10 @@ CHANGES = {
 
 def fixture_output(module, *inputs):
     # Compare exactly what the generator serializes (integer keys and tuple rows included).
-    return json.loads(json.dumps(module.generate(*inputs)))
+    output = module.generate(*inputs)
+    if module.__name__ in ("verify_inventory_window", "verify_manuscript_window"):
+        _, output = output  # The other export is widget data.
+    return json.loads(json.dumps(output))
 
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')

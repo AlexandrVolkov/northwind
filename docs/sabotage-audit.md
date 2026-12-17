@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открыто 100 строк.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 91.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -40,7 +40,7 @@
 | [verify_audio_interrupt](../tools/verify_audio_interrupt.py) | [OriginalAudioInterruptChecks](../tests/OriginalAudioInterruptChecks.cs) | Unicorn 142B2, 01 → 00 |
 | [verify_block16](../tools/verify_block16.py) | — | открыто |
 | [verify_block16_caller](../tools/verify_block16_caller.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | открыто |
-| [verify_block16_loops](../tools/verify_block16_loops.py) | [OriginalPixelLoopsChecks](../tests/OriginalPixelLoopsChecks.cs) | открыто |
+| [verify_block16_loops](../tools/verify_block16_loops.py) | [OriginalPixelLoopsChecks](../tests/OriginalPixelLoopsChecks.cs) | Unicorn 176D1, FF → FE |
 | [verify_block16_row_step](../tools/verify_block16_row_step.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | открыто |
 | [verify_buildcheck](../tools/verify_buildcheck.py) | [OriginalBuildCheckChecks](../tests/OriginalBuildCheckChecks.cs) | C# hook XOR 1 (первые 100) |
 | [verify_builder](../tools/verify_builder.py) | [OriginalBuilderChecks](../tests/OriginalBuilderChecks.cs), [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs), [SpriteRendererChecks](../tests/SpriteRendererChecks.cs) | C# fail_create XOR 1 (первые 100) |
@@ -56,7 +56,7 @@
 | [verify_c27_ascii_byte](../tools/verify_c27_ascii_byte.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | открыто |
 | [verify_c27_ascii_case](../tools/verify_c27_ascii_case.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
 | [verify_c27_digits](../tools/verify_c27_digits.py) | — | открыто |
-| [verify_c27_exit](../tools/verify_c27_exit.py) | [OriginalRuntimeExitChecks](../tests/OriginalRuntimeExitChecks.cs) | открыто |
+| [verify_c27_exit](../tools/verify_c27_exit.py) | [OriginalRuntimeExitChecks](../tests/OriginalRuntimeExitChecks.cs) | Unicorn 489, FF → FE |
 | [verify_c27_extenders](../tools/verify_c27_extenders.py) | [OriginalExtenderChecks](../tests/OriginalExtenderChecks.cs) | открыто |
 | [verify_c27_fixed_format](../tools/verify_c27_fixed_format.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
 | [verify_c27_format_char](../tools/verify_c27_format_char.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
@@ -75,7 +75,7 @@
 | [verify_c27_startup](../tools/verify_c27_startup.py) | [OriginalStartupChecks](../tests/OriginalStartupChecks.cs) | Unicorn 390, F0 → F1 |
 | [verify_c27_strings](../tools/verify_c27_strings.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
 | [verify_c27_watcom_banner](../tools/verify_c27_watcom_banner.py) | — | открыто |
-| [verify_callback_loops](../tools/verify_callback_loops.py) | [OriginalCallbackLoopsChecks](../tests/OriginalCallbackLoopsChecks.cs) | открыто |
+| [verify_callback_loops](../tools/verify_callback_loops.py) | [OriginalCallbackLoopsChecks](../tests/OriginalCallbackLoopsChecks.cs) | Unicorn E567, 1E → 3C |
 | [verify_camp](../tools/verify_camp.py) | [OriginalCampChecks](../tests/OriginalCampChecks.cs) | C# timer XOR 1 (первые 100) |
 | [verify_campaign_arrival](../tools/verify_campaign_arrival.py) | [OriginalCampaignChecks](../tests/OriginalCampaignChecks.cs) | Unicorn 107B9, 20 → 21 |
 | [verify_campaign_arrive](../tools/verify_campaign_arrive.py) | [OriginalCampaignArriveChecks](../tests/OriginalCampaignArriveChecks.cs) | C# seed XOR 1 |
@@ -98,7 +98,7 @@
 | [verify_carrier_986](../tools/verify_carrier_986.py) | [OriginalCarrierChecks](../tests/OriginalCarrierChecks.cs) | C# f14 XOR 1 |
 | [verify_catapult](../tools/verify_catapult.py) | [OriginalCatapultChecks](../tests/OriginalCatapultChecks.cs) | открыто |
 | [verify_cfac_calls](../tools/verify_cfac_calls.py) | [CfacCallsChecks](../tests/CfacCallsChecks.cs) | открыто |
-| [verify_clipped_rows](../tools/verify_clipped_rows.py) | [OriginalClippedRowsChecks](../tests/OriginalClippedRowsChecks.cs) | открыто |
+| [verify_clipped_rows](../tools/verify_clipped_rows.py) | [OriginalClippedRowsChecks](../tests/OriginalClippedRowsChecks.cs) | Unicorn 1E051, 80 → 7F |
 | [verify_combat](../tools/verify_combat.py) | [OriginalCombatChecks](../tests/OriginalCombatChecks.cs) | открыто |
 | [verify_command_panel](../tools/verify_command_panel.py) | [HudChecks](../tests/HudChecks.cs) | открыто |
 | [verify_complete_save](../tools/verify_complete_save.py) | [CompleteSaveChecks](../tests/CompleteSaveChecks.cs) | C# seed XOR 1 |
@@ -126,20 +126,20 @@
 | [verify_fog_minimap](../tools/verify_fog_minimap.py) | — | открыто |
 | [verify_fog_pass](../tools/verify_fog_pass.py) | [FogPassChecks](../tests/FogPassChecks.cs) | открыто |
 | [verify_fog_raster](../tools/verify_fog_raster.py) | [OriginalFogChecks](../tests/OriginalFogChecks.cs) | Unicorn 9F5A, 01 → 00 |
-| [verify_fog_readers](../tools/verify_fog_readers.py) | [FogReadersChecks](../tests/FogReadersChecks.cs) | открыто |
+| [verify_fog_readers](../tools/verify_fog_readers.py) | [FogReadersChecks](../tests/FogReadersChecks.cs) | Unicorn 5B0F, 05 → 06 |
 | [verify_footstep_frames](../tools/verify_footstep_frames.py) | [FootstepFrameChecks](../tests/FootstepFrameChecks.cs) | Unicorn 727C, 0F → 0E |
 | [verify_forestry](../tools/verify_forestry.py) | [OriginalForestryChecks](../tests/OriginalForestryChecks.cs) | Unicorn D127, 07 → 06 |
 | [verify_format_dispatch](../tools/verify_format_dispatch.py) | [OriginalFormatDispatchChecks](../tests/OriginalFormatDispatchChecks.cs) | Unicorn D46, 69 → 68 |
 | [verify_frame_range](../tools/verify_frame_range.py) | [OriginalFrameRangeChecks](../tests/OriginalFrameRangeChecks.cs) | C# base XOR 1 |
 | [verify_gate_motion](../tools/verify_gate_motion.py) | [OriginalGateMotionChecks](../tests/OriginalGateMotionChecks.cs) | C# f17 XOR 1 |
 | [verify_goods_dispatch](../tools/verify_goods_dispatch.py) | [GoodsDispatchChecks](../tests/GoodsDispatchChecks.cs) | Unicorn 11EB2, 02 → 03 |
-| [verify_ground_items](../tools/verify_ground_items.py) | [GroundItemChecks](../tests/GroundItemChecks.cs), [GroundItemSkirmishChecks](../tests/GroundItemSkirmishChecks.cs) | открыто |
+| [verify_ground_items](../tools/verify_ground_items.py) | [GroundItemChecks](../tests/GroundItemChecks.cs), [GroundItemSkirmishChecks](../tests/GroundItemSkirmishChecks.cs) | Unicorn 125C8, 14 → 13 |
 | [verify_group_panel](../tools/verify_group_panel.py) | [OriginalGroupPanelChecks](../tests/OriginalGroupPanelChecks.cs), [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | открыто |
 | [verify_hermit](../tools/verify_hermit.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | открыто |
 | [verify_input_interrupts](../tools/verify_input_interrupts.py) | [OriginalInputInterruptsChecks](../tests/OriginalInputInterruptsChecks.cs) | Unicorn 4109, E0 → E1 |
-| [verify_inventory_window](../tools/verify_inventory_window.py) | [InventoryWindowChecks](../tests/InventoryWindowChecks.cs) | открыто |
+| [verify_inventory_window](../tools/verify_inventory_window.py) | [InventoryWindowChecks](../tests/InventoryWindowChecks.cs) | Unicorn 125E2, 14 → 13 |
 | [verify_item_use](../tools/verify_item_use.py) | [OriginalItemUseChecks](../tests/OriginalItemUseChecks.cs) | C# create_zf XOR 1 |
-| [verify_items](../tools/verify_items.py) | [OriginalItemChecks](../tests/OriginalItemChecks.cs) | C# gold XOR 1 |
+| [verify_items](../tools/verify_items.py) | [OriginalItemChecks](../tests/OriginalItemChecks.cs) | Unicorn 11F28, 18 → 19, C# gold XOR 1 |
 | [verify_key_translation](../tools/verify_key_translation.py) | [KeyTranslationChecks](../tests/KeyTranslationChecks.cs) | три замены операндов |
 | [verify_lab](../tools/verify_lab.py) | [OriginalLabResearchChecks](../tests/OriginalLabResearchChecks.cs) | C# remaining XOR 1 |
 | [verify_lab_screen](../tools/verify_lab_screen.py) | [OriginalLabScreenChecks](../tests/OriginalLabScreenChecks.cs) | открыто |
@@ -149,7 +149,7 @@
 | [verify_mage_cloak](../tools/verify_mage_cloak.py) | [OriginalMageCloakChecks](../tests/OriginalMageCloakChecks.cs) | C# charge XOR 1 |
 | [verify_mage_dispatch](../tools/verify_mage_dispatch.py) | [MageDispatchChecks](../tests/MageDispatchChecks.cs) | Unicorn 8248, 40 → 41 |
 | [verify_mage_spell](../tools/verify_mage_spell.py) | [OriginalMageSpellChecks](../tests/OriginalMageSpellChecks.cs) | C# seed XOR 1 |
-| [verify_manuscript_window](../tools/verify_manuscript_window.py) | [ManuscriptWindowChecks](../tests/ManuscriptWindowChecks.cs) | открыто |
+| [verify_manuscript_window](../tools/verify_manuscript_window.py) | [ManuscriptWindowChecks](../tests/ManuscriptWindowChecks.cs) | Unicorn 11F06, 03 → 04 |
 | [verify_menu_animation](../tools/verify_menu_animation.py) | [OriginalMenuAnimationChecks](../tests/OriginalMenuAnimationChecks.cs) | открыто |
 | [verify_menu_button_hover](../tools/verify_menu_button_hover.py) | [OriginalMenuPlaqueHoverChecks](../tests/OriginalMenuPlaqueHoverChecks.cs) | открыто |
 | [verify_menu_button_press](../tools/verify_menu_button_press.py) | [OriginalMenuPlaqueChecks](../tests/OriginalMenuPlaqueChecks.cs) | открыто |
@@ -158,7 +158,7 @@
 | [verify_menu_hourglass](../tools/verify_menu_hourglass.py) | [OriginalMenuHourglassChecks](../tests/OriginalMenuHourglassChecks.cs) | открыто |
 | [verify_menu_orb](../tools/verify_menu_orb.py) | — | открыто |
 | [verify_menu_widgets](../tools/verify_menu_widgets.py) | [OriginalMenuWidgetChecks](../tests/OriginalMenuWidgetChecks.cs) | открыто |
-| [verify_message_loop](../tools/verify_message_loop.py) | [OriginalMessageLoopChecks](../tests/OriginalMessageLoopChecks.cs) | открыто |
+| [verify_message_loop](../tools/verify_message_loop.py) | [OriginalMessageLoopChecks](../tests/OriginalMessageLoopChecks.cs) | Unicorn 1C419, 00 → 01 |
 | [verify_mine_deposits](../tools/verify_mine_deposits.py) | [MineChecks](../tests/MineChecks.cs) | Unicorn B3FA, 05 → 06 |
 | [verify_motion_preparation](../tools/verify_motion_preparation.py) | [OriginalMotionPreparationChecks](../tests/OriginalMotionPreparationChecks.cs) | открыто |
 | [verify_movement_admission](../tools/verify_movement_admission.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | открыто |

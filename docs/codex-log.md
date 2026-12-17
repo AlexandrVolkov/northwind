@@ -1274,3 +1274,6 @@ Godot occupied-routes PASS 481. Новые 120 карт проверяют по�
 
 ## C89. Проверки добычи ресурсов и кампании на девяти изменениях x86
 Проверены добыча, лес, лесопилка, метки и лидеры кампании, ввод при поражении, палитра и службы победы. Для WRK+40A проверено изменение только обработки древесины при прежнем приёме. Перед сравнением обе версии проходят JSON-сериализацию. Godot mine 119, original-ore 19, original-forestry 21, original-lumbermill 5, campaign-c32 6, campaign-leaders 11, defeat-input 2, palette-cycles 2, victory-services 3 прошли.
+
+## C89. Раздельная проверка ветвей 11EFF и ещё восьми подмен
+Окно рукописи проверяет AH=3 (11F06), подмену границы предметов AH=2 (11F28) обнаруживает verify_items. Для окон сравнивается второй экспорт генератора. Прошли C# goods-dispatch 55, inventory-window 6, manuscript-window 17, message-loop 1, callback-loops 3, exit27 5, ground-items 12, pixel-loops 2, clipped-rows 3 и fog-readers 7.
