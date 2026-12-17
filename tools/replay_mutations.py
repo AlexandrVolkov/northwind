@@ -72,6 +72,21 @@ def run(godot, directory, altered):
     return dict(re.findall(r'^REPLAY (\S+) (.*)$', result.stdout, re.M))
 
 
+def prepare_project(root):
+    for name in ('project.godot', 'scripts', 'assets', 'data', 'scenes'):
+        if (ROOT/name).exists():
+            (root/name).symlink_to(ROOT/name)
+    (root/'.godot').mkdir()
+    for name in ('mono', 'imported', 'uid_cache.bin', 'global_script_class_cache.cfg'):
+        (root/'.godot'/name).symlink_to(ROOT/'.godot'/name)
+    fixtures = root/'tests/fixtures'
+    fixtures.mkdir(parents=True)
+    for path in (ROOT/'tests').iterdir():
+        if path.is_file():
+            (root/'tests'/path.name).symlink_to(path)
+    return fixtures
+
+
 def check(godot):
     cases = names()
     if not cases or len(cases) != len(set(cases)):
@@ -81,17 +96,7 @@ def check(godot):
         raise ValueError(baseline)
     with tempfile.TemporaryDirectory(prefix='northwind-replay-') as tmp:
         root = Path(tmp)
-        for name in ('project.godot', 'scripts', 'assets', 'data', 'scenes'):
-            if (ROOT/name).exists():
-                (root/name).symlink_to(ROOT/name)
-        (root/'.godot').mkdir()
-        for name in ('mono', 'imported', 'uid_cache.bin', 'global_script_class_cache.cfg'):
-            (root/'.godot'/name).symlink_to(ROOT/'.godot'/name)
-        fixtures = root/'tests/fixtures'
-        fixtures.mkdir(parents=True)
-        for path in (ROOT/'tests').iterdir():
-            if path.is_file():
-                (root/'tests'/path.name).symlink_to(path)
+        fixtures = prepare_project(root)
         for path in (ROOT/'tests/fixtures').iterdir():
             dest = fixtures/path.name
             if path.stem not in cases or path.suffix != '.json':

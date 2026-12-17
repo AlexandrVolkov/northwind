@@ -95,6 +95,7 @@ public partial class TestRunner : Node
                 case "skirmish": Skirmish.FlowDefault = false; await SkirmishChecks(); FootprintChecks(); ObjectPoolChecks(); StateImageChecks(); SkirmishFireChecks(); DeterminismChecks(); ReplaySaveChecks(); MapAssetsChecks(); Map2ObserverChecks(); CampaignCarryChecks(); CampaignAdvanceChecks(); break;
                 case "replay-audit": ReplayMutationChecks(); break;
                 case "occupied-routes": OccupiedRouteChecks(); break;
+                case "motion-dispatch": OriginalUnitMotionChecks(); break;
                 case "original-route-search": OriginalRouteSearchChecks(); RouteSearchIntegrationChecks(); RouteOracleChecks(); WalkOracleChecks(); WalkOracleRealChecks(); FightOracleChecks(); break;
                 case "c27-strings": OriginalStringBoundsChecks(); break;
                 case "original-route-pool": OriginalRoutePoolChecks(); PackedRouteIntegrationChecks(); break;
