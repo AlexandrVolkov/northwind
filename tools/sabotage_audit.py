@@ -8,7 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tests'))
 from test_native_mutations import CHANGES
-from replay_mutations import FIELDS, names
+from replay_mutations import FIELDS, LIMITED, MASKS, names
 
 
 def inventory():
@@ -40,7 +40,9 @@ def inventory():
             state = 'встроенная проверка модели'
         fixture = name.replace('_', '-')
         if fixture in replays:
-            detail = f"C# {FIELDS.get(fixture, 'seed')} XOR 1"
+            detail = f"C# {FIELDS.get(fixture, 'seed')} XOR {MASKS.get(fixture, 1)}"
+            if fixture in LIMITED:
+                detail += " (первые 100)"
             state = detail if state == 'открыто' else state + ', ' + detail
         yield path, sorted(found), state
 
@@ -58,7 +60,7 @@ def render():
              'У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. '
              'Для 18659 и 73F5 замены операндов входят в генераторы. Для остальных строк предстоит проверить воспроизводимость поломок.', '',
              'Для отметок C# [скрипт](../tools/replay_mutations.py) сначала запускает штатные методы сравнения с исходными данными. '
-             'Затем во временном проекте он меняет один младший бит выбранного входа во всех сценариях соответствующей фикстуры. '
+             'Затем во временном проекте он меняет один бит выбранного входа в указанной части выборки или во всех сценариях, если ограничение не задано. '
              'Эталонные хэши остаются прежними. Учитывается только отказ TestRunner.Check. '
              'Проверка измеряет чувствительность набора в целом. Она не утверждает, что каждый сценарий зависит от этого бита.', '',
              'После сборки и импорта проекта выполнить `python tools/replay_mutations.py --godot /путь/к/godot`.', '',

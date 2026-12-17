@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открыто 156 строк.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открыто 118 строк.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -8,7 +8,7 @@
 
 У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. Для 18659 и 73F5 замены операндов входят в генераторы. Для остальных строк предстоит проверить воспроизводимость поломок.
 
-Для отметок C# [скрипт](../tools/replay_mutations.py) сначала запускает штатные методы сравнения с исходными данными. Затем во временном проекте он меняет один младший бит выбранного входа во всех сценариях соответствующей фикстуры. Эталонные хэши остаются прежними. Учитывается только отказ TestRunner.Check. Проверка измеряет чувствительность набора в целом. Она не утверждает, что каждый сценарий зависит от этого бита.
+Для отметок C# [скрипт](../tools/replay_mutations.py) сначала запускает штатные методы сравнения с исходными данными. Затем во временном проекте он меняет один бит выбранного входа в указанной части выборки или во всех сценариях, если ограничение не задано. Эталонные хэши остаются прежними. Учитывается только отказ TestRunner.Check. Проверка измеряет чувствительность набора в целом. Она не утверждает, что каждый сценарий зависит от этого бита.
 
 После сборки и импорта проекта выполнить `python tools/replay_mutations.py --godot /путь/к/godot`.
 
@@ -16,25 +16,25 @@
 
 | Генератор | Связанный тест C# | Проверка |
 |---|---|---|
-| [verify_ai_census](../tools/verify_ai_census.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
+| [verify_ai_census](../tools/verify_ai_census.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# previous_gold XOR 1 |
 | [verify_ai_economy](../tools/verify_ai_economy.py) | [OriginalAiEconomyChecks](../tests/OriginalAiEconomyChecks.cs) | C# seed XOR 1 |
-| [verify_ai_formations](../tools/verify_ai_formations.py) | [OriginalAiFormationChecks](../tests/OriginalAiFormationChecks.cs) | открыто |
+| [verify_ai_formations](../tools/verify_ai_formations.py) | [OriginalAiFormationChecks](../tests/OriginalAiFormationChecks.cs) | C# salt XOR 1 |
 | [verify_ai_garrison](../tools/verify_ai_garrison.py) | [OriginalAiGarrisonChecks](../tests/OriginalAiGarrisonChecks.cs) | открыто |
 | [verify_ai_init](../tools/verify_ai_init.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
-| [verify_ai_military](../tools/verify_ai_military.py) | [OriginalAiMilitaryChecks](../tests/OriginalAiMilitaryChecks.cs) | открыто |
+| [verify_ai_military](../tools/verify_ai_military.py) | [OriginalAiMilitaryChecks](../tests/OriginalAiMilitaryChecks.cs) | C# random XOR 1 |
 | [verify_ai_orders](../tools/verify_ai_orders.py) | [OriginalAiOrderChecks](../tests/OriginalAiOrderChecks.cs) | C# seed XOR 1 |
-| [verify_ai_plans](../tools/verify_ai_plans.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
-| [verify_ai_research](../tools/verify_ai_research.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
+| [verify_ai_plans](../tools/verify_ai_plans.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# flags XOR 1 (первые 100) |
+| [verify_ai_research](../tools/verify_ai_research.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# random XOR 1 |
 | [verify_ai_squad_states](../tools/verify_ai_squad_states.py) | [OriginalAiSquadStateChecks](../tests/OriginalAiSquadStateChecks.cs) | открыто |
-| [verify_ai_squad_steps](../tools/verify_ai_squad_steps.py) | [OriginalAiSquadStepChecks](../tests/OriginalAiSquadStepChecks.cs) | открыто |
-| [verify_ai_squads](../tools/verify_ai_squads.py) | [OriginalAiSquadChecks](../tests/OriginalAiSquadChecks.cs) | открыто |
-| [verify_ai_turn](../tools/verify_ai_turn.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
-| [verify_ai_upkeep](../tools/verify_ai_upkeep.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
+| [verify_ai_squad_steps](../tools/verify_ai_squad_steps.py) | [OriginalAiSquadStepChecks](../tests/OriginalAiSquadStepChecks.cs) | C# salt XOR 1 |
+| [verify_ai_squads](../tools/verify_ai_squads.py) | [OriginalAiSquadChecks](../tests/OriginalAiSquadChecks.cs) | C# salt XOR 1 |
+| [verify_ai_turn](../tools/verify_ai_turn.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# turn XOR 1 (первые 100) |
+| [verify_ai_upkeep](../tools/verify_ai_upkeep.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# flags XOR 1 |
 | [verify_ai_visibility_filter](../tools/verify_ai_visibility_filter.py) | — | открыто |
-| [verify_ai_workers](../tools/verify_ai_workers.py) | [OriginalAiWorkerChecks](../tests/OriginalAiWorkerChecks.cs) | открыто |
+| [verify_ai_workers](../tools/verify_ai_workers.py) | [OriginalAiWorkerChecks](../tests/OriginalAiWorkerChecks.cs) | C# salt XOR 1 |
 | [verify_ambient_classes](../tools/verify_ambient_classes.py) | [OriginalAmbientWeightsChecks](../tests/OriginalAmbientWeightsChecks.cs) | Unicorn 14886, 07 → 03 |
 | [verify_ambient_weights](../tools/verify_ambient_weights.py) | [OriginalAmbientWeightsChecks](../tests/OriginalAmbientWeightsChecks.cs) | Unicorn 149B1, 0E → 0D |
-| [verify_army01_effects](../tools/verify_army01_effects.py) | [OriginalArmy01EffectChecks](../tests/OriginalArmy01EffectChecks.cs) | открыто |
+| [verify_army01_effects](../tools/verify_army01_effects.py) | [OriginalArmy01EffectChecks](../tests/OriginalArmy01EffectChecks.cs) | C# tick XOR 1 |
 | [verify_arrow](../tools/verify_arrow.py) | [OriginalArrowChecks](../tests/OriginalArrowChecks.cs) | открыто |
 | [verify_attack](../tools/verify_attack.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | открыто |
 | [verify_audio_interrupt](../tools/verify_audio_interrupt.py) | [OriginalAudioInterruptChecks](../tests/OriginalAudioInterruptChecks.cs) | Unicorn 142B2, 01 → 00 |
@@ -42,17 +42,17 @@
 | [verify_block16_caller](../tools/verify_block16_caller.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | открыто |
 | [verify_block16_loops](../tools/verify_block16_loops.py) | [OriginalPixelLoopsChecks](../tests/OriginalPixelLoopsChecks.cs) | открыто |
 | [verify_block16_row_step](../tools/verify_block16_row_step.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | открыто |
-| [verify_buildcheck](../tools/verify_buildcheck.py) | [OriginalBuildCheckChecks](../tests/OriginalBuildCheckChecks.cs) | C# hook XOR 1 |
-| [verify_builder](../tools/verify_builder.py) | [OriginalBuilderChecks](../tests/OriginalBuilderChecks.cs), [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs), [SpriteRendererChecks](../tests/SpriteRendererChecks.cs) | открыто |
+| [verify_buildcheck](../tools/verify_buildcheck.py) | [OriginalBuildCheckChecks](../tests/OriginalBuildCheckChecks.cs) | C# hook XOR 1 (первые 100) |
+| [verify_builder](../tools/verify_builder.py) | [OriginalBuilderChecks](../tests/OriginalBuilderChecks.cs), [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs), [SpriteRendererChecks](../tests/SpriteRendererChecks.cs) | C# fail_create XOR 1 (первые 100) |
 | [verify_building_calls](../tools/verify_building_calls.py) | — | открыто |
 | [verify_building_dispatch](../tools/verify_building_dispatch.py) | [OriginalBuildingDispatchChecks](../tests/OriginalBuildingDispatchChecks.cs) | Unicorn C8A2, 40 → 41 |
 | [verify_building_effect_services](../tools/verify_building_effect_services.py) | [BuildingEffectServiceChecks](../tests/BuildingEffectServiceChecks.cs) | Unicorn D799, 01 → 00 |
-| [verify_building_frames](../tools/verify_building_frames.py) | [OriginalBuildingFramesChecks](../tests/OriginalBuildingFramesChecks.cs) | открыто |
+| [verify_building_frames](../tools/verify_building_frames.py) | [OriginalBuildingFramesChecks](../tests/OriginalBuildingFramesChecks.cs) | C# frame_off XOR 1 |
 | [verify_building_kernel](../tools/verify_building_kernel.py) | [OriginalBuildingChecks](../tests/OriginalBuildingChecks.cs) | открыто |
 | [verify_building_lifecycle](../tools/verify_building_lifecycle.py) | [OriginalLifecycleChecks](../tests/OriginalLifecycleChecks.cs) | открыто |
 | [verify_building_scripts](../tools/verify_building_scripts.py) | [OriginalBuildingScriptChecks](../tests/OriginalBuildingScriptChecks.cs) | C# seed XOR 1 |
 | [verify_building_services](../tools/verify_building_services.py) | [BuildingServicesChecks](../tests/BuildingServicesChecks.cs) | Unicorn 8149, 28 → 29 |
-| [verify_burn](../tools/verify_burn.py) | [OriginalBurnChecks](../tests/OriginalBurnChecks.cs) | открыто |
+| [verify_burn](../tools/verify_burn.py) | [OriginalBurnChecks](../tests/OriginalBurnChecks.cs) | C# f06 XOR 1 |
 | [verify_c27_ascii_byte](../tools/verify_c27_ascii_byte.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | открыто |
 | [verify_c27_ascii_case](../tools/verify_c27_ascii_case.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
 | [verify_c27_digits](../tools/verify_c27_digits.py) | — | открыто |
@@ -76,14 +76,14 @@
 | [verify_c27_strings](../tools/verify_c27_strings.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
 | [verify_c27_watcom_banner](../tools/verify_c27_watcom_banner.py) | — | открыто |
 | [verify_callback_loops](../tools/verify_callback_loops.py) | [OriginalCallbackLoopsChecks](../tests/OriginalCallbackLoopsChecks.cs) | открыто |
-| [verify_camp](../tools/verify_camp.py) | [OriginalCampChecks](../tests/OriginalCampChecks.cs) | открыто |
+| [verify_camp](../tools/verify_camp.py) | [OriginalCampChecks](../tests/OriginalCampChecks.cs) | C# timer XOR 1 (первые 100) |
 | [verify_campaign_arrival](../tools/verify_campaign_arrival.py) | [OriginalCampaignChecks](../tests/OriginalCampaignChecks.cs) | открыто |
 | [verify_campaign_arrive](../tools/verify_campaign_arrive.py) | [OriginalCampaignArriveChecks](../tests/OriginalCampaignArriveChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_audio](../tools/verify_campaign_audio.py) | — | открыто |
 | [verify_campaign_catchup](../tools/verify_campaign_catchup.py) | [OriginalCampaignCatchupChecks](../tests/OriginalCampaignCatchupChecks.cs) | C# seed XOR 1 |
-| [verify_campaign_flagfit](../tools/verify_campaign_flagfit.py) | [OriginalCampaignFlagFitChecks](../tests/OriginalCampaignFlagFitChecks.cs) | открыто |
+| [verify_campaign_flagfit](../tools/verify_campaign_flagfit.py) | [OriginalCampaignFlagFitChecks](../tests/OriginalCampaignFlagFitChecks.cs) | C# recs[].x XOR 1 |
 | [verify_campaign_leaders](../tools/verify_campaign_leaders.py) | [OriginalCampaignLeaderFramesChecks](../tests/OriginalCampaignLeaderFramesChecks.cs) | открыто |
-| [verify_campaign_losses](../tools/verify_campaign_losses.py) | [OriginalCampaignLossChecks](../tests/OriginalCampaignLossChecks.cs) | открыто |
+| [verify_campaign_losses](../tools/verify_campaign_losses.py) | [OriginalCampaignLossChecks](../tests/OriginalCampaignLossChecks.cs) | C# population XOR 1 |
 | [verify_campaign_mapinit](../tools/verify_campaign_mapinit.py) | [OriginalCampaignMapInitChecks](../tests/OriginalCampaignMapInitChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_marks](../tools/verify_campaign_marks.py) | [OriginalCampaignMarksChecks](../tests/OriginalCampaignMarksChecks.cs) | открыто |
 | [verify_campaign_regions](../tools/verify_campaign_regions.py) | [OriginalCampaignRegionChecks](../tests/OriginalCampaignRegionChecks.cs) | C# seed XOR 1 |
@@ -92,10 +92,10 @@
 | [verify_campaign_totals](../tools/verify_campaign_totals.py) | [OriginalCampaignTotalsChecks](../tests/OriginalCampaignTotalsChecks.cs) | Unicorn 1A3F4, 01 → 00 |
 | [verify_campaign_transfer](../tools/verify_campaign_transfer.py) | [OriginalCampaignTransferChecks](../tests/OriginalCampaignTransferChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_transitions](../tools/verify_campaign_transitions.py) | [OriginalCampaignTransitionsChecks](../tests/OriginalCampaignTransitionsChecks.cs) | Unicorn 18936, 04 → 05 |
-| [verify_campaign_widgets](../tools/verify_campaign_widgets.py) | [OriginalCampaignWidgetChecks](../tests/OriginalCampaignWidgetChecks.cs) | открыто |
+| [verify_campaign_widgets](../tools/verify_campaign_widgets.py) | [OriginalCampaignWidgetChecks](../tests/OriginalCampaignWidgetChecks.cs) | C# flag XOR 1 |
 | [verify_campaign_window_assets](../tools/verify_campaign_window_assets.py) | — | открыто |
 | [verify_campaign_windows](../tools/verify_campaign_windows.py) | [OriginalCampaignWindowsChecks](../tests/OriginalCampaignWindowsChecks.cs) | открыто |
-| [verify_carrier_986](../tools/verify_carrier_986.py) | [OriginalCarrierChecks](../tests/OriginalCarrierChecks.cs) | открыто |
+| [verify_carrier_986](../tools/verify_carrier_986.py) | [OriginalCarrierChecks](../tests/OriginalCarrierChecks.cs) | C# f14 XOR 1 |
 | [verify_catapult](../tools/verify_catapult.py) | [OriginalCatapultChecks](../tests/OriginalCatapultChecks.cs) | открыто |
 | [verify_cfac_calls](../tools/verify_cfac_calls.py) | [CfacCallsChecks](../tests/CfacCallsChecks.cs) | открыто |
 | [verify_clipped_rows](../tools/verify_clipped_rows.py) | [OriginalClippedRowsChecks](../tests/OriginalClippedRowsChecks.cs) | открыто |
@@ -103,7 +103,7 @@
 | [verify_command_panel](../tools/verify_command_panel.py) | [HudChecks](../tests/HudChecks.cs) | открыто |
 | [verify_complete_save](../tools/verify_complete_save.py) | [CompleteSaveChecks](../tests/CompleteSaveChecks.cs) | C# seed XOR 1 |
 | [verify_construction](../tools/verify_construction.py) | [OriginalConstructionChecks](../tests/OriginalConstructionChecks.cs) | открыто |
-| [verify_container](../tools/verify_container.py) | [OriginalContainerChecks](../tests/OriginalContainerChecks.cs) | открыто |
+| [verify_container](../tools/verify_container.py) | [OriginalContainerChecks](../tests/OriginalContainerChecks.cs) | C# timer XOR 1 |
 | [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | открыто |
 | [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | открыто |
 | [verify_cursor_animation](../tools/verify_cursor_animation.py) | [CursorChecks](../tests/CursorChecks.cs) | открыто |
@@ -112,16 +112,16 @@
 | [verify_defeat_input](../tools/verify_defeat_input.py) | [OriginalDefeatInputChecks](../tests/OriginalDefeatInputChecks.cs) | открыто |
 | [verify_demo_playback](../tools/verify_demo_playback.py) | [OriginalDemoPlaybackChecks](../tests/OriginalDemoPlaybackChecks.cs) | Unicorn 11623, 06 → 05 |
 | [verify_demo_recording](../tools/verify_demo_recording.py) | [DemoRecordingChecks](../tests/DemoRecordingChecks.cs) | Unicorn 11512, 03 → 02 |
-| [verify_diplomacy](../tools/verify_diplomacy.py) | [OriginalDiplomacyChecks](../tests/OriginalDiplomacyChecks.cs) | открыто |
+| [verify_diplomacy](../tools/verify_diplomacy.py) | [OriginalDiplomacyChecks](../tests/OriginalDiplomacyChecks.cs) | C# time XOR 1 |
 | [verify_diplomacy_windows](../tools/verify_diplomacy_windows.py) | [OriginalDiplomacyWindowChecks](../tests/OriginalDiplomacyWindowChecks.cs) | открыто |
-| [verify_effect_pool](../tools/verify_effect_pool.py) | [OriginalEffectPoolChecks](../tests/OriginalEffectPoolChecks.cs) | открыто |
+| [verify_effect_pool](../tools/verify_effect_pool.py) | [OriginalEffectPoolChecks](../tests/OriginalEffectPoolChecks.cs) | C# cx XOR 1 |
 | [verify_effect_sparks](../tools/verify_effect_sparks.py) | [EffectSparkChecks](../tests/EffectSparkChecks.cs) | открыто |
-| [verify_enemy_search](../tools/verify_enemy_search.py) | [OriginalTargetChecks](../tests/OriginalTargetChecks.cs) | открыто |
+| [verify_enemy_search](../tools/verify_enemy_search.py) | [OriginalTargetChecks](../tests/OriginalTargetChecks.cs) | C# hostile XOR 2 |
 | [verify_entry_fragments](../tools/verify_entry_fragments.py) | [OriginalEntryFragmentsChecks](../tests/OriginalEntryFragmentsChecks.cs) | открыто |
 | [verify_entry_padding](../tools/verify_entry_padding.py) | — | открыто |
 | [verify_episode_files](../tools/verify_episode_files.py) | [CampaignEpisodeFilesChecks](../tests/CampaignEpisodeFilesChecks.cs) | открыто |
 | [verify_extended_flags](../tools/verify_extended_flags.py) | [ExtendedFlagsChecks](../tests/ExtendedFlagsChecks.cs) | открыто |
-| [verify_fauna](../tools/verify_fauna.py) | [OriginalFaunaChecks](../tests/OriginalFaunaChecks.cs) | открыто |
+| [verify_fauna](../tools/verify_fauna.py) | [OriginalFaunaChecks](../tests/OriginalFaunaChecks.cs) | C# health XOR 1 |
 | [verify_fire](../tools/verify_fire.py) | [OriginalFireChecks](../tests/OriginalFireChecks.cs) | открыто |
 | [verify_fog_minimap](../tools/verify_fog_minimap.py) | — | открыто |
 | [verify_fog_pass](../tools/verify_fog_pass.py) | [FogPassChecks](../tests/FogPassChecks.cs) | открыто |
@@ -130,23 +130,23 @@
 | [verify_footstep_frames](../tools/verify_footstep_frames.py) | [FootstepFrameChecks](../tests/FootstepFrameChecks.cs) | Unicorn 727C, 0F → 0E |
 | [verify_forestry](../tools/verify_forestry.py) | [OriginalForestryChecks](../tests/OriginalForestryChecks.cs) | открыто |
 | [verify_format_dispatch](../tools/verify_format_dispatch.py) | [OriginalFormatDispatchChecks](../tests/OriginalFormatDispatchChecks.cs) | Unicorn D46, 69 → 68 |
-| [verify_frame_range](../tools/verify_frame_range.py) | [OriginalFrameRangeChecks](../tests/OriginalFrameRangeChecks.cs) | открыто |
-| [verify_gate_motion](../tools/verify_gate_motion.py) | [OriginalGateMotionChecks](../tests/OriginalGateMotionChecks.cs) | открыто |
+| [verify_frame_range](../tools/verify_frame_range.py) | [OriginalFrameRangeChecks](../tests/OriginalFrameRangeChecks.cs) | C# base XOR 1 |
+| [verify_gate_motion](../tools/verify_gate_motion.py) | [OriginalGateMotionChecks](../tests/OriginalGateMotionChecks.cs) | C# f17 XOR 1 |
 | [verify_goods_dispatch](../tools/verify_goods_dispatch.py) | [GoodsDispatchChecks](../tests/GoodsDispatchChecks.cs) | Unicorn 11EB2, 02 → 03 |
 | [verify_ground_items](../tools/verify_ground_items.py) | [GroundItemChecks](../tests/GroundItemChecks.cs), [GroundItemSkirmishChecks](../tests/GroundItemSkirmishChecks.cs) | открыто |
 | [verify_group_panel](../tools/verify_group_panel.py) | [OriginalGroupPanelChecks](../tests/OriginalGroupPanelChecks.cs), [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | открыто |
 | [verify_hermit](../tools/verify_hermit.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | открыто |
 | [verify_input_interrupts](../tools/verify_input_interrupts.py) | [OriginalInputInterruptsChecks](../tests/OriginalInputInterruptsChecks.cs) | Unicorn 4109, E0 → E1 |
 | [verify_inventory_window](../tools/verify_inventory_window.py) | [InventoryWindowChecks](../tests/InventoryWindowChecks.cs) | открыто |
-| [verify_item_use](../tools/verify_item_use.py) | [OriginalItemUseChecks](../tests/OriginalItemUseChecks.cs) | открыто |
-| [verify_items](../tools/verify_items.py) | [OriginalItemChecks](../tests/OriginalItemChecks.cs) | открыто |
+| [verify_item_use](../tools/verify_item_use.py) | [OriginalItemUseChecks](../tests/OriginalItemUseChecks.cs) | C# create_zf XOR 1 |
+| [verify_items](../tools/verify_items.py) | [OriginalItemChecks](../tests/OriginalItemChecks.cs) | C# gold XOR 1 |
 | [verify_key_translation](../tools/verify_key_translation.py) | [KeyTranslationChecks](../tests/KeyTranslationChecks.cs) | три замены операндов |
-| [verify_lab](../tools/verify_lab.py) | [OriginalLabResearchChecks](../tests/OriginalLabResearchChecks.cs) | открыто |
+| [verify_lab](../tools/verify_lab.py) | [OriginalLabResearchChecks](../tests/OriginalLabResearchChecks.cs) | C# remaining XOR 1 |
 | [verify_lab_screen](../tools/verify_lab_screen.py) | [OriginalLabScreenChecks](../tests/OriginalLabScreenChecks.cs) | открыто |
 | [verify_le_data](../tools/verify_le_data.py) | — | открыто |
 | [verify_load_dialog](../tools/verify_load_dialog.py) | [OriginalLoadDialogChecks](../tests/OriginalLoadDialogChecks.cs) | открыто |
 | [verify_lumbermill](../tools/verify_lumbermill.py) | [OriginalLumbermillChecks](../tests/OriginalLumbermillChecks.cs) | открыто |
-| [verify_mage_cloak](../tools/verify_mage_cloak.py) | [OriginalMageCloakChecks](../tests/OriginalMageCloakChecks.cs) | открыто |
+| [verify_mage_cloak](../tools/verify_mage_cloak.py) | [OriginalMageCloakChecks](../tests/OriginalMageCloakChecks.cs) | C# charge XOR 1 |
 | [verify_mage_dispatch](../tools/verify_mage_dispatch.py) | [MageDispatchChecks](../tests/MageDispatchChecks.cs) | Unicorn 8248, 40 → 41 |
 | [verify_mage_spell](../tools/verify_mage_spell.py) | [OriginalMageSpellChecks](../tests/OriginalMageSpellChecks.cs) | C# seed XOR 1 |
 | [verify_manuscript_window](../tools/verify_manuscript_window.py) | [ManuscriptWindowChecks](../tests/ManuscriptWindowChecks.cs) | открыто |
@@ -163,9 +163,9 @@
 | [verify_motion_preparation](../tools/verify_motion_preparation.py) | [OriginalMotionPreparationChecks](../tests/OriginalMotionPreparationChecks.cs) | открыто |
 | [verify_movement_admission](../tools/verify_movement_admission.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | открыто |
 | [verify_music](../tools/verify_music.py) | [MusicChecks](../tests/MusicChecks.cs) | открыто |
-| [verify_name_lookup](../tools/verify_name_lookup.py) | [OriginalNameLookupChecks](../tests/OriginalNameLookupChecks.cs) | открыто |
+| [verify_name_lookup](../tools/verify_name_lookup.py) | [OriginalNameLookupChecks](../tests/OriginalNameLookupChecks.cs) | C# eax XOR 1 |
 | [verify_neighbors](../tools/verify_neighbors.py) | [OriginalLineNeighborChecks](../tests/OriginalLineNeighborChecks.cs) | открыто |
-| [verify_object_alloc](../tools/verify_object_alloc.py) | [OriginalObjectAllocChecks](../tests/OriginalObjectAllocChecks.cs) | открыто |
+| [verify_object_alloc](../tools/verify_object_alloc.py) | [OriginalObjectAllocChecks](../tests/OriginalObjectAllocChecks.cs) | C# owner XOR 1 |
 | [verify_object_cycle](../tools/verify_object_cycle.py) | [ObjectCycleChecks](../tests/ObjectCycleChecks.cs) | Unicorn 42DA, 02 → 03 |
 | [verify_object_scripts](../tools/verify_object_scripts.py) | [OriginalObjectScriptChecks](../tests/OriginalObjectScriptChecks.cs) | открыто |
 | [verify_object_transfer](../tools/verify_object_transfer.py) | [OriginalObjectTransferChecks](../tests/OriginalObjectTransferChecks.cs) | C# seed XOR 1 |
@@ -177,7 +177,7 @@
 | [verify_participant_capacity](../tools/verify_participant_capacity.py) | — | открыто |
 | [verify_participant_stats](../tools/verify_participant_stats.py) | [OriginalParticipantStatsChecks](../tests/OriginalParticipantStatsChecks.cs) | C# tick XOR 1 |
 | [verify_phantom](../tools/verify_phantom.py) | [OriginalPhantomChecks](../tests/OriginalPhantomChecks.cs) | C# seed XOR 1 |
-| [verify_pit](../tools/verify_pit.py) | [OriginalPitChecks](../tests/OriginalPitChecks.cs) | открыто |
+| [verify_pit](../tools/verify_pit.py) | [OriginalPitChecks](../tests/OriginalPitChecks.cs) | C# frame XOR 1 |
 | [verify_pixel_shuffles](../tools/verify_pixel_shuffles.py) | [PixelShuffleChecks](../tests/PixelShuffleChecks.cs) | открыто |
 | [verify_placement](../tools/verify_placement.py) | [OriginalPlacementChecks](../tests/OriginalPlacementChecks.cs) | C# seed XOR 1 |
 | [verify_placement_entries](../tools/verify_placement_entries.py) | [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | Unicorn 6A3A, 06 → 07 |
@@ -188,7 +188,7 @@
 | [verify_probe](../tools/verify_probe.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | открыто |
 | [verify_production](../tools/verify_production.py) | [ProductionChecks](../tests/ProductionChecks.cs) | открыто |
 | [verify_production_step](../tools/verify_production_step.py) | [OriginalProductionStepChecks](../tests/OriginalProductionStepChecks.cs) | открыто |
-| [verify_quest](../tools/verify_quest.py) | [OriginalQuestChecks](../tests/OriginalQuestChecks.cs) | открыто |
+| [verify_quest](../tools/verify_quest.py) | [OriginalQuestChecks](../tests/OriginalQuestChecks.cs) | C# parameter XOR 1 |
 | [verify_resources](../tools/verify_resources.py) | [ResourceChecks](../tests/ResourceChecks.cs) | открыто |
 | [verify_route_contact](../tools/verify_route_contact.py) | [RouteContactChecks](../tests/RouteContactChecks.cs) | Unicorn 811E, 20 → 21 |
 | [verify_route_plan](../tools/verify_route_plan.py) | [OriginalRouteSearchChecks](../tests/OriginalRouteSearchChecks.cs) | открыто |
@@ -198,11 +198,11 @@
 | [verify_route_search](../tools/verify_route_search.py) | [OriginalRouteSearchChecks](../tests/OriginalRouteSearchChecks.cs) | открыто |
 | [verify_rufin](../tools/verify_rufin.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | открыто |
 | [verify_runtime_entries](../tools/verify_runtime_entries.py) | [OriginalRuntimeEntriesChecks](../tests/OriginalRuntimeEntriesChecks.cs) | Unicorn AE6, 68 → 69 |
-| [verify_save_container](../tools/verify_save_container.py) | [OriginalSaveContainerChecks](../tests/OriginalSaveContainerChecks.cs) | открыто |
+| [verify_save_container](../tools/verify_save_container.py) | [OriginalSaveContainerChecks](../tests/OriginalSaveContainerChecks.cs) | C# fill XOR 1 |
 | [verify_scenario_tail](../tools/verify_scenario_tail.py) | — | открыто |
 | [verify_screen_exit](../tools/verify_screen_exit.py) | [OriginalScreenExitChecks](../tests/OriginalScreenExitChecks.cs) | открыто |
 | [verify_screen_players](../tools/verify_screen_players.py) | [OriginalScreenPlayersChecks](../tests/OriginalScreenPlayersChecks.cs) | Unicorn 1B604, 01 → 00 |
-| [verify_scroll](../tools/verify_scroll.py) | [ScrollChecks](../tests/ScrollChecks.cs) | открыто |
+| [verify_scroll](../tools/verify_scroll.py) | [ScrollChecks](../tests/ScrollChecks.cs) | C# pan XOR 1 |
 | [verify_slot_snapshot](../tools/verify_slot_snapshot.py) | [SlotSnapshotChecks](../tests/SlotSnapshotChecks.cs) | C# seed XOR 1 |
 | [verify_smacker_blocks](../tools/verify_smacker_blocks.py) | [OriginalSmackerBlocksChecks](../tests/OriginalSmackerBlocksChecks.cs) | открыто |
 | [verify_snapshot_route](../tools/verify_snapshot_route.py) | — | открыто |
@@ -216,7 +216,7 @@
 | [verify_stereo_mixer](../tools/verify_stereo_mixer.py) | [OriginalStereoMixerChecks](../tests/OriginalStereoMixerChecks.cs) | Unicorn 13F57, 80 → 81 |
 | [verify_tech](../tools/verify_tech.py) | [OriginalTechChecks](../tests/OriginalTechChecks.cs) | открыто |
 | [verify_texts](../tools/verify_texts.py) | [TextsChecks](../tests/TextsChecks.cs) | открыто |
-| [verify_tower](../tools/verify_tower.py) | [OriginalTowerChecks](../tests/OriginalTowerChecks.cs) | открыто |
+| [verify_tower](../tools/verify_tower.py) | [OriginalTowerChecks](../tests/OriginalTowerChecks.cs) | C# condition XOR 1 |
 | [verify_tower_tail](../tools/verify_tower_tail.py) | [TowerTailChecks](../tests/TowerTailChecks.cs) | открыто |
 | [verify_transition_screens](../tools/verify_transition_screens.py) | — | открыто |
 | [verify_unit_actions](../tools/verify_unit_actions.py) | [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | открыто |
@@ -230,7 +230,7 @@
 | [verify_victory_text](../tools/verify_victory_text.py) | [OriginalVictoryTextChecks](../tests/OriginalVictoryTextChecks.cs) | открыто |
 | [verify_visibility](../tools/verify_visibility.py) | [OriginalVisibilityChecks](../tests/OriginalVisibilityChecks.cs) | C# seed XOR 1 |
 | [verify_visit](../tools/verify_visit.py) | [OriginalVisitChecks](../tests/OriginalVisitChecks.cs) | открыто |
-| [verify_volcano](../tools/verify_volcano.py) | [OriginalVolcanoChecks](../tests/OriginalVolcanoChecks.cs) | открыто |
+| [verify_volcano](../tools/verify_volcano.py) | [OriginalVolcanoChecks](../tests/OriginalVolcanoChecks.cs) | C# x XOR 1 |
 | [verify_volcano_script](../tools/verify_volcano_script.py) | [VolcanoScriptChecks](../tests/VolcanoScriptChecks.cs) | открыто |
 | [verify_waiting_visitor](../tools/verify_waiting_visitor.py) | [WaitingVisitorChecks](../tests/WaitingVisitorChecks.cs) | Unicorn C5BC, 03 → 02 |
 | [verify_wind](../tools/verify_wind.py) | [OriginalWindChecks](../tests/OriginalWindChecks.cs) | открыто |

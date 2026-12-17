@@ -10,7 +10,50 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-FIELDS = {'buildcheck': 'hook', 'participant-stats': 'tick'}
+LIMITED = {'buildcheck', 'builder', 'camp', 'ai-turn', 'ai-plans'}
+MASKS = {'enemy-search': 2}
+FIELDS = {
+    'ai-census': 'previous_gold',
+    'ai-turn': 'turn',
+    'ai-plans': 'flags',
+    'ai-upkeep': 'flags',
+    'ai-research': 'random',
+    'ai-formations': 'salt',
+    'ai-military': 'random',
+    'ai-squads': 'salt',
+    'ai-squad-steps': 'salt',
+    'ai-workers': 'salt',
+    'army01-effects': 'tick',
+    'builder': 'fail_create',
+    'building-frames': 'frame_off',
+    'burn': 'f06',
+    'camp': 'timer',
+    'campaign-flagfit': 'recs[].x',
+    'campaign-losses': 'population',
+    'campaign-widgets': 'flag',
+    'carrier-986': 'f14',
+    'container': 'timer',
+    'diplomacy': 'time',
+    'effect-pool': 'cx',
+    'fauna': 'health',
+    'frame-range': 'base',
+    'gate-motion': 'f17',
+    'items': 'gold',
+    'item-use': 'create_zf',
+    'lab': 'remaining',
+    'mage-cloak': 'charge',
+    'name-lookup': 'eax',
+    'object-alloc': 'owner',
+    'pit': 'frame',
+    'quest': 'parameter',
+    'save-container': 'fill',
+    'enemy-search': 'hostile',
+    'tower': 'condition',
+    'volcano': 'x',
+    'scroll': 'pan',
+    'buildcheck': 'hook',
+    'participant-stats': 'tick',
+}
 
 
 def names():
@@ -25,7 +68,7 @@ def run(godot, directory, altered):
     result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                             env={**os.environ, 'CHECK_CONTINUE': '0'}, timeout=300)
     if result.returncode:
-        raise RuntimeError(result.stdout[-2000:])
+        raise RuntimeError(result.stdout)
     return dict(re.findall(r'^REPLAY (\S+) (.*)$', result.stdout, re.M))
 
 
@@ -55,8 +98,14 @@ def check(godot):
                 dest.symlink_to(path)
                 continue
             doc = json.loads(path.read_bytes())
-            for row in doc['cases']:
-                row[FIELDS.get(path.stem, 'seed')] ^= 1
+            rows = doc['cases']
+            if path.stem in LIMITED:
+                rows = rows[:100]
+            field = FIELDS.get(path.stem, 'seed')
+            parent, _, key = field.rpartition('[].')
+            for row in rows:
+                for record in row[parent] if parent else [row]:
+                    record[key] ^= MASKS.get(path.stem, 1)
             dest.write_text(json.dumps(doc, separators=(',', ':')))
         altered = run(godot, root, True)
         for name in cases:
