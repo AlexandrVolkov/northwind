@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 65.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 62.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -113,7 +113,7 @@
 | [verify_demo_playback](../tools/verify_demo_playback.py) | [OriginalDemoPlaybackChecks](../tests/OriginalDemoPlaybackChecks.cs) | Unicorn 11623, 06 → 05 |
 | [verify_demo_recording](../tools/verify_demo_recording.py) | [DemoRecordingChecks](../tests/DemoRecordingChecks.cs) | Unicorn 11512, 03 → 02 |
 | [verify_diplomacy](../tools/verify_diplomacy.py) | [OriginalDiplomacyChecks](../tests/OriginalDiplomacyChecks.cs) | C# time XOR 1 |
-| [verify_diplomacy_windows](../tools/verify_diplomacy_windows.py) | [OriginalDiplomacyWindowChecks](../tests/OriginalDiplomacyWindowChecks.cs) | открыто |
+| [verify_diplomacy_windows](../tools/verify_diplomacy_windows.py) | [OriginalDiplomacyWindowChecks](../tests/OriginalDiplomacyWindowChecks.cs) | Unicorn E7B0, 01 → 00 |
 | [verify_effect_pool](../tools/verify_effect_pool.py) | [OriginalEffectPoolChecks](../tests/OriginalEffectPoolChecks.cs) | C# cx XOR 1 |
 | [verify_effect_sparks](../tools/verify_effect_sparks.py) | [EffectSparkChecks](../tests/EffectSparkChecks.cs) | открыто |
 | [verify_enemy_search](../tools/verify_enemy_search.py) | [OriginalTargetChecks](../tests/OriginalTargetChecks.cs) | C# hostile XOR 2 |
@@ -215,7 +215,7 @@
 | [verify_status_bars](../tools/verify_status_bars.py) | [StatusBarChecks](../tests/StatusBarChecks.cs) | Unicorn 63EC, 22 → 23 |
 | [verify_stereo_mixer](../tools/verify_stereo_mixer.py) | [OriginalStereoMixerChecks](../tests/OriginalStereoMixerChecks.cs) | Unicorn 13F57, 80 → 81 |
 | [verify_tech](../tools/verify_tech.py) | [OriginalTechChecks](../tests/OriginalTechChecks.cs) | Unicorn A6D0, 80 → 40 |
-| [verify_texts](../tools/verify_texts.py) | [TextsChecks](../tests/TextsChecks.cs) | открыто |
+| [verify_texts](../tools/verify_texts.py) | [TextsChecks](../tests/TextsChecks.cs) | Unicorn 692A, 1F → 1E |
 | [verify_tower](../tools/verify_tower.py) | [OriginalTowerChecks](../tests/OriginalTowerChecks.cs) | C# condition XOR 1 |
 | [verify_tower_tail](../tools/verify_tower_tail.py) | [TowerTailChecks](../tests/TowerTailChecks.cs) | открыто |
 | [verify_transition_screens](../tools/verify_transition_screens.py) | — | открыто |
@@ -227,7 +227,7 @@
 | [verify_unit_walk](../tools/verify_unit_walk.py) | [OriginalUnitWalkChecks](../tests/OriginalUnitWalkChecks.cs) | Unicorn 70F2, FF → FE |
 | [verify_update_tail](../tools/verify_update_tail.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | открыто |
 | [verify_victory_services](../tools/verify_victory_services.py) | [OriginalVictoryServicesChecks](../tests/OriginalVictoryServicesChecks.cs) | Unicorn 18E0B, 40 → 41 |
-| [verify_victory_text](../tools/verify_victory_text.py) | [OriginalVictoryTextChecks](../tests/OriginalVictoryTextChecks.cs) | открыто |
+| [verify_victory_text](../tools/verify_victory_text.py) | [OriginalVictoryTextChecks](../tests/OriginalVictoryTextChecks.cs) | Unicorn 1CCE8, 8F → 90 |
 | [verify_visibility](../tools/verify_visibility.py) | [OriginalVisibilityChecks](../tests/OriginalVisibilityChecks.cs) | C# seed XOR 1 |
 | [verify_visit](../tools/verify_visit.py) | [OriginalVisitChecks](../tests/OriginalVisitChecks.cs) | открыто |
 | [verify_volcano](../tools/verify_volcano.py) | [OriginalVolcanoChecks](../tests/OriginalVolcanoChecks.cs) | C# x XOR 1 |

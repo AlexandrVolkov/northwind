@@ -18,6 +18,7 @@ WORKERS = {
 }
 
 SERVICES = {
+    'victory_text': (0x1cce8, 0x8f, 0x90),
     'items': (0x11f28, 24, 25),
     'campaign_arrival': (0x107b9, 32, 33),
     'cursor_animation': (0x3dca, 4, 3),
@@ -58,6 +59,7 @@ CLEAR_ROUTES = {
 }
 
 MENU = {
+    'texts': (0x692a, 31, 30),
     'menu_animation': (0x18ede, 19, 18),
     'menu_button_hover': (0x18ee8, 40, 36),
     'menu_button_press': (0x18ede, 19, 18),
@@ -73,6 +75,7 @@ HARVEST = {
     'forestry': (0xd127, 7, 6),
 }
 
+DIPLOMACY = (0xe7b0, 1, 0)
 LUMBERMILL = (0x40a, 10, 11)
 
 CHANGES = {
@@ -160,6 +163,22 @@ class NativeMutations(unittest.TestCase):
 
     def test_harvest_operands(self):
         self.check_oracles(HARVEST)
+
+    def test_diplomacy_callback(self):
+        import verify_diplomacy_windows as mod
+        from analyze_executable import INNER_MZ, read_le_objects
+        game = Path(os.environ['NORTHWIND_GAME'])
+        data = read_le_objects((game/'NORWIND.EXE').read_bytes(), INNER_MZ)[1][2]['payload']
+        expected = json.loads((ROOT/'tests/fixtures/diplomacy-windows.json').read_bytes())
+        baseline = mod.generate(mod.machine(game), data)
+        baseline['hashes']['EBD8'] = mod.gate(mod.machine(game))
+        self.assertEqual(baseline, expected)
+        site, old, new = DIPLOMACY
+        cpu = mod.machine(game)
+        self.assertEqual(cpu.mem_read(mod.BASE + site, 1)[0], old)
+        cpu.mem_write(mod.BASE + site, bytes([new]))
+        altered = mod.generate(cpu, data)['hashes']
+        self.assertEqual([k for k, v in altered.items() if v != expected['hashes'][k]], ['E717'])
 
     def test_lumbermill_credit(self):
         import verify_lumbermill as mod
