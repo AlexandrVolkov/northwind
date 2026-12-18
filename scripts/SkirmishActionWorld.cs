@@ -390,11 +390,12 @@ public sealed partial class Skirmish
             /// <summary>D895 (FS:17B): AL != 0 takes the radius of a unit that moves (DAT[72]); results: EDI the best target, EAX the count of enemies, EBX of the others (ZF = no target).</summary>
             public (bool Found, uint Eax, uint Ebx, uint Edi) SearchEnemy(byte mode)
             {
-                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3]));
+                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3]), list => _collected = list);
                 return (found.Target != 0, found.Enemies, found.Others, found.Target);
             }
-            /// <summary>DA7F: the nearest loot of the owner (only with the AI strength above 7CFh): the skirmish has no loot on the ground (adapter: nothing).</summary>
-            public uint Nearest(byte owner, uint x, uint y) => 0;
+            private List<uint>? _collected;
+            /// <summary>DA7F over the list [1F45] that D895 (D7B1) has just collected (8D3E calls them in this order): <see cref="Skirmish.NearestLoot"/>.</summary>
+            public uint Nearest(byte owner, uint x, uint y) => battle.NearestLoot(owner, x, y, _collected);
             public byte[]? Resolve(uint reference) => battle.ResolveMovementRecord(reference);
         }
         public void Out(ushort port, byte value) => No<int>("out");

@@ -9,6 +9,29 @@ namespace Northwind;
 public sealed partial class Skirmish
 {
     private readonly List<SkirmishActor> _groundItems = [];
+
+    /// <summary>DA7F (LE:1 DA7F..DB47, called by 8D3E after D895): with the strength +19F1 of the owner's statistics block (1EAD8) above 7CFh and an object of the owner with DAT[40] &amp; 200000h
+    /// (1ECA0), the object of the list [1F45] (the one D895 collected) of another army than the owner's ([97A + F5h · owner]) with DAT[40] bits 20h and 20000h and a non-empty +31 (loot: the ground items of ARMY__00)
+    /// nearest to (x, y) by the larger of |dx|, |dy|; of equal distances the later wins. 0 when none.</summary>
+    internal uint NearestLoot(byte owner, uint x, uint y, List<uint>? list)
+    {
+        if (list == null || owner >= _aiBlocks.Length || _aiBlocks[owner] is not { } stats) return 0;
+        if (BinaryPrimitives.ReadUInt32LittleEndian(stats.AsSpan(0x19f1)) <= 0x7cf || OriginalAiResearch.FirstObject(AiChain(owner), 0x200000, 0x200000) == null) return 0;
+        byte army = _participants[owner][0];
+        var world = new SearchWorld(this, owner);
+        uint best = uint.MaxValue, found = 0;
+        foreach (uint reference in list)
+        {
+            var (o, t) = world.Resolve(reference);
+            uint flags = BinaryPrimitives.ReadUInt32LittleEndian(t.AsSpan(0x40));
+            if (o[0] == army || (flags & 0x20) == 0 || (flags & 0x20000) == 0 || o.Length <= 0x31 || o[0x31] == 0) continue;
+            int dx = unchecked((int)(BinaryPrimitives.ReadUInt32LittleEndian(o.AsSpan(4)) - x)), dy = unchecked((int)(BinaryPrimitives.ReadUInt32LittleEndian(o.AsSpan(8)) - y));
+            uint d = Math.Max(unchecked((uint)(dx < 0 ? -dx : dx)), unchecked((uint)(dy < 0 ? -dy : dy)));
+            if (d <= best) { best = d; found = reference; }
+        }
+        return found;
+    }
+
     public IReadOnlyList<SkirmishActor> GroundItems => _groundItems;
     private GroundItemWorld? _groundItemWorld;
 

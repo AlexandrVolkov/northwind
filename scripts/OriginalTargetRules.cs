@@ -57,7 +57,7 @@ public static class OriginalTargetRules
         return list;
     }
 
-    public static EnemySearch FindEnemy(uint self, ReadOnlySpan<byte> unit, ReadOnlySpan<byte> template, bool moving, IEnemySearchWorld world)
+    public static EnemySearch FindEnemy(uint self, ReadOnlySpan<byte> unit, ReadOnlySpan<byte> template, bool moving, IEnemySearchWorld world, Action<List<uint>>? collected = null)
     {
         byte radius = template[0x72];
         if (!moving)
@@ -69,6 +69,7 @@ public static class OriginalTargetRules
         var (left, top, right, bottom) = Clip((byte)(U32(unit, 4) >> 5), (byte)(U32(unit, 8) >> 5),
             unchecked((byte)(template[3] + twice)), unchecked((byte)(template[4] + twice)), world.MapWidth, world.MapHeight);
         var list = Collect(world, left, top, unchecked((byte)(right - left + 1)), unchecked((byte)(bottom - top + 1)));
+        collected?.Invoke(list);   // D7B1 leaves the list in [1F45] (null-terminated): DA7F after D895 (8D3E) walks it
         if (list.Count == 1) return new(0, 0, 0, false);
         byte visibility = unit[3] < 8 ? (byte)(1 << unit[3]) : (byte)0;
         uint hostile = world.HostileMask, best = 0, bestDistance = uint.MaxValue, enemies = 0, others = 0;
