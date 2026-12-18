@@ -10,7 +10,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
 
-BLOCK16 = {
+PAYLOAD = {
+    "c27_ascii_byte": (0x15d2, 0x61, 0x62),
     "block16": (0x16a91, 0xe2, 0xe6),
     "block16_caller": (0x176ed, 0xc5, 0xc1),
     "block16_row_step": (0x17706, 0x51, 0x55),
@@ -85,6 +86,8 @@ DIPLOMACY = (0xe7b0, 1, 0)
 LUMBERMILL = (0x40a, 10, 11)
 
 CHANGES = {
+    'c27_extenders': (0x249, 0xfc, 0xf8),
+    'c27_format_fixed': (0x14ab, 0x30, 0x31),
     'block16_loops': (0x176d1, 255, 254),
     'c27_exit': (0x489, 255, 254),
     'callback_loops': (0xe567, 30, 60),
@@ -146,10 +149,10 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
-    def test_block16_operands(self):
+    def test_payload_operands(self):
         from analyze_executable import read_le_objects
         game = Path(os.environ['NORTHWIND_GAME'])
-        for name, (address, before, after) in BLOCK16.items():
+        for name, (address, before, after) in PAYLOAD.items():
             module = importlib.import_module('verify_'+name)
             variants = ('masked', 'direct') if name == 'block16_row_step' else (None,)
             for variant in variants:
@@ -173,6 +176,31 @@ class NativeMutations(unittest.TestCase):
                     with patch.object(module, 'read_le_objects', altered):
                         changed = fixture_output(module, *args)
                     self.assertNotEqual(changed['output_sha256'], expected['output_sha256'])
+
+    def test_watcom_tables(self):
+        import verify_c27_digits as digits
+        import verify_c27_watcom_banner as banner
+        from analyze_executable import INNER_MZ, read_le_objects
+        game = Path(os.environ['NORTHWIND_GAME'])
+        exe = (game/'NORWIND.EXE').read_bytes()
+        header, objects = read_le_objects(exe, INNER_MZ)
+        code = objects[0]['payload']
+        digits.check(code)
+        self.assertEqual(banner.verify(game)[0], 107)
+        for address, error in ((0x14ab, 'table'), (0x1547, 'table'),
+                               (0x14f7, 'load'), (0x1596, 'load')):
+            changed = bytearray(code)
+            changed[address] ^= 1
+            with self.assertRaisesRegex(ValueError, error):
+                digits.check(changed)
+        for address, error in ((0x1cd, 'targets 247'), (0x1ce, 'banner'),
+                               (0x242, 'service'), (0x246, 'reentry')):
+            changed = bytearray(code)
+            changed[address] ^= 1
+            objects[0]['payload'] = bytes(changed)
+            with patch.object(banner, 'read_le_objects', return_value=(header, objects)):
+                with self.assertRaisesRegex(ValueError, error):
+                    banner.verify(game)
 
     def test_worker_operands(self):
         self.check_oracles(WORKERS)

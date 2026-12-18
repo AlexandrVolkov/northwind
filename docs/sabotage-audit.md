@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 59.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 54.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -53,15 +53,15 @@
 | [verify_building_scripts](../tools/verify_building_scripts.py) | [OriginalBuildingScriptChecks](../tests/OriginalBuildingScriptChecks.cs) | C# seed XOR 1 |
 | [verify_building_services](../tools/verify_building_services.py) | [BuildingServicesChecks](../tests/BuildingServicesChecks.cs) | Unicorn 8149, 28 → 29 |
 | [verify_burn](../tools/verify_burn.py) | [OriginalBurnChecks](../tests/OriginalBurnChecks.cs) | C# f06 XOR 1 |
-| [verify_c27_ascii_byte](../tools/verify_c27_ascii_byte.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | открыто |
+| [verify_c27_ascii_byte](../tools/verify_c27_ascii_byte.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | Unicorn 15D2, 61 → 62 |
 | [verify_c27_ascii_case](../tools/verify_c27_ascii_case.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
-| [verify_c27_digits](../tools/verify_c27_digits.py) | — | открыто |
+| [verify_c27_digits](../tools/verify_c27_digits.py) | — | LE:1 XOR 1 в 14AB, 1547, 14F7, 1596 |
 | [verify_c27_exit](../tools/verify_c27_exit.py) | [OriginalRuntimeExitChecks](../tests/OriginalRuntimeExitChecks.cs) | Unicorn 489, FF → FE |
-| [verify_c27_extenders](../tools/verify_c27_extenders.py) | [OriginalExtenderChecks](../tests/OriginalExtenderChecks.cs) | открыто |
+| [verify_c27_extenders](../tools/verify_c27_extenders.py) | [OriginalExtenderChecks](../tests/OriginalExtenderChecks.cs) | Unicorn 249, FC → F8 |
 | [verify_c27_fixed_format](../tools/verify_c27_fixed_format.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
 | [verify_c27_format_char](../tools/verify_c27_format_char.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
 | [verify_c27_format_decimal](../tools/verify_c27_format_decimal.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
-| [verify_c27_format_fixed](../tools/verify_c27_format_fixed.py) | [OriginalFormatFixedChecks](../tests/OriginalFormatFixedChecks.cs) | открыто |
+| [verify_c27_format_fixed](../tools/verify_c27_format_fixed.py) | [OriginalFormatFixedChecks](../tests/OriginalFormatFixedChecks.cs) | Unicorn 14AB, 30 → 31 |
 | [verify_c27_format_hex](../tools/verify_c27_format_hex.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
 | [verify_c27_format_literal](../tools/verify_c27_format_literal.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
 | [verify_c27_format_octal](../tools/verify_c27_format_octal.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
@@ -74,7 +74,7 @@
 | [verify_c27_signed_radix](../tools/verify_c27_signed_radix.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
 | [verify_c27_startup](../tools/verify_c27_startup.py) | [OriginalStartupChecks](../tests/OriginalStartupChecks.cs) | Unicorn 390, F0 → F1 |
 | [verify_c27_strings](../tools/verify_c27_strings.py) | [OriginalStringBoundsChecks](../tests/OriginalStringBoundsChecks.cs) | встроенная проверка модели |
-| [verify_c27_watcom_banner](../tools/verify_c27_watcom_banner.py) | — | открыто |
+| [verify_c27_watcom_banner](../tools/verify_c27_watcom_banner.py) | — | LE:1 XOR 1 в 1CD, 1CE, 242, 246 |
 | [verify_callback_loops](../tools/verify_callback_loops.py) | [OriginalCallbackLoopsChecks](../tests/OriginalCallbackLoopsChecks.cs) | Unicorn E567, 1E → 3C |
 | [verify_camp](../tools/verify_camp.py) | [OriginalCampChecks](../tests/OriginalCampChecks.cs) | C# timer XOR 1 (первые 100) |
 | [verify_campaign_arrival](../tools/verify_campaign_arrival.py) | [OriginalCampaignChecks](../tests/OriginalCampaignChecks.cs) | Unicorn 107B9, 20 → 21 |
