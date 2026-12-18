@@ -35,6 +35,12 @@ WORKERS = {
 }
 
 SERVICES = {
+    'update_tail': (0x434f, 25, 26),
+    'wind': (0x9e7e, 232, 231),
+    'music': (0x1cc0c, 1, 2),
+    'ai_init': (0x1e554, 0, 1),
+    'ai_squad_states': (0x1f0d1, 0xcd, 0xc9),
+    'ai_garrison': (0x209b6, 1, 0),
     'command_panel': (0x6eda, 6, 5),
     'lab_screen': (0xbf58, 1, 2),
     'load_dialog': (0x12e6d, 0x60, 0x61),
@@ -85,6 +91,8 @@ CLEAR_ROUTES = {
 }
 
 MENU = {
+    'order_dispatch': (0x61c6, 1, 2),
+    'ai_visibility_filter': (0x2057e, 32, 33),
     'work_sprites': (0x1df20, 128, 127),
     'credits': (0x19481, 128, 127),
     'fog_minimap': (0xa21c, 128, 129),
@@ -517,6 +525,9 @@ class NativeMutations(unittest.TestCase):
                             replay()
                     elif name == 'credits':
                         with self.assertRaisesRegex(ValueError, '^Sprite 280 differs from native RLE renderer$'):
+                            replay()
+                    elif name == 'music':
+                        with self.assertRaisesRegex(ValueError, '^Menu profile differs from native dispatch$'):
                             replay()
                     elif name == 'sound':
                         # The converter catches the bad index before the generator returns.

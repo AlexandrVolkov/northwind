@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 21.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 13.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -19,18 +19,18 @@
 | [verify_ai_census](../tools/verify_ai_census.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# previous_gold XOR 1 |
 | [verify_ai_economy](../tools/verify_ai_economy.py) | [OriginalAiEconomyChecks](../tests/OriginalAiEconomyChecks.cs) | C# seed XOR 1 |
 | [verify_ai_formations](../tools/verify_ai_formations.py) | [OriginalAiFormationChecks](../tests/OriginalAiFormationChecks.cs) | C# salt XOR 1 |
-| [verify_ai_garrison](../tools/verify_ai_garrison.py) | [OriginalAiGarrisonChecks](../tests/OriginalAiGarrisonChecks.cs) | открыто |
-| [verify_ai_init](../tools/verify_ai_init.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | открыто |
+| [verify_ai_garrison](../tools/verify_ai_garrison.py) | [OriginalAiGarrisonChecks](../tests/OriginalAiGarrisonChecks.cs) | Unicorn 209B6, 01 → 00 |
+| [verify_ai_init](../tools/verify_ai_init.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | Unicorn 1E554, 00 → 01 |
 | [verify_ai_military](../tools/verify_ai_military.py) | [OriginalAiMilitaryChecks](../tests/OriginalAiMilitaryChecks.cs) | C# random XOR 1 |
 | [verify_ai_orders](../tools/verify_ai_orders.py) | [OriginalAiOrderChecks](../tests/OriginalAiOrderChecks.cs) | C# seed XOR 1 |
 | [verify_ai_plans](../tools/verify_ai_plans.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# flags XOR 1 (первые 100) |
 | [verify_ai_research](../tools/verify_ai_research.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# random XOR 1 |
-| [verify_ai_squad_states](../tools/verify_ai_squad_states.py) | [OriginalAiSquadStateChecks](../tests/OriginalAiSquadStateChecks.cs) | открыто |
+| [verify_ai_squad_states](../tools/verify_ai_squad_states.py) | [OriginalAiSquadStateChecks](../tests/OriginalAiSquadStateChecks.cs) | Unicorn 1F0D1, CD → C9 |
 | [verify_ai_squad_steps](../tools/verify_ai_squad_steps.py) | [OriginalAiSquadStepChecks](../tests/OriginalAiSquadStepChecks.cs) | C# salt XOR 1 |
 | [verify_ai_squads](../tools/verify_ai_squads.py) | [OriginalAiSquadChecks](../tests/OriginalAiSquadChecks.cs) | C# salt XOR 1 |
 | [verify_ai_turn](../tools/verify_ai_turn.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# turn XOR 1 (первые 100) |
 | [verify_ai_upkeep](../tools/verify_ai_upkeep.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# flags XOR 1 |
-| [verify_ai_visibility_filter](../tools/verify_ai_visibility_filter.py) | — | открыто |
+| [verify_ai_visibility_filter](../tools/verify_ai_visibility_filter.py) | — | Unicorn 2057E, 20 → 21 |
 | [verify_ai_workers](../tools/verify_ai_workers.py) | [OriginalAiWorkerChecks](../tests/OriginalAiWorkerChecks.cs) | C# salt XOR 1 |
 | [verify_ambient_classes](../tools/verify_ambient_classes.py) | [OriginalAmbientWeightsChecks](../tests/OriginalAmbientWeightsChecks.cs) | Unicorn 14886, 07 → 03 |
 | [verify_ambient_weights](../tools/verify_ambient_weights.py) | [OriginalAmbientWeightsChecks](../tests/OriginalAmbientWeightsChecks.cs) | Unicorn 149B1, 0E → 0D |
@@ -162,7 +162,7 @@
 | [verify_mine_deposits](../tools/verify_mine_deposits.py) | [MineChecks](../tests/MineChecks.cs) | Unicorn B3FA, 05 → 06 |
 | [verify_motion_preparation](../tools/verify_motion_preparation.py) | [OriginalMotionPreparationChecks](../tests/OriginalMotionPreparationChecks.cs) | Unicorn 9B13, 20 → 1F |
 | [verify_movement_admission](../tools/verify_movement_admission.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | Unicorn 7D02, C7 → C8 |
-| [verify_music](../tools/verify_music.py) | [MusicChecks](../tests/MusicChecks.cs) | открыто |
+| [verify_music](../tools/verify_music.py) | [MusicChecks](../tests/MusicChecks.cs) | Unicorn 1CC0C, 01 → 02 |
 | [verify_name_lookup](../tools/verify_name_lookup.py) | [OriginalNameLookupChecks](../tests/OriginalNameLookupChecks.cs) | C# eax XOR 1 |
 | [verify_neighbors](../tools/verify_neighbors.py) | [OriginalLineNeighborChecks](../tests/OriginalLineNeighborChecks.cs) | Unicorn BC46, 05 → 06 |
 | [verify_object_alloc](../tools/verify_object_alloc.py) | [OriginalObjectAllocChecks](../tests/OriginalObjectAllocChecks.cs) | C# owner XOR 1 |
@@ -171,7 +171,7 @@
 | [verify_object_transfer](../tools/verify_object_transfer.py) | [OriginalObjectTransferChecks](../tests/OriginalObjectTransferChecks.cs) | C# seed XOR 1 |
 | [verify_occupancy](../tools/verify_occupancy.py) | [OriginalOccupancyChecks](../tests/OriginalOccupancyChecks.cs) | Unicorn 43D9, 04 → 00 |
 | [verify_occupancy_claim](../tools/verify_occupancy_claim.py) | [OccupancyClaimChecks](../tests/OccupancyClaimChecks.cs) | Unicorn 4439, 03 → 02 |
-| [verify_order_dispatch](../tools/verify_order_dispatch.py) | [OriginalOrderDispatchChecks](../tests/OriginalOrderDispatchChecks.cs) | открыто |
+| [verify_order_dispatch](../tools/verify_order_dispatch.py) | [OriginalOrderDispatchChecks](../tests/OriginalOrderDispatchChecks.cs) | Unicorn 61C6, 01 → 02 |
 | [verify_ore_extraction](../tools/verify_ore_extraction.py) | [OriginalOreChecks](../tests/OriginalOreChecks.cs) | Unicorn CCAD, BF → FF |
 | [verify_palette_cycles](../tools/verify_palette_cycles.py) | [OriginalPaletteCyclesChecks](../tests/OriginalPaletteCyclesChecks.cs) | Unicorn 1951E, 3F → 3E |
 | [verify_participant_capacity](../tools/verify_participant_capacity.py) | — | Unicorn 2E4C, FAE8, FDBE (участники, сохранение, загрузка) |
@@ -225,7 +225,7 @@
 | [verify_unit_orders](../tools/verify_unit_orders.py) | [OriginalUnitOrdersChecks](../tests/OriginalUnitOrdersChecks.cs) | Unicorn 8CAA, 0F → 0E |
 | [verify_unit_scripts](../tools/verify_unit_scripts.py) | [OriginalUnitScriptChecks](../tests/OriginalUnitScriptChecks.cs) | C# seed XOR 1 |
 | [verify_unit_walk](../tools/verify_unit_walk.py) | [OriginalUnitWalkChecks](../tests/OriginalUnitWalkChecks.cs) | Unicorn 70F2, FF → FE |
-| [verify_update_tail](../tools/verify_update_tail.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | открыто |
+| [verify_update_tail](../tools/verify_update_tail.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | Unicorn 434F, 19 → 1A |
 | [verify_victory_services](../tools/verify_victory_services.py) | [OriginalVictoryServicesChecks](../tests/OriginalVictoryServicesChecks.cs) | Unicorn 18E0B, 40 → 41 |
 | [verify_victory_text](../tools/verify_victory_text.py) | [OriginalVictoryTextChecks](../tests/OriginalVictoryTextChecks.cs) | Unicorn 1CCE8, 8F → 90 |
 | [verify_visibility](../tools/verify_visibility.py) | [OriginalVisibilityChecks](../tests/OriginalVisibilityChecks.cs) | C# seed XOR 1 |
@@ -233,7 +233,7 @@
 | [verify_volcano](../tools/verify_volcano.py) | [OriginalVolcanoChecks](../tests/OriginalVolcanoChecks.cs) | C# x XOR 1 |
 | [verify_volcano_script](../tools/verify_volcano_script.py) | [VolcanoScriptChecks](../tests/VolcanoScriptChecks.cs) | Unicorn ARMY__04.WRK+A9 01 → 02, Unicorn ARMY__04.WRK+DC 24 → 25, Unicorn ARMY__04.WRK+116 01 → 02 |
 | [verify_waiting_visitor](../tools/verify_waiting_visitor.py) | [WaitingVisitorChecks](../tests/WaitingVisitorChecks.cs) | Unicorn C5BC, 03 → 02 |
-| [verify_wind](../tools/verify_wind.py) | [OriginalWindChecks](../tests/OriginalWindChecks.cs) | открыто |
+| [verify_wind](../tools/verify_wind.py) | [OriginalWindChecks](../tests/OriginalWindChecks.cs) | Unicorn 9E7E, E8 → E7 |
 | [verify_work_358](../tools/verify_work_358.py) | — | Unicorn 11221, смещение кадра 2 → 4 при событии 3 (только виджеты) |
 | [verify_work_sprites](../tools/verify_work_sprites.py) | [WorkSpriteChecks](../tests/WorkSpriteChecks.cs) | Unicorn 1DF20, 80 → 7F |
 | [verify_worker_animation](../tools/verify_worker_animation.py) | [OriginalWorkerAnimationChecks](../tests/OriginalWorkerAnimationChecks.cs) | Unicorn 9466, 07 → 06 |
