@@ -45,6 +45,12 @@ def inventory():
                               for army, addr, old, new, _ in WRK_CASES[name])
         elif name == "cfac_calls":
             state = "Unicorn ARMY__00.WRK+8C5 03 → 00 (AX=0)"
+        elif name == "scenario_tail":
+            state = "Unicorn 2E36, чтение 1025 вместо 1024"
+        elif name == "entry_padding":
+            state = "LE:1 XOR 1 в каждом байте заполнения и по краям пяти диапазонов"
+        elif name == "le_data":
+            state = "LE:1 XOR 1 в каждом байте девяти диапазонов данных"
         elif name == "participant_capacity":
             state = "Unicorn 2E4C, FAE8, FDBE (участники, сохранение, загрузка)"
         elif name == "route_reachability":

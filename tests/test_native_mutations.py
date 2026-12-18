@@ -171,6 +171,44 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def test_scenario_read_size(self):
+        import verify_scenario_tail as mod
+        game = Path(os.environ['NORTHWIND_GAME'])
+        mod.verify(game)
+        create = mod.machine
+
+        def changed(path):
+            cpu = create(path)
+            self.assertEqual(cpu.mem_read(mod.BASE+0x2e36, 4), bytes.fromhex('00040000'))
+            cpu.mem_write(mod.BASE+0x2e36, bytes([1]))
+            return cpu
+
+        with patch.object(mod, 'machine', changed):
+            with self.assertRaises(ValueError) as failure:
+                mod.verify(game)
+        self.assertEqual(failure.exception.args, ((1, [(0x30000, 1025)]),))
+
+    def test_non_code_spans(self):
+        import verify_entry_padding as padding
+        import verify_le_data as data
+        from analyze_executable import INNER_MZ, read_le_objects
+        game = Path(os.environ['NORTHWIND_GAME'])
+        code = read_le_objects((game/'NORWIND.EXE').read_bytes(), INNER_MZ)[1][0]['payload']
+        padding.verify(code)
+        data.check(code)
+        for start, length, _, _ in padding.PADDING:
+            for address in range(start-1, start+length+1):
+                altered = bytearray(code)
+                altered[address] ^= 1
+                with self.assertRaisesRegex(ValueError, f'layout at {start:X}$'):
+                    padding.verify(altered)
+        for start, expected in data.SPANS.items():
+            for address in range(start, start+len(expected)):
+                altered = bytearray(code)
+                altered[address] ^= 1
+                with self.subTest(address=address), self.assertRaises(ValueError):
+                    data.check(altered)
+
     def test_cfac_argument(self):
         import verify_cfac_calls as mod
         game = Path(os.environ['NORTHWIND_GAME'])
