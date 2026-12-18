@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 30.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 27.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -105,7 +105,7 @@
 | [verify_construction](../tools/verify_construction.py) | [OriginalConstructionChecks](../tests/OriginalConstructionChecks.cs) | открыто |
 | [verify_container](../tools/verify_container.py) | [OriginalContainerChecks](../tests/OriginalContainerChecks.cs) | C# timer XOR 1 |
 | [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | Unicorn 9858, 07 → 00 |
-| [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | открыто |
+| [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | Unicorn 19481, 80 → 7F |
 | [verify_cursor_animation](../tools/verify_cursor_animation.py) | [CursorChecks](../tests/CursorChecks.cs) | Unicorn 3DCA, 04 → 03 |
 | [verify_dat_wrk](../tools/verify_dat_wrk.py) | [OriginalDatWrkChecks](../tests/OriginalDatWrkChecks.cs) | Unicorn 359B, 04 → 05 |
 | [verify_death](../tools/verify_death.py) | [OriginalDeathChecks](../tests/OriginalDeathChecks.cs) | Unicorn 95E5, F4 → F5 |
@@ -189,7 +189,7 @@
 | [verify_production](../tools/verify_production.py) | [ProductionChecks](../tests/ProductionChecks.cs) | Unicorn A94B, 00 → 01 |
 | [verify_production_step](../tools/verify_production_step.py) | [OriginalProductionStepChecks](../tests/OriginalProductionStepChecks.cs) | Unicorn A94B, 00 → 01 |
 | [verify_quest](../tools/verify_quest.py) | [OriginalQuestChecks](../tests/OriginalQuestChecks.cs) | C# parameter XOR 1 |
-| [verify_resources](../tools/verify_resources.py) | [ResourceChecks](../tests/ResourceChecks.cs) | открыто |
+| [verify_resources](../tools/verify_resources.py) | [ResourceChecks](../tests/ResourceChecks.cs) | Unicorn 2F05, 15 → 19 |
 | [verify_route_contact](../tools/verify_route_contact.py) | [RouteContactChecks](../tests/RouteContactChecks.cs) | Unicorn 811E, 20 → 21 |
 | [verify_route_plan](../tools/verify_route_plan.py) | [OriginalRouteSearchChecks](../tests/OriginalRouteSearchChecks.cs) | Unicorn 73CB, FF → FE (64 цели на свободной карте) |
 | [verify_route_pool](../tools/verify_route_pool.py) | [OriginalRoutePoolChecks](../tests/OriginalRoutePoolChecks.cs) | Unicorn 7FC3, 0F → 0E |
@@ -235,7 +235,7 @@
 | [verify_waiting_visitor](../tools/verify_waiting_visitor.py) | [WaitingVisitorChecks](../tests/WaitingVisitorChecks.cs) | Unicorn C5BC, 03 → 02 |
 | [verify_wind](../tools/verify_wind.py) | [OriginalWindChecks](../tests/OriginalWindChecks.cs) | открыто |
 | [verify_work_358](../tools/verify_work_358.py) | — | открыто |
-| [verify_work_sprites](../tools/verify_work_sprites.py) | [WorkSpriteChecks](../tests/WorkSpriteChecks.cs) | открыто |
+| [verify_work_sprites](../tools/verify_work_sprites.py) | [WorkSpriteChecks](../tests/WorkSpriteChecks.cs) | Unicorn 1DF20, 80 → 7F |
 | [verify_worker_animation](../tools/verify_worker_animation.py) | [OriginalWorkerAnimationChecks](../tests/OriginalWorkerAnimationChecks.cs) | Unicorn 9466, 07 → 06 |
 | [verify_worker_approach](../tools/verify_worker_approach.py) | [OriginalWorkerApproachChecks](../tests/OriginalWorkerApproachChecks.cs) | Unicorn 9665, 04 → 03 |
 | [verify_worker_cycle](../tools/verify_worker_cycle.py) | [WorkerCycleChecks](../tests/WorkerCycleChecks.cs) | Unicorn 85D8, 05 → 04 |

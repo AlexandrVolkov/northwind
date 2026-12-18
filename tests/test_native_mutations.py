@@ -71,6 +71,7 @@ MOVEMENT = {
 }
 
 ECONOMY = {
+    'resources': (0x2f05, 21, 25),
     'occupancy': (0x43d9, 4, 0),
     'population': (0xd42d, 5, 6),
     'production': (0xa94b, 0, 1),
@@ -84,6 +85,8 @@ CLEAR_ROUTES = {
 }
 
 MENU = {
+    'work_sprites': (0x1df20, 128, 127),
+    'credits': (0x19481, 128, 127),
     'fog_minimap': (0xa21c, 128, 129),
     'texts': (0x692a, 31, 30),
     'menu_animation': (0x18ede, 19, 18),
@@ -419,6 +422,11 @@ class NativeMutations(unittest.TestCase):
                     saved = saved.with_name('fog-minimap-native.json')
                 expected = json.loads(saved.read_bytes())
                 inputs = (game, ROOT) if name in ('mine_deposits', 'ore_extraction') else (game,)
+                if name == 'credits':
+                    inputs = (game, json.loads((ROOT/'assets/imported/credits/manifest.json').read_bytes()))
+                elif name == 'resources':
+                    inputs = (game, ROOT/'assets/imported/scenario.json', ROOT/'tests/fixtures/construction.json')
+
                 def replay():
                     if name not in CLEAR_ROUTES:
                         return fixture_output(mod, *inputs)
@@ -439,7 +447,13 @@ class NativeMutations(unittest.TestCase):
                     oracle.cpu.mem_write(address, bytes([new]))
 
                 with patch.object(base, '__init__', changed):
-                    if name == 'sound':
+                    if name == 'work_sprites':
+                        with self.assertRaisesRegex(ValueError, '^WORK 227: converter differs from native blitter$'):
+                            replay()
+                    elif name == 'credits':
+                        with self.assertRaisesRegex(ValueError, '^Sprite 280 differs from native RLE renderer$'):
+                            replay()
+                    elif name == 'sound':
                         # The converter catches the bad index before the generator returns.
                         with self.assertRaisesRegex(ValueError, r'^Converter disagrees with native selection: WORK\.FX/18/52$'):
                             fixture_output(mod, *inputs)
