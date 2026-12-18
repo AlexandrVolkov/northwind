@@ -52,11 +52,13 @@ public partial class TestRunner
         }
         Check(count >= 20 && left && fought && battle.Diplomacy.AtWar(4, 0), $"The horde's army leaves its tent and fights hostile settlements (at most {count} soldiers, left the radius of 15 cells {left}, fought {fought}, farthest {far})");
         GD.Print($"Horde: tent {tent?.Cell}, camps {string.Join(",", battle.Camps.Select(c => c[0x15]))}");
-        // Command 58h (22F82, build) on the tent: its idle handler (ARMY__01.WRK DADh) answers ZF by the bit 40h, C8C9 gives the state 3, and the state 3 of the tent (D70h) is an empty «xor al,al»:
-        // the tent stays in the state 3 and lays nothing (the former adapter of ExecuteAiCommands built the template +22 of ARMY__02 for any building).
+        // Command 58h (22F82, build) on the idle tent: its idle handler (ARMY__01.WRK DADh) answers ZF by the bit 40h, C8C9 gives the state 3, and the state 3 of the tent (D70h) is an empty
+        // «xor al,al» (ZF = 1, the action is done): the tent passes the state 3 and lays nothing (the former adapter of ExecuteAiCommands built the template +22 of ARMY__02 for any building).
         int buildings = battle.Actors.Count(a => a.Team == 3 && a.Structure);
-        tent!.Record[0x22] = 0; tent.Record[0x14] = (byte)((tent.Record[0x14] & 7) | 0x58);
-        Run(3);
-        Check(tent.Alive && (tent.Record[0x14] & 7) == 3 && battle.Actors.Count(a => a.Team == 3 && a.Structure) == buildings, $"The tent takes the command 58h into its empty state 3 and builds nothing (+14 {tent.Record[0x14]:X2})");
+        tent!.Record[0x22] = 0; tent.Record[0x14] = 0x58;
+        bool three = false;
+        for (int t = 0; t < 40 && !three; t++) { battle.Advance(1 / 18.2); three = (tent.Record[0x14] & 7) == 3; }
+        Run(2);
+        Check(tent.Alive && three && battle.Actors.Count(a => a.Team == 3 && a.Structure) == buildings, $"The tent takes the command 58h into its empty state 3 and builds nothing (state 3 seen {three}, +14 {tent.Record[0x14]:X2})");
     }
 }

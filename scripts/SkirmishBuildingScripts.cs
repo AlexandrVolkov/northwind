@@ -50,7 +50,7 @@ public sealed partial class Skirmish
 
     /// <summary>An AI producer led by its WRK script also steps it in the state 3 and on the command 58h of 22F82. The state 3 of the factories (ARMY__01 k 3, ARMY__02 k 16) and of the ARMY__01 k 0
     /// builds the templates of its FS:51 table on the site +29/+2B (ARMY__01.WRK 4B9h/203h, ARMY__02.WRK F47h); that of the other producers is an empty «xor al,al» (ARMY__01 2C3h, 9F6h, D70h —
-    /// the horde's tent —, ARMY__02 2D9h, 129Dh), so such a building stays in the state 3 as in the original.</summary>
+    /// the horde's tent —, ARMY__02 2D9h, 129Dh), so such a building passes the state 3 (ZF = 1, the action is done) and lays nothing, as in the original.</summary>
     internal bool AiScriptBuilder(SkirmishActor building) => AiScriptProducer(building);
 
     /// <summary>The kind of the WRK script that leads the construction of the building, -1 when the construction adapter of <see cref="TickBuildings"/> leads it (the gates 5 and 15, the unit-like scripts 20 and above, no script).</summary>
