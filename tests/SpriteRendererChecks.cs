@@ -114,8 +114,9 @@ public partial class TestRunner
                   Convert.ToHexStringLower(ds.AsSpan(0x2841,8)) == row[6].GetString(), $"Preview {row}");
         }
         using var placements = GameData.Read<JsonDocument>("res://tests/fixtures/placement-pixels.json");
+        using var native = GameData.Read<JsonDocument>("res://tests/fixtures/placement-native.json");
         int painted = 0;
-        foreach (var row in placements.RootElement.EnumerateArray())
+        foreach (var row in placements.RootElement.EnumerateArray().Concat(native.RootElement.EnumerateArray()))
         {
             var r = row[0];
             byte[] ds = new byte[0x6000], dirty = new byte[784];
@@ -131,12 +132,33 @@ public partial class TestRunner
             Write(0x190e, 128);
             Write(0x1912, 128);
             int visits = 0;
+            OriginalSpriteRenderer.Preview? rule = null;
+            if (r.GetArrayLength() == 7)
+            {
+                int policy = r[6].GetInt32();
+                int cell = (4 + (r[4].GetInt32() >> 5))*32 + 4 + (r[3].GetInt32() >> 5);
+                uint[] tiles = new uint[1024], grid = new uint[3072];
+                if (policy == 0) tiles[cell] = 1;
+                if (policy == 1) grid[1024*r[5].GetByte()+cell] = 64;
+                byte[] properties = new byte[16];
+                properties[8] = 1;
+                Write(0x1969, 0x3000);
+                ds[0x504e] = 255;
+                ds[0x5058] = 1;
+                var world = new BuildCheckWorld(32, 32, tiles, properties, grid,
+                    new() { [64] = new byte[54] }, _ => ds[0x5000..0x50ab], [],
+                    policy != 4, true, policy == 2 ? cell : -1, []);
+                rule = OriginalSpriteRenderer.Preview.Checked(ds, builder, world);
+            }
             bool Validate(byte layer, uint x, uint y)
             {
                 var point = row[1][visits++];
                 Check(layer == r[5].GetByte() && x == point[0].GetUInt32() && y == point[1].GetUInt32(),
                     $"Placement point {r} {visits}");
-                return point[2].GetByte() != 0;
+                bool expected = point[2].GetByte() != 0;
+                bool allowed = rule?.Place(layer, x, y) ?? expected;
+                if (rule != null) Check(allowed == expected, $"AF07 at {x},{y} in {r}");
+                return allowed;
             }
             var frame = (byte[])background.Clone();
             byte[] modes = [3, 5, 10];
@@ -147,7 +169,7 @@ public partial class TestRunner
                 Digest(frame) == row[3].GetString() && Digest(dirty) == row[4].GetString(), $"Placement pixels {painted}: {r}");
             painted++;
         }
-        Check(painted == 180, "Placement coverage");
+        Check(painted == 480, "Placement coverage");
         Godot.GD.Print($"Sprite mutations {moved} shifted, {recolored} recolored");
         Check(scene == 24 && moved == 21 && recolored == 15, "Sprite frames and mutation controls");
     }

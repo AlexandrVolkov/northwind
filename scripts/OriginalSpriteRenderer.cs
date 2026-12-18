@@ -12,6 +12,15 @@ public static class OriginalSpriteRenderer
 
     public sealed record Preview(byte[] Ds, OriginalBuilder Builder, Func<byte, uint, uint, bool> Place, bool Paint = false)
     {
+        /// <summary>AEA8 selects the builder owner, template and army for every AF07 probe.</summary>
+        public static Preview Checked(byte[] ds, OriginalBuilder builder, IBuildCheckWorld world)
+        {
+            int Read(int address) => checked((int)BitConverter.ToUInt32(ds, address));
+            return new Preview(ds, builder, (_, x, y) =>
+                OriginalBuildCheck.Allowed(world, ds.AsSpan(Read(0x2849)), ds[0x284d], ds[0x284e],
+                    ds[Read(0x1969)+3], x, y), Paint: true);
+        }
+
         // 1D659. Use the same backing DS for the endpoint and each placement test.
         public void Draw(byte layer, byte[]? frame = null, byte[]? dirty = null)
         {
