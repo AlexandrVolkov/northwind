@@ -29572,6 +29572,23 @@
         "scripts/OriginalGroupPanel.cs"
       ],
       "limitations": "5AA6 → DF7E, 68A0 выбирает картинку DAT+5. OriginalGroupPanel.RowTemplate. Проверено заполнение очереди, без событий мыши."
+    },
+    {
+      "id": "cx-c77-order-33f",
+      "module": "LE:3",
+      "start": 831,
+      "end": 861,
+      "name": "Order list row",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/order_widget_audit.py",
+        "tests/test_order_widget_audit.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "599C → DF7E, F5969. Проверены 480 синтетических очередей и последующие записи при нехватке места, без воспроизведения реального сценария."
     }
   ]
 }
