@@ -24625,6 +24625,4902 @@
       ],
       "implementation": [],
       "limitations": "1CE1A загружает EBX, 1D114 читает до нуля. Форматирование проверено отдельно от рисования."
+    },
+    {
+      "id": "cx-c77-dip-efb",
+      "module": "LE:3",
+      "start": 3835,
+      "end": 3854,
+      "name": "Diplomacy type 0",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1A56. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-f0e",
+      "module": "LE:3",
+      "start": 3854,
+      "end": 3873,
+      "name": "Diplomacy type 1",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1AC9. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-f21",
+      "module": "LE:3",
+      "start": 3873,
+      "end": 3892,
+      "name": "Diplomacy type 2",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1B68. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-f34",
+      "module": "LE:3",
+      "start": 3892,
+      "end": 3911,
+      "name": "Diplomacy type 3",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1BAD. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-f47",
+      "module": "LE:3",
+      "start": 3911,
+      "end": 3930,
+      "name": "Diplomacy type 4",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1BCD. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-f5a",
+      "module": "LE:3",
+      "start": 3930,
+      "end": 3949,
+      "name": "Diplomacy type 5",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1C46. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-f6d",
+      "module": "LE:3",
+      "start": 3949,
+      "end": 3968,
+      "name": "Diplomacy type 6",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1C9E. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-f80",
+      "module": "LE:3",
+      "start": 3968,
+      "end": 3987,
+      "name": "Diplomacy type 7",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1D19. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-f93",
+      "module": "LE:3",
+      "start": 3987,
+      "end": 4006,
+      "name": "Diplomacy type 8",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1D6E. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-fa6",
+      "module": "LE:3",
+      "start": 4006,
+      "end": 4025,
+      "name": "Diplomacy type 9",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1DC8. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-fb9",
+      "module": "LE:3",
+      "start": 4025,
+      "end": 4044,
+      "name": "Diplomacy type 10",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1C46. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-fcc",
+      "module": "LE:3",
+      "start": 4044,
+      "end": 4063,
+      "name": "Diplomacy type 11",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1C46. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-fdf",
+      "module": "LE:3",
+      "start": 4063,
+      "end": 4082,
+      "name": "Diplomacy type 12",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1DEB. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-ff2",
+      "module": "LE:3",
+      "start": 4082,
+      "end": 4101,
+      "name": "Diplomacy type 13",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1E6B. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1005",
+      "module": "LE:3",
+      "start": 4101,
+      "end": 4120,
+      "name": "Diplomacy type 14",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1F1B. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1018",
+      "module": "LE:3",
+      "start": 4120,
+      "end": 4139,
+      "name": "Diplomacy type 15",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1F44. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-102b",
+      "module": "LE:3",
+      "start": 4139,
+      "end": 4158,
+      "name": "Diplomacy type 16",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 1C46. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-103e",
+      "module": "LE:3",
+      "start": 4158,
+      "end": 4177,
+      "name": "Diplomacy type 17",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2044. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1051",
+      "module": "LE:3",
+      "start": 4177,
+      "end": 4196,
+      "name": "Diplomacy type 18",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 204F. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1064",
+      "module": "LE:3",
+      "start": 4196,
+      "end": 4215,
+      "name": "Diplomacy type 19",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2061. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1077",
+      "module": "LE:3",
+      "start": 4215,
+      "end": 4234,
+      "name": "Diplomacy type 20",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 207F. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-108a",
+      "module": "LE:3",
+      "start": 4234,
+      "end": 4253,
+      "name": "Diplomacy type 21",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 20B5. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-109d",
+      "module": "LE:3",
+      "start": 4253,
+      "end": 4272,
+      "name": "Diplomacy type 22",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 20E8. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-10b0",
+      "module": "LE:3",
+      "start": 4272,
+      "end": 4291,
+      "name": "Diplomacy type 23",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 211D. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-10c3",
+      "module": "LE:3",
+      "start": 4291,
+      "end": 4310,
+      "name": "Diplomacy type 24",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2159. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-10d6",
+      "module": "LE:3",
+      "start": 4310,
+      "end": 4329,
+      "name": "Diplomacy type 25",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 218C. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-10e9",
+      "module": "LE:3",
+      "start": 4329,
+      "end": 4348,
+      "name": "Diplomacy type 26",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 21B9. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-10fc",
+      "module": "LE:3",
+      "start": 4348,
+      "end": 4367,
+      "name": "Diplomacy type 27",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 21D7. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-110f",
+      "module": "LE:3",
+      "start": 4367,
+      "end": 4386,
+      "name": "Diplomacy type 28",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2213. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1122",
+      "module": "LE:3",
+      "start": 4386,
+      "end": 4405,
+      "name": "Diplomacy type 29",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 222C. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1135",
+      "module": "LE:3",
+      "start": 4405,
+      "end": 4424,
+      "name": "Diplomacy type 30",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 224C. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1148",
+      "module": "LE:3",
+      "start": 4424,
+      "end": 4443,
+      "name": "Diplomacy type 31",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2287. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-115b",
+      "module": "LE:3",
+      "start": 4443,
+      "end": 4462,
+      "name": "Diplomacy type 32",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 22C4. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-116e",
+      "module": "LE:3",
+      "start": 4462,
+      "end": 4481,
+      "name": "Diplomacy type 33",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 234F. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1181",
+      "module": "LE:3",
+      "start": 4481,
+      "end": 4500,
+      "name": "Diplomacy type 34",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 23F0. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1194",
+      "module": "LE:3",
+      "start": 4500,
+      "end": 4519,
+      "name": "Diplomacy type 35",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2458. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-11a7",
+      "module": "LE:3",
+      "start": 4519,
+      "end": 4538,
+      "name": "Diplomacy type 36",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 247F. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-11ba",
+      "module": "LE:3",
+      "start": 4538,
+      "end": 4557,
+      "name": "Diplomacy type 37",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2499. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-11cd",
+      "module": "LE:3",
+      "start": 4557,
+      "end": 4576,
+      "name": "Diplomacy type 38",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 24D9. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-11e0",
+      "module": "LE:3",
+      "start": 4576,
+      "end": 4595,
+      "name": "Diplomacy type 39",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 24F9. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-11f3",
+      "module": "LE:3",
+      "start": 4595,
+      "end": 4614,
+      "name": "Diplomacy type 40",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2516. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1206",
+      "module": "LE:3",
+      "start": 4614,
+      "end": 4633,
+      "name": "Diplomacy type 41",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2571. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1219",
+      "module": "LE:3",
+      "start": 4633,
+      "end": 4652,
+      "name": "Diplomacy type 42",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 25EF. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-122c",
+      "module": "LE:3",
+      "start": 4652,
+      "end": 4671,
+      "name": "Diplomacy type 43",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 261A. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-123f",
+      "module": "LE:3",
+      "start": 4671,
+      "end": 4690,
+      "name": "Diplomacy type 44",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 263D. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1252",
+      "module": "LE:3",
+      "start": 4690,
+      "end": 4709,
+      "name": "Diplomacy type 45",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2659. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1265",
+      "module": "LE:3",
+      "start": 4709,
+      "end": 4728,
+      "name": "Diplomacy type 46",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 26BD. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1278",
+      "module": "LE:3",
+      "start": 4728,
+      "end": 4747,
+      "name": "Diplomacy type 47",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 26EA. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-128b",
+      "module": "LE:3",
+      "start": 4747,
+      "end": 4766,
+      "name": "Diplomacy type 48",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 270D. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-129e",
+      "module": "LE:3",
+      "start": 4766,
+      "end": 4785,
+      "name": "Diplomacy type 49",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2729. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-12b1",
+      "module": "LE:3",
+      "start": 4785,
+      "end": 4804,
+      "name": "Diplomacy type 50",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 275F. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-12c4",
+      "module": "LE:3",
+      "start": 4804,
+      "end": 4823,
+      "name": "Diplomacy type 51",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 0000. Нет вариантов, в проверку выбора не входит."
+    },
+    {
+      "id": "cx-c77-dip-12d7",
+      "module": "LE:3",
+      "start": 4823,
+      "end": 4842,
+      "name": "Diplomacy type 52",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 0000. Нет вариантов, в проверку выбора не входит."
+    },
+    {
+      "id": "cx-c77-dip-12ea",
+      "module": "LE:3",
+      "start": 4842,
+      "end": 4861,
+      "name": "Diplomacy type 53",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 27C1. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-12fd",
+      "module": "LE:3",
+      "start": 4861,
+      "end": 4880,
+      "name": "Diplomacy type 54",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 27FE. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1310",
+      "module": "LE:3",
+      "start": 4880,
+      "end": 4899,
+      "name": "Diplomacy type 55",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 281E. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1323",
+      "module": "LE:3",
+      "start": 4899,
+      "end": 4918,
+      "name": "Diplomacy type 56",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 283B. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1336",
+      "module": "LE:3",
+      "start": 4918,
+      "end": 4937,
+      "name": "Diplomacy type 57",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2881. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1349",
+      "module": "LE:3",
+      "start": 4937,
+      "end": 4956,
+      "name": "Diplomacy type 58",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 28A1. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-135c",
+      "module": "LE:3",
+      "start": 4956,
+      "end": 4975,
+      "name": "Diplomacy type 59",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 28BE. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-136f",
+      "module": "LE:3",
+      "start": 4975,
+      "end": 4994,
+      "name": "Diplomacy type 60",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 28F0. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1382",
+      "module": "LE:3",
+      "start": 4994,
+      "end": 5013,
+      "name": "Diplomacy type 61",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2912. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1395",
+      "module": "LE:3",
+      "start": 5013,
+      "end": 5032,
+      "name": "Diplomacy type 62",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 292E. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-13a8",
+      "module": "LE:3",
+      "start": 5032,
+      "end": 5051,
+      "name": "Diplomacy type 63",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2961. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-13bb",
+      "module": "LE:3",
+      "start": 5051,
+      "end": 5070,
+      "name": "Diplomacy type 64",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2984. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-13ce",
+      "module": "LE:3",
+      "start": 5070,
+      "end": 5089,
+      "name": "Diplomacy type 65",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 29A1. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-13e1",
+      "module": "LE:3",
+      "start": 5089,
+      "end": 5108,
+      "name": "Diplomacy type 66",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2A2A. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-13f4",
+      "module": "LE:3",
+      "start": 5108,
+      "end": 5127,
+      "name": "Diplomacy type 67",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2A92. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1407",
+      "module": "LE:3",
+      "start": 5127,
+      "end": 5146,
+      "name": "Diplomacy type 68",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2AB7. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-141a",
+      "module": "LE:3",
+      "start": 5146,
+      "end": 5165,
+      "name": "Diplomacy type 69",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2AD1. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-142d",
+      "module": "LE:3",
+      "start": 5165,
+      "end": 5184,
+      "name": "Diplomacy type 70",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2B62. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1440",
+      "module": "LE:3",
+      "start": 5184,
+      "end": 5203,
+      "name": "Diplomacy type 71",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2B8D. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1453",
+      "module": "LE:3",
+      "start": 5203,
+      "end": 5222,
+      "name": "Diplomacy type 72",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2BAF. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1466",
+      "module": "LE:3",
+      "start": 5222,
+      "end": 5241,
+      "name": "Diplomacy type 73",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2BCB. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1479",
+      "module": "LE:3",
+      "start": 5241,
+      "end": 5260,
+      "name": "Diplomacy type 74",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 0000. Нет вариантов, в проверку выбора не входит."
+    },
+    {
+      "id": "cx-c77-dip-148c",
+      "module": "LE:3",
+      "start": 5260,
+      "end": 5279,
+      "name": "Diplomacy type 75",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 0000. Нет вариантов, в проверку выбора не входит."
+    },
+    {
+      "id": "cx-c77-dip-149f",
+      "module": "LE:3",
+      "start": 5279,
+      "end": 5298,
+      "name": "Diplomacy type 76",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2C26. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-14b2",
+      "module": "LE:3",
+      "start": 5298,
+      "end": 5317,
+      "name": "Diplomacy type 77",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2C64. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-14c5",
+      "module": "LE:3",
+      "start": 5317,
+      "end": 5336,
+      "name": "Diplomacy type 78",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2C84. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-14d8",
+      "module": "LE:3",
+      "start": 5336,
+      "end": 5355,
+      "name": "Diplomacy type 79",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2CA1. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-14eb",
+      "module": "LE:3",
+      "start": 5355,
+      "end": 5374,
+      "name": "Diplomacy type 80",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2CE3. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-14fe",
+      "module": "LE:3",
+      "start": 5374,
+      "end": 5393,
+      "name": "Diplomacy type 81",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2D03. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1511",
+      "module": "LE:3",
+      "start": 5393,
+      "end": 5412,
+      "name": "Diplomacy type 82",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2D20. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1524",
+      "module": "LE:3",
+      "start": 5412,
+      "end": 5431,
+      "name": "Diplomacy type 83",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2DC0. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1537",
+      "module": "LE:3",
+      "start": 5431,
+      "end": 5450,
+      "name": "Diplomacy type 84",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2E28. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-154a",
+      "module": "LE:3",
+      "start": 5450,
+      "end": 5469,
+      "name": "Diplomacy type 85",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2E4C. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-155d",
+      "module": "LE:3",
+      "start": 5469,
+      "end": 5488,
+      "name": "Diplomacy type 86",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2E66. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1570",
+      "module": "LE:3",
+      "start": 5488,
+      "end": 5507,
+      "name": "Diplomacy type 87",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 0000. Нет вариантов, в проверку выбора не входит."
+    },
+    {
+      "id": "cx-c77-dip-1583",
+      "module": "LE:3",
+      "start": 5507,
+      "end": 5526,
+      "name": "Diplomacy type 88",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 0000. Нет вариантов, в проверку выбора не входит."
+    },
+    {
+      "id": "cx-c77-dip-1596",
+      "module": "LE:3",
+      "start": 5526,
+      "end": 5545,
+      "name": "Diplomacy type 89",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2EC5. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-15a9",
+      "module": "LE:3",
+      "start": 5545,
+      "end": 5564,
+      "name": "Diplomacy type 90",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2F39. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-15bc",
+      "module": "LE:3",
+      "start": 5564,
+      "end": 5583,
+      "name": "Diplomacy type 91",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2F54. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-15cf",
+      "module": "LE:3",
+      "start": 5583,
+      "end": 5602,
+      "name": "Diplomacy type 92",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2F6E. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-15e2",
+      "module": "LE:3",
+      "start": 5602,
+      "end": 5621,
+      "name": "Diplomacy type 93",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2F8E. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-15f5",
+      "module": "LE:3",
+      "start": 5621,
+      "end": 5640,
+      "name": "Diplomacy type 94",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 2FD1. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1608",
+      "module": "LE:3",
+      "start": 5640,
+      "end": 5659,
+      "name": "Diplomacy type 95",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3004. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-161b",
+      "module": "LE:3",
+      "start": 5659,
+      "end": 5678,
+      "name": "Diplomacy type 96",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3043. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-162e",
+      "module": "LE:3",
+      "start": 5678,
+      "end": 5697,
+      "name": "Diplomacy type 97",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3063. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1641",
+      "module": "LE:3",
+      "start": 5697,
+      "end": 5716,
+      "name": "Diplomacy type 98",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3080. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1654",
+      "module": "LE:3",
+      "start": 5716,
+      "end": 5735,
+      "name": "Diplomacy type 99",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 30B3. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1667",
+      "module": "LE:3",
+      "start": 5735,
+      "end": 5754,
+      "name": "Diplomacy type 100",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 30E6. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-167a",
+      "module": "LE:3",
+      "start": 5754,
+      "end": 5773,
+      "name": "Diplomacy type 101",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 314B. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-168d",
+      "module": "LE:3",
+      "start": 5773,
+      "end": 5792,
+      "name": "Diplomacy type 102",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 316B. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-16a0",
+      "module": "LE:3",
+      "start": 5792,
+      "end": 5811,
+      "name": "Diplomacy type 103",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3174. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-16b3",
+      "module": "LE:3",
+      "start": 5811,
+      "end": 5830,
+      "name": "Diplomacy type 104",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 31BE. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-16c6",
+      "module": "LE:3",
+      "start": 5830,
+      "end": 5849,
+      "name": "Diplomacy type 105",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 31D7. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-16d9",
+      "module": "LE:3",
+      "start": 5849,
+      "end": 5868,
+      "name": "Diplomacy type 106",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 31F3. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-16ec",
+      "module": "LE:3",
+      "start": 5868,
+      "end": 5887,
+      "name": "Diplomacy type 107",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3259. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-16ff",
+      "module": "LE:3",
+      "start": 5887,
+      "end": 5906,
+      "name": "Diplomacy type 108",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3279. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1712",
+      "module": "LE:3",
+      "start": 5906,
+      "end": 5925,
+      "name": "Diplomacy type 109",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3282. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1725",
+      "module": "LE:3",
+      "start": 5925,
+      "end": 5944,
+      "name": "Diplomacy type 110",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 32CB. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1738",
+      "module": "LE:3",
+      "start": 5944,
+      "end": 5963,
+      "name": "Diplomacy type 111",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 32E4. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-174b",
+      "module": "LE:3",
+      "start": 5963,
+      "end": 5982,
+      "name": "Diplomacy type 112",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3300. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-175e",
+      "module": "LE:3",
+      "start": 5982,
+      "end": 6001,
+      "name": "Diplomacy type 113",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 332A. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1771",
+      "module": "LE:3",
+      "start": 6001,
+      "end": 6020,
+      "name": "Diplomacy type 114",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 334A. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1784",
+      "module": "LE:3",
+      "start": 6020,
+      "end": 6039,
+      "name": "Diplomacy type 115",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3367. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1797",
+      "module": "LE:3",
+      "start": 6039,
+      "end": 6058,
+      "name": "Diplomacy type 116",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3392. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-17aa",
+      "module": "LE:3",
+      "start": 6058,
+      "end": 6077,
+      "name": "Diplomacy type 117",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 33B2. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-17bd",
+      "module": "LE:3",
+      "start": 6077,
+      "end": 6096,
+      "name": "Diplomacy type 118",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 33C9. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-17d0",
+      "module": "LE:3",
+      "start": 6096,
+      "end": 6115,
+      "name": "Diplomacy type 119",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 34AE. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-17e3",
+      "module": "LE:3",
+      "start": 6115,
+      "end": 6134,
+      "name": "Diplomacy type 120",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 34E4. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-17f6",
+      "module": "LE:3",
+      "start": 6134,
+      "end": 6153,
+      "name": "Diplomacy type 121",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3502. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1809",
+      "module": "LE:3",
+      "start": 6153,
+      "end": 6172,
+      "name": "Diplomacy type 122",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 351F. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-181c",
+      "module": "LE:3",
+      "start": 6172,
+      "end": 6191,
+      "name": "Diplomacy type 123",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3587. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-182f",
+      "module": "LE:3",
+      "start": 6191,
+      "end": 6210,
+      "name": "Diplomacy type 124",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3597. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1842",
+      "module": "LE:3",
+      "start": 6210,
+      "end": 6229,
+      "name": "Diplomacy type 125",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 35A0. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1855",
+      "module": "LE:3",
+      "start": 6229,
+      "end": 6248,
+      "name": "Diplomacy type 126",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 35BD. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1868",
+      "module": "LE:3",
+      "start": 6248,
+      "end": 6267,
+      "name": "Diplomacy type 127",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 35DA. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-187b",
+      "module": "LE:3",
+      "start": 6267,
+      "end": 6286,
+      "name": "Diplomacy type 128",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 35FF. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-188e",
+      "module": "LE:3",
+      "start": 6286,
+      "end": 6305,
+      "name": "Diplomacy type 129",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 363B. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-18a1",
+      "module": "LE:3",
+      "start": 6305,
+      "end": 6324,
+      "name": "Diplomacy type 130",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3653. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-18b4",
+      "module": "LE:3",
+      "start": 6324,
+      "end": 6343,
+      "name": "Diplomacy type 131",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3667. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-18c7",
+      "module": "LE:3",
+      "start": 6343,
+      "end": 6362,
+      "name": "Diplomacy type 132",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3685. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-18da",
+      "module": "LE:3",
+      "start": 6362,
+      "end": 6381,
+      "name": "Diplomacy type 133",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3693. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-18ed",
+      "module": "LE:3",
+      "start": 6381,
+      "end": 6400,
+      "name": "Diplomacy type 134",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 36AC. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1900",
+      "module": "LE:3",
+      "start": 6400,
+      "end": 6419,
+      "name": "Diplomacy type 135",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 37AE. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1913",
+      "module": "LE:3",
+      "start": 6419,
+      "end": 6438,
+      "name": "Diplomacy type 136",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 37F3. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1926",
+      "module": "LE:3",
+      "start": 6438,
+      "end": 6457,
+      "name": "Diplomacy type 137",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3813. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1939",
+      "module": "LE:3",
+      "start": 6457,
+      "end": 6476,
+      "name": "Diplomacy type 138",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 381C. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-194c",
+      "module": "LE:3",
+      "start": 6476,
+      "end": 6495,
+      "name": "Diplomacy type 139",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3867. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-195f",
+      "module": "LE:3",
+      "start": 6495,
+      "end": 6514,
+      "name": "Diplomacy type 140",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3880. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1972",
+      "module": "LE:3",
+      "start": 6514,
+      "end": 6533,
+      "name": "Diplomacy type 141",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 389C. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1985",
+      "module": "LE:3",
+      "start": 6533,
+      "end": 6552,
+      "name": "Diplomacy type 142",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 38CC. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1998",
+      "module": "LE:3",
+      "start": 6552,
+      "end": 6571,
+      "name": "Diplomacy type 143",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 38EC. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-19ab",
+      "module": "LE:3",
+      "start": 6571,
+      "end": 6590,
+      "name": "Diplomacy type 144",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E76A флаги, E79F..E7B4 ответы и указатель 3909. Сверены 256 входов выбора, достижимость из игры не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1a56",
+      "module": "LE:3",
+      "start": 6742,
+      "end": 6857,
+      "name": "Diplomacy variants 0",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1ac9",
+      "module": "LE:3",
+      "start": 6857,
+      "end": 7016,
+      "name": "Diplomacy variants 1",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1b68",
+      "module": "LE:3",
+      "start": 7016,
+      "end": 7085,
+      "name": "Diplomacy variants 2",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1bad",
+      "module": "LE:3",
+      "start": 7085,
+      "end": 7117,
+      "name": "Diplomacy variants 3",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1bcd",
+      "module": "LE:3",
+      "start": 7117,
+      "end": 7238,
+      "name": "Diplomacy variants 4",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1c46",
+      "module": "LE:3",
+      "start": 7238,
+      "end": 7326,
+      "name": "Diplomacy variants 5,10,11,16",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1c9e",
+      "module": "LE:3",
+      "start": 7326,
+      "end": 7449,
+      "name": "Diplomacy variants 6",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (4), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1d19",
+      "module": "LE:3",
+      "start": 7449,
+      "end": 7534,
+      "name": "Diplomacy variants 7",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1d6e",
+      "module": "LE:3",
+      "start": 7534,
+      "end": 7624,
+      "name": "Diplomacy variants 8",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1dc8",
+      "module": "LE:3",
+      "start": 7624,
+      "end": 7659,
+      "name": "Diplomacy variants 9",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1deb",
+      "module": "LE:3",
+      "start": 7659,
+      "end": 7787,
+      "name": "Diplomacy variants 12",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1e6b",
+      "module": "LE:3",
+      "start": 7787,
+      "end": 7963,
+      "name": "Diplomacy variants 13",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1f1b",
+      "module": "LE:3",
+      "start": 7963,
+      "end": 8004,
+      "name": "Diplomacy variants 14",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (2), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-1f44",
+      "module": "LE:3",
+      "start": 8004,
+      "end": 8189,
+      "name": "Diplomacy variants 15",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2044",
+      "module": "LE:3",
+      "start": 8260,
+      "end": 8271,
+      "name": "Diplomacy variants 17",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-204f",
+      "module": "LE:3",
+      "start": 8271,
+      "end": 8289,
+      "name": "Diplomacy variants 18",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2061",
+      "module": "LE:3",
+      "start": 8289,
+      "end": 8319,
+      "name": "Diplomacy variants 19",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-207f",
+      "module": "LE:3",
+      "start": 8319,
+      "end": 8373,
+      "name": "Diplomacy variants 20",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-20b5",
+      "module": "LE:3",
+      "start": 8373,
+      "end": 8424,
+      "name": "Diplomacy variants 21",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-20e8",
+      "module": "LE:3",
+      "start": 8424,
+      "end": 8477,
+      "name": "Diplomacy variants 22",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-211d",
+      "module": "LE:3",
+      "start": 8477,
+      "end": 8537,
+      "name": "Diplomacy variants 23",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2159",
+      "module": "LE:3",
+      "start": 8537,
+      "end": 8588,
+      "name": "Diplomacy variants 24",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-218c",
+      "module": "LE:3",
+      "start": 8588,
+      "end": 8633,
+      "name": "Diplomacy variants 25",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-21b9",
+      "module": "LE:3",
+      "start": 8633,
+      "end": 8663,
+      "name": "Diplomacy variants 26",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-21d7",
+      "module": "LE:3",
+      "start": 8663,
+      "end": 8723,
+      "name": "Diplomacy variants 27",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2213",
+      "module": "LE:3",
+      "start": 8723,
+      "end": 8748,
+      "name": "Diplomacy variants 28",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-222c",
+      "module": "LE:3",
+      "start": 8748,
+      "end": 8780,
+      "name": "Diplomacy variants 29",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-224c",
+      "module": "LE:3",
+      "start": 8780,
+      "end": 8839,
+      "name": "Diplomacy variants 30",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2287",
+      "module": "LE:3",
+      "start": 8839,
+      "end": 8900,
+      "name": "Diplomacy variants 31",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-22c4",
+      "module": "LE:3",
+      "start": 8900,
+      "end": 9039,
+      "name": "Diplomacy variants 32",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (2), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-234f",
+      "module": "LE:3",
+      "start": 9039,
+      "end": 9200,
+      "name": "Diplomacy variants 33",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-23f0",
+      "module": "LE:3",
+      "start": 9200,
+      "end": 9304,
+      "name": "Diplomacy variants 34",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2458",
+      "module": "LE:3",
+      "start": 9304,
+      "end": 9343,
+      "name": "Diplomacy variants 35",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-247f",
+      "module": "LE:3",
+      "start": 9343,
+      "end": 9369,
+      "name": "Diplomacy variants 36",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2499",
+      "module": "LE:3",
+      "start": 9369,
+      "end": 9433,
+      "name": "Diplomacy variants 37",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-24d9",
+      "module": "LE:3",
+      "start": 9433,
+      "end": 9465,
+      "name": "Diplomacy variants 38",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-24f9",
+      "module": "LE:3",
+      "start": 9465,
+      "end": 9494,
+      "name": "Diplomacy variants 39",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2516",
+      "module": "LE:3",
+      "start": 9494,
+      "end": 9585,
+      "name": "Diplomacy variants 40",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2571",
+      "module": "LE:3",
+      "start": 9585,
+      "end": 9711,
+      "name": "Diplomacy variants 41",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-25ef",
+      "module": "LE:3",
+      "start": 9711,
+      "end": 9754,
+      "name": "Diplomacy variants 42",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-261a",
+      "module": "LE:3",
+      "start": 9754,
+      "end": 9789,
+      "name": "Diplomacy variants 43",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-263d",
+      "module": "LE:3",
+      "start": 9789,
+      "end": 9817,
+      "name": "Diplomacy variants 44",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2659",
+      "module": "LE:3",
+      "start": 9817,
+      "end": 9917,
+      "name": "Diplomacy variants 45",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-26bd",
+      "module": "LE:3",
+      "start": 9917,
+      "end": 9962,
+      "name": "Diplomacy variants 46",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-26ea",
+      "module": "LE:3",
+      "start": 9962,
+      "end": 9997,
+      "name": "Diplomacy variants 47",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-270d",
+      "module": "LE:3",
+      "start": 9997,
+      "end": 10025,
+      "name": "Diplomacy variants 48",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2729",
+      "module": "LE:3",
+      "start": 10025,
+      "end": 10079,
+      "name": "Diplomacy variants 49",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-275f",
+      "module": "LE:3",
+      "start": 10079,
+      "end": 10177,
+      "name": "Diplomacy variants 50",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-27c1",
+      "module": "LE:3",
+      "start": 10177,
+      "end": 10238,
+      "name": "Diplomacy variants 53",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-27fe",
+      "module": "LE:3",
+      "start": 10238,
+      "end": 10270,
+      "name": "Diplomacy variants 54",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-281e",
+      "module": "LE:3",
+      "start": 10270,
+      "end": 10299,
+      "name": "Diplomacy variants 55",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-283b",
+      "module": "LE:3",
+      "start": 10299,
+      "end": 10369,
+      "name": "Diplomacy variants 56",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2881",
+      "module": "LE:3",
+      "start": 10369,
+      "end": 10401,
+      "name": "Diplomacy variants 57",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-28a1",
+      "module": "LE:3",
+      "start": 10401,
+      "end": 10430,
+      "name": "Diplomacy variants 58",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-28be",
+      "module": "LE:3",
+      "start": 10430,
+      "end": 10480,
+      "name": "Diplomacy variants 59",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-28f0",
+      "module": "LE:3",
+      "start": 10480,
+      "end": 10514,
+      "name": "Diplomacy variants 60",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2912",
+      "module": "LE:3",
+      "start": 10514,
+      "end": 10542,
+      "name": "Diplomacy variants 61",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-292e",
+      "module": "LE:3",
+      "start": 10542,
+      "end": 10593,
+      "name": "Diplomacy variants 62",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2961",
+      "module": "LE:3",
+      "start": 10593,
+      "end": 10628,
+      "name": "Diplomacy variants 63",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2984",
+      "module": "LE:3",
+      "start": 10628,
+      "end": 10657,
+      "name": "Diplomacy variants 64",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-29a1",
+      "module": "LE:3",
+      "start": 10657,
+      "end": 10794,
+      "name": "Diplomacy variants 65",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2a2a",
+      "module": "LE:3",
+      "start": 10794,
+      "end": 10898,
+      "name": "Diplomacy variants 66",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2a92",
+      "module": "LE:3",
+      "start": 10898,
+      "end": 10935,
+      "name": "Diplomacy variants 67",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2ab7",
+      "module": "LE:3",
+      "start": 10935,
+      "end": 10961,
+      "name": "Diplomacy variants 68",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2ad1",
+      "module": "LE:3",
+      "start": 10961,
+      "end": 11106,
+      "name": "Diplomacy variants 69",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2b62",
+      "module": "LE:3",
+      "start": 11106,
+      "end": 11149,
+      "name": "Diplomacy variants 70",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2b8d",
+      "module": "LE:3",
+      "start": 11149,
+      "end": 11183,
+      "name": "Diplomacy variants 71",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2baf",
+      "module": "LE:3",
+      "start": 11183,
+      "end": 11211,
+      "name": "Diplomacy variants 72",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2bcb",
+      "module": "LE:3",
+      "start": 11211,
+      "end": 11302,
+      "name": "Diplomacy variants 73",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2c26",
+      "module": "LE:3",
+      "start": 11302,
+      "end": 11364,
+      "name": "Diplomacy variants 76",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2c64",
+      "module": "LE:3",
+      "start": 11364,
+      "end": 11396,
+      "name": "Diplomacy variants 77",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2c84",
+      "module": "LE:3",
+      "start": 11396,
+      "end": 11425,
+      "name": "Diplomacy variants 78",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2ca1",
+      "module": "LE:3",
+      "start": 11425,
+      "end": 11491,
+      "name": "Diplomacy variants 79",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2ce3",
+      "module": "LE:3",
+      "start": 11491,
+      "end": 11523,
+      "name": "Diplomacy variants 80",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2d03",
+      "module": "LE:3",
+      "start": 11523,
+      "end": 11552,
+      "name": "Diplomacy variants 81",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2d20",
+      "module": "LE:3",
+      "start": 11552,
+      "end": 11712,
+      "name": "Diplomacy variants 82",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2dc0",
+      "module": "LE:3",
+      "start": 11712,
+      "end": 11816,
+      "name": "Diplomacy variants 83",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2e28",
+      "module": "LE:3",
+      "start": 11816,
+      "end": 11852,
+      "name": "Diplomacy variants 84",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2e4c",
+      "module": "LE:3",
+      "start": 11852,
+      "end": 11878,
+      "name": "Diplomacy variants 85",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2e66",
+      "module": "LE:3",
+      "start": 11878,
+      "end": 11973,
+      "name": "Diplomacy variants 86",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2ec5",
+      "module": "LE:3",
+      "start": 11973,
+      "end": 12089,
+      "name": "Diplomacy variants 89",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2f39",
+      "module": "LE:3",
+      "start": 12089,
+      "end": 12116,
+      "name": "Diplomacy variants 90",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2f54",
+      "module": "LE:3",
+      "start": 12116,
+      "end": 12142,
+      "name": "Diplomacy variants 91",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2f6e",
+      "module": "LE:3",
+      "start": 12142,
+      "end": 12174,
+      "name": "Diplomacy variants 92",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2f8e",
+      "module": "LE:3",
+      "start": 12174,
+      "end": 12241,
+      "name": "Diplomacy variants 93",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-2fd1",
+      "module": "LE:3",
+      "start": 12241,
+      "end": 12292,
+      "name": "Diplomacy variants 94",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3004",
+      "module": "LE:3",
+      "start": 12292,
+      "end": 12355,
+      "name": "Diplomacy variants 95",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3043",
+      "module": "LE:3",
+      "start": 12355,
+      "end": 12387,
+      "name": "Diplomacy variants 96",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3063",
+      "module": "LE:3",
+      "start": 12387,
+      "end": 12416,
+      "name": "Diplomacy variants 97",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3080",
+      "module": "LE:3",
+      "start": 12416,
+      "end": 12467,
+      "name": "Diplomacy variants 98",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-30b3",
+      "module": "LE:3",
+      "start": 12467,
+      "end": 12518,
+      "name": "Diplomacy variants 99",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-30e6",
+      "module": "LE:3",
+      "start": 12518,
+      "end": 12586,
+      "name": "Diplomacy variants 100",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-314b",
+      "module": "LE:3",
+      "start": 12619,
+      "end": 12651,
+      "name": "Diplomacy variants 101",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-316b",
+      "module": "LE:3",
+      "start": 12651,
+      "end": 12660,
+      "name": "Diplomacy variants 102",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3174",
+      "module": "LE:3",
+      "start": 12660,
+      "end": 12734,
+      "name": "Diplomacy variants 103",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-31be",
+      "module": "LE:3",
+      "start": 12734,
+      "end": 12759,
+      "name": "Diplomacy variants 104",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-31d7",
+      "module": "LE:3",
+      "start": 12759,
+      "end": 12787,
+      "name": "Diplomacy variants 105",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-31f3",
+      "module": "LE:3",
+      "start": 12787,
+      "end": 12855,
+      "name": "Diplomacy variants 106",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3259",
+      "module": "LE:3",
+      "start": 12889,
+      "end": 12921,
+      "name": "Diplomacy variants 107",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3279",
+      "module": "LE:3",
+      "start": 12921,
+      "end": 12930,
+      "name": "Diplomacy variants 108",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3282",
+      "module": "LE:3",
+      "start": 12930,
+      "end": 13003,
+      "name": "Diplomacy variants 109",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-32cb",
+      "module": "LE:3",
+      "start": 13003,
+      "end": 13028,
+      "name": "Diplomacy variants 110",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-32e4",
+      "module": "LE:3",
+      "start": 13028,
+      "end": 13056,
+      "name": "Diplomacy variants 111",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3300",
+      "module": "LE:3",
+      "start": 13056,
+      "end": 13098,
+      "name": "Diplomacy variants 112",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-332a",
+      "module": "LE:3",
+      "start": 13098,
+      "end": 13130,
+      "name": "Diplomacy variants 113",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-334a",
+      "module": "LE:3",
+      "start": 13130,
+      "end": 13159,
+      "name": "Diplomacy variants 114",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3367",
+      "module": "LE:3",
+      "start": 13159,
+      "end": 13202,
+      "name": "Diplomacy variants 115",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3392",
+      "module": "LE:3",
+      "start": 13202,
+      "end": 13234,
+      "name": "Diplomacy variants 116",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-33b2",
+      "module": "LE:3",
+      "start": 13234,
+      "end": 13257,
+      "name": "Diplomacy variants 117",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-33c9",
+      "module": "LE:3",
+      "start": 13257,
+      "end": 13486,
+      "name": "Diplomacy variants 118",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-34ae",
+      "module": "LE:3",
+      "start": 13486,
+      "end": 13540,
+      "name": "Diplomacy variants 119",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-34e4",
+      "module": "LE:3",
+      "start": 13540,
+      "end": 13570,
+      "name": "Diplomacy variants 120",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3502",
+      "module": "LE:3",
+      "start": 13570,
+      "end": 13599,
+      "name": "Diplomacy variants 121",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-351f",
+      "module": "LE:3",
+      "start": 13599,
+      "end": 13703,
+      "name": "Diplomacy variants 122",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3587",
+      "module": "LE:3",
+      "start": 13703,
+      "end": 13719,
+      "name": "Diplomacy variants 123",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3597",
+      "module": "LE:3",
+      "start": 13719,
+      "end": 13728,
+      "name": "Diplomacy variants 124",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-35a0",
+      "module": "LE:3",
+      "start": 13728,
+      "end": 13757,
+      "name": "Diplomacy variants 125",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-35bd",
+      "module": "LE:3",
+      "start": 13757,
+      "end": 13786,
+      "name": "Diplomacy variants 126",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-35da",
+      "module": "LE:3",
+      "start": 13786,
+      "end": 13823,
+      "name": "Diplomacy variants 127",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-35ff",
+      "module": "LE:3",
+      "start": 13823,
+      "end": 13883,
+      "name": "Diplomacy variants 128",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-363b",
+      "module": "LE:3",
+      "start": 13883,
+      "end": 13907,
+      "name": "Diplomacy variants 129",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3653",
+      "module": "LE:3",
+      "start": 13907,
+      "end": 13927,
+      "name": "Diplomacy variants 130",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3667",
+      "module": "LE:3",
+      "start": 13927,
+      "end": 13957,
+      "name": "Diplomacy variants 131",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3685",
+      "module": "LE:3",
+      "start": 13957,
+      "end": 13971,
+      "name": "Diplomacy variants 132",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3693",
+      "module": "LE:3",
+      "start": 13971,
+      "end": 13996,
+      "name": "Diplomacy variants 133",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-36ac",
+      "module": "LE:3",
+      "start": 13996,
+      "end": 14254,
+      "name": "Diplomacy variants 134",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (3), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-37ae",
+      "module": "LE:3",
+      "start": 14254,
+      "end": 14323,
+      "name": "Diplomacy variants 135",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-37f3",
+      "module": "LE:3",
+      "start": 14323,
+      "end": 14355,
+      "name": "Diplomacy variants 136",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3813",
+      "module": "LE:3",
+      "start": 14355,
+      "end": 14364,
+      "name": "Diplomacy variants 137",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-381c",
+      "module": "LE:3",
+      "start": 14364,
+      "end": 14439,
+      "name": "Diplomacy variants 138",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3867",
+      "module": "LE:3",
+      "start": 14439,
+      "end": 14464,
+      "name": "Diplomacy variants 139",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3880",
+      "module": "LE:3",
+      "start": 14464,
+      "end": 14492,
+      "name": "Diplomacy variants 140",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-389c",
+      "module": "LE:3",
+      "start": 14492,
+      "end": 14540,
+      "name": "Diplomacy variants 141",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-38cc",
+      "module": "LE:3",
+      "start": 14540,
+      "end": 14572,
+      "name": "Diplomacy variants 142",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-38ec",
+      "module": "LE:3",
+      "start": 14572,
+      "end": 14601,
+      "name": "Diplomacy variants 143",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3909",
+      "module": "LE:3",
+      "start": 14601,
+      "end": 14701,
+      "name": "Diplomacy variants 144",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E7BB читает число вариантов (1), E7C0 ищет FF. Подстановка имён не проверена."
+    },
+    {
+      "id": "cx-c77-dip-3c01",
+      "module": "LE:3",
+      "start": 15361,
+      "end": 15391,
+      "name": "Diplomacy widget 3C01",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "EB39 → DF7E, 30 байт. Сверено копирование, без рисования."
+    },
+    {
+      "id": "cx-c77-dip-3c1f",
+      "module": "LE:3",
+      "start": 15391,
+      "end": 15421,
+      "name": "Diplomacy widget 3C1F",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "EAFE → DF7E, 30 байт. Сверено копирование, без рисования."
+    },
+    {
+      "id": "cx-c77-dip-3c3d",
+      "module": "LE:3",
+      "start": 15421,
+      "end": 15451,
+      "name": "Diplomacy widget 3C3D",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "EB89 → DF7E, 30 байт. Сверено копирование, без рисования."
+    },
+    {
+      "id": "cx-c77-dip-3c5b",
+      "module": "LE:3",
+      "start": 15451,
+      "end": 15481,
+      "name": "Diplomacy widget 3C5B",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E788 → DF7E, 30 байт. Сверено копирование, без рисования."
+    },
+    {
+      "id": "cx-c77-dip-3c79",
+      "module": "LE:3",
+      "start": 15481,
+      "end": 15511,
+      "name": "Diplomacy widget 3C79",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E8BA → DF7E, 30 байт. Сверено копирование, без рисования."
+    },
+    {
+      "id": "cx-c77-dip-3c97",
+      "module": "LE:3",
+      "start": 15511,
+      "end": 15541,
+      "name": "Diplomacy widget 3C97",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "E96D → DF7E, 30 байт. Два байта общие с соседней записью. Сверено копирование, без рисования."
+    },
+    {
+      "id": "cx-c77-dip-3cb3",
+      "module": "LE:3",
+      "start": 15539,
+      "end": 15569,
+      "name": "Diplomacy widget 3CB3",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/diplomacy_table_audit.py",
+        "data/diplomacy_windows.json",
+        "tools/verify_diplomacy_windows.py"
+      ],
+      "implementation": [],
+      "limitations": "EA5B → DF7E, 30 байт. Два байта общие с соседней записью. Сверено копирование, без рисования."
     }
   ]
 }
