@@ -158,6 +158,11 @@ public sealed partial class Skirmish
                 {
                     var box = battle.Find(g.Edi);
                     if (box == null || (sbyte)box.Record[0x19] <= 0 || (BitConverter.ToUInt32(box.Parameters, 0x40) & 0x20000) == 0) { g.Eax &= 0xffff0000; g.Ah = 0xff; g.Zf = false; return; }
+                    if (box.Source.TemplateFile == "ARMY__03.DAT" && box.Source.TemplateIndex is 24 or 25 or 26)   // the manuscripts (ARMY__03.WRK 2710/2780/278D, AH = 8): a taken page leaves AH = 0, ZF = 1 (XOR AH,AH), a refused one AH = FFh, ZF = 0
+                    {
+                        ushort ax = OriginalObjectScripts.Manuscript(new GroundItemWorld(battle), box.Record, 8, 0, record[3]);
+                        g.Al = (byte)ax; g.Ah = (byte)(ax >> 8); g.Zf = (ax >> 8) == 0; return;
+                    }
                     if (!IsVisitable(box)) throw new ActionNotDriven($"12406: the script AH = 8 of {box.Source.TemplateFile} {box.Source.TemplateIndex}");
                     var (al, zf) = IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : OriginalContainer.Visit(box.Record, IsChest(box));
                     g.Al = al; g.Zf = zf; return;
