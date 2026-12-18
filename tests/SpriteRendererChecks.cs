@@ -26,9 +26,13 @@ public partial class TestRunner
             OriginalSpriteRenderer.Selection? selection = r[11].GetByte() == 0 ? null :
                 new(r[8].GetByte() == 0 ? null : unit.Reference, r[9].GetByte() == 0 ? null : (byte)5,
                     r[10].GetUInt32() << 1);
+            var dirty = new byte[28*28];
+            var expectedDirty = new byte[dirty.Length];
+            foreach (var tile in test[4].EnumerateArray()) expectedDirty[tile.GetInt32()] = 255;
             int outlines = 0, hidden = 0;
             OriginalSpriteRenderer.Draw(frame, [unit], [], colors, 0, 0, _ => hidden++,
-                selection: selection, onSelection: _ => outlines++);
+                selection: selection, onSelection: _ => outlines++, dirty: dirty);
+            Check(dirty.AsSpan().SequenceEqual(expectedDirty), $"Dirty tiles in scene {tested}: {r}");
             var hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(frame));
             Check(outlines == test[1].GetInt32() && hidden == test[2].GetInt32() &&
                 hash == test[3].GetString(), $"Overlay {tested}: {r}, calls {outlines}/{hidden}, frame {hash}");
@@ -55,14 +59,18 @@ public partial class TestRunner
             var expected = (byte[])background.Clone();
             foreach (var delta in test.GetProperty("changed").EnumerateArray())
                 expected[delta[0].GetInt32()] = delta[1].GetByte();
-            byte[] Render(byte[][] palette)
+            byte[] Render(byte[][] palette, byte[]? dirty = null)
             {
                 var frame = (byte[])background.Clone();
                 OriginalSpriteRenderer.Draw(frame, units.OrderBy(u => u.Owner).ToArray(), effects,
-                    palette, 0, test.GetProperty("mode").GetByte());
+                    palette, 0, test.GetProperty("mode").GetByte(), dirty: dirty);
                 return frame;
             }
-            var actual = Render(colors);
+            var dirty = Enumerable.Repeat((byte)0xa5, 28*28).ToArray();
+            var expectedDirty = (byte[])dirty.Clone();
+            foreach (var tile in test.GetProperty("dirty").EnumerateArray()) expectedDirty[tile.GetInt32()] = 255;
+            var actual = Render(colors, dirty);
+            Check(dirty.AsSpan().SequenceEqual(expectedDirty), $"Dirty tiles in base scene {scene}");
             for (int i = 0; i < expected.Length; i++)
                 if (actual[i] != expected[i])
                     throw new InvalidDataException($"Scene {scene}, pixel ({i%640},{i/640}) expected {expected[i]}, got {actual[i]}");

@@ -54,10 +54,12 @@ public static class OriginalSpriteRenderer
     /// <summary>Pass participant chains in owner order, then the separate 22h-stride effect pool.</summary>
     public static void Draw(byte[] frame, IReadOnlyList<Item> units, IReadOnlyList<Item> effects,
         byte[][] colors, byte viewer, byte mode, Action<Item>? hiddenOwn = null,
-        Preview? placement = null, Selection? selection = null, Action<Item>? onSelection = null)
+        Preview? placement = null, Selection? selection = null, Action<Item>? onSelection = null,
+        byte[]? dirty = null)
     {
         if (mode == 9) return;
         if (frame.Length != 640*480) throw new ArgumentException("Expected a 640x480 frame");
+        if (dirty != null && dirty.Length != 28*28) throw new ArgumentException("Expected a 28x28 dirty map");
         var list = new List<Item>(506);
         for (byte layer = 0; layer < 3; layer++)
         {
@@ -77,7 +79,7 @@ public static class OriginalSpriteRenderer
                     void Outline()
                     {
                         onSelection?.Invoke(item);
-                        SpriteMarkers.Selected(frame, item, viewer, state.Allies);
+                        SpriteMarkers.Selected(frame, item, viewer, state.Allies, dirty);
                     }
                     if (state.Current == item.Reference) Outline();
                     if (item.Owner == viewer && state.Group == item.Group) Outline();
@@ -88,24 +90,34 @@ public static class OriginalSpriteRenderer
                     if (item.Owner == viewer)
                     {
                         hiddenOwn?.Invoke(item);
-                        if (item.Health is > 0 and < 128) SpriteMarkers.Hidden(frame, item);
+                        if (item.Health is > 0 and < 128) SpriteMarkers.Hidden(frame, item, dirty);
                     }
                     continue;
                 }
-                Blit(frame, item, colors);
+                Blit(frame, item, colors, dirty);
             }
             foreach (var fx in effects)
                 if ((fx.Layer & 3) == layer && (fx.EffectFlags & 5) == 4 && Visible(fx))
-                    Blit(frame, fx, colors);
+                    Blit(frame, fx, colors, dirty);
             if (mode is 3 or 5 or 10) placement?.Draw(layer);
         }
     }
 
+    // 3F32 marks all touched 16x16 tiles, including transparent runs. The caller owns clearing.
+    internal static void Mark(byte[]? dirty, int x, int y, int right, int bottom)
+    {
+        if (dirty == null || x > right || y > bottom) return;
+        for (int row = y >> 4; row <= bottom >> 4; row++)
+            dirty.AsSpan(row * 28 + (x >> 4), (right >> 4) - (x >> 4) + 1).Fill(255);
+    }
+
     // 1E153 and 1E325. High bit denotes a literal run, clear denotes untouched pixels.
-    private static void Blit(byte[] frame, Item item, byte[][] colors)
+    private static void Blit(byte[] frame, Item item, byte[][] colors, byte[]? dirty)
     {
         byte[]? palette = item.EffectFlags is byte flags && (flags & 2) == 0 ? null : colors[item.Owner];
         int left = item.X-item.Width/2, top = item.Y-item.Height/2-item.Z;
+        Mark(dirty, Math.Max(0, left), Math.Max(0, top), Math.Min(447, left+item.Width-1),
+            Math.Min(447, top+item.Height-1));
         var runs = item.Runs;
         int pos = 0;
         for (int y = 0; y < item.Height; y++)

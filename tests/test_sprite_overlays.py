@@ -36,7 +36,7 @@ class OverlayChecks(unittest.TestCase):
 
         with patch.object(oracle, 'machine', wrong_health_color):
             altered = oracle.generate(game)
-        changed = [(row, calls) for (row, calls, _, digest), other in zip(expected, altered, strict=True)
+        changed = [(row, calls) for (row, calls, _, digest, _), other in zip(expected, altered, strict=True)
                    if digest != other[3]]
         self.assertTrue(changed)
         self.assertTrue(all(calls and 0 < row[5] <= row[6] // 4 for row, calls in changed))

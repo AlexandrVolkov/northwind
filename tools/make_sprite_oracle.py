@@ -71,6 +71,7 @@ def generate(game):
     for mode, entries in cases():
         w(2, bytes([mode]))
         w(FRAME, BACKGROUND)
+        w(0x33c, bytes([0xa5]) * (28*28))
         pos = [64, 1024]
         fx = 0x40000
         for kind, frame, owner, layer, x, y, z in entries:
@@ -95,7 +96,11 @@ def generate(game):
             raise ValueError(entries)
         actual = cpu.mem_read(FRAME, len(BACKGROUND))
         changed = [[i,b] for i,b in enumerate(actual) if BACKGROUND[i] != b]
-        results.append(dict(mode=mode, entries=entries, changed=changed))
+        dirty = cpu.mem_read(0x33c, 28*28)
+        if set(dirty) - {0xa5, 255}:
+            raise ValueError('Unexpected damage to dirty map')
+        results.append(dict(mode=mode, entries=entries, changed=changed,
+                            dirty=[i for i, v in enumerate(dirty) if v == 255]))
     # 1D659 selects the layer, 1D6E3 walks the line. Record calls at the drawing boundary.
     data = read_le_objects((game/'NORWIND.EXE').read_bytes(), INNER_MZ)[1][1]['payload']
     for start, end in ((0x19c7, 0x19d7), (0x287e, 0x297e)):

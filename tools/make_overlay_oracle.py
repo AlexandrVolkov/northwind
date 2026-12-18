@@ -69,6 +69,7 @@ def generate(game):
             w(0x51001, bytes([width, height]))
             w(0x50005, bytes([width])*height)
         w(FRAME, BACKGROUND)
+        w(0x33c, bytes(28*28))
         w(0x1a1b, bytes([enabled]))
         w(0x1c89, bytes([group != 0]))
         put(0x1969, 0x30040 if selected else 0)
@@ -89,7 +90,11 @@ def generate(game):
         if cpu.reg_read(UC_X86_REG_EIP) != STOP or cpu.reg_read(UC_X86_REG_ESP) != 0x80004:
             raise ValueError(f'Bad return from 1D616: {row}')
         digest = hashlib.sha256(cpu.mem_read(FRAME, len(BACKGROUND))).hexdigest()
-        result.append([row, calls.count(0x1dce4), calls.count(0x1dd88), digest])
+        dirty = cpu.mem_read(0x33c, 28*28)
+        if set(dirty) - {0, 255}:
+            raise ValueError('Unexpected dirty map byte')
+        result.append([row, calls.count(0x1dce4), calls.count(0x1dd88), digest,
+                       [i for i, value in enumerate(dirty) if value == 255]])
     return result
 
 
