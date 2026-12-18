@@ -154,6 +154,29 @@ public sealed partial class Skirmish
             switch (address)
             {
                 case 0x8c98: record[0x2d] &= 0x0f; g.Zf = record[0x2d] == 0; return;   // clear a pending request
+                case 0x12406:   // the visit of the object EDI: a dead one or one without DAT[40] 20000h answers AL = 0, ZF = 0; else its WRK script with AH = 8 (an item on the ground: ZF = 1 and its code; a jug or a chest: OriginalContainer.Visit)
+                {
+                    var box = battle.Find(g.Edi);
+                    if (box == null || (sbyte)box.Record[0x19] <= 0 || (BitConverter.ToUInt32(box.Parameters, 0x40) & 0x20000) == 0) { g.Eax &= 0xffff0000; g.Ah = 0xff; g.Zf = false; return; }
+                    if (!IsVisitable(box)) throw new ActionNotDriven($"12406: the script AH = 8 of {box.Source.TemplateFile} {box.Source.TemplateIndex}");
+                    var (al, zf) = IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : OriginalContainer.Visit(box.Record, IsChest(box));
+                    g.Al = al; g.Zf = zf; return;
+                }
+                case 0x1243a:   // the item AL for the participant AH (the ported 1243A: the handler AH = 2 consumes it or it takes the first free slot +CD)
+                {
+                    byte item = g.Al;
+                    var (al, zf) = item < battle.ItemTable.Count ? battle.ItemRules.Pickup(battle.ItemWorld, item, g.Ah) : ((byte)0, true);
+                    if (actor.Team == 0 && al != 0xff && item != 0) battle.Log($"Подобран предмет: {battle.ItemName(item)}.");
+                    g.Al = al; g.Zf = zf; return;
+                }
+                case 0x8c1e:   // the unit at rest faces the object EDI: a pending request (+2D & 0Fh) is cleared (8C98, OR AL,FFh: ZF = 0); else 960B toward the object's point, and a unit not yet facing it asks for the turn (+2D high nibble 1)
+                {
+                    if ((record[0x2d] & 0x0f) != 0) { record[0x2d] &= 0x0f; g.Eax |= 0xff; g.Zf = false; return; }
+                    var o = ObjectAt(g.Edi); uint edi = g.Edi;
+                    g.Eax = BitConverter.ToUInt32(o, 4); g.Ebx = BitConverter.ToUInt32(o, 8); Call(0x960b, g); g.Edi = edi;
+                    if (!g.Zf) record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x10);
+                    return;
+                }
                 case 0x8c7c: record[0x22] = 0xff; record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x30); g.Zf = false; return;   // request 3: the swing
                 case 0x9e41: g.Eax = battle._terrainCatalog.NextRandomByte(); return;   // random stream [19EB]
                 case 0x9727 when Effect9727 != null: Effect9727(g); return;
