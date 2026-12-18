@@ -70,4 +70,29 @@ public partial class TestRunner
         Check(items.Length == 2 && battle.Inventory.All(i => i == 0) && items.All(i => i.Record[3] == player && BinaryPrimitives.ReadUInt32LittleEndian(i.Record.AsSpan(4)) == cx * 32 + 16 && BinaryPrimitives.ReadUInt32LittleEndian(i.Record.AsSpan(8)) == cy * 32 + 16),
             $"The beaten castle drops the owner's items on its cell through FS:197 = 12588 ({items.Length} objects at {cx},{cy})");
     }
+
+    /// <summary>DA7F in the skirmish: an idle unit of the player (strength +19F1 above 7CFh, an object with DAT[40] 200000h in the chain) finds a loaded item on the ground in the list of its
+    /// enemy search (8D3E: D895, then DA7F) and takes it without an order when it lies beside the unit (82C3 → 902F: gap ≤ 8 pixels → 8C1E → 12406 → 1243A).</summary>
+    private void LootSeekChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        int player = rules.PlayerSlot;
+        for (int t = 0; t < (int)(120 * 18.2) && battle.AiStrength((byte)player) <= 0x7cf; t++) battle.Advance(1 / 18.2);   // the census (1E7EA) fills the strength
+        var unit = battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && !a.Hero).OrderBy(a => a.Id).FirstOrDefault() ?? battle.Hero;
+        Check(battle.AiStrength((byte)player) > 0x7cf, $"The player's strength +19F1 is above 7CFh ({battle.AiStrength((byte)player)})");
+        // 902F takes the loot only when the gap between the footprints (9B86, in pixels) is at most 8: the item lies in a neighbouring cell
+        Vector2I? near = null;
+        foreach (var d in new[] { new Vector2I(1, 0), new Vector2I(-1, 0), new Vector2I(0, 1), new Vector2I(0, -1) }) if (near == null && battle.CanStand(unit, unit.Cell + d)) near = unit.Cell + d;
+        Check(near != null, $"A free cell beside the unit at {unit.Cell}");
+        var cell = near ?? unit.Cell + new Vector2I(1, 0);
+        Array.Clear(battle.Inventory);
+        battle.Inventory[0] = 0x0a;   // a staff (kept in a slot; a stone is consumed by its handler AH = 2)
+        battle.DropItems(player, (byte)cell.X, (byte)cell.Y);
+        var item = battle.GroundItems.Single(); byte code = item.Record[0x31];
+        int ticks = 0;
+        for (; ticks < 1500 && !battle.Inventory.Contains(code); ticks++) battle.Advance(1 / 18.2);
+        Check(code != 0 && battle.Inventory.Contains(code) && item.Record[0x31] == 0, $"DA7F: an idle unit takes the item {code:X} beside it without an order ({ticks} updates)");
+    }
 }

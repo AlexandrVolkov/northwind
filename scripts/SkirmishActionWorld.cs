@@ -154,6 +154,34 @@ public sealed partial class Skirmish
             switch (address)
             {
                 case 0x8c98: record[0x2d] &= 0x0f; g.Zf = record[0x2d] == 0; return;   // clear a pending request
+                case 0x12406:   // the visit of the object EDI: a dead one or one without DAT[40] 20000h answers AL = 0, ZF = 0; else its WRK script with AH = 8 (an item on the ground: ZF = 1 and its code; a jug or a chest: OriginalContainer.Visit)
+                {
+                    var box = battle.Find(g.Edi);
+                    if (box == null || (sbyte)box.Record[0x19] <= 0 || (BitConverter.ToUInt32(box.Parameters, 0x40) & 0x20000) == 0) { g.Eax &= 0xffff0000; g.Ah = 0xff; g.Zf = false; return; }
+                    if (box.Source.TemplateFile == "ARMY__03.DAT" && box.Source.TemplateIndex is 24 or 25 or 26)   // the manuscripts (ARMY__03.WRK 2710/2780/278D, AH = 8): a taken page leaves AH = 0, ZF = 1 (XOR AH,AH), a refused one AH = FFh, ZF = 0
+                    {
+                        ushort ax = OriginalObjectScripts.Manuscript(new GroundItemWorld(battle), box.Record, 8, 0, record[3]);
+                        g.Al = (byte)ax; g.Ah = (byte)(ax >> 8); g.Zf = (ax >> 8) == 0; return;
+                    }
+                    if (!IsVisitable(box)) throw new ActionNotDriven($"12406: the script AH = 8 of {box.Source.TemplateFile} {box.Source.TemplateIndex}");
+                    var (al, zf) = IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : OriginalContainer.Visit(box.Record, IsChest(box));
+                    g.Al = al; g.Zf = zf; return;
+                }
+                case 0x1243a:   // the item AL for the participant AH (the ported 1243A: the handler AH = 2 consumes it or it takes the first free slot +CD)
+                {
+                    byte item = g.Al;
+                    var (al, zf) = item < battle.ItemTable.Count ? battle.ItemRules.Pickup(battle.ItemWorld, item, g.Ah) : ((byte)0, true);
+                    if (actor.Team == 0 && al != 0xff && item != 0) battle.Log($"Подобран предмет: {battle.ItemName(item)}.");
+                    g.Al = al; g.Zf = zf; return;
+                }
+                case 0x8c1e:   // the unit at rest faces the object EDI: a pending request (+2D & 0Fh) is cleared (8C98, OR AL,FFh: ZF = 0); else 960B toward the object's point, and a unit not yet facing it asks for the turn (+2D high nibble 1)
+                {
+                    if ((record[0x2d] & 0x0f) != 0) { record[0x2d] &= 0x0f; g.Eax |= 0xff; g.Zf = false; return; }
+                    var o = ObjectAt(g.Edi); uint edi = g.Edi;
+                    g.Eax = BitConverter.ToUInt32(o, 4); g.Ebx = BitConverter.ToUInt32(o, 8); Call(0x960b, g); g.Edi = edi;
+                    if (!g.Zf) record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x10);
+                    return;
+                }
                 case 0x8c7c: record[0x22] = 0xff; record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x30); g.Zf = false; return;   // request 3: the swing
                 case 0x9e41: g.Eax = battle._terrainCatalog.NextRandomByte(); return;   // random stream [19EB]
                 case 0x9727 when Effect9727 != null: Effect9727(g); return;
@@ -390,11 +418,12 @@ public sealed partial class Skirmish
             /// <summary>D895 (FS:17B): AL != 0 takes the radius of a unit that moves (DAT[72]); results: EDI the best target, EAX the count of enemies, EBX of the others (ZF = no target).</summary>
             public (bool Found, uint Eax, uint Ebx, uint Edi) SearchEnemy(byte mode)
             {
-                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3]));
+                var found = OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3]), list => _collected = list);
                 return (found.Target != 0, found.Enemies, found.Others, found.Target);
             }
-            /// <summary>DA7F: the nearest loot of the owner (only with the AI strength above 7CFh): the skirmish has no loot on the ground (adapter: nothing).</summary>
-            public uint Nearest(byte owner, uint x, uint y) => 0;
+            private List<uint>? _collected;
+            /// <summary>DA7F over the list [1F45] that D895 (D7B1) has just collected (8D3E calls them in this order): <see cref="Skirmish.NearestLoot"/>.</summary>
+            public uint Nearest(byte owner, uint x, uint y) => battle.NearestLoot(owner, x, y, _collected);
             public byte[]? Resolve(uint reference) => battle.ResolveMovementRecord(reference);
         }
         public void Out(ushort port, byte value) => No<int>("out");
