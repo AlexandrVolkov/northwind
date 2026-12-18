@@ -178,6 +178,41 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def test_screen_transitions(self):
+        import verify_screen_exit as exits
+        import verify_campaign_audio as audio
+        import verify_menu_cycle as menu
+        game = Path(os.environ['NORTHWIND_GAME'])
+        hashes = json.loads((ROOT/'tests/fixtures/screen-exit.json').read_bytes())['hashes']
+
+        def replace(mod, site, before, after):
+            make = mod.machine
+
+            def altered(path):
+                cpu = make(path)
+                self.assertEqual(cpu.mem_read(mod.BASE+site, len(before)), before)
+                cpu.mem_write(mod.BASE+site, after)
+                return cpu
+
+            return patch.object(mod, 'machine', altered)
+
+        for entry in (0x32bb, 0x32db):
+            self.assertEqual(exits.exits(game, entry), hashes[f'{entry:X}'])
+        # Only 32DB issues the final 11460 call.
+        with replace(exits, 0x32f9, bytes.fromhex('32c0'), bytes.fromhex('b001')):
+            self.assertEqual(exits.exits(game, 0x32bb), hashes['32BB'])
+            self.assertNotEqual(exits.exits(game, 0x32db), hashes['32DB'])
+
+        audio.check(game)
+        with replace(audio, 0x1cc0c, bytes([1]), bytes([2])):
+            with self.assertRaisesRegex(ValueError, 'Mixer mismatch in case 0, 1CBF7'):
+                audio.check(game)
+
+        menu.replay(game, 0)
+        with replace(menu, 0x18c94, bytes([0]), bytes([2])):
+            with self.assertRaisesRegex(ValueError, 'Unexpected menu sequence'):
+                menu.replay(game, 0)
+
     def test_scenario_read_size(self):
         import verify_scenario_tail as mod
         game = Path(os.environ['NORTHWIND_GAME'])

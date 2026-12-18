@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 27.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 24.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -79,7 +79,7 @@
 | [verify_camp](../tools/verify_camp.py) | [OriginalCampChecks](../tests/OriginalCampChecks.cs) | C# timer XOR 1 (первые 100) |
 | [verify_campaign_arrival](../tools/verify_campaign_arrival.py) | [OriginalCampaignChecks](../tests/OriginalCampaignChecks.cs) | Unicorn 107B9, 20 → 21 |
 | [verify_campaign_arrive](../tools/verify_campaign_arrive.py) | [OriginalCampaignArriveChecks](../tests/OriginalCampaignArriveChecks.cs) | C# seed XOR 1 |
-| [verify_campaign_audio](../tools/verify_campaign_audio.py) | — | открыто |
+| [verify_campaign_audio](../tools/verify_campaign_audio.py) | — | Unicorn 1CC0C, EBX=2 при вызове микшера |
 | [verify_campaign_catchup](../tools/verify_campaign_catchup.py) | [OriginalCampaignCatchupChecks](../tests/OriginalCampaignCatchupChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_flagfit](../tools/verify_campaign_flagfit.py) | [OriginalCampaignFlagFitChecks](../tests/OriginalCampaignFlagFitChecks.cs) | C# recs[].x XOR 1 |
 | [verify_campaign_leaders](../tools/verify_campaign_leaders.py) | [OriginalCampaignLeaderFramesChecks](../tests/OriginalCampaignLeaderFramesChecks.cs) | Unicorn 1A67B, 10 → 11 |
@@ -154,7 +154,7 @@
 | [verify_menu_button_hover](../tools/verify_menu_button_hover.py) | [OriginalMenuPlaqueHoverChecks](../tests/OriginalMenuPlaqueHoverChecks.cs) | Unicorn 18EE8, 28 → 24 |
 | [verify_menu_button_press](../tools/verify_menu_button_press.py) | [OriginalMenuPlaqueChecks](../tests/OriginalMenuPlaqueChecks.cs) | Unicorn 18EDE, 13 → 12 |
 | [verify_menu_cursor](../tools/verify_menu_cursor.py) | — | Unicorn 18CEB, 40 → 41 |
-| [verify_menu_cycle](../tools/verify_menu_cycle.py) | — | открыто |
+| [verify_menu_cycle](../tools/verify_menu_cycle.py) | — | Unicorn 18C94, фаза 0 → 2 |
 | [verify_menu_hourglass](../tools/verify_menu_hourglass.py) | [OriginalMenuHourglassChecks](../tests/OriginalMenuHourglassChecks.cs) | Unicorn 18EE8, 28 → 24 |
 | [verify_menu_orb](../tools/verify_menu_orb.py) | — | Unicorn 1944D, 03 → 02 |
 | [verify_menu_widgets](../tools/verify_menu_widgets.py) | [OriginalMenuWidgetChecks](../tests/OriginalMenuWidgetChecks.cs) | Unicorn 18EE8, 28 → 24 |
@@ -200,7 +200,7 @@
 | [verify_runtime_entries](../tools/verify_runtime_entries.py) | [OriginalRuntimeEntriesChecks](../tests/OriginalRuntimeEntriesChecks.cs) | Unicorn AE6, 68 → 69 |
 | [verify_save_container](../tools/verify_save_container.py) | [OriginalSaveContainerChecks](../tests/OriginalSaveContainerChecks.cs) | C# fill XOR 1 |
 | [verify_scenario_tail](../tools/verify_scenario_tail.py) | — | Unicorn 2E36, чтение 1025 вместо 1024 |
-| [verify_screen_exit](../tools/verify_screen_exit.py) | [OriginalScreenExitChecks](../tests/OriginalScreenExitChecks.cs) | открыто |
+| [verify_screen_exit](../tools/verify_screen_exit.py) | [OriginalScreenExitChecks](../tests/OriginalScreenExitChecks.cs) | Unicorn 32F9, AL=1 при вызове 11460 |
 | [verify_screen_players](../tools/verify_screen_players.py) | [OriginalScreenPlayersChecks](../tests/OriginalScreenPlayersChecks.cs) | Unicorn 1B604, 01 → 00 |
 | [verify_scroll](../tools/verify_scroll.py) | [ScrollChecks](../tests/ScrollChecks.cs) | C# pan XOR 1 |
 | [verify_slot_snapshot](../tools/verify_slot_snapshot.py) | [SlotSnapshotChecks](../tests/SlotSnapshotChecks.cs) | C# seed XOR 1 |
