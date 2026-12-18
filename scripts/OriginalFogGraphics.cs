@@ -78,7 +78,7 @@ public sealed class OriginalFogGraphics
 
     // A019..A05B: NW,N,NE,W,E,SW,S,SE. Keep rendering geometry here;
     // OriginalVisibilityRules in main owns only the 813E reveal operation.
-    private static byte FogCorners(byte centre, ReadOnlySpan<byte> neighbours, byte participant)
+    internal static byte FogCorners(byte centre, ReadOnlySpan<byte> neighbours, byte participant)
     {
         byte bit = participant < 8 ? (byte)(1 << participant) : (byte)0;
         if ((centre & bit) == 0) return 0;

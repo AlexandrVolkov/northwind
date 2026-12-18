@@ -55,16 +55,14 @@ public sealed class OriginalItemRules
 
     /// <summary>1243A: the handler of the item (AH = 2) consumes it (returns false, ZF) or lets it be kept in the first free slot. Result: AL and ZF as the original leaves them.</summary>
     public (byte Al, bool Zf) Pickup(IItemWorld world, byte item, int owner)
+        => Pickup(world, item, owner, null);
+
+    public (byte Al, bool Zf) Pickup(IItemWorld world, byte item, int owner, OriginalInventoryWindow? window)
     {
         if (item == 0) return (0, true);
-        var (al, zf) = Handle(world, item, 2, owner, 0, item);
-        if (zf) return (0, true);
-        var inventory = world.Inventory(owner);
-        int slot = Array.IndexOf(inventory, (byte)0);
-        if (slot < 0) return (0xff, false);
-        inventory[slot] = item;
-        if (owner == world.PlayerOwner) { world.Message(); world.Sound(0x13); }
-        return (0, true);
+        var (_, consumed) = Handle(world, item, 2, owner, 0, item);
+        if (consumed) return (0, true);
+        return OriginalGoodsDispatch.Store(world, item, owner, window, Entries);
     }
 
     /// <summary>124FD: use an item of the participant at a cell (and an object): the handler gets AH = 3 with the cell in +0F/+10 and the object in +11.</summary>

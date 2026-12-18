@@ -1,0 +1,340 @@
+{
+  "1": {
+    "scenario": "SCENA_01.SCN",
+    "segment": "MAPSEG01.SEG",
+    "tiles": 662,
+    "trailer": {
+      "offset": 683867,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "576651db80139d25bd1d633a3813ead4db4d36280a3a3e395bcc687382f4a295"
+    },
+    "files": {
+      "manifest.json": "00e5eeeb396c9d98c7b6e0817f1877bc81569d044689e3f8cb6569644effec45",
+      "map.json": "7ff0b4a058350b6e66bc9ee3f9b0d3dd3af6ad44754d148766f1487e14c7c1b4",
+      "map_preview.png": "adc10e2b1846cdaad4bbb1824a7171ad2b6019c075b7d7326bcadf5bf4287053",
+      "minimap.png": "0509269f73ffe6dfcf5d57e0ca5feebd891b69e0e051fbabb22ec135aee01c03",
+      "observations.json": "525119a1836be5757852dffb8983b8de4f702b8111d00858a5a9d16ae033e22f",
+      "observed_castle.png": "1a1fabc5f08857f820f7806b0bd4ff4a4883525ec9adf5342134aad7d820dad9",
+      "observed_militia.png": "c9ab0414839d1bce8b30657f48262613c2912322589c863a2e1a1b3d799d4708",
+      "scenario.json": "3cc90ac070f58add4e06022c0964654baa7fc8aacf8cb86f87398a8e0ec00e62",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "1c09adc1f92237f9e1f569901ad53538dd977c4908182ae42cec33933bff99e0",
+      "terrain_colors.json": "9264801f3c0ee072077e093de8ea473f487f9ca80e60102440bc3fe67aac4bf9",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "2": {
+    "scenario": "SCENA_02.SCN",
+    "segment": "MAPSEG02.SEG",
+    "tiles": 603,
+    "trailer": {
+      "offset": 622920,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "25f4de0c587a4a3126d9576389a249b4354186bd05a8f16e200540a1cc12c4e7"
+    },
+    "files": {
+      "manifest.json": "6034bd3311a06f10edf12e8607ec378c077da94efd65e65371679634bb163ac3",
+      "map.json": "1812e2fa12a64af63b8e5f7674aaada3189d176228bc3e9d803b634164f1bc71",
+      "map_preview.png": "3f1584caf19cb6c94f059497928b811e87cb76565f4a48fe91ccaf65f3fa3a59",
+      "minimap.png": "9d6e540a7a12e6492c47cab731cd7776848e7e08c9f0c8998b129bc6c6047324",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "bad8013d1b7fdda8960da359dc33cdda6c9fe02fa94054c5e8d58d0ac50a7729",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "b01b2dcf8c5b3e867542a024b83d47b0adabe783603daeb42df2efae7a653f50",
+      "terrain_colors.json": "7e2d36e1bc8ddfd0df8e19ab62553393c64a5050d55e8867f26cffa32e340c51",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "3": {
+    "scenario": "SCENA_03.SCN",
+    "segment": "MAPSEG03.SEG",
+    "tiles": 754,
+    "trailer": {
+      "offset": 778903,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "5d72f078a1f6d30c6ab3899c5c8d0b1fa34eb1b2bd5caaa5606d06f076c51b54"
+    },
+    "files": {
+      "manifest.json": "ca4934e3a426ef687936e4e1ba41693682a93a4fb24ead77a5acd38742ec13e4",
+      "map.json": "e7644d35d1a2ae1282bd3c61cd70a2b25097d9fa4bdeb8ad7b78212210f3195c",
+      "map_preview.png": "52b11c0af673341a2580259ea93bc9ec140f8ff6d730ac9ee4302c0abf1fbab9",
+      "minimap.png": "bfcafa1ae6f4dfafa4f69d5f6cf7cda2bbc3003a3cc4dbc9d69fd3d1be9fce2e",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "e4f8b15cea8cc6fba665a6af5fbc3c15b4ce4f9035104b2c62b7cf429d89016c",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "e03ed3822a3e55708cbf2c8db681ee6b4934e1d897daf7cc8ad68d82522581d8",
+      "terrain_colors.json": "aef6c4e43d3d29a128e281591bae8de426a0b7f81c083f967978677c698178df",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "4": {
+    "scenario": "SCENA_04.SCN",
+    "segment": "MAPSEG04.SEG",
+    "tiles": 628,
+    "trailer": {
+      "offset": 648745,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "52ff9616c1f1ff062cd5230525876997126193fd71bacb819c9aa7deca375e48"
+    },
+    "files": {
+      "manifest.json": "eabc6f75ddb3fa5f35bb2d07ec576321713e47a2d5de78794ee40b65989bfe16",
+      "map.json": "474d97be45573a0f6be6ca4031f862f1683b12ea2696733ea52e92941dd3a0fd",
+      "map_preview.png": "9707a1add7c5c7812e2bc7979e1a819cdfe16dc2251b4064a51b2453aacae110",
+      "minimap.png": "73db8caf17c0b0e514a4a2032d02c5088af29150de80848a957119b4ad680e08",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "aeef5d614fac1b12f119541afdc887ee9b7abfc2f7d1a8a4065ded2f289590f3",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "9dbd7ac0fafd02c5496c734c48acab67a51e9e1cac4e24816193085ebccf3ddf",
+      "terrain_colors.json": "08f6f18aa2d73b701971d77659b4b283963eb599c65c8e3d0f56d37c3fcdd538",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "5": {
+    "scenario": "SCENA_05.SCN",
+    "segment": "MAPSEG05.SEG",
+    "tiles": 639,
+    "trailer": {
+      "offset": 660108,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "96d01ec06df52bd430d73852a6443865ca6590672fef04794d37750c506ea076"
+    },
+    "files": {
+      "manifest.json": "e7bff22badfc49d2ec2caad1c0121a2890534945ef10e5de54db3dc2f3fbb917",
+      "map.json": "74f4e22a9c049dc94ec755acc8758d5487d90e658423085ede7a6e7248abc811",
+      "map_preview.png": "c252c8382480d2ddd17316dacffe7292a29a2132b3ef62c8bf8c1ec2c556ec94",
+      "minimap.png": "3c327d76cd147b99a2b94b437f21468dc150e3102fe037214727b6b7411d5088",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "040ce13f2299c0574f5340d4baeacf9f008003f29077d34f6a3a40892e2d5ff7",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "c7967c157320f86af2616592f2f877c3af631425f3e6bf910a510f3a84626d83",
+      "terrain_colors.json": "b821dcc73531d1252a064afa7790de0f47f4d2d2eaac1471e23f1bd7152c5a75",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "6": {
+    "scenario": "SCENA_06.SCN",
+    "segment": "MAPSEG06.SEG",
+    "tiles": 603,
+    "trailer": {
+      "offset": 622920,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "520c569dfe5a7d631c3b8bb549678e1f4f52257ad3baf2422a8ed9473b5775fb"
+    },
+    "files": {
+      "manifest.json": "46aa62d3f9a449eb9e9d3ea68c7658de8f896b77a8095b1107072ece430aef3b",
+      "map.json": "a45b76c87bbc3899e35ffa94d7863d6e54bbc310d8e6f09555058e7fb20e5423",
+      "map_preview.png": "3ac537762e047b9100cc4d2704cf9cf405712fa3dee0681ba64765f3c1d8c59d",
+      "minimap.png": "df36af9e3faeb9b54b68adcc4c0991af82469a9bdb0778b4d542c778316b607c",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "46575bd72c9b99920bd9a9e1d5a6385afd7d205ce1493d1764edb2851bfc6060",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "6e681b4e2b33af3a98e476c3f1080d7cc6d7fc2f1a483d51cf29bfec98dab2d9",
+      "terrain_colors.json": "92fc9bdd2095b5f7499ff4c03dca04c5d6f471269043bdd65e0c02dcef9d213a",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "7": {
+    "scenario": "SCENA_07.SCN",
+    "segment": "MAPSEG07.SEG",
+    "tiles": 625,
+    "trailer": {
+      "offset": 645646,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "b02df0841d66c339412e9baf28141c9c17cbb4ffa1d4fad6f21a721095f3fd2d"
+    },
+    "files": {
+      "manifest.json": "53b17371ebef9a860448e33bbb4c9137b5f2da4636de7c40fd45a828e9175230",
+      "map.json": "c7b0e44b183041fa667e777e038f8764bd6e7ea7df3fb0dc1afb7caa3e1dcd50",
+      "map_preview.png": "ffa8433d228c404b115b1ddaeb0eb3d984e3b67afda632b048d04e770fb2aa33",
+      "minimap.png": "c3ffb6ee3a923bae19ded92e57d31c41c9b7336819cfe433e66da7f28579d70b",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "46ee533215238b879ce01106e18979df17bdccec239a1033bad7d5486eb29620",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "b716bf530c439f477954e1c019e14e5465d3ee5e1a227711736b3e4880c7621e",
+      "terrain_colors.json": "23ba3e411161b4cff0af1d01fe09427531ae24b7c138343668327a229cbc80fe",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "8": {
+    "scenario": "SCENA_08.SCN",
+    "segment": "MAPSEG08.SEG",
+    "tiles": 647,
+    "trailer": {
+      "offset": 668372,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "462a01b54003388c6e038e5933ef9545e0d5d1fb41193312463606c575841fe1"
+    },
+    "files": {
+      "manifest.json": "27314bf12cfe9d6755cb16250b6430593038db4d0fed09ab982be3e202de9e5d",
+      "map.json": "d1c87c0f49948160d8e7f760929a345022b5be09a2290d0648f583d95bcf327b",
+      "map_preview.png": "19e2e1ba5bfe709bc7598b60279e5605976efbb96e415749bed875a9b4d24b5a",
+      "minimap.png": "146e49438d3093237d5945baaf11a3ec498226303c7b5383d20d637c1c365313",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "fa65862b08194efb24784437697a02d79d9a2ee4f84be841d9d722338948eee4",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "18d48c068b17a51838cb27a7d28c71b8e73279d3c2634689dcd6cbdfbb6736c3",
+      "terrain_colors.json": "bcefb46609cb18b9ab63a2ebca745adf1a1d5ab23f042cdd13d621f96872fea8",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "9": {
+    "scenario": "SCENA_09.SCN",
+    "segment": "MAPSEG09.SEG",
+    "tiles": 763,
+    "trailer": {
+      "offset": 788200,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "c7a4c8958953d4eb8548b7cfc2ba0aa4cd8f98f8d0a281538e422b74bd44bbeb"
+    },
+    "files": {
+      "manifest.json": "22cd61254d6dcac596de7aeaf32c82886762a4089e33c797f604248c60754672",
+      "map.json": "aaad47837c49fa29399f970449b06ff230288e838ed90e377f3c8cdc7c101923",
+      "map_preview.png": "0dc2ebf62110815f0e16e32a3ceaf56a0242b306acdc41d8222179f4c3a3dbd9",
+      "minimap.png": "9c6c3c4b3296b84e2c54606fcdc4460dfceebef0cf75418e6b447a117aaa547f",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "0ca82dba203b43a52890c8ba1fcd0d50a7c653e805b4513caaa4a3d1e01326de",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "0749eac2990ce5eccd6af803b2ed7c8699899723df91aa8e304cdcd7bf104a37",
+      "terrain_colors.json": "deb21d1f578d58f2e2a25107e2abf29bda62718a9b005d4eee63d3d95573f2b5",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "10": {
+    "scenario": "SCENA_10.SCN",
+    "segment": "MAPSEG10.SEG",
+    "tiles": 694,
+    "trailer": {
+      "offset": 716923,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "4a15f3c8f1c1d32028a6c5cb0e95f3e8e8aa47438f0a36f8618617c590ae77e5"
+    },
+    "files": {
+      "manifest.json": "e0160f7a0d9de87672862f7bc3d599daa2e825596f21e043bd5403c85247ac21",
+      "map.json": "13a392f53b99fb1ce26c7d2b335cd64fa6551ff669d3e1c9055c07c4ed6f1bb9",
+      "map_preview.png": "0a15326338e85855b4ef36b7d8e5639e704d7189edf7075aab72e7d15b25399e",
+      "minimap.png": "21ee5f6e438d4b8fa21c5686a664b9465ae5a2493a50cc3af73d7fc170171550",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "240e63a5390b123b7cd739e242dce8f170d3d99a01dd0c358c9de7dd691ce3c9",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "a6b1d744baec8e696746df604a827b1cdfe0b11e80436cc67c8d369c0e8924b2",
+      "terrain_colors.json": "8c26f5d82c8c65a61701f5bf792ab05c2eeb88a24cb774e90bfc7e77ee55a796",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "21": {
+    "scenario": "SCENA_21.SCN",
+    "segment": "MAPSEG10.SEG",
+    "tiles": 694,
+    "trailer": {
+      "offset": 716923,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "4a15f3c8f1c1d32028a6c5cb0e95f3e8e8aa47438f0a36f8618617c590ae77e5"
+    },
+    "files": {
+      "manifest.json": "a5c9dc0ddbadcc8dcef78b008fa2db1f44b68fcce5d915562b8558f47c228e36",
+      "map.json": "5eaaad89124325f72223e32b1a55bbf07a7c8db46de0e366c9f0e4ae2d8a1aeb",
+      "map_preview.png": "70756006f9c686f083ea11db889c4c7e51087255e4c81adbc85a7222fec6189d",
+      "minimap.png": "9513425ed6a8a7d5a5cf83560f6c5e8e1ff4cdda688cedbd7e8bfa03da59759b",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "57c4632055f67a0a9563433d110878980f5545fe9b9a21d184b09e0eb1bb0fc3",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "a6b1d744baec8e696746df604a827b1cdfe0b11e80436cc67c8d369c0e8924b2",
+      "terrain_colors.json": "8c26f5d82c8c65a61701f5bf792ab05c2eeb88a24cb774e90bfc7e77ee55a796",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  },
+  "22": {
+    "scenario": "SCENA_22.SCN",
+    "segment": "MAPSEG22.SEG",
+    "tiles": 257,
+    "trailer": {
+      "offset": 265502,
+      "length": 16384,
+      "outside_tile_range": [
+        4092,
+        4093,
+        4094
+      ],
+      "sha256": "c20c905b97bb7651f0acff08bdd2c5842717698303474a931f26b5df6581ed1e"
+    },
+    "files": {
+      "manifest.json": "261c4f2a720ca5d05c6e0304a3174846241fa5e737ac039492c6131c161d12af",
+      "map.json": "47b82454f6c7d43d57783690529f6c82359c62e7aed754fc38ab0a547a83e0c7",
+      "map_preview.png": "e88bba9f2bca4566af2e9b13e7056d43d4a09bfca949698a56924e0fe6d5f34a",
+      "minimap.png": "26b9675c3c5b34292f8b14359b00ee12e039478ca5c81cd30fd051a2d5cc5101",
+      "observations.json": "514028b4e731029f39eaae13fadb164abd604c462a3a1be58a2fe997a3521590",
+      "scenario.json": "c098dd13e9c24f9ba848f0ffb7ff37f924ee66923cc1ba062fbec7102aa50072",
+      "template_previews.png": "808034d3afcf325714c73c1c5114fb4313aca11a9921abc2f502e791275011f6",
+      "templates.json": "99157c7a8d69941e2201e688472926924f0ff6169935a7bdfc6435b27354f223",
+      "terrain.png": "a63caa7237fcf64920ccc8af2d3c17b3163165b04c9cb1b2bc69d96166e80f6f",
+      "terrain_colors.json": "71c68ec94ab4a90b2040e941fd4412bc2f7436f0f0b1233f5ef156a180db5826",
+      "warrior.png": "076dcf11ccbb7e5120e369c7932109c98c51bbc689aba23781e8a7b6c74e135e"
+    }
+  }
+}

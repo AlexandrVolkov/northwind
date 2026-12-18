@@ -15,13 +15,15 @@ public sealed class OriginalRouteSearch
         byte layer, uint ownerMask, Func<uint, MovementObject> resolve, RouteCell start, RouteCell target,
         uint ignoreReference = 0, bool windowed = true)
     {
+        // 7F19..7F22 preserves ZF from the last DEC CH while loading BL.
+        // All nine contour callers branch on ZF, so codes 1..3 are traversable.
         // Spans cannot be captured by the search callback; copy once per search.
         var terrainCells = cells.ToArray(); var terrainProperties = properties.ToArray();
         var occupied = occupancy.ToArray(); var movingTemplate = template.ToArray();
         return Find(width, height, movingTemplate[3], movingTemplate[4], start, target,
             (left, top, direction) => OriginalMovementAdmission.ProbeArea(width, height,
                 terrainCells, terrainProperties, occupied, movingTemplate, layer, left, top,
-                direction, ownerMask, resolve, ignoreReference).Clear, windowed);
+                direction, ownerMask, resolve, ignoreReference).Code != 0xff, windowed);
     }
     private const int BufferStart = 0x1f45, BufferLimit = 0x2723, OutputLimit = 0x272b, StackStart = 0x2786;
     private readonly byte[] _work = new byte[0x2800];

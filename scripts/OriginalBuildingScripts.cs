@@ -112,7 +112,7 @@ public static class OriginalBuildingScripts
         {
             r[0x14] &= 0x7f; w.Service(0x1d, g);
             if (k is 4 or 6 or 7 or 11 or 18 or 19) { }
-            else if (k is 2 or 12) { var (p, t, ptr) = w.Participant6D(); g.Ecx = ptr; BitConverter.GetBytes(Dword(p, 0x2c) + Dword(t, 0x78)).CopyTo(p, 0x2c); }
+            else if (k is 2 or 12) { var (p, t, ptr) = w.Participant6D(); g.Ecx = ptr; OriginalWrkWorker.FarmCounter(r, p, t, false); }
             else { w.Service(0x85, g); if (k == 9) w.Service(0x19f, g); }
         }
         if (k is 0 or 9) w.Service(0x121, g);
@@ -200,11 +200,7 @@ public static class OriginalBuildingScripts
         if (k is 2 or 12)
         {
             var (p, t, _) = w.Participant6D();
-            if ((sbyte)r[0x1a] > (sbyte)t[0x46])
-            {
-                uint have = Dword(p, 0x2c), cost = Dword(t, 0x78);
-                BitConverter.GetBytes(have >= cost ? have - cost : 0u).CopyTo(p, 0x2c);
-            }
+            OriginalWrkWorker.FarmCounter(r, p, t, true);
             return;
         }
         if (k is 4 or 6 or 11 or 13 or 18 or 19 or 29) return;
@@ -365,19 +361,11 @@ public static class OriginalBuildingScripts
         }
         if (ah == 4)
         {
-            g.Eax = 0x101; w.Service(0x59, g); if ((g.Eax) != 0) { zf = false; return 0; }
-            g.Eax = 0x102; w.Service(0x59, g); zf = g.Eax == 0; return 0;
+            zf = OriginalWrkWorker.NoDeposit(g, w.Service);
+            return 0;
         }
         if (ah != 1) return 0;
-        if ((r[0x14] & 0x80) != 0)
-        {
-            r[0x14] &= 0x7f; w.Service(0x1d, g);
-            g.Ecx = Dword(r, 4); g.Edx = Dword(r, 8); g.Eax = 0x101; r[0x23] = 1; w.Service(0x59, g);
-            g.Eax <<= 11; Put(r, 0x24, g.Eax);
-            g.Ecx = Dword(r, 4); g.Edx = Dword(r, 8); g.Eax = (g.Eax & 0xffff0000) | 0x102; w.Service(0x59, g);
-            g.Eax <<= 11; uint v = g.Eax;
-            if (Dword(r, 0x24) < v) { Put(r, 0x24, v); r[0x23] = 2; }
-        }
+        OriginalWrkWorker.RegisterMine(r, g, w.Service);
         w.Service(0xbd, g);
         Dispatch(w, r, g, 13);
         return 0;

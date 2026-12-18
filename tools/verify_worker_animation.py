@@ -16,7 +16,9 @@ class WorkerAnimationOracle(ForestryOracle):
         if self.mode == 'animation':
             if address == self.CODE + 0x9727:
                 stack = cpu.reg_read(UC_X86_REG_ESP)
-                target_x, target_y = struct.unpack('<II', bytes(cpu.mem_read(stack + 8, 8)))
+                ret, source, target_x, target_y = struct.unpack('<4I', bytes(cpu.mem_read(stack, 16)))
+                if (ret, source) != (self.CODE + 0x9490, self.POOL + 1):
+                    raise ValueError(f'Unexpected worker impact caller {ret:#x} or source {source:#x}')
                 ebx = cpu.reg_read(UC_X86_REG_EBX)
                 self.impact = struct.pack('<BIIHHBBB', 1, cpu.reg_read(UC_X86_REG_ECX), cpu.reg_read(UC_X86_REG_EDX),
                     target_x, target_y, cpu.reg_read(UC_X86_REG_EAX) & 255, ebx & 255, (ebx >> 8) & 255)

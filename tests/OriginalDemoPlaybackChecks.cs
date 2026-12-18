@@ -4,9 +4,9 @@ using Northwind;
 
 public partial class TestRunner
 {
-    private static void ReplayDemo(BinaryWriter writer, byte[] input, int ticks, ushort key)
+    private static void ReplayDemo(BinaryWriter writer, OriginalDemoFile input, int ticks, ushort key)
     {
-        var demo = new OriginalDemoPlayback(input);
+        var demo = input.Start();
         for (int tick = 0; tick < ticks; tick++)
         {
             demo.Tick(key);
@@ -38,14 +38,23 @@ public partial class TestRunner
         {
             byte[] input = [(byte)i, (byte)(i%4), 0, (byte)(i*3), (byte)(i*3>>8),
                 (byte)(i*5), (byte)(i*5>>8), (byte)(i%5), 3, 0, 255, 255, 16, 0, 2];
-            ReplayDemo(writer, input[..(8+i%8)], i%5 == 0 ? 260 : 9, (ushort)(i%2));
+            using var stream = new MemoryStream(input, 0, 8+i%8, writable: false);
+            ReplayDemo(writer, OriginalDemoFile.Read(stream), i%5 == 0 ? 260 : 9, (ushort)(i%2));
         }
         Check(Convert.ToHexStringLower(SHA256.HashData(trace.ToArray())) == root.GetProperty("synthetic").GetString(),
             "115F4 playback matches 300 streams including zero delays and partial records");
+        var shortFile = OriginalDemoFile.Read(new MemoryStream([0, 1, 0, 2, 0, 3, 0, 1, 4]));
+        var player = shortFile.Start();
+        player.Tick(0);
+        player.Tick(0);
+        Check(player.Buttons == 4 && player.X == 2 && player.Y == 3 && player.Remaining == 1,
+            "Short final read overwrites only the first button byte");
+        Check(shortFile.Start().Position == 1 && player.Position == 9,
+            "Opening a second playback leaves the first cursor at EOF");
         string? path = Environment.GetEnvironmentVariable("NORTHWIND_DEMO");
         if (string.IsNullOrEmpty(path)) return;
-        byte[] file = File.ReadAllBytes(path);
-        Check(Convert.ToHexStringLower(SHA256.HashData(file)) == root.GetProperty("demo_sha256").GetString(),
+        var file = OriginalDemoFile.Load(path);
+        Check(Convert.ToHexStringLower(SHA256.HashData(file.Bytes)) == root.GetProperty("demo_sha256").GetString(),
             "DEMO1.DEM matches the original recording");
         trace.SetLength(0);
         ReplayDemo(writer, file, root.GetProperty("ticks").GetInt32(), 0);

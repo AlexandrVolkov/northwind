@@ -1,0 +1,1559 @@
+{
+  "format_version": 1,
+  "sha256": {
+    "GAME.EPI": "274bc2243285061422152759d0f36718aeda196699c486bc07eaa5f14358a5e6",
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "SCENA_01.SCN": "6293d8f49adb517055af9ea3545c965948669eed8d769f1967e6f753a27c081f",
+    "MAP_1.MAP": "7fac22dfb8c3f01c350ec04f4584e788874bbb4ee1f79657f79fe404a53e30fc",
+    "SCENA_02.SCN": "2c69979a0d9f049b4d82170241006aa7e91bac4dd6caca02442eb7270e164db7",
+    "MAP_2.MAP": "8cbae9b49c13c78333b6531cc9b8825d75fc15f38bb67cd2b7202b4b35260013",
+    "SCENA_03.SCN": "ee19f68c5fd5fa38005ba12f6390aba007b1a17f1f528b7849d76061ea5e2880",
+    "MAP_3.MAP": "f8f030a88538058d85a3500a21f38a0a883b9457215e1b9218d491147a9db2c7",
+    "SCENA_10.SCN": "badce1de60f8c3670e37c69647ae3a23ad186036d33e47cd55c4b9333eb23c7f",
+    "MAP_10.MAP": "7a9f9b67ab6f2edd2032e7cf97fb95ff82e274566638f0eb7342823e2610f09f",
+    "SCENA_04.SCN": "f514d2de1cc68b0d490f0818e79a19d4f108d26da7bfef8d2e1e7b6e6306155e",
+    "MAP_4.MAP": "573bce63349ff768c25cb71c3ae2eaecefb885cebf699e4da41d1b0cbb9c4d32",
+    "SCENA_05.SCN": "1e2b4c4168ef33f1d2c776f9609a0c39ec8e81af09ebff0ec66744534c2f0a3b",
+    "MAP_5.MAP": "b9254866fff8082597ff85e5e188472d630a3e13992b1debfb6323893b92e308",
+    "SCENA_06.SCN": "a54fbde66242e0001778332d88772f0aec0f5c0a3418a43adf40d185623f6652",
+    "MAP_6.MAP": "8d18c2d56628e0fdd0d443e7202cb80f19981382992734edf775dc778a88d12b",
+    "SCENA_07.SCN": "3988005f74ac979ac5346dee965ba1c38ec28fb89a905693cb7000f3aa9f1836",
+    "MAP_7.MAP": "95fbb0a0d154200ad1d8c87b8d72c99f3f8e6e93046d9183adbb934af350bb4e",
+    "SCENA_08.SCN": "bf9549f255fbb5e93542b0d6431ef9be24db44dfaf8212f3630406ea7c0383c3",
+    "MAP_8.MAP": "53ec88f93b276e026c46c18642976a017dae6791cde79514b7d576fece90d938",
+    "SCENA_09.SCN": "8a129af26d3c67e2ab7600d072e011aa4f0486fe67fbc7e5c462920aa32edb1e",
+    "MAP_9.MAP": "9b4b061da1cb123dd466375a682665dafb91eb9d4d219fe9076c53cc5e12a385",
+    "MAP_1.FX": "791e70e77591963b5511a25312433afdab3b7062c14787bed13d3ffa6d9a8161"
+  },
+  "episode": {
+    "file": "GAME.EPI",
+    "width": 4,
+    "height": 3,
+    "participants": 7,
+    "offsets": {
+      "width": 0,
+      "height": 1,
+      "participants": 5
+    },
+    "cells": [
+      {
+        "x": 0,
+        "y": 0,
+        "offset": 358,
+        "id": 1,
+        "scenario": "SCENA_01.SCN"
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "offset": 359,
+        "id": 2,
+        "scenario": "SCENA_02.SCN"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "offset": 360,
+        "id": 3,
+        "scenario": "SCENA_03.SCN"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "offset": 361,
+        "id": 10,
+        "scenario": "SCENA_10.SCN"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "offset": 362,
+        "id": 4,
+        "scenario": "SCENA_04.SCN"
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "offset": 363,
+        "id": 5,
+        "scenario": "SCENA_05.SCN"
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "offset": 364,
+        "id": 6,
+        "scenario": "SCENA_06.SCN"
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "offset": 365,
+        "id": 10,
+        "scenario": "SCENA_10.SCN"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "offset": 366,
+        "id": 7,
+        "scenario": "SCENA_07.SCN"
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "offset": 367,
+        "id": 8,
+        "scenario": "SCENA_08.SCN"
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "offset": 368,
+        "id": 9,
+        "scenario": "SCENA_09.SCN"
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "offset": 369,
+        "id": 10,
+        "scenario": "SCENA_10.SCN"
+      }
+    ]
+  },
+  "scn_offsets": {
+    "slots": 0,
+    "map": 2,
+    "first": 20,
+    "stride": 114,
+    "relative": {
+      "army": 1,
+      "character": 19,
+      "leader": 37,
+      "settlement": 94,
+      "stocks": {
+        "metal": 21,
+        "wood": 25,
+        "gold": 29,
+        "free_people": 33
+      }
+    }
+  },
+  "scenarios": {
+    "SCENA_01.SCN": {
+      "map": "MAP_1.MAP",
+      "slots": 8,
+      "participants": [
+        {
+          "slot": 0,
+          "offset": 20,
+          "leader": "Олег",
+          "settlement": "пос. Олега",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 1000,
+            "wood": 1000,
+            "gold": 1000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 1,
+          "offset": 134,
+          "leader": "Игорь",
+          "settlement": "пос. Игоря",
+          "character": 7,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 2,
+          "offset": 248,
+          "leader": "Эйрик",
+          "settlement": "пос. Эйрика",
+          "character": 8,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 3,
+          "offset": 362,
+          "leader": "Илья",
+          "settlement": "пос. Ильи",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 20000,
+            "free_people": 50
+          }
+        },
+        {
+          "slot": 4,
+          "offset": 476,
+          "leader": "Теймур",
+          "settlement": "пос. Теймура",
+          "character": 4,
+          "army": 1,
+          "dat": "ARMY__01.DAT",
+          "dat_offset": 16,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 5,
+          "offset": 590,
+          "leader": "Владимир",
+          "settlement": "пос. Владимира",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 30
+          }
+        },
+        {
+          "slot": 6,
+          "offset": 704,
+          "leader": "Руфин",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 7,
+          "offset": 818,
+          "leader": "",
+          "settlement": "",
+          "character": 6,
+          "army": 4,
+          "dat": "ARMY__05.DAT",
+          "dat_offset": 19,
+          "stocks": {
+            "metal": 0,
+            "wood": 0,
+            "gold": 0,
+            "free_people": 0
+          }
+        }
+      ]
+    },
+    "SCENA_02.SCN": {
+      "map": "MAP_2.MAP",
+      "slots": 8,
+      "participants": [
+        {
+          "slot": 0,
+          "offset": 20,
+          "leader": "Олег",
+          "settlement": "пос. Олега",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 1,
+          "offset": 134,
+          "leader": "Игорь",
+          "settlement": "пос. Игоря",
+          "character": 7,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 1000,
+            "wood": 1000,
+            "gold": 1000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 2,
+          "offset": 248,
+          "leader": "Эйрик",
+          "settlement": "пос. Эйрика",
+          "character": 8,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 3,
+          "offset": 362,
+          "leader": "Сергей",
+          "settlement": "пос. Сергея",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 3000,
+            "wood": 3000,
+            "gold": 5000,
+            "free_people": 30
+          }
+        },
+        {
+          "slot": 4,
+          "offset": 476,
+          "leader": "Теймур",
+          "settlement": "пос. Теймура",
+          "character": 4,
+          "army": 1,
+          "dat": "ARMY__01.DAT",
+          "dat_offset": 16,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 5,
+          "offset": 590,
+          "leader": "Александр",
+          "settlement": "пос. Александра",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 3000,
+            "wood": 3000,
+            "gold": 5000,
+            "free_people": 30
+          }
+        },
+        {
+          "slot": 6,
+          "offset": 704,
+          "leader": "Кочет",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 7,
+          "offset": 818,
+          "leader": "",
+          "settlement": "",
+          "character": 6,
+          "army": 4,
+          "dat": "ARMY__05.DAT",
+          "dat_offset": 19,
+          "stocks": {
+            "metal": 0,
+            "wood": 0,
+            "gold": 0,
+            "free_people": 0
+          }
+        }
+      ]
+    },
+    "SCENA_03.SCN": {
+      "map": "MAP_3.MAP",
+      "slots": 8,
+      "participants": [
+        {
+          "slot": 0,
+          "offset": 20,
+          "leader": "Олег",
+          "settlement": "пос. Олега",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 1,
+          "offset": 134,
+          "leader": "Игорь",
+          "settlement": "пос. Игоря",
+          "character": 7,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 2,
+          "offset": 248,
+          "leader": "Эйрик",
+          "settlement": "пос. Эйрика",
+          "character": 8,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 3,
+          "offset": 362,
+          "leader": "Петр",
+          "settlement": "пос. Петра",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 40
+          }
+        },
+        {
+          "slot": 4,
+          "offset": 476,
+          "leader": "Теймур",
+          "settlement": "пос. Теймура",
+          "character": 1,
+          "army": 1,
+          "dat": "ARMY__01.DAT",
+          "dat_offset": 16,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 50
+          }
+        },
+        {
+          "slot": 5,
+          "offset": 590,
+          "leader": "Антон",
+          "settlement": "пос. Антона",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 3000,
+            "wood": 3000,
+            "gold": 5000,
+            "free_people": 20
+          }
+        },
+        {
+          "slot": 6,
+          "offset": 704,
+          "leader": "Злой Колдун",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 7,
+          "offset": 818,
+          "leader": "",
+          "settlement": "",
+          "character": 6,
+          "army": 4,
+          "dat": "ARMY__05.DAT",
+          "dat_offset": 19,
+          "stocks": {
+            "metal": 0,
+            "wood": 0,
+            "gold": 0,
+            "free_people": 0
+          }
+        }
+      ]
+    },
+    "SCENA_10.SCN": {
+      "map": "MAP_10.MAP",
+      "slots": 8,
+      "participants": [
+        {
+          "slot": 0,
+          "offset": 20,
+          "leader": "Олег",
+          "settlement": "пос. Олега",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 1,
+          "offset": 134,
+          "leader": "Игорь",
+          "settlement": "пос. Игоря",
+          "character": 7,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 2,
+          "offset": 248,
+          "leader": "Эйрик",
+          "settlement": "пос. Эйрика",
+          "character": 8,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 3,
+          "offset": 362,
+          "leader": "Владимир",
+          "settlement": "Эль-Акса",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 4,
+          "offset": 476,
+          "leader": "Теймур",
+          "settlement": "пос. Теймура",
+          "character": 1,
+          "army": 1,
+          "dat": "ARMY__01.DAT",
+          "dat_offset": 16,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 5,
+          "offset": 590,
+          "leader": "Антон",
+          "settlement": "Асуан",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 6,
+          "offset": 704,
+          "leader": "Дракон",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 7,
+          "offset": 818,
+          "leader": "",
+          "settlement": "",
+          "character": 6,
+          "army": 4,
+          "dat": "ARMY__05.DAT",
+          "dat_offset": 19,
+          "stocks": {
+            "metal": 0,
+            "wood": 0,
+            "gold": 0,
+            "free_people": 0
+          }
+        }
+      ]
+    },
+    "SCENA_04.SCN": {
+      "map": "MAP_4.MAP",
+      "slots": 8,
+      "participants": [
+        {
+          "slot": 0,
+          "offset": 20,
+          "leader": "Олег",
+          "settlement": "пос. Олега",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 1,
+          "offset": 134,
+          "leader": "Игорь",
+          "settlement": "пос. Игоря",
+          "character": 7,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 2,
+          "offset": 248,
+          "leader": "Эйрик",
+          "settlement": "пос. Эйрика",
+          "character": 8,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 1000,
+            "wood": 1000,
+            "gold": 3000,
+            "free_people": 20
+          }
+        },
+        {
+          "slot": 3,
+          "offset": 362,
+          "leader": "Кирилл",
+          "settlement": "пос. Кирилла",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 5000,
+            "wood": 5000,
+            "gold": 5000,
+            "free_people": 50
+          }
+        },
+        {
+          "slot": 4,
+          "offset": 476,
+          "leader": "Теймур",
+          "settlement": "пос. Теймура",
+          "character": 4,
+          "army": 1,
+          "dat": "ARMY__01.DAT",
+          "dat_offset": 16,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 5,
+          "offset": 590,
+          "leader": "Федор",
+          "settlement": "пос. Федора",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 20
+          }
+        },
+        {
+          "slot": 6,
+          "offset": 704,
+          "leader": "Мирон",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 7,
+          "offset": 818,
+          "leader": "",
+          "settlement": "",
+          "character": 6,
+          "army": 4,
+          "dat": "ARMY__05.DAT",
+          "dat_offset": 19,
+          "stocks": {
+            "metal": 0,
+            "wood": 0,
+            "gold": 0,
+            "free_people": 0
+          }
+        }
+      ]
+    },
+    "SCENA_05.SCN": {
+      "map": "MAP_5.MAP",
+      "slots": 9,
+      "participants": [
+        {
+          "slot": 0,
+          "offset": 20,
+          "leader": "Олег",
+          "settlement": "пос. Олега",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 1,
+          "offset": 134,
+          "leader": "Игорь",
+          "settlement": "пос. Игоря",
+          "character": 7,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 2,
+          "offset": 248,
+          "leader": "Эйрик",
+          "settlement": "пос. Эйрика",
+          "character": 8,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 3,
+          "offset": 362,
+          "leader": "Дмитрий",
+          "settlement": "пос. Дмитрия",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 5000,
+            "wood": 5000,
+            "gold": 5000,
+            "free_people": 50
+          }
+        },
+        {
+          "slot": 4,
+          "offset": 476,
+          "leader": "Теймур",
+          "settlement": "пос. Теймура",
+          "character": 4,
+          "army": 1,
+          "dat": "ARMY__01.DAT",
+          "dat_offset": 16,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 5,
+          "offset": 590,
+          "leader": "Михаил",
+          "settlement": "пос. Михаила",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 10
+          }
+        },
+        {
+          "slot": 6,
+          "offset": 704,
+          "leader": "Магус",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 7,
+          "offset": 818,
+          "leader": "Кевин",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 8,
+          "offset": 932,
+          "leader": "",
+          "settlement": "",
+          "character": 6,
+          "army": 4,
+          "dat": "ARMY__05.DAT",
+          "dat_offset": 19,
+          "stocks": {
+            "metal": 0,
+            "wood": 0,
+            "gold": 0,
+            "free_people": 0
+          }
+        }
+      ]
+    },
+    "SCENA_06.SCN": {
+      "map": "MAP_6.MAP",
+      "slots": 8,
+      "participants": [
+        {
+          "slot": 0,
+          "offset": 20,
+          "leader": "Олег",
+          "settlement": "пос. Олега",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 1,
+          "offset": 134,
+          "leader": "Игорь",
+          "settlement": "пос. Игоря",
+          "character": 7,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 2,
+          "offset": 248,
+          "leader": "Эйрик",
+          "settlement": "пос. Эйрика",
+          "character": 8,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 3,
+          "offset": 362,
+          "leader": "Николай",
+          "settlement": "пос. Николая",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 3000,
+            "wood": 3000,
+            "gold": 5000,
+            "free_people": 20
+          }
+        },
+        {
+          "slot": 4,
+          "offset": 476,
+          "leader": "Теймур",
+          "settlement": "пос. Теймура",
+          "character": 4,
+          "army": 1,
+          "dat": "ARMY__01.DAT",
+          "dat_offset": 16,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 5,
+          "offset": 590,
+          "leader": "Константин",
+          "settlement": "пос. Константина",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 3000,
+            "wood": 3000,
+            "gold": 5000,
+            "free_people": 40
+          }
+        },
+        {
+          "slot": 6,
+          "offset": 704,
+          "leader": "Гарик",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 7,
+          "offset": 818,
+          "leader": "",
+          "settlement": "",
+          "character": 6,
+          "army": 4,
+          "dat": "ARMY__05.DAT",
+          "dat_offset": 19,
+          "stocks": {
+            "metal": 0,
+            "wood": 0,
+            "gold": 0,
+            "free_people": 0
+          }
+        }
+      ]
+    },
+    "SCENA_07.SCN": {
+      "map": "MAP_7.MAP",
+      "slots": 8,
+      "participants": [
+        {
+          "slot": 0,
+          "offset": 20,
+          "leader": "Олег",
+          "settlement": "пос. Олега",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 1,
+          "offset": 134,
+          "leader": "Игорь",
+          "settlement": "пос. Игоря",
+          "character": 7,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 1000,
+            "wood": 1000,
+            "gold": 1000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 2,
+          "offset": 248,
+          "leader": "Эйрик",
+          "settlement": "пос. Эйрика",
+          "character": 8,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 3,
+          "offset": 362,
+          "leader": "Иван",
+          "settlement": "пос. Ивана",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 1000,
+            "wood": 1000,
+            "gold": 2000,
+            "free_people": 30
+          }
+        },
+        {
+          "slot": 4,
+          "offset": 476,
+          "leader": "Теймур",
+          "settlement": "пос. Теймура",
+          "character": 1,
+          "army": 1,
+          "dat": "ARMY__01.DAT",
+          "dat_offset": 16,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 5,
+          "offset": 590,
+          "leader": "Борис",
+          "settlement": "пос. Бориса",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 20
+          }
+        },
+        {
+          "slot": 6,
+          "offset": 704,
+          "leader": "Ирвил",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 7,
+          "offset": 818,
+          "leader": "",
+          "settlement": "",
+          "character": 6,
+          "army": 4,
+          "dat": "ARMY__05.DAT",
+          "dat_offset": 19,
+          "stocks": {
+            "metal": 0,
+            "wood": 0,
+            "gold": 0,
+            "free_people": 0
+          }
+        }
+      ]
+    },
+    "SCENA_08.SCN": {
+      "map": "MAP_8.MAP",
+      "slots": 8,
+      "participants": [
+        {
+          "slot": 0,
+          "offset": 20,
+          "leader": "Олег",
+          "settlement": "пос. Олега",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 1,
+          "offset": 134,
+          "leader": "Игорь",
+          "settlement": "пос. Игоря",
+          "character": 7,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 2,
+          "offset": 248,
+          "leader": "Эйрик",
+          "settlement": "пос. Эйрика",
+          "character": 8,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 3,
+          "offset": 362,
+          "leader": "Степан",
+          "settlement": "пос. Степана",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 5000,
+            "wood": 5000,
+            "gold": 5000,
+            "free_people": 20
+          }
+        },
+        {
+          "slot": 4,
+          "offset": 476,
+          "leader": "Теймур",
+          "settlement": "пос. Теймура",
+          "character": 1,
+          "army": 1,
+          "dat": "ARMY__01.DAT",
+          "dat_offset": 16,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 5,
+          "offset": 590,
+          "leader": "Игнатий",
+          "settlement": "пос. Игнатия",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 10
+          }
+        },
+        {
+          "slot": 6,
+          "offset": 704,
+          "leader": "Эфил",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 7,
+          "offset": 818,
+          "leader": "",
+          "settlement": "",
+          "character": 6,
+          "army": 4,
+          "dat": "ARMY__05.DAT",
+          "dat_offset": 19,
+          "stocks": {
+            "metal": 0,
+            "wood": 0,
+            "gold": 0,
+            "free_people": 0
+          }
+        }
+      ]
+    },
+    "SCENA_09.SCN": {
+      "map": "MAP_9.MAP",
+      "slots": 8,
+      "participants": [
+        {
+          "slot": 0,
+          "offset": 20,
+          "leader": "Олег",
+          "settlement": "пос. Олега",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 1,
+          "offset": 134,
+          "leader": "Игорь",
+          "settlement": "пос. Игоря",
+          "character": 7,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 2,
+          "offset": 248,
+          "leader": "Эйрик",
+          "settlement": "пос. Эйрика",
+          "character": 8,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 1000,
+            "wood": 1000,
+            "gold": 1000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 3,
+          "offset": 362,
+          "leader": "Васил",
+          "settlement": "пос. Васила",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 1000,
+            "wood": 1000,
+            "gold": 2000,
+            "free_people": 20
+          }
+        },
+        {
+          "slot": 4,
+          "offset": 476,
+          "leader": "Теймур",
+          "settlement": "пос. Теймура",
+          "character": 1,
+          "army": 1,
+          "dat": "ARMY__01.DAT",
+          "dat_offset": 16,
+          "stocks": {
+            "metal": 500,
+            "wood": 500,
+            "gold": 500,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 5,
+          "offset": 590,
+          "leader": "Богдан",
+          "settlement": "пос. Богдана",
+          "character": 1,
+          "army": 2,
+          "dat": "ARMY__02.DAT",
+          "dat_offset": 17,
+          "stocks": {
+            "metal": 5000,
+            "wood": 5000,
+            "gold": 5000,
+            "free_people": 20
+          }
+        },
+        {
+          "slot": 6,
+          "offset": 704,
+          "leader": "Онис",
+          "settlement": "",
+          "character": 2,
+          "army": 3,
+          "dat": "ARMY__03.DAT",
+          "dat_offset": 18,
+          "stocks": {
+            "metal": 10000,
+            "wood": 10000,
+            "gold": 10000,
+            "free_people": 0
+          }
+        },
+        {
+          "slot": 7,
+          "offset": 818,
+          "leader": "",
+          "settlement": "",
+          "character": 6,
+          "army": 4,
+          "dat": "ARMY__05.DAT",
+          "dat_offset": 19,
+          "stocks": {
+            "metal": 0,
+            "wood": 0,
+            "gold": 0,
+            "free_people": 0
+          }
+        }
+      ]
+    }
+  },
+  "shared": {
+    "source": "NORWIND.EXE",
+    "victory": {
+      "le1": 69832,
+      "state": 3,
+      "minimum_clear_regions": 7,
+      "active_region_index": 2,
+      "first_record_max": 1999,
+      "blocker": {
+        "other_participant": true,
+        "field_17_gt": 1999,
+        "field_59": 0,
+        "excluded_relations": [
+          3,
+          4
+        ]
+      }
+    },
+    "defeat": {
+      "le1": 17600,
+      "state": 2,
+      "current_state": 0,
+      "leader_absent": true,
+      "timer": -1,
+      "tick": 0
+    },
+    "ambient": {
+      "bank": "MAP_1.FX",
+      "name_le3": 27590,
+      "start_le1": 84189,
+      "sounds": [
+        {
+          "le1": 84196,
+          "number": 3
+        },
+        {
+          "le1": 84217,
+          "number": 1
+        },
+        {
+          "le1": 84238,
+          "number": 0
+        },
+        {
+          "le1": 84259,
+          "number": 4
+        },
+        {
+          "le1": 84280,
+          "number": 5
+        },
+        {
+          "le1": 84301,
+          "number": 2
+        }
+      ]
+    }
+  }
+}

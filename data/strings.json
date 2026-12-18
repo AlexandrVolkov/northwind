@@ -1,0 +1,3923 @@
+{
+  "format_version": 1,
+  "encoding": "cp866",
+  "scope": [
+    "episode names",
+    "victory scroll",
+    "DAT names and command labels",
+    "LE:1 runtime",
+    "LE:3 dialogue, interface and resources"
+  ],
+  "strings": [
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5377,
+      "length": 6,
+      "text": "Лагерь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5384,
+      "length": 11,
+      "text": "Выключатель",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5396,
+      "length": 12,
+      "text": "Посох Руфина",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5409,
+      "length": 11,
+      "text": "Посох Ониса",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5421,
+      "length": 12,
+      "text": "Посох Мирона",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5434,
+      "length": 12,
+      "text": "Посох Кочета",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5447,
+      "length": 12,
+      "text": "Посох Ирвила",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5460,
+      "length": 12,
+      "text": "Посох Магуса",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5473,
+      "length": 12,
+      "text": "Посох Кевина",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5486,
+      "length": 12,
+      "text": "Посох Гарикa",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5499,
+      "length": 11,
+      "text": "Посох Эфила",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5511,
+      "length": 12,
+      "text": "Синий камень",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5524,
+      "length": 9,
+      "text": "Сиреневый",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5534,
+      "length": 7,
+      "text": "Розовый",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5542,
+      "length": 9,
+      "text": "Хруст.шар",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5552,
+      "length": 7,
+      "text": "Болезнь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5560,
+      "length": 12,
+      "text": "Рукопись 001",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5573,
+      "length": 12,
+      "text": "Рукопись 010",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5586,
+      "length": 12,
+      "text": "Рукопись 011",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5599,
+      "length": 12,
+      "text": "Рукопись 100",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5612,
+      "length": 12,
+      "text": "Рукопись 101",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5625,
+      "length": 12,
+      "text": "Рукопись 110",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5638,
+      "length": 12,
+      "text": "Рукопись 111",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5651,
+      "length": 12,
+      "text": "Выключатель2",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5664,
+      "length": 5,
+      "text": "Выход",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5670,
+      "length": 14,
+      "text": "Красная молния",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5685,
+      "length": 14,
+      "text": "Зеленая молния",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5700,
+      "length": 14,
+      "text": "Голубая молния",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5715,
+      "length": 13,
+      "text": "Шар прозрения",
+      "styles": []
+    },
+    {
+      "source": "ARMY__00.DAT",
+      "offset": 5729,
+      "length": 13,
+      "text": "Кувш. фантома",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 3995,
+      "length": 6,
+      "text": "Мечник",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4002,
+      "length": 6,
+      "text": "Лучник",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4009,
+      "length": 5,
+      "text": "Замок",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4015,
+      "length": 7,
+      "text": "Казарма",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4023,
+      "length": 5,
+      "text": "Ферма",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4029,
+      "length": 4,
+      "text": "Мавр",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4034,
+      "length": 5,
+      "text": "Завод",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4040,
+      "length": 7,
+      "text": "Всадник",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4048,
+      "length": 5,
+      "text": "Забор",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4054,
+      "length": 4,
+      "text": "Мост",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4059,
+      "length": 5,
+      "text": "Башня",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4065,
+      "length": 6,
+      "text": "Ворота",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4072,
+      "length": 11,
+      "text": "Поджигатель",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4084,
+      "length": 9,
+      "text": "Лесопилка",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4094,
+      "length": 7,
+      "text": "Конюшня",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4102,
+      "length": 7,
+      "text": "Рабочий",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4110,
+      "length": 5,
+      "text": "Шатер",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4116,
+      "length": 12,
+      "text": "Заговоренный",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4129,
+      "length": 15,
+      "text": "Закованный воин",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4145,
+      "length": 6,
+      "text": "Тюрьма",
+      "styles": []
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4154,
+      "length": 8,
+      "text": "Идти",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4165,
+      "length": 11,
+      "text": "Оборона",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4179,
+      "length": 13,
+      "text": "Атаковать",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4195,
+      "length": 16,
+      "text": "ESC - отмена",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4214,
+      "length": 10,
+      "text": "Ремонт",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4227,
+      "length": 9,
+      "text": "Выбор",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4239,
+      "length": 13,
+      "text": "Построить",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4255,
+      "length": 10,
+      "text": "Стоять",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4268,
+      "length": 14,
+      "text": "Рубить лес",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4285,
+      "length": 18,
+      "text": "Отнести бревно",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4322,
+      "length": 11,
+      "text": "Открыть",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4336,
+      "length": 11,
+      "text": "Закрыть",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4350,
+      "length": 11,
+      "text": "Автомат",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4364,
+      "length": 13,
+      "text": "Захватить",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__01.DAT",
+      "offset": 4380,
+      "length": 13,
+      "text": "Разрушить",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 52
+        },
+        {
+          "offset": 3,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5077,
+      "length": 9,
+      "text": "Ополченец",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5087,
+      "length": 6,
+      "text": "Лучник",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5094,
+      "length": 5,
+      "text": "Замок",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5100,
+      "length": 7,
+      "text": "Казарма",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5108,
+      "length": 9,
+      "text": "Лесопилка",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5118,
+      "length": 5,
+      "text": "Забор",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5124,
+      "length": 5,
+      "text": "Шахта",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5130,
+      "length": 4,
+      "text": "Мост",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5135,
+      "length": 5,
+      "text": "Ферма",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5141,
+      "length": 7,
+      "text": "Рабочий",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5149,
+      "length": 11,
+      "text": "Лаборатория",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5161,
+      "length": 5,
+      "text": "Башня",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5167,
+      "length": 6,
+      "text": "Ворота",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5174,
+      "length": 5,
+      "text": "Завод",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5180,
+      "length": 10,
+      "text": "Катапульта",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5191,
+      "length": 11,
+      "text": "Поджигатель",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5203,
+      "length": 6,
+      "text": "Рыцарь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5210,
+      "length": 11,
+      "text": "Яма-Ловушка",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5222,
+      "length": 12,
+      "text": "Предводитель",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5235,
+      "length": 7,
+      "text": "Всадник",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5243,
+      "length": 7,
+      "text": "Конюшня",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5251,
+      "length": 8,
+      "text": "Мельница",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5260,
+      "length": 7,
+      "text": "Церковь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5268,
+      "length": 7,
+      "text": "Балиста",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5276,
+      "length": 11,
+      "text": "Непобедимый",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5290,
+      "length": 8,
+      "text": "Идти",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5301,
+      "length": 10,
+      "text": "Стоять",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5314,
+      "length": 13,
+      "text": "Атаковать",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5330,
+      "length": 10,
+      "text": "Отмена",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5343,
+      "length": 10,
+      "text": "Ремонт",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5356,
+      "length": 9,
+      "text": "Разрушить",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5368,
+      "length": 9,
+      "text": "Выбор",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5380,
+      "length": 13,
+      "text": "Построить",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5396,
+      "length": 14,
+      "text": "Рубить лес",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5413,
+      "length": 21,
+      "text": "Обслуживать шахту",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5437,
+      "length": 18,
+      "text": "Отнести бревно",
+      "styles": [
+        {
+          "offset": 2,
+          "value": 225
+        },
+        {
+          "offset": 5,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5458,
+      "length": 17,
+      "text": "Отнести мешок",
+      "styles": [
+        {
+          "offset": 2,
+          "value": 225
+        },
+        {
+          "offset": 5,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5478,
+      "length": 7,
+      "text": "Открыть",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5488,
+      "length": 7,
+      "text": "Закрыть",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5498,
+      "length": 7,
+      "text": "Автомат",
+      "styles": []
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5508,
+      "length": 13,
+      "text": "Захватить",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5524,
+      "length": 8,
+      "text": "Вход",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__02.DAT",
+      "offset": 5535,
+      "length": 14,
+      "text": "Вырыть яму",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6476,
+      "length": 3,
+      "text": "Маг",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6480,
+      "length": 6,
+      "text": "Кувшин",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6487,
+      "length": 8,
+      "text": "Камнепад",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6496,
+      "length": 6,
+      "text": "Фантом",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6503,
+      "length": 13,
+      "text": "Каменное лицо",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6517,
+      "length": 14,
+      "text": "Каменная стена",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6532,
+      "length": 13,
+      "text": "Голова рыцаря",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6546,
+      "length": 10,
+      "text": "Живая елка",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6557,
+      "length": 5,
+      "text": "Ворон",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6563,
+      "length": 13,
+      "text": "Сундук+сирен.",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6577,
+      "length": 13,
+      "text": "Cундук+розов.",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6591,
+      "length": 10,
+      "text": "Сундук+шар",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6602,
+      "length": 11,
+      "text": "Яма-Ловушка",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6614,
+      "length": 5,
+      "text": "Руфин",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6620,
+      "length": 4,
+      "text": "Онис",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6625,
+      "length": 5,
+      "text": "Ирвил",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6631,
+      "length": 5,
+      "text": "Мирон",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6637,
+      "length": 5,
+      "text": "Магус",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6643,
+      "length": 5,
+      "text": "Кевин",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6649,
+      "length": 5,
+      "text": "Гарик",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6655,
+      "length": 4,
+      "text": "Эфил",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6660,
+      "length": 5,
+      "text": "Кочет",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6666,
+      "length": 5,
+      "text": "Фарих",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6672,
+      "length": 5,
+      "text": "Закир",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6678,
+      "length": 10,
+      "text": "Рукопись 1",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6689,
+      "length": 10,
+      "text": "Рукопись 2",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6700,
+      "length": 10,
+      "text": "Рукопись 3",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6711,
+      "length": 6,
+      "text": "Дракон",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6718,
+      "length": 9,
+      "text": "Генератор",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6728,
+      "length": 12,
+      "text": "Сундук+птицы",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6741,
+      "length": 13,
+      "text": "Кувшин+золото",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6755,
+      "length": 10,
+      "text": "Яма много.",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6766,
+      "length": 13,
+      "text": "Кувшин+фантом",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6780,
+      "length": 9,
+      "text": "Говорящее",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6790,
+      "length": 13,
+      "text": "Говорящ. лицо",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6804,
+      "length": 8,
+      "text": "Камнепад",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6815,
+      "length": 4,
+      "text": "Идти",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6822,
+      "length": 7,
+      "text": "Оборона",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6832,
+      "length": 9,
+      "text": "Атаковать",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6844,
+      "length": 19,
+      "text": "Исчезнуть/Появиться",
+      "styles": []
+    },
+    {
+      "source": "ARMY__03.DAT",
+      "offset": 6866,
+      "length": 17,
+      "text": "Телепортироваться",
+      "styles": []
+    },
+    {
+      "source": "ARMY__04.DAT",
+      "offset": 194,
+      "length": 6,
+      "text": "Вулкан",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 864,
+      "length": 5,
+      "text": "Птица",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 870,
+      "length": 13,
+      "text": "Генерат. птиц",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 884,
+      "length": 4,
+      "text": "Волк",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 889,
+      "length": 7,
+      "text": "Медведь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 899,
+      "length": 6,
+      "text": "Лететь",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 908,
+      "length": 6,
+      "text": "Парить",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 917,
+      "length": 9,
+      "text": "Атаковать",
+      "styles": []
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 929,
+      "length": 8,
+      "text": "Идти",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "ARMY__05.DAT",
+      "offset": 940,
+      "length": 10,
+      "text": "Стоять",
+      "styles": [
+        {
+          "offset": 0,
+          "value": 225
+        },
+        {
+          "offset": 3,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "source": "DEMO.EPI",
+      "offset": 6,
+      "length": 4,
+      "text": "Илья",
+      "styles": []
+    },
+    {
+      "source": "DEMO.EPI",
+      "offset": 28,
+      "length": 9,
+      "text": "Александр",
+      "styles": []
+    },
+    {
+      "source": "DEMO.EPI",
+      "offset": 50,
+      "length": 4,
+      "text": "Эрик",
+      "styles": []
+    },
+    {
+      "source": "DEMO2.EPI",
+      "offset": 6,
+      "length": 4,
+      "text": "Олег",
+      "styles": []
+    },
+    {
+      "source": "DEMO2.EPI",
+      "offset": 28,
+      "length": 5,
+      "text": "Игорь",
+      "styles": []
+    },
+    {
+      "source": "DEMO2.EPI",
+      "offset": 50,
+      "length": 5,
+      "text": "Эйрик",
+      "styles": []
+    },
+    {
+      "source": "GAME.EPI",
+      "offset": 6,
+      "length": 4,
+      "text": "Олег",
+      "styles": []
+    },
+    {
+      "source": "GAME.EPI",
+      "offset": 28,
+      "length": 5,
+      "text": "Игорь",
+      "styles": []
+    },
+    {
+      "source": "GAME.EPI",
+      "offset": 50,
+      "length": 5,
+      "text": "Эйрик",
+      "styles": []
+    },
+    {
+      "source": "LE:1",
+      "offset": 462,
+      "length": 107,
+      "text": "WATCOM C/C++32 Run-Time system. (c) Copyright by WATCOM International Corp. 1988-1994. All rights reserved.",
+      "styles": []
+    },
+    {
+      "source": "LE:1",
+      "offset": 578,
+      "length": 3,
+      "text": "con",
+      "styles": []
+    },
+    {
+      "source": "LE:1",
+      "offset": 5291,
+      "length": 36,
+      "text": "0123456789abcdefghijklmnopqrstuvwxyz",
+      "styles": []
+    },
+    {
+      "source": "LE:1",
+      "offset": 5447,
+      "length": 36,
+      "text": "0123456789abcdefghijklmnopqrstuvwxyz",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 1080,
+      "length": 12,
+      "text": "Численность ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 1093,
+      "length": 5,
+      "text": "Отряд",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 1207,
+      "length": 56,
+      "text": "Переход хода ...........................................",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 1955,
+      "length": 12,
+      "text": "army__03.obe",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 6743,
+      "length": 41,
+      "text": "Мы сдаемся и надеемся\rна твою милость %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 6785,
+      "length": 35,
+      "text": "Пощади %n1, будь нашим покровителем",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 6821,
+      "length": 35,
+      "text": "Не губи %n1, приму все твои условия",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 6858,
+      "length": 60,
+      "text": "Принимаю твою капитуляцию %n1,\rно ты мне будешь платить дань",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 6919,
+      "length": 56,
+      "text": "Я сохраняю тебе жизнь %n1,\rно ты мне будешь платить дань",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 6976,
+      "length": 39,
+      "text": "Я дорого возьму с тебя\r  за твою жизнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7017,
+      "length": 25,
+      "text": "Мне нужна твоя жизнь %n1!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7043,
+      "length": 14,
+      "text": "Ты умрешь %n1!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7058,
+      "length": 26,
+      "text": "Моя награда - твоя смерть!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7086,
+      "length": 30,
+      "text": "Обнаружен неизвестный народ!",
+      "styles": [
+        {
+          "offset": 28,
+          "value": 48
+        }
+      ]
+    },
+    {
+      "source": "LE:3",
+      "offset": 7118,
+      "length": 45,
+      "text": "  Ты еще пожалеешь,  \rчто встал на моем пути!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7164,
+      "length": 43,
+      "text": "Ты еще заплатишь за смерть\r    моих воинов!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7208,
+      "length": 29,
+      "text": "%n1, сдавайся пока не поздно!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7239,
+      "length": 24,
+      "text": "Обьявляю тебе войну %n1!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7264,
+      "length": 24,
+      "text": "Приготовся к смерти %n1!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7289,
+      "length": 36,
+      "text": "Защищайся %n1, война будет жестокой!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7327,
+      "length": 23,
+      "text": "Предлагаю тебе союз %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7351,
+      "length": 37,
+      "text": "Хватит крови %n1, давай заключим союз",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7389,
+      "length": 23,
+      "text": "Будь моим союзником %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7413,
+      "length": 35,
+      "text": "Давай прекратим войну и обьединимся",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7450,
+      "length": 33,
+      "text": "Согласен с твоим предложением %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7484,
+      "length": 20,
+      "text": "Пусть будет так %n1!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7505,
+      "length": 28,
+      "text": "Хорошо %n1, будем союзниками",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7535,
+      "length": 29,
+      "text": "Смерть сделает тебя лучше %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7565,
+      "length": 36,
+      "text": "Я подумаю над твоим предложением %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7602,
+      "length": 21,
+      "text": "Обсудим это позже %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7625,
+      "length": 33,
+      "text": "Налог собран. Жалование выплачено",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7660,
+      "length": 25,
+      "text": "Мы разрываем наш союз %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7686,
+      "length": 25,
+      "text": "Нам больше не по пути %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7712,
+      "length": 74,
+      "text": "              %n1,                  \rя больше не хочу быть твоим союзником",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7788,
+      "length": 42,
+      "text": "Я больше не буду платить\r   тебе дань %n1!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7831,
+      "length": 72,
+      "text": "Я уже достаточно заплатил тебе %n1\rты больше ничего от меня не получишь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7904,
+      "length": 58,
+      "text": "Настали трудные времена %n1,\rмне больше нечем платить тебе",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7964,
+      "length": 20,
+      "text": "Главный герой погиб!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 7985,
+      "length": 18,
+      "text": "Предводитель убит!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8005,
+      "length": 63,
+      "text": "    Тебя предали %n1!      \rУбили твоих людей и забрали золото!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8069,
+      "length": 66,
+      "text": "    Недовольные подняли бунт,   \rу них теперь другой предводитель!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8136,
+      "length": 52,
+      "text": "Берегись %n1! Враги подкупили\r          твоих людей!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8190,
+      "length": 32,
+      "text": "Присоединяюсь к вашему союзу %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8223,
+      "length": 36,
+      "text": "Приветствую %n1, теперь мы союзники!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8261,
+      "length": 9,
+      "text": "Как дела?",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8272,
+      "length": 16,
+      "text": "Время игры вышло",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8290,
+      "length": 28,
+      "text": "Мы прекращаем все отношения!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8320,
+      "length": 52,
+      "text": "Ты союзник моего врага %n1,\r   значит ты и мне враг!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8374,
+      "length": 49,
+      "text": "Мы больше не союзники %n1,\r   приготовся к войне!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8425,
+      "length": 51,
+      "text": "Ты покровитель моего врага %n1\r        Умрешь и ты!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8478,
+      "length": 58,
+      "text": "Твои союзники развязали войну\r  и ты умрешь вместе с ними!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8538,
+      "length": 49,
+      "text": "Ты враг мего союзника %n1,\r    а значит мой враг!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8589,
+      "length": 43,
+      "text": "Мне не нужна ваша дань,\r готовтесь умереть!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8634,
+      "length": 28,
+      "text": "Рад вступить в ваш союз %n1!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8664,
+      "length": 58,
+      "text": "Я договорился с твоим покровителем\r        Война окончена!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8724,
+      "length": 23,
+      "text": "Мы теперь союзники %n1!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8749,
+      "length": 30,
+      "text": "Я выхожу из союза с тобой %n1!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8781,
+      "length": 57,
+      "text": "Ты напал на моего друга %n1,\r  и кровью заплатишь за это!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8840,
+      "length": 59,
+      "text": "Я договорился с твоим союзником %n1\r        Война окончена!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8901,
+      "length": 67,
+      "text": "Я нашел другого покровителя %n1\rи больше не буду платить тебе дань!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 8969,
+      "length": 69,
+      "text": "Я больше не буду платить тебе %n1,\r у меня теперь другой покровитель!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9040,
+      "length": 159,
+      "text": "  Где-то в лесу, у холодного ключа,\r в сундуке лежит сиреневый кристалл.\rЕсли ты принесешь его мне, я позволю\r  тебе добывать золото на моей\r       территории.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9201,
+      "length": 102,
+      "text": " Ты владеешь сиреневым кристаллом,\r  Отдай его мне и я позволю тебе\rдобывать золото на моей территории",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9305,
+      "length": 37,
+      "text": "Cогласен, забирай сиреневый кристалл!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9344,
+      "length": 24,
+      "text": "Нет, кристалл я не отдам",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9370,
+      "length": 62,
+      "text": " Пощади меня %n1, за это я отдам\r      тебе древний пергамент!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9434,
+      "length": 30,
+      "text": " Согласен, я дарую тебе жизнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9466,
+      "length": 27,
+      "text": " Мне не нужны твои подарки!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9495,
+      "length": 89,
+      "text": " Как ты посмел строить на моей\rтерритории без моего позволения?!\r    Ты заплатишь за это!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9586,
+      "length": 124,
+      "text": " Если пойдешь на юг, в каменную падь,\r  встретишь там отшельника Мирона. \r    Принеси мне его посох\r      и я щедро заплачу!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9712,
+      "length": 41,
+      "text": "Отдай мне посох Мирона\rи я щедро заплачу!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9755,
+      "length": 33,
+      "text": "Хорошо, я отдаю тебе посох Мирона",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9790,
+      "length": 26,
+      "text": "Нет, я не отдам тебе посох",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9818,
+      "length": 98,
+      "text": "Позволь мне стать твоим союзником,\r сильнейший... Ты можешь войти\rв мою пещеру и забрать пергамент",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9918,
+      "length": 43,
+      "text": "Отдай мне посох Ирвила\r  и я щедро заплачу!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9963,
+      "length": 33,
+      "text": "Хорошо, я отдаю тебе посох Ирвила",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 9998,
+      "length": 26,
+      "text": "Нет, посох я тебе не отдам",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10026,
+      "length": 52,
+      "text": "Это посох моего друга...\rТы заплaтишь за его смерть!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10080,
+      "length": 96,
+      "text": "Принеси мне сиреневый кристалл %n1\rи я позволю тебе добывать золото \r        на моей территории.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10178,
+      "length": 59,
+      "text": "Прошу оставь меня в покое, а я \r  подарю тебе посох Мирона!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10239,
+      "length": 30,
+      "text": " Согласен, я дарую тебе жизнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10271,
+      "length": 27,
+      "text": " Мне не нужны твои подарки!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10300,
+      "length": 68,
+      "text": "  Прошу оставь меня в покое %n1,\rя открою тебе путь к теплому озеру!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10370,
+      "length": 30,
+      "text": " Согласен, я дарую тебе жизнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10402,
+      "length": 27,
+      "text": " Мне не нужны твои подарки!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10431,
+      "length": 48,
+      "text": "Отдай мне посох Ониса %n1,\r   и я щедро заплачу!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10481,
+      "length": 32,
+      "text": "Хорошо, я отдаю тебе посох Ониса",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10515,
+      "length": 26,
+      "text": "Нет, посох я тебе не отдам",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10543,
+      "length": 49,
+      "text": "Отдай мне посох Руфина %n1,\r   и я щедро заплачу!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10594,
+      "length": 33,
+      "text": "Хорошо, я отдаю тебе посох Руфина",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10629,
+      "length": 27,
+      "text": "Нет, я тебе не отдам посох!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10658,
+      "length": 135,
+      "text": "Где-то в лесу за рекой Белой лежит\rрозовый кристалл. Если ты принесешь\r его мне, я позволю тебе добывать \r   золото на моей территории.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10795,
+      "length": 102,
+      "text": "Ты владеешь розовым кристаллом %n1\r  Отдай его мне и я позволю тебе\rдобывать золото на моей территории",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10899,
+      "length": 35,
+      "text": "Cогласен, забирай розовый кристалл!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10936,
+      "length": 24,
+      "text": "Нет, я не отдам кристалл",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 10962,
+      "length": 143,
+      "text": "Если пойдешь на запад, по реке\rБелой, то встретишь там в Вороньей\r     чаще отшельника Ефила.\r    Принеси мне его посох\r     и я щедро заплачу!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11107,
+      "length": 41,
+      "text": "Отдай мне посох Ефила\r и я щедро заплачу!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11150,
+      "length": 32,
+      "text": "Хорошо, я отдаю тебе посох Ефила",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11184,
+      "length": 26,
+      "text": "Нет, я тебе не отдам посох",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11212,
+      "length": 89,
+      "text": "  Принеси мне розовый кристалл\rи я позволю тебе добывать золото\r      на моей территории.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11303,
+      "length": 60,
+      "text": "Прошу оставь меня в покое, а я подарю\r     тебе посох Ефила!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11365,
+      "length": 30,
+      "text": " Согласен, я дарую тебе жизнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11397,
+      "length": 27,
+      "text": " Мне не нужны твои подарки!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11426,
+      "length": 64,
+      "text": " Прошу оставь меня в покое, а я\rоткрою тебе путь к ущелью Шихан!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11492,
+      "length": 30,
+      "text": " Согласен, я дарую тебе жизнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11524,
+      "length": 27,
+      "text": " Мне не нужны твои подарки!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11553,
+      "length": 158,
+      "text": "Где-то в лесу, на острове Волчий\r    находится сундук, а в нем\r        хрустальный шар.\r Принеси его мне и я позволю тебе \rдобывать золото на моей территории.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11713,
+      "length": 102,
+      "text": " Ты владеешь хрустальным шаром %n1\r  Отдай его мне и я позволю тебе\rдобывать золото на моей территории",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11817,
+      "length": 34,
+      "text": "Cогласен, забирай хрустальный шар!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11853,
+      "length": 24,
+      "text": "Нет, шар я тебе не отдам",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11879,
+      "length": 93,
+      "text": "    Принеси мне хрустальный шар\rи я позволю тебе добывать золото на\r         моей территории.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 11974,
+      "length": 50,
+      "text": "Мне не нужна война %n1, давай\r      жить в мире...",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12025,
+      "length": 31,
+      "text": "Мы могли бы жить в мире, %n1...",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12057,
+      "length": 31,
+      "text": "Худой мир лучше доброй войны...",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12090,
+      "length": 25,
+      "text": "Хорошо, давай жить в мире",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12117,
+      "length": 24,
+      "text": "Нет, я хочу твоей смерти",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12143,
+      "length": 30,
+      "text": "Теперь здесь ты сможешь пройти",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12175,
+      "length": 65,
+      "text": "Я забираю твои постройки, которые \r  находятся на моей территории",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12242,
+      "length": 49,
+      "text": "Пусть мое проклятие будет твоей\r        наградой!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12293,
+      "length": 61,
+      "text": "Прошу оставь меня в покое, а я отдам\r     тебе шар прозрения!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12356,
+      "length": 30,
+      "text": " Согласен, я дарую тебе жизнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12388,
+      "length": 27,
+      "text": " Мне не нужны твои подарки!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12417,
+      "length": 49,
+      "text": "Пусть мое проклятие будет твоей\r        наградой!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12468,
+      "length": 49,
+      "text": "Пусть мое проклятие будет твоей\r        наградой!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12519,
+      "length": 66,
+      "text": "Если ты согласен добыть мне посох\rИрвила, который живет в Опалевом",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12586,
+      "length": 32,
+      "text": " лесу, я не буду воевать с тобой",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12620,
+      "length": 30,
+      "text": "Cогласен, я принесу тебе посох",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12652,
+      "length": 7,
+      "text": "Отстань",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12661,
+      "length": 72,
+      "text": " У тебя есть посох Ирвила\rОтдай его мне и я не буду\r воевать с тобой %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12735,
+      "length": 23,
+      "text": "Cогласен, забирай посох",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12760,
+      "length": 26,
+      "text": "Нет, посох я тебе не отдам",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12788,
+      "length": 66,
+      "text": "Если ты согласен добыть мне посох\r Ониса, который живет на острове",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12855,
+      "length": 33,
+      "text": " Калач, я не буду воевать с тобой",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12890,
+      "length": 30,
+      "text": "Cогласен, я принесу тебе посох",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12922,
+      "length": 7,
+      "text": "Отстань",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 12931,
+      "length": 71,
+      "text": " У тебя есть посох Ониса\rОтдай его мне и я не буду\r воевать с тобой %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13004,
+      "length": 23,
+      "text": "Cогласен, забирай посох",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13029,
+      "length": 26,
+      "text": "Нет, посох я тебе не отдам",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13057,
+      "length": 40,
+      "text": "Пощади меня и я щедро\r тебя отблагадарю!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13099,
+      "length": 30,
+      "text": " Согласен, я дарую тебе жизнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13131,
+      "length": 27,
+      "text": " Мне не нужны твои подарки!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13160,
+      "length": 41,
+      "text": "Пощади меня и я открою\r  тебе одну тайну!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13203,
+      "length": 30,
+      "text": " Согласен, я дарую тебе жизнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13235,
+      "length": 21,
+      "text": " Мне она не интересна",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13258,
+      "length": 227,
+      "text": "Пойди к подземной реке, разбей\rрешетку. Появится воин Теймура.\rКогда он убьет отшельника Гарика,\r  ты сможешь завладеть синим\rкристаллом. У теплого озера живет\rколдун Кочет, отдай ему кристалл\r и он покажет тебе путь к победе..",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13487,
+      "length": 52,
+      "text": "Ты не принес мне обещанное\r и еще пожалеешь об этом!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13541,
+      "length": 28,
+      "text": "Я тебе не дам жить спокойно!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13571,
+      "length": 27,
+      "text": "Убирайся с моей территории!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13600,
+      "length": 102,
+      "text": "Если бы ты принес мне синий кристалл,\r я бы указал тебе путь к победе,\r но готов ли ты взяться за это?",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13704,
+      "length": 14,
+      "text": "Конечно готов!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13720,
+      "length": 7,
+      "text": "Отстань",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13729,
+      "length": 27,
+      "text": "Кристалл сейчас у Гарика...",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13758,
+      "length": 27,
+      "text": "Кристалл сейчас у Кочета...",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13787,
+      "length": 35,
+      "text": "Мне не известно где кристалл сейчас",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13824,
+      "length": 58,
+      "text": "Отдай мне синий кристалл и я укажу\r  тебе путь к победе...",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13884,
+      "length": 22,
+      "text": "Забирай синий кристалл",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13908,
+      "length": 18,
+      "text": "Не отдам кристалл!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13928,
+      "length": 28,
+      "text": "Зачем ты пришел ко мне воин?",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13958,
+      "length": 12,
+      "text": "Не твое дело",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13972,
+      "length": 23,
+      "text": "Хочу поговорить с тобой",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 13997,
+      "length": 61,
+      "text": "Я знаю, что сиреневый и розовый\rкристаллы окроют тебе глаза..",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14059,
+      "length": 74,
+      "text": "Знание Магуса окрывается тому,\rкто доказал свою ненависть\r      к Теймуру!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14134,
+      "length": 119,
+      "text": "   Будь осторожен с Кочетом,\r      доверяй Магусу,\r но он заговорит с тобой, если ты\r докажешь свою ненависть к Теймуру",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14255,
+      "length": 67,
+      "text": "Если ты согласен добыть мне посох\rРуфина, я не буду воевать с тобой",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14324,
+      "length": 30,
+      "text": "Cогласен, я принесу тебе посох",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14356,
+      "length": 7,
+      "text": "Отстань",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14365,
+      "length": 73,
+      "text": " У тебя есть посох Руфина\rОтдай его мне и я не буду\r  воевать с тобой %n1",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14440,
+      "length": 23,
+      "text": "Cогласен, забирай посох",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14465,
+      "length": 26,
+      "text": "Нет, посох я тебе не отдам",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14493,
+      "length": 46,
+      "text": "Пощади меня и я подарю \rтебе страшную болезнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14541,
+      "length": 30,
+      "text": " Согласен, я дарую тебе жизнь!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14573,
+      "length": 27,
+      "text": " Мне не нужны твои подарки!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14602,
+      "length": 98,
+      "text": "Извини, что обманул тебя %n1,    \rно я не знаю, как победить дракона.\r  да и воины тебе не помогут",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14702,
+      "length": 44,
+      "text": "К тебе присоединились\r10 бессмертных воинов!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14748,
+      "length": 35,
+      "text": "Нападение на обьект развяжет войну!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14785,
+      "length": 173,
+      "text": " Победа ждет тебя на земле драконов\r  за Чертовым отрогом. Если сможешь\r   перейти отрог, тебя встретит\rпещерная стража. Из трех заклинаний\rтолько красное подействует на нее",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14960,
+      "length": 21,
+      "text": "Приветствую тебя %n1!",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 14983,
+      "length": 52,
+      "text": "Теперь здесь ты сможешь пройти\r      к теплому озеру",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 15037,
+      "length": 51,
+      "text": "Теперь здесь ты сможешь пройти\r      к ущелью Шихан",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 15090,
+      "length": 52,
+      "text": "Теперь здесь ты сможешь пройти\r     к Подземной реке",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 15182,
+      "length": 14,
+      "text": "Выберите народ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 15236,
+      "length": 15,
+      "text": "Их предложения:",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 15291,
+      "length": 16,
+      "text": "Наши предложения",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 15347,
+      "length": 13,
+      "text": "Послать ответ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 16746,
+      "length": 12,
+      "text": "demo1   .dem",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17685,
+      "length": 8,
+      "text": "Рукопись",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17694,
+      "length": 16,
+      "text": "Волшебный камень",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17711,
+      "length": 16,
+      "text": "Сиреневый камень",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17728,
+      "length": 12,
+      "text": "Посох Мирона",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17741,
+      "length": 12,
+      "text": "Посох Кочета",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17754,
+      "length": 12,
+      "text": "Посох Ирвила",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17767,
+      "length": 12,
+      "text": "Посох Руфина",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17780,
+      "length": 11,
+      "text": "Посох Ониса",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17792,
+      "length": 14,
+      "text": "Розовый камень",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17807,
+      "length": 11,
+      "text": "Посох Ефила",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17819,
+      "length": 15,
+      "text": "Хрустальный шар",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17835,
+      "length": 16,
+      "text": "Проклятие Руфина",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17852,
+      "length": 13,
+      "text": "Шар прозрения",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17866,
+      "length": 15,
+      "text": "Проклятие Ониса",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17882,
+      "length": 16,
+      "text": "Проклятие Ирвила",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17899,
+      "length": 16,
+      "text": "Страшная Болезнь",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17916,
+      "length": 12,
+      "text": "Синий камень",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17929,
+      "length": 12,
+      "text": "Посох Магуса",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17942,
+      "length": 12,
+      "text": "Посох Кевина",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17955,
+      "length": 12,
+      "text": "Посох Гарика",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17968,
+      "length": 14,
+      "text": "Красная молния",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17983,
+      "length": 14,
+      "text": "Зеленая молния",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 17998,
+      "length": 13,
+      "text": "Желтая молния",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 18012,
+      "length": 17,
+      "text": "Кувшин с фантомом",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 18570,
+      "length": 39,
+      "text": "Creative Labs Sound Blaster 16 or AWE32",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 19670,
+      "length": 7,
+      "text": "BLASTER",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 21406,
+      "length": 50,
+      "text": "Creative Labs Sound Blaster Pro or 100% compatible",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 22506,
+      "length": 7,
+      "text": "BLASTER",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 24169,
+      "length": 46,
+      "text": "Creative Labs Sound Blaster or 100% compatible",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 25269,
+      "length": 7,
+      "text": "BLASTER",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 27209,
+      "length": 6,
+      "text": " порт ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 27216,
+      "length": 12,
+      "text": " прерывание ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 27229,
+      "length": 11,
+      "text": " дма канал ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 27241,
+      "length": 12,
+      "text": " версия DSP ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 27254,
+      "length": 16,
+      "text": "0123456789ABCDEF",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 27590,
+      "length": 8,
+      "text": "MAP_1.FX",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 37150,
+      "length": 5,
+      "text": "SOUND",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 37156,
+      "length": 5,
+      "text": "INTRO",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 37162,
+      "length": 5,
+      "text": "EARTH",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 37168,
+      "length": 4,
+      "text": "[00]",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 39218,
+      "length": 9,
+      "text": "intro.smk",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 40873,
+      "length": 8,
+      "text": "game.epi",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 40882,
+      "length": 12,
+      "text": "        .epi",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 40933,
+      "length": 6,
+      "text": "Игра 0",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 40940,
+      "length": 10,
+      "text": "Новая игра",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 40951,
+      "length": 13,
+      "text": "Игра окончена",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 40965,
+      "length": 12,
+      "text": "Удалить игру",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 40978,
+      "length": 11,
+      "text": "Введите имя",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 40990,
+      "length": 9,
+      "text": "intro.pal",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 41000,
+      "length": 12,
+      "text": "from_aut.pal",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 41013,
+      "length": 11,
+      "text": "victory.pal",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 41025,
+      "length": 8,
+      "text": "from.smk",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 41034,
+      "length": 9,
+      "text": "menu2.fnt",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 41044,
+      "length": 11,
+      "text": "scrollv.fnt",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 41056,
+      "length": 11,
+      "text": "history.spr",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46707,
+      "length": 6,
+      "text": "Игра 0",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46714,
+      "length": 10,
+      "text": "Один игрок",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46725,
+      "length": 15,
+      "text": "До трех игроков",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46741,
+      "length": 12,
+      "text": "первый игрок",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46754,
+      "length": 12,
+      "text": "второй игрок",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46767,
+      "length": 12,
+      "text": "третий игрок",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46780,
+      "length": 10,
+      "text": "Старт игры",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46791,
+      "length": 13,
+      "text": "Лимит времени",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46805,
+      "length": 8,
+      "text": "5 минут ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46814,
+      "length": 8,
+      "text": "10 минут",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46823,
+      "length": 8,
+      "text": "15 минут",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46832,
+      "length": 8,
+      "text": "20 минут",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46841,
+      "length": 8,
+      "text": "25 минут",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 46850,
+      "length": 8,
+      "text": "30 минут",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 47291,
+      "length": 8,
+      "text": "Ваш ход ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 47309,
+      "length": 11,
+      "text": "startup.spr",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51539,
+      "length": 12,
+      "text": "Население : ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51552,
+      "length": 12,
+      "text": "Постройки : ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51565,
+      "length": 11,
+      "text": "Ваши потери",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51577,
+      "length": 12,
+      "text": "Потери врага",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51590,
+      "length": 6,
+      "text": "Добыто",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51597,
+      "length": 10,
+      "text": "Уничтожено",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51608,
+      "length": 5,
+      "text": "Наций",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51614,
+      "length": 20,
+      "text": "Варварских поселений",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51635,
+      "length": 16,
+      "text": "Порабощено наций",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51652,
+      "length": 8,
+      "text": "Предметы",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51709,
+      "length": 4,
+      "text": "Олег",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51714,
+      "length": 5,
+      "text": "Игорь",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 51720,
+      "length": 5,
+      "text": "Эйрик",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53346,
+      "length": 59,
+      "text": "    Земли Семиречья не имели названия, пока на них селились",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53406,
+      "length": 53,
+      "text": " только звери да птицы. Первыми людьми, которые здесь",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53460,
+      "length": 58,
+      "text": " появились были отшельники, ушедшие или изгнанные из своих",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53519,
+      "length": 64,
+      "text": " племен за способность к колдовству и превращениям разного рода.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53584,
+      "length": 55,
+      "text": "    Пробираясь сквозь леса и горы в поисках пристанища,",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53640,
+      "length": 58,
+      "text": " отшельники всюду находили золото и причудливые кристаллы,",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53699,
+      "length": 27,
+      "text": " разных размеров и окраски.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53727,
+      "length": 55,
+      "text": "    Не находя применения золоту, отшельники со временем",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53783,
+      "length": 52,
+      "text": " научились испоьзовать кристалы в своем ремесле. Они",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53836,
+      "length": 56,
+      "text": " могли заклинать зверей и птиц, лечить их, разговаривать",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53893,
+      "length": 57,
+      "text": " с ними, превращать в камни, ветер или воду. И даже скалы",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53951,
+      "length": 45,
+      "text": " и лес молчаливо покорились силе отшельников.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 53997,
+      "length": 53,
+      "text": "    Пришли в Семиречье и люди, прослышав о золоте, но",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54051,
+      "length": 26,
+      "text": " отшельники не пустили их.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54078,
+      "length": 53,
+      "text": "    Они выставили по границам своих территорий стражу",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54132,
+      "length": 53,
+      "text": "  из невиданных ранее зверей и птиц, деревьев и скал.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54186,
+      "length": 55,
+      "text": "  Непроходимые леса, болота и ловушки-ямы хранили тайны",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54242,
+      "length": 47,
+      "text": "  исчезновения забредших в эти места несчастных",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54290,
+      "length": 58,
+      "text": "  искателей сокровищ, не веривших в злую славу Семиречья и",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54349,
+      "length": 56,
+      "text": "  пытавшихся узнать ее тайны. Только блаженным удавалось",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54406,
+      "length": 55,
+      "text": "  вернуться назад. Люди слушали их рассказы о чудесах и",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54462,
+      "length": 54,
+      "text": "  золотых россыпях и лишь покачивали головами. Колдуны",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54517,
+      "length": 58,
+      "text": "  Семиречья никого не хотели пускать на свои теперь земли.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54576,
+      "length": 1,
+      "text": " ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54578,
+      "length": 61,
+      "text": "     Никто не знает, сколько поколений людей слушали рассказы",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54640,
+      "length": 62,
+      "text": "   блаженных, но однажды из Семиречья вернулся человек. Он еле",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54703,
+      "length": 58,
+      "text": "   передвигал ноги, опираясь на деревяный шест, его одежда",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54762,
+      "length": 57,
+      "text": "   лохмотьями свисала с истощенного тела, а кожаная сума,",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54820,
+      "length": 61,
+      "text": "   которую он волок за собой, была доверху наполнена золотом.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54882,
+      "length": 56,
+      "text": "    Он поведал, что не встретил в Семиречьи ни колдунов,",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54939,
+      "length": 57,
+      "text": "   ни чудес, что ни болота и горы терзали его на обратном",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 54997,
+      "length": 27,
+      "text": "   пути, но тяжесть золота.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55025,
+      "length": 37,
+      "text": "    Блаженных больше никто не слушал.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55063,
+      "length": 54,
+      "text": "    Первые волны искателей, накрывшие земли Семиречья,",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55118,
+      "length": 58,
+      "text": "   золотыми ручейками торопливо скатывались назад, все еще",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55177,
+      "length": 57,
+      "text": "   опасаясь гнева отшельников, но постепенно, не встречая",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55235,
+      "length": 59,
+      "text": "   на своем пути ничего, кроме слепящего глаза золота, люди",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55295,
+      "length": 55,
+      "text": "   начали селиться по берегам рек и отстраивать города.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55351,
+      "length": 58,
+      "text": "    Долгое время прошло. От колдунов людям остались только",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55410,
+      "length": 52,
+      "text": "    рассказы, которые они пересказывали своим детям.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55463,
+      "length": 1,
+      "text": " ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55465,
+      "length": 55,
+      "text": "     Когда золото в долинах заканчивалось, люди уходили",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55521,
+      "length": 59,
+      "text": "   дальше от своих поселений в поисках новых месторождений.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 55581,
+      "length": 43,
+      "text": "     Здесь в глуши лесов люди обнаружили...",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 56378,
+      "length": 46,
+      "text": "Такого персонажа в игре нет, смотри от авторов",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 56425,
+      "length": 23,
+      "text": "Такой персонаж уже есть",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 56449,
+      "length": 26,
+      "text": "Герой с таким именем погиб",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57624,
+      "length": 48,
+      "text": "    Вы встали на землю драконов, огнем и железом",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57673,
+      "length": 23,
+      "text": " прокладывая себе путь.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57697,
+      "length": 49,
+      "text": "    Многие воины Ваши лежат недвижимы под солнцем",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57747,
+      "length": 49,
+      "text": "Семиречия, враги Ваши залечивают раны и готовятся",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57797,
+      "length": 49,
+      "text": "к новым битвам,колдуны семи рек пристально следят",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57847,
+      "length": 8,
+      "text": "за Вами.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57856,
+      "length": 35,
+      "text": "    Вы уже сильны, но еще победимы.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57892,
+      "length": 27,
+      "text": " Готовы ли Вы идти дальше ?",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57920,
+      "length": 22,
+      "text": "Ваши успехи и неудачи.",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57943,
+      "length": 6,
+      "text": "Добыто",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 57950,
+      "length": 12,
+      "text": "НЕТ ДАННЫХ !",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 58218,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 58474,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 58730,
+      "length": 11,
+      "text": "Ваши потери",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 58742,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 58998,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 59254,
+      "length": 12,
+      "text": "Потери врага",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 59267,
+      "length": 10,
+      "text": "нет данных",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 59533,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 59789,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60045,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60301,
+      "length": 0,
+      "text": "",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60559,
+      "length": 8,
+      "text": "Золота  ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60568,
+      "length": 8,
+      "text": "Леса    ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60577,
+      "length": 8,
+      "text": "Металла ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60586,
+      "length": 5,
+      "text": "Люди ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60592,
+      "length": 10,
+      "text": "Постройки ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60603,
+      "length": 30,
+      "text": "Уничтожено поселений варваров ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60634,
+      "length": 17,
+      "text": "Уничтожено наций ",
+      "styles": []
+    },
+    {
+      "source": "LE:3",
+      "offset": 60652,
+      "length": 15,
+      "text": "Покорено наций ",
+      "styles": []
+    }
+  ]
+}

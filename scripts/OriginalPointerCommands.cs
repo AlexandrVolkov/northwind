@@ -1,0 +1,242 @@
+using System.Buffers.Binary;
+
+namespace Northwind;
+
+/// <summary>Map pointer events from 4965 to the selection and tool dispatch boundaries.</summary>
+public sealed class OriginalPointerCommands
+{
+    public byte Mode { get; private set; }
+    public byte DragState { get; private set; }
+    private int anchorX, anchorY;
+    public byte PendingGroup { get; private set; }
+    public readonly record struct MapEvent(uint X, uint Y, uint CursorX, uint CursorY, byte Buttons, uint Address, Target? Object);
+
+    // 11538 then 486D..4929 in a flat DS image, before dispatch to the selected tool.
+    public static MapEvent Poll(byte[] ds, uint buttons, ushort x, ushort y)
+    {
+        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
+        OriginalDefeatInput.Poll(ds, buttons, x, y);
+        ds.AsSpan(4, 5).Clear();
+        var result = new MapEvent(Read(0x1955), Read(0x1959), Read(0x195d), Read(0x1961), 0, 0, null);
+        if (ds[0] is not (0 or 0x28)) return result;
+        ds[4] = (byte)(((ds[0x194b] << 2) | ds[0x193a]) << 1);
+        if (x is < 16 or >= 464 || y is < 16 or >= 464) return result with { Buttons = ds[4] };
+        ds[4] |= 1;
+        result = result with { Buttons = ds[4] };
+        int cell = ((x-16) >> 5) + (int)Read(0x1906)
+            + (byte)(((y-16) >> 5) + Read(0x190a)) * ds[0x18de];
+        int player = ds[0x1972];
+        if ((ds[Read(0x18da)+cell] & (1 << player)) != 0) return result;
+        uint offset = 0;
+        for (int layer = 2; layer >= 0 && offset == 0; layer--)
+            offset = Read((int)Read(0x18ce+4*layer) + cell*4);
+        if (offset == 0) return result;
+        int obj = (int)(Read(0x6aa)+offset);
+        int template = (int)Read(0x6ce+86*ds[obj]) + 171*ds[obj+14];
+        uint flags = Read(template+64);
+        if ((flags & 0x8000) != 0 || unchecked((sbyte)ds[obj+25]) <= 0) return result;
+        int owner = ds[obj+3];
+        int kind = 1 + (int)((flags & 4) | ((flags & 0x18000) >> 12));
+        if (owner != player)
+        {
+            ushort tile = BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan((int)Read(0x18ee)+cell*4));
+            if ((ds[Read(0x18fe)+8*tile] & 7) == 1 || (ds[obj+32] & ds[0x1ca8]) == 0) return result;
+            if (owner != ds[0x1971]) kind += 1 + ((ds[0x98c+245*player+owner/8] >> (owner%8)) & 1);
+        }
+        BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(5), obj);
+        BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(9), template);
+        ds[13] = (byte)kind;
+        return result with { Address = (uint)obj, Object = new(flags, (byte)kind) };
+    }
+
+
+    public readonly record struct Selection(uint Individual, byte Group, byte WidgetCount, uint WidgetMember);
+
+    // 4B79..4C45. Member addresses are relative to the pool, in participant chain order.
+    public static Selection Finish(int hits, byte group, byte[] settlement,
+        IEnumerable<(uint Offset, byte[] Record)> chain, Selection current)
+    {
+        if (hits < 2)
+        {
+            if (hits == 1)
+            {
+                var member = chain.First(m => m.Record[0x1b] == group);
+                member.Record[0x1b] = 0;
+                current = current with { Individual = member.Offset };
+            }
+            OriginalAiSquads.Remove(settlement, group);
+            OriginalAiSquads.Release(settlement, group);
+            return current;
+        }
+        current = current with { Group = group };
+        if (current.WidgetCount >= 15) return current;
+        return current with
+        {
+            WidgetCount = (byte)(current.WidgetCount + 1),
+            WidgetMember = chain.First(m => m.Record[0x1b] == group).Offset
+        };
+    }
+    public readonly record struct Target(uint Flags, byte Kind);
+    public readonly record struct Tool(byte Buttons, byte Slot, uint Handler);
+
+    public readonly record struct Cursor(byte Delay, uint Frames, uint Hotspot, uint Selected);
+
+    // 4985..49EC and 4AC8..4B02, idle map, no hotkey or right button.
+    public static Cursor Idle(Cursor current, uint target, byte kind, byte buttons)
+    {
+        byte delay = unchecked((byte)(current.Delay - 1));
+        bool visible = target != 0 && (kind & 4) == 0;
+        if (delay < 128) current = current with { Delay = delay };
+        else if (visible)
+        {
+            uint frames = (kind & 3) switch { 1 => 0x400037u, 2 => 0x54004bu, _ => 0x4a0041u };
+            current = current with { Frames = frames, Hotspot = 0xf000f };
+        }
+        return visible && (buttons & 8) != 0 ? current with { Selected = target } : current;
+    }
+
+    // 4C46: the command table contains handlers, not a fixed meaning for each target.
+    public static Tool Choose(byte buttons, Target? target, uint terrain, ReadOnlySpan<byte> ds)
+    {
+        byte next = (byte)(((buttons >> 1) & 10) | 1);
+        if (target is not Target obj)
+        {
+            if (ds[0x199e] != 0 && ds[0x19a2] == 4 && OriginalForestryRules.TerrainCode(terrain) == 1)
+                return new(next, 0x58, 0x50f4);
+            if (ds[0x1986] != 0 && ds[0x198a] == 1) return new(next, 0x48, 0x4d50);
+        }
+        else
+        {
+            if ((obj.Flags & 0xf00) == 0x400 && ds[0x19aa] != 0 && ds[0x19ae] == 8)
+                return new(next, 0x60, 0x53d3);
+            if ((obj.Kind & 16) != 0 && ds[0x199e] != 0 && ds[0x19a2] == 6)
+                return new(next, 0x58, 0x52a6);
+            if (ds[0x1992] != 0 && ds[0x1996] == 2) return new(next, 0x50, 0x4e40);
+        }
+        return new(next, ds[0x19c0], 0);
+    }
+
+    /// <summary>4965, 4B03, 4B12. Returns the B616 count before 4B79 handles zero, one or many hits.</summary>
+    public int? Drag(int x, int y, byte buttons, byte[] settlement, IEnumerable<byte[]> chain,
+        Func<int,int,int,uint> occupant, Func<uint,byte[]> record, Func<byte,byte,uint> flags)
+    {
+        if (DragState != 2)
+        {
+            if (Mode == 0x28) Mode = 0;
+            if (buttons != 3) { DragState = 0; return null; }
+            if (DragState == 0)
+            {
+                anchorX = x;
+                anchorY = y;
+                DragState = 1;
+                return null;
+            }
+            if (x == anchorX && y == anchorY) { DragState = 0; return null; }
+            Mode = 0x28;
+            DragState = 2;
+        }
+        if ((buttons & 2) != 0) return null;
+        DragState = 0;
+        int group = OriginalAiSquads.Create(settlement, chain);
+        if (group < 0) return null;
+        PendingGroup = settlement[group+1];
+        int hits = 0;
+        for (int row = Math.Min(anchorY,y)>>5; row <= Math.Max(anchorY,y)>>5; row++)
+        for (int col = Math.Min(anchorX,x)>>5; col <= Math.Max(anchorX,x)>>5; col++)
+        for (int layer = 2; layer >= 0; layer--)
+        {
+            uint offset = occupant(layer,col,row);
+            if (offset == 0) continue;
+            var r = record(offset);
+            if (r[3] != settlement[group] || (flags(r[0],r[14]) & 12) != 0 || r[15] == 0) continue;
+            r[27] = settlement[group+1];
+            hits++;
+        }
+        return hits;
+    }
+
+    public uint PreviousTarget { get; private set; }
+    public void BeginAttack() => PreviousTarget = 0; // 4E27
+
+    // 4E40 after a map click. Offsets are relative to the current pool.
+    public bool ConfirmAttack(uint offset, uint selected, byte kind, byte owner, byte player,
+        byte memberGroup, byte selectedGroup, Span<byte> participant, out ushort? message)
+    {
+        message = null;
+        if (offset == 0 || offset == selected || (kind & 8) != 0) return false;
+        if (selectedGroup != 0 && owner == player && memberGroup == selectedGroup) return false;
+        if ((kind & 3) != 2) return true;
+        if (PreviousTarget == offset)
+        {
+            message = (ushort)((owner << 8) | 5);
+            return true;
+        }
+        PreviousTarget = offset;
+        OriginalAiPlans.Consume(participant, 0x93, player);
+        message = (ushort)((player << 8) | 0x93);
+        return false;
+    }
+
+    public readonly record struct Cell(byte X, byte Y);
+    public readonly record struct Destination(uint Offset, Cell Position);
+
+    // After the target checks and confirmation, immediately before 4938.
+    // Pass the record returned by 20232 for a group and the selected object otherwise.
+    public static void CommitOrder(Tool tool, Span<byte> record, bool grouped, Cell cursor,
+        Destination target, Cell dimensions)
+    {
+        if ((tool.Buttons & 9) != 9 || tool.Handler is not (0x4d50 or 0x50f4 or 0x4e40 or 0x52a6 or 0x53d3))
+            throw new ArgumentException("Expected a confirmed map order", nameof(tool));
+        if (!grouped)
+        {
+            if (tool.Handler is 0x4d50 or 0x50f4)
+            {
+                int p = tool.Handler == 0x4d50 ? 0x22 : 0x32;
+                record[p] = cursor.X;
+                record[p+1] = cursor.Y;
+            }
+            else BinaryPrimitives.WriteUInt32LittleEndian(record[0x1c..], target.Offset);
+            record[0x14] = (byte)((record[0x14] & 7) | tool.Slot);
+            return;
+        }
+
+        record[5] = 0;
+        switch (tool.Handler)
+        {
+            case 0x4d50: // 1F464
+                record[2] = 1;
+                record[4] = 0x80;
+                record[13] = cursor.X;
+                record[14] = cursor.Y;
+                break;
+            case 0x50f4: // 1F62B
+                record[2] = 9;
+                record[5] = 1;
+                record.Slice(15, 4).Clear();
+                record[0x1f] = 0;
+                record[0x4b] = 2;
+                Area(record[0x4d..], cursor, dimensions);
+                break;
+            case 0x4e40: // 1F306
+                record[2] = 2;
+                record[4] = 0x80;
+                Area(record[0x13..], target.Position, dimensions);
+                break;
+            case 0x52a6: // 1FB9C
+            case 0x53d3: // 1F71A
+                record[2] = tool.Handler == 0x52a6 ? (byte)5 : (byte)10;
+                if (tool.Handler == 0x52a6) record[4] = 0x96;
+                BinaryPrimitives.WriteUInt32LittleEndian(record[15..], target.Offset);
+                break;
+        }
+    }
+
+    // 219C3 with DX = 0A0Ah, inclusive end coordinates and byte overflow.
+    private static void Area(Span<byte> area, Cell center, Cell dimensions)
+    {
+        area[0] = (byte)Math.Max(0, center.X - 5);
+        area[1] = (byte)Math.Max(0, center.Y - 5);
+        area[2] = unchecked((byte)(Math.Min(dimensions.X, (center.X + 5) & 255) - 1));
+        area[3] = unchecked((byte)(Math.Min(dimensions.Y, (center.Y + 5) & 255) - 1));
+    }
+}

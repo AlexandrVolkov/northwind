@@ -9,17 +9,31 @@ import hashlib
 import json
 from pathlib import Path
 import struct
-from analyze_executable import analyze
-from verify_visibility import VisibilityOracle
+from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_ESP
+from verify_campaign_marks import BASE, STOP, machine
 
 
-class FogOracle(VisibilityOracle):
-    SPRITES = VisibilityOracle.BANK + 0x100000
+class FogOracle:
+    MAP, FRAME, COLORS, SPRITES = 0x30000, 0x90000, 0x50000, 0x160000
 
-    def guard(self, cpu, address, size, user_data):
-        at = address - self.CODE
-        if not (0x9f38 <= at < 0xa10b or 0x1e133 <= at < 0x1e153):
-            raise ValueError(f'Unexpected fog rendering escape: {at:X}')
+    def __init__(self, game):
+        self.cpu = machine(game)
+        self.cpu.mem_map(self.SPRITES, 0x100000)
+        self.cpu.mem_write(self.SPRITES, (game/'WORK.SPR').read_bytes())
+        self.cpu.mem_write(self.COLORS, (game/'FADE_COL.TAB').read_bytes())
+        self.put32(0x191a, self.SPRITES)
+        self.put32(0x19f6, self.COLORS)
+        self.put32(0x68e, self.FRAME)
+
+    def put32(self, p, *values):
+        self.cpu.mem_write(p, struct.pack(f'<{len(values)}I', *values))
+
+    def run(self):
+        self.put32(0x80000, STOP)
+        self.cpu.reg_write(UC_X86_REG_ESP, 0x80000)
+        self.cpu.emu_start(BASE+0x9f38, STOP, count=4000000)
+        if self.cpu.reg_read(UC_X86_REG_EIP) != STOP:
+            raise ValueError('9F38 failed to return')
 
 
 def cases():
@@ -39,11 +53,9 @@ def exploration(width, height, salt):
 
 
 def generate(game):
-    report, code = analyze(game); o = FogOracle(code); c = o.cpu
-    raw = (game / 'WORK.SPR').read_bytes(); fade = (game / 'FADE_COL.TAB').read_bytes()
+    o = FogOracle(game)
+    c = o.cpu
     palette = bytes((v & 252) | (v >> 6) for v in (game / 'COLOR1.PAL').read_bytes())
-    c.mem_write(o.SPRITES, raw); c.mem_write(o.COLORS, fade)
-    o.put32(0x191a, o.SPRITES); o.put32(0x19f6, o.COLORS); o.put32(0x68e, o.FRAME)
     digest, rgb_digest = hashlib.sha256(), hashlib.sha256(); all_cases = cases(); preview = None
     for number, (width, height, x, y, participant, salt) in enumerate(all_cases):
         o.put32(0x18de, width, height); o.put32(0x18da, o.MAP); o.put32(0x1906, x, y)
@@ -51,9 +63,11 @@ def generate(game):
         c.mem_write(o.MAP - 256, b'\xff' * (width * height + 512))
         c.mem_write(o.MAP, exploration(width, height, salt))
         c.mem_write(o.FRAME, bytes((i * 37 + salt * 19) & 255 for i in range(640 * 480)))
-        o.run('viewport', 0x9f38)
+        o.run()
         pixels = bytes(c.mem_read(o.FRAME, 640 * 480)); digest.update(pixels)
-        rgb = b''.join(palette[i * 3:i * 3 + 3] for i in pixels)
+        rgb = bytearray(3*len(pixels))
+        for k in range(3):
+            rgb[k::3] = pixels.translate(palette[k::3])
         rgb_digest.update(rgb)
         if number == 82: preview = dict(case=all_cases[number], rgb_sha256=hashlib.sha256(rgb).hexdigest())
         if number % 15 == 14: print(f'Native fog viewport: {number + 1}/{len(all_cases)}', flush=True)
