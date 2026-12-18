@@ -57,6 +57,8 @@ def inventory():
             state = "Unicorn 32F9, AL=1 при вызове 11460"
         elif name == "campaign_audio":
             state = "Unicorn 1CC0C, EBX=2 при вызове микшера"
+        elif name == "snapshot_route":
+            state = "Unicorn 7459, сдвиг 5 → 6, синтетический снимок 8×8"
         elif name == "scenario_tail":
             state = "Unicorn 2E36, чтение 1025 вместо 1024"
         elif name == "entry_padding":

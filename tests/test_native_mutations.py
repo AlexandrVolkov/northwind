@@ -186,6 +186,54 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def test_snapshot_byte_routes(self):
+        from tempfile import TemporaryDirectory
+        import struct
+        import verify_snapshot_route as snap
+        from analyze_executable import INNER_MZ, read_le_objects
+        from verify_campaign_marks import EXE_SHA256
+        import hashlib
+        game = Path(os.environ['NORTHWIND_GAME'])
+        exe = (game/'NORWIND.EXE').read_bytes()
+        self.assertEqual(hashlib.sha256(exe).hexdigest(), EXE_SHA256)
+        objects = read_le_objects(exe, INNER_MZ)[1]
+        base = 0x1b7153
+        # A flat synthetic snapshot with the executable and DS at the DOS offsets.
+        with TemporaryDirectory() as directory:
+            path = Path(directory)/'snapshot'
+            with path.open('wb') as stream:
+                stream.truncate(0x2000000)
+
+                def put(address, raw):
+                    stream.seek(address)
+                    stream.write(raw)
+
+                put(base, objects[0]['payload'])
+                put(snap.DS+0x19c7, objects[1]['payload'][0x19c7:0x19e0])
+                for slot, value in ((0x18de, 8), (0x18e2, 8), (0x6aa, 0x400000),
+                                    (0x6ce+2*0x56, 0x500000), (0x18ee, 0x600000),
+                                    (0x18fe, 0x700000), (0x18d2, 0x800000)):
+                    put(snap.DS+slot, struct.pack('<I', value))
+                put(0x500003, bytes([1, 1]))
+                put(0x500058, bytes([8]))
+                put(0x400001, bytes([2]))
+                put(0x400005, struct.pack('<II', 48, 48))
+                put(0x40000e, bytes([1]))
+            cpu, data = snap.load(path, base)
+
+        for goal, expected in [((6, 1), [2]*5), ((6, 6), [3]*5), ((6, 2), [3, 2, 2, 2, 2]),
+                               ((3, 2), [3, 2]), ((1, 1), [])]:
+            address, steps = snap.search(cpu, data, base, 1, goal)
+            self.assertEqual(steps, expected)
+            if steps:
+                self.assertEqual(cpu.mem_read(address, len(steps)+1), bytes(steps+[255]))
+            else:
+                self.assertEqual(address, 0xffffffff)
+        self.assertEqual(cpu.mem_read(base+0x7459, 1), bytes([5]))
+        cpu.mem_write(base+0x7459, bytes([6]))
+        cpu.ctl_remove_cache(base+0x73f5, base+0x7a03)
+        self.assertEqual(snap.search(cpu, data, base, 1, (6, 1))[1], [3, 2, 2, 2, 2])
+
     def replace_instruction(self, mod, site, before, after):
         make = mod.machine
 

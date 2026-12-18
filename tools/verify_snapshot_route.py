@@ -17,7 +17,8 @@ STOP = 0x1FF0000
 
 def load(path, code_base):
     cpu = Uc(UC_ARCH_X86, UC_MODE_32)
-    data = open(path, 'rb').read()
+    with open(path, 'rb') as source:
+        data = source.read()
     cpu.mem_map(0, len(data)); cpu.mem_write(0, data)
     cpu.mem_write(0, data[DS:DS + 0x20000])          # absolute data operands
     return cpu, data
@@ -31,14 +32,23 @@ def search(cpu, data, code_base, unit, goal, entry=0x73f5):
     cpu.mem_write(esp, struct.pack('<I', STOP)); cpu.reg_write(UC_X86_REG_ESP, esp)
     cpu.reg_write(UC_X86_REG_ESI, pool + unit); cpu.reg_write(UC_X86_REG_EFLAGS, 2)
     cpu.emu_start(code_base + entry, STOP, count=3000000)
-    result = struct.unpack('<I', bytes(cpu.mem_read(0x2730, 4)))[0]
+    if cpu.reg_read(UC_X86_REG_EIP) != STOP:
+        raise ValueError('Route search did not return')
+    result = struct.unpack('<I', cpu.mem_read(0x2730, 4))[0]
+    if result == 0xffffffff:
+        return result, []
+    # 73B9 reads a byte, increments EDX and tests bit 3 before using BL.
+    # 7888 writes the terminator at 272B at the latest.
+    if not 0x1f45 <= result <= 0x272b:
+        raise ValueError(f'Unexpected route pointer {result:X}')
     dirs = []
-    if result != 0xffffffff:
-        for k in range(200):
-            w = bytes(cpu.mem_read(result + 2 * k, 2))
-            dirs.append(w[0] & 0xf)
-            if w[0] & 0x88: break
-    return result, dirs
+    for direction in cpu.mem_read(result, 0x272c-result):
+        if direction & 8:
+            return result, dirs
+        if direction > 7:
+            raise ValueError(f'Invalid direction {direction:X}')
+        dirs.append(direction)
+    raise ValueError('Missing route terminator')
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 13.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 12.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -205,7 +205,7 @@
 | [verify_scroll](../tools/verify_scroll.py) | [ScrollChecks](../tests/ScrollChecks.cs) | C# pan XOR 1 |
 | [verify_slot_snapshot](../tools/verify_slot_snapshot.py) | [SlotSnapshotChecks](../tests/SlotSnapshotChecks.cs) | C# seed XOR 1 |
 | [verify_smacker_blocks](../tools/verify_smacker_blocks.py) | [OriginalSmackerBlocksChecks](../tests/OriginalSmackerBlocksChecks.cs) | Unicorn 176ED, C5 → C1 |
-| [verify_snapshot_route](../tools/verify_snapshot_route.py) | — | открыто |
+| [verify_snapshot_route](../tools/verify_snapshot_route.py) | — | Unicorn 7459, сдвиг 5 → 6, синтетический снимок 8×8 |
 | [verify_sound](../tools/verify_sound.py) | [SoundChecks](../tests/SoundChecks.cs) | Unicorn 14191, 08 → 09 |
 | [verify_sound_environment](../tools/verify_sound_environment.py) | [OriginalSoundEnvironmentChecks](../tests/OriginalSoundEnvironmentChecks.cs) | Unicorn 13CFD, 3D → 3C |
 | [verify_spatial](../tools/verify_spatial.py) | [OriginalSpatialChecks](../tests/OriginalSpatialChecks.cs) | Unicorn 7206, 02 → 03 |
