@@ -5,7 +5,10 @@ public static class OriginalSpriteRenderer
 {
     public readonly record struct Item(int X, int Y, byte Z, byte Layer, byte Owner,
         byte Width, byte Height, byte[] Runs, byte? EffectFlags = null,
-        uint TemplateFlags = 0, ushort Status = 0, byte Visibility = 255, byte Terrain = 0);
+        uint TemplateFlags = 0, ushort Status = 0, byte Visibility = 255, byte Terrain = 0,
+        byte Health = 0, byte MaximumHealth = 0, uint Reference = 0, byte Group = 0);
+
+    public readonly record struct Selection(uint? Current, byte? Group, uint Allies);
 
     public sealed record Preview(byte[] Ds, OriginalBuilder Builder, Func<byte, uint, uint, bool> Place)
     {
@@ -51,7 +54,7 @@ public static class OriginalSpriteRenderer
     /// <summary>Pass participant chains in owner order, then the separate 22h-stride effect pool.</summary>
     public static void Draw(byte[] frame, IReadOnlyList<Item> units, IReadOnlyList<Item> effects,
         byte[][] colors, byte viewer, byte mode, Action<Item>? hiddenOwn = null,
-        Preview? placement = null)
+        Preview? placement = null, Selection? selection = null, Action<Item>? onSelection = null)
     {
         if (mode == 9) return;
         if (frame.Length != 640*480) throw new ArgumentException("Expected a 640x480 frame");
@@ -68,10 +71,25 @@ public static class OriginalSpriteRenderer
                     Insert(list, fx);
             foreach (var item in list)
             {
+                if (item.EffectFlags == null && item.Health is > 0 and < 128 && selection is { } state)
+                {
+                    // 1D455: both tests can succeed, including for a hidden unit.
+                    void Outline()
+                    {
+                        onSelection?.Invoke(item);
+                        SpriteMarkers.Selected(frame, item, viewer, state.Allies);
+                    }
+                    if (state.Current == item.Reference) Outline();
+                    if (item.Owner == viewer && state.Group == item.Group) Outline();
+                }
                 if (item.EffectFlags == null && layer != 2 &&
                     (item.Terrain == 1 || (item.Visibility & (byte)(1 << viewer)) == 0))
                 {
-                    if (item.Owner == viewer) hiddenOwn?.Invoke(item);
+                    if (item.Owner == viewer)
+                    {
+                        hiddenOwn?.Invoke(item);
+                        if (item.Health is > 0 and < 128) SpriteMarkers.Hidden(frame, item);
+                    }
                     continue;
                 }
                 Blit(frame, item, colors);

@@ -1,0 +1,90 @@
+namespace Northwind;
+
+// LE:1 1DCE4, 1DD88. Marker origins use ground coordinates even for elevated sprites.
+internal static class SpriteMarkers
+{
+    private static byte Color(OriginalSpriteRenderer.Item item) =>
+        item.Health > item.MaximumHealth / 2 ? (byte)0xb0 :
+        item.Health > item.MaximumHealth / 4 ? (byte)0x31 : (byte)0xfe;
+
+    public static void Hidden(byte[] frame, OriginalSpriteRenderer.Item item)
+    {
+        byte color = Color(item);
+        int x = item.X, y = item.Y;
+        Line(frame, color, x-5, y-5, x+5, y-5);
+        Line(frame, color, x+5, y-5, x, y+5);
+        Line(frame, color, x, y+5, x-5, y-5);
+    }
+
+    public static void Selected(byte[] frame, OriginalSpriteRenderer.Item item, byte viewer, uint allies)
+    {
+        int divisor = (item.TemplateFlags & 8) != 0 ? 4 : 2;
+        int width = item.Width - item.Width / divisor, height = item.Height - item.Height / divisor;
+        // 1DB64: signed product shifted right, rounding negative endpoints down.
+        int X(int v) => item.X + ((v * width) >> 6);
+        int Y(int v) => item.Y + ((v * height) >> 6);
+        byte color = Color(item);
+        bool ally = item.Owner != viewer && (allies & (1u << item.Owner)) != 0;
+        for (int sy = 1; sy >= -1; sy -= 2)
+        {
+            if (viewer != item.Owner && !ally)
+            {
+                Line(frame, color, X(-32), Y(25*sy), X(-32), Y(32*sy));
+                Line(frame, color, X(-32), Y(32*sy), X(32), Y(32*sy));
+                Line(frame, color, X(32), Y(32*sy), X(32), Y(25*sy));
+                continue;
+            }
+            for (int sx = 1; sx >= -1; sx -= 2)
+            {
+                int cx = X((ally ? 25 : 32)*sx), cy = Y((ally ? 25 : 32)*sy);
+                int ex = X((ally ? 32 : 25)*sx), ey = Y((ally ? 32 : 25)*sy);
+                Line(frame, color, ex, cy, cx, cy);
+                Line(frame, color, cx, cy, cx, ey);
+            }
+        }
+    }
+
+    // 1D8D3 clips Y before X. IDIV truncates toward zero.
+    private static bool Clip(ref int x, ref int y, int otherX, int otherY)
+    {
+        int edgeX = Math.Clamp(x, 0, 447), edgeY = Math.Clamp(y, 0, 447);
+        bool outsideX = x != edgeX;
+        if (y != edgeY)
+        {
+            if (otherY == y) return false;
+            x += (otherX-x)*(edgeY-y)/(otherY-y);
+            y = edgeY;
+            if (x is >= 0 and < 448) return true;
+        }
+        if (outsideX)
+        {
+            if (otherX == x) return false;
+            y += (otherY-y)*(edgeX-x)/(otherX-x);
+            x = edgeX;
+        }
+        return true;
+    }
+
+    private static void Line(byte[] frame, byte color, int x, int y, int u, int v)
+    {
+        if ((uint)x >= 448 && (uint)u >= 448 || (uint)y >= 448 && (uint)v >= 448) return;
+        if (!Clip(ref x, ref y, u, v) || !Clip(ref u, ref v, x, y)) return;
+        if ((uint)x >= 448 || (uint)y >= 448 || (uint)u >= 448 || (uint)v >= 448) return;
+        // 1D862 swaps the endpoints before the second clip. 1D7AF then starts at the upper one.
+        if (y >= v) (x, y, u, v) = (u, v, x, y);
+        int dx = Math.Abs(u-x)+1, dy = v-y+1, step = u < x ? -1 : 1;
+        int count = Math.Max(dx, dy), increment = (Math.Min(dx, dy) << 16) / count;
+        int offset = (y+16)*640+x+16, error = 0;
+        for (int i = 0; i < count; i++)
+        {
+            frame[offset] = color;
+            offset += dx > dy ? step : 640;
+            error += increment;
+            if (error >= 65536)
+            {
+                offset += dx > dy ? 640 : step;
+                error -= 65536;
+            }
+        }
+    }
+}

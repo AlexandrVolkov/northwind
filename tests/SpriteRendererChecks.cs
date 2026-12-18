@@ -10,6 +10,37 @@ public partial class TestRunner
         var runs = root.GetProperty("sprites").EnumerateArray().Select(e => Convert.FromHexString(e.GetString()!)).ToArray();
         var background = Enumerable.Range(0, 640*480).Select(i => unchecked((byte)i)).ToArray();
         byte[][] colors = [background[..256], background[57..313]];
+        using var overlays = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-overlays.json");
+        int tested = 0, suppressed = 0;
+        foreach (var test in overlays.RootElement.EnumerateArray())
+        {
+            var r = test[0];
+            var frame = (byte[])background.Clone();
+            bool transparent = r.GetArrayLength() == 15;
+            byte width = transparent ? r[13].GetByte() : (byte)9;
+            byte height = transparent ? r[14].GetByte() : (byte)7;
+            var unit = new OriginalSpriteRenderer.Item(r[0].GetInt32(), r[1].GetInt32(), r[12].GetByte(),
+                r[2].GetByte(), r[3].GetByte(), width, height, transparent ? Enumerable.Repeat(width, height).ToArray() : runs[1], TemplateFlags: r[7].GetUInt32(),
+                Visibility: r[4].GetByte(), Health: r[5].GetByte(), MaximumHealth: r[6].GetByte(),
+                Reference: 0x30040, Group: r[9].GetByte() == 2 ? (byte)6 : (byte)5);
+            OriginalSpriteRenderer.Selection? selection = r[11].GetByte() == 0 ? null :
+                new(r[8].GetByte() == 0 ? null : unit.Reference, r[9].GetByte() == 0 ? null : (byte)5,
+                    r[10].GetUInt32() << 1);
+            int outlines = 0, hidden = 0;
+            OriginalSpriteRenderer.Draw(frame, [unit], [], colors, 0, 0, _ => hidden++,
+                selection: selection, onSelection: _ => outlines++);
+            var hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(frame));
+            Check(outlines == test[1].GetInt32() && hidden == test[2].GetInt32() &&
+                hash == test[3].GetString(), $"Overlay {tested}: {r}, calls {outlines}/{hidden}, frame {hash}");
+            if (outlines != 0)
+            {
+                byte[] withoutSelection = (byte[])background.Clone();
+                OriginalSpriteRenderer.Draw(withoutSelection, [unit], [], colors, 0, 0);
+                if (!withoutSelection.AsSpan().SequenceEqual(frame)) suppressed++;
+            }
+            tested++;
+        }
+        Check(tested == 416 && suppressed >= 100, $"Overlay scenarios {tested}, changed without outlines {suppressed}");
         int scene = 0, moved = 0, recolored = 0;
         foreach (var test in root.GetProperty("cases").EnumerateArray())
         {
