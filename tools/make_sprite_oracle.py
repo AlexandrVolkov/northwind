@@ -1,5 +1,6 @@
 """C94. Full LE:1 1D616 frame on synthetic DAT, SPR, effect and participant lists."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -45,7 +46,16 @@ def cases():
                      [-1, 2, 1, 2, 122, 123, 2], [0, 0, 1, 0, 124, 123, 3]]
 
 
-def generate(game):
+def dense_cases():
+    for count in (503, 504, 505, 506, 507, 512):
+        entries = [[-1, i%4, 1, 2, 10+i%24*16, 10+i//24*16, 0] for i in range(count)]
+        # A tie with unit 0, a separate effect and an overlay outside the sorted list.
+        entries.extend([[0, 3, 1, 2, 10, 10, 0], [2, 2, 1, 2, 420, 400, 0],
+                        [4, 1, 1, 2, 420, 420, 0]])
+        yield 0, entries
+
+
+def generate(game, dense=False):
     cpu = machine(game)
     w = cpu.mem_write
 
@@ -68,7 +78,7 @@ def generate(game):
         put(0x97b+245*i, 0x53000+i*256)
         w(0x53000+i*256, palette)
     results = []
-    for mode, entries in cases():
+    for mode, entries in (dense_cases() if dense else cases()):
         w(2, bytes([mode]))
         w(FRAME, BACKGROUND)
         w(0x33c, bytes([0xa5]) * (28*28))
@@ -91,16 +101,25 @@ def generate(game):
         put(0x19e0, fx)
         put(0x80000, STOP)
         cpu.reg_write(UC_X86_REG_ESP, 0x80000)
-        cpu.emu_start(BASE+0x1d616, STOP, count=500000)
+        cpu.emu_start(BASE+0x1d616, STOP, count=2000000 if dense else 500000)
         if cpu.reg_read(UC_X86_REG_EIP) != STOP or cpu.reg_read(UC_X86_REG_ESP) != 0x80004:
             raise ValueError(entries)
         actual = cpu.mem_read(FRAME, len(BACKGROUND))
+        if dense:
+            count, = struct.unpack('<I', cpu.mem_read(0xed10, 4))
+            order = cpu.mem_read(0x1f45, count*4)
+            results.append([len(entries)-3, count, hashlib.sha256(order).hexdigest(),
+                            hashlib.sha256(actual).hexdigest(),
+                            hashlib.sha256(cpu.mem_read(0x33c, 784)).hexdigest()])
+            continue
         changed = [[i,b] for i,b in enumerate(actual) if BACKGROUND[i] != b]
         dirty = cpu.mem_read(0x33c, 28*28)
         if set(dirty) - {0xa5, 255}:
             raise ValueError('Unexpected damage to dirty map')
         results.append(dict(mode=mode, entries=entries, changed=changed,
                             dirty=[i for i, v in enumerate(dirty) if v == 255]))
+    if dense:
+        return results
     # 1D659 selects the layer, 1D6E3 walks the line. Record calls at the drawing boundary.
     data = read_le_objects((game/'NORWIND.EXE').read_bytes(), INNER_MZ)[1][1]['payload']
     for start, end in ((0x19c7, 0x19d7), (0x287e, 0x297e)):
@@ -148,5 +167,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--game', type=Path, required=True)
     parser.add_argument('--fixture', type=Path, required=True)
+    parser.add_argument('--dense', action='store_true')
     args = parser.parse_args()
-    args.fixture.write_text(json.dumps(generate(args.game), separators=(',', ':'))+'\n')
+    args.fixture.write_text(json.dumps(generate(args.game, args.dense), separators=(',', ':'))+'\n')

@@ -100,7 +100,7 @@ public static class OriginalSpriteRenderer
     public static void Draw(byte[] frame, IReadOnlyList<Item> units, IReadOnlyList<Item> effects,
         byte[][] colors, byte viewer, byte mode, Action<Item>? hiddenOwn = null,
         Preview? placement = null, Selection? selection = null, Action<Item>? onSelection = null,
-        byte[]? dirty = null)
+        byte[]? dirty = null, Action<Item>? onSortedItem = null)
     {
         if (mode == 9) return;
         if (frame.Length != 640*480) throw new ArgumentException("Expected a 640x480 frame");
@@ -118,6 +118,7 @@ public static class OriginalSpriteRenderer
                     Insert(list, fx);
             foreach (var item in list)
             {
+                onSortedItem?.Invoke(item);
                 if (item.EffectFlags == null && item.Health is > 0 and < 128 && selection is { } state)
                 {
                     // 1D455: both tests can succeed, including for a hidden unit.

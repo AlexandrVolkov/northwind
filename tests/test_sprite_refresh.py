@@ -74,3 +74,26 @@ class SpriteRefresh(unittest.TestCase):
             with self.assertRaises(ValueError) as failure:
                 oracle.generate(game)
         self.assertEqual(failure.exception.args, ((0x1e153, 90, 0, 0),))
+
+    @unittest.skipUnless(os.getenv('NORTHWIND_GAME'), 'Requires NORWIND.EXE')
+    def test_sorted_capacity(self):
+        import make_sprite_oracle as oracle
+        game = Path(os.environ['NORTHWIND_GAME'])
+        rows = json.loads((ROOT/'tests/fixtures/sprite-dense.json').read_bytes())
+        self.assertEqual(oracle.generate(game, dense=True), rows)
+        machine = oracle.machine
+
+        def smaller_list(path):
+            cpu = machine(path)
+            address = oracle.BASE + 0x1d1d8
+            self.assertEqual(cpu.mem_read(address, 4), bytes.fromhex('fa010000'))
+            cpu.mem_write(address, bytes.fromhex('f9010000'))
+            return cpu
+
+        with patch.object(oracle, 'machine', smaller_list):
+            altered = oracle.generate(game, dense=True)
+        self.assertEqual(rows[0], altered[0])
+        for original, changed in zip(rows[1:], altered[1:], strict=True):
+            self.assertEqual((original[1], changed[1]), (506, 505))
+            self.assertNotEqual(original[2], changed[2])
+            self.assertNotEqual(original[3], changed[3])

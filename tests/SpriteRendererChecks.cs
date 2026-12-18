@@ -3,6 +3,34 @@ using Northwind;
 
 public partial class TestRunner
 {
+    private void DenseSpriteChecks(byte[] spr, byte[] background, byte[][] colors)
+    {
+        using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-dense.json");
+        static string Hash(byte[] bytes) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
+        foreach (var row in doc.RootElement.EnumerateArray())
+        {
+            int n = row[0].GetInt32();
+            var units = Enumerable.Range(0,n).Select(i => new OriginalSpriteRenderer.Item(
+                10+i%24*16,10+i/24*16,0,2,1,9,7,spr, Reference: (uint)(0x30400+i*49),
+                FrameIndex: (ushort)(i%4))).ToArray();
+            OriginalSpriteRenderer.Item[] effects = [
+                new(10,10,0,2,1,9,7,spr,0, Reference: 0x40000, FrameIndex: 3),
+                new(420,400,0,2,1,9,7,spr,2, Reference: 0x40022, FrameIndex: 2),
+                new(420,420,0,2,1,9,7,spr,4, Reference: 0x40044, FrameIndex: 1)
+            ];
+            var frame = (byte[])background.Clone();
+            var dirty = Enumerable.Repeat((byte)0xa5,784).ToArray();
+            var order = new List<byte>();
+            OriginalSpriteRenderer.Draw(frame, units, effects, colors, 0, 0, dirty: dirty,
+                onSortedItem: item => order.AddRange(BitConverter.GetBytes(item.Reference)));
+            Check(order.Count == 4*row[1].GetInt32(), $"Sorted count {n}");
+            Check(Hash(order.ToArray()) == row[2].GetString(), $"Sorted order {n}");
+            Check(Hash(frame) == row[3].GetString(), $"Dense frame {n}");
+            Check(Hash(dirty) == row[4].GetString(), $"Dense damage {n}");
+        }
+        Check(doc.RootElement.GetArrayLength() == 6, "Dense sprite scenes");
+    }
+
     private void SpriteLiteralChecks(byte[][] colors)
     {
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-literals.json");
@@ -47,6 +75,7 @@ public partial class TestRunner
         byte[] spr = packed.Concat(runs.SelectMany(r => r)).ToArray();
         SpriteOffsetChecks();
         SpriteLiteralChecks(colors);
+        DenseSpriteChecks(spr, background, colors);
         RefreshChecks(runs[1], background, colors);
         using var overlays = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-overlays.json");
         int tested = 0, suppressed = 0;
