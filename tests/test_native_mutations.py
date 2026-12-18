@@ -35,6 +35,9 @@ WORKERS = {
 }
 
 SERVICES = {
+    'command_panel': (0x6eda, 6, 5),
+    'lab_screen': (0xbf58, 1, 2),
+    'load_dialog': (0x12e6d, 0x60, 0x61),
     'victory_text': (0x1cce8, 0x8f, 0x90),
     'items': (0x11f28, 24, 25),
     'campaign_arrival': (0x107b9, 32, 33),
@@ -77,6 +80,7 @@ CLEAR_ROUTES = {
 }
 
 MENU = {
+    'fog_minimap': (0xa21c, 128, 129),
     'texts': (0x692a, 31, 30),
     'menu_animation': (0x18ede, 19, 18),
     'menu_button_hover': (0x18ee8, 40, 36),
@@ -97,6 +101,7 @@ DIPLOMACY = (0xe7b0, 1, 0)
 LUMBERMILL = (0x40a, 10, 11)
 
 CHANGES = {
+    'campaign_windows': (0x1a8d7, 2, 3),
     'dat_wrk': (0x359b, 4, 5),
     'entry_fragments': (0x2480, 0xfc, 0xfd),
     'episode_files': (0x3324, 0, 1),
@@ -368,6 +373,8 @@ class NativeMutations(unittest.TestCase):
             with self.subTest(name=name):
                 mod = importlib.import_module('verify_' + name)
                 saved = ROOT/'tests/fixtures'/(name.replace('_', '-') + '.json')
+                if name == 'fog_minimap':
+                    saved = saved.with_name('fog-minimap-native.json')
                 expected = json.loads(saved.read_bytes())
                 inputs = (game, ROOT) if name in ('mine_deposits', 'ore_extraction') else (game,)
                 def replay():
