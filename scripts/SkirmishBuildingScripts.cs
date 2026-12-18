@@ -48,8 +48,10 @@ public sealed partial class Skirmish
     internal bool CastleScriptLed(SkirmishActor building) => building.Alive && building.Structure && building.ConstructionRemaining <= 0
         && building.Source.TemplateName == "Замок" && building.Record.Length >= 0x28 && building.Parameters.Length >= 0x58;
 
-    /// <summary>An AI factory led by its WRK script (ARMY__01 k 3, ARMY__02 k 16): its state 3 builds the fences, bridges, towers, gates and siege engines of its FS:51 table (ARMY__01.WRK 4B9h, ARMY__02.WRK F47h) on the site +29/+2B.</summary>
-    internal bool AiScriptBuilder(SkirmishActor building) => AiScriptProducer(building) && ConstructionScriptKind(building) is 3 or 16;
+    /// <summary>An AI producer led by its WRK script also steps it in the state 3 and on the command 58h of 22F82. The state 3 of the factories (ARMY__01 k 3, ARMY__02 k 16) and of the ARMY__01 k 0
+    /// builds the templates of its FS:51 table on the site +29/+2B (ARMY__01.WRK 4B9h/203h, ARMY__02.WRK F47h); that of the other producers is an empty «xor al,al» (ARMY__01 2C3h, 9F6h, D70h —
+    /// the horde's tent —, ARMY__02 2D9h, 129Dh), so such a building passes the state 3 (ZF = 1, the action is done) and lays nothing, as in the original.</summary>
+    internal bool AiScriptBuilder(SkirmishActor building) => AiScriptProducer(building);
 
     /// <summary>The kind of the WRK script that leads the construction of the building, -1 when the construction adapter of <see cref="TickBuildings"/> leads it (the gates 5 and 15, the unit-like scripts 20 and above, no script).</summary>
     internal int ConstructionScriptKind(SkirmishActor building)

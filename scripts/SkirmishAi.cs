@@ -280,8 +280,8 @@ public sealed partial class Skirmish
             // produce (22F76: +22 = the template, +14 = (+14 & 7) | 60h): a producer led by its WRK script takes the next action 4 itself (the idle handler answers ZF, C8C9 gives the state 4, FS:49 = A879);
             // the others enter the state 4 here (adapter)
             if ((order & 0xf8) == 0x60) { if (!AiScriptProducer(building)) building.Record[0x14] = 4; }
-            // build (22F82: +22 = the template, +14 = (+14 & 7) | 58h): a castle or an AI factory led by its WRK script takes the next action 3 itself (the idle handler answers ZF, C8C9 gives the state 3, FS:51 = AFDB → EnemyBuild); the others build here (adapter)
-            else if ((order & 0xf8) == 0x58 && !CastleScriptLed(building) && !AiScriptBuilder(building)) { EnemyBuild(building); building.Record[0x14] = 0; }
+            // build (22F82: +22 = the template, +14 = (+14 & 7) | 58h): the building's WRK script takes the next action 3 itself (the idle handler answers ZF, C8C9 gives the state 3); the state 3 of a castle
+            // or factory calls FS:51 = AFDB → EnemyBuild, that of the other producers (the horde's tent ARMY__01 D70h and the like) is an empty «xor al,al» (TickBuildingScripts, AiScriptBuilder)
         }
         foreach (var worker in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Worker)) EnemyWorkerCommand(worker);
         // the other units of the AI (soldiers, riders, mages, beasts, siege engines) read the commands in +14 themselves: the original brain (8227 and its handlers); the former adapter loop for units outside the brain is gone (8.12: no unit reached it in any test mode)
@@ -404,13 +404,14 @@ public sealed partial class Skirmish
         OrderMove(blocker, home, 15);
     }
 
-    /// <summary>Command 58h of the enemy castle: build template +22 on the site +29/+2B (adapter). The building rules of the
-    /// port are used: ProbePlacement on the site, payment from the enemy's resources, construction over time. Templates the
-    /// skirmish has no rules for are not built. The castle's +22 (head of its production queue) is cleared afterwards.</summary>
+    /// <summary>FS:51 = AFDB of an AI castle or factory in its state 3 (command 58h of 22F82): build the template +22 of the builder's army on the site +29/+2B
+    /// with the ported builder engine (<see cref="OriginalBuilder"/>); +22 is cleared afterwards.</summary>
     internal void EnemyBuild(SkirmishActor builder)
     {
         byte index = builder.Record[0x22];
-        var templates = _templates.Armies["ARMY__02.DAT"].Templates;
+        // 22F82/B030: the template +22 is an index into the DAT of the builder's own army ([6CEh + 56h·army])
+        if (!_templates.Armies.TryGetValue(ArmyFileName(builder.Record[0]), out var army)) { builder.Record[0x22] = 0xff; return; }
+        var templates = army.Templates;
         if (index >= templates.Count()) { builder.Record[0x22] = 0xff; return; }
         int slot = builder.Record[3];
         var template = templates[index];
