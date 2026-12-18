@@ -10,6 +10,12 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
 
+BLOCK16 = {
+    "block16": (0x16a91, 0xe2, 0xe6),
+    "block16_caller": (0x176ed, 0xc5, 0xc1),
+    "block16_row_step": (0x17706, 0x51, 0x55),
+}
+
 WORKERS = {
     'worker_animation': (0x9466, 7, 6),
     'worker_approach': (0x9665, 4, 3),
@@ -140,6 +146,34 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def test_block16_operands(self):
+        from analyze_executable import read_le_objects
+        game = Path(os.environ['NORTHWIND_GAME'])
+        for name, (address, before, after) in BLOCK16.items():
+            module = importlib.import_module('verify_'+name)
+            variants = ('masked', 'direct') if name == 'block16_row_step' else (None,)
+            for variant in variants:
+                with self.subTest(name=name, variant=variant):
+                    stem = 'block16-pixel-dispatch' if name == 'block16' else name.replace('_', '-')
+                    if variant == 'direct':
+                        stem += '-direct'
+                        address = 0x17783
+                    args = (game, variant) if variant else (game,)
+                    expected = json.loads((ROOT/f'tests/fixtures/{stem}.json').read_bytes())
+                    self.assertEqual(fixture_output(module, *args), expected)
+
+                    def altered(*inputs):
+                        header, objects = read_le_objects(*inputs)
+                        code = bytearray(objects[0]['payload'])
+                        self.assertEqual(code[address], before)
+                        code[address] = after
+                        objects[0]['payload'] = bytes(code)
+                        return header, objects
+
+                    with patch.object(module, 'read_le_objects', altered):
+                        changed = fixture_output(module, *args)
+                    self.assertNotEqual(changed['output_sha256'], expected['output_sha256'])
+
     def test_worker_operands(self):
         self.check_oracles(WORKERS)
 

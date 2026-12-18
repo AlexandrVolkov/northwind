@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 62.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 59.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -38,10 +38,10 @@
 | [verify_arrow](../tools/verify_arrow.py) | [OriginalArrowChecks](../tests/OriginalArrowChecks.cs) | Unicorn 9A45, 04 → 05 |
 | [verify_attack](../tools/verify_attack.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | Unicorn 8BB0, 05 → 06 |
 | [verify_audio_interrupt](../tools/verify_audio_interrupt.py) | [OriginalAudioInterruptChecks](../tests/OriginalAudioInterruptChecks.cs) | Unicorn 142B2, 01 → 00 |
-| [verify_block16](../tools/verify_block16.py) | — | открыто |
-| [verify_block16_caller](../tools/verify_block16_caller.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | открыто |
+| [verify_block16](../tools/verify_block16.py) | — | Unicorn 16A91, E2 → E6 |
+| [verify_block16_caller](../tools/verify_block16_caller.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | Unicorn 176ED, C5 → C1 |
 | [verify_block16_loops](../tools/verify_block16_loops.py) | [OriginalPixelLoopsChecks](../tests/OriginalPixelLoopsChecks.cs) | Unicorn 176D1, FF → FE |
-| [verify_block16_row_step](../tools/verify_block16_row_step.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | открыто |
+| [verify_block16_row_step](../tools/verify_block16_row_step.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | Unicorn 17706, 51 → 55 и 17783 (direct) |
 | [verify_buildcheck](../tools/verify_buildcheck.py) | [OriginalBuildCheckChecks](../tests/OriginalBuildCheckChecks.cs) | C# hook XOR 1 (первые 100) |
 | [verify_builder](../tools/verify_builder.py) | [OriginalBuilderChecks](../tests/OriginalBuilderChecks.cs), [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs), [SpriteRendererChecks](../tests/SpriteRendererChecks.cs) | C# fail_create XOR 1 (первые 100) |
 | [verify_building_calls](../tools/verify_building_calls.py) | — | открыто |

@@ -7,11 +7,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tests'))
-from test_native_mutations import DIPLOMACY, BATTLE, MENU, CLEAR_ROUTES, ECONOMY, MOVEMENT, CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
+from test_native_mutations import BLOCK16, DIPLOMACY, BATTLE, MENU, CLEAR_ROUTES, ECONOMY, MOVEMENT, CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
 
 from replay_mutations import FIELDS, LIMITED, MASKS, names
 
-OPERANDS = {"diplomacy_windows": DIPLOMACY} | BATTLE | MENU | CLEAR_ROUTES | ECONOMY | MOVEMENT | CHANGES | HARVEST | SERVICES | WORKERS
+OPERANDS = {"diplomacy_windows": DIPLOMACY} | BLOCK16 | BATTLE | MENU | CLEAR_ROUTES | ECONOMY | MOVEMENT | CHANGES | HARVEST | SERVICES | WORKERS
 
 
 def inventory():
@@ -37,6 +37,7 @@ def inventory():
         if name in OPERANDS:
             a, old, new = OPERANDS[name]
             state = f'Unicorn {a:X}, {old:02X} → {new:02X}'
+            if name == "block16_row_step": state += " и 17783 (direct)"
             if name in CLEAR_ROUTES:
                 state += " (64 цели на свободной карте)"
         elif name == "lumbermill":
