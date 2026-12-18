@@ -9,6 +9,12 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
+
+MAP_SCRIPTS = [
+    ('object_scripts', 'obj-rockfall', 0x196, 0xbf, 0xbe),
+    ('hermit', 'onis', 0xde0, 127, 126),
+    ('rufin', 'rufin', 0x90d, 127, 126),
+]
 # Army number, instruction operand, original byte, replacement, affected entry.
 WRK_CASES = {
     'wrk_worker': [(2, 0x764, 128, 64, '756'), (2, 0x98a, 1, 2, '986'),
@@ -192,6 +198,39 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def test_map_scripts(self):
+        game = Path(os.environ['NORTHWIND_GAME'])
+        for name, fixture, site, before, after in MAP_SCRIPTS:
+            with self.subTest(name=name):
+                mod = importlib.import_module('verify_'+name)
+                cls = {"object_scripts": "ObjectOracle", "hermit": "HermitOracle", "rufin": "RufinOracle"}[name]
+                oracle_type = getattr(mod, cls)
+                start = oracle_type.run
+                expected = json.loads((ROOT/f'tests/fixtures/{fixture}.json').read_bytes())
+                def replay():
+                    if name != 'object_scripts':
+                        return fixture_output(mod, game)
+                    # The generator now draws an extra tflags value for later presets.
+                    # Replay exactly the original inputs, discarding saved output prefixes.
+                    cases = [{k: v for k, v in c.items() if k != 'sha256_prefix'}
+                             for c in expected['cases']]
+                    with patch.object(mod, 'cases', return_value=cases):
+                        return fixture_output(mod, game)
+
+                self.assertTrue(replay() == expected, name)
+                def changed(oracle, *args, **kwargs):
+                    if not getattr(oracle, '_script_changed', False):
+                        address = oracle.WRK + site
+                        self.assertEqual(oracle.cpu.mem_read(address, 1), bytes([before]))
+                        oracle.cpu.mem_write(address, bytes([after]))
+                        oracle._script_changed = True
+                    return start(oracle, *args, **kwargs)
+
+                with patch.object(oracle_type, 'run', changed):
+                    result = replay()
+                self.assertEqual(result['source_sha256'], expected['source_sha256'])
+                self.assertNotEqual(result['results'], expected['results'])
+
     def test_snapshot_byte_routes(self):
         from tempfile import TemporaryDirectory
         import struct

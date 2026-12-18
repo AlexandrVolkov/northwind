@@ -7,11 +7,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tests'))
-from test_native_mutations import BUILDINGS, WRK_CASES, PAYLOAD, DIPLOMACY, BATTLE, MENU, CLEAR_ROUTES, ECONOMY, MOVEMENT, CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
+from test_native_mutations import MAP_SCRIPTS, BUILDINGS, WRK_CASES, PAYLOAD, DIPLOMACY, BATTLE, MENU, CLEAR_ROUTES, ECONOMY, MOVEMENT, CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
 
 from replay_mutations import FIELDS, LIMITED, MASKS, names
 
 OPERANDS = {"diplomacy_windows": DIPLOMACY} | BUILDINGS | PAYLOAD | BATTLE | MENU | CLEAR_ROUTES | ECONOMY | MOVEMENT | CHANGES | HARVEST | SERVICES | WORKERS
+MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 def inventory():
@@ -40,6 +41,12 @@ def inventory():
             if name == "block16_row_step": state += " и 17783 (direct)"
             if name in CLEAR_ROUTES:
                 state += " (64 цели на свободной карте)"
+        elif name in MAP_CHECKS:
+            fixture, addr, old, new = MAP_CHECKS[name]
+            state = f"Unicorn ARMY__03.WRK+{addr:X} {old:02X} → {new:02X} ({fixture})"
+            if name == "object_scripts":
+                state += " по сохранённым входам, генератор теперь использует tflags"
+
         elif name in WRK_CASES:
             state = ", ".join(f"Unicorn ARMY__{army:02}.WRK+{addr:X} {old:02X} → {new:02X}"
                               for army, addr, old, new, _ in WRK_CASES[name])
