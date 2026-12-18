@@ -86,6 +86,10 @@ DIPLOMACY = (0xe7b0, 1, 0)
 LUMBERMILL = (0x40a, 10, 11)
 
 CHANGES = {
+    'dat_wrk': (0x359b, 4, 5),
+    'entry_fragments': (0x2480, 0xfc, 0xfd),
+    'episode_files': (0x3324, 0, 1),
+    'smacker_blocks': (0x176ed, 0xc5, 0xc1),
     'c27_extenders': (0x249, 0xfc, 0xf8),
     'c27_format_fixed': (0x14ab, 0x30, 0x31),
     'block16_loops': (0x176d1, 255, 254),

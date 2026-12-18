@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 54.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 50.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -107,7 +107,7 @@
 | [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | Unicorn 9858, 07 → 00 |
 | [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | открыто |
 | [verify_cursor_animation](../tools/verify_cursor_animation.py) | [CursorChecks](../tests/CursorChecks.cs) | Unicorn 3DCA, 04 → 03 |
-| [verify_dat_wrk](../tools/verify_dat_wrk.py) | [OriginalDatWrkChecks](../tests/OriginalDatWrkChecks.cs) | открыто |
+| [verify_dat_wrk](../tools/verify_dat_wrk.py) | [OriginalDatWrkChecks](../tests/OriginalDatWrkChecks.cs) | Unicorn 359B, 04 → 05 |
 | [verify_death](../tools/verify_death.py) | [OriginalDeathChecks](../tests/OriginalDeathChecks.cs) | Unicorn 95E5, F4 → F5 |
 | [verify_defeat_input](../tools/verify_defeat_input.py) | [OriginalDefeatInputChecks](../tests/OriginalDefeatInputChecks.cs) | Unicorn 11571, 10 → 11 |
 | [verify_demo_playback](../tools/verify_demo_playback.py) | [OriginalDemoPlaybackChecks](../tests/OriginalDemoPlaybackChecks.cs) | Unicorn 11623, 06 → 05 |
@@ -117,9 +117,9 @@
 | [verify_effect_pool](../tools/verify_effect_pool.py) | [OriginalEffectPoolChecks](../tests/OriginalEffectPoolChecks.cs) | C# cx XOR 1 |
 | [verify_effect_sparks](../tools/verify_effect_sparks.py) | [EffectSparkChecks](../tests/EffectSparkChecks.cs) | открыто |
 | [verify_enemy_search](../tools/verify_enemy_search.py) | [OriginalTargetChecks](../tests/OriginalTargetChecks.cs) | C# hostile XOR 2 |
-| [verify_entry_fragments](../tools/verify_entry_fragments.py) | [OriginalEntryFragmentsChecks](../tests/OriginalEntryFragmentsChecks.cs) | открыто |
+| [verify_entry_fragments](../tools/verify_entry_fragments.py) | [OriginalEntryFragmentsChecks](../tests/OriginalEntryFragmentsChecks.cs) | Unicorn 2480, FC → FD |
 | [verify_entry_padding](../tools/verify_entry_padding.py) | — | открыто |
-| [verify_episode_files](../tools/verify_episode_files.py) | [CampaignEpisodeFilesChecks](../tests/CampaignEpisodeFilesChecks.cs) | открыто |
+| [verify_episode_files](../tools/verify_episode_files.py) | [CampaignEpisodeFilesChecks](../tests/CampaignEpisodeFilesChecks.cs) | Unicorn 3324, 00 → 01 |
 | [verify_extended_flags](../tools/verify_extended_flags.py) | [ExtendedFlagsChecks](../tests/ExtendedFlagsChecks.cs) | открыто |
 | [verify_fauna](../tools/verify_fauna.py) | [OriginalFaunaChecks](../tests/OriginalFaunaChecks.cs) | C# health XOR 1 |
 | [verify_fire](../tools/verify_fire.py) | [OriginalFireChecks](../tests/OriginalFireChecks.cs) | Unicorn D70B, 08 → 09 |
@@ -204,7 +204,7 @@
 | [verify_screen_players](../tools/verify_screen_players.py) | [OriginalScreenPlayersChecks](../tests/OriginalScreenPlayersChecks.cs) | Unicorn 1B604, 01 → 00 |
 | [verify_scroll](../tools/verify_scroll.py) | [ScrollChecks](../tests/ScrollChecks.cs) | C# pan XOR 1 |
 | [verify_slot_snapshot](../tools/verify_slot_snapshot.py) | [SlotSnapshotChecks](../tests/SlotSnapshotChecks.cs) | C# seed XOR 1 |
-| [verify_smacker_blocks](../tools/verify_smacker_blocks.py) | [OriginalSmackerBlocksChecks](../tests/OriginalSmackerBlocksChecks.cs) | открыто |
+| [verify_smacker_blocks](../tools/verify_smacker_blocks.py) | [OriginalSmackerBlocksChecks](../tests/OriginalSmackerBlocksChecks.cs) | Unicorn 176ED, C5 → C1 |
 | [verify_snapshot_route](../tools/verify_snapshot_route.py) | — | открыто |
 | [verify_sound](../tools/verify_sound.py) | [SoundChecks](../tests/SoundChecks.cs) | Unicorn 14191, 08 → 09 |
 | [verify_sound_environment](../tools/verify_sound_environment.py) | [OriginalSoundEnvironmentChecks](../tests/OriginalSoundEnvironmentChecks.cs) | Unicorn 13CFD, 3D → 3C |
