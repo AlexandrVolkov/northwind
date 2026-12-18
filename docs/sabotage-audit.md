@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 34.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 30.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -160,11 +160,11 @@
 | [verify_menu_widgets](../tools/verify_menu_widgets.py) | [OriginalMenuWidgetChecks](../tests/OriginalMenuWidgetChecks.cs) | Unicorn 18EE8, 28 → 24 |
 | [verify_message_loop](../tools/verify_message_loop.py) | [OriginalMessageLoopChecks](../tests/OriginalMessageLoopChecks.cs) | Unicorn 1C419, 00 → 01 |
 | [verify_mine_deposits](../tools/verify_mine_deposits.py) | [MineChecks](../tests/MineChecks.cs) | Unicorn B3FA, 05 → 06 |
-| [verify_motion_preparation](../tools/verify_motion_preparation.py) | [OriginalMotionPreparationChecks](../tests/OriginalMotionPreparationChecks.cs) | открыто |
-| [verify_movement_admission](../tools/verify_movement_admission.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | открыто |
+| [verify_motion_preparation](../tools/verify_motion_preparation.py) | [OriginalMotionPreparationChecks](../tests/OriginalMotionPreparationChecks.cs) | Unicorn 9B13, 20 → 1F |
+| [verify_movement_admission](../tools/verify_movement_admission.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | Unicorn 7D02, C7 → C8 |
 | [verify_music](../tools/verify_music.py) | [MusicChecks](../tests/MusicChecks.cs) | открыто |
 | [verify_name_lookup](../tools/verify_name_lookup.py) | [OriginalNameLookupChecks](../tests/OriginalNameLookupChecks.cs) | C# eax XOR 1 |
-| [verify_neighbors](../tools/verify_neighbors.py) | [OriginalLineNeighborChecks](../tests/OriginalLineNeighborChecks.cs) | открыто |
+| [verify_neighbors](../tools/verify_neighbors.py) | [OriginalLineNeighborChecks](../tests/OriginalLineNeighborChecks.cs) | Unicorn BC46, 05 → 06 |
 | [verify_object_alloc](../tools/verify_object_alloc.py) | [OriginalObjectAllocChecks](../tests/OriginalObjectAllocChecks.cs) | C# owner XOR 1 |
 | [verify_object_cycle](../tools/verify_object_cycle.py) | [ObjectCycleChecks](../tests/ObjectCycleChecks.cs) | Unicorn 42DA, 02 → 03 |
 | [verify_object_scripts](../tools/verify_object_scripts.py) | [OriginalObjectScriptChecks](../tests/OriginalObjectScriptChecks.cs) | открыто |
@@ -229,7 +229,7 @@
 | [verify_victory_services](../tools/verify_victory_services.py) | [OriginalVictoryServicesChecks](../tests/OriginalVictoryServicesChecks.cs) | Unicorn 18E0B, 40 → 41 |
 | [verify_victory_text](../tools/verify_victory_text.py) | [OriginalVictoryTextChecks](../tests/OriginalVictoryTextChecks.cs) | Unicorn 1CCE8, 8F → 90 |
 | [verify_visibility](../tools/verify_visibility.py) | [OriginalVisibilityChecks](../tests/OriginalVisibilityChecks.cs) | C# seed XOR 1 |
-| [verify_visit](../tools/verify_visit.py) | [OriginalVisitChecks](../tests/OriginalVisitChecks.cs) | открыто |
+| [verify_visit](../tools/verify_visit.py) | [OriginalVisitChecks](../tests/OriginalVisitChecks.cs) | Unicorn 9036, 08 → 07 |
 | [verify_volcano](../tools/verify_volcano.py) | [OriginalVolcanoChecks](../tests/OriginalVolcanoChecks.cs) | C# x XOR 1 |
 | [verify_volcano_script](../tools/verify_volcano_script.py) | [VolcanoScriptChecks](../tests/VolcanoScriptChecks.cs) | Unicorn ARMY__04.WRK+A9 01 → 02, Unicorn ARMY__04.WRK+DC 24 → 25, Unicorn ARMY__04.WRK+116 01 → 02 |
 | [verify_waiting_visitor](../tools/verify_waiting_visitor.py) | [WaitingVisitorChecks](../tests/WaitingVisitorChecks.cs) | Unicorn C5BC, 03 → 02 |

@@ -58,6 +58,10 @@ BATTLE = {
 }
 
 MOVEMENT = {
+    'visit': (0x9036, 8, 7),
+    'neighbors': (0xbc46, 5, 6),
+    'movement_admission': (0x7d02, 0xc7, 0xc8),
+    'motion_preparation': (0x9b13, 32, 31),
     'combat': (0xbffd, 1, 2),
     'probe': (0x7a7a, 3, 2),
     'unit_motion': (0x9227, 64, 65),
