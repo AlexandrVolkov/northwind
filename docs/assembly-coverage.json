@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "5ea6dcb093218a41845ebf29c489b09a355eaa6a58fcfc1092a25a5adbc1d4e8",
+  "annotation_sha256": "3156c072c44b95526248f1e7c5303b18a7b9d518f2437069cd0bbfbdce645de5",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10001,9 +10001,9 @@
       "zero_fill_bytes": 64,
       "sha256": "4132774a01f6e36ffae04af2eecbf50e08f64981ec6de1a04d9dcec99ba3398d",
       "byte_status": {
-        "partial": 19088,
+        "partial": 19448,
         "ported": 1099,
-        "unreviewed": 41646
+        "unreviewed": 41286
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -10015,10 +10015,112 @@
       "regions": [
         {
           "start": 0,
-          "end": 663,
+          "end": 207,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 207,
+          "end": 237,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-cf"
+          ]
+        },
+        {
+          "start": 237,
+          "end": 267,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-ed"
+          ]
+        },
+        {
+          "start": 267,
+          "end": 297,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-10b"
+          ]
+        },
+        {
+          "start": 297,
+          "end": 327,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-129"
+          ]
+        },
+        {
+          "start": 327,
+          "end": 366,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 366,
+          "end": 396,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-16e"
+          ]
+        },
+        {
+          "start": 396,
+          "end": 504,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 504,
+          "end": 534,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-1f8"
+          ]
+        },
+        {
+          "start": 534,
+          "end": 573,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 573,
+          "end": 603,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-23d"
+          ]
+        },
+        {
+          "start": 603,
+          "end": 633,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-25b"
+          ]
+        },
+        {
+          "start": 633,
+          "end": 663,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-279"
+          ]
         },
         {
           "start": 663,
@@ -10040,6 +10142,15 @@
         },
         {
           "start": 702,
+          "end": 732,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-2be"
+          ]
+        },
+        {
+          "start": 732,
           "end": 831,
           "status": "unreviewed",
           "classification": "unknown",
@@ -10056,6 +10167,15 @@
         },
         {
           "start": 861,
+          "end": 891,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-35d"
+          ]
+        },
+        {
+          "start": 891,
           "end": 1138,
           "status": "unreviewed",
           "classification": "unknown",
@@ -12786,6 +12906,22 @@
         },
         {
           "start": 15569,
+          "end": 15582,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 15582,
+          "end": 15612,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-fixed-3cde"
+          ]
+        },
+        {
+          "start": 15612,
           "end": 16015,
           "status": "unreviewed",
           "classification": "unknown",

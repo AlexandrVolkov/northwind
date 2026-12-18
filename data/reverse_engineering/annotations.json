@@ -29589,6 +29589,210 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "599C → DF7E, F5969. Проверены 480 синтетических очередей и последующие записи при нехватке места, без воспроизведения реального сценария."
+    },
+    {
+      "id": "cx-c77-fixed-2be",
+      "module": "LE:3",
+      "start": 702,
+      "end": 732,
+      "name": "Widget 2BE for callback 65DF",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "4C07, CALL 4C0E → DF7E, вставка в начало. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-35d",
+      "module": "LE:3",
+      "start": 861,
+      "end": 891,
+      "name": "Widget 35D for callback 5DA5",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "5546, CALL 554B → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-16e",
+      "module": "LE:3",
+      "start": 366,
+      "end": 396,
+      "name": "Widget 16E for callback 616F",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "5858, CALL 585F → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-1f8",
+      "module": "LE:3",
+      "start": 504,
+      "end": 534,
+      "name": "Widget 1F8 for callback 6294",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "5912, CALL 5919 → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-23d",
+      "module": "LE:3",
+      "start": 573,
+      "end": 603,
+      "name": "Widget 23D for callback E65A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "64DB, CALL 64E2 → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-25b",
+      "module": "LE:3",
+      "start": 603,
+      "end": 633,
+      "name": "Widget 25B for callback E65A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "6520, CALL 6527 → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-279",
+      "module": "LE:3",
+      "start": 633,
+      "end": 663,
+      "name": "Widget 279 for callback 6423",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "6538, CALL 653F → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-cf",
+      "module": "LE:3",
+      "start": 207,
+      "end": 237,
+      "name": "Widget CF for callback 63F7",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "BEA7, CALL BEAE → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-ed",
+      "module": "LE:3",
+      "start": 237,
+      "end": 267,
+      "name": "Widget ED for callback 640B",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "BEBC, CALL BEC3 → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-10b",
+      "module": "LE:3",
+      "start": 267,
+      "end": 297,
+      "name": "Widget 10B for callback 643C",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "BED8, CALL BEDF → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-129",
+      "module": "LE:3",
+      "start": 297,
+      "end": 327,
+      "name": "Widget 129 for callback 645B",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "BEE8, CALL BEEF → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-3cde",
+      "module": "LE:3",
+      "start": 15582,
+      "end": 15612,
+      "name": "Widget 3CDE for callback F7A1",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "F6C1, CALL F6C8 → DF7E, вставка в начало. Сверены 90 длин очереди без вызова обработчика."
     }
   ]
 }
