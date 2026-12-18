@@ -45,6 +45,12 @@ def inventory():
                               for army, addr, old, new, _ in WRK_CASES[name])
         elif name == "cfac_calls":
             state = "Unicorn ARMY__00.WRK+8C5 03 → 00 (AX=0)"
+        elif name == "campaign_window_assets":
+            state = "Unicorn 19481, шаг 639 вместо 640"
+        elif name == "transition_screens":
+            state = "Unicorn 1C4CB, палитра экрана 13 на экране 9"
+        elif name == "work_358":
+            state = "Unicorn 11221, смещение кадра 2 → 4 при событии 3 (только виджеты)"
         elif name == "menu_cycle":
             state = "Unicorn 18C94, фаза 0 → 2"
         elif name == "screen_exit":

@@ -178,6 +178,47 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def replace_instruction(self, mod, site, before, after):
+        make = mod.machine
+
+        def altered(path):
+            cpu = make(path)
+            self.assertEqual(cpu.mem_read(mod.BASE+site, len(before)), before)
+            cpu.mem_write(mod.BASE+site, after)
+            return cpu
+
+        return patch.object(mod, 'machine', altered)
+
+    def test_screen_images(self):
+        from tempfile import TemporaryDirectory
+        import verify_campaign_window_assets as icons
+        import verify_transition_screens as screens
+        import verify_work_358 as work
+        game = Path(os.environ['NORTHWIND_GAME'])
+        icons.verify(game, icons.OUTPUT)
+        with self.replace_instruction(icons, 0x19481, b'\x80', b'\x7f'):
+            with self.assertRaisesRegex(ValueError, 'Pixel mismatch 1B0A8'):
+                icons.verify(game, icons.OUTPUT)
+
+        with TemporaryDirectory() as path:
+            rows = screens.capture(game, Path(path))
+            self.assertEqual([r['screen'] for r in rows], [8, 9, 13])
+            with self.replace_instruction(screens, 0x1c4cb, b'\x7f', b'\x83'):
+                with self.assertRaisesRegex(ValueError, 'Screen 9 indices or palette mismatch'):
+                    screens.capture(game, Path(path))
+
+        def events():
+            cpu = work.machine(game)
+            cpu.reg_write(work.UC_X86_REG_ESP, 0x80000)
+            data = work.read_le_objects((game/'NORWIND.EXE').read_bytes(), work.INNER_MZ)[1][2]['payload']
+            work.check_widget_events(cpu, data)
+
+        events()
+        with self.replace_instruction(work, 0x11221, bytes([2]), bytes([4])):
+            with self.assertRaises(ValueError) as error:
+                events()
+        self.assertEqual(error.exception.args[0][1], 3)
+
     def test_screen_transitions(self):
         import verify_screen_exit as exits
         import verify_campaign_audio as audio
@@ -185,31 +226,20 @@ class NativeMutations(unittest.TestCase):
         game = Path(os.environ['NORTHWIND_GAME'])
         hashes = json.loads((ROOT/'tests/fixtures/screen-exit.json').read_bytes())['hashes']
 
-        def replace(mod, site, before, after):
-            make = mod.machine
-
-            def altered(path):
-                cpu = make(path)
-                self.assertEqual(cpu.mem_read(mod.BASE+site, len(before)), before)
-                cpu.mem_write(mod.BASE+site, after)
-                return cpu
-
-            return patch.object(mod, 'machine', altered)
-
         for entry in (0x32bb, 0x32db):
             self.assertEqual(exits.exits(game, entry), hashes[f'{entry:X}'])
         # Only 32DB issues the final 11460 call.
-        with replace(exits, 0x32f9, bytes.fromhex('32c0'), bytes.fromhex('b001')):
+        with self.replace_instruction(exits, 0x32f9, bytes.fromhex('32c0'), bytes.fromhex('b001')):
             self.assertEqual(exits.exits(game, 0x32bb), hashes['32BB'])
             self.assertNotEqual(exits.exits(game, 0x32db), hashes['32DB'])
 
         audio.check(game)
-        with replace(audio, 0x1cc0c, bytes([1]), bytes([2])):
+        with self.replace_instruction(audio, 0x1cc0c, bytes([1]), bytes([2])):
             with self.assertRaisesRegex(ValueError, 'Mixer mismatch in case 0, 1CBF7'):
                 audio.check(game)
 
         menu.replay(game, 0)
-        with replace(menu, 0x18c94, bytes([0]), bytes([2])):
+        with self.replace_instruction(menu, 0x18c94, bytes([0]), bytes([2])):
             with self.assertRaisesRegex(ValueError, 'Unexpected menu sequence'):
                 menu.replay(game, 0)
 

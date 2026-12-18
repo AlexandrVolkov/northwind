@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 24.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 21.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -93,7 +93,7 @@
 | [verify_campaign_transfer](../tools/verify_campaign_transfer.py) | [OriginalCampaignTransferChecks](../tests/OriginalCampaignTransferChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_transitions](../tools/verify_campaign_transitions.py) | [OriginalCampaignTransitionsChecks](../tests/OriginalCampaignTransitionsChecks.cs) | Unicorn 18936, 04 → 05 |
 | [verify_campaign_widgets](../tools/verify_campaign_widgets.py) | [OriginalCampaignWidgetChecks](../tests/OriginalCampaignWidgetChecks.cs) | C# flag XOR 1 |
-| [verify_campaign_window_assets](../tools/verify_campaign_window_assets.py) | — | открыто |
+| [verify_campaign_window_assets](../tools/verify_campaign_window_assets.py) | — | Unicorn 19481, шаг 639 вместо 640 |
 | [verify_campaign_windows](../tools/verify_campaign_windows.py) | [OriginalCampaignWindowsChecks](../tests/OriginalCampaignWindowsChecks.cs) | Unicorn 1A8D7, 02 → 03 |
 | [verify_carrier_986](../tools/verify_carrier_986.py) | [OriginalCarrierChecks](../tests/OriginalCarrierChecks.cs) | C# f14 XOR 1 |
 | [verify_catapult](../tools/verify_catapult.py) | [OriginalCatapultChecks](../tests/OriginalCatapultChecks.cs) | Unicorn D70B, 08 → 09 |
@@ -218,7 +218,7 @@
 | [verify_texts](../tools/verify_texts.py) | [TextsChecks](../tests/TextsChecks.cs) | Unicorn 692A, 1F → 1E |
 | [verify_tower](../tools/verify_tower.py) | [OriginalTowerChecks](../tests/OriginalTowerChecks.cs) | C# condition XOR 1 |
 | [verify_tower_tail](../tools/verify_tower_tail.py) | [TowerTailChecks](../tests/TowerTailChecks.cs) | Unicorn ARMY__01.WRK+781 40 → 20, Unicorn ARMY__02.WRK+D66 40 → 20 |
-| [verify_transition_screens](../tools/verify_transition_screens.py) | — | открыто |
+| [verify_transition_screens](../tools/verify_transition_screens.py) | — | Unicorn 1C4CB, палитра экрана 13 на экране 9 |
 | [verify_unit_actions](../tools/verify_unit_actions.py) | [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | открыто |
 | [verify_unit_motion](../tools/verify_unit_motion.py) | [OriginalUnitMotionChecks](../tests/OriginalUnitMotionChecks.cs) | Unicorn 9227, 40 → 41 |
 | [verify_unit_move](../tools/verify_unit_move.py) | [OriginalUnitMoveChecks](../tests/OriginalUnitMoveChecks.cs) | Unicorn 1295B, FF → FE |
@@ -234,7 +234,7 @@
 | [verify_volcano_script](../tools/verify_volcano_script.py) | [VolcanoScriptChecks](../tests/VolcanoScriptChecks.cs) | Unicorn ARMY__04.WRK+A9 01 → 02, Unicorn ARMY__04.WRK+DC 24 → 25, Unicorn ARMY__04.WRK+116 01 → 02 |
 | [verify_waiting_visitor](../tools/verify_waiting_visitor.py) | [WaitingVisitorChecks](../tests/WaitingVisitorChecks.cs) | Unicorn C5BC, 03 → 02 |
 | [verify_wind](../tools/verify_wind.py) | [OriginalWindChecks](../tests/OriginalWindChecks.cs) | открыто |
-| [verify_work_358](../tools/verify_work_358.py) | — | открыто |
+| [verify_work_358](../tools/verify_work_358.py) | — | Unicorn 11221, смещение кадра 2 → 4 при событии 3 (только виджеты) |
 | [verify_work_sprites](../tools/verify_work_sprites.py) | [WorkSpriteChecks](../tests/WorkSpriteChecks.cs) | Unicorn 1DF20, 80 → 7F |
 | [verify_worker_animation](../tools/verify_worker_animation.py) | [OriginalWorkerAnimationChecks](../tests/OriginalWorkerAnimationChecks.cs) | Unicorn 9466, 07 → 06 |
 | [verify_worker_approach](../tools/verify_worker_approach.py) | [OriginalWorkerApproachChecks](../tests/OriginalWorkerApproachChecks.cs) | Unicorn 9665, 04 → 03 |
