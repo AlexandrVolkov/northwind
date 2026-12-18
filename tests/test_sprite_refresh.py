@@ -53,3 +53,24 @@ class SpriteRefresh(unittest.TestCase):
         with patch.object(oracle, 'machine', short_offsets):
             altered = oracle.generate(game)
         self.assertEqual([key for key in rows if rows[key] == altered[key]], ['ARMY__05.SPR'])
+
+    @unittest.skipUnless(os.getenv('NORTHWIND_GAME'), 'Requires NORWIND.EXE')
+    def test_palette_lookup(self):
+        import make_sprite_literals as oracle
+        from verify_campaign_marks import BASE
+        game = Path(os.environ['NORTHWIND_GAME'])
+        rows = json.loads((ROOT/'tests/fixtures/sprite-literals.json').read_bytes())
+        self.assertEqual(oracle.generate(game), rows)
+        machine = oracle.machine
+
+        def skip_lookup(path):
+            cpu = machine(path)
+            address = BASE + 0x1e243
+            self.assertEqual(cpu.mem_read(address, 3), bytes.fromhex('8a0403'))
+            cpu.mem_write(address, bytes.fromhex('909090'))
+            return cpu
+
+        with patch.object(oracle, 'machine', skip_lookup):
+            with self.assertRaises(ValueError) as failure:
+                oracle.generate(game)
+        self.assertEqual(failure.exception.args, ((0x1e153, 90, 0, 0),))

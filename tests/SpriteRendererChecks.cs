@@ -3,6 +3,33 @@ using Northwind;
 
 public partial class TestRunner
 {
+    private void SpriteLiteralChecks(byte[][] colors)
+    {
+        using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-literals.json");
+        int count = 0;
+        foreach (var row in doc.RootElement.EnumerateArray())
+        {
+            bool translated = row[0].GetInt32() == 0x1e153;
+            int left = row[1].GetInt32(), shift = row[3].GetInt32();
+            var frame = Enumerable.Repeat(row[2].GetByte(), 640*480).ToArray();
+            var runs = new List<byte>();
+            for (int y = 0; y < 8; y++)
+            {
+                runs.Add(1);
+                runs.Add(0xa0);
+                for (int x = 0; x < 32; x++) runs.Add(unchecked((byte)(32*y+x+shift)));
+                runs.Add(1);
+            }
+            OriginalSpriteRenderer.Item effect = new(left+17,104,0,0,1,34,8,runs.ToArray(),
+                translated ? (byte)2 : (byte)0);
+            OriginalSpriteRenderer.Draw(frame, [], [effect], colors, 0, 0);
+            var hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(frame));
+            Check(hash == row[4].GetString(), $"Literal indices {row}");
+            count++;
+        }
+        Check(count == 40, $"Literal scenes {count}");
+    }
+
     private void SpriteRendererChecks()
     {
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-renderer.json");
@@ -19,6 +46,7 @@ public partial class TestRunner
         }
         byte[] spr = packed.Concat(runs.SelectMany(r => r)).ToArray();
         SpriteOffsetChecks();
+        SpriteLiteralChecks(colors);
         RefreshChecks(runs[1], background, colors);
         using var overlays = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-overlays.json");
         int tested = 0, suppressed = 0;
