@@ -23,6 +23,32 @@ internal static class SpriteMarkers
         public readonly void Mark(byte[]? dirty) => OriginalSpriteRenderer.Mark(dirty, left, top, right, bottom);
     }
 
+    // AE57, 1DB64: signed coordinates from LE:2 27F5 and 281B, scaled by footprint/2.
+    public static void PreparePlacement(byte[] ds, int width, int height)
+    {
+        ReadOnlySpan<short> valid = [27,31, 31,27, 31,-27, 27,-31, -27,-31, -31,-27, -31,27, -27,31, 27,31];
+        ReadOnlySpan<short> invalid = [31,31, 31,-31, -31,-31, -31,31, 31,31, 31,-31, -31,31, -31,-31, 31,31];
+        Scale(valid, 0x279c);
+        Scale(invalid, 0x27c4);
+        void Scale(ReadOnlySpan<short> path, int offset)
+        {
+            for (int i = 0; i < path.Length; i++)
+                BitConverter.TryWriteBytes(ds.AsSpan(offset+2*i), (short)((path[i]*((i&1)==0 ? width : height)) >> 1));
+            BitConverter.TryWriteBytes(ds.AsSpan(offset+2*path.Length), short.MinValue);
+        }
+    }
+
+    public static void Placement(byte[] frame, byte[]? dirty, byte[] ds, bool allowed, int x, int y)
+    {
+        int start = allowed ? 0x279c : 0x27c4;
+        byte color = allowed ? (byte)0xfd : (byte)0xfe;
+        Bounds bounds = new();
+        for (int p = start; BitConverter.ToInt16(ds, p+4) != short.MinValue; p += 4)
+            Line(frame, color, ref bounds, x+BitConverter.ToInt16(ds, p), y+BitConverter.ToInt16(ds, p+2),
+                x+BitConverter.ToInt16(ds, p+4), y+BitConverter.ToInt16(ds, p+6));
+        bounds.Mark(dirty);
+    }
+
     public static void Hidden(byte[] frame, OriginalSpriteRenderer.Item item, byte[]? dirty)
     {
         Bounds bounds = new();

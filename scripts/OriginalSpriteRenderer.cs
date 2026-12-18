@@ -10,15 +10,23 @@ public static class OriginalSpriteRenderer
 
     public readonly record struct Selection(uint? Current, byte? Group, uint Allies);
 
-    public sealed record Preview(byte[] Ds, OriginalBuilder Builder, Func<byte, uint, uint, bool> Place)
+    public sealed record Preview(byte[] Ds, OriginalBuilder Builder, Func<byte, uint, uint, bool> Place, bool Paint = false)
     {
         // 1D659. Use the same backing DS for the endpoint and each placement test.
-        public void Draw(byte layer)
+        public void Draw(byte layer, byte[]? frame = null, byte[]? dirty = null)
         {
             uint Read(int offset) => BitConverter.ToUInt32(Ds, offset);
             void Write(int offset, uint value) => BitConverter.TryWriteBytes(Ds.AsSpan(offset), value);
             int template = checked((int)Read(0x2849));
             if (Ds[template+0x77] != layer) return;
+            if (Paint)
+            {
+                ArgumentNullException.ThrowIfNull(frame);
+                int width = Ds[template+3], height = Ds[template+4];
+                Write(0x27ec, (uint)(width & 1) << 4);
+                Write(0x27f0, (uint)(height & 1) << 4);
+                SpriteMarkers.PreparePlacement(Ds, width, height);
+            }
             Ds[0x27f4] = 1;
             uint x = (Read(0x1932) & 0xffe0) + Read(0x27ec) + Read(0x190e);
             uint y = (Read(0x1936) & 0xffe0) + Read(0x27f0) + Read(0x1912);
@@ -26,8 +34,21 @@ public static class OriginalSpriteRenderer
             Write(0x2845, y);
             Write(0x4f8, x);
             Write(0x4fc, y);
-            if (Read(0x4f0) == 0) Place(layer, x, y);
-            else OriginalPlacementEntries.Preview(Ds, template, x, y, Builder, (px, py) => Place(layer, px, py));
+            // In paint mode Place supplies AF07's ZF. A failed point does not stop 1D718.
+            HashSet<(uint, uint, byte)>? seen = Paint ? new() : null;
+            bool Visit(uint px, uint py)
+            {
+                if (seen != null && !seen.Add((px, py, Ds[0x50d])))
+                    throw new InvalidDataException("Repeating placement step");
+                bool allowed = Place(layer, px, py);
+                if (!Paint) return allowed;
+                if (!allowed) Ds[0x27f4] &= 0xfe;
+                SpriteMarkers.Placement(frame!, dirty, Ds, allowed,
+                    unchecked((int)(px-Read(0x190e))), unchecked((int)(py-Read(0x1912))));
+                return true;
+            }
+            if (Read(0x4f0) == 0) Visit(x, y);
+            else OriginalPlacementEntries.Preview(Ds, template, x, y, Builder, Visit);
         }
     }
 
@@ -99,7 +120,7 @@ public static class OriginalSpriteRenderer
             foreach (var fx in effects)
                 if ((fx.Layer & 3) == layer && (fx.EffectFlags & 5) == 4 && Visible(fx))
                     Blit(frame, fx, colors, dirty);
-            if (mode is 3 or 5 or 10) placement?.Draw(layer);
+            if (mode is 3 or 5 or 10) placement?.Draw(layer, frame, dirty);
         }
     }
 

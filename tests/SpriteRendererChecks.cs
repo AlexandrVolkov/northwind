@@ -113,6 +113,41 @@ public partial class TestRunner
                   Convert.ToHexStringLower(ds.AsSpan(0x4f8,8)) == row[5].GetString() &&
                   Convert.ToHexStringLower(ds.AsSpan(0x2841,8)) == row[6].GetString(), $"Preview {row}");
         }
+        using var placements = GameData.Read<JsonDocument>("res://tests/fixtures/placement-pixels.json");
+        int painted = 0;
+        foreach (var row in placements.RootElement.EnumerateArray())
+        {
+            var r = row[0];
+            byte[] ds = new byte[0x6000], dirty = new byte[784];
+            void Write(int address, uint value) => BitConverter.TryWriteBytes(ds.AsSpan(address), value);
+            Write(0x2849, 0x5000);
+            ds[0x5003] = r[0].GetByte();
+            ds[0x5004] = r[1].GetByte();
+            ds[0x5077] = r[5].GetByte();
+            ds[0x5078] = (byte)(r[2].GetByte() == 2 ? 1 : 0);
+            if (r[2].GetByte() != 0) { Write(0x4f0, 160); Write(0x4f4, 192); }
+            Write(0x1932, r[3].GetUInt32());
+            Write(0x1936, r[4].GetUInt32());
+            Write(0x190e, 128);
+            Write(0x1912, 128);
+            int visits = 0;
+            bool Validate(byte layer, uint x, uint y)
+            {
+                var point = row[1][visits++];
+                Check(layer == r[5].GetByte() && x == point[0].GetUInt32() && y == point[1].GetUInt32(),
+                    $"Placement point {r} {visits}");
+                return point[2].GetByte() != 0;
+            }
+            var frame = (byte[])background.Clone();
+            byte[] modes = [3, 5, 10];
+            OriginalSpriteRenderer.Draw(frame, [], [], colors, 0, modes[r[5].GetByte()],
+                placement: new(ds, builder, Validate, Paint: true), dirty: dirty);
+            static string Digest(byte[] bytes) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
+            Check(visits == row[1].GetArrayLength() && ds[0x27f4] == row[2].GetByte() &&
+                Digest(frame) == row[3].GetString() && Digest(dirty) == row[4].GetString(), $"Placement pixels {painted}: {r}");
+            painted++;
+        }
+        Check(painted == 180, "Placement coverage");
         Godot.GD.Print($"Sprite mutations {moved} shifted, {recolored} recolored");
         Check(scene == 24 && moved == 21 && recolored == 15, "Sprite frames and mutation controls");
     }
