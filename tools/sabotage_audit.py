@@ -43,6 +43,8 @@ def inventory():
         elif name in WRK_CASES:
             state = ", ".join(f"Unicorn ARMY__{army:02}.WRK+{addr:X} {old:02X} → {new:02X}"
                               for army, addr, old, new, _ in WRK_CASES[name])
+        elif name == "cfac_calls":
+            state = "Unicorn ARMY__00.WRK+8C5 03 → 00 (AX=0)"
         elif name == "participant_capacity":
             state = "Unicorn 2E4C, FAE8, FDBE (участники, сохранение, загрузка)"
         elif name == "route_reachability":

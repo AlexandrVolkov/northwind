@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
 # Army number, instruction operand, original byte, replacement, affected entry.
 WRK_CASES = {
+    'wrk_worker': [(2, 0x764, 128, 64, '756'), (2, 0x98a, 1, 2, '986'),
+                   (2, 0xa79, 1, 2, 'a75')],
     'effect_sparks': [(0, 0x70a, 8, 4, '6fe'), (0, 0x73e, 125, 126, '735')],
     'tower_tail': [(1, 0x781, 64, 32, '77f'), (2, 0xd66, 64, 32, 'd64')],
     'volcano_script': [(4, 0xa9, 1, 2, 'a0'), (4, 0xdc, 36, 37, 'd3'),
@@ -164,6 +166,28 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def test_cfac_argument(self):
+        import verify_cfac_calls as mod
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/cfac-calls.json').read_bytes())
+        self.assertEqual(mod.generate(game), expected)
+        original = Path.read_bytes
+
+        def changed(path):
+            data = original(path)
+            if path != game/'ARMY__00.WRK':
+                return data
+            self.assertEqual(data[0x8c2:0x8c6], bytes.fromhex('32c0b403'))
+            return data[:0x8c5]+bytes([0])+data[0x8c6:]
+
+        with patch.object(Path, 'read_bytes', changed):
+            actual = mod.generate(game)
+        # AX now aliases LE:1+11BD3. Only three distinct inputs remain.
+        self.assertEqual(expected['sites']['ARMY__00.WRK+8CB'], 768)
+        expected['sites']['ARMY__00.WRK+8CB'] = 0
+        expected['hashes'].pop('768')
+        self.assertEqual(actual, expected)
+
     def test_wrk_entries(self):
         game = Path(os.environ['NORTHWIND_GAME'])
         original = Path.read_bytes
