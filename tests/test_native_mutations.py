@@ -76,6 +76,12 @@ MOVEMENT = {
     'unit_walk': (0x70f2, 255, 254),
 }
 
+BUILDINGS = {
+    'building_kernel': (0xbe29, 0xe0, 0xf0),
+    'building_lifecycle': (0xc8ce, 3, 2),
+    'construction': (0xb09a, 24, 28),
+}
+
 ECONOMY = {
     'resources': (0x2f05, 21, 25),
     'occupancy': (0x43d9, 4, 0),
@@ -479,6 +485,10 @@ class NativeMutations(unittest.TestCase):
     def test_movement_operands(self):
         self.check_oracles(MOVEMENT)
 
+    def test_building_operands(self):
+        from verify_building_kernel import OriginalKernel
+        self.check_oracles(BUILDINGS, OriginalKernel)
+
     def test_economy_operands(self):
         self.check_oracles(ECONOMY)
 
@@ -529,11 +539,12 @@ class NativeMutations(unittest.TestCase):
         self.assertNotEqual(actual['process']['sha256'], expected['process']['sha256'])
         self.assertEqual(actual['receive'], expected['receive'])
 
-    def check_oracles(self, changes):
+    def check_oracles(self, changes, base=None):
         from verify_occupancy import OccupancyOracle
         game = Path(os.environ['NORTHWIND_GAME'])
         from verify_texts import TextsOracle
-        base = TextsOracle if changes.keys() <= MENU.keys() else OccupancyOracle
+        if base is None:
+            base = TextsOracle if changes.keys() <= MENU.keys() else OccupancyOracle
         init = base.__init__
         for name, (site, old, new) in changes.items():
             with self.subTest(name=name):

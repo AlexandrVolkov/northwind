@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 12.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 9.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -48,8 +48,8 @@
 | [verify_building_dispatch](../tools/verify_building_dispatch.py) | [OriginalBuildingDispatchChecks](../tests/OriginalBuildingDispatchChecks.cs) | Unicorn C8A2, 40 → 41 |
 | [verify_building_effect_services](../tools/verify_building_effect_services.py) | [BuildingEffectServiceChecks](../tests/BuildingEffectServiceChecks.cs) | Unicorn D799, 01 → 00 |
 | [verify_building_frames](../tools/verify_building_frames.py) | [OriginalBuildingFramesChecks](../tests/OriginalBuildingFramesChecks.cs) | C# frame_off XOR 1 |
-| [verify_building_kernel](../tools/verify_building_kernel.py) | [OriginalBuildingChecks](../tests/OriginalBuildingChecks.cs) | открыто |
-| [verify_building_lifecycle](../tools/verify_building_lifecycle.py) | [OriginalLifecycleChecks](../tests/OriginalLifecycleChecks.cs) | открыто |
+| [verify_building_kernel](../tools/verify_building_kernel.py) | [OriginalBuildingChecks](../tests/OriginalBuildingChecks.cs) | Unicorn BE29, E0 → F0 |
+| [verify_building_lifecycle](../tools/verify_building_lifecycle.py) | [OriginalLifecycleChecks](../tests/OriginalLifecycleChecks.cs) | Unicorn C8CE, 03 → 02 |
 | [verify_building_scripts](../tools/verify_building_scripts.py) | [OriginalBuildingScriptChecks](../tests/OriginalBuildingScriptChecks.cs) | C# seed XOR 1 |
 | [verify_building_services](../tools/verify_building_services.py) | [BuildingServicesChecks](../tests/BuildingServicesChecks.cs) | Unicorn 8149, 28 → 29 |
 | [verify_burn](../tools/verify_burn.py) | [OriginalBurnChecks](../tests/OriginalBurnChecks.cs) | C# f06 XOR 1 |
@@ -102,7 +102,7 @@
 | [verify_combat](../tools/verify_combat.py) | [OriginalCombatChecks](../tests/OriginalCombatChecks.cs) | Unicorn BFFD, 01 → 02 |
 | [verify_command_panel](../tools/verify_command_panel.py) | [HudChecks](../tests/HudChecks.cs) | Unicorn 6EDA, 06 → 05 |
 | [verify_complete_save](../tools/verify_complete_save.py) | [CompleteSaveChecks](../tests/CompleteSaveChecks.cs) | C# seed XOR 1 |
-| [verify_construction](../tools/verify_construction.py) | [OriginalConstructionChecks](../tests/OriginalConstructionChecks.cs) | открыто |
+| [verify_construction](../tools/verify_construction.py) | [OriginalConstructionChecks](../tests/OriginalConstructionChecks.cs) | Unicorn B09A, 18 → 1C |
 | [verify_container](../tools/verify_container.py) | [OriginalContainerChecks](../tests/OriginalContainerChecks.cs) | C# timer XOR 1 |
 | [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | Unicorn 9858, 07 → 00 |
 | [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | Unicorn 19481, 80 → 7F |
