@@ -23707,6 +23707,924 @@
       ],
       "implementation": [],
       "limitations": "LE:1 13BC5. В Unicorn сверена сборка строки до 13B15. Вывод текста проверяется отдельно."
+    },
+    {
+      "id": "cx-c77-victory-dddc",
+      "module": "LE:3",
+      "start": 56796,
+      "end": 56832,
+      "name": "Victory scroll record 0",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E118, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e118",
+      "module": "LE:3",
+      "start": 57624,
+      "end": 57673,
+      "name": "Victory initial text 0",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DDEC. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-de00",
+      "module": "LE:3",
+      "start": 56832,
+      "end": 56868,
+      "name": "Victory scroll record 1",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E149, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e149",
+      "module": "LE:3",
+      "start": 57673,
+      "end": 57697,
+      "name": "Victory initial text 1",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DE10. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-de24",
+      "module": "LE:3",
+      "start": 56868,
+      "end": 56904,
+      "name": "Victory scroll record 2",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E161, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e161",
+      "module": "LE:3",
+      "start": 57697,
+      "end": 57747,
+      "name": "Victory initial text 2",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DE34. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-de48",
+      "module": "LE:3",
+      "start": 56904,
+      "end": 56940,
+      "name": "Victory scroll record 3",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E193, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e193",
+      "module": "LE:3",
+      "start": 57747,
+      "end": 57797,
+      "name": "Victory initial text 3",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DE58. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-de6c",
+      "module": "LE:3",
+      "start": 56940,
+      "end": 56976,
+      "name": "Victory scroll record 4",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E1C5, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e1c5",
+      "module": "LE:3",
+      "start": 57797,
+      "end": 57847,
+      "name": "Victory initial text 4",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DE7C. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-de90",
+      "module": "LE:3",
+      "start": 56976,
+      "end": 57012,
+      "name": "Victory scroll record 5",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E1F7, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e1f7",
+      "module": "LE:3",
+      "start": 57847,
+      "end": 57856,
+      "name": "Victory initial text 5",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DEA0. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-deb4",
+      "module": "LE:3",
+      "start": 57012,
+      "end": 57048,
+      "name": "Victory scroll record 6",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E200, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e200",
+      "module": "LE:3",
+      "start": 57856,
+      "end": 57892,
+      "name": "Victory initial text 6",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DEC4. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-ded8",
+      "module": "LE:3",
+      "start": 57048,
+      "end": 57084,
+      "name": "Victory scroll record 7",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E224, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e224",
+      "module": "LE:3",
+      "start": 57892,
+      "end": 57920,
+      "name": "Victory initial text 7",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DEE8. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-defc",
+      "module": "LE:3",
+      "start": 57084,
+      "end": 57120,
+      "name": "Victory scroll record 8",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E240, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e240",
+      "module": "LE:3",
+      "start": 57920,
+      "end": 57943,
+      "name": "Victory initial text 8",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DF0C. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-df20",
+      "module": "LE:3",
+      "start": 57120,
+      "end": 57156,
+      "name": "Victory scroll record 9",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E257, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e257",
+      "module": "LE:3",
+      "start": 57943,
+      "end": 57950,
+      "name": "Victory initial text 9",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DF30. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-df44",
+      "module": "LE:3",
+      "start": 57156,
+      "end": 57192,
+      "name": "Victory scroll record 10",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E25E, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e25e",
+      "module": "LE:3",
+      "start": 57950,
+      "end": 57963,
+      "name": "Victory initial text 10",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DF54. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-df68",
+      "module": "LE:3",
+      "start": 57192,
+      "end": 57228,
+      "name": "Victory scroll record 11",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E36A, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e36a",
+      "module": "LE:3",
+      "start": 58218,
+      "end": 58219,
+      "name": "Victory initial text 11",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DF78. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-df8c",
+      "module": "LE:3",
+      "start": 57228,
+      "end": 57264,
+      "name": "Victory scroll record 12",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E46A, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e46a",
+      "module": "LE:3",
+      "start": 58474,
+      "end": 58475,
+      "name": "Victory initial text 12",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DF9C. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-dfb0",
+      "module": "LE:3",
+      "start": 57264,
+      "end": 57300,
+      "name": "Victory scroll record 13",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E56A, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e56a",
+      "module": "LE:3",
+      "start": 58730,
+      "end": 58742,
+      "name": "Victory initial text 13",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DFC0. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-dfd4",
+      "module": "LE:3",
+      "start": 57300,
+      "end": 57336,
+      "name": "Victory scroll record 14",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E576, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e576",
+      "module": "LE:3",
+      "start": 58742,
+      "end": 58743,
+      "name": "Victory initial text 14",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 DFE4. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-dff8",
+      "module": "LE:3",
+      "start": 57336,
+      "end": 57372,
+      "name": "Victory scroll record 15",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E676, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e676",
+      "module": "LE:3",
+      "start": 58998,
+      "end": 58999,
+      "name": "Victory initial text 15",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 E008. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-e01c",
+      "module": "LE:3",
+      "start": 57372,
+      "end": 57408,
+      "name": "Victory scroll record 16",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E776, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e776",
+      "module": "LE:3",
+      "start": 59254,
+      "end": 59267,
+      "name": "Victory initial text 16",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 E02C. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-e040",
+      "module": "LE:3",
+      "start": 57408,
+      "end": 57444,
+      "name": "Victory scroll record 17",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E783, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e783",
+      "module": "LE:3",
+      "start": 59267,
+      "end": 59278,
+      "name": "Victory initial text 17",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 E050. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-e064",
+      "module": "LE:3",
+      "start": 57444,
+      "end": 57480,
+      "name": "Victory scroll record 18",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E88D, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e88d",
+      "module": "LE:3",
+      "start": 59533,
+      "end": 59534,
+      "name": "Victory initial text 18",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 E074. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-e088",
+      "module": "LE:3",
+      "start": 57480,
+      "end": 57516,
+      "name": "Victory scroll record 19",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель EB8D, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-eb8d",
+      "module": "LE:3",
+      "start": 60301,
+      "end": 60302,
+      "name": "Victory initial text 19",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 E098. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-e0ac",
+      "module": "LE:3",
+      "start": 57516,
+      "end": 57552,
+      "name": "Victory scroll record 20",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель EA8D, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-ea8d",
+      "module": "LE:3",
+      "start": 60045,
+      "end": 60046,
+      "name": "Victory initial text 20",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 E0BC. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-e0d0",
+      "module": "LE:3",
+      "start": 57552,
+      "end": 57588,
+      "name": "Victory scroll record 21",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D011/1D014 читают начальные координаты, 1D02E берёт указатель E98D, 1D0C8 меняет Y. Пиксели не проверялись."
+    },
+    {
+      "id": "cx-c77-victory-e98d",
+      "module": "LE:3",
+      "start": 59789,
+      "end": 59790,
+      "name": "Victory initial text 21",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D050 → 1D053 через LE:3 E0E0. До первого FF включительно, ёмкость при перезаписи не утверждается."
+    },
+    {
+      "id": "cx-c77-victory-e0f4",
+      "module": "LE:3",
+      "start": 57588,
+      "end": 57624,
+      "name": "Victory scroll sentinel",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1D00B, 1D02E, 1D0C2 читают нулевой указатель +10. Остальные поля нулевые."
+    },
+    {
+      "id": "cx-c77-victory-ec8d",
+      "module": "LE:3",
+      "start": 60557,
+      "end": 60559,
+      "name": "Victory statistics suffix",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1CCF8 загружает EBX, 1D114 читает до нуля. Форматирование проверено отдельно от рисования."
+    },
+    {
+      "id": "cx-c77-victory-ec8f",
+      "module": "LE:3",
+      "start": 60559,
+      "end": 60568,
+      "name": "Victory statistics label EC8F",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1CCE7 загружает EBX, 1D114 читает до нуля. Форматирование проверено отдельно от рисования."
+    },
+    {
+      "id": "cx-c77-victory-ec98",
+      "module": "LE:3",
+      "start": 60568,
+      "end": 60577,
+      "name": "Victory statistics label EC98",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1CD12 загружает EBX, 1D114 читает до нуля. Форматирование проверено отдельно от рисования."
+    },
+    {
+      "id": "cx-c77-victory-eca1",
+      "module": "LE:3",
+      "start": 60577,
+      "end": 60586,
+      "name": "Victory statistics label ECA1",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1CD3E загружает EBX, 1D114 читает до нуля. Форматирование проверено отдельно от рисования."
+    },
+    {
+      "id": "cx-c77-victory-ecaa",
+      "module": "LE:3",
+      "start": 60586,
+      "end": 60592,
+      "name": "Victory statistics label ECAA",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1CD6A/1CDC2 загружает EBX, 1D114 читает до нуля. Форматирование проверено отдельно от рисования."
+    },
+    {
+      "id": "cx-c77-victory-ecb0",
+      "module": "LE:3",
+      "start": 60592,
+      "end": 60603,
+      "name": "Victory statistics label ECB0",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1CD96/1CDEE загружает EBX, 1D114 читает до нуля. Форматирование проверено отдельно от рисования."
+    },
+    {
+      "id": "cx-c77-victory-ecbb",
+      "module": "LE:3",
+      "start": 60603,
+      "end": 60634,
+      "name": "Victory statistics label ECBB",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1CE46 загружает EBX, 1D114 читает до нуля. Форматирование проверено отдельно от рисования."
+    },
+    {
+      "id": "cx-c77-victory-ecda",
+      "module": "LE:3",
+      "start": 60634,
+      "end": 60652,
+      "name": "Victory statistics label ECDA",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1CE73 загружает EBX, 1D114 читает до нуля. Форматирование проверено отдельно от рисования."
+    },
+    {
+      "id": "cx-c77-victory-ecec",
+      "module": "LE:3",
+      "start": 60652,
+      "end": 60668,
+      "name": "Victory statistics label ECEC",
+      "classification": "data",
+      "status": "partial",
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/victory_scroll_audit.py",
+        "data/original_victory_scroll.json",
+        "tools/verify_victory_text.py"
+      ],
+      "implementation": [],
+      "limitations": "1CE1A загружает EBX, 1D114 читает до нуля. Форматирование проверено отдельно от рисования."
     }
   ]
 }

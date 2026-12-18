@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "ddaf90894236344eca33e72bbc380cfc8e943d9530160a3848d2f74eaf48c4e6",
+  "annotation_sha256": "5ad15df1777019fc00905ddc5af7d34467870596e1cf53aed96d033eec6d262e",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10001,9 +10001,9 @@
       "zero_fill_bytes": 64,
       "sha256": "4132774a01f6e36ffae04af2eecbf50e08f64981ec6de1a04d9dcec99ba3398d",
       "byte_status": {
-        "partial": 6883,
+        "partial": 8205,
         "ported": 1099,
-        "unreviewed": 53851
+        "unreviewed": 52529
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -11705,6 +11705,569 @@
         },
         {
           "start": 55625,
+          "end": 56796,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 56796,
+          "end": 56832,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-dddc"
+          ]
+        },
+        {
+          "start": 56832,
+          "end": 56868,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-de00"
+          ]
+        },
+        {
+          "start": 56868,
+          "end": 56904,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-de24"
+          ]
+        },
+        {
+          "start": 56904,
+          "end": 56940,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-de48"
+          ]
+        },
+        {
+          "start": 56940,
+          "end": 56976,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-de6c"
+          ]
+        },
+        {
+          "start": 56976,
+          "end": 57012,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-de90"
+          ]
+        },
+        {
+          "start": 57012,
+          "end": 57048,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-deb4"
+          ]
+        },
+        {
+          "start": 57048,
+          "end": 57084,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-ded8"
+          ]
+        },
+        {
+          "start": 57084,
+          "end": 57120,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-defc"
+          ]
+        },
+        {
+          "start": 57120,
+          "end": 57156,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-df20"
+          ]
+        },
+        {
+          "start": 57156,
+          "end": 57192,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-df44"
+          ]
+        },
+        {
+          "start": 57192,
+          "end": 57228,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-df68"
+          ]
+        },
+        {
+          "start": 57228,
+          "end": 57264,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-df8c"
+          ]
+        },
+        {
+          "start": 57264,
+          "end": 57300,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-dfb0"
+          ]
+        },
+        {
+          "start": 57300,
+          "end": 57336,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-dfd4"
+          ]
+        },
+        {
+          "start": 57336,
+          "end": 57372,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-dff8"
+          ]
+        },
+        {
+          "start": 57372,
+          "end": 57408,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e01c"
+          ]
+        },
+        {
+          "start": 57408,
+          "end": 57444,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e040"
+          ]
+        },
+        {
+          "start": 57444,
+          "end": 57480,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e064"
+          ]
+        },
+        {
+          "start": 57480,
+          "end": 57516,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e088"
+          ]
+        },
+        {
+          "start": 57516,
+          "end": 57552,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e0ac"
+          ]
+        },
+        {
+          "start": 57552,
+          "end": 57588,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e0d0"
+          ]
+        },
+        {
+          "start": 57588,
+          "end": 57624,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e0f4"
+          ]
+        },
+        {
+          "start": 57624,
+          "end": 57673,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e118"
+          ]
+        },
+        {
+          "start": 57673,
+          "end": 57697,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e149"
+          ]
+        },
+        {
+          "start": 57697,
+          "end": 57747,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e161"
+          ]
+        },
+        {
+          "start": 57747,
+          "end": 57797,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e193"
+          ]
+        },
+        {
+          "start": 57797,
+          "end": 57847,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e1c5"
+          ]
+        },
+        {
+          "start": 57847,
+          "end": 57856,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e1f7"
+          ]
+        },
+        {
+          "start": 57856,
+          "end": 57892,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e200"
+          ]
+        },
+        {
+          "start": 57892,
+          "end": 57920,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e224"
+          ]
+        },
+        {
+          "start": 57920,
+          "end": 57943,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e240"
+          ]
+        },
+        {
+          "start": 57943,
+          "end": 57950,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e257"
+          ]
+        },
+        {
+          "start": 57950,
+          "end": 57963,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e25e"
+          ]
+        },
+        {
+          "start": 57963,
+          "end": 58218,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 58218,
+          "end": 58219,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e36a"
+          ]
+        },
+        {
+          "start": 58219,
+          "end": 58474,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 58474,
+          "end": 58475,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e46a"
+          ]
+        },
+        {
+          "start": 58475,
+          "end": 58730,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 58730,
+          "end": 58742,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e56a"
+          ]
+        },
+        {
+          "start": 58742,
+          "end": 58743,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e576"
+          ]
+        },
+        {
+          "start": 58743,
+          "end": 58998,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 58998,
+          "end": 58999,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e676"
+          ]
+        },
+        {
+          "start": 58999,
+          "end": 59254,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 59254,
+          "end": 59267,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e776"
+          ]
+        },
+        {
+          "start": 59267,
+          "end": 59278,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e783"
+          ]
+        },
+        {
+          "start": 59278,
+          "end": 59533,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 59533,
+          "end": 59534,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e88d"
+          ]
+        },
+        {
+          "start": 59534,
+          "end": 59789,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 59789,
+          "end": 59790,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-e98d"
+          ]
+        },
+        {
+          "start": 59790,
+          "end": 60045,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 60045,
+          "end": 60046,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-ea8d"
+          ]
+        },
+        {
+          "start": 60046,
+          "end": 60301,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 60301,
+          "end": 60302,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-eb8d"
+          ]
+        },
+        {
+          "start": 60302,
+          "end": 60557,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 60557,
+          "end": 60559,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-ec8d"
+          ]
+        },
+        {
+          "start": 60559,
+          "end": 60568,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-ec8f"
+          ]
+        },
+        {
+          "start": 60568,
+          "end": 60577,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-ec98"
+          ]
+        },
+        {
+          "start": 60577,
+          "end": 60586,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-eca1"
+          ]
+        },
+        {
+          "start": 60586,
+          "end": 60592,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-ecaa"
+          ]
+        },
+        {
+          "start": 60592,
+          "end": 60603,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-ecb0"
+          ]
+        },
+        {
+          "start": 60603,
+          "end": 60634,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-ecbb"
+          ]
+        },
+        {
+          "start": 60634,
+          "end": 60652,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-ecda"
+          ]
+        },
+        {
+          "start": 60652,
+          "end": 60668,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-victory-ecec"
+          ]
+        },
+        {
+          "start": 60668,
           "end": 60739,
           "status": "unreviewed",
           "classification": "unknown",
