@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "974b1a237a05e67727d40c325a4af7d5f999ae05627f978c995078cc4f1570bc",
+  "annotation_sha256": "74b26ce77869ee8c5e0c76cde3c9c8fb60d5da1618aa6dd953527de87b6bff7d",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10001,9 +10001,9 @@
       "zero_fill_bytes": 64,
       "sha256": "4132774a01f6e36ffae04af2eecbf50e08f64981ec6de1a04d9dcec99ba3398d",
       "byte_status": {
-        "partial": 18989,
+        "partial": 19058,
         "ported": 1099,
-        "unreviewed": 41745
+        "unreviewed": 41676
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -10015,6 +10015,47 @@
       "regions": [
         {
           "start": 0,
+          "end": 663,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 663,
+          "end": 672,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-group-297"
+          ]
+        },
+        {
+          "start": 672,
+          "end": 702,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-group-2a0"
+          ]
+        },
+        {
+          "start": 702,
+          "end": 1138,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 1138,
+          "end": 1168,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-group-472"
+          ]
+        },
+        {
+          "start": 1168,
           "end": 1325,
           "status": "unreviewed",
           "classification": "unknown",

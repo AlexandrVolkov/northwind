@@ -29521,6 +29521,57 @@
       ],
       "implementation": [],
       "limitations": "EA5B → DF7E, 30 байт. Два байта общие с соседней записью. Сверено копирование, без рисования."
+    },
+    {
+      "id": "cx-c77-group-297",
+      "module": "LE:3",
+      "start": 663,
+      "end": 672,
+      "name": "Group info block header",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/group_panel_audit.py",
+        "tests/test_group_panel_audit.py",
+        "scripts/OriginalGroupPanel.cs"
+      ],
+      "limitations": "5AE1 → DEE4, 30 байт, режим 2C, вызов 5960. Проверено заполнение очереди, без событий мыши."
+    },
+    {
+      "id": "cx-c77-group-2a0",
+      "module": "LE:3",
+      "start": 672,
+      "end": 702,
+      "name": "Group info record",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/group_panel_audit.py",
+        "tests/test_group_panel_audit.py",
+        "scripts/OriginalGroupPanel.cs"
+      ],
+      "limitations": "5AE1 → DEE4, 5960 устанавливает FF в +1A и +1B. OriginalGroupPanel.InfoTemplate. Проверено заполнение очереди, без событий мыши."
+    },
+    {
+      "id": "cx-c77-group-472",
+      "module": "LE:3",
+      "start": 1138,
+      "end": 1168,
+      "name": "Group kind row",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/group_panel_audit.py",
+        "tests/test_group_panel_audit.py",
+        "scripts/OriginalGroupPanel.cs"
+      ],
+      "limitations": "5AA6 → DF7E, 68A0 выбирает картинку DAT+5. OriginalGroupPanel.RowTemplate. Проверено заполнение очереди, без событий мыши."
     }
   ]
 }
