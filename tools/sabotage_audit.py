@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tests'))
-from test_native_mutations import PAYLOAD, DIPLOMACY, BATTLE, MENU, CLEAR_ROUTES, ECONOMY, MOVEMENT, CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
+from test_native_mutations import WRK_CASES, PAYLOAD, DIPLOMACY, BATTLE, MENU, CLEAR_ROUTES, ECONOMY, MOVEMENT, CHANGES, HARVEST, LUMBERMILL, SERVICES, WORKERS
 
 from replay_mutations import FIELDS, LIMITED, MASKS, names
 
@@ -40,6 +40,9 @@ def inventory():
             if name == "block16_row_step": state += " и 17783 (direct)"
             if name in CLEAR_ROUTES:
                 state += " (64 цели на свободной карте)"
+        elif name in WRK_CASES:
+            state = ", ".join(f"Unicorn ARMY__{army:02}.WRK+{addr:X} {old:02X} → {new:02X}"
+                              for army, addr, old, new, _ in WRK_CASES[name])
         elif name == "participant_capacity":
             state = "Unicorn 2E4C, FAE8, FDBE (участники, сохранение, загрузка)"
         elif name == "route_reachability":

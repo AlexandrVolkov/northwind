@@ -9,6 +9,14 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
+# Army number, instruction operand, original byte, replacement, affected entry.
+WRK_CASES = {
+    'effect_sparks': [(0, 0x70a, 8, 4, '6fe'), (0, 0x73e, 125, 126, '735')],
+    'tower_tail': [(1, 0x781, 64, 32, '77f'), (2, 0xd66, 64, 32, 'd64')],
+    'volcano_script': [(4, 0xa9, 1, 2, 'a0'), (4, 0xdc, 36, 37, 'd3'),
+                       (4, 0x116, 1, 2, '10a')],
+}
+
 
 PAYLOAD = {
     "c27_ascii_byte": (0x15d2, 0x61, 0x62),
@@ -156,6 +164,27 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def test_wrk_entries(self):
+        game = Path(os.environ['NORTHWIND_GAME'])
+        original = Path.read_bytes
+        for name, mutations in WRK_CASES.items():
+            mod = importlib.import_module('verify_'+name)
+            stem = name.replace('_', '-')
+            baseline = json.loads((ROOT/f'tests/fixtures/{stem}.json').read_bytes())
+            self.assertEqual(mod.generate(game), baseline)
+            for army, address, before, after, entry in mutations:
+                def changed(path):
+                    data = original(path)
+                    if path != game/f'ARMY__{army:02}.WRK':
+                        return data
+                    self.assertEqual(data[address], before)
+                    return data[:address]+bytes([after])+data[address+1:]
+
+                with self.subTest(name=name, entry=entry), patch.object(Path, 'read_bytes', changed):
+                    result = mod.generate(game)
+                    self.assertEqual(result.keys(), baseline.keys())
+                    self.assertEqual([k for k in result if result[k] != baseline[k]], [entry])
+
     def test_participant_capacity(self):
         import verify_participant_capacity as mod
         game = Path(os.environ['NORTHWIND_GAME'])
