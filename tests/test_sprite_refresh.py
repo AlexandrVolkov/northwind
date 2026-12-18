@@ -1,0 +1,35 @@
+"""C94. Check persistent damage and the mode-9 terrain gate."""
+import json
+import os
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'tools'))
+
+
+class SpriteRefresh(unittest.TestCase):
+    @unittest.skipUnless(os.getenv('NORTHWIND_GAME'), 'Requires NORWIND.EXE')
+    def test_mode_gate(self):
+        import make_refresh_oracle as oracle
+        game = Path(os.environ['NORTHWIND_GAME'])
+        rows = json.loads((ROOT/'tests/fixtures/sprite-refresh.json').read_bytes())
+        self.assertEqual(oracle.generate(game), rows)
+        machine = oracle.machine
+
+        def wrong_mode(path):
+            cpu = machine(path)
+            address = oracle.BASE + 0x3914
+            self.assertEqual(cpu.mem_read(address, 1), bytes([9]))
+            cpu.mem_write(address, bytes([8]))
+            return cpu
+
+        with patch.object(oracle, 'machine', wrong_mode):
+            altered = oracle.generate(game)
+        self.assertEqual(rows[:7], altered[:7])
+        # At tick 33 the previous frame contained no unit to erase.
+        for field in (3, 4):
+            affected = [i for i, row in enumerate(rows) if row[field] != altered[i][field]]
+            self.assertEqual(affected, [7, 20, 46, 59])

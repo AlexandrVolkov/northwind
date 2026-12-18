@@ -10,6 +10,7 @@ public partial class TestRunner
         var runs = root.GetProperty("sprites").EnumerateArray().Select(e => Convert.FromHexString(e.GetString()!)).ToArray();
         var background = Enumerable.Range(0, 640*480).Select(i => unchecked((byte)i)).ToArray();
         byte[][] colors = [background[..256], background[57..313]];
+        RefreshChecks(runs[1], background, colors);
         using var overlays = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-overlays.json");
         int tested = 0, suppressed = 0;
         foreach (var test in overlays.RootElement.EnumerateArray())
@@ -172,5 +173,41 @@ public partial class TestRunner
         Check(painted == 480, "Placement coverage");
         Godot.GD.Print($"Sprite mutations {moved} shifted, {recolored} recolored");
         Check(scene == 24 && moved == 21 && recolored == 15, "Sprite frames and mutation controls");
+    }
+}
+
+public partial class TestRunner
+{
+    private void RefreshChecks(byte[] runs, byte[] background, byte[][] colors)
+    {
+        using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-refresh.json");
+        var refresh = new OriginalSpriteRefresh();
+        var frame = (byte[])background.Clone();
+        var visible = Enumerable.Repeat((byte)0x55, frame.Length).ToArray();
+        var map = Enumerable.Range(0,1024).Select(i => 0xab000000u | (uint)((i*5+i/32)%8)).ToArray();
+        var tiles = Enumerable.Range(0,8192).Select(i => unchecked((byte)(i*13+i/1024*17))).ToArray();
+        static string Hash(byte[] data) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(data));
+        int tick = 0;
+        foreach (var row in doc.RootElement.EnumerateArray())
+        {
+            var p = row[0].EnumerateArray().Select(v => v.GetInt32()).ToArray();
+            if (tick%16 == 0) Array.Fill(refresh.View, (byte)255);
+            if (tick%11 == 0) Array.Fill(refresh.Screen, (byte)255);
+            refresh.Merge();
+            refresh.Restore(frame, map, 32, p[1], p[2], tiles, (byte)p[0]);
+            OriginalSpriteRenderer.Item unit = new(p[3],p[4],0,0,0,9,7,runs);
+            OriginalSpriteRenderer.Draw(frame, p[5] == 0 ? [] : [unit], [], colors, 0, (byte)p[0], dirty: refresh.View);
+            refresh.Merge();
+            var rects = new List<int[]>();
+            var banks = new List<int>();
+            refresh.Present(frame, visible, (pos,w,h) => rects.Add([pos,w,h]), banks.Add);
+            Check(JsonSerializer.Serialize(rects) == row[1].GetRawText(), $"Refresh rectangles {tick}");
+            Check(banks.SequenceEqual(row[2].EnumerateArray().Select(v => v.GetInt32())), $"Refresh banks {tick}");
+            Check(Hash(frame) == row[3].GetString(), $"Refresh frame {tick}");
+            Check(Hash(visible) == row[4].GetString(), $"Refresh output {tick}");
+            Check(Hash(refresh.View) == row[5].GetString(), $"Refresh damage {tick}");
+            tick++;
+        }
+        Check(tick == 64, $"Refresh frames {tick}");
     }
 }
