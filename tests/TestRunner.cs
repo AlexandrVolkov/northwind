@@ -80,7 +80,7 @@ public partial class TestRunner : Node
                 case "pointer-commands": PointerCommandsChecks(); break;
                 case "sprite-renderer": SpriteRendererChecks(); break;
                 case "manuscript-window": ManuscriptWindowChecks(); break;
-                case "ground-items": GroundItemChecks(); GroundItemSkirmishChecks(); break;
+                case "ground-items": GroundItemChecks(); GroundItemSkirmishChecks(); LootSeekChecks(); break;
                 case "complete-save": CompleteSaveChecks(); break;
                 case "footstep-frames": FootstepFrameChecks(); break;
                 case "inventory-window": InventoryWindowChecks(); break;

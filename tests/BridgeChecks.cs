@@ -163,7 +163,7 @@ public partial class TestRunner
         var workers = battle.Actors.Where(a => a.Team == 0 && a.Worker && a.Alive).ToList();
         Check(workers.Count >= 1, $"The castle produces a worker ({workers.Count})");
         var exitCell = battle.PlayerCastle.Cell;
-        Check(battle.Actors.Where(a => a.Team == 0 && a.Worker && a.Id == battle.LastRecruitId).All(a => a.Stepping || a.Goal != null || (a.Cell - exitCell).Length() > 3), "The new worker walks away from the exit");
+        Check(battle.Actors.Where(a => a.Team == 0 && a.Worker && a.Id == battle.LastRecruitId).All(a => a.Stepping || a.Goal != null || Math.Max(Math.Abs(a.Cell.X - exitCell.X), Math.Abs(a.Cell.Y - exitCell.Y)) > 2), "The new worker walks away from the exit (out of the ring of the castle's exit: Chebyshev > 2 from its centre)");
         // An idle soldier standing right beside the castle is moved out of the ring.
         var soldier = battle.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && !a.Hero);
         var ring = battle.PlayerCastle.Cell + new Vector2I(-battle.PlayerCastle.Parameters[3] / 2 - 1, 0);
