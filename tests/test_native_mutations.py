@@ -54,6 +54,7 @@ MOVEMENT = {
 }
 
 ECONOMY = {
+    'occupancy': (0x43d9, 4, 0),
     'population': (0xd42d, 5, 6),
     'production': (0xa94b, 0, 1),
     'production_step': (0xa94b, 0, 1),
@@ -146,6 +147,8 @@ def fixture_output(module, *inputs):
     output = module.generate(*inputs)
     if module.__name__ in ("verify_inventory_window", "verify_manuscript_window"):
         _, output = output  # The other export is widget data.
+    if module.__name__ == "verify_occupancy":
+        output, _ = output  # The scenario registration profile is a separate export.
     if module.__name__ == "verify_production":
         output, _ = output  # The second export contains recruitment tables.
     return json.loads(json.dumps(output))
@@ -153,6 +156,40 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def test_participant_capacity(self):
+        import verify_participant_capacity as mod
+        game = Path(os.environ['NORTHWIND_GAME'])
+        mod.verify(game)
+        create = mod.machine
+        for site, old, new, error in (
+            (0x2e4c, 0xc8, 0xc0, 'Unexpected participant count for 1$'),
+            (0xfae8, 0x50, 0x4f, 'Save snapshot mismatch'),
+            (0xfdbe, 16, 15, 'Load mismatch at 0$'),
+        ):
+            def changed(path):
+                cpu = create(path)
+                self.assertEqual(cpu.mem_read(mod.BASE+site, 1), bytes([old]))
+                cpu.mem_write(mod.BASE+site, bytes([new]))
+                return cpu
+
+            with self.subTest(site=site), patch.object(mod, 'machine', changed):
+                with self.assertRaisesRegex(ValueError, error):
+                    mod.verify(game)
+
+    def test_route_reachability(self):
+        import verify_route_reachability as mod
+        game = Path(os.environ['NORTHWIND_GAME'])
+        self.assertGreater(mod.verify(game), 0)
+        header, objects = mod.read_le_objects((game/'NORWIND.EXE').read_bytes(), mod.INNER_MZ)
+        code = bytearray(objects[0]['payload'])
+        self.assertEqual(code[0x7971:0x7976], bytes.fromhex('e912ffffff'))
+        # Remove the backward edge. The tail at 7976 now becomes reachable.
+        code[0x7972:0x7976] = bytes(4)
+        objects[0]['payload'] = bytes(code)
+        with patch.object(mod, 'read_le_objects', return_value=(header, objects)):
+            with self.assertRaisesRegex(ValueError, 'reachable tail .*31094'):
+                mod.verify(game)
+
     def test_payload_operands(self):
         from analyze_executable import read_le_objects
         game = Path(os.environ['NORTHWIND_GAME'])

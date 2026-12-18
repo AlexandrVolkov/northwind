@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 50.
+Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 47.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -169,12 +169,12 @@
 | [verify_object_cycle](../tools/verify_object_cycle.py) | [ObjectCycleChecks](../tests/ObjectCycleChecks.cs) | Unicorn 42DA, 02 → 03 |
 | [verify_object_scripts](../tools/verify_object_scripts.py) | [OriginalObjectScriptChecks](../tests/OriginalObjectScriptChecks.cs) | открыто |
 | [verify_object_transfer](../tools/verify_object_transfer.py) | [OriginalObjectTransferChecks](../tests/OriginalObjectTransferChecks.cs) | C# seed XOR 1 |
-| [verify_occupancy](../tools/verify_occupancy.py) | [OriginalOccupancyChecks](../tests/OriginalOccupancyChecks.cs) | открыто |
+| [verify_occupancy](../tools/verify_occupancy.py) | [OriginalOccupancyChecks](../tests/OriginalOccupancyChecks.cs) | Unicorn 43D9, 04 → 00 |
 | [verify_occupancy_claim](../tools/verify_occupancy_claim.py) | [OccupancyClaimChecks](../tests/OccupancyClaimChecks.cs) | Unicorn 4439, 03 → 02 |
 | [verify_order_dispatch](../tools/verify_order_dispatch.py) | [OriginalOrderDispatchChecks](../tests/OriginalOrderDispatchChecks.cs) | открыто |
 | [verify_ore_extraction](../tools/verify_ore_extraction.py) | [OriginalOreChecks](../tests/OriginalOreChecks.cs) | Unicorn CCAD, BF → FF |
 | [verify_palette_cycles](../tools/verify_palette_cycles.py) | [OriginalPaletteCyclesChecks](../tests/OriginalPaletteCyclesChecks.cs) | Unicorn 1951E, 3F → 3E |
-| [verify_participant_capacity](../tools/verify_participant_capacity.py) | — | открыто |
+| [verify_participant_capacity](../tools/verify_participant_capacity.py) | — | Unicorn 2E4C, FAE8, FDBE (участники, сохранение, загрузка) |
 | [verify_participant_stats](../tools/verify_participant_stats.py) | [OriginalParticipantStatsChecks](../tests/OriginalParticipantStatsChecks.cs) | C# tick XOR 1 |
 | [verify_phantom](../tools/verify_phantom.py) | [OriginalPhantomChecks](../tests/OriginalPhantomChecks.cs) | C# seed XOR 1 |
 | [verify_pit](../tools/verify_pit.py) | [OriginalPitChecks](../tests/OriginalPitChecks.cs) | C# frame XOR 1 |
@@ -194,7 +194,7 @@
 | [verify_route_plan](../tools/verify_route_plan.py) | [OriginalRouteSearchChecks](../tests/OriginalRouteSearchChecks.cs) | Unicorn 73CB, FF → FE (64 цели на свободной карте) |
 | [verify_route_pool](../tools/verify_route_pool.py) | [OriginalRoutePoolChecks](../tests/OriginalRoutePoolChecks.cs) | Unicorn 7FC3, 0F → 0E |
 | [verify_route_preparation](../tools/verify_route_preparation.py) | [RoutePreparationChecks](../tests/RoutePreparationChecks.cs) | три замены операндов |
-| [verify_route_reachability](../tools/verify_route_reachability.py) | — | открыто |
+| [verify_route_reachability](../tools/verify_route_reachability.py) | — | LE:1 7971, смещение перехода обнулено |
 | [verify_route_search](../tools/verify_route_search.py) | [OriginalRouteSearchChecks](../tests/OriginalRouteSearchChecks.cs) | Unicorn 7459, 05 → 06 (64 цели на свободной карте) |
 | [verify_rufin](../tools/verify_rufin.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | открыто |
 | [verify_runtime_entries](../tools/verify_runtime_entries.py) | [OriginalRuntimeEntriesChecks](../tests/OriginalRuntimeEntriesChecks.cs) | Unicorn AE6, 68 → 69 |

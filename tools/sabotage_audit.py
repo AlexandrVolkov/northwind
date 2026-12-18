@@ -40,6 +40,10 @@ def inventory():
             if name == "block16_row_step": state += " и 17783 (direct)"
             if name in CLEAR_ROUTES:
                 state += " (64 цели на свободной карте)"
+        elif name == "participant_capacity":
+            state = "Unicorn 2E4C, FAE8, FDBE (участники, сохранение, загрузка)"
+        elif name == "route_reachability":
+            state = "LE:1 7971, смещение перехода обнулено"
         elif name == "c27_digits":
             state = "LE:1 XOR 1 в 14AB, 1547, 14F7, 1596"
         elif name == "c27_watcom_banner":
