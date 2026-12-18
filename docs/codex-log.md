@@ -1316,3 +1316,6 @@ Godot occupied-routes PASS 481. Новые 120 карт проверяют по�
 
 ## C94. Перенести обновление фона и вывод через банки VESA
 64 кадра Unicorn совпали по двум буферам, карте следов и порядку передач. Подмена 3914 выявлена на четырёх шагах. Сборка без ошибок, sprite-renderer 5386, simulation 28708, scene 92, test_sprite_refresh OK. См. docs/sprite-renderer.md.
+
+## C94. Выбирать кадр из SPR по 24-битному смещению
+1E133 сверена на 8137 адресах. Подмена 1E14C меняет 9 из 10 банков. Сборка без ошибок, sprite-renderer 5407, simulation 28729, scene 92, два теста test_sprite_refresh OK.

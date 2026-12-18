@@ -6,7 +6,22 @@ public static class OriginalSpriteRenderer
     public readonly record struct Item(int X, int Y, byte Z, byte Layer, byte Owner,
         byte Width, byte Height, byte[] Runs, byte? EffectFlags = null,
         uint TemplateFlags = 0, ushort Status = 0, byte Visibility = 255, byte Terrain = 0,
-        byte Health = 0, byte MaximumHealth = 0, uint Reference = 0, byte Group = 0);
+        byte Health = 0, byte MaximumHealth = 0, uint Reference = 0, byte Group = 0,
+        ushort? FrameIndex = null);
+
+    // 1E133. The fourth byte of the x86 dword load belongs to the next entry.
+    public static int FrameOffset(ReadOnlySpan<byte> spr, int index)
+    {
+        if (spr.Length < 2) throw new InvalidDataException("Missing SPR header");
+        int count = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(spr);
+        if ((uint)index >= count) throw new ArgumentOutOfRangeException(nameof(index));
+        int start = 2+3*count;
+        if (start >= spr.Length) throw new InvalidDataException("Missing SPR payload");
+        int entry = 2+3*index;
+        int pos = start + (spr[entry] | spr[entry+1]<<8 | spr[entry+2]<<16);
+        if (pos >= spr.Length) throw new InvalidDataException("Invalid SPR offset");
+        return pos;
+    }
 
     public readonly record struct Selection(uint? Current, byte? Group, uint Allies);
 
@@ -149,7 +164,7 @@ public static class OriginalSpriteRenderer
         Mark(dirty, Math.Max(0, left), Math.Max(0, top), Math.Min(447, left+item.Width-1),
             Math.Min(447, top+item.Height-1));
         var runs = item.Runs;
-        int pos = 0;
+        int pos = item.FrameIndex is ushort indexInFile ? FrameOffset(runs, indexInFile) : 0;
         for (int y = 0; y < item.Height; y++)
         {
             int row = top+y;

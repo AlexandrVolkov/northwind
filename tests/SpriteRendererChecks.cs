@@ -10,6 +10,15 @@ public partial class TestRunner
         var runs = root.GetProperty("sprites").EnumerateArray().Select(e => Convert.FromHexString(e.GetString()!)).ToArray();
         var background = Enumerable.Range(0, 640*480).Select(i => unchecked((byte)i)).ToArray();
         byte[][] colors = [background[..256], background[57..313]];
+        var packed = new List<byte> { (byte)runs.Length, 0 };
+        int offset = 0;
+        foreach (var run in runs)
+        {
+            packed.AddRange(BitConverter.GetBytes(offset).Take(3));
+            offset += run.Length;
+        }
+        byte[] spr = packed.Concat(runs.SelectMany(r => r)).ToArray();
+        SpriteOffsetChecks();
         RefreshChecks(runs[1], background, colors);
         using var overlays = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-overlays.json");
         int tested = 0, suppressed = 0;
@@ -55,7 +64,7 @@ public partial class TestRunner
             {
                 int kind = input[0].GetInt32();
                 (kind < 0 ? units : effects).Add(new(input[4].GetInt32(), input[5].GetInt32(), input[6].GetByte(),
-                    input[3].GetByte(), input[2].GetByte(), 9, 7, runs[input[1].GetInt32()], kind < 0 ? null : (byte)kind));
+                    input[3].GetByte(), input[2].GetByte(), 9, 7, spr, kind < 0 ? null : (byte)kind, FrameIndex: input[1].GetUInt16()));
             }
             var expected = (byte[])background.Clone();
             foreach (var delta in test.GetProperty("changed").EnumerateArray())
@@ -178,6 +187,28 @@ public partial class TestRunner
 
 public partial class TestRunner
 {
+    private void SpriteOffsetChecks()
+    {
+        var game = Environment.GetEnvironmentVariable("NORTHWIND_GAME");
+        if (string.IsNullOrEmpty(game)) return;
+        using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-offsets.json");
+        int total = 0;
+        foreach (var file in doc.RootElement.EnumerateObject())
+        {
+            byte[] spr = System.IO.File.ReadAllBytes(System.IO.Path.Combine(game, file.Name));
+            int count = file.Value[0].GetInt32();
+            Check(BitConverter.ToUInt16(spr) == count, $"Frame count {file.Name}");
+            var offsets = new byte[4*count];
+            for (int i = 0; i < count; i++)
+                System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(offsets.AsSpan(i*4),
+                    OriginalSpriteRenderer.FrameOffset(spr, i));
+            string hash = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(offsets));
+            Check(hash == file.Value[1].GetString(), $"Frame offsets {file.Name}");
+            total += count;
+        }
+        Check(total == 8137, $"SPR entries {total}");
+    }
+
     private void RefreshChecks(byte[] runs, byte[] background, byte[][] colors)
     {
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/sprite-refresh.json");

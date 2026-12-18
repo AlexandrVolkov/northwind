@@ -33,3 +33,23 @@ class SpriteRefresh(unittest.TestCase):
         for field in (3, 4):
             affected = [i for i, row in enumerate(rows) if row[field] != altered[i][field]]
             self.assertEqual(affected, [7, 20, 46, 59])
+
+    @unittest.skipUnless(os.getenv('NORTHWIND_GAME'), 'Requires all SPR files')
+    def test_sprite_offsets(self):
+        import make_sprite_offsets as oracle
+        from verify_campaign_marks import BASE
+        game = Path(os.environ['NORTHWIND_GAME'])
+        rows = json.loads((ROOT/'tests/fixtures/sprite-offsets.json').read_bytes())
+        self.assertEqual(oracle.generate(game), rows)
+        machine = oracle.machine
+
+        def short_offsets(path):
+            cpu = machine(path)
+            address = BASE + 0x1e14c
+            self.assertEqual(cpu.mem_read(address, 1), bytes([255]))
+            cpu.mem_write(address, bytes([0]))
+            return cpu
+
+        with patch.object(oracle, 'machine', short_offsets):
+            altered = oracle.generate(game)
+        self.assertEqual([key for key in rows if rows[key] == altered[key]], ['ARMY__05.SPR'])

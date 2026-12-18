@@ -1,0 +1,42 @@
+{
+  "ARMY__00.SPR": [
+    591,
+    "ee494205027f1d863988bc58fe200d350fe9a47286d098666b4fa49e400aca7a"
+  ],
+  "ARMY__01.SPR": [
+    2326,
+    "da216bed7b91f6ebf875395342f70469f24238726fe92802b17026462403ff7b"
+  ],
+  "ARMY__02.SPR": [
+    3121,
+    "970611c19153d65ce62d42d0f24cae4bdde4aa5b942cb553ee35042bc6836bec"
+  ],
+  "ARMY__03.SPR": [
+    982,
+    "89a89fd550f7d111dde3589d036b066ea61ae543a77012a8bdc285063cb7ad38"
+  ],
+  "ARMY__04.SPR": [
+    88,
+    "ed8af0aefe318cbf480c4e0bb69ee296bbc40dc8a5cf3e8d5c17f69db9aad6f2"
+  ],
+  "ARMY__05.SPR": [
+    231,
+    "1c6926f9e6b4ebe201926ea56cb9063a0e9a22bf8f6767bc4ac246837471559f"
+  ],
+  "HISTORY.SPR": [
+    53,
+    "3f5c4df78923fb98cdaf9274ffcd3921e60f8c5b3bf082af4208c2b2caa43059"
+  ],
+  "MENU.SPR": [
+    322,
+    "e4170d7610eece100a43ac6bdfe5923de3fab104fbb214396296e50c69df687d"
+  ],
+  "STARTUP.SPR": [
+    23,
+    "5598e70a3d403862762e3c776b2312f56d749817b721d42692cc3c6de6fd42fa"
+  ],
+  "WORK.SPR": [
+    400,
+    "0fad89ec97eb0204d1b6a4b11822bf59a19109966b23d4620b14c05f21e6e462"
+  ]
+}
