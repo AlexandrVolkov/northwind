@@ -198,6 +198,124 @@ def fixture_output(module, *inputs):
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class NativeMutations(unittest.TestCase):
+    def test_group_templates(self):
+        import runpy
+        from tempfile import TemporaryDirectory
+        checker = ROOT/'tools/verify_group_panel.py'
+        source = ROOT/'scripts/OriginalGroupPanel.cs'
+
+        def verify(path):
+            with patch.object(sys, 'argv', [str(checker), '--game', os.environ['NORTHWIND_GAME'],
+                                            '--source', str(path)]):
+                runpy.run_path(str(checker), run_name='__main__')
+
+        verify(source)
+        with TemporaryDirectory() as directory:
+            copy = Path(directory)/source.name
+            for before, after, name in [('853300', '843300', 'RowTemplate'),
+                                        ('0A2CFA00', '0B2CFA00', 'InfoTemplate')]:
+                copy.write_text(source.read_text().replace(before, after, 1))
+                with self.assertRaisesRegex(SystemExit, name+' differs'):
+                    verify(copy)
+
+    def test_extended_flags(self):
+        import verify_extended_flags as mod
+        expected = json.loads((ROOT/'tests/fixtures/extended-flags.json').read_bytes())
+        self.assertEqual(mod.generate(), expected)
+        write = mod.Uc.mem_write
+
+        def replace_adc(cpu, address, data):
+            if address == 0x1000 and data == bytes.fromhex('10d8'):
+                data = bytes.fromhex('00d8')  # ADD AL,BL loses carry-in.
+            return write(cpu, address, data)
+
+        with patch.object(mod.Uc, 'mem_write', replace_adc):
+            changed = mod.generate()
+        self.assertEqual([name for name in expected if changed[name] != expected[name]], ['adc'])
+
+    def test_pixel_shuffles(self):
+        import hashlib
+        import verify_pixel_shuffles as mod
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/pixel-shuffles.json').read_bytes())
+        _, code = mod.analyze(game)
+        entries = [proc[0].address for proc in mod.functions(code)]
+        self.assertEqual(entries, expected['addresses'])
+
+        def replay(raw):
+            cpu = mod.Uc(mod.UC_ARCH_X86, mod.UC_MODE_32)
+            cpu.mem_map(0, 0x400000)
+            cpu.mem_write(0, bytes(raw))
+            digest = hashlib.sha256()
+            per = {}
+            for entry in entries:
+                block = b''.join(mod.run(cpu, entry, mod.inputs(entry, k)) for k in range(mod.INPUTS))
+                per[f'{entry:x}'] = hashlib.sha256(block).hexdigest()[:10]
+                digest.update(block)
+            return digest.hexdigest(), per
+
+        self.assertEqual(replay(code), (expected['sha256'], expected['per_function']))
+        changed = bytearray(code)
+        self.assertEqual(changed[0x16a91], 0xe2)
+        changed[0x16a91] = 0xe6
+        digest, per = replay(changed)
+        self.assertNotEqual(digest, expected['sha256'])
+        self.assertEqual([k for k in per if per[k] != expected['per_function'][k]], ['16a8e'])
+
+    def test_building_calls(self):
+        import verify_building_calls as mod
+        game = Path(os.environ['NORTHWIND_GAME'])
+        mod.sites(game)
+        mod.registrations(game)
+        mod.castles(game)
+        # Disable the DAT+40 predicate for the B319 loop.
+        with self.replace_instruction(mod, 0xb343, bytes([8]), bytes([0])):
+            with self.assertRaises(ValueError) as error:
+                mod.castles(game)
+        records = error.exception.args[0]
+        self.assertEqual(len(records), 18)
+        self.assertFalse(any(records.values()))
+
+    def test_fog_pass(self):
+        import verify_fog_pass as mod
+        import verify_fog_raster as raster
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/fog-pass.json').read_bytes())
+        self.assertEqual(mod.generate(game), expected)
+        with self.replace_instruction(raster, 0x9f5a, bytes([1]), bytes([0])):
+            changed = mod.generate(game)
+        self.assertNotEqual(changed['scratch'], expected['scratch'])
+        self.assertNotEqual(changed['pixels'], expected['pixels'])
+
+    def test_unit_action_mask(self):
+        import verify_unit_actions as mod
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/unit-actions.json').read_bytes())
+        # Only one of the 2500 saved cases enters 8E3C. Do not reuse its output.
+        case, = [row for row in expected['cases'] if row['fn'] == 'f8e3c']
+
+        def replay():
+            inputs = {k: v for k, v in case.items() if k != 'sha256_prefix'}
+            with patch.object(mod, 'cases', return_value=[inputs]):
+                return mod.generate(game, list(mod.FUNCS))
+
+        baseline = replay()
+        self.assertEqual(baseline['cases'], [case])
+        start = mod.ActionOracle.run
+
+        def changed(oracle, address):
+            if not getattr(oracle, '_mask_changed', False):
+                site = oracle.CODE+0x8e3f
+                self.assertEqual(oracle.cpu.mem_read(site, 1), bytes([15]))
+                oracle.cpu.mem_write(site, bytes([0]))
+                oracle._mask_changed = True
+            return start(oracle, address)
+
+        with patch.object(mod.ActionOracle, 'run', changed):
+            altered = replay()
+        self.assertNotEqual(altered['results'], baseline['results'])
+        self.assertNotEqual(altered['cases'][0]['sha256_prefix'], case['sha256_prefix'])
+
     def test_map_scripts(self):
         game = Path(os.environ['NORTHWIND_GAME'])
         for name, fixture, site, before, after in MAP_SCRIPTS:

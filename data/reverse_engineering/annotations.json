@@ -29521,6 +29521,839 @@
       ],
       "implementation": [],
       "limitations": "EA5B → DF7E, 30 байт. Два байта общие с соседней записью. Сверено копирование, без рисования."
+    },
+    {
+      "id": "cx-c77-group-297",
+      "module": "LE:3",
+      "start": 663,
+      "end": 672,
+      "name": "Group info block header",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/group_panel_audit.py",
+        "tests/test_group_panel_audit.py",
+        "scripts/OriginalGroupPanel.cs"
+      ],
+      "limitations": "5AE1 → DEE4, 30 байт, режим 2C, вызов 5960. Проверено заполнение очереди, без событий мыши."
+    },
+    {
+      "id": "cx-c77-group-2a0",
+      "module": "LE:3",
+      "start": 672,
+      "end": 702,
+      "name": "Group info record",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/group_panel_audit.py",
+        "tests/test_group_panel_audit.py",
+        "scripts/OriginalGroupPanel.cs"
+      ],
+      "limitations": "5AE1 → DEE4, 5960 устанавливает FF в +1A и +1B. OriginalGroupPanel.InfoTemplate. Проверено заполнение очереди, без событий мыши."
+    },
+    {
+      "id": "cx-c77-group-472",
+      "module": "LE:3",
+      "start": 1138,
+      "end": 1168,
+      "name": "Group kind row",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/group_panel_audit.py",
+        "tests/test_group_panel_audit.py",
+        "scripts/OriginalGroupPanel.cs"
+      ],
+      "limitations": "5AA6 → DF7E, 68A0 выбирает картинку DAT+5. OriginalGroupPanel.RowTemplate. Проверено заполнение очереди, без событий мыши."
+    },
+    {
+      "id": "cx-c77-order-33f",
+      "module": "LE:3",
+      "start": 831,
+      "end": 861,
+      "name": "Order list row",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/order_widget_audit.py",
+        "tests/test_order_widget_audit.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "599C → DF7E, F5969. Проверены 480 синтетических очередей и последующие записи при нехватке места, без воспроизведения реального сценария."
+    },
+    {
+      "id": "cx-c77-fixed-2be",
+      "module": "LE:3",
+      "start": 702,
+      "end": 732,
+      "name": "Widget 2BE for callback 65DF",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "4C07, CALL 4C0E → DF7E, вставка в начало. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-35d",
+      "module": "LE:3",
+      "start": 861,
+      "end": 891,
+      "name": "Widget 35D for callback 5DA5",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "5546, CALL 554B → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-16e",
+      "module": "LE:3",
+      "start": 366,
+      "end": 396,
+      "name": "Widget 16E for callback 616F",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "5858, CALL 585F → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-1f8",
+      "module": "LE:3",
+      "start": 504,
+      "end": 534,
+      "name": "Widget 1F8 for callback 6294",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "5912, CALL 5919 → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-23d",
+      "module": "LE:3",
+      "start": 573,
+      "end": 603,
+      "name": "Widget 23D for callback E65A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "64DB, CALL 64E2 → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-25b",
+      "module": "LE:3",
+      "start": 603,
+      "end": 633,
+      "name": "Widget 25B for callback E65A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "6520, CALL 6527 → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-279",
+      "module": "LE:3",
+      "start": 633,
+      "end": 663,
+      "name": "Widget 279 for callback 6423",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "6538, CALL 653F → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-cf",
+      "module": "LE:3",
+      "start": 207,
+      "end": 237,
+      "name": "Widget CF for callback 63F7",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "BEA7, CALL BEAE → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-ed",
+      "module": "LE:3",
+      "start": 237,
+      "end": 267,
+      "name": "Widget ED for callback 640B",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "BEBC, CALL BEC3 → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-10b",
+      "module": "LE:3",
+      "start": 267,
+      "end": 297,
+      "name": "Widget 10B for callback 643C",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "BED8, CALL BEDF → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-129",
+      "module": "LE:3",
+      "start": 297,
+      "end": 327,
+      "name": "Widget 129 for callback 645B",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "BEE8, CALL BEEF → DF7E, вставка в конец. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-fixed-3cde",
+      "module": "LE:3",
+      "start": 15582,
+      "end": 15612,
+      "name": "Widget 3CDE for callback F7A1",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_queue_audit.py",
+        "tests/test_widget_queue.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "F6C1, CALL F6C8 → DF7E, вставка в начало. Сверены 90 длин очереди без вызова обработчика."
+    },
+    {
+      "id": "cx-c77-block-4e",
+      "module": "LE:3",
+      "start": 78,
+      "end": 87,
+      "name": "Widget block for initializer 5716",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6AA0, DEE4 копирует блок 4E, режим 29. Проверены очередь и вход в 5716, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-57",
+      "module": "LE:3",
+      "start": 87,
+      "end": 117,
+      "name": "Widget 57 for callback 5AF6",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6AA0, DEE4 копирует блок 4E, режим 29. Проверены очередь и вход в 5716, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-75",
+      "module": "LE:3",
+      "start": 117,
+      "end": 147,
+      "name": "Widget 75 for callback E65A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6AA0, DEE4 копирует блок 4E, режим 29. Проверены очередь и вход в 5716, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-93",
+      "module": "LE:3",
+      "start": 147,
+      "end": 177,
+      "name": "Widget 93 for callback 6142",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6AA0, DEE4 копирует блок 4E, режим 29. Проверены очередь и вход в 5716, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-b1",
+      "module": "LE:3",
+      "start": 177,
+      "end": 207,
+      "name": "Widget B1 for callback 63CB",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6AA0, DEE4 копирует блок 4E, режим 29. Проверены очередь и вход в 5716, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-147",
+      "module": "LE:3",
+      "start": 327,
+      "end": 336,
+      "name": "Widget block for initializer 5787",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6AC2, 6AFF, DEE4 копирует блок 147, режим 2B. Проверены очередь и вход в 5787, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-150",
+      "module": "LE:3",
+      "start": 336,
+      "end": 366,
+      "name": "Widget 150 for callback 5B55",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6AC2, 6AFF, DEE4 копирует блок 147, режим 2B. Проверены очередь и вход в 5787, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-18c",
+      "module": "LE:3",
+      "start": 396,
+      "end": 405,
+      "name": "Widget block for initializer E65A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 25BD, 9E36, DEE4 копирует блок 18C, режим 64. Проверены очередь и вход в E65A, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-195",
+      "module": "LE:3",
+      "start": 405,
+      "end": 435,
+      "name": "Widget 195 for callback 11150",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 25BD, 9E36, DEE4 копирует блок 18C, режим 64. Проверены очередь и вход в E65A, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-1b3",
+      "module": "LE:3",
+      "start": 435,
+      "end": 465,
+      "name": "Widget 1B3 for callback EBD8",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 25BD, 9E36, DEE4 копирует блок 18C, режим 64. Проверены очередь и вход в E65A, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-1d1",
+      "module": "LE:3",
+      "start": 465,
+      "end": 474,
+      "name": "Widget block for initializer 58CA",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 539C, DEE4 копирует блок 1D1, режим 2C. Проверены очередь и вход в 58CA, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-1da",
+      "module": "LE:3",
+      "start": 474,
+      "end": 504,
+      "name": "Widget 1DA for callback 5C2E",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 539C, DEE4 копирует блок 1D1, режим 2C. Проверены очередь и вход в 58CA, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-216",
+      "module": "LE:3",
+      "start": 534,
+      "end": 543,
+      "name": "Widget block for initializer 64AD",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 65D4, DEE4 копирует блок 216, режим 29. Проверены очередь и вход в 64AD, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-21f",
+      "module": "LE:3",
+      "start": 543,
+      "end": 573,
+      "name": "Widget 21F for callback 658A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 65D4, DEE4 копирует блок 216, режим 29. Проверены очередь и вход в 64AD, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-37b",
+      "module": "LE:3",
+      "start": 891,
+      "end": 900,
+      "name": "Widget block for initializer 59C8",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6B09, DEE4 копирует блок 37B, режим 32. Проверены очередь и вход в 59C8, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-384",
+      "module": "LE:3",
+      "start": 900,
+      "end": 930,
+      "name": "Widget 384 for callback 5DF6",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6B09, DEE4 копирует блок 37B, режим 32. Проверены очередь и вход в 59C8, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3a2",
+      "module": "LE:3",
+      "start": 930,
+      "end": 960,
+      "name": "Widget 3A2 for callback E65A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6B09, DEE4 копирует блок 37B, режим 32. Проверены очередь и вход в 59C8, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3c0",
+      "module": "LE:3",
+      "start": 960,
+      "end": 990,
+      "name": "Widget 3C0 for callback 612B",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6B09, DEE4 копирует блок 37B, режим 32. Проверены очередь и вход в 59C8, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3de",
+      "module": "LE:3",
+      "start": 990,
+      "end": 1020,
+      "name": "Widget 3DE for callback 5F0A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6B09, DEE4 копирует блок 37B, режим 32. Проверены очередь и вход в 59C8, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3fc",
+      "module": "LE:3",
+      "start": 1020,
+      "end": 1050,
+      "name": "Widget 3FC for callback 5FC5",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6B09, DEE4 копирует блок 37B, режим 32. Проверены очередь и вход в 59C8, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-41a",
+      "module": "LE:3",
+      "start": 1050,
+      "end": 1080,
+      "name": "Widget 41A for callback 6057",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 6B09, DEE4 копирует блок 37B, режим 32. Проверены очередь и вход в 59C8, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-44b",
+      "module": "LE:3",
+      "start": 1099,
+      "end": 1108,
+      "name": "Widget block for initializer 59DE",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 5EEB, 6137, DEE4 копирует блок 44B, режим 33. Проверены очередь и вход в 59DE, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-454",
+      "module": "LE:3",
+      "start": 1108,
+      "end": 1138,
+      "name": "Widget 454 for callback 5E1C",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 5EEB, 6137, DEE4 копирует блок 44B, режим 33. Проверены очередь и вход в 59DE, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-490",
+      "module": "LE:3",
+      "start": 1168,
+      "end": 1177,
+      "name": "Widget block for initializer E65A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 9C8A, DEE4 копирует блок 490, режим 34. Проверены очередь и вход в E65A, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-499",
+      "module": "LE:3",
+      "start": 1177,
+      "end": 1207,
+      "name": "Widget 499 for callback 66BB",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в 9C8A, DEE4 копирует блок 490, режим 34. Проверены очередь и вход в E65A, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3b27",
+      "module": "LE:3",
+      "start": 15143,
+      "end": 15152,
+      "name": "Widget block for initializer E65B",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в EC2D, DEE4 копирует блок 3B27, режим 1. Проверены очередь и вход в E65B, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3b30",
+      "module": "LE:3",
+      "start": 15152,
+      "end": 15182,
+      "name": "Widget 3B30 for callback E636",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в EC2D, DEE4 копирует блок 3B27, режим 1. Проверены очередь и вход в E65B, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3b5d",
+      "module": "LE:3",
+      "start": 15197,
+      "end": 15206,
+      "name": "Widget block for initializer E717",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в EC51, DEE4 копирует блок 3B5D, режим 2. Проверены очередь и вход в E717, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3b66",
+      "module": "LE:3",
+      "start": 15206,
+      "end": 15236,
+      "name": "Widget 3B66 for callback E636",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в EC51, DEE4 копирует блок 3B5D, режим 2. Проверены очередь и вход в E717, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3b94",
+      "module": "LE:3",
+      "start": 15252,
+      "end": 15261,
+      "name": "Widget block for initializer E81A",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в F83C, DEE4 копирует блок 3B94, режим 3. Проверены очередь и вход в E81A, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3b9d",
+      "module": "LE:3",
+      "start": 15261,
+      "end": 15291,
+      "name": "Widget 3B9D for callback E636",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в F83C, DEE4 копирует блок 3B94, режим 3. Проверены очередь и вход в E81A, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3bcc",
+      "module": "LE:3",
+      "start": 15308,
+      "end": 15317,
+      "name": "Widget block for initializer E9F0",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в ECF1, F84E, DEE4 копирует блок 3BCC, режим 5. Проверены очередь и вход в E9F0, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-block-3bd5",
+      "module": "LE:3",
+      "start": 15317,
+      "end": 15347,
+      "name": "Widget 3BD5 for callback ECA3",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/widget_block_audit.py",
+        "tests/test_widget_blocks.py",
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "MOV ESI в ECF1, F84E, DEE4 копирует блок 3BCC, режим 5. Проверены очередь и вход в E9F0, без выполнения тела инициализатора."
     }
   ]
 }

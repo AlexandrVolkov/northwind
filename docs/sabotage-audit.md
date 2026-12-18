@@ -1,12 +1,12 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 208 найдены ссылки на повтор C#. Открытых строк — 6.
+Всего 227 проверок. Для 210 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
 Для строк с адресами [тест](../tests/test_native_mutations.py) сначала воспроизводит эталон, затем меняет один операнд в памяти Unicorn и требует отличия результата. Ошибка выполнения не считается обнаружением. Для verify_sound сдвиг на 9 вместо 8 обязан дать расхождение с конвертером на WORK.FX, звук 18, значение 52. Для menu_button_hover проверяется точное расхождение кадров 254 и 255, для menu_orb — смена фазы с 3 на 2 при прежних остальных полях. Запуск через `NORTHWIND_GAME="$GAME" python -m unittest discover -s tests -p test_native_mutations.py`.
 
-У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. Для 18659 и 73F5 замены операндов входят в генераторы. Для остальных строк предстоит проверить воспроизводимость поломок.
+У C27 отмечены встроенные сравнения вариантов модели. Они не заменяют отдельную проверку чувствительности C# к ошибкам. Для 18659 и 73F5 замены операндов входят в генераторы. В таблице достаточна одна обнаруженная поломка на генератор. Отдельная проверка повтора C# отмечена там, где изменялся его вход.
 
 Для отметок C# [скрипт](../tools/replay_mutations.py) сначала запускает штатные методы сравнения с исходными данными. Затем во временном проекте он меняет один бит выбранного входа в указанной части выборки или во всех сценариях, если ограничение не задано. Эталонные хэши остаются прежними. Учитывается только отказ TestRunner.Check. Проверка измеряет чувствительность набора в целом. Она не утверждает, что каждый сценарий зависит от этого бита.
 
@@ -38,13 +38,13 @@
 | [verify_arrow](../tools/verify_arrow.py) | [OriginalArrowChecks](../tests/OriginalArrowChecks.cs) | Unicorn 9A45, 04 → 05 |
 | [verify_attack](../tools/verify_attack.py) | [OriginalAttackChecks](../tests/OriginalAttackChecks.cs) | Unicorn 8BB0, 05 → 06 |
 | [verify_audio_interrupt](../tools/verify_audio_interrupt.py) | [OriginalAudioInterruptChecks](../tests/OriginalAudioInterruptChecks.cs) | Unicorn 142B2, 01 → 00 |
-| [verify_block16](../tools/verify_block16.py) | — | Unicorn 16A91, E2 → E6 |
+| [verify_block16](../tools/verify_block16.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | Unicorn 16A91, E2 → E6 |
 | [verify_block16_caller](../tools/verify_block16_caller.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | Unicorn 176ED, C5 → C1 |
 | [verify_block16_loops](../tools/verify_block16_loops.py) | [OriginalPixelLoopsChecks](../tests/OriginalPixelLoopsChecks.cs) | Unicorn 176D1, FF → FE |
 | [verify_block16_row_step](../tools/verify_block16_row_step.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | Unicorn 17706, 51 → 55 и 17783 (direct) |
 | [verify_buildcheck](../tools/verify_buildcheck.py) | [OriginalBuildCheckChecks](../tests/OriginalBuildCheckChecks.cs) | C# hook XOR 1 (первые 100) |
 | [verify_builder](../tools/verify_builder.py) | [OriginalBuilderChecks](../tests/OriginalBuilderChecks.cs), [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs), [SpriteRendererChecks](../tests/SpriteRendererChecks.cs) | C# fail_create XOR 1 (первые 100) |
-| [verify_building_calls](../tools/verify_building_calls.py) | — | открыто |
+| [verify_building_calls](../tools/verify_building_calls.py) | — | Unicorn B343, обнуление маски DAT+40 при смене владельца |
 | [verify_building_dispatch](../tools/verify_building_dispatch.py) | [OriginalBuildingDispatchChecks](../tests/OriginalBuildingDispatchChecks.cs) | Unicorn C8A2, 40 → 41 |
 | [verify_building_effect_services](../tools/verify_building_effect_services.py) | [BuildingEffectServiceChecks](../tests/BuildingEffectServiceChecks.cs) | Unicorn D799, 01 → 00 |
 | [verify_building_frames](../tools/verify_building_frames.py) | [OriginalBuildingFramesChecks](../tests/OriginalBuildingFramesChecks.cs) | C# frame_off XOR 1 |
@@ -120,11 +120,11 @@
 | [verify_entry_fragments](../tools/verify_entry_fragments.py) | [OriginalEntryFragmentsChecks](../tests/OriginalEntryFragmentsChecks.cs) | Unicorn 2480, FC → FD |
 | [verify_entry_padding](../tools/verify_entry_padding.py) | — | LE:1 XOR 1 в каждом байте заполнения и по краям пяти диапазонов |
 | [verify_episode_files](../tools/verify_episode_files.py) | [CampaignEpisodeFilesChecks](../tests/CampaignEpisodeFilesChecks.cs) | Unicorn 3324, 00 → 01 |
-| [verify_extended_flags](../tools/verify_extended_flags.py) | [ExtendedFlagsChecks](../tests/ExtendedFlagsChecks.cs) | открыто |
+| [verify_extended_flags](../tools/verify_extended_flags.py) | [ExtendedFlagsChecks](../tests/ExtendedFlagsChecks.cs) | Unicorn ADC AL,BL → ADD AL,BL, меняется только хеш ADC |
 | [verify_fauna](../tools/verify_fauna.py) | [OriginalFaunaChecks](../tests/OriginalFaunaChecks.cs) | C# health XOR 1 |
 | [verify_fire](../tools/verify_fire.py) | [OriginalFireChecks](../tests/OriginalFireChecks.cs) | Unicorn D70B, 08 → 09 |
-| [verify_fog_minimap](../tools/verify_fog_minimap.py) | — | Unicorn A21C, 80 → 81 |
-| [verify_fog_pass](../tools/verify_fog_pass.py) | [FogPassChecks](../tests/FogPassChecks.cs) | открыто |
+| [verify_fog_minimap](../tools/verify_fog_minimap.py) | [FogReadersChecks](../tests/FogReadersChecks.cs) | Unicorn A21C, 80 → 81 |
+| [verify_fog_pass](../tools/verify_fog_pass.py) | [FogPassChecks](../tests/FogPassChecks.cs) | Unicorn 9F5A, маска чётности 1 → 0 |
 | [verify_fog_raster](../tools/verify_fog_raster.py) | [OriginalFogChecks](../tests/OriginalFogChecks.cs) | Unicorn 9F5A, 01 → 00 |
 | [verify_fog_readers](../tools/verify_fog_readers.py) | [FogReadersChecks](../tests/FogReadersChecks.cs) | Unicorn 5B0F, 05 → 06 |
 | [verify_footstep_frames](../tools/verify_footstep_frames.py) | [FootstepFrameChecks](../tests/FootstepFrameChecks.cs) | Unicorn 727C, 0F → 0E |
@@ -134,7 +134,7 @@
 | [verify_gate_motion](../tools/verify_gate_motion.py) | [OriginalGateMotionChecks](../tests/OriginalGateMotionChecks.cs) | C# f17 XOR 1 |
 | [verify_goods_dispatch](../tools/verify_goods_dispatch.py) | [GoodsDispatchChecks](../tests/GoodsDispatchChecks.cs) | Unicorn 11EB2, 02 → 03 |
 | [verify_ground_items](../tools/verify_ground_items.py) | [GroundItemChecks](../tests/GroundItemChecks.cs), [GroundItemSkirmishChecks](../tests/GroundItemSkirmishChecks.cs) | Unicorn 125C8, 14 → 13 |
-| [verify_group_panel](../tools/verify_group_panel.py) | [OriginalGroupPanelChecks](../tests/OriginalGroupPanelChecks.cs), [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | открыто |
+| [verify_group_panel](../tools/verify_group_panel.py) | [OriginalGroupPanelChecks](../tests/OriginalGroupPanelChecks.cs), [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | Копия C# в отдельном каталоге, изменение первого байта каждого из двух шаблонов |
 | [verify_hermit](../tools/verify_hermit.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | Unicorn ARMY__03.WRK+DE0 7F → 7E (onis) |
 | [verify_input_interrupts](../tools/verify_input_interrupts.py) | [OriginalInputInterruptsChecks](../tests/OriginalInputInterruptsChecks.cs) | Unicorn 4109, E0 → E1 |
 | [verify_inventory_window](../tools/verify_inventory_window.py) | [InventoryWindowChecks](../tests/InventoryWindowChecks.cs) | Unicorn 125E2, 14 → 13 |
@@ -178,7 +178,7 @@
 | [verify_participant_stats](../tools/verify_participant_stats.py) | [OriginalParticipantStatsChecks](../tests/OriginalParticipantStatsChecks.cs) | C# tick XOR 1 |
 | [verify_phantom](../tools/verify_phantom.py) | [OriginalPhantomChecks](../tests/OriginalPhantomChecks.cs) | C# seed XOR 1 |
 | [verify_pit](../tools/verify_pit.py) | [OriginalPitChecks](../tests/OriginalPitChecks.cs) | C# frame XOR 1 |
-| [verify_pixel_shuffles](../tools/verify_pixel_shuffles.py) | [PixelShuffleChecks](../tests/PixelShuffleChecks.cs) | открыто |
+| [verify_pixel_shuffles](../tools/verify_pixel_shuffles.py) | [PixelShuffleChecks](../tests/PixelShuffleChecks.cs) | Unicorn 16A91, DL → DH, меняется только 16A8E |
 | [verify_placement](../tools/verify_placement.py) | [OriginalPlacementChecks](../tests/OriginalPlacementChecks.cs) | C# seed XOR 1 |
 | [verify_placement_entries](../tools/verify_placement_entries.py) | [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | Unicorn 6A3A, 06 → 07 |
 | [verify_player_screen](../tools/verify_player_screen.py) | [PlayerScreenDataChecks](../tests/PlayerScreenDataChecks.cs) | Unicorn 1B594, 01 → 00 |
@@ -219,7 +219,7 @@
 | [verify_tower](../tools/verify_tower.py) | [OriginalTowerChecks](../tests/OriginalTowerChecks.cs) | C# condition XOR 1 |
 | [verify_tower_tail](../tools/verify_tower_tail.py) | [TowerTailChecks](../tests/TowerTailChecks.cs) | Unicorn ARMY__01.WRK+781 40 → 20, Unicorn ARMY__02.WRK+D66 40 → 20 |
 | [verify_transition_screens](../tools/verify_transition_screens.py) | — | Unicorn 1C4CB, палитра экрана 13 на экране 9 |
-| [verify_unit_actions](../tools/verify_unit_actions.py) | [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | открыто |
+| [verify_unit_actions](../tools/verify_unit_actions.py) | [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | Unicorn 8E3F, маска 0F → 00 (единственный вход f8e3c) |
 | [verify_unit_motion](../tools/verify_unit_motion.py) | [OriginalUnitMotionChecks](../tests/OriginalUnitMotionChecks.cs) | Unicorn 9227, 40 → 41 |
 | [verify_unit_move](../tools/verify_unit_move.py) | [OriginalUnitMoveChecks](../tests/OriginalUnitMoveChecks.cs) | Unicorn 1295B, FF → FE |
 | [verify_unit_orders](../tools/verify_unit_orders.py) | [OriginalUnitOrdersChecks](../tests/OriginalUnitOrdersChecks.cs) | Unicorn 8CAA, 0F → 0E |
