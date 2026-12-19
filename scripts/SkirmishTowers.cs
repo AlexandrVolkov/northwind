@@ -2,15 +2,12 @@ using System.Buffers.Binary;
 using Godot;
 namespace Northwind;
 
-/// <summary>Towers (ARMY__02 13): every finished one runs the ported attack <see cref="OriginalTowerFire"/>; the enemy search is the unit search D895 (ported) in
+/// <summary>Towers: the script's FS:9D runs the ported attack <see cref="OriginalTowerFire"/>; the enemy search is the unit search D895 (ported) in
 /// «struck» mode, the arrow is the effect type 2 of the archers' arrows (WRK 593) launched from the muzzle point.</summary>
 public sealed partial class Skirmish
 {
-    private void TickTowers()
-    {
-        foreach (var tower in Actors.Where(a => a.Alive && a.Index02 == 13 && a.ConstructionRemaining <= 0 && !a.Ruined).ToArray())
-            OriginalTowerFire.Step(new SkirmishTowerWorld(this, tower), tower.Record, tower.Parameters);
-    }
+    /// <summary>FS:9D = CA7C (<see cref="OriginalTowerFire.Step"/>) from the state 0 handler of the tower's script (ARMY__01 6D4 → k 4, ARMY__02 CB9 → k 14).</summary>
+    internal void TowerFire(SkirmishActor tower) => OriginalTowerFire.Step(new SkirmishTowerWorld(this, tower), tower.Record, tower.Parameters);
 
     private sealed class SkirmishTowerWorld(Skirmish battle, SkirmishActor tower) : ITowerWorld
     {

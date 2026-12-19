@@ -112,12 +112,21 @@ public partial class TestRunner
         battle.AiEnabled = false;
         var castle = battle.Actors.First(a => a.Team == 0 && a.Source.TemplateName == "Замок");
         byte before = castle.Record[0x19];
-        var shot = new byte[0x22]; shot[0] = OriginalFireRules.Shot; shot[2] = 1; shot[5] = castle.Record[0x0d];
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(7), (uint)castle.Position.X);
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(0xc), (uint)castle.Position.Y);
-        System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(shot.AsSpan(0x12), 0);   // lands at once
-        battle.Stones.Add(shot);
+        // a shot that lands on another owner's building sets it alight on an odd random byte (BAB: random() & 1), so shots come until one does (the world's random streams decide which)
         bool burning = false;
+        for (int shots = 0; shots < 16 && !burning; shots++)
+        {
+            var shot = new byte[0x22]; shot[0] = OriginalFireRules.Shot; shot[2] = 1; shot[5] = castle.Record[0x0d];
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(7), (uint)castle.Position.X);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(shot.AsSpan(0xc), (uint)castle.Position.Y);
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(shot.AsSpan(0x12), 0);   // lands at once
+            battle.Stones.Add(shot);
+            for (int t = 0; t < 4 && !burning; t++)
+            {
+                battle.Advance(1 / 18.2);
+                burning |= battle.Stones.Any(e => e[0] is OriginalBurnRules.Small or OriginalBurnRules.Medium or OriginalBurnRules.Large);
+            }
+        }
         for (int t = 0; t < 18 * 60; t++)
         {
             battle.Advance(1 / 18.2);

@@ -36,10 +36,9 @@ public sealed partial class Skirmish
         => Find(OriginalWorkerDelivery.WaitingWorker(Occupancy.Width, Occupancy.Height, Occupancy.Cells, building.Record[0x0d],
             (uint)building.Position.X, (uint)building.Position.Y, building.Parameters));
 
-    private void TickMining()
+    /// <summary>FS:65 = B47F (<see cref="OriginalOreRules.Extract"/>) from the state 0 handler of the mine's script (ARMY__02 k 13): the ore of the worker at the entry.</summary>
+    internal void MineExtract(SkirmishActor mine)
     {
-        _globalTick = unchecked((byte)(_globalTick + 1));
-        foreach (var mine in Actors.Where(a => a.Alive && a.Source.TemplateName == "Шахта" && a.ConstructionRemaining <= 0).ToArray())
         {
             var visitor = EntryVisitor(mine);
             uint before = BinaryPrimitives.ReadUInt32LittleEndian(mine.Record.AsSpan(0x24));

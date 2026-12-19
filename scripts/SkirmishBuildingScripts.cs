@@ -22,19 +22,14 @@ public sealed partial class Skirmish
             if (building.ConstructionRemaining > 0) { StepConstructionScript(building); continue; }
             if (!CastleScriptLed(building))
             {
-                // A finished building of the scenario that starts in 81h (or stays in the state 1) steps its script until it leaves the state 1: the new-object services, the maintenance C80D up to DAT[45]
-                // and the handler that marks it done (WorkFlags 24h of the producers). The later states keep the adapters of production (not driven here); the gates step in TickGate.
-                // The laboratory (k 29) steps its script in every state after the start: the state 0 (C91) researches through FS:81 = CCCB, which picks a random researchable item for every owner, the player
-                // included (the player's screen «Вход», tool 9 = 54B4 with the widgets BBD/BE5/C2E of ARMY__02.WRK, only sets the rate +23 and the staff +22; docs/tech.md).
+                // Every finished building with a known script kind steps its WRK script in every update (AH = 1: the dispatcher by the state +14 & 7, as the castle below), like every object of the
+                // original's pool: the idle handlers (Idle, the farm's voice and smoke FS:129/FS:99), the lumbermill (909 / 3C7: the queued loads into the wood, FS:79 the timber of the worker at the entry),
+                // the mine (FS:65 = B47F, the ore), the tower (FS:9D = CA7C, the arrows), the laboratory (FS:81 = CCCB), the producers (state 4: FS:49 = A879; the AI factory's state 3: FS:51 = AFDB),
+                // the state 5 «Разрушить» (FS:12D = CCC4) and the capture of the building by a soldier at its entry (FS:BD = CB77). The gates step in TickGate.
+                // In the start loop (StartBuildingScripts) only a building of the scenario that starts in 81h (or stays in the state 1) steps, until it leaves the state 1.
                 byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
-                bool first = (s & 0x80) != 0 || (s & 7) == 1, lab = k == 29 && !starting && building.Record.Length >= 0x29, demolish = (s & 7) == 5 && !starting;
-                // The lumbermills (ARMY__01 896 → k 6, ARMY__02 354 → k 11) step their script in every update: the state 0 handler (909 / 3C7) spends the queued loads (+24, the countdown +23 = DAT[79]) into the
-                // wood of the owner (participant +1C via FS:6D, and +1A10 of its block via FS:1B7 for ARMY__02) and takes the timber of the worker waiting at the entry (FS:79 = C4CD).
-                bool mill = k is 6 or 11 && !starting;
-                // The player's producers (castle, barracks, stable, factory) produce through their script: the next action 4 (bit 40h, the button «Построить») leaves the state 0 and the state 4 calls FS:49 = A879.
-                // An AI producer steps it in the state 4 and on the command 60h of 22F76; an AI factory also in the state 3 and on the command 58h of 22F82 (its state 3 builds through FS:51 = AFDB).
-                bool produce = !starting && (ScriptProducer(building) && ((s & 7) == 4 || (s & 0x40) != 0) || AiScriptProducer(building) && ((s & 7) == 4 || (s & 0xf8) == 0x60) || AiScriptBuilder(building) && ((s & 7) == 3 || (s & 0xf8) == 0x58));
-                if (k is < 0 or 5 or 15 || !(first || lab || demolish || produce || mill)) continue;   // the state 5 («Разрушить»): its handler calls FS:12D = CCC4
+                bool first = (s & 0x80) != 0 || (s & 7) == 1;
+                if (k is < 0 or 5 or 15 || starting && !first || k == 29 && building.Record.Length < 0x29) continue;
                 ran |= first;
                 bool player = building.Team == 0;
                 // The player's stores live in the skirmish's fields (Resources; the payments FS:49 go there through Wallet): the script reads and writes them in the participant record (+18..+24),
@@ -112,6 +107,8 @@ public sealed partial class Skirmish
                 case 0x85: StampGround(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // D0D5
                 case 0x121: battle.CastleReceive(building); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // CC7B
                 case 0xbd: Conversion(g); return;   // CB77
+                case 0x9d: battle.TowerFire(building); return;    // CA7C
+                case 0x65: battle.MineExtract(building); return;  // B47F
                 case 0x8d: Frame(g); return;        // CA49
                 case 0x91: { var gw = new GateWorld(battle, building); g.Ebx = (g.Ebx & 0xffffff00) | OriginalGateMotion.Raise(building.Record, gw); return; }   // D5B1
                 case 0x95: { var gw = new GateWorld(battle, building); g.Ebx = (g.Ebx & 0xffffff00) | OriginalGateMotion.Lower(building.Record, gw); return; }   // D61D
