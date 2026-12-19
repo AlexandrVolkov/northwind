@@ -42,18 +42,19 @@ public sealed partial class Skirmish
         foreach (var actor in Actors) Add(actor.Record, actor.Parameters, actor.Alive);
         return OriginalPopulationRules.Recount(Occupancy.Width, Occupancy.Height, objects);
     }
-    private int _populationStep; private uint _enemyPopulationTick;
+    private int _populationStep;
     /// <summary>D3E5 runs in every world step (two per object update): the recount D453 when [19E9] &amp; 1Fh is zero (every 32 steps), then the growth D40C by the step counter [1CA9] (9BF9 raises it after each step), for every participant.</summary>
     private void TickPopulation()
     {
         for (_populationStep = 0; _populationStep < 2; _populationStep++)
         {
             _populationTick = unchecked(_populationTick + 1);   // the phase of the port: the first growth comes a whole period in (the start value of [1CA9] is not established: with 0 the first step would add a person at once)
-            if ((Tick19E9(_populationStep) & 31) == 0) RecountPopulation();
+            bool recount = (Tick19E9(_populationStep) & 31) == 0;
+            if (recount) RecountPopulation();
             FreePeople = OriginalPopulationRules.Grow(_populationTick, FreePeople, Population.Used, Population.FarmSupport, Population.Limit);
+            TickEnemyPopulation(recount);   // the same D3E5 for every AI participant in the same world step (19.12; before: once per update by a counter of its own, adapter)
         }
         _populationStep = 0;
-        _enemyPopulationTick = unchecked(_enemyPopulationTick + 1); TickEnemyPopulation();   // ADAPTER: the AI settlements still grow once per update (the original: per world step, like the player's; with it the red AI no longer marches within the 50 minutes of skirmish-ai — see docs 8.12)
     }
     public ConstructionPlacement ProbeFarm(Vector2I cell) => ProbeEconomyBuilding(cell, FarmTemplate);
     public SkirmishActor? BuildFarm(Vector2I cell)

@@ -332,15 +332,15 @@ public sealed partial class Skirmish
     }
 
     private readonly Dictionary<int, PopulationTotals> _enemyPopulation = [];
-    /// <summary>The free people (participant +24) of every AI settlement grow by the ported population rules, as the player's do.</summary>
-    private void TickEnemyPopulation()
+    /// <summary>D3E5 for the AI settlements, in the same world step as the player's (<see cref="TickPopulation"/>): the recount D453 when [19E9] &amp; 1Fh is zero (and once at the start), then
+    /// the growth D40C of the free people (participant +24) by the step counter.</summary>
+    private void TickEnemyPopulation(bool recount)
     {
         if (!AiEnabled) return;
         foreach (int slot in AiSlots)
         {
             if (_aiBlocks[slot] == null) continue;
-            var population = _enemyPopulation.GetValueOrDefault(slot);
-            if ((_enemyPopulationTick & 31) == 0 || population.Limit == 0)
+            if (recount || !_enemyPopulation.TryGetValue(slot, out var population))
             {
                 _enemyPopulation[slot] = population = PopulationOf((byte)slot);
                 // D453 keeps participant +28 (load) and +2C (farm support); the AI's census and 21E99 read them.
@@ -348,7 +348,7 @@ public sealed partial class Skirmish
                 W32(record, 0x28, population.Used); W32(record, 0x2c, population.FarmSupport);
             }
             var r = AiResources(slot);
-            uint people = OriginalPopulationRules.Grow(_enemyPopulationTick, r.Fourth, population.Used, population.FarmSupport, population.Limit);
+            uint people = OriginalPopulationRules.Grow(_populationTick, r.Fourth, population.Used, population.FarmSupport, population.Limit);
             if (people != r.Fourth) SetAiResources(slot, r with { Fourth = people });
         }
     }
