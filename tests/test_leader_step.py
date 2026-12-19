@@ -45,3 +45,28 @@ class LeaderStep(unittest.TestCase):
                 return cpu, wrk
             with self.subTest(site=site), patch.object(audit, 'prepare', altered):
                 self.assertNotEqual(audit.generate(game, True), expected)
+
+    def test_corpse(self):
+        import json
+        import leader_step as audit
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/leader-corpse.json').read_text())
+        self.assertEqual(audit.generate(game, corpse=True), expected)
+        original = audit.prepare
+        for site, before, after in [(0x976b,7,8), (0x976e,12,13), (0x97b7,34,35)]:
+            def altered(path):
+                cpu, wrk = original(path)
+                self.assertEqual(cpu.mem_read(audit.BASE+site,1)[0], before)
+                cpu.mem_write(audit.BASE+site,bytes([after]))
+                return cpu, wrk
+            with self.subTest(site=site), patch.object(audit, 'prepare', altered):
+                self.assertNotEqual(audit.generate(game, corpse=True), expected)
+        for site, before, after in [(0x164c,3,4), (0x1652,2,3), (0x166a,6,5),
+                                    (0x166e,88,87), (0x1678,4,3), (0x168e+2,15,7)]:
+            def altered(path):
+                cpu, wrk = original(path)
+                self.assertEqual(cpu.mem_read(wrk+site,1)[0], before)
+                cpu.mem_write(wrk+site,bytes([after]))
+                return cpu, wrk
+            with self.subTest(wrk=site), patch.object(audit, 'prepare', altered):
+                self.assertNotEqual(audit.generate(game, corpse=True), expected)
