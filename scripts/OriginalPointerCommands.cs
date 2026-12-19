@@ -9,6 +9,38 @@ public sealed class OriginalPointerCommands
     public byte DragState { get; private set; }
     private int anchorX, anchorY;
     public byte PendingGroup { get; private set; }
+    // 52A6, 53A8 and 53D3 after MapHover. Return the requested sound.
+    public static int ObjectOrder(byte[] ds)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        byte mode = ds[2];
+        if (mode is < 6 or > 8) throw new ArgumentOutOfRangeException(nameof(ds));
+        bool grouped = ds[0x1c89] != 0;
+        if (mode != 7 && (ds[4] & 1) != 0)
+        {
+            uint obj = Read(5);
+            bool valid = obj != 0 && (mode == 6
+                ? (ds[13] & 16) != 0 && (ds[13] & 3) != 2
+                : (ds[(int)Read(9) + 0x41] & 15) == 4);
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1946), valid ? 0x2c0023 : 0x36002d);
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1965), 0xf000f);
+            if (valid && (ds[4] & 8) != 0)
+            {
+                var tool = new Tool(ds[4], ds[0x19c0], MapHandlers[mode]);
+                var target = new Destination(obj - Read(0x6aa), default);
+                if (grouped)
+                    TryCommitSquadOrder(tool, ds.AsSpan((int)Read(0xed20), 0x1a35), ds[0x1c87], default, target, default);
+                else
+                    CommitOrder(tool, ds.AsSpan((int)Read(0x1969)), false, default, target, default);
+                FinishMapOrder(ds, grouped);
+                return 4;
+            }
+        }
+        if (BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0)
+            FinishMapOrder(ds, grouped);
+        return 0;
+    }
+
 
     // 5580 returns to 538D only after 500D consumes or cancels the order.
     public static int PointOrder(byte[] ds, Action<int> openWidgets)

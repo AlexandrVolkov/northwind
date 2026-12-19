@@ -15,6 +15,7 @@ public partial class TestRunner
         RepeatedSelectionChecks();
         DirectSquadOrderChecks();
         PointOrderChecks();
+        ObjectOrderChecks();
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/pointer-commands.json");
         var root = doc.RootElement;
         foreach (int size in new[] { 0, 1, 2, 17, 50 })
