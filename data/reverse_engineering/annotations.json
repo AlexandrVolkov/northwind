@@ -30706,6 +30706,86 @@
         "tests/test_participant_pointer.py"
       ],
       "limitations": "Проверены записи 4543, 11956, 116F9 и 1E808 и поиск 4761 до вызова 1F464. Остальные потребители не проверены."
+    },
+    {
+      "id": "cx-c77-hover-5",
+      "module": "LE:3",
+      "start": 5,
+      "end": 9,
+      "name": "Hovered object pointer",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPointerCommands.cs"
+      ],
+      "evidence": [
+        "docs/pointer-commands.md",
+        "tools/minimap_pointer.py",
+        "tests/MinimapPointerChecks.cs",
+        "tests/fixtures/minimap-pointer.json",
+        "tests/test_minimap_pointer.py"
+      ],
+      "limitations": "Проверены байты наведения до выбора режима 4658, без подключения к интерфейсу."
+    },
+    {
+      "id": "cx-c77-hover-9",
+      "module": "LE:3",
+      "start": 9,
+      "end": 13,
+      "name": "Hovered template pointer",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPointerCommands.cs"
+      ],
+      "evidence": [
+        "docs/pointer-commands.md",
+        "tools/minimap_pointer.py",
+        "tests/MinimapPointerChecks.cs",
+        "tests/fixtures/minimap-pointer.json",
+        "tests/test_minimap_pointer.py"
+      ],
+      "limitations": "Проверены байты наведения до выбора режима 4658, без подключения к интерфейсу."
+    },
+    {
+      "id": "cx-c77-hover-d",
+      "module": "LE:3",
+      "start": 13,
+      "end": 14,
+      "name": "Hovered object class",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPointerCommands.cs"
+      ],
+      "evidence": [
+        "docs/pointer-commands.md",
+        "tools/minimap_pointer.py",
+        "tests/MinimapPointerChecks.cs",
+        "tests/fixtures/minimap-pointer.json",
+        "tests/test_minimap_pointer.py"
+      ],
+      "limitations": "Проверены байты наведения до выбора режима 4658, без подключения к интерфейсу."
+    },
+    {
+      "id": "cx-c77-hover-13",
+      "module": "LE:3",
+      "start": 19,
+      "end": 20,
+      "name": "Minimap pointer buttons",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPointerCommands.cs"
+      ],
+      "evidence": [
+        "docs/pointer-commands.md",
+        "tools/minimap_pointer.py",
+        "tests/MinimapPointerChecks.cs",
+        "tests/fixtures/minimap-pointer.json",
+        "tests/test_minimap_pointer.py"
+      ],
+      "limitations": "Проверены байты наведения до выбора режима 4658, без подключения к интерфейсу."
     }
   ]
 }
