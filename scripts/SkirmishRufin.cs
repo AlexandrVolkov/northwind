@@ -223,6 +223,8 @@ public sealed partial class Skirmish
     }
     private OriginalDiplomacyData? _diplomacyData;
     public string PlayerName { get; set; } = "Олег";
+    /// <summary>The region table of the running campaign (<see cref="CampaignState.Regions"/>, DS:3E87), null outside the campaign.</summary>
+    public byte[]? CampaignRegions { get; set; }
 
     /// <summary>The first group of the text of a type: [count] variant · variant … (variants end with A0h); the variant by the seed.</summary>
     private static string Variant(string text, int seed)
@@ -243,7 +245,8 @@ public sealed partial class Skirmish
 
     private sealed class SkirmishRufinWorld(Skirmish battle) : IMironWorld, IMagusWorld, IKochetWorld
     {
-        public byte CountFreeRegions(byte army) => 0;   // ADAPTER: FS:18B counts regions of the campaign layer (OriginalCampaignRegions); a skirmish has none
+        // FS:18B = 11CC9 (ported, OriginalFreeRegions over the campaign table [3E87] of CampaignState: [6C9] = 12 regions, [6C6] = 8 armies); a skirmish outside the campaign has no table: 0
+        public byte CountFreeRegions(byte army) => battle.CampaignRegions is { } regions ? OriginalFreeRegions.Count(regions, CampaignState.Columns * CampaignState.Rows, CampaignState.Armies, army) : (byte)0;
         public byte[]? NearestUnit(byte[] hermit, uint mask, uint value)   // C439: the nearest living object of the participant in +3 whose template flags & mask = value
         {
             var self = battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, hermit)); if (self == null) return null;
