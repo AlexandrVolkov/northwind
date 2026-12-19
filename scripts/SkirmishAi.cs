@@ -185,8 +185,10 @@ public sealed partial class Skirmish
         }
     }
 
-    private List<(byte[] Record, byte[] Template)> AiChain(byte participant) =>
-        Actors.Where(a => a.Record[3] == participant && !a.Detached).Select(a => (a.Record, a.Parameters)).ToList();
+    /// <summary>The chain of the participant as the AI reads it: its records that 98DB has not taken out of the chain yet (a dead unit leaves it at the end of its death, <see cref="DetachFromPool"/>),
+    /// without the units of the improved AI's waves (<see cref="SkirmishActor.Detached"/>).</summary>
+    internal List<(byte[] Record, byte[] Template)> AiChain(byte participant) =>
+        Actors.Where(a => a.Record[3] == participant && !a.Detached && a.PoolRecord != PoolDetached).Select(a => (a.Record, a.Parameters)).ToList();
 
     /// <summary>Participant records from the diplomacy state: +12 war mask, +34 message queue, +B9 relations.</summary>
     private void SyncParticipants()

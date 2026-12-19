@@ -492,11 +492,11 @@ public sealed partial class Skirmish : IDisposable
         for (int y = center.Y - fh / 2; y < center.Y - fh / 2 + fh; y++)
         for (int x = center.X - fw / 2; x < center.X - fw / 2 + fw; x++) yield return new(x, y);
     }
-    private void ReserveStep(SkirmishActor actor, Vector2I next)
+    internal void ReserveStep(SkirmishActor actor, Vector2I next)
     {
         foreach (var cell in FootprintCells(actor, next)) _reservations[(cell, actor.Record[0x0d] & 3)] = actor.Id;
     }
-    private void ReleaseStep(uint reference)
+    internal void ReleaseStep(uint reference)
     {
         foreach (var key in _reservations.Where(p => p.Value == reference).Select(p => p.Key).ToArray()) _reservations.Remove(key);
     }
