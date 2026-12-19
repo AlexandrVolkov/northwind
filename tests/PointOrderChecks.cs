@@ -19,7 +19,7 @@ public partial class TestRunner
             Check(template == 0x1d1, "Placement widget");
             widgets++;
         }
-        foreach (byte tool in new byte[] { 3, 10 })
+        foreach (byte tool in new byte[] { 3, 5, 10 })
         foreach (int flags in new[] { 0, 128, 256 })
         foreach (byte grouped in new byte[] { 0, 1 })
         foreach (int x in new[] { 0, 0x12345 })

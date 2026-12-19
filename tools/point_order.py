@@ -1,4 +1,4 @@
-"""C98. Replay pairs of placement events at LE:1 500D."""
+"""C98. Replay pairs of placement events at LE:1 500D, 520B and 5580."""
 import argparse
 import hashlib
 import itertools
@@ -44,7 +44,7 @@ def generate(game):
     digest = hashlib.sha256()
     events = 0
     for tool, flags, grouped, x, valid, buttons, key in itertools.product(
-            (3, 10), (0, 128, 256), (0, 1), (0, 0x12345), (0, 1), (0, 1, 8, 9, 16, 25), (0, 1, 257)):
+            (3, 5, 10), (0, 128, 256), (0, 1), (0, 0x12345), (0, 1), (0, 1, 8, 9, 16, 25), (0, 1, 257)):
         w(shift+2, bytes([tool, 7]))
         w(shift+18, b'\x02')
         w(shift+0x4f0, bytes(8))
@@ -63,7 +63,7 @@ def generate(game):
             w(shift+4, bytes([event]))
             w(0x27f4, bytes([ok]))
             w(0x1c35, struct.pack('<H', scan))
-            run(cpu, 0x500d if tool == 3 else 0x5580, 0, 0, 0)
+            run(cpu, {3: 0x500d, 5: 0x520b, 10: 0x5580}[tool], 0, 0, 0)
             for at, size in [(shift+2,3), (shift+18,1), (shift+0x4f0,16), (0x1946,4), (0x1965,4),
                              (0x19c0,3), (0x1a1b,1), (0x40000,64)]:
                 digest.update(cpu.mem_read(at, size))

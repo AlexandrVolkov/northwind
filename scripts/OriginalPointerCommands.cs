@@ -34,21 +34,34 @@ public sealed class OriginalPointerCommands
         if ((ds[4] & 1) != 0)
         {
             bool valid = ds[0x27f4] != 0;
-            Put(0x1946, valid ? 0x400037 : 0x2c0023);
+            bool cellOrder = ds[2] == 5;
+            Put(0x1946, valid != cellOrder ? 0x400037 : 0x2c0023);
             Put(0x1965, 0xf000f);
             if (valid && (ds[4] & 8) != 0)
             {
-                // Only X marks a stored first point, even if Y is nonzero.
-                bool first = Read(0x4f0) == 0;
-                if (first) ds.AsSpan(0x4f8, 8).CopyTo(ds.AsSpan(0x4f0));
-                if (!first || (ds[Read(0x2849) + 0x40] & 128) == 0)
+                int obj = Read(0x1969);
+                bool ready = true;
+                if (cellOrder)
                 {
-                    int obj = Read(0x1969);
-                    for (int i = 0; i < 4; i++)
-                        ds.AsSpan(0x4f0 + 4*i, 2).CopyTo(ds.AsSpan(obj + 0x29 + 2*i));
+                    // 520B writes just the low byte of each tile index.
+                    ds[obj + 0x32] = (byte)((uint)Read(0x4f8) >> 5);
+                    ds[obj + 0x33] = (byte)((uint)Read(0x4fc) >> 5);
+                }
+                else
+                {
+                    // Only X marks a stored first point, even if Y is nonzero.
+                    bool first = Read(0x4f0) == 0;
+                    if (first) ds.AsSpan(0x4f8, 8).CopyTo(ds.AsSpan(0x4f0));
+                    ready = !first || (ds[Read(0x2849) + 0x40] & 128) == 0;
+                    if (ready)
+                        for (int i = 0; i < 4; i++)
+                            ds.AsSpan(0x4f0 + 4*i, 2).CopyTo(ds.AsSpan(obj + 0x29 + 2*i));
+                }
+                if (ready)
+                {
                     ds[obj + 20] = (byte)((ds[obj + 20] & 7) | ds[0x19c0]);
                     FinishMapOrder(ds, ds[0x1c89] != 0);
-                    return 6;
+                    return cellOrder ? 0 : 6;
                 }
             }
         }
