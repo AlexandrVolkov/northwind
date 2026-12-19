@@ -9,6 +9,41 @@ public sealed class OriginalPointerCommands
     public byte DragState { get; private set; }
     private int anchorX, anchorY;
     public byte PendingGroup { get; private set; }
+
+    // 55E0 keeps EDI and 5679 keeps CX across the sound call. The callback
+    // receives the item entry offset and AH after 124FD has written the target.
+    public static int ItemOrder(byte[] ds, ushort cx, uint edi, Action<int, byte> invoke)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        if (ds[2] is not (12 or 13)) throw new ArgumentOutOfRangeException(nameof(ds));
+        bool cell = ds[2] == 12;
+        byte item = ds[0x4190];
+        bool found = ds.AsSpan(0x97a + 245*ds[0x1972] + 0xcd, 20).Contains(item);
+        if ((ds[4] & 1) != 0)
+        {
+            if (!cell) edi = Read(5);
+            bool valid = cell || (edi != 0 && (ds[13] & 8) == 0);
+            int cursor = cell ? 0x93008a : valid ? 0x77006e : 0x6d0064;
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1946), cursor);
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1965), 0xf000f);
+            if (valid && (ds[4] & 8) != 0)
+            {
+                if (found)
+                {
+                    int entry = 0x4191 + 25*item;
+                    ds[entry+15] = (byte)(cell ? Read(0x1955) >> 5 : cx);
+                    ds[entry+16] = (byte)(cell ? Read(0x1959) >> 5 : (uint)cx >> 8);
+                    BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(entry+17), unchecked(edi - Read(0x6aa)));
+                    invoke(entry, 3);
+                }
+                FinishMapOrder(ds, ds[0x1c89] != 0);
+                return 4;
+            }
+        }
+        if ((cell && !found) || BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0)
+            FinishMapOrder(ds, ds[0x1c89] != 0);
+        return 0;
+    }
     // 52A6, 53A8 and 53D3 after MapHover. Return the requested sound.
     public static int ObjectOrder(byte[] ds)
     {
