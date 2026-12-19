@@ -11,7 +11,8 @@ namespace Northwind;
 public sealed partial class Skirmish
 {
     /// <summary>The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the level loads; at most 255 updates, the interval of the maintenance kernel).</summary>
-    private void StartBuildingScripts() { for (int i = 0; i < 255 && TickBuildingScripts(true); i++) { } }
+    private void StartBuildingScripts() { _scriptStart = true; try { for (int i = 0; i < 255 && TickBuildingScripts(true); i++) { } } finally { _scriptStart = false; } }
+    private bool _scriptStart;
 
     private bool TickBuildingScripts(bool starting = false)
     {
@@ -29,7 +30,7 @@ public sealed partial class Skirmish
                 // In the start loop (StartBuildingScripts) only a building of the scenario that starts in 81h (or stays in the state 1) steps, until it leaves the state 1.
                 byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
                 bool first = (s & 0x80) != 0 || (s & 7) == 1;
-                if (k < 0 && LineScript(building)) { if (!starting || first) StepLineScript(building); ran |= first; continue; }
+                if (k < 0 && LineScript(building)) { if (!starting || first) { StepLineScript(building); ObjectUpdated(building); } ran |= first; continue; }
                 if (k is < 0 or 5 or 15 || starting && !first || k == 29 && building.Record.Length < 0x29) continue;
                 ran |= first;
                 bool player = building.Team == 0;
@@ -38,6 +39,7 @@ public sealed partial class Skirmish
                 var before = Resources;
                 if (player) SetAiResources(building.Record[3], before);
                 OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, k, null, out _);
+                ObjectUpdated(building);
                 if (player && AiResources(building.Record[3]) is var after && after != before)
                 {
                     var now = Resources;
@@ -49,6 +51,7 @@ public sealed partial class Skirmish
             // Every finished castle steps its script every update (AH = 1: the dispatcher 41 by the state +14 & 7, FS:121 = CC7B takes the cargo of the worker in the entry); only the start states 1 and 80h count for the start loop.
             ran |= (state & 0x80) != 0 || (state & 7) == 1;
             OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, 9, null, out _);
+            ObjectUpdated(building);
         }
         return ran;
     }
@@ -81,6 +84,7 @@ public sealed partial class Skirmish
         var r = building.Record;
         if (line) StepLineScript(building);
         else OriginalBuildingScripts.Run(new ScriptWorld(this, building), r, 1, 0, kind, null, out _);
+        ObjectUpdated(building);
         if (!building.Alive) return;
         if ((r[0x14] & 7) == 1)
         {
@@ -89,8 +93,6 @@ public sealed partial class Skirmish
             return;
         }
         building.ConstructionRemaining = 0;
-        // ADAPTER: the frames of a finished line come from the frame tail C8E0 (TickBuildingFrames) only for the ARMY__02 fence 5 and bridge 7 (FramesDriven); the others get the built frame here, as the former adapter of TickBuildings did.
-        if (line && !FramesDriven(building)) BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(1), (ushort)(LineShapeFrames(building) + building.Template.InitialFrame + building.Parameters[0x4a]));
         FinishConstruction(building);
     }
 
@@ -288,10 +290,9 @@ public sealed partial class Skirmish
         public void ServiceC5(byte[] r) => No<int>("FS:C5"); public void Actions() => No<int>("FS:E1");
         public uint RecordAddress => No<uint>("record address");
         public void BeforeHandler(int state, uint ebx, uint handler, uint ecx) { }
-        /// <summary>C8C9..C8DF: a handler that returned ZF = 1 completes the action (<see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>).</summary>
-        /// The ZF that the script sees after FS:41 is the one of the frame tail C8E0 (CA03..CA16, CA46: 1 when the state is not 1 and the condition +19 ≤ DAT[46] signed, i.e. the building is ruined):
-        /// the castle's tail (ARMY__02.WRK 197: +22 = +27 = FFh, FS:197 drops the items) runs then. The player's producers (castle, barracks, stable, factory), which produce through the script, take that ZF (the frames themselves
-        /// step in TickBuildingFrames); the other buildings keep the adapter (the ZF of the handler), see docs/continuation.md 5а.
+        /// <summary>C8C9..C8DF: a handler that returned ZF = 1 completes the action (<see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>); both exits of the handler (C8C7 jne and C8C9) then run the frame
+        /// and condition tail C8E0 (<see cref="Skirmish.FrameTail"/>), and its ZF (1 when the state is not 1 and the condition +19 ≤ DAT[46], i.e. the building is ruined) is the one the script sees after FS:41:
+        /// the tail of the castle (ARMY__02.WRK 197: +22 = +27 = FFh, FS:197 drops the items), of the farm (the support counter) and of the others runs then.</summary>
         public bool AfterHandler(bool handlerZf)
         {
             var r = building.Record;
@@ -300,8 +301,7 @@ public sealed partial class Skirmish
                 var done = OriginalBuildingLifecycle.CompleteCurrentAction(new(r[0x14], r[0x15], r[0x0f]));
                 r[0x14] = done.EncodedState; r[0x15] = done.Auxiliary; r[0x0f] = done.WorkFlags;
             }
-            if (battle.ScriptLed(building)) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
-            return handlerZf;
+            return battle.FrameTail(building);
         }
     }
 }
