@@ -10,6 +10,54 @@ public sealed class OriginalPointerCommands
     private int anchorX, anchorY;
     public byte PendingGroup { get; private set; }
 
+    // 4E40. The flat DS stores the absolute target at LE:3 +0E.
+    public static int AttackOrder(byte[] ds, Action<ushort> send)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        bool grouped = ds[0x1c89] != 0;
+        int obj = (int)Read(5);
+        byte player = ds[0x1972], group = ds[0x1c87], kind = ds[13];
+        if ((ds[4] & 1) != 0)
+        {
+            bool valid = obj != 0 && obj != Read(0x1969) && (kind & 8) == 0 &&
+                !(grouped && ds[obj+3] == player && ds[obj+27] == group);
+            int icon = !valid ? 0x6d0064 : (kind & 3) == 3 ? 0x77006e : 0x810078;
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1946), icon);
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1965), 0xf000f);
+            if (valid && (ds[4] & 8) != 0)
+            {
+                if ((kind & 3) == 2 && Read(14) != obj)
+                {
+                    BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(14), obj);
+                    OriginalAiPlans.Consume(ds.AsSpan(0x97a + 245*player, 245), 0x93, player);
+                    send((ushort)((player << 8) | 0x93));
+                    if (CancelRequested(ds)) FinishMapOrder(ds, grouped);
+                    return 4;
+                }
+                if ((kind & 3) == 2)
+                {
+                    send((ushort)((ds[obj+3] << 8) | 5));
+                    obj = (int)Read(5);
+                }
+                var tool = new Tool(ds[4], ds[0x19c0], 0x4e40);
+                var pos = new Cell((byte)(Read(obj+4) >> 5), (byte)(Read(obj+8) >> 5));
+                var target = new Destination((uint)obj - Read(0x6aa), pos);
+                if (grouped)
+                    TryCommitSquadOrder(tool, ds.AsSpan((int)Read(0xed20), 0x1a35), group, default, target,
+                        new Cell(ds[0x18de], ds[0x18e2]));
+                else
+                    CommitOrder(tool, ds.AsSpan((int)Read(0x1969)), false, default, target, default);
+                FinishMapOrder(ds, grouped);
+                return 4;
+            }
+        }
+        if (CancelRequested(ds)) FinishMapOrder(ds, grouped);
+        return 0;
+    }
+
+    private static bool CancelRequested(byte[] ds) =>
+        BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0;
+
     // 4D50 and 50F4 use the map coordinates, unlike 520B's placement preview.
     public static int MovementOrder(byte[] ds)
     {
@@ -34,7 +82,7 @@ public sealed class OriginalPointerCommands
                 return 4;
             }
         }
-        if (BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0)
+        if (CancelRequested(ds))
             FinishMapOrder(ds, grouped);
         return 0;
     }
@@ -69,7 +117,7 @@ public sealed class OriginalPointerCommands
                 return 4;
             }
         }
-        if ((cell && !found) || BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0)
+        if ((cell && !found) || CancelRequested(ds))
             FinishMapOrder(ds, ds[0x1c89] != 0);
         return 0;
     }
@@ -100,7 +148,7 @@ public sealed class OriginalPointerCommands
                 return 4;
             }
         }
-        if (BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0)
+        if (CancelRequested(ds))
             FinishMapOrder(ds, grouped);
         return 0;
     }
@@ -161,7 +209,7 @@ public sealed class OriginalPointerCommands
                 }
             }
         }
-        if (BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0)
+        if (CancelRequested(ds))
             FinishMapOrder(ds, ds[0x1c89] != 0);
         return 0;
     }

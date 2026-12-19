@@ -16,6 +16,7 @@ public partial class TestRunner
         DirectSquadOrderChecks();
         PointOrderChecks();
         ObjectOrderChecks();
+        AttackOrderChecks();
         ItemOrderChecks();
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/pointer-commands.json");
         var root = doc.RootElement;
