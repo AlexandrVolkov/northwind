@@ -316,7 +316,7 @@ public sealed partial class Skirmish
     {
         foreach (var building in Actors.Where(a => a.Alive && a.Structure && a.ConstructionRemaining > 0).ToArray())
         {
-                if (ConstructionScriptKind(building) >= 0) continue;   // the WRK script leads it (StepConstructionScript)
+                if (ConstructionScriptKind(building) >= 0 || LineScript(building)) continue;   // the WRK script leads it (StepConstructionScript; the fences and bridges by OriginalObjectScripts.Fence)
                 var maintenance = OriginalBuildingRules.StepMaintenance(new(building.Record[0x19], building.Record[0x16], building.Record[0x0f],
                         BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17))),
                     new(building.Template.InitialCondition, building.Parameters[0x57], new(
