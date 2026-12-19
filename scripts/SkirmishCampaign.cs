@@ -229,17 +229,19 @@ public sealed partial class Skirmish
     /// <summary>The index of the random stream 9E41 ([19EB]), for the checks.</summary>
     internal byte RandomIndex => _terrainCatalog.RandomIndex;
     /// <summary>AH = 0 of the script of an arriving object, as A758 runs it in the arrival (10802..): what it writes into the record is overwritten by the copy that follows, so only what it spends
-    /// elsewhere stays — the bytes of 9E41. The camp (ARMY__00.WRK 0, <see cref="OriginalObjectScripts.CampInit"/>) and the leader (ARMY__02.WRK 10F1, <see cref="OriginalObjectScripts.Leader"/>:
-    /// +0F = 7, FS:4D = AE3A writes only the record, +2E = 9E41) spend one byte, the switch (WRK 52) none. Other scripts: counted in <see cref="ArrivalsWithoutInit"/> (debt).</summary>
+    /// elsewhere stays — the bytes of 9E41. The camp (ARMY__00.WRK 0, <see cref="OriginalObjectScripts.CampInit"/>) runs its own AH = 0; the other scripts spend the bytes of
+    /// data/original_wrk_init.json (tools/wrk_init_random.py: an AH = 0 branch with only FS:4D = AE3A, which writes the record, and FS:109 — the units, the leader, the mages, the beasts: one byte;
+    /// the buildings, the items and the switch: none). The fences and bridges (FS:1D, FS:55) and scripts outside the table are counted in <see cref="ArrivalsWithoutInit"/> (debt).</summary>
     private void ArrivalInit(byte army, byte template)
     {
         var dat = ArmyTemplate(army, template); if (dat.Length < 0x3f) { ArrivalsWithoutInit++; return; }
         uint script = BinaryPrimitives.ReadUInt32LittleEndian(dat.AsSpan(0x3b)); string file = _armyFiles[army];
-        if (file == "ARMY__00.DAT" && script == CampScript) OriginalObjectScripts.CampInit(new byte[0x28], _terrainCatalog.NextRandomByte);
-        else if (file == "ARMY__00.DAT" && script == SwitchScript) { }   // AH = 0 returns at once
-        else if (file == "ARMY__02.DAT" && script == 0x10f1) _terrainCatalog.NextRandomByte();   // the leader: +2E = 9E41 (the rest of AH = 0 writes the record only)
-        else ArrivalsWithoutInit++;
+        if (file == "ARMY__00.DAT" && script == CampScript) { OriginalObjectScripts.CampInit(new byte[0x28], _terrainCatalog.NextRandomByte); return; }
+        _wrkInit ??= GameData.Read<WrkInitData>("res://data/original_wrk_init.json");
+        if (!_wrkInit.Armies.TryGetValue(file, out var scripts) || !scripts.Random.TryGetValue(script.ToString("x"), out int bytes)) { ArrivalsWithoutInit++; return; }
+        for (int i = 0; i < bytes; i++) _terrainCatalog.NextRandomByte();
     }
+    private static WrkInitData? _wrkInit;
 
     private sealed class ArriveWorld(Skirmish battle, List<(uint At, int Offset)> created) : IArriveWorld
     {
@@ -299,4 +301,15 @@ public sealed partial class Skirmish
         TakePlayerStores(ds);   // the stores of the record of the transfer are added to those of the player (10852..)
         return result;
     }
+}
+
+/// <summary>data/original_wrk_init.json (tools/wrk_init_random.py): the bytes of 9E41 that AH = 0 of each script entry spends, by army file and entry (hex); <c>Other</c> lists the entries whose AH = 0 does more.</summary>
+public sealed class WrkInitData
+{
+    public Dictionary<string, WrkInitArmy> Armies { get; set; } = [];
+}
+public sealed class WrkInitArmy
+{
+    public Dictionary<string, int> Random { get; set; } = [];
+    public Dictionary<string, string> Other { get; set; } = [];
 }
