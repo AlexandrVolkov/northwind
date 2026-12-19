@@ -117,9 +117,9 @@ public sealed partial class Skirmish
                     }
                 case 0x49 when battle.ScriptLed(building):   // A879: the production step of the state 4 (OriginalProductionStep over the skirmish)
                     g.Zf = battle.ProduceByScript(building, (byte)g.Ebx); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
-                case 0x51 when building.Team != 0:   // AFDB: the state 3 of the castle (0FE, EDX = 0Dh) builds the template +22 on the site +29/+2B (DAT[40] bit 8 of the castle: B030 → the ported OriginalBuilder.Run of EnemyBuild); the handler then clears +22..+26
+                case 0x51:   // AFDB (any owner, as the original: 19.12 the player's castle no longer has an empty FS:51): the state 3 of the castle (0FE, EDX = 0Dh) builds the template +22 on the site +29/+2B (DAT[40] bit 8 of the castle: B030 → the ported OriginalBuilder.Run of EnemyBuild); the handler then clears +22..+26
                     battle.EnemyBuild(building); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
-                case 0x49 or 0x51: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // FS:49 of the buildings outside ScriptLed, FS:51 of the player's castle (not reached: the player builds through the build menu, adapter)
+                case 0x49: ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // FS:49 of the buildings outside ScriptLed (a player's queue with the legacy militia, left to TickProduction; reached in no test mode, probe 19.12)
                 case 0x197:   // 12588 (2C69): the tail of the castle (k 0) and of ARMY__01 k 8/9 after a dispatcher ZF = 1 drops every item of the owner AH on the cell CL, CH (C54, Skirmish.DropItems)
                     battle.DropItems((byte)(g.Eax >> 8), (byte)g.Ecx, (byte)(g.Ecx >> 8)); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
                 case 0x19f: HandOverDistant(); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;   // B319 (C56)

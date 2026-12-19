@@ -415,7 +415,16 @@ public sealed partial class Skirmish
         var template = templates[index];
         // The builder engine AFDB (ported): pays per segment, probes, creates the segments and steps along a line (bridges, fences).
         var engine = new OriginalBuilder(_arctangent) { Toggle = _builderToggle };
-        engine.Run(new SkirmishBuilderWorld(this, slot), builder.Record, Convert.FromHexString(template.RawRecordHex), _participants[slot]);
+        // The player's stock is the port's wallet (Resources), not the participant's +18..+24: it is handed over for the payment and taken back, as ProductionWorld does.
+        var participant = _participants[slot]; var wallet = Wallet(builder.Team);
+        if (builder.Team == 0) { W32(participant, 0x18, wallet.First); W32(participant, 0x1c, wallet.Second); W32(participant, 0x20, wallet.Third); W32(participant, 0x24, wallet.Fourth); }
+        engine.Run(new SkirmishBuilderWorld(this, slot), builder.Record, Convert.FromHexString(template.RawRecordHex), participant);
+        if (builder.Team == 0)
+        {
+            var now = new ResourceQuad(BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x18)), BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x1c)),
+                BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x20)), BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x24)));
+            if (now != wallet) SetWallet(0, now);
+        }
         _builderToggle = engine.Toggle;
         builder.Record[0x22] = 0xff;
     }
@@ -483,7 +492,8 @@ public sealed partial class Skirmish
             blocker = null;
             var cell = new Vector2I((int)(x >> 5), (int)(y >> 5));
             if (!battle.Inside(cell)) return BuilderProbe.Rejected;
-            var parameters = battle._templates.Armies["ARMY__02.DAT"].Templates[template].Construction;
+            // the template +22 is an index into the DAT of the builder's army (22F82, B030)
+            var parameters = battle._templates.Armies[battle.ArmyFileName(army)].Templates[template].Construction;
             if (parameters.FootprintWidth == 0) return BuilderProbe.Rejected;
             var result = OriginalConstructionRules.ProbePlacement(battle.Occupancy.Width, battle.Occupancy.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells,
                 parameters.FootprintWidth, parameters.FootprintHeight, parameters.TerrainMask.ToArray(), x, y);
