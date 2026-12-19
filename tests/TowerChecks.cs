@@ -121,4 +121,22 @@ public partial class TestRunner
         }
         Check(drops == 0 && farm.Alive && Support0() > 0, $"A healthy idle farm whose handler answers ZF = 1 keeps the farm support: the ZF after FS:41 is the frame tail's (C8E0), not the handler's ({drops} drops of +2C, support {Support0()}, owner {farm.Record[3]})");
     }
+    /// <summary>A damaged building explodes: the frame tail C8E0 sees the condition drop below the previous one (+19 &lt; +1A), takes the lower stage frame and asks 9727 for DAT[4F] (the farm: 8Dh, the explosion 0Dh of
+    /// the army 0, A6C) on the layer 2 at the building; the pool runs its AH = 0 (<see cref="OriginalObjectScripts.Explosion"/>) and steps it. Before, the tail's 9727 was dropped.</summary>
+    private void DamageExplosionChecks()
+    {
+        using var battle = CreateFundedSkirmish();
+        var farm = battle.Actors.First(a => a.Alive && a.Structure && a.ConstructionRemaining <= 0 && battle.ConstructionScriptKind(a) == 12 && a.Record[0x19] == a.Parameters[0x45]);
+        uint fx = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(farm.Record.AsSpan(4)), fy = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(farm.Record.AsSpan(8));
+        bool Boom(byte[] e) => e[1] == 0 && e[0] == farm.Parameters[0x4f] - 0x80 && e[5] == 2
+            && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(e.AsSpan(7)) == fx && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(e.AsSpan(0xc)) == fy;
+        Check(!battle.Stones.Any(Boom), "No explosion stands at the farm before it is hit");
+        farm.Record[0x19] = (byte)(farm.Record[0x19] - 30);   // a hit takes 30 of the condition
+        bool seen = false; ushort frame = 0;
+        for (int t = 0; t < 4 && !seen; t++) { battle.Advance(1 / 18.2); if (battle.Stones.FirstOrDefault(Boom) is { } e) { seen = true; frame = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(e.AsSpan(3)); } }
+        Check(seen && frame is >= 0x97 and < 0x97 + 0x12,
+            $"The frame tail C8E0 of a damaged farm asks 9727 for its DAT[4F] (8Dh): the explosion 0Dh of the army 0 (A6C) at the farm on the layer 2 (frame {frame:X}, condition {farm.Record[0x19]})");
+        for (int t = 0; t < 60 && battle.Stones.Any(Boom); t++) battle.Advance(1 / 18.2);
+        Check(!battle.Stones.Any(Boom), "The explosion plays its 12h frames of two updates (AD5) and frees its slot");
+    }
 }

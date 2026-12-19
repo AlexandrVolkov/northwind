@@ -27,8 +27,11 @@ public sealed class SkirmishEffects
     /// <summary>The kind of the army 0 effects that the skirmish steps through its own rules (<see cref="Skirmish"/> StepStone): the catapult stone and explosion, the bolt, the fire shot and its trail, the flames, the embers and the column.
     /// They stand in the same slots and are stepped in the same slot-by-slot pass as the sparks (96CD); the drawing stays with the skirmish (<see cref="Drawn"/>).</summary>
     public const int StoneKind = 102;
-    private static readonly HashSet<byte> StoneTypes = [2, 8, 0x0a, 0x0b, 0x0c, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x1d];
+    private static readonly HashSet<byte> StoneTypes = [2, 8, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x1d];
+    /// <summary>The stones whose AH = 0 the pool runs for the requests of 9727 (through the skirmish's <c>stoneCreate</c>): the smoke column 0Bh (BE6F), the explosions 0Ch, 0Dh, 0Eh of a damaged building (C8E0 with DAT[4F]).</summary>
+    private static readonly HashSet<byte> MadeStones = [0x0b, 0x0c, 0x0d, 0x0e];
     private readonly Action<byte[]>? _stoneStep;
+    private readonly Action<byte[], byte>? _stoneCreate;
     /// <summary>The kind of the army 0 footprint effects (types 1, 10h and 17h: ARMY__00.WRK 54A, B62 and FD1, <see cref="OriginalObjectScripts.Fx54a"/>): they live while FS:11 (97C6) finds the cell of the record empty and of the terrain class 4.</summary>
     public const int FootKind = 103;
     private readonly Func<byte[], IObjectScriptWorld>? _footWorld;
@@ -41,9 +44,9 @@ public sealed class SkirmishEffects
     private readonly IArmy01EffectWorld _world;
 
     /// <summary>The effects of the army scripts live in <paramref name="store"/>, the pool of the skirmish (<c>Skirmish.Stones</c>): they share its 963 slots with the effects the skirmish drives itself.</summary>
-    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null, Action<byte[]>? stoneStep = null, Func<byte[], IObjectScriptWorld>? footWorld = null)
+    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null, Action<byte[]>? stoneStep = null, Func<byte[], IObjectScriptWorld>? footWorld = null, Action<byte[], byte>? stoneCreate = null)
     {
-        _footWorld = footWorld; _stoneStep = stoneStep; _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
+        _footWorld = footWorld; _stoneStep = stoneStep; _stoneCreate = stoneCreate; _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
     }
 
     /// <summary>True for a record that the scripts of the armies drive (not the effects of the skirmish itself).</summary>
@@ -70,19 +73,19 @@ public sealed class SkirmishEffects
     }
 
     /// <summary>9727: a record in the lowest free slot with the type, the army, the point and the layer (+11 = 0); the points beyond the limits of the map, the types that are not run here and a full pool are refused.</summary>
-    private byte[]? Place(byte army, byte type, byte layer, uint x, uint y, Action<byte[]> script)
+    private byte[]? Place(byte army, byte type, byte layer, uint x, uint y, Action<byte[]> script, byte stackBl = 0)
     {
         if (x >= _limitX || y >= _limitY) return null;
         if ((type & 0x80) != 0) army = 0;   // 9727: bit 80h of BL clears the army
         type &= 0x7f;
         int kind = Kind(army, type);
-        // The stones, arrows and fires are made by the skirmish with their own AH = 0 (the pool only steps them). The smoke column (type 0Bh of the army 0, ARMY__00.WRK 9D5) needs nothing but its
-        // record: its AH = 0 (OriginalBurnRules.CreateColumn) is run here for the requests of 9727 (the farm's and the laboratory's FS:99 = BE6F with BL = 8Bh).
-        if (kind < 0 || kind == StoneKind && type != OriginalBurnRules.Column) return null;
+        // The stones, arrows and fires are made by the skirmish with their own AH = 0 (the pool only steps them). For the requests of 9727 the pool runs the AH = 0 of the smoke column (type 0Bh of the army 0,
+        // ARMY__00.WRK 9D5: the farm's and the laboratory's FS:99 = BE6F with BL = 8Bh) and of the explosions 0Ch, 0Dh, 0Eh (A44, A6C, AB4: the frame tail C8E0 of a damaged building, BL = DAT[4F]) through the skirmish.
+        if (kind < 0 || kind == StoneKind && (!MadeStones.Contains(type) || _stoneCreate == null)) return null;
         var r = new byte[0x22]; Array.Fill(r, (byte)0xff);
         r[0] = type; r[1] = army; BitConverter.GetBytes(x).CopyTo(r, 7); BitConverter.GetBytes(y).CopyTo(r, 0xc); r[5] = layer; r[0x11] = 0;
         if (!_store.Add(r)) return null;
-        if (kind == StoneKind) OriginalBurnRules.CreateColumn(r);
+        if (kind == StoneKind) _stoneCreate!(r, stackBl);
         else script(r);
         if (r[0] == 0xff) _store.Remove(r);
         return r;
@@ -91,6 +94,11 @@ public sealed class SkirmishEffects
     /// <summary>9727: an effect of the type of the army at the point (x, y), the layer, made by <paramref name="parent"/> (the record of the creator, +25 gives its colour). False when the type is not run here or the pool is full.</summary>
     public bool Create(byte army, byte type, byte layer, uint x, uint y, byte[] parent, uint parentRel)
         => Place(army, type, layer, x, y, r => Run(0, r, parent, parentRel)) != null;
+
+    /// <summary>9727 called with a value on the stack: AH = 0 gets EBX = [EBP+8], the dword the caller pushed (<paramref name="stackBl"/> is its low byte; the frame tail C8E0 pushes the drop of the condition +1A - +19 before
+    /// the explosion of a damaged building, whose A6C/AB4 throw their fragments at BL ≥ 4).</summary>
+    public bool Create(byte army, byte type, byte layer, uint x, uint y, byte[] parent, uint parentRel, byte stackBl)
+        => Place(army, type, layer, x, y, r => Run(0, r, parent, parentRel), stackBl) != null;
 
     /// <summary>9727 for an effect whose script has already run its first step (AH = 0) elsewhere, like the sparks that <c>CellHitEffect</c> and <c>StrikeEffect</c> make with the random byte they took: the pool gets the record with its frame
     /// (+3) and counters (+16, +17) and the updates go on from there. False when the type is not run here, the point is beyond the map or the pool is full.</summary>

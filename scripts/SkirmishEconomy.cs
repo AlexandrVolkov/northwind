@@ -286,16 +286,20 @@ public sealed partial class Skirmish
         return accepted;
     }
     /// <summary>The frame and condition tail C8E0..CA48 (<see cref="OriginalBuildingFrames.Update"/>) that ends FS:41 of every building script (ScriptWorld.AfterHandler): the working animation,
-    /// the stage frame that follows the condition (also while a building is raised, its condition climbing, and while it is damaged), the slow decay of a ruin; returns its ZF. Debris (9727) is not drawn.
+    /// the stage frame that follows the condition (also while a building is raised, its condition climbing, and while it is damaged), the slow decay of a ruin; returns its ZF. Its 9727 (the explosion of a damaged building, the ruin of a collapsed one) goes to the pool (BuildingEffect).
     /// ADAPTER: the start loop (StartBuildingScripts, itself an adapter for the updates while the level loads) keeps the frames and gives the ZF of the tail by its rule without running it,
     /// because the counter [19EA] does not move there and the animation and the decay would run up to 255 times.</summary>
     internal bool FrameTail(SkirmishActor building)
     {
         var r = building.Record;
         if (_scriptStart) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
-        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (_, _, _, _) => { }, () => { r[0x19] = 0; Kill(building); }); }
+        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { r[0x19] = 0; Kill(building); }); }
         catch (Exception e) when (e is DivideByZeroException or OverflowException) { return false; }   // the original faults on a zero DAT[45]+1 or a quotient over 255
     }
+    /// <summary>9727 from the frame tail: a damaged building (C9E6..C9F7: the effect DAT[4F] — the explosion 8Ch/8Dh/8Eh of the army 0 —, BH = 2, the drop of the condition +1A - +19 pushed, so AH = 0 gets it in EBX)
+    /// and a collapsed one (CA28..CA3B: the ruin DAT[50] of its army, BH = 0, the record pushed — the ruins 21h..28h of ARMY__02 are not run by the pool, the skirmish's collapse draws them, adapter).</summary>
+    private void BuildingEffect(SkirmishActor building, byte al, ushort bx, uint x, uint y)
+        => Fx.Create(al, (byte)bx, (byte)(bx >> 8), x, y, building.Record, building.Id, (byte)(building.Record[0x1a] - building.Record[0x19]));
     /// <summary>The end of the object update 42BB for a building whose script ran: OBE[1A] keeps the condition of this update, so that a drop is seen (and its frame chosen) once.
     /// The tail made the condition negative (the demolished building, a worn mine, a decayed farm, a building beaten down to the frame share 0): the original counts it down to FAh and removes it (98CC,
     /// the cells are freed); the skirmish's collapse (Kill: ruin, dust, removal) stands in for that (adapter). The port's debris that hurts the units around (CollapseDebris) is given only to the demolished
