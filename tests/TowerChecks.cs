@@ -122,7 +122,7 @@ public partial class TestRunner
         Check(drops == 0 && farm.Alive && Support0() > 0, $"A healthy idle farm whose handler answers ZF = 1 keeps the farm support: the ZF after FS:41 is the frame tail's (C8E0), not the handler's ({drops} drops of +2C, support {Support0()}, owner {farm.Record[3]})");
     }
     /// <summary>A damaged building explodes: the frame tail C8E0 sees the condition drop below the previous one (+19 &lt; +1A), takes the lower stage frame and asks 9727 for DAT[4F] (the farm: 8Dh, the explosion 0Dh of
-    /// the army 0, A6C) on the layer 2 at the building; the pool runs its AH = 0 (<see cref="OriginalObjectScripts.Explosion"/>) and steps it. Before, the tail's 9727 was dropped.</summary>
+    /// the army 0, A6C) on the layer 2 at the building; the pool runs its AH = 0 (<see cref="OriginalObjectScripts.Explosion"/>) and steps it, and its fragments (8DA) fly and vanish. Before, the tail's 9727 was dropped.</summary>
     private void DamageExplosionChecks()
     {
         using var battle = CreateFundedSkirmish();
@@ -132,11 +132,15 @@ public partial class TestRunner
             && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(e.AsSpan(7)) == fx && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(e.AsSpan(0xc)) == fy;
         Check(!battle.Stones.Any(Boom), "No explosion stands at the farm before it is hit");
         farm.Record[0x19] = (byte)(farm.Record[0x19] - 30);   // a hit takes 30 of the condition
-        bool seen = false; ushort frame = 0;
-        for (int t = 0; t < 4 && !seen; t++) { battle.Advance(1 / 18.2); if (battle.Stones.FirstOrDefault(Boom) is { } e) { seen = true; frame = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(e.AsSpan(3)); } }
+        bool seen = false; ushort frame = 0; int flames = 0;
+        for (int t = 0; t < 4 && !seen; t++) { battle.Advance(1 / 18.2); if (battle.Stones.FirstOrDefault(Boom) is { } e) { seen = true; frame = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(e.AsSpan(3)); flames = battle.Fragments.Count; } }
         Check(seen && frame is >= 0x97 and < 0x97 + 0x12,
             $"The frame tail C8E0 of a damaged farm asks 9727 for its DAT[4F] (8Dh): the explosion 0Dh of the army 0 (A6C) at the farm on the layer 2 (frame {frame:X}, condition {farm.Record[0x19]})");
+        // A6C with BL = the drop of the condition (30 ≥ 4, pushed by C9EC, 9727's [EBP+8]) throws 3 fragments of the army 0 type 9 (8DA, planks), which fly (FS:AD, FS:A5) and then lie and vanish
+        Check(flames is >= 1 and <= 3, $"The explosion of a farm that lost 30 of its condition throws its fragments, the fragments 8DA ({flames})");
         for (int t = 0; t < 60 && battle.Stones.Any(Boom); t++) battle.Advance(1 / 18.2);
+        for (int t = 0; t < 400 && battle.Fragments.Count > 0; t++) battle.Advance(1 / 18.2);
+        Check(battle.Fragments.Count == 0, $"The fragments land and vanish ({battle.Fragments.Count} left)");
         Check(!battle.Stones.Any(Boom), "The explosion plays its 12h frames of two updates (AD5) and frees its slot");
     }
 }
