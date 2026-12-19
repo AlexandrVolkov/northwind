@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "7144b9dfdaf1386376ff4aa65f4caabc1784e3224e722cde350457549fd956ce",
+  "annotation_sha256": "1e54f4ddd8ccfc48d0c2f73cfa9d942bae01d335e235024b8781bd3f0bd69d11",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10001,8 +10001,8 @@
       "zero_fill_bytes": 64,
       "sha256": "4132774a01f6e36ffae04af2eecbf50e08f64981ec6de1a04d9dcec99ba3398d",
       "byte_status": {
-        "partial": 22106,
-        "ported": 1099,
+        "partial": 20186,
+        "ported": 3019,
         "unreviewed": 38628
       },
       "linear_rows": 29343,
@@ -13919,7 +13919,7 @@
         {
           "start": 37294,
           "end": 39214,
-          "status": "partial",
+          "status": "ported",
           "classification": "data",
           "claims": [
             "cx-c77-screen-rows"

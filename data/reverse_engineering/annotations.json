@@ -30362,17 +30362,19 @@
       "end": 39214,
       "name": "Screen row offsets",
       "classification": "data",
-      "status": "partial",
-      "implementation": [],
-      "evidence": [
-        "docs/c77-widgets.md",
-        "tools/screen_rows_audit.py",
-        "tests/test_screen_rows.py",
+      "status": "ported",
+      "implementation": [
         "scripts/OriginalBlockG14CB5.cs",
         "scripts/OriginalBlockG186F7.cs",
         "scripts/OriginalBlockG19465.cs"
       ],
-      "limitations": "Проверены создание и два читателя в Unicorn. Общая адресация всех потребителей в C# не проверена."
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/screen_rows_audit.py",
+        "tests/test_screen_rows.py",
+        "tests/ScreenRowsChecks.cs"
+      ],
+      "limitations": "Проверены таблица и два читателя на общей памяти X86State. Вызов 3EEA в тесте C# только регистрируется. Подключение к игровому кадру не проверено."
     }
   ]
 }
