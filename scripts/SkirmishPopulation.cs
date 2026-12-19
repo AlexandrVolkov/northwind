@@ -43,10 +43,10 @@ public sealed partial class Skirmish
         return OriginalPopulationRules.Recount(Occupancy.Width, Occupancy.Height, objects);
     }
     private int _populationStep;
-    /// <summary>D3E5 runs in every world step (two per object update): the recount D453 when [19E9] &amp; 1Fh is zero (every 32 steps), then the growth D40C by the step counter [1CA9] (9BF9 raises it after each step), for every participant.</summary>
-    private void TickPopulation()
+    /// <summary>D3E5 of the world step <paramref name="step"/> (0 or 1; it runs in every world step, two per object update, Skirmish.Tick): the recount D453 when [19E9] &amp; 1Fh is zero (every 32 steps), then the growth D40C by the step counter [1CA9] (9BF9 raises it after each step), for every participant.</summary>
+    private void PopulationStep(int step)
     {
-        for (_populationStep = 0; _populationStep < 2; _populationStep++)
+        _populationStep = step;
         {
             _populationTick = unchecked(_populationTick + 1);   // the phase of the port: the first growth comes a whole period in (the start value of [1CA9] is not established: with 0 the first step would add a person at once)
             bool recount = (Tick19E9(_populationStep) & 31) == 0;
