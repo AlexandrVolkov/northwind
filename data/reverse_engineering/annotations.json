@@ -30826,6 +30826,46 @@
         "tests/test_minimap_pointer.py"
       ],
       "limitations": "Проверены режимы 0..2 и сброс через 4938. Остальные обращения к полям не проверены."
+    },
+    {
+      "id": "cx-c77-map-tool-14",
+      "module": "LE:3",
+      "start": 20,
+      "end": 76,
+      "name": "Map tool dispatch addresses",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPointerCommands.cs"
+      ],
+      "evidence": [
+        "docs/pointer-commands.md",
+        "tools/map_tool_dispatch.py",
+        "tests/MapToolDispatchChecks.cs",
+        "tests/fixtures/map-tool-dispatch.json",
+        "tests/test_map_tool_dispatch.py"
+      ],
+      "limitations": "Все 14 адресов и отмена вне поля. Действия на карте и создание виджета не проверялись."
+    },
+    {
+      "id": "cx-c77-map-tool-4190",
+      "module": "LE:3",
+      "start": 16784,
+      "end": 16785,
+      "name": "Selected item identifier",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [
+        "scripts/OriginalPointerCommands.cs"
+      ],
+      "evidence": [
+        "docs/pointer-commands.md",
+        "tools/map_tool_dispatch.py",
+        "tests/MapToolDispatchChecks.cs",
+        "tests/fixtures/map-tool-dispatch.json",
+        "tests/test_map_tool_dispatch.py"
+      ],
+      "limitations": "Все 14 адресов и отмена вне поля. Действия на карте и создание виджета не проверялись."
     }
   ]
 }

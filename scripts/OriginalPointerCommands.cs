@@ -35,6 +35,33 @@ public sealed class OriginalPointerCommands
         return PickCell(ds, cell, result, false);
     }
 
+    // LE:3 +14h. Index 9 points at a bare RET.
+    public static ReadOnlySpan<uint> MapHandlers =>
+        [0x4965, 0x4d50, 0x4e40, 0x500d, 0x50f4, 0x520b, 0x52a6,
+         0x53a8, 0x53d3, 0x5572, 0x5580, 0x55b5, 0x55e0, 0x5679];
+
+    // 4930 after MapHover. Idle, in-map actions and hotkeys are handled elsewhere.
+    // On return to tool 7 the caller runs DEE4 with the supplied widget template.
+    public static bool CancelOutsideMap(byte[] ds, Action<int> openWidgets)
+    {
+        if ((ds[4] & 1) != 0 || ds[2] >= MapHandlers.Length) return false;
+        uint handler = MapHandlers[ds[2]];
+        if (handler is 0x4965 or 0x5572) return false;
+        bool cancel = BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 ||
+            (ds[4] & 0x10) != 0;
+        // Only 55E0 branches on the result of the 20-slot search at 124D8.
+        if (handler == 0x55e0 && ds.AsSpan(0x97a + 245*ds[0x1972] + 0xcd, 20).IndexOf(ds[0x4190]) < 0)
+            cancel = true;
+        if (!cancel) return false;
+        FinishMapOrder(ds, ds[0x1c89] != 0);
+        if (handler == 0x5580)
+        {
+            ds[2] = 7;
+            openWidgets(0x1d1);
+        }
+        return true;
+    }
+
     // 4580 through RET. The disabled branch bypasses both hover and dispatch.
     public static void ProcessMinimap(byte[] ds)
     {
@@ -104,7 +131,7 @@ public sealed class OriginalPointerCommands
             TryCommitSquadOrder(tool, ds.AsSpan((int)Read(0xed20), 0x1a35), ds[0x1c87], cursor, default, default);
         else
             CommitOrder(tool, ds.AsSpan((int)Read(0x1969), 64), false, cursor, default, default);
-        FinishMinimapOrder(ds, grouped);
+        FinishMapOrder(ds, grouped);
         return true;
     }
 
@@ -146,10 +173,10 @@ public sealed class OriginalPointerCommands
                 member = unchecked(member+Read(obj+16));
             }
         }
-        FinishMinimapOrder(ds, grouped);
+        FinishMapOrder(ds, grouped);
     }
 
-    private static void FinishMinimapOrder(byte[] ds, bool grouped)
+    private static void FinishMapOrder(byte[] ds, bool grouped)
     {
         // 4938 also consumes a command when its squad no longer exists.
         ds[0x19c2] = 1;
