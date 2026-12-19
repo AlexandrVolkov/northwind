@@ -149,7 +149,7 @@ public sealed partial class Skirmish : IDisposable
         {
             if (_fx != null) return _fx;
             using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
-            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, r => new RockfallWorld(this, r) { Rock = r });
+            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, r => new RockfallWorld(this, r) { Rock = r }, CreateStone);
         }
     }
     /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
@@ -1074,6 +1074,20 @@ public sealed partial class Skirmish : IDisposable
     public EffectRecords Stones { get; } = new();
     /// <summary>Effect loop 96CD for stones: flight D6E6; on landing BD0F hits the cell (planes 0 and 1) and the stone
     /// becomes an explosion; the cell gets a crater (CFAC AX=300h).</summary>
+    /// <summary>AH = 0 of the stones that 9727 makes in the pool (<see cref="SkirmishEffects"/>): the smoke column 0Bh (9D5), the big explosion 0Ch (A44: frame 85h, the sound 9) and the explosions 0Dh/0Eh
+    /// (A6C/AB4, <see cref="OriginalObjectScripts.Explosion"/>: the sound 0Ah/0Bh and, at BL ≥ 4, 3 or 5 fragments of the army 0 type 9 (8DA, the burning flame), which the pool does not make yet — debt).</summary>
+    private void CreateStone(byte[] r, byte bl)
+    {
+        if (r[0] == OriginalBurnRules.Column) OriginalBurnRules.CreateColumn(r);
+        else if (r[0] == OriginalCatapultRules.BigExplosion) EffectSound(r, OriginalCatapultRules.CreateBigExplosion(r));
+        else OriginalObjectScripts.Explosion(new ExplosionWorld(this, r), r, 0, bl, r[0] == 0x0e);
+    }
+    /// <summary>The services of the explosions A6C/AB4: the sound FS:35 and the fragments FS:19 (9727 with the army of the record, type 9, layer 1).</summary>
+    private sealed class ExplosionWorld(Skirmish battle, byte[] record) : StubObjectScriptWorld("explosion A6C/AB4")
+    {
+        public override void Sound35(uint id) => battle.EffectSound(record, (int)id);
+        public override void EffectAt(byte army, byte type, byte layer, uint x, uint y) => battle.Fx.Create(army, type, layer, x, y, record, 0);
+    }
     private void StepStone(byte[] stone)
     {
         if (stone[0] == ArrowType) { StepArrow(stone); return; }
@@ -1104,6 +1118,7 @@ public sealed partial class Skirmish : IDisposable
                 }
             }
             else if (stone[0] == OriginalCatapultRules.BigExplosion) OriginalCatapultRules.StepBigExplosion(stone);
+            else if (stone[0] is 0x0d or 0x0e) OriginalObjectScripts.Explosion(new ExplosionWorld(this, stone), stone, 1, 0, stone[0] == 0x0e);   // AD5: the frames, then free
             else if (stone[0] == OriginalFireRules.Shot)
             {
                 SkirmishActor? hit = null;
