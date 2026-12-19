@@ -25,9 +25,9 @@ def check(game):
         return struct.unpack('<I', cpu.mem_read(at, 4))[0]
 
     for site, target in [(0x454b, 0x1972), (0x4553, 0x6ba), (0x4770, 0x1c87),
-                         (0x11963, 0x6ba), (0x1e81d, 0x97a)]:
+                         (0x4def, 0x1c87), (0x11963, 0x6ba), (0x1e81d, 0x97a)]:
         checked_fixup(raw, le, site, 2, target)
-    for site, target in [(0x4558, 0xed20), (0x4764, 0xed20), (0x116fb, 0xed2d),
+    for site, target in [(0x4558, 0xed20), (0x4de3, 0xed20), (0x4764, 0xed20), (0x116fb, 0xed2d),
                          (0x11701, 0xed20), (0x11968, 0xed20), (0x1e80a, 0xed20),
                          (0x1e811, 0xed2c), (0x1e822, 0xed2d)]:
         checked_fixup(raw, le, site, 3, target)
@@ -39,9 +39,8 @@ def check(game):
         return cpu.reg_read(UC_X86_REG_EIP)-BASE
 
     # Stop before the squad handler or at the common exit, independently of the prediction.
-    for boundary in (0x4782, 0x4938):
-        cpu.hook_add(UC_HOOK_CODE, lambda uc, *_: uc.emu_stop(),
-                     begin=BASE+boundary, end=BASE+boundary)
+    hook = cpu.hook_add(UC_HOOK_CODE, lambda uc, *_: uc.emu_stop(),
+                        begin=BASE+0x4782, end=BASE+0x4782)
     slot = shift+0xed20
     count = 0
     for owner in range(8):
@@ -79,6 +78,25 @@ def check(game):
                 if found and (cpu.reg_read(UC_X86_REG_EDI) != squads+1+ids.index(number)*82 or
                               cpu.reg_read(UC_X86_REG_EBX) & 255 != 128):
                     raise ValueError('Squad record')
+                count += 1
+    cpu.hook_del(hook)
+    for entry in (0x4761, 0x4de0):
+        for size in (0, 1, 2, 17, 50):
+            for number in (0, 1, 2, 17, 49, 50, 255):
+                expected = bytearray([0xa5])*0x1a35
+                expected[0x9df] = size
+                for i in range(size):
+                    expected[0x9e1+i*82] = i+1
+                w(player, bytes(expected))
+                w(0x1c87, bytes([number]))
+                cpu.reg_write(UC_X86_REG_ECX, 0xbeef0000 | ((size+9) << 8) | (number ^ 85))
+                if 1 <= number <= size:
+                    at = 0x9e0+(number-1)*82
+                    expected[at+2] = 1
+                    expected[at+4:at+6] = bytes([128, 0])
+                    expected[at+13:at+15] = bytes([number ^ 85, size+9])
+                if execute(entry, 0x4938) != 0x4938 or cpu.mem_read(player, len(expected)) != expected:
+                    raise ValueError(f'Squad move {entry:X}')
                 count += 1
     return count
 

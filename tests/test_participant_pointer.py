@@ -14,7 +14,7 @@ class ParticipantPointer(unittest.TestCase):
     def test_dispatch(self):
         import participant_pointer as audit
         game = Path(os.environ['NORTHWIND_GAME'])
-        self.assertEqual(audit.check(game), 280)
+        self.assertEqual(audit.check(game), 350)
         original = audit.machine
         for site, before, after, error in [
             (0x4544, 0x35, 0x34, 'Participant pointer 4543'),
@@ -23,6 +23,8 @@ class ParticipantPointer(unittest.TestCase):
             (0x20244, 82, 81, 'Squad branch'),
             (0x2024b, 0xdb, 0xe4, 'Squad branch'),
             (0x4781, 128, 127, 'Squad record'),
+            (0x1f46c, 14, 15, "Squad move 4761"),
+            (0x4e00, 128, 127, "Squad move 4DE0"),
         ]:
             def altered(path):
                 cpu = original(path)

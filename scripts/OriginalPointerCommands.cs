@@ -179,6 +179,17 @@ public sealed class OriginalPointerCommands
 
     public readonly record struct Cell(byte X, byte Y);
     public readonly record struct Destination(uint Offset, Cell Position);
+    // 4761 and 4DE0 share the same lookup and movement writes. The other
+    // confirmed group orders also leave through 4938 when 20232 sets ZF.
+    public static bool TryCommitSquadOrder(Tool tool, Span<byte> participant, byte group,
+        Cell cursor, Destination target, Cell dimensions)
+    {
+        int at = OriginalAiSquads.Find(participant, group);
+        if (at < 0) return false;
+        CommitOrder(tool, participant.Slice(at, OriginalAiSquads.Size), true, cursor, target, dimensions);
+        return true;
+    }
+
 
     // After the target checks and confirmation, immediately before 4938.
     // Pass the record returned by 20232 for a group and the selected object otherwise.
