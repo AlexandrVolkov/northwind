@@ -15,6 +15,45 @@ public interface ICampaignRegionWorld
 public static class OriginalCampaignRegions
 {
     public const int Region = 0x841, Record = 0x84, Participant = 0xf5, State = 0x1a35;
+    // Flat DS bridge for 10CA0 and 110C8. LE:3 globals use their object offsets.
+    public static void Snapshot(byte[] ds)
+    {
+        int armies = ds[0x6c6];
+        int address = (int)U32(ds,0x3e87);
+        byte[] regions = ds.AsSpan(address,ds[0x6c9]*Region).ToArray();
+        byte[] states = ds.AsSpan((int)U32(ds,0x6ba),armies*State).ToArray();
+        byte[] participants = ds.AsSpan(0x97a,armies*Participant).ToArray();
+        Snapshot(regions,states,participants,armies,ds[0x1cc8],ds[0x1cc5],ds[0x1cc7],new MemoryWorld(ds));
+        regions.CopyTo(ds,address);
+    }
+
+    public static void End(byte[] ds)
+    {
+        byte[] regions = ds.AsSpan((int)U32(ds,0x3e87),ds[0x6c9]*Region).ToArray();
+        ds[0x1ec6] = End(regions,ds[0x6c9],ds[0x6c6],ds[0x1972],ds[0x1ec6]);
+    }
+
+    private sealed class MemoryWorld(byte[] ds) : ICampaignRegionWorld
+    {
+        private IEnumerable<(byte[] Record,byte[] Template)> Chain(byte owner)
+        {
+            int pool = (int)U32(ds,0x6aa);
+            uint end = U32(ds,0x983+245*owner);
+            for (uint at = U32(ds,0x988+245*owner); at != end; at += U32(ds,pool+(int)at+16))
+            {
+                int obj = pool+(int)at;
+                int template = (int)U32(ds,0x6ce+86*ds[obj])+171*ds[obj+14];
+                yield return (ds.AsSpan(obj,0x1a).ToArray(),ds.AsSpan(template,171).ToArray());
+            }
+        }
+
+        public (uint X,uint Y)? FindObject(byte owner,uint mask,uint value)
+        {
+            byte[]? record = OriginalAiResearch.FirstObject(Chain(owner),mask,value);
+            return record == null ? null : (U32(record,4),U32(record,8));
+        }
+    }
+
 
     private static uint U32(byte[] b, int o) => BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(o));
     private static void Put(byte[] b, int o, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(o), v);
