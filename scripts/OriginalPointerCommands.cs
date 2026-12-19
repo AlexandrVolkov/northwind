@@ -44,6 +44,53 @@ public sealed class OriginalPointerCommands
         PickCell(ds, (int)x + (byte)y * ds[0x18de], default, true);
     }
 
+    // 4658. Returns false for modes outside the idle and movement paths.
+    public static bool DispatchMinimapMove(byte[] ds)
+    {
+        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
+        void Put(int p, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(p), value);
+        if (ds[18] > 1) return false;
+        if ((ds[19] & 1) == 0) return true;
+        uint x = unchecked(Read(0x194d) - Read(0x1c58));
+        uint y = unchecked(Read(0x1951) - Read(0x1c5c));
+        Put(0x1965, 0xf000f);
+        if (ds[18] == 0)
+        {
+            Put(0x1946, 0x400037);
+            if (ds[19] is not (0x11 or 5))
+            {
+                if ((ds[19] & 2) == 0) return true;
+                // A320. Invalidate the 14x14 view only when its origin changes.
+                uint left = Math.Min(x < 7 ? 0u : x-7, unchecked(Read(0x18de)-14));
+                uint top = Math.Min(y < 7 ? 0u : y-7, unchecked(Read(0x18e2)-14));
+                if (Read(0x1906) == left && Read(0x190a) == top) return true;
+                Put(0x1906, left);
+                Put(0x190a, top);
+                Put(0x190e, left << 5);
+                Put(0x1912, top << 5);
+                ds.AsSpan(0x33c, 196*4).Fill(255);
+                return true;
+            }
+            ds[19] = (byte)(((ds[19] >> 1) & 10) | 1);
+            if (ds[0x1986] == 0 || ds[0x198a] != 1) return true;
+            ds[0x19c0] = 0x48;
+        }
+        Put(0x1946, 0x93008a);
+        if ((ds[19] & 8) == 0) return true;
+        var cursor = new Cell((byte)x, (byte)y);
+        var tool = new Tool(ds[19], ds[0x19c0], 0x4d50);
+        bool grouped = ds[0x1c89] != 0;
+        if (grouped)
+            TryCommitSquadOrder(tool, ds.AsSpan((int)Read(0xed20), 0x1a35), ds[0x1c87], cursor, default, default);
+        else
+            CommitOrder(tool, ds.AsSpan((int)Read(0x1969), 64), false, cursor, default, default);
+        // 4938 also consumes a command when its squad no longer exists.
+        ds[0x19c2] = 1;
+        ds[2] = ds[3] = ds[18] = 0;
+        if (grouped) ds[0x1a1b] = 0;
+        return true;
+    }
+
     private static MapEvent PickCell(byte[] ds, int cell, MapEvent result, bool minimap)
     {
         uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));

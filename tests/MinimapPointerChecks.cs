@@ -5,6 +5,59 @@ using Northwind;
 
 public partial class TestRunner
 {
+    private void MinimapMoveChecks()
+    {
+        using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/minimap-orders.json");
+        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var ds = new byte[0x52000];
+        void Put(int at, int value) => BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(at), value);
+        Put(0x18de, 64);
+        Put(0x18e2, 48);
+        Put(0x1c58, 310);
+        Put(0x1c5c, 120);
+        Put(0x1969, 0x40000);
+        Put(0xed20, 0x50000);
+        (int, int)[] positions = [(0,0), (6,7), (7,8), (10,12), (56,40), (57,41), (63,47)];
+        (int, int)[] regions = [(2,2), (18,2), (0x33b,786), (0x1906,16), (0x1946,4),
+            (0x1965,4), (0x19c0,3), (0x1a1b,1), (0x40000,64), (0x509df,83)];
+        int cases = 0;
+        for (byte mode = 0; mode < 2; mode++)
+        for (byte buttons = 0; buttons < 32; buttons++)
+        for (byte group = 0; group < 3; group++)
+        for (byte enabled = 0; enabled < 3; enabled++)
+        foreach (var (x,y) in positions)
+        {
+            ds[2] = 17;
+            ds[3] = 19;
+            ds[18] = mode;
+            ds[19] = buttons;
+            ds.AsSpan(0x33b, 786).Fill(0xa5);
+            Put(0x1906, 3);
+            Put(0x190a, 5);
+            Put(0x190e, 96);
+            Put(0x1912, 160);
+            Put(0x1946, 0);
+            Put(0x194d, 310+x);
+            Put(0x1951, 120+y);
+            Put(0x1965, 0);
+            ds[0x1986] = (byte)(enabled == 0 ? 0 : 1);
+            ds[0x198a] = enabled;
+            ds[0x19c0] = 0x58;
+            ds[0x19c2] = 0;
+            ds[0x1a1b] = 0x42;
+            ds[0x1c87] = 37;
+            ds[0x1c89] = (byte)(group == 0 ? 0 : 1);
+            ds.AsSpan(0x40000, 64).Fill(0xa5);
+            ds[0x509df] = 1;
+            ds[0x509e1] = (byte)(group == 2 ? 38 : 37);
+            ds.AsSpan(0x509e2, 80).Fill(0xa5);
+            if (OriginalPointerCommands.DispatchMinimapMove(ds)) cases++;
+            foreach (var (at, length) in regions) digest.AppendData(ds, at, length);
+        }
+        Check(cases == fixture.RootElement.GetProperty("cases").GetInt32() &&
+            Convert.ToHexStringLower(digest.GetHashAndReset()) == fixture.RootElement.GetProperty("sha256").GetString(),
+            "Minimap camera and movement 4658");
+    }
     private void MinimapPointerChecks()
     {
         using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/minimap-pointer.json");
