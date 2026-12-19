@@ -233,6 +233,7 @@ public partial class SkirmishMain : Node2D
     {
         Battle.CampaignRegions = Campaign.Regions;   // FS:18B (11CC9) of the hermits counts the free areas of the campaign table
         Battle.CampaignFile = CampaignSavePath;   // FS:18F (103EC) of the object scripts writes the sent objects (the switches of the hermits) into the file of the campaign
+        Battle.CampaignPlace = CampaignEpisode.Load().PlaceOf(MapAssets.Current) is { } place ? ((byte)place.X, (byte)place.Y) : null;   // [1CC7]/[1CC8] for the beacons of the horde
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingBridge = false; _bridgeStart = null;
         PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested += OpenInventory;

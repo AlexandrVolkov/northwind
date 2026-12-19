@@ -126,6 +126,8 @@ public sealed partial class Skirmish
     /// <summary>The file of the campaign that FS:18F (103EC) of the object scripts writes the sent objects into (<see cref="SkirmishMain.CampaignSavePath"/>); null outside the game: the send is
     /// not made (as AL = FFh of a failed send).</summary>
     public string? CampaignFile { get; set; }
+    /// <summary>The place of this map in the campaign ([1CC7]/[1CC8]); null outside the campaign.</summary>
+    public (byte X, byte Y)? CampaignPlace { get; set; }
 
     /// <summary>FS:18F = 103EC of a script: the object of the pool (<see cref="PlaceLoose"/>) leaves for the place (CL, CH) of the campaign at (EAX, EBX) through the record (place, 0x22) of the
     /// file of the campaign. The hermits send their switch (ARMY__00 №1) so: it opens the traps of their army on that map when the map is entered.</summary>
@@ -142,6 +144,8 @@ public sealed partial class Skirmish
     private readonly List<byte[]> _arrivedSwitches = [];
     /// <summary>The script of the switch of ARMY__00 (DAT+3B of template 1).</summary>
     private const uint SwitchScript = 0x52;
+    /// <summary>The script of the camp of ARMY__00 (DAT+3B of template 0: WRK 0, AH = 1 jumps to FS:131 = 11943).</summary>
+    private const uint CampScript = 0;
 
     /// <summary>FS:45 = A758 for an object the skirmish has no actor for (the switch of ARMY__00): the first-fit block of the chain of the owner (<see cref="SkirmishObjectPool.Place"/>); AH = 0 of
     /// the script of the switch returns at once (WRK 52). Null when the chain of the owner is full (AL = FFh).</summary>
@@ -169,11 +173,31 @@ public sealed partial class Skirmish
         var g = new ActionRegs { Eax = (uint)(army << 8 | template), Ebx = (uint)(skip << 8 | owner) };
         OriginalUnitActions.F11BE0(new ChainWorld(ObjectPool), g);
         if (g.Zf) return null;   // the end of the chain
-        int at = (int)g.Edi;
+        return RecordAt((int)g.Edi);
+    }
+    /// <summary>The record of the skirmish that stands at the offset of the pool: an actor's, an object without an actor (<see cref="PlaceLoose"/>), a trap or a camp; null for a record of the chain
+    /// the skirmish keeps nothing for (a dead one the port keeps buried).</summary>
+    private byte[]? RecordAt(int at)
+    {
         foreach (var actor in Actors) if (actor.PoolRecord == at) return actor.Record;
         foreach (var (record, offset) in _loose) if (offset == at) return record;
         if (_pitRecords.TryGetValue(at, out var pit)) return pit;   // the traps are records of the skirmish without an actor
-        return null;   // a record of the chain without an actor (a dead one the port keeps buried): its mask is not kept anywhere
+        if (_campRecords.TryGetValue(at, out var camp)) return camp;   // so are the camps of the horde
+        return null;
+    }
+    /// <summary>The records of the chain of the owner from its hint (+0Eh of the participant) to its end (+09), in the order of the chain (the walk of 11B03 and 11BE0).</summary>
+    internal IEnumerable<byte[]> ChainRecords(byte owner)
+    {
+        if (owner >= SkirmishObjectPool.Owners) yield break;
+        SyncObjectPool();
+        int at = (int)ObjectPool.Hint(owner), end = owner * SkirmishObjectPool.Span + (int)ObjectPool.Length(owner);
+        while (at != end)
+        {
+            if (RecordAt(at) is { } record) yield return record;
+            int step = (int)BinaryPrimitives.ReadUInt32LittleEndian(ObjectPool.Record(at, 0x14)[0x10..]);
+            if (step <= 0) yield break;
+            at += step;
+        }
     }
     private sealed class ChainWorld(SkirmishObjectPool pool) : StubActionWorld("11BE0")
     {
@@ -209,6 +233,8 @@ public sealed partial class Skirmish
             var row = battle.ObjectPool.TemplateRow(army, template);
             int offset = battle.ObjectPool.Place(owner, army, template, 0, 0, layer, row.Health, row.Frame);
             if (offset < 0) return false;   // the chain of the owner is full: AL = FFh
+            if (army == 0 && battle.ArmyTemplate(army, template) is { Length: >= 0x3f } dat && BinaryPrimitives.ReadUInt32LittleEndian(dat.AsSpan(0x3b)) == CampScript)
+                OriginalObjectScripts.CampInit(new byte[0x28], battle._terrainCatalog.NextRandomByte);   // A758 runs AH = 0 of the camp on the empty record (the copy overwrites it, the random byte is spent)
             edi = CampaignPool + 0x1000u + 0x100u * (uint)created.Count; created.Add((edi, offset)); return true;
         }
         public bool Probe(uint eax, uint ebx, uint ecx, uint edx)
@@ -237,6 +263,11 @@ public sealed partial class Skirmish
             {   // the switch of a hermit: an object of the pool without an actor that runs its script on the next update
                 var record = new byte[ObjectPool.TemplateRow(army, index).Size]; ds.AsSpan((int)at, record.Length).CopyTo(record);
                 ObjectPool.Store(offset, record, army, index); _loose[record] = offset; _arrivedSwitches.Add(record); continue;
+            }
+            if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) == CampScript)
+            {   // a camp of the horde (the beacon of an alert, state 2): it is updated with the camps of the map (FS:131 = 11943)
+                var record = new byte[ObjectPool.TemplateRow(army, index).Size]; ds.AsSpan((int)at, record.Length).CopyTo(record);
+                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; _camps.Add(record); continue;
             }
             int size = Math.Max(template.RuntimeRecordBytes, 0x30);
             var raw = new byte[size]; ds.AsSpan((int)at, Math.Min(size, 0x100)).CopyTo(raw);

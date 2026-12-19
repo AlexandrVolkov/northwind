@@ -623,14 +623,18 @@ public static partial class OriginalObjectScripts
     public static void Camp(IObjectScriptWorld w, byte[] r, int ah)
     {
         if (ah == 1) { w.Jump131(); return; }
-        if (ah != 0) return;
+        if (ah == 0) CampInit(r, w.Random);
+    }
+    /// <summary>AH = 0 of the camp without the rest of the world: the side +22 and the timer +23 (the random is 9E41). EBX is left |y − 800h| (800h for the point 0, 0 of a beacon made by A758).</summary>
+    public static void CampInit(byte[] r, Func<byte> random)
+    {
         uint cl = 0, ch = 0; int ax = (int)(U32(r, 4) - 0x800), bx = (int)(U32(r, 8) - 0x800);
         if (ax < 0) { ax = -ax; cl = 4; }
         if (bx < 0) { bx = -bx; ch = 4; }
         byte dl = 2;
         if ((uint)ax > (uint)bx) dl = (byte)(dl + cl); else dl = (byte)(4 + ch);
         r[0x22] = (byte)(dl & 7);
-        Put(r, 0x23, (uint)(w.Random() + 0x2710));
+        Put(r, 0x23, (uint)(random() + 0x2710));
     }
 
     /// <summary>The siege weapons (the catapult WRK F86 and the ballista 1462 of ARMY__02.WRK; the same code): AH = 0 the first state, the appearance BL, the random +2E and the army in +32; AH = 1 the debris
