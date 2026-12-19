@@ -17,14 +17,28 @@ class AttackOrder(unittest.TestCase):
         game = Path(os.environ['NORTHWIND_GAME'])
         expected = json.loads((ROOT/'tests/fixtures/attack-order.json').read_text())
         self.assertEqual(audit.generate(game), expected)
-        original = audit.machine
-        for site, before, after in [(0x4e75,8,4), (0x4e9e,27,26), (0x4ec6,3,1),
+        mutations = [(0x4e75,8,4), (0x4e9e,27,26), (0x4ec6,3,1),
                                     (0x4f01,2,3), (0x4f13,147,146), (0x4f31,5,6),
-                                    (0x4f85,5,6), (0x4f92,128,64), (0x4fa9,7,3)]:
+                                    (0x4f85,5,6), (0x4f92,128,64), (0x4fa9,7,3)]
+        self.check_mutations(audit, game, expected, mutations, False)
+
+    def test_context(self):
+        import json
+        import attack_order as audit
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/context-order.json').read_text())
+        self.assertEqual(audit.generate(game, True), expected)
+        mutations = [(0x4c4e,10,2), (0x4c8b,1,0), (0x4c94,88,80), (0x4cbb,72,80),
+                     (0x4ceb,96,80), (0x4d13,88,80), (0x4d3a,80,72)]
+        self.check_mutations(audit, game, expected, mutations, True)
+
+    def check_mutations(self, audit, game, expected, mutations, context):
+        original = audit.machine
+        for site, before, after in mutations:
             def altered(path):
                 cpu = original(path)
                 self.assertEqual(cpu.mem_read(audit.BASE+site, 1)[0], before)
                 cpu.mem_write(audit.BASE+site, bytes([after]))
                 return cpu
             with self.subTest(site=site), patch.object(audit, 'machine', altered):
-                self.assertNotEqual(audit.generate(game), expected)
+                self.assertNotEqual(audit.generate(game, context), expected)

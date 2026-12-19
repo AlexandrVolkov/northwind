@@ -10,6 +10,35 @@ public sealed class OriginalPointerCommands
     private int anchorX, anchorY;
     public byte PendingGroup { get; private set; }
 
+    // 4A6E dispatches the right button directly without changing mode +2.
+    public static int ContextOrder(byte[] ds, Action<ushort> send)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        if (ds[4] is not (5 or 17)) throw new ArgumentOutOfRangeException(nameof(ds));
+        Target? target = null;
+        uint terrain = 0;
+        if (Read(5) != 0)
+            target = new Target(Read((int)Read(9) + 64), ds[13]);
+        else if (ds[0x199e] != 0 && ds[0x19a2] == 4)
+        {
+            int cell = (byte)(Read(0x1955) >> 5) + (byte)(Read(0x1959) >> 5) * ds[0x18de];
+            ushort tile = BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan((int)Read(0x18ee) + 4*cell));
+            terrain = Read((int)Read(0x18fe) + 8*tile);
+        }
+        Tool tool = Choose(ds[4], target, terrain, ds);
+        ds[4] = tool.Buttons;
+        ds[0x19c0] = tool.Slot;
+        return tool.Handler switch
+        {
+            0x4d50 => MovementOrder(ds, 1),
+            0x50f4 => MovementOrder(ds, 4),
+            0x52a6 => ObjectOrder(ds, 6),
+            0x53d3 => ObjectOrder(ds, 8),
+            0x4e40 => AttackOrder(ds, send),
+            _ => 0
+        };
+    }
+
     // 4E40. The flat DS stores the absolute target at LE:3 +0E.
     public static int AttackOrder(byte[] ds, Action<ushort> send)
     {
@@ -59,19 +88,21 @@ public sealed class OriginalPointerCommands
         BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0;
 
     // 4D50 and 50F4 use the map coordinates, unlike 520B's placement preview.
-    public static int MovementOrder(byte[] ds)
+    public static int MovementOrder(byte[] ds) => MovementOrder(ds, ds[2]);
+
+    private static int MovementOrder(byte[] ds, byte mode)
     {
         uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
-        if (ds[2] is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(ds));
+        if (mode is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(ds));
         bool grouped = ds[0x1c89] != 0;
         if ((ds[4] & 1) != 0)
         {
-            int icon = ds[2] == 4 ? 0x9b0094 : ds[0x1c35] == 0x1d ? 0x1d0000 : 0x93008a;
+            int icon = mode == 4 ? 0x9b0094 : ds[0x1c35] == 0x1d ? 0x1d0000 : 0x93008a;
             BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1946), icon);
             BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1965), 0xf000f);
             if ((ds[4] & 8) != 0)
             {
-                var tool = new Tool(ds[4], ds[0x19c0], MapHandlers[ds[2]]);
+                var tool = new Tool(ds[4], ds[0x19c0], MapHandlers[mode]);
                 var cursor = new Cell((byte)(Read(0x1955) >> 5), (byte)(Read(0x1959) >> 5));
                 var dimensions = new Cell(ds[0x18de], ds[0x18e2]);
                 if (grouped)
@@ -122,10 +153,11 @@ public sealed class OriginalPointerCommands
         return 0;
     }
     // 52A6, 53A8 and 53D3 after MapHover. Return the requested sound.
-    public static int ObjectOrder(byte[] ds)
+    public static int ObjectOrder(byte[] ds) => ObjectOrder(ds, ds[2]);
+
+    private static int ObjectOrder(byte[] ds, byte mode)
     {
         uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
-        byte mode = ds[2];
         if (mode is < 6 or > 8) throw new ArgumentOutOfRangeException(nameof(ds));
         bool grouped = ds[0x1c89] != 0;
         if (mode != 7 && (ds[4] & 1) != 0)
