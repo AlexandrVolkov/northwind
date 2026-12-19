@@ -12,7 +12,7 @@ from point_order import relocate_tools
 from verify_campaign_marks import BASE, run
 
 
-def generate(game):
+def prepare_effects(game):
     cpu, wrk = prepare(game)
     relocate_tools(cpu, game)
     w = cpu.mem_write
@@ -36,6 +36,14 @@ def generate(game):
     put(0x18fe,0x52000)
     put(0x18ce,0x50000)
     w(0x297e,bytes([0x93]))
+    return cpu
+
+
+def generate(game):
+    cpu = prepare_effects(game)
+    w = cpu.mem_write
+    def put(at, value):
+        w(at, struct.pack('<I', value))
     digest=hashlib.sha256()
     events=freed=0
     for kind, facing in itertools.product(range(4),(0,3,7)):
