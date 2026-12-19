@@ -14,13 +14,16 @@ class SoundText(unittest.TestCase):
     def test_workspace(self):
         import sound_text_audit as audit
         game = Path(os.environ['NORTHWIND_GAME'])
-        self.assertEqual(audit.check(game), (32, 315))
+        self.assertEqual(audit.check(game), (32, 315, 8))
         original = audit.machine
         for site, before, after, error in [
             (0x12f36, 16, 10, 'Setup labels'),
             (0x13b71, 45, 43, 'Number workspace'),
             (0x13bd1, 33, 34, 'Setup labels'),
             (0x13b14, 255, 254, 'Setup labels'),
+            (0x13ac4, 0x18, 0x16, "Combined labels"),
+            (0x155af, 0x28, 0x27, "Cleared rows"),
+            (0x155c2, 1, 0, "Dirty row"),
         ]:
             def altered(path):
                 cpu = original(path)

@@ -82,7 +82,36 @@ def check(game):
                 if seen != [prefix+suffix[:-1]] or cpu.mem_read(shift+TEXT, 290) != prefix+suffix+digits+b'\xaa':
                     raise ValueError(f'Number workspace {width} {value} {radix}')
                 count += 1
-    return 32, count
+    relocate(0x13a94, 0x69e5)
+    for site in (0x13a9c, 0x13ae9):
+        relocate(site, TEXT)
+    for site, label in zip((0x13aa1, 0x13ab8, 0x13acf), LABELS[:3]):
+        relocate(site, label)
+    for site, offset in ((0x155a1, 0x68e), (0x3f12, 0x64c)):
+        checked_fixup(raw, le, site, 2, offset)
+    frame, dirty = 0x90000, 0x70000
+    w(shift+0x69e5, struct.pack('<I', 0x50000))
+    w(0x50003, struct.pack('<I', 0x60000))
+    w(0x68e, struct.pack('<I', frame))
+    w(0x64c, struct.pack('<I', dirty))
+    for start in range(len(values)):
+        expected = bytearray()
+        for i, label in enumerate(LABELS[:3]):
+            v = values[(start+i) % len(values)]
+            w(0x60016+2*i, struct.pack('<H', v))
+            expected.extend(data[label:].split(b'\xff', 1)[0])
+            expected.extend(format(v if v < 32768 else v-65536, 'X').encode())
+        seen.clear()
+        w(frame-1, b'\xaa'*(640*480+2))
+        w(dirty-1, b'\x00'*1202)
+        run(cpu, 0x13a8b, 0, 0, 0)
+        if seen != [expected]:
+            raise ValueError('Combined labels')
+        if cpu.mem_read(frame-1, 640*480+2) != b'\xaa'*(640*464+1)+bytes(640*16)+b'\xaa':
+            raise ValueError('Cleared rows')
+        if cpu.mem_read(dirty-1, 1202) != bytes(1161)+b'\xff'*40+b'\x00':
+            raise ValueError('Dirty row')
+    return 32, count, len(values)
 
 
 if __name__ == '__main__':
