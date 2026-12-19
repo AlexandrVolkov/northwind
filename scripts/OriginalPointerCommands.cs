@@ -242,7 +242,7 @@ public sealed class OriginalPointerCommands
             OriginalAiSquads.Census(squad, chain.Select(m => (m.Record, template(m.Record))));
             squad[2] = squad[4] = squad[5] = 0; // 1F3E9 with BL=0
         }
-        current = current with { Group = group };
+        current = current with { Group = group, Individual = 0 }; // 6ACD clears 1969
         if (current.WidgetCount >= 15) return current;
         return current with
         {

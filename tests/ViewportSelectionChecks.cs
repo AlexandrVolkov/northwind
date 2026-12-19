@@ -7,7 +7,14 @@ public partial class TestRunner
 {
     private void ViewportSelectionChecks()
     {
-        using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/viewport-selection.json");
+        ViewportSelectionChecks(false);
+        ViewportSelectionChecks(true);
+    }
+
+    private void ViewportSelectionChecks(bool panels)
+    {
+        using var fixture = GameData.Read<JsonDocument>(panels ? "res://tests/fixtures/viewport-panels.json"
+            : "res://tests/fixtures/viewport-selection.json");
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         using var final = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         Span<byte> selection = stackalloc byte[10];
@@ -54,7 +61,7 @@ public partial class TestRunner
             hash.AppendData(result);
             hash.AppendData(ai);
             hash.AppendData(records.Select(r => r[27]).ToArray());
-            var state = new OriginalPointerCommands.Selection(0, 0, (byte)(i%16), 0);
+            var state = new OriginalPointerCommands.Selection(panels ? 64u : 0u, 0, (byte)(i%16), 0);
             if (hits >= 0)
                 state = OriginalPointerCommands.Finish(hits, pointer.PendingGroup, ai,
                     records.Select((obj, j) => ((uint)(64*(j+1)), obj)), state, obj => templates[obj[14]]);
@@ -67,7 +74,7 @@ public partial class TestRunner
             final.AppendData(selection);
         }
         Check(Convert.ToHexStringLower(final.GetHashAndReset()) == fixture.RootElement.GetProperty("final_sha256").GetString(),
-            "Enter selection through census, disposal and first member");
+            $"Enter selection through census, disposal and first member, panels={panels}");
         foreach (var pair in fixture.RootElement.GetProperty("histogram").EnumerateObject())
             Check(histogram.GetValueOrDefault(int.Parse(pair.Name)) == pair.Value.GetInt32(), $"Enter hits {pair.Name}");
         Check(Convert.ToHexStringLower(hash.GetHashAndReset()) == fixture.RootElement.GetProperty("sha256").GetString(),

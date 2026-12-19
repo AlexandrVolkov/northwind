@@ -30,3 +30,25 @@ class ViewportSelection(unittest.TestCase):
 
             with self.subTest(site=site), patch.object(audit, 'machine', altered):
                 self.assertNotEqual(audit.generate(game), expected)
+
+    def test_previous_selection(self):
+        import json
+        import viewport_selection as audit
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/viewport-panels.json').read_text())
+        self.assertEqual(audit.generate(game, panels=True), expected)
+        original = audit.machine
+        for site, message in [(0x6aed, None), (0x6af7, 'Panel flags'), (0x6afe, 'Panel flags')]:
+            def changed(path):
+                cpu = original(path)
+                value = cpu.mem_read(audit.BASE+site, 1)[0]
+                self.assertEqual(value, 0 if site == 0x6aed else 1)
+                cpu.mem_write(audit.BASE+site, bytes([value ^ 1]))
+                return cpu
+
+            with self.subTest(site=site), patch.object(audit, 'machine', changed):
+                if message:
+                    with self.assertRaisesRegex(ValueError, message):
+                        audit.generate(game, panels=True)
+                else:
+                    self.assertNotEqual(audit.generate(game, panels=True), expected)

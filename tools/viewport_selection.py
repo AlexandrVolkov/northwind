@@ -12,7 +12,7 @@ from analyze_executable import INNER_MZ, read_le_objects
 from verify_campaign_marks import BASE, STOP, machine
 
 
-def generate(game):
+def generate(game, panels=False):
     cpu = machine(game)
     w = cpu.mem_write
 
@@ -31,10 +31,17 @@ def generate(game):
     put(0x18e2, 32)
     put(0xed20, 0x60000)
     put(0x1c35, 0x1c)
-    for entry in (0x6a73, 0x6acd, 0xa4a9):
+    stubs = (0x1df08, 0xd182, 0xa4a9) if panels else (0x6a73, 0x6acd, 0xa4a9)
+    for entry in stubs:
         w(BASE+entry, b'\xc3')
     data = read_le_objects((game/'NORWIND.EXE').read_bytes(), INNER_MZ)[1][2]['payload']
     w(0x2be, data[0x2be:0x2dc])
+    if panels:
+        for address in (0x4e, 0x147, 0x37b):
+            size, callback = struct.unpack_from('<II', data, address)
+            w(address, data[address:address+9+size])
+            put(address+4, BASE+callback)
+            w(BASE+callback, b'\xc3')
     final = hashlib.sha256()
     digest = hashlib.sha256()
     counts = Counter()
@@ -47,7 +54,9 @@ def generate(game):
         w(0x7f2, bytes(30))
         w(0x4c, bytes([i%16]))
         w(0x1c87, b'\x00')
-        put(0x1969, 0)
+        put(0x1969, 0x40040 if panels else 0)
+        w(0x1c89, b'\x00')
+        w(0x1a1b, b'\x00')
         put(0x1906, x)
         put(0x190a, y)
         w(0x1972, bytes([owner]))
@@ -94,6 +103,13 @@ def generate(game):
             cpu.emu_start(BASE+0x4b79, STOP, count=50000)
             if cpu.reg_read(UC_X86_REG_EIP) != STOP or cpu.reg_read(UC_X86_REG_ESP) != 0x80004:
                 raise ValueError(f'Finalization failed {i}')
+        if panels:
+            actual = cpu.mem_read(0x1c89, 1)[0], cpu.mem_read(0x1a1b, 1)[0]
+            if actual != (int(hits > 1), int(hits > 0)):
+                raise ValueError(f'Panel flags {i}')
+            size = 150 if hits == 1 else 210 + 30*(i%16 < 15) if hits > 1 else 0
+            if cpu.mem_read(0xdce, 4) != struct.pack('<I', 0x7f2+size):
+                raise ValueError(f'Panel records {i}')
         final.update(cpu.mem_read(0x60000, 0x1a35))
         final.update(cpu.mem_read(0x40040, 24*64)[27::64])
         for at, size in [(0x1969, 4), (0x1c87, 1), (0x4c, 1), (0x7f2+24, 4)]:
@@ -104,4 +120,6 @@ def generate(game):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--game', type=Path, required=True)
-    print(json.dumps(generate(parser.parse_args().game), indent=2))
+    parser.add_argument('--panels', action='store_true')
+    args = parser.parse_args()
+    print(json.dumps(generate(args.game, args.panels), indent=2))

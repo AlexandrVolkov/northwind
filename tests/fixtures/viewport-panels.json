@@ -1,0 +1,12 @@
+{
+  "final_sha256": "2004add3273ee62b12db8cfb8a1b2caefa749d56b5f6457d7f19b917083d1e7c",
+  "histogram": {
+    "-1": 16,
+    "0": 11,
+    "1": 3,
+    "2": 26,
+    "3": 56,
+    "4": 16
+  },
+  "sha256": "cde5c20155989e2ebf1eda51cebfab3235064af9bd1a7c74c67c720931d1ad62"
+}
