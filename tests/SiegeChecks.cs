@@ -239,7 +239,8 @@ public partial class TestRunner
         using var second = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json"), templates, rules2);
         var wrongPlace = second.ReceiveFromMap(2, 0, new FileSaveDos(path));
         Check(wrongPlace.Count == 0 && !second.HasPlayer, "Another place of the campaign gets nobody");
-        var baseline = second.Resources; var dos2 = new FileSaveDos(path); var arrived = second.ReceiveFromMap(1, 0, dos2); dos2.Close();
+        var baseline = second.Resources; byte randomBefore = second.RandomIndex; var dos2 = new FileSaveDos(path); var arrived = second.ReceiveFromMap(1, 0, dos2); dos2.Close();
+        Check((byte)(second.RandomIndex - randomBefore) == 1 && second.ArrivalsWithoutInit == 0, $"A758 of the arrival runs AH = 0 of the leader (WRK 10F1): one byte of 9E41 is spent ({(byte)(second.RandomIndex - randomBefore)})");
         Check(arrived.Count == 1 && arrived[0].Hero && arrived[0].Alive && second.HasPlayer && arrived[0].Team == 0, $"The hero arrives on the second map ({arrived.Count} objects)");
         Check(first.Resources.First == before.First / 2 && first.Resources.Second == before.Second / 2 && first.Resources.Third == before.Third / 2, $"The leader leaves with half of the stores ({before.First}/{before.Second}/{before.Third} -> {first.Resources.First}/{first.Resources.Second}/{first.Resources.Third})");
         Check(second.Resources.First == baseline.First + before.First / 2 && second.Resources.Second == baseline.Second + before.Second / 2 && second.Resources.Third == baseline.Third + before.Third / 2, $"...and brings them to the second map ({second.Resources.First}/{second.Resources.Second}/{second.Resources.Third})");
