@@ -133,7 +133,7 @@
 | [verify_frame_range](../tools/verify_frame_range.py) | [OriginalFrameRangeChecks](../tests/OriginalFrameRangeChecks.cs) | C# base XOR 1 |
 | [verify_gate_motion](../tools/verify_gate_motion.py) | [OriginalGateMotionChecks](../tests/OriginalGateMotionChecks.cs) | C# f17 XOR 1 |
 | [verify_goods_dispatch](../tools/verify_goods_dispatch.py) | [GoodsDispatchChecks](../tests/GoodsDispatchChecks.cs) | Unicorn 11EB2, 02 → 03 |
-| [verify_ground_items](../tools/verify_ground_items.py) | [GroundItemChecks](../tests/GroundItemChecks.cs), [GroundItemSkirmishChecks](../tests/GroundItemSkirmishChecks.cs) | Unicorn 125C8, 14 → 13 |
+| [verify_ground_items](../tools/verify_ground_items.py) | [GroundItemChecks](../tests/GroundItemChecks.cs), [GroundItemSkirmishChecks](../tests/GroundItemSkirmishChecks.cs), [LeaderGroundChecks](../tests/LeaderGroundChecks.cs) | Unicorn 125C8, 14 → 13 |
 | [verify_group_panel](../tools/verify_group_panel.py) | [OriginalGroupPanelChecks](../tests/OriginalGroupPanelChecks.cs), [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | Копия C# в отдельном каталоге, изменение первого байта каждого из двух шаблонов |
 | [verify_hermit](../tools/verify_hermit.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | Unicorn ARMY__03.WRK+DE0 7F → 7E (onis) |
 | [verify_input_interrupts](../tools/verify_input_interrupts.py) | [OriginalInputInterruptsChecks](../tests/OriginalInputInterruptsChecks.cs) | Unicorn 4109, E0 → E1 |
