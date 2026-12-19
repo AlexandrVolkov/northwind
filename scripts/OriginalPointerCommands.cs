@@ -14,8 +14,15 @@ public sealed class OriginalPointerCommands
     // 11538 then 486D..4929 in a flat DS image, before dispatch to the selected tool.
     public static MapEvent Poll(byte[] ds, uint buttons, ushort x, ushort y)
     {
-        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
         OriginalDefeatInput.Poll(ds, buttons, x, y);
+        return MapHover(ds);
+    }
+
+    // 486D..4929 reads the stored mouse position, before the indirect tool call.
+    public static MapEvent MapHover(byte[] ds)
+    {
+        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
+        uint x = Read(0x194d), y = Read(0x1951);
         ds.AsSpan(4, 5).Clear();
         var result = new MapEvent(Read(0x1955), Read(0x1959), Read(0x195d), Read(0x1961), 0, 0, null);
         if (ds[0] is not (0 or 0x28)) return result;
@@ -23,9 +30,44 @@ public sealed class OriginalPointerCommands
         if (x is < 16 or >= 464 || y is < 16 or >= 464) return result with { Buttons = ds[4] };
         ds[4] |= 1;
         result = result with { Buttons = ds[4] };
-        int cell = ((x-16) >> 5) + (int)Read(0x1906)
+        int cell = (int)((x-16) >> 5) + (int)Read(0x1906)
             + (byte)(((y-16) >> 5) + Read(0x190a)) * ds[0x18de];
         return PickCell(ds, cell, result, false);
+    }
+
+    // LE:3 +14h. Index 9 points at a bare RET.
+    public static ReadOnlySpan<uint> MapHandlers =>
+        [0x4965, 0x4d50, 0x4e40, 0x500d, 0x50f4, 0x520b, 0x52a6,
+         0x53a8, 0x53d3, 0x5572, 0x5580, 0x55b5, 0x55e0, 0x5679];
+
+    // 4930 after MapHover. Idle, in-map actions and hotkeys are handled elsewhere.
+    // On return to tool 7 the caller runs DEE4 with the supplied widget template.
+    public static bool CancelOutsideMap(byte[] ds, Action<int> openWidgets)
+    {
+        if ((ds[4] & 1) != 0 || ds[2] >= MapHandlers.Length) return false;
+        uint handler = MapHandlers[ds[2]];
+        if (handler is 0x4965 or 0x5572) return false;
+        bool cancel = BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 ||
+            (ds[4] & 0x10) != 0;
+        // Only 55E0 branches on the result of the 20-slot search at 124D8.
+        if (handler == 0x55e0 && ds.AsSpan(0x97a + 245*ds[0x1972] + 0xcd, 20).IndexOf(ds[0x4190]) < 0)
+            cancel = true;
+        if (!cancel) return false;
+        FinishMapOrder(ds, ds[0x1c89] != 0);
+        if (handler == 0x5580)
+        {
+            ds[2] = 7;
+            openWidgets(0x1d1);
+        }
+        return true;
+    }
+
+    // 4580 through RET. The disabled branch bypasses both hover and dispatch.
+    public static void ProcessMinimap(byte[] ds)
+    {
+        if (ds[0x1c60] == 0) return;
+        UpdateMinimapHover(ds);
+        DispatchMinimap(ds);
     }
 
     // 4580..4658. A miss retains the previous pointers. The enabled path
@@ -42,6 +84,41 @@ public sealed class OriginalPointerCommands
         if (x >= Read(0x18de) || y >= Read(0x18e2)) return;
         ds[0x13] |= 1;
         PickCell(ds, (int)x + (byte)y * ds[0x18de], default, true);
+    }
+
+    // 4972 and 49EC..4A27, for the idle tool with no active selection rectangle.
+    // The caller supplies panel rendering, command initialization and sound.
+    public static bool FocusLeader(byte[] ds, Action showIndividualPanel, Action<byte> playSound)
+    {
+        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
+        if (ds[0x1c86] == 2) return false;
+        if (BinaryPrimitives.ReadUInt16LittleEndian(ds) == 0x28) ds[0] = ds[1] = 0;
+        if (ds[0] != 0 || BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) != 0x39) return false;
+        uint leader = Read(0x1974);
+        if (leader == 0 || leader == Read(0x1969)) return false;
+        CenterView(ds, Read((int)leader+4) >> 5, Read((int)leader+8) >> 5);
+        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1969), leader);
+        ds.AsSpan(0x1978, 72).Clear();
+        ds[0x1c89] = 0;
+        ds[0x1a1b] = 1;
+        showIndividualPanel();
+        playSound(4);
+        return true;
+    }
+
+    private static void CenterView(byte[] ds, uint x, uint y)
+    {
+        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
+        void Put(int p, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(p), value);
+        // A320. Invalidate the 14x14 view only when its origin changes.
+        uint left = Math.Min(x < 7 ? 0u : x-7, unchecked(Read(0x18de)-14));
+        uint top = Math.Min(y < 7 ? 0u : y-7, unchecked(Read(0x18e2)-14));
+        if (Read(0x1906) == left && Read(0x190a) == top) return;
+        Put(0x1906, left);
+        Put(0x190a, top);
+        Put(0x190e, left << 5);
+        Put(0x1912, top << 5);
+        ds.AsSpan(0x33c, 196*4).Fill(255);
     }
 
     // 4658. Returns false for modes outside 0..2.
@@ -65,15 +142,7 @@ public sealed class OriginalPointerCommands
             if (ds[19] is not (0x11 or 5))
             {
                 if ((ds[19] & 2) == 0) return true;
-                // A320. Invalidate the 14x14 view only when its origin changes.
-                uint left = Math.Min(x < 7 ? 0u : x-7, unchecked(Read(0x18de)-14));
-                uint top = Math.Min(y < 7 ? 0u : y-7, unchecked(Read(0x18e2)-14));
-                if (Read(0x1906) == left && Read(0x190a) == top) return true;
-                Put(0x1906, left);
-                Put(0x190a, top);
-                Put(0x190e, left << 5);
-                Put(0x1912, top << 5);
-                ds.AsSpan(0x33c, 196*4).Fill(255);
+                CenterView(ds, x, y);
                 return true;
             }
             ds[19] = (byte)(((ds[19] >> 1) & 10) | 1);
@@ -89,7 +158,7 @@ public sealed class OriginalPointerCommands
             TryCommitSquadOrder(tool, ds.AsSpan((int)Read(0xed20), 0x1a35), ds[0x1c87], cursor, default, default);
         else
             CommitOrder(tool, ds.AsSpan((int)Read(0x1969), 64), false, cursor, default, default);
-        FinishMinimapOrder(ds, grouped);
+        FinishMapOrder(ds, grouped);
         return true;
     }
 
@@ -109,13 +178,40 @@ public sealed class OriginalPointerCommands
         Put(0x1946, (ds[13] & 3) == 3 ? 0x77006eu : 0x810078u);
         if ((ds[19] & 8) == 0) return;
         uint pool = Read(0x6aa);
+        AssignOrder(ds, grouped, unchecked((uint)target-pool));
+        FinishMapOrder(ds, grouped);
+    }
+
+    // 6186..6266. Only the activation and command state of mode-zero buttons.
+    public static bool ActivateDirectOrder(byte[] ds, Span<byte> widget)
+    {
+        int slot = widget[2];
+        if (widget[26] != 0 || slot >= 6) return false;
+        int command = 0x1978+12*slot;
+        if (ds[command+6] != 0) return false;
+        if (ds.AsSpan(command+9, 2).SequenceEqual(ds.AsSpan(0x1c35, 2))) widget[3] = 3;
+        if (widget[3] != 3) return false;
+        ds[0x19c0] = OriginalOrderDispatchRules.Activate(widget, 0).QueuedCommand;
+        bool grouped = ds[0x1c89] != 0;
+        FinishMapOrder(ds, grouped);
+        AssignOrder(ds, grouped, null);
+        return true;
+    }
+
+    // B851 supplies an object offset. B8A2 preserves the existing parameter.
+    private static void AssignOrder(byte[] ds, bool grouped, uint? parameter)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        uint pool = Read(0x6aa);
+        byte player = ds[0x1972], group = ds[0x1c87];
         byte slot = ds[0x19c0];
         void Assign(int obj)
         {
-            Put(obj+28, unchecked((uint)target-pool));
+            if (parameter.HasValue)
+                BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(obj+28), parameter.Value);
             ds[obj+20] = (byte)((ds[obj+20] & 7) | slot);
         }
-        if (!grouped) Assign(selected);
+        if (!grouped) Assign((int)Read(0x1969));
         else
         {
             int participant = 245*player;
@@ -131,10 +227,9 @@ public sealed class OriginalPointerCommands
                 member = unchecked(member+Read(obj+16));
             }
         }
-        FinishMinimapOrder(ds, grouped);
     }
 
-    private static void FinishMinimapOrder(byte[] ds, bool grouped)
+    private static void FinishMapOrder(byte[] ds, bool grouped)
     {
         // 4938 also consumes a command when its squad no longer exists.
         ds[0x19c2] = 1;
@@ -175,7 +270,8 @@ public sealed class OriginalPointerCommands
 
     // 4B79..4C45. Member addresses are relative to the pool, in participant chain order.
     public static Selection Finish(int hits, byte group, byte[] settlement,
-        IEnumerable<(uint Offset, byte[] Record)> chain, Selection current)
+        IEnumerable<(uint Offset, byte[] Record)> chain, Selection current,
+        Func<byte[], byte[]>? template = null)
     {
         if (hits < 2)
         {
@@ -189,7 +285,17 @@ public sealed class OriginalPointerCommands
             OriginalAiSquads.Release(settlement, group);
             return current;
         }
-        current = current with { Group = group };
+        // 205FB counts linked members, not grid hits. Some earlier oracles stop
+        // before the census and provide no templates.
+        if (template != null)
+        {
+            int at = OriginalAiSquads.Find(settlement, group);
+            if (at < 0) throw new InvalidOperationException("Missing selection squad");
+            var squad = settlement.AsSpan(at, OriginalAiSquads.Size);
+            OriginalAiSquads.Census(squad, chain.Select(m => (m.Record, template(m.Record))));
+            squad[2] = squad[4] = squad[5] = 0; // 1F3E9 with BL=0
+        }
+        current = current with { Group = group, Individual = 0 }; // 6ACD clears 1969
         if (current.WidgetCount >= 15) return current;
         return current with
         {
@@ -258,12 +364,25 @@ public sealed class OriginalPointerCommands
         }
         if ((buttons & 2) != 0) return null;
         DragState = 0;
+        return SelectRectangle(Math.Min(anchorX,x)>>5, Math.Min(anchorY,y)>>5,
+            Math.Max(anchorX,x)>>5, Math.Max(anchorY,y)>>5, settlement, chain, occupant, record, flags);
+    }
+
+    // 4A2C..4A69. Enter uses the inclusive 14x14 view, even without a drag.
+    public int? SelectViewport(byte left, byte top, byte[] settlement, IEnumerable<byte[]> chain,
+        Func<int,int,int,uint> occupant, Func<uint,byte[]> record, Func<byte,byte,uint> flags) =>
+        SelectRectangle(left, top, left+13, top+13, settlement, chain, occupant, record, flags);
+
+    private int? SelectRectangle(int left, int top, int right, int bottom, byte[] settlement,
+        IEnumerable<byte[]> chain, Func<int,int,int,uint> occupant, Func<uint,byte[]> record,
+        Func<byte,byte,uint> flags)
+    {
         int group = OriginalAiSquads.Create(settlement, chain);
         if (group < 0) return null;
         PendingGroup = settlement[group+1];
         int hits = 0;
-        for (int row = Math.Min(anchorY,y)>>5; row <= Math.Max(anchorY,y)>>5; row++)
-        for (int col = Math.Min(anchorX,x)>>5; col <= Math.Max(anchorX,x)>>5; col++)
+        for (int row = top; row <= bottom; row++)
+        for (int col = left; col <= right; col++)
         for (int layer = 2; layer >= 0; layer--)
         {
             uint offset = occupant(layer,col,row);

@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "90b508699740bc984e7121c2315315e43d5a5ff1c536e68ab8ccd9cd2040d221",
+  "annotation_sha256": "c707b64a030c77e4352dc0bd310faa198c2f8d0e199f4678c0dd4b85b4968d07",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10001,9 +10001,9 @@
       "zero_fill_bytes": 64,
       "sha256": "4132774a01f6e36ffae04af2eecbf50e08f64981ec6de1a04d9dcec99ba3398d",
       "byte_status": {
-        "partial": 20197,
-        "ported": 4770,
-        "unreviewed": 36866
+        "partial": 20198,
+        "ported": 4826,
+        "unreviewed": 36809
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -10090,6 +10090,15 @@
         },
         {
           "start": 20,
+          "end": 76,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-map-tool-14"
+          ]
+        },
+        {
+          "start": 76,
           "end": 78,
           "status": "unreviewed",
           "classification": "unknown",
@@ -13533,10 +13542,19 @@
         },
         {
           "start": 16744,
-          "end": 16785,
+          "end": 16784,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 16784,
+          "end": 16785,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-map-tool-4190"
+          ]
         },
         {
           "start": 16785,

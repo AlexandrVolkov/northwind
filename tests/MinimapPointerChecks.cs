@@ -5,6 +5,103 @@ using Northwind;
 
 public partial class TestRunner
 {
+    private void MinimapSequenceChecks()
+    {
+        MinimapSequenceChecks(false);
+        MinimapSequenceChecks(true);
+    }
+
+    private void MinimapSequenceChecks(bool frame)
+    {
+        using var fixture = GameData.Read<JsonDocument>(frame ? "res://tests/fixtures/minimap-frame.json"
+            : "res://tests/fixtures/minimap-sequence.json");
+        int origin = frame ? 510 : 310;
+        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var ds = new byte[0x70000];
+        const int pool = 0x40000;
+        void Put(int at, int value) => BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(at), value);
+        for (int i = 0; i < 4; i++) Put(0x18ce+4*i, 0x20000+0x3000*i);
+        Put(0x18de, 48);
+        Put(0x18e2, 48);
+        Put(0x18ee, 0x2a000);
+        Put(0x18fe, 0x2d000);
+        Put(0x1c58, origin);
+        Put(0x1c5c, 120);
+        Put(0x6aa, pool);
+        Put(0x6ce, 0x60000);
+        Put(0x1969, pool+64);
+        Put(0x6ba, 0x50000-0x1a35);
+        Put(0xed20, frame ? 0 : 0x50000);
+        Put(0x983+245, 192);
+        Put(0x988+245, 64);
+        ds[0x1972] = 1;
+        ds[0x1ca8] = 2;
+        ds[0x1c87] = 37;
+        ds[0x1986] = ds[0x198a] = 1;
+        (int, int, int, byte)[] events = [(10,12,0,1), (11,12,9,0), (11,12,9,1),
+            (10,12,17,1), (47,47,3,1), (0,0,3,1)];
+        (int, int)[] regions = [(0,20), (0x1906,16), (0x1946,4), (0x1965,4),
+            (0x19c0,3), (0x1a1b,1), (0x33c,784), (pool,256), (0x509df,83)];
+        int cases = 0;
+        for (byte mode = 0; mode < 3; mode++)
+        for (byte group = 0; group < 2; group++)
+        foreach (int flags in new[] { 0, 4, 0x20020, 0x8000 })
+        foreach (byte hidden in new byte[] { 0, 2 })
+        {
+            ds.AsSpan(0,20).Clear();
+            ds[18] = mode;
+            ds[0x1c89] = group;
+            ds[0x19c0] = 0x48;
+            ds[0x19c2] = 0;
+            ds[0x1a1b] = 0x42;
+            ds[0x509df] = 1;
+            ds[0x509e1] = 37;
+            ds.AsSpan(0x509e2,80).Fill(0xa5);
+            ds.AsSpan(pool,256).Clear();
+            for (int offset = 64; offset <= 128; offset += 64)
+            {
+                ds[pool+offset+15] = 2;
+                Put(pool+offset+16, 64);
+                ds[pool+offset+27] = 37;
+            }
+            ds[pool+195] = ds[pool+224] = 2;
+            Put(0x60040, flags);
+            Put(0x26000+4*(48*12+10), 192);
+            ds[0x29000+48*12+10] = hidden;
+            ds.AsSpan(0x1906,16).Clear();
+            Put(0x1946, 0);
+            Put(0x1965, 0);
+            ds.AsSpan(0x33c,784).Clear();
+            foreach (var (x,y,buttons,enabled) in events)
+            {
+                Put(0x194d, origin+x);
+                Put(0x1951, 120+y);
+                ds[0x194b] = (byte)(buttons >> 3);
+                ds[0x193a] = (byte)((buttons >> 1) & 3);
+                ds[0x1c60] = enabled;
+                if (frame)
+                {
+                    // 4543, empty widget list and default map tool outside the main viewport.
+                    Put(0xed20, BinaryPrimitives.ReadInt32LittleEndian(ds.AsSpan(0x6ba))+0x1a35*ds[0x1972]);
+                    Put(0x1946, 0x12345678);
+                    Put(0x1965, 0);
+                    var hit = OriginalPointerCommands.MapHover(ds);
+                    var cursor = OriginalPointerCommands.Idle(new(ds[3], 0x12345678, 0, pool+64),
+                        hit.Address, ds[13], hit.Buttons);
+                    ds[3] = cursor.Delay;
+                    Put(0x1946, (int)cursor.Frames);
+                    Put(0x1965, (int)cursor.Hotspot);
+                    digest.AppendData(ds, 0xed20, 4);
+                }
+                OriginalPointerCommands.ProcessMinimap(ds);
+                foreach (var (at,size) in regions) digest.AppendData(ds, at, size);
+                cases++;
+            }
+        }
+        Check(cases == fixture.RootElement.GetProperty("cases").GetInt32() &&
+            Convert.ToHexStringLower(digest.GetHashAndReset()) == fixture.RootElement.GetProperty("sha256").GetString(),
+            frame ? "Minimap sequences from 4543" : "Complete minimap sequences through 4580");
+    }
     private void MinimapTargetChecks()
     {
         using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/minimap-targets.json");
