@@ -283,6 +283,8 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>How many objects FS:19F (B319) handed over to the last participant.</summary>
     internal int DistantHandedOver;
     /// <summary>The records of the actors are put into their places of the shadow pool (the actors of the scenario are found by their object, the objects of the skirmish have their address from the creation).</summary>
+    /// <summary>The place of the actor in the pool for the order of 42BB: its record's offset (an actor of the scenario by its object), past the end when it has none.</summary>
+    private int PoolOrder(SkirmishActor actor) => actor.PoolRecord >= 0 ? actor.PoolRecord : actor.PoolRecord == -1 && ObjectPool.OffsetOf(actor.Source) is var at and >= 0 ? at : int.MaxValue;
     public void SyncObjectPool()
     {
         foreach (var actor in Actors)
@@ -749,10 +751,10 @@ public sealed partial class Skirmish : IDisposable
             if ((ru.Left & 3) == 0 && ru.Left > RuinTicks) CollapseDust(ru);   // dust rises while the walls fall
         }
         Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("mining", TickMining); Prof("frames", TickBuildingFrames); Prof("production", TickProduction); Prof("population", TickPopulation);
-        // 42BB visits the settlements in order and each settlement's objects in pool order.
+        // 42BB visits the settlements in order and each settlement's objects in pool order (the chain from +0E by the strides +10; an actor not placed in the pool yet comes last).
         Prof("units", () =>
         {
-        foreach (var actor in Actors.Where(a => a.Alive && !a.Structure).OrderBy(a => a.Record[3]).ToArray())
+        foreach (var actor in Actors.Where(a => a.Alive && !a.Structure).OrderBy(a => a.Record[3]).ThenBy(PoolOrder).ToArray())
         {
             if (!actor.Alive) continue;
             UpdateUnit(actor, dt);
