@@ -29,6 +29,7 @@ public sealed partial class Skirmish
                 // In the start loop (StartBuildingScripts) only a building of the scenario that starts in 81h (or stays in the state 1) steps, until it leaves the state 1.
                 byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
                 bool first = (s & 0x80) != 0 || (s & 7) == 1;
+                if (k < 0 && LineScript(building)) { if (!starting || first) StepLineScript(building); ran |= first; continue; }
                 if (k is < 0 or 5 or 15 || starting && !first || k == 29 && building.Record.Length < 0x29) continue;
                 ran |= first;
                 bool player = building.Team == 0;
@@ -75,10 +76,11 @@ public sealed partial class Skirmish
     /// <summary>One update of a building under construction by its WRK script; when the state 1 is left the building is done (<see cref="FinishConstruction"/>).</summary>
     private void StepConstructionScript(SkirmishActor building)
     {
-        int kind = ConstructionScriptKind(building);
-        if (kind is < 0 or 5 or 15) return;   // the gates step in TickGate
+        int kind = ConstructionScriptKind(building); bool line = kind < 0 && LineScript(building);
+        if (!line && kind is < 0 or 5 or 15) return;   // the gates step in TickGate
         var r = building.Record;
-        OriginalBuildingScripts.Run(new ScriptWorld(this, building), r, 1, 0, kind, null, out _);
+        if (line) StepLineScript(building);
+        else OriginalBuildingScripts.Run(new ScriptWorld(this, building), r, 1, 0, kind, null, out _);
         if (!building.Alive) return;
         if ((r[0x14] & 7) == 1)
         {
@@ -87,7 +89,32 @@ public sealed partial class Skirmish
             return;
         }
         building.ConstructionRemaining = 0;
+        // ADAPTER: the frames of a finished line come from the frame tail C8E0 (TickBuildingFrames) only for the ARMY__02 fence 5 and bridge 7 (FramesDriven); the others get the built frame here, as the former adapter of TickBuildings did.
+        if (line && !FramesDriven(building)) BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(1), (ushort)(LineShapeFrames(building) + building.Template.InitialFrame + building.Parameters[0x4a]));
         FinishConstruction(building);
+    }
+
+    /// <summary>The scripts of the fences and bridges (ARMY__01.WRK 569, 61E; ARMY__02.WRK 454, 6A1, 13D6: <see cref="OriginalObjectScripts.Fence"/>).</summary>
+    private static readonly (string File, uint Entry)[] LineScripts = [("ARMY__01", 0x569), ("ARMY__01", 0x61e), ("ARMY__02", 0x454), ("ARMY__02", 0x6a1), ("ARMY__02", 0x13d6)];
+    internal bool LineScript(SkirmishActor building) => building.Parameters.Length >= 0x98 && building.Record.Length >= 0x1b
+        && LineScripts.Contains((System.IO.Path.GetFileNameWithoutExtension(ArmyFileName(building.Record[0])).ToUpperInvariant(), BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x3b))));
+    /// <summary>AH = 1 of a line's script: the redraw FS:1D on the first update (bit 80h of +14), then FS:41 = C88C with the line's table.</summary>
+    private void StepLineScript(SkirmishActor line) => OriginalObjectScripts.Fence(new LineWorld(this, line), line.Record, 1, 0, 0);
+
+    /// <summary>The services of a line's script: FS:1D (81D9, the castle's Register) and FS:41 = C88C. The table after the call (ARMY__02.WRK 501, ARMY__01 the same shape) sends the state 1 to FS:3D = C80D
+    /// (51E: the construction) and every other state to «xor al,al» (51B: ZF = 1, so C8C9 completes the action); the dispatcher's front C89B..C8B4 and the end C8C9 are those of the buildings.</summary>
+    private sealed class LineWorld(Skirmish battle, SkirmishActor line) : StubObjectScriptWorld("line script")
+    {
+        private readonly ScriptWorld _world = new(battle, line);
+        public override void Redraw() => _world.Service(0x1d, new BuildingRegs());
+        public override bool BuildingDispatch()
+        {
+            var g = new BuildingRegs { Eax = 0x100 };
+            (g.Eax, g.Ebx) = OriginalBuildingDispatch.Front(line.Record, line.Parameters[0x45], g.Ebx);
+            bool zf = true;
+            if (g.Eax == 1) { _world.Service(0x3d, g); zf = g.Zf; }
+            return _world.AfterHandler(zf);
+        }
     }
 
     /// <summary>How often the building scripts called each service that the skirmish does not drive (test evidence: which services the start of a castle needs).</summary>
