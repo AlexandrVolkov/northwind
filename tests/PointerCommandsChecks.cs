@@ -5,8 +5,33 @@ public partial class TestRunner
 {
     private void PointerCommandsChecks()
     {
+        MinimapPointerChecks();
+        MinimapMoveChecks();
+        MinimapTargetChecks();
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/pointer-commands.json");
         var root = doc.RootElement;
+        foreach (int size in new[] { 0, 1, 2, 17, 50 })
+        foreach (byte number in new byte[] { 0, 1, 2, 17, 49, 50, 255 })
+        {
+            byte[] participant = Enumerable.Repeat((byte)0xa5, 0x1a35).ToArray();
+            participant[0x9df] = (byte)size;
+            for (int index = 0; index < size; index++) participant[0x9e1+index*82] = (byte)(index+1);
+            var expected = (byte[])participant.Clone();
+            byte x = (byte)(number ^ 85), y = (byte)(size+9);
+            bool found = number != 0 && number <= size;
+            if (found)
+            {
+                int at = 0x9e0+(number-1)*82;
+                expected[at+2] = 1;
+                expected[at+4] = 128;
+                expected[at+5] = 0;
+                expected[at+13] = x;
+                expected[at+14] = y;
+            }
+            bool applied = OriginalPointerCommands.TryCommitSquadOrder(new(9, 0x48, 0x4d50),
+                participant, number, new(x, y), default, default);
+            Check(applied == found && participant.SequenceEqual(expected), $"Squad move {number} of {size}");
+        }
         byte[] map = new byte[0x51000];
         void Put(int p, int value) => System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(map.AsSpan(p), value);
         Put(0x18de, 16);
@@ -150,7 +175,16 @@ public partial class TestRunner
             var squad = Enumerable.Repeat((byte)0xa5, 82).ToArray();
             squad[0] = 0;
             squad[1] = 37;
-            OriginalPointerCommands.CommitOrder(tool, grouped ? squad : obj, grouped, new(x, y),
+            if (grouped)
+            {
+                var participant = new byte[0x1a35];
+                participant[0x9df] = 1;
+                squad.CopyTo(participant, 0x9e0);
+                Check(OriginalPointerCommands.TryCommitSquadOrder(tool, participant, 37, new(x, y),
+                    new(128, new(y, x)), new(16, 16)), $"Find squad for order {mode}");
+                participant.AsSpan(0x9e0, 82).CopyTo(squad);
+            }
+            else OriginalPointerCommands.CommitOrder(tool, obj, false, new(x, y),
                 new(128, new(y, x)), new(16, 16));
             Check(tool.Slot == row[4].GetByte() && row[5].GetByte() == 1 &&
                 Convert.ToHexStringLower(obj) == row[6].GetString() &&

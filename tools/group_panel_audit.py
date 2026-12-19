@@ -12,7 +12,7 @@ SOURCE = Path(__file__).resolve().parents[1]/'scripts/OriginalGroupPanel.cs'
 QUEUE, POOL, HEADER = 0x7f2, 0x30000, 0x40000
 
 
-def check(game):
+def check(game, entry=0x59de):
     cpu = machine(game)
     data = read_le_objects((game/'NORWIND.EXE').read_bytes(), INNER_MZ)[1][2]['payload']
     row = port_template(SOURCE)
@@ -32,6 +32,10 @@ def check(game):
     w(0x297, data[0x297:0x2be])
     put(0x29b, BASE+0x5960)
     w(0x472, row)
+    nested = entry in (0x5eeb, 0x6137)
+    if nested:
+        w(0x44b, data[0x44b:0x472])
+        put(0x44f, BASE+0x59de)
     w(BASE+0xa4a9, b'\xc3')
     put(0x6aa, POOL)
     for army in range(3):
@@ -56,8 +60,6 @@ def check(game):
                 struct.pack_into('<I', record, 16, len(record))
                 w(POOL+offset, bytes(record))
                 offset += len(record)
-            put(0x988+245*viewer, 64)
-            put(0x983+245*viewer, offset)
             put(0xdce, QUEUE)
             w(0xdd3, b'\xa5')
             w(HEADER, b'\xa5'*30)
@@ -72,15 +74,24 @@ def check(game):
                 expected.extend(item)
             if count:
                 expected.extend(info)
+            fields = struct.pack('<IhB', 2*count, top, count) if count else b'\xa5'*7
+            if nested:
+                header = bytearray(data[0x454:0x472])
+                if count:
+                    header[22:29] = fields
+                expected = header+expected
             w(QUEUE-1, b'\xa5'*(len(expected)+2))
-            run(cpu, 0x59de, 0, 0, 0)
+            # Viewer 0 overlaps the tail of the longest queue in this flat
+            # memory model. The input chain is consumed before those writes.
+            put(0x988+245*viewer, 64)
+            put(0x983+245*viewer, offset)
+            run(cpu, entry, 0, 0, 0)
             if cpu.mem_read(QUEUE-1, len(expected)+2) != b'\xa5'+expected+b'\xa5':
                 raise ValueError(f'Queue mismatch for viewer {viewer}, kinds {count}')
             if (cpu.mem_read(0xdce, 4) != struct.pack('<I', QUEUE+len(expected)) or
-                    cpu.mem_read(0xdd3, 1)[0] != (0x2c if count else 0xa5)):
+                    cpu.mem_read(0xdd3, 1)[0] != (0x2c if count else (0x33 if nested else 0xa5))):
                 raise ValueError('Queue end or mode mismatch')
-            fields = struct.pack('<IhB', 2*count, top, count) if count else b'\xa5'*7
-            if cpu.mem_read(HEADER+22, 7) != fields:
+            if not nested and cpu.mem_read(HEADER+22, 7) != fields:
                 raise ValueError('Member count or position mismatch')
             total += len(expected)//30
     return total
@@ -89,4 +100,6 @@ def check(game):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--game', type=Path, required=True)
-    print(check(parser.parse_args().game), 'records')
+    game = parser.parse_args().game
+    for entry in (0x59de, 0x5eeb, 0x6137):
+        print(f'{entry:X}', check(game, entry), 'records')

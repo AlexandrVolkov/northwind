@@ -11,7 +11,7 @@ from unicorn.x86_const import UC_X86_REG_EDI, UC_X86_REG_EIP, UC_X86_REG_ESP
 from analyze_executable import EXE_SHA256, INNER_MZ, read_le_objects
 
 
-def generate(game):
+def generate(game, *, exhaustive=False):
     executable = (game / 'NORWIND.EXE').read_bytes()
     if hashlib.sha256(executable).hexdigest() != EXE_SHA256:
         raise ValueError('Unknown original executable')
@@ -33,16 +33,25 @@ def generate(game):
     for _ in range(508):
         seed = (seed * 1664525 + 1013904223) & 0xffffffff
         values.append(seed)
+    if exhaustive:
+        values = [0xe3170000 | pair for pair in range(65536)]
     digest = hashlib.sha256()
+    guard = b'\xa5'*64
     for value in values:
         cpu.mem_write(0x900000, struct.pack('<I', value))
-        cpu.mem_write(0x800000, bytes(64))
+        cpu.mem_write(0x800000, guard)
         cpu.reg_write(UC_X86_REG_EDI, 0x800000)
         cpu.reg_write(UC_X86_REG_ESP, 0xa00800)
         cpu.emu_start(0x10000 + 0x176be, 0x10000 + 0x17704, count=100)
         if cpu.reg_read(UC_X86_REG_EIP) != 0x10000 + 0x17704:
             raise ValueError('Caller did not reach fourth write')
-        digest.update(b''.join(bytes(cpu.mem_read(0x800000 + 16*i, 4)) for i in range(4)))
+        frame = cpu.mem_read(0x800000, 64)
+        for row in range(0, 64, 16):
+            if frame[row+4:row+16] != guard[row+4:row+16]:
+                raise ValueError(f'Row padding changed at {value:08X}')
+            digest.update(frame[row:row+4])
+    if exhaustive:
+        return dict(pairs=len(values), output_sha256=digest.hexdigest())
     return dict(format_version=1, source_sha256=EXE_SHA256,
                 values=[f'{value:08X}' for value in values], output_sha256=digest.hexdigest())
 
@@ -51,7 +60,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--game', type=Path, required=True)
     parser.add_argument('--fixture', type=Path, required=True)
+    parser.add_argument('--exhaustive', action='store_true')
     arguments = parser.parse_args()
-    result = generate(arguments.game)
+    result = generate(arguments.game, exhaustive=arguments.exhaustive)
     arguments.fixture.write_text(json.dumps(result, indent=2) + '\n')
-    print(f'PASS: {len(result["values"])} native caller cases; {result["output_sha256"]}')
+    print(f'PASS: {result["pairs"] if arguments.exhaustive else len(result["values"])} native caller cases; {result["output_sha256"]}')
