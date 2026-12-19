@@ -9,6 +9,67 @@ public sealed class OriginalPointerCommands
     public byte DragState { get; private set; }
     private int anchorX, anchorY;
     public byte PendingGroup { get; private set; }
+
+    // 5580 returns to 538D only after 500D consumes or cancels the order.
+    public static int PointOrder(byte[] ds, Action<int> openWidgets)
+    {
+        bool reopen = ds[2] == 10;
+        int sound = ApplyPointOrder(ds);
+        if (reopen && ds[2] != 10) ReturnToToolSeven(ds, openWidgets);
+        return sound;
+    }
+
+    private static void ReturnToToolSeven(byte[] ds, Action<int> openWidgets)
+    {
+        ds[2] = 7;
+        ds[18] = 0;
+        openWidgets(0x1d1);
+    }
+
+    // 500D. Return the sound request, zero when no order was issued.
+    private static int ApplyPointOrder(byte[] ds)
+    {
+        int Read(int at) => BinaryPrimitives.ReadInt32LittleEndian(ds.AsSpan(at));
+        void Put(int at, int value) => BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(at), value);
+        if ((ds[4] & 1) != 0)
+        {
+            bool valid = ds[0x27f4] != 0;
+            bool cellOrder = ds[2] == 5;
+            Put(0x1946, valid != cellOrder ? 0x400037 : 0x2c0023);
+            Put(0x1965, 0xf000f);
+            if (valid && (ds[4] & 8) != 0)
+            {
+                int obj = Read(0x1969);
+                bool ready = true;
+                if (cellOrder)
+                {
+                    // 520B writes just the low byte of each tile index.
+                    ds[obj + 0x32] = (byte)((uint)Read(0x4f8) >> 5);
+                    ds[obj + 0x33] = (byte)((uint)Read(0x4fc) >> 5);
+                }
+                else
+                {
+                    // Only X marks a stored first point, even if Y is nonzero.
+                    bool first = Read(0x4f0) == 0;
+                    if (first) ds.AsSpan(0x4f8, 8).CopyTo(ds.AsSpan(0x4f0));
+                    ready = !first || (ds[Read(0x2849) + 0x40] & 128) == 0;
+                    if (ready)
+                        for (int i = 0; i < 4; i++)
+                            ds.AsSpan(0x4f0 + 4*i, 2).CopyTo(ds.AsSpan(obj + 0x29 + 2*i));
+                }
+                if (ready)
+                {
+                    ds[obj + 20] = (byte)((ds[obj + 20] & 7) | ds[0x19c0]);
+                    FinishMapOrder(ds, ds[0x1c89] != 0);
+                    return cellOrder ? 0 : 6;
+                }
+            }
+        }
+        if (BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0)
+            FinishMapOrder(ds, ds[0x1c89] != 0);
+        return 0;
+    }
+
     public readonly record struct MapEvent(uint X, uint Y, uint CursorX, uint CursorY, byte Buttons, uint Address, Target? Object);
 
     // 11538 then 486D..4929 in a flat DS image, before dispatch to the selected tool.
@@ -54,11 +115,7 @@ public sealed class OriginalPointerCommands
             cancel = true;
         if (!cancel) return false;
         FinishMapOrder(ds, ds[0x1c89] != 0);
-        if (handler == 0x5580)
-        {
-            ds[2] = 7;
-            openWidgets(0x1d1);
-        }
+        if (handler == 0x5580) ReturnToToolSeven(ds, openWidgets);
         return true;
     }
 
