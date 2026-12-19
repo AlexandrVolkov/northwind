@@ -284,8 +284,7 @@ public sealed partial class Skirmish
         public bool HasItem(int participant, byte item) => Array.IndexOf(battle.ItemWorld.Inventory(participant), item) >= 0;
         public byte[]? FindObject(int owner, byte army, byte template, int skip)
         {
-            foreach (var a in battle.Actors) if (a.Record[0x0e] == template && a.Record[0] == army && a.Source.TemplateFile == _mage.Source.TemplateFile && skip-- == 0) return a.Record;
-            return null;
+            return battle.FindChainObject((byte)owner, army, template, (byte)skip);   // FS:14F = 11BE0 over the chain of the owner in the pool
         }
         public void Say(byte message, byte participant, byte speakerOwner) { battle.Diplomacy.Time = (uint)(battle.Elapsed * 72.8165); battle._diplomacyRules.Send(battle.Diplomacy, message, participant, speakerOwner, participant, 0); }
         public void Reveal(uint x, uint y, uint size)   // 11C3D: 219C3 clips the area (size = DL width, DH height) round the cell, 8197 clears the bit of the player in it
@@ -312,19 +311,16 @@ public sealed partial class Skirmish
             var found = OriginalTargetRules.FindEnemy(_mage.Id, _mage.Record, _mage.Parameters, true, new SearchWorld(battle, _mage.Record[3]));
             var target = battle.Find(found.Target); return (target != null, target?.Record);
         }
-        private readonly HashSet<byte[]> _switches = new(ReferenceEqualityComparer.Instance);
         public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
         {
-            if (army == 0 && template == 1) { var sw = new byte[0x2a]; sw[0] = 0; sw[3] = owner; _switches.Add(sw); return (true, sw); }   // the switch object of ARMY__00 (WRK 52), run when the script removes it
-
+            if (army == 0 && template == 1) { var sw = battle.PlaceLoose(owner, army, template, layer, x, y); return (sw != null, sw); }   // FS:45 = A758: the switch of ARMY__00 (WRK 52) in the chain of the owner
             if (army == 3 && template == 3 && layer == 1) { var phantom = battle.SpawnPhantom(owner, template, layer, x, y); return (phantom != null, phantom?.Record); }   // Miron's phantom
-            return (false, null);   // ADAPTER: the switch object of ARMY__00
+            return (false, null);   // the scripts of the hermits create nothing else
         }
-        public void Initialize(byte[] record, uint eax, uint ecx) { }
-        public void Remove(byte[] record)
-        {
-            if (_switches.Remove(record)) OriginalObjectScripts.RunSwitch((owner, army, template, skip) => FindObject(owner, army, template, skip), record);   // WRK 52 in one update: the way is opened
-        }
+        // FS:18F = 103EC: the switch leaves for the place (CL, CH) of the campaign (Rufin (1, 0), Miron (1, 1), ...: ARMY__03.WRK C31, 17D0) through the record (place, 0x22) of the file
+        // of the campaign; it opens the traps of the hermit's army on that map when the map is entered (Skirmish.TickSwitches). A failed send (AL = FFh) is not looked at by the scripts.
+        public void Initialize(byte[] record, uint eax, uint ecx) => battle.SendLoose(record, (byte)ecx, (byte)(ecx >> 8), eax, 0);
+        public void Remove(byte[] record) => battle.RemoveLoose(record);   // FS:15 = 98CC: the switch leaves the chain of its owner
         public void Redraw() { }
         public IReadOnlyList<byte[]> Territory()
         {

@@ -19,43 +19,8 @@ public static class OriginalFreeRegions
         return g.Al;
     }
 
-    private sealed class DsWorld(byte[] ds) : IUnitActionWorld
+    private sealed class DsWorld(byte[] ds) : StubActionWorld("11CC9")
     {
-        public void Call(uint address, ActionRegs g) => throw new InvalidOperationException($"11CC9 calls {address:X}");
-        public byte[] Template => No<byte[]>();
-        private static T No<T>() => throw new InvalidOperationException("not used by 11CC9");
-        public void Out(ushort port, byte value) => No<int>();
-        public byte[] ObjectAt(uint pointer) => No<byte[]>();
-        public byte[] Stats => No<byte[]>();
-        public uint PoolBase => No<uint>();
-        public uint G512 { get => No<uint>(); set => No<int>(); }
-        public uint G51A => No<uint>();
-        public uint G51E => No<uint>();
-        public byte G1C9F { get => No<byte>(); set => No<int>(); }
-        public byte G522 => No<byte>();
-        public uint G50E { get => No<uint>(); set => No<int>(); }
-        public byte[] PartOf(byte owner) => No<byte[]>();
-        public byte[] Ds => ds;
-        public uint PlanePointer(uint k) => No<uint>();
-        public uint PlaneRead(uint address) => No<uint>();
-        public void PlaneWrite(uint address, uint value) => No<int>();
-        public uint ArmyTable(byte army) => No<uint>();
-        public byte TableByte(uint address) => No<byte>();
-        public byte Fs13D { get => No<byte>(); set => No<int>(); }
-        public byte Fs10 { get => No<byte>(); set => No<int>(); }
-        public uint Fs17F { get => No<uint>(); set => No<int>(); }
-        public byte G525 => No<byte>();
-        public byte G526 => No<byte>();
-        public byte G1C61 { get => No<byte>(); set => No<int>(); }
-        public uint G2730 => No<uint>();
-        public byte[] Route => No<byte[]>();
-        public uint TileDescriptor(uint tile) => No<uint>();
-        public byte[] L3 => No<byte[]>();
-        public void CallHandler(uint mode, ActionRegs g) => No<int>();
-        public byte Peek(uint address) => No<byte>();
-        public void Poke(uint address, byte value) => No<int>();
-        public uint TileProperty(uint cell, int offset) => No<uint>();
-        public void SetG1CCB(int index, byte value) => No<int>();
+        public override byte[] Ds => ds;
     }
-
 }

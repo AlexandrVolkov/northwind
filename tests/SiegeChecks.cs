@@ -249,6 +249,39 @@ public partial class TestRunner
         System.IO.File.Delete(path);
     }
 
+    /// <summary>The switch of a hermit (ARMY__00 №1, WRK 52): Rufin's answer 39h opens his two traps on this map at once and sends the switch by FS:18F (103EC) to the place (1, 0) of the
+    /// campaign; it is written into the record (place, 0x22) of the file of the campaign and opens the two traps of the map 2 for the player when that map is entered (ARMY__03.WRK C11..C3C).</summary>
+    private void HermitSwitchChecks()
+    {
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-switch-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+        var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
+        var rules1 = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules1.Fauna = true; rules1.Pits = true;
+        using var first = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(1) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(1) + "/scenario.json"), templates, rules1) { CampaignFile = path };
+        int player = rules1.PlayerSlot; uint bit = 1u << player;
+        static List<byte[]> Pits(Skirmish b) => b.Pits.Where(r => r[0xe] == 12).ToList();
+        static uint Mask(byte[] r) => BitConverter.ToUInt32(r, 0x22);
+        var pits1 = Pits(first); var rufin = first.SceneryObjects.First(Skirmish.IsMage); int mage = rufin.Record[3];
+        Check(pits1.Count == 2 && pits1.All(p => (Mask(p) & bit) != 0), $"The map 1 has two traps of Rufin that touch the player ({pits1.Count}: {string.Join(",", pits1.Select(p => Mask(p).ToString("X")))})");
+        first.Diplomacy.Relations[mage, player] = 1; first.Diplomacy.Relations[player, mage] = 1;
+        first.AnswerDialog(new Skirmish.DialogLine(mage, 0, "", [], 0), 0x39);
+        for (int t = 0; t < 64 && pits1.Any(p => (Mask(p) & bit) != 0); t++) first.Advance(1 / 18.2);
+        long size = System.IO.File.Exists(path) ? new System.IO.FileInfo(path).Length : 0;
+        Check(pits1.All(p => (Mask(p) & bit) == 0) && size > 0, $"The answer 39h opens Rufin's traps on the map 1 and the switch goes into the file of the campaign ({size} bytes)");
+        Check(!first.Actors.Any(a => a.Source.TemplateFile == "ARMY__00.DAT" && a.Source.TemplateIndex == 1), "The switch does not stay on the map 1");
+
+        var rules2 = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules2.Fauna = true; rules2.HordeSlot = 4; rules2.EnemySlot = 3; rules2.RivalSlot = -1; rules2.Pits = true;
+        using var second = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json"), templates, rules2);
+        var pits2 = Pits(second);
+        Check(pits2.Count == 2 && pits2.All(p => (Mask(p) & bit) != 0), $"The map 2 has two traps of the army of Rufin that touch the player ({pits2.Count})");
+        second.Advance(1 / 18.2);
+        Check(pits2.All(p => (Mask(p) & bit) != 0), "...and they stay so before the switch arrives");
+        var dos = new FileSaveDos(path); var arrived = second.ReceiveFromMap(1, 0, dos); dos.Close();
+        Check(arrived.Count == 0 && pits2.All(p => (Mask(p) & bit) != 0), $"The switch arrives as an object of the pool without an actor ({arrived.Count} actors)");
+        second.Advance(1 / 18.2);
+        Check(pits2.All(p => (Mask(p) & bit) == 0), $"Its first update opens both traps of the map 2 for the player (WRK 52: {string.Join(",", pits2.Select(p => Mask(p).ToString("X")))})");
+        System.IO.File.Delete(path);
+    }
+
     /// <summary>The state of the campaign layer runs with the updates: the growth of the populations every 1024th update (10BD4) and the end of the campaign (110C8, [1EC6] = 3).</summary>
     private void CampaignAdvanceChecks()
     {
