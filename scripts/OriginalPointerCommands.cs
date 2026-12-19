@@ -10,6 +10,197 @@ public sealed class OriginalPointerCommands
     private int anchorX, anchorY;
     public byte PendingGroup { get; private set; }
 
+    // Mode zero, no drag or hotkey. Process one right-button press or release.
+    public static int PollContextOrder(byte[] ds, uint buttons, ushort x, ushort y, Action<ushort> send)
+    {
+        var hover = Poll(ds, buttons, x, y);
+        if (hover.Buttons is not (5 or 17) || ds[2] != 0)
+            throw new ArgumentException("Expected a right-button event on the map", nameof(buttons));
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        if (BinaryPrimitives.ReadUInt16LittleEndian(ds) == 0x28) ds[0] = 0;
+        var cursor = Idle(new Cursor(ds[3], Read(0x1946), Read(0x1965), 0), hover.Address, ds[13], hover.Buttons);
+        ds[3] = cursor.Delay;
+        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1946), cursor.Frames);
+        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1965), cursor.Hotspot);
+        return ContextOrder(ds, send);
+    }
+
+    // 4A6E dispatches the right button directly without changing mode +2.
+    public static int ContextOrder(byte[] ds, Action<ushort> send)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        if (ds[4] is not (5 or 17)) throw new ArgumentOutOfRangeException(nameof(ds));
+        Target? target = null;
+        uint terrain = 0;
+        if (Read(5) != 0)
+            target = new Target(Read((int)Read(9) + 64), ds[13]);
+        else if (ds[0x199e] != 0 && ds[0x19a2] == 4)
+        {
+            int cell = (byte)(Read(0x1955) >> 5) + (byte)(Read(0x1959) >> 5) * ds[0x18de];
+            ushort tile = BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan((int)Read(0x18ee) + 4*cell));
+            terrain = Read((int)Read(0x18fe) + 8*tile);
+        }
+        Tool tool = Choose(ds[4], target, terrain, ds);
+        ds[4] = tool.Buttons;
+        ds[0x19c0] = tool.Slot;
+        return tool.Handler switch
+        {
+            0x4d50 => MovementOrder(ds, 1),
+            0x50f4 => MovementOrder(ds, 4),
+            0x52a6 => ObjectOrder(ds, 6),
+            0x53d3 => ObjectOrder(ds, 8),
+            0x4e40 => AttackOrder(ds, send),
+            _ => 0
+        };
+    }
+
+    // 4E40. The flat DS stores the absolute target at LE:3 +0E.
+    public static int AttackOrder(byte[] ds, Action<ushort> send)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        bool grouped = ds[0x1c89] != 0;
+        int obj = (int)Read(5);
+        byte player = ds[0x1972], group = ds[0x1c87], kind = ds[13];
+        if ((ds[4] & 1) != 0)
+        {
+            bool valid = obj != 0 && obj != Read(0x1969) && (kind & 8) == 0 &&
+                !(grouped && ds[obj+3] == player && ds[obj+27] == group);
+            int icon = !valid ? 0x6d0064 : (kind & 3) == 3 ? 0x77006e : 0x810078;
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1946), icon);
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1965), 0xf000f);
+            if (valid && (ds[4] & 8) != 0)
+            {
+                if ((kind & 3) == 2 && Read(14) != obj)
+                {
+                    BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(14), obj);
+                    OriginalAiPlans.Consume(ds.AsSpan(0x97a + 245*player, 245), 0x93, player);
+                    send((ushort)((player << 8) | 0x93));
+                    if (CancelRequested(ds)) FinishMapOrder(ds, grouped);
+                    return 4;
+                }
+                if ((kind & 3) == 2)
+                {
+                    send((ushort)((ds[obj+3] << 8) | 5));
+                    obj = (int)Read(5);
+                }
+                var tool = new Tool(ds[4], ds[0x19c0], 0x4e40);
+                var pos = new Cell((byte)(Read(obj+4) >> 5), (byte)(Read(obj+8) >> 5));
+                var target = new Destination((uint)obj - Read(0x6aa), pos);
+                if (grouped)
+                    TryCommitSquadOrder(tool, ds.AsSpan((int)Read(0xed20), 0x1a35), group, default, target,
+                        new Cell(ds[0x18de], ds[0x18e2]));
+                else
+                    CommitOrder(tool, ds.AsSpan((int)Read(0x1969)), false, default, target, default);
+                FinishMapOrder(ds, grouped);
+                return 4;
+            }
+        }
+        if (CancelRequested(ds)) FinishMapOrder(ds, grouped);
+        return 0;
+    }
+
+    private static bool CancelRequested(byte[] ds) =>
+        BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0;
+
+    // 4D50 and 50F4 use the map coordinates, unlike 520B's placement preview.
+    public static int MovementOrder(byte[] ds) => MovementOrder(ds, ds[2]);
+
+    private static int MovementOrder(byte[] ds, byte mode)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        if (mode is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(ds));
+        bool grouped = ds[0x1c89] != 0;
+        if ((ds[4] & 1) != 0)
+        {
+            int icon = mode == 4 ? 0x9b0094 : ds[0x1c35] == 0x1d ? 0x1d0000 : 0x93008a;
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1946), icon);
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1965), 0xf000f);
+            if ((ds[4] & 8) != 0)
+            {
+                var tool = new Tool(ds[4], ds[0x19c0], MapHandlers[mode]);
+                var cursor = new Cell((byte)(Read(0x1955) >> 5), (byte)(Read(0x1959) >> 5));
+                var dimensions = new Cell(ds[0x18de], ds[0x18e2]);
+                if (grouped)
+                    TryCommitSquadOrder(tool, ds.AsSpan((int)Read(0xed20), 0x1a35), ds[0x1c87], cursor, default, dimensions);
+                else
+                    CommitOrder(tool, ds.AsSpan((int)Read(0x1969)), false, cursor, default, dimensions);
+                FinishMapOrder(ds, grouped);
+                return 4;
+            }
+        }
+        if (CancelRequested(ds))
+            FinishMapOrder(ds, grouped);
+        return 0;
+    }
+
+    // 55E0 keeps EDI and 5679 keeps CX across the sound call. The callback
+    // receives the item entry offset and AH after 124FD has written the target.
+    public static int ItemOrder(byte[] ds, ushort cx, uint edi, Action<int, byte> invoke)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        if (ds[2] is not (12 or 13)) throw new ArgumentOutOfRangeException(nameof(ds));
+        bool cell = ds[2] == 12;
+        byte item = ds[0x4190];
+        bool found = ds.AsSpan(0x97a + 245*ds[0x1972] + 0xcd, 20).Contains(item);
+        if ((ds[4] & 1) != 0)
+        {
+            if (!cell) edi = Read(5);
+            bool valid = cell || (edi != 0 && (ds[13] & 8) == 0);
+            int cursor = cell ? 0x93008a : valid ? 0x77006e : 0x6d0064;
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1946), cursor);
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1965), 0xf000f);
+            if (valid && (ds[4] & 8) != 0)
+            {
+                if (found)
+                {
+                    int entry = 0x4191 + 25*item;
+                    ds[entry+15] = (byte)(cell ? Read(0x1955) >> 5 : cx);
+                    ds[entry+16] = (byte)(cell ? Read(0x1959) >> 5 : (uint)cx >> 8);
+                    BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(entry+17), unchecked(edi - Read(0x6aa)));
+                    invoke(entry, 3);
+                }
+                FinishMapOrder(ds, ds[0x1c89] != 0);
+                return 4;
+            }
+        }
+        if ((cell && !found) || CancelRequested(ds))
+            FinishMapOrder(ds, ds[0x1c89] != 0);
+        return 0;
+    }
+    // 52A6, 53A8 and 53D3 after MapHover. Return the requested sound.
+    public static int ObjectOrder(byte[] ds) => ObjectOrder(ds, ds[2]);
+
+    private static int ObjectOrder(byte[] ds, byte mode)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        if (mode is < 6 or > 8) throw new ArgumentOutOfRangeException(nameof(ds));
+        bool grouped = ds[0x1c89] != 0;
+        if (mode != 7 && (ds[4] & 1) != 0)
+        {
+            uint obj = Read(5);
+            bool valid = obj != 0 && (mode == 6
+                ? (ds[13] & 16) != 0 && (ds[13] & 3) != 2
+                : (ds[(int)Read(9) + 0x41] & 15) == 4);
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1946), valid ? 0x2c0023 : 0x36002d);
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1965), 0xf000f);
+            if (valid && (ds[4] & 8) != 0)
+            {
+                var tool = new Tool(ds[4], ds[0x19c0], MapHandlers[mode]);
+                var target = new Destination(obj - Read(0x6aa), default);
+                if (grouped)
+                    TryCommitSquadOrder(tool, ds.AsSpan((int)Read(0xed20), 0x1a35), ds[0x1c87], default, target, default);
+                else
+                    CommitOrder(tool, ds.AsSpan((int)Read(0x1969)), false, default, target, default);
+                FinishMapOrder(ds, grouped);
+                return 4;
+            }
+        }
+        if (CancelRequested(ds))
+            FinishMapOrder(ds, grouped);
+        return 0;
+    }
+
+
     // 5580 returns to 538D only after 500D consumes or cancels the order.
     public static int PointOrder(byte[] ds, Action<int> openWidgets)
     {
@@ -65,7 +256,7 @@ public sealed class OriginalPointerCommands
                 }
             }
         }
-        if (BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0)
+        if (CancelRequested(ds))
             FinishMapOrder(ds, ds[0x1c89] != 0);
         return 0;
     }
@@ -82,6 +273,20 @@ public sealed class OriginalPointerCommands
     // 486D..4929 reads the stored mouse position, before the indirect tool call.
     public static MapEvent MapHover(byte[] ds)
     {
+        uint edi = 0;
+        return MapHover(ds, ref edi);
+    }
+
+    // 486D through the item dispatch at 4930. 5679 can only issue an
+    // order after 48EF has replaced ECX with the target classification.
+    public static int HoverItemOrder(byte[] ds, uint edi, Action<int, byte> invoke)
+    {
+        MapHover(ds, ref edi);
+        return ItemOrder(ds, ds[13], edi, invoke);
+    }
+
+    private static MapEvent MapHover(byte[] ds, ref uint edi)
+    {
         uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
         uint x = Read(0x194d), y = Read(0x1951);
         ds.AsSpan(4, 5).Clear();
@@ -93,7 +298,7 @@ public sealed class OriginalPointerCommands
         result = result with { Buttons = ds[4] };
         int cell = (int)((x-16) >> 5) + (int)Read(0x1906)
             + (byte)(((y-16) >> 5) + Read(0x190a)) * ds[0x18de];
-        return PickCell(ds, cell, result, false);
+        return PickCell(ds, cell, result, false, ref edi);
     }
 
     // LE:3 +14h. Index 9 points at a bare RET.
@@ -140,7 +345,8 @@ public sealed class OriginalPointerCommands
         uint y = unchecked(Read(0x1951) - Read(0x1c5c));
         if (x >= Read(0x18de) || y >= Read(0x18e2)) return;
         ds[0x13] |= 1;
-        PickCell(ds, (int)x + (byte)y * ds[0x18de], default, true);
+        uint edi = 0;
+        PickCell(ds, (int)x + (byte)y * ds[0x18de], default, true, ref edi);
     }
 
     // 4972 and 49EC..4A27, for the idle tool with no active selection rectangle.
@@ -294,7 +500,7 @@ public sealed class OriginalPointerCommands
         if (grouped) ds[0x1a1b] = 0;
     }
 
-    private static MapEvent PickCell(byte[] ds, int cell, MapEvent result, bool minimap)
+    private static MapEvent PickCell(byte[] ds, int cell, MapEvent result, bool minimap, ref uint edi)
     {
         uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
         int player = ds[0x1972];
@@ -305,6 +511,8 @@ public sealed class OriginalPointerCommands
         if (offset == 0) return result;
         int obj = (int)(Read(0x6aa)+offset);
         int template = (int)Read(0x6ce+86*ds[obj]) + 171*ds[obj+14];
+        // 6885 sets EDI even if the template is subsequently rejected.
+        edi = (uint)template;
         uint flags = Read(template+64);
         if ((flags & 0x8000) != 0 || (!minimap && unchecked((sbyte)ds[obj+25]) <= 0)) return result;
         int owner = ds[obj+3];
