@@ -10,6 +10,35 @@ public sealed class OriginalPointerCommands
     private int anchorX, anchorY;
     public byte PendingGroup { get; private set; }
 
+    // 4D50 and 50F4 use the map coordinates, unlike 520B's placement preview.
+    public static int MovementOrder(byte[] ds)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        if (ds[2] is not (1 or 4)) throw new ArgumentOutOfRangeException(nameof(ds));
+        bool grouped = ds[0x1c89] != 0;
+        if ((ds[4] & 1) != 0)
+        {
+            int icon = ds[2] == 4 ? 0x9b0094 : ds[0x1c35] == 0x1d ? 0x1d0000 : 0x93008a;
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1946), icon);
+            BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1965), 0xf000f);
+            if ((ds[4] & 8) != 0)
+            {
+                var tool = new Tool(ds[4], ds[0x19c0], MapHandlers[ds[2]]);
+                var cursor = new Cell((byte)(Read(0x1955) >> 5), (byte)(Read(0x1959) >> 5));
+                var dimensions = new Cell(ds[0x18de], ds[0x18e2]);
+                if (grouped)
+                    TryCommitSquadOrder(tool, ds.AsSpan((int)Read(0xed20), 0x1a35), ds[0x1c87], cursor, default, dimensions);
+                else
+                    CommitOrder(tool, ds.AsSpan((int)Read(0x1969)), false, cursor, default, dimensions);
+                FinishMapOrder(ds, grouped);
+                return 4;
+            }
+        }
+        if (BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) == 1 || (ds[4] & 16) != 0)
+            FinishMapOrder(ds, grouped);
+        return 0;
+    }
+
     // 55E0 keeps EDI and 5679 keeps CX across the sound call. The callback
     // receives the item entry offset and AH after 124FD has written the target.
     public static int ItemOrder(byte[] ds, ushort cx, uint edi, Action<int, byte> invoke)

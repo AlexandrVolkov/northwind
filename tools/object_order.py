@@ -1,4 +1,4 @@
-"""C98. Object targeting through 52A6, 53A8 and 53D3."""
+"""C98. Movement and object targeting through 4D50, 50F4, 52A6, 53A8 and 53D3."""
 import argparse
 import hashlib
 import itertools
@@ -12,7 +12,7 @@ from point_order import relocate_tools
 from verify_campaign_marks import BASE, machine, run
 
 
-def generate(game):
+def generate(game, movement=False):
     cpu = machine(game)
     shift, _ = relocate_tools(cpu, game)
     w = cpu.mem_write
@@ -23,8 +23,8 @@ def generate(game):
     digest = hashlib.sha256()
     cases = 0
     for mode, group, flags, event, scan in itertools.product(
-            (6, 7, 8), (0, 37, 38, 39), (-1, 0, 1, 2, 3, 16, 17, 18, 19, 20, 255),
-            (0, 1, 8, 9, 16, 25), (0, 1, 257)):
+            (1, 4) if movement else (6, 7, 8), (0, 37, 38, 39), (-1, 0, 1, 2, 3, 16, 17, 18, 19, 20, 255),
+            (0, 1, 8, 9, 16, 25), (0, 1, 257, 29, 285) if movement else (0, 1, 257)):
         w(shift+2, struct.pack('<BBBIIB', mode, 7, event, 0 if flags < 0 else 0x42345,
                                0x41000, flags & 255))
         w(shift+18, b'\x02')
@@ -41,7 +41,10 @@ def generate(game):
         w(0x509df, b'\x02'+b'\xa5'*164)
         w(0x509e1, b'\x25')
         w(0x50a33, b'\x26')
-        run(cpu, {6: 0x52a6, 7: 0x53a8, 8: 0x53d3}[mode], 0, 0, 0)
+        if movement:
+            w(0x1955, struct.pack('<II', (flags & 255)*32+31, ((20-flags) & 255)*32))
+            w(0x18de, struct.pack('<II', 21, 19))
+        run(cpu, {1: 0x4d50, 4: 0x50f4, 6: 0x52a6, 7: 0x53a8, 8: 0x53d3}[mode], 0, 0, 0)
         for at, size in [(shift+2,12), (shift+18,1), (0x1946,4), (0x1965,4),
                          (0x19c0,3), (0x1a1b,1), (0x40000,64), (0x509df,165)]:
             digest.update(cpu.mem_read(at, size))
@@ -53,4 +56,6 @@ def generate(game):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--game', type=Path, required=True)
-    print(json.dumps(generate(parser.parse_args().game), indent=2))
+    parser.add_argument('--movement', action='store_true')
+    args = parser.parse_args()
+    print(json.dumps(generate(args.game, args.movement), indent=2))
