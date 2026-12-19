@@ -751,7 +751,7 @@ public sealed partial class Skirmish : IDisposable
             if ((ru.Left & 3) == 0 && ru.Left > RuinTicks) CollapseDust(ru);   // dust rises while the walls fall
         }
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
-        Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("frames", TickBuildingFrames); Prof("production", TickProduction);
+        Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("gates", TickGates); Prof("production", TickProduction);
         // 42BB visits the settlements in order and each settlement's objects in pool order (the chain from +0E by the strides +10; an actor not placed in the pool yet comes last).
         Prof("units", () =>
         {

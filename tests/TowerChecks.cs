@@ -100,4 +100,25 @@ public partial class TestRunner
         for (int t = 0; t < 400 && !seen; t++) { battle.Advance(1 / 18.2); seen = battle.Stones.Any(Smoke); }
         Check(seen, $"The farm's idle handler smokes: FS:99 = BE6F asks 9727 for the column 8Bh, the pool makes it (farm condition {farm.Record[0x19]}, DAT[45] {farm.Parameters[0x45]})");
     }
+    /// <summary>The frame tail C8E0 gives the ZF that the script sees after FS:41 (ScriptWorld.AfterHandler): a healthy idle farm whose handler answers ZF = 1 (+14 bit 40h, Idle) is not ruined,
+    /// so the farm's tail (79D, FarmCounter with remove) must not run and the support of the owner (+2C) must not drop; with the handler's ZF passed on (the former adapter) it dropped by DAT[78] every update.</summary>
+    private void FrameTailChecks()
+    {
+        using var battle = CreateFundedSkirmish();
+        uint Support(SkirmishActor f) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle.ParticipantRecord((int)f.Record[3])[0x2c..]);
+        bool Healthy(SkirmishActor a) => a.Alive && a.Structure && a.ConstructionRemaining <= 0 && battle.ConstructionScriptKind(a) == 12 && (sbyte)a.Record[0x19] > (sbyte)a.Parameters[0x46];
+        SkirmishActor? farm = null;
+        for (int t = 0; t < 400 && farm == null; t++) { battle.Advance(1 / 18.2); farm = battle.Actors.FirstOrDefault(a => Healthy(a) && Support(a) > 0); }   // the census D453 fills +2C of the AI owners
+        if (farm == null) { Check(false, "A healthy farm whose owner has farm support appears"); return; }
+        uint Support0() => Support(farm);
+        int drops = 0;
+        for (int t = 0; t < 8; t++)
+        {
+            uint before = Support0();
+            farm.Record[0x14] = 0x40;
+            battle.Advance(1 / 18.2);
+            if (Support0() < before) drops++;
+        }
+        Check(drops == 0 && farm.Alive && Support0() > 0, $"A healthy idle farm whose handler answers ZF = 1 keeps the farm support: the ZF after FS:41 is the frame tail's (C8E0), not the handler's ({drops} drops of +2C, support {Support0()}, owner {farm.Record[3]})");
+    }
 }
