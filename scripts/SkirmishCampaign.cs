@@ -224,6 +224,23 @@ public sealed partial class Skirmish
         }
     }
 
+    /// <summary>The arrived objects whose script AH = 0 the port does not know (A758 runs it; the copy of the record overwrites what it writes, but not the random bytes it spends).</summary>
+    public int ArrivalsWithoutInit { get; private set; }
+    /// <summary>The index of the random stream 9E41 ([19EB]), for the checks.</summary>
+    internal byte RandomIndex => _terrainCatalog.RandomIndex;
+    /// <summary>AH = 0 of the script of an arriving object, as A758 runs it in the arrival (10802..): what it writes into the record is overwritten by the copy that follows, so only what it spends
+    /// elsewhere stays — the bytes of 9E41. The camp (ARMY__00.WRK 0, <see cref="OriginalObjectScripts.CampInit"/>) and the leader (ARMY__02.WRK 10F1, <see cref="OriginalObjectScripts.Leader"/>:
+    /// +0F = 7, FS:4D = AE3A writes only the record, +2E = 9E41) spend one byte, the switch (WRK 52) none. Other scripts: counted in <see cref="ArrivalsWithoutInit"/> (debt).</summary>
+    private void ArrivalInit(byte army, byte template)
+    {
+        var dat = ArmyTemplate(army, template); if (dat.Length < 0x3f) { ArrivalsWithoutInit++; return; }
+        uint script = BinaryPrimitives.ReadUInt32LittleEndian(dat.AsSpan(0x3b)); string file = _armyFiles[army];
+        if (file == "ARMY__00.DAT" && script == CampScript) OriginalObjectScripts.CampInit(new byte[0x28], _terrainCatalog.NextRandomByte);
+        else if (file == "ARMY__00.DAT" && script == SwitchScript) { }   // AH = 0 returns at once
+        else if (file == "ARMY__02.DAT" && script == 0x10f1) _terrainCatalog.NextRandomByte();   // the leader: +2E = 9E41 (the rest of AH = 0 writes the record only)
+        else ArrivalsWithoutInit++;
+    }
+
     private sealed class ArriveWorld(Skirmish battle, List<(uint At, int Offset)> created) : IArriveWorld
     {
         public bool Allocate(uint eax, uint ebx, out uint edi)   // A758 in the chain of the participant AH (SkirmishObjectPool.Place); the record is copied into the data memory and stored into the pool after
@@ -233,8 +250,7 @@ public sealed partial class Skirmish
             var row = battle.ObjectPool.TemplateRow(army, template);
             int offset = battle.ObjectPool.Place(owner, army, template, 0, 0, layer, row.Health, row.Frame);
             if (offset < 0) return false;   // the chain of the owner is full: AL = FFh
-            if (army == 0 && battle.ArmyTemplate(army, template) is { Length: >= 0x3f } dat && BinaryPrimitives.ReadUInt32LittleEndian(dat.AsSpan(0x3b)) == CampScript)
-                OriginalObjectScripts.CampInit(new byte[0x28], battle._terrainCatalog.NextRandomByte);   // A758 runs AH = 0 of the camp on the empty record (the copy overwrites it, the random byte is spent)
+            battle.ArrivalInit(army, template);
             edi = CampaignPool + 0x1000u + 0x100u * (uint)created.Count; created.Add((edi, offset)); return true;
         }
         public bool Probe(uint eax, uint ebx, uint ecx, uint edx)
