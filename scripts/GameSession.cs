@@ -14,4 +14,12 @@ public static class GameSession
     public static byte Ending { get; set; }
     /// <summary>The totals of the player's summary record ([B1C0] + 22h, 22h bytes, OriginalCampaignTotals) for the texts of the victory screen (1CCCD); null when unknown.</summary>
     public static byte[]? VictoryTotals { get; set; }
+    /// <summary>The test mode chosen for the new game (not the original, asked for by the user 20.12, docs/test-mode.md): <see cref="SkirmishRules.TestMode"/>, every map open.</summary>
+    public static bool TestMode { get; set; }
+    /// <summary>The map the test game starts on (the leader is brought there from the first map through the record of the transfer).</summary>
+    public static int StartMap { get; set; } = 1;
+    /// <summary>The mission scene starts a new game (the files of the campaign and the autosave of the slot are cleared).</summary>
+    public static bool NewGame { get; set; }
+    /// <summary>A save the mission scene loads at its start (chosen on the chest of the slots).</summary>
+    public static string? LoadPath { get; set; }
 }

@@ -266,6 +266,9 @@ public sealed partial class Skirmish
 
     /// <summary>The arrival: <see cref="OriginalCampaignArrive.Arrive"/> reads the record (place, 0x22) of the save file for the place of this map and the objects it gives are put on the map (adapter: the new
     /// object is made from the record bytes the function copies, and its footprint is written to the occupancy here); returns the new actors.</summary>
+    /// <summary>The file of the campaign the arrival on this map read and its place (a save of the port keeps them to repeat the arrival before the journal; null: the map was started, not arrived at).</summary>
+    public byte[]? ArrivalFile { get; set; }
+    public (byte X, byte Y) ArrivalPlace { get; set; }
     public List<SkirmishActor> ReceiveFromMap(byte placeX, byte placeY, ISaveDos dos)
     {
         var ds = CampaignMemory(); CampaignPlayerToMemory(ds); ds[0x1cc7] = placeX; ds[0x1cc8] = placeY;

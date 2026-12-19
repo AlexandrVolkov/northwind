@@ -15,6 +15,19 @@ public partial class OriginalMenus : Node2D
     /// <summary>Port addition: «Экран» on the main menu (screen settings).</summary>
     public static readonly Rect2 ScreenButton = new(504, 444, 128, 28);
     public static readonly Rect2 CampaignStart = new(0, 0, 90, 25), CampaignExit = new(0, 30, 90, 25);
+    /// <summary>Port addition (the test mode the user asked for, docs/test-mode.md): the switch of the test mode and the start map on the campaign screen.</summary>
+    public static readonly Rect2 TestButton = new(504, 410, 128, 28), MapButton = new(504, 444, 128, 28);
+    /// <summary>Port addition: the right half of a row of the chest loads the save of the slot (its autosave or F5 save, the newer one).</summary>
+    public static Rect2 LoadArea(int k) => new(320, 175 + 25 * k, 166, 24);
+    /// <summary>The maps of the grid of the campaign (GAME.EPI) the test mode can start on.</summary>
+    public static int[] TestMaps => [.. MapAssets.Available().Where(m => CampaignEpisode.Load().PlaceOf(m) != null)];
+    /// <summary>The newest save of the slot (F5 or the autosave), or null.</summary>
+    public static string? SlotSave(int slot)
+    {
+        var files = new[] { SkirmishMain.SlotFile("game", slot), SkirmishMain.SlotFile("auto", slot) }.Where(System.IO.File.Exists).ToArray();
+        return files.Length == 0 ? null : files.OrderByDescending(System.IO.File.GetLastWriteTimeUtc).First();
+    }
+    private readonly Dictionary<int, string> _slotTitles = [];
     public const double LoadingSeconds = 0.8;
 
     public Screen Current { get; private set; } = Screen.History;
@@ -89,6 +102,7 @@ public partial class OriginalMenus : Node2D
     public void Show(Screen screen)
     {
         Current = screen; _screenTicks = 0; Message = ""; EditingSlot = -1; TypedName = ""; QueueRedraw();
+        if (screen == Screen.Slots) ReadSlotTitles();
         PlayMusic(screen);
     }
 
@@ -156,6 +170,12 @@ public partial class OriginalMenus : Node2D
                     bool hot = EditingSlot == k || (EditingSlot < 0 && SlotRow(k).HasPoint(_mouse));
                     if (hot) DrawRect(SlotRow(k), new Color(1, .8f, .3f, .12f));   // highlight colour not recovered, approximation
                     _menuFont.Draw(this, new Vector2(156, 173 + 25 * k), "Новая игра");
+                    if (EditingSlot != k && _slotTitles.TryGetValue(k, out var title))
+                    {
+                        if (LoadArea(k).HasPoint(_mouse)) DrawRect(LoadArea(k), new Color(.4f, 1, .4f, .15f));
+                        _hudFont.Draw(this, new Vector2(326, 177 + 25 * k), "Загрузить:");
+                        _hudFont.Draw(this, new Vector2(326, 188 + 25 * k), title);
+                    }
                     if (EditingSlot == k) _menuFont.Draw(this, new Vector2(326, 173 + 25 * k), TypedName + (((int)(_ticks / 18) & 1) == 0 ? "_" : ""));
                 }
                 if (Message != "") _menuFont.Draw(this, new Vector2(100, 20), Message);
@@ -166,6 +186,17 @@ public partial class OriginalMenus : Node2D
                 var flags = _data.CampaignSprites["campaign_flags"];
                 DrawTextureRectRegion(Tex(flags.Atlas), new Rect2(106, 30, 16, 16), flags.Region(32 - flags.FirstSprite));
                 _gameFont.Draw(this, new Vector2(109, 50), GameSession.HeroName);
+                DrawTexture(Tex("button_blank.png"), TestButton.Position);
+                string test = GameSession.TestMode ? "Тест: да" : "Тест: нет";
+                _hudFont.Draw(this, new Vector2(TestButton.GetCenter().X - _hudFont.Width(test) / 2f, TestButton.Position.Y + 7), test);
+                if (GameSession.TestMode)
+                {
+                    DrawTexture(Tex("button_blank.png"), MapButton.Position);
+                    string map = $"Карта {GameSession.StartMap}";
+                    _hudFont.Draw(this, new Vector2(MapButton.GetCenter().X - _hudFont.Width(map) / 2f, MapButton.Position.Y + 7), map);
+                    string[] hint = ["Тест: ресурсы и люди без конца,", "герой бессмертен,", "автосохранение 5 мин (F8),", "все карты открыты (F2)."];
+                    for (int i = 0; i < hint.Length; i++) _hudFont.Draw(this, new Vector2(250, 384 + 12 * i), hint[i]);
+                }
                 break;
             case Screen.Loading:
                 DrawTexture(InterfaceData.Screen("loading"), Vector2.Zero);
@@ -177,6 +208,17 @@ public partial class OriginalMenus : Node2D
             DrawTextureRectRegion(Tex(cursor.Atlas), new Rect2(_mouse, 32, 32), cursor.Region(0));
     }
 
+    /// <summary>The titles of the saves in the slots (the text of the slot record 0x99 is not read: the title kept in the record of the port).</summary>
+    private void ReadSlotTitles()
+    {
+        _slotTitles.Clear();
+        for (int k = 0; k < Slots; k++)
+        {
+            if (SlotSave(k) is not { } save) continue;
+            try { _slotTitles[k] = SkirmishSave.Read(save).Title; }
+            catch (Exception e) when (e is System.IO.IOException or System.IO.InvalidDataException or UnauthorizedAccessException or System.IO.EndOfStreamException) { }
+        }
+    }
     private InterfaceSpriteGroup Group(string name) => _data.MenuSprites[name];
     private static int PingPong(double t, int frames) { int period = 2 * (frames - 1); int p = (int)t % period; return p < frames ? p : period - p; }
 
@@ -199,7 +241,8 @@ public partial class OriginalMenus : Node2D
     private void LeaveDefeat() { GameSession.Ending = 0; Show(Screen.Main); }
 
     /// <summary>The save file of the mission (SkirmishMain.SavePath); tests replace it.</summary>
-    public static string VictorySavePath { get; set; } = SkirmishMain.SavePath;
+    public static string VictorySavePath { get => _victorySavePath ?? SkirmishMain.CampaignPath; set => _victorySavePath = value; }
+    private static string? _victorySavePath;
     private static bool VictorySaved()
     {
         if (!System.IO.File.Exists(ProjectSettings.GlobalizePath(VictorySavePath))) return false;
@@ -304,10 +347,20 @@ public partial class OriginalMenus : Node2D
             case Screen.Slots:
                 if (Ball.HasPoint(p)) { Show(Screen.Main); break; }
                 for (int k = 0; k < Slots; k++)
+                {
+                    if (EditingSlot < 0 && _slotTitles.ContainsKey(k) && LoadArea(k).HasPoint(p) && SlotSave(k) is { } save)
+                    { PlayClick(); GameSession.Slot = k; GameSession.LoadPath = save; GameSession.NewGame = false; Show(Screen.Loading); break; }
                     if (SlotRow(k).HasPoint(p)) { EditingSlot = k; TypedName = ""; Message = ""; }
+                }
                 break;
             case Screen.Campaign:
-                if (CampaignStart.HasPoint(p)) Show(Screen.Loading);
+                if (TestButton.HasPoint(p)) { PlayClick(); GameSession.TestMode = !GameSession.TestMode; }
+                else if (GameSession.TestMode && MapButton.HasPoint(p))
+                {
+                    PlayClick(); var maps = TestMaps; int at = Array.IndexOf(maps, GameSession.StartMap);
+                    GameSession.StartMap = maps.Length == 0 ? 1 : maps[(at + 1) % maps.Length];
+                }
+                else if (CampaignStart.HasPoint(p)) { GameSession.NewGame = true; GameSession.LoadPath = null; if (!GameSession.TestMode) GameSession.StartMap = 1; Show(Screen.Loading); }
                 else if (CampaignExit.HasPoint(p)) Show(Screen.Slots);
                 break;
         }
