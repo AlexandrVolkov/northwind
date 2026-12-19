@@ -383,6 +383,7 @@ public sealed partial class Skirmish : IDisposable
         InitializeScenery(scenario, templates);
         InitializePits(scenario);
         InitializeRockfalls(scenario);
+        InitializeOtherAiBlocks();   // 1E53A for the participants outside the AI and the player, once their objects are loaded
         StartBuildingScripts();
         Log("Выделите войско и атакуйте красный замок. Берегите предводителя.");
     }
