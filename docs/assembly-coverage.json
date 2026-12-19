@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "f5c2e6dd321a4eeecee82cb31a30be9d6e31d421d848997f471be1c2c504ef5d",
+  "annotation_sha256": "90b508699740bc984e7121c2315315e43d5a5ff1c536e68ab8ccd9cd2040d221",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10001,9 +10001,9 @@
       "zero_fill_bytes": 64,
       "sha256": "4132774a01f6e36ffae04af2eecbf50e08f64981ec6de1a04d9dcec99ba3398d",
       "byte_status": {
-        "partial": 20186,
-        "ported": 1099,
-        "unreviewed": 40548
+        "partial": 20197,
+        "ported": 4770,
+        "unreviewed": 36866
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -10015,6 +10015,81 @@
       "regions": [
         {
           "start": 0,
+          "end": 2,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-minimap-2"
+          ]
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 5,
+          "end": 9,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-hover-5"
+          ]
+        },
+        {
+          "start": 9,
+          "end": 13,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-hover-9"
+          ]
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-hover-d"
+          ]
+        },
+        {
+          "start": 14,
+          "end": 18,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 18,
+          "end": 19,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-minimap-12"
+          ]
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-hover-13"
+          ]
+        },
+        {
+          "start": 20,
           "end": 78,
           "status": "unreviewed",
           "classification": "unknown",
@@ -13911,6 +13986,190 @@
         },
         {
           "start": 27270,
+          "end": 27526,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-sound-text"
+          ]
+        },
+        {
+          "start": 27526,
+          "end": 27559,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-sound-digits"
+          ]
+        },
+        {
+          "start": 27559,
+          "end": 37294,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 37294,
+          "end": 39214,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-screen-rows"
+          ]
+        },
+        {
+          "start": 39214,
+          "end": 39296,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 39296,
+          "end": 39552,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9980"
+          ]
+        },
+        {
+          "start": 39552,
+          "end": 39556,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 39556,
+          "end": 39576,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9a84"
+          ]
+        },
+        {
+          "start": 39576,
+          "end": 39614,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 39614,
+          "end": 39630,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9abe"
+          ]
+        },
+        {
+          "start": 39630,
+          "end": 39694,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9ace"
+          ]
+        },
+        {
+          "start": 39694,
+          "end": 39710,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9b0e"
+          ]
+        },
+        {
+          "start": 39710,
+          "end": 39714,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9b1e"
+          ]
+        },
+        {
+          "start": 39714,
+          "end": 39730,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 39730,
+          "end": 39734,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9b32"
+          ]
+        },
+        {
+          "start": 39734,
+          "end": 39742,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 39742,
+          "end": 39745,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9b3e"
+          ]
+        },
+        {
+          "start": 39745,
+          "end": 39753,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 39753,
+          "end": 39777,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9b49"
+          ]
+        },
+        {
+          "start": 39777,
+          "end": 39785,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9b61"
+          ]
+        },
+        {
+          "start": 39785,
+          "end": 40809,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9b69"
+          ]
+        },
+        {
+          "start": 40809,
+          "end": 40821,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9f69"
+          ]
+        },
+        {
+          "start": 40821,
           "end": 44476,
           "status": "unreviewed",
           "classification": "unknown",
@@ -15409,6 +15668,47 @@
         },
         {
           "start": 60668,
+          "end": 60704,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 60704,
+          "end": 60708,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-participant-ed20"
+          ]
+        },
+        {
+          "start": 60708,
+          "end": 60716,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 60716,
+          "end": 60717,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-participant-ed2c"
+          ]
+        },
+        {
+          "start": 60717,
+          "end": 60721,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-participant-ed2d"
+          ]
+        },
+        {
+          "start": 60721,
           "end": 60739,
           "status": "unreviewed",
           "classification": "unknown",
