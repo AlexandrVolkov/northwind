@@ -5087,7 +5087,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-switch.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; the switch is run by the skirmish when a hermit's script removes it, the other two are not wired"
+      "limitations": "FS services are recorded stubs in the check; in the skirmish the switch is sent by FS:18F (103EC) to another campaign map and runs there on its first update (Skirmish.TickSwitches)"
     },
     {
       "id": "army00-switch2-371",
@@ -5099,7 +5099,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-switch2.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; the switch is run by the skirmish when a hermit's script removes it, the other two are not wired"
+      "limitations": "FS services are recorded stubs in the check; not wired into the skirmish"
     },
     {
       "id": "army00-exit-3a9",
@@ -5111,7 +5111,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-exit.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; the switch is run by the skirmish when a hermit's script removes it, the other two are not wired"
+      "limitations": "FS services are recorded stubs in the check; not wired into the skirmish"
     },
     {
       "id": "army00-staffs-stones-ball-disease-manuscripts-86",
@@ -5435,7 +5435,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-camp.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not wired into the skirmish"
+      "limitations": "FS services are recorded stubs in the check; in the skirmish AH = 0 runs for the beacons of an alert (A758) and the arrived camps (CampInit), not for the camps of a scenario (the loader 2EA0 runs no script)"
     },
     {
       "id": "army02-catapult-f86",

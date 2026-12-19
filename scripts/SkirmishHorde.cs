@@ -9,6 +9,8 @@ public sealed partial class Skirmish
 {
     public const string HordeFile = "ARMY__01.DAT";
     private readonly List<byte[]> _camps = [];
+    /// <summary>The camps of the scenario by their offset in the pool.</summary>
+    private readonly Dictionary<int, byte[]> _campRecords = [];
     private SkirmishCampWorld? _campWorld;
     private bool Horde => Rules.HordeSlot >= 0;
     /// <summary>Army file of an AI settlement: ARMY__01 for the horde, ARMY__02 for the others.</summary>
@@ -30,12 +32,8 @@ public sealed partial class Skirmish
         if (!Horde) return;
         foreach (var obj in scenario.Slots.Single(s => s.SlotIndex == Rules.HordeSlot).Objects.Where(o => o.TemplateFile == "ARMY__00.DAT" && o.TemplateName == "Лагерь"))
         {
-            var record = Convert.FromHexString(obj.RawRecordHex);
-            // WRK AH=0: the direction away from the map centre and the first timer 2710h + 9E41.
-            double angle = Math.Atan2((int)(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(8)) >> 5) - Map.Height / 2, (int)(BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4)) >> 5) - Map.Width / 2);
-            record[0x22] = (byte)(((int)Math.Round(angle / (Math.PI / 4)) + 2 + 8) & 7);   // octant, 0 = north (adapter: the original reads an arctangent table)
-            BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(0x23), 0x2710u + _terrainCatalog.NextRandomByte());
-            record[0x15] = 0;
+            var record = Convert.FromHexString(obj.RawRecordHex);   // the loader 2EA0 keeps the bytes of the scenario: the side +22 and the timer +23 are the file's (AH = 0 is not run)
+            if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _campRecords[at] = record;   // the walk of the chain of the owner (11B03) finds the camp at its place in the pool
             _camps.Add(record);
         }
         // The horde is hostile to every settlement (adapter: the scenario's diplomacy leaves slot 4 at peace; message 5 sets war both ways).
@@ -48,7 +46,7 @@ public sealed partial class Skirmish
     {
         if (_campWorld == null) return;
         _aiSlot = Rules.HordeSlot;
-        foreach (var camp in _camps) OriginalCamp.Step(_campWorld, camp);
+        foreach (var camp in _camps.ToArray()) OriginalCamp.Step(_campWorld, camp);   // a camp that came as a beacon retires in its step
         _aiSlot = Rules.EnemySlot;
     }
 
@@ -70,15 +68,21 @@ public sealed partial class Skirmish
         }
         public byte[]? Create(byte army, byte owner, byte template, byte variant, uint x, uint y)
         {
-            if (army == 0) return new byte[0x28];   // beacons: scratch records (103EC/98DB are host adapters, nothing is left on the map)
+            if (army == 0)
+            {   // A758 of a beacon (a copy of the camp): the block in the chain of the owner and AH = 0 of the camp's script on it (the side from 800h, 800h; 9E41 is spent)
+                var beacon = battle.PlaceLoose(owner, army, template, variant, x, y);
+                if (beacon != null) OriginalObjectScripts.CampInit(beacon, battle._terrainCatalog.NextRandomByte);
+                return beacon;
+            }
             return battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), owner).Record;
         }
         public void Register(byte[] record) { }
         public void SetCharacter(byte participant, byte character) =>
             OriginalAiRules.SetCharacter(battle._aiBlocks[participant], battle._participants[participant], character, battle._aiCharacters);
-        public void Beacon(byte[] record, byte cellX, byte cellY) { }
-        public (byte X, byte Y) Cursor => (0, 0);
-        public IEnumerable<byte[]> Objects(byte owner) => battle._camps.Where(c => c[3] == owner);
-        public void Retire(byte[] record) { }
+        // 103EC: the beacon leaves for the place (CL, CH) of the campaign; EAX = its side (AL of 11AD9), EBX = 800h (what AH = 0 of the camp left in EBX for the point 0, 0 of A758)
+        public void Beacon(byte[] record, byte cellX, byte cellY) => battle.SendLoose(record, cellX, cellY, record[0x22], 0x800);
+        public (byte X, byte Y) Cursor => battle.CampaignPlace ?? (0, 0);   // [1CC7]/[1CC8]: the place of this map in the campaign
+        public IEnumerable<byte[]> Objects(byte owner) => battle.ChainRecords(owner).ToList();   // 11B03: the chain of the owner from its hint
+        public void Retire(byte[] record) { if (battle.RemoveLoose(record)) battle._camps.Remove(record); }   // 98DB: a beacon, or a camp that came as a beacon, leaves the chain
     }
 }

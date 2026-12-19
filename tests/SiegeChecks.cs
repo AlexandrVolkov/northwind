@@ -282,6 +282,34 @@ public partial class TestRunner
         System.IO.File.Delete(path);
     }
 
+    /// <summary>The alert of a camp of the horde (11A9F..11AFC): when its settlement is gone the camp makes four beacons (A758 + AH = 0 of the camp) with its side (edx + 4) &amp; 7 and the alert +27 and
+    /// sends them by 103EC to the four neighbour places of the campaign; on the map of such a place the arrived beacon (state 2, 11AFD) gives the alert to the camps of its owner that face the same
+    /// side (+15 = +27) and leaves the chain (98DB). The camps of a scenario keep their side and timer from the file (the loader 2EA0 does not run AH = 0).</summary>
+    private void HordeBeaconChecks()
+    {
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-beacon-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+        var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
+        var rules1 = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules1.HordeSlot = 4;
+        using var first = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(1) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(1) + "/scenario.json"), templates, rules1) { CampaignFile = path, CampaignPlace = (0, 0) };
+        Check(first.Camps.Count == 4 && first.Camps[0][0x22] == 2 && BitConverter.ToUInt32(first.Camps[0], 0x23) == 0x2da0, $"The camps keep the side and the timer of the scenario (+22 {first.Camps[0][0x22]}, +23 {BitConverter.ToUInt32(first.Camps[0], 0x23):X})");
+        var camp = first.Camps[0]; camp[0x15] = 1; BitConverter.GetBytes(0xfffu).CopyTo(camp, 0x23); first.AiBlockRaw(4)[0x5c] = 0;
+        for (int t = 0; t < 40 && camp[0x27] != 3; t++) first.Advance(1 / 18.2);
+        long size = System.IO.File.Exists(path) ? new System.IO.FileInfo(path).Length : 0;
+        Check(camp[0x27] == 3 && camp[0x15] == 0 && size > 0 && first.Camps.Count == 4, $"Without its settlement the camp raises the alert 3 and goes back to waiting; the beacons go into the file of the campaign ({size} bytes)");
+
+        var rules2 = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules2.HordeSlot = 4; rules2.EnemySlot = 3; rules2.RivalSlot = -1;
+        using var second = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json"), templates, rules2);
+        var west = second.Camps.Where(c => c[0x22] == 6).ToList(); var others = second.Camps.Where(c => c[0x22] != 6).ToList();
+        Check(west.Count == 2 && others.Count == 3 && second.Camps.All(c => c[0x15] == 0), $"The map 2 has two camps facing west of its five ({west.Count})");
+        var dos = new FileSaveDos(path); var arrived = second.ReceiveFromMap(1, 0, dos); dos.Close();
+        Check(arrived.Count == 0 && second.Camps.Count == 6 && second.Camps[^1][0x15] == 2 && second.Camps[^1][0x22] == 6 && second.Camps[^1][0x27] == 3, $"The beacon sent east arrives as a camp in state 2 facing west with the alert 3 ({second.Camps.Count} camps)");
+        for (int t = 0; t < 40 && second.Camps.Count == 6; t++) second.Advance(1 / 18.2);
+        Check(second.Camps.Count == 5 && west.All(c => c[0x15] == 3) && others.All(c => c[0x15] == 0), $"Its step gives the alert to the camps facing west and it leaves ({string.Join(",", second.Camps.Select(c => $"{c[0x22]}:{c[0x15]}"))})");
+        var dos2 = new FileSaveDos(path); var none = second.ReceiveFromMap(2, 0, dos2); dos2.Close();
+        Check(none.Count == 0 && second.Camps.Count == 5, "No beacon goes to the place (2, 0): it is not a neighbour of (0, 0)");
+        System.IO.File.Delete(path);
+    }
+
     /// <summary>The state of the campaign layer runs with the updates: the growth of the populations every 1024th update (10BD4) and the end of the campaign (110C8, [1EC6] = 3).</summary>
     private void CampaignAdvanceChecks()
     {
