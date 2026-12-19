@@ -259,6 +259,42 @@ public sealed partial class Skirmish
                     uint x = BitConverter.ToUInt32(record, 4), y = BitConverter.ToUInt32(record, 8);
                     battle.Occupancy.WriteFootprint(actor.Parameters[3], actor.Parameters[4], record[0x0d], x, y, g.Eax); g.Edx = g.Eax; return;
                 }
+                case 0x43e5:   // the footprint of the object ESI (its template's DAT[03] × DAT[04]) at its place: EAX = the reference, 0 = removed (CAEE: a building takes the soldier at its entry)
+                {
+                    var o = battle.Find(g.Esi) ?? No<SkirmishActor>($"43E5 object {g.Esi:X}");
+                    battle.Occupancy.WriteFootprint(o.Parameters[3], o.Parameters[4], o.Record[0x0d], BitConverter.ToUInt32(o.Record, 4), BitConverter.ToUInt32(o.Record, 8), g.Eax);
+                    g.Ecx = g.Eax; g.Edx = g.Eax; return;
+                }
+                case 0xac63:   // AC63 for the template AL of the army AH on the plane BL & 3 at (ECX, EDX): ZF = the place is free (CB21: the building lets the soldier it holds out at his place)
+                {
+                    int place = battle.ExitPlace(battle.ArmyTemplate(g.Ah, g.Al), g.Bl, g.Ecx, g.Edx, out var obstacle);
+                    g.Edi = obstacle is null ? 0 : battle.Actors.FirstOrDefault(a => a.Record == obstacle)?.Id ?? 0; g.Zf = place == 0; g.Cf = place == 2; return;
+                }
+                case 0xae3a:   // AE3A of the object ESI (CB21 turns the soldier it lets out): the record of that object, not of this world's unit
+                {
+                    var o = battle.Find(g.Esi) ?? No<SkirmishActor>($"AE3A object {g.Esi:X}");
+                    OriginalUnitActions.FAE3A(this, g, o.Record); return;
+                }
+                case 0xd1ba when Capture:   // D1BA: the building ESI passes to the participant AL (CC00, the soldier inside has held it 32h updates; Skirmish.HandOver)
+                {
+                    if (g.Esi != actor.Id) No<int>($"D1BA object {g.Esi:X}");
+                    var old = record.ToArray();
+                    if (!battle.HandOver(actor, g.Al)) { g.Zf = false; return; }
+                    // the original copies the record into the chain of the new owner and CB77 goes on with the old one (its +3, +22): the actor keeps the copy (Handed) once CB77 is done
+                    Handed = record.ToArray(); old.CopyTo(record, 0); g.Esi = actor.Id; g.Zf = true; return;
+                }
+                case 0x1eaed when Capture:   // 1EAED: the first free record of the list at EDI (20 of 15h; CB77: the military list +1AB of the old owner, mode 9 = the building was taken, EBP = it)
+                {
+                    var stats = Stats; int at = (int)(g.Edi - BitConverter.ToUInt32(Ds, 0x6ba)); g.Ah = 0;
+                    for (; g.Ah < 0x14; g.Ah++, at += 0x15)
+                    {
+                        if (stats[at] != 0xff) continue;
+                        stats[at] = g.Al; stats[at + 1] = g.Bl; stats[at + 3] = g.Bh; stats[at + 4] = g.Cl; stats[at + 5] = g.Ch; stats[at + 6] = g.Dl; stats[at + 7] = g.Dh;
+                        BitConverter.TryWriteBytes(stats.AsSpan(at + 8), g.Ebp); g.Bh = 0; stats[at + 2] = 0; stats[at + 0x14] = 0;
+                        Array.Clear(stats, at + 0x0c, 8); return;
+                    }
+                    g.Ah = 0xff; return;
+                }
                 case 0x9688:   // the direction (0..7, FFh = the same point) from the unit (ESI) to the point (EAX, EBX): AL
                     g.Eax = (g.Eax & 0xffffff00) | OriginalMotionPreparation.DirectionToward(BitConverter.ToUInt32(record, 4), BitConverter.ToUInt32(record, 8), g.Eax, g.Ebx); return;
                 case 0x960b:   // the heading toward the point (EAX, EBX; 32 pixels per cell) and the turn step 9653 (ZF = faces it)
@@ -428,10 +464,33 @@ public sealed partial class Skirmish
         }
         public void Out(ushort port, byte value) => No<int>("out");
         private const uint TemplateBase = 0x80000000;
-        public byte[] ObjectAt(uint pointer) => pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
+        public byte[] ObjectAt(uint pointer) => Handed != null && pointer == actor.Id ? Handed : pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
         private byte[] ChainRecord(uint pointer) { int offset = (int)(pointer - ChainBase); return battle.ObjectPool.Record(offset, (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle.ObjectPool.Record(offset, 0x14)[0x10..])).ToArray(); }
         public byte[] Template => actor.Parameters;
-        public byte[] Stats => No<byte[]>("Stats");
+        /// <summary>CB77 may hand the building over (D1BA), count the capture in the statistics [6BA] and file the request 9 (1EAED): only the world of FS:BD drives these.</summary>
+        public bool Capture { get; init; }
+        /// <summary>The record of the building after D1BA (the copy in the new owner's chain), put into the actor by <see cref="CommitCapture"/>.</summary>
+        public byte[]? Handed { get; private set; }
+        private byte[]? _stats;
+        /// <summary>[6BA]: the AI blocks of the participants (1A35h each) side by side; <see cref="CommitCapture"/> writes them back.</summary>
+        public byte[] Stats
+        {
+            get
+            {
+                if (!Capture) return No<byte[]>("Stats");
+                if (_stats != null) return _stats;
+                _stats = new byte[SkirmishObjectPool.Owners * 0x1a35];
+                for (int k = 0; k < SkirmishObjectPool.Owners && k < battle._aiBlocks.Length; k++) battle._aiBlocks[k]?.AsSpan(0, Math.Min(0x1a35, battle._aiBlocks[k].Length)).CopyTo(_stats.AsSpan(k * 0x1a35));
+                return _stats;
+            }
+        }
+        public void CommitCapture()
+        {
+            if (_stats != null)
+                for (int k = 0; k < SkirmishObjectPool.Owners && k < battle._aiBlocks.Length; k++)
+                    if (battle._aiBlocks[k] is { } block) _stats.AsSpan(k * 0x1a35, Math.Min(0x1a35, block.Length)).CopyTo(block);
+            if (Handed != null) Handed.CopyTo(record, 0);
+        }
         public uint PoolBase => 0;
         public uint G512 { get => _g512; set => _g512 = value; }
         public uint G51A => _g51a; public uint G51E => _g51e;
@@ -439,7 +498,8 @@ public sealed partial class Skirmish
         public uint G50E { get; set; }
         public byte[] PartOf(byte owner) => _part ?? No<byte[]>("PartOf");
         private const uint ChainBase = 0x50000000; private byte[]? _part;
-        public byte[] Ds => SharedData;   // one data segment for all worlds (single thread; the scratch cells 273F, 2740 and 19C3 are rewritten before each use)
+        // one data segment for all worlds (single thread; the scratch cells 273F, 2740 and 19C3 are rewritten before each use); the map's width [18DE] and height [18E2] (C591, C35F) are those of this battle
+        public byte[] Ds { get { var d = SharedData; BitConverter.TryWriteBytes(d.AsSpan(0x18de), (uint)battle.Occupancy.Width); BitConverter.TryWriteBytes(d.AsSpan(0x18e2), (uint)battle.Occupancy.Height); return d; } }
         private static readonly byte[] SharedData = MakeData();
         private static byte[] MakeData() { var d = new byte[0x10000]; for (int i = 0; i < 8; i++) { d[0x19c7 + 2 * i] = (byte)(sbyte)Deltas[i].X; d[0x19c8 + 2 * i] = (byte)(sbyte)Deltas[i].Y; } return d; }
         public uint PlanePointer(uint k) => PlaneBase + k * (uint)(battle.Occupancy.Width * battle.Occupancy.Height) * 4; public uint PlaneRead(uint address) => battle.Occupancy.Cells[(int)((address - PlaneBase) / 4)];

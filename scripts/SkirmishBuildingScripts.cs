@@ -28,12 +28,25 @@ public sealed partial class Skirmish
                 // included (the player's screen «Вход», tool 9 = 54B4 with the widgets BBD/BE5/C2E of ARMY__02.WRK, only sets the rate +23 and the staff +22; docs/tech.md).
                 byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
                 bool first = (s & 0x80) != 0 || (s & 7) == 1, lab = k == 29 && !starting && building.Record.Length >= 0x29, demolish = (s & 7) == 5 && !starting;
+                // The lumbermills (ARMY__01 896 → k 6, ARMY__02 354 → k 11) step their script in every update: the state 0 handler (909 / 3C7) spends the queued loads (+24, the countdown +23 = DAT[79]) into the
+                // wood of the owner (participant +1C via FS:6D, and +1A10 of its block via FS:1B7 for ARMY__02) and takes the timber of the worker waiting at the entry (FS:79 = C4CD).
+                bool mill = k is 6 or 11 && !starting;
                 // The player's producers (castle, barracks, stable, factory) produce through their script: the next action 4 (bit 40h, the button «Построить») leaves the state 0 and the state 4 calls FS:49 = A879.
                 // An AI producer steps it in the state 4 and on the command 60h of 22F76; an AI factory also in the state 3 and on the command 58h of 22F82 (its state 3 builds through FS:51 = AFDB).
                 bool produce = !starting && (ScriptProducer(building) && ((s & 7) == 4 || (s & 0x40) != 0) || AiScriptProducer(building) && ((s & 7) == 4 || (s & 0xf8) == 0x60) || AiScriptBuilder(building) && ((s & 7) == 3 || (s & 0xf8) == 0x58));
-                if (k is < 0 or 5 or 15 || !(first || lab || demolish || produce)) continue;   // the state 5 («Разрушить»): its handler calls FS:12D = CCC4
+                if (k is < 0 or 5 or 15 || !(first || lab || demolish || produce || mill)) continue;   // the state 5 («Разрушить»): its handler calls FS:12D = CCC4
                 ran |= first;
+                bool player = building.Team == 0;
+                // The player's stores live in the skirmish's fields (Resources; the payments FS:49 go there through Wallet): the script reads and writes them in the participant record (+18..+24),
+                // so the record gets the stores before the run and the stores get the record's change after it.
+                var before = Resources;
+                if (player) SetAiResources(building.Record[3], before);
                 OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, k, null, out _);
+                if (player && AiResources(building.Record[3]) is var after && after != before)
+                {
+                    var now = Resources;
+                    SetResources(new(now.First + after.First - before.First, now.Second + after.Second - before.Second, now.Third + after.Third - before.Third, now.Fourth + after.Fourth - before.Fourth));
+                }
                 continue;
             }
             byte state = building.Record[0x14];
@@ -183,8 +196,10 @@ public sealed partial class Skirmish
         private void Conversion(BuildingRegs g)
         {
             var a = new ActionRegs { Eax = g.Eax, Ebx = g.Ebx, Ecx = g.Ecx, Edx = g.Edx, Esi = building.Id, Zf = g.Zf };
-            try { new SkirmishActionWorld(battle, building, building.Record).Call(0xcb77, a); }
+            var world = new SkirmishActionWorld(battle, building, building.Record) { Capture = true };
+            try { world.Call(0xcb77, a); }
             catch (ActionNotDriven e) { No<int>($"FS:BD needs {e.Message}"); }
+            world.CommitCapture();
             g.Eax = a.Eax; g.Ebx = a.Ebx; g.Ecx = a.Ecx; g.Edx = a.Edx; g.Zf = a.Zf;
         }
         /// <summary>FS:8D = CA49 (the ported <see cref="OriginalUnitActions.FCA49"/>): the frame of the building by its condition against the template [1C49].</summary>
@@ -232,8 +247,14 @@ public sealed partial class Skirmish
         public (byte[] Participant, byte[] Template, uint Pointer) Participant6D() => building.Record[3] < battle._participants.Length ? (battle._participants[building.Record[3]], building.Parameters, building.Record[3]) : No<(byte[], byte[], uint)>("FS:6D owner");
         public byte[] DispatchTemplate() => building.Parameters;
         public uint TemplateFlags71() => No<uint>("FS:71");
-        public (bool Zf, byte[] Object, uint Flags) Service79() => No<(bool, byte[], uint)>("FS:79");
-        public byte[] Service1B7(byte al) => No<byte[]>("FS:1B7");
+        /// <summary>FS:79 = C4CD (its fixed-entry branch, <see cref="OriginalWorkerDelivery.WaitingWorker"/>): the object at the entry of the building (DAT[53], DAT[54]); ZF when there is none.</summary>
+        public (bool Zf, byte[] Object, uint Flags) Service79()
+        {
+            uint id = OriginalWorkerDelivery.WaitingWorker(battle.Occupancy.Width, battle.Occupancy.Height, battle.Occupancy.Cells, building.Record[0x0d], (uint)building.Position.X, (uint)building.Position.Y, building.Parameters);
+            return battle.Find(id) is { } visitor ? (false, visitor.Record, BinaryPrimitives.ReadUInt32LittleEndian(visitor.Parameters.AsSpan(0x40))) : (true, [], 0);
+        }
+        /// <summary>FS:1B7: the AI block of the participant AL (its statistics +1A10).</summary>
+        public byte[] Service1B7(byte al) => al < battle._aiBlocks.Length && battle._aiBlocks[al] is { } block ? block : No<byte[]>("FS:1B7 block");
         public byte Random() => No<byte>("FS:109");
         public void Appearance(byte army) => No<int>("FS:4D");
         public void Voice() => No<int>("FS:D1"); public void Vitals() => No<int>("FS:DD"); public void Service115() => No<int>("FS:115");

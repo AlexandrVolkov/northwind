@@ -44,3 +44,44 @@ public partial class TestRunner
         battle.Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], x, y, a.Id);
     }
 }
+
+public partial class TestRunner
+{
+    /// <summary>FS:BD = CB77 (LE:1 CB77..CC7A, the script of a tower or lumbermill): an enemy soldier (DAT[40] bit 1000h) that asks for the building's entry (+17 bit 40h on both) goes inside (CAEE: +17 |= 80h,
+    /// +1C = him, his footprint taken off by 43E5); after 32h updates (CC00) D1BA hands the building to his participant, the new owner's statistics +17B + 3·old owner count it and the old owner's
+    /// military list +1AB gets the request 9 with the building (1EAED); at 3Ch CB21 lets him out at his place (AC63, AE3A, 43E5).</summary>
+    private void CaptureChecks()
+    {
+        using var battle = CreateFundedSkirmish();
+        SkirmishActor? mill = null; Vector2I millCell = default;
+        for (int r = 4; r < 14 && mill == null; r++)
+            for (int dy = -r; dy <= r && mill == null; dy++)
+                for (int dx = -r; dx <= r && mill == null; dx++)
+                {
+                    var cell = battle.PlayerCastle.Cell + new Vector2I(dx, dy);
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == r && battle.ProbeMill(cell).Status == ConstructionPlacementStatus.Clear) { mill = battle.BuildMill(cell); millCell = cell; }
+                }
+        Check(mill != null, "The player builds a lumbermill for the capture");
+        for (int t = 0; t < (int)(400 * 18.2) && mill!.ConstructionRemaining > 0; t++) battle.Advance(1 / 18.2);
+        var foe = battle.Actors.First(a => a.Team != 0 && a.Alive && !a.Structure && !a.Worker && (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x1000) != 0);
+        byte oldOwner = mill!.Record[3], newOwner = foe.Record[3];
+        var entry = battle.MillEntry(millCell);
+        Teleport(battle, foe, entry.X, entry.Y);
+        int at(byte x, byte y) => y * battle.Occupancy.Width + x;
+        var entryCell = new Vector2I((int)(entry.X >> 5), (int)(entry.Y >> 5));
+        int captures = battle.AiBlock(newOwner)[0x17b + 3 * oldOwner];
+        foe.Record[0x17] |= 0x40; mill.Record[0x17] |= 0x40;
+        battle.Advance(1 / 18.2);
+        Check((foe.Record[0x17] & 0x80) != 0 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(mill.Record.AsSpan(0x1c)) == foe.Id && mill.Record[0x22] == 1 && (mill.Record[0x17] & 0x40) == 0
+            && battle.Occupancy.Cells[at((byte)entryCell.X, (byte)entryCell.Y)] != foe.Id,
+            $"CB77: the enemy soldier at the entry goes into the lumbermill (+17 {foe.Record[0x17]:X2}, +1C {System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(mill.Record.AsSpan(0x1c)):X}, +22 {mill.Record[0x22]})");
+        for (int t = 0; t < 80 && mill.Record[3] == oldOwner; t++) battle.Advance(1 / 18.2);
+        var list = battle.AiBlock(oldOwner).ToArray();
+        bool request = Enumerable.Range(0, 20).Any(k => list[0x1ab + 0x15 * k] == 9 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(list.AsSpan(0x1ab + 0x15 * k + 8, 4)) == mill.Id);
+        Check(mill.Record[3] == newOwner && mill.Team == foe.Team && mill.Record[0x22] == 0x32 && battle.AiBlock(newOwner)[0x17b + 3 * oldOwner] == captures + 1 && request,
+            $"CC00 + D1BA: after 32h updates the lumbermill passes to the soldier's participant {newOwner} (owner {mill.Record[3]}, +22 {mill.Record[0x22]:X}, captures {battle.AiBlock(newOwner)[0x17b + 3 * oldOwner]}, request 9 {request})");
+        for (int t = 0; t < 20 && (foe.Record[0x17] & 0x80) != 0; t++) battle.Advance(1 / 18.2);
+        Check((foe.Record[0x17] & 0x80) == 0 && mill.Record[0x22] == 0 && battle.Occupancy.Cells.Contains(foe.Id),
+            $"CB21: at 3Ch the soldier comes out at his place with his footprint (+17 {foe.Record[0x17]:X2}, +22 {mill.Record[0x22]})");
+    }
+}
