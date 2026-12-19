@@ -73,3 +73,22 @@ class MinimapPointer(unittest.TestCase):
 
             with self.subTest(site=site), patch.object(audit, 'machine', altered):
                 self.assertNotEqual(audit.generate(game), expected)
+
+    def test_sequence(self):
+        import json
+        from unittest.mock import patch
+        import minimap_sequence as audit
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/minimap-sequence.json').read_text())
+        self.assertEqual(audit.generate(game), expected)
+        original = audit.machine
+        for site, before, after in [(0x4588, 0x84, 0x85), (0x45fa, 0x5d, 0x76),
+                                    (0x4840, 0x74, 0x75)]:
+            def altered(path):
+                cpu = original(path)
+                self.assertEqual(cpu.mem_read(audit.BASE+site, 1)[0], before)
+                cpu.mem_write(audit.BASE+site, bytes([after]))
+                return cpu
+
+            with self.subTest(site=site), patch.object(audit, 'machine', altered):
+                self.assertNotEqual(audit.generate(game), expected)

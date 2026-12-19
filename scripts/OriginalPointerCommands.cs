@@ -28,6 +28,14 @@ public sealed class OriginalPointerCommands
         return PickCell(ds, cell, result, false);
     }
 
+    // 4580 through RET. The disabled branch bypasses both hover and dispatch.
+    public static void ProcessMinimap(byte[] ds)
+    {
+        if (ds[0x1c60] == 0) return;
+        UpdateMinimapHover(ds);
+        DispatchMinimap(ds);
+    }
+
     // 4580..4658. A miss retains the previous pointers. The enabled path
     // clears only the minimap button byte before testing the active widget.
     public static void UpdateMinimapHover(byte[] ds)
