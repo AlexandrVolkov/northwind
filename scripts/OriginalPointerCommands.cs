@@ -300,12 +300,25 @@ public sealed class OriginalPointerCommands
         }
         if ((buttons & 2) != 0) return null;
         DragState = 0;
+        return SelectRectangle(Math.Min(anchorX,x)>>5, Math.Min(anchorY,y)>>5,
+            Math.Max(anchorX,x)>>5, Math.Max(anchorY,y)>>5, settlement, chain, occupant, record, flags);
+    }
+
+    // 4A2C..4A69. Enter uses the inclusive 14x14 view, even without a drag.
+    public int? SelectViewport(byte left, byte top, byte[] settlement, IEnumerable<byte[]> chain,
+        Func<int,int,int,uint> occupant, Func<uint,byte[]> record, Func<byte,byte,uint> flags) =>
+        SelectRectangle(left, top, left+13, top+13, settlement, chain, occupant, record, flags);
+
+    private int? SelectRectangle(int left, int top, int right, int bottom, byte[] settlement,
+        IEnumerable<byte[]> chain, Func<int,int,int,uint> occupant, Func<uint,byte[]> record,
+        Func<byte,byte,uint> flags)
+    {
         int group = OriginalAiSquads.Create(settlement, chain);
         if (group < 0) return null;
         PendingGroup = settlement[group+1];
         int hits = 0;
-        for (int row = Math.Min(anchorY,y)>>5; row <= Math.Max(anchorY,y)>>5; row++)
-        for (int col = Math.Min(anchorX,x)>>5; col <= Math.Max(anchorX,x)>>5; col++)
+        for (int row = top; row <= bottom; row++)
+        for (int col = left; col <= right; col++)
         for (int layer = 2; layer >= 0; layer--)
         {
             uint offset = occupant(layer,col,row);
