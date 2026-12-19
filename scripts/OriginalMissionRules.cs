@@ -5,6 +5,9 @@ namespace Northwind;
 /// <summary>Campaign state 1EC6, participant 1972, leader 1974 and turn timer 1CAD.</summary>
 public readonly record struct OriginalMissionRules(byte Player, bool HasLeader, int Timer, byte State, ushort Lost)
 {
+    public static void LeaderContinuation(byte[] ds, int obj, OriginalItemRules items, IItemWorld world) =>
+        LeaderContinuation(ds, obj, (owner, x, y) => items.DropAll(world, owner, x, y));
+
     // ARMY__02.WRK 116E -> FS:1AF (8A54). 12588 runs before the EPI write.
     public static void LeaderContinuation(byte[] ds, int obj, Action<byte, byte, byte> dropInventory)
     {

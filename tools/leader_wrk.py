@@ -11,7 +11,7 @@ from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_ECX, UC_X86_REG_EIP, UC
 from verify_campaign_marks import BASE, machine, run
 
 
-def generate(game, wrk_bytes=None):
+def prepare(game, wrk_bytes=None):
     cpu = machine(game)
     w = cpu.mem_write
     wrk = 0x90000
@@ -21,6 +21,12 @@ def generate(game, wrk_bytes=None):
         raise ValueError('Unexpected FS:1AF binding')
     w(loader+6, struct.pack('<I', BASE+0x8a54))
     cpu.emu_start(loader, loader+10, count=1)
+    return cpu, wrk
+
+
+def generate(game, wrk_bytes=None):
+    cpu, wrk = prepare(game, wrk_bytes)
+    w = cpu.mem_write
     drops = []
     def observe(uc, *_):
         drops.append(struct.pack('<BH', (uc.reg_read(UC_X86_REG_EAX) >> 8) & 255,
