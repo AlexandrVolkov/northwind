@@ -30383,14 +30383,19 @@
       "end": 27526,
       "name": "Sound diagnostic text",
       "classification": "data",
-      "status": "partial",
-      "implementation": [],
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/OriginalBlockG13B38.cs",
+        "scripts/OriginalBlockG13BD8.cs"
+      ],
       "evidence": [
         "docs/c77-widgets.md",
         "tools/sound_text_audit.py",
-        "tests/test_sound_text.py"
+        "tests/test_sound_text.py",
+        "tests/SoundTextChecks.cs"
       ],
-      "limitations": "Проверены 12F29 и 13AFA в Unicorn до передачи строки в 6C66. Отрисовка и общий буфер C# не проверены."
+      "limitations": "Общая память процедур проверена в X86State. В C# подписи синтетические, вывод на экран заменён контролем указателя."
     },
     {
       "id": "cx-c77-sound-digits",
@@ -30399,14 +30404,19 @@
       "end": 27559,
       "name": "Unsigned magnitude digits",
       "classification": "data",
-      "status": "partial",
-      "implementation": [],
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/OriginalBlockG13B38.cs",
+        "scripts/OriginalBlockG13BD8.cs"
+      ],
       "evidence": [
         "docs/c77-widgets.md",
         "tools/sound_text_audit.py",
-        "tests/test_sound_text.py"
+        "tests/test_sound_text.py",
+        "tests/SoundTextChecks.cs"
       ],
-      "limitations": "Проверены 12F29 и 13AFA в Unicorn до передачи строки в 6C66. Отрисовка и общий буфер C# не проверены."
+      "limitations": "Общая память процедур проверена в X86State. В C# подписи синтетические, вывод на экран заменён контролем указателя."
     }
   ]
 }
