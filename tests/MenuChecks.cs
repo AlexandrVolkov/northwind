@@ -103,7 +103,7 @@ public partial class TestRunner
         Check(menus.Current == OriginalMenus.Screen.Victory, "A click does not end the victory screen (1CFB6 waits for [1C35] only)");
         menus.Key(Key.Space, ' ');
         Check(menus.Current == OriginalMenus.Screen.Main && menus.Music.Playing == 5 && GameSession.Ending == 0, "A key ends the victory screen: the main menu with MENU.FX 5");
-        RemoveChild(menus); menus.Free(); System.IO.File.Delete(save); OriginalMenus.VictorySavePath = SkirmishMain.SavePath;
+        RemoveChild(menus); menus.Free(); System.IO.File.Delete(save); OriginalMenus.VictorySavePath = SkirmishMain.CampaignPath;
         GameSession.HistoryShown = false;
         await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);   // the audio server drops the stopped playbacks on its next mix
         GetTree().Root.Size = new Vector2I(1280, 800);
