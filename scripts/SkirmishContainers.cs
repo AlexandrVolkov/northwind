@@ -91,12 +91,11 @@ public sealed partial class Skirmish
     /// <summary>The inventory of a settlement (20 slots, participant +CD) for the checks of the discharge of the mages.</summary>
     public byte[] SettlementItems(byte owner) => ItemWorld.Inventory(owner);
     private int _itemStep;
-    /// <summary>12383 runs in every world step (gated by [1C4E] only), so twice per object update: the timers of the held items run down twice and [19E9] differs by the step.</summary>
-    private void TickItems()
+    /// <summary>12383 of the world step <paramref name="step"/> (0 or 1; it runs in every world step, gated by [1C4E] only, so twice per object update): the timers of the held items run down twice and [19E9] differs by the step.</summary>
+    private void ItemStep(int step)
     {
         if (!Inventory.Any(i => i != 0)) return;
-        for (_itemStep = 0; _itemStep < 2; _itemStep++) ItemRules.Update(ItemWorld);
-        _itemStep = 0;
+        _itemStep = step; ItemRules.Update(ItemWorld); _itemStep = 0;
     }
 
     /// <summary>1243A (<see cref="OriginalItemRules.Pickup"/>): the handler of the item takes it (gold, cargo) or the item goes into the first free slot of the participant.</summary>
