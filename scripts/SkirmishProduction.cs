@@ -163,7 +163,7 @@ public sealed partial class Skirmish
         if (ReleaseRecruit(producer, template) == null) { SetBlocked(producer, true); if (producer.Team == 0) ClearExit(producer, template); return; }   // an AI producer waits at its taken exit
         OriginalProductionRules.Complete(record); SetBlocked(producer, false); PressProduce(producer);
     }
-    private Vector2I? EnemyExitCell(SkirmishActor recruit, Vector2I exit, byte layer)
+    private Vector2I? NearbyExitCell(SkirmishActor recruit, Vector2I exit, byte layer)
     {
         for (int radius = 1; radius <= 3; radius++)
             for (int y = -radius; y <= radius; y++)
@@ -185,12 +185,11 @@ public sealed partial class Skirmish
         recruit.Record[0x0d] = exit.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(4), exit.X);
         BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
-        if (!CanStand(recruit, cell) || _reservations.ContainsKey((cell, exit.Layer)))
+        if (count && (!CanStand(recruit, cell) || _reservations.ContainsKey((cell, exit.Layer))))   // A879 (count = false) has checked the exit with AC63 already (ExitPlace)
         {
-            // The exit is taken: the recruit takes the nearest free cell within 3 of it, else it waits while ClearExit moves the unit in the way (adapter).
-            // The original waits at a taken exit. ADAPTER: the free cell nearby (EnemyExitCell) for the AI always and for the player with FlowAdapters: the exit A879 found free by the ported AC63 may still
-            // be refused here by the port's CanStand/reservations; without it the AI's producers jam and the march of the red AI does not happen (skirmish-ai, probe 19.12).
-            if ((producer.Team == 0 && !FlowAdapters) || EnemyExitCell(recruit, cell, exit.Layer) is not { } free) return null;
+            // TickProduction (the legacy castle militia of the player): the exit is taken, the recruit waits while ClearExit moves the unit in the way; with FlowAdapters (the improved flows)
+            // it takes the nearest free cell within 3 of the exit (NearbyExitCell). A879 has checked the exit with AC63 (ExitPlace, the reservations of walkers included) and comes not here.
+            if (!FlowAdapters || NearbyExitCell(recruit, cell, exit.Layer) is not { } free) return null;
             cell = free; exit = exit with { X = (uint)(free.X * 32 + 16), Y = (uint)(free.Y * 32 + 16) };
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(4), exit.X);
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
@@ -263,7 +262,14 @@ public sealed partial class Skirmish
         obstacle = null;
         var probe = OriginalCreationPlacement.Probe((byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2),
             template, x, y, reference => { var o = ResolveMovementObject(reference); return (o.Record, o.Template); });
-        if (probe.Status == BuilderProbe.Clear) return 0;
+        if (probe.Status == BuilderProbe.Clear)
+        {
+            // ADAPTER: the skirmish's cell reservations stand for the occupancy a walker takes at the start of its step (the original's map has the walker on the cell already, so AC63 finds it: 2).
+            byte fw = template[3], fh = template[4]; int left = (int)(x >> 5) - fw / 2, top = (int)(y >> 5) - fh / 2;
+            for (int cy = top; cy < top + fh; cy++) for (int cx = left; cx < left + fw; cx++)
+                if (_reservations.TryGetValue((new(cx, cy), layer & 3), out uint id) && Find(id) is { } walker) { obstacle = walker.Record; return 2; }
+            return 0;
+        }
         if (probe.Status != BuilderProbe.Blocked) return 1;
         obstacle = ResolveMovementObject(probe.Blocker).Record; return 2;
     }
