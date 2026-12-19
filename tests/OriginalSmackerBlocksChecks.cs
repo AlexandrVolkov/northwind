@@ -9,6 +9,33 @@ public partial class TestRunner
     {
         CheckSmackerFrames(false);
         CheckSmackerFrames(true);
+        using var expected = GameData.Read<JsonDocument>("res://tests/fixtures/smacker-geometry.json");
+        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var memory = new byte[0x50000];
+        var decoder = new OriginalSmackerBlocks(memory);
+        int cases = 0;
+        for (int flags = 0; flags < 4; flags++)
+        foreach (int width in new[] { 4, 5, 6, 7, 320, 639, 640, 644 })
+        foreach (int height in new[] { 4, 5, 6, 7, 200, 479, 480, 484 })
+        {
+            WriteInt32LittleEndian(memory.AsSpan(0x9a84), (flags & 1) != 0 ? -1 : 17);
+            WriteInt32LittleEndian(memory.AsSpan(0x9a88), (flags & 2) != 0 ? -1 : 23);
+            WriteInt32LittleEndian(memory.AsSpan(0x9a8c), 0x90000);
+            WriteInt32LittleEndian(memory.AsSpan(0x9a90), 640);
+            WriteInt32LittleEndian(memory.AsSpan(0x9a94), 480);
+            WriteInt32LittleEndian(memory.AsSpan(0x40004), width);
+            WriteInt32LittleEndian(memory.AsSpan(0x40008), height);
+            memory.AsSpan(0x403f0, 50).Fill(0xaa);
+            memory.AsSpan(0x9b48, 34).Fill(0x55);
+            decoder.PrepareGeometry(0x40000);
+            decoder.RestoreGeometry(0x40000);
+            digest.AppendData(memory, 0x403f0, 50);
+            digest.AppendData(memory, 0x9b48, 34);
+            cases++;
+        }
+        Check(cases == expected.RootElement.GetProperty("cases").GetInt32() &&
+            Convert.ToHexStringLower(digest.GetHashAndReset()) == expected.RootElement.GetProperty("sha256").GetString(),
+            "Smacker geometry and copy match 183BA and 1847A");
     }
 
     private void CheckSmackerFrames(bool originalRuns)
@@ -49,7 +76,11 @@ public partial class TestRunner
                     rows = 1;
                 }
                 int pitch = cols*4+i%7;
-                Words(0x9b49, 0x40000, pitch, 3*pitch-4, 4*(pitch-cols), 3*pitch, cols, cols, rows);
+                // The movie header is separate from the Huffman decoder context.
+                Words(0x10004, cols*4, rows*4);
+                Words(0x9a84, 0, 0, 0x40000, pitch, rows*4);
+                decoder.PrepareGeometry(0x10000);
+                decoder.RestoreGeometry(0x10000);
                 int frameSize = System.Math.Max(512, 4*pitch + 16);
                 memory.AsSpan(0x40000, frameSize).Fill(0xa5);
                 for (int j = 0; j < 512; j++) memory[0x32000+j] = (byte)(j*73+i*41+mode*3);

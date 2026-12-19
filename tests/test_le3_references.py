@@ -73,3 +73,25 @@ class References(unittest.TestCase):
             actual = blocks.generate(game, original_runs=True)
         for mode in ('5', '6'):
             self.assertNotEqual(actual['hashes'][mode], fixture['hashes'][mode])
+
+    def test_geometry(self):
+        import json
+        from unittest.mock import patch
+        import smacker_geometry as geometry
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/smacker-geometry.json').read_text())
+        self.assertEqual(geometry.generate(game), expected)
+        original = geometry.machine
+        for site, old, new in ((0x183d4, 0xeb, 0xfb), (0x1848a, 32, 31)):
+            def changed(path):
+                cpu = original(path)
+                self.assertEqual(cpu.mem_read(geometry.BASE+site, 1)[0], old)
+                cpu.mem_write(geometry.BASE+site, bytes([new]))
+                return cpu
+
+            with self.subTest(site=site), patch.object(geometry, 'machine', changed):
+                if old == 32:
+                    with self.assertRaisesRegex(ValueError, 'Geometry bounds or copy'):
+                        geometry.generate(game)
+                else:
+                    self.assertNotEqual(geometry.generate(game), expected)

@@ -8,6 +8,34 @@ namespace Northwind;
 public sealed class OriginalSmackerBlocks(byte[] memory)
 {
     private uint stream, bits;
+    /// <summary>183BA. Compute the rectangle and the eight geometry words in the movie context.</summary>
+    public void PrepareGeometry(uint context)
+    {
+        unchecked
+        {
+            uint width = Read(context + 4), height = Read(context + 8);
+            uint x = Read(0x9a84), y = Read(0x9a88), pitch = Read(0x9a90);
+            if (x == uint.MaxValue) x = (pitch - width) >> 1;
+            if (y == uint.MaxValue) y = (Read(0x9a94) - height) >> 1;
+            Write(context + 0x3f1, x);
+            Write(context + 0x3f5, y);
+            Write(context + 0x3f9, width);
+            Write(context + 0x3fd, height);
+            Write(context + 0x401, Read(0x9a8c) + pitch*y + x);
+            Write(context + 0x405, pitch);
+            Write(context + 0x409, 3*pitch - 4);
+            Write(context + 0x40d, 4*pitch - width);
+            Write(context + 0x411, 3*pitch);
+            Write(context + 0x415, width >> 2);
+            Write(context + 0x419, width >> 2);
+            Write(context + 0x41d, height >> 2);
+        }
+    }
+
+    /// <summary>1847A. Restore the geometry and row counters before each frame.</summary>
+    public void RestoreGeometry(uint context) =>
+        memory.AsSpan(checked((int)context + 0x401), 32).CopyTo(memory.AsSpan(0x9b49, 32));
+
     private uint Read(uint address) => ReadUInt32LittleEndian(memory.AsSpan(checked((int)address)));
     private void Write(uint address, uint value) =>
         WriteUInt32LittleEndian(memory.AsSpan(checked((int)address)), value);

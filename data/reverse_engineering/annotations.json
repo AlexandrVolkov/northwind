@@ -30618,6 +30618,46 @@
         "tests/test_le3_references.py"
       ],
       "limitations": "Все 64 индекса. Полная длина до 2048 блоков проверена только для пропуска и заливки."
+    },
+    {
+      "id": "cx-c77-smacker-9a84",
+      "module": "LE:3",
+      "start": 39556,
+      "end": 39576,
+      "name": "Smacker display parameters",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/smacker_geometry.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-geometry.json",
+        "tests/test_le3_references.py"
+      ],
+      "limitations": "Проверены расчёт и копирование геометрии. При выходе за экран вывод не выполнялся."
+    },
+    {
+      "id": "cx-c77-smacker-9b49",
+      "module": "LE:3",
+      "start": 39753,
+      "end": 39777,
+      "name": "Smacker frame geometry",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/smacker_geometry.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-geometry.json",
+        "tests/test_le3_references.py"
+      ],
+      "limitations": "Проверены расчёт и копирование геометрии. При выходе за экран вывод не выполнялся."
     }
   ]
 }
