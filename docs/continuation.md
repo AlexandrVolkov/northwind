@@ -134,7 +134,7 @@
 
 ## Облачная среда
 
-Окружение `northwind` ставит инструменты setup-скриптом и восстанавливает готовые Godot 4.7.2 .NET (`/opt/godot`, команда `godot`) и Ghidra 12.2 (`/opt/ghidra/current`, подключена к REA) из ветки `toolchain`. Вручную: `git fetch --depth 1 origin toolchain:refs/remotes/origin/toolchain && git worktree add /tmp/tc origin/toolchain && bash /tmp/tc/install.sh`. .NET SDK 10.0.4xx — `/opt/dotnet`, нужен `DOTNET_ROOT=/opt/dotnet`. Игру распаковать из ISO: `7z x` образа, затем `unshield -d install x Setup/data1.cab`; файлы — в `install/Program_Executable_Files`. Pull request создаётся через REST (`gh api repos/.../pulls`), GraphQL и релизы в облачной сессии недоступны.
+Окружение `northwind` ставит инструменты setup-скриптом и восстанавливает готовые Godot 4.7.2 .NET (`/opt/godot`, команда `godot`) и Ghidra 12.2 (`/opt/ghidra/current`, подключена к REA) из ветки `toolchain`. Вручную: `git fetch --depth 1 origin toolchain:refs/remotes/origin/toolchain && git worktree add /tmp/tc origin/toolchain && bash /tmp/tc/install.sh`. .NET SDK 10.0.4xx — `/opt/dotnet`, нужен `DOTNET_ROOT=/opt/dotnet`. Игра и её распечатки (с 19.12) — в ветке `game-files`: `git fetch --depth 1 origin game-files:refs/remotes/origin/game-files && git worktree add /tmp/gf origin/game-files && bash /tmp/gf/install.sh` (ISO → `/opt/game/iso/Horde.iso`, файлы → `/opt/game/install/Program_Executable_Files`; setup-скрипт окружения делает это сам). Распечатки `disasm/NORWIND.LE1.asm`, `NORWIND.LE2/3.*`, `ARMY__0*.WRK.asm` размечены областями annotations.json. Pull request создаётся через REST (`gh api repos/.../pulls`), GraphQL и релизы в облачной сессии недоступны.
 
 ## Быстрая проверка
 
