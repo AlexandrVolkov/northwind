@@ -143,4 +143,33 @@ public partial class TestRunner
         Check(fences > 0 && Skirmish.ServiceCalls.GetValueOrDefault(0x51) > calls && (factory.Record[0x14] & 7) != 3,
             $"The AI factory builds through its script: 58h → the state 3 → FS:51 = AFDB lays the fence of its table ({fences} fences, {Skirmish.ServiceCalls.GetValueOrDefault(0x51) - calls} calls, {tried} sites)");
     }
+
+    /// <summary>FS:51 = AFDB of the player's castle (19.12): the original's AFDB builds for any owner. The player builds through the build menu, so the castle never gets 58h in a game; set by hand,
+    /// the command leads the castle (ARMY__02 k 9) through its idle handler and C8C9 to the state 3, whose FS:51 lays the barracks +22 = 3 of its table on the site +29/+2B.</summary>
+    private void PlayerCastleBuildChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var castle = battle.PlayerCastle;
+        battle.GrantPeople(40);   // the barracks costs people (DAT[88]); the start has none free
+        for (int t = 0; t < 40 && (castle.Record[0x14] & 0xc7) != 0; t++) battle.Advance(1 / 18.2);
+        int calls = Skirmish.ServiceCalls.GetValueOrDefault(0x51), built = 0, tried = 0;
+        var at = castle.Cell;
+        for (int dy = -12; dy <= 12 && built == 0; dy += 4)
+            for (int dx = -12; dx <= 12 && built == 0; dx += 4)
+            {
+                if (Math.Max(Math.Abs(dx), Math.Abs(dy)) < 6 || (castle.Record[0x14] & 0xc7) != 0) continue;
+                tried++;
+                int before = battle.Actors.Count(a => a.Alive && a.Team == 0 && a.Source.TemplateName == "Казарма");
+                var r = castle.Record; r[0x22] = 3; r[0x14] = (byte)((r[0x14] & 7) | 0x58);
+                ushort x = (ushort)((at.X + dx) * 32), y = (ushort)((at.Y + dy) * 32);
+                BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(0x29), x); BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(0x2d), x);
+                BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(0x2b), y); BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(0x2f), y);
+                for (int t = 0; t < 4; t++) battle.Advance(1 / 18.2);
+                built += battle.Actors.Count(a => a.Alive && a.Team == 0 && a.Source.TemplateName == "Казарма") - before;
+            }
+        Check(built > 0 && Skirmish.ServiceCalls.GetValueOrDefault(0x51) > calls,
+            $"The player's castle builds through its script too: 58h → the state 3 → FS:51 = AFDB lays the barracks of its table ({built} built, {Skirmish.ServiceCalls.GetValueOrDefault(0x51) - calls} calls, {tried} sites)");
+    }
 }
