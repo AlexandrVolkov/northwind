@@ -12,11 +12,26 @@ from point_order import relocate_tools
 from verify_campaign_marks import BASE, machine, run
 
 
-def generate(game):
+def generate(game, hover=False):
     from unicorn.x86_const import UC_X86_REG_ECX, UC_X86_REG_EDI, UC_X86_REG_ESI
     cpu = machine(game)
-    shift, _ = relocate_tools(cpu, game)
+    shift, data = relocate_tools(cpu, game)
     w = cpu.mem_write
+    def put(at, value):
+        w(at, struct.pack('<I', value))
+
+    if hover:
+        for mode in (12, 13):
+            pos = 20+4*mode
+            put(shift+pos, BASE+struct.unpack_from('<I', data, pos)[0])
+        for pos, addr in [(0x18da,0x50100), (0x18d6,0x50200), (0x18d2,0x50300),
+                          (0x18ce,0x50400), (0x18ee,0x50500), (0x18fe,0x50600),
+                          (0x6ce,0x41000), (0x194d,16), (0x1951,16)]:
+            put(pos, addr)
+        w(0x42345+25, bytes([1]))
+        w(0x42345+32, bytes([1]))
+        w(0x1ca8, bytes([1]))
+        w(0x1971, bytes([255]))
     callback = BASE + 0x4f000
     sounds, calls = [], []
     for site, log in [(BASE+0xa4a9, sounds), (callback, calls)]:
@@ -43,7 +58,7 @@ def generate(game):
         w(entry+4, struct.pack('<I', callback))
         w(shift+0x4190, bytes([item]))
         w(shift+2, struct.pack('<BBBIIB', mode, 7, event, 0 if flags < 0 else 0x42345,
-                               0, flags & 255))
+                               0x56789, flags & 255))
         w(shift+18, bytes([mode]))
         w(0x1946, bytes(4))
         w(0x1965, bytes(4))
@@ -61,7 +76,14 @@ def generate(game):
         cpu.reg_write(UC_X86_REG_EDI, 0x30123)
         audio_before = len(sounds)
         before = len(calls)
-        run(cpu, 0x55e0 if mode == 12 else 0x5679, 0, 0, 0)
+        if hover:
+            w(0x194b, bytes([event >> 3]))
+            w(0x50100, bytes([255 if flags == -1 else 0]))
+            put(0x50200, 0 if flags == 0 else 0x12345)
+            put(0x41040, (0x8000 if flags == 8 else 0) | (4, 0x10000, 0)[slot % 3])
+            run(cpu, 0x486d, 0, 0, 0)
+        else:
+            run(cpu, 0x55e0 if mode == 12 else 0x5679, 0, 0, 0)
         mixed = len(sounds) > audio_before and owner != 0
         assert cpu.mem_read(shift+0x70a6, 1)[0] == int(mixed)
         if len(calls) > before:
@@ -78,4 +100,6 @@ def generate(game):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--game', type=Path, required=True)
-    print(json.dumps(generate(parser.parse_args().game), indent=2))
+    parser.add_argument('--hover', action='store_true')
+    args = parser.parse_args()
+    print(json.dumps(generate(args.game, args.hover), indent=2))
