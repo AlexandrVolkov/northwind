@@ -391,30 +391,6 @@ public sealed partial class Skirmish
     private byte EnemyInterval(SkirmishActor producer, byte template) =>
         Ctx(producer.Record[3]).Intervals.TryGetValue(((byte)producer.Source.TemplateIndex, template), out var interval) ? interval : (byte)40;
 
-    /// <summary>An enemy recruit walks from the producer's exit to the settlement's home cell (AI block +61/+62), so the exit
-    /// is free for the next one (adapter: the player clears the exit by hand, the original's WRK release is not ported).</summary>
-    private void EnemyRecruitLeaves(SkirmishActor recruit)
-    {
-        var ai = _aiBlocks[recruit.Record[3]];
-        if (ai == null) return;
-        OrderMove(recruit, new Vector2I(ai[0x61], ai[0x62]), 15);   // a crowded home still leaves room further out
-    }
-
-    /// <summary>An enemy producer whose exit is taken by one of the enemy's own idle units sends that unit away towards the
-    /// home (adapter, like <see cref="EnemyRecruitLeaves"/>; the player clears the exit by hand).</summary>
-    private void EnemyClearExit(SkirmishActor producer, TemplateEntry template)
-    {
-        var exit = RecruitExit(producer, template);
-        var cell = new Vector2I((int)(exit.X >> 5), (int)(exit.Y >> 5));
-        var blocker = Actors.FirstOrDefault(a => a.Team == producer.Team && a.Alive && !a.Structure && !a.Stepping && a.Goal == null && a.Target == 0
-            && FootprintCells(a, a.Cell).Contains(cell));
-        var ai = _aiBlocks[producer.Record[3]];
-        if (blocker == null || ai == null) return;
-        var home = new Vector2I(ai[0x61], ai[0x62]);
-        if ((blocker.Cell - home).LengthSquared() <= 4) home += (blocker.Cell - (Vector2I)(producer.Position / 32)).Sign() * 6;
-        OrderMove(blocker, home, 15);
-    }
-
     /// <summary>FS:51 = AFDB of an AI castle or factory in its state 3 (command 58h of 22F82): build the template +22 of the builder's army on the site +29/+2B
     /// with the ported builder engine (<see cref="OriginalBuilder"/>); +22 is cleared afterwards.</summary>
     internal void EnemyBuild(SkirmishActor builder)
