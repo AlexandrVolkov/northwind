@@ -245,14 +245,19 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>98DB at the end of a death: the record leaves the chain of the owner and the owner's loss counters [19F5]/[19F9] of its AI block count the object (OriginalAiRules reads 19F9 when it sizes an attack).</summary>
     internal void DetachFromPool(SkirmishActor actor)
     {
-        int owner = actor.Record[3];
-        if (actor.PoolRecord < 0 || owner >= SkirmishObjectPool.Owners || actor.Parameters.Length < 0x44) return;
+        if (actor.PoolRecord < 0 || actor.Parameters.Length < 0x44) return;
+        if (DetachPoolRecord(actor.Record[3], actor.PoolRecord, actor.Parameters)) actor.PoolRecord = PoolDetached;
+    }
+    /// <summary>98DB for the record at <paramref name="offset"/> of the chain of <paramref name="owner"/> with the template <paramref name="parameters"/>; false when the record is not in the chain.</summary>
+    internal bool DetachPoolRecord(int owner, int offset, byte[] parameters)
+    {
+        if (owner >= SkirmishObjectPool.Owners || parameters.Length < 0x44) return false;
         var block = _aiBlocks[owner]; var counters = block == null ? default : new OriginalRemovalCounters(BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19f5)), BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19f9)));
         _detachGrid ??= new OriginalOccupancyMap((byte)Map.Width, (byte)Map.Height);
-        if (!ObjectPool.Detach(owner, actor.PoolRecord, actor.Parameters[3], actor.Parameters[4], BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)), ref counters, _detachGrid)) return;
-        actor.PoolRecord = PoolDetached;
-        if (block == null) return;
+        if (!ObjectPool.Detach(owner, offset, parameters[3], parameters[4], BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x40)), ref counters, _detachGrid)) return false;
+        if (block == null) return true;
         BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(0x19f5), counters.Counter19F5); BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(0x19f9), counters.Counter19F9);
+        return true;
     }
     /// <summary>D1BA for an actor (FS:193): the object passes to the participant <paramref name="newOwner"/>: the record is copied into the chain of the new owner of the pool and the old one dies there (<see cref="SkirmishObjectPool.Transfer"/>),
     /// the actor goes over with its own record (owner +3, the flags 80h and 200h of +17 off) and the team of the new owner, its order ends. Returns false when the chain of the new owner is full.</summary>
@@ -757,7 +762,7 @@ public sealed partial class Skirmish : IDisposable
             OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
         }
         });
-        TickFauna(); TickPits(); TickContainers(); TickGroundItems(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 1; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickFauna(); TickPits(); TickContainers(); TickGroundItems(); TickSwitches(); TickItems(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 1; Fx.Update(); FinishStones(); HealStep(); WindStep(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
         Prof("ai", TickAi); _aiSecondPass = true; Prof("ai", TickAi); _aiSecondPass = false; // 1E7EA runs in every world step (31D6): twice per object update
         if (HasPlayer && !Hero.Alive)

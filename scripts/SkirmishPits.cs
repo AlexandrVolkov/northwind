@@ -9,6 +9,8 @@ public sealed partial class Skirmish
     private readonly List<byte[]> _pits = [];
     public IReadOnlyList<byte[]> Pits => _pits;
     private SkirmishPitWorld? _pitWorld;
+    /// <summary>The records of the traps by their offset in the pool (the scenario record of the trap).</summary>
+    private readonly Dictionary<int, byte[]> _pitRecords = [];
     private readonly Dictionary<byte[], byte[]> _pitTemplates = new(ReferenceEqualityComparer.Instance);
 
     private void InitializePits(ScenarioData scenario)
@@ -19,7 +21,8 @@ public sealed partial class Skirmish
             {
                 var record = Convert.FromHexString(obj.RawRecordHex);
                 OriginalPit.Initialize(record); record[0x15] = 0; record[0x14] &= 0x7f;
-                _pits.Add(record); _pitTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
+                _pits.Add(record); if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _pitRecords[at] = record;   // FS:14F finds the trap by its place in the chain of the owner
+                _pitTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
             }
         _pitWorld = new SkirmishPitWorld(this);
     }
