@@ -153,7 +153,7 @@ public sealed partial class Skirmish
         public uint FindReceiver() => OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y,
             battle.Actors.Where(a => a.Team == worker.Team).Select(ReceiverCandidate), 0x508, 0xf08);
         // 8B0F: under the brain it is the ported F8B0F (A38A: a random direction 9E41, the probe 7A36, request 20h of the walk, the blocker is told to move by +17 bit 20h); the state +14 = 4 stays.
-        // ADAPTER (debt, 8.12): outside the brain (TickMining) it is still a bridge: step to the first free neighbouring cell so the entry is released.
+        // ADAPTER (debt, 8.12): outside the brain (the port's ore job of the worker) it is still a bridge: step to the first free neighbouring cell so the entry is released.
         public void StepAside()
         {
             if (brain != null) { OriginalUnitActions.F8B0F(brain, new ActionRegs { Esi = worker.Id }, worker.Record); return; }

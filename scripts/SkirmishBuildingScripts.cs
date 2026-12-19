@@ -3,11 +3,11 @@ using System.Buffers.Binary;
 namespace Northwind;
 
 /// <summary>The WRK scripts of the buildings (<see cref="OriginalBuildingScripts.Run"/> with AH = 1, the kind k by the file and DAT[3B], <see cref="OriginalBuildingScripts.KindOf"/>) step:
-/// the castles of the scenario every update (ARMY__02.WRK 0FE = kind 9 of the port; ARMY__01.WRK 0FE is kind 0 and differs: the step calls FS:19F too) and every building under construction (the record 81h or 1 at +14 from
-/// <see cref="OriginalBuildingLifecycle.MarkConstruction"/>) until it leaves the state 1. The new-object bit 80h runs the first services (FS:85 the ground, FS:6D the farm support, FS:59 the ore of the mine), the state 1 handler runs the
+/// every building every update, finished or under construction (the record 81h or 1 at +14 from <see cref="OriginalBuildingLifecycle.MarkConstruction"/>; ARMY__02.WRK 0FE = kind 9 of the port is the castle,
+/// ARMY__01.WRK 0FE is kind 0 and differs: the step calls FS:19F too). The new-object bit 80h runs the first services (FS:85 the ground, FS:6D the farm support, FS:59 the ore of the mine), the state 1 handler runs the
 /// maintenance kernel C80D (FS:3D, <see cref="OriginalBuildingRules.StepMaintenance"/>) and, when that finishes, the handler of the kind marks the done building (WorkFlags 24h of the producers, +17 bit 100h with the effect FS:19)
-/// and the dispatcher completes the action (C8C9, <see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>). The gates (kinds 5, 15) step in TickGate; the unit-like and effect scripts (20..28) and the lines without a script
-/// keep the construction adapter of <see cref="TickBuildings"/>. The visual and sound services (FS:1D, 19F, 49, 51, 12D) are not ported and do nothing here (adapter).</summary>
+/// and the dispatcher completes the action (C8C9, <see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>). The gates (kinds 5, 15) step in TickGate, the fences and bridges by their own
+/// script (<see cref="StepLineScript"/>); the unit-like and effect scripts (20..28) keep the construction adapter of <see cref="TickBuildings"/> (reached in no test mode, probe 19.12).</summary>
 public sealed partial class Skirmish
 {
     /// <summary>The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the level loads; at most 255 updates, the interval of the maintenance kernel).</summary>
@@ -251,7 +251,7 @@ public sealed partial class Skirmish
             if (busy && r[0x15] == 0) battle.Log($"Исследование закончено: {text}.");
         }
         /// <summary>FS:99 = BE6F (the ported <see cref="OriginalUnitActions.FBE6F"/>): with the chance 9E41 &amp; BH = 0 and the condition within a quarter of DAT[45] the effect 9727 (BL) at the offset ECX, EDX of the building.
-        /// The laboratory asks for 8Bh, the type 0Bh of the army 0, which the pool of the skirmish makes only through its own stones (refused here: the effect is logged, not made; adapter).</summary>
+        /// The farm and the laboratory ask for 8Bh, the smoke column 0Bh of the army 0 (ARMY__00.WRK 9D5): the pool makes it with the column's AH = 0 (SkirmishEffects.Place).</summary>
         private void Smoke(BuildingRegs g)
         {
             var world = new SkirmishActionWorld(battle, building, building.Record) { Effect9727 = e => battle.RequestEffect(e.Al, e.Bl, e.Ecx, e.Edx, building.Record, EffectParent(building), e.Bh) };

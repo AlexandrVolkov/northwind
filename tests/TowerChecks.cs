@@ -85,3 +85,19 @@ public partial class TestRunner
             $"CB21: at 3Ch the soldier comes out at his place with his footprint (+17 {foe.Record[0x17]:X2}, +22 {mill.Record[0x22]})");
     }
 }
+
+public partial class TestRunner
+{
+    /// <summary>FS:99 = BE6F from the farm's idle handler (ARMY__02.WRK 756, state 0): with the chance 9E41 &amp; 0Fh = 0 and the condition within a quarter of DAT[45] it asks 9727 for 8Bh (the smoke column 0Bh of the
+    /// army 0, ARMY__00.WRK 9D5) on the layer 2 at the offset (3, −1Ch) of the farm; the pool makes it with the column's AH = 0 and steps it until its 14 frames are done.</summary>
+    private void SmokeChecks()
+    {
+        using var battle = CreateFundedSkirmish();
+        var farm = battle.Actors.First(a => a.Alive && a.Structure && a.ConstructionRemaining <= 0 && battle.ConstructionScriptKind(a) == 12);
+        uint fx = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(farm.Record.AsSpan(4)), fy = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(farm.Record.AsSpan(8));
+        bool Smoke(byte[] e) => e[0] == OriginalBurnRules.Column && e[1] == 0 && e[5] == 2 && Math.Abs((int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(e.AsSpan(7)) - (int)(fx + 3)) <= 64;
+        bool seen = false;
+        for (int t = 0; t < 400 && !seen; t++) { battle.Advance(1 / 18.2); seen = battle.Stones.Any(Smoke); }
+        Check(seen, $"The farm's idle handler smokes: FS:99 = BE6F asks 9727 for the column 8Bh, the pool makes it (farm condition {farm.Record[0x19]}, DAT[45] {farm.Parameters[0x45]})");
+    }
+}

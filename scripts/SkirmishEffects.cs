@@ -75,11 +75,15 @@ public sealed class SkirmishEffects
         if (x >= _limitX || y >= _limitY) return null;
         if ((type & 0x80) != 0) army = 0;   // 9727: bit 80h of BL clears the army
         type &= 0x7f;
-        if (Kind(army, type) is < 0 or StoneKind) return null;   // the stones, arrows and fires are made by the skirmish with their own AH = 0 (the pool only steps them)
+        int kind = Kind(army, type);
+        // The stones, arrows and fires are made by the skirmish with their own AH = 0 (the pool only steps them). The smoke column (type 0Bh of the army 0, ARMY__00.WRK 9D5) needs nothing but its
+        // record: its AH = 0 (OriginalBurnRules.CreateColumn) is run here for the requests of 9727 (the farm's and the laboratory's FS:99 = BE6F with BL = 8Bh).
+        if (kind < 0 || kind == StoneKind && type != OriginalBurnRules.Column) return null;
         var r = new byte[0x22]; Array.Fill(r, (byte)0xff);
         r[0] = type; r[1] = army; BitConverter.GetBytes(x).CopyTo(r, 7); BitConverter.GetBytes(y).CopyTo(r, 0xc); r[5] = layer; r[0x11] = 0;
         if (!_store.Add(r)) return null;
-        script(r);
+        if (kind == StoneKind) OriginalBurnRules.CreateColumn(r);
+        else script(r);
         if (r[0] == 0xff) _store.Remove(r);
         return r;
     }
