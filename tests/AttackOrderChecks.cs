@@ -9,15 +9,28 @@ public partial class TestRunner
     {
         ReplayAttackOrder(false);
         ReplayAttackOrder(true);
+        ReplayAttackOrder(true, true);
     }
 
-    private void ReplayAttackOrder(bool context)
+    private void ReplayAttackOrder(bool context, bool raw = false)
     {
-        using var fixture = GameData.Read<JsonDocument>(context
+        using var fixture = GameData.Read<JsonDocument>(raw ? "res://tests/fixtures/right-click.json" : context
             ? "res://tests/fixtures/context-order.json" : "res://tests/fixtures/attack-order.json");
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         byte[] ds = new byte[0x60000];
         void Put(int at, int value) => BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(at), value);
+        if (raw)
+        {
+            Put(0x18ce, 0x46000);
+            Put(0x18d2, 0x47000);
+            Put(0x18d6, 0x48000);
+            Put(0x18da, 0x49000);
+            Put(0x18e6, 672);
+            Put(0x18ea, 608);
+            Put(0x6ce, 0x43000);
+            ds[0x1ca8] = 1;
+            ds[0x1971] = 255;
+        }
         const int queue = 0x9ae+3*245;
         (int,int)[] regions = [(2,17), (0x1946,4), (0x1965,4), (0x19c0,3),
             (0x1a1b,1), (0x40000,64), (0x509df,83), (queue,112)];
@@ -31,7 +44,7 @@ public partial class TestRunner
         foreach (byte group in new byte[] { 0, 37, 38 })
         foreach (int target in new[] { 0, 0x40000, 0x41000, 0x42000 })
         foreach (byte kind in new byte[] { 1, 2, 3, 6, 8, 17 })
-        foreach (byte buttons in context ? new byte[] { 5, 17 } : new byte[] { 0, 1, 8, 9, 16, 25 })
+        foreach (byte buttons in raw ? new byte[] { 5 } : context ? new byte[] { 5, 17 } : new byte[] { 0, 1, 8, 9, 16, 25 })
         foreach (ushort key in context ? new ushort[] { 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15 } : new ushort[] { 0, 1, 257 })
         {
             ds[2] = ds[18] = 2;
@@ -93,7 +106,29 @@ public partial class TestRunner
             {
                 if (i > 0) ds[4] = 9;
                 Array.Clear(message);
-                int sound = context ? OriginalPointerCommands.ContextOrder(ds, Send) : OriginalPointerCommands.AttackOrder(ds, Send);
+                int sound;
+                if (raw)
+                {
+                    ds[3] = (byte)(key & 1);
+                    Put(0x193a, 0);
+                    Put(0x48000+4*65, target == 0 ? 0 : target-0x30000);
+                    if (target != 0)
+                    {
+                        Put(0x45038, 0);
+                        ds[target] = ds[target+14] = 0;
+                        ds[target+25] = ds[target+32] = 1;
+                    }
+                    Put(0x43040, kind switch { 1 => 0x400, 2 => 0, 3 => 4, 6 => 0x10000,
+                        8 => 0x8000, _ => 0x10400 });
+                    sound = 0;
+                    foreach (uint button in new uint[] { 2, 0 })
+                    {
+                        sound += OriginalPointerCommands.PollContextOrder(ds, button, 111, 143, Send);
+                        digest.AppendData(ds, 2, 17);
+                        digest.AppendData(ds, 0x1946, 35);
+                    }
+                }
+                else sound = context ? OriginalPointerCommands.ContextOrder(ds, Send) : OriginalPointerCommands.AttackOrder(ds, Send);
                 if (sound != 0) { Check(sound == 4, "Attack sound"); sounds++; }
                 foreach (var (at,size) in regions) digest.AppendData(ds, at, size);
                 digest.AppendData(message);

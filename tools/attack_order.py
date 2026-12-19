@@ -12,10 +12,19 @@ from point_order import relocate_tools
 from verify_campaign_marks import BASE, machine, run
 
 
-def generate(game, context=False):
+def generate(game, context=False, raw=False):
     cpu = machine(game)
-    shift, _ = relocate_tools(cpu, game)
     w = cpu.mem_write
+    shift, data = relocate_tools(cpu, game)
+    if raw:
+        from unicorn.x86_const import UC_X86_REG_ECX, UC_X86_REG_EDX
+        context = True
+        w(shift+20, struct.pack('<I', BASE+struct.unpack_from('<I', data, 20)[0]))
+        w(0x18ce, struct.pack('<IIII', 0x46000, 0x47000, 0x48000, 0x49000))
+        w(0x18e6, struct.pack('<II', 672, 608))
+        w(0x6ce, struct.pack('<I', 0x43000))
+        w(0x1ca8, bytes([1]))
+        w(0x1971, bytes([255]))
     sounds, messages = [], []
     for site, log in [(0xa4a9, sounds), (0xedd5, messages)]:
         w(BASE+site, b'\xc3')
@@ -25,7 +34,7 @@ def generate(game, context=False):
     cases = 0
     inputs = itertools.product(
             (0, 37, 38), (0, 0x40000, 0x41000, 0x42000), (1, 2, 3, 6, 8, 17),
-            (5, 17) if context else (0, 1, 8, 9, 16, 25), range(16) if context else (0, 1, 257))
+            (5,) if raw else (5, 17) if context else (0, 1, 8, 9, 16, 25), range(16) if context else (0, 1, 257))
     for group, target, kind, event, key in inputs:
         w(shift+2, struct.pack('<BBBIIBIB', 2, 7, event, target, 0, kind, 0, 2))
         w(0x1946, bytes(4))
@@ -68,7 +77,28 @@ def generate(game, context=False):
             if step:
                 w(shift+4, bytes([9]))
             n = len(messages)
-            run(cpu, 0x4a6e if context else 0x4e40, 0, 0, 0)
+            if raw:
+                w(shift+3, bytes([key & 1]))
+                w(0x193a, bytes(4))
+                w(0x48000+4*65, struct.pack('<I', target-0x30000 if target else 0))
+                if target:
+                    w(0x45038, bytes(4))
+                if target:
+                    w(target, bytes(1))
+                    w(target+14, bytes(1))
+                    w(target+25, bytes([1]))
+                    w(target+32, bytes([1]))
+                w(0x43040, struct.pack('<I', {1: 0x400, 2: 0, 3: 4, 6: 0x10000,
+                                             8: 0x8000, 17: 0x10400}[kind]))
+                for button in (2, 0):
+                    cpu.reg_write(UC_X86_REG_ECX, 111)
+                    cpu.reg_write(UC_X86_REG_EDX, 143)
+                    run(cpu, 0x11538, 0, button, 0)
+                    run(cpu, 0x486d, 0, 0, 0)
+                    digest.update(cpu.mem_read(shift+2, 17))
+                    digest.update(cpu.mem_read(0x1946, 35))
+            else:
+                run(cpu, 0x4a6e if context else 0x4e40, 0, 0, 0)
             for at, size in [(shift+2,17), (0x1946,4), (0x1965,4), (0x19c0,3),
                              (0x1a1b,1), (0x40000,64), (0x509df,83), (queue,112)]:
                 digest.update(cpu.mem_read(at, size))
@@ -82,5 +112,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--game', type=Path, required=True)
     parser.add_argument('--context', action='store_true')
+    parser.add_argument('--raw', action='store_true')
     args = parser.parse_args()
-    print(json.dumps(generate(args.game, args.context), indent=2))
+    print(json.dumps(generate(args.game, args.context, args.raw), indent=2))

@@ -10,6 +10,21 @@ public sealed class OriginalPointerCommands
     private int anchorX, anchorY;
     public byte PendingGroup { get; private set; }
 
+    // Mode zero, no drag or hotkey. Process one right-button press or release.
+    public static int PollContextOrder(byte[] ds, uint buttons, ushort x, ushort y, Action<ushort> send)
+    {
+        var hover = Poll(ds, buttons, x, y);
+        if (hover.Buttons is not (5 or 17) || ds[2] != 0)
+            throw new ArgumentException("Expected a right-button event on the map", nameof(buttons));
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        if (BinaryPrimitives.ReadUInt16LittleEndian(ds) == 0x28) ds[0] = 0;
+        var cursor = Idle(new Cursor(ds[3], Read(0x1946), Read(0x1965), 0), hover.Address, ds[13], hover.Buttons);
+        ds[3] = cursor.Delay;
+        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1946), cursor.Frames);
+        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1965), cursor.Hotspot);
+        return ContextOrder(ds, send);
+    }
+
     // 4A6E dispatches the right button directly without changing mode +2.
     public static int ContextOrder(byte[] ds, Action<ushort> send)
     {

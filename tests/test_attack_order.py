@@ -32,7 +32,17 @@ class AttackOrder(unittest.TestCase):
                      (0x4ceb,96,80), (0x4d13,88,80), (0x4d3a,80,72)]
         self.check_mutations(audit, game, expected, mutations, True)
 
-    def check_mutations(self, audit, game, expected, mutations, context):
+    def test_right_button_pair(self):
+        import json
+        import attack_order as audit
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/right-click.json').read_text())
+        self.assertEqual(audit.generate(game, raw=True), expected)
+        mutations = [(0x11571,16,15), (0x11578,16,15), (0x48f3,12,11),
+                     (0x4986,13,5), (0x49a3,4,8), (0x6849,128,64)]
+        self.check_mutations(audit, game, expected, mutations, True, True)
+
+    def check_mutations(self, audit, game, expected, mutations, context, raw=False):
         original = audit.machine
         for site, before, after in mutations:
             def altered(path):
@@ -41,4 +51,4 @@ class AttackOrder(unittest.TestCase):
                 cpu.mem_write(audit.BASE+site, bytes([after]))
                 return cpu
             with self.subTest(site=site), patch.object(audit, 'machine', altered):
-                self.assertNotEqual(audit.generate(game, context), expected)
+                self.assertNotEqual(audit.generate(game, context, raw), expected)
