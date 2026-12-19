@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "93df8a271c991b92688957a4d751c0e1a0432fd9dcecb8b6c72bbabbbc8a38c8",
+  "annotation_sha256": "90b508699740bc984e7121c2315315e43d5a5ff1c536e68ab8ccd9cd2040d221",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10001,9 +10001,9 @@
       "zero_fill_bytes": 64,
       "sha256": "4132774a01f6e36ffae04af2eecbf50e08f64981ec6de1a04d9dcec99ba3398d",
       "byte_status": {
-        "partial": 20195,
-        "ported": 4769,
-        "unreviewed": 36869
+        "partial": 20197,
+        "ported": 4770,
+        "unreviewed": 36866
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -10015,6 +10015,22 @@
       "regions": [
         {
           "start": 0,
+          "end": 2,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "status": "partial",
+          "classification": "data",
+          "claims": [
+            "cx-c77-minimap-2"
+          ]
+        },
+        {
+          "start": 4,
           "end": 5,
           "status": "unreviewed",
           "classification": "unknown",
@@ -10049,10 +10065,19 @@
         },
         {
           "start": 14,
-          "end": 19,
+          "end": 18,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 18,
+          "end": 19,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-minimap-12"
+          ]
         },
         {
           "start": 19,

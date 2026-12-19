@@ -30786,6 +30786,46 @@
         "tests/test_minimap_pointer.py"
       ],
       "limitations": "Проверены байты наведения до выбора режима 4658, без подключения к интерфейсу."
+    },
+    {
+      "id": "cx-c77-minimap-2",
+      "module": "LE:3",
+      "start": 2,
+      "end": 4,
+      "name": "Map command and auxiliary state",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [
+        "scripts/OriginalPointerCommands.cs"
+      ],
+      "evidence": [
+        "docs/pointer-commands.md",
+        "tools/minimap_orders.py",
+        "tools/minimap_targets.py",
+        "tests/MinimapPointerChecks.cs",
+        "tests/test_minimap_pointer.py"
+      ],
+      "limitations": "Проверены режимы 0..2 и сброс через 4938. Остальные обращения к полям не проверены."
+    },
+    {
+      "id": "cx-c77-minimap-12",
+      "module": "LE:3",
+      "start": 18,
+      "end": 19,
+      "name": "Minimap command mode",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPointerCommands.cs"
+      ],
+      "evidence": [
+        "docs/pointer-commands.md",
+        "tools/minimap_orders.py",
+        "tools/minimap_targets.py",
+        "tests/MinimapPointerChecks.cs",
+        "tests/test_minimap_pointer.py"
+      ],
+      "limitations": "Проверены режимы 0..2 и сброс через 4938. Остальные обращения к полям не проверены."
     }
   ]
 }

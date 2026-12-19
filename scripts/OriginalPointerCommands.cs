@@ -44,12 +44,17 @@ public sealed class OriginalPointerCommands
         PickCell(ds, (int)x + (byte)y * ds[0x18de], default, true);
     }
 
-    // 4658. Returns false for modes outside the idle and movement paths.
-    public static bool DispatchMinimapMove(byte[] ds)
+    // 4658. Returns false for modes outside 0..2.
+    public static bool DispatchMinimap(byte[] ds)
     {
         uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
         void Put(int p, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(p), value);
-        if (ds[18] > 1) return false;
+        if (ds[18] > 2) return false;
+        if (ds[18] == 2)
+        {
+            MinimapTarget(ds);
+            return true;
+        }
         if ((ds[19] & 1) == 0) return true;
         uint x = unchecked(Read(0x194d) - Read(0x1c58));
         uint y = unchecked(Read(0x1951) - Read(0x1c5c));
@@ -84,11 +89,57 @@ public sealed class OriginalPointerCommands
             TryCommitSquadOrder(tool, ds.AsSpan((int)Read(0xed20), 0x1a35), ds[0x1c87], cursor, default, default);
         else
             CommitOrder(tool, ds.AsSpan((int)Read(0x1969), 64), false, cursor, default, default);
+        FinishMinimapOrder(ds, grouped);
+        return true;
+    }
+
+    // 478D. A target click orders one object or all eligible members via B851.
+    private static void MinimapTarget(byte[] ds)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        void Put(int at, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at), value);
+        if ((ds[19] & 1) == 0) return;
+        Put(0x1946, 0x6d0064);
+        Put(0x1965, 0xf000f);
+        int target = (int)Read(5), selected = (int)Read(0x1969);
+        if (target == 0 || (ds[13] & 8) != 0 || target == selected) return;
+        bool grouped = ds[0x1c89] != 0;
+        byte player = ds[0x1972], group = ds[0x1c87];
+        if (grouped && ds[target+3] == player && ds[target+27] == group) return;
+        Put(0x1946, (ds[13] & 3) == 3 ? 0x77006eu : 0x810078u);
+        if ((ds[19] & 8) == 0) return;
+        uint pool = Read(0x6aa);
+        byte slot = ds[0x19c0];
+        void Assign(int obj)
+        {
+            Put(obj+28, unchecked((uint)target-pool));
+            ds[obj+20] = (byte)((ds[obj+20] & 7) | slot);
+        }
+        if (!grouped) Assign(selected);
+        else
+        {
+            int participant = 245*player;
+            uint end = pool+Read(0x983+participant);
+            uint member = pool+Read(0x988+participant);
+            int mask = 1 << ((slot >> 3) & 7);
+            int remaining = ds.Length;
+            while (member != end)
+            {
+                if (--remaining < 0) throw new System.IO.InvalidDataException("Cyclic participant chain");
+                int obj = (int)member;
+                if (ds[obj+27] == group && (ds[obj+15] & mask) != 0) Assign(obj);
+                member = unchecked(member+Read(obj+16));
+            }
+        }
+        FinishMinimapOrder(ds, grouped);
+    }
+
+    private static void FinishMinimapOrder(byte[] ds, bool grouped)
+    {
         // 4938 also consumes a command when its squad no longer exists.
         ds[0x19c2] = 1;
         ds[2] = ds[3] = ds[18] = 0;
         if (grouped) ds[0x1a1b] = 0;
-        return true;
     }
 
     private static MapEvent PickCell(byte[] ds, int cell, MapEvent result, bool minimap)

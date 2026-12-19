@@ -5,6 +5,60 @@ using Northwind;
 
 public partial class TestRunner
 {
+    private void MinimapTargetChecks()
+    {
+        using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/minimap-targets.json");
+        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var ds = new byte[0x50000];
+        const int pool = 0x40000;
+        void Put(int at, int value) => BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(at), value);
+        Put(0x6aa, pool);
+        Put(0x1969, pool+64);
+        ds[0x1972] = 3;
+        ds[0x1c87] = 37;
+        Put(0x983+245*3, 640);
+        int cases = 0;
+        byte[] masks = [0, 1, 8, 9], slots = [0x40, 0x48, 0x58, 0x78];
+        for (int mode = 0; mode < 3; mode++)
+        for (int target = 0; target < 5; target++)
+        for (byte kind = 0; kind < 16; kind++)
+        foreach (byte buttons in masks)
+        foreach (byte slot in slots)
+        {
+            ds[2] = 3;
+            ds[3] = 4;
+            Put(5, target == 0 ? 0 : pool+64*target);
+            ds[13] = kind;
+            ds[18] = 2;
+            ds[19] = buttons;
+            Put(0x1946, 0);
+            Put(0x1965, 0);
+            ds[0x19c0] = slot;
+            ds[0x19c2] = 0;
+            ds[0x1a1b] = 0x42;
+            ds[0x1c89] = (byte)(mode == 0 ? 0 : 1);
+            Put(0x988+245*3, mode == 2 ? 640 : 64);
+            ds.AsSpan(pool, 704).Fill(0xa5);
+            for (int j = 1; j <= 9; j++)
+            {
+                int obj = pool+64*j;
+                ds[obj+3] = (byte)(j == 4 ? 4 : 3);
+                ds[obj+15] = (byte)(1 << (j % 8));
+                Put(obj+16, 64);
+                ds[obj+27] = (byte)(j == 3 ? 38 : 37);
+            }
+            if (OriginalPointerCommands.DispatchMinimap(ds)) cases++;
+            digest.AppendData(ds, 2, 18);
+            digest.AppendData(ds, 0x1946, 4);
+            digest.AppendData(ds, 0x1965, 4);
+            digest.AppendData(ds, 0x19c0, 3);
+            digest.AppendData(ds, 0x1a1b, 1);
+            digest.AppendData(ds, pool, 704);
+        }
+        Check(cases == fixture.RootElement.GetProperty("cases").GetInt32() &&
+            Convert.ToHexStringLower(digest.GetHashAndReset()) == fixture.RootElement.GetProperty("sha256").GetString(),
+            "Minimap target 478D and squad members B851");
+    }
     private void MinimapMoveChecks()
     {
         using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/minimap-orders.json");
@@ -51,7 +105,7 @@ public partial class TestRunner
             ds[0x509df] = 1;
             ds[0x509e1] = (byte)(group == 2 ? 38 : 37);
             ds.AsSpan(0x509e2, 80).Fill(0xa5);
-            if (OriginalPointerCommands.DispatchMinimapMove(ds)) cases++;
+            if (OriginalPointerCommands.DispatchMinimap(ds)) cases++;
             foreach (var (at, length) in regions) digest.AppendData(ds, at, length);
         }
         Check(cases == fixture.RootElement.GetProperty("cases").GetInt32() &&
