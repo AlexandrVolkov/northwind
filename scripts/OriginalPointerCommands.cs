@@ -10,6 +10,25 @@ public sealed class OriginalPointerCommands
     private int anchorX, anchorY;
     public byte PendingGroup { get; private set; }
 
+    // Mirror the queue shared by 4F1C (remove the old warning) and EDD5.
+    public static int AttackOrder(byte[] ds, OriginalDiplomacyRules rules, DiplomacyState state, uint parameter)
+    {
+        byte player = ds[0x1972];
+        int queue = 0x9ae + 245*player;
+        for (int slot = 0; slot < 8; slot++)
+            state.Queue[player, slot].Encode().CopyTo(ds, queue + 14*slot);
+        return AttackOrder(ds, message =>
+        {
+            if ((byte)message == 0x93)
+                for (int slot = 0; slot < 8; slot++)
+                    state.Queue[player, slot].Type = ds[queue + 14*slot];
+            rules.Send(state, (byte)message, (byte)(message >> 8), player, 0, parameter);
+            for (int p = 0; p < state.Count; p++)
+                for (int slot = 0; slot < 8; slot++)
+                    state.Queue[p, slot].Encode().CopyTo(ds, 0x9ae + 245*p + 14*slot);
+        });
+    }
+
     // Mode zero, no drag or hotkey. Process one right-button press or release.
     public static int PollContextOrder(byte[] ds, uint buttons, ushort x, ushort y, Action<ushort> send)
     {
