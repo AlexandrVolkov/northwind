@@ -24,8 +24,8 @@ def relocate_tools(cpu, game):
 
     for target, sites in references(raw, le, objects).items():
         for site in sites:
-            if 0x486d <= site < 0x5716 or 0xdee4 <= site < 0xdf2a or \
-                    0x124d8 <= site < 0x12546 or 0x14133 <= site < 0x14200:
+            if 0x486d <= site < 0x5716 or 0xdee4 <= site < 0xdf2a or 0xedd5 <= site < 0xf072 or \
+                    0x124d8 <= site < 0x125ce or 0x14133 <= site < 0x14200:
                 put(BASE+site, shift+target)
     return shift, objects[2]['payload']
 
