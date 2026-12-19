@@ -388,7 +388,7 @@ public sealed class OriginalPointerCommands
         return true;
     }
 
-    private static void CenterView(byte[] ds, uint x, uint y)
+    internal static void CenterView(byte[] ds, uint x, uint y)
     {
         uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
         void Put(int p, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(p), value);
