@@ -750,7 +750,8 @@ public sealed partial class Skirmish : IDisposable
             Ruins[i] = ru with { Left = ru.Left - 1 };
             if ((ru.Left & 3) == 0 && ru.Left > RuinTicks) CollapseDust(ru);   // dust rises while the walls fall
         }
-        Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("mining", TickMining); Prof("frames", TickBuildingFrames); Prof("production", TickProduction);
+        _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
+        Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("frames", TickBuildingFrames); Prof("production", TickProduction);
         // 42BB visits the settlements in order and each settlement's objects in pool order (the chain from +0E by the strides +10; an actor not placed in the pool yet comes last).
         Prof("units", () =>
         {
@@ -764,7 +765,7 @@ public sealed partial class Skirmish : IDisposable
             OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
         }
         });
-        TickFauna(); TickPits(); TickContainers(); TickGroundItems(); TickSwitches(); TickMages(); TickRockfalls(); TickTowers(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickFauna(); TickPits(); TickContainers(); TickGroundItems(); TickSwitches(); TickMages(); TickRockfalls(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
         // The two world steps of an update in the order of the frame 319F (31A4..321C, docs/continuation.md 8.12): 96CD (the pool, with the stones), D3E5 (population), 11B4E (craters), 12383 (items),
         // 1E7EA (the AI; the second step is the original's turn only), 9BF9 (the counters and the wind). The AI, the craters and the wind draw from the same streams 9E41/9E55, so the order is part of the result.
