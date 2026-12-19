@@ -11,6 +11,7 @@ public partial class TestRunner
         MinimapSequenceChecks();
         MapToolDispatchChecks();
         ViewportSelectionChecks();
+        LeaderFocusChecks();
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/pointer-commands.json");
         var root = doc.RootElement;
         foreach (int size in new[] { 0, 1, 2, 17, 50 })

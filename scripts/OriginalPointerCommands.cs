@@ -86,6 +86,41 @@ public sealed class OriginalPointerCommands
         PickCell(ds, (int)x + (byte)y * ds[0x18de], default, true);
     }
 
+    // 4972 and 49EC..4A27, for the idle tool with no active selection rectangle.
+    // The caller supplies panel rendering, command initialization and sound.
+    public static bool FocusLeader(byte[] ds, Action showIndividualPanel, Action<byte> playSound)
+    {
+        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
+        if (ds[0x1c86] == 2) return false;
+        if (BinaryPrimitives.ReadUInt16LittleEndian(ds) == 0x28) ds[0] = ds[1] = 0;
+        if (ds[0] != 0 || BinaryPrimitives.ReadUInt16LittleEndian(ds.AsSpan(0x1c35)) != 0x39) return false;
+        uint leader = Read(0x1974);
+        if (leader == 0 || leader == Read(0x1969)) return false;
+        CenterView(ds, Read((int)leader+4) >> 5, Read((int)leader+8) >> 5);
+        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1969), leader);
+        ds.AsSpan(0x1978, 72).Clear();
+        ds[0x1c89] = 0;
+        ds[0x1a1b] = 1;
+        showIndividualPanel();
+        playSound(4);
+        return true;
+    }
+
+    private static void CenterView(byte[] ds, uint x, uint y)
+    {
+        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
+        void Put(int p, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(p), value);
+        // A320. Invalidate the 14x14 view only when its origin changes.
+        uint left = Math.Min(x < 7 ? 0u : x-7, unchecked(Read(0x18de)-14));
+        uint top = Math.Min(y < 7 ? 0u : y-7, unchecked(Read(0x18e2)-14));
+        if (Read(0x1906) == left && Read(0x190a) == top) return;
+        Put(0x1906, left);
+        Put(0x190a, top);
+        Put(0x190e, left << 5);
+        Put(0x1912, top << 5);
+        ds.AsSpan(0x33c, 196*4).Fill(255);
+    }
+
     // 4658. Returns false for modes outside 0..2.
     public static bool DispatchMinimap(byte[] ds)
     {
@@ -107,15 +142,7 @@ public sealed class OriginalPointerCommands
             if (ds[19] is not (0x11 or 5))
             {
                 if ((ds[19] & 2) == 0) return true;
-                // A320. Invalidate the 14x14 view only when its origin changes.
-                uint left = Math.Min(x < 7 ? 0u : x-7, unchecked(Read(0x18de)-14));
-                uint top = Math.Min(y < 7 ? 0u : y-7, unchecked(Read(0x18e2)-14));
-                if (Read(0x1906) == left && Read(0x190a) == top) return true;
-                Put(0x1906, left);
-                Put(0x190a, top);
-                Put(0x190e, left << 5);
-                Put(0x1912, top << 5);
-                ds.AsSpan(0x33c, 196*4).Fill(255);
+                CenterView(ds, x, y);
                 return true;
             }
             ds[19] = (byte)(((ds[19] >> 1) & 10) | 1);
