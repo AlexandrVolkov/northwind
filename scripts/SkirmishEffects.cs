@@ -35,6 +35,8 @@ public sealed class SkirmishEffects
     /// <summary>The kind of the army 0 footprint effects (types 1, 10h and 17h: ARMY__00.WRK 54A, B62 and FD1, <see cref="OriginalObjectScripts.Fx54a"/>): they live while FS:11 (97C6) finds the cell of the record empty and of the terrain class 4.</summary>
     public const int FootKind = 103;
     private readonly Func<byte[], IObjectScriptWorld>? _footWorld;
+    /// <summary>The kind of the army 0 fragment (type 9, ARMY__00.WRK 8DA, <see cref="OriginalObjectScripts.Fx8da"/>; its frames 17Ah/183h are flying planks): the explosions A6C/AB4 throw it; it flies by FS:AD/FS:A5, strikes by FS:A9 and stays on the ground for a while.</summary>
+    public const int FragmentKind = 104;
 
     private readonly OriginalEffectTypes _types;
     /// <summary>The 7-byte DAT records of the effect types (width, height, script, mode).</summary>
@@ -66,6 +68,7 @@ public sealed class SkirmishEffects
         if (army is < 0 or > 2) return -1;
         if (army == 0 && _stoneStep != null && StoneTypes.Contains((byte)type)) return StoneKind;
         if (army == 0 && _footWorld != null && type is 1 or 0x10 or 0x17) return FootKind;
+        if (army == 0 && _footWorld != null && type == 9) return FragmentKind;
         if (army == 0) return _types.Script(0, type) switch { 0x6fe => SparkKind, 0x735 => HardSparkKind, _ => -1 };   // ARMY__00 types 4 and 5
         uint script = _types.Script(army, type);
         int k = Array.IndexOf(Scripts[army], script);
@@ -140,6 +143,7 @@ public sealed class SkirmishEffects
                     if (r[0] == 1) OriginalObjectScripts.Fx54a(world, r, ah, parent); else if (r[0] == 0x10) OriginalObjectScripts.Fx54aKind16(world, r, ah, parent); else OriginalObjectScripts.FxKind17(world, r, ah, parent);
                     break;
                 }
+            case 0 when k == FragmentKind: OriginalObjectScripts.Fx8da(_footWorld!(r), r, ah); break;
             case 0: OriginalObjectScripts.Spark(_world.Random, r, ah, k == HardSparkKind); break;
             case 1: OriginalArmy01Effects.Run(_world, r, ah, k, parent, parentRel); break;
             case 2: OriginalArmy02Effects.Run(_world, r, ah, k, parent, parentRel); break;

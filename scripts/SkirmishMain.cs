@@ -984,6 +984,11 @@ public partial class SkirmishMain : Node2D
             else if (stone[0] == OriginalBurnRules.Column) DrawCircle(at - new Vector2(0, 20), 7, new Color(.35f, .35f, .35f, stone[0x17] / 28f));
             else DrawCircle(at - new Vector2(0, 16), 6 + (0x12 - stone[0x17]), new Color(.55f, .5f, .45f, stone[0x17] / 36f));
         }
+        foreach (var fragment in Battle.Fragments)   // the fragment 8DA (ARMY__00 type 9, 32×32, flying planks): the frame of the record, raised by the height +10 (8.8 px)
+        {
+            var point = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(fragment.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(fragment.AsSpan(0xc)) - BinaryPrimitives.ReadUInt16LittleEndian(fragment.AsSpan(0x10)) / 256f);
+            DrawEffectSprite(9, fragment, point);
+        }
         foreach (var rock in Battle.Rocks)   // a rock flies: 16×16 frames of the record (+3), raised by the height +10 (8.8 px)
             if (_frames.TryGetValue(("ARMY__00.EFF", 0x18, BinaryPrimitives.ReadUInt16LittleEndian(rock.AsSpan(3))), out var rockFrame))
             {

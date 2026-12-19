@@ -1075,7 +1075,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>Effect loop 96CD for stones: flight D6E6; on landing BD0F hits the cell (planes 0 and 1) and the stone
     /// becomes an explosion; the cell gets a crater (CFAC AX=300h).</summary>
     /// <summary>AH = 0 of the stones that 9727 makes in the pool (<see cref="SkirmishEffects"/>): the smoke column 0Bh (9D5), the big explosion 0Ch (A44: frame 85h, the sound 9) and the explosions 0Dh/0Eh
-    /// (A6C/AB4, <see cref="OriginalObjectScripts.Explosion"/>: the sound 0Ah/0Bh and, at BL ≥ 4, 3 or 5 fragments of the army 0 type 9 (8DA, the burning flame), which the pool does not make yet — debt).</summary>
+    /// (A6C/AB4, <see cref="OriginalObjectScripts.Explosion"/>: the sound 0Ah/0Bh and, at BL ≥ 4, 3 or 5 fragments of the army 0 type 9 (8DA, planks), which the pool makes and steps (SkirmishEffects.FragmentKind)).</summary>
     private void CreateStone(byte[] r, byte bl)
     {
         if (r[0] == OriginalBurnRules.Column) OriginalBurnRules.CreateColumn(r);
@@ -1221,6 +1221,8 @@ public sealed partial class Skirmish : IDisposable
     }
     /// <summary>Sparks and chips (ARMY__00 effect types 4 and 5) alive in the effect pool: the records of 22h bytes (+0 type, +3 frame, +7/+0Ch point). 8 frames of 2 updates (WRK 6FE, 735).</summary>
     public List<byte[]> Sparks => _fx?.Records(0, 4, 5) ?? [];
+    /// <summary>The fragments of the army 0 (type 9, 8DA, flying planks) that the explosions throw: flying (height +10, 8.8 px), then lying for a while.</summary>
+    public List<byte[]> Fragments => _fx?.Records(0, 9) ?? [];
     /// <summary>The live records of the pool of the army whose type is among the given ones (for the drawing).</summary>
     public List<byte[]>? PoolEffects(byte army, params byte[] types) => _fx?.Records(army, types);
     /// <summary>True for a record of <see cref="Stones"/> that the effect scripts of the armies drive (sparks, the dust of the cargo and of the gates): the skirmish does not step or draw them itself.</summary>
