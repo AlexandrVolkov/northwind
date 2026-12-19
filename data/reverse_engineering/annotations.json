@@ -30354,6 +30354,25 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "MOV ESI в ECF1, F84E, DEE4 копирует блок 3BCC, режим 5. Проверены очередь и вход в E9F0, без выполнения тела инициализатора."
+    },
+    {
+      "id": "cx-c77-screen-rows",
+      "module": "LE:3",
+      "start": 37294,
+      "end": 39214,
+      "name": "Screen row offsets",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/screen_rows_audit.py",
+        "tests/test_screen_rows.py",
+        "scripts/OriginalBlockG14CB5.cs",
+        "scripts/OriginalBlockG186F7.cs",
+        "scripts/OriginalBlockG19465.cs"
+      ],
+      "limitations": "Проверены создание и два читателя в Unicorn. Общая адресация всех потребителей в C# не проверена."
     }
   ]
 }
