@@ -19,7 +19,9 @@ class ViewportSelection(unittest.TestCase):
         self.assertEqual(audit.generate(game), expected)
         original = audit.machine
         for site, before, after in [(0x4a33, 28, 29), (0x4a5b, 13, 12), (0x4a5c, 13, 12),
-                                    (0xb6da, 12, 4), (0xb6e3, 0, 1), (0x20096, 255, 254)]:
+                                    (0xb6da, 12, 4), (0xb6e3, 0, 1), (0x20096, 255, 254),
+                                    (0x2067f, 118, 117), (0x20695, 116, 117),
+                                    (0x206c1, 5, 4), (0x4bfa, 15, 14)]:
             def altered(path):
                 cpu = original(path)
                 self.assertEqual(cpu.mem_read(audit.BASE+site, 1)[0], before)

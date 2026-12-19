@@ -217,7 +217,8 @@ public sealed class OriginalPointerCommands
 
     // 4B79..4C45. Member addresses are relative to the pool, in participant chain order.
     public static Selection Finish(int hits, byte group, byte[] settlement,
-        IEnumerable<(uint Offset, byte[] Record)> chain, Selection current)
+        IEnumerable<(uint Offset, byte[] Record)> chain, Selection current,
+        Func<byte[], byte[]>? template = null)
     {
         if (hits < 2)
         {
@@ -230,6 +231,16 @@ public sealed class OriginalPointerCommands
             OriginalAiSquads.Remove(settlement, group);
             OriginalAiSquads.Release(settlement, group);
             return current;
+        }
+        // 205FB counts linked members, not grid hits. Some earlier oracles stop
+        // before the census and provide no templates.
+        if (template != null)
+        {
+            int at = OriginalAiSquads.Find(settlement, group);
+            if (at < 0) throw new InvalidOperationException("Missing selection squad");
+            var squad = settlement.AsSpan(at, OriginalAiSquads.Size);
+            OriginalAiSquads.Census(squad, chain.Select(m => (m.Record, template(m.Record))));
+            squad[2] = squad[4] = squad[5] = 0; // 1F3E9 with BL=0
         }
         current = current with { Group = group };
         if (current.WidgetCount >= 15) return current;
