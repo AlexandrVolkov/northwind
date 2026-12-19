@@ -42,6 +42,21 @@ public partial class TestRunner
         Check(Convert.ToHexStringLower(callerDigest.GetHashAndReset()) == caller.GetProperty("output_sha256").GetString(),
             "Four plane writes at 176BE match native x86");
 
+        using var pairs = GameData.Read<JsonDocument>("res://tests/fixtures/block16-pairs.json");
+        Check(pairs.RootElement.GetProperty("pairs").GetInt32() == 65536, "All mask pairs recorded");
+        for (uint mask = 0; mask < 65536; mask++)
+        {
+            var pixels = OriginalPixelDispatch.ExpandQuad(0xe3170000u | mask);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(quad, pixels.First);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(quad[4..], pixels.Second);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(quad[8..], pixels.Third);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(quad[12..], pixels.Fourth);
+            callerDigest.AppendData(quad);
+        }
+        Check(Convert.ToHexStringLower(callerDigest.GetHashAndReset()) ==
+            pairs.RootElement.GetProperty("output_sha256").GetString(),
+            "All 65536 mask pairs match the native 176BE caller");
+
         using var rowDocument = GameData.Read<JsonDocument>("res://tests/fixtures/block16-row-step.json");
         var rows = rowDocument.RootElement;
         using var rowDigest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

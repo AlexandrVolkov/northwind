@@ -30417,6 +30417,187 @@
         "tests/SoundTextChecks.cs"
       ],
       "limitations": "Общая память процедур проверена в X86State. В C# подписи синтетические, вывод на экран заменён контролем указателя."
+    },
+    {
+      "id": "cx-c77-smacker-9abe",
+      "module": "LE:3",
+      "start": 39614,
+      "end": 39630,
+      "name": "Smacker Huffman lookup pointers",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_le3_references.py",
+        "tools/verify_smacker_blocks.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-blocks.json"
+      ],
+      "limitations": "Проверены итоговые байты в 320 синтетических кадрах с готовыми деревьями. Другие потребители не проверены."
+    },
+    {
+      "id": "cx-c77-smacker-9ace",
+      "module": "LE:3",
+      "start": 39630,
+      "end": 39694,
+      "name": "Smacker Huffman histories",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_le3_references.py",
+        "tools/verify_smacker_blocks.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-blocks.json"
+      ],
+      "limitations": "Проверены итоговые байты в 320 синтетических кадрах с готовыми деревьями. Другие потребители не проверены."
+    },
+    {
+      "id": "cx-c77-smacker-9b0e",
+      "module": "LE:3",
+      "start": 39694,
+      "end": 39710,
+      "name": "Smacker Block handlers",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_le3_references.py",
+        "tools/verify_smacker_blocks.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-blocks.json"
+      ],
+      "limitations": "Проверены итоговые байты в 320 синтетических кадрах с готовыми деревьями. Другие потребители не проверены."
+    },
+    {
+      "id": "cx-c77-smacker-9b1e",
+      "module": "LE:3",
+      "start": 39710,
+      "end": 39714,
+      "name": "Smacker Block budget",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_le3_references.py",
+        "tools/verify_smacker_blocks.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-blocks.json"
+      ],
+      "limitations": "Проверены итоговые байты в 320 синтетических кадрах с готовыми деревьями. Другие потребители не проверены."
+    },
+    {
+      "id": "cx-c77-smacker-9b32",
+      "module": "LE:3",
+      "start": 39730,
+      "end": 39734,
+      "name": "Smacker Frame context",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_le3_references.py",
+        "tools/verify_smacker_blocks.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-blocks.json"
+      ],
+      "limitations": "Проверены итоговые байты в 320 синтетических кадрах с готовыми деревьями. Другие потребители не проверены."
+    },
+    {
+      "id": "cx-c77-smacker-9b3e",
+      "module": "LE:3",
+      "start": 39742,
+      "end": 39745,
+      "name": "Smacker Bit counter and branch marker",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_le3_references.py",
+        "tools/verify_smacker_blocks.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-blocks.json"
+      ],
+      "limitations": "Проверены итоговые байты в 320 синтетических кадрах с готовыми деревьями. Другие потребители не проверены."
+    },
+    {
+      "id": "cx-c77-smacker-9b61",
+      "module": "LE:3",
+      "start": 39777,
+      "end": 39785,
+      "name": "Smacker Remaining columns and rows",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_le3_references.py",
+        "tools/verify_smacker_blocks.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-blocks.json"
+      ],
+      "limitations": "Проверены итоговые байты в 320 синтетических кадрах с готовыми деревьями. Другие потребители не проверены."
+    },
+    {
+      "id": "cx-c77-smacker-9b69",
+      "module": "LE:3",
+      "start": 39785,
+      "end": 40809,
+      "name": "Smacker Pixel mask handlers",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalPixelDispatch.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_le3_references.py",
+        "tools/verify_block16.py",
+        "tools/verify_block16_caller.py",
+        "tests/OriginalPixelDispatchChecks.cs",
+        "tests/fixtures/block16-pairs.json"
+      ],
+      "limitations": "Все пары масок при двух фиксированных цветах, символ подставлен."
+    },
+    {
+      "id": "cx-c77-smacker-9f69",
+      "module": "LE:3",
+      "start": 40809,
+      "end": 40821,
+      "name": "Smacker Symbol handlers",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tests/test_le3_references.py",
+        "tools/verify_smacker_blocks.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-blocks.json"
+      ],
+      "limitations": "Проверены итоговые байты в 320 синтетических кадрах с готовыми деревьями. Другие потребители не проверены."
     }
   ]
 }

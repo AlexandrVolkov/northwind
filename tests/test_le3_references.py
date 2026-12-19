@@ -31,3 +31,23 @@ class References(unittest.TestCase):
         self.assertEqual(raw.count(record), 1)
         with self.assertRaisesRegex(ValueError, 'Missing split fixup'):
             audit.references(raw.replace(record, record[:4]+b'\x02'+record[5:]), le, objects)
+
+    def test_pixel_table(self):
+        import json
+        import le3_references as audit
+        import verify_block16_caller as caller
+        import verify_block16 as handlers
+        import verify_smacker_blocks as blocks
+        game = Path(os.environ['NORTHWIND_GAME'])
+        raw = (game/'NORWIND.EXE').read_bytes()
+        refs = audit.references(raw, *audit.read_le_objects(raw, audit.INNER_MZ))
+        self.assertEqual(refs[0x9b69], [0x176d8, 0x176f6])
+        for name, generate, options in [
+            ('block16-pixel-dispatch', handlers.generate, {}),
+            ('block16-caller', caller.generate, {}),
+            ('block16-pairs', caller.generate, {'exhaustive': True}),
+            ('smacker-blocks', blocks.generate, {}),
+        ]:
+            with self.subTest(name=name):
+                fixture = ROOT/'tests/fixtures'/f'{name}.json'
+                self.assertEqual(generate(game, **options), json.loads(fixture.read_text()))
