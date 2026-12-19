@@ -178,13 +178,40 @@ public sealed class OriginalPointerCommands
         Put(0x1946, (ds[13] & 3) == 3 ? 0x77006eu : 0x810078u);
         if ((ds[19] & 8) == 0) return;
         uint pool = Read(0x6aa);
+        AssignOrder(ds, grouped, unchecked((uint)target-pool));
+        FinishMapOrder(ds, grouped);
+    }
+
+    // 6186..6266. Only the activation and command state of mode-zero buttons.
+    public static bool ActivateDirectOrder(byte[] ds, Span<byte> widget)
+    {
+        int slot = widget[2];
+        if (widget[26] != 0 || slot >= 6) return false;
+        int command = 0x1978+12*slot;
+        if (ds[command+6] != 0) return false;
+        if (ds.AsSpan(command+9, 2).SequenceEqual(ds.AsSpan(0x1c35, 2))) widget[3] = 3;
+        if (widget[3] != 3) return false;
+        ds[0x19c0] = OriginalOrderDispatchRules.Activate(widget, 0).QueuedCommand;
+        bool grouped = ds[0x1c89] != 0;
+        FinishMapOrder(ds, grouped);
+        AssignOrder(ds, grouped, null);
+        return true;
+    }
+
+    // B851 supplies an object offset. B8A2 preserves the existing parameter.
+    private static void AssignOrder(byte[] ds, bool grouped, uint? parameter)
+    {
+        uint Read(int at) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at));
+        uint pool = Read(0x6aa);
+        byte player = ds[0x1972], group = ds[0x1c87];
         byte slot = ds[0x19c0];
         void Assign(int obj)
         {
-            Put(obj+28, unchecked((uint)target-pool));
+            if (parameter.HasValue)
+                BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(obj+28), parameter.Value);
             ds[obj+20] = (byte)((ds[obj+20] & 7) | slot);
         }
-        if (!grouped) Assign(selected);
+        if (!grouped) Assign((int)Read(0x1969));
         else
         {
             int participant = 245*player;
@@ -200,7 +227,6 @@ public sealed class OriginalPointerCommands
                 member = unchecked(member+Read(obj+16));
             }
         }
-        FinishMapOrder(ds, grouped);
     }
 
     private static void FinishMapOrder(byte[] ds, bool grouped)
