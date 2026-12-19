@@ -45,7 +45,8 @@ public sealed partial class Skirmish
         if (!payment.Accepted) { Log(MissingResources(template)); return false; }
         SetResources(payment.Balances); return true;
     }
-    public uint ProducedWood { get; private set; }
+    /// <summary>The wood the player's lumbermills made: the statistics +1A10 of the player's block (FS:1B7 of the lumbermill script).</summary>
+    public uint ProducedWood => _aiBlocks.Length > Rules.PlayerSlot && _aiBlocks[Rules.PlayerSlot] is { } block ? BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x1a10)) : 0;
     public int TerrainRevision { get; private set; }
     public HashSet<Vector2I> ClearedGroves { get; } = [];
     private OriginalTerrainCatalog _terrainCatalog = null!;
@@ -313,11 +314,8 @@ public sealed partial class Skirmish
 
     private void TickBuildings()
     {
-        foreach (var building in Actors.Where(a => a.Alive && a.Structure && (a.ConstructionRemaining > 0 || a.Source.TemplateName is "Лесопилка" or "Ферма" or "Казарма" or "Шахта" or "Мост")).ToArray())
+        foreach (var building in Actors.Where(a => a.Alive && a.Structure && a.ConstructionRemaining > 0).ToArray())
         {
-            if (building.Team != 0 && building.ConstructionRemaining <= 0 && building.Source.TemplateName != "Лесопилка") continue;
-            if (building.ConstructionRemaining > 0)
-            {
                 if (ConstructionScriptKind(building) >= 0) continue;   // the WRK script leads it (StepConstructionScript)
                 var maintenance = OriginalBuildingRules.StepMaintenance(new(building.Record[0x19], building.Record[0x16], building.Record[0x0f],
                         BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17))),
@@ -336,23 +334,7 @@ public sealed partial class Skirmish
                 BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(1), (ushort)(LineShapeFrames(building) + building.Template.InitialFrame + building.Parameters[0x4a]));
                 if (building.Source.TemplateName is "Казарма" or "Конюшня" or "Завод" or "Шатер" && building.Record.Length >= 0x19) { building.Record[0x0f] = 0x24; BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17)) | 0x100)); }   // the state 1 handler of the script of a producer (OriginalBuildingScripts (1, 1), (3, 1), (7, 1), (8, 1), (10, 1)) after FS:3D answers ZF: +0F = 24h, the mark +17 bit 100h of the made effect (the effect itself is not drawn)
                 if (!FinishConstruction(building)) continue;
-            }
-            if (building.Source.TemplateName != "Лесопилка") continue;
-            // The lumbermill credits the wood of its owner (participant +1C) and the statistics +1A10 by ten (WRK 3E4..412); the player's statistics are ProducedWood, the others' are in the AI block of the owner.
-            var wallet = Wallet(building.Team);
-            var stats = building.Team != 0 && building.Record[3] < _aiBlocks.Length ? _aiBlocks[building.Record[3]] : null;
-            var state = OriginalLumbermillRules.Process(new(building.Record[0x23], building.Record[0x24], wallet.Second, building.Team == 0 ? ProducedWood : stats is null ? 0 : BinaryPrimitives.ReadUInt32LittleEndian(stats.AsSpan(0x1a10))), building.Parameters[0x79]);
-            building.Record[0x23] = state.Countdown; building.Record[0x24] = state.QueuedLoads;
-            if (building.Team == 0) { Wood = state.Stock; ProducedWood = state.Statistics; } else { SetWallet(building.Team, wallet with { Second = state.Stock }); if (stats is not null) BinaryPrimitives.WriteUInt32LittleEndian(stats.AsSpan(0x1a10), state.Statistics); }
-            uint visitorId = OriginalWorkerDelivery.WaitingWorker(Occupancy.Width, Occupancy.Height, Occupancy.Cells, building.Record[0x0d],
-                (uint)building.Position.X, (uint)building.Position.Y, building.Parameters);
-            if (Find(visitorId) is { } visitor)
-            {
-                var handoff = OriginalLumbermillRules.Receive(BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17)), building.Record[0x24],
-                    BinaryPrimitives.ReadUInt16LittleEndian(visitor.Record.AsSpan(0x17)), visitor.Record.Length > 0x31 ? visitor.Record[0x31] : (byte)0, BinaryPrimitives.ReadUInt32LittleEndian(visitor.Parameters.AsSpan(0x40)));
-                BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), handoff.MillFlags); building.Record[0x24] = handoff.QueuedLoads;
-                BinaryPrimitives.WriteUInt16LittleEndian(visitor.Record.AsSpan(0x17), handoff.WorkerFlags); if (visitor.Record.Length > 0x31) visitor.Record[0x31] = handoff.Cargo;
-            }
+            // The finished lumbermills (and the rest) are led by their WRK script (TickBuildingScripts: the state 0 handler 909 / 3C7).
         }
     }
     private static void ClearDelivery(SkirmishActor worker)

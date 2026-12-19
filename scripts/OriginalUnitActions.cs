@@ -1102,11 +1102,11 @@ public static class OriginalUnitActions
     /// <summary>C591: the object whose reference lies on the cell (DL, DH) of the plane (+0D &amp; 3) of the object ESI: EDI = the object (0 = none), ZF = 0 when its +17 has bit 40h.</summary>
     private static void C591(IUnitActionWorld w, ActionRegs g, byte[] r)
     {
-        g.Edi = 0; g.Cmp(g.Dl, 32, 8);
+        var d = w.Ds; g.Edi = 0; g.Cmp(g.Dl, d[0x18de], 8);   // the width and the height of the map [18DE], [18E2]
         if (g.Jae) { Xor0(g); return; }
-        g.Cmp(g.Dh, 32, 8);
+        g.Cmp(g.Dh, d[0x18e2], 8);
         if (g.Jae) { Xor0(g); return; }
-        g.Eax = 32; Mul8(g, g.Al, g.Dh); g.Ebx = g.Dl; g.Eax += g.Ebx; g.Eax <<= 2;
+        g.Eax = U32(d, 0x18de); Mul8(g, g.Al, g.Dh); g.Ebx = g.Dl; g.Eax += g.Ebx; g.Eax <<= 2;
         g.Bl = r[0xd]; g.Ebx &= 3; g.Eax += w.PlanePointer(g.Ebx);
         g.Edi = w.PlaneRead(g.Eax); g.Test(g.Edi, g.Edi, 32);
         if (g.Zf) { Xor0(g); return; }
