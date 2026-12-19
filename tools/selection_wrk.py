@@ -91,7 +91,7 @@ def check(game):
     return counts
 
 
-def repeated(game):
+def repeated(game, frame=False):
     from unicorn.x86_const import (UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDX,
                                    UC_X86_REG_EIP, UC_X86_REG_ESP)
     from verify_campaign_marks import STOP
@@ -108,6 +108,21 @@ def repeated(game):
         if cpu.reg_read(UC_X86_REG_EIP) != STOP or cpu.reg_read(UC_X86_REG_ESP) != 0x80004:
             raise ValueError(f'Unexpected return {army}/{kind} at {cpu.reg_read(UC_X86_REG_EIP):X}')
 
+    if frame:
+        from music_source import checked_fixup
+        raw = (game/'NORWIND.EXE').read_bytes()
+        le, _ = read_le_objects(raw, INNER_MZ)
+        checked_fixup(raw, le, 0x651b, 1, 0x6562)
+        widgets = Counter()
+        for pc in (0xe559, 0xe561, 0x5af6, 0x5b55, 0x6562):
+            cpu.hook_add(UC_HOOK_CODE, lambda u, a, *_: widgets.update([a-BASE]),
+                         begin=BASE+pc, end=BASE+pc)
+        for row in (0x57, 0x75, 0x93, 0xb1, 0xcf, 0xed, 0x10b, 0x129, 0x150, 0x16e,
+                    0x1f8, 0x21f, 0x23d, 0x25b, 0x279):
+            callback = struct.unpack('<I', cpu.mem_read(shift+row+12, 4))[0]
+            put(shift+row+12, BASE+callback)
+        put(BASE+0x651b, BASE+0x6562)
+        put(0x6ba, 0x74000)
     w(BASE+0xa4a9, b'\xc3')
     events = []
     for pc in (0x6a73, 0x6acd, 0xb616, 0x200b5, 0xd182, 0xa4a9):
@@ -140,7 +155,7 @@ def repeated(game):
                 for reg, value in [(UC_X86_REG_EBX, button), (UC_X86_REG_ECX, 122), (UC_X86_REG_EDX, 154)]:
                     cpu.reg_write(reg, value)
                 execute(0x11538)
-                execute(0x486d)
+                execute(0x4543 if frame else 0x486d)
                 expected = OBJ+64 if selectable and tick else 0
                 if cpu.mem_read(0x1969, 4) != struct.pack('<I', expected):
                     raise ValueError(f'Unexpected selection {army}/{kind} at tick {tick}')
@@ -151,7 +166,7 @@ def repeated(game):
             if selectable and cpu.mem_read(0x19c3, 4) != struct.pack('<I', entry):
                 raise ValueError('Wrong selection callback')
             counts[tuple(events)] += 1
-    return counts
+    return (counts, widgets) if frame else counts
 
 
 if __name__ == '__main__':
@@ -160,3 +175,4 @@ if __name__ == '__main__':
     game = parser.parse_args().game
     print(check(game))
     print(repeated(game))
+    print(repeated(game, frame=True))

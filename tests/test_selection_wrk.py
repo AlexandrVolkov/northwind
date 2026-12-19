@@ -36,3 +36,22 @@ class SelectionWrk(unittest.TestCase):
             with self.subTest(site=site), patch.object(audit, 'machine', altered):
                 with self.assertRaisesRegex(ValueError, error):
                     audit.repeated(game)
+
+    def test_widget_frames(self):
+        import selection_wrk as audit
+        game = Path(os.environ['NORTHWIND_GAME'])
+        events, widgets = audit.repeated(game, frame=True)
+        self.assertEqual(events, {(): 195, (0x6a73, 0xd182, 0xa4a9)*2: 174})
+        self.assertEqual(widgets, {0xe559: 3690, 0xe561: 10872, 0x5af6: 1392, 0x5b55: 1392, 0x6562: 216})
+        original = audit.machine
+
+        def skip_widgets(path):
+            cpu = original(path)
+            self.assertEqual(cpu.mem_read(audit.BASE+0x4570, 1), b'\xe8')
+            cpu.mem_write(audit.BASE+0x4570, b'\x90'*5)
+            return cpu
+
+        with patch.object(audit, 'machine', skip_widgets):
+            changed, skipped = audit.repeated(game, frame=True)
+            self.assertEqual(changed, events)
+            self.assertFalse(skipped)
