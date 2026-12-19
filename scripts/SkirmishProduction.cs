@@ -160,7 +160,7 @@ public sealed partial class Skirmish
         }
         byte interval = producer.Team == 0 && producer.Source.TemplateName is "Замок" or "Казарма" or "Конюшня" or "Завод" ? _production.Interval(producer.Source.TemplateName, record[0x22]) : EnemyInterval(producer, record[0x22]);
         if (!OriginalProductionRules.Tick(record, interval, ProductionSpeedShift, template.InitialCondition)) return;
-        if (ReleaseRecruit(producer, template) == null) { SetBlocked(producer, true); if (producer.Team != 0) EnemyClearExit(producer, template); else ClearExit(producer, template); return; }
+        if (ReleaseRecruit(producer, template) == null) { SetBlocked(producer, true); if (producer.Team == 0) ClearExit(producer, template); return; }   // an AI producer waits at its taken exit
         OriginalProductionRules.Complete(record); SetBlocked(producer, false); PressProduce(producer);
     }
     private Vector2I? EnemyExitCell(SkirmishActor recruit, Vector2I exit, byte layer)
@@ -188,7 +188,9 @@ public sealed partial class Skirmish
         if (!CanStand(recruit, cell) || _reservations.ContainsKey((cell, exit.Layer)))
         {
             // The exit is taken: the recruit takes the nearest free cell within 3 of it, else it waits while ClearExit moves the unit in the way (adapter).
-            if ((producer.Team == 0 && !FlowAdapters) || EnemyExitCell(recruit, cell, exit.Layer) is not { } free) return null;   // the original waits at a taken exit (the free cell nearby is an adapter)
+            // The original waits at a taken exit. ADAPTER: the free cell nearby (EnemyExitCell) for the AI always and for the player with FlowAdapters: the exit A879 found free by the ported AC63 may still
+            // be refused here by the port's CanStand/reservations; without it the AI's producers jam and the march of the red AI does not happen (skirmish-ai, probe 19.12).
+            if ((producer.Team == 0 && !FlowAdapters) || EnemyExitCell(recruit, cell, exit.Layer) is not { } free) return null;
             cell = free; exit = exit with { X = (uint)(free.X * 32 + 16), Y = (uint)(free.Y * 32 + 16) };
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(4), exit.X);
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
@@ -199,7 +201,7 @@ public sealed partial class Skirmish
         if (count) CountProduced(recruit);
         recruit.Route.Attach(_routes, recruit.Record); Actors.Add(recruit);
         Occupancy.WriteFootprint(recruit.Parameters[3], recruit.Parameters[4], exit.Layer, exit.X, exit.Y, recruit.Id);
-        if (producer.Team != 0) { EnemyRecruitLeaves(recruit); return recruit; }
+        if (producer.Team != 0) return recruit;   // the recruit of the AI stays at the exit: its squad orders move it (A879 does nothing more; the former EnemyRecruitLeaves walk to the home is gone)
         RecruitStepsAway(recruit, producer);
         LastRecruitId = recruit.Id; RecountPopulation(); Log(template.Name + " готов у выхода из " + producer.Source.TemplateName + "."); return recruit;
     }
@@ -248,7 +250,7 @@ public sealed partial class Skirmish
             var entry = battle._templates.Armies[battle.ArmyFileName(army)].Templates[template];
             var recruit = battle.ReleaseRecruit(producer, entry, false);
             battle.SetBlocked(producer, recruit == null);
-            if (recruit == null) { if (producer.Team != 0) battle.EnemyClearExit(producer, entry); else battle.ClearExit(producer, entry); }
+            if (recruit == null && producer.Team == 0) battle.ClearExit(producer, entry);   // an AI producer waits at its taken exit (the former EnemyClearExit is gone)
             return recruit?.Record;
         }
         public void Register(byte[] created) { }
