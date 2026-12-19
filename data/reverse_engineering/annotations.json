@@ -30375,6 +30375,38 @@
         "tests/ScreenRowsChecks.cs"
       ],
       "limitations": "Проверены таблица и два читателя на общей памяти X86State. Вызов 3EEA в тесте C# только регистрируется. Подключение к игровому кадру не проверено."
+    },
+    {
+      "id": "cx-c77-sound-text",
+      "module": "LE:3",
+      "start": 27270,
+      "end": 27526,
+      "name": "Sound diagnostic text",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/sound_text_audit.py",
+        "tests/test_sound_text.py"
+      ],
+      "limitations": "Проверены 12F29 и 13AFA в Unicorn до передачи строки в 6C66. Отрисовка и общий буфер C# не проверены."
+    },
+    {
+      "id": "cx-c77-sound-digits",
+      "module": "LE:3",
+      "start": 27526,
+      "end": 27559,
+      "name": "Unsigned magnitude digits",
+      "classification": "data",
+      "status": "partial",
+      "implementation": [],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/sound_text_audit.py",
+        "tests/test_sound_text.py"
+      ],
+      "limitations": "Проверены 12F29 и 13AFA в Unicorn до передачи строки в 6C66. Отрисовка и общий буфер C# не проверены."
     }
   ]
 }
