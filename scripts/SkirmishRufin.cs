@@ -3,7 +3,7 @@ using Godot;
 namespace Northwind;
 
 /// <summary>The mages of the forest (ARMY__03 13 «Руфин» … 21 «Кочет») run their quest script (<see cref="OriginalRufin"/>, ARMY__03.WRK 8EC): they say what they want to the player
-/// through the message queue (the dialog window shows it), take the answers and switch the traps off. ADAPTERS in the world below: the sweep of the territory (FS:16F), the creation of
+/// through the message queue (the dialog window shows it), take the answers and switch the traps off. ADAPTERS in the world below: the creation of
 /// the switch object (FS:45), the unit step of the mage (DD/E1: he stands) and the reveal of the map (clears the fog of the player).</summary>
 public sealed partial class Skirmish
 {
@@ -125,6 +125,10 @@ public sealed partial class Skirmish
     public static bool IsHidden(SkirmishActor actor) => IsHermit(actor) && actor.Record[0x20] == 0;
     /// <summary>A mage or a phantom in state 3 (the vanishing action): UpdateUnit leaves him alone.</summary>
     public bool IsVanishing(SkirmishActor actor) => IsMageUnit(actor) && ((actor.Record[0x14] & 7) == 3 || (actor.Record[0x2d] & 15) == 5 || (actor.Record[0x2d] >> 4) == 5);
+
+    /// <summary>FS:16F = 11C73 of the hermit for the participant (tests).</summary>
+    internal void MageSweep(SkirmishActor mage, byte participant) { _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage); _rufinWorld.Sweep(participant); }
+    internal byte[] AiBlockRaw(int slot) => _aiBlocks[slot];
 
     private void TickMages()
     {
@@ -291,12 +295,17 @@ public sealed partial class Skirmish
         }
         public void Sweep(byte participant)   // FS:16F = 11C73: the objects of the participant in the territory of the mage whose template has the bit 8 of +40 pass to the last participant (D1BA, AL = [6C6] - 1)
         {
-            // the area is the territory of the participant of the mage: the corners [+63..+66] of its block of the statistics (1EAD8); without them (no census yet) the circle of 20 cells round the mage (ADAPTER)
-            var ai = battle._aiBlocks[_mage.Record[3]]; byte left = ai[0x63], top = ai[0x64], right = ai[0x65], bottom = ai[0x66];
-            bool territory = right >= left && bottom >= top && (right != 0 || bottom != 0);
-            foreach (var a in battle.Actors.Where(a => a.Alive && a.Record[3] == participant && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 8) != 0
-                         && (territory ? a.Cell.X >= left && a.Cell.X <= right && a.Cell.Y >= top && a.Cell.Y <= bottom : a.Position.DistanceTo(_mage.Position) < 20 * 32)).ToList())
-                TakeOver(a.Record, 7);
+            // 11C73 (ported F11C73): the area is the territory of the participant of the mage, the corners [+63..+66] of its block of the statistics (1EAD8); D7B1 lists the occupants of the
+            // rectangle (ECX = the corner, EDX = the far corner - the corner + 101h: right - left + 1 by bytes); an object of the participant AL whose template has the bit 8 of +40 passes to
+            // the last participant ([6C6] - 1). Before the first census the corners are zero: the area is the cell (0, 0), as in the original (19.12; before: a circle of 20 cells, adapter).
+            var ai = battle._aiBlocks[_mage.Record[3]];
+            byte left = ai?[0x63] ?? 0, top = ai?[0x64] ?? 0, right = ai?[0x65] ?? 0, bottom = ai?[0x66] ?? 0;
+            var list = OriginalTargetRules.Collect(new SearchWorld(battle, _mage.Record[3]), left, top, unchecked((byte)(right - left + 1)), unchecked((byte)(bottom - top + 1)));
+            foreach (uint reference in list)
+            {
+                if (battle.Find(reference) is not { } a || a.Record[3] != participant || (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 8) == 0) continue;
+                TakeOver(a.Record, (byte)(battle.ParticipantCount - 1));   // AL = [6C6] - 1
+            }
         }
         public (bool Found, byte[]? Object) ScanAttacker(byte mode)
         {

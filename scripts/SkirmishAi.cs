@@ -167,9 +167,22 @@ public sealed partial class Skirmish
         foreach (byte p in AiSlots.Prepend(Rules.PlayerSlot).Select(x => (byte)x))
         {
             _aiBlocks[p] = new byte[OriginalAiRules.BlockSize];
-            OriginalAiRules.Initialize(_aiBlocks[p], _participants[p], p, (byte)Rules.PlayerSlot, characters, AiChain(p), (uint)Map.Width, (uint)Map.Height);
+            OriginalAiRules.Initialize(_aiBlocks[p], _participants[p], p, (byte)Rules.PlayerSlot, _aiCharacters, AiChain(p), (uint)Map.Width, (uint)Map.Height);
         }
         for (int p = 0; p < _aiBlocks.Length; p++) _aiBlocks[p] ??= new byte[OriginalAiRules.BlockSize];
+    }
+
+    /// <summary>1E53A runs for every participant ([6C6]) once all objects of the map are loaded, not only for the AI's and the player's: the blocks of the mages' and the animals' slots also get
+    /// their cell +61/+62 and territory +63..+66 (the sweep 11C73 of the hermits reads it). Called after the scenery and the fauna are loaded (19.12; before: zero blocks).</summary>
+    private void InitializeOtherAiBlocks()
+    {
+        if (_aiCharacters.Length == 0) return;
+        for (byte p = 0; p < _participantCount; p++)
+        {
+            if (p == Rules.PlayerSlot || AiSlots.Contains(p)) continue;
+            _aiBlocks[p] = new byte[OriginalAiRules.BlockSize];
+            OriginalAiRules.Initialize(_aiBlocks[p], _participants[p], p, (byte)Rules.PlayerSlot, _aiCharacters, AiChain(p), (uint)Map.Width, (uint)Map.Height);
+        }
     }
 
     private List<(byte[] Record, byte[] Template)> AiChain(byte participant) =>
