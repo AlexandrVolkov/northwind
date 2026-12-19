@@ -28,3 +28,20 @@ class LeaderStep(unittest.TestCase):
                 return cpu, wrk
             with self.subTest(site=site), patch.object(audit, 'prepare', altered):
                 self.assertNotEqual(audit.generate(game), expected)
+
+    def test_release(self):
+        import json
+        import leader_step as audit
+        game = Path(os.environ['NORTHWIND_GAME'])
+        expected = json.loads((ROOT/'tests/fixtures/leader-release.json').read_text())
+        self.assertEqual(audit.generate(game, True), expected)
+        original = audit.prepare
+        for site, before, after in [(0x98fe,249,245), (0xa573,1,2), (0xa5aa,78,70),
+                                    (0xa5af,250,249)]:
+            def altered(path):
+                cpu, wrk = original(path)
+                self.assertEqual(cpu.mem_read(audit.BASE+site, 1)[0], before)
+                cpu.mem_write(audit.BASE+site, bytes([after]))
+                return cpu, wrk
+            with self.subTest(site=site), patch.object(audit, 'prepare', altered):
+                self.assertNotEqual(audit.generate(game, True), expected)
