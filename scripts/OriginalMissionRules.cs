@@ -5,6 +5,33 @@ namespace Northwind;
 /// <summary>Campaign state 1EC6, participant 1972, leader 1974 and turn timer 1CAD.</summary>
 public readonly record struct OriginalMissionRules(byte Player, bool HasLeader, int Timer, byte State, ushort Lost)
 {
+    // ARMY__02.WRK 116E -> FS:1AF (8A54). 12588 runs before the EPI write.
+    public static void LeaderContinuation(byte[] ds, int obj, Action<byte, byte, byte> dropInventory)
+    {
+        if (unchecked((sbyte)ds[obj+25]) > 0 || (ds[obj+23] & 0x80) != 0) return;
+        byte owner = ds[obj+3];
+        byte Cell(int at) => (byte)(BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at)) >> 5);
+        dropInventory(owner, Cell(obj+4), Cell(obj+8));
+        ds[0x1ccb+22*owner] = 0xff;
+        StopTurnIfAlone(ds);
+    }
+
+    // 4473 checks only other participants listed before the FF terminator.
+    internal static void StopTurnIfAlone(byte[] ds)
+    {
+        if (BinaryPrimitives.ReadInt32LittleEndian(ds.AsSpan(0x1cad)) == -1) return;
+        if (ds[0x1cb6] != 0xff)
+        {
+            for (int at = 0x1cb5; ds[at] != 0xff; at++)
+            {
+                byte player = ds[at];
+                if (player < ds[0x6c6] && player != ds[0x1972] && ds[0x1ccb+22*player] != 0xff)
+                    return;
+            }
+        }
+        BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan(0x1cad), -1);
+    }
+
     // 44C0 through 4543, including A320 and the notification before clearing 1974.
     public static void CheckLeader(byte[] ds, OriginalDiplomacyRules rules, DiplomacyState state, uint parameter)
     {
