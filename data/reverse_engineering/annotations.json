@@ -30598,6 +30598,26 @@
         "tests/fixtures/smacker-blocks.json"
       ],
       "limitations": "Проверены итоговые байты в 320 синтетических кадрах с готовыми деревьями. Другие потребители не проверены."
+    },
+    {
+      "id": "cx-c77-smacker-9980",
+      "module": "LE:3",
+      "start": 39296,
+      "end": 39552,
+      "name": "Smacker block run lengths",
+      "classification": "data",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ],
+      "evidence": [
+        "docs/c77-widgets.md",
+        "tools/verify_smacker_blocks.py",
+        "tests/OriginalSmackerBlocksChecks.cs",
+        "tests/fixtures/smacker-runs.json",
+        "tests/test_le3_references.py"
+      ],
+      "limitations": "Все 64 индекса. Полная длина до 2048 блоков проверена только для пропуска и заливки."
     }
   ]
 }

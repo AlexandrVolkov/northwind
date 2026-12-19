@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "c3a339eb4a481a3178e64b8ffa96a2c2bd67c9d4963b35465f108ac13fbcc950",
+  "annotation_sha256": "3f3c00a921361c62d773d74e42b9bed74e3c16db39b86ec649172c99ddf01d68",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10002,8 +10002,8 @@
       "sha256": "4132774a01f6e36ffae04af2eecbf50e08f64981ec6de1a04d9dcec99ba3398d",
       "byte_status": {
         "partial": 20186,
-        "ported": 4459,
-        "unreviewed": 37188
+        "ported": 4715,
+        "unreviewed": 36932
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -13945,6 +13945,22 @@
         },
         {
           "start": 39214,
+          "end": 39296,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 39296,
+          "end": 39552,
+          "status": "ported",
+          "classification": "data",
+          "claims": [
+            "cx-c77-smacker-9980"
+          ]
+        },
+        {
+          "start": 39552,
           "end": 39614,
           "status": "unreviewed",
           "classification": "unknown",

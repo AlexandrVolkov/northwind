@@ -42,12 +42,34 @@ class References(unittest.TestCase):
         raw = (game/'NORWIND.EXE').read_bytes()
         refs = audit.references(raw, *audit.read_le_objects(raw, audit.INNER_MZ))
         self.assertEqual(refs[0x9b69], [0x176d8, 0x176f6])
+        self.assertEqual(refs[0x9980], [0x1794e])
         for name, generate, options in [
             ('block16-pixel-dispatch', handlers.generate, {}),
             ('block16-caller', caller.generate, {}),
             ('block16-pairs', caller.generate, {'exhaustive': True}),
             ('smacker-blocks', blocks.generate, {}),
+            ('smacker-runs', blocks.generate, {'original_runs': True}),
         ]:
             with self.subTest(name=name):
                 fixture = ROOT/'tests/fixtures'/f'{name}.json'
                 self.assertEqual(generate(game, **options), json.loads(fixture.read_text()))
+
+    def test_run_index_high_bit(self):
+        import json
+        from unittest.mock import patch
+        import verify_smacker_blocks as blocks
+        game = Path(os.environ['NORTHWIND_GAME'])
+        original = blocks.machine
+
+        def changed(path):
+            cpu = original(path)
+            site = blocks.BASE + 0x17945
+            self.assertEqual(cpu.mem_read(site, 1), b'\xfc')
+            cpu.mem_write(site, b'\x7c')
+            return cpu
+
+        fixture = json.loads((ROOT/'tests/fixtures/smacker-runs.json').read_text())
+        with patch.object(blocks, 'machine', changed):
+            actual = blocks.generate(game, original_runs=True)
+        for mode in ('5', '6'):
+            self.assertNotEqual(actual['hashes'][mode], fixture['hashes'][mode])

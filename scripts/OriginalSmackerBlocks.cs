@@ -12,6 +12,13 @@ public sealed class OriginalSmackerBlocks(byte[] memory)
     private void Write(uint address, uint value) =>
         WriteUInt32LittleEndian(memory.AsSpan(checked((int)address)), value);
 
+    /// <summary>Populate the 64 original LE:3 run lengths used at LE:1 1794C.</summary>
+    public void InitializeRunLengths()
+    {
+        for (uint i = 0; i < 64; i++)
+            Write(0x9980 + 4*i, i < 59 ? i + 1 : 128u << (int)(i - 59));
+    }
+
     public void Prepare(uint context, uint input)
     {
         Write(0x9b32, context);
