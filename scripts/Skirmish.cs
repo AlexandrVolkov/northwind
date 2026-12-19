@@ -15,6 +15,9 @@ public sealed class SkirmishRules
     public bool Fauna { get; set; }
     /// <summary>TEMPORARY (user request, 22.11): multipliers of the starting metal, wood and gold of the player and of every AI settlement, to try the late game
     /// sooner. The original starts with the scenario's own stores: set both to 1 to restore it (the scene sets 20 and 10, see SkirmishMain.Restart).</summary>
+    /// <summary>The test mode of the campaign (an exception the user asked for, 20.12; docs/test-mode.md, not the original): the player's stores and free people stay at
+    /// <see cref="Skirmish.TestStores"/>/<see cref="Skirmish.TestPeople"/>, the leader gets his full condition back every update, and the port's own skirmish victory does not stop the world.</summary>
+    public bool TestMode { get; set; }
     public uint PlayerStartBoost { get; set; } = 1;
     public uint AiStartBoost { get; set; } = 1;
     /// <summary>The pit traps of slot 6 (docs/campaign-items.md); off by default.</summary>
@@ -750,6 +753,7 @@ public sealed partial class Skirmish : IDisposable
             Ruins[i] = ru with { Left = ru.Left - 1 };
             if ((ru.Left & 3) == 0 && ru.Left > RuinTicks) CollapseDust(ru);   // dust rises while the walls fall
         }
+        TestModeStep();
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("gates", TickGates); Prof("production", TickProduction);
         // 42BB visits the settlements in order and each settlement's objects in pool order (the chain from +0E by the strides +10; an actor not placed in the pool yet comes last).
@@ -779,6 +783,7 @@ public sealed partial class Skirmish : IDisposable
             WindStep();
         }
         _poolStep = 0; _aiSecondPass = false;
+        TestModeStep();
         if (HasPlayer && !Hero.Alive)
         {
             // 44C0: the first frame after the death of the leader only clears [1974] (EDD5(0Eh), the entry of the participant gets FFh); the defeat ([1EC6] = 2) comes on a later frame
@@ -787,7 +792,17 @@ public sealed partial class Skirmish : IDisposable
             else if (_globalTick == 0) Outcome = "Поражение — предводитель погиб";
         }
         else if (!_enemyKnown && Actors.Any(a => a.Team == 1)) _enemyKnown = true;
-        if (!(HasPlayer && !Hero.Alive) && _enemyKnown && !Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
+        if (!Rules.TestMode && !(HasPlayer && !Hero.Alive) && _enemyKnown && !Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
+    }
+    /// <summary>The stores (metal, wood, gold) and the free people the test mode keeps for the player (<see cref="SkirmishRules.TestMode"/>).</summary>
+    public const uint TestStores = 999_999, TestPeople = 9_999;
+    /// <summary>The test mode (not the original, asked for by the user): before and after every update the player's stores and free people are topped up and the leader gets his full
+    /// condition (+19 back to the template's initial condition, kept when higher) back. A leader killed within one update (a pit, a burst of hits) still dies: the game then offers the autosave.</summary>
+    private void TestModeStep()
+    {
+        if (!Rules.TestMode) return;
+        if (Metal != TestStores || Wood != TestStores || Gold != TestStores || FreePeople < TestPeople) SetResources(new ResourceQuad(TestStores, TestStores, TestStores, Math.Max(FreePeople, TestPeople)));
+        foreach (var hero in Actors.Where(a => a.Team == 0 && a.Hero && a.Alive)) hero.Record[0x19] = (byte)Math.Clamp(Math.Max((int)(sbyte)hero.Record[0x19], hero.Template.InitialCondition), 1, 127);
     }
     /// <summary>The victory of the skirmish is the port's own (the original has only the campaign victory 110C8, docs/campaign-plan.md): it needs an enemy that once stood on the map, so a map without one (10, 21) is not won on the first update.</summary>
     private bool _enemyKnown;
