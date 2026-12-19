@@ -7,7 +7,15 @@ public partial class TestRunner
 {
     private void MinimapSequenceChecks()
     {
-        using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/minimap-sequence.json");
+        MinimapSequenceChecks(false);
+        MinimapSequenceChecks(true);
+    }
+
+    private void MinimapSequenceChecks(bool frame)
+    {
+        using var fixture = GameData.Read<JsonDocument>(frame ? "res://tests/fixtures/minimap-frame.json"
+            : "res://tests/fixtures/minimap-sequence.json");
+        int origin = frame ? 510 : 310;
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var ds = new byte[0x70000];
         const int pool = 0x40000;
@@ -17,12 +25,13 @@ public partial class TestRunner
         Put(0x18e2, 48);
         Put(0x18ee, 0x2a000);
         Put(0x18fe, 0x2d000);
-        Put(0x1c58, 310);
+        Put(0x1c58, origin);
         Put(0x1c5c, 120);
         Put(0x6aa, pool);
         Put(0x6ce, 0x60000);
         Put(0x1969, pool+64);
-        Put(0xed20, 0x50000);
+        Put(0x6ba, 0x50000-0x1a35);
+        Put(0xed20, frame ? 0 : 0x50000);
         Put(0x983+245, 192);
         Put(0x988+245, 64);
         ds[0x1972] = 1;
@@ -65,11 +74,25 @@ public partial class TestRunner
             ds.AsSpan(0x33c,784).Clear();
             foreach (var (x,y,buttons,enabled) in events)
             {
-                Put(0x194d, 310+x);
+                Put(0x194d, origin+x);
                 Put(0x1951, 120+y);
                 ds[0x194b] = (byte)(buttons >> 3);
                 ds[0x193a] = (byte)((buttons >> 1) & 3);
                 ds[0x1c60] = enabled;
+                if (frame)
+                {
+                    // 4543, empty widget list and default map tool outside the main viewport.
+                    Put(0xed20, BinaryPrimitives.ReadInt32LittleEndian(ds.AsSpan(0x6ba))+0x1a35*ds[0x1972]);
+                    Put(0x1946, 0x12345678);
+                    Put(0x1965, 0);
+                    var hit = OriginalPointerCommands.MapHover(ds);
+                    var cursor = OriginalPointerCommands.Idle(new(ds[3], 0x12345678, 0, pool+64),
+                        hit.Address, ds[13], hit.Buttons);
+                    ds[3] = cursor.Delay;
+                    Put(0x1946, (int)cursor.Frames);
+                    Put(0x1965, (int)cursor.Hotspot);
+                    digest.AppendData(ds, 0xed20, 4);
+                }
                 OriginalPointerCommands.ProcessMinimap(ds);
                 foreach (var (at,size) in regions) digest.AppendData(ds, at, size);
                 cases++;
@@ -77,7 +100,7 @@ public partial class TestRunner
         }
         Check(cases == fixture.RootElement.GetProperty("cases").GetInt32() &&
             Convert.ToHexStringLower(digest.GetHashAndReset()) == fixture.RootElement.GetProperty("sha256").GetString(),
-            "Complete minimap sequences through 4580");
+            frame ? "Minimap sequences from 4543" : "Complete minimap sequences through 4580");
     }
     private void MinimapTargetChecks()
     {

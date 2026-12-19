@@ -14,8 +14,15 @@ public sealed class OriginalPointerCommands
     // 11538 then 486D..4929 in a flat DS image, before dispatch to the selected tool.
     public static MapEvent Poll(byte[] ds, uint buttons, ushort x, ushort y)
     {
-        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
         OriginalDefeatInput.Poll(ds, buttons, x, y);
+        return MapHover(ds);
+    }
+
+    // 486D..4929 reads the stored mouse position, before the indirect tool call.
+    public static MapEvent MapHover(byte[] ds)
+    {
+        uint Read(int p) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(p));
+        uint x = Read(0x194d), y = Read(0x1951);
         ds.AsSpan(4, 5).Clear();
         var result = new MapEvent(Read(0x1955), Read(0x1959), Read(0x195d), Read(0x1961), 0, 0, null);
         if (ds[0] is not (0 or 0x28)) return result;
@@ -23,7 +30,7 @@ public sealed class OriginalPointerCommands
         if (x is < 16 or >= 464 || y is < 16 or >= 464) return result with { Buttons = ds[4] };
         ds[4] |= 1;
         result = result with { Buttons = ds[4] };
-        int cell = ((x-16) >> 5) + (int)Read(0x1906)
+        int cell = (int)((x-16) >> 5) + (int)Read(0x1906)
             + (byte)(((y-16) >> 5) + Read(0x190a)) * ds[0x18de];
         return PickCell(ds, cell, result, false);
     }

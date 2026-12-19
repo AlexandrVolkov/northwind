@@ -10,7 +10,7 @@ from le3_references import references
 from verify_campaign_marks import BASE, machine, run
 
 
-def generate(game):
+def generate(game, frame=False):
     cpu = machine(game)
     w = cpu.mem_write
 
@@ -22,17 +22,26 @@ def generate(game):
     shift = objects[2]['preferred_base']-objects[1]['preferred_base']
     for target, sites in references(raw, le, objects).items():
         for site in sites:
-            if 0x4580 <= site < 0x486d or 0x4938 <= site < 0x4965:
+            if 0x4543 <= site < 0x4b03 or 0xe559 <= site < 0xe570:
                 put(BASE+site, shift+target)
+    if frame:
+        handler = struct.unpack_from('<I', objects[2]['payload'], 0x14)[0]
+        if handler != 0x4965:
+            raise ValueError('Unexpected default map handler')
+        put(shift+0x14, BASE+handler)
+        put(shift+0xdce, shift+0x7f2)
+        put(0x6ba, 0x50000-0x1a35)
+        put(0x1942, 0x12345678)
+    origin = 510 if frame else 310
     pool = 0x40000
     put(0x18ce, 0x20000, 0x23000, 0x26000, 0x29000, 48, 48)
     put(0x18ee, 0x2a000)
     put(0x18fe, 0x2d000)
-    put(0x1c58, 310, 120)
+    put(0x1c58, origin, 120)
     put(0x6aa, pool)
     put(0x6ce, 0x60000)
     put(0x1969, pool+64)
-    put(shift+0xed20, 0x50000)
+    put(shift+0xed20, 0 if frame else 0x50000)
     put(0x983+245, 192)
     put(0x988+245, 64)
     w(0x1972, b'\x01')
@@ -68,11 +77,13 @@ def generate(game):
                     w(0x33c, bytes(784))
                     for x, y, buttons, enabled in [(10,12,0,1), (11,12,9,0), (11,12,9,1),
                                                     (10,12,17,1), (47,47,3,1), (0,0,3,1)]:
-                        put(0x194d, 310+x, 120+y)
+                        put(0x194d, origin+x, 120+y)
                         w(0x194b, bytes([buttons >> 3]))
                         w(0x193a, bytes([(buttons >> 1) & 3]))
                         w(0x1c60, bytes([enabled]))
-                        run(cpu, 0x4580, 0, 0, 0)
+                        run(cpu, 0x4543 if frame else 0x4580, 0, 0, 0)
+                        if frame:
+                            digest.update(cpu.mem_read(shift+0xed20, 4))
                         for at, size in [(shift,20), (0x1906,16), (0x1946,4), (0x1965,4),
                                          (0x19c0,3), (0x1a1b,1), (0x33c,784), (pool,256), (0x509df,83)]:
                             digest.update(cpu.mem_read(at, size))
@@ -83,4 +94,6 @@ def generate(game):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--game', type=Path, required=True)
-    print(json.dumps(generate(parser.parse_args().game), indent=2))
+    parser.add_argument('--frame', action='store_true')
+    args = parser.parse_args()
+    print(json.dumps(generate(args.game, args.frame), indent=2))
