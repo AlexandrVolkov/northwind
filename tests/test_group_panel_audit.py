@@ -11,6 +11,24 @@ sys.path.insert(0, str(ROOT/'tools'))
 
 @unittest.skipUnless(os.environ.get('NORTHWIND_GAME'), 'needs original GAME directory')
 class GroupPanelAudit(unittest.TestCase):
+    def test_nested_initializers(self):
+        import group_panel_audit as audit
+        game = Path(os.environ["NORTHWIND_GAME"])
+        for entry in (0x5eeb, 0x6137):
+            self.assertEqual(audit.check(game, entry), 412)
+        original = audit.machine
+
+        def wrong_count(path):
+            cpu = original(path)
+            address = audit.BASE+0x5a7c
+            self.assertEqual(cpu.mem_read(address, 1), bytes([22]))
+            cpu.mem_write(address, bytes([21]))
+            return cpu
+
+        with patch.object(audit, "machine", wrong_count):
+            with self.assertRaisesRegex(ValueError, "Queue mismatch"):
+                audit.check(game, 0x5eeb)
+
     def test_rows(self):
         import group_panel_audit as audit
         game = Path(os.environ['NORTHWIND_GAME'])
