@@ -10,6 +10,8 @@ public partial class TestRunner
         LeaderDropChecks();
         LeaderGroundChecks();
         LeaderStepChecks();
+        CorpseDecayChecks();
+        CorpseCapacityChecks();
         using var episode = GameData.Read<JsonDocument>("res://data/campaign_missions.json");
         int count = episode.RootElement.GetProperty("episode").GetProperty("participants").GetInt32();
         var order = Enumerable.Range(0, count).Select(i => (byte)i).ToArray();
