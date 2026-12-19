@@ -13,8 +13,7 @@ from le3_references import references
 from verify_campaign_marks import BASE, machine, run
 
 
-def generate(game):
-    cpu = machine(game)
+def relocate_tools(cpu, game):
     raw = (game/'NORWIND.EXE').read_bytes()
     le, objects = read_le_objects(raw, INNER_MZ)
     shift = objects[2]['preferred_base']-objects[1]['preferred_base']
@@ -25,11 +24,18 @@ def generate(game):
 
     for target, sites in references(raw, le, objects).items():
         for site in sites:
-            if 0x486d <= site < 0x5716 or 0xdee4 <= site < 0xdf2a or 0x124d8 <= site < 0x124fd:
+            if 0x486d <= site < 0x5716 or 0xdee4 <= site < 0xdf2a or \
+                    0x124d8 <= site < 0x12546 or 0x14133 <= site < 0x14200:
                 put(BASE+site, shift+target)
-    data = objects[2]['payload']
+    return shift, objects[2]['payload']
+
+
+def generate(game):
+    cpu = machine(game)
+    w = cpu.mem_write
+    shift, data = relocate_tools(cpu, game)
     w(shift+0x1d1, data[0x1d1:0x206])
-    put(shift+0xdce, shift+0xdce)  # full widget queue, DEE4 exits without initialization
+    w(shift+0xdce, struct.pack('<I', shift+0xdce))  # full widget queue, DEE4 exits without initialization
     widgets = []
 
     def observe(uc, address, size, user):
