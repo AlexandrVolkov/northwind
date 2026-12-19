@@ -5,6 +5,22 @@ namespace Northwind;
 /// <summary>Campaign state 1EC6, participant 1972, leader 1974 and turn timer 1CAD.</summary>
 public readonly record struct OriginalMissionRules(byte Player, bool HasLeader, int Timer, byte State, ushort Lost)
 {
+    // AH=1 of ARMY__02 #20 after redraw, for an already dead leader.
+    // The caller supplies FS:13E (abilities) and the death-world services.
+    public static uint? DeadLeaderStep(byte[] ds, int obj, ReadOnlySpan<byte> template, IDeathWorld world,
+        Action updateAbilities, Action<byte, byte, byte> dropInventory)
+    {
+        var unit = ds.AsSpan(obj, 64);
+        if (unchecked((sbyte)unit[25]) > 0) throw new ArgumentException("Expected a dead leader", nameof(obj));
+        var dispatch = OriginalDeathRules.Dispatch(unit, template);
+        if (dispatch.Special) throw new ArgumentException("Expected the normal leader death path", nameof(template));
+        OriginalDeathRules.Step(unit, template, world);
+        updateAbilities();
+        unit[0x2e] = unchecked((byte)(unit[0x2e]+1)); // 8227 skips the six handlers on death
+        LeaderContinuation(ds, obj, dropInventory);
+        return dispatch.Voice;
+    }
+
     public static void LeaderContinuation(byte[] ds, int obj, OriginalItemRules items, IItemWorld world) =>
         LeaderContinuation(ds, obj, (owner, x, y) => items.DropAll(world, owner, x, y));
 
