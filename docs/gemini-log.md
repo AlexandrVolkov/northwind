@@ -417,6 +417,21 @@
 Проверки: `dead_target_swing_oracle.py --check` — OK; `test_dead_target_swing_oracle.py` — 3/3 OK (0.03s); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/dead-target-swing-audit.md`.
 
+## G31: Конфликт `w×w` (`FAB4`/`FC63`) и `w×h` (`1045D`/`10A32`) в сохранении — 2026-12-20
+Коммиты: fa45d5f0
+Сделано: создан инструмент `tools/save_rect_conflict_oracle.py`, фикстура `tests/fixtures/save-rect-conflict-oracle.json`, отчёт `docs/save-rect-conflict-audit.md` и тест `tests/test_save_rect_conflict_oracle.py`.
+Доказательства:
+- Проверены все 12 оригинальных `MAP_*.MAP` и 12 импортированных `assets/imported/**/map.json` + 3 эпизода `.EPI`: **неквадратных карт в игре нет** (все 12 строго `128×128`).
+- Подтверждено, что это **одна и та же запись `0x11`** и реальная опечатка оригинала (`FBB7`/`FE0D` дважды читают ширину `[0x18DE]` вместо высоты `[0x18E2]`, тогда как `10495`/`10A55` умножают `W×H`).
+- В непатченном Unicorn (`FAB9..FC3F` и `FE02..FE9E` с виртуальным DOS `INT 21h`) проверены 3 карты:
+  - `16×16`: 0 затёртых канареек, 0 потерянных байт, ошибка `1045D`/`10A32` = `0` Б.
+  - `32×16` (`W>H`): `FC63` затирает **+8704 Б** памяти за буферами плоскостей, `1045D`/`10A32` промахиваются на `-8704` Б.
+  - `16×32` (`W<H`): `FAB4`/`FC63` обрезают и теряют нижнюю половину карты (**4352 Б**), `1045D`/`10A32` промахиваются на `+4352` Б.
+Поломки/контрфакт: `test_sabotage_patching_fbb7_to_height_fixes_wide_seek_error` подтверждает операнд `0x18DE` в `FBB9`.
+Проверки: `save_rect_conflict_oracle.py --check` — OK; `test_save_rect_conflict_oracle.py` — 3/3 OK (0.09s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude/Codex: сохранять `W×W` побайтно (`AGENTS.md`), но зафиксировать инвариант `width == height` на границе `.sav` (см. «Что сделать Claude» в `docs/save-rect-conflict-audit.md`).
+
+
 
 
 
