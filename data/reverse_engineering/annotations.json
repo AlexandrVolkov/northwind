@@ -31566,6 +31566,223 @@
       ],
       "implementation": [],
       "limitations": "32-byte BSS segment explicitly zero-filled by rep stosd/stosb in LE:1 00402..00435 (mov edi, 2DE0; mov ecx, 2E00)."
+    },
+    {
+      "id": "gm-c81-063cb-health-gauge",
+      "module": "LE:1",
+      "start": 25547,
+      "end": 25591,
+      "name": "C81 audit verified complete: Update health gauge value and threshold color",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/c81-partial-audit.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "Supersedes historical partial `health-gauge-color` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-c81-06ec1-single-panel",
+      "module": "LE:1",
+      "start": 28353,
+      "end": 28440,
+      "name": "C81 audit verified complete: Single selection command panel filtered by WorkFlags",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/c81-partial-audit.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "Supersedes historical partial `single-command-panel` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-c81-08227-action-dispatch",
+      "module": "LE:1",
+      "start": 33319,
+      "end": 33359,
+      "name": "C81 audit verified complete: Worker action dispatcher",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/world-step-militia.json",
+        "tests/fixtures/c81-partial-audit.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "Supersedes historical partial `worker-action-dispatch` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-c81-08585-forestry-work",
+      "module": "LE:1",
+      "start": 34181,
+      "end": 34252,
+      "name": "C81 audit verified complete: Worker strike requests and timber-load counter",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/world-step-forest.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/OriginalForestryRules.cs"
+      ],
+      "limitations": "Supersedes historical partial `forestry-work` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-c81-0878d-vanish-action",
+      "module": "LE:1",
+      "start": 34701,
+      "end": 34843,
+      "name": "C81 audit verified complete: Vanishing action of the mages (FS:105): starts the frame range, ends when it has played (vanish) or begun (return)",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/c81-partial-audit.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "Supersedes historical partial `le1-vanish-action-878d` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-c81-08f70-worker-approach",
+      "module": "LE:1",
+      "start": 36720,
+      "end": 36911,
+      "name": "C81 audit verified complete: Approach and handoff state machine",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/ore-extraction.json",
+        "tests/fixtures/world-step-mine-workers.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/OriginalWorkerApproach.cs"
+      ],
+      "limitations": "Supersedes historical partial `worker-approach` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-c81-090e9-unit-vitals",
+      "module": "LE:1",
+      "start": 37097,
+      "end": 37156,
+      "name": "C81 audit verified complete: Common worker animation update prefix",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/combat.json",
+        "tests/fixtures/world-step-militia.json"
+      ],
+      "implementation": [
+        "scripts/OriginalCombatRules.cs",
+        "scripts/OriginalWorkerCycle.cs"
+      ],
+      "limitations": "Supersedes historical partial `worker-common-update` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-c81-09210-motion-dispatch",
+      "module": "LE:1",
+      "start": 37392,
+      "end": 37628,
+      "name": "C81 audit verified complete: Worker stationary animation dispatch",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/unit-motion.json",
+        "tests/fixtures/world-step-forest.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerCycle.cs"
+      ],
+      "limitations": "Supersedes historical partial `worker-animation-dispatch` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-c81-093ad-strike-init",
+      "module": "LE:1",
+      "start": 37805,
+      "end": 37929,
+      "name": "C81 audit verified complete: Initialize worker strike animation",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/unit-motion.json",
+        "tests/fixtures/world-step-squad-combat.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerMotion.cs"
+      ],
+      "limitations": "Supersedes historical partial `worker-strike-init` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-c81-0945c-strike-effect-args",
+      "module": "LE:1",
+      "start": 37980,
+      "end": 38040,
+      "name": "C81 audit verified complete: Prepare worker strike effect arguments",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/unit-motion.json",
+        "tests/fixtures/world-step-squad-combat.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalEffectPool.cs"
+      ],
+      "limitations": "Supersedes historical partial `worker-strike-effect-args` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-c81-0b72d-group-panel-filter",
+      "module": "LE:1",
+      "start": 46893,
+      "end": 46948,
+      "name": "C81 audit verified complete: Intersect command slots across selected group members",
+      "classification": "code",
+      "status": "verified",
+      "evidence": [
+        "docs/c81-remaining.md",
+        "tools/c81_partial_audit.py",
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/c81-partial-audit.json"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "limitations": "Supersedes historical partial `group-command-panel-filter` (preserved untouched): full C# translation verified in Unicorn."
     }
   ]
 }
