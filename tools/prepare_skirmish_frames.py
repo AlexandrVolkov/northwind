@@ -115,6 +115,8 @@ def prepare(source, output):
     wanted[('ARMY__03.EFF',0)]=set(range(0xf0,0x110))
     # ARMY__03 effect 7 (30A0), the remains of a broken jug: 32x32, frame 11Bh.
     wanted[('ARMY__03.EFF',7)]={0x11b}
+    # The dragon (ARMY__03 27, OriginalObjectScripts.Dragon, 200x230): it hides on 2BDh, rises up to 2E5h, breathes 2E5h..32Ah and lies dying on 32Ah; frames of its size only.
+    wanted.setdefault(('ARMY__03.DAT',27),set()).update(range(0x2bd,0x32b));sized.add(('ARMY__03.DAT',27))
     # The dragon's effects (ARMY__03 types 10h..13h, sizes from the effect table of ARMY__03.DAT): the fire 324C (32Bh..33Eh), the fall 333A (3A3h..3BCh), the fragments 336E (2ADh..2BBh; it ends on 2BCh) and the animation 33E0 (33Fh + BL, up to the fall's frames).
     for kind,frames in {0x10:range(0x32b,0x33f),0x11:range(0x3a3,0x3bd),0x12:range(0x2ad,0x2bc),0x13:range(0x33f,0x3a3)}.items():wanted[('ARMY__03.EFF',kind)]=set(frames)
     # The birds of the first map (ARMY__05 0): 8 directions of DAT[4A] frames, 32x32, and the swing and death block behind them (shown by the hovering bird).

@@ -751,7 +751,7 @@ public partial class SkirmishMain : Node2D
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
         if (target != null && Skirmish.IsGroundItem(target)) Battle.Visit(Selection, target.Id);
         else if (target != null && Skirmish.IsContainer(target)) { if (target.Record[0x14] == 2) Battle.Visit(Selection, target.Id); else Battle.Attack(Selection, target.Id); }
-        else if (target != null && (target.Team == 1 || Skirmish.IsMage(target))) Battle.Attack(Selection, target.Id);
+        else if (target != null && (target.Team == 1 || Skirmish.IsMage(target) || Skirmish.IsDragon(target))) Battle.Attack(Selection, target.Id);
         else if (target?.Source.TemplateName == "Лесопилка" && Battle.DeliverTimber(Selection, target.Id)) { }
         else if (target?.Source.TemplateName == "Шахта" && Battle.WorkMine(Selection, target.Id)) { }
         else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) Battle.GatherTimber(Selection, cell);
@@ -925,7 +925,7 @@ public partial class SkirmishMain : Node2D
         // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
         // 1D227 skips the templates with 80000h in DAT+40 (docs/sprite-renderer.md): the wolves and the bear, the talking object, the generators, the switches, the rockfalls.
-        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.UndrawnTemplate(a))) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a))) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
         foreach (var print in Battle.PoolEffects(0, 1, 0x10, 0x17) ?? []) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), null, print));
         foreach (var (_, _, actor, print) in layer.OrderBy(e => e.Y).ThenBy(e => e.X))
         {
@@ -1185,6 +1185,12 @@ public partial class SkirmishMain : Node2D
         if (frame != null)
         {
             var size = new Vector2(frame.Width, frame.Height);
+            if (Skirmish.IsDragon(actor))   // 1D227/1E153 (OriginalSpriteRenderer, verified): the frame stands centred on the record's point (left = X − W/2, top = Y − H/2 − Z); used for the dragon here, the other figures keep the port's foot anchor
+            {
+                var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)));
+                DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, new Rect2(at - size / 2, size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
+                return;
+            }
             // The owner's colour (COLOR_NN.TAB of the owner's slot) only changes the sprite indices 240..255.
             if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(actor.Record[3]), out var sheet))
                 DrawTextureRectRegion(sheet, new Rect2(point - new Vector2(size.X / 2, size.Y - (actor.Structure ? actor.Parameters[4] * 16 + 16 : 16) + Battle.GateLift(actor)), size), new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));

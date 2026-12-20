@@ -391,6 +391,63 @@ public partial class TestRunner
         Check(battle.Fx.Create(3, 0x11, 1, x, y, new byte[0x50], 0) && battle.PoolEffects(3, 0x11)!.Count == 1, "The pool makes the dragon's fall (type 11h, 333A)");
     }
 
+    /// <summary>The dragon (ARMY__03 27, WRK, <see cref="OriginalObjectScripts.Dragon"/>) of map 21: it hides, rises when somebody comes into its 5×4 field, breathes its fire (effect 10h) at anybody in the 10×11 field,
+    /// can be hurt by an attack; at +19 ≤ 0Ah it falls back and hides (292B: the war mask of its owner cleared), at +19 ≤ 0 it lies dying down to FAh, leaves the fall (effect 11h) and goes.</summary>
+    private void DragonChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        Skirmish Load() => new(GameData.Read<MapData>(MapAssets.Dir(21) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(21) + "/scenario.json"), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        static ushort Frame(SkirmishActor a) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(a.Record.AsSpan(1));
+        using (var battle = Load())
+        {
+            var dragon = battle.SceneryObjects.Single(Skirmish.IsDragon);
+            Check(Frame(dragon) == 0x2e5 && dragon.Cell == new Vector2I(103, 35), $"The dragon of map 21 loads as the scenario has it, without a second AH = 0 ({Frame(dragon):X}, {dragon.Cell})");
+            for (int t = 0; t < 36; t++) battle.Advance(1 / 18.2);
+            Check(Frame(dragon) == 0x2bd && (dragon.Record[0x17] & 0x80) != 0 && Skirmish.HiddenDragon(dragon), "With nobody near it hides (+17 bit 80h, the frame 2BDh): 1D227 does not draw it");
+            var men = battle.Actors.Where(a => a.Alive && !a.Scenery && a.Team == 0).ToList(); var man = men[0];
+            Teleport(battle, man, (uint)(dragon.Cell.X - 4) * 32 + 16, (uint)(dragon.Cell.Y + 3) * 32 + 16);
+            int risen = -1, fire = -1;
+            for (int t = 0; t < 18 * 12 && fire < 0; t++)
+            {
+                battle.Advance(1 / 18.2);
+                if (risen < 0 && dragon.Record[0x15] == 2) risen = t;
+                if (fire < 0 && battle.PoolEffects(3, 0x10)!.Count > 0) fire = t;
+            }
+            Check(risen > 0 && fire > risen && !Skirmish.HiddenDragon(dragon), $"A man in its field wakes it: it rises (state 2) and breathes its fire, the effect 10h ({risen}, {fire})");
+            Check((sbyte)dragon.Record[0x19] < 100 && System.BitConverter.ToUInt32(man.Record, 0x1c) == dragon.Id,
+                $"It can be attacked: the man beside it takes it for his target (+1C) and his blows lower its health ({(sbyte)dragon.Record[0x19]})");
+            Check(battle.Diplomacy.Hostile[6] != 0, "Its owner is at war while it stands");
+            dragon.Record[0x19] = 0x0a;
+            for (int t = 0; t < 18 * 20 && dragon.Record[0x15] != 5; t++) battle.Advance(1 / 18.2);
+            Check(dragon.Record[0x15] == 5 && Skirmish.HiddenDragon(dragon) && battle.Actors.Contains(dragon), $"At +19 ≤ 0Ah it falls back to 2BDh and hides (state {dragon.Record[0x15]})");
+            Check(battle.Diplomacy.Hostile[6] == 0, "and 292B clears the war mask of its owner (+12h of the participant)");
+        }
+        using (var battle = Load())
+        {
+            var dragon = battle.SceneryObjects.Single(Skirmish.IsDragon);
+            battle.Advance(1 / 18.2);
+            dragon.Record[0x19] = 0;
+            int fall = -1;
+            for (int t = 0; t < 18 * 6 && battle.Actors.Contains(dragon); t++) { battle.Advance(1 / 18.2); if (fall < 0 && battle.PoolEffects(3, 0x11)!.Count > 0) fall = t; }
+            Check(!battle.Actors.Contains(dragon) && fall >= 0 && !battle.Rockfalls.Contains(dragon.Record), $"At +19 ≤ 0 it lies dying (32Ah) down to FAh, leaves its fall (effect 11h) and goes ({fall})");
+        }
+    }
+
+    /// <summary>The fall of the dragon (292B) switches off the living firs (7) and the pits (0Ch) of its owner: FS:14F gives the very records the skirmish ticks.</summary>
+    private void DragonSideChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(10) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(10) + "/scenario.json"), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var dragon = battle.SceneryObjects.Single(Skirmish.IsDragon);
+        var firs = battle.Rockfalls.Where(r => r[3] == 6 && r[0x0e] == 7).ToList(); var pits = battle.Pits.Where(p => p[3] == 6 && p[0x0e] == 0x0c).ToList();
+        battle.Advance(1 / 18.2);
+        Check(firs.Count > 0 && pits.Count > 0 && firs.All(f => f[0x22] != 0) && pits.All(p => p[0x22] != 0), $"Map 10 has firs and pits of the dragon's owner, armed ({firs.Count}, {pits.Count})");
+        dragon.Record[0x15] = 2; dragon.Record[0x19] = 5;   // as if it stood risen and beaten down to 5
+        for (int t = 0; t < 4; t++) battle.Advance(1 / 18.2);
+        Check(dragon.Record[0x15] >= 4 && firs.All(f => System.BitConverter.ToUInt32(f, 0x22) == 0) && pits.All(p => System.BitConverter.ToUInt32(p, 0x22) == 0),
+            $"Its fall sets +22 = 0 on every fir and pit the skirmish ticks (state {dragon.Record[0x15]})");
+    }
+
     private void StoneWallChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;

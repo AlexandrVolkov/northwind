@@ -658,7 +658,7 @@ public sealed partial class Skirmish : IDisposable
     public bool Attack(IEnumerable<uint> ids, uint targetId)
     {
         LogOrder("Attack", ids, (int)targetId);
-        if (Paused || Outcome != "" || Find(targetId) is not { } foe || IsHidden(foe) || !(foe.Team == 1 || IsMage(foe) || IsContainer(foe))) return false;
+        if (Paused || Outcome != "" || Find(targetId) is not { } foe || IsHidden(foe) || HiddenDragon(foe) || !(foe.Team == 1 || IsMage(foe) || IsContainer(foe) || IsDragon(foe))) return false;
         if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => a.Team == 0 && !a.Structure && !a.Worker) && !IsContainer(foe) && !DeclareWarByOrder(foe)) return false;
         bool accepted = false;
         foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && !a.Worker))
@@ -1406,7 +1406,7 @@ public sealed partial class Skirmish : IDisposable
     /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
     private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
     {
-        if (IsContainer(target)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer)
+        if (IsContainer(target) || IsDragon(target)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
         target.Collapsing = false; target.Removed = true;
         Occupancy.ClearReference(target.Id);
