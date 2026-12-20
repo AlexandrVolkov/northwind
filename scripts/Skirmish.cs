@@ -374,14 +374,19 @@ public sealed partial class Skirmish : IDisposable
             _sourceMovementObjects[reference] = new(Convert.FromHexString(obj.RawRecordHex),
                 Convert.FromHexString(templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex));
         ScenarioRival = rules.RivalSlot >= 0 && HasSettlement(scenario, rules.RivalSlot);
-        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex == rules.PlayerSlot || s.SlotIndex == rules.EnemySlot || ScenarioRival && s.SlotIndex == rules.RivalSlot))
+        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex == rules.PlayerSlot || s.SlotIndex == rules.EnemySlot || ScenarioRival && s.SlotIndex == rules.RivalSlot || s.SlotIndex == rules.HordeSlot))
         foreach (var obj in slot.Objects)
         {
-            if (!rules.Units.TryGetValue(obj.TemplateName, out var spec) || spec.Worker) continue;
+            bool horde = slot.SlotIndex == rules.HordeSlot;
+            if (horde ? obj.TemplateFile is not ("ARMY__01.DAT" or "ARMY__02.DAT") : !rules.Units.ContainsKey(obj.TemplateName)) continue;
             if (slot.SlotIndex == rules.RivalSlot && obj.TemplateFile != "ARMY__02.DAT") continue;
             var template = templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex];
-            Actors.Add(new SkirmishActor { Source = obj, Template = template, Parameters = Convert.FromHexString(template.RawRecordHex),
-                Record = Convert.FromHexString(obj.RawRecordHex), Rules = spec, Team = slot.SlotIndex == rules.PlayerSlot ? 0 : slot.SlotIndex == rules.EnemySlot ? 1 : 2 });
+            var parameters = Convert.FromHexString(template.RawRecordHex);
+            // the settlement of the horde (Teymur on map 3: ARMY__01 buildings and soldiers, ARMY__02 fences and gates) gets the rules of its own army, as the objects that arrive from another map
+            SkirmishUnitRules? spec = !horde || obj.TemplateFile == "ARMY__02.DAT" ? rules.Units.GetValueOrDefault(obj.TemplateName) : SpecOf(obj.TemplateFile, template, parameters);
+            if (spec == null || spec.Worker) continue;
+            Actors.Add(new SkirmishActor { Source = obj, Template = template, Parameters = parameters,
+                Record = Convert.FromHexString(obj.RawRecordHex), Rules = spec, Team = slot.SlotIndex == rules.PlayerSlot ? 0 : slot.SlotIndex == rules.EnemySlot ? 1 : horde ? 3 : 2 });
         }
         _guidance.Region = new Rect2I(0, 0, map.Width, map.Height);
         _guidance.DiagonalMode = AStarGrid2D.DiagonalModeEnum.Always;

@@ -378,7 +378,8 @@ public sealed partial class Skirmish
 
     /// <summary>Enemy objects that make something (WRK AH=6 table with rows): castle, barracks, factory, stable…</summary>
     private bool IsEnemyProducer(SkirmishActor actor) =>
-        actor.Team != 0 && actor.Structure && Ctx(actor.Record[3]).Makes.TryGetValue((byte)actor.Source.TemplateIndex, out var makes) && makes.Length > 0;
+        actor.Team != 0 && actor.Structure && Ctx(actor.Record[3]) is var ctx && actor.Record[0] == ctx.Army   // the tables are by the template of the context's army: the ARMY__02 gate of the horde (ARMY__01) is not its stable 14
+        && ctx.Makes.TryGetValue((byte)actor.Source.TemplateIndex, out var makes) && makes.Length > 0;
 
     /// <summary>An AI producer led by its WRK script: a finished building whose script kind (ARMY__01 k 0, 1, 3, 7, 8; ARMY__02 k 9, 10, 16, 17) has the table of data/original_producers.json
     /// (<see cref="OriginalBuildingScripts.Tables"/>: the table of AH = 6 is the one the state 4 passes to FS:49 in EDX) with rows.</summary>

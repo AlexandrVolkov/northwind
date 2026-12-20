@@ -100,4 +100,21 @@ public partial class TestRunner
         Check(battle.AiResources(5).First == start.First * rules.AiStartBoost, $"The rival starts with the stores of its own SCN record ({battle.AiResources(5).First} = {start.First}·{rules.AiStartBoost})");
         Check(battle.Diplomacy.AtWar(3, 5) == ((BitConverter.ToUInt32(raw, 0x0f) & (1u << 3)) != 0), "The rival's relations to the enemy are those of the scenario (no declared war of the observation copy)");
     }
+
+    /// <summary>The settlement of Teymur on map 3 (slot 4, ARMY__01): its buildings and soldiers are loaded with the rules of their army, it produces its own soldiers, and its ARMY__02 gates are not producers.</summary>
+    private void HordeSettlementChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.HordeSlot = 4; rules.AiStartBoost = 10;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(3) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(3) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var horde = battle.Actors.Where(a => a.Team == 3 && a.Source.TemplateFile == "ARMY__01.DAT").ToList();
+        var names = horde.Select(a => a.Source.TemplateName).ToHashSet();
+        Check(new[] { "Замок", "Казарма", "Завод", "Башня", "Забор", "Всадник", "Лучник", "Мавр", "Поджигатель" }.All(names.Contains) && horde.All(a => a.Record[3] == 4),
+            $"Teymur's settlement on map 3 is loaded from slot 4 ({horde.Count} objects of ARMY__01: {string.Join(",", names)})");
+        Check(horde.Where(a => a.Source.TemplateName == "Всадник").All(a => !a.Worker && a.Rules.Damage != 0), "The horde's riders (DAT[40] = B00h) are soldiers, not workers");
+        int before = battle.Actors.Count(a => a.Team == 3 && !a.Structure);
+        for (int t = 0; t < 18 * 90; t++) battle.Advance(1 / 18.2);
+        var made = battle.Actors.Where(a => a.Team == 3 && !a.Structure && a.Source.RuntimeReference >= 0x100000).ToList();
+        Check(made.Count > 0 && made.All(a => a.Source.TemplateFile == "ARMY__01.DAT"), $"The horde produces soldiers of its own army ({string.Join(",", made.GroupBy(a => a.Source.TemplateFile[7] + a.Source.TemplateName).Select(g => g.Key + g.Count()))})");
+    }
 }
