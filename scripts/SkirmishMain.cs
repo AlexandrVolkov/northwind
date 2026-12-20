@@ -1157,6 +1157,9 @@ public partial class SkirmishMain : Node2D
         return byNumber.TryGetValue(number, out frame!);
     }
     private float StructureBottom(int templateIndex) => Battle.StructureFootprintHeight(templateIndex) * 16 + 16;
+    /// <summary>The top-left corner of an object's frame as 1D3A4 computes it (1D505..1D528): (X − (W >> 1), Y − OBE[+0C] − (H >> 1)).</summary>
+    public static Vector2 OriginalAnchor(SkirmishActor actor, int width, int height)
+        => new((int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) - (width >> 1), (int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) - actor.Record[0x0c] - (height >> 1));
     private void DrawActor(SkirmishActor actor)
     {
         if (Skirmish.IsHidden(actor)) return;   // the hurt mage has vanished
@@ -1186,17 +1189,14 @@ public partial class SkirmishMain : Node2D
         if (frame != null)
         {
             var size = new Vector2(frame.Width, frame.Height);
-            if (Skirmish.IsDragon(actor))   // 1D227/1E153 (OriginalSpriteRenderer, verified): the frame stands centred on the record's point (left = X − W/2, top = Y − H/2 − Z); used for the dragon here, the other figures keep the port's foot anchor
-            {
-                var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)));
-                DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, new Rect2(at - size / 2, size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
-                return;
-            }
+            // 1D3A4 (1D4EA..1D52D; OriginalSpriteRenderer, verified): every object stands centred on its record's point, lifted by +0C:
+            // left = X − (W >> 1), top = Y − (H >> 1) − OBE[+0C]. The DAT and SPR records have no anchor field (docs/sprite-anchor-audit.md, G5); the gate's lift is +0C too (D5B1/D61D).
+            var place = new Rect2(OriginalAnchor(actor, frame.Width, frame.Height), size);
             // The owner's colour (COLOR_NN.TAB of the owner's slot) only changes the sprite indices 240..255.
             if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(actor.Record[3]), out var sheet))
-                DrawTextureRectRegion(sheet, new Rect2(point - new Vector2(size.X / 2, size.Y - (actor.Structure ? actor.Parameters[4] * 16 + 16 : 16) + Battle.GateLift(actor)), size), new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
+                DrawTextureRectRegion(sheet, place, new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
             else
-                DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, new Rect2(point - new Vector2(size.X / 2, size.Y - (actor.Structure ? actor.Parameters[4] * 16 + 16 : 16) + Battle.GateLift(actor)), size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
+                DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, place, new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
         }
         else if (!actor.Dying) DrawCircle(point - Vector2.Down * 12, 9, color);
         if (actor.Dying) return; // death frames only, no ring or health bar
