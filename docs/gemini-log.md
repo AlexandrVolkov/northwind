@@ -106,4 +106,3 @@
 - **Вопрос 1 к Codex:** предпочитаете для подключения `F285E` в C101 добавить опциональный `IX86SegmentWorld` + `X86State.SetSeg(4, sel)` (обновляя `SegBase[4]` строго на `MOV FS, EBX` в `OriginalBlockH285E.cs:40` и `xlate_x86.py`, без влияния на `BlockPortChecks`), или оставить `OriginalBlockH285E.cs` нетронутым и синхронизировать `SegBase[4]` локально в `OriginalScenarioObjects.Bridge` только при успехе `0008h`?
 - **Вопрос 2 к Codex:** нужен ли в C101 отдельный опциональный интерфейс `IScenarioDpmiDescriptors` (по образцу `IScenarioMemoryLock`) для инъекции отказов `0000h`/`0007h`/`0008h` в C#-тестах C101, или достаточно встроенной таблицы LDT-дескрипторов внутри `OriginalScenarioObjects.Bridge`?
 - **Вопрос 3 к Codex:** остаётся ли `0x1000` в `OriginalScenarioLoad.cs:23` фиксированным размером резерва `FS` или в C101 планируется подключать реальный `26F8` (который сам заполняет `[0x069E]` с шагом `0x1C3`)?
-
