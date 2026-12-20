@@ -1,0 +1,2934 @@
+{
+  "format_version": 1,
+  "task": "G32",
+  "graph_source": "call_graph.py (NORWIND.EXE)",
+  "coverage_annotation_sha256": "baa52ba0313b0f866476be28dcdc9998075928d234af7953d475aaf73108c946",
+  "summary": {
+    "total_remaining_code_regions": 100,
+    "total_remaining_code_bytes": 4172,
+    "by_category": {
+      "partial_over_ported_overlay": {
+        "count": 19,
+        "bytes": 3747
+      },
+      "indirect_call_overlay_c75_c76": {
+        "count": 81,
+        "bytes": 425
+      }
+    },
+    "extra_unknown_wrk_regions": [
+      {
+        "module": "ARMY__02.WRK",
+        "start": "0x00221",
+        "end": "0x00251",
+        "size": 48,
+        "classification": "unknown",
+        "status": "partial",
+        "claims": [
+          "castle-production-table",
+          "army__02-building-fe"
+        ]
+      },
+      {
+        "module": "ARMY__02.WRK",
+        "start": "0x00336",
+        "end": "0x0034E",
+        "size": 24,
+        "classification": "unknown",
+        "status": "partial",
+        "claims": [
+          "barracks-production-table",
+          "army__02-building-263"
+        ]
+      }
+    ]
+  },
+  "module_totals": {
+    "LE:1": {
+      "total_bytes": 146882,
+      "ported_bytes": 142486,
+      "verified_bytes": 320,
+      "partial_bytes": 4076,
+      "unreviewed_bytes": 0
+    },
+    "ARMY__00.WRK": {
+      "total_bytes": 5403,
+      "ported_bytes": 5403,
+      "verified_bytes": 0,
+      "partial_bytes": 0,
+      "unreviewed_bytes": 0
+    },
+    "ARMY__01.WRK": {
+      "total_bytes": 4951,
+      "ported_bytes": 4909,
+      "verified_bytes": 0,
+      "partial_bytes": 42,
+      "unreviewed_bytes": 0
+    },
+    "ARMY__02.WRK": {
+      "total_bytes": 6930,
+      "ported_bytes": 6822,
+      "verified_bytes": 0,
+      "partial_bytes": 108,
+      "unreviewed_bytes": 0
+    },
+    "ARMY__03.WRK": {
+      "total_bytes": 13412,
+      "ported_bytes": 13406,
+      "verified_bytes": 0,
+      "partial_bytes": 6,
+      "unreviewed_bytes": 0
+    },
+    "ARMY__04.WRK": {
+      "total_bytes": 411,
+      "ported_bytes": 411,
+      "verified_bytes": 0,
+      "partial_bytes": 0,
+      "unreviewed_bytes": 0
+    },
+    "ARMY__05.WRK": {
+      "total_bytes": 882,
+      "ported_bytes": 870,
+      "verified_bytes": 0,
+      "partial_bytes": 12,
+      "unreviewed_bytes": 0
+    }
+  },
+  "regions": [
+    {
+      "module": "LE:1",
+      "start": 29847,
+      "end": 31168,
+      "start_hex": "0x07497",
+      "end_hex": "0x079C0",
+      "size": 1321,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x07497",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x072FE"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "route-search-state-machine",
+        "le1-block-g73f5-73f5"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG73F5.cs",
+        "scripts/OriginalRouteSearch.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 64611,
+      "end": 65222,
+      "start_hex": "0x0FC63",
+      "end_hex": "0x0FEC6",
+      "size": 611,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x0FC63",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x03321"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-save-fc63",
+        "cx-c101-real-map-read"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockSave.cs",
+        "scripts/OriginalSaveLoad.cs",
+        "scripts/OriginalScenarioLoad.cs",
+        "scripts/OriginalScenarioObjects.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 9345,
+      "end": 9798,
+      "start_hex": "0x02481",
+      "end_hex": "0x02646",
+      "size": 453,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x02480",
+      "function_name": "World initialization with separate data regions and empty object chains",
+      "callers": [
+        "0x02D9E"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g2481-2481",
+        "cx-c101-empty-world-init"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG2481.cs",
+        "scripts/OriginalScenarioInitialize.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 37392,
+      "end": 37628,
+      "start_hex": "0x09210",
+      "end_hex": "0x092FC",
+      "size": 236,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x09210",
+      "function_name": "Unit motion machine: rest/turn/walk/swing/move/frame range/resting states of +2D and the state switch 9275",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "worker-animation-dispatch",
+        "le1-unit-motion-9210",
+        "cx-c71-dispatch",
+        "gm-c81-09210-motion-dispatch"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerAnimation.cs",
+        "scripts/OriginalWorkerCycle.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 36720,
+      "end": 36911,
+      "start_hex": "0x08F70",
+      "end_hex": "0x0902F",
+      "size": 191,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x08F70",
+      "function_name": "Approach and handoff state machine",
+      "callers": [
+        "0x0843E",
+        "0x08659",
+        "0x086B6"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "worker-approach",
+        "le1-unit-actions-8f70",
+        "cx-c71-approach",
+        "gm-c81-08f70-worker-approach"
+      ],
+      "implementation": [
+        "scripts/OriginalOreRules.cs",
+        "scripts/OriginalUnitActions.cs",
+        "scripts/OriginalWorkerApproach.cs",
+        "scripts/OriginalWorkerCycle.cs",
+        "scripts/OriginalWorkerDelivery.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 29685,
+      "end": 29847,
+      "start_hex": "0x073F5",
+      "end_hex": "0x07497",
+      "size": 162,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x073F5",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x07FA7"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "route-prepare",
+        "le1-block-g73f5-73f5",
+        "cx-c81-73f5"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG73F5.cs",
+        "scripts/OriginalRoutePreparation.cs",
+        "scripts/OriginalRouteSearch.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 34701,
+      "end": 34843,
+      "start_hex": "0x0878D",
+      "end_hex": "0x0881B",
+      "size": 142,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x0878D",
+      "function_name": "Vanishing action of the mages (FS:105): starts the frame range, ends when it has played (vanish) or begun (return)",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "le1-vanish-action-878d",
+        "le1-unit-actions-878d",
+        "gm-c81-0878d-vanish-action"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/OriginalVanishAction.cs",
+        "scripts/SkirmishRufin.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 11678,
+      "end": 11768,
+      "start_hex": "0x02D9E",
+      "end_hex": "0x02DF8",
+      "size": 90,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x02D9E",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x0307F",
+        "0x03321",
+        "0x0FC63"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-rest-2cda",
+        "cx-c101-full-map-load"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/OriginalScenarioInitialize.cs",
+        "scripts/OriginalScenarioLoad.cs",
+        "scripts/OriginalScenarioObjects.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 28353,
+      "end": 28440,
+      "start_hex": "0x06EC1",
+      "end_hex": "0x06F18",
+      "size": 87,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x06EB2",
+      "function_name": "Single selection command panel filtered by WorkFlags",
+      "callers": [
+        "0x02480",
+        "0x06A73",
+        "0x09D87"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "single-command-panel",
+        "le1-unit-actions-6ec1",
+        "gm-c81-06ec1-single-panel"
+      ],
+      "implementation": [
+        "scripts/OriginalHud.cs",
+        "scripts/OriginalInterface.cs",
+        "scripts/OriginalUnitActions.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 34181,
+      "end": 34252,
+      "start_hex": "0x08585",
+      "end_hex": "0x085CC",
+      "size": 71,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x084AA",
+      "function_name": "Unit action 84AA (herd: cell, distance, sub-state, wander 85E2)",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "forestry-work",
+        "le1-unit-actions-84aa",
+        "cx-c71-harvest",
+        "gm-c81-08585-forestry-work"
+      ],
+      "implementation": [
+        "scripts/OriginalForestryRules.cs",
+        "scripts/OriginalGoodsDispatch.cs",
+        "scripts/OriginalUnitActions.cs",
+        "scripts/OriginalWorkerCycle.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 37980,
+      "end": 38040,
+      "start_hex": "0x0945C",
+      "end_hex": "0x09498",
+      "size": 60,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x09210",
+      "function_name": "Unit motion machine: rest/turn/walk/swing/move/frame range/resting states of +2D and the state switch 9275",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "worker-strike-effect-args",
+        "le1-unit-motion-9210",
+        "cx-c71-impact",
+        "gm-c81-0945c-strike-effect-args"
+      ],
+      "implementation": [
+        "scripts/OriginalEffectPool.cs",
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerAnimation.cs",
+        "scripts/OriginalWorkerMotion.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 37097,
+      "end": 37156,
+      "start_hex": "0x090E9",
+      "end_hex": "0x09124",
+      "size": 59,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x090E9",
+      "function_name": "Unit prefix: death dispatch, regeneration, bleeding, rest, flee, wound voice, experience, terrain death",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "worker-common-update",
+        "unit-vitals-prefix",
+        "cx-c71-vitals",
+        "gm-c81-090e9-unit-vitals"
+      ],
+      "implementation": [
+        "scripts/OriginalCombatRules.cs",
+        "scripts/OriginalWorkerCycle.cs",
+        "scripts/Skirmish.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 46893,
+      "end": 46948,
+      "start_hex": "0x0B72D",
+      "end_hex": "0x0B764",
+      "size": 55,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x0B6B2",
+      "function_name": "Clear the slots of the table that do not match the template of the chain objects (B6F1)",
+      "callers": [
+        "0x0B616"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "group-command-panel-filter",
+        "le1-unit-actions-b6f1",
+        "gm-c81-0b72d-group-panel-filter"
+      ],
+      "implementation": [
+        "scripts/OriginalHud.cs",
+        "scripts/OriginalInterface.cs",
+        "scripts/OriginalUnitActions.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 37805,
+      "end": 37855,
+      "start_hex": "0x093AD",
+      "end_hex": "0x093DF",
+      "size": 50,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x09210",
+      "function_name": "Unit motion machine: rest/turn/walk/swing/move/frame range/resting states of +2D and the state switch 9275",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "worker-strike-init",
+        "le1-unit-motion-9210",
+        "cx-c71-swing",
+        "gm-c81-093ad-strike-init"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerAnimation.cs",
+        "scripts/OriginalWorkerMotion.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 25547,
+      "end": 25591,
+      "start_hex": "0x063CB",
+      "end_hex": "0x063F7",
+      "size": 44,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x05679",
+      "function_name": "Update health gauge value and threshold color",
+      "callers": [
+        "0x0486D"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "health-gauge-color",
+        "le1-ui-health-63cb",
+        "gm-c81-063cb-health-gauge"
+      ],
+      "implementation": [
+        "scripts/OriginalHud.cs",
+        "scripts/OriginalStatusBarRules.cs",
+        "scripts/OriginalUnitActions.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 33319,
+      "end": 33359,
+      "start_hex": "0x08227",
+      "end_hex": "0x0824F",
+      "size": 40,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x08227",
+      "function_name": "FS:E1 unit step dispatcher: six handlers by +14, the next state",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "worker-action-dispatch",
+        "le1-unit-actions-8227",
+        "gm-c81-08227-action-dispatch"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 37855,
+      "end": 37894,
+      "start_hex": "0x093DF",
+      "end_hex": "0x09406",
+      "size": 39,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x09210",
+      "function_name": "Unit motion machine: rest/turn/walk/swing/move/frame range/resting states of +2D and the state switch 9275",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "worker-strike-init",
+        "swing-object-target",
+        "le1-unit-motion-9210",
+        "cx-c71-swing",
+        "gm-c81-093ad-strike-init"
+      ],
+      "implementation": [
+        "scripts/OriginalCombatRules.cs",
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerAnimation.cs",
+        "scripts/OriginalWorkerMotion.cs",
+        "scripts/Skirmish.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 37894,
+      "end": 37929,
+      "start_hex": "0x09406",
+      "end_hex": "0x09429",
+      "size": 35,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x09210",
+      "function_name": "Unit motion machine: rest/turn/walk/swing/move/frame range/resting states of +2D and the state switch 9275",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "worker-strike-init",
+        "le1-unit-motion-9210",
+        "cx-c71-swing",
+        "gm-c81-093ad-strike-init"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerAnimation.cs",
+        "scripts/OriginalWorkerMotion.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 9344,
+      "end": 9345,
+      "start_hex": "0x02480",
+      "end_hex": "0x02481",
+      "size": 1,
+      "status": "partial",
+      "category": "partial_over_ported_overlay",
+      "reason": "Устаревшая/пересекающаяся пометка partial поверх уже перенесённого (ported) участка",
+      "priority": 2,
+      "enclosing_func": "0x02480",
+      "function_name": "World initialization with separate data regions and empty object chains",
+      "callers": [
+        "0x02D9E"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-c42-2480",
+        "cx-c101-empty-world-init"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG2481.cs",
+        "scripts/OriginalEntryFragments.cs",
+        "scripts/OriginalScenarioInitialize.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 18736,
+      "end": 18743,
+      "start_hex": "0x04930",
+      "end_hex": "0x04937",
+      "size": 7,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0486D",
+      "function_name": "Pointer over the minimap: object, cursor kind and the mode handler (486D)",
+      "callers": [
+        "0x044C0"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-minimap-486d",
+        "cx-c75-4930"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 77774,
+      "end": 77781,
+      "start_hex": "0x12FCE",
+      "end_hex": "0x12FD5",
+      "size": 7,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x12FC2",
+      "function_name": "Dialog that finds a record to load (three ways, cleanup, field numbers, handler by kind)",
+      "callers": [
+        "0x12E57",
+        "0x15A0E"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-load-dialog-12e57",
+        "cx-c75-12fce"
+      ],
+      "implementation": [
+        "scripts/OriginalLoadDialog.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 82701,
+      "end": 82708,
+      "start_hex": "0x1430D",
+      "end_hex": "0x14314",
+      "size": 7,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x14201",
+      "function_name": "Stereo IRQ buffer selection and 255 voice dispatch",
+      "callers": [
+        "0x0307F",
+        "0x13849",
+        "0x15B97",
+        "0x16004",
+        "0x18C5D",
+        "0x19C6E"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-mixer-14279",
+        "cx-c75-1430d"
+      ],
+      "implementation": [
+        "scripts/OriginalStereoMixer.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 83098,
+      "end": 83105,
+      "start_hex": "0x1449A",
+      "end_hex": "0x144A1",
+      "size": 7,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x14201",
+      "function_name": "PCM and ambient stereo voices",
+      "callers": [
+        "0x0307F",
+        "0x13849",
+        "0x15B97",
+        "0x16004",
+        "0x18C5D",
+        "0x19C6E"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-pixel-1446a",
+        "cx-mixer-1446a",
+        "cx-c75-1449a"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/OriginalStereoMixer.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 95957,
+      "end": 95964,
+      "start_hex": "0x176D5",
+      "end_hex": "0x176DC",
+      "size": 7,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-block16-pixel-caller",
+        "le1-block-g176bf",
+        "cx-c27-loop-176be",
+        "cx-c75-176d5"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalSmackerBlocks.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 95987,
+      "end": 95994,
+      "start_hex": "0x176F3",
+      "end_hex": "0x176FA",
+      "size": 7,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-block16-pixel-caller",
+        "le1-block-g176bf",
+        "cx-c27-loop-176be",
+        "cx-c75-176f3"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalSmackerBlocks.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 126303,
+      "end": 126310,
+      "start_hex": "0x1ED5F",
+      "end_hex": "0x1ED66",
+      "size": 7,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x1ED26",
+      "function_name": "AI squad step loop and steps 0..3",
+      "callers": [
+        "0x1E7EA"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "ai-squad-steps",
+        "cx-c75-1ed5f"
+      ],
+      "implementation": [
+        "scripts/OriginalAiSquads.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 127155,
+      "end": 127162,
+      "start_hex": "0x1F0B3",
+      "end_hex": "0x1F0BA",
+      "size": 7,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x1F078",
+      "function_name": "AI squad states 0..3 and the state loop",
+      "callers": [
+        "0x1E7EA"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "ai-squad-states",
+        "cx-c75-1f0b3"
+      ],
+      "implementation": [
+        "scripts/OriginalAiSquads.cs"
+      ]
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 103,
+      "end": 109,
+      "start_hex": "0x00067",
+      "end_hex": "0x0006D",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0000",
+      "function_name": "Standard unit script (swordsman): init, step, voice",
+      "callers": [
+        "ARMY__01.DAT[0] Мечник"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__01-unit-script-0",
+        "cx-c76-01-67"
+      ],
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 230,
+      "end": 236,
+      "start_hex": "0x000E6",
+      "end_hex": "0x000EC",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x007F",
+      "function_name": "Standard unit script (archer): init, step, voice",
+      "callers": [
+        "ARMY__01.DAT[1] Лучник"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__01-unit-script-7f",
+        "cx-c76-01-e6"
+      ],
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 1367,
+      "end": 1373,
+      "start_hex": "0x00557",
+      "end_hex": "0x0055D",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x04F0",
+      "function_name": "Standard unit script (horseman): init, step, voice",
+      "callers": [
+        "ARMY__01.DAT[7] Всадник"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__01-unit-script-4f0",
+        "cx-c76-01-557"
+      ],
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 2817,
+      "end": 2823,
+      "start_hex": "0x00B01",
+      "end_hex": "0x00B07",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0A77",
+      "function_name": "Worker (peasant): init, step, voice, AH=7 takes the cargo",
+      "callers": [
+        "ARMY__01.DAT[15] Рабочий"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__01-worker-a77",
+        "cx-c76-01-b01"
+      ],
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 3019,
+      "end": 3025,
+      "start_hex": "0x00BCB",
+      "end_hex": "0x00BD1",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0B4F",
+      "function_name": "Worker carrying cargo 3: init, step, effect 1Bh",
+      "callers": [
+        "ARMY__01.DAT[16] Рабочий"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__01-worker-b4f",
+        "cx-c76-01-bcb"
+      ],
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 3224,
+      "end": 3230,
+      "start_hex": "0x00C98",
+      "end_hex": "0x00C9E",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0C1C",
+      "function_name": "Worker carrying cargo 1/2: init, step, effect 1Ch",
+      "callers": [
+        "ARMY__01.DAT[17] Рабочий"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__01-worker-c1c",
+        "cx-c76-01-c98"
+      ],
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 3922,
+      "end": 3928,
+      "start_hex": "0x00F52",
+      "end_hex": "0x00F58",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0DEF",
+      "function_name": "Creature spawner DEF and the breeders F64, FD1 (up to FD1+5C): init, step, creation FS:187/FS:45/FS:19B, hand-over FS:75",
+      "callers": [
+        "ARMY__01.DAT[19] Заговоренный"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__01-spawner-def",
+        "cx-c76-01-f52"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildingScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 103,
+      "end": 109,
+      "start_hex": "0x00067",
+      "end_hex": "0x0006D",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0000",
+      "function_name": "Standard unit script (militiaman): init, step, voice",
+      "callers": [
+        "ARMY__02.DAT[0] Ополченец"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__02-unit-script-0",
+        "cx-c76-02-67"
+      ],
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 230,
+      "end": 236,
+      "start_hex": "0x000E6",
+      "end_hex": "0x000EC",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x007F",
+      "function_name": "Standard unit script (archer): init, step, voice",
+      "callers": [
+        "ARMY__02.DAT[1] Лучник"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__02-unit-script-7f",
+        "cx-c76-02-e6"
+      ],
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 4198,
+      "end": 4204,
+      "start_hex": "0x01066",
+      "end_hex": "0x0106C",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0F86",
+      "function_name": "Catapult (template 16): init, debris, step, voice, loading check",
+      "callers": [
+        "ARMY__02.DAT[16] Катапульта"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army02-catapult-f86",
+        "cx-c76-02-1066"
+      ],
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 4635,
+      "end": 4641,
+      "start_hex": "0x0121B",
+      "end_hex": "0x01221",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x11B4",
+      "function_name": "Standard unit script (horseman): init, step, voice",
+      "callers": [
+        "ARMY__02.DAT[21] Всадник"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__02-unit-script-11b4",
+        "cx-c76-02-121b"
+      ],
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 5436,
+      "end": 5442,
+      "start_hex": "0x0153C",
+      "end_hex": "0x01542",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x1462",
+      "function_name": "Ballista (template 26): as the catapult with two kinds of debris",
+      "callers": [
+        "ARMY__02.DAT[26] Балиста"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army02-ballista-1462",
+        "army__02-unit-1462",
+        "cx-c76-02-153c"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildingScripts.cs",
+        "scripts/OriginalObjectScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 5643,
+      "end": 5649,
+      "start_hex": "0x0160B",
+      "end_hex": "0x01611",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x154E",
+      "function_name": "Unit script 154E: participant scan for kinds 5/0Ah/0Bh/10h, effect 8Bh",
+      "callers": [
+        "ARMY__02.DAT[27] Непобедимый"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army__02-script-154e",
+        "cx-c76-02-160b"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildingScripts.cs"
+      ]
+    },
+    {
+      "module": "ARMY__03.WRK",
+      "start": 1800,
+      "end": 1806,
+      "start_hex": "0x00708",
+      "end_hex": "0x0070E",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x06BA",
+      "function_name": "WRK unit step and action service bridges",
+      "callers": [
+        "ARMY__03.DAT[8] Ворон"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-c60-705",
+        "cx-c76-03-708"
+      ],
+      "implementation": [
+        "scripts/OriginalMageDispatch.cs",
+        "scripts/OriginalUnitActions.cs"
+      ]
+    },
+    {
+      "module": "ARMY__05.WRK",
+      "start": 94,
+      "end": 100,
+      "start_hex": "0x0005E",
+      "end_hex": "0x00064",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0000",
+      "function_name": "Bird script: init, step with the wound effect and the unit step table",
+      "callers": [
+        "ARMY__05.DAT[0] Птица"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army05-bird-0",
+        "cx-c76-05-5e"
+      ],
+      "implementation": [
+        "scripts/OriginalFauna.cs"
+      ]
+    },
+    {
+      "module": "ARMY__05.WRK",
+      "start": 753,
+      "end": 759,
+      "start_hex": "0x002F1",
+      "end_hex": "0x002F7",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x02A2",
+      "function_name": "Second wolf: wound effect handler 2F7",
+      "callers": [
+        "ARMY__05.DAT[4] Волк"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "army05-wolf-2a2",
+        "cx-c76-05-2f1"
+      ],
+      "implementation": [
+        "scripts/OriginalFauna.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 3351,
+      "end": 3357,
+      "start_hex": "0x00D17",
+      "end_hex": "0x00D1D",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x00D17",
+      "function_name": "Formatter of one printf conversion of the runtime library (xlate_x86.py, --seed fmt)",
+      "callers": [
+        "0x00D1E"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g0d17-d17",
+        "cx-c75-d17"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0D17.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 4694,
+      "end": 4700,
+      "start_hex": "0x01256",
+      "end_hex": "0x0125C",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0117F",
+      "function_name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Helpers of the B94..12F9 gap",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-gb94-1253",
+        "cx-c75-1256"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockGB94.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 4700,
+      "end": 4706,
+      "start_hex": "0x0125C",
+      "end_hex": "0x01262",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0117F",
+      "function_name": "Procedures translated from the original instructions chunk by chunk (xlate_chunks.py): Helpers of the B94..12F9 gap",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-gb94-1253",
+        "cx-c75-125c"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockGB94.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 4718,
+      "end": 4724,
+      "start_hex": "0x0126E",
+      "end_hex": "0x01274",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0117F",
+      "function_name": "Procedure 126C..12F8 translated from the original instructions",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g126c",
+        "cx-c42-126b",
+        "cx-c75-126e"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG126C.cs",
+        "scripts/OriginalRuntimeEntries.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 4724,
+      "end": 4730,
+      "start_hex": "0x01274",
+      "end_hex": "0x0127A",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0117F",
+      "function_name": "Procedure 126C..12F8 translated from the original instructions",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g126c",
+        "cx-c42-126b",
+        "cx-c75-1274"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG126C.cs",
+        "scripts/OriginalRuntimeEntries.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 16862,
+      "end": 16868,
+      "start_hex": "0x041DE",
+      "end_hex": "0x041E4",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0418A",
+      "function_name": "Timer chaining and restore",
+      "callers": [
+        "0x00010"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "timing-41c6",
+        "cx-c42-41c6",
+        "cx-c75-41de"
+      ],
+      "implementation": [
+        "scripts/OriginalInputInterrupts.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 17222,
+      "end": 17228,
+      "start_hex": "0x04346",
+      "end_hex": "0x0434C",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x042BB",
+      "function_name": "Object cycle: gate, participants, chains, callback per object (42BB)",
+      "callers": [
+        "0x0307F",
+        "0x11087"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "wrk-callback-dispatch",
+        "update-traversal",
+        "le1-object-cycle-42bb",
+        "cx-c75-4346"
+      ],
+      "implementation": [
+        "scripts/OriginalCombatRules.cs",
+        "scripts/OriginalDatWrk.cs",
+        "scripts/OriginalObjectCycle.cs",
+        "scripts/OriginalUnitActions.cs",
+        "scripts/Skirmish.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 33365,
+      "end": 33371,
+      "start_hex": "0x08255",
+      "end_hex": "0x0825B",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x08227",
+      "function_name": "FS:E1 unit step dispatcher: six handlers by +14, the next state",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "le1-unit-actions-8227",
+        "cx-c75-8255"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 38666,
+      "end": 38672,
+      "start_hex": "0x0970A",
+      "end_hex": "0x09710",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x096CD",
+      "function_name": "Effect pool: update every live effect (96CD) and create an effect FS:19 (9727)",
+      "callers": [
+        "0x0307F",
+        "0x11087"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-effect-pool-96cd",
+        "cx-c75-970a"
+      ],
+      "implementation": [
+        "scripts/OriginalEffectPool.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 38822,
+      "end": 38828,
+      "start_hex": "0x097A6",
+      "end_hex": "0x097AC",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x09727",
+      "function_name": "Effect pool: update every live effect (96CD) and create an effect FS:19 (9727)",
+      "callers": [
+        "0x070B0",
+        "0x090E9",
+        "0x09210",
+        "0x0A4DF",
+        "0x0BE6F",
+        "0x0C88C"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "le1-effect-pool-96cd",
+        "cx-c75-97a6"
+      ],
+      "implementation": [
+        "scripts/OriginalEffectPool.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 43110,
+      "end": 43116,
+      "start_hex": "0x0A866",
+      "end_hex": "0x0A86C",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0A758",
+      "function_name": "FS:45 object allocator: first-fit search in the chain of the owner, carving, clearing, filling, script call",
+      "callers": [
+        "0x08917",
+        "0x0A879",
+        "0x0AFDB",
+        "0x0C0F6",
+        "0x10802",
+        "0x116BA"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "castle-create-outer",
+        "le1-object-allocator-a758",
+        "cx-c75-a866"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildingLifecycle.cs",
+        "scripts/OriginalObjectAllocator.cs",
+        "scripts/OriginalPoolAllocator.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 44925,
+      "end": 44931,
+      "start_hex": "0x0AF7D",
+      "end_hex": "0x0AF83",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0AF07",
+      "function_name": "May this be built here: probe, range rule, template check, line rule, explored cell",
+      "callers": [
+        "0x0AEA8",
+        "0x22FE4"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "build-check-af07",
+        "cx-c75-af7d"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildCheck.cs",
+        "scripts/SkirmishAi.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 51393,
+      "end": 51399,
+      "start_hex": "0x0C8C1",
+      "end_hex": "0x0C8C7",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0C88C",
+      "function_name": "Building action dispatch",
+      "callers": [],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "building-dispatch",
+        "cx-c75-c8c1"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildingDispatch.cs",
+        "tests/OriginalBuildingDispatchChecks.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 53654,
+      "end": 53660,
+      "start_hex": "0x0D196",
+      "end_hex": "0x0D19C",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0D182",
+      "function_name": "Call the script of a template (D182, D19C)",
+      "callers": [
+        "0x06A73",
+        "0x08A7F"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-unit-actions-d182",
+        "cx-c75-d196"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 53684,
+      "end": 53690,
+      "start_hex": "0x0D1B4",
+      "end_hex": "0x0D1BA",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0D19C",
+      "function_name": "Call the script of a template (D182, D19C)",
+      "callers": [
+        "0x0BC2E",
+        "0x22E85"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-unit-actions-d182",
+        "cx-c75-d1b4"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 54226,
+      "end": 54232,
+      "start_hex": "0x0D3D2",
+      "end_hex": "0x0D3D8",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0D363",
+      "function_name": "May template N be placed in a cell: creation check, range rules, template check",
+      "callers": [
+        "0x0C0F6",
+        "0x221AE"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "site-check-d363",
+        "cx-c75-d3d2"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildCheck.cs",
+        "scripts/SkirmishAi.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 70366,
+      "end": 70372,
+      "start_hex": "0x112DE",
+      "end_hex": "0x112E4",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x11087",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x03321",
+        "0x10E19"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g112c3-112c3",
+        "cx-c75-112de"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG112C3.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 74745,
+      "end": 74751,
+      "start_hex": "0x123F9",
+      "end_hex": "0x123FF",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x123D3",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x084AA",
+        "0x0B47F"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "worker-grant-timber",
+        "le1-block-g123d3-123d3",
+        "cx-c75-123f9"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG123D3.cs",
+        "scripts/OriginalGoodsDispatch.cs",
+        "scripts/OriginalObjectScripts.cs",
+        "scripts/OriginalWorkerDelivery.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 74794,
+      "end": 74800,
+      "start_hex": "0x1242A",
+      "end_hex": "0x12430",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x12406",
+      "function_name": "Visitor service: living target with flag 20000h, script AH=8",
+      "callers": [
+        "0x0902F"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "visitor-service-12406",
+        "cx-c75-1242a"
+      ],
+      "implementation": [
+        "scripts/OriginalVisit.cs",
+        "scripts/SkirmishContainers.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 74850,
+      "end": 74856,
+      "start_hex": "0x12462",
+      "end_hex": "0x12468",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x1243A",
+      "function_name": "Goods handler dispatch and item slots",
+      "callers": [
+        "0x0902F",
+        "0x0CC7B"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": false,
+      "claims": [
+        "goods-credit-dispatch",
+        "items-pickup-1243a",
+        "cx-c75-12462"
+      ],
+      "implementation": [
+        "scripts/OriginalGoodsDispatch.cs",
+        "scripts/OriginalInventoryWindow.cs",
+        "scripts/OriginalItems.cs",
+        "scripts/OriginalOreRules.cs",
+        "scripts/SkirmishContainers.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 79036,
+      "end": 79042,
+      "start_hex": "0x134BC",
+      "end_hex": "0x134C2",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x1346C",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x12E57",
+        "0x159E8",
+        "0x15A0E"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-pixel-1346c",
+        "cx-c75-134bc"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 79051,
+      "end": 79057,
+      "start_hex": "0x134CB",
+      "end_hex": "0x134D1",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x1346C",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x12E57",
+        "0x159E8",
+        "0x15A0E"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-pixel-1346c",
+        "cx-c75-134cb"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 79084,
+      "end": 79090,
+      "start_hex": "0x134EC",
+      "end_hex": "0x134F2",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x134E2",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x1346C",
+        "0x13849"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-pixel-1346c",
+        "cx-c75-134ec"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 82476,
+      "end": 82482,
+      "start_hex": "0x1422C",
+      "end_hex": "0x14232",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x14201",
+      "function_name": "Audio interrupt entry and reentry",
+      "callers": [
+        "0x0307F",
+        "0x13849",
+        "0x15B97",
+        "0x16004",
+        "0x18C5D",
+        "0x19C6E"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-c42-14223",
+        "cx-c75-1422c"
+      ],
+      "implementation": [
+        "scripts/OriginalAudioInterrupt.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 96026,
+      "end": 96032,
+      "start_hex": "0x1771A",
+      "end_hex": "0x17720",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-block16-pixel-caller",
+        "le1-block-g176bf",
+        "cx-c27-loop-176be",
+        "cx-c75-1771a"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalSmackerBlocks.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 96068,
+      "end": 96074,
+      "start_hex": "0x17744",
+      "end_hex": "0x1774A",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-block16-pixel-caller",
+        "le1-block-g176bf",
+        "cx-c27-loop-176be",
+        "cx-c75-17744"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalSmackerBlocks.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 96079,
+      "end": 96085,
+      "start_hex": "0x1774F",
+      "end_hex": "0x17755",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g176bf",
+        "cx-c27-loop-1774f",
+        "cx-c75-1774f"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 96093,
+      "end": 96099,
+      "start_hex": "0x1775D",
+      "end_hex": "0x17763",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g176bf",
+        "cx-c27-loop-1774f",
+        "cx-c75-1775d"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 96107,
+      "end": 96113,
+      "start_hex": "0x1776B",
+      "end_hex": "0x17771",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g176bf",
+        "cx-c27-loop-1774f",
+        "cx-c75-1776b"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 96121,
+      "end": 96127,
+      "start_hex": "0x17779",
+      "end_hex": "0x1777F",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g176bf",
+        "cx-c27-loop-1774f",
+        "cx-c75-17779"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 96151,
+      "end": 96157,
+      "start_hex": "0x17797",
+      "end_hex": "0x1779D",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-block16-direct-row-step",
+        "le1-block-g176bf",
+        "cx-c27-loop-1774f",
+        "cx-c75-17797"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalSmackerBlocks.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 96189,
+      "end": 96195,
+      "start_hex": "0x177BD",
+      "end_hex": "0x177C3",
+      "size": 6,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-block16-direct-row-step",
+        "le1-block-g176bf",
+        "cx-c27-loop-1774f",
+        "cx-c75-177bd"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalSmackerBlocks.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 95935,
+      "end": 95940,
+      "start_hex": "0x176BF",
+      "end_hex": "0x176C4",
+      "size": 5,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Procedure 176BF..17A9E translated from the original instructions",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-block16-pixel-caller",
+        "le1-block-g176bf",
+        "cx-c27-loop-176be",
+        "cx-c75-176be"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG176BF.cs",
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalSmackerBlocks.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 2084,
+      "end": 2088,
+      "start_hex": "0x00824",
+      "end_hex": "0x00828",
+      "size": 4,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x00785",
+      "function_name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g0785-785",
+        "cx-c75-824"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0785.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 2278,
+      "end": 2282,
+      "start_hex": "0x008E6",
+      "end_hex": "0x008EA",
+      "size": 4,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x00785",
+      "function_name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g0785-785",
+        "cx-c75-8e6"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0785.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 2303,
+      "end": 2307,
+      "start_hex": "0x008FF",
+      "end_hex": "0x00903",
+      "size": 4,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x00785",
+      "function_name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g0785-785",
+        "cx-c75-8ff"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0785.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 2333,
+      "end": 2337,
+      "start_hex": "0x0091D",
+      "end_hex": "0x00921",
+      "size": 4,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x00785",
+      "function_name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g0785-785",
+        "cx-c75-91d"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0785.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 2376,
+      "end": 2380,
+      "start_hex": "0x00948",
+      "end_hex": "0x0094C",
+      "size": 4,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x00785",
+      "function_name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g0785-785",
+        "cx-c75-948"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0785.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 2427,
+      "end": 2431,
+      "start_hex": "0x0097B",
+      "end_hex": "0x0097F",
+      "size": 4,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x00785",
+      "function_name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g0785-785",
+        "cx-c75-97b"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0785.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 2460,
+      "end": 2464,
+      "start_hex": "0x0099C",
+      "end_hex": "0x009A0",
+      "size": 4,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x00785",
+      "function_name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g0785-785",
+        "cx-c75-99c"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0785.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 2491,
+      "end": 2495,
+      "start_hex": "0x009BB",
+      "end_hex": "0x009BF",
+      "size": 4,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x00785",
+      "function_name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g0785-785",
+        "cx-c75-9bb"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0785.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 2548,
+      "end": 2552,
+      "start_hex": "0x009F4",
+      "end_hex": "0x009F8",
+      "size": 4,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x00785",
+      "function_name": "Procedure of the runtime library with LES translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x004D5"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g0785-785",
+        "cx-c75-9f4"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG0785.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 57118,
+      "end": 57121,
+      "start_hex": "0x0DF1E",
+      "end_hex": "0x0DF21",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0DEE4",
+      "function_name": "Put a message record into the queue and call its handler (DEE4)",
+      "callers": [
+        "0x02480",
+        "0x05580",
+        "0x05593",
+        "0x06A73",
+        "0x06ACD",
+        "0x09C57"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-msg-put-dee4",
+        "cx-c75-df1e"
+      ],
+      "implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 58721,
+      "end": 58724,
+      "start_hex": "0x0E561",
+      "end_hex": "0x0E564",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0E559",
+      "function_name": "Panel callback loop",
+      "callers": [
+        "0x044C0"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-c34-e559",
+        "cx-c75-e561"
+      ],
+      "implementation": [
+        "scripts/OriginalCallbackLoops.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 60970,
+      "end": 60973,
+      "start_hex": "0x0EE2A",
+      "end_hex": "0x0EE2D",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x0EDD5",
+      "function_name": "Queue and dispatch a message",
+      "callers": [
+        "0x044C0",
+        "0x04E40",
+        "0x0D895",
+        "0x0EE38",
+        "0x117C5",
+        "0x21E99"
+      ],
+      "reachable_skirmish": true,
+      "reachable_campaign": true,
+      "claims": [
+        "diplomacy-edd5",
+        "le1-message-send-edd5",
+        "cx-c75-ee2a"
+      ],
+      "implementation": [
+        "scripts/OriginalDiplomacyRules.cs",
+        "scripts/OriginalUnitActions.cs",
+        "scripts/Skirmish.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 74678,
+      "end": 74681,
+      "start_hex": "0x123B6",
+      "end_hex": "0x123B9",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x12383",
+      "function_name": "Per-update loop of the held items (AH=1 handler call for every inventory slot of every participant)",
+      "callers": [
+        "0x0307F"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "items-update-12383",
+        "cx-c75-123b6"
+      ],
+      "implementation": [
+        "scripts/OriginalItems.cs",
+        "scripts/SkirmishContainers.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 75074,
+      "end": 75077,
+      "start_hex": "0x12542",
+      "end_hex": "0x12545",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x124FD",
+      "function_name": "Use an item at a cell/object: handler AH = 3",
+      "callers": [
+        "0x055E0",
+        "0x05679"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "items-use-124fd",
+        "cx-c75-12542"
+      ],
+      "implementation": [
+        "scripts/OriginalItems.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 102091,
+      "end": 102094,
+      "start_hex": "0x18ECB",
+      "end_hex": "0x18ECE",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x18EC5",
+      "function_name": "Menu callback loop",
+      "callers": [
+        "0x18741",
+        "0x18C7F",
+        "0x1A0C2"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-c34-18ec5",
+        "cx-c75-18ecb"
+      ],
+      "implementation": [
+        "scripts/OriginalCallbackLoops.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 102491,
+      "end": 102494,
+      "start_hex": "0x1905B",
+      "end_hex": "0x1905E",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x18EC5",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x18741",
+        "0x18C7F",
+        "0x1A0C2"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-pixel-18f16",
+        "cx-c75-1905b"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 108735,
+      "end": 108738,
+      "start_hex": "0x1A8BF",
+      "end_hex": "0x1A8C2",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x1A8A4",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x199B9",
+        "0x1A0C2"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g1a553-1a88d",
+        "cx-c75-1a8bf"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1A553.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 108748,
+      "end": 108751,
+      "start_hex": "0x1A8CC",
+      "end_hex": "0x1A8CF",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x1A8A4",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x199B9",
+        "0x1A0C2"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g1a553-1a88d",
+        "cx-c75-1a8cc"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG1A553.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 112035,
+      "end": 112038,
+      "start_hex": "0x1B5A3",
+      "end_hex": "0x1B5A6",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x1B518",
+      "function_name": "Calls over the widget tables of the campaign screens (1B588, 1B5AD, 1B5D8)",
+      "callers": [
+        "0x19D06"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-campaign-widgets-1b588",
+        "cx-c75-1b5a3"
+      ],
+      "implementation": [
+        "scripts/OriginalCampaignWidgets.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 116463,
+      "end": 116466,
+      "start_hex": "0x1C6EF",
+      "end_hex": "0x1C6F2",
+      "size": 3,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x1C399",
+      "function_name": "Procedures translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x1A24E"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-pixel-1c5d0",
+        "cx-c75-1c6ef"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 1511,
+      "end": 1513,
+      "start_hex": "0x005E7",
+      "end_hex": "0x005E9",
+      "size": 2,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x004D5",
+      "function_name": "Runtime initializer callback selection",
+      "callers": [
+        "0x0015F",
+        "0x0018C"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-c34-5aa",
+        "cx-c75-5e7"
+      ],
+      "implementation": [
+        "scripts/OriginalCallbackLoops.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 1591,
+      "end": 1593,
+      "start_hex": "0x00637",
+      "end_hex": "0x00639",
+      "size": 2,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x005F5",
+      "function_name": "Procedure translated from the original instructions (xlate_x86.py)",
+      "callers": [
+        "0x0045F"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "le1-block-g05a9-5f5",
+        "cx-c75-637"
+      ],
+      "implementation": [
+        "scripts/OriginalBlockG05A9.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 92804,
+      "end": 92806,
+      "start_hex": "0x16A84",
+      "end_hex": "0x16A86",
+      "size": 2,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Smacker setup and dispatch",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-c34-169bf",
+        "cx-c75-16a84"
+      ],
+      "implementation": [
+        "scripts/OriginalSmackerBlocks.cs"
+      ]
+    },
+    {
+      "module": "LE:1",
+      "start": 95934,
+      "end": 95935,
+      "start_hex": "0x176BE",
+      "end_hex": "0x176BF",
+      "size": 1,
+      "status": "partial",
+      "category": "indirect_call_overlay_c75_c76",
+      "reason": "Точечная 2–7-байтная пометка косвенного вызова (C75/C76) поверх перенесённой функции",
+      "priority": 3,
+      "enclosing_func": "0x169BF",
+      "function_name": "Masked 4x4 block loop",
+      "callers": [
+        "0x1588B"
+      ],
+      "reachable_skirmish": false,
+      "reachable_campaign": true,
+      "claims": [
+        "cx-block16-pixel-caller",
+        "cx-c27-loop-176be",
+        "cx-c75-176be"
+      ],
+      "implementation": [
+        "scripts/OriginalPixelDispatch.cs",
+        "scripts/OriginalPixelLoops.cs",
+        "scripts/OriginalSmackerBlocks.cs"
+      ]
+    }
+  ]
+}
