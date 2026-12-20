@@ -5110,8 +5110,8 @@
       "classification": "code",
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-exit.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
-      "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not wired into the skirmish"
+      "implementation": ["scripts/OriginalObjectScripts.cs", "scripts/SkirmishRockfall.cs", "scripts/SkirmishMain.cs"],
+      "limitations": "FS services are recorded stubs in the check; in the skirmish the two exits of map 10 (slot 6) run it in the world of the traps without AH = 0 (the scenario record holds +22 = 7), FS:1A3 = 11D2E sets [1EC6] (Skirmish.LoopState) and 3 wins the campaign (LevelExitChecks)"
     },
     {
       "id": "army00-staffs-stones-ball-disease-manuscripts-86",
