@@ -407,6 +407,17 @@
 Проверки: `army01_worker_audit.py --check` — OK; `test_army01_worker_audit.py` — 3/3 OK (0.08s); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/army01-worker-audit.md`.
 
+## G30: Взмах по пропавшей цели — что читает `93DF` после `98DB` и `A758` — 2026-12-20
+Коммиты: 0c2e193f
+Сделано: создан инструмент `tools/dead_target_swing_oracle.py`, фикстура `tests/fixtures/dead-target-swing-oracle.json`, отчёт `docs/dead-target-swing-audit.md` и тест `tests/test_dead_target_swing_oracle.py`.
+Доказательства:
+- `98DB` (удаление/вырезание объекта из списка участника) **не изменяет ни одного байта самой записи `[ESI]` (`0/64` Б)**: все поля `+4` (`X`), `+8` (`Y`), `+0D` (`layer`) остаются нетронутыми в плоском пуле `[0x6AA] + ref` до тех пор, пока `A758` не выделит в этом же окне новый объект **того же владельца** (`A81C rep stosb` + `A830..A836`).
+- В непатченном Unicorn (`98DB → [A758] → 93AD/93DF`) проверены 4 случая: до переиспользования слота (слой `1` и `2`) и при спавне у другого владельца `93DF` кладёт в `+28/+2A/+27` реальные последние `(X, Y, layer & 3)` погибшей цели (`(448, 608, 1)`, `(736, 288, 2)`, `(512, 416, 3)`); после переиспользования тем же владельцем (`A758` на `0x2000`) — координаты нового объекта `(800, 352, 2)`. Текущий C# (`OriginalUnitMotion.cs:118`, `?? new byte[0x40]`) всегда выдаёт `(0, 0, 0)`.
+Поломки: `test_sabotage_zeroing_freed_slot_produces_csharp_zero_bug` подтверждает, что искусственное обнуление освобождённого слота воспроизводит баг `(0, 0, 0)`.
+Проверки: `dead_target_swing_oracle.py --check` — OK; `test_dead_target_swing_oracle.py` — 3/3 OK (0.03s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/dead-target-swing-audit.md`.
+
+
 
 
 
