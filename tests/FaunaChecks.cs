@@ -220,3 +220,31 @@ public partial class TestRunner
         Check(frame > 0x140, $"A beast of participant 6 below wakes the face: it opens (frame up to {frame:X})");
     }
 }
+
+public partial class TestRunner
+{
+    /// <summary>The living firs (ARMY__03 7, WRK 624) of map 5: decorations that run their ported script; somebody within the 5×5 cells makes a fir sway (frames 1ABh..1B6h) and strike (FS:69 = BD0F at 1B3h).</summary>
+    private void LivingFirChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(5) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(5) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var firs = battle.SceneryObjects.Where(a => a.Source.TemplateFile == "ARMY__03.DAT" && a.Source.TemplateIndex == 7).ToList();
+        Check(firs.Count == 8 && firs.All(f => battle.Rockfalls.Any(r => ReferenceEquals(r, f.Record))), $"The eight living firs of map 5 load and run their script ({firs.Count})");
+        var victim = battle.Actors.First(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker);
+        // a fir with a free cell the soldier can stand on, both in the square it looks at (from −3, 5×5 cells) and in the square it strikes (BD0F clips 5×5 round the fir: −2..+2)
+        var pair = firs.SelectMany(f => Enumerable.Range(0, 16).Select(i => (f, c: f.Cell + new Vector2I(-2 + i % 4, -2 + i / 4)))).FirstOrDefault(p => p.c != p.f.Cell && battle.CanStand(victim, p.c));
+        Check(pair.f != null, "A soldier can stand by a fir");
+        if (pair.f == null) return;
+        var fir = pair.f; int before = victim.Health;
+        Teleport(battle, victim, (uint)pair.c.X * 32 + 16, (uint)pair.c.Y * 32 + 16);
+        ushort frame = 0; bool struck = false;
+        for (int t = 0; t < 20 * 18; t++)
+        {
+            battle.Advance(1 / 18.2); frame = Math.Max(frame, System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(fir.Record.AsSpan(1)));
+            struck |= victim.Health < before || !victim.Alive;
+        }
+        Check(frame >= 0x1b3, $"A soldier near the fir makes it sway (frame up to {frame:X})");
+        Check(struck, $"The fir strikes the soldier beside it at its frame 1B3h (FS:69 = BD0F; {pair.c}, fir {fir.Cell}, health {before} → {victim.Health})");
+    }
+}
