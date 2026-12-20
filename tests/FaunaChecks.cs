@@ -365,6 +365,32 @@ public partial class TestRunner
             $"The census of participant 6 gives it the strength 7D0h, and its six multi-pits of map 4 take its war mask 8 as +22 ({pits.Count}, {battle.AiStrength(6):X}, {battle.Diplomacy.Hostile[6]:X})");
     }
 
+    /// <summary>The dragon's fire (ARMY__03 effect 10h, 324C) in the pool: on its frame 330h it throws ten fragments (effect 12h, 336E) and asks 9727 for small fires (army 0 type 13h, CE3) over a 6×6 field; it ends on 33Fh.</summary>
+    private void DragonFireChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(10) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(10) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        uint x = (uint)battle.Map.Width * 16, y = (uint)battle.Map.Height * 16;
+        int fires0 = battle.Stones.Count(r => r[0] == 0x13 && r[1] == 0);
+        Check(battle.Fx.Create(3, 0x10, 1, x, y, new byte[0x50], 0) && battle.PoolEffects(3, 0x10)!.Count == 1, "The pool makes the dragon's fire (army 3, type 10h)");
+        int fragments = 0, fires = 0; bool frame = true, gone = false;
+        for (int t = 0; t < 60 && !gone; t++)
+        {
+            battle.Advance(1 / 18.2);
+            var fire = battle.PoolEffects(3, 0x10)!;
+            if (fire.Count == 1) frame &= System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(fire[0].AsSpan(3)) is >= 0x32b and < 0x33f; else gone = true;
+            fragments = Math.Max(fragments, battle.PoolEffects(3, 0x12)!.Count);
+            fires = Math.Max(fires, battle.Stones.Count(r => r[0] == 0x13 && r[1] == 0) - fires0);
+        }
+        Check(gone && frame, "The fire runs its frames 32Bh..33Eh and ends");
+        Check(fragments == 10, $"On the frame 330h it throws ten fragments 336E ({fragments})");
+        Check(fires > 0, $"and lights small fires (army 0 type 13h) in its field ({fires})");
+        for (int t = 0; t < 400 && battle.PoolEffects(3, 0x12)!.Count > 0; t++) battle.Advance(1 / 18.2);
+        Check(battle.PoolEffects(3, 0x12)!.Count == 0, "The fragments land and go");
+        Check(battle.Fx.Create(3, 0x11, 1, x, y, new byte[0x50], 0) && battle.PoolEffects(3, 0x11)!.Count == 1, "The pool makes the dragon's fall (type 11h, 333A)");
+    }
+
     private void StoneWallChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;

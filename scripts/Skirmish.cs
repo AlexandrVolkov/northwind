@@ -158,7 +158,8 @@ public sealed partial class Skirmish : IDisposable
         {
             if (_fx != null) return _fx;
             using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
-            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, r => new RockfallWorld(this, r) { Rock = r }, CreateStone);
+            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, r => new RockfallWorld(this, r) { Rock = r }, CreateStone,
+                (r, aimX, aimY) => new RockfallWorld(this, r) { Rock = r, Step = _poolStep }.Aim(aimX, aimY));
         }
     }
     /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
@@ -196,11 +197,28 @@ public sealed partial class Skirmish : IDisposable
         public void Sound35(uint eax) => battle.EffectSound(Current, (int)eax);
         public byte Random() => (byte)battle._terrainCatalog.NextRandomByte();
         public byte Random10D() => battle._terrainCatalog.NextSecondaryByte();
-        public byte[] Found => No<byte[]>();
+        /// <summary>EDI after FS:19 = 9727: the record it made (<see cref="Effect19"/>).</summary>
+        public byte[] Found => _found ?? Current;   // a refused 9727 leaves EDI as it was (324C reads it before it looks at ZF)
+        private byte[]? _found, _freed;
         public byte[] TemplateRaw => No<byte[]>();
         public uint Limit0 => (uint)battle.Map.Width * 32;
         public uint Limit4 => (uint)battle.Map.Height * 32;
-        public bool Effect19(uint eax, uint ebx, uint ecx, uint edx, uint a, uint b, uint c) => No<bool>();
+        /// <summary>FS:19 = 9727 (<see cref="OriginalEffectPool.Create"/>): the effect of the type BL (bit 80h: the army 0) of the army AL, the layer BH, at (ECX, EDX); the three stack dwords go to its AH = 0 as EBX, ECX, EDX.
+        /// ZF = 1 (xor al,al) and EDI = the new record when it is made, ZF = 0 when refused. A record whose AH = 0 freed it (FFh) at once stays in EDI; if the caller brings it back (324C turns it into the fire 13h), it keeps its slot (<see cref="Settle"/>).</summary>
+        public bool Effect19(uint eax, uint ebx, uint ecx, uint edx, uint a, uint b, uint c)
+        {
+            Settle();
+            var made = battle.Fx.Request((byte)eax, (byte)ebx, (byte)(ebx >> 8), ecx, edx, Current, 0, a, b, c);
+            if (made == null) return false;
+            _found = made; if (made[0] == 0xff) _freed = made;
+            return true;
+        }
+        /// <summary>The record 9727 freed at once and the script wrote over takes back the lowest free slot, the one it had (nothing was made in between).</summary>
+        public void Settle()
+        {
+            if (_freed is { } r && r[0] != 0xff && battle.Stones.SlotOf(r) < 0) battle.Stones.Add(r);
+            _freed = null;
+        }
         public (byte[] Part, uint Ptr) Part6D() => No<(byte[], uint)>();
         public byte[] Service1B7(byte al) => No<byte[]>();
         public byte Tick => battle.Tick19E9(battle._poolStep);   // [19E9] rises in every world step (9BF9); a step of the pool is one of the two of an update
@@ -1111,6 +1129,7 @@ public sealed partial class Skirmish : IDisposable
     private void CreateStone(byte[] r, byte bl)
     {
         if (r[0] == OriginalBurnRules.Column) OriginalBurnRules.CreateColumn(r);
+        else if (r[0] == OriginalBurnRules.Small) { var outer = FireWorld.Current; FireWorld.Current = r; OriginalBurnRules.Ignite(r, FireWorld); FireWorld.Current = outer; }   // CE3 AH = 0
         else if (r[0] == OriginalCatapultRules.BigExplosion) EffectSound(r, OriginalCatapultRules.CreateBigExplosion(r));
         else OriginalObjectScripts.Explosion(new ExplosionWorld(this, r), r, 0, bl, r[0] == 0x0e);
     }

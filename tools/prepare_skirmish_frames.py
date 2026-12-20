@@ -115,6 +115,8 @@ def prepare(source, output):
     wanted[('ARMY__03.EFF',0)]=set(range(0xf0,0x110))
     # ARMY__03 effect 7 (30A0), the remains of a broken jug: 32x32, frame 11Bh.
     wanted[('ARMY__03.EFF',7)]={0x11b}
+    # The dragon's effects (ARMY__03 types 10h..13h, sizes from the effect table of ARMY__03.DAT): the fire 324C (32Bh..33Eh), the fall 333A (3A3h..3BCh), the fragments 336E (2ADh..2BBh; it ends on 2BCh) and the animation 33E0 (33Fh + BL, up to the fall's frames).
+    for kind,frames in {0x10:range(0x32b,0x33f),0x11:range(0x3a3,0x3bd),0x12:range(0x2ad,0x2bc),0x13:range(0x33f,0x3a3)}.items():wanted[('ARMY__03.EFF',kind)]=set(frames)
     # The birds of the first map (ARMY__05 0): 8 directions of DAT[4A] frames, 32x32, and the swing and death block behind them (shown by the hovering bird).
     bird=bytes.fromhex(tables['ARMY__05.DAT']['templates'][0]['raw_record_hex']);wanted[('ARMY__05.DAT',0)]=set(range(struct.unpack_from('<H',bird,0x48)[0],struct.unpack_from('<H',bird,0x48)[0]+8*bird[0x4a]))|action_frames(bird,struct.unpack_from('<H',bird,0x48)[0])
     # The chest with the birds (ARMY__03 29, WRK 2A6B): it stands on DAT[48] (3C8h) and opens frame by frame up to DAT[48] + 0Ah (OriginalObjectScripts.Chest).
@@ -144,7 +146,7 @@ def prepare(source, output):
     for (filename,index),frames in sorted(wanted.items()):
         if filename=='ARMY__00.EFF':entry={'width':eff[t0+7*index],'height':eff[t0+7*index+1]};sprite_name='ARMY__00.SPR'
         elif filename in ('ARMY__01.EFF','ARMY__02.EFF'):entry=effect_size(filename.replace('.EFF','.DAT'),index);sprite_name=filename.replace('.EFF','.SPR')
-        elif filename=='ARMY__03.EFF':entry={'width':{7:32}.get(index,72),'height':{7:32}.get(index,72)};sprite_name='ARMY__03.SPR'
+        elif filename=='ARMY__03.EFF':entry=effect_size('ARMY__03.DAT',index) if index>=0x10 else {'width':{7:32}.get(index,72),'height':{7:32}.get(index,72)};sprite_name='ARMY__03.SPR'
         else:entry=tables[filename]['templates'][index];sprite_name=filename.replace('.DAT','.SPR')
         data=files[sprite_name].read_bytes();hashes[sprite_name]=hashlib.sha256(data).hexdigest()
         for frame in sorted(frames):

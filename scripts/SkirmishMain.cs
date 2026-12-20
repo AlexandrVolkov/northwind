@@ -1093,6 +1093,13 @@ public partial class SkirmishMain : Node2D
         foreach (var remains in Battle.Stones.Where(r => r[0] == 7 && r[1] == 3))   // the remains of a broken jug (ARMY__03 effect 7): 32×32, the frame of the record
             if (_frames.TryGetValue(("ARMY__03.EFF", 7, BinaryPrimitives.ReadUInt16LittleEndian(remains.AsSpan(3))), out var remainsFrame))
                 DrawTextureRectRegion(remainsFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(remains.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(remains.AsSpan(0xc))) - new Vector2(16, 16), new Vector2(32, 32)), new Rect2(remainsFrame.X, remainsFrame.Y, 32, 32));
+        foreach (var dragonFx in Battle.PoolEffects(3, 0x10, 0x11, 0x12, 0x13) ?? [])   // the dragon's fire, fall, fragments and animation (ARMY__03 effects 10h..13h): the frame of the record centred on its point (anchor not checked against the original), the fragments raised by their height +10 (8.8 px)
+            if (_frames.TryGetValue(("ARMY__03.EFF", dragonFx[0], BinaryPrimitives.ReadUInt16LittleEndian(dragonFx.AsSpan(3))), out var dragonFrame))
+            {
+                var size = new Vector2(dragonFrame.Width, dragonFrame.Height);
+                var point = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(dragonFx.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(dragonFx.AsSpan(0xc)) - (dragonFx[0] == 0x12 ? BinaryPrimitives.ReadUInt16LittleEndian(dragonFx.AsSpan(0x10)) / 256f : 0));
+                DrawTextureRectRegion(dragonFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(point - size / 2, size), new Rect2(dragonFrame.X, dragonFrame.Y, dragonFrame.Width, dragonFrame.Height));
+            }
         foreach (var flash in Battle.MageFlashes)   // the mage's discharge: ARMY__03 effect 0, 72×72, frame F0h + 4·heading + stage
             if (_frames.TryGetValue(("ARMY__03.EFF", 0, BinaryPrimitives.ReadUInt16LittleEndian(flash.AsSpan(3))), out var flashFrame))
                 DrawTextureRectRegion(flashFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(flash.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(flash.AsSpan(0xc))) - new Vector2(36, 52), new Vector2(72, 72)), new Rect2(flashFrame.X, flashFrame.Y, 72, 72));
