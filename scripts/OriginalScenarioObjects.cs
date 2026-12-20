@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Northwind;
 
-/// <summary>Host services for 2DF8. The allocator reserves a linear range in ds without clearing it.</summary>
+/// <summary>Host services shared by map-loading stages. The allocator reserves a DS range without clearing it.</summary>
 public interface IScenarioObjectWorld
 {
     byte[]? ReadFile(string name);

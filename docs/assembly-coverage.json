@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "5c5c342b41d9a860bf33c1f447110c5dda693ffbaeb1112829ff89546dbcb943",
+  "annotation_sha256": "d5084981d4acae3f669ed2ec7905ae2408be8eb06d794cc335a17c375dbc1558",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -1340,7 +1340,8 @@
           "classification": "code",
           "claims": [
             "le1-block-g37cc-37f5",
-            "cx-c101-restored-37f5"
+            "cx-c101-restored-37f5",
+            "cx-c101-map-segment-files"
           ]
         },
         {
