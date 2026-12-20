@@ -516,6 +516,13 @@ public static class OriginalAiPlans
 /// <summary>AI development step LE:1 23C11..23DC1 (docs/ai.md): laboratory start/order and the request list +83B resolved
 /// through the settlement's development tree. Bytes the original fills from register leftovers are written as zero
 /// (+34F records +4..+7, +0A/+0B of building orders; +83B records +4..+7).</summary>
+/// <summary>ECX, EDX and EBP as 23C11 carries them (docs/ai-research-registers.md, G34).</summary>
+public struct ResearchRegisters { public uint Ecx, Edx, Ebp; }
+
+/// <summary>The linear addresses that reach the registers of 23C11: the template table of the army [6CA + 56h·army + 4] (68A0), the
+/// settlement's tree [6DF + 56h·army + 4·owner] (23D1D) and the end of its chain [6AA] + [983h + F5h·owner] (1ECA0).</summary>
+public readonly record struct ResearchAddresses(uint Templates, uint Tree, uint ChainEnd);
+
 public static class OriginalAiResearch
 {
     public const int Orders = 0x34f, Requests = 0x83b, Size = 0x15, Count = 20;
@@ -535,8 +542,9 @@ public static class OriginalAiResearch
         return null;
     }
 
-    /// <summary>1EB5C: add a record unless one with this mode and +1 exists.</summary>
-    public static void Add(Span<byte> ai, int list, byte mode, byte first, byte third, uint parameter)
+    /// <summary>1EB5C: add a record unless one with this mode and +1 exists. 1EB05 stores the registers as they are: +4 = CL, +5 = CH,
+    /// +6 = DL, +7 = DH, +8..+B = EBP (docs/ai-research-registers.md, G34).</summary>
+    public static void Add(Span<byte> ai, int list, byte mode, byte first, byte third, in ResearchRegisters r)
     {
         for (int k = 0; k < Count; k++)
             if (ai[list + k * Size] == mode && ai[list + k * Size + 1] == first) return;
@@ -544,33 +552,48 @@ public static class OriginalAiResearch
         {
             var record = ai.Slice(list + k * Size, Size);
             if (record[0] != 0xff) continue;
-            record.Clear(); record[0] = mode; record[1] = first; record[3] = third; W32(record, 8, parameter);
+            record.Clear(); record[0] = mode; record[1] = first; record[3] = third;
+            record[4] = (byte)r.Ecx; record[5] = (byte)(r.Ecx >> 8); record[6] = (byte)r.Edx; record[7] = (byte)(r.Edx >> 8); W32(record, 8, r.Ebp);
             return;
         }
     }
 
-    /// <summary>23C11 for the settlement <paramref name="me"/> of army <paramref name="army"/>; <paramref name="random"/> is 9E41.</summary>
+    /// <summary>23C11 for the settlement <paramref name="me"/> of army <paramref name="army"/>; <paramref name="random"/> is 9E41.
+    /// <paramref name="r"/> holds ECX, EDX and EBP at the entry (as 2323A/23667 leave them) and at the exit; the records it adds take
+    /// them (1EB05). <paramref name="at"/> gives the linear addresses that reach the registers.</summary>
     public static void Step(Span<byte> ai, byte me, byte army, Span<byte> tree, IReadOnlyList<byte[]> templates,
-        IEnumerable<(byte[] Record, byte[] Template)> chain, Func<byte> random)
+        IEnumerable<(byte[] Record, byte[] Template)> chain, Func<byte> random, ResearchAddresses at, ref ResearchRegisters r)
     {
         uint step = U32(ai, 1) + 0x85;
         if ((ai[0x1a34] & 1) == 0) return;
         if ((step & 0xff) == 0 && ai[0x53] != 0)
         {
+            r.Ecx = LaboratoryMask; r.Edx = LaboratoryClass; r.Ebp = at.ChainEnd;   // 23C3E..23C48; 1ECA0 keeps ECX and EDX, EBP = [6AA] + [983h + F5h·owner]
             var laboratory = FirstObject(chain, LaboratoryMask, LaboratoryClass);
             if (laboratory != null) { laboratory[0x22] = 5; laboratory[0x23] = 5; }
             else
             {
-                var open = OriginalTechRules.Buildable(templates, tree, true, LaboratoryMask, LaboratoryClass);   // 22E46
+                // 22E46: EAX = F5h·owner with AH = the army (pushed), 223B4 with AL = 1
+                uint saved = (uint)(army << 8) | (byte)(0xf5 * me);
+                r.Ecx = LaboratoryMask; r.Edx = LaboratoryClass;
+                var open = OriginalTechRules.Buildable(templates, tree, (uint)(army << 8) | 1, LaboratoryMask, LaboratoryClass, ref r.Ecx, ref r.Edx);
+                r.Edx = saved;   // 22E5F pop edx
                 if (open.Count > 0)
                 {
                     byte template = open[(random() * open.Count) >> 8];
-                    Add(ai, Orders, 5, 0x6a, 0x50, (uint)(template | army << 8));
+                    r.Edx = at.Templates + 0xabu * template;   // 22E77 68A0, 22E80 mov edx, edi
+                    r.Ebp = (uint)(template | army << 8);      // 23C6C mov ebp, eax
+                    Add(ai, Orders, 5, 0x6a, 0x50, r);
                 }
                 else
                 {
-                    var known = OriginalTechRules.Buildable(templates, tree, false, LaboratoryMask, LaboratoryClass);
-                    if (known.Count > 0) Add(ai, Requests, 2, 0x6a, 0x80, (uint)(0x80 | known[0] << 8 | army << 16));
+                    r.Ecx = LaboratoryMask; r.Edx = LaboratoryClass;   // 23C82..23C99: 223B4 with AL = 0
+                    var known = OriginalTechRules.Buildable(templates, tree, (uint)(army << 8), LaboratoryMask, LaboratoryClass, ref r.Ecx, ref r.Edx);
+                    if (known.Count > 0)
+                    {
+                        r.Ebp = (uint)(0x80 | known[0] << 8 | army << 16);   // 23CA3..23CAA
+                        Add(ai, Requests, 2, 0x6a, 0x80, r);
+                    }
                 }
             }
         }
@@ -580,38 +603,56 @@ public static class OriginalAiResearch
         Again:   // 23CE3
             if (request[0] == 1)
             {
-                if (request[8] == 1) Add(ai, Orders, 5, 0x61, 0x80, (uint)(request[9] | request[10] << 8));
+                if (request[8] == 1)
+                {
+                    r.Ebp = (r.Ebp & 0xffff0000) | (uint)(request[9] | request[10] << 8);   // 23CF2 mov bp, [edi+9]
+                    Add(ai, Orders, 5, 0x61, 0x80, r);
+                }
             }
-            else if (request[0] == 2 && Unlock(request, tree, random)) goto Again;
+            else if (request[0] == 2 && Unlock(request, tree, random, at.Tree, ref r)) goto Again;
             request[0] = 0xff;
             W32(request, 0x10, U32(request, 0x10) + 1);
         }
     }
 
     /// <summary>23D12..23D88: find the wanted item (+8 kind, +9 id); if it still has unmet conditions, pick a random parent
-    /// listing it as a child ((9E41 · unmet) >> 8 -th occurrence); a parent with no unmet conditions becomes the request (mode 1).</summary>
-    private static bool Unlock(Span<byte> request, Span<byte> tree, Func<byte> random)
+    /// listing it as a child ((9E41 · unmet) >> 8 -th occurrence); a parent with no unmet conditions becomes the request (mode 1).
+    /// The registers: EBP = the tree (23D24), EDX = 0 and DL = the count of the last record stepped over (23D26..23D34), CL = the pick
+    /// counted down at each listing (23D4B, 23D63) and DL = the index of the child in the parent's list (23D58..23D67).</summary>
+    private static bool Unlock(Span<byte> request, Span<byte> tree, Func<byte> random, uint treeAddress, ref ResearchRegisters r)
     {
         byte kind = request[8], id = request[9];
+        r.Ebp = treeAddress; r.Edx = 0;
         int at = 0;
         while (true)
         {
             if (tree[at] == 0xff) return false;
             if (tree[at] == kind && tree[at + 1] == id) break;
+            r.Edx = (r.Edx & 0xffffff00) | tree[at + 0xf];
             at += 0x10 + 2 * tree[at + 0xf];
         }
         if (tree[at + 2] == 0) return false;
         byte pick = (byte)((random() * tree[at + 2]) >> 8);
+        r.Ecx = (r.Ecx & 0xffffff00) | pick;
         at = 0;
         while (tree[at] != 0xff)
         {
-            for (int c = 0; c < tree[at + 0xf]; c++)
-                if (tree[at + 0x10 + 2 * c] == kind && tree[at + 0x11 + 2 * c] == id && (sbyte)--pick < 0)
+            r.Edx = 0;
+            for (byte c = 0; c != tree[at + 0xf]; c++)
+            {
+                r.Edx = c;
+                if (tree[at + 0x10 + 2 * c] == kind && tree[at + 0x11 + 2 * c] == id)
                 {
-                    if (tree[at + 2] != 0) return false;
-                    request[8] = tree[at]; request[9] = tree[at + 1]; request[0] = 1;
-                    return true;
+                    r.Ecx = (r.Ecx & 0xffffff00) | --pick;
+                    if ((sbyte)pick < 0)
+                    {
+                        if (tree[at + 2] != 0) return false;
+                        request[8] = tree[at]; request[9] = tree[at + 1]; request[0] = 1;
+                        return true;
+                    }
                 }
+                r.Edx = (uint)(c + 1);
+            }
             at += 0x10 + 2 * tree[at + 0xf];
         }
         return false;

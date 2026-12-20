@@ -284,7 +284,12 @@ public sealed partial class Skirmish
         Prof("ai.upkeep", () => OriginalAiRules.Upkeep(ai, chain));
         if (OriginalAiTurn.Decide(_aiTurnWorld!, me, 0, (uint)Map.Width, _aiThreat)) _aiEconomy.Construction(ai);   // 23551..23666
         Prof("ai.plans", () => OriginalAiPlans.Execute(_aiTurnWorld!, me, _aiThreat));
-        OriginalAiResearch.Step(ai, me, _aiArmy, _aiTree, _aiTemplates, chain, _terrainCatalog.NextRandomByte);
+        // 23C11 takes ECX = [ED2D] (the participant's record 97Ah + F5h·owner) from 2323A; EDX and EBP at the entry never reach a record:
+        // +83B is emptied at the end of each pass, so its only request is 23CBF's, after the registers are set (docs/ai-research-registers.md).
+        // The addresses are the port's: 68A0's table of the army as SkirmishActionWorld gives it (the low word of the original's heap address
+        // goes into +6/+7 of the order 6Ah, a debt in docs/continuation.md); the tree and the chain reach only EBP's upper word (+A/+B, not read by 227C7).
+        var registers = new ResearchRegisters { Ecx = 0x97au + 0xf5u * me };
+        OriginalAiResearch.Step(ai, me, _aiArmy, _aiTree, _aiTemplates, chain, _terrainCatalog.NextRandomByte, new ResearchAddresses(0x70000000u + _aiArmy * 0x10000u, 0, 0), ref registers);
         SyncDiplomacy();
         if (!_aiSecondPass) Prof("ai.commands", ExecuteAiCommands);
     }

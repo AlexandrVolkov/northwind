@@ -403,7 +403,7 @@ public partial class TestRunner
             }
             byte index = (byte)c.GetProperty("random").GetInt32();
             int ordersBefore = Enumerable.Range(0, 20).Count(k => ai[Orders + k * 0x15] != 0xff);
-            OriginalAiResearch.Step(ai, me, 2, tree, dat, chain, () => table[index++]);
+            var regs = new ResearchRegisters(); OriginalAiResearch.Step(ai, me, 2, tree, dat, chain, () => table[index++], default, ref regs);
             orders += Enumerable.Range(0, 20).Count(k => ai[Orders + k * 0x15] != 0xff) - ordersBefore;
             requests += Enumerable.Range(0, 20).Count(k => ai[Requests + k * 0x15] == 2);
             if (chain.Any(x => x.Record[0x22] == 5)) started++;

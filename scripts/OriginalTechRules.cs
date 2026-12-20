@@ -108,4 +108,32 @@ public static class OriginalTechRules
         }
         return list;
     }
+
+    /// <summary>223B4 with the registers it leaves (docs/ai-research-registers.md, G34). 223C6 puts the army (AH of <paramref name="eax"/>) into DH;
+    /// each template loads ECX = DAT[40] &amp; mask (223E8); a template of the class that is not hidden calls A673 when AL ≠ 0, and A673
+    /// sets EDX = EAX with AL = the template (A675) and ECX = the count of the last record it stepped over (A688..A69A).</summary>
+    public static List<byte> Buildable(IReadOnlyList<byte[]> templates, ReadOnlySpan<byte> tree, uint eax, uint mask, uint value, ref uint ecx, ref uint edx)
+    {
+        var list = new List<byte>();
+        edx = (edx & 0xffff00ff) | (eax & 0xff00);
+        for (int i = 0; i < templates.Count; i++)
+        {
+            var t = templates[i];
+            ecx = BinaryPrimitives.ReadUInt32LittleEndian(t.AsSpan(0x40)) & mask;
+            if (ecx != value || t[0x9c] == 0xff) continue;
+            if ((byte)eax != 0)
+            {
+                edx = (eax & 0xffffff00) | (byte)i; ecx = 0;
+                bool open = false;
+                for (int at = 0; tree[at + 1] != 0xff; at = Next(tree, at))
+                {
+                    if (tree[at + 1] == i && tree[at] == 0x80) { open = tree[at + 2] == 0; break; }
+                    ecx = tree[at + 0xf];
+                }
+                if (!open) continue;
+            }
+            list.Add((byte)i);
+        }
+        return list;
+    }
 }
