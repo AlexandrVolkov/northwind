@@ -19,6 +19,18 @@ class SkirmishFramesTests(unittest.TestCase):
                     crop=atlas.crop((frame['x'],frame['y'],frame['x']+frame['width'],frame['y']+frame['height']))
                     self.assertIsNotNone(crop.getbbox())
 
+    def test_owner_colour_sheets_cover_every_settled_slot(self):
+        """Every slot with objects on an imported campaign map has its owner colour sheet (COLOR_NN.TAB, NN = byte 0 of the slot)."""
+        root=Path(__file__).resolve().parents[1]/'assets/imported'
+        tables=set(json.loads((root/'battle_frames.json').read_text(encoding='utf-8'))['team_tables'])
+        for path in [root/'scenario.json',*sorted((root/'maps').glob('*/scenario.json'))]:
+            for slot in json.loads(path.read_text(encoding='utf-8'))['slots']:
+                if slot['objects']:
+                    colour=bytes.fromhex(slot['raw_record_hex'])[0]
+                    self.assertIn(colour,tables,f'{path.parent.name} slot {slot["slot_index"]}')
+        for number in tables:
+            self.assertTrue((root/f'battle_frames_team_{number:02d}.png').is_file())
+
     def test_farm_construction_frames_are_bundled(self):
         root=Path(__file__).resolve().parents[1]/'assets/imported'
         data=json.loads((root/'battle_frames.json').read_text(encoding='utf-8'))

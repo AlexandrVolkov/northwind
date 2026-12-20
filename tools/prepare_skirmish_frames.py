@@ -160,8 +160,13 @@ def prepare(source, output):
     # in the sprite indices 240..255. Frames that use them are repeated, per table, in 64x64 slots (units are at most 62x62).
     team=[(e,v) for e,v in zip(entries,team_pixels) if v and e['width']<=64 and e['height']<=64]
     for slot,(entry,_) in enumerate(team):entry['team_slot']=slot
-    # Tables of the sides that play: the player, the enemy and the observed rival (slot 1, SkirmishRules.RivalSlot).
-    tables_used=sorted({scenario_slot_color(s) for s in scenario['slots'] if s['slot_index'] in [rules['player_slot'],rules['enemy_slot'],1,4]})
+    # Tables of the sides that play: the player, the enemy and the observed rival of map 1 (slot 1, SkirmishRules.RivalSlot), and every slot with
+    # objects on the imported maps of the campaign (the atlas is shared by all maps: the rivals of maps 2, 5, 8, 22 use table 9, Eirik on map 9 table 3).
+    tables_used={scenario_slot_color(s) for s in scenario['slots'] if s['slot_index'] in [rules['player_slot'],rules['enemy_slot'],1,4]}
+    for other in sorted((output/'maps').glob('*/scenario.json')) if (output/'maps').is_dir() else []:
+        tables_used|={scenario_slot_color(s) for s in json.loads(other.read_text(encoding='utf-8'))['slots'] if s['objects']}
+    tables_used|={scenario_slot_color(s) for s in scenario['slots'] if s['objects']}
+    tables_used=sorted(n for n in tables_used if f'COLOR_{n:02d}.TAB' in files)
     for number in tables_used:
         recolor=files[f'COLOR_{number:02d}.TAB'].read_bytes();hashes[f'COLOR_{number:02d}.TAB']=hashlib.sha256(recolor).hexdigest()
         sheet=Image.new('RGBA',(4096,((len(team)+63)//64)*64))
