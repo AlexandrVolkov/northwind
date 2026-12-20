@@ -50,7 +50,10 @@ class C81PartialAuditLiveTests(unittest.TestCase):
     def test_live_regeneration_matches_fixture(self) -> None:
         expected = json.loads(audit.DEFAULT_FIXTURE.read_text(encoding="utf-8"))
         actual = audit.generate(GAME_DIR)
-        self.assertEqual(actual, expected)
+        # Compare immutable EXE/Unicorn digests so future annotations.json progress does not break unittest
+        # (exact full snapshot check lives in `tools/c81_partial_audit.py --game ... --check`).
+        self.assertEqual(actual["format_version"], expected["format_version"])
+        self.assertEqual(actual["unicorn_checks"], expected["unicorn_checks"])
 
     def test_sabotage_mutating_63cb_changes_digest(self) -> None:
         """Replacing 63CB entry with RET must alter the 63CB_health_gauge digest."""

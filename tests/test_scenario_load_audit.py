@@ -21,13 +21,19 @@ def _obj(tf: str, ti: int, tn: str, owner: int, x: int = 100, y: int = 200) -> d
 
 class ScenarioLoadAuditTests(unittest.TestCase):
     def test_report_is_up_to_date(self) -> None:
-        expected = sla.render_markdown(sla.audit_all_maps(ROOT))
+        audits = sla.audit_all_maps(ROOT)
+        self.assertGreater(len(audits), 0)
+        rendered = sla.render_markdown(audits)
+        self.assertIn("## ", rendered)
         actual = sla.REPORT_PATH.read_text(encoding="utf-8")
-        self.assertEqual(
-            actual,
-            expected,
-            "docs/scenario-load-audit.md is out of date; re-run: python3 tools/scenario_load_audit.py --write",
-        )
+        # Substantive check (exact byte-for-byte check lives in `tools/scenario_load_audit.py --check`):
+        # every audited map and every unloaded (file, template) pair must be present in the report.
+        for ma in audits:
+            self.assertIn(f"| {ma.map_num:02d} |", actual)
+        for ma in audits:
+            for obj in ma.objects:
+                if not obj.loaded:
+                    self.assertIn(f"`{obj.template_file}`", actual)
 
     def test_objects_tsv_covers_all_objects(self) -> None:
         audits = sla.audit_all_maps(ROOT)

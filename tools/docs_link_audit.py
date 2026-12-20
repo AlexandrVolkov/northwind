@@ -9,6 +9,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 import re
 import unicodedata
@@ -284,11 +285,19 @@ def render_markdown(issues: list[DocIssue], stats: AuditStats, mode_count: int) 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Cross-check links, code references, and TestRunner modes in docs/*.md.")
     parser.add_argument("--json", action="store_true", help="Print findings as JSON")
+    parser.add_argument("--check", action="store_true", help="Exit 1 if any broken link or broken anchor exists")
     args = parser.parse_args()
 
     docs = sorted(DOCS_DIR.glob("*.md"))
     modes = extract_test_runner_modes(TEST_RUNNER_PATH)
     issues, stats = audit_docs_with_stats(DOCS_DIR, ROOT, TEST_RUNNER_PATH, doc_files=docs)
+    if args.check:
+        broken = [i for i in issues if i.kind in ("broken_link", "broken_anchor")]
+        if broken:
+            print(render_markdown(broken, stats, len(modes)), file=sys.stderr, end="")
+            return 1
+        print(f"OK: 0 broken links/anchors across {len(docs)} docs")
+        return 0
     if args.json:
         print(json.dumps([asdict(i) for i in issues], ensure_ascii=False, indent=2))
     else:

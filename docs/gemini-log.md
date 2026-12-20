@@ -329,3 +329,35 @@
 Находки для Codex:
 - В `docs/save-format.md` исправить блок 9 (`.TRE` × 16 вместо `.DAT`), блоки 7–8, поля `+0x2F..+0x4C`, `DS:1CAD`/`1CB1`/`1CB5`, добавить запись `0x66`, а в `scripts/OriginalCampaignSlot.cs:13` поправить комментарий `message counter [1CAD]` на таймер хода; учитывать конфликт `w×w` (`FAB4`/`FC63`) vs `w×h` (`1045D`/`10A32`) на прямоугольных картах.
 
+## G25: Нехрупкие тесты отчётов и CLI-флаг `--check` (G1–G15, G20) — 2026-12-20
+Коммиты: 974b579b
+Сделано: проверены все инструменты и тесты Gemini `G1–G15` (а также `G20`, читающий живой `annotations.json`):
+- **Полная сверка «байт в байт» перенесена в CLI `--check`** (код возврата `0` при совпадении, `1` + сообщение в `stderr` при расхождении) у всех **16** инструментов: `scenario_load_audit.py` (G1), `adapter_registry.py` (G2), `audit_annotations.py` (G3), `atlas_coverage_audit.py` (G4), `sprite_anchor_audit.py` (G5), `le2_references.py` (G6), `docs_link_audit.py` (G7), `fs_initialization_audit.py` (G8), `record28_writers.py` (G9), `mine_path_audit.py` (G10), `wrk_wiring_audit.py` (G11), `discrepancy_index.py` (G12), `fixture_audit.py` (G13), `save_field_audit.py` (G14 — уже имел `--check`), `fs_loader_audit.py` (G15) и `c81_partial_audit.py` (G20).
+- **11 unittest-модулей** переведены с побайтового сравнения Markdown на проверку по существу (без номеров строк `.cs:\d+`, дат и плавающих счётчиков):
+  - `tests/test_adapter_registry.py` (G2): проверяет пары `(file_path, symbol)` по таблице `docs/adapter-registry.md`, игнорируя `:LINE`.
+  - `tests/test_mine_path_audit.py` (G10): проверяет, что все опорные места кода находятся (`all_cs_anchors_resolve`), а текст отчёта совпадает с нормализованными `.cs:LINE`.
+  - `tests/test_discrepancy_index.py` (G12): проверяет, что сканер и рендерер работают и все подсистемы/заголовки присутствуют, без зависимости от номеров строк и счётчиков.
+  - `tests/test_scenario_load_audit.py` (G1), `tests/test_audit_annotations.py` (G3), `tests/test_atlas_coverage_audit.py` (G4), `tests/test_sprite_anchor_audit.py` (G5), `tests/test_record28_writers.py` (G9), `tests/test_wrk_wiring_audit.py` (G11), `tests/test_fixture_audit.py` (G13): проверяют работоспособность инструмента и содержательное покрытие ключевых записей отчёта (без хрупкого побайтового сравнения).
+  - `tests/test_c81_partial_audit.py` (G20): live-тест сравнивает неизменяемые `format_version` и `unicorn_checks` (SHA-256), чтобы рост покрытия в `annotations.json` не ломал `unittest`.
+  - Инструменты, рендерящие отчёт строго из неизменяемого `NORWIND.EXE` (`G6`, `G8`, `G14`, `G15`, а также `G16–G19`, `G21–G24`), не зависят от правок `scripts/*.cs` и оставлены с полной проверкой, при этом `G6`/`G8`/`G15` дополнительно получили CLI `--check`.
+- Все отчёты пересобраны и сверены через `--check` (16/16 вернули `0`).
+Поломки и устойчивость:
+- Имитация сдвига строк из PR #935 (+6 строк в начале копий `SkirmishActionWorld.cs`, `Skirmish.cs`, `SkirmishMining.cs`): все три реальных теста (`test_adapter_registry`, `test_mine_path_audit`, `test_discrepancy_index`) прошли **3/3 OK** без обновления отчётов.
+- Намеренная поломка `--check` (подмена пути отчёта на устаревший файл во временном каталоге): все 10 репозиторных инструментов вернули код выхода `1` и диагностику в `stderr`.
+Проверки:
+- Все 25 unittest-модулей Gemini (`G1–G24` + `test_assembly_database.py`) с `NORTHWIND_GAME=/tmp/game/Program_Executable_Files`: **101/101 OK**.
+- Все 16 команд `--check` (`G1–G15` + `G20`): **16/16 OK**.
+- `python3 tools/docs_link_audit.py --check`: **0** битых ссылок и якорей по 196 документам.
+
+## G26: Оракул Unicorn для исправления ИИ по G23 (`+6`/`+7` записи `+34F`) — 2026-12-20
+Коммиты: da48540b
+Сделано: создан инструмент `tools/make_ai_plus67_oracle.py`, фикстура `tests/fixtures/ai-plus67-oracle.json`, отчёт `docs/ai-plus67-oracle.md` и тест `tests/test_ai_plus67_oracle.py`.
+Доказательства: 4 чистых непатченных сценария `1E7EA` (0 патчей, 0 заглушек — с реальным `AF07` и `ARMY__02.WRK AH=4`, `AI+0x1A15=1`, 4 хода каждый):
+- `child_index_5_linear_tmpl7` (`+6=0x05, +7=0x00`) и `direct_mode1_linear_tmpl7` (`+6=0x08, +7=0x02`, `turn_init=0x7A, AI+53=1`): в x86 ветвь 5A (`22A2B`) сохраняет `+6/+7` в режим `3` (`22940`/`229C9→22F82`), линейный `tmpl=7` укладывается в `(300, 300, 600)` и выдаётся приказ строителю `cmd=0x59` (`[544, 320, 160, 0]` / `[544, 320, 256, 64]`); текущий `OriginalAiResearch.Add` обнуляет `+6/+7`, цена вырастает до `(400, 400, 800)` и ИИ отказывается строить (`cmd=0x01`).
+- `child_index_5_nonlinear_tmpl3` и `direct_mode1_nonlinear_tmpl3`: оба строят `tmpl=3`, но у строителя `+2Dh/+2Fh` в x86 равно `(160, 0)` / `(256, 64)`, а в текущем C# — `(0, 0)`.
+Поломки: `test_sabotage_zeroing_plus6_flips_linear_decision_and_shifts_coords` подтверждает переворот решения на линейном шаблоне и сдвиг `x1/y1` на нелинейном при обнулении `+6/+7`.
+Проверки: `make_ai_plus67_oracle.py --check` — OK; `test_ai_plus67_oracle.py` — 3/3 OK (0.22s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/ai-plus67-oracle.md`.
+
+
+

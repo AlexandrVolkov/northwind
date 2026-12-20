@@ -10,6 +10,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 from collections import Counter, defaultdict
 from dataclasses import dataclass
@@ -536,6 +537,7 @@ def ma_num(n: int) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Audit Skirmish scenario object loading across imported maps.")
     parser.add_argument("--write", action="store_true", help="Write report to docs/scenario-load-audit.md")
+    parser.add_argument("--check", action="store_true", help="Verify docs/scenario-load-audit.md matches byte-for-byte")
     parser.add_argument("--objects", action="store_true", help="Print every scenario object as TSV")
     args = parser.parse_args()
 
@@ -545,6 +547,13 @@ def main() -> int:
         return 0
 
     report = render_markdown(audits)
+    if args.check:
+        actual = REPORT_PATH.read_text(encoding="utf-8") if REPORT_PATH.is_file() else ""
+        if actual != report:
+            print(f"OUT OF DATE: {REPORT_PATH.relative_to(ROOT)} (re-run with --write)", file=sys.stderr)
+            return 1
+        print(f"OK: {REPORT_PATH.relative_to(ROOT)} is up to date")
+        return 0
     if args.write:
         REPORT_PATH.write_text(report, encoding="utf-8")
         print(f"Wrote {REPORT_PATH.relative_to(ROOT)}")

@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import struct
+import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -325,6 +326,7 @@ def main() -> int:
     parser.add_argument("--unreviewed", action="store_true")
     parser.add_argument("--verify", action="store_true", help="Verify all VERIFIED_REGIONS against NORWIND.EXE")
     parser.add_argument("--write-index", action="store_true", help="Write docs/le2-references.md")
+    parser.add_argument("--check", action="store_true", help="Exit non-zero if docs/le2-references.md is out of date")
     args = parser.parse_args()
 
     raw = (args.game / "NORWIND.EXE").read_bytes()
@@ -342,6 +344,17 @@ def main() -> int:
             if row["module"] == "LE:2" and row["status"] != "unreviewed":
                 excluded.update(range(row["start"], row["end"]))
     text = "\n".join(report(refs, excluded))
+    if args.check:
+        actual = INDEX_DOC_PATH.read_text(encoding="utf-8") if INDEX_DOC_PATH.is_file() else ""
+        if actual != text:
+            print(
+                f"{INDEX_DOC_PATH.relative_to(ROOT)} is out of date; "
+                're-run: python3 tools/le2_references.py --game "$GAME" --write-index',
+                file=sys.stderr,
+            )
+            return 1
+        print(f"OK: {INDEX_DOC_PATH.relative_to(ROOT)} is up to date.")
+        return 0
     if args.write_index:
         INDEX_DOC_PATH.write_text(text, encoding="utf-8")
         print(f"Wrote {INDEX_DOC_PATH.relative_to(ROOT)}")
