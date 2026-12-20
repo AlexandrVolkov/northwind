@@ -21,19 +21,21 @@ public sealed partial class Skirmish
     public static bool IsDragon(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex == 27;
     /// <summary>1D227 leaves out an object with bit 80h of +17 (the hidden dragon; applied here to the dragon only).</summary>
     public static bool HiddenDragon(SkirmishActor actor) => IsDragon(actor) && (actor.Record[0x17] & 0x80) != 0;
-    public static bool IsMage(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is >= 13 and <= 21;
+    public static bool IsMage(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is >= 13 and <= 21 or 0 or 22 or 23;
 
     private void InitializeScenery(ScenarioData scenario, TemplatesData templates)
     {
         if (!Rules.Fauna) return;
-        foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => SceneryTemplates.Contains((o.TemplateFile, o.TemplateIndex))))
+        // the first mage's figures of the horde's slot (Farih 22 and Zakir 23 of map 3, slot 4) belong to it: they fight with the horde
+        foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => SceneryTemplates.Contains((o.TemplateFile, o.TemplateIndex)))
+            .Concat(scenario.Slots.Where(s => Rules.HordeSlot >= 0 && s.SlotIndex == Rules.HordeSlot).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 0 or 22 or 23)))
         {
             var template = templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex];
             var parameters = Convert.FromHexString(template.RawRecordHex);
             var record = Convert.FromHexString(obj.RawRecordHex);
             if (obj.TemplateFile == "ARMY__03.DAT" && obj.TemplateIndex == 27 && record.Length < 0x50) Array.Resize(ref record, 0x50);   // ADAPTER: the dragon's record is 2Bh bytes in the pool; the step admission 7C63 of a walker beside it reads its +24/+25/+2D, which are the bytes of the next record there (the port gives zeros)
             if ((sbyte)record[0x19] <= 0) record[0x19] = record[0x1a] = (byte)Math.Min(127, (int)template.InitialCondition);   // the mage's record holds a negative condition: he is a living figure
-            var actor = new SkirmishActor { Source = obj, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(obj.TemplateFile, template, parameters), Team = 4, Scenery = true };
+            var actor = new SkirmishActor { Source = obj, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(obj.TemplateFile, template, parameters), Team = obj.TemplateFile == "ARMY__03.DAT" && obj.TemplateIndex is 0 or 22 or 23 ? TeamOfSlot(record[3]) : 4, Scenery = true };
             if (!actor.Structure && !IsDragon(actor)) actor.Route.Attach(_routes, actor.Record);   // the dragon's record is 2Bh bytes, as a wall's: it never walks
             Actors.Add(actor); _scenery.Add(actor);
         }

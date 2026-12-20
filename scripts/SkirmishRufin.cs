@@ -11,7 +11,9 @@ public sealed partial class Skirmish
     public byte[] ItemWorldInventory(int participant) => ItemWorld.Inventory(participant);
     public static bool IsPhantom(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is 3 or 32;
     /// <summary>A mage or his phantom: the units of the mage's script (the discharge, the vanishing action).</summary>
-    public static bool IsMageUnit(SkirmishActor actor) => IsHermit(actor) || IsPhantom(actor);
+    public static bool IsMageUnit(SkirmishActor actor) => IsHermit(actor) || IsPhantom(actor) || IsFirstMage(actor);
+    /// <summary>The fighting mages of the first mage's script (ARMY__03.WRK 0, <see cref="OriginalMage0"/>): the Mage 0, Farih 22 and Zakir 23 (the horde of Teymur on map 3, slot 4). No quest script.</summary>
+    public static bool IsFirstMage(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is 0 or 22 or 23;
     public static bool IsHermit(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is >= 13 and <= 21;
 
     /// <summary>A mage at war with the player (the player attacked him or his friends): he fights back like any unit (DAT of ARMY__03 13: reach 10, strike 7).</summary>
@@ -91,7 +93,7 @@ public sealed partial class Skirmish
     /// then the continuation of the script (<see cref="OriginalMageCloak"/>). The other actions (ED, E9, F1: stand, walk, strike) are done by UpdateUnit.</summary>
     public void MageStandardStep(SkirmishActor mage)
     {
-        var r = mage.Record; if (IsHermit(mage) && !MageFights(mage)) r[0x2e]++;   // UpdateUnit counts the updates of a fighting mage and of a phantom (8227)
+        var r = mage.Record; if ((IsHermit(mage) || IsFirstMage(mage)) && !MageFights(mage)) r[0x2e]++;   // UpdateUnit counts the updates of a fighting mage and of a phantom (8227)
         if ((sbyte)r[0x19] > 0 && (r[0x17] & 0x80) == 0)
         {
             bool done = false;
@@ -134,7 +136,7 @@ public sealed partial class Skirmish
     {
         TickMageFlashes();
         if (!Rules.Fauna || _scenery.Count == 0) return;
-        foreach (var mage in _scenery.Where(IsHermit).ToArray())
+        foreach (var mage in _scenery.Where(a => IsHermit(a) || IsFirstMage(a)).ToArray())
         {
             _rufinWorld ??= new SkirmishRufinWorld(this);
             _rufinWorld.Prepare(mage);
@@ -151,6 +153,7 @@ public sealed partial class Skirmish
                     case 19: OriginalGarik.Step(_rufinWorld, mage.Record); break;
                     case 20: OriginalEfil.Step(_rufinWorld, mage.Record); break;
                     case 21: OriginalKochet.Step(_rufinWorld, mage.Record); break;
+                    case 0 or 22 or 23: OriginalMage0.Step(_rufinWorld, mage.Record); break;   // ARMY__03.WRK 0: the redraw, then the standard step (vitals, FS:E1, the cloak 79..C5)
                     default: OriginalRufin.Step(_rufinWorld, mage.Record); break;
                 }
             }
