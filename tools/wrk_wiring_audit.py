@@ -342,10 +342,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=DEFAULT_DOC)
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true", help="Verify --output matches byte-for-byte")
     args = parser.parse_args()
 
     rows = run_repo_audit(ROOT)
     md = render_markdown(rows)
+    if args.check:
+        actual = args.output.read_text(encoding="utf-8") if args.output.is_file() else ""
+        if actual != md:
+            print(f"OUT OF DATE: {args.output} (re-run with --write)", file=sys.stderr)
+            return 1
+        print(f"OK: {args.output} is up to date ({len(rows)} templates)")
+        return 0
     if args.write:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(md, encoding="utf-8")

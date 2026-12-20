@@ -9,6 +9,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 import re
 from dataclasses import dataclass
@@ -579,10 +580,18 @@ def render_markdown(entries: list[AdapterEntry]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build adapter registry from scripts/*.cs.")
     parser.add_argument("--write", action="store_true", help="Write report to docs/adapter-registry.md")
+    parser.add_argument("--check", action="store_true", help="Verify docs/adapter-registry.md matches byte-for-byte")
     args = parser.parse_args()
 
     entries = scan_scripts(SCRIPTS_DIR, ROOT, CONTINUATION_PATH, ANNOTATIONS_PATH)
     report = render_markdown(entries)
+    if args.check:
+        actual = REPORT_PATH.read_text(encoding="utf-8") if REPORT_PATH.is_file() else ""
+        if actual != report:
+            print(f"OUT OF DATE: {REPORT_PATH.relative_to(ROOT)} (re-run with --write)", file=sys.stderr)
+            return 1
+        print(f"OK: {REPORT_PATH.relative_to(ROOT)} is up to date ({len(entries)} entries)")
+        return 0
     if args.write:
         REPORT_PATH.write_text(report, encoding="utf-8")
         print(f"Wrote {REPORT_PATH.relative_to(ROOT)} ({len(entries)} entries)")

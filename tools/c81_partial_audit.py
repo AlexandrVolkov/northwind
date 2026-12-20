@@ -449,16 +449,31 @@ def main() -> int:
     parser.add_argument("--write-fixture", action="store_true")
     parser.add_argument("--write-doc", action="store_true")
     parser.add_argument("--write-annotations", action="store_true")
+    parser.add_argument("--check", action="store_true", help="Verify --fixture and --doc match byte-for-byte")
     args = parser.parse_args()
 
     data = generate(args.game)
+    fixture_text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    doc_text = render_markdown(data)
+    if args.check:
+        ok = True
+        if not args.fixture.is_file() or args.fixture.read_text(encoding="utf-8") != fixture_text:
+            print(f"OUT OF DATE: {args.fixture}", file=sys.stderr)
+            ok = False
+        if not args.doc.is_file() or args.doc.read_text(encoding="utf-8") != doc_text:
+            print(f"OUT OF DATE: {args.doc}", file=sys.stderr)
+            ok = False
+        if not ok:
+            return 1
+        print(f"OK: {args.fixture} and {args.doc} are up to date")
+        return 0
     if args.write_fixture:
         args.fixture.parent.mkdir(parents=True, exist_ok=True)
-        args.fixture.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        args.fixture.write_text(fixture_text, encoding="utf-8")
         print(f"Wrote {args.fixture}")
     if args.write_doc:
         args.doc.parent.mkdir(parents=True, exist_ok=True)
-        args.doc.write_text(render_markdown(data), encoding="utf-8")
+        args.doc.write_text(doc_text, encoding="utf-8")
         print(f"Wrote {args.doc}")
     if args.write_annotations:
         added = append_gm_annotations()

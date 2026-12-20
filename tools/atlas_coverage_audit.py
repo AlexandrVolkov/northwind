@@ -9,6 +9,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import sys
 import json
 import re
 import struct
@@ -257,10 +258,18 @@ def _reason_in_prepare(template_file: str, template_index: int) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Audit battle_frames.json atlas coverage across imported maps.")
     parser.add_argument("--write", action="store_true", help="Write report to docs/atlas-coverage-audit.md")
+    parser.add_argument("--check", action="store_true", help="Verify docs/atlas-coverage-audit.md matches byte-for-byte")
     args = parser.parse_args()
 
     rows = audit_atlas_coverage(ROOT)
     report = render_markdown(rows)
+    if args.check:
+        actual = REPORT_PATH.read_text(encoding="utf-8") if REPORT_PATH.is_file() else ""
+        if actual != report:
+            print(f"OUT OF DATE: {REPORT_PATH.relative_to(ROOT)} (re-run with --write)", file=sys.stderr)
+            return 1
+        print(f"OK: {REPORT_PATH.relative_to(ROOT)} is up to date ({len(rows)} templates)")
+        return 0
     if args.write:
         REPORT_PATH.write_text(report, encoding="utf-8")
         print(f"Wrote {REPORT_PATH.relative_to(ROOT)} ({len(rows)} templates)")

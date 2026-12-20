@@ -498,6 +498,7 @@ def main() -> int:
     parser.add_argument("--results-json", type=Path, default=DEFAULT_RESULTS)
     parser.add_argument("--output", type=Path, default=DEFAULT_DOC)
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true", help="Verify --output matches byte-for-byte")
     args = parser.parse_args()
 
     entries = discover_catalog()
@@ -522,6 +523,13 @@ def main() -> int:
         args.results_json.write_text(json.dumps(rebuild_results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     md = render_markdown(entries, rebuild_results)
+    if args.check:
+        actual = args.output.read_text(encoding="utf-8") if args.output.is_file() else ""
+        if actual != md:
+            print(f"OUT OF DATE: {args.output} (re-run with --write)", file=sys.stderr)
+            return 1
+        print(f"OK: {args.output} is up to date ({len(entries)} fixtures)")
+        return 0
     if args.write:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(md, encoding="utf-8")

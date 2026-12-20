@@ -1345,11 +1345,25 @@ def main() -> int:
     )
     parser.add_argument("--write-fixture", action="store_true", help="Write JSON fixture to --fixture")
     parser.add_argument("--write-doc", action="store_true", help="Write Markdown report to --doc")
+    parser.add_argument("--check", action="store_true", help="Verify --fixture and --doc match byte-for-byte")
     args = parser.parse_args()
 
     audit = run_audit(args.game)
     fixture_text = json.dumps(audit, ensure_ascii=False, indent=2) + "\n"
     doc_text = render_markdown(audit)
+
+    if args.check:
+        ok = True
+        if not args.fixture.is_file() or args.fixture.read_text(encoding="utf-8") != fixture_text:
+            print(f"OUT OF DATE: {args.fixture}", file=sys.stderr)
+            ok = False
+        if not args.doc.is_file() or args.doc.read_text(encoding="utf-8") != doc_text:
+            print(f"OUT OF DATE: {args.doc}", file=sys.stderr)
+            ok = False
+        if not ok:
+            return 1
+        print(f"OK: {args.fixture} and {args.doc} are up to date")
+        return 0
 
     if args.write_fixture:
         args.fixture.parent.mkdir(parents=True, exist_ok=True)
