@@ -303,6 +303,39 @@ public partial class TestRunner
         Check(!battle.SceneryObjects.Contains(chest) && !battle.Actors.Contains(chest) && !battle.Rockfalls.Any(r => ReferenceEquals(r, chest.Record)), "The opened chest wears out and leaves (FS:15)");
     }
 
+    /// <summary>The talking object of map 5 (ARMY__03 34, WRK 2D08): every 64th update it asks FS:1BF who is near; somebody there makes it say its sound DAT[A3] (4) once, and it speaks again only after the place emptied.</summary>
+    private void TalkingChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(5) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(5) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        // DAT+40 = C807Ch: 80000h keeps it off the sprite list (1D227), 40000h off the occupancy (43E5) — a record of the trap world, as the rockfall
+        var source = GameData.Read<ScenarioData>(MapAssets.Dir(5) + "/scenario.json").Slots.SelectMany(s => s.Objects).Single(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex == 34);
+        var talkerRecord = battle.Rockfalls.SingleOrDefault(r => r[0x0e] == 34 && System.BitConverter.ToUInt32(r, 4) == source.RawX && System.BitConverter.ToUInt32(r, 8) == source.RawY);
+        Check(talkerRecord != null && !battle.SceneryObjects.Any(a => a.Source.TemplateIndex == 34 && a.Source.TemplateFile == "ARMY__03.DAT"), "The talking object of map 5 runs its script as a record (not drawn, no footprint)");
+        if (talkerRecord == null) return;
+        var talker = (Record: talkerRecord, Cell: new Vector2I((int)(source.RawX >> 5), (int)(source.RawY >> 5)));
+        int Spoken() => battle.Sounds.Count(e => e.Bank == "ARMY__03.FX" && e.Id == 4);
+        // nobody can be near it at the start? then it stays silent; a ground unit on an open cell within the 5×5 square makes it speak
+        var pick = Enumerable.Range(0, 25).Select(i => talker.Cell + new Vector2I(-2 + i % 5, -2 + i / 5)).Where(c => c != talker.Cell && !battle.InForestCell(c))
+            .SelectMany(c => battle.Actors.Where(a => a.Alive && !a.Structure && !a.Scenery && !Skirmish.IsBird(a) && a.Parameters[3] == 1 && (a.Record[0x0d] & 3) == 1 && battle.CanStand(a, c)).Select(a => (c, a))).FirstOrDefault();
+        Check(pick.a != null, "A unit can stand by the talking object");
+        if (pick.a == null) return;
+        var (spot, guest) = pick; var home = guest.Cell;
+        battle.Sounds.Clear();
+        Teleport(battle, guest, (uint)spot.X * 32 + 16, (uint)spot.Y * 32 + 16); guest.Goal = null; guest.Route.Clear(); guest.VisibleTo = 0xff;
+        bool spoke = false;
+        for (int t = 0; t < 10 * 18 && !spoke; t++) { battle.Advance(1 / 18.2); spoke = talker.Record[0x15] == 1 && Spoken() > 0; battle.Sounds.RemoveAll(e => e.Bank != "ARMY__03.FX"); }
+        Check(spoke, $"Somebody near makes it say its sound DAT[A3] (+15 = {talker.Record[0x15]}, {Spoken()} times)");
+        int said = Spoken();
+        for (int t = 0; t < 8 * 18; t++) { battle.Advance(1 / 18.2); guest.Goal = null; battle.Sounds.RemoveAll(e => e.Bank != "ARMY__03.FX"); }
+        Check(Spoken() == said, $"It says it once while the guest stays ({Spoken() - said} more)");
+        Teleport(battle, guest, 16 * 32 + 16, 16 * 32 + 16); guest.Goal = null; guest.Route.Clear();
+        bool quiet = false;
+        for (int t = 0; t < 10 * 18 && !quiet; t++) { battle.Advance(1 / 18.2); quiet = talker.Record[0x15] == 0; battle.Sounds.RemoveAll(e => e.Bank != "ARMY__03.FX"); }
+        Check(quiet, "When the place empties it is ready to speak again (+15 = 0)");
+    }
+
     private void StoneWallChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
