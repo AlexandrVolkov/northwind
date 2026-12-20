@@ -349,4 +349,15 @@
 - Все 16 команд `--check` (`G1–G15` + `G20`): **16/16 OK**.
 - `python3 tools/docs_link_audit.py --check`: **0** битых ссылок и якорей по 196 документам.
 
+## G26: Оракул Unicorn для исправления ИИ по G23 (`+6`/`+7` записи `+34F`) — 2026-12-20
+Коммиты: da48540b
+Сделано: создан инструмент `tools/make_ai_plus67_oracle.py`, фикстура `tests/fixtures/ai-plus67-oracle.json`, отчёт `docs/ai-plus67-oracle.md` и тест `tests/test_ai_plus67_oracle.py`.
+Доказательства: 4 чистых непатченных сценария `1E7EA` (0 патчей, 0 заглушек — с реальным `AF07` и `ARMY__02.WRK AH=4`, `AI+0x1A15=1`, 4 хода каждый):
+- `child_index_5_linear_tmpl7` (`+6=0x05, +7=0x00`) и `direct_mode1_linear_tmpl7` (`+6=0x08, +7=0x02`, `turn_init=0x7A, AI+53=1`): в x86 ветвь 5A (`22A2B`) сохраняет `+6/+7` в режим `3` (`22940`/`229C9→22F82`), линейный `tmpl=7` укладывается в `(300, 300, 600)` и выдаётся приказ строителю `cmd=0x59` (`[544, 320, 160, 0]` / `[544, 320, 256, 64]`); текущий `OriginalAiResearch.Add` обнуляет `+6/+7`, цена вырастает до `(400, 400, 800)` и ИИ отказывается строить (`cmd=0x01`).
+- `child_index_5_nonlinear_tmpl3` и `direct_mode1_nonlinear_tmpl3`: оба строят `tmpl=3`, но у строителя `+2Dh/+2Fh` в x86 равно `(160, 0)` / `(256, 64)`, а в текущем C# — `(0, 0)`.
+Поломки: `test_sabotage_zeroing_plus6_flips_linear_decision_and_shifts_coords` подтверждает переворот решения на линейном шаблоне и сдвиг `x1/y1` на нелинейном при обнулении `+6/+7`.
+Проверки: `make_ai_plus67_oracle.py --check` — OK; `test_ai_plus67_oracle.py` — 3/3 OK (0.22s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/ai-plus67-oracle.md`.
+
+
 
