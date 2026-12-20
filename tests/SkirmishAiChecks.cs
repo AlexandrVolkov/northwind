@@ -7,6 +7,24 @@ public partial class TestRunner
     /// <summary>Mode "skirmish-ai": the enemy settlement driven by the original AI (scripts/SkirmishAi.cs). In peace it builds a
     /// barracks, hires units with its own resources, guards its buildings and patrols; it attacks nobody. After the player
     /// declares war it raises military requests, and its guards fight the player's army at the castle.</summary>
+    /// <summary>Under the original AI the command 58h of an enemy worker goes to the unit step 8227 (the next state 3 = 84AA of the table 7F5): the record leads the felling, no job of the port
+    /// (GatherTree) is set — EnemyWorkerCommand no longer turns 58h into a job (20.12).</summary>
+    private void AiFellerChecks()
+    {
+        using var battle = CreateSkirmish(); battle.ImprovedAi = false;
+        bool led = false, felled = false, portJob = false;
+        for (int t = 0; t < (int)(300 * 18.2) && !felled; t++)
+        {
+            battle.Advance(1 / 18.2);
+            foreach (var w in battle.Actors.Where(a => a.Team == 1 && a.Alive && a.Worker))
+            {
+                if (battle.IsAiFellerLed(w)) { led = true; if ((w.Record[0x34] & 31) != 0 && (w.Record[0x14] & 7) == 3) felled = true; }
+                if (w.GatherTree != null) portJob = true;
+            }
+        }
+        Check(led && felled && !portJob, $"An enemy worker fells by its record (58h → 8227 → state 3 = 84AA), with no job of the port (led {led}, felling {felled}, port job {portJob})");
+    }
+
     private void SkirmishAiChecks()
     {
         using var battle = CreateSkirmish(); battle.ImprovedAi = false;   // the original's logic (the setting «ИИ: оригинальный»)
