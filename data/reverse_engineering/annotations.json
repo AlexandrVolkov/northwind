@@ -5074,8 +5074,8 @@
       "classification": "code",
       "status": "ported",
       "evidence": ["docs/rufin.md", "tests/fixtures/mage0.json", "tools/verify_hermit.py", "tests/OriginalRufinChecks.cs"],
-      "implementation": ["scripts/OriginalOnis.cs", "scripts/OriginalRufin.cs"],
-      "limitations": "FS services are recorded stubs in the check; the continuation 79..C5 is OriginalMageCloak"
+      "implementation": ["scripts/OriginalOnis.cs", "scripts/OriginalRufin.cs", "scripts/SkirmishRufin.cs", "scripts/SkirmishScenery.cs"],
+      "limitations": "FS services are recorded stubs in the check; the continuation 79..C5 is OriginalMageCloak; in the skirmish Farih 22 and Zakir 23 of map 3 (horde slot 4) run it (TickMages, team of the owner slot; HordeMageChecks)"
     },
     {
       "id": "army00-switch-52",

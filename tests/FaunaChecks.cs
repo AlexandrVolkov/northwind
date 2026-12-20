@@ -448,6 +448,21 @@ public partial class TestRunner
             $"Its fall sets +22 = 0 on every fir and pit the skirmish ticks (state {dragon.Record[0x15]})");
     }
 
+    /// <summary>Farih (ARMY__03 22) and Zakir (23) of map 3 stand in the horde's slot 4 and run the first mage's script (ARMY__03.WRK 0, <see cref="OriginalMage0"/>): they are fighting mages of the horde.</summary>
+    private void HordeMageChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true; rules.HordeSlot = 4;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(3) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(3) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var mages = battle.SceneryObjects.Where(Skirmish.IsFirstMage).OrderBy(m => m.Source.TemplateIndex).ToList();
+        Check(mages.Select(m => m.Source.TemplateIndex).SequenceEqual([22, 23]) && mages.All(m => m.Team == 3 && m.Record[3] == 4 && Skirmish.IsMageUnit(m) && Skirmish.IsMage(m) && !Skirmish.IsHermit(m)),
+            $"Farih and Zakir load as fighting mages of the horde (team 3, owner 4), not as hermits ({mages.Count})");
+        var zakir = mages[1]; int health = (sbyte)zakir.Record[0x19];
+        for (int t = 0; t < 18 * 120; t++) battle.Advance(1 / 18.2);
+        Check(mages.All(m => m.Alive) && battle.MageFights(zakir) && (sbyte)zakir.Record[0x19] > health,
+            $"Their script runs 120 s without a refused service; at war with the player, Zakir heals by the vitals of the standard step ({health} → {(sbyte)zakir.Record[0x19]})");
+    }
+
     private void StoneWallChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
