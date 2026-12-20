@@ -97,6 +97,8 @@ def prepare(source, output):
         frames={base}|(set(range(base,base+4)) if index<=10 else set(range(base,base+6)) if index<=13 else set(range(0x1bb,0x1c0)) if index in (14,28)
                        else set(range(0x1c0,0x1c5)) if index==15 else set(range(base,base+8)) if index in (25,26,27) else set())
         wanted.setdefault(('ARMY__00.DAT',index),set()).update(frames)
+    # The stone face (ARMY__03 4, WRK 2B9): it opens by the frames 140h..154h and closes from 14Bh (OriginalObjectScripts.Face); the frames are kept only when they have its size.
+    wanted.setdefault(('ARMY__03.DAT',4),set()).update(range(0x140,0x155));sized.add(('ARMY__03.DAT',4))
     # Jugs (ARMY__03 1, 30, 33: frames 110h..11Ah, the breaking animation of WRK E4) and the chest (9: 11Ch..127h).
     for jug in (1,30,33):wanted[('ARMY__03.DAT',jug)]=wanted.get(('ARMY__03.DAT',jug),set())|set(range(0x110,0x11b))
     wanted[('ARMY__03.DAT',9)]=wanted.get(('ARMY__03.DAT',9),set())|set(range(0x11c,0x128))

@@ -186,3 +186,37 @@ public partial class TestRunner
         target[0x19] = 0; target[0x17] = 0; OriginalCatapultRules.Blow(target, template, 10, 1); Check(target[0x17] == 0, "The blow spares the dead");
     }
 }
+
+public partial class TestRunner
+{
+    /// <summary>The stone faces of map 5 (ARMY__03 4, WRK 2B9): loaded as decorations that run their ported script; with another unit below stones fall, with an object of participant 6 (outside the mask +22) the face opens (frames from 140h).</summary>
+    private void StoneFaceChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(5) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(5) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var faces = battle.SceneryObjects.Where(a => a.Source.TemplateFile == "ARMY__03.DAT" && a.Source.TemplateIndex == 4).ToList();
+        Check(faces.Count == 2 && faces.All(f => battle.Rockfalls.Any(r => ReferenceEquals(r, f.Record))), $"The two stone faces of map 5 load and run as traps ({faces.Count})");
+        for (int t = 0; t < 100; t++) battle.Advance(1 / 18.2);
+        var face = faces[0];
+        Check(battle.Rocks.Count == 0 && face.Record[0x15] == 0, "Without anyone below, the face sleeps");
+        uint fx = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(face.Record.AsSpan(4)) >> 5, fy = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(face.Record.AsSpan(8)) >> 5;
+        var victim = battle.Actors.First(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker);
+        var below = Enumerable.Range(0, 16).Select(i => new Vector2I((int)fx - 2 + i % 4, (int)fy + i / 4)).First(c => battle.CanStand(victim, c));
+        Teleport(battle, victim, (uint)below.X * 32 + 16, (uint)below.Y * 32 + 16);   // in the 4×4 cells from two cells left of the face (FS:14B)
+        int rocks = 0; ushort frame = 0;
+        for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); frame = Math.Max(frame, System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(face.Record.AsSpan(1))); }
+        Check(rocks > 0 && frame == 0x140, $"A unit at peace with the face below it: stones fall, the face stays shut (rocks {rocks}, frame up to {frame:X})");
+        Teleport(battle, victim, 16, 16);
+        // an object of participant 6 (the mask +22 = FFFFFFBF leaves it out, FS:14B counts it in EBX) that can stand below the face
+        var cells = Enumerable.Range(0, 16).Select(i => new Vector2I((int)fx - 2 + i % 4, (int)fy + i / 4)).Where(c => c != below).ToList();
+        var pair = battle.Actors.Where(a => a.Alive && !a.Structure && a.Record[3] == 6 && a.Parameters[3] == 1 && (a.Record[0x0d] & 3) == 1).SelectMany(a => cells.Where(c => battle.CanStand(a, c)).Select(c => (a, c))).FirstOrDefault();
+        Check(pair.a != null, $"An object of participant 6 can stand below the face ({string.Join(",", battle.Actors.Where(a => a.Alive && a.Record[3] == 6).Select(a => a.Source.TemplateName).Distinct())})");
+        if (pair.a == null) return;
+        var (own, spot) = pair;
+        Teleport(battle, own, (uint)spot.X * 32 + 16, (uint)spot.Y * 32 + 16);
+        rocks = 0; frame = 0;
+        for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); frame = Math.Max(frame, System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(face.Record.AsSpan(1))); }
+        Check(frame > 0x140, $"A beast of participant 6 below wakes the face: it opens (frame up to {frame:X})");
+    }
+}

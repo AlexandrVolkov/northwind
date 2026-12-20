@@ -42,9 +42,11 @@ public static class OriginalRufin
     /// <summary>AH = 2: the mage's voice.</summary>
     public static void Speak(IRufinWorld w) => w.Voice(0x9031);
 
-    internal static bool Bt(byte[] r, int offset, int bit) => (BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(offset)) & (1u << (bit & 31))) != 0;
-    internal static bool Bts(byte[] r, int offset, int bit) { bool was = Bt(r, offset, bit); BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(offset), BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(offset)) | (1u << (bit & 31))); return was; }
-    internal static void Btr(byte[] r, int offset, int bit) => BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(offset), BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(offset)) & ~(1u << (bit & 31)));
+    // BT/BTS/BTR on the dword at +offset with the bit index & 31: the bit lies in the byte offset + index / 8 (little endian), so only that byte is read and written; a hermit record
+    // of 77 bytes (Magus, Kevin) ends inside the dword at +4B, whose high bytes the participant bits (< 8) never touch.
+    internal static bool Bt(byte[] r, int offset, int bit) => (r[offset + ((bit & 31) >> 3)] & (1 << (bit & 7))) != 0;
+    internal static bool Bts(byte[] r, int offset, int bit) { bool was = Bt(r, offset, bit); r[offset + ((bit & 31) >> 3)] |= (byte)(1 << (bit & 7)); return was; }
+    internal static void Btr(byte[] r, int offset, int bit) => r[offset + ((bit & 31) >> 3)] &= (byte)~(1 << (bit & 7));
     internal static uint U32(byte[] r, int o) => BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(o));
 
     /// <summary>AH = 1, one update.</summary>

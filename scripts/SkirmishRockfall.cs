@@ -17,15 +17,23 @@ public sealed partial class Skirmish
     private void InitializeRockfalls(ScenarioData scenario)
     {
         if (!Rules.Pits) return;
-        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36))
+        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4))
         {
-            var record = Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
+            // the stone face (4, WRK 2B9) is a visible decoration: its record is the one of its actor (SkirmishScenery), which draws the frame +1 the script sets
+            var record = _scenery.FirstOrDefault(a => a.Source == obj)?.Record ?? Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
-            OriginalObjectScripts.Rockfall(new RockfallWorld(this, record), record, 0);
+            if (obj.TemplateIndex == 4) _faces.Add(record);
+            RunRockfall(new RockfallWorld(this, record), record, 0);
         }
     }
 
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<byte[]> _faces = new(ReferenceEqualityComparer.Instance);
+    /// <summary>The script of the trap: the stone face (ARMY__03 4, WRK 2B9, <see cref="OriginalObjectScripts.Face"/>) or the rockfall (2 and 36, WRK 189).</summary>
+    private void RunRockfall(RockfallWorld world, byte[] record, int ah)
+    {
+        if (_faces.Contains(record)) OriginalObjectScripts.Face(world, record, ah); else OriginalObjectScripts.Rockfall(world, record, ah);
+    }
 
     private void TickRockfalls()
     {
@@ -42,7 +50,7 @@ public sealed partial class Skirmish
                 if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
             }
         }
-        foreach (var fall in _rockfalls) OriginalObjectScripts.Rockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189: every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
+        foreach (var fall in _rockfalls) RunRockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189 (2B9 of the face): every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
     }
 
     /// <summary>The services of the rockfall script (ARMY__03.WRK 189, <see cref="OriginalObjectScripts.Rockfall"/>, verified against the x86): FS:109/FS:10D are the two random streams, FS:14B the ported 11DDE
