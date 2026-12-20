@@ -1023,15 +1023,16 @@ public partial class SkirmishMain : Node2D
         }
         foreach (var ruin in Battle.PoolRuins)
         {
-            // The ruin of the pool (ARMY__02 1A65..: types 21h..28h) holds the frame (+3) and the owner (+2) of the collapsed building at its point (+7, +0Ch); the frame numbers are those of the
-            // sprite of the army, so any template that has the frame gives its picture. Hidden while the port's collapse still runs at the same point.
+            // The ruin of the pool (ARMY__02 1A65..: types 21h..28h; ARMY__01 117B..11C0: types 16h..1Ah) holds the frame (+3) and the owner (+2) of the collapsed building at its point (+7, +0Ch); the frame
+            // numbers are those of the sprite of its army (+1), so any template of that army that has the frame gives its picture. Hidden while the port's collapse still runs at the same point.
             var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(0xc)));
             if (Battle.Ruins.Any(c => c.Point.DistanceSquaredTo(at) < 4)) continue;
-            if (!FrameOf02(BinaryPrimitives.ReadUInt16LittleEndian(ruin.AsSpan(3)), out var frame)) continue;
-            var size = new Vector2(frame.Width, frame.Height); var place = at - new Vector2(size.X / 2, size.Y - StructureBottom(frame.TemplateIndex));
+            string file = ruin[1] == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT";
+            if (!FrameOfArmy(file, BinaryPrimitives.ReadUInt16LittleEndian(ruin.AsSpan(3)), out var frame)) continue;
+            var size = new Vector2(frame.Width, frame.Height); var place = at - new Vector2(size.X / 2, size.Y - (Battle.StructureFootprintHeight(frame.TemplateIndex, file) * 16 + 16));
             if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(ruin[2]), out var sheet))
                 DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
-            else DrawTextureRectRegion(_sprites, new Rect2(place, size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
+            else DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
         }
         foreach (var corpse in Battle.Corpses)
         {
@@ -1137,12 +1138,13 @@ public partial class SkirmishMain : Node2D
     }
     /// <summary>Distance from the position of a building to the bottom of its sprite: the footprint's lower half plus 16 px (the castle's record
     /// position and its observed top-left corner (−64, −63) fix this, docs/castle-reference.md); a unit's sprite stands 16 px below its position.</summary>
-    private Dictionary<int, BattleFrame>? _frames02;
-    /// <summary>A frame of the sprite of ARMY__02 by its number (the atlas keeps the frames by template; a frame number is the same picture for every template that has it).</summary>
-    private bool FrameOf02(int number, out BattleFrame frame)
+    private readonly Dictionary<string, Dictionary<int, BattleFrame>> _framesByNumber = [];
+    /// <summary>A frame of the sprite of an army by its number (the atlas keeps the frames by template; a frame number is the same picture for every template of the army that has it).</summary>
+    private bool FrameOfArmy(string file, int number, out BattleFrame frame)
     {
-        _frames02 ??= _frames.Where(f => f.Key.Item1 == "ARMY__02.DAT").GroupBy(f => f.Key.Item3).ToDictionary(g => g.Key, g => g.First().Value);
-        return _frames02.TryGetValue(number, out frame!);
+        if (!_framesByNumber.TryGetValue(file, out var byNumber))
+            _framesByNumber[file] = byNumber = _frames.Where(f => f.Key.Item1 == file).GroupBy(f => f.Key.Item3).ToDictionary(g => g.Key, g => g.First().Value);
+        return byNumber.TryGetValue(number, out frame!);
     }
     private float StructureBottom(int templateIndex) => Battle.StructureFootprintHeight(templateIndex) * 16 + 16;
     private void DrawActor(SkirmishActor actor)

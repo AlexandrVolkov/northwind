@@ -96,8 +96,26 @@ public partial class TestRunner
 public partial class TestRunner
 {
     /// <summary>Repair (the «Ремонт» button) pays per condition step and restores a damaged building; a destroyed building falls apart and disappears.</summary>
+    /// <summary>The ruins of the horde's buildings (map 3): ARMY__01 117B..11C0 make the types 16h..1Ah with the frame and the owner of the collapsed building, drawn from the ARMY__01 sprite.</summary>
+    private void Army01RuinChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.EnemySlot = 4;   // the settlement of Teymur (ARMY__01): the skirmish loads the objects of the player's and the enemy's slots only
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(3) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(3) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules) { AiEnabled = false };
+        var buildings = battle.Actors.Where(a => a.Alive && a.Structure && a.ConstructionRemaining <= 0 && a.Source.TemplateFile == "ARMY__01.DAT" && a.Parameters.Length > 0x50 && a.Parameters[0x50] is >= 0x16 and <= 0x1a).ToList();
+        Check(buildings.Count > 0, $"Map 3 has buildings of the horde with a ruin DAT[50] ({buildings.Count})");
+        var kill = typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        var types = new HashSet<byte>();
+        foreach (var b in buildings.GroupBy(b => b.Parameters[0x50]).Select(g => g.First())) { b.Record[0x19] = 0; kill.Invoke(battle, [b]); types.Add(b.Parameters[0x50]); }
+        for (int t = 0; t < 12 && buildings.Any(b => b.Collapsing); t++) battle.Advance(1 / 18.2);
+        var ruins = battle.PoolRuins.Where(r => r[1] == 1).ToList();
+        Check(ruins.Count == types.Count && ruins.All(r => types.Contains(r[0]) && BitConverter.ToUInt32(r, 0x18) > 0x1300), $"Each struck horde building leaves its ruin DAT[50] in the pool, ARMY__01 117B..11C0 ({string.Join(" ", ruins.Select(r => r[0].ToString("X2")))} for {string.Join(" ", types.Select(t => t.ToString("X2")))})");
+        Check(ruins.All(r => buildings.Any(b => b.Record[3] == r[2] && b.Frame == BitConverter.ToUInt16(r, 3))), "The ruin keeps the frame (+3) and the owner (+2) of its building");
+    }
+
     private void RepairChecks()
     {
+        Army01RuinChecks();
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
         using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);

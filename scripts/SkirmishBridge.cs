@@ -18,7 +18,7 @@ public sealed partial class Skirmish
             ? (sbyte)building.Record[0x22] * (2 * building.Parameters[0x4a] + building.Parameters[0x4b]) : 0;
 
     /// <summary>DAT footprint height of an ARMY__02 template (for the sprite anchor of buildings and ruins).</summary>
-    public int StructureFootprintHeight(int templateIndex) => _templates.Armies["ARMY__02.DAT"].Templates[templateIndex].Construction.FootprintHeight;
+    public int StructureFootprintHeight(int templateIndex, string file = "ARMY__02.DAT") => _templates.Armies[file].Templates[templateIndex].Construction.FootprintHeight;
     /// <summary>DAT[4A] (construction stages) of an ARMY__02 template.</summary>
     public (int Parameters4A, int Parameters4B, int BaseFrame, bool Line) Templates02(int index)
     {
