@@ -117,4 +117,24 @@ public partial class TestRunner
         var made = battle.Actors.Where(a => a.Team == 3 && !a.Structure && a.Source.RuntimeReference >= 0x100000).ToList();
         Check(made.Count > 0 && made.All(a => a.Source.TemplateFile == "ARMY__01.DAT"), $"The horde produces soldiers of its own army ({string.Join(",", made.GroupBy(a => a.Source.TemplateFile[7] + a.Source.TemplateName).Select(g => g.Key + g.Count()))})");
     }
+
+    /// <summary>The workers of the scenario are loaded with their records (2EA0 reads every record): the enemy's worker of map 1 and the five ARMY__01 workers of Teymur on map 3.</summary>
+    private void ScenarioWorkerChecks()
+    {
+        using (var battle = CreateSkirmish())
+        {
+            var scenario = GameData.Read<ScenarioData>("res://assets/imported/scenario.json");
+            var source = scenario.Slots.Single(x => x.SlotIndex == battle.Rules.EnemySlot).Objects.Where(o => o.TemplateName == "Рабочий").ToList();
+            var workers = battle.Actors.Where(a => a.Worker && source.Any(o => o.RuntimeReference == a.Source.RuntimeReference)).ToList();
+            Check(source.Count == 1 && workers.Count == 1 && workers[0].Team == 1 && workers[0].Record.AsSpan(0, 0x28).SequenceEqual(Convert.FromHexString(source[0].RawRecordHex).AsSpan(0, 0x28)), $"The enemy's worker of map 1 is loaded with its scenario record (+0..+27; +28 is the route of the port; {workers.Count} of {source.Count})");
+            var start = workers.FirstOrDefault()?.Position;
+            for (int t = 0; t < 18 * 60; t++) battle.Advance(1 / 18.2);
+            Check(workers.Count == 1 && (!workers[0].Alive || workers[0].Position != start || workers[0].Record[0x31] != 0), $"The enemy's worker of the scenario works (moves or carries; {start} → {workers.FirstOrDefault()?.Position})");
+        }
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.HordeSlot = 4;
+        using var horde = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(3) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(3) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        int n = horde.Actors.Count(a => a.Worker && a.Source.TemplateFile == "ARMY__01.DAT" && a.Source.RuntimeReference < 0x100000);
+        Check(n == 5, $"Teymur's five workers of ARMY__01 are loaded ({n})");
+    }
 }

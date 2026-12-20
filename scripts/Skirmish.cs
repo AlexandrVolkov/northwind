@@ -384,7 +384,7 @@ public sealed partial class Skirmish : IDisposable
             var parameters = Convert.FromHexString(template.RawRecordHex);
             // the settlement of the horde (Teymur on map 3: ARMY__01 buildings and soldiers, ARMY__02 fences and gates) gets the rules of its own army, as the objects that arrive from another map
             SkirmishUnitRules? spec = !horde || obj.TemplateFile == "ARMY__02.DAT" ? rules.Units.GetValueOrDefault(obj.TemplateName) : SpecOf(obj.TemplateFile, template, parameters);
-            if (spec == null || spec.Worker) continue;
+            if (spec == null) continue;   // the workers of the scenario too (the loader 2EA0 reads every record)
             Actors.Add(new SkirmishActor { Source = obj, Template = template, Parameters = parameters,
                 Record = Convert.FromHexString(obj.RawRecordHex), Rules = spec, Team = slot.SlotIndex == rules.PlayerSlot ? 0 : slot.SlotIndex == rules.EnemySlot ? 1 : horde ? 3 : 2 });
         }
