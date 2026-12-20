@@ -31783,6 +31783,584 @@
         "scripts/OriginalUnitActions.cs"
       ],
       "limitations": "Supersedes historical partial `group-command-panel-filter` (preserved untouched): full C# translation verified in Unicorn."
+    },
+    {
+      "id": "gm-le3-04f0-pointer-work-fields",
+      "module": "LE:3",
+      "start": 1264,
+      "end": 1325,
+      "name": "Pointer/build/unit-action working scalars (04F0..052C)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "04F0..04FF point-order anchor/current coords (500D/520B); 0500..050D placement vars (B004); 050E..052C unit-handler cache (8227/8D89/70B0/12930)."
+    },
+    {
+      "id": "gm-le3-07d4-widget-queue-aux",
+      "module": "LE:3",
+      "start": 2004,
+      "end": 2034,
+      "name": "Widget queue auxiliary/scratch 30-byte slot (07D4..07F1)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "30-byte scratch/mask record immediately preceding the 50-slot widget queue at 07F2; referenced 15 times in DEE4/DF7E/E03D/EC5C..F5F8."
+    },
+    {
+      "id": "gm-le3-07f2-widget-queue-slots",
+      "module": "LE:3",
+      "start": 2034,
+      "end": 3534,
+      "name": "Live widget queue buffer (50 slots x 30 bytes = 1500 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "Exact 50 * 0x1E = 0x5DC bytes from 0x07F2 to 0x0DCE (queue end pointer stored immediately after at 0x0DCE)."
+    },
+    {
+      "id": "gm-le3-0dce-widget-queue-end",
+      "module": "LE:3",
+      "start": 3534,
+      "end": 3540,
+      "name": "Widget queue end pointer and state bytes (0DCE..0DD3)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "4-byte queue end pointer [0x0DCE] + 2 trailing bytes referenced 17 times by DEE4/DF2A/DF7E/E559."
+    },
+    {
+      "id": "gm-le3-0dd4-diplomacy-reaction-table",
+      "module": "LE:3",
+      "start": 3540,
+      "end": 3835,
+      "name": "Diplomacy dialog headers and reaction dispatch table (0DD4..0EFA)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "295-byte table immediately preceding 0x0EFB message table; includes 0x0DDB reaction entries used in EF3F (attack_diplomacy.py --third)."
+    },
+    {
+      "id": "gm-le3-3cfc-save-stream-state",
+      "module": "LE:3",
+      "start": 15612,
+      "end": 15648,
+      "name": "Save-file I/O stream handles and cursor state (3CFC..3D1F)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "36-byte block of save-file handle/record-size/cursor fields (3CFC, 3D00, 3D04, 3D08, 3D0C, 3D10) used across F8E1..FA98."
+    },
+    {
+      "id": "gm-le3-3d45-ai-formations",
+      "module": "LE:3",
+      "start": 15685,
+      "end": 15917,
+      "name": "AI squad formation pointer table (3D45) and 3 formation templates (3D55..3E2C)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "4-entry NUL-terminated pointer table at 3D45..3D54 (3D55, 3DAB, 3DEC, 0) + 216 B of formation records verified byte-for-byte against data/original_ai.json."
+    },
+    {
+      "id": "gm-le3-3e83-region-snapshot-ptrs",
+      "module": "LE:3",
+      "start": 16003,
+      "end": 16015,
+      "name": "Campaign region snapshot table pointer (3E87) and counter (3E83)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "12-byte header immediately before game menu template 3E8F; [3E87] points to [6C9]*0x841 region snapshot array allocated by 3396."
+    },
+    {
+      "id": "gm-le3-4168-demo-playback-state",
+      "module": "LE:3",
+      "start": 16744,
+      "end": 16784,
+      "name": "Campaign pause/loop flags (4168..4169), demo filename (demo1   .dem), and playback buffer",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "40-byte block immediately before item table 4191: 4168..4169 flags, 416A 'demo1   .dem\\0', 4177 file handle, 417B repeat counter, 417C 7-byte frame buffer."
+    },
+    {
+      "id": "gm-le3-4790-heading-step-table",
+      "module": "LE:3",
+      "start": 18320,
+      "end": 18384,
+      "name": "32-direction (dx, dy) signed byte movement step table (64 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "64-byte table (32 signed byte pairs) read by LE:1 12930 pixel movement step (verified in verify_unit_move.py)."
+    },
+    {
+      "id": "gm-le3-47d0-ail3dig-driver-0",
+      "module": "LE:3",
+      "start": 18384,
+      "end": 21220,
+      "name": "Embedded Miles AIL3DIG digital audio driver #1 (0x0B14 = 2836 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "Exact length 0x0B14 loaded by LE:1 13037..1303C (mov eax, 0x47D0; mov ebx, 0x0B14); starts with magic 'AIL3DIG\\x1a'."
+    },
+    {
+      "id": "gm-le3-52e4-ail3dig-driver-1",
+      "module": "LE:3",
+      "start": 21220,
+      "end": 23983,
+      "name": "Embedded Miles AIL3DIG digital audio driver #2 (0x0ACB = 2763 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "Exact length 0x0ACB loaded by LE:1 13060..13065 (mov eax, 0x52E4; mov ebx, 0x0ACB); starts with magic 'AIL3DIG\\x1a'."
+    },
+    {
+      "id": "gm-le3-5daf-ail3dig-driver-2",
+      "module": "LE:3",
+      "start": 23983,
+      "end": 27108,
+      "name": "Embedded Miles AIL3DIG digital audio driver #3 (0x0C35 = 3125 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "Exact length 0x0C35 loaded by LE:1 13085..1308A (mov eax, 0x5DAF; mov ebx, 0x0C35); starts with magic 'AIL3DIG\\x1a'."
+    },
+    {
+      "id": "gm-le3-69e4-audio-dispatch-table",
+      "module": "LE:3",
+      "start": 27108,
+      "end": 27209,
+      "name": "Audio driver function dispatch table and initial vectors (69E4..6A48, 101 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "101-byte audio driver dispatch table (69E9 vectors defaulting to LE:1 14770) immediately preceding sound strings 6A49..6BA7."
+    },
+    {
+      "id": "gm-le3-6ba7-mapfx-and-sfx-config",
+      "module": "LE:3",
+      "start": 27559,
+      "end": 27641,
+      "name": "MAP_1.FX sound bank filename (6BC6) and SFX stream config (6BA7..6BF8, 82 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "82-byte block after sound digits 6B86..6BA7 containing 'MAP_1.FX\\0' at 6BC6..6BCE and stream descriptors before mixer 6BF9."
+    },
+    {
+      "id": "gm-le3-6bf9-mixer-channel-state",
+      "module": "LE:3",
+      "start": 27641,
+      "end": 28838,
+      "name": "Audio mixer channel descriptors and ambient weight tables (6BF9..70A5)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "1197-byte zero-initialized mixer runtime arrays immediately before the 255-slot SFX voice table at 70A6."
+    },
+    {
+      "id": "gm-le3-70a6-sfx-voice-slots",
+      "module": "LE:3",
+      "start": 28838,
+      "end": 36998,
+      "name": "Active SFX voice pool (255 slots x 32 bytes = 8160 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "Exact 0xFF * 0x20 = 0x1FE0 bytes iterated by LE:1 14134..14145 (mov dl, 0xFF; mov edi, 0x70A6; add edi, 0x20)."
+    },
+    {
+      "id": "gm-le3-908d-game-and-audio-settings",
+      "module": "LE:3",
+      "start": 37005,
+      "end": 37294,
+      "name": "Game speed/volume/audio settings and save header default bytes (908D..91AD)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "289-byte settings block: 908D=1, 908E=0xFD speed, 908F=0x0D volume, 9090..9093 audio toggles, 9099..90AB 19x0xFF save defaults, 90AE..91AD AIL driver config."
+    },
+    {
+      "id": "gm-le3-993c-palette-scale-table",
+      "module": "LE:3",
+      "start": 39228,
+      "end": 39296,
+      "name": "68-byte linear intensity/palette scale table (993C..997F)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "Referenced 20 times in palette/fade routines 1578E..1CBC9 (starts 00 00 00 00 00 04 08 0C ...)."
+    },
+    {
+      "id": "gm-le3-9f75-smacker-and-ui-globals",
+      "module": "LE:3",
+      "start": 40821,
+      "end": 41132,
+      "name": "Smacker video decoder state (9F75..9FA0) and main/campaign UI state globals (9FA1..A0AB)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "311-byte contiguous block after 9F69..9F75 of heavily referenced runtime pointers/flags (including 9FC7 scroll done flag, 9FCE/9FCF cursor/slot indices, A06F..A0AA UI widget handles)."
+    },
+    {
+      "id": "gm-le3-a0ac-save-slot-directory",
+      "module": "LE:3",
+      "start": 41132,
+      "end": 44220,
+      "name": "Save-game slot directory cache scanned by 19676 (A0AC..ACBB, 3088 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "3088-byte zero-initialized buffer populated by LE:1 19676 when scanning SAVE\\GAME_00..99.SAV slots."
+    },
+    {
+      "id": "gm-le3-b50e-hotseat-player-roster",
+      "module": "LE:3",
+      "start": 46350,
+      "end": 46376,
+      "name": "Campaign/hotseat player roster and selection state (B50E..B527)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "26-byte block: B50E..B516 flags/counts and B517..B526 16-byte participant roster copied to DS:1CB5 by 1BDAA."
+    },
+    {
+      "id": "gm-le3-b8ba-turn-banner-and-startup-spr",
+      "module": "LE:3",
+      "start": 47290,
+      "end": 47334,
+      "name": "Turn-banner CP866 string, startup.spr filename, and campaign screen pointers (B8BA..B8E5)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "44-byte block containing CP866 'Ваш ход \\xFF', 'startup.spr\\0', and screen/font pointers B8C4..B8E5."
+    },
+    {
+      "id": "gm-le3-c94f-region-stat-labels",
+      "module": "LE:3",
+      "start": 51535,
+      "end": 51726,
+      "name": "Campaign region-screen CP866 stat labels (C94F..CA0D, 191 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "191-byte table of FF-terminated CP866 labels ('Население : ', 'Постройки : ', ...) immediately before intro table CA0E."
+    },
+    {
+      "id": "gm-le3-d949-victory-screen-entries",
+      "module": "LE:3",
+      "start": 55625,
+      "end": 55925,
+      "name": "Campaign summary/statistics table (20 entries x 15 bytes = 300 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "Exact 0x14 * 15 = 300 bytes iterated by LE:1 1B403..1B408 (mov esi, 0xD949; mov dh, 0x14)."
+    },
+    {
+      "id": "gm-le3-da75-stats-screen-widgets",
+      "module": "LE:3",
+      "start": 55925,
+      "end": 56796,
+      "name": "Campaign statistics/end-screen widget records and pointers (DA75..DDDB, 871 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "871-byte widget/pointer block spanning DA75..DDC5 (stats UI) and DDC6..DDDB (16 references in 1C4BF..1CB6A) right before victory scroll DDDC."
+    },
+    {
+      "id": "gm-le3-ecfc-ai-pre-participant-vars",
+      "module": "LE:3",
+      "start": 60668,
+      "end": 60704,
+      "name": "AI pre-participant scratch globals (ECFC..ED1F, 36 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "36-byte block before participant pointer ED20; includes ED00..ED15 referenced 21 times by AI and victory screen routines."
+    },
+    {
+      "id": "gm-le3-ed24-ai-squad-cursor",
+      "module": "LE:3",
+      "start": 60708,
+      "end": 60716,
+      "name": "AI active squad pointer and state cursor (ED24..ED2B, 8 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "8-byte block between ED20..ED24 and ED2C..ED31; ED28 is referenced 44 times across AI squad routines 20DF2..23D98."
+    },
+    {
+      "id": "gm-le3-ed31-ai-coord-scratch",
+      "module": "LE:3",
+      "start": 60721,
+      "end": 60739,
+      "name": "AI coordinate and distance scratch fields (ED31..ED42, 18 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "18-byte block immediately before AI character table ED43; includes ED39 (12 refs), ED3D (12 refs), ED41 (10 refs)."
+    },
+    {
+      "id": "gm-le3-f02e-ai-squad-messages",
+      "module": "LE:3",
+      "start": 61486,
+      "end": 61546,
+      "name": "AI squad diplomacy message ID table (60 B, SquadMessagesHex)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "60-byte table verified byte-for-byte against data/original_ai.json (squad_messages_hex)."
+    },
+    {
+      "id": "gm-le3-f06a-ai-squad-jump-tables",
+      "module": "LE:3",
+      "start": 61546,
+      "end": 61670,
+      "name": "AI squad step/state LE:1 handler pointer tables and scratch vars (F06A..F0E5, 124 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "Contains LE:1 handler pointer table starting at F06A (1ED77, 1ED78, 1ED87, 1EE02, 1EF26, 1EFCC...), F0B7 (14 refs), and F0E4..F0E5."
+    },
+    {
+      "id": "gm-le3-f0e6-ai-army-classes",
+      "module": "LE:3",
+      "start": 61670,
+      "end": 61675,
+      "name": "AI military request-7 army classes (5 B, ArmyClassesHex)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "5-byte table (E8 D8 FB F9 F8) verified byte-for-byte against data/original_ai.json (army_classes_hex)."
+    },
+    {
+      "id": "gm-le3-f0f8-ai-fortifications",
+      "module": "LE:3",
+      "start": 61688,
+      "end": 61769,
+      "name": "AI fortification build pattern table (81 B, Fortifications)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "81-byte pattern table verified byte-for-byte against data/original_ai.json (fortifications)."
+    },
+    {
+      "id": "gm-le3-f149-ai-build-scratch",
+      "module": "LE:3",
+      "start": 61769,
+      "end": 61833,
+      "name": "AI fortification/build placement scratch buffer (F149..F188, 64 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-tables-audit.md",
+        "docs/le3-references.md",
+        "tools/le3_tables_audit.py",
+        "tests/fixtures/le3-tables-audit.json"
+      ],
+      "implementation": [],
+      "limitations": "64-byte zero-initialized scratch array at the tail of LE:3 referenced 11 times in 23418..23B5A."
     }
   ]
 }
