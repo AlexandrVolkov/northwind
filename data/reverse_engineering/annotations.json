@@ -30866,6 +30866,239 @@
         "tests/test_map_tool_dispatch.py"
       ],
       "limitations": "Все 14 адресов и отмена вне поля. Действия на карте и создание виджета не проверялись."
+    },
+    {
+      "id": "cx-c101-scenario-objects",
+      "module": "LE:1",
+      "start": 11768,
+      "end": 12415,
+      "name": "Scenario object loader with file and allocation services",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioObjects.cs",
+        "scripts/OriginalBlockG2DF8.cs",
+        "scripts/OriginalBlockLoad.cs"
+      ],
+      "evidence": [
+        "docs/scenario-load.md",
+        "tools/scenario_objects.py",
+        "tests/ScenarioObjectChecks.cs",
+        "tests/fixtures/scenario-objects.json",
+        "tests/test_scenario_objects.py"
+      ],
+      "limitations": "37 full 2DF8/36F0 calls with modeled DOS/DPMI, 12 original maps and partial failures. Other 2D9E stages and integration into FC63 remain outside this slice."
+    },
+    {
+      "id": "cx-c101-restored-37f5",
+      "module": "LE:1",
+      "start": 14325,
+      "end": 14606,
+      "name": "Restored loader procedure 37F5 under a distinct class name",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockScenarioAssets.cs"
+      ],
+      "evidence": [
+        "docs/scenario-assets-restoration.md",
+        "tests/fixtures/block-scenario-assets.json",
+        "tests/BlockPortChecks.cs",
+        "tests/test_scenario_assets_restore.py"
+      ],
+      "limitations": "Restores the four procedures overwritten in #767. 24 native inputs each, DOS/DPMI/BIOS and external 36F0/14CD7 remain recorded services in this fixture; full successful map asset loading is separate work."
+    },
+    {
+      "id": "cx-c101-restored-3a75",
+      "module": "LE:1",
+      "start": 14965,
+      "end": 14989,
+      "name": "Restored loader procedure 3A75 under a distinct class name",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockScenarioAssets.cs"
+      ],
+      "evidence": [
+        "docs/scenario-assets-restoration.md",
+        "tests/fixtures/block-scenario-assets.json",
+        "tests/BlockPortChecks.cs",
+        "tests/test_scenario_assets_restore.py"
+      ],
+      "limitations": "Restores the four procedures overwritten in #767. 24 native inputs each, DOS/DPMI/BIOS and external 36F0/14CD7 remain recorded services in this fixture; full successful map asset loading is separate work."
+    },
+    {
+      "id": "cx-c101-restored-3a8d",
+      "module": "LE:1",
+      "start": 14989,
+      "end": 15019,
+      "name": "Restored loader procedure 3A8D under a distinct class name",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockScenarioAssets.cs"
+      ],
+      "evidence": [
+        "docs/scenario-assets-restoration.md",
+        "tests/fixtures/block-scenario-assets.json",
+        "tests/BlockPortChecks.cs",
+        "tests/test_scenario_assets_restore.py"
+      ],
+      "limitations": "Restores the four procedures overwritten in #767. 24 native inputs each, DOS/DPMI/BIOS and external 36F0/14CD7 remain recorded services in this fixture; full successful map asset loading is separate work."
+    },
+    {
+      "id": "cx-c101-restored-3b23",
+      "module": "LE:1",
+      "start": 15139,
+      "end": 15368,
+      "name": "Restored loader procedure 3B23 under a distinct class name",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockScenarioAssets.cs"
+      ],
+      "evidence": [
+        "docs/scenario-assets-restoration.md",
+        "tests/fixtures/block-scenario-assets.json",
+        "tests/BlockPortChecks.cs",
+        "tests/test_scenario_assets_restore.py"
+      ],
+      "limitations": "Restores the four procedures overwritten in #767. 24 native inputs each, DOS/DPMI/BIOS and external 36F0/14CD7 remain recorded services in this fixture; full successful map asset loading is separate work."
+    },
+    {
+      "id": "cx-c101-settlement-allocation",
+      "module": "LE:1",
+      "start": 124144,
+      "end": 124218,
+      "name": "Correct entry for participant settlement allocation",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioSettlements.cs",
+        "scripts/OriginalBlockScenarioSettlements.cs"
+      ],
+      "evidence": [
+        "docs/scenario-settlements.md",
+        "tools/scenario_settlements.py",
+        "tests/ScenarioSettlementChecks.cs",
+        "tests/fixtures/scenario-settlements.json",
+        "tests/test_scenario_settlements.py"
+      ],
+      "limitations": "All 256 participant counts, allocation success/failure, two base addresses and handles. Only DPMI is modeled. Full 2D9E and FC63 integration are separate. The pre-existing 1E4E9 translation has a different entry and is preserved."
+    },
+    {
+      "id": "cx-c101-map-segment-files",
+      "module": "LE:1",
+      "start": 14325,
+      "end": 14606,
+      "name": "Terrain MAP/SEG reads with actual files",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioTerrain.cs",
+        "scripts/OriginalBlockScenarioAssets.cs"
+      ],
+      "evidence": [
+        "docs/scenario-terrain.md",
+        "tools/scenario_terrain.py",
+        "tests/ScenarioTerrainChecks.cs",
+        "tests/fixtures/scenario-terrain.json",
+        "tests/test_scenario_terrain.py"
+      ],
+      "limitations": "31 whole 37F5 calls with modeled DOS/DPMI, all 12 maps, short reads, relocated buffers and errors. DOS handle table persistence across separate API calls and full 2D9E/FC63 integration remain outside this slice."
+    },
+    {
+      "id": "cx-c101-work-resource-files",
+      "module": "LE:1",
+      "start": 15139,
+      "end": 15368,
+      "name": "WORK sprite/sound reads with real filesize and memory-lock helpers",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioResources.cs",
+        "scripts/OriginalBlockScenarioAssets.cs",
+        "scripts/OriginalBlockLoad.cs",
+        "scripts/OriginalBlockG14CB5.cs"
+      ],
+      "evidence": [
+        "docs/scenario-work-resources.md",
+        "tools/scenario_resources.py",
+        "tests/ScenarioResourceChecks.cs",
+        "tests/fixtures/scenario-resources.json",
+        "tests/test_scenario_resources.py"
+      ],
+      "limitations": "27 whole 3B23 calls with real 36F0/14CD7 and modeled DOS/DPMI, files over 64 KiB, missing/vanishing files and memory-lock refusal. Separate stage starts with zero registers; full 2D9E/FC63 integration is still outside this slice."
+    },
+    {
+      "id": "cx-c101-plane-allocation",
+      "module": "LE:1",
+      "start": 16909,
+      "end": 17009,
+      "name": "Cell plane and fog allocation with original byte multiplication",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioPlanes.cs",
+        "scripts/OriginalBlockG40C4B.cs"
+      ],
+      "evidence": [
+        "docs/scenario-planes.md",
+        "tools/scenario_planes.py",
+        "tests/ScenarioPlaneChecks.cs",
+        "tests/fixtures/scenario-planes.json",
+        "tests/test_scenario_planes.py"
+      ],
+      "limitations": "6144 whole 420D calls, all byte dimensions, dword high bits, allocation success/failure and two address/handle pairs. Only DPMI is modeled; the full 2D9E/FC63 chain remains separate."
+    },
+    {
+      "id": "cx-c101-ambient-file",
+      "module": "LE:1",
+      "start": 83825,
+      "end": 83970,
+      "name": "Ambient file with real filesize, aligned allocator and diagnostic-off message",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioAmbient.cs",
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/OriginalBlockG14ADE.cs",
+        "scripts/OriginalBlockG15450.cs"
+      ],
+      "evidence": [
+        "docs/scenario-ambient.md",
+        "tools/scenario_ambient.py",
+        "tests/ScenarioAmbientChecks.cs",
+        "tests/fixtures/scenario-ambient.json",
+        "tests/test_scenario_ambient.py"
+      ],
+      "limitations": "42 calls with real 14771/36F0/14ADE/15501 and modeled DOS/DPMI. Diagnostic drawing is disabled by original 908D setting. Separate API starts with zero registers; full 2D9E/FC63 integration remains separate."
+    },
+    {
+      "id": "cx-c101-empty-world-init",
+      "module": "LE:1",
+      "start": 9344,
+      "end": 9798,
+      "name": "World initialization with separate data regions and empty object chains",
+      "classification": "code",
+      "status": "partial",
+      "implementation": [
+        "scripts/OriginalScenarioInitialize.cs",
+        "scripts/OriginalBlockG2481.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "evidence": [
+        "docs/scenario-world-initialize.md",
+        "tools/scenario_initialize.py",
+        "tests/ScenarioInitializeChecks.cs",
+        "tests/fixtures/scenario-initialize.json",
+        "tests/test_scenario_initialize.py",
+        "docs/scenario-object-initialize.md",
+        "tools/scenario_object_initialize.py",
+        "tests/fixtures/scenario-object-initialize.json",
+        "tests/test_scenario_object_initialize.py"
+      ],
+      "limitations": "48 empty and 50 nonempty fully executed native initializations with LE:3 fixups and real FS. Reuses technology/template, message, AI, wind and RNG services. Synthetic object/template/tree/character data; real OBE startup and complete 2D9E/FC63 integration remain open."
     }
   ]
 }
