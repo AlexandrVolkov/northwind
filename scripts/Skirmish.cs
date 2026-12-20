@@ -457,7 +457,7 @@ public sealed partial class Skirmish : IDisposable
     private Rect2 HitBounds(SkirmishActor actor)
     {
         var preview = actor.Template.Preview;
-        var image = new Rect2(actor.Position - new Vector2(preview.Width / 2f, preview.Height - 16), new Vector2(preview.Width, preview.Height));
+        var image = new Rect2(SkirmishMain.OriginalAnchor(actor, preview.Width, preview.Height), new Vector2(preview.Width, preview.Height));   // the frame as 1D3A4 draws it
         return Bounds(actor).Merge(image).Grow(actor.Structure ? 0 : 3);
     }
     private float Distance(Vector2 position, SkirmishActor target)
