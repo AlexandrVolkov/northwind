@@ -443,6 +443,18 @@
 Проверки: `remaining_code_audit.py --check` — OK; `test_remaining_code_audit.py` — 3/3 OK (0.04s); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/remaining-code.md`.
 
+## G33: Подключение перенесённых скриптов WRK (продолжение G11) — 2026-12-20
+Коммиты: 9c9a056c
+Сделано: создан инструмент `tools/wrk_wiring_candidates_audit.py`, фикстура `tests/fixtures/wrk-wiring-candidates.json`, отчёт `docs/wrk-wiring-candidates.md` и нехрупкий тест `tests/test_wrk_wiring_candidates.py` (по G25 — без хрупкой сверки номеров строк, с живой проверкой якорей C# и режимов `TestRunner.cs`).
+Доказательства:
+- По бинарным `ARMY__00..03.WRK` (Capstone), `templates.json`, `fs-initialization-audit.json` (G8), `annotations.json` и данным G1/G11 разобраны все **10 основных кандидатов** (3 полностью не подключённых из §2.1: `ARMY__01:15/20/21` + 7 специализированных частично подключённых из §2.2: `ARMY__00:0`, `ARMY__02:14/16/20/26`, `ARMY__03:8/33`) + бонусом сведены оставшиеся **8 общих боевых обёрток** `OriginalUnitScript.Run` (итого все 18 шаблонов §2.1–2.2).
+- **Новых переводов x86 → C# не требуется (`0`):** все 10 WRK-скриптов, все **75** прямых вызовов служб `FS` (0 неперенесённых), все ключевые подвызовы `LE:1` (`8917`, `89F1`, `8A54`, `4473`, `12588`, `AFDB`, `1ECA0`, `22E46`, `BE2E`, `9064`, `A758` и др.) и все транзитивно порождаемые скрипты (`ARMY__01:16/17`, `ARMY__01:19`, `ARMY__03:32`) уже имеют статус `ported`.
+- **Готовы к подключению прямо сейчас (4 из 10, нулевые зависимости):** `ARMY__00:0` Лагерь (`TickCamps` уже вызывает `OriginalCamp.Step` = `FS:131`, нужна 4-строчная обёртка `Camp`), `ARMY__02:14` Ворота (`TickGate` уже зовёт `Script7A0`, не хватает `AH=0` в `BuildIndex` и `a.Collapsing` в `TickGates`), `ARMY__03:8` Ворон (`AddBird`/`OriginalBrainUpdate` обернуть в `Raven`), `ARMY__03:33` Кувшин+фантом (настоящий баг логики: сейчас идёт через `OriginalContainer.Step` как обычный кувшин вместо `JugPhantom` + спавн `Phantom32`).
+- Остальные 6 готовы по переводу и требуют только обвязки в `Skirmish*.cs` (загрузка G1 в `SceneryTemplates` + `FS:45` для `ARMY__01:20/21`; `case 0x9064`/`0xa758` для `Siege` `0x0F86`/`0x1462`; 6 коллбэков в `SkirmishActionWorld` для `Leader` `0x10F1`; параметризация рабочего орды `ARMY__01:15` по G29).
+Поломки: `test_sabotage_checks_detect_drift` проверяет детектирование сломанного якоря C#, неразмеченной службы FS и подменённого отчёта (`--check`).
+Проверки: `wrk_wiring_candidates_audit.py --check` — OK; `test_wrk_wiring_candidates.py` — 3/3 OK (0.69s); `docs_link_audit.py --check` — 0 битых ссылок по 205 документам.
+Для Claude: см. отдельный список «Готовые к подключению» (§6) и раздел «Что сделать Claude» в `docs/wrk-wiring-candidates.md`.
+
 
 
 
