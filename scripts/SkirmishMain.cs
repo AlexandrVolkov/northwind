@@ -919,11 +919,11 @@ public partial class SkirmishMain : Node2D
             if (_frames.TryGetValue(("ARMY__03.DAT", 12, BinaryPrimitives.ReadUInt16LittleEndian(pit.AsSpan(1))), out var pitFrame))
                 DrawTextureRectRegion(_spritesHorde, new Rect2(spot - new Vector2(pitFrame.Width, pitFrame.Height) / 2, new Vector2(pitFrame.Width, pitFrame.Height)), new Rect2(pitFrame.X, pitFrame.Y, pitFrame.Width, pitFrame.Height));
         }
-        foreach (var actor in Battle.Actors.Where(a => a.Alive && a.Index02 == 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) DrawActor(actor);   // bridges lie under everything that walks
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) DrawActor(actor);   // bridges lie under everything that walks
         // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
         // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
-        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
         foreach (var print in Battle.PoolEffects(0, 1, 0x10, 0x17) ?? []) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), null, print));
         foreach (var (_, _, actor, print) in layer.OrderBy(e => e.Y).ThenBy(e => e.X))
         {

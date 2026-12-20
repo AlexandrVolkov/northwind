@@ -194,7 +194,7 @@ public sealed partial class Skirmish
         // The order «Разрушить» (slot 5: 25D) puts the script into the state 5, whose handler ends in FS:12D = CCC4 (the condition 1); the frame tail C8E0 then turns the drop into a negative condition
         // and the building collapses (the skirmish's collapse, see ObjectUpdated). Setting +14 = 5 stands in for the order handlers of the panel (adapter); the buildings without a script, the gates and those under construction keep the direct removal.
         if (building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15) { building.Record[0x14] = 5; building.Demolished = true; return true; }
-        building.ConstructionRemaining = 0; building.Record[0x19] = 0; Kill(building); return true;
+        building.ConstructionRemaining = 0; building.Record[0x19] = 0; Remove(building, true, now: true); return true;
     }
     public TemplateEntry FactoryTemplate => _templates.Armies["ARMY__02.DAT"].Templates[15];
     public static bool IsFactory(SkirmishActor actor) => actor.Alive && actor.Team == 0 && actor.Source.TemplateName == "Завод" && actor.ConstructionRemaining <= 0;
@@ -301,13 +301,12 @@ public sealed partial class Skirmish
     private void BuildingEffect(SkirmishActor building, byte al, ushort bx, uint x, uint y)
         => Fx.Create(al, (byte)bx, (byte)(bx >> 8), x, y, building.Record, building.Id, (byte)(building.Record[0x1a] - building.Record[0x19]));
     /// <summary>The end of the object update 42BB for a building whose script ran: OBE[1A] keeps the condition of this update, so that a drop is seen (and its frame chosen) once.
-    /// The tail made the condition negative (the demolished building, a worn mine, a decayed farm, a building beaten down to the frame share 0): the original counts it down to FAh and removes it (98CC,
-    /// the cells are freed); the skirmish's collapse (Kill: ruin, dust, removal) stands in for that (adapter). The port's debris that hurts the units around (CollapseDebris) is given only to the demolished
-    /// building here: with it on the worn and decayed buildings the red AI loses the soldiers of its march (SkirmishRivalChecks) — debt, docs/continuation.md.</summary>
+    /// The tail made the condition negative (the demolished building, a worn mine, a decayed farm, a building beaten down to the frame share 0): the building stays in the world and its script
+    /// keeps stepping while the tail counts +19 down to FAh (C8E0..C8FB), then the tail makes the ruin and removes it (98CC, <see cref="KillAfterTail"/>).</summary>
     private void ObjectUpdated(SkirmishActor building)
     {
         if (building.Alive) building.Record[0x1a] = building.Record[0x19];
-        else if ((sbyte)building.Record[0x19] < 0 && Actors.Contains(building)) Remove(building, building.Demolished);
+        else if ((sbyte)building.Record[0x19] < 0 && !building.Removed) building.Collapsing = true;
     }
     private void TickGates()
     {

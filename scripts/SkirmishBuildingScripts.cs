@@ -19,7 +19,7 @@ public sealed partial class Skirmish
         bool ran = false;
         foreach (var building in Actors.ToArray())
         {
-            if (!building.Alive || !building.Structure) continue;
+            if (!building.Structure || !building.Alive && !building.Collapsing) continue;   // a collapsing building steps until its tail removes it
             if (building.ConstructionRemaining > 0) { StepConstructionScript(building); continue; }
             if (!CastleScriptLed(building))
             {
@@ -57,13 +57,26 @@ public sealed partial class Skirmish
     }
 
     /// <summary>A finished castle whose WRK script (ARMY__02 0FE) steps every update (TickBuildingScripts): its state 3 builds through FS:51 = AFDB.</summary>
-    internal bool CastleScriptLed(SkirmishActor building) => building.Alive && building.Structure && building.ConstructionRemaining <= 0
+    internal bool CastleScriptLed(SkirmishActor building) => (building.Alive || building.Collapsing) && CastleShape(building);
+    private static bool CastleShape(SkirmishActor building) => building.Structure && building.ConstructionRemaining <= 0
         && building.Source.TemplateName == "Замок" && building.Record.Length >= 0x28 && building.Parameters.Length >= 0x58;
 
     /// <summary>An AI producer led by its WRK script also steps it in the state 3 and on the command 58h of 22F82. The state 3 of the factories (ARMY__01 k 3, ARMY__02 k 16) and of the ARMY__01 k 0
     /// builds the templates of its FS:51 table on the site +29/+2B (ARMY__01.WRK 4B9h/203h, ARMY__02.WRK F47h); that of the other producers is an empty «xor al,al» (ARMY__01 2C3h, 9F6h, D70h —
     /// the horde's tent —, ARMY__02 2D9h, 129Dh), so such a building passes the state 3 (ZF = 1, the action is done) and lays nothing, as in the original.</summary>
     internal bool AiScriptBuilder(SkirmishActor building) => AiScriptProducer(building);
+
+    /// <summary>A building whose script ends in the frame tail C8E0 every update (TickBuildingScripts: the construction scripts, the castle, the lines and the finished buildings with a
+    /// script kind): its removal is the tail's (the countdown FFh→FAh, Skirmish.Remove).</summary>
+    internal bool TailLed(SkirmishActor building)
+    {
+        if (!building.Structure) return false;
+        int k = ConstructionScriptKind(building);
+        if (building.ConstructionRemaining > 0) return k < 0 ? LineScript(building) : k is not 5 and not 15;
+        if (CastleShape(building)) return true;
+        if (k < 0) return LineScript(building);
+        return k is not 5 and not 15 && !(k == 29 && building.Record.Length < 0x29);
+    }
 
     /// <summary>The kind of the WRK script that leads the construction of the building, -1 when the construction adapter of <see cref="TickBuildings"/> leads it (the gates 5 and 15, the unit-like scripts 20 and above, no script).</summary>
     internal int ConstructionScriptKind(SkirmishActor building)

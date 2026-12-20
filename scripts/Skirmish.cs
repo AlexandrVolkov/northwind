@@ -82,6 +82,12 @@ public sealed class SkirmishActor
     public bool Repairing { get; set; }
     /// <summary>The player ordered «Разрушить» (state 5 of the script): the frame tail that makes the condition negative hands the building to the collapse of the skirmish.</summary>
     public bool Demolished { get; set; }
+    /// <summary>A building whose condition fell to zero or below while its script still steps: the frame tail C8E0 counts +19 from FFh down to FAh, then makes the ruin DAT[50] and removes it (98CC).
+    /// It stays in the world (drawn, its cells held) until then. <see cref="Struck"/>: it was beaten down (Kill), so the port's debris falls when it goes.</summary>
+    public bool Collapsing { get; set; }
+    public bool Struck { get; set; }
+    /// <summary>Removed from the world (Skirmish.Remove); a later Kill does not start a new countdown.</summary>
+    public bool Removed { get; set; }
     /// <summary>Gate mode (docs/gates.md): 0 closed, 1 open, 2 automatic; GateIsOpen is what is drawn and what blocks the footprint.</summary>
     public int GateMode { get; set; }
     /// <summary>A decoration of the first map (jug, chest, manuscript, the mage): drawn, never attacked, not on the minimap (docs/world.md).</summary>
@@ -1362,12 +1368,16 @@ public sealed partial class Skirmish : IDisposable
         if (hurt > 0 && building.Team == 0) Log($"Обломки {building.Source.TemplateName.ToLowerInvariant()} задели бойцов: {hurt}.");
     }
     private void Kill(SkirmishActor target) => Remove(target, true);
-    /// <summary>The removal at the end of the frame tail's countdown (C8E0: the ruin DAT[50] has just been made by the tail).</summary>
-    private void KillAfterTail(SkirmishActor target) => Remove(target, true, ruin: false);
-    /// <summary>Kill, with the port's debris that hurts the units around a collapsing building only when <paramref name="debris"/> is set.</summary>
-    private void Remove(SkirmishActor target, bool debris, bool ruin = true)
+    /// <summary>The removal at the end of the frame tail's countdown (C8E0..CA3B: at +19 = FAh the tail has just made the ruin DAT[50] and calls 98CC). The port's debris falls on the beaten-down
+    /// and the demolished buildings, not on the worn and decayed ones (with it there the red AI loses the soldiers of its march, SkirmishRivalChecks — debt, docs/continuation.md).</summary>
+    private void KillAfterTail(SkirmishActor target) => Remove(target, target.Demolished || target.Struck, ruin: false, now: true);
+    /// <summary>Kill, with the port's debris that hurts the units around a collapsing building only when <paramref name="debris"/> is set. A building whose script runs the frame tail
+    /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
+    private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
     {
         if (IsContainer(target)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer)
+        if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
+        target.Collapsing = false; target.Removed = true;
         Occupancy.ClearReference(target.Id);
         ReleaseStep(target.Id); target.Route.Clear(); target.Stepping = false;
         target.Dying = !target.Structure;
