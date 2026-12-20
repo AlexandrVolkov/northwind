@@ -43,7 +43,6 @@ public partial class TestRunner
         for (int j = 0; j < 20; j++) ai[0x34f+j*21] = ai[0x83b+j*21] = 255;
         byte index = 250;
         int step = 0, draws = 0;
-        int differingTurns = 0;
         var expected = new byte[0x1a35+490+256];
         foreach (var frame in root.GetProperty("frames").EnumerateArray())
         {
@@ -60,6 +59,8 @@ public partial class TestRunner
             OriginalAiRules.Upkeep(ai, chain);
             if (OriginalAiTurn.Decide(world, 1, 0, 32, new uint[16])) throw new InvalidDataException();
             int calls = 0;
+            // 2323A leaves ECX = [ED2D] = A6Fh (the record of participant 1); the harness puts the tree at 40000h, the pool at 60000h (C95)
+            var registers = new ResearchRegisters { Ecx = 0xa6f };
             OriginalAiResearch.Step(ai, 1, 2, tree, templates, chain, () =>
             {
                 var call = frame[2][calls++];
@@ -68,19 +69,15 @@ public partial class TestRunner
                     throw new InvalidDataException($"AI random call at turn {turn}");
                 draws++;
                 return rng[index++];
-            });
+            }, new ResearchAddresses(0, 0x40000, 0), ref registers);
             foreach (var delta in frame[0].EnumerateArray()) expected[delta[0].GetInt32()] = delta[1].GetByte();
-            int offset = 0, remaining = 0;
+            int offset = 0;
             void Compare(ReadOnlySpan<byte> bytes, int address)
             {
                 for (int j = 0; j < bytes.Length; j++)
                 {
                     byte native = expected[offset+j];
-                    if (bytes[j] == native) continue;
-                    // C95: 1EB0D..1EB19 store CL, CH and the upper half of EBP.
-                    if ((address+j, native, bytes[j]) is (0x72353, 0xff, 0) or (0x72354, 10, 0) or (0x72359, 4, 0))
-                        remaining++;
-                    else throw new InvalidDataException($"AI turn {turn} at {address+j:X} expected {native:X2}, got {bytes[j]:X2}");
+                    if (bytes[j] != native) throw new InvalidDataException($"AI turn {turn} at {address+j:X} expected {native:X2}, got {bytes[j]:X2}");
                 }
                 offset += bytes.Length;
             }
@@ -92,11 +89,9 @@ public partial class TestRunner
                 Compare(records[j].Record, 0x60040+j*64);
                 Check(records[j].Record[20] == frame[1][j].GetByte(), $"AI command {turn}/{j}");
             }
-            if (remaining > 0) differingTurns++;
             Check(calls == frame[2].GetArrayLength(), $"AI random count {turn}");
             step++;
         }
-        Godot.GD.Print($"AI turns with known 1EB05 field differences: {differingTurns}/{step}");
         Check(step == 384 && draws == 17, "Complete AI scenario");
     }
 }
