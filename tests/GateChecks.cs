@@ -32,6 +32,12 @@ public partial class TestRunner
         Check(lifted > 0, "«Открыть» raises the gate step by step");
         for (int t = 0; t < 32 * 4 + 10; t++) battle.Advance(1 / 18.2);
         Check(battle.GateIsOpen(gate) && gate.Record[0x22] == 0x20 && gate.Record[0x0d] == 2, "The open gate stands at 32 pixels in plane 2");
+        {
+            int w = gate.Template.Preview.Width, h = gate.Template.Preview.Height, x = BitConverter.ToInt32(gate.Record, 4), y = BitConverter.ToInt32(gate.Record, 8);
+            var anchor = SkirmishMain.OriginalAnchor(gate, w, h);
+            Check(gate.Record[0x0c] >= 0x20 && anchor == new Godot.Vector2(x - (w >> 1), y - gate.Record[0x0c] - (h >> 1)),
+                $"The open gate is drawn by 1D3A4: left = X − (W>>1), top = Y − OBE[+0C] − (H>>1), +0C raised with +22 (+0C {gate.Record[0x0c]:X}, anchor {anchor})");
+        }
         battle.SetGateMode(gate, 0);
         for (int t = 0; t < 32 * 4 + 10; t++) battle.Advance(1 / 18.2);
         Check(!battle.GateIsOpen(gate) && gate.Record[0x22] == 0 && gate.Record[0x0d] == 1, "«Закрыть» lowers it back to plane 1");
