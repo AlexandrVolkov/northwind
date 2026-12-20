@@ -79,6 +79,7 @@ public partial class TestRunner
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(8), (uint)building.Position.Y);
         int before = unit.Health; building.Record[0x19] = 0;
         typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [building]);
+        for (int t = 0; t < 10 && building.Collapsing; t++) battle.Advance(1 / 18.2);   // a building led by its script falls when its frame tail's countdown FFh→FAh ends
         Check(unit.Health < before || !unit.Alive, $"The debris of a collapsed building hurts the unit under it ({before} → {unit.Health})");
     }
 }
