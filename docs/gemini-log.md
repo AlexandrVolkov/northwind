@@ -371,6 +371,18 @@
 Проверки: `campaign_memory_gaps_audit.py --check` — OK; `test_campaign_memory_gaps.py` — 3/3 OK (0.50s); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/campaign-memory-gaps.md`.
 
+## G34 (срочная): Регистры `ECX`/`EDX`/`EBP` на выходе процедур ИИ для вставки `1EB05` (`23C11..23DC1`) — 2026-12-20
+Коммиты: 9332cb3d
+Сделано: создан инструмент `tools/ai_research_registers_audit.py`, фикстура `tests/fixtures/ai-research-registers.json` (**520** случаев без заглушек), отчёт `docs/ai-research-registers.md` и тест `tests/test_ai_research_registers.py`.
+Доказательства:
+- Выходные контракты `ECX`/`EDX`/`EBP` всех 4 вспомогательных процедур подтверждены в Unicorn (120 случаев, 100 % совпадение): `9E41` (20: сохраняет все 3), `1ECA0` (30: сохраняет `ECX/EDX`, `EBP=[6AA]+part[+9]`), `223B4` (40: `ECX=DAT[last][40]&mask` или `A673.cl`, `EDX=(army<<8)|dl_in` либо `(eax_hi)|(army<<8)|t_match` после `A673`, `EBP` не трогает), `22E46` (30: `ECX` от `223B4`, `EDX=(army<<8)|((0xF5*owner)&0xFF)` при `ZF=1` или `dat_base+0xAB*chosen` при `ZF=0`, `EBP` не трогает).
+- Трассирован единственный вызывающий `23C11` (`1E869` в `1E7EA` после `2323A` и `23667`): `ECX=[ED2D]` при выключенной дипломатии/пустом `+697`.
+- Замкнутые формулы для всех 3 вызовов `1EB5C` (`23C7B`, `23CBF`, `23D03`, включая обработку записи `23CBF` в том же проходе `+83B` и наследование регистров от неудавшегося `mode=2` на слоте `j < k`) сверены на **520/520** непатченных прогонах `23C11` в Unicorn (**100 %** побайтовое совпадение всех `+4..+B`).
+Поломки: `test_sabotage_zeroing_dl_dh_fails_matrix_comparison` подтверждает, что обнуление `DL`/`DH` (как в текущем C#) ломает >300 из 520 случаев.
+Проверки: `ai_research_registers_audit.py --check` — OK; `test_ai_research_registers.py` — 3/3 OK (0.33s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/ai-research-registers.md`.
+
+
 
 
 
