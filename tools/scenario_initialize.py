@@ -44,7 +44,7 @@ def prepare(cpu,c):
         cpu.mem_write(p+0x16,bytes([(owner+c['seed'])%9]))
 
 
-def generate(game,mutation=None):
+def generate(game,mutation=None,case_list=None,setup=None,ranges=None):
     cpu=machine(game);cpu.mem_map(0x160000,0x8a0000)
     raw=(game/'NORWIND.EXE').read_bytes();le,objects=read_le_objects(raw,INNER_MZ)
     for target,sites in references(raw,le,objects).items():
@@ -59,9 +59,9 @@ def generate(game,mutation=None):
         site,before,after=mutation
         if cpu.mem_read(BASE+site,1)[0]!=before:raise ValueError('mutation byte')
         cpu.mem_write(BASE+site,bytes([after]))
-    rows=[]
-    for c in cases():
-        prepare(cpu,c)
+    rows=[];ranges=RANGES if ranges is None else ranges
+    for c in cases() if case_list is None else case_list:
+        (prepare if setup is None else setup)(cpu,c)
         cpu.mem_write(0x80000,struct.pack('<I',STOP))
         for reg in (UC_X86_REG_EAX,UC_X86_REG_EBX,UC_X86_REG_ECX,UC_X86_REG_EDX,UC_X86_REG_ESI,UC_X86_REG_EDI,UC_X86_REG_EBP):cpu.reg_write(reg,0)
         cpu.reg_write(UC_X86_REG_ESP,0x80000);cpu.reg_write(UC_X86_REG_EFLAGS,0x402)
@@ -71,7 +71,7 @@ def generate(game,mutation=None):
         struct.pack_into('<I',normalized,0x190,0xe65a)
         end=struct.unpack_from('<I',normalized,0xdce)[0]
         struct.pack_into('<I',normalized,0xdce,end-L3)
-        hashes=[hashlib.sha256(normalized if a==L3 else cpu.mem_read(a,n)).hexdigest() for a,n in RANGES]
+        hashes=[hashlib.sha256(normalized if a==L3 else cpu.mem_read(a,n)).hexdigest() for a,n in ranges]
         rows.append(dict(case=c,hashes=hashes,df=bool(cpu.reg_read(UC_X86_REG_EFLAGS)&0x400)))
     return rows
 

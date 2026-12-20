@@ -31092,9 +31092,13 @@
         "tools/scenario_initialize.py",
         "tests/ScenarioInitializeChecks.cs",
         "tests/fixtures/scenario-initialize.json",
-        "tests/test_scenario_initialize.py"
+        "tests/test_scenario_initialize.py",
+        "docs/scenario-object-initialize.md",
+        "tools/scenario_object_initialize.py",
+        "tests/fixtures/scenario-object-initialize.json",
+        "tests/test_scenario_object_initialize.py"
       ],
-      "limitations": "48 fully executed native initializations with LE:3 fixups and real FS descriptor. Reuses existing message/AI/wind services. Public binding currently requires empty object chains and nonzero wind timer; object registration, RNG and full 2D9E/FC63 integration remain open."
+      "limitations": "48 empty and 50 nonempty fully executed native initializations with LE:3 fixups and real FS. Reuses technology/template, message, AI, wind and RNG services. Synthetic object/template/tree/character data; real OBE startup and complete 2D9E/FC63 integration remain open."
     }
   ]
 }
