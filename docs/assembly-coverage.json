@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "df434b722273157982bd819d55e98b1713c256ffe4db3653c8512cfe7f20b3bd",
+  "annotation_sha256": "652c1e8f5103ecc31ea9b7da3506ef61726d1c3b25929f909b7ad381f714f9c8",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -1281,11 +1281,21 @@
         },
         {
           "start": 13059,
-          "end": 13715,
+          "end": 13206,
           "status": "ported",
           "classification": "code",
           "claims": [
             "le1-block-load-307f"
+          ]
+        },
+        {
+          "start": 13206,
+          "end": 13715,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-load-307f",
+            "cx-c101-episode-army-load"
           ]
         },
         {
@@ -1295,7 +1305,8 @@
           "classification": "code",
           "claims": [
             "dat-loader-evidence",
-            "le1-block-load-307f"
+            "le1-block-load-307f",
+            "cx-c101-episode-army-load"
           ]
         },
         {
@@ -1304,7 +1315,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "le1-block-load-307f"
+            "le1-block-load-307f",
+            "cx-c101-episode-army-load"
           ]
         },
         {
@@ -1314,11 +1326,22 @@
           "classification": "code",
           "claims": [
             "wrk-base-loader-evidence",
-            "le1-block-load-307f"
+            "le1-block-load-307f",
+            "cx-c101-episode-army-load"
           ]
         },
         {
           "start": 13762,
+          "end": 13986,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-load-307f",
+            "cx-c101-episode-army-load"
+          ]
+        },
+        {
+          "start": 13986,
           "end": 14248,
           "status": "ported",
           "classification": "code",

@@ -31143,9 +31143,41 @@
         "tools/scenario_save_read.py",
         "tests/ScenarioReadMapChecks.cs",
         "tests/test_scenario_save_read.py",
-        "tests/fixtures/scenario-save-read.json"
+        "tests/fixtures/scenario-save-read.json",
+        "docs/scenario-campaign-read.md",
+        "docs/scenario-campaign-roundtrip.md",
+        "tools/scenario_campaign_read.py",
+        "tools/scenario_campaign_roundtrip.py",
+        "tests/ScenarioCampaignReadChecks.cs",
+        "tests/ScenarioCampaignWriterBridge.cs",
+        "tests/test_scenario_campaign_read.py",
+        "tests/test_scenario_campaign_roundtrip.py",
+        "tests/fixtures/scenario-campaign-read.json",
+        "tests/fixtures/scenario-campaign-roundtrip.json"
       ],
-      "limitations": "32 whole native FC63 reads with real 2D9E and DOS/DPMI, all 12 maps and relocated allocations; errors and short reads preserved. Test-built save container, synthetic LE3 and army block bounds; full FAB4/10CA0 roundtrip, initial bootstrap and display remain open."
+      "limitations": "32 native FC63 reads cover errors/short reads; 24 episode/map reads use real DAT/TRE bounds and 24 full 3396/2D9E/FAB4/10CA0/FC63 roundtrips match C#. Existing writer uses an explicit test-only LE3 alias bridge. Synthetic initial LE3/characters, production writer memory binding, FS vector and graphical startup remain open."
+    },
+    {
+      "id": "cx-c101-episode-army-load",
+      "module": "LE:1",
+      "start": 13206,
+      "end": 13986,
+      "classification": "code",
+      "name": "Load episode and original army module mapping",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioLoad.cs",
+        "scripts/OriginalBlockLoad.cs",
+        "scripts/OriginalScenarioObjects.cs"
+      ],
+      "evidence": [
+        "docs/scenario-episode-load.md",
+        "tools/scenario_episode_load.py",
+        "tests/ScenarioEpisodeChecks.cs",
+        "tests/test_scenario_episode_load.py",
+        "tests/fixtures/scenario-episode-load.json"
+      ],
+      "limitations": "21 whole native calls, all three real episodes plus all six army files, sound/diagnostics states, two allocations and open/allocation failures. Real 36F0/14CD7 and DOS/DPMI; entry 3396 only, not the full application startup."
     }
   ]
 }

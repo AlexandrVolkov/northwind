@@ -58,7 +58,8 @@ public partial class TestRunner
         private readonly Dictionary<string,byte[]> _files=[];
         public int Fail=fail;public string Missing=missing;
         public byte[] Save=>_files["save"];
-        public void Reload(byte[] save,int failed,string absent){_files["save"]=save;_cursor=0x900000;_ordinal=0;Fail=failed;Missing=absent;Calls.Clear();}
+        public void BeginPhase(uint address){_cursor=address;_ordinal=0;}
+        public void Reload(byte[] save,int failed,string absent,uint address=0x900000,bool clearCalls=true){_files["save"]=save;BeginPhase(address);Fail=failed;Missing=absent;if(clearCalls)Calls.Clear();}
         private uint _cursor=0x400000;private int _ordinal;
         public byte[]? ReadFile(string name)
         {

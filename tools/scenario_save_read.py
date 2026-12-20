@@ -17,7 +17,7 @@ def cases():
     return result
 
 
-def make_save(read):
+def make_save(read,actual_armies=False):
     def U(a):return struct.unpack('<I',read(a,4))[0]
     header=bytearray(0xf9d);header[:19]=read(full.L3+0x9099,19);header[19]=255;header[20:33]=read(0x180,13);header[0x4d:]=read(0x97a,0xf50)
     header[0x21]=read(0x1ec5,1)[0];header[0x22]=U(0x18de);header[0x23]=U(0x18e2)
@@ -25,7 +25,9 @@ def make_save(read):
     header[0x2c:0x2f]=read(0x6c6,3);header[0x37:0x3c]=read(0x19e8,5);header[0x3c:0x45]=read(0x1c8e,9);header[0x45:0x4d]=read(0x1c97,8)
     n=U(0x18de)**2
     blocks=[(U(0x18da),n),(U(0x18ee),4*n),(U(0x18ce),12*n),(U(0x6aa),read(0x6c6,1)[0]*65536),(U(0x6b6),read(0x6c6,1)[0]*8192),(U(0x6b2),0x8000),(U(0x6ba),read(0x6c8,1)[0]*0x1a35)]
-    blocks.extend((0x200000+army*0x10000,0x8000) for army in range(6))
+    if actual_armies:
+        blocks.extend((U(0x6ca+army*86+0x51),U(0x6ca+army*86)-U(0x6ca+army*86+0x51)) for army in range(read(0x6c7,1)[0]))
+    else:blocks.extend((0x200000+army*0x10000,0x8000) for army in range(6))
     header[0x24]^=0x20;header[0x4d+0x18]^=3
     payload=bytearray(header)
     for a,n in blocks:

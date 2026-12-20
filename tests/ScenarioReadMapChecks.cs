@@ -46,7 +46,7 @@ public partial class TestRunner
         Check(count==32,"FC63 real map case count");
     }
 
-    private static byte[] MakeScenarioSave(byte[] ds)
+    private static byte[] MakeScenarioSave(byte[] ds,bool actualArmies=false)
     {
         uint U(int a)=>BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(a));
         var header=new byte[0xf9d];Array.Copy(ds,0x19099,header,0,19);header[19]=255;Array.Copy(ds,0x180,header,20,13);Array.Copy(ds,0x97a,header,0x4d,0xf50);
@@ -55,7 +55,9 @@ public partial class TestRunner
         Array.Copy(ds,0x6c6,header,0x2c,3);Array.Copy(ds,0x19e8,header,0x37,5);Array.Copy(ds,0x1c8e,header,0x3c,9);Array.Copy(ds,0x1c97,header,0x45,8);
         int n=(int)(U(0x18de)*U(0x18de));
         var blocks=new List<(int,int)>{((int)U(0x18da),n),((int)U(0x18ee),4*n),((int)U(0x18ce),12*n),((int)U(0x6aa),ds[0x6c6]*65536),((int)U(0x6b6),ds[0x6c6]*8192),((int)U(0x6b2),0x8000),((int)U(0x6ba),ds[0x6c8]*0x1a35)};
-        for(int army=0;army<6;army++)blocks.Add((0x200000+army*0x10000,0x8000));
+        if(actualArmies)
+            for(int army=0;army<ds[0x6c7];army++){int at=0x6ca+army*86,start=(int)U(at+0x51);blocks.Add((start,(int)U(at)-start));}
+        else for(int army=0;army<6;army++)blocks.Add((0x200000+army*0x10000,0x8000));
         header[0x24]^=0x20;header[0x4d+0x18]^=3;
         using var stream=new MemoryStream();stream.Write(new byte[12]);stream.Write(header);
         foreach(var(at,length)in blocks)
