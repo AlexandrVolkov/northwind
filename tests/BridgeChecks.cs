@@ -458,3 +458,30 @@ public partial class TestRunner
         Check(battle.Available(22) || battle.Available(23) || battle.Available(24), "The chain opens the stable, the mill or the church");
     }
 }
+
+public partial class TestRunner
+{
+    /// <summary>An idle worker of the player is led by the worker's table (state 0 = 82C3, 20.12), as the AI's are: a push (+17 bit 20h, 8B37) makes it step aside by 8B0F.</summary>
+    private void IdleWorkerChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        battle.GrantPeople(10); battle.QueueWorker();
+        SkirmishActor? worker = null;
+        for (int t = 0; t < (int)(120 * 18.2) && worker == null; t++)
+        {
+            battle.Advance(1 / 18.2);
+            worker = battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Worker && a.Alive && a.Id == battle.LastRecruitId && !a.Stepping && a.Goal == null && a.Route.Count == 0 && (a.Record[0x14] & 0x7f) == 0);
+        }
+        Check(worker != null, "A new worker of the player stands idle");
+        if (worker == null) return;
+        for (int t = 0; t < 4; t++) battle.Advance(1 / 18.2);
+        Check(worker.JobText == "Без задания", $"The idle worker of the player is led by the table 82C3 ({worker.JobText})");
+        var cell = worker.Cell;
+        worker.Record[0x17] |= 0x20;
+        bool moved = false;
+        for (int t = 0; t < 10 * 18 && !moved; t++) { battle.Advance(1 / 18.2); moved = worker.Cell != cell; }
+        Check(moved, "A pushed idle worker of the player steps aside (8B37 → 8B0F)");
+    }
+}
