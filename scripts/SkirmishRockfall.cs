@@ -109,6 +109,8 @@ public sealed partial class Skirmish
         }
         /// <summary>FS:29 = 996F: distance, velocity and arc towards the scattered aim.</summary>
         public void Service29(byte bl) => OriginalArrowRules.Velocity(Rock!, _aimX, _aimY, bl);
+        /// <summary>The point FS:29 aims at when no FS:25 scattered it: the one the creator pushed for 9727 (the fragments 336E of the dragon's fire).</summary>
+        public RockfallWorld Aim(uint x, uint y) { _aimX = x; _aimY = y; return this; }
         /// <summary>FS:A5 = D6E6: one flight step; true when the rock has landed.</summary>
         public bool ServiceA5() => !OriginalCatapultRules.Fly(Rock!, WidthPx, HeightPx);
         /// <summary>FS:A9 = D740 with the strength AL and the kind AH: the blow on the object 982B finds at the rock; AL is the terrain class under it.</summary>

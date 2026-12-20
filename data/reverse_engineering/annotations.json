@@ -5339,7 +5339,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-m333a.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not wired into the skirmish"
+      "limitations": "FS services are recorded stubs in the check; wired into the skirmish effect pool (SkirmishEffects, army 3; the dragon's effects, DragonFireChecks)"
     },
     {
       "id": "army03-m336e-336e",
@@ -5351,7 +5351,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-m336e.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not wired into the skirmish"
+      "limitations": "FS services are recorded stubs in the check; wired into the skirmish effect pool (SkirmishEffects, army 3; the dragon's effects, DragonFireChecks): FS:29 aims at the point 9727 got on the stack, FS:A5/A9 are the rockfall world's"
     },
     {
       "id": "army03-m33e0-33e0",
@@ -5363,7 +5363,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-m33e0.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
       "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not wired into the skirmish"
+      "limitations": "FS services are recorded stubs in the check; wired into the skirmish effect pool (SkirmishEffects, army 3; the dragon's effects, DragonFireChecks)"
     },
     {
       "id": "army03-m340f-340f",
@@ -5987,7 +5987,7 @@
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/army01-effects.json", "tools/verify_army01_effects.py", "tests/OriginalArmy01EffectChecks.cs"],
       "implementation": ["scripts/OriginalArmy03Effects.cs"],
-      "limitations": "FS:19 (with a result and the hit object), FS:10D are recorded stubs; FS:109 runs as original code"
+      "limitations": "FS:19 (with a result and the hit object), FS:10D are recorded stubs; FS:109 runs as original code. In the skirmish FS:19 is the pool's 9727 (ZF = made, EDI = the new record; a fire 13h that CE3 freed and 324C brings back keeps its slot)"
     },
     {
       "id": "army__03-rest-2b63",

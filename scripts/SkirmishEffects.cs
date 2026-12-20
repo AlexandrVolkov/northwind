@@ -7,7 +7,12 @@ namespace Northwind;
 /// names (<see cref="OriginalEffectTypes"/>), run by <c>OriginalArmy0nEffects.Run</c>. ADAPTER: only the scripts that need no service of the world (the frame animations and the fragments, which keep to their own record and the creator's) are
 /// run; a request for another type is refused and stays in <see cref="Skirmish.EffectRequests"/> only. The records are not drawn yet.</summary>
 /// <summary>A world of the effect scripts that is told which record the pool runs (the services FS:AD, A5, A9 and 35 work on it).</summary>
-public interface IEffectCursor { byte[] Current { set; } }
+public interface IEffectCursor
+{
+    byte[] Current { get; set; }
+    /// <summary>After a script: the records that 9727 gave back in EDI and the script brought back to life (a type written over FFh) take their slot again.</summary>
+    void Settle() { }
+}
 
 public sealed class SkirmishEffects
 {
@@ -17,11 +22,12 @@ public sealed class SkirmishEffects
         [0x1267, 0x129d, 0x12ec, 0x13a3, 0x13f9, 0x143d, 0x1481, 0x14ce],
         [0x10ed, 0x114c, 0x117b, 0x11a2, 0x11ac, 0x11b6, 0x11c0, 0x11ca, 0x120e, 0x1258, 0x12e5],
         [0x16dd, 0x170c, 0x1775, 0x1795, 0x1828, 0x18b8, 0x18fc, 0x1989, 0x1a06, 0x1a65, 0x1a8c, 0x1a96, 0x1aa0, 0x1aaa, 0x1ab4, 0x1abe, 0x1ac8],
+        [0x324c, 0x333a, 0x336e, 0x33e0],   // ARMY__03 types 10h..13h: the dragon's fire (324C), its fall (333A), the fragments of the fire (336E), the frame animation 33E0
     ];
     /// <summary>The scripts the pool runs: those that need no service but ObjectAt (the creator they follow): ARMY__01 k = 0..8, ARMY__02 k = 0, 1, 2, 5, 8, 16; and the flags of the finished buildings with their sparks
     /// (ARMY__01 k = 9, 10: 1258, 12E5; ARMY__02 k = 6, 7: 18FC, 1989), the ruins of the collapsed buildings (ARMY__02 k = 9..15: 1A65.., types 21h..28h, the frame and the owner of the
     /// building for 1388h steps), whose services FS:AD, A5, A9, 71, 35 and the wind the skirmish gives (docs/object-scripts.md «C55»).</summary>
-    private static readonly HashSet<int>[] Pure = [[], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]];
+    private static readonly HashSet<int>[] Pure = [[], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], [0, 1, 2, 3]];
 
     /// <summary>The kinds of the army 0 scripts the pool runs: the sparks 6FE (type 4) and 735 (type 5).</summary>
     public const int SparkKind = 100, HardSparkKind = 101;
@@ -30,7 +36,7 @@ public sealed class SkirmishEffects
     public const int StoneKind = 102;
     private static readonly HashSet<byte> StoneTypes = [2, 8, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x1d];
     /// <summary>The stones whose AH = 0 the pool runs for the requests of 9727 (through the skirmish's <c>stoneCreate</c>): the smoke column 0Bh (BE6F), the explosions 0Ch, 0Dh, 0Eh of a damaged building (C8E0 with DAT[4F]).</summary>
-    private static readonly HashSet<byte> MadeStones = [0x0b, 0x0c, 0x0d, 0x0e];
+    private static readonly HashSet<byte> MadeStones = [0x0b, 0x0c, 0x0d, 0x0e, 0x13];   // 13h: the small fire CE3 (OriginalBurnRules.Ignite), which the dragon's fire 324C asks for (BL = 93h)
     private readonly Action<byte[]>? _stoneStep;
     private readonly Action<byte[], byte>? _stoneCreate;
     /// <summary>The kind of the army 0 footprint effects (types 1, 10h and 17h: ARMY__00.WRK 54A, B62 and FD1, <see cref="OriginalObjectScripts.Fx54a"/>): they live while FS:11 (97C6) finds the cell of the record empty and of the terrain class 4.</summary>
@@ -47,9 +53,10 @@ public sealed class SkirmishEffects
     private readonly IArmy01EffectWorld _world;
 
     /// <summary>The effects of the army scripts live in <paramref name="store"/>, the pool of the skirmish (<c>Skirmish.Stones</c>): they share its 963 slots with the effects the skirmish drives itself.</summary>
-    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null, Action<byte[]>? stoneStep = null, Func<byte[], IObjectScriptWorld>? footWorld = null, Action<byte[], byte>? stoneCreate = null)
+    public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null, Action<byte[]>? stoneStep = null, Func<byte[], IObjectScriptWorld>? footWorld = null, Action<byte[], byte>? stoneCreate = null,
+        Func<byte[], uint, uint, IObjectScriptWorld>? army3World = null)
     {
-        _footWorld = footWorld; _stoneStep = stoneStep; _stoneCreate = stoneCreate; _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
+        _army3World = army3World; _footWorld = footWorld; _stoneStep = stoneStep; _stoneCreate = stoneCreate; _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
     }
 
     /// <summary>True for a record that the scripts of the armies drive (not the effects of the skirmish itself).</summary>
@@ -66,7 +73,7 @@ public sealed class SkirmishEffects
     /// <summary>The kind of script (the k of Run) of an effect of the type, or -1 when the army has no script of it among those the skirmish runs.</summary>
     public int Kind(int army, int type)
     {
-        if (army is < 0 or > 2) return -1;
+        if (army is < 0 or > 3 || army == 3 && _army3World == null) return -1;
         if (army == 0 && _stoneStep != null && StoneTypes.Contains((byte)type)) return StoneKind;
         if (army == 0 && _footWorld != null && type is 1 or 0x10 or 0x17) return FootKind;
         if (army == 0 && _footWorld != null && type == 9) return FragmentKind;
@@ -77,6 +84,13 @@ public sealed class SkirmishEffects
     }
 
     /// <summary>9727: a record in the lowest free slot with the type, the army, the point and the layer (+11 = 0); the points beyond the limits of the map, the types that are not run here and a full pool are refused.</summary>
+    private readonly Func<byte[], uint, uint, IObjectScriptWorld>? _army3World;
+
+    /// <summary>9727 with the three dwords of the caller's stack (EBX, ECX, EDX of the script's AH = 0). Returns the record 9727 leaves in EDI (also when its AH = 0 freed it at once: the type is then FFh and the slot is free
+    /// again), or null when 9727 refuses (beyond the map, a type not run here, a full pool): the ZF of the caller.</summary>
+    public byte[]? Request(byte army, byte type, byte layer, uint x, uint y, byte[] parent, uint parentRel, uint ebx, uint ecx, uint edx)
+        => Place(army, type, layer, x, y, r => Run(0, r, parent, parentRel, ebx, ecx, edx), (byte)ebx);
+
     private byte[]? Place(byte army, byte type, byte layer, uint x, uint y, Action<byte[]> script, byte stackBl = 0)
     {
         if (x >= _limitX || y >= _limitY) return null;
@@ -131,10 +145,17 @@ public sealed class SkirmishEffects
     /// <summary>The record in the slot of the pool (for the tests).</summary>
     public byte[] Record(int index) => (byte[])(_store[index] ?? throw new InvalidOperationException("empty slot")).Clone();
 
-    private void Run(int ah, byte[] r, byte[] parent, uint parentRel)
+    private void Run(int ah, byte[] r, byte[] parent, uint parentRel, uint ebx = 0, uint ecx = 0, uint edx = 0)
     {
         int k = Kind(r[1], r[0]);
-        if (_world is IEffectCursor cursor) cursor.Current = r;
+        var cursor = _world as IEffectCursor; byte[]? outer = null;
+        if (cursor != null) { outer = cursor.Current; cursor.Current = r; }
+        try { RunScript(ah, r, k, parent, parentRel, ebx, ecx, edx); }
+        finally { if (cursor != null) { cursor.Settle(); if (ah == 0 && outer != null) cursor.Current = outer; } }   // a script that 9727 runs inside another one gives back the record of the outer one
+    }
+
+    private void RunScript(int ah, byte[] r, int k, byte[] parent, uint parentRel, uint ebx, uint ecx, uint edx)
+    {
         switch (r[1])
         {
             case 0 when k == StoneKind: if (ah == 1) _stoneStep!(r); break;
@@ -148,6 +169,15 @@ public sealed class SkirmishEffects
             case 0: OriginalObjectScripts.Spark(_world.Random, r, ah, k == HardSparkKind); break;
             case 1: OriginalArmy01Effects.Run(_world, r, ah, k, parent, parentRel); break;
             case 2: OriginalArmy02Effects.Run(_world, r, ah, k, parent, parentRel); break;
+            case 3:
+                switch (k)
+                {
+                    case 0: OriginalArmy03Effects.Run(_world, r, ah); break;
+                    case 1: OriginalObjectScripts.MageFx333a(_army3World!(r, 0, 0), r, ah); break;
+                    case 2: OriginalObjectScripts.MageFx336e(_army3World!(r, ecx, edx), r, ah); break;   // FS:29 = 996F aims at the point the creator pushed (ECX, EDX)
+                    case 3: OriginalObjectScripts.MageFx33e0(_army3World!(r, 0, 0), r, ah, (byte)ebx, (byte)(ebx >> 8)); break;
+                }
+                break;
         }
     }
 }
