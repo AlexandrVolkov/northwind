@@ -23,10 +23,11 @@ public sealed partial class Skirmish
         {
             worker.LastJob = new WorkerJob(WorkerJobKind.Mine, default, mine.Id); worker.IdleSince = -1;
             worker.GatherTree = null; worker.PreferredMill = 0; worker.HarvestPrepared = false; worker.Goal = null; worker.Target = 0;
-            worker.Route.Clear(); worker.ReplanTimer = 0; worker.Record[0x2d] &= 15; worker.Record[0x17] &= 0xbf;
+            worker.Route.Clear(); worker.ReplanTimer = 0;
+            // 53D3 (mode 8 «Обслуживать шахту», slot 4 of the worker: [19C0] = 40h | 4 << 3 = 60h): +1C = the mine, +14 = (+14 & 7) | 60h; 8227 takes the request
+            // (the state 4 = 86B6, +15 = 0, +30 = 0) and 86B6 saves the mine in +32 itself. MineJob only marks the order of the port (the interface, the flow adapters).
             BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), mine.Id);
-            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x32), 0);
-            worker.Record[0x15] = 0; worker.Record[0x30] = 0; worker.MineJob = true; count++;
+            worker.Record[0x14] = (byte)((worker.Record[0x14] & 7) | 0x60); worker.MineJob = true; count++;
         }
         if (count > 0) Log($"В шахту: {count} раб. Руда ({OreName(mine.Record[0x23])}) пойдёт в замок.");
         return count > 0;
