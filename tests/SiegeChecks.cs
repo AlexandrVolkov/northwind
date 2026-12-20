@@ -405,3 +405,24 @@ sealed class LayoutDisplay(List<OriginalCampaignWindows.Call> calls) : OriginalC
     public int Measure(uint text) => 40;
     public int Text(uint text, int x, int y) => 60;
 }
+
+public partial class TestRunner
+{
+    /// <summary>The hermits of the campaign maps (ARMY__03 14..21: Kochet on 2, Miron on 4, Magus and Kevin on 5, Garik on 6, Irvil on 7, Efil on 8, Onis on 9) are loaded and run their ported scripts.</summary>
+    private void CampaignHermitChecks()
+    {
+        foreach (int map in new[] { 2, 4, 5, 6, 7, 8, 9 })
+        {
+            var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Fauna = true;
+            var scenario = GameData.Read<ScenarioData>(MapAssets.Dir(map) + "/scenario.json");
+            using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(map) + "/map.json"), scenario, GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+            var wanted = scenario.Slots.Where(s => s.SlotIndex >= 6).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is >= 13 and <= 21).ToList();
+            var hermits = battle.Actors.Where(Skirmish.IsHermit).ToList();
+            Check(wanted.Count > 0 && hermits.Count == wanted.Count && hermits.All(h => wanted.Contains(h.Source) && Skirmish.IsMage(h)),
+                $"Map {map}: the hermits of the scenario stand on the map ({string.Join(",", hermits.Select(h => h.Source.TemplateName))} of {wanted.Count})");
+            var before = hermits.Select(h => h.Record[0x2e]).ToArray();
+            for (int t = 0; t < (int)(30 * 18.2); t++) battle.Advance(1 / 18.2);
+            Check(hermits.Zip(before).All(p => p.First.Record[0x2e] != p.Second), $"Map {map}: the hermits' scripts run");
+        }
+    }
+}
