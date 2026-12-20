@@ -60,10 +60,10 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     }
     public void Clear()
     {
-        // +28 is a union: forestry uses it as two ushort target coordinates after motion ends.
-        // Only a live adapter lease owns the field as a route cursor.
-        // the cursor +28 is a union with other fields of the record: a record whose field was written by something else owns no route block
-        if ((Count > 0 || AtTerminator) && OriginalRoutePool.Cursor(_record) is var cursor && (cursor == OriginalRoutePool.NoRoute || cursor / 2 < (uint)_pool!.Bytes.Length)) _pool.Release(_record);
+        // +28 is a union: the swing 93AD writes the target's coordinates there (two words, 93C6/93D5, 93F3/93FA) over the cursor without releasing the block, and other code reuses the field too.
+        // 8071 allocates a block only in the region of the record's owner (+3 · 2000h bytes), so a value outside that region is not this record's cursor: the mirror forgets the route and releases
+        // nothing (20.12: a horde worker with +28 = 0 released the block 0 of participant 0, and a militiaman of the player walking on it failed in SkirmishRoute.Peek; the original never releases from here).
+        if ((Count > 0 || AtTerminator) && OriginalRoutePool.Cursor(_record) is var cursor && (cursor == OriginalRoutePool.NoRoute || cursor / 2 < (uint)_pool!.Bytes.Length && cursor / 2 / OriginalRoutePool.OwnerBytes == _record[3])) _pool.Release(_record);
         Count = 0; AtTerminator = false;
     }
     public IEnumerator<Vector2I> GetEnumerator()
