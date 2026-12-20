@@ -45,8 +45,11 @@ public partial class TestRunner
             var worker = Recruit(battle, true) ?? throw new InvalidOperationException("Could not hire a miner");
             for (int i = 0; i < 300 && battle.Find(worker.Id) != null && worker.Cell == battle.PlayerCastle.Cell; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
             uint metal = battle.Metal, gold = battle.Gold, stock = BinaryPrimitives.ReadUInt32LittleEndian(mine.Record.AsSpan(0x24));
+            byte state = (byte)(worker.Record[0x14] & 7), phase = worker.Record[0x15];
             Check(!battle.WorkMine([battle.Hero.Id], mine.Id) && battle.WorkMine([worker.Id], mine.Id) && worker.MineJob,
                 "Only workers accept the mine order");
+            Check(BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)) == mine.Id && worker.Record[0x14] == (state | 0x60) && worker.Record[0x15] == phase,
+                "The mine order writes the record as 53D3 does: +1C = the mine, +14 = (+14 & 7) | 60h (slot 4 of the worker), the rest is left to 8227");
             bool carried = false;
             for (int i = 0; i < 9000 && (battle.Metal == metal && battle.Gold == gold); i++)
             {
