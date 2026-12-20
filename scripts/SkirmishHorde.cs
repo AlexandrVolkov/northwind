@@ -36,9 +36,11 @@ public sealed partial class Skirmish
             if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _campRecords[at] = record;   // the walk of the chain of the owner (11B03) finds the camp at its place in the pool
             _camps.Add(record);
         }
-        // The horde is hostile to every settlement (adapter: the scenario's diplomacy leaves slot 4 at peace; message 5 sets war both ways).
-        foreach (int other in new[] { Rules.PlayerSlot, Rules.EnemySlot, Rules.RivalSlot }.Where(o => o >= 0))
-            _diplomacyRules.Send(Diplomacy, 5, (byte)other, (byte)Rules.HordeSlot, (byte)other, 0);
+        // The horde is hostile to every settlement (adapter: the scenario's diplomacy leaves slot 4 at peace on the maps of the camps; message 5 sets war both ways). Where the scenario gives the horde
+        // its wars itself (map 3: Teymur's SCN +0F = 7, at war with the slots 0..2 and not with the enemy 3), they stand as the loader 2EF1 sets them.
+        if (Diplomacy.Hostile[Rules.HordeSlot] == 0)
+            foreach (int other in new[] { Rules.PlayerSlot, Rules.EnemySlot, Rules.RivalSlot }.Where(o => o >= 0))
+                _diplomacyRules.Send(Diplomacy, 5, (byte)other, (byte)Rules.HordeSlot, (byte)other, 0);
         _campWorld = new SkirmishCampWorld(this);
     }
 
