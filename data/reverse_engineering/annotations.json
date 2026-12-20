@@ -31096,9 +31096,88 @@
         "docs/scenario-object-initialize.md",
         "tools/scenario_object_initialize.py",
         "tests/fixtures/scenario-object-initialize.json",
-        "tests/test_scenario_object_initialize.py"
+        "tests/test_scenario_object_initialize.py",
+        "docs/scenario-save-read.md"
       ],
-      "limitations": "48 empty and 50 nonempty fully executed native initializations with LE:3 fixups and real FS. Reuses technology/template, message, AI, wind and RNG services. Synthetic object/template/tree/character data; real OBE startup and complete 2D9E/FC63 integration remain open."
+      "limitations": "48 empty and 50 nonempty native initializations; whole 2D9E also verified with all 12 real OBE maps and separate LE3/FS. Synthetic initial LE3/character data and graphical diagnostics remain outside the binding."
+    },
+    {
+      "id": "cx-c101-full-map-load",
+      "module": "LE:1",
+      "start": 11678,
+      "end": 11768,
+      "classification": "code",
+      "name": "Connect whole map loading with separate LE3 and FS",
+      "status": "partial",
+      "implementation": [
+        "scripts/OriginalScenarioLoad.cs",
+        "scripts/OriginalScenarioObjects.cs",
+        "scripts/OriginalScenarioInitialize.cs"
+      ],
+      "evidence": [
+        "docs/scenario-full-load.md",
+        "tools/scenario_full_load.py",
+        "tests/ScenarioFullLoadChecks.cs",
+        "tests/test_scenario_full_load.py",
+        "tests/fixtures/scenario-full-load.json",
+        "docs/scenario-save-read.md"
+      ],
+      "limitations": "37 full native map loads with all 12 real scenarios/assets, real callees, LE3 fixups and FS; 32 FC63 reads use this loader. Synthetic initial LE3/character data and pre-2D9E bootstrap; graphical diagnostics excluded."
+    },
+    {
+      "id": "cx-c101-real-map-read",
+      "module": "LE:1",
+      "start": 64611,
+      "end": 65222,
+      "classification": "code",
+      "name": "Read saved state through real map loading and LE3 container",
+      "status": "partial",
+      "implementation": [
+        "scripts/OriginalScenarioLoad.cs",
+        "scripts/OriginalScenarioObjects.cs",
+        "scripts/OriginalSaveLoad.cs",
+        "scripts/OriginalBlockSave.cs"
+      ],
+      "evidence": [
+        "docs/scenario-save-read.md",
+        "tools/scenario_save_read.py",
+        "tests/ScenarioReadMapChecks.cs",
+        "tests/test_scenario_save_read.py",
+        "tests/fixtures/scenario-save-read.json",
+        "docs/scenario-campaign-read.md",
+        "docs/scenario-campaign-roundtrip.md",
+        "tools/scenario_campaign_read.py",
+        "tools/scenario_campaign_roundtrip.py",
+        "tests/ScenarioCampaignReadChecks.cs",
+        "tests/ScenarioCampaignWriterBridge.cs",
+        "tests/test_scenario_campaign_read.py",
+        "tests/test_scenario_campaign_roundtrip.py",
+        "tests/fixtures/scenario-campaign-read.json",
+        "tests/fixtures/scenario-campaign-roundtrip.json"
+      ],
+      "limitations": "32 native FC63 reads cover errors/short reads; 24 episode/map reads use real DAT/TRE bounds and 24 full 3396/2D9E/FAB4/10CA0/FC63 roundtrips match C#. Existing writer uses an explicit test-only LE3 alias bridge. Synthetic initial LE3/characters, production writer memory binding, FS vector and graphical startup remain open."
+    },
+    {
+      "id": "cx-c101-episode-army-load",
+      "module": "LE:1",
+      "start": 13206,
+      "end": 13986,
+      "classification": "code",
+      "name": "Load episode and original army module mapping",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioLoad.cs",
+        "scripts/OriginalBlockLoad.cs",
+        "scripts/OriginalScenarioObjects.cs"
+      ],
+      "evidence": [
+        "docs/scenario-episode-load.md",
+        "tools/scenario_episode_load.py",
+        "tests/ScenarioEpisodeChecks.cs",
+        "tests/test_scenario_episode_load.py",
+        "tests/fixtures/scenario-episode-load.json"
+      ],
+      "limitations": "21 whole native calls, all three real episodes plus all six army files, sound/diagnostics states, two allocations and open/allocation failures. Real 36F0/14CD7 and DOS/DPMI; entry 3396 only, not the full application startup."
     }
   ]
 }
