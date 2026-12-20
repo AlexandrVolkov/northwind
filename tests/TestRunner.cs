@@ -92,7 +92,7 @@ public partial class TestRunner : Node
                 case "fog": await FogChecks(); break;
                 case "work-sprites": OriginalWorkSpriteChecks(); break;
                 case "original-sound": OriginalSoundChecks(); break;
-                case "skirmish": Skirmish.FlowDefault = false; await SkirmishChecks(); FootprintChecks(); ObjectPoolChecks(); StateImageChecks(); SkirmishFireChecks(); DeterminismChecks(); ReplaySaveChecks(); MapAssetsChecks(); Map2ObserverChecks(); CampaignCarryChecks(); HermitSwitchChecks(); CampaignHermitChecks(); StoneFaceChecks(); LivingFirChecks(); StoneWallChecks(); RavenChecks(); HordeBeaconChecks(); CampaignAdvanceChecks(); break;
+                case "skirmish": Skirmish.FlowDefault = false; await SkirmishChecks(); FootprintChecks(); ObjectPoolChecks(); StateImageChecks(); SkirmishFireChecks(); DeterminismChecks(); ReplaySaveChecks(); MapAssetsChecks(); Map2ObserverChecks(); CampaignCarryChecks(); HermitSwitchChecks(); CampaignHermitChecks(); StoneFaceChecks(); LivingFirChecks(); StoneWallChecks(); RavenChecks(); BirdChestChecks(); TalkingChecks(); HordeBeaconChecks(); CampaignAdvanceChecks(); break;
                 case "replay-audit": ReplayMutationChecks(); break;
                 case "occupied-routes": OccupiedRouteChecks(); break;
                 case "motion-dispatch": OriginalUnitMotionChecks(); break;
