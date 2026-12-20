@@ -31073,6 +31073,28 @@
         "tests/test_scenario_ambient.py"
       ],
       "limitations": "42 calls with real 14771/36F0/14ADE/15501 and modeled DOS/DPMI. Diagnostic drawing is disabled by original 908D setting. Separate API starts with zero registers; full 2D9E/FC63 integration remains separate."
+    },
+    {
+      "id": "cx-c101-empty-world-init",
+      "module": "LE:1",
+      "start": 9344,
+      "end": 9798,
+      "name": "World initialization with separate data regions and empty object chains",
+      "classification": "code",
+      "status": "partial",
+      "implementation": [
+        "scripts/OriginalScenarioInitialize.cs",
+        "scripts/OriginalBlockG2481.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "evidence": [
+        "docs/scenario-world-initialize.md",
+        "tools/scenario_initialize.py",
+        "tests/ScenarioInitializeChecks.cs",
+        "tests/fixtures/scenario-initialize.json",
+        "tests/test_scenario_initialize.py"
+      ],
+      "limitations": "48 fully executed native initializations with LE:3 fixups and real FS descriptor. Reuses existing message/AI/wind services. Public binding currently requires empty object chains and nonzero wind timer; object registration, RNG and full 2D9E/FC63 integration remain open."
     }
   ]
 }

@@ -16,17 +16,20 @@ public sealed class X86Memory
 {
     private readonly Dictionary<uint, byte> _written = [];
     private readonly byte[]? _initial;
+    private readonly Func<uint,uint>? _map;
     public X86Memory() { }
     /// <summary>A live DS backing for instruction translations; stack bytes remain separate.</summary>
     public X86Memory(byte[] initial) { _initial = initial; }
+    internal X86Memory(byte[] initial, Func<uint,uint> map) { _initial = initial; _map = map; }
+    private uint Address(uint a) => _map is null ? a : _map(a);
     /// <summary>The log of the check: every write (address, size, value) and every stubbed call, in order.</summary>
     public readonly List<byte> Log = [];
     private void Note(uint a, int size, uint v) { if (Stack(a)) return; Log.AddRange(BitConverter.GetBytes(a)); Log.Add((byte)size); Log.AddRange(BitConverter.GetBytes(v)); }
     public const uint StackLow = 0x20000000, StackHigh = 0x20010000;
     private static bool Stack(uint a) => a >= StackLow && a < StackHigh;
     public static byte Base(uint a) { uint v = unchecked(a * 0x9E3779B1u); return (byte)(((v >> 16) & 0xff) ^ (v >> 24)); }
-    public byte Read8(uint a) => _written.TryGetValue(a, out var b) ? b : Stack(a) ? (byte)0 :
-        _initial is null ? Base(a) : _initial[checked((int)a)];
+    public byte Read8(uint a) { a = Address(a); return _written.TryGetValue(a, out var b) ? b : Stack(a) ? (byte)0 :
+        _initial is null ? Base(a) : _initial[checked((int)a)]; }
     public ushort Read16(uint a) => (ushort)(Read8(a) | Read8(a + 1) << 8);
     public uint Read32(uint a) => (uint)(Read8(a) | Read8(a + 1) << 8 | Read8(a + 2) << 16 | Read8(a + 3) << 24);
     /// <summary>A seed of the check (an unlogged write of the memory before the run, like the writes of the oracle before its start).</summary>
@@ -43,9 +46,17 @@ public sealed class X86Memory
         if (overwritten is not null)
             foreach (uint key in overwritten) _written.Remove(key);
     }
-    public void Write8(uint a, byte v) { _written[a] = v; Note(a, 1, v); }
-    public void Write16(uint a, ushort v) { _written[a] = (byte)v; _written[a + 1] = (byte)(v >> 8); Note(a, 2, v); }
-    public void Write32(uint a, uint v) { for (int i = 0; i < 4; i++) _written[a + (uint)i] = (byte)(v >> (8 * i)); Note(a, 4, v); }
+    internal void Flush()
+    {
+        if (_initial is null) throw new InvalidOperationException("Flush requires a live data segment");
+        List<uint> committed = [];
+        foreach (var entry in _written)
+            if (!Stack(entry.Key)) { _initial[checked((int)entry.Key)] = entry.Value; committed.Add(entry.Key); }
+        foreach (uint key in committed) _written.Remove(key);
+    }
+    public void Write8(uint a, byte v) { a=Address(a); _written[a] = v; Note(a, 1, v); }
+    public void Write16(uint a, ushort v) { a=Address(a); _written[a] = (byte)v; _written[a + 1] = (byte)(v >> 8); Note(a, 2, v); }
+    public void Write32(uint a, uint v) { a=Address(a); for (int i = 0; i < 4; i++) _written[a + (uint)i] = (byte)(v >> (8 * i)); Note(a, 4, v); }
 }
 
 /// <summary>The registers (EAX, ECX, EDX, EBX, ESP, EBP, ESI, EDI = 0..7) and the flags of a translated procedure.</summary>

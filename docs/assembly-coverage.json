@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "87291dafbf8547ef7d1bc0a85d3f7de9108c01bb5f4e56a7d3b257fe52dadd73",
+  "annotation_sha256": "62173c8e78a2ec57865976551837e0f2964fde6bcabb7cfcd9a598541356d4aa",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,8 +32,8 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 2921,
-        "ported": 143641,
+        "partial": 3375,
+        "ported": 143187,
         "verified": 320
       },
       "linear_rows": 45008,
@@ -1148,19 +1148,21 @@
         {
           "start": 9344,
           "end": 9345,
-          "status": "ported",
+          "status": "partial",
           "classification": "code",
           "claims": [
-            "cx-c42-2480"
+            "cx-c42-2480",
+            "cx-c101-empty-world-init"
           ]
         },
         {
           "start": 9345,
           "end": 9798,
-          "status": "ported",
+          "status": "partial",
           "classification": "code",
           "claims": [
-            "le1-block-g2481-2481"
+            "le1-block-g2481-2481",
+            "cx-c101-empty-world-init"
           ]
         },
         {
