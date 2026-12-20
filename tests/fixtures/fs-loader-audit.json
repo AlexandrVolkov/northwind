@@ -1,0 +1,2169 @@
+{
+  "source_exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "chain": [
+    "285E",
+    "3396",
+    "2D9E",
+    "FAB4/10CA0",
+    "FC63",
+    "A10B",
+    "42BB(x2)",
+    "96CD"
+  ],
+  "cases": [
+    {
+      "name": "game_map01_fsA",
+      "map": 1,
+      "episode": "game.epi",
+      "sound": 0,
+      "fs_base": "0x03F00000",
+      "fs_selector": "0x001F",
+      "dpmi_log": [
+        {
+          "ax": "0x0000",
+          "ok": true,
+          "selector": "0x001F"
+        },
+        {
+          "ax": "0x0007",
+          "ok": true,
+          "selector": "0x001F",
+          "base": "0x03F00000"
+        },
+        {
+          "ax": "0x0008",
+          "ok": true,
+          "selector": "0x001F",
+          "limit": "0x001C3"
+        }
+      ],
+      "ldt_descriptor": {
+        "raw_hex": "c3010000f0f34003",
+        "base": "0x03F00000",
+        "limit": "0x001C3",
+        "access": "0xF3",
+        "dpl": 3,
+        "present": true,
+        "default_32bit": true,
+        "granularity_4k": false
+      },
+      "save_sha256": "576994975b15508164ff79060196f0cab3b0babbd29f08604df9cd3b81d53f79",
+      "fs_sha_after_285e": "5a24996878853540b6022da7346e88742fa48561d19b72380cdb380927c0ec9c",
+      "fs_sha_after_fc63": "88d6a04c6d85b2b12d51de9ed1e80ca3a884199a9136d2c18cb26834969e63b0",
+      "fs_sha_after_tick": "f3b2a43c8f1991536267fbfa0634bb92b139e878656d5dd6e903eea88c6a7639",
+      "dynamic_slots_after_tick": {
+        "0x000": "0x1000",
+        "0x004": "0x1000",
+        "0x008": "0x3000000",
+        "0x010": "0x03",
+        "0x13D": "0x6F",
+        "0x142": "0x08"
+      },
+      "phase_event_counts": {
+        "285E:W": 107,
+        "2D9E:W": 5,
+        "42BB:R": 597,
+        "42BB:W": 2,
+        "A10B:W": 1,
+        "FC63:W": 5
+      },
+      "fs_reads": [
+        {
+          "fs_offset": "0x008",
+          "size": 4,
+          "kind": "data",
+          "target": "0x3000000",
+          "count": 1,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x010",
+          "size": 1,
+          "kind": "data",
+          "target": "0x1",
+          "count": 20,
+          "callers": [
+            "ARMY__03.WRK",
+            "ARMY__05.WRK",
+            "LE:1:0x42E1"
+          ]
+        },
+        {
+          "fs_offset": "0x01D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x81D9",
+          "count": 68,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x03D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC80D",
+          "count": 6,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x041",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC88C",
+          "count": 6,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x06D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x6877",
+          "count": 12,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x085",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD0D5",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0DD",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x90E9",
+          "count": 116,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0E1",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x8227",
+          "count": 116,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0ED",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x82C3",
+          "count": 113,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x105",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x878D",
+          "count": 1,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x10D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x9E55",
+          "count": 2,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x121",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCC7B",
+          "count": 4,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x129",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xA444",
+          "count": 94,
+          "callers": [
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x131",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x11943",
+          "count": 8,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x13E",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x89F1",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x142",
+          "size": 1,
+          "kind": "data",
+          "target": "0x8",
+          "count": 14,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x157",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD2D1",
+          "count": 1,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x177",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x12B29",
+          "count": 2,
+          "callers": [
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x17B",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD895",
+          "count": 7,
+          "callers": [
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x19F",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xB319",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "game_map02_fsB",
+      "map": 2,
+      "episode": "game.epi",
+      "sound": 1,
+      "fs_base": "0x03F10000",
+      "fs_selector": "0x002F",
+      "dpmi_log": [
+        {
+          "ax": "0x0000",
+          "ok": true,
+          "selector": "0x002F"
+        },
+        {
+          "ax": "0x0007",
+          "ok": true,
+          "selector": "0x002F",
+          "base": "0x03F10000"
+        },
+        {
+          "ax": "0x0008",
+          "ok": true,
+          "selector": "0x002F",
+          "limit": "0x001C3"
+        }
+      ],
+      "ldt_descriptor": {
+        "raw_hex": "c3010000f1f34003",
+        "base": "0x03F10000",
+        "limit": "0x001C3",
+        "access": "0xF3",
+        "dpl": 3,
+        "present": true,
+        "default_32bit": true,
+        "granularity_4k": false
+      },
+      "save_sha256": "23f8cc9e11329e91c547b67ae104cad439bead3fc5c91da93b6c79c13b4b237e",
+      "fs_sha_after_285e": "5a24996878853540b6022da7346e88742fa48561d19b72380cdb380927c0ec9c",
+      "fs_sha_after_fc63": "88d6a04c6d85b2b12d51de9ed1e80ca3a884199a9136d2c18cb26834969e63b0",
+      "fs_sha_after_tick": "f3b2a43c8f1991536267fbfa0634bb92b139e878656d5dd6e903eea88c6a7639",
+      "dynamic_slots_after_tick": {
+        "0x000": "0x1000",
+        "0x004": "0x1000",
+        "0x008": "0x3000000",
+        "0x010": "0x03",
+        "0x13D": "0x6F",
+        "0x142": "0x08"
+      },
+      "phase_event_counts": {
+        "285E:W": 107,
+        "2D9E:W": 5,
+        "42BB:R": 1521,
+        "42BB:W": 2,
+        "A10B:W": 1,
+        "FC63:W": 5
+      },
+      "fs_reads": [
+        {
+          "fs_offset": "0x010",
+          "size": 1,
+          "kind": "data",
+          "target": "0x1",
+          "count": 46,
+          "callers": [
+            "ARMY__01.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK",
+            "LE:1:0x42E1"
+          ]
+        },
+        {
+          "fs_offset": "0x01D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x81D9",
+          "count": 232,
+          "callers": [
+            "ARMY__01.WRK",
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x03D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC80D",
+          "count": 246,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x041",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC88C",
+          "count": 246,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x06D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x6877",
+          "count": 48,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x085",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD0D5",
+          "count": 6,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0BD",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCB77",
+          "count": 34,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0DD",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x90E9",
+          "count": 186,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0E1",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x8227",
+          "count": 186,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0ED",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x82C3",
+          "count": 186,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x121",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCC7B",
+          "count": 4,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x129",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xA444",
+          "count": 52,
+          "callers": [
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x131",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x11943",
+          "count": 10,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x142",
+          "size": 1,
+          "kind": "data",
+          "target": "0x8",
+          "count": 14,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x17B",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD895",
+          "count": 5,
+          "callers": [
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x19F",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xB319",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x1B7",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x1EAD8",
+          "count": 18,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "game_map05_fsA",
+      "map": 5,
+      "episode": "game.epi",
+      "sound": 0,
+      "fs_base": "0x03F00000",
+      "fs_selector": "0x001F",
+      "dpmi_log": [
+        {
+          "ax": "0x0000",
+          "ok": true,
+          "selector": "0x001F"
+        },
+        {
+          "ax": "0x0007",
+          "ok": true,
+          "selector": "0x001F",
+          "base": "0x03F00000"
+        },
+        {
+          "ax": "0x0008",
+          "ok": true,
+          "selector": "0x001F",
+          "limit": "0x001C3"
+        }
+      ],
+      "ldt_descriptor": {
+        "raw_hex": "c3010000f0f34003",
+        "base": "0x03F00000",
+        "limit": "0x001C3",
+        "access": "0xF3",
+        "dpl": 3,
+        "present": true,
+        "default_32bit": true,
+        "granularity_4k": false
+      },
+      "save_sha256": "9e11dbe778e897581a7abbf5e779230ae235d1630cc4ae5abe2836788118663d",
+      "fs_sha_after_285e": "5a24996878853540b6022da7346e88742fa48561d19b72380cdb380927c0ec9c",
+      "fs_sha_after_fc63": "93c9646e141a6bce98cc28bd1775878e19a9f995a34e3d6ae683da8cb12b51b8",
+      "fs_sha_after_tick": "c597729347267c38ed82781de34fd907575b608fb144f0db7ce3c7197e1d6485",
+      "dynamic_slots_after_tick": {
+        "0x000": "0x1000",
+        "0x004": "0x1000",
+        "0x008": "0x3000000",
+        "0x010": "0x03",
+        "0x13D": "0x6F",
+        "0x142": "0x09"
+      },
+      "phase_event_counts": {
+        "285E:W": 107,
+        "2D9E:W": 5,
+        "42BB:R": 1789,
+        "42BB:W": 2,
+        "96CD:R": 8,
+        "A10B:W": 1,
+        "FC63:W": 5
+      },
+      "fs_reads": [
+        {
+          "fs_offset": "0x008",
+          "size": 4,
+          "kind": "data",
+          "target": "0x3000000",
+          "count": 18,
+          "callers": [
+            "ARMY__00.WRK",
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x010",
+          "size": 1,
+          "kind": "data",
+          "target": "0x1",
+          "count": 38,
+          "callers": [
+            "ARMY__00.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK",
+            "LE:1:0x42E1"
+          ]
+        },
+        {
+          "fs_offset": "0x019",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x9727",
+          "count": 8,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x01D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x81D9",
+          "count": 261,
+          "callers": [
+            "ARMY__01.WRK",
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x03D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC80D",
+          "count": 262,
+          "callers": [
+            "ARMY__01.WRK",
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x041",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC88C",
+          "count": 262,
+          "callers": [
+            "ARMY__01.WRK",
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x06D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x6877",
+          "count": 21,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x085",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD0D5",
+          "count": 7,
+          "callers": [
+            "ARMY__01.WRK",
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x08D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCA49",
+          "count": 4,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0BD",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCB77",
+          "count": 42,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0C1",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD689",
+          "count": 4,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0DD",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x90E9",
+          "count": 232,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0E1",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x8227",
+          "count": 232,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0ED",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x82C3",
+          "count": 214,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x10D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x9E55",
+          "count": 10,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x115",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x8917",
+          "count": 14,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x121",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCC7B",
+          "count": 4,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x129",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xA444",
+          "count": 90,
+          "callers": [
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x131",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x11943",
+          "count": 14,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x142",
+          "size": 1,
+          "kind": "data",
+          "target": "0x9",
+          "count": 32,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x14B",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x11DDE",
+          "count": 2,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x157",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD2D1",
+          "count": 2,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x177",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x12B29",
+          "count": 18,
+          "callers": [
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x17B",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD895",
+          "count": 4,
+          "callers": [
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x19F",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xB319",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "game_map09_fsB",
+      "map": 9,
+      "episode": "game.epi",
+      "sound": 1,
+      "fs_base": "0x03F10000",
+      "fs_selector": "0x002F",
+      "dpmi_log": [
+        {
+          "ax": "0x0000",
+          "ok": true,
+          "selector": "0x002F"
+        },
+        {
+          "ax": "0x0007",
+          "ok": true,
+          "selector": "0x002F",
+          "base": "0x03F10000"
+        },
+        {
+          "ax": "0x0008",
+          "ok": true,
+          "selector": "0x002F",
+          "limit": "0x001C3"
+        }
+      ],
+      "ldt_descriptor": {
+        "raw_hex": "c3010000f1f34003",
+        "base": "0x03F10000",
+        "limit": "0x001C3",
+        "access": "0xF3",
+        "dpl": 3,
+        "present": true,
+        "default_32bit": true,
+        "granularity_4k": false
+      },
+      "save_sha256": "03235bdaf01d4a045fc0e2f5e58a39c2f7d1d3ea94d143ea99f8df335adf18b3",
+      "fs_sha_after_285e": "5a24996878853540b6022da7346e88742fa48561d19b72380cdb380927c0ec9c",
+      "fs_sha_after_fc63": "88d6a04c6d85b2b12d51de9ed1e80ca3a884199a9136d2c18cb26834969e63b0",
+      "fs_sha_after_tick": "f3b2a43c8f1991536267fbfa0634bb92b139e878656d5dd6e903eea88c6a7639",
+      "dynamic_slots_after_tick": {
+        "0x000": "0x1000",
+        "0x004": "0x1000",
+        "0x008": "0x3000000",
+        "0x010": "0x03",
+        "0x13D": "0x6F",
+        "0x142": "0x08"
+      },
+      "phase_event_counts": {
+        "285E:W": 107,
+        "2D9E:W": 5,
+        "42BB:R": 572,
+        "42BB:W": 2,
+        "A10B:W": 1,
+        "FC63:W": 5
+      },
+      "fs_reads": [
+        {
+          "fs_offset": "0x008",
+          "size": 4,
+          "kind": "data",
+          "target": "0x3000000",
+          "count": 1,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x010",
+          "size": 1,
+          "kind": "data",
+          "target": "0x1",
+          "count": 32,
+          "callers": [
+            "ARMY__03.WRK",
+            "ARMY__05.WRK",
+            "LE:1:0x42E1"
+          ]
+        },
+        {
+          "fs_offset": "0x01D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x81D9",
+          "count": 75,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x03D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC80D",
+          "count": 16,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x041",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC88C",
+          "count": 16,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x059",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xB3F7",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x06D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x6877",
+          "count": 15,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x085",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD0D5",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0BD",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCB77",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0DD",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x90E9",
+          "count": 100,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0E1",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x8227",
+          "count": 100,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0ED",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x82C3",
+          "count": 98,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x10D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x9E55",
+          "count": 2,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x121",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCC7B",
+          "count": 4,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x129",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xA444",
+          "count": 74,
+          "callers": [
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x131",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x11943",
+          "count": 6,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x13E",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x89F1",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x142",
+          "size": 1,
+          "kind": "data",
+          "target": "0x8",
+          "count": 14,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x157",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD2D1",
+          "count": 1,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x177",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x12B29",
+          "count": 2,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x17B",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD895",
+          "count": 6,
+          "callers": [
+            "ARMY__05.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x19F",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xB319",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "demo_map21_fsA",
+      "map": 21,
+      "episode": "demo.epi",
+      "sound": 0,
+      "fs_base": "0x03F00000",
+      "fs_selector": "0x001F",
+      "dpmi_log": [
+        {
+          "ax": "0x0000",
+          "ok": true,
+          "selector": "0x001F"
+        },
+        {
+          "ax": "0x0007",
+          "ok": true,
+          "selector": "0x001F",
+          "base": "0x03F00000"
+        },
+        {
+          "ax": "0x0008",
+          "ok": true,
+          "selector": "0x001F",
+          "limit": "0x001C3"
+        }
+      ],
+      "ldt_descriptor": {
+        "raw_hex": "c3010000f0f34003",
+        "base": "0x03F00000",
+        "limit": "0x001C3",
+        "access": "0xF3",
+        "dpl": 3,
+        "present": true,
+        "default_32bit": true,
+        "granularity_4k": false
+      },
+      "save_sha256": "0b4687d0ce106cd5fab14a80257802887ee0b5de93824d63669f6f8ec1516c29",
+      "fs_sha_after_285e": "5a24996878853540b6022da7346e88742fa48561d19b72380cdb380927c0ec9c",
+      "fs_sha_after_fc63": "88d6a04c6d85b2b12d51de9ed1e80ca3a884199a9136d2c18cb26834969e63b0",
+      "fs_sha_after_tick": "f3b2a43c8f1991536267fbfa0634bb92b139e878656d5dd6e903eea88c6a7639",
+      "dynamic_slots_after_tick": {
+        "0x000": "0x1000",
+        "0x004": "0x1000",
+        "0x008": "0x3000000",
+        "0x010": "0x03",
+        "0x13D": "0x6F",
+        "0x142": "0x08"
+      },
+      "phase_event_counts": {
+        "285E:W": 107,
+        "2D9E:W": 5,
+        "42BB:R": 76,
+        "42BB:W": 2,
+        "A10B:W": 1,
+        "FC63:W": 5
+      },
+      "fs_reads": [
+        {
+          "fs_offset": "0x008",
+          "size": 4,
+          "kind": "data",
+          "target": "0x3000000",
+          "count": 1,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x010",
+          "size": 1,
+          "kind": "data",
+          "target": "0x1",
+          "count": 4,
+          "callers": [
+            "ARMY__03.WRK",
+            "LE:1:0x42E1"
+          ]
+        },
+        {
+          "fs_offset": "0x01D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x81D9",
+          "count": 10,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x03D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC80D",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x041",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC88C",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x06D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x6877",
+          "count": 2,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x085",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD0D5",
+          "count": 1,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0DD",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x90E9",
+          "count": 16,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0E1",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x8227",
+          "count": 16,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0ED",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x82C3",
+          "count": 16,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x121",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCC7B",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x13E",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x89F1",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x157",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD2D1",
+          "count": 1,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x19F",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xB319",
+          "count": 1,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "demo2_map22_fsB",
+      "map": 22,
+      "episode": "demo2.epi",
+      "sound": 1,
+      "fs_base": "0x03F10000",
+      "fs_selector": "0x002F",
+      "dpmi_log": [
+        {
+          "ax": "0x0000",
+          "ok": true,
+          "selector": "0x002F"
+        },
+        {
+          "ax": "0x0007",
+          "ok": true,
+          "selector": "0x002F",
+          "base": "0x03F10000"
+        },
+        {
+          "ax": "0x0008",
+          "ok": true,
+          "selector": "0x002F",
+          "limit": "0x001C3"
+        }
+      ],
+      "ldt_descriptor": {
+        "raw_hex": "c3010000f1f34003",
+        "base": "0x03F10000",
+        "limit": "0x001C3",
+        "access": "0xF3",
+        "dpl": 3,
+        "present": true,
+        "default_32bit": true,
+        "granularity_4k": false
+      },
+      "save_sha256": "0d5b59f18335746cb885b7aba4d3568077def74c7513bb5d21a9532c82eafa40",
+      "fs_sha_after_285e": "5a24996878853540b6022da7346e88742fa48561d19b72380cdb380927c0ec9c",
+      "fs_sha_after_fc63": "88d6a04c6d85b2b12d51de9ed1e80ca3a884199a9136d2c18cb26834969e63b0",
+      "fs_sha_after_tick": "f3b2a43c8f1991536267fbfa0634bb92b139e878656d5dd6e903eea88c6a7639",
+      "dynamic_slots_after_tick": {
+        "0x000": "0x1000",
+        "0x004": "0x1000",
+        "0x008": "0x3000000",
+        "0x010": "0x03",
+        "0x13D": "0x6F",
+        "0x142": "0x08"
+      },
+      "phase_event_counts": {
+        "285E:W": 107,
+        "2D9E:W": 5,
+        "42BB:R": 302,
+        "42BB:W": 2,
+        "A10B:W": 1,
+        "FC63:W": 5
+      },
+      "fs_reads": [
+        {
+          "fs_offset": "0x010",
+          "size": 1,
+          "kind": "data",
+          "target": "0x1",
+          "count": 20,
+          "callers": [
+            "ARMY__01.WRK",
+            "ARMY__03.WRK",
+            "ARMY__05.WRK",
+            "LE:1:0x42E1"
+          ]
+        },
+        {
+          "fs_offset": "0x01D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x81D9",
+          "count": 40,
+          "callers": [
+            "ARMY__01.WRK",
+            "ARMY__02.WRK",
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x03D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC80D",
+          "count": 32,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x041",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xC88C",
+          "count": 32,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x06D",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x6877",
+          "count": 11,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x085",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xD0D5",
+          "count": 5,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0BD",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCB77",
+          "count": 4,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0DD",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x90E9",
+          "count": 42,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0E1",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x8227",
+          "count": 42,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x0ED",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x82C3",
+          "count": 42,
+          "callers": [
+            "ARMY__02.WRK",
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x121",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xCC7B",
+          "count": 4,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x131",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0x11943",
+          "count": 12,
+          "callers": [
+            "ARMY__00.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x142",
+          "size": 1,
+          "kind": "data",
+          "target": "0x8",
+          "count": 14,
+          "callers": [
+            "ARMY__03.WRK"
+          ]
+        },
+        {
+          "fs_offset": "0x19F",
+          "size": 4,
+          "kind": "service_ptr",
+          "target": "LE:1:0xB319",
+          "count": 2,
+          "callers": [
+            "ARMY__02.WRK"
+          ]
+        }
+      ]
+    }
+  ],
+  "observed_fs_reads_summary": [
+    {
+      "fs_offset": "0x008",
+      "size": 4,
+      "kind": "data",
+      "target": "0x3000000",
+      "total_reads": 21,
+      "maps": [
+        1,
+        5,
+        9,
+        21
+      ],
+      "callers": [
+        "ARMY__00.WRK",
+        "ARMY__02.WRK"
+      ],
+      "note": "DS:[0x6AA] (база пула объектов карты)"
+    },
+    {
+      "fs_offset": "0x010",
+      "size": 1,
+      "kind": "data",
+      "target": "0x1",
+      "total_reads": 160,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__00.WRK",
+        "ARMY__01.WRK",
+        "ARMY__03.WRK",
+        "ARMY__05.WRK",
+        "LE:1:0x42E1"
+      ],
+      "note": "DS:[0x19EA] (счётчик тактов / чётность)"
+    },
+    {
+      "fs_offset": "0x019",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x9727",
+      "total_reads": 8,
+      "maps": [
+        5
+      ],
+      "callers": [
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x01D",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x81D9",
+      "total_reads": 686,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__01.WRK",
+        "ARMY__02.WRK",
+        "ARMY__03.WRK",
+        "ARMY__05.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x03D",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xC80D",
+      "total_reads": 564,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__01.WRK",
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x041",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xC88C",
+      "total_reads": 564,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__01.WRK",
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x059",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xB3F7",
+      "total_reads": 2,
+      "maps": [
+        9
+      ],
+      "callers": [
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x06D",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x6877",
+      "total_reads": 109,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__02.WRK",
+        "ARMY__03.WRK",
+        "ARMY__05.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x085",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xD0D5",
+      "total_reads": 23,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__01.WRK",
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x08D",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xCA49",
+      "total_reads": 4,
+      "maps": [
+        5
+      ],
+      "callers": [
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0BD",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xCB77",
+      "total_reads": 82,
+      "maps": [
+        2,
+        5,
+        9,
+        22
+      ],
+      "callers": [
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0C1",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xD689",
+      "total_reads": 4,
+      "maps": [
+        5
+      ],
+      "callers": [
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0DD",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x90E9",
+      "total_reads": 692,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__02.WRK",
+        "ARMY__03.WRK",
+        "ARMY__05.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0E1",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x8227",
+      "total_reads": 692,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__02.WRK",
+        "ARMY__03.WRK",
+        "ARMY__05.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0ED",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x82C3",
+      "total_reads": 669,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__02.WRK",
+        "ARMY__03.WRK",
+        "ARMY__05.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x105",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x878D",
+      "total_reads": 1,
+      "maps": [
+        1
+      ],
+      "callers": [
+        "ARMY__03.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x10D",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x9E55",
+      "total_reads": 14,
+      "maps": [
+        1,
+        5,
+        9
+      ],
+      "callers": [
+        "ARMY__03.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x115",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x8917",
+      "total_reads": 14,
+      "maps": [
+        5
+      ],
+      "callers": [
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x121",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xCC7B",
+      "total_reads": 22,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x129",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xA444",
+      "total_reads": 310,
+      "maps": [
+        1,
+        2,
+        5,
+        9
+      ],
+      "callers": [
+        "ARMY__05.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x131",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x11943",
+      "total_reads": 50,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        22
+      ],
+      "callers": [
+        "ARMY__00.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x13E",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x89F1",
+      "total_reads": 6,
+      "maps": [
+        1,
+        9,
+        21
+      ],
+      "callers": [
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x142",
+      "size": 1,
+      "kind": "data",
+      "target": "0x8",
+      "total_reads": 88,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        22
+      ],
+      "callers": [
+        "ARMY__03.WRK"
+      ],
+      "note": "DS:[0x6C6] (число участников сценария)"
+    },
+    {
+      "fs_offset": "0x14B",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x11DDE",
+      "total_reads": 2,
+      "maps": [
+        5
+      ],
+      "callers": [
+        "ARMY__03.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x157",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xD2D1",
+      "total_reads": 5,
+      "maps": [
+        1,
+        5,
+        9,
+        21
+      ],
+      "callers": [
+        "ARMY__00.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x177",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x12B29",
+      "total_reads": 22,
+      "maps": [
+        1,
+        5,
+        9
+      ],
+      "callers": [
+        "ARMY__03.WRK",
+        "ARMY__05.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x17B",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xD895",
+      "total_reads": 22,
+      "maps": [
+        1,
+        2,
+        5,
+        9
+      ],
+      "callers": [
+        "ARMY__05.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x19F",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0xB319",
+      "total_reads": 11,
+      "maps": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22
+      ],
+      "callers": [
+        "ARMY__02.WRK"
+      ],
+      "note": ""
+    },
+    {
+      "fs_offset": "0x1B7",
+      "size": 4,
+      "kind": "service_ptr",
+      "target": "LE:1:0x1EAD8",
+      "total_reads": 18,
+      "maps": [
+        2
+      ],
+      "callers": [
+        "ARMY__03.WRK"
+      ],
+      "note": ""
+    }
+  ],
+  "cs_port_comparison": {
+    "cs_file": "scripts/OriginalBlockH285E.cs",
+    "orig_static_count": 107,
+    "cs_static_count": 107,
+    "exact_match_count": 107,
+    "mismatched": [],
+    "missing_in_cs": [],
+    "extra_in_cs": [],
+    "non_le1_slots": [
+      {
+        "fs_offset": "0x00C",
+        "target": "LE:2:0x1C8E",
+        "cs_value": "0x1C8E"
+      },
+      {
+        "fs_offset": "0x135",
+        "target": "LE:2:0x1969",
+        "cs_value": "0x1969"
+      }
+    ],
+    "cs_sets_seg4": true,
+    "cs_sets_segbase4": false,
+    "cs_int31_call_count": 3,
+    "dynamic_runtime_slots_outside_285e": [
+      {
+        "fs_offset": "0x000",
+        "size": 4,
+        "writer": "LE:1 0x2618 (2480 ← 2D9E)",
+        "source": "DS:[0x18EA] (высота карты в пикселях)"
+      },
+      {
+        "fs_offset": "0x004",
+        "size": 4,
+        "writer": "LE:1 0x2622 (2480 ← 2D9E)",
+        "source": "DS:[0x18E6] (ширина карты в пикселях)"
+      },
+      {
+        "fs_offset": "0x008",
+        "size": 4,
+        "writer": "LE:1 0x2636 (2480 ← 2D9E)",
+        "source": "DS:[0x6AA] (база пула объектов карты)"
+      },
+      {
+        "fs_offset": "0x010",
+        "size": 1,
+        "writer": "LE:1 0x262C (2480) / 0x42E1 (42BB)",
+        "source": "DS:[0x19EA] (счётчик тактов / чётность)"
+      },
+      {
+        "fs_offset": "0x13D",
+        "size": 1,
+        "writer": "LE:1 0xA1CB (A10B)",
+        "source": "DS:[0x19E7] (маска частот 5/2 тиков)"
+      },
+      {
+        "fs_offset": "0x142",
+        "size": 1,
+        "writer": "LE:1 0x2640 (2480 ← 2D9E)",
+        "source": "DS:[0x6C6] (число участников сценария)"
+      },
+      {
+        "fs_offset": "0x17F",
+        "size": 4,
+        "writer": "LE:1 0x9C19 (9BF9)",
+        "source": "DS:[0x1CA9] (счётчик тактов кампании)"
+      }
+    ]
+  },
+  "sabotage": [
+    {
+      "name": "dpmi_0008_fail_early_exit",
+      "detected": true,
+      "observed": "EAX=6, CF=True, FS=0x000F, writes=0"
+    },
+    {
+      "name": "mutate_285e_fs0c_offset",
+      "detected": true,
+      "observed": "fs_sha_after_285e diverged (132ab1ef0213 != 5a2499687885)"
+    },
+    {
+      "name": "mutate_42bb_fs10_inc_to_dec",
+      "detected": true,
+      "observed": "FS:[0x010] after 2 ticks: 0xFF != 0x03"
+    },
+    {
+      "name": "mutate_a10b_fs13d_offset",
+      "detected": true,
+      "observed": "FS:[0x13D] after A10B: 0xCC != 0x6F"
+    }
+  ]
+}
