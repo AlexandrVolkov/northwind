@@ -253,6 +253,23 @@ public partial class TestRunner
 {
     /// <summary>The stone walls of map 9 (ARMY__03 5, WRK 3F8): decorations that run their ported script; an object of participant 6 within the 6×6 cells (outside the mask +22) makes a wall sink
     /// (+2A to 0, its cells freed by D2D1), and when it is gone the wall rises again and claims its 2×2 cells in the plane above its own.</summary>
+    /// <summary>The ravens of map 4 (ARMY__03 8) fly as birds under the brain, and the two generators (ARMY__03 28, WRK 29F1) make new ones beside themselves while the chain of participant 6 holds fewer
+    /// ravens than four per generator.</summary>
+    private void RavenChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(4) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(4) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var ravens = battle.Birds.Where(Skirmish.IsRaven).ToList();
+        Check(ravens.Count == 3 && battle.RavenGenerators.Count == 2 && ravens.All(r => Skirmish.IsBird(r) && r.Record[3] == 6 && (r.Record[0x0d] & 3) == 2),
+            $"The three ravens and two raven generators of map 4 load; the ravens fly in plane 2 ({ravens.Count}, {battle.RavenGenerators.Count})");
+        var cells = ravens.Select(r => r.Cell).ToList();
+        for (int t = 0; t < (int)(120 * 18.2); t++) battle.Advance(1 / 18.2);
+        var now = battle.Birds.Where(b => Skirmish.IsRaven(b) && b.Alive).ToList();
+        Check(now.Count > 3 && now.Count <= 8 && now.All(r => r.Record[3] == 6 && r.PoolRecord != -1), $"The generators make ravens in the chain of participant 6, at most four per generator ({now.Count})");
+        Check(ravens.Where((r, i) => r.Alive && r.Cell != cells[i]).Any() && battle.IsBrainLed(ravens[0]), "The ravens fly by the bird's services under the brain");
+    }
+
     private void StoneWallChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;

@@ -115,8 +115,10 @@ def prepare(source, output):
     wanted[('ARMY__03.EFF',0)]=set(range(0xf0,0x110))
     # ARMY__03 effect 7 (30A0), the remains of a broken jug: 32x32, frame 11Bh.
     wanted[('ARMY__03.EFF',7)]={0x11b}
-    # The birds of the first map (ARMY__05 0): 8 directions of DAT[4A] frames, 32x32.
-    bird=bytes.fromhex(tables['ARMY__05.DAT']['templates'][0]['raw_record_hex']);wanted[('ARMY__05.DAT',0)]=set(range(struct.unpack_from('<H',bird,0x48)[0],struct.unpack_from('<H',bird,0x48)[0]+8*bird[0x4a]))
+    # The birds of the first map (ARMY__05 0): 8 directions of DAT[4A] frames, 32x32, and the swing and death block behind them (shown by the hovering bird).
+    bird=bytes.fromhex(tables['ARMY__05.DAT']['templates'][0]['raw_record_hex']);wanted[('ARMY__05.DAT',0)]=set(range(struct.unpack_from('<H',bird,0x48)[0],struct.unpack_from('<H',bird,0x48)[0]+8*bird[0x4a]))|action_frames(bird,struct.unpack_from('<H',bird,0x48)[0])
+    # The ravens of the campaign maps (ARMY__03 8, WRK 6BA): birds too, 8 directions of DAT[4A] frames from DAT[48] (1B7h), 50x48, and the block behind them (the hovering bird of the brain shows e.g. 23Dh).
+    raven=bytes.fromhex(tables['ARMY__03.DAT']['templates'][8]['raw_record_hex']);rbase=struct.unpack_from('<H',raven,0x48)[0];wanted[('ARMY__03.DAT',8)]=set(range(rbase,rbase+8*raven[0x4a]))|action_frames(raven,rbase)
     # The pit trap (ARMY__03 12): 19 opening frames from 289h; its first frame is the closed pit.
     wanted[('ARMY__03.DAT',12)]=set(range(0x289,0x29d))
     # Effects of ARMY__00 (WRK effect types; sizes from the type table of ARMY__00.DAT, the record w,h,u32 handler,flag starts at the 2,2 / 4F3 type 0):
