@@ -1,0 +1,723 @@
+{
+  "format_version": 1,
+  "task": "G23 (C95)",
+  "source_sha256": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+    "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b"
+  },
+  "le1_verified_instructions": {
+    "0x1EB0D": "884f04",
+    "0x1EB10": "886f05",
+    "0x1EB13": "885706",
+    "0x1EB16": "887707",
+    "0x1EB19": "896f08",
+    "0x2323E": "8b0d2ded0000",
+    "0x23CF2": "668b6f09",
+    "0x23D03": "e854aeffff",
+    "0x23D24": "8beb",
+    "0x23D63": "fec9",
+    "0x23D67": "fec2",
+    "0x22A33": "884f04",
+    "0x22A36": "886f05",
+    "0x22B10": "884f04",
+    "0x22B13": "886f05",
+    "0x22B16": "885706",
+    "0x22B19": "887707",
+    "0x2293D": "8a4704",
+    "0x22940": "2a4706",
+    "0x22947": "8a6705",
+    "0x2294A": "2a6707",
+    "0x229C3": "8a4f04",
+    "0x229C6": "8a6f05",
+    "0x229C9": "8a5706",
+    "0x229CC": "8a7707",
+    "0x229CF": "e8ae050000"
+  },
+  "dispatcher_mode_audit": [
+    {
+      "mode": 1,
+      "le1_range": "2281B..228B6",
+      "reads_4_5": false,
+      "reads_6_7": true,
+      "reads_8_9": true,
+      "reads_a_b": true,
+      "writes_4_5": false,
+      "writes_6_7": false,
+      "notes": "Reads +6 (class mask/val at 22838/2283E) and full dword +8..+B (strength budget sub at 228AD)."
+    },
+    {
+      "mode": 2,
+      "le1_range": "228BB..228F6",
+      "reads_4_5": true,
+      "reads_6_7": false,
+      "reads_8_9": true,
+      "reads_a_b": true,
+      "writes_4_5": false,
+      "writes_6_7": false,
+      "notes": "Reads +4 (template at 228CD/228E5), +5 (army at 228D0), and full dword +8..+B (dec at 228ED)."
+    },
+    {
+      "mode": 3,
+      "le1_range": "228FB..229D4",
+      "reads_4_5": true,
+      "reads_6_7": true,
+      "reads_8_9": true,
+      "reads_a_b": false,
+      "writes_4_5": false,
+      "writes_6_7": false,
+      "notes": "Reads +8/+9 (2291E/22921/229AD/229B0/229C0), +4/+5/+6/+7 in linear cost (2293D..2294A if DAT[40]&80h) and unconditionally in Build 22F82 (229C3..229CC). Never reads +A/+B."
+    },
+    {
+      "mode": 4,
+      "le1_range": "229D9..22A45",
+      "reads_4_5": true,
+      "reads_6_7": true,
+      "reads_8_9": true,
+      "reads_a_b": false,
+      "writes_4_5": true,
+      "writes_6_7": false,
+      "notes": "Reads +4..+7 (rect via 229F8/229FB, only dl/dh used from 229FB) and +8/+9 (22A18/22A1B); Convert 22A2B overwrites +4/+5 and switches to mode 3. Never reads +A/+B."
+    },
+    {
+      "mode": 5,
+      "le1_range": "22A4A..22B2A",
+      "reads_4_5": false,
+      "reads_6_7": false,
+      "reads_8_9": true,
+      "reads_a_b": false,
+      "writes_4_5": true,
+      "writes_6_7": "path_5b_only",
+      "notes": "Reads ONLY +8/+9 (22AE2/22AE5). Path 5A (22A2B->mode 3) overwrites +4/+5 ONLY (preserving +6/+7 leftovers into mode 3!). Path 5B (22AFA->mode 4) overwrites +4..+7. Timeout (22A67) sets [edi]=0xFF. Never reads +4/+5/+A/+B."
+    },
+    {
+      "mode": 6,
+      "le1_range": "22B2F..22B4E",
+      "reads_4_5": false,
+      "reads_6_7": false,
+      "reads_8_9": false,
+      "reads_a_b": false,
+      "writes_4_5": false,
+      "writes_6_7": false,
+      "notes": "Ignores +4..+B; inserts mode 7 with ebp=0, cl=[esi+61], ch=[esi+62] and frees slot."
+    },
+    {
+      "mode": 7,
+      "le1_range": "22B53..22BD6",
+      "reads_4_5": true,
+      "reads_6_7": false,
+      "reads_8_9": true,
+      "reads_a_b": true,
+      "writes_4_5": false,
+      "writes_6_7": false,
+      "notes": "Reads full dword +8..+B (fortification index at 22B71) and +4/+5 (anchor at 22B9F/22BA4)."
+    },
+    {
+      "mode": 8,
+      "le1_range": "22BDB..22C40",
+      "reads_4_5": false,
+      "reads_6_7": false,
+      "reads_8_9": true,
+      "reads_a_b": false,
+      "writes_4_5": true,
+      "writes_6_7": false,
+      "notes": "Reads ONLY +8/+9 (22C2D/22C30); Convert 22A2B overwrites +4/+5 ONLY (preserving +6/+7) and enters mode 3."
+    },
+    {
+      "mode": 9,
+      "le1_range": "22C45..22C48",
+      "reads_4_5": false,
+      "reads_6_7": false,
+      "reads_8_9": false,
+      "reads_a_b": false,
+      "writes_4_5": false,
+      "writes_6_7": false,
+      "notes": "Empty stub (jne 22C4A falls directly through to mode 10 check -> freed at 22E18)."
+    },
+    {
+      "mode": 10,
+      "le1_range": "22C4A..22E16",
+      "reads_4_5": true,
+      "reads_6_7": true,
+      "reads_8_9": false,
+      "reads_a_b": false,
+      "writes_4_5": true,
+      "writes_6_7": true,
+      "notes": "Reads +4..+7 (search rect), overwrites +4..+7 and +8/+9 (22DDC..22E10), switches to mode 3. Never reads +A/+B."
+    }
+  ],
+  "linear_building_templates": {
+    "ARMY__01.DAT": [
+      {
+        "template": 8,
+        "flags_40": "0x6FC",
+        "size": [
+          1,
+          1
+        ],
+        "costs": [
+          0,
+          30,
+          50,
+          0
+        ]
+      },
+      {
+        "template": 9,
+        "flags_40": "0xFE",
+        "size": [
+          2,
+          2
+        ],
+        "costs": [
+          0,
+          50,
+          100,
+          0
+        ]
+      }
+    ],
+    "ARMY__02.DAT": [
+      {
+        "template": 5,
+        "flags_40": "0x6FC",
+        "size": [
+          1,
+          1
+        ],
+        "costs": [
+          5,
+          30,
+          50,
+          0
+        ]
+      },
+      {
+        "template": 7,
+        "flags_40": "0xFE",
+        "size": [
+          2,
+          2
+        ],
+        "costs": [
+          50,
+          50,
+          100,
+          0
+        ]
+      },
+      {
+        "template": 25,
+        "flags_40": "0x6FC",
+        "size": [
+          1,
+          1
+        ],
+        "costs": [
+          0,
+          1,
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "baseline_turn1_leftover_origin": {
+    "record_hex": "05610080ff0a000007020400000000000000000000",
+    "diverging_bytes": {
+      "0x353_rec+4_cl": {
+        "exe": 255,
+        "csharp": 0,
+        "origin": {
+          "writer_le1": "0x23D63",
+          "value": 255
+        }
+      },
+      "0x354_rec+5_ch": {
+        "exe": 10,
+        "csharp": 0,
+        "origin": {
+          "writer_le1": "0x2323E",
+          "value": 10
+        }
+      },
+      "0x359_rec+A_ebp_hi_lo": {
+        "exe": 4,
+        "csharp": 0,
+        "origin": {
+          "writer_le1": "0x23D24",
+          "value": 4
+        }
+      }
+    },
+    "adjacent_leftover_bytes": {
+      "0x355_rec+6_dl": {
+        "exe": 0,
+        "csharp": 0,
+        "origin": {
+          "writer_le1": "0x23D58",
+          "value": 0
+        }
+      },
+      "0x356_rec+7_dh": {
+        "exe": 0,
+        "csharp": 0,
+        "origin": {
+          "writer_le1": "0x23D26",
+          "value": 0
+        }
+      },
+      "0x35A_rec+B_ebp_hi_hi": {
+        "exe": 0,
+        "csharp": 0
+      }
+    },
+    "regs_at_1EB05": {
+      "eax": "0x00000005",
+      "ebx": "0x00008061",
+      "ecx": "0x00000AFF",
+      "edx": "0x00000000",
+      "ebp": "0x00040207",
+      "edi": "0x0007234F"
+    }
+  },
+  "scenarios": {
+    "three_bytes_path_5a_mode5_to_mode3": {
+      "description": "Path 5A (nearby building -> Convert 22A2B -> Mode 3) on tmpl 7; toggles ONLY +4/+5/+A (FF,0A,04 vs 00,00,00).",
+      "behavioral_divergence": false,
+      "exe": {
+        "rec_after_t1": "05610080ff0a000007020400000000000000000000",
+        "rec_before_t2": "05610080ff0a000007020400000000000000000000",
+        "rec_after_t2": "ff610080110a000007020400000000000100000001",
+        "order_completed": true,
+        "rng_index_after_t2": 13,
+        "objects": [
+          {
+            "template": 0,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 2,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 15,
+            "cmd": "0x59",
+            "build_template": 7,
+            "coords_29_2f": [
+              544,
+              320,
+              0,
+              0
+            ]
+          }
+        ],
+        "ai_block_sha256_excluding_dead_359": "891a5451526a558d795ddd21e1528f41bc14b651856cfb1f602974881dc00124"
+      },
+      "csharp_zeroed": {
+        "rec_after_t1": "05610080ff0a000007020400000000000000000000",
+        "rec_before_t2": "056100800000000007020000000000000000000000",
+        "rec_after_t2": "ff610080110a000007020000000000000100000001",
+        "order_completed": true,
+        "rng_index_after_t2": 13,
+        "objects": [
+          {
+            "template": 0,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 2,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 15,
+            "cmd": "0x59",
+            "build_template": 7,
+            "coords_29_2f": [
+              544,
+              320,
+              0,
+              0
+            ]
+          }
+        ],
+        "ai_block_sha256_excluding_dead_359": "891a5451526a558d795ddd21e1528f41bc14b651856cfb1f602974881dc00124"
+      }
+    },
+    "three_bytes_path_5b_mode5_to_mode4_to_mode3": {
+      "description": "Path 5B (no nearby building -> 22AFA overwrites +4..+7 -> Mode 4 -> Mode 3); toggles ONLY +4/+5/+A.",
+      "behavioral_divergence": false,
+      "exe": {
+        "rec_after_t1": "05610080ff0a000007020400000000000000000000",
+        "rec_before_t2": "05610080ff0a000007020400000000000000000000",
+        "rec_after_t2": "036100800303101007020400000000000100000001",
+        "order_completed": false,
+        "rng_index_after_t2": 14,
+        "objects": [
+          {
+            "template": 0,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 10,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "ai_block_sha256_excluding_dead_359": "b9fe78bbb5754bf7c863a8b8a34f776f2f53548f7543e26f1404a2d6dbae30b9"
+      },
+      "csharp_zeroed": {
+        "rec_after_t1": "05610080ff0a000007020400000000000000000000",
+        "rec_before_t2": "056100800000000007020000000000000000000000",
+        "rec_after_t2": "036100800303101007020000000000000100000001",
+        "order_completed": false,
+        "rng_index_after_t2": 14,
+        "objects": [
+          {
+            "template": 0,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 10,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "ai_block_sha256_excluding_dead_359": "b9fe78bbb5754bf7c863a8b8a34f776f2f53548f7543e26f1404a2d6dbae30b9"
+      }
+    },
+    "dl_leftover_nonlinear_builder_coords": {
+      "description": "Adjacent leftover +6 (DL=5 from child_index=5) on non-linear tmpl 3 via Path 5A -> Mode 3 -> 22F82.",
+      "behavioral_divergence": true,
+      "divergence_summary": "Builder +2Dh (x1) = 160 px in EXE vs 0 px in C#.",
+      "exe": {
+        "rec_after_t1": "05610080ff0a050003020400000000000000000000",
+        "rec_before_t2": "05610080ff0a050003020400000000000000000000",
+        "rec_after_t2": "ff6100800f0a050003020400000000000100000001",
+        "order_completed": true,
+        "rng_index_after_t2": 13,
+        "objects": [
+          {
+            "template": 0,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 2,
+            "cmd": "0x59",
+            "build_template": 3,
+            "coords_29_2f": [
+              480,
+              320,
+              160,
+              0
+            ]
+          },
+          {
+            "template": 10,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "ai_block_sha256_excluding_dead_359": "0abd26ce7640ac2af2cd459ddeccc6ba9cb828656698a2bebfaac81ffcfa2c25"
+      },
+      "csharp_zeroed": {
+        "rec_after_t1": "05610080ff0a050003020400000000000000000000",
+        "rec_before_t2": "056100800000000003020000000000000000000000",
+        "rec_after_t2": "ff6100800f0a000003020000000000000100000001",
+        "order_completed": true,
+        "rng_index_after_t2": 13,
+        "objects": [
+          {
+            "template": 0,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 2,
+            "cmd": "0x59",
+            "build_template": 3,
+            "coords_29_2f": [
+              480,
+              320,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 10,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "ai_block_sha256_excluding_dead_359": "328f5e6ec2d06549b5c91b77e16c160cb302a57def0ce7a1dc48f7c4d4c60ff5"
+      }
+    },
+    "dl_leftover_linear_decision_flip": {
+      "description": "Adjacent leftover +6 (DL=5 from child_index=5) on linear tmpl 7 (DAT[40]&80h) with resources (300,300,600).",
+      "behavioral_divergence": true,
+      "divergence_summary": "EXE computes count=max(|17-5|,|10-0|)/2=6 (cost 300/300/600 -> BUILDS, cmd=0x59, order freed); C# computes count=max(17,10)/2=8 (cost 400/400/800 -> REFUSES, cmd=0x01, order stays Mode 3).",
+      "exe": {
+        "rec_after_t1": "05610080ff0a050007020400000000000000000000",
+        "rec_before_t2": "05610080ff0a050007020400000000000000000000",
+        "rec_after_t2": "ff610080110a050007020400000000000100000001",
+        "order_completed": true,
+        "rng_index_after_t2": 13,
+        "objects": [
+          {
+            "template": 0,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 2,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 15,
+            "cmd": "0x59",
+            "build_template": 7,
+            "coords_29_2f": [
+              544,
+              320,
+              160,
+              0
+            ]
+          }
+        ],
+        "ai_block_sha256_excluding_dead_359": "63f1a2d17fe43d96a9cabaffa737c720b9d01ae1fa445cfca0f212065ec58a4d"
+      },
+      "csharp_zeroed": {
+        "rec_after_t1": "05610080ff0a050007020400000000000000000000",
+        "rec_before_t2": "056100800000000007020000000000000000000000",
+        "rec_after_t2": "03610080110a000007020000000000000100000001",
+        "order_completed": false,
+        "rng_index_after_t2": 13,
+        "objects": [
+          {
+            "template": 0,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 2,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 15,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "ai_block_sha256_excluding_dead_359": "4214008a8adb5703ede678ed29a51488e5912cca803c20e8bae0823b9bde1c21"
+      }
+    },
+    "direct_mode1_edx_leftover_decision_flip": {
+      "description": "Direct mode 1 request in +83B on lab-check turn (turn=0x7A, AI+53=1) leaves DL=8, DH=2 from 23C91 -> Mode 5 Path 5A -> Mode 3 decision flip on linear tmpl 7.",
+      "behavioral_divergence": true,
+      "divergence_summary": "EXE uses x1=8, y1=2 -> count=max(|17-8|,|10-2|)/2=4 (cost 200/200/400 -> BUILDS, cmd=0x59, coords=(544,320,256,64)); C# uses x1=0, y1=0 -> count=8 (cost 400/400/800 -> REFUSES).",
+      "exe": {
+        "rec_after_t1": "056100800008080207020200000000000000000000",
+        "rec_before_t2": "056100800008080207020200000000000000000000",
+        "rec_after_t2": "ff610080110a080207020200000000000100000001",
+        "order_completed": true,
+        "rng_index_after_t2": 12,
+        "objects": [
+          {
+            "template": 0,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 2,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 15,
+            "cmd": "0x59",
+            "build_template": 7,
+            "coords_29_2f": [
+              544,
+              320,
+              256,
+              64
+            ]
+          }
+        ],
+        "ai_block_sha256_excluding_dead_359": "05365200a14cbefbba69b01300041f42ffc7f6275f912f175e93168e8b581143"
+      },
+      "csharp_zeroed": {
+        "rec_after_t1": "056100800008080207020200000000000000000000",
+        "rec_before_t2": "056100800000000007020000000000000000000000",
+        "rec_after_t2": "03610080110a000007020000000000000100000001",
+        "order_completed": false,
+        "rng_index_after_t2": 12,
+        "objects": [
+          {
+            "template": 0,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 2,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "template": 15,
+            "cmd": "0x01",
+            "build_template": 0,
+            "coords_29_2f": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "ai_block_sha256_excluding_dead_359": "eba6d8e8faf842f2c9b45ba2849b04073a8d734db6fc182eec4be0de9bcc140f"
+      }
+    }
+  },
+  "summary": {
+    "three_reported_bytes_dead_on_all_gameplay_paths": true,
+    "adjacent_dl_dh_bytes_can_alter_ai_decisions": true,
+    "total_scenarios": 5,
+    "scenarios_with_behavioral_divergence": 3
+  }
+}
