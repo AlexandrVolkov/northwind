@@ -317,7 +317,7 @@ public sealed partial class Skirmish
     /// 4 for mine work, 1 while walking and 0 (with +15 = 0) when the worker has no job; 206D5 takes members with 1 or 0/0.</summary>
     private void EnemyWorkerCommand(SkirmishActor worker)
     {
-        if (AiFellerLed(worker)) return;   // under the original AI the record leads the felling: 58h stays in +14 for 8227 (the next state 3 = 84AA)
+        if (AiFellerLed(worker)) return;   // under the original AI the record leads the felling: 58h and 48h stay in +14 for 8227 (the next state 3 = 84AA, 1 = 8273)
         byte value = worker.Record[0x14];
         var job = (worker.GatherTree, worker.PreferredMill, worker.MineJob); bool brainWalk = false;
         if ((value & 0x40) != 0)

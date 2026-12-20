@@ -85,6 +85,12 @@ public partial class TestRunner
             "A mirror whose +28 lies in another owner's region forgets its route and leaves that owner's block alone");
         first.Clear(); Check(pool.Bytes[16384 / 2] != 255, "The overwritten owner's block stays taken, as in the original (nothing releases it)");
         OriginalRoutePool.SetCursor(c, 16384); pool.Release(c);   // tidy up for the arena checks below
+        // The same owner (G9, docs/record28-writers.md): the swing 93DF writes the coordinates of a vanished target as 0 into +28 of a walker of participant 0; cursor 0 is the block 0 of that owner
+        Check(first.Set(path) && second.Set(path) && OriginalRoutePool.Cursor(a) == 0 && OriginalRoutePool.Cursor(b) == 128, "Two walkers of one owner hold blocks 0 and 1");
+        BinaryPrimitives.WriteUInt32LittleEndian(b.AsSpan(0x28), 0);
+        second.Clear(); Check(pool.Bytes[0] != 255 && first.Count == 4 && first.Peek() == path[1] && second.Count == 0 && pool.Bytes[64] != 255,
+            "A mirror whose +28 left its own block releases nothing: the other walker's block 0 is kept, its own block stays taken as in the original");
+        OriginalRoutePool.SetCursor(b, 128); pool.Release(b); first.Clear();
         var leases = new List<SkirmishRoute>();
         for (int i = 0; i < 128; i++) { var r = new SkirmishRoute(); r.Attach(pool, new byte[49]); if (r.Set(path)) leases.Add(r); }
         Check(leases.Count == 128 && !first.Set(path) && first.Count == 0, "Full owner arena rejects a route without overwriting other actors");

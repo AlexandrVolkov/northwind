@@ -12,17 +12,18 @@ public partial class TestRunner
     private void AiFellerChecks()
     {
         using var battle = CreateSkirmish(); battle.ImprovedAi = false;
-        bool led = false, felled = false, portJob = false;
-        for (int t = 0; t < (int)(300 * 18.2) && !felled; t++)
+        bool led = false, felled = false, walked = false, portJob = false;
+        for (int t = 0; t < (int)(300 * 18.2) && !(felled && walked); t++)
         {
             battle.Advance(1 / 18.2);
             foreach (var w in battle.Actors.Where(a => a.Team == 1 && a.Alive && a.Worker))
             {
-                if (battle.IsAiFellerLed(w)) { led = true; if ((w.Record[0x34] & 31) != 0 && (w.Record[0x14] & 7) == 3) felled = true; }
+                if (battle.IsAiFellerLed(w)) { led = true; if ((w.Record[0x34] & 31) != 0 && (w.Record[0x14] & 7) == 3) felled = true; if ((w.Record[0x14] & 0x78) == 0x48 || (w.Record[0x14] & 0x47) == 1) walked = true; }
                 if (w.GatherTree != null) portJob = true;
             }
         }
         Check(led && felled && !portJob, $"An enemy worker fells by its record (58h → 8227 → state 3 = 84AA), with no job of the port (led {led}, felling {felled}, port job {portJob})");
+        Check(walked, "An enemy worker walks by its record too (48h → 8227 → state 1 = 8273)");
     }
 
     private void SkirmishAiChecks()
