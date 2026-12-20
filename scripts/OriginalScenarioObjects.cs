@@ -13,6 +13,12 @@ public interface IScenarioObjectWorld
 
 public readonly record struct ScenarioAllocation(uint Address, uint Handle);
 
+/// <summary>DPMI 0600: the host may keep a loaded sound range resident.</summary>
+public interface IScenarioMemoryLock
+{
+    bool LockMemory(uint address, uint bytes);
+}
+
 /// <summary>Runs the existing instruction translation of 2DF8 with real file reads and 36F0.
 /// DS must contain the original filename buffers, header pointer and army tree destinations.
 /// This is the object-loading stage of 2D9E, not the full map loader.</summary>
@@ -55,13 +61,23 @@ public static class OriginalScenarioObjects
 
         public void Call(uint target, X86State s)
         {
-            if (target != 0x36f0) throw new InvalidOperationException($"Scenario call {target:X}");
             s.Push(0);
-            OriginalBlockLoad.F36F0(s);
+            switch (target)
+            {
+                case 0x36f0: OriginalBlockLoad.F36F0(s); break;
+                case 0x14cd7: OriginalBlockG14CB5.F14CD7(s); break;
+                default: throw new InvalidOperationException($"Scenario call {target:X}");
+            }
         }
 
         public void Int(byte number, X86State s)
         {
+            if (number == 0x31 && s.G16(0) == 0x600)
+            {
+                if (world is not IScenarioMemoryLock memory) throw new InvalidOperationException("Scenario memory locking service missing");
+                s.Cf = !memory.LockMemory((s.G16(3) << 16) | s.G16(1), (s.G16(6) << 16) | s.G16(7));
+                return;
+            }
             if (number == 0x31 && s.G16(0) == 0x501)
             {
                 uint length = (s.G16(3) << 16) | s.G16(1);

@@ -31006,6 +31006,29 @@
         "tests/test_scenario_terrain.py"
       ],
       "limitations": "31 whole 37F5 calls with modeled DOS/DPMI, all 12 maps, short reads, relocated buffers and errors. DOS handle table persistence across separate API calls and full 2D9E/FC63 integration remain outside this slice."
+    },
+    {
+      "id": "cx-c101-work-resource-files",
+      "module": "LE:1",
+      "start": 15139,
+      "end": 15368,
+      "name": "WORK sprite/sound reads with real filesize and memory-lock helpers",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioResources.cs",
+        "scripts/OriginalBlockScenarioAssets.cs",
+        "scripts/OriginalBlockLoad.cs",
+        "scripts/OriginalBlockG14CB5.cs"
+      ],
+      "evidence": [
+        "docs/scenario-work-resources.md",
+        "tools/scenario_resources.py",
+        "tests/ScenarioResourceChecks.cs",
+        "tests/fixtures/scenario-resources.json",
+        "tests/test_scenario_resources.py"
+      ],
+      "limitations": "27 whole 3B23 calls with real 36F0/14CD7 and modeled DOS/DPMI, files over 64 KiB, missing/vanishing files and memory-lock refusal. Separate stage starts with zero registers; full 2D9E/FC63 integration is still outside this slice."
     }
   ]
 }
