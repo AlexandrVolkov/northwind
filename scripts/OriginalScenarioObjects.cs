@@ -19,12 +19,21 @@ public interface IScenarioMemoryLock
     bool LockMemory(uint address, uint bytes);
 }
 
+/// <summary>DOS 40h used by FC63 to finish its save-container record. Returns the updated file or null on failure.</summary>
+public interface IScenarioFileWriter
+{
+    byte[]? WriteFile(string name,int position,ReadOnlySpan<byte> bytes);
+}
+
 /// <summary>Runs the existing instruction translation of 2DF8 with real file reads and 36F0.
 /// DS must contain the original filename buffers, header pointer and army tree destinations.
 /// This is the object-loading stage of 2D9E, not the full map loader.</summary>
 public static class OriginalScenarioObjects
 {
-    public readonly record struct Result(uint Error, bool Carry);
+    public readonly record struct Result(uint Error, bool Carry)
+    {
+        public int OpenFiles { get; init; }
+    }
 
     public static Result Load(byte[] ds, IScenarioObjectWorld world)
         => Execute(ds, world, OriginalBlockG2DF8.F2DF8);
@@ -40,7 +49,7 @@ public static class OriginalScenarioObjects
         try
         {
             entry(s);
-            return new(s.R[0], s.Cf);
+            return new(s.R[0], s.Cf){OpenFiles=bridge.OpenFiles};
         }
         finally
         {
@@ -50,8 +59,9 @@ public static class OriginalScenarioObjects
 
     private sealed class Bridge(byte[] ds, IScenarioObjectWorld world,uint l3Base) : IX86World
     {
-        private readonly Dictionary<uint, (byte[] Data, int Position)> _open = [];
+        private readonly Dictionary<uint, (byte[] Data, int Position,string Name)> _open = [];
         private uint _next = 5;
+        public int OpenFiles=>_open.Count;
 
         public void Call(uint target, X86State s)
         {
@@ -70,6 +80,7 @@ public static class OriginalScenarioObjects
                 case 0x420d: OriginalBlockG40C4B.F420D(s); break;
                 case 0x1e4f0: OriginalBlockScenarioSettlements.F1E4F0(s); break;
                 case 0x2480: OriginalScenarioInitialize.Execute(s,ds,l3Base);break;
+                case 0x2d9e: OriginalBlockRest.F2D9E(s);break;
                 default: throw new InvalidOperationException($"Scenario call {target:X}");
             }
         }
@@ -107,19 +118,28 @@ public static class OriginalScenarioObjects
                         if (name.Count == 260) throw new InvalidOperationException("Unterminated scenario filename");
                         name.Add(s.M.Read8(p));
                     }
-                    var data = world.ReadFile(Encoding.ASCII.GetString(name.ToArray()));
+                    string filename=Encoding.ASCII.GetString(name.ToArray());
+                    var data = world.ReadFile(filename);
                     if (data == null) { s.R[0] = 2; s.Cf = true; return; }
                     s.R[0] = _next++;
-                    _open.Add(s.R[0], (data, 0));
+                    _open.Add(s.R[0], (data, 0,filename));
                     return;
                 case 0x3f:
                     if (!_open.TryGetValue(handle, out var file)) { BadHandle(s); return; }
                     int count = checked((int)Math.Min(s.R[1], (uint)Math.Max(0, file.Data.Length - file.Position)));
                     var bytes = file.Data.AsSpan(Math.Min(file.Position, file.Data.Length), count);
                     s.M.Load(s.R[2], bytes);
-                    _open[handle] = (file.Data, file.Position + count);
+                    _open[handle] = (file.Data, file.Position + count,file.Name);
                     s.R[0] = (uint)count;
                     return;
+                case 0x40:
+                    if (!_open.TryGetValue(handle,out file)) { BadHandle(s);return; }
+                    if(world is not IScenarioFileWriter writer)throw new InvalidOperationException("Scenario file writing service missing");
+                    var output=new byte[checked((int)s.R[1])];
+                    for(uint i=0;i<output.Length;i++)output[i]=s.M.Read8(s.R[2]+i);
+                    var updated=writer.WriteFile(file.Name,file.Position,output);
+                    if(updated is null){s.R[0]=5;s.Cf=true;return;}
+                    _open[handle]=(updated,file.Position+output.Length,file.Name);s.R[0]=(uint)output.Length;return;
                 case 0x42:
                     if (!_open.TryGetValue(handle, out file)) { BadHandle(s); return; }
                     int offset = unchecked((int)((s.G16(1) << 16) | s.G16(2)));
@@ -127,7 +147,7 @@ public static class OriginalScenarioObjects
                         _ => throw new InvalidOperationException("Scenario seek origin") };
                     int position = checked(origin + offset);
                     if (position < 0) { s.R[0] = 1; s.Cf = true; return; }
-                    _open[handle] = (file.Data, position);
+                    _open[handle] = (file.Data, position,file.Name);
                     s.S16(0, (uint)position); s.S16(2, (uint)position >> 16);
                     return;
                 case 0x3e:

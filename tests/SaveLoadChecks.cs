@@ -17,6 +17,7 @@ public partial class TestRunner
         ScenarioInitializeChecks();
         ScenarioObjectInitializeChecks();
         ScenarioFullLoadChecks();
+        ScenarioReadMapChecks();
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/save-load.json");
         int i = 0;
         foreach (var row in doc.RootElement.EnumerateArray())

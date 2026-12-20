@@ -41,12 +41,17 @@ def install_services(cpu, state, used):
             if state['case']['kind'] == 'real': used[name] = hashlib.sha256(data).hexdigest()
             h = state['next']; state['next'] += 1
             opened[h] = [data, 0]; setreg(AX, h)
-        elif function in (0x3f, 0x42, 0x3e):
+        elif function in (0x3f, 0x40, 0x42, 0x3e):
             if handle not in opened: fail(6); return
             data, pos = opened[handle]
-            if function == 0x3f:
+            if function == 0x40:
+                if not state.get('writable'): raise ValueError('Scenario write service missing')
+                buf=bytes(cpu.mem_read(reg(DX),reg(CX)))
+                data[pos:pos+len(buf)]=buf
+                opened[handle][1]+=len(buf);setreg(AX,len(buf))
+            elif function == 0x3f:
                 buf = data[pos:pos+reg(CX)]
-                write(reg(DX), buf)
+                write(reg(DX), bytes(buf))
                 opened[handle][1] += len(buf)
                 setreg(AX, len(buf))
             elif function == 0x42:

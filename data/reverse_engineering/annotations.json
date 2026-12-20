@@ -31096,9 +31096,10 @@
         "docs/scenario-object-initialize.md",
         "tools/scenario_object_initialize.py",
         "tests/fixtures/scenario-object-initialize.json",
-        "tests/test_scenario_object_initialize.py"
+        "tests/test_scenario_object_initialize.py",
+        "docs/scenario-save-read.md"
       ],
-      "limitations": "48 empty and 50 nonempty fully executed native initializations with LE:3 fixups and real FS. Reuses technology/template, message, AI, wind and RNG services. Synthetic object/template/tree/character data; real OBE startup and complete 2D9E/FC63 integration remain open."
+      "limitations": "48 empty and 50 nonempty native initializations; whole 2D9E also verified with all 12 real OBE maps and separate LE3/FS. Synthetic initial LE3/character data and graphical diagnostics remain outside the binding."
     },
     {
       "id": "cx-c101-full-map-load",
@@ -31118,9 +31119,33 @@
         "tools/scenario_full_load.py",
         "tests/ScenarioFullLoadChecks.cs",
         "tests/test_scenario_full_load.py",
-        "tests/fixtures/scenario-full-load.json"
+        "tests/fixtures/scenario-full-load.json",
+        "docs/scenario-save-read.md"
       ],
-      "limitations": "37 full native calls with all 12 real scenarios/assets, real callees, LE3 fixups and FS. Synthetic initial LE3/character data; graphical diagnostics excluded, full FC63 readback integration remains open."
+      "limitations": "37 full native map loads with all 12 real scenarios/assets, real callees, LE3 fixups and FS; 32 FC63 reads use this loader. Synthetic initial LE3/character data and pre-2D9E bootstrap; graphical diagnostics excluded."
+    },
+    {
+      "id": "cx-c101-real-map-read",
+      "module": "LE:1",
+      "start": 64611,
+      "end": 65222,
+      "classification": "code",
+      "name": "Read saved state through real map loading and LE3 container",
+      "status": "partial",
+      "implementation": [
+        "scripts/OriginalScenarioLoad.cs",
+        "scripts/OriginalScenarioObjects.cs",
+        "scripts/OriginalSaveLoad.cs",
+        "scripts/OriginalBlockSave.cs"
+      ],
+      "evidence": [
+        "docs/scenario-save-read.md",
+        "tools/scenario_save_read.py",
+        "tests/ScenarioReadMapChecks.cs",
+        "tests/test_scenario_save_read.py",
+        "tests/fixtures/scenario-save-read.json"
+      ],
+      "limitations": "32 whole native FC63 reads with real 2D9E and DOS/DPMI, all 12 maps and relocated allocations; errors and short reads preserved. Test-built save container, synthetic LE3 and army block bounds; full FAB4/10CA0 roundtrip, initial bootstrap and display remain open."
     }
   ]
 }
