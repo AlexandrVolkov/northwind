@@ -31178,6 +31178,394 @@
         "tests/fixtures/scenario-episode-load.json"
       ],
       "limitations": "21 whole native calls, all three real episodes plus all six army files, sound/diagnostics states, two allocations and open/allocation failures. Real 36F0/14CD7 and DOS/DPMI; entry 3396 only, not the full application startup."
+    },
+    {
+      "id": "gm-le2-0004-printf-formats",
+      "module": "LE:2",
+      "start": 4,
+      "end": 21,
+      "name": "Startup error printf format strings (\\n%s, %s)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "Five NUL-terminated printf formats pushed to LE:1 018C in main (0082..0142)."
+    },
+    {
+      "id": "gm-le2-0015-error-strings",
+      "module": "LE:2",
+      "start": 21,
+      "end": 246,
+      "name": "Fatal/startup error message strings (ASCII + CP866 CD-ROM prompt)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "Nine NUL-terminated messages addressed via the pointer table LE:2 0318..033C."
+    },
+    {
+      "id": "gm-le2-00f8-watcom-errors",
+      "module": "LE:2",
+      "start": 248,
+      "end": 332,
+      "name": "Watcom C runtime fatal error strings (file structures, floating-point)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "Two CRLF/NUL-terminated Watcom runtime diagnostics referenced at LE:1 012C6 and 01537."
+    },
+    {
+      "id": "gm-le2-014c-asset-filenames",
+      "module": "LE:2",
+      "start": 332,
+      "end": 791,
+      "name": "Game asset filename templates (map_1.map .. scroll.fnt)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "Mutable/static filename buffers used by INT 21h loaders for MAP/SEG/SPR/DAT/WRK/FX/TRE/PIC/TAB/FNT/SCR/PCX/SAV."
+    },
+    {
+      "id": "gm-le2-0318-error-pointers",
+      "module": "LE:2",
+      "start": 792,
+      "end": 828,
+      "name": "Error message pointer table (9 dwords into LE:2 0015..00DC)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "Nine 32-bit offsets (0015, 0033, 004F, 0069, 0084, 00A0, 00B7, 00CE, 00DC); entries 1..6 indexed as [edx*4+0314]."
+    },
+    {
+      "id": "gm-le2-033c-dirty-map",
+      "module": "LE:2",
+      "start": 828,
+      "end": 1612,
+      "name": "Viewport dirty-tile map (28 × 28 bytes for 16×16 tiles)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py",
+        "docs/sprite-renderer.md",
+        "tests/fixtures/sprite-refresh.json"
+      ],
+      "implementation": [],
+      "limitations": "784-byte zero-initialized map marked by 3F32/1E1EC/1E3BD/1DA89 and consumed by 3F79/390E (docs/sprite-renderer.md)."
+    },
+    {
+      "id": "gm-le2-06ca-army-table",
+      "module": "LE:2",
+      "start": 1738,
+      "end": 2426,
+      "name": "Loaded army descriptor table (8 slots × 0x56 bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "688-byte zero-initialized array indexed via mul 0x56 + 06CA (SPR/DAT/WRK/FX/TRE pointers; LE:1 3396, 1D3DB, 1D4A7)."
+    },
+    {
+      "id": "gm-le2-097a-participant-table",
+      "module": "LE:2",
+      "start": 2426,
+      "end": 6346,
+      "name": "Participant state table (16 slots × 0xF5 bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "3920-byte zero-initialized table indexed via mul 0xF5 + 097A (color ptr +01, hostiles +12, stores +18..+24, diplomacy +B9; LE:1 25E1, 2EE7, 1D43C)."
+    },
+    {
+      "id": "gm-le2-19fe-decimal-powers",
+      "module": "LE:2",
+      "start": 6654,
+      "end": 6682,
+      "name": "Decimal powers table (10^7 .. 10^1) for AC23 number formatter",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "Seven 32-bit unsigned powers of ten (10000000, 1000000, 100000, 10000, 1000, 100, 10) read at LE:1 0AC29."
+    },
+    {
+      "id": "gm-le2-1a20-polyline-scratch",
+      "module": "LE:2",
+      "start": 6688,
+      "end": 6848,
+      "name": "Scaled selection outline polyline scratch buffers (2 × 80 bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py",
+        "docs/sprite-renderer.md",
+        "tests/fixtures/sprite-overlays.json"
+      ],
+      "implementation": [],
+      "limitations": "Two 80-byte zero-initialized buffers (1A20..1A70, 1A70..1AC0) filled by 1DB64 for selection outlines 1DCE4."
+    },
+    {
+      "id": "gm-le2-1ac0-selection-polylines",
+      "module": "LE:2",
+      "start": 6848,
+      "end": 7220,
+      "name": "Selection corner, bracket, and hidden-unit polyline templates",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py",
+        "docs/sprite-renderer.md",
+        "tests/fixtures/sprite-overlays.json"
+      ],
+      "implementation": [],
+      "limitations": "Six signed 16-bit polyline definitions (1AC0, 1ADA, 1B06, 1B3E, 1BC6, 1C22) verified by tests/fixtures/sprite-overlays.json."
+    },
+    {
+      "id": "gm-le2-1cc5-episode-buffer",
+      "module": "LE:2",
+      "start": 7365,
+      "end": 7877,
+      "name": "Episode file (.EPI) 512-byte read buffer and campaign map grid",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py",
+        "tests/fixtures/scenario-episode-load.json"
+      ],
+      "implementation": [],
+      "limitations": "512-byte buffer filled by INT 21h AH=3Fh from game/demo .epi at LE:1 33AE (mov edx, 1CC5; mov ecx, 200h)."
+    },
+    {
+      "id": "gm-le2-1ec7-runtime-strings",
+      "module": "LE:2",
+      "start": 7879,
+      "end": 7944,
+      "name": "Runtime helper, CD-check, and episode name strings",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "ASCII strings: our_game.exe, help    .pic, cd, ?:\\7bitlabs, game    , demo    , D2, D1."
+    },
+    {
+      "id": "gm-le2-1f45-sprite-list",
+      "module": "LE:2",
+      "start": 8005,
+      "end": 10029,
+      "name": "Sorted sprite pointer list (506 × 4 bytes) and shared work buffer",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py",
+        "docs/sprite-renderer.md",
+        "tests/fixtures/sprite-dense.json"
+      ],
+      "implementation": [],
+      "limitations": "2024-byte zero-initialized buffer holding up to 506 dword pointers in 1D1D0/1D3A4 (docs/sprite-renderer.md) and reused as scratch by load/save/fog/AI."
+    },
+    {
+      "id": "gm-le2-279c-placement-scratch",
+      "module": "LE:2",
+      "start": 10140,
+      "end": 10220,
+      "name": "Scaled placement preview polyline scratch buffers (2 × 40 bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py",
+        "docs/sprite-renderer.md",
+        "tests/fixtures/placement-pixels.json"
+      ],
+      "implementation": [],
+      "limitations": "Two 40-byte zero-initialized buffers (279C..27C4, 27C4..27EC) filled by AE57 via 1DB64 (docs/sprite-renderer.md)."
+    },
+    {
+      "id": "gm-le2-27f5-placement-polylines",
+      "module": "LE:2",
+      "start": 10229,
+      "end": 10305,
+      "name": "Source placement preview polylines (allowed and refused outlines)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py",
+        "docs/sprite-renderer.md",
+        "tests/fixtures/placement-pixels.json"
+      ],
+      "implementation": [],
+      "limitations": "Two 38-byte signed 16-bit polylines (27F5..281B, 281B..2841) verified by tests/fixtures/placement-pixels.json."
+    },
+    {
+      "id": "gm-le2-284f-ui-strings",
+      "module": "LE:2",
+      "start": 10319,
+      "end": 10366,
+      "name": "FFh-terminated CP866 status/debug UI strings",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "CP866 strings terminated by 0xFF: ' Свободная память: ', ' Kb', 'Игра Окончена', 'Ваш ход '."
+    },
+    {
+      "id": "gm-le2-287e-atan-table",
+      "module": "LE:2",
+      "start": 10366,
+      "end": 10622,
+      "name": "256-byte angle/arctangent lookup table (0..0x20)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "256-byte monotonic lookup indexed with (eax & 0xFF) at LE:1 069D5 and 069F1 for octant angle calculation."
+    },
+    {
+      "id": "gm-le2-297e-prng-table",
+      "module": "LE:2",
+      "start": 10622,
+      "end": 10878,
+      "name": "256-byte pseudorandom byte lookup table",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py",
+        "tests/fixtures/rng-sequence.json"
+      ],
+      "implementation": [],
+      "limitations": "256-byte RNG table read at LE:1 09E41..09E72 (verified by tests/fixtures/rng-sequence.json)."
+    },
+    {
+      "id": "gm-le2-2a7e-half-sine-table",
+      "module": "LE:2",
+      "start": 10878,
+      "end": 10944,
+      "name": "16-bit half-sine lookup table (33 uint16 entries, 0..pi)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "32-step symmetric half-sine table (0x0000..0xFFFF..0x0000) indexed via [ebx*2 + 2A7E] at LE:1 10290/102A4/1DAFB/1DB0F."
+    },
+    {
+      "id": "gm-le2-2ac2-stack-overflow-string",
+      "module": "LE:2",
+      "start": 10946,
+      "end": 10964,
+      "name": "Watcom Stack Overflow! error string",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "18-byte ASCII string 'Stack Overflow!\\r\\n\\0' referenced by Watcom __CHK at LE:1 0017E."
+    },
+    {
+      "id": "gm-le2-2de0-watcom-bss",
+      "module": "LE:2",
+      "start": 11744,
+      "end": 11776,
+      "name": "Watcom C startup zero-initialized BSS (_edata .. _end)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "32-byte BSS segment explicitly zero-filled by rep stosd/stosb in LE:1 00402..00435 (mov edi, 2DE0; mov ecx, 2E00)."
     }
   ]
 }

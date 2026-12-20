@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "9053cbfc057dd186687b9f926fad230c5fe69f693e1eedd381f1ce823619eb1b",
+  "annotation_sha256": "90f56f1aa1d2fe46e72ab6f6a64621da3c598f5afb1fdec4e47e323dee617f62",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -9991,7 +9991,8 @@
       "sha256": "b069cc2141a745d7a00bf66b3cc2bbc7b2ab46356fd271847045985714521d3e",
       "byte_status": {
         "partial": 37,
-        "unreviewed": 15835
+        "unreviewed": 5630,
+        "verified": 10205
       },
       "linear_rows": 7821,
       "flow_candidate_instructions": 0,
@@ -10003,6 +10004,106 @@
       "regions": [
         {
           "start": 0,
+          "end": 4,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 4,
+          "end": 21,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-0004-printf-formats"
+          ]
+        },
+        {
+          "start": 21,
+          "end": 246,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-0015-error-strings"
+          ]
+        },
+        {
+          "start": 246,
+          "end": 248,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 248,
+          "end": 332,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-00f8-watcom-errors"
+          ]
+        },
+        {
+          "start": 332,
+          "end": 791,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-014c-asset-filenames"
+          ]
+        },
+        {
+          "start": 791,
+          "end": 792,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 792,
+          "end": 828,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-0318-error-pointers"
+          ]
+        },
+        {
+          "start": 828,
+          "end": 1612,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-033c-dirty-map"
+          ]
+        },
+        {
+          "start": 1612,
+          "end": 1738,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 1738,
+          "end": 2426,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-06ca-army-table"
+          ]
+        },
+        {
+          "start": 2426,
+          "end": 6346,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-097a-participant-table"
+          ]
+        },
+        {
+          "start": 6346,
           "end": 6599,
           "status": "unreviewed",
           "classification": "unknown",
@@ -10028,6 +10129,186 @@
         },
         {
           "start": 6624,
+          "end": 6654,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 6654,
+          "end": 6682,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-19fe-decimal-powers"
+          ]
+        },
+        {
+          "start": 6682,
+          "end": 6688,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 6688,
+          "end": 6848,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1a20-polyline-scratch"
+          ]
+        },
+        {
+          "start": 6848,
+          "end": 7220,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1ac0-selection-polylines"
+          ]
+        },
+        {
+          "start": 7220,
+          "end": 7365,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 7365,
+          "end": 7877,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1cc5-episode-buffer"
+          ]
+        },
+        {
+          "start": 7877,
+          "end": 7879,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 7879,
+          "end": 7944,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1ec7-runtime-strings"
+          ]
+        },
+        {
+          "start": 7944,
+          "end": 8005,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 8005,
+          "end": 10029,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1f45-sprite-list"
+          ]
+        },
+        {
+          "start": 10029,
+          "end": 10140,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 10140,
+          "end": 10220,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-279c-placement-scratch"
+          ]
+        },
+        {
+          "start": 10220,
+          "end": 10229,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 10229,
+          "end": 10305,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-27f5-placement-polylines"
+          ]
+        },
+        {
+          "start": 10305,
+          "end": 10319,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 10319,
+          "end": 10366,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-284f-ui-strings"
+          ]
+        },
+        {
+          "start": 10366,
+          "end": 10622,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-287e-atan-table"
+          ]
+        },
+        {
+          "start": 10622,
+          "end": 10878,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-297e-prng-table"
+          ]
+        },
+        {
+          "start": 10878,
+          "end": 10944,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2a7e-half-sine-table"
+          ]
+        },
+        {
+          "start": 10944,
+          "end": 10946,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 10946,
+          "end": 10964,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2ac2-stack-overflow-string"
+          ]
+        },
+        {
+          "start": 10964,
           "end": 10976,
           "status": "unreviewed",
           "classification": "unknown",
@@ -10060,6 +10341,22 @@
         },
         {
           "start": 11000,
+          "end": 11744,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 11744,
+          "end": 11776,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2de0-watcom-bss"
+          ]
+        },
+        {
+          "start": 11776,
           "end": 15868,
           "status": "unreviewed",
           "classification": "unknown",
