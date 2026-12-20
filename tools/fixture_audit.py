@@ -62,6 +62,18 @@ EXPLICIT_GENERATORS: dict[str, tuple[str, tuple[str, ...]]] = {
     "leader-corpse.json": ("make_mission_rules.py", ()),
     "leader-release.json": ("make_mission_rules.py", ()),
     "region-outcome-expanded.json": ("make_mission_rules.py", ()),
+    "campaign-initial-memory.json": ("campaign_initial_memory_audit.py", ("--write-fixture",)),
+    "world-step-route-replan.json": ("make_world_step_extended_oracle.py", ("--scenario", "route-replan")),
+    "world-step-squad-combat.json": ("make_world_step_extended_oracle.py", ("--scenario", "squad-combat")),
+    "world-step-mine-workers.json": ("make_world_step_extended_oracle.py", ("--scenario", "mine-workers")),
+    "mission-indirect-paths.json": ("mission_indirect_paths_audit.py", ("--write-fixture",)),
+    "pointer-commands-extended.json": ("pointer_commands_extended_oracle.py", ("--write-fixture",)),
+    "c81-partial-audit.json": ("c81_partial_audit.py", ("--write-fixture",)),
+    "le3-tables-audit.json": ("le3_tables_audit.py", ("--write-fixture",)),
+    "strings-completeness-audit.json": ("strings_completeness_audit.py", ("--write-fixture",)),
+    "ai-divergence-audit.json": ("ai_divergence_audit.py", ("--write-fixture",)),
+    "work-358-search.json": ("work_358_search_audit.py", ("--write-fixture",)),
+    "save-field-audit.json": ("save_field_audit.py", ("--write-fixture",)),
 }
 HERMIT_STEMS = {"efil", "garik", "irvil", "kevin", "kochet", "mage0", "magus", "miron", "onis"}
 

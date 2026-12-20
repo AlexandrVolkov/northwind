@@ -1,0 +1,316 @@
+{
+  "format_version": 1,
+  "source_exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "wrk_mission_fs_scan": {
+    "ARMY__00.WRK": {
+      "FS:0x1A3 (0x11D2E)": [
+        "0x03E9"
+      ],
+      "FS:0x14B (0x11DDE)": [
+        "0x03DD"
+      ]
+    },
+    "ARMY__01.WRK": {
+      "FS:0x197 (0x12588)": [
+        "0x01A4",
+        "0x0D6A"
+      ]
+    },
+    "ARMY__02.WRK": {
+      "FS:0x1AF (0x08A54)": [
+        "0x117C"
+      ],
+      "FS:0x197 (0x12588)": [
+        "0x01B2"
+      ]
+    },
+    "ARMY__03.WRK": {
+      "FS:0x18F (0x103EC)": [
+        "0x0C36",
+        "0x10E3",
+        "0x17D5",
+        "0x1C16",
+        "0x1C44",
+        "0x221E"
+      ],
+      "FS:0x18B (0x11CC9)": [
+        "0x1B2F",
+        "0x1B8B"
+      ],
+      "FS:0x197 (0x12588)": [
+        "0x0D54",
+        "0x122C",
+        "0x165D",
+        "0x1A37",
+        "0x1D07",
+        "0x1F02",
+        "0x20A6",
+        "0x2462",
+        "0x26A5"
+      ],
+      "FS:0x14B (0x11DDE)": [
+        "0x01BB",
+        "0x0308",
+        "0x03E9",
+        "0x04B2",
+        "0x0513",
+        "0x057D",
+        "0x066E",
+        "0x0848",
+        "0x2803",
+        "0x28B4"
+      ]
+    },
+    "ARMY__04.WRK": {},
+    "ARMY__05.WRK": {}
+  },
+  "paths_table": [
+    {
+      "id": "P1",
+      "path": "ARMY__00.WRK:0x03A9..0x03EF (tmpl 24) -> FS:0x14B (11DDE) -> FS:0x1A3 (11D2E)",
+      "trigger": "Приближение живого объекта владельца в квадрат 14×14 каждые 64 тика",
+      "effect": "Пишет [0x1EC6] = 3 (мгновенная победа миссии)",
+      "unicorn_status": "сверен (48 кейсов, 4 побед)",
+      "port_status": "перенесено (SkirmishRockfall.cs, OriginalBlockC35x11D2E.cs)"
+    },
+    {
+      "id": "P2",
+      "path": "ARMY__02.WRK:0x0199..0x01BA (замок tmpl 2), ARMY__01.WRK:0x0193/0x0D59 -> FS:0x197 (12588)",
+      "trigger": "Разрушение замка или крепости (слот смерти здания)",
+      "effect": "Сбрасывает 20 слотов инвентаря владельца (+CD..+E0) на землю; [0x1EC6] и [0x1CCB] НЕ меняет",
+      "unicorn_status": "сверен (16 кейсов, 8 вызовов A758, 0 поражений при живом предводителе)",
+      "port_status": "12588 перенесена (OriginalLeaderDrops); влияние замка на поражение — отсутствует (подтверждено)"
+    },
+    {
+      "id": "P3",
+      "path": "ARMY__03.WRK:0x1B2F, 0x1B8B (tmpl 17) -> FS:0x18B (11CC9) + FS:0x147 (124D8)",
+      "trigger": "Диалог/условие квеста хранителя (Руфин/маг)",
+      "effect": "Считает заселённые регионы (>1999 жителей); пороги <5 (сообщ. 0x79) и >=7 с предметом 0x14 (сообщ. 0x7A)",
+      "unicorn_status": "сверен (80 кейсов 11CC9, диапазоны 0..9, граница 1999/2000)",
+      "port_status": "перенесено (OriginalFreeRegions.cs, SkirmishRufin.cs)"
+    },
+    {
+      "id": "P4",
+      "path": "ARMY__03.WRK:0xC36/10E3/17D5/1C16/1C44/221E (tmpl 13,14,16,17,20) -> FS:0x18F (103EC..10798)",
+      "trigger": "Межрегиональный маяк / переход предводителя в регион (cl, ch)",
+      "effect": "Для маяка отшельника — запись в .sav ([1EC6]=0); для предводителя игрока (DAT[40h]&F00h==F00h) — [0x1EC6]=1, ресурсы >>1, очистка 20 слотов инвентаря, обновление EPI [1CDF]",
+      "unicorn_status": "сверен (4 ветвей 103EC)",
+      "port_status": "перенесено (OriginalCampaignTransfer.cs, OriginalBlockBeacon103EC)"
+    },
+    {
+      "id": "P5",
+      "path": "ARMY__03.WRK (9 хранителей tmpl 13..21: D54, 122C, 165D, 1A37, 1D07, 1F02, 20A6, 2462, 26A5) -> FS:0x197 (12588)",
+      "trigger": "Гибель отшельника/хранителя (HP <= 0)",
+      "effect": "Сбрасывает квестовые предметы владельца (инвентарь) на карту; напрямую [1EC6] не меняет",
+      "unicorn_status": "адреса подтверждены бинарным сканом ARMY__03.WRK (механизм 12588 сверен в P2 и C99)",
+      "port_status": "частично (квестовые отшельники в OriginalHermits/Skirmish*)"
+    },
+    {
+      "id": "P6",
+      "path": "LE:1 0x10032..0x10074 (вызов по F3 на 0x9D77)",
+      "trigger": "Клавиша F3: переименование .sav -> .bak через INT 21h/56h",
+      "effect": "При успехе (CF=0) пишет [0x1EC6] = 5 (перезагрузка из сохранения); при CF=1 оставляет 0",
+      "unicorn_status": "сверен (2 ветви CF=0 / CF=1)",
+      "port_status": "перенесено (OriginalBlockG10005.cs)"
+    },
+    {
+      "id": "P7",
+      "path": "LE:1 0x11305..0x1131D (кнопка меню) и 0x115F4..0x11605 (прерывание демо)",
+      "trigger": "Нажатие выхода в меню или любая клавиша [1C35]!=0 во время демо-записи",
+      "effect": "Пишет [0x1EC6] = 0xFF (выход из миссии в главное меню)",
+      "unicorn_status": "сверен (5 кейсов: меню ×2, демо ×3)",
+      "port_status": "перенесено (OriginalBlockG112C3.cs, OriginalDemoPlayback.cs)"
+    },
+    {
+      "id": "P8",
+      "path": "LE:1 0x04473 (вызов при входе в миссию 0x3189 и из 0x8A54)",
+      "trigger": "Проверка списка [1CB5]/[1CCB]: остался ли другой живой участник кроме [1972]",
+      "effect": "Если живых соперников нет — ставит [0x1CAD] = -1 (отключает таймер хода, открывая ветку поражения [1EC6]=2 в 44C0)",
+      "unicorn_status": "сверен (48 кейсов, 6 отключений таймера)",
+      "port_status": "перенесено (OriginalMissionRules / OriginalUnitActions)"
+    },
+    {
+      "id": "P9",
+      "path": "LE:1 0x1BD5F..0x1BD97 (загрузка hotseat-слота сохранения)",
+      "trigger": "Переключение игрока из записи 0x99 файла сохранения",
+      "effect": "Обновляет [1972], [1CB1] и пишет [0x1EC6] = 4 (передача хода)",
+      "unicorn_status": "подтверждено статически по листингу LE:1 1BD5F..1BD97",
+      "port_status": "перенесено (OriginalBlockRest.cs)"
+    },
+    {
+      "id": "P10",
+      "path": "Предметы (12383) и число объектов (кроме 10B75 и 10CA0)",
+      "trigger": "Отрицательное доказательство по полному скану LE:1 и ARMY__00..05.WRK",
+      "effect": "Ни один обработчик предмета в 12383 и ни один счётчик объектов не пишет [1EC6], [1974], [1CCB] или [1CAD]; влияние предметов — только косвенное (квесты ARMY__03 через 124D8 и урон по предводителю)",
+      "unicorn_status": "доказано исчерпывающим бинарным сканом FS:1A3/1AF/18F и записей 1EC6/1974/1CCB/1CAD",
+      "port_status": "соответствует"
+    }
+  ],
+  "verifications": {
+    "A_rockfall_exit_victory": {
+      "case_count": 48,
+      "victory_count": 4,
+      "sha256": "a40b15ff6a9dae839ebd1e6864ab4d4a34daf344e01f13fd3d5b8447c410ce26",
+      "sample_victory": [
+        0,
+        16,
+        16,
+        1,
+        10,
+        3
+      ],
+      "sample_no_victory": [
+        0,
+        16,
+        16,
+        1,
+        0,
+        0
+      ]
+    },
+    "B_castle_destruction_drop": {
+      "case_count": 16,
+      "total_a758_drop_calls": 8,
+      "castle_ever_set_1ec6": false,
+      "castle_ever_marked_epi_ff": false,
+      "alive_leader_ever_lost": false,
+      "sha256": "d2655fb06cb31c5d8687562dde5658b6b2c9f37cabf8e7024c03d8453efc5597"
+    },
+    "C_hermit_region_thresholds": {
+      "case_count": 80,
+      "counts_observed": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "cases_ge_5": 40,
+      "cases_ge_7": 24,
+      "sha256": "b82d323959287b948a44e5fbdb4f7bfcf1fdc586aee561eed15392be7104829b"
+    },
+    "D_beacon_transfer_103ec": {
+      "cases": [
+        {
+          "case": "oob_region",
+          "al": 255,
+          "state_1ec6": 0,
+          "resources_after": [
+            400,
+            200,
+            100
+          ],
+          "inventory_cleared": false,
+          "epi_dst_coord": [
+            0,
+            0
+          ],
+          "obj_flags": 0,
+          "obj_hp": 50,
+          "save_writes": 0
+        },
+        {
+          "case": "non_leader_unit",
+          "al": 0,
+          "state_1ec6": 0,
+          "resources_after": [
+            400,
+            200,
+            100
+          ],
+          "inventory_cleared": false,
+          "epi_dst_coord": [
+            0,
+            0
+          ],
+          "obj_flags": 640,
+          "obj_hp": 0,
+          "save_writes": 2
+        },
+        {
+          "case": "other_owner_leader",
+          "al": 0,
+          "state_1ec6": 0,
+          "resources_after": [
+            400,
+            200,
+            100
+          ],
+          "inventory_cleared": false,
+          "epi_dst_coord": [
+            1,
+            2
+          ],
+          "obj_flags": 640,
+          "obj_hp": 0,
+          "save_writes": 2
+        },
+        {
+          "case": "player_leader_transfer",
+          "al": 0,
+          "state_1ec6": 1,
+          "resources_after": [
+            200,
+            100,
+            50
+          ],
+          "inventory_cleared": true,
+          "epi_dst_coord": [
+            1,
+            2
+          ],
+          "obj_flags": 640,
+          "obj_hp": 0,
+          "save_writes": 3
+        }
+      ],
+      "sha256": "8747279ab3b8f47f8e69161d5b6a6e0b169dfe68a10ec4b48d0d3da6d5937d92"
+    },
+    "E_le1_state_writers": {
+      "f3_reload_10032": [
+        {
+          "rename_failed": false,
+          "state_1ec6": 5,
+          "dest_ext": "bak"
+        },
+        {
+          "rename_failed": true,
+          "state_1ec6": 0,
+          "dest_ext": "bak"
+        }
+      ],
+      "menu_exit_11305": [
+        {
+          "clicked": true,
+          "state_1ec6": 255
+        },
+        {
+          "clicked": false,
+          "state_1ec6": 0
+        }
+      ],
+      "demo_abort_115f4": [
+        {
+          "key_1c35": 0,
+          "state_1ec6": 0
+        },
+        {
+          "key_1c35": 1,
+          "state_1ec6": 255
+        },
+        {
+          "key_1c35": 27,
+          "state_1ec6": 255
+        }
+      ],
+      "last_survivor_4473_cases": 48,
+      "last_survivor_4473_disabled_count": 6,
+      "last_survivor_4473_sha256": "1a66447f4419faa9e22822119b52b43e363f8a52c3fc098ec3f693145107759f"
+    }
+  }
+}

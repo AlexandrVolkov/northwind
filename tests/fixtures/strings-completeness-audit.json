@@ -1,0 +1,878 @@
+{
+  "format_version": 1,
+  "source_exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "existing_strings_json_count": 518,
+  "existing_by_source": {
+    "ARMY__00.DAT": 30,
+    "ARMY__01.DAT": 35,
+    "ARMY__02.DAT": 43,
+    "ARMY__03.DAT": 41,
+    "ARMY__04.DAT": 1,
+    "ARMY__05.DAT": 9,
+    "DEMO.EPI": 3,
+    "DEMO2.EPI": 3,
+    "GAME.EPI": 3,
+    "LE:1": 4,
+    "LE:3": 346
+  },
+  "dat_unique_offsets_in_game": 159,
+  "dat_in_strings_json": 159,
+  "epi_nonempty_names_in_game": 9,
+  "epi_in_strings_json": 9,
+  "total_le1_to_le2_unique_targets": 406,
+  "total_le1_to_le3_unique_targets": 785,
+  "proven_extra_count": 52,
+  "proven_extra_strings": [
+    {
+      "source": "LE:2",
+      "offset": "0x0004",
+      "length": 3,
+      "terminator": "0x00",
+      "category": "printf_format",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x0008F"
+      ],
+      "text": "\n%s",
+      "sha256": "d3b4d21186e707c9659e2249b712414b99f8c159bb4e77f196e5c24f43581db2"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0008",
+      "length": 3,
+      "terminator": "0x00",
+      "category": "printf_format",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x000AC"
+      ],
+      "text": "\n%s",
+      "sha256": "d3b4d21186e707c9659e2249b712414b99f8c159bb4e77f196e5c24f43581db2"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x000C",
+      "length": 2,
+      "terminator": "0x00",
+      "category": "printf_format",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x000DD"
+      ],
+      "text": "%s",
+      "sha256": "f684c73cba75b2ba0b6833f62a8fa8af6b8a2d3711b775d52596105f4917e38d"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x000F",
+      "length": 2,
+      "terminator": "0x00",
+      "category": "printf_format",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x00106"
+      ],
+      "text": "%s",
+      "sha256": "f684c73cba75b2ba0b6833f62a8fa8af6b8a2d3711b775d52596105f4917e38d"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0012",
+      "length": 2,
+      "terminator": "0x00",
+      "category": "printf_format",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x00130"
+      ],
+      "text": "%s",
+      "sha256": "f684c73cba75b2ba0b6833f62a8fa8af6b8a2d3711b775d52596105f4917e38d"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0015",
+      "length": 29,
+      "terminator": "0x00",
+      "category": "startup_error",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:2 0x0318 (1-based [edx*4+0x0314] at LE:1 0x000D7)"
+      ],
+      "text": "File with palette not found!\n",
+      "sha256": "bc512a7416c8503f231d1c71a5e15d3222f181db4c73cdf754f23a9df6e9679c"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0033",
+      "length": 27,
+      "terminator": "0x00",
+      "category": "startup_error",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:2 0x031C (1-based [edx*4+0x0314] at LE:1 0x000D7)"
+      ],
+      "text": "XMS memory allocate error!\n",
+      "sha256": "63d8a5fa660b2e8e7ec84385792566ca1e0365d89c18e51ca7a9a7c28ecc3b52"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x004F",
+      "length": 25,
+      "terminator": "0x00",
+      "category": "startup_error",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:2 0x0320 (1-based [edx*4+0x0314] at LE:1 0x000D7)"
+      ],
+      "text": "VESA video not detected!\n",
+      "sha256": "ae44487f8cf957c3c9cc73d44f420441afbea5da888a93abadd7f950dae533fe"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0069",
+      "length": 26,
+      "terminator": "0x00",
+      "category": "startup_error",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:2 0x0324 (1-based [edx*4+0x0314] at LE:1 0x000D7)"
+      ],
+      "text": "File with font not found!\n",
+      "sha256": "f44d41be9c83e886dd62591d1604c097d731d63a47b627075c212e0d1c1b3b6d"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0084",
+      "length": 27,
+      "terminator": "0x00",
+      "category": "startup_error",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:2 0x0328 (1-based [edx*4+0x0314] at LE:1 0x000D7)"
+      ],
+      "text": "DOS memory allocate error!\n",
+      "sha256": "74c5bc8556b143ac410bc16694d2f483a71bd4e4dd02fe9fcaeb8a231ea46f2b"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x00A0",
+      "length": 22,
+      "terminator": "0x00",
+      "category": "startup_error",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:2 0x032C (1-based [edx*4+0x0314] at LE:1 0x000D7)"
+      ],
+      "text": "DPMI error! (INT 31h)\n",
+      "sha256": "9352e5751ebbc9ab7c146718bc8ed45631970efc4906457ef481a0837025674c"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x00B7",
+      "length": 22,
+      "terminator": "0x00",
+      "category": "startup_error",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:2 0x0330 (direct [0x0330] at LE:1 0x00100)"
+      ],
+      "text": "Initialization error!\n",
+      "sha256": "849a9ff09ae3c90abdd5bd1e35677e83729ff20a6edb028fbce05081eedaa64e"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x00CE",
+      "length": 13,
+      "terminator": "0x00",
+      "category": "startup_error",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:2 0x0334 (direct [0x0334] at LE:1 0x0012A)"
+      ],
+      "text": "Fatal error!\n",
+      "sha256": "35c91c3cad0b42d323f77dc9a0a03bdc02bf01f4ff75b66d1282250bdf16afc8"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x00DC",
+      "length": 25,
+      "terminator": "0x00",
+      "category": "startup_error_cp866",
+      "ref_count": 2,
+      "code_refs": [
+        "LE:2 0x0338 (direct [0x0338] at LE:1 0x00089, LE:1 0x000A6)"
+      ],
+      "text": "Вставьте CD-ROM c игрой!\n",
+      "sha256": "1aa17bdf981f8f3972d93a8d07e838b714283ac2524fdc231395dbb18492659e"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x00F8",
+      "length": 47,
+      "terminator": "0x00",
+      "category": "watcom_runtime",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x012C6"
+      ],
+      "text": "Not enough memory to allocate file structures\r\n",
+      "sha256": "d128573328fdba8554deb4c13337d8d2b2518ce3cb13e1c35b4c89a753e5619a"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0128",
+      "length": 35,
+      "terminator": "0x00",
+      "category": "watcom_runtime",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x01537"
+      ],
+      "text": "Floating-point support not loaded\r\n",
+      "sha256": "a94bde8e7f7d5da3f8ca3bcec7db8d56b7303301df95d78fd9033d1009de93b7"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x2AC2",
+      "length": 17,
+      "terminator": "0x00",
+      "category": "watcom_runtime",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x0017E"
+      ],
+      "text": "Stack Overflow!\r\n",
+      "sha256": "8e7ddf205927e7da33fa3b6118e2987edd21002180f20f69150bd9992b933533"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0168",
+      "length": 8,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 3,
+      "code_refs": [
+        "LE:1 0x03B24",
+        "LE:1 0x03BAB",
+        "LE:1 0x18AFE"
+      ],
+      "text": "work.spr",
+      "sha256": "e28ec286c68f0d9d9e0e23284cbd38b5abb1c43c7499a950ef1f06ca6efee298"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0174",
+      "length": 10,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x03C09"
+      ],
+      "text": "color1.pal",
+      "sha256": "85bf99f519c1190122123fa0bf292b8f8662f5df9995a56cd3f8e57e430925d4"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0180",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 4,
+      "code_refs": [
+        "LE:1 0x0308E",
+        "LE:1 0x03110",
+        "LE:1 0x03397",
+        "LE:1 0x0FAD4"
+      ],
+      "text": "game    .epi",
+      "sha256": "625c08e67edb2b6284e6d95a258a212af735dca736cf6db5b133f731c11b0663"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0190",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 3,
+      "code_refs": [
+        "LE:1 0x02E18",
+        "LE:1 0x1051F",
+        "LE:1 0x1E6D7"
+      ],
+      "text": "scena_01.scn",
+      "sha256": "77729ae04836c79a07caff5d0fb32c684dc2f0dba8edacd2bab667e75fe7a967"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x01A0",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 4,
+      "code_refs": [
+        "LE:1 0x033F7",
+        "LE:1 0x03440",
+        "LE:1 0x03545",
+        "LE:1 0x0360C"
+      ],
+      "text": "army__00.spr",
+      "sha256": "0b76f84b9c02c728c77454fa99cbe2c7dcfde2d0f79a335d1946a572fdb2202e"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x01B0",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 2,
+      "code_refs": [
+        "LE:1 0x03423",
+        "LE:1 0x03571"
+      ],
+      "text": "army__00.dat",
+      "sha256": "3e703696b24092e10b3195c79e871122fc1ee243f10ccd79ceabd6f1ac4cd40f"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x01C0",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 4,
+      "code_refs": [
+        "LE:1 0x03418",
+        "LE:1 0x03495",
+        "LE:1 0x03566",
+        "LE:1 0x035AD"
+      ],
+      "text": "army__00.wrk",
+      "sha256": "2861c839413a82e0031b90ed44ce4312aca58d4acbb371e4ed94721c86685a35"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x01E0",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 4,
+      "code_refs": [
+        "LE:1 0x0340D",
+        "LE:1 0x0347E",
+        "LE:1 0x0355B",
+        "LE:1 0x03638"
+      ],
+      "text": "army__00.fx ",
+      "sha256": "aecb63b3dc4f25f9541fa6c3c99e2136747ed6845887e16e29819e1d24cfd6cd"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x01F0",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 5,
+      "code_refs": [
+        "LE:1 0x03031",
+        "LE:1 0x03402",
+        "LE:1 0x03457",
+        "LE:1 0x03550",
+        "LE:1 0x035D1"
+      ],
+      "text": "army__00.tre",
+      "sha256": "6335ca12056359abaf5fcd9b0eb66c9bb2308a8219e4199737a35a886eaebd11"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0200",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x054D1"
+      ],
+      "text": "army__00.pic",
+      "sha256": "c0e5e4ca3b69da2c1a85de55fb5e2130865240fd55f047e761cf04167999bbb8"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0210",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x02F88"
+      ],
+      "text": "color_00.tab",
+      "sha256": "21bc1989a1b1eb62e3b4d9d45254f56d2e14a6a155d8ed5e6d1aae3eeee3b99d"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0220",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x06B79"
+      ],
+      "text": "fade_col.tab",
+      "sha256": "b9c2f696967f009db760318325ea7613752f9e4bb7e5b0f96c7e68ce9127b794"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0230",
+      "length": 11,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x06B15"
+      ],
+      "text": "font_01.fnt",
+      "sha256": "2fe0f9028ee57c4cc815f21a62f7ad88c27b0b900e8b8ffca0c8fedd41de6d62"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x023C",
+      "length": 11,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 15,
+      "code_refs": [
+        "LE:1 0x02CE0",
+        "LE:1 0x11194",
+        "LE:1 0x11262",
+        "LE:1 0x14D62",
+        "LE:1 0x1893F",
+        "LE:1 0x192AB"
+      ],
+      "text": "screens.scr",
+      "sha256": "056ce478d1617143bd7f913db242eabb93ac32d96090412b3d9106daa402252c"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0254",
+      "length": 8,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 2,
+      "code_refs": [
+        "LE:1 0x03B49",
+        "LE:1 0x03BD5"
+      ],
+      "text": "work.fx ",
+      "sha256": "fb777f424b00cd77f67af0cb374d1866cf6bf0675bdaf9a9a97bb0533dce0a25"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0278",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 3,
+      "code_refs": [
+        "LE:1 0x1520A",
+        "LE:1 0x15221",
+        "LE:1 0x152A0"
+      ],
+      "text": "screen00.pcx",
+      "sha256": "0f06fac7fe8e1740b47bd9011ae0525c8480133be837abad5cfb6e787d328be1"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0288",
+      "length": 10,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 3,
+      "code_refs": [
+        "LE:1 0x153E6",
+        "LE:1 0x15425",
+        "LE:1 0x15455"
+      ],
+      "text": "config.   ",
+      "sha256": "e2779ac43e043e8abeeb5d64cfb6847783a5b7e83e67f43b0aba036d2c74d21b"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0294",
+      "length": 7,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x18C4C"
+      ],
+      "text": "menu.fx",
+      "sha256": "302b839e12676f5f1184f5dd83cda6458f4297e8ccccdb9eab9cb18484cac3ca"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x029C",
+      "length": 8,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x18AD9"
+      ],
+      "text": "menu.spr",
+      "sha256": "e9662bc354cc2e29e9838beeb9a228faba920da61571a0100a7214ab38b8c342"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x02A8",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 2,
+      "code_refs": [
+        "LE:1 0x15480",
+        "LE:1 0x154C7"
+      ],
+      "text": "messages.txt",
+      "sha256": "55157a1855ea7af614e32b82afa6ed2a73e5a996157280347236d79925dbb084"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x02B8",
+      "length": 17,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 12,
+      "code_refs": [
+        "LE:1 0x0C7AC",
+        "LE:1 0x0C7BB",
+        "LE:1 0x0F8E3",
+        "LE:1 0x0F9F5",
+        "LE:1 0x0FA5C",
+        "LE:1 0x1000B"
+      ],
+      "text": "save\\game_00 .sav",
+      "sha256": "f4f43a5ab0f393611a448b6feb60ca1351211a599cdf3648defe3ae64006f1e1"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x02D8",
+      "length": 9,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x18979"
+      ],
+      "text": "menu1.pal",
+      "sha256": "7d49f33555ee86974ffe1566700157993c272b7ae4a448858c294942dd86ce86"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x02E4",
+      "length": 9,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x1899D"
+      ],
+      "text": "menu2.pal",
+      "sha256": "9e38f5fc1fadf81a96e0db6404e2c476a0592b07b93614aa2f14ba37b3465cbd"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x02F0",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x18AB9"
+      ],
+      "text": "menu_col.tab",
+      "sha256": "953856bad4aee068a6f120ed4fbc3d315945bff9da20827e6872222b714ae2b6"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0300",
+      "length": 8,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 2,
+      "code_refs": [
+        "LE:1 0x18A2D",
+        "LE:1 0x19ACF"
+      ],
+      "text": "menu.fnt",
+      "sha256": "beba570eb57add256220660dfea57f75086bb1f91bfb6b4b12c14d2814630016"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x030C",
+      "length": 10,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 2,
+      "code_refs": [
+        "LE:1 0x18A51",
+        "LE:1 0x19AEF"
+      ],
+      "text": "scroll.fnt",
+      "sha256": "a0ba3111f91c32fbd93ba57657ad77be028ad7b0a0a9cf76a773c0d513104275"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x1ED4",
+      "length": 12,
+      "terminator": "0x00",
+      "category": "filename_template",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x0695D"
+      ],
+      "text": "help    .pic",
+      "sha256": "ffd7fe083c40267e38a80c9ba16e281ed9ec8a4da9c160781e7c3ce0c1fad963"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x1EE1",
+      "length": 2,
+      "terminator": "0x00",
+      "category": "cli_or_token",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x04272"
+      ],
+      "text": "cd",
+      "sha256": "21e721c35a5823fdb452fa2f9f0a612c74fb952e06927489c6b27a43b817bed4"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x1EE4",
+      "length": 11,
+      "terminator": "0x00",
+      "category": "cli_or_token",
+      "ref_count": 2,
+      "code_refs": [
+        "LE:1 0x0429B",
+        "LE:1 0x042A0"
+      ],
+      "text": "?:\\7bitlabs",
+      "sha256": "43933e04853b2029f4ddb2f6f9b5e18c5f27e0bb414a3b16c83d64b035030c38"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x1EF0",
+      "length": 16,
+      "terminator": "0x00",
+      "category": "cli_or_token",
+      "ref_count": 3,
+      "code_refs": [
+        "LE:1 0x0310B",
+        "LE:1 0x1A256",
+        "LE:1 0x1C2EF"
+      ],
+      "text": "game    demo    ",
+      "sha256": "6c1b083c3babd8c58bdb1fe84811d772d520d8a7d5657ed458acd63f90bfb9bf"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x1F02",
+      "length": 2,
+      "terminator": "0x00",
+      "category": "cli_or_token",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x037E1"
+      ],
+      "text": "D2",
+      "sha256": "2265f5336d7b6037b5b75ace727a6c482c37ae963dad3bd8eff402314e8548ab"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x1F05",
+      "length": 2,
+      "terminator": "0x00",
+      "category": "cli_or_token",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x037D3"
+      ],
+      "text": "D1",
+      "sha256": "33a123e5d474e8f3495a7c304f17184276715204ccb2887317f37bcb216b4681"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x284F",
+      "length": 19,
+      "terminator": "0xFF",
+      "category": "ingame_ui_cp866",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x036BF"
+      ],
+      "text": " Свободная память: ",
+      "sha256": "3f66143c9a52723dbdf427406daabf2ed4601758728d25a24ba2019886aa97d3"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x2863",
+      "length": 3,
+      "terminator": "0xFF",
+      "category": "ingame_ui_cp866",
+      "ref_count": 1,
+      "code_refs": [
+        "LE:1 0x036E1"
+      ],
+      "text": " Kb",
+      "sha256": "1129c310cb68ef846c53a46eeb3c8d71634d17b223c3a72f0f22b7f4a264dc4f"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x90C9",
+      "length": 2,
+      "terminator": "0x00",
+      "category": "save_slot_token",
+      "ref_count": 4,
+      "code_refs": [
+        "LE:1 0x1885F",
+        "LE:1 0x18878",
+        "LE:1 0x196FD",
+        "LE:1 0x1CEB9"
+      ],
+      "text": "00",
+      "sha256": "f1534392279bddbf9d43dde8701cb5be14b82f76ec6607bf8d6ad557f60f304e"
+    }
+  ],
+  "unaccounted_code_referenced_4plus_strings": [],
+  "heuristic_unreferenced_count": 18,
+  "heuristic_unreferenced_findings": [
+    {
+      "source": "LE:2",
+      "offset": "0x01D0",
+      "length": 12,
+      "zone": "LE:2 filename block (no LE:1 fixup)",
+      "text": "army__00.ani"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0248",
+      "length": 8,
+      "zone": "LE:2 filename block (no LE:1 fixup)",
+      "text": "work.pic"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x0260",
+      "length": 11,
+      "zone": "LE:2 filename block (no LE:1 fixup)",
+      "text": "cartoon.dod"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x026C",
+      "length": 11,
+      "zone": "LE:2 filename block (no LE:1 fixup)",
+      "text": "xmi_lib.mus"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x02CC",
+      "length": 8,
+      "zone": "LE:2 filename block (no LE:1 fixup)",
+      "text": "menu.pal"
+    },
+    {
+      "source": "LE:2",
+      "offset": "0x1EC7",
+      "length": 12,
+      "zone": "LE:2 config/exe literals (no LE:1 fixup)",
+      "text": "our_game.exe"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x47D0",
+      "length": 7,
+      "zone": "Embedded AIL3DIG driver #1 (internal driver text, not referenced as game string)",
+      "text": "AIL3DIG"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x488A",
+      "length": 39,
+      "zone": "Embedded AIL3DIG driver #1 (internal driver text, not referenced as game string)",
+      "text": "Creative Labs Sound Blaster 16 or AWE32"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x4CD6",
+      "length": 7,
+      "zone": "Embedded AIL3DIG driver #1 (internal driver text, not referenced as game string)",
+      "text": "BLASTER"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x52E4",
+      "length": 7,
+      "zone": "Embedded AIL3DIG driver #2 (internal driver text, not referenced as game string)",
+      "text": "AIL3DIG"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x539E",
+      "length": 50,
+      "zone": "Embedded AIL3DIG driver #2 (internal driver text, not referenced as game string)",
+      "text": "Creative Labs Sound Blaster Pro or 100% compatible"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x57EA",
+      "length": 7,
+      "zone": "Embedded AIL3DIG driver #2 (internal driver text, not referenced as game string)",
+      "text": "BLASTER"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x5DAF",
+      "length": 7,
+      "zone": "Embedded AIL3DIG driver #3 (internal driver text, not referenced as game string)",
+      "text": "AIL3DIG"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x5E69",
+      "length": 46,
+      "zone": "Embedded AIL3DIG driver #3 (internal driver text, not referenced as game string)",
+      "text": "Creative Labs Sound Blaster or 100% compatible"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x62B5",
+      "length": 7,
+      "zone": "Embedded AIL3DIG driver #3 (internal driver text, not referenced as game string)",
+      "text": "BLASTER"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x1FFD",
+      "length": 71,
+      "zone": "Unreferenced dialog gap between 0EFB pointer targets",
+      "text": "\u0002Присоединяюсь к вашему союзу %n1"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x312A",
+      "length": 33,
+      "zone": "Unreferenced dialog gap between 0EFB pointer targets",
+      "text": " лесу, я не буду воевать с тобой"
+    },
+    {
+      "source": "LE:3",
+      "offset": "0x3237",
+      "length": 34,
+      "zone": "Unreferenced dialog gap between 0EFB pointer targets",
+      "text": " Калач, я не буду воевать с тобой"
+    }
+  ]
+}

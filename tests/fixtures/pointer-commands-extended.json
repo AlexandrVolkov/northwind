@@ -1,0 +1,404 @@
+{
+  "format_version": 1,
+  "source_exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "item_target_effects": {
+    "code4_scroll_11eff": {
+      "handler": "0x11EFF",
+      "mode_after": 0,
+      "slot_after": 4,
+      "e5e6_calls": 1,
+      "dee4_templates": [
+        "0x475b"
+      ]
+    },
+    "code16_foresight_1205c": {
+      "handler": "0x1205C",
+      "uses_trace": [
+        [
+          1,
+          8,
+          16,
+          225
+        ],
+        [
+          2,
+          7,
+          16,
+          225
+        ],
+        [
+          3,
+          6,
+          16,
+          225
+        ],
+        [
+          4,
+          5,
+          16,
+          225
+        ],
+        [
+          5,
+          4,
+          16,
+          225
+        ],
+        [
+          6,
+          3,
+          16,
+          225
+        ],
+        [
+          7,
+          2,
+          16,
+          225
+        ],
+        [
+          8,
+          1,
+          16,
+          225
+        ],
+        [
+          9,
+          0,
+          0,
+          225
+        ]
+      ],
+      "final_slot": 0,
+      "revealed_cells_owner0": 225
+    },
+    "code19_target_effect_120ad": {
+      "handler": "0x120AD",
+      "mode_after": 0,
+      "slot_after": 0,
+      "effect_9727_calls": 1,
+      "effect_bl_hex": "0x9a",
+      "effect_xy": [
+        496,
+        560
+      ]
+    },
+    "codes31_33_spells_12256_122d6": {
+      "required_army_slot_byte8": 3,
+      "required_template": 27,
+      "cases": [
+        {
+          "code": 31,
+          "handler": "0x12256",
+          "target_army": 2,
+          "target_tmpl": 0,
+          "effects_bl": []
+        },
+        {
+          "code": 31,
+          "handler": "0x12256",
+          "target_army": 3,
+          "target_tmpl": 0,
+          "effects_bl": []
+        },
+        {
+          "code": 31,
+          "handler": "0x12256",
+          "target_army": 3,
+          "target_tmpl": 27,
+          "effects_bl": [
+            "0x9e"
+          ]
+        },
+        {
+          "code": 32,
+          "handler": "0x12296",
+          "target_army": 2,
+          "target_tmpl": 0,
+          "effects_bl": []
+        },
+        {
+          "code": 32,
+          "handler": "0x12296",
+          "target_army": 3,
+          "target_tmpl": 0,
+          "effects_bl": []
+        },
+        {
+          "code": 32,
+          "handler": "0x12296",
+          "target_army": 3,
+          "target_tmpl": 27,
+          "effects_bl": [
+            "0x9f"
+          ]
+        },
+        {
+          "code": 33,
+          "handler": "0x122D6",
+          "target_army": 2,
+          "target_tmpl": 0,
+          "effects_bl": []
+        },
+        {
+          "code": 33,
+          "handler": "0x122D6",
+          "target_army": 3,
+          "target_tmpl": 0,
+          "effects_bl": []
+        },
+        {
+          "code": 33,
+          "handler": "0x122D6",
+          "target_army": 3,
+          "target_tmpl": 27,
+          "effects_bl": [
+            "0xa0"
+          ]
+        }
+      ]
+    },
+    "code35_phantom_jug_12316": {
+      "handler": "0x12316",
+      "uses_trace": [
+        [
+          1,
+          8,
+          35,
+          [
+            "10AD2",
+            "A758",
+            "43E5"
+          ]
+        ],
+        [
+          2,
+          7,
+          35,
+          [
+            "10AD2",
+            "A758",
+            "43E5"
+          ]
+        ],
+        [
+          3,
+          6,
+          35,
+          [
+            "10AD2",
+            "A758",
+            "43E5"
+          ]
+        ],
+        [
+          4,
+          5,
+          35,
+          [
+            "10AD2",
+            "A758",
+            "43E5"
+          ]
+        ],
+        [
+          5,
+          4,
+          35,
+          [
+            "10AD2",
+            "A758",
+            "43E5"
+          ]
+        ],
+        [
+          6,
+          3,
+          35,
+          [
+            "10AD2",
+            "A758",
+            "43E5"
+          ]
+        ],
+        [
+          7,
+          2,
+          35,
+          [
+            "10AD2",
+            "A758",
+            "43E5"
+          ]
+        ],
+        [
+          8,
+          1,
+          35,
+          [
+            "10AD2",
+            "A758",
+            "43E5"
+          ]
+        ],
+        [
+          9,
+          0,
+          0,
+          [
+            "10AD2",
+            "A758",
+            "43E5"
+          ]
+        ]
+      ],
+      "final_slot": 0
+    },
+    "sha256": "1fec2b03c21ac09bd72248619995e3c73a4c89788ad861513c7c50d04cc89b8a"
+  },
+  "panel_interactions": {
+    "template_1d1": {
+      "size": 30,
+      "callback_le1": "0x58CA"
+    },
+    "template_466e": {
+      "size": 30,
+      "callback_le1": "0x125CE"
+    },
+    "mode9_5572_after": [
+      9,
+      3,
+      17
+    ],
+    "mode11_55b5_cases": [
+      [
+        0,
+        0,
+        11,
+        11
+      ],
+      [
+        0,
+        9,
+        11,
+        11
+      ],
+      [
+        0,
+        16,
+        0,
+        0
+      ],
+      [
+        0,
+        17,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        9,
+        0,
+        0
+      ],
+      [
+        1,
+        16,
+        0,
+        0
+      ],
+      [
+        1,
+        17,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        11,
+        11
+      ],
+      [
+        2,
+        9,
+        11,
+        11
+      ],
+      [
+        2,
+        16,
+        0,
+        0
+      ],
+      [
+        2,
+        17,
+        0,
+        0
+      ]
+    ],
+    "enter_mode11_5593": {
+      "mode_after": 11,
+      "cursor_after": 11,
+      "calls": [
+        [
+          "DF2A",
+          48,
+          "0x0"
+        ],
+        [
+          "DEE4",
+          48,
+          "0x466e"
+        ]
+      ]
+    },
+    "exit_mode10_5580_to_538d": {
+      "mode_after": 7,
+      "cursor_after": 0,
+      "calls": [
+        [
+          "DEE4",
+          0,
+          "0x1d1"
+        ]
+      ]
+    },
+    "panel_init_5716": [
+      {
+        "case": "militia_tmpl0",
+        "tmpl_written_1a": 0,
+        "text_ptr_rel_30": "0x2813d5",
+        "army_field_50": 2,
+        "icon_field_51": 0,
+        "leader_wh_4e_4f": [
+          0,
+          0
+        ],
+        "max_hp_6f": 10,
+        "called_63cb_at_off": 90
+      },
+      {
+        "case": "leader_tmpl20",
+        "tmpl_written_1a": 20,
+        "text_ptr_rel_30": "0xa1e",
+        "army_field_50": 255,
+        "icon_field_51": 200,
+        "leader_wh_4e_4f": [
+          64,
+          70
+        ],
+        "max_hp_6f": 50,
+        "called_63cb_at_off": 90
+      }
+    ],
+    "sha256": "0cc78bd314ee55c0d6ec15b25e9aaa80b78a52b6be92840a851bb5fdbbaf9e97"
+  }
+}

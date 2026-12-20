@@ -1,0 +1,501 @@
+{
+  "format_version": 1,
+  "total_le1_partial_regions": 80,
+  "non_c75_count": 16,
+  "non_c75_complete_count": 11,
+  "non_c75_remaining_count": 5,
+  "c75_count": 64,
+  "c75_total_bytes": 329,
+  "c75_all_covered_by_ported": true,
+  "c75_unassigned": [],
+  "non_c75_regions": [
+    {
+      "id": "cx-c101-empty-world-init",
+      "start": "0x02480",
+      "end": "0x02646",
+      "bytes": 454,
+      "complete": false,
+      "gm_annotation_id": null,
+      "covering_ported": [],
+      "cs_impl": [
+        "scripts/OriginalBlockG2481.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/scenario-full-load.json",
+        "tests/fixtures/fs-loader-audit.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Малый (1–2 ч): блок 2481..2646 перенесён в OriginalBlockG2481.cs (байт 2480 — одиночный RET перед ним); осталось подключить FS-базу из 285E (G15) и заменить синтетическую начальную память на реальную (G16)."
+    },
+    {
+      "id": "cx-c101-full-map-load",
+      "start": "0x02D9E",
+      "end": "0x02DF8",
+      "bytes": 90,
+      "complete": false,
+      "gm_annotation_id": null,
+      "covering_ported": [
+        "le1-block-rest-2cda"
+      ],
+      "cs_impl": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/OriginalScenarioLoad.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/scenario-full-load.json",
+        "tests/fixtures/fs-loader-audit.json",
+        "tests/fixtures/campaign-initial-memory.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Средний (3–5 ч): сама 2D9E..2DF8 перенесена в OriginalBlockRest.cs, но подключение в сцену кампании требует подлинных LE:2/LE:3 (G16) и привязки FS (G15)."
+    },
+    {
+      "id": "health-gauge-color",
+      "start": "0x063CB",
+      "end": "0x063F7",
+      "bytes": 44,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-063cb-health-gauge",
+      "covering_ported": [
+        "le1-ui-health-63cb",
+        "gm-c81-063cb-health-gauge"
+      ],
+      "cs_impl": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/c81-partial-audit.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (OriginalUnitActions.F63CB целиком повторяет 63CB..63F7; HUD использует OriginalStatusBarRules без runtime-виджета)."
+    },
+    {
+      "id": "single-command-panel",
+      "start": "0x06EC1",
+      "end": "0x06F18",
+      "bytes": 87,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-06ec1-single-panel",
+      "covering_ported": [
+        "le1-unit-actions-6ec1",
+        "gm-c81-06ec1-single-panel"
+      ],
+      "cs_impl": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/c81-partial-audit.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (OriginalUnitActions.F6EC1 целиком переносит 6EC1..6F18; диспетчер кликов проверен в C98/G19)."
+    },
+    {
+      "id": "route-prepare",
+      "start": "0x073F5",
+      "end": "0x07497",
+      "bytes": 162,
+      "complete": false,
+      "gm_annotation_id": null,
+      "covering_ported": [
+        "le1-block-g73f5-73f5",
+        "cx-c81-73f5"
+      ],
+      "cs_impl": [
+        "scripts/OriginalBlockG73F5.cs",
+        "scripts/OriginalRoutePreparation.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/block-g73f5.json",
+        "tests/fixtures/route-preparation.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Малый (1–2 ч): перевод x86 полон (OriginalBlockG73F5 + OriginalRoutePreparation), но в Skirmish.SearchPath маска владельца и допуск клеток всё ещё идут через консервативный CanStand вместо полной игровой занятости."
+    },
+    {
+      "id": "route-search-state-machine",
+      "start": "0x07497",
+      "end": "0x079C0",
+      "bytes": 1321,
+      "complete": false,
+      "gm_annotation_id": null,
+      "covering_ported": [
+        "le1-block-g73f5-73f5"
+      ],
+      "cs_impl": [
+        "scripts/OriginalBlockG73F5.cs",
+        "scripts/OriginalRouteSearch.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/block-g73f5.json",
+        "tests/fixtures/route-search.json",
+        "tests/fixtures/world-step-route-replan.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Средний (2–4 ч): x86-перевод полон и сверен с ProbeArea на 294 картах и в G17; осталось переключить Skirmish.SearchPath с CanStand на OriginalMovementAdmission.ProbeArea и задокументировать 64 Б недостижимого мёртвого кода 7976..79B5."
+    },
+    {
+      "id": "worker-action-dispatch",
+      "start": "0x08227",
+      "end": "0x0824F",
+      "bytes": 40,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-08227-action-dispatch",
+      "covering_ported": [
+        "le1-unit-actions-8227",
+        "gm-c81-08227-action-dispatch"
+      ],
+      "cs_impl": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/world-step-militia.json",
+        "tests/fixtures/c81-partial-audit.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (OriginalUnitActions.F8227 переносит полный диспетчер состояний 8227..8272)."
+    },
+    {
+      "id": "forestry-work",
+      "start": "0x08585",
+      "end": "0x085CC",
+      "bytes": 71,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-08585-forestry-work",
+      "covering_ported": [
+        "le1-unit-actions-84aa",
+        "cx-c71-harvest",
+        "gm-c81-08585-forestry-work"
+      ],
+      "cs_impl": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/OriginalForestryRules.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/world-step-forest.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (84AA..86B5 полностью перенесена в OriginalUnitActions.F84AA + OriginalForestryRules; внешние 8AF4/8C89/123D3 также перенесены)."
+    },
+    {
+      "id": "le1-vanish-action-878d",
+      "start": "0x0878D",
+      "end": "0x0881B",
+      "bytes": 142,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-0878d-vanish-action",
+      "covering_ported": [
+        "le1-unit-actions-878d",
+        "gm-c81-0878d-vanish-action"
+      ],
+      "cs_impl": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/c81-partial-audit.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (OriginalUnitActions.F878D целиком повторяет 878D..881A и сверена в Unicorn)."
+    },
+    {
+      "id": "worker-approach",
+      "start": "0x08F70",
+      "end": "0x0902F",
+      "bytes": 191,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-08f70-worker-approach",
+      "covering_ported": [
+        "le1-unit-actions-8f70",
+        "cx-c71-approach",
+        "gm-c81-08f70-worker-approach"
+      ],
+      "cs_impl": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/OriginalWorkerApproach.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/ore-extraction.json",
+        "tests/fixtures/world-step-mine-workers.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (OriginalUnitActions.F8F70 и OriginalWorkerApproach полностью переносят 8F70..902E; проверено на шахте и лесопилке)."
+    },
+    {
+      "id": "worker-common-update",
+      "start": "0x090E9",
+      "end": "0x09124",
+      "bytes": 59,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-090e9-unit-vitals",
+      "covering_ported": [
+        "unit-vitals-prefix",
+        "cx-c71-vitals",
+        "gm-c81-090e9-unit-vitals"
+      ],
+      "cs_impl": [
+        "scripts/OriginalCombatRules.cs",
+        "scripts/OriginalWorkerCycle.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/combat.json",
+        "tests/fixtures/world-step-militia.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (вся 90E9..920F перенесена в OriginalCombatRules / OriginalWorkerCycle.Update и сверена в combat.json + world-step)."
+    },
+    {
+      "id": "worker-animation-dispatch",
+      "start": "0x09210",
+      "end": "0x092FC",
+      "bytes": 236,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-09210-motion-dispatch",
+      "covering_ported": [
+        "le1-unit-motion-9210",
+        "cx-c71-dispatch",
+        "gm-c81-09210-motion-dispatch"
+      ],
+      "cs_impl": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerCycle.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/unit-motion.json",
+        "tests/fixtures/world-step-forest.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (вся 9210..92FC перенесена в OriginalUnitMotion.F9210 и сверена в unit-motion.json)."
+    },
+    {
+      "id": "worker-strike-init",
+      "start": "0x093AD",
+      "end": "0x09429",
+      "bytes": 124,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-093ad-strike-init",
+      "covering_ported": [
+        "le1-unit-motion-9210",
+        "cx-c71-swing",
+        "gm-c81-093ad-strike-init"
+      ],
+      "cs_impl": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalWorkerMotion.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/unit-motion.json",
+        "tests/fixtures/world-step-squad-combat.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (вся 93AD..9429, включая цель-объект 93DF..9406, перенесена в OriginalUnitMotion и сверена в unit-motion + G17 squad-combat)."
+    },
+    {
+      "id": "worker-strike-effect-args",
+      "start": "0x0945C",
+      "end": "0x09498",
+      "bytes": 60,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-0945c-strike-effect-args",
+      "covering_ported": [
+        "le1-unit-motion-9210",
+        "cx-c71-impact",
+        "gm-c81-0945c-strike-effect-args"
+      ],
+      "cs_impl": [
+        "scripts/OriginalUnitMotion.cs",
+        "scripts/OriginalEffectPool.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/unit-motion.json",
+        "tests/fixtures/world-step-squad-combat.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (945C..9498 и вызываемый 9727 полностью перенесены в OriginalUnitMotion + OriginalEffectPool и сквозно сверены в G17)."
+    },
+    {
+      "id": "group-command-panel-filter",
+      "start": "0x0B72D",
+      "end": "0x0B764",
+      "bytes": 55,
+      "complete": true,
+      "gm_annotation_id": "gm-c81-0b72d-group-panel-filter",
+      "covering_ported": [
+        "le1-unit-actions-b6f1",
+        "gm-c81-0b72d-group-panel-filter"
+      ],
+      "cs_impl": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/unit-actions.json",
+        "tests/fixtures/c81-partial-audit.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Нет (OriginalUnitActions.FB6F1 целиком переносит B6F1..B764; групповая выборка проверена также в C98)."
+    },
+    {
+      "id": "cx-c101-real-map-read",
+      "start": "0x0FC63",
+      "end": "0x0FEC6",
+      "bytes": 611,
+      "complete": false,
+      "gm_annotation_id": null,
+      "covering_ported": [
+        "le1-block-save-fc63"
+      ],
+      "cs_impl": [
+        "scripts/OriginalBlockSave.cs"
+      ],
+      "impl_exists": true,
+      "fixtures": [
+        "tests/fixtures/scenario-full-load.json",
+        "tests/fixtures/fs-loader-audit.json",
+        "tests/fixtures/campaign-initial-memory.json"
+      ],
+      "fixtures_exist": true,
+      "remaining_work": "Средний (3–5 ч): FC63..FEC6 перенесена в OriginalBlockSave.cs; осталось перевести сцену кампании с SeedFullScenario на подлинную память LE:2/LE:3 (G16) и реальную FS-таблицу (G15)."
+    }
+  ],
+  "c75_categories": [
+    {
+      "category": "Диспетчеризация WRK (`4346`, `8255`, `970A`, `97A6`, `A866`, `AF7D`, `C8C1`, `D196`, `D1B4`, `D3D2`, `123F9`, `1242A`)",
+      "count": 12,
+      "bytes": 72,
+      "ids": [
+        "cx-c75-123f9",
+        "cx-c75-1242a",
+        "cx-c75-4346",
+        "cx-c75-8255",
+        "cx-c75-970a",
+        "cx-c75-97a6",
+        "cx-c75-a866",
+        "cx-c75-af7d",
+        "cx-c75-c8c1",
+        "cx-c75-d196",
+        "cx-c75-d1b4",
+        "cx-c75-d3d2"
+      ]
+    },
+    {
+      "category": "Таблицы UI / инструментов / сообщений / предметов (`4930`, `DF1E`, `E561`, `EE2A`, `123B6`, `12462`, `12542`, `18ECB`, `1B5A3`)",
+      "count": 9,
+      "bytes": 34,
+      "ids": [
+        "cx-c75-123b6",
+        "cx-c75-12462",
+        "cx-c75-12542",
+        "cx-c75-18ecb",
+        "cx-c75-1b5a3",
+        "cx-c75-4930",
+        "cx-c75-df1e",
+        "cx-c75-e561",
+        "cx-c75-ee2a"
+      ]
+    },
+    {
+      "category": "Таблицы ИИ-отрядов (`1ED5F`, `1F0B3`)",
+      "count": 2,
+      "bytes": 14,
+      "ids": [
+        "cx-c75-1ed5f",
+        "cx-c75-1f0b3"
+      ]
+    },
+    {
+      "category": "Пиксельный блиттер / рендер `block16` и смежные (`176BE..177BD`, `1905B`, `1A8BF`, `1A8CC`, `1C6EF`)",
+      "count": 15,
+      "bytes": 80,
+      "ids": [
+        "cx-c75-176be",
+        "cx-c75-176d5",
+        "cx-c75-176f3",
+        "cx-c75-1771a",
+        "cx-c75-17744",
+        "cx-c75-1774f",
+        "cx-c75-1775d",
+        "cx-c75-1776b",
+        "cx-c75-17779",
+        "cx-c75-17797",
+        "cx-c75-177bd",
+        "cx-c75-1905b",
+        "cx-c75-1a8bf",
+        "cx-c75-1a8cc",
+        "cx-c75-1c6ef"
+      ]
+    },
+    {
+      "category": "Звуковой драйвер / микшер (`112DE`, `12FCE`, `134BC`, `134CB`, `134EC`, `1422C`, `1430D`, `1449A`)",
+      "count": 8,
+      "bytes": 51,
+      "ids": [
+        "cx-c75-112de",
+        "cx-c75-12fce",
+        "cx-c75-134bc",
+        "cx-c75-134cb",
+        "cx-c75-134ec",
+        "cx-c75-1422c",
+        "cx-c75-1430d",
+        "cx-c75-1449a"
+      ]
+    },
+    {
+      "category": "Шрифт / DOS-старт / таймер (`5E7`, `637`, `824..9F4`, `D17`, `1256..1274`, `41DE`, `16A84`)",
+      "count": 18,
+      "bytes": 78,
+      "ids": [
+        "cx-c75-1256",
+        "cx-c75-125c",
+        "cx-c75-126e",
+        "cx-c75-1274",
+        "cx-c75-16a84",
+        "cx-c75-41de",
+        "cx-c75-5e7",
+        "cx-c75-637",
+        "cx-c75-824",
+        "cx-c75-8e6",
+        "cx-c75-8ff",
+        "cx-c75-91d",
+        "cx-c75-948",
+        "cx-c75-97b",
+        "cx-c75-99c",
+        "cx-c75-9bb",
+        "cx-c75-9f4",
+        "cx-c75-d17"
+      ]
+    }
+  ],
+  "unicorn_checks": {
+    "63CB_health_gauge": {
+      "cases": 23,
+      "sha256": "5d075b8301ad1fdc328d130c14ca9e48c4dd5448c561a345c9bd8b36328c0e40"
+    },
+    "8227_action_dispatch": {
+      "cases": 20,
+      "sha256": "ccb8d048ce0b45c7a1db376372838531097aa20e5249776f3e65cd22be3b8d98"
+    },
+    "878D_vanish_action": {
+      "cases": 27,
+      "sha256": "48e68333e2901384aa16cf72654be505fac3aa702d90ed51fcd191e47d517eda"
+    }
+  }
+}
