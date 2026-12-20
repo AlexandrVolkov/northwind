@@ -49,6 +49,7 @@ public partial class TestRunner
         public byte Parent25 => (byte)c.GetProperty("parent25").GetInt32();
         public byte Bh => (byte)c.GetProperty("ef1").GetInt32();
         public byte Bl => (byte)c.GetProperty("bl").GetInt32();
+        public int Vowner => c.GetProperty("vowner").GetInt32();
         public (bool Zf, uint Flags) Service119(ushort ax) { log.Add((byte)'H'); log.AddRange(BitConverter.GetBytes(ax)); return (c.GetProperty("a1").GetArrayLength() == 0 || c.GetProperty("a1")[0][0].GetInt32() != 0, (uint)(c.GetProperty("strength").GetInt64() & 0x1f)); }
         public int K => c.GetProperty("k").GetInt32();
         public uint MapWidthPx => (uint)c.GetProperty("dim4").GetInt32(); public uint MapHeightPx => (uint)c.GetProperty("dim0").GetInt32(); public uint FoundFlags => (uint)(c.GetProperty("strength").GetInt64() & 0x1f);
@@ -199,8 +200,9 @@ public partial class TestRunner
         ObjectScriptReplay("obj-fxfd1", "fxfd1", "The effect ARMY__00.WRK FD1", (w, r, ah) => OriginalObjectScripts.FxKind17(w, r, ah, Enumerable.Range(0, 0x40).Select(i => i == 0x25 ? ((ObjectReplay)w).Parent25 : (byte)0).ToArray()), 0);
         ObjectScriptReplay("obj-fx1012", "fx1012", "The burst ARMY__00.WRK 1012", (w, r, ah) => OriginalObjectScripts.Fx1012(w, r, ah, 0xa00), 0);
         ObjectScriptReplay("obj-fx10b3", "fx10b3", "The hit spark ARMY__00.WRK 10B3", (w, r, ah) => { var p = new byte[0x40]; BitConverter.GetBytes((uint)new[] { 0, 0x100, 0x140 }[((ObjectReplay)w).K % 3]).CopyTo(p, 0x1c); OriginalObjectScripts.FxHit(w, r, p); }, 0);
-        ObjectScriptReplay("obj-fx1105", "fx1105", "The wandering charm ARMY__00.WRK 1105", (w, r, ah) => OriginalObjectScripts.Fx1105(w, r, ah, (uint)((ObjectReplay)w).Bl, 0x400000), 0, true);
-        byte[] Par(IObjectScriptWorld w) => Enumerable.Range(0, 0x40).Select(i => i == 0x25 ? ((ObjectReplay)w).Parent25 : (byte)0).ToArray();
+        ObjectScriptReplay("obj-fx1105", "fx1105", "The wandering charm ARMY__00.WRK 1105", (w, r, ah) => OriginalObjectScripts.Fx1105(w, r, ah, (uint)(((ObjectReplay)w).Bl | ((ObjectReplay)w).Bh << 8), 0x400000), 0, true);
+        // The parent record as the generator writes it (POOL+A00: +3 = the owner «vowner», +25); 31E7 and 2F4E copy its owner into +2
+        byte[] Par(IObjectScriptWorld w) => Enumerable.Range(0, 0x40).Select(i => i == 0x25 ? ((ObjectReplay)w).Parent25 : i == 3 ? (byte)((ObjectReplay)w).Vowner : (byte)0).ToArray();
         ObjectScriptReplay("obj-m2f4e", "m2f4e", "Mage effect ARMY__03.WRK 2F4E", (w, r, ah) => OriginalObjectScripts.MageFx2f4e(w, r, ah, Par(w)), 0);
         ObjectScriptReplay("obj-m30a0", "m30a0", "Mage effect ARMY__03.WRK 30A0", OriginalObjectScripts.MageFx30a0, 0);
         ObjectScriptReplay("obj-m31e7", "m31e7", "Mage effect ARMY__03.WRK 31E7", (w, r, ah) => OriginalObjectScripts.MageFx31e7(w, r, ah, Par(w)), 0);
