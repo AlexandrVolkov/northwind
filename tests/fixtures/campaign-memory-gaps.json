@@ -1,0 +1,1861 @@
+{
+  "format_version": 1,
+  "task": "G27",
+  "source_exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "summary": {
+    "total_audited_regions": 22,
+    "non_matching_count": 15,
+    "partial_count": 7,
+    "static_le_image_only_count": 11,
+    "static_plus_runtime_count": 10,
+    "runtime_only_count": 1,
+    "all_primary_runtime_procs_ported": true
+  },
+  "startup_call_chain": [
+    {
+      "call_site": "0x000C4",
+      "target": "0x00010",
+      "label": "main 0x78 -> startup 0x10",
+      "annotation_id": "cx-c42-10",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalRuntimeEntries.cs"
+      ]
+    },
+    {
+      "call_site": "0x00024",
+      "target": "0x026F8",
+      "label": "startup 0x10 -> alloc buffers 26F8",
+      "annotation_id": "le1-block-g26f8-26f8",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockG26F8.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "call_site": "0x0002D",
+      "target": "0x0285E",
+      "label": "startup 0x10 -> init FS 285E",
+      "annotation_id": "le1-block-h285e-285e",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockH285E.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "call_site": "0x0003F",
+      "target": "0x03AAB",
+      "label": "startup 0x10 -> load work.spr/fx 3AAB",
+      "annotation_id": "le1-block-g3aab-3aab",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockG3AAB.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "call_site": "0x00048",
+      "target": "0x03C08",
+      "label": "startup 0x10 -> audio init 3C08",
+      "annotation_id": "le1-block-k37cc-3c08",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockK37CC.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "call_site": "0x00111",
+      "target": "0x18741",
+      "label": "main 0x78 -> menu 18741",
+      "annotation_id": "le1-block-pixel-18741",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "call_site": "0x0011A",
+      "target": "0x0307F",
+      "label": "main 0x78 -> load episode/scenario 307F",
+      "annotation_id": "le1-block-load-307f",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockLoad.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "call_site": "0x030A9",
+      "target": "0x03396",
+      "label": "307F -> LoadEpisode 3396",
+      "annotation_id": "cx-c101-episode-army-load",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioLoad.cs",
+        "scripts/OriginalBlockLoad.cs",
+        "scripts/OriginalScenarioObjects.cs"
+      ]
+    },
+    {
+      "call_site": "0x030D0",
+      "target": "0x02D9E",
+      "label": "307F -> LoadScenario 2D9E",
+      "annotation_id": "cx-c101-full-map-load",
+      "status": "partial",
+      "implementation": [
+        "scripts/OriginalScenarioLoad.cs",
+        "scripts/OriginalScenarioObjects.cs",
+        "scripts/OriginalScenarioInitialize.cs"
+      ]
+    },
+    {
+      "call_site": "0x02DAA",
+      "target": "0x02DF8",
+      "label": "2D9E -> read SCN 2DF8",
+      "annotation_id": "le1-block-g2df8-2df8",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockG2DF8.cs",
+        "scripts/X86Runtime.cs"
+      ]
+    },
+    {
+      "call_site": "0x02DBF",
+      "target": "0x14771",
+      "label": "2D9E -> ambient MAP_1.FX 14771",
+      "annotation_id": "cx-c101-ambient-file",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioAmbient.cs",
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/OriginalBlockG14ADE.cs",
+        "scripts/OriginalBlockG15450.cs"
+      ]
+    },
+    {
+      "call_site": "0x02DF0",
+      "target": "0x02480",
+      "label": "2D9E -> clear world memory 2480/2481",
+      "annotation_id": "cx-c42-2480",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalEntryFragments.cs"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "address": "LE:2 0x0168..0x02C7",
+      "length": 352,
+      "name": "Шаблоны имён файлов (`work.spr`, `game    .epi`, `scena_01.scn`, `army__00.*`, `color_00.tab`, `work.fx `, `save\\game_00 .sav`)",
+      "g16_match": "частично (основные имена заданы; формат `save\\game_00 .sav` упрощён до `save`)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_plus_runtime",
+      "source_file_or_const": "NORWIND.EXE LE:2 (шаблоны имён файлов); цифры номера карты/слота правятся в 2DF8 (0x0196) и 307F (0x02C2)",
+      "exe_bytes_sha256": "df4b7ce70581986d8f7f95e24d6d5628534376597a324b0e9e5ca7756af173c2",
+      "primary_proc": "0x02DF8",
+      "primary_annotation_id": "le1-block-g2df8-2df8",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalBlockG2DF8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "call_path": "DOS/4GW LE loader → LE:2; 0x0078 → 307F (3099) → 2D9E → 2DF8 (2E10)",
+      "first_reader_phase": "3396 / 2D9E",
+      "le1_writer_count": 5,
+      "le1_reader_count": 79,
+      "le1_writers_sample": [
+        {
+          "target": "0x0196",
+          "le1_addr": "0x02E10",
+          "insn": "mov word ptr [0x196], bx",
+          "annotation_id": "le1-block-g2df8-2df8",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG2DF8.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x0196",
+          "le1_addr": "0x0FCBA",
+          "insn": "mov word ptr [0x196], bx",
+          "annotation_id": "cx-c101-real-map-read",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalScenarioLoad.cs",
+            "scripts/OriginalScenarioObjects.cs",
+            "scripts/OriginalSaveLoad.cs",
+            "scripts/OriginalBlockSave.cs"
+          ]
+        },
+        {
+          "target": "0x02C2",
+          "le1_addr": "0x03099",
+          "insn": "mov word ptr [0x2c2], 0x3636",
+          "annotation_id": "le1-block-load-307f",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockLoad.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x02C2",
+          "le1_addr": "0x1887C",
+          "insn": "mov word ptr [0x2c2], ax",
+          "annotation_id": "le1-block-pixel-18741",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x02C2",
+          "le1_addr": "0x1CEBD",
+          "insn": "mov word ptr [0x2c2], ax",
+          "annotation_id": "le1-block-rest-1ce9a",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockRest.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x0168",
+          "le1_addr": "0x03B23",
+          "insn": "mov edx, 0x168",
+          "annotation_id": "le1-block-g37cc-3b23",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG37CC.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x0168",
+          "le1_addr": "0x03BAA",
+          "insn": "mov edx, 0x168",
+          "annotation_id": "le1-block-g37cc-3b23",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG37CC.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x0168",
+          "le1_addr": "0x18AFD",
+          "insn": "mov edx, 0x168",
+          "annotation_id": "le1-block-pixel-18741",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x0174",
+          "le1_addr": "0x03C08",
+          "insn": "mov edx, 0x174",
+          "annotation_id": "le1-block-k37cc-3c08",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockK37CC.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:2 0x272D..0x279B",
+      "length": 111,
+      "name": "Состояние поиска пути (в т. ч. `2741..2742`, читается на первом такте `42BB`)",
+      "g16_match": "нет (необнулённое состояние поиска пути!)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_plus_runtime",
+      "source_file_or_const": "NORWIND.EXE LE:2 (нули, кроме 0x2730=0xFF, 0x2735=0xFF); рабочие ячейки 273F..279B пишутся в 42BB/72FE",
+      "exe_bytes_sha256": "9ed86ec0a819f7708dd16bc9531817e96dd39c70e3ba4f3a7cf9241d24c9a0f6",
+      "primary_proc": "0x04333",
+      "primary_annotation_id": "update-traversal",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/Skirmish.cs",
+        "scripts/OriginalObjectCycle.cs",
+        "scripts/OriginalCombatRules.cs"
+      ],
+      "call_path": "DOS/4GW LE loader → LE:2; обновление на каждом такте: A10B → 42BB → 4333/72FE",
+      "first_reader_phase": "42BB",
+      "le1_writer_count": 130,
+      "le1_reader_count": 147,
+      "le1_writers_sample": [
+        {
+          "target": "0x272D",
+          "le1_addr": "0x07499",
+          "insn": "mov byte ptr [0x272d], al",
+          "annotation_id": "route-search-state-machine",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalRouteSearch.cs"
+          ]
+        },
+        {
+          "target": "0x272D",
+          "le1_addr": "0x077CC",
+          "insn": "add byte ptr [0x272d], ch",
+          "annotation_id": "route-search-state-machine",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalRouteSearch.cs"
+          ]
+        },
+        {
+          "target": "0x272E",
+          "le1_addr": "0x074A3",
+          "insn": "mov byte ptr [0x272e], al",
+          "annotation_id": "route-search-state-machine",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalRouteSearch.cs"
+          ]
+        },
+        {
+          "target": "0x272E",
+          "le1_addr": "0x07586",
+          "insn": "mov byte ptr [0x272e], al",
+          "annotation_id": "route-search-state-machine",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalRouteSearch.cs"
+          ]
+        },
+        {
+          "target": "0x272E",
+          "le1_addr": "0x075B5",
+          "insn": "inc byte ptr [0x272e]",
+          "annotation_id": "route-search-state-machine",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalRouteSearch.cs"
+          ]
+        },
+        {
+          "target": "0x272E",
+          "le1_addr": "0x07658",
+          "insn": "inc byte ptr [0x272e]",
+          "annotation_id": "route-search-state-machine",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalRouteSearch.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x272D",
+          "le1_addr": "0x07570",
+          "insn": "test byte ptr [0x272d], al",
+          "annotation_id": "route-search-state-machine",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalRouteSearch.cs"
+          ]
+        },
+        {
+          "target": "0x272D",
+          "le1_addr": "0x07749",
+          "insn": "mov al, byte ptr [0x272d]",
+          "annotation_id": "route-search-state-machine",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalRouteSearch.cs"
+          ]
+        },
+        {
+          "target": "0x272D",
+          "le1_addr": "0x077B4",
+          "insn": "mov al, byte ptr [0x272d]",
+          "annotation_id": "route-search-state-machine",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalRouteSearch.cs"
+          ]
+        },
+        {
+          "target": "0x272E",
+          "le1_addr": "0x07679",
+          "insn": "mov ah, byte ptr [0x272e]",
+          "annotation_id": "route-search-state-machine",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalRouteSearch.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:2 0x287E..0x297D",
+      "length": 256,
+      "name": "Таблица арктангенса (`6996`, `ArctangentHex`)",
+      "g16_match": "нет (синтетика; экспорт уже готов)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:2 (экспорт data/original_ai.json → ArctangentHex, 256 Б)",
+      "exe_bytes_sha256": "fbefee21115d4c6fb6ae92c8cb4f35f32e1e7ff666de68ac6dea3d023b53c985",
+      "primary_proc": "LE image (static)",
+      "primary_annotation_id": null,
+      "primary_status": "static_data",
+      "primary_implementation": [],
+      "call_path": "DOS/4GW LE loader → LE:2 (до 0x0078); читается 6996 (69D5/69F1)",
+      "first_reader_phase": "42BB",
+      "le1_writer_count": 0,
+      "le1_reader_count": 2,
+      "le1_writers_sample": [],
+      "le1_readers_sample": [
+        {
+          "target": "0x287E",
+          "le1_addr": "0x069D5",
+          "insn": "mov ah, byte ptr [eax + 0x287e]",
+          "annotation_id": "direction-byte",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "target": "0x287E",
+          "le1_addr": "0x069F1",
+          "insn": "mov al, byte ptr [eax + 0x287e]",
+          "annotation_id": "direction-byte",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalAiSquads.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:2 0x297E..0x2A7D",
+      "length": 256,
+      "name": "Таблица ГПСЧ (`9E41/9E55/9E69`, читается в `2D9E` и на первом такте `42BB`!)",
+      "g16_match": "нет (синтетика ломает все случайные броски `2D9E` и `42BB`!)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:2 (256 Б, сверена в tests/fixtures/rng-sequence.json)",
+      "exe_bytes_sha256": "908b529108dcbcd3fe82907cd646e08b12404a893eda2165fe58dadd709a413f",
+      "primary_proc": "LE image (static)",
+      "primary_annotation_id": null,
+      "primary_status": "static_data",
+      "primary_implementation": [],
+      "call_path": "DOS/4GW LE loader → LE:2 (до 0x0078); читается 9E41/9E55/9E69 уже внутри 2D9E → 2481 → 9E7D",
+      "first_reader_phase": "2D9E",
+      "le1_writer_count": 0,
+      "le1_reader_count": 3,
+      "le1_writers_sample": [],
+      "le1_readers_sample": [
+        {
+          "target": "0x297E",
+          "le1_addr": "0x09E48",
+          "insn": "mov al, byte ptr [eax + 0x297e]",
+          "annotation_id": "random-streams",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalForestryRules.cs",
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "target": "0x297E",
+          "le1_addr": "0x09E5C",
+          "insn": "mov al, byte ptr [eax + 0x297e]",
+          "annotation_id": "random-streams",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalForestryRules.cs",
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "target": "0x297E",
+          "le1_addr": "0x09E70",
+          "insn": "mov al, byte ptr [eax + 0x297e]",
+          "annotation_id": "random-third-stream",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalAiSquads.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:2 0x2A7E..0x2ABF",
+      "length": 66,
+      "name": "Полупериод синуса (`10262`, `SineHex` — 64 Б + 2 Б концевой 0x0000)",
+      "g16_match": "нет (синтетика; экспорт уже готов)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:2 (экспорт data/original_ai.json → SineHex 64 Б + 2 Б 0x0000)",
+      "exe_bytes_sha256": "e7b0a56180d9bd40f5158679487ca8ec55c6bdd731eb8642154ea7e1f8357573",
+      "primary_proc": "LE image (static)",
+      "primary_annotation_id": null,
+      "primary_status": "static_data",
+      "primary_implementation": [],
+      "call_path": "DOS/4GW LE loader → LE:2 (до 0x0078); читается 10290/102A4 и 1DAF7/1DB0B",
+      "first_reader_phase": "42BB",
+      "le1_writer_count": 0,
+      "le1_reader_count": 4,
+      "le1_writers_sample": [],
+      "le1_readers_sample": [
+        {
+          "target": "0x2A7E",
+          "le1_addr": "0x10290",
+          "insn": "movzx ecx, word ptr [ebx*2 + 0x2a7e]",
+          "annotation_id": "formation-rotate",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "target": "0x2A7E",
+          "le1_addr": "0x102A4",
+          "insn": "movzx ebx, word ptr [ebx*2 + 0x2a7e]",
+          "annotation_id": "formation-rotate",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "target": "0x2A7E",
+          "le1_addr": "0x1DAF7",
+          "insn": "movzx ecx, word ptr [ebx*2 + 0x2a7e]",
+          "annotation_id": "le1-block-g1d970-1d970",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG1D970.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x2A7E",
+          "le1_addr": "0x1DB0B",
+          "insn": "movzx ebx, word ptr [ebx*2 + 0x2a7e]",
+          "annotation_id": "le1-block-g1d970-1d970",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG1D970.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0x018C..0x01D0",
+      "length": 69,
+      "name": "Шаблон окна/виджетов `18C` (2 записи: `195`, `1B3`)",
+      "g16_match": "нет (неверный mode `0x07` ≠ `0x64` и синтетика 60 Б)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:3 (69 Б: size=60, cb=0xE65A, mode=0x64, 2 виджета 0x11150/0xEBD8)",
+      "exe_bytes_sha256": "310c9d240d225008773284cfe9f6af008d4b5f173b78e23960d5853e345f1af3",
+      "primary_proc": "LE image (static)",
+      "primary_annotation_id": null,
+      "primary_status": "static_data",
+      "primary_implementation": [],
+      "call_path": "DOS/4GW LE loader → LE:3 (до 0x0078); копируется в 2D9E → 2DF0 → 2481 → DEE4(0x18C)",
+      "first_reader_phase": "2D9E",
+      "le1_writer_count": 0,
+      "le1_reader_count": 3,
+      "le1_writers_sample": [],
+      "le1_readers_sample": [
+        {
+          "target": "0x018C",
+          "le1_addr": "0x025BD",
+          "insn": "mov esi, 0x18c",
+          "annotation_id": "le1-block-g2481-2481",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG2481.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x018C",
+          "le1_addr": "0x09E36",
+          "insn": "mov esi, 0x18c",
+          "annotation_id": "le1-saved-game-screen-9d87",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x018C",
+          "le1_addr": "0x11275",
+          "insn": "mov esi, 0x18c",
+          "annotation_id": "le1-menu-buttons-11150",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0x3D55..0x3E2C",
+      "length": 216,
+      "name": "Строи отрядов ИИ (`Formations`)",
+      "g16_match": "нет (синтетика; экспорт уже готов)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:3 (экспорт data/original_ai.json → Formations)",
+      "exe_bytes_sha256": "c015f5bd2cee3c79bb992f90c0cba33a5bb9adc764e469ff1554039c96660a1f",
+      "primary_proc": "LE image (static)",
+      "primary_annotation_id": null,
+      "primary_status": "static_data",
+      "primary_implementation": [],
+      "call_path": "DOS/4GW LE loader → LE:3 (до 0x0078); читается 1EF26 (построения отрядов)",
+      "first_reader_phase": "42BB (ИИ)",
+      "le1_writer_count": 0,
+      "le1_reader_count": 0,
+      "le1_writers_sample": [],
+      "le1_readers_sample": []
+    },
+    {
+      "address": "LE:3 0x4168..0x4169",
+      "length": 2,
+      "name": "Флаг демо-режима (`4168`) и паузы (`4169`)",
+      "g16_match": "нет (при ненулевом `4169` процедура `A10B` выходит сразу)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_plus_runtime",
+      "source_file_or_const": "NORWIND.EXE LE:3 (оба 0x00); 4168 меняется 19294/1C9ED (демо), 4169 меняется 11460 (пауза)",
+      "exe_bytes_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "primary_proc": "0x11460",
+      "primary_annotation_id": "le1-block-rest-11460",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalBlockRest.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "call_path": "DOS/4GW LE loader → LE:3 (0, 0); меню/пауза: 0x0078 → 18741 → 19294 / 11460",
+      "first_reader_phase": "A10B",
+      "le1_writer_count": 4,
+      "le1_reader_count": 8,
+      "le1_writers_sample": [
+        {
+          "target": "0x4168",
+          "le1_addr": "0x1940E",
+          "insn": "mov byte ptr [0x4168], 0",
+          "annotation_id": "le1-block-pixel-19294",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x4168",
+          "le1_addr": "0x1CA01",
+          "insn": "mov byte ptr [0x4168], 1",
+          "annotation_id": "le1-block-g1c9ed-1c9ed",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG1C9ED.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x4169",
+          "le1_addr": "0x11460",
+          "insn": "mov byte ptr [0x4169], al",
+          "annotation_id": "le1-block-rest-11460",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockRest.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x4169",
+          "le1_addr": "0x11477",
+          "insn": "mov byte ptr [0x4169], 0",
+          "annotation_id": "le1-block-rest-11460",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockRest.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x4168",
+          "le1_addr": "0x0307F",
+          "insn": "cmp byte ptr [0x4168], 0",
+          "annotation_id": "le1-block-load-307f",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockLoad.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x4168",
+          "le1_addr": "0x187C4",
+          "insn": "cmp byte ptr [0x4168], 1",
+          "annotation_id": "le1-block-pixel-18741",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x4168",
+          "le1_addr": "0x18807",
+          "insn": "cmp byte ptr [0x4168], 0",
+          "annotation_id": "le1-block-pixel-18741",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x4168",
+          "le1_addr": "0x18CB4",
+          "insn": "cmp byte ptr [0x4168], 0",
+          "annotation_id": "le1-block-pixel-18c7f",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0x6BC6..0x6BCE",
+      "length": 9,
+      "name": "Имя файла звуков карты",
+      "g16_match": "частично (регистр букв; DOS-хост нормализует)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:3 (строка \"MAP_1.FX\\0\"); читается 2D9E → 14771 (147D4)",
+      "exe_bytes_sha256": "ef49ed0707e0c4f3dd88b2ba7e292547e78090b088d713cbbc530fae7548277f",
+      "primary_proc": "0x14771",
+      "primary_annotation_id": "cx-c101-ambient-file",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalScenarioAmbient.cs",
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/OriginalBlockG14ADE.cs",
+        "scripts/OriginalBlockG15450.cs"
+      ],
+      "call_path": "DOS/4GW LE loader → LE:3; 0x0078 → 307F → 2D9E → 14771",
+      "first_reader_phase": "2D9E",
+      "le1_writer_count": 0,
+      "le1_reader_count": 2,
+      "le1_writers_sample": [],
+      "le1_readers_sample": [
+        {
+          "target": "0x6BC6",
+          "le1_addr": "0x147A4",
+          "insn": "mov edx, 0x6bc6",
+          "annotation_id": "cx-c101-ambient-file",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalScenarioAmbient.cs",
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/OriginalBlockG14ADE.cs",
+            "scripts/OriginalBlockG15450.cs"
+          ]
+        },
+        {
+          "target": "0x6BC6",
+          "le1_addr": "0x147D4",
+          "insn": "mov edx, 0x6bc6",
+          "annotation_id": "cx-c101-ambient-file",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalScenarioAmbient.cs",
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/OriginalBlockG14ADE.cs",
+            "scripts/OriginalBlockG15450.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0x908E",
+      "length": 1,
+      "name": "Скорость игры (делитель `A10B`: `0xFF - [908E]`)",
+      "g16_match": "нет (синтетика влияет на частоту тиков в `A10B`)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_plus_runtime",
+      "source_file_or_const": "NORWIND.EXE LE:3 (константа 0xFD = шаг 2 тика в A10B); сброс в 11150 (0xFD), ползунок 1131E",
+      "exe_bytes_sha256": "3e151409ace91cb3394fecd59e92b5dc42c0aad29993a1858f2f70a0866a539b",
+      "primary_proc": "0x11150",
+      "primary_annotation_id": "le1-menu-buttons-11150",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalUnitActions.cs"
+      ],
+      "call_path": "DOS/4GW LE loader → LE:3 (0xFD); в игре меняется горячими клавишами A10B (A134/A14D) и меню 11150/1131E",
+      "first_reader_phase": "A10B",
+      "le1_writer_count": 5,
+      "le1_reader_count": 5,
+      "le1_writers_sample": [
+        {
+          "target": "0x908E",
+          "le1_addr": "0x0A134",
+          "insn": "dec byte ptr [0x908e]",
+          "annotation_id": "timing-a10b",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs",
+            "scripts/SkirmishMain.cs"
+          ]
+        },
+        {
+          "target": "0x908E",
+          "le1_addr": "0x0A14D",
+          "insn": "inc byte ptr [0x908e]",
+          "annotation_id": "timing-a10b",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs",
+            "scripts/SkirmishMain.cs"
+          ]
+        },
+        {
+          "target": "0x908E",
+          "le1_addr": "0x11293",
+          "insn": "mov byte ptr [0x908e], 0xfd",
+          "annotation_id": "le1-menu-buttons-11150",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x908E",
+          "le1_addr": "0x112BB",
+          "insn": "mov byte ptr [0x908e], 0xfd",
+          "annotation_id": "le1-menu-buttons-11150",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x908E",
+          "le1_addr": "0x11380",
+          "insn": "mov byte ptr [0x908e], al",
+          "annotation_id": "le1-menu-sliders-1131e",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x908E",
+          "le1_addr": "0x0A12B",
+          "insn": "cmp byte ptr [0x908e], 0xf0",
+          "annotation_id": "timing-a10b",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs",
+            "scripts/SkirmishMain.cs"
+          ]
+        },
+        {
+          "target": "0x908E",
+          "le1_addr": "0x0A144",
+          "insn": "cmp byte ptr [0x908e], 0xfe",
+          "annotation_id": "timing-a10b",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs",
+            "scripts/SkirmishMain.cs"
+          ]
+        },
+        {
+          "target": "0x908E",
+          "le1_addr": "0x0A157",
+          "insn": "sub bl, byte ptr [0x908e]",
+          "annotation_id": "timing-a10b",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs",
+            "scripts/SkirmishMain.cs"
+          ]
+        },
+        {
+          "target": "0x908E",
+          "le1_addr": "0x11351",
+          "insn": "mov al, byte ptr [0x908e]",
+          "annotation_id": "le1-menu-sliders-1131e",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0x9099..0x90AB",
+      "length": 19,
+      "name": "Заголовочная строка сохранения (`FAB4` → запись `11h` +00..+12)",
+      "g16_match": "нет (синтетика попадает в заголовок `.sav`)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:3 (19 байт 0xFF внутри буфера config.); ни одна процедура LE:1 туда не пишет",
+      "exe_bytes_sha256": "9f83412475f4342b5c1e302ee014e148cb7e81c4cef45c60c85c199f995a095f",
+      "primary_proc": "LE image (static)",
+      "primary_annotation_id": null,
+      "primary_status": "static_data",
+      "primary_implementation": [],
+      "call_path": "DOS/4GW LE loader → LE:3 (19×0xFF); единственное чтение: FAB4 (0x0FAC1) при записи .sav",
+      "first_reader_phase": "FAB4",
+      "le1_writer_count": 0,
+      "le1_reader_count": 1,
+      "le1_writers_sample": [],
+      "le1_readers_sample": [
+        {
+          "target": "0x9099",
+          "le1_addr": "0x0FAC1",
+          "insn": "mov esi, 0x9099",
+          "annotation_id": "le1-state-writer-fab4",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalStateWriter.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0xED43..0xF02D",
+      "length": 747,
+      "name": "Таблица характеров ИИ (9 × 0x53 Б)",
+      "g16_match": "нет (синтетика; экспорт уже готов)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:3 (экспорт data/original_ai.json → OriginalAiData.Table)",
+      "exe_bytes_sha256": "2be8aa1ae0d496e181002c03e89999b6a0a51945058497073d88c1ffac2cf993",
+      "primary_proc": "LE image (static)",
+      "primary_annotation_id": null,
+      "primary_status": "static_data",
+      "primary_implementation": [],
+      "call_path": "DOS/4GW LE loader → LE:3 (до 0x0078); читается 2D9E (1E4F0 → 1E53A)",
+      "first_reader_phase": "2D9E",
+      "le1_writer_count": 0,
+      "le1_reader_count": 2,
+      "le1_writers_sample": [],
+      "le1_readers_sample": [
+        {
+          "target": "0xED43",
+          "le1_addr": "0x1E652",
+          "insn": "lea esi, [eax + 0xed43]",
+          "annotation_id": "ai-init-1e53a",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalAiRules.cs"
+          ]
+        },
+        {
+          "target": "0xED43",
+          "le1_addr": "0x1E76C",
+          "insn": "lea esi, [eax + 0xed43]",
+          "annotation_id": "le1-ai-character-1e740",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalAiRules.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0xF02E..0xF069",
+      "length": 60,
+      "name": "ID сообщений отрядов ИИ (`SquadMessagesHex`)",
+      "g16_match": "нет (синтетика; экспорт уже готов)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:3 (экспорт data/original_ai.json → SquadMessagesHex)",
+      "exe_bytes_sha256": "5afdb2eea1d1215e84d20214040aafb5564d37b05e3986a1abb3076889030894",
+      "primary_proc": "LE image (static)",
+      "primary_annotation_id": null,
+      "primary_status": "static_data",
+      "primary_implementation": [],
+      "call_path": "DOS/4GW LE loader → LE:3 (до 0x0078); читается ИИ отрядов (1F078/20800+)",
+      "first_reader_phase": "42BB (ИИ)",
+      "le1_writer_count": 0,
+      "le1_reader_count": 1,
+      "le1_writers_sample": [],
+      "le1_readers_sample": [
+        {
+          "target": "0xF02E",
+          "le1_addr": "0x20088",
+          "insn": "mov eax, dword ptr [eax + ebx + 0xf02e]",
+          "annotation_id": "ai-squad-state-helpers",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalAiSquads.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0xF0E6..0xF0EA",
+      "length": 5,
+      "name": "Классы армий военного запроса 7 (`ArmyClassesHex`)",
+      "g16_match": "нет (синтетика; экспорт уже готов)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:3 (экспорт data/original_ai.json → ArmyClassesHex)",
+      "exe_bytes_sha256": "1c71226f397ae9c6bbf014a4e64599261382d69aef00a0d1f6258efd09a0d8ca",
+      "primary_proc": "LE image (static)",
+      "primary_annotation_id": null,
+      "primary_status": "static_data",
+      "primary_implementation": [],
+      "call_path": "DOS/4GW LE loader → LE:3 (до 0x0078); читается 22480+ (военный запрос 7)",
+      "first_reader_phase": "42BB (ИИ)",
+      "le1_writer_count": 0,
+      "le1_reader_count": 1,
+      "le1_writers_sample": [],
+      "le1_readers_sample": [
+        {
+          "target": "0xF0E6",
+          "le1_addr": "0x21118",
+          "insn": "mov dl, byte ptr [eax + 0xf0e6]",
+          "annotation_id": "ai-military-requests",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalAiSquads.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0xF0F8..0xF148",
+      "length": 81,
+      "name": "Шаблоны укреплений (`Fortifications`)",
+      "g16_match": "нет (синтетика; экспорт уже готов)",
+      "tier": 1,
+      "tier_name": "Базовый образ LE:2/LE:3 (статические таблицы и нули)",
+      "origin_kind": "static_le_image",
+      "source_file_or_const": "NORWIND.EXE LE:3 (экспорт data/original_ai.json → Fortifications)",
+      "exe_bytes_sha256": "532ea3e0cd06b9658cec60d3174601fb7d526fe2d29d1b0fe612e8d35533f022",
+      "primary_proc": "LE image (static)",
+      "primary_annotation_id": null,
+      "primary_status": "static_data",
+      "primary_implementation": [],
+      "call_path": "DOS/4GW LE loader → LE:3 (до 0x0078); читается 22B53 (режим 7 списка +34F)",
+      "first_reader_phase": "42BB (ИИ)",
+      "le1_writer_count": 0,
+      "le1_reader_count": 0,
+      "le1_writers_sample": [],
+      "le1_readers_sample": []
+    },
+    {
+      "address": "LE:2 0x064C, 0x0696, 0x069E",
+      "length": 12,
+      "name": "Указатели базовых буферов (`64C` временный, `696` буфер чтения/записи, `69E` база FS)",
+      "g16_match": "частично (`0x69E` нужно задать для вызова `F285E`, см. G15)",
+      "tier": 2,
+      "tier_name": "Аллокация базовых буферов и инициализация FS (26F8 → 285E)",
+      "origin_kind": "runtime_only",
+      "source_file_or_const": "DPMI 0501h внутри LE:1 26F8 (0x02736 → 696, 0x027AA → 69E, 0x027DA → 64C)",
+      "exe_bytes_sha256": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+      "primary_proc": "0x026F8",
+      "primary_annotation_id": "le1-block-g26f8-26f8",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalBlockG26F8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "call_path": "0x0078 (main) → 0x0010 (startup) → 0x026F8 (до 0x0285E)",
+      "first_reader_phase": "285E / 3396 / 2D9E",
+      "le1_writer_count": 3,
+      "le1_reader_count": 57,
+      "le1_writers_sample": [
+        {
+          "target": "0x064C",
+          "le1_addr": "0x027DA",
+          "insn": "mov dword ptr [0x64c], ebx",
+          "annotation_id": "le1-block-g26f8-26f8",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG26F8.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x0696",
+          "le1_addr": "0x02736",
+          "insn": "mov dword ptr [0x696], eax",
+          "annotation_id": "le1-block-g26f8-26f8",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG26F8.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x069E",
+          "le1_addr": "0x027AA",
+          "insn": "mov dword ptr [0x69e], ebx",
+          "annotation_id": "le1-block-g26f8-26f8",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG26F8.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x064C",
+          "le1_addr": "0x024CC",
+          "insn": "mov edi, dword ptr [0x64c]",
+          "annotation_id": "le1-block-g2481-2481",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG2481.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x064C",
+          "le1_addr": "0x02CED",
+          "insn": "mov edi, dword ptr [0x64c]",
+          "annotation_id": "le1-block-rest-2cda",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockRest.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x064C",
+          "le1_addr": "0x03DF2",
+          "insn": "mov esi, dword ptr [0x64c]",
+          "annotation_id": "le1-dirty-rects-3df2",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x064C",
+          "le1_addr": "0x03F10",
+          "insn": "add edi, dword ptr [0x64c]",
+          "annotation_id": "le1-dirty-mark-3eea",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:2 0x097A..0x18C9",
+      "length": 3920,
+      "name": "Таблица 16 участников (16 × `0xF5` Б)",
+      "g16_match": "частично (неактивные слоты 8..15 остаются синтетикой)",
+      "tier": 3,
+      "tier_name": "Загрузка эпизода и сценария (307F → 3396 → 2D9E → 2480/2481)",
+      "origin_kind": "static_plus_runtime",
+      "source_file_or_const": "NORWIND.EXE LE:2 (3920 нулей для неактивных слотов 8..15); активные слоты читаются 2D9E → 2DF8 из SCENA_XX.SCN",
+      "exe_bytes_sha256": "68759c7aeaec08736341a86049846fad33738a8fe44bda6057f5f5d4a9730901",
+      "primary_proc": "0x02DF8",
+      "primary_annotation_id": "le1-block-g2df8-2df8",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalBlockG2DF8.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "call_path": "DOS/4GW LE loader (нули) + 0x0078 → 307F → 2D9E → 2DF8",
+      "first_reader_phase": "2D9E",
+      "le1_writer_count": 7,
+      "le1_reader_count": 186,
+      "le1_writers_sample": [
+        {
+          "target": "0x0990",
+          "le1_addr": "0x1E74C",
+          "insn": "mov byte ptr [eax + 0x990], ch",
+          "annotation_id": "le1-ai-character-1e740",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalAiRules.cs"
+          ]
+        },
+        {
+          "target": "0x099A",
+          "le1_addr": "0x0F35C",
+          "insn": "add dword ptr [eax + 0x99a], 0x2710",
+          "annotation_id": "quest-handlers-f33e",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalQuest.cs",
+            "scripts/SkirmishContainers.cs"
+          ]
+        },
+        {
+          "target": "0x099A",
+          "le1_addr": "0x0F445",
+          "insn": "add dword ptr [eax + 0x99a], 0x2710",
+          "annotation_id": "quest-handlers-f33e",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalQuest.cs",
+            "scripts/SkirmishContainers.cs"
+          ]
+        },
+        {
+          "target": "0x099A",
+          "le1_addr": "0x0F527",
+          "insn": "add dword ptr [eax + 0x99a], 0x2710",
+          "annotation_id": "quest-handlers-f33e",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalQuest.cs",
+            "scripts/SkirmishContainers.cs"
+          ]
+        },
+        {
+          "target": "0x0A33",
+          "le1_addr": "0x0F25A",
+          "insn": "mov byte ptr [eax + edx + 0xa33], 1",
+          "annotation_id": "diplomacy-f250",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalDiplomacyRules.cs",
+            "scripts/Skirmish.cs"
+          ]
+        },
+        {
+          "target": "0x0A33",
+          "le1_addr": "0x23A7B",
+          "insn": "mov byte ptr [eax + ebx + 0xa33], ch",
+          "annotation_id": "diplomacy-23a6e",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalDiplomacyRules.cs",
+            "scripts/Skirmish.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x097A",
+          "le1_addr": "0x025E1",
+          "insn": "lea esi, [eax + 0x97a]",
+          "annotation_id": "le1-block-g2481-2481",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG2481.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x097A",
+          "le1_addr": "0x0264C",
+          "insn": "mov esi, 0x97a",
+          "annotation_id": "le1-block-g2646",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG2646.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x097A",
+          "le1_addr": "0x02EE7",
+          "insn": "mov edi, 0x97a",
+          "annotation_id": "le1-block-g2df8-2df8",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG2DF8.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x097A",
+          "le1_addr": "0x042ED",
+          "insn": "mov esi, 0x97a",
+          "annotation_id": "timing-42bb",
+          "status": "ported",
+          "implementation": [
+            "scripts/Skirmish.cs",
+            "data/skirmish.json",
+            "scripts/OriginalObjectCycle.cs",
+            "scripts/OriginalCombatRules.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:2 0x19E8..0x19EC",
+      "length": 5,
+      "name": "Счётчики кадров/ГПСЧ (`19E8..19EA`, индексы `19EB..19EC`)",
+      "g16_match": "частично (`19E9/19EB/19EC` синтетика)",
+      "tier": 3,
+      "tier_name": "Загрузка эпизода и сценария (307F → 3396 → 2D9E → 2480/2481)",
+      "origin_kind": "static_plus_runtime",
+      "source_file_or_const": "NORWIND.EXE LE:2 (нули); 19EB/19EC/19ED явно обнуляются 2481 (0x02559/255E/2563); 19E8..19EA тикают в 42BB",
+      "exe_bytes_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "primary_proc": "0x02481",
+      "primary_annotation_id": "le1-block-g2481-2481",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalBlockG2481.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "call_path": "0x0078 → 307F → 2D9E → 2DF0 → 2480 → 2481 (0x02559..2563)",
+      "first_reader_phase": "2D9E (9E7D) / 42BB",
+      "le1_writer_count": 12,
+      "le1_reader_count": 33,
+      "le1_writers_sample": [
+        {
+          "target": "0x19E8",
+          "le1_addr": "0x09BF9",
+          "insn": "inc byte ptr [0x19e8]",
+          "annotation_id": "le1-tick-counters-9bf9",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x19E8",
+          "le1_addr": "0x0FD04",
+          "insn": "mov byte ptr [0x19e8], al",
+          "annotation_id": "cx-c101-real-map-read",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalScenarioLoad.cs",
+            "scripts/OriginalScenarioObjects.cs",
+            "scripts/OriginalSaveLoad.cs",
+            "scripts/OriginalBlockSave.cs"
+          ]
+        },
+        {
+          "target": "0x19E9",
+          "le1_addr": "0x09C08",
+          "insn": "inc byte ptr [0x19e9]",
+          "annotation_id": "le1-tick-counters-9bf9",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x19E9",
+          "le1_addr": "0x0FD0C",
+          "insn": "mov byte ptr [0x19e9], al",
+          "annotation_id": "cx-c101-real-map-read",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalScenarioLoad.cs",
+            "scripts/OriginalScenarioObjects.cs",
+            "scripts/OriginalSaveLoad.cs",
+            "scripts/OriginalBlockSave.cs"
+          ]
+        },
+        {
+          "target": "0x19EA",
+          "le1_addr": "0x042DB",
+          "insn": "inc byte ptr [0x19ea]",
+          "annotation_id": "timing-42bb",
+          "status": "ported",
+          "implementation": [
+            "scripts/Skirmish.cs",
+            "data/skirmish.json",
+            "scripts/OriginalObjectCycle.cs",
+            "scripts/OriginalCombatRules.cs"
+          ]
+        },
+        {
+          "target": "0x19EA",
+          "le1_addr": "0x0FD14",
+          "insn": "mov byte ptr [0x19ea], al",
+          "annotation_id": "cx-c101-real-map-read",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalScenarioLoad.cs",
+            "scripts/OriginalScenarioObjects.cs",
+            "scripts/OriginalSaveLoad.cs",
+            "scripts/OriginalBlockSave.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x19E8",
+          "le1_addr": "0x09F02",
+          "insn": "cmp byte ptr [0x19e8], 0",
+          "annotation_id": "wind",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalWindRules.cs"
+          ]
+        },
+        {
+          "target": "0x19E8",
+          "le1_addr": "0x0FB3E",
+          "insn": "mov al, byte ptr [0x19e8]",
+          "annotation_id": "le1-state-writer-fab4",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalStateWriter.cs"
+          ]
+        },
+        {
+          "target": "0x19E9",
+          "le1_addr": "0x09D30",
+          "insn": "test byte ptr [0x19e9], 0xff",
+          "annotation_id": "le1-tick-events-9c57",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x19E9",
+          "le1_addr": "0x0D3EE",
+          "insn": "test byte ptr [0x19e9], 0x1f",
+          "annotation_id": "le1-participant-stats-d3e5",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalParticipantStats.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:2 0x1C97..0x1C9E",
+      "length": 8,
+      "name": "Глобалы состояния (`2D9E` читает до записи, сохраняются `FAB4` +45h..+4Ch)",
+      "g16_match": "нет (синтетика)",
+      "tier": 3,
+      "tier_name": "Загрузка эпизода и сценария (307F → 3396 → 2D9E → 2480/2481)",
+      "origin_kind": "static_plus_runtime",
+      "source_file_or_const": "NORWIND.EXE LE:2 (8 нулей); заполняются 2481 → 9E7D (OriginalWindRules: 0x09F1C, 0x09F32) на базе ГПСЧ 9E41",
+      "exe_bytes_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "primary_proc": "0x09E7D",
+      "primary_annotation_id": "wind",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalWindRules.cs"
+      ],
+      "call_path": "0x0078 → 307F → 2D9E → 2DF0 → 2480 → 2481 → 9E7D (0x09F1C/9F32)",
+      "first_reader_phase": "2D9E (9E7D) / FAB4",
+      "le1_writer_count": 2,
+      "le1_reader_count": 4,
+      "le1_writers_sample": [
+        {
+          "target": "0x1C97",
+          "le1_addr": "0x09F1C",
+          "insn": "mov dword ptr [0x1c97], eax",
+          "annotation_id": "wind",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalWindRules.cs"
+          ]
+        },
+        {
+          "target": "0x1C9B",
+          "le1_addr": "0x09F32",
+          "insn": "mov dword ptr [0x1c9b], eax",
+          "annotation_id": "wind",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalWindRules.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x1C97",
+          "le1_addr": "0x09E86",
+          "insn": "mov eax, dword ptr [0x1c97]",
+          "annotation_id": "wind",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalWindRules.cs"
+          ]
+        },
+        {
+          "target": "0x1C97",
+          "le1_addr": "0x0FB78",
+          "insn": "mov esi, 0x1c97",
+          "annotation_id": "le1-state-writer-fab4",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalStateWriter.cs"
+          ]
+        },
+        {
+          "target": "0x1C97",
+          "le1_addr": "0x0FD3F",
+          "insn": "mov edi, 0x1c97",
+          "annotation_id": "cx-c101-real-map-read",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalScenarioLoad.cs",
+            "scripts/OriginalScenarioObjects.cs",
+            "scripts/OriginalSaveLoad.cs",
+            "scripts/OriginalBlockSave.cs"
+          ]
+        },
+        {
+          "target": "0x1C9B",
+          "le1_addr": "0x09EA2",
+          "insn": "mov eax, dword ptr [0x1c9b]",
+          "annotation_id": "wind",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalWindRules.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0x3CDA..0x3CDD",
+      "length": 4,
+      "name": "Поле заголовка сохранения (`FAB4` +33h / `FC63`)",
+      "g16_match": "нет (синтетика)",
+      "tier": 3,
+      "tier_name": "Загрузка эпизода и сценария (307F → 3396 → 2D9E → 2480/2481)",
+      "origin_kind": "static_plus_runtime",
+      "source_file_or_const": "NORWIND.EXE LE:3 (0x00000000); явно обнуляется 2481 (0x02572), восстанавливается FC63 (0x0FCFC), обновляется F629 (0x0F77B)",
+      "exe_bytes_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "primary_proc": "0x02481",
+      "primary_annotation_id": "le1-block-g2481-2481",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalBlockG2481.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "call_path": "0x0078 → 307F → 2D9E → 2DF0 → 2480 → 2481 (0x02572)",
+      "first_reader_phase": "FAB4 / F668",
+      "le1_writer_count": 3,
+      "le1_reader_count": 2,
+      "le1_writers_sample": [
+        {
+          "target": "0x3CDA",
+          "le1_addr": "0x02572",
+          "insn": "mov dword ptr [0x3cda], eax",
+          "annotation_id": "le1-block-g2481-2481",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG2481.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x3CDA",
+          "le1_addr": "0x0F77B",
+          "insn": "mov dword ptr [0x3cda], eax",
+          "annotation_id": "le1-msg-create-f629",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x3CDA",
+          "le1_addr": "0x0FCFC",
+          "insn": "mov dword ptr [0x3cda], eax",
+          "annotation_id": "cx-c101-real-map-read",
+          "status": "partial",
+          "implementation": [
+            "scripts/OriginalScenarioLoad.cs",
+            "scripts/OriginalScenarioObjects.cs",
+            "scripts/OriginalSaveLoad.cs",
+            "scripts/OriginalBlockSave.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x3CDA",
+          "le1_addr": "0x0F668",
+          "insn": "cmp eax, dword ptr [0x3cda]",
+          "annotation_id": "le1-msg-create-f629",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x3CDA",
+          "le1_addr": "0x0FB36",
+          "insn": "mov eax, dword ptr [0x3cda]",
+          "annotation_id": "le1-state-writer-fab4",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalStateWriter.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:2 0x1CAD..0x1CB0",
+      "length": 4,
+      "name": "Флаг отладочного вывода свободной памяти (`36A2` → DPMI `0500h`)",
+      "g16_match": "частично (намеренное отключение `36A2` в порте)",
+      "tier": 4,
+      "tier_name": "Опциональные флаги хоста (аудио и отладочный вывод памяти)",
+      "origin_kind": "static_plus_runtime",
+      "source_file_or_const": "NORWIND.EXE LE:2 (0xFFFFFFFF = таймер хода выкл.; -1 также включает вывод памяти 36A2 → DPMI 0500h); сбрасывается 18741 (0x1882A) и 1C1B0 (0x1C335)",
+      "exe_bytes_sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+      "primary_proc": "0x18741",
+      "primary_annotation_id": "le1-block-pixel-18741",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "call_path": "DOS/4GW LE loader (-1); 0x0078 → 18741 (0x1882A = 0) / 44C0 (0x451E = 0x12C) / FF3A (0xFF78)",
+      "first_reader_phase": "2D9E (36A2)",
+      "le1_writer_count": 8,
+      "le1_reader_count": 11,
+      "le1_writers_sample": [
+        {
+          "target": "0x1CAD",
+          "le1_addr": "0x044B5",
+          "insn": "mov dword ptr [0x1cad], 0xffffffff",
+          "annotation_id": "le1-pending-event-4473",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x1CAD",
+          "le1_addr": "0x0451E",
+          "insn": "mov dword ptr [0x1cad], 0x12c",
+          "annotation_id": "le1-input-step-44c0",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x1CAD",
+          "le1_addr": "0x09C94",
+          "insn": "dec dword ptr [0x1cad]",
+          "annotation_id": "le1-tick-events-9c57",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x1CAD",
+          "le1_addr": "0x09CDA",
+          "insn": "mov dword ptr [0x1cad], eax",
+          "annotation_id": "le1-tick-events-9c57",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x1CAD",
+          "le1_addr": "0x0FF78",
+          "insn": "mov dword ptr [0x1cad], eax",
+          "annotation_id": "le1-block-save-fc63",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockSave.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x1CAD",
+          "le1_addr": "0x1882A",
+          "insn": "mov dword ptr [0x1cad], 0",
+          "annotation_id": "le1-block-pixel-18741",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x1CAD",
+          "le1_addr": "0x036A2",
+          "insn": "cmp dword ptr [0x1cad], -1",
+          "annotation_id": "le1-block-load-307f",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockLoad.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x1CAD",
+          "le1_addr": "0x04473",
+          "insn": "cmp dword ptr [0x1cad], -1",
+          "annotation_id": "le1-pending-event-4473",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x1CAD",
+          "le1_addr": "0x04515",
+          "insn": "cmp dword ptr [0x1cad], -1",
+          "annotation_id": "le1-input-step-44c0",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "target": "0x1CAD",
+          "le1_addr": "0x0452A",
+          "insn": "cmp dword ptr [0x1cad], -1",
+          "annotation_id": "le1-input-step-44c0",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ]
+    },
+    {
+      "address": "LE:3 0x908D",
+      "length": 1,
+      "name": "Флаг инициализации аудиодрайвера",
+      "g16_match": "частично (задаётся 0 без звуковой карты)",
+      "tier": 4,
+      "tier_name": "Опциональные флаги хоста (аудио и отладочный вывод памяти)",
+      "origin_kind": "static_plus_runtime",
+      "source_file_or_const": "NORWIND.EXE LE:3 (0x01); переключается 0/1 при загрузке сохранения FF3A (0xFF43/0xFFFD) и 1509A/14771",
+      "exe_bytes_sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+      "primary_proc": "0x0FF3A",
+      "primary_annotation_id": "le1-block-save-fc63",
+      "primary_status": "ported",
+      "primary_implementation": [
+        "scripts/OriginalBlockSave.cs",
+        "scripts/X86Runtime.cs"
+      ],
+      "call_path": "DOS/4GW LE loader (0x01; 0 в headless без звуковой карты); 307F → FC63 → FF3A",
+      "first_reader_phase": "2D9E (14771)",
+      "le1_writer_count": 3,
+      "le1_reader_count": 4,
+      "le1_writers_sample": [
+        {
+          "target": "0x908D",
+          "le1_addr": "0x0FF43",
+          "insn": "mov byte ptr [0x908d], 0",
+          "annotation_id": "le1-block-save-fc63",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockSave.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x908D",
+          "le1_addr": "0x0FFFD",
+          "insn": "mov byte ptr [0x908d], 1",
+          "annotation_id": "le1-block-save-fc63",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockSave.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x908D",
+          "le1_addr": "0x1548B",
+          "insn": "mov byte ptr [0x908d], 0",
+          "annotation_id": "le1-block-g15450-15450",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG15450.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        }
+      ],
+      "le1_readers_sample": [
+        {
+          "target": "0x908D",
+          "le1_addr": "0x153FC",
+          "insn": "mov edx, 0x908d",
+          "annotation_id": "le1-block-pixel-15320",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x908D",
+          "le1_addr": "0x15432",
+          "insn": "mov edi, 0x908d",
+          "annotation_id": "le1-block-pixel-15320",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockPixel.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        },
+        {
+          "target": "0x908D",
+          "le1_addr": "0x15467",
+          "insn": "mov edx, 0x908d",
+          "annotation_id": "cx-c33-15450",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalScreenExit.cs"
+          ]
+        },
+        {
+          "target": "0x908D",
+          "le1_addr": "0x15508",
+          "insn": "cmp byte ptr [0x908d], 0",
+          "annotation_id": "le1-block-g15450-15450",
+          "status": "ported",
+          "implementation": [
+            "scripts/OriginalBlockG15450.cs",
+            "scripts/X86Runtime.cs"
+          ]
+        }
+      ]
+    }
+  ]
+}
