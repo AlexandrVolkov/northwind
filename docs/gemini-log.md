@@ -382,6 +382,20 @@
 Проверки: `ai_research_registers_audit.py --check` — OK; `test_ai_research_registers.py` — 3/3 OK (0.33s); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/ai-research-registers.md`.
 
+## G28: Приказ группе рабочих — отряд `20232 → 1F62B / 1F71A → 1ED26 / 1F078` — 2026-12-20
+Коммиты: 491f9b0b
+Сделано: создан инструмент `tools/worker_group_order_oracle.py`, фикстура `tests/fixtures/worker-group-order-oracle.json`, отчёт `docs/worker-group-order-audit.md` и тест `tests/test_worker_group_order_oracle.py`.
+Доказательства:
+- Все 5 процедур цепочки (`20232`, `1F62B`, `1F71A`, `1ED26`, `1F078/1F476/1F653`) уже перенесены в `OriginalAiSquads.cs` и `OriginalBlockG1F62B.cs`.
+- В непатченном Unicorn (с подлинными `LE:3` таблицами `F06A`/`F083`) прогнаны 6 сценариев для групп из **2, 4 и 6** рабочих (`ARMY__02:10`):
+  - `1F62B` («рубить») и `1F71A` («в шахту») **не трогают записи членов группы напрямую** (пишут только в запись отряда `0x52` Б в блоке `[ED20]+9DF`).
+  - Для рубки: такт 1 `1ED26 → 1ED87` рассылает сбор `0x49`, после остановки (`+14=0`) `1F476` переключает `s[5]=2` и **каждые 32 такта** выдаёт одному случайному свободному рабочему (`206D5`) `0x58` + `(treeX, treeY)` в `+32/+33`.
+  - Для шахты: `1F653` **каждые 32 такта** выдаёт одному случайному свободному рабочему `+1C = mineRef` и `+14 = 0x61`.
+Поломки: `test_sabotage_empty_mine_disbands_squad_instead_of_dispatching_60h` (пустая шахта `+24 = 0` приводит к роспуску отряда вместо выдачи `0x61`).
+Проверки: `worker_group_order_oracle.py --check` — OK; `test_worker_group_order_oracle.py` — 3/3 OK (0.21s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/worker-group-order-audit.md`.
+
+
 
 
 
