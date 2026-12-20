@@ -455,6 +455,23 @@
 Проверки: `wrk_wiring_candidates_audit.py --check` — OK; `test_wrk_wiring_candidates.py` — 3/3 OK (0.69s); `docs_link_audit.py --check` — 0 битых ссылок по 205 документам.
 Для Claude: см. отдельный список «Готовые к подключению» (§6) и раздел «Что сделать Claude» в `docs/wrk-wiring-candidates.md`.
 
+## G35: Аудит якорей после перевода объектов на `1D3A4` (PR #940) — 2026-12-20
+Коммиты: 82d047e6
+Сделано: обновлён `tools/sprite_anchor_audit.py` (динамический разбор формул напрямую из `scripts/SkirmishMain.cs`: `OriginalAnchor`, `DrawActor`, `DrawBody`, `DrawFlag`, `DrawEffectSprite` и `scripts/OriginalFootsteps.cs`), пересобран `docs/sprite-anchor-audit.md` и обновлён G25-тест `tests/test_sprite_anchor_audit.py`.
+Доказательства:
+- **Объекты (`DrawActor` → `OriginalAnchor`):** после PR #940 все **70/70** видимых шаблонов на 12 картах показывают **`ΔX = 0, ΔY = 0`** (включая ворота `ARMY__02:14`/`ARMY__01:11`, птиц/воронов с `OBE[+0C]`, здания, декорации `ARMY__03` и дракона).
+- **Эффекты в `DrawBody` и `DrawFlag` (44 строки с `W×H` и `mode` из 7-байтовых таблиц `data/original_effect_types.json` и реальными `FX[+11]` из `ARMY__00..03.WRK` / `Original*Rules`):** **26** строк всё ещё имеют расхождение с `1D3A4`:
+  - стрелы (`0x02`), камень катапульты (`0x08`), взрыв катапульты (`0x0A`, `FX[+11] = 0x20 = 32`), столб дыма (`0x0B`), взрывы `0x0C..0x0E`, огн. снаряд (`0x11`), шлейф (`0x12`), болт (`0x1D`): лишний сдвиг **`-16 px`** поверх `u16(+10)/256f`;
+  - пламя (`0x13` 26×32, `0x14` 48×70, `0x15` 68×100): лишние **`-8 / -19 / -34 px`** поверх уже хранящейся в `FX[+11]` высоты (`5 / 15 / 25 + rise`);
+  - пыль постройки ворот (`ARMY__02:0x07`, 7×70): `WRK 16F4` ставит **`FX[+11] = 0x18 (24 px)`**, но порт игнорирует `FX[+11]` и рисует по `H - 16 = 54` → реальная ошибка **`ΔX = -0.5 px, ΔY = +5 px`** (не `-19 px`!);
+  - пыль груза (`ARMY__02:0x1A`, 62×62) и трупы (`ARMY__02:0x01`, 62×62): **`-15 px`** (`H - 16` против `H >> 1`);
+  - вспышка мага (`ARMY__03:0x00`, 72×72): **`-16 px`** (`Y - 52` против `Y - 36`);
+  - руины (`Battle.Ruins` / `Battle.PoolRuins`): остались на `StructureBottom`, из-за чего заборы (`+1`), конюшни/церкви (`+1`), мельницы (`+4`) и орда `0x17` (`+9`) прыгают при разрушении;
+  - флаги `49×49` (`DrawFlag`) и эффекты дракона `171×157`, `115×165`: `-0.5 px` (float `/2f` против `>> 1`).
+Поломки: `test_sabotage_parser_reacts_to_skirmish_main_changes` подаёт в парсер синтетический старый `DrawActor` («от ног») и проверяет возврат `ΔY = -15` для ополченца 62×62 и `arrow_y_shift = 0` при удалении `- new Vector2(0, 16)`.
+Проверки: `sprite_anchor_audit.py --check` — OK; `test_sprite_anchor_audit.py` — 4/4 OK (0.15s); `docs_link_audit.py --check` — 0 битых ссылок по 205 документам.
+Для Claude: см. пошаговый план перевода эффектов на `OriginalEffectAnchor` в разделе «Что сделать Claude» в `docs/sprite-anchor-audit.md`.
+
 
 
 
