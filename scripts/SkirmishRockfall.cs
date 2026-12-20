@@ -26,10 +26,22 @@ public sealed partial class Skirmish
             if (obj.TemplateIndex == 27) continue;   // the dragon: the loader 2EA0 runs no script; its scenario record already holds what AH = 0 writes (+22 = FFFFFFFFh, the frame 2E5h), a second AH = 0 would move it by 16 px
             RunRockfall(new RockfallWorld(this, record), record, 0);
         }
+        // The exit (ARMY__00 24, WRK 3A9, map 10): the loader 2EA0 runs no script, the scenario record already holds the mask +22 = 7 that AH = 0 writes
+        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__00.DAT" && o.TemplateIndex == ExitTemplate))
+        {
+            var record = Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
+            _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
+            _trapKinds[record] = ExitKind;
+        }
     }
 
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<byte[], int> _trapKinds = new(ReferenceEqualityComparer.Instance);
+    /// <summary>The exit object ARMY__00 24 (WRK 3A9, <see cref="OriginalObjectScripts.Exit"/>): its kind among the traps (the other kinds are ARMY__03 templates).</summary>
+    public const int ExitTemplate = 24, ExitKind = 0x100 + ExitTemplate;
+    /// <summary>[1EC6], the state of the campaign loop (docs/campaign-loop.md) as FS:1A3 = 11D2E sets it from AL: the exit's script writes 3 (the campaign won).</summary>
+    public byte LoopState { get; private set; }
+    public IEnumerable<byte[]> Exits => _rockfalls.Where(r => _trapKinds.GetValueOrDefault(r) == ExitKind);
     /// <summary>The script of the trap: the stone face (ARMY__03 4, WRK 2B9, <see cref="OriginalObjectScripts.Face"/>), the stone wall (5, WRK 3F8, <see cref="OriginalObjectScripts.Wall"/>), the living fir (7, WRK 624, <see cref="OriginalObjectScripts.Tree"/>),
     /// the chest with the birds (29, WRK 2A6B, <see cref="OriginalObjectScripts.Chest"/>), the talking object (34, WRK 2D08, <see cref="OriginalObjectScripts.Talking"/>)
     /// or the rockfall (2 and 36, WRK 189).</summary>
@@ -43,6 +55,7 @@ public sealed partial class Skirmish
             case 27: OriginalObjectScripts.Dragon(world, record, ah); break;
             case 29: OriginalObjectScripts.Chest(world, record, ah); break;
             case 34: OriginalObjectScripts.Talking(world, record, ah); break;
+            case ExitKind: OriginalObjectScripts.Exit(world, record, ah); break;
             default: OriginalObjectScripts.Rockfall(world, record, ah); break;
         }
     }
@@ -223,7 +236,9 @@ public sealed partial class Skirmish
             var found = OriginalCombatRules.CellObject(U32(r, 7), U32(r, 0xc), r[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties, (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0);
             return (found.Reference == 0, found.TerrainClass);
         }
-        public void LevelExit(byte mode) => No<int>(); public void Appearance(byte army) => No<int>();
+        /// <summary>FS:1A3 = 11D2E: [1EC6] = AL (the exit passes 3: the main loop then writes the record 66h and leaves, docs/campaign-loop.md).</summary>
+        public void LevelExit(byte mode) { battle.LoopState = mode; if (mode == 3 && battle.Outcome == "") battle.Outcome = "Победа — выход достигнут"; }
+        public void Appearance(byte army) => No<int>();
         public (bool Found, uint Reference) ScanMasked(byte mode, uint mask) => No<(bool, uint)>(); public uint QuestField(byte[] r) => No<uint>();
         public uint AiStrength(byte owner) => No<uint>(); public byte ParticipantCount => No<byte>();
         /// <summary>DAT[A3] of the template of the object (EDI of AH = 1): the sound of the talking object.</summary>

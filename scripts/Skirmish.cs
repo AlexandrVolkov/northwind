@@ -243,7 +243,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The unit is led by the original brain (<see cref="OriginalBrain"/>): orders become requests of the record, the route is found by 7FA7.</summary>
     private static readonly bool BrainTrace = System.Environment.GetEnvironmentVariable("BRAIN_TRACE") == "1";
     public bool IsBrainLed(SkirmishActor actor) => BrainLed(actor);
-    internal bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) || OreLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
+    internal bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) || OreLed(actor) || AiFellerLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
     /// <summary>A hermit or a phantom at war is led by the brain too (<see cref="MageBrain"/>): the idle search, the walk and the strike of the standard unit step; the vanishing (state 3) and the continuation stay with MageStandardStep.</summary>
     private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor) && MageFights(actor) && BrainHandlers(actor) != null;
     private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);   // the hermits and phantoms fight by their own scripts (TickMages)
@@ -901,6 +901,7 @@ public sealed partial class Skirmish : IDisposable
                 WorkerRetryTick(actor);   // the flow adapter of the player (user, 22.11; docs/flow.md): the last job again after a pause; with a job the worker leaves the table of the idle
                 if (IdleLed(actor)) { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = "Без задания"; return; }
             }
+            if (AiFellerLed(actor)) { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу"; return; }   // the 58h of the AI: 8227 and 84AA, no job of the port
             if (actor.Worker && !WorkerLed(actor)) { actor.BrainTree = null; t0 = P0(); TickWorker(actor, dt); P1("u.worker", t0); return; }
             if (actor.Worker && actor.GatherTree == null)   // the order of the walk: Plan wrote the state 1 and the request, 8273 and 7FA7 lead
             { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = "Идёт на место"; return; }

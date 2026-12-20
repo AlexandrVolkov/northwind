@@ -78,6 +78,13 @@ public partial class TestRunner
         first.Clear(); Check(OriginalRoutePool.Cursor(a) == 0x0a100b30 && first.Set(path),
             "Idle route cancellation preserves the worker's tree-coordinate union; the next route can reuse that field");
         first.Clear();
+        // +28 overwritten while the mirror is live (the swing 93AD writes coordinates there; 20.12 a horde worker had +28 = 0): a value outside the owner's region is not its cursor, Clear releases nothing
+        Check(first.Set(path) && other.Set(path) && OriginalRoutePool.Cursor(a) == 0, "Two owners hold live routes");
+        BinaryPrimitives.WriteUInt32LittleEndian(c.AsSpan(0x28), 0);
+        other.Clear(); Check(pool.Bytes[0] != 255 && first.Count == 4 && first.Peek() == path[1] && other.Count == 0 && OriginalRoutePool.Cursor(c) == 0,
+            "A mirror whose +28 lies in another owner's region forgets its route and leaves that owner's block alone");
+        first.Clear(); Check(pool.Bytes[16384 / 2] != 255, "The overwritten owner's block stays taken, as in the original (nothing releases it)");
+        OriginalRoutePool.SetCursor(c, 16384); pool.Release(c);   // tidy up for the arena checks below
         var leases = new List<SkirmishRoute>();
         for (int i = 0; i < 128; i++) { var r = new SkirmishRoute(); r.Attach(pool, new byte[49]); if (r.Set(path)) leases.Add(r); }
         Check(leases.Count == 128 && !first.Set(path) && first.Count == 0, "Full owner arena rejects a route without overwriting other actors");

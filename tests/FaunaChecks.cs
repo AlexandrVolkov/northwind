@@ -478,6 +478,27 @@ public partial class TestRunner
             $"Their script runs 120 s without a refused service; at war with the player, Zakir heals by the vitals of the standard step ({health} → {(sbyte)zakir.Record[0x19]})");
     }
 
+    /// <summary>The exits of map 10 (ARMY__00 24 in slot 6, WRK 3A9, <see cref="OriginalObjectScripts.Exit"/>): every 64 updates FS:14B looks at 15×15 cells around with the mask +22 = 7 (participants 0..2);
+    /// somebody there makes FS:1A3 = 11D2E set [1EC6] = 3 — the campaign is won (docs/campaign-loop.md).</summary>
+    private void LevelExitChecks()
+    {
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-exit-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+        var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json");
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(10) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(10) + "/scenario.json"), templates, rules);
+        var exits = battle.Exits.ToList();
+        Check(exits.Count == 2 && exits.All(e => e[0x22] == 7), $"The two exits of map 10 load with their mask +22 = 7 ({exits.Count})");
+        for (int t = 0; t < 200; t++) battle.Advance(1 / 18.2);
+        Check(battle.LoopState == 0 && battle.Outcome == "", $"Nobody of the participants 0..2 near an exit: the level goes on ([1EC6] = {battle.LoopState})");
+        // the leader of the first map arrives beside the exit at (18, 18) (the transition of the campaign, as CampaignCarryChecks)
+        using (var first = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(1) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(1) + "/scenario.json"), templates, GameData.Read<SkirmishRules>("res://data/skirmish.json")))
+        { var dos = new FileSaveDos(path); first.SendToMap(first.Hero, 1, 0, 21 * 32 + 16, 18 * 32 + 16, dos); dos.Close(); }
+        var dos2 = new FileSaveDos(path); var arrived = battle.ReceiveFromMap(1, 0, dos2); dos2.Close(); System.IO.File.Delete(path);
+        Check(arrived.Any(a => a.Hero && a.Alive), $"The leader arrives on map 10 ({arrived.Count})");
+        for (int t = 0; t < 70 && battle.LoopState == 0; t++) battle.Advance(1 / 18.2);
+        Check(battle.LoopState == 3 && battle.Outcome.StartsWith("Победа"), $"The leader beside the exit: FS:1A3 sets [1EC6] = 3 within 64 updates (the campaign is won) ({battle.LoopState})");
+    }
+
     private void StoneWallChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;

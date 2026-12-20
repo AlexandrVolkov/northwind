@@ -66,6 +66,13 @@ public sealed partial class Skirmish
         && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;
     private bool WorkerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && (actor.GatherTree != null || (actor.Goal != null && actor.PreferredMill == 0 && actor.Parameters[3] == 1 && actor.Parameters[4] == 1)) && actor.Record[0x31] == 0
         && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5;   // felling, or an order of the walk (state 1 = 8273, the route by 7FA7)
+    /// <summary>A felling worker of an AI settlement under the original AI (not the improved one, whose tree flow adapters keep the port's job <see cref="SkirmishActor.GatherTree"/>; docs/flow.md): the record leads it.
+    /// The AI's command 58h (1F476/1F653: the tree in +32/+33) or the worker's own return to state 3 is taken by 8227 (the next state 3 = 84AA) and the table 7F5 does the felling; no job of the port is set (20.12; before, EnemyWorkerCommand turned 58h into GatherTree).</summary>
+    public bool IsAiFellerLed(SkirmishActor actor) => AiFellerLed(actor);
+    internal bool AiFellerLed(SkirmishActor actor) => WorkerBrain && OriginalBrain && !ImprovedAi && actor.Worker && actor.Alive && !actor.MineJob && actor.GatherTree == null && actor.PreferredMill == 0 && actor.Record[0x31] == 0
+        && actor.Team != 0 && AiSlots.Contains(actor.Record[3]) && actor.Parameters[3] == 1 && actor.Parameters[4] == 1
+        && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x7f5
+        && ((actor.Record[0x14] & 0x78) == 0x58 || (actor.Record[0x14] & 0x47) == 3);
     internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
     /// <summary>The table of the bird (ARMY__05.WRK 0, after FS:E1): [state 0 = FS:177 = 12B29 rest, turn from a wall, flight; state 1 = FS:15F = 12AE1 the walk to the point; state 2 = FS:173 = 12BA3; empty].</summary>
     public static readonly uint[] BirdHandlers = [0x12b29, 0x12ae1, 0x12ba3, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
