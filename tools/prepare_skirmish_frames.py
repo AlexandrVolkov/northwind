@@ -76,6 +76,14 @@ def prepare(source, output):
             wanted.setdefault(key,set()).update(range(base,base+raw[0x4a]+1))
             continue
         wanted.setdefault(key,set()).update(range(base,base+8*raw[0x4a]));wanted[key].update(action_frames(raw,base))
+    # The buildings of the horde (ARMY__01: the settlement of Teymur on map 3, docs/horde.md): every frame from the template's base up to the next template's base (the construction and
+    # destruction stages, the working animation, the shapes of the fence, the bridge and the gate) that has the template's size, the prison (21) its 2·DAT[4A] + DAT[4B] frames.
+    sized=set()
+    bases=sorted({struct.unpack_from('<H',bytes.fromhex(t['raw_record_hex']),0x48)[0] for t in tables['ARMY__01.DAT']['templates']})
+    for index in [2,3,4,6,8,9,10,11,13,14,21]:
+        key=('ARMY__01.DAT',index);raw=bytes.fromhex(tables[key[0]]['templates'][index]['raw_record_hex']);base=struct.unpack_from('<H',raw,0x48)[0]
+        end=next((b for b in bases if b>base),base+2*raw[0x4a]+raw[0x4b])
+        wanted.setdefault(key,set()).update(range(base,min(end,base+2*raw[0x4a]+raw[0x4b]) if index==21 else end));sized.add(key)
     # The scenery of the first map (slots 6 and 7: jugs, chests, manuscripts, the mage): the frame each object stands on.
     for slot in scenario['slots']:
         if slot['slot_index'] not in (6,7):continue
@@ -89,6 +97,12 @@ def prepare(source, output):
         frames={base}|(set(range(base,base+4)) if index<=10 else set(range(base,base+6)) if index<=13 else set(range(0x1bb,0x1c0)) if index in (14,28)
                        else set(range(0x1c0,0x1c5)) if index==15 else set(range(base,base+8)) if index in (25,26,27) else set())
         wanted.setdefault(('ARMY__00.DAT',index),set()).update(frames)
+    # The stone face (ARMY__03 4, WRK 2B9): it opens by the frames 140h..154h and closes from 14Bh (OriginalObjectScripts.Face); the frames are kept only when they have its size.
+    wanted.setdefault(('ARMY__03.DAT',4),set()).update(range(0x140,0x155));sized.add(('ARMY__03.DAT',4))
+    # The stone wall (ARMY__03 5, WRK 3F8): 15Fh + 11·k and the ten frames of its sinking (OriginalObjectScripts.Wall), from the template's base 155h.
+    wanted.setdefault(('ARMY__03.DAT',5),set()).update(range(0x155,0x181));sized.add(('ARMY__03.DAT',5))
+    # The living fir (ARMY__03 7, WRK 624): it sways through the frames 1ABh..1B6h (OriginalObjectScripts.Tree).
+    wanted.setdefault(('ARMY__03.DAT',7),set()).update(range(0x1ab,0x1b7));sized.add(('ARMY__03.DAT',7))
     # Jugs (ARMY__03 1, 30, 33: frames 110h..11Ah, the breaking animation of WRK E4) and the chest (9: 11Ch..127h).
     for jug in (1,30,33):wanted[('ARMY__03.DAT',jug)]=wanted.get(('ARMY__03.DAT',jug),set())|set(range(0x110,0x11b))
     wanted[('ARMY__03.DAT',9)]=wanted.get(('ARMY__03.DAT',9),set())|set(range(0x11c,0x128))
@@ -101,8 +115,10 @@ def prepare(source, output):
     wanted[('ARMY__03.EFF',0)]=set(range(0xf0,0x110))
     # ARMY__03 effect 7 (30A0), the remains of a broken jug: 32x32, frame 11Bh.
     wanted[('ARMY__03.EFF',7)]={0x11b}
-    # The birds of the first map (ARMY__05 0): 8 directions of DAT[4A] frames, 32x32.
-    bird=bytes.fromhex(tables['ARMY__05.DAT']['templates'][0]['raw_record_hex']);wanted[('ARMY__05.DAT',0)]=set(range(struct.unpack_from('<H',bird,0x48)[0],struct.unpack_from('<H',bird,0x48)[0]+8*bird[0x4a]))
+    # The birds of the first map (ARMY__05 0): 8 directions of DAT[4A] frames, 32x32, and the swing and death block behind them (shown by the hovering bird).
+    bird=bytes.fromhex(tables['ARMY__05.DAT']['templates'][0]['raw_record_hex']);wanted[('ARMY__05.DAT',0)]=set(range(struct.unpack_from('<H',bird,0x48)[0],struct.unpack_from('<H',bird,0x48)[0]+8*bird[0x4a]))|action_frames(bird,struct.unpack_from('<H',bird,0x48)[0])
+    # The ravens of the campaign maps (ARMY__03 8, WRK 6BA): birds too, 8 directions of DAT[4A] frames from DAT[48] (1B7h), 50x48, and the block behind them (the hovering bird of the brain shows e.g. 23Dh).
+    raven=bytes.fromhex(tables['ARMY__03.DAT']['templates'][8]['raw_record_hex']);rbase=struct.unpack_from('<H',raven,0x48)[0];wanted[('ARMY__03.DAT',8)]=set(range(rbase,rbase+8*raven[0x4a]))|action_frames(raven,rbase)
     # The pit trap (ARMY__03 12): 19 opening frames from 289h; its first frame is the closed pit.
     wanted[('ARMY__03.DAT',12)]=set(range(0x289,0x29d))
     # Effects of ARMY__00 (WRK effect types; sizes from the type table of ARMY__00.DAT, the record w,h,u32 handler,flag starts at the 2,2 / 4F3 type 0):
@@ -129,7 +145,11 @@ def prepare(source, output):
         else:entry=tables[filename]['templates'][index];sprite_name=filename.replace('.DAT','.SPR')
         data=files[sprite_name].read_bytes();hashes[sprite_name]=hashlib.sha256(data).hexdigest()
         for frame in sorted(frames):
-            pixels=decode_spr_frame(data,frame)
+            try:pixels=decode_spr_frame(data,frame)
+            except ValueError:
+                if (filename,index) in sized:continue   # a frame of another template beyond the template's own
+                raise
+            if (filename,index) in sized and len(pixels)!=entry['width']*entry['height']:continue
             if len(pixels)!=entry['width']*entry['height']:raise ValueError(f'Frame size mismatch: {filename}:{index}:{frame}')
             image=Image.new('RGBA',(entry['width'],entry['height']))
             image.putdata([tuple((c&252)|(c>>6) for c in palette[table[v]*3:table[v]*3+3])+(255,) if v>=0 else (0,0,0,0) for v in pixels])
@@ -148,8 +168,13 @@ def prepare(source, output):
     # in the sprite indices 240..255. Frames that use them are repeated, per table, in 64x64 slots (units are at most 62x62).
     team=[(e,v) for e,v in zip(entries,team_pixels) if v and e['width']<=64 and e['height']<=64]
     for slot,(entry,_) in enumerate(team):entry['team_slot']=slot
-    # Tables of the sides that play: the player, the enemy and the observed rival (slot 1, SkirmishRules.RivalSlot).
-    tables_used=sorted({scenario_slot_color(s) for s in scenario['slots'] if s['slot_index'] in [rules['player_slot'],rules['enemy_slot'],1,4]})
+    # Tables of the sides that play: the player, the enemy and the observed rival of map 1 (slot 1, SkirmishRules.RivalSlot), and every slot with
+    # objects on the imported maps of the campaign (the atlas is shared by all maps: the rivals of maps 2, 5, 8, 22 use table 9, Eirik on map 9 table 3).
+    tables_used={scenario_slot_color(s) for s in scenario['slots'] if s['slot_index'] in [rules['player_slot'],rules['enemy_slot'],1,4]}
+    for other in sorted((output/'maps').glob('*/scenario.json')) if (output/'maps').is_dir() else []:
+        tables_used|={scenario_slot_color(s) for s in json.loads(other.read_text(encoding='utf-8'))['slots'] if s['objects']}
+    tables_used|={scenario_slot_color(s) for s in scenario['slots'] if s['objects']}
+    tables_used=sorted(n for n in tables_used if f'COLOR_{n:02d}.TAB' in files)
     for number in tables_used:
         recolor=files[f'COLOR_{number:02d}.TAB'].read_bytes();hashes[f'COLOR_{number:02d}.TAB']=hashlib.sha256(recolor).hexdigest()
         sheet=Image.new('RGBA',(4096,((len(team)+63)//64)*64))

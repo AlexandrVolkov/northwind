@@ -82,6 +82,12 @@ public sealed class SkirmishActor
     public bool Repairing { get; set; }
     /// <summary>The player ordered «Разрушить» (state 5 of the script): the frame tail that makes the condition negative hands the building to the collapse of the skirmish.</summary>
     public bool Demolished { get; set; }
+    /// <summary>A building whose condition fell to zero or below while its script still steps: the frame tail C8E0 counts +19 from FFh down to FAh, then makes the ruin DAT[50] and removes it (98CC).
+    /// It stays in the world (drawn, its cells held) until then. <see cref="Struck"/>: it was beaten down (Kill), so the port's debris falls when it goes.</summary>
+    public bool Collapsing { get; set; }
+    public bool Struck { get; set; }
+    /// <summary>Removed from the world (Skirmish.Remove); a later Kill does not start a new countdown.</summary>
+    public bool Removed { get; set; }
     /// <summary>Gate mode (docs/gates.md): 0 closed, 1 open, 2 automatic; GateIsOpen is what is drawn and what blocks the footprint.</summary>
     public int GateMode { get; set; }
     /// <summary>A decoration of the first map (jug, chest, manuscript, the mage): drawn, never attacked, not on the minimap (docs/world.md).</summary>
@@ -367,13 +373,20 @@ public sealed partial class Skirmish : IDisposable
         foreach (var (reference, obj) in snapshot.References)
             _sourceMovementObjects[reference] = new(Convert.FromHexString(obj.RawRecordHex),
                 Convert.FromHexString(templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex));
-        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex == rules.PlayerSlot || s.SlotIndex == rules.EnemySlot))
+        ScenarioRival = rules.RivalSlot >= 0 && HasSettlement(scenario, rules.RivalSlot);
+        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex == rules.PlayerSlot || s.SlotIndex == rules.EnemySlot || ScenarioRival && s.SlotIndex == rules.RivalSlot || s.SlotIndex == rules.HordeSlot))
         foreach (var obj in slot.Objects)
         {
-            if (!rules.Units.TryGetValue(obj.TemplateName, out var spec) || spec.Worker) continue;
+            bool horde = slot.SlotIndex == rules.HordeSlot;
+            if (horde ? obj.TemplateFile is not ("ARMY__01.DAT" or "ARMY__02.DAT") : !rules.Units.ContainsKey(obj.TemplateName)) continue;
+            if (slot.SlotIndex == rules.RivalSlot && obj.TemplateFile != "ARMY__02.DAT") continue;
             var template = templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex];
-            Actors.Add(new SkirmishActor { Source = obj, Template = template, Parameters = Convert.FromHexString(template.RawRecordHex),
-                Record = Convert.FromHexString(obj.RawRecordHex), Rules = spec, Team = slot.SlotIndex == rules.PlayerSlot ? 0 : 1 });
+            var parameters = Convert.FromHexString(template.RawRecordHex);
+            // the settlement of the horde (Teymur on map 3: ARMY__01 buildings and soldiers, ARMY__02 fences and gates) gets the rules of its own army, as the objects that arrive from another map
+            SkirmishUnitRules? spec = !horde || obj.TemplateFile == "ARMY__02.DAT" ? rules.Units.GetValueOrDefault(obj.TemplateName) : SpecOf(obj.TemplateFile, template, parameters);
+            if (spec == null) continue;   // the workers of the scenario too (the loader 2EA0 reads every record)
+            Actors.Add(new SkirmishActor { Source = obj, Template = template, Parameters = parameters,
+                Record = Convert.FromHexString(obj.RawRecordHex), Rules = spec, Team = slot.SlotIndex == rules.PlayerSlot ? 0 : slot.SlotIndex == rules.EnemySlot ? 1 : horde ? 3 : 2 });
         }
         _guidance.Region = new Rect2I(0, 0, map.Width, map.Height);
         _guidance.DiagonalMode = AStarGrid2D.DiagonalModeEnum.Always;
@@ -385,7 +398,7 @@ public sealed partial class Skirmish : IDisposable
         InitializePopulation(scenario);
         InitializeDiplomacy(scenario);
         InitializeProduction();
-        if (rules.RivalSlot >= 0) CreateRival(scenario, templates);
+        if (rules.RivalSlot >= 0 && !ScenarioRival) CreateRival(scenario, templates);   // the observation adapter of the first map; a settlement of the scenario is loaded above
         InitializeAi(scenario, templates);
         InitializeHorde(scenario);
         InitializeFauna(scenario, templates);
@@ -751,7 +764,7 @@ public sealed partial class Skirmish : IDisposable
             var ru = Ruins[i];
             if (ru.Left <= 1) { Ruins.RemoveAt(i); continue; }
             Ruins[i] = ru with { Left = ru.Left - 1 };
-            if ((ru.Left & 3) == 0 && ru.Left > RuinTicks) CollapseDust(ru);   // dust rises while the walls fall
+            if ((ru.Left & 3) == 0) CollapseDust(ru);   // dust rises while the walls fall
         }
         TestModeStep();
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
@@ -865,7 +878,11 @@ public sealed partial class Skirmish : IDisposable
                 if (actor.BrainMill != BitConverter.ToUInt32(actor.Record, 0x1c)) { actor.BrainMill = BitConverter.ToUInt32(actor.Record, 0x1c); actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x60); }
                 OriginalBrainUpdate(actor); actor.JobText = "Доставляет древесину"; return;
             }
-            if (IdleLed(actor)) { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = "Без задания"; return; }
+            if (IdleLed(actor))
+            {
+                WorkerRetryTick(actor);   // the flow adapter of the player (user, 22.11; docs/flow.md): the last job again after a pause; with a job the worker leaves the table of the idle
+                if (IdleLed(actor)) { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = "Без задания"; return; }
+            }
             if (actor.Worker && !WorkerLed(actor)) { actor.BrainTree = null; t0 = P0(); TickWorker(actor, dt); P1("u.worker", t0); return; }
             if (actor.Worker && actor.GatherTree == null)   // the order of the walk: Plan wrote the state 1 and the request, 8273 and 7FA7 lead
             { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = "Идёт на место"; return; }
@@ -1326,13 +1343,20 @@ public sealed partial class Skirmish : IDisposable
     /// <see cref="DebrisAttack"/> (the combat formula BFC9, kind 3), weak ones die. An addition of the port (asked for; the original code of the
     /// ruin effects, ARMY__02 types 21h..28h, only leaves the ruin picture for 5000 ticks).</summary>
     private const byte DebrisAttack = 16;
-    /// <summary>The picture a collapsed building leaves (ARMY__02 effect types 21h..28h, 1A65): the building's frame and owner for 5000 updates.</summary>
-    /// <summary>Destroyed buildings that are still falling apart: the construction frames run backwards, the walls sink and shake, dust rises, then the
-    /// building is gone for good (user, 22.11: nothing is left on the ground). Left counts down from <see cref="CollapseTicks"/>.</summary>
+    /// <summary>Destroyed buildings that are still falling apart (the port's collapse, asked for by the user 22.11): the rest of the destruction frames run, dust rises; Left counts down
+    /// from <see cref="CollapseTicks"/>. The ruin that stays after it is the original's: the effect DAT[50] of the pool (<see cref="CollapseEffect"/>).</summary>
     public List<(int Template, ushort Frame, Vector2 Point, byte Owner, int Left)> Ruins { get; } = [];
-    /// <summary>The fall through the remaining destruction frames, then the ruin (the last frame) stays for <see cref="RuinTicks"/> (5000, as the original's ruin effects
-    /// ARMY__02.WRK 1A65.. keep the picture) and fades out.</summary>
-    public const int CollapseTicks = 90, RuinTicks = 5000, RuinFadeTicks = 90;
+    /// <summary>The updates of the port's fall through the remaining destruction frames.</summary>
+    public const int CollapseTicks = 90;
+    /// <summary>The ruins of the pool: ARMY__02 types 21h..25h, 27h, 28h (1A65..1ABE: the frame +1 and the owner +3 of the collapsed building, 1388h steps of the pool, two per update).</summary>
+    /// <summary>The ruins of the pool: ARMY__02 types 21h..28h (1A65..) and ARMY__01 types 16h..1Ah (117B, 11A2, 11AC, 11B6, 11C0: the same record, the frame +3 and the owner +2 of the building for 1388h steps).</summary>
+    public List<byte[]> PoolRuins => _fx == null ? [] : [.. _fx.Records(2, 0x21, 0x22, 0x23, 0x24, 0x25, 0x27, 0x28), .. _fx.Records(1, 0x16, 0x17, 0x18, 0x19, 0x1a)];
+    /// <summary>CA28..CA3B: the collapse of a finished building (+17 bit 80h clear) calls 9727 with the ruin DAT[50] of its army (BH = 0, the record pushed: the script copies its frame and owner); FFh: none.</summary>
+    private void CollapseEffect(SkirmishActor building)
+    {
+        var r = building.Record; if ((BinaryPrimitives.ReadUInt16LittleEndian(r.AsSpan(0x17)) & 0x80) != 0 || building.Parameters.Length <= 0x50 || building.Parameters[0x50] == 0xff) return;
+        Fx.Create(r[0], building.Parameters[0x50], 0, BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)), r, building.Id);
+    }
     private void CollapseDust((int Template, ushort Frame, Vector2 Point, byte Owner, int Left) ru)
     {
         var template = _templates.Armies["ARMY__02.DAT"].Templates[ru.Template]; var fp = template.Construction;
@@ -1356,14 +1380,20 @@ public sealed partial class Skirmish : IDisposable
         if (hurt > 0 && building.Team == 0) Log($"Обломки {building.Source.TemplateName.ToLowerInvariant()} задели бойцов: {hurt}.");
     }
     private void Kill(SkirmishActor target) => Remove(target, true);
-    /// <summary>Kill, with the port's debris that hurts the units around a collapsing building only when <paramref name="debris"/> is set.</summary>
-    private void Remove(SkirmishActor target, bool debris)
+    /// <summary>The removal at the end of the frame tail's countdown (C8E0..CA3B: at +19 = FAh the tail has just made the ruin DAT[50] and calls 98CC). The port's debris falls on the beaten-down
+    /// and the demolished buildings, not on the worn and decayed ones (with it there the red AI loses the soldiers of its march, SkirmishRivalChecks — debt, docs/continuation.md).</summary>
+    private void KillAfterTail(SkirmishActor target) => Remove(target, target.Demolished || target.Struck, ruin: false, now: true);
+    /// <summary>Kill, with the port's debris that hurts the units around a collapsing building only when <paramref name="debris"/> is set. A building whose script runs the frame tail
+    /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
+    private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
     {
         if (IsContainer(target)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer)
+        if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
+        target.Collapsing = false; target.Removed = true;
         Occupancy.ClearReference(target.Id);
         ReleaseStep(target.Id); target.Route.Clear(); target.Stepping = false;
         target.Dying = !target.Structure;
-        if (target.Structure) { if (debris) CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks + RuinTicks)); }
+        if (target.Structure) { if (debris) CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks)); if (ruin) CollapseEffect(target); }
         if (IsAnimal(target)) AnimalDied(target);
         Log($"{target.Source.TemplateName} {(target.Team == 0 ? "потерян" : "уничтожен")}.");
     }

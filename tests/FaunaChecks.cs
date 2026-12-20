@@ -186,3 +186,113 @@ public partial class TestRunner
         target[0x19] = 0; target[0x17] = 0; OriginalCatapultRules.Blow(target, template, 10, 1); Check(target[0x17] == 0, "The blow spares the dead");
     }
 }
+
+public partial class TestRunner
+{
+    /// <summary>The stone faces of map 5 (ARMY__03 4, WRK 2B9): loaded as decorations that run their ported script; with another unit below stones fall, with an object of participant 6 (outside the mask +22) the face opens (frames from 140h).</summary>
+    private void StoneFaceChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(5) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(5) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var faces = battle.SceneryObjects.Where(a => a.Source.TemplateFile == "ARMY__03.DAT" && a.Source.TemplateIndex == 4).ToList();
+        Check(faces.Count == 2 && faces.All(f => battle.Rockfalls.Any(r => ReferenceEquals(r, f.Record))), $"The two stone faces of map 5 load and run as traps ({faces.Count})");
+        for (int t = 0; t < 100; t++) battle.Advance(1 / 18.2);
+        var face = faces[0];
+        Check(battle.Rocks.Count == 0 && face.Record[0x15] == 0, "Without anyone below, the face sleeps");
+        uint fx = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(face.Record.AsSpan(4)) >> 5, fy = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(face.Record.AsSpan(8)) >> 5;
+        var victim = battle.Actors.First(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker);
+        var below = Enumerable.Range(0, 16).Select(i => new Vector2I((int)fx - 2 + i % 4, (int)fy + i / 4)).First(c => battle.CanStand(victim, c));
+        Teleport(battle, victim, (uint)below.X * 32 + 16, (uint)below.Y * 32 + 16);   // in the 4×4 cells from two cells left of the face (FS:14B)
+        int rocks = 0; ushort frame = 0;
+        for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); frame = Math.Max(frame, System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(face.Record.AsSpan(1))); }
+        Check(rocks > 0 && frame == 0x140, $"A unit at peace with the face below it: stones fall, the face stays shut (rocks {rocks}, frame up to {frame:X})");
+        Teleport(battle, victim, 16, 16);
+        // an object of participant 6 (the mask +22 = FFFFFFBF leaves it out, FS:14B counts it in EBX) that can stand below the face
+        var cells = Enumerable.Range(0, 16).Select(i => new Vector2I((int)fx - 2 + i % 4, (int)fy + i / 4)).Where(c => c != below).ToList();
+        var pair = battle.Actors.Where(a => a.Alive && !a.Structure && a.Record[3] == 6 && a.Parameters[3] == 1 && (a.Record[0x0d] & 3) == 1).SelectMany(a => cells.Where(c => battle.CanStand(a, c)).Select(c => (a, c))).FirstOrDefault();
+        Check(pair.a != null, $"An object of participant 6 can stand below the face ({string.Join(",", battle.Actors.Where(a => a.Alive && a.Record[3] == 6).Select(a => a.Source.TemplateName).Distinct())})");
+        if (pair.a == null) return;
+        var (own, spot) = pair;
+        Teleport(battle, own, (uint)spot.X * 32 + 16, (uint)spot.Y * 32 + 16);
+        rocks = 0; frame = 0;
+        for (int t = 0; t < 40 * 18; t++) { battle.Advance(1 / 18.2); rocks = Math.Max(rocks, battle.Rocks.Count); frame = Math.Max(frame, System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(face.Record.AsSpan(1))); }
+        Check(frame > 0x140, $"A beast of participant 6 below wakes the face: it opens (frame up to {frame:X})");
+    }
+}
+
+public partial class TestRunner
+{
+    /// <summary>The living firs (ARMY__03 7, WRK 624) of map 5: decorations that run their ported script; somebody within the 5×5 cells makes a fir sway (frames 1ABh..1B6h) and strike (FS:69 = BD0F at 1B3h).</summary>
+    private void LivingFirChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(5) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(5) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var firs = battle.SceneryObjects.Where(a => a.Source.TemplateFile == "ARMY__03.DAT" && a.Source.TemplateIndex == 7).ToList();
+        Check(firs.Count == 8 && firs.All(f => battle.Rockfalls.Any(r => ReferenceEquals(r, f.Record))), $"The eight living firs of map 5 load and run their script ({firs.Count})");
+        var victim = battle.Actors.First(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker);
+        // a fir with a free cell the soldier can stand on, both in the square it looks at (from −3, 5×5 cells) and in the square it strikes (BD0F clips 5×5 round the fir: −2..+2)
+        var pair = firs.SelectMany(f => Enumerable.Range(0, 16).Select(i => (f, c: f.Cell + new Vector2I(-2 + i % 4, -2 + i / 4)))).FirstOrDefault(p => p.c != p.f.Cell && battle.CanStand(victim, p.c));
+        Check(pair.f != null, "A soldier can stand by a fir");
+        if (pair.f == null) return;
+        var fir = pair.f; int before = victim.Health;
+        Teleport(battle, victim, (uint)pair.c.X * 32 + 16, (uint)pair.c.Y * 32 + 16);
+        ushort frame = 0; bool struck = false;
+        for (int t = 0; t < 20 * 18; t++)
+        {
+            battle.Advance(1 / 18.2); frame = Math.Max(frame, System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(fir.Record.AsSpan(1)));
+            struck |= victim.Health < before || !victim.Alive;
+        }
+        Check(frame >= 0x1b3, $"A soldier near the fir makes it sway (frame up to {frame:X})");
+        Check(struck, $"The fir strikes the soldier beside it at its frame 1B3h (FS:69 = BD0F; {pair.c}, fir {fir.Cell}, health {before} → {victim.Health})");
+    }
+}
+
+public partial class TestRunner
+{
+    /// <summary>The stone walls of map 9 (ARMY__03 5, WRK 3F8): decorations that run their ported script; an object of participant 6 within the 6×6 cells (outside the mask +22) makes a wall sink
+    /// (+2A to 0, its cells freed by D2D1), and when it is gone the wall rises again and claims its 2×2 cells in the plane above its own.</summary>
+    /// <summary>The ravens of map 4 (ARMY__03 8) fly as birds under the brain, and the two generators (ARMY__03 28, WRK 29F1) make new ones beside themselves while the chain of participant 6 holds fewer
+    /// ravens than four per generator.</summary>
+    private void RavenChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(4) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(4) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var ravens = battle.Birds.Where(Skirmish.IsRaven).ToList();
+        Check(ravens.Count == 3 && battle.RavenGenerators.Count == 2 && ravens.All(r => Skirmish.IsBird(r) && r.Record[3] == 6 && (r.Record[0x0d] & 3) == 2),
+            $"The three ravens and two raven generators of map 4 load; the ravens fly in plane 2 ({ravens.Count}, {battle.RavenGenerators.Count})");
+        var cells = ravens.Select(r => r.Cell).ToList();
+        for (int t = 0; t < (int)(120 * 18.2); t++) battle.Advance(1 / 18.2);
+        var now = battle.Birds.Where(b => Skirmish.IsRaven(b) && b.Alive).ToList();
+        Check(now.Count > 3 && now.Count <= 8 && now.All(r => r.Record[3] == 6 && r.PoolRecord != -1), $"The generators make ravens in the chain of participant 6, at most four per generator ({now.Count})");
+        Check(ravens.Where((r, i) => r.Alive && r.Cell != cells[i]).Any() && battle.IsBrainLed(ravens[0]), "The ravens fly by the bird's services under the brain");
+    }
+
+    private void StoneWallChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(9) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(9) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var walls = battle.SceneryObjects.Where(a => a.Source.TemplateFile == "ARMY__03.DAT" && a.Source.TemplateIndex == 5).ToList();
+        Check(walls.Count == 6 && walls.All(w => battle.Rockfalls.Any(r => ReferenceEquals(r, w.Record)) && w.Record[0x2a] == 0x0a), $"The six stone walls of map 9 load raised and run their script ({walls.Count})");
+        // a ground object of participant 6 that can stand within the square of a wall (from −3, 6×6 cells) but off its 2×2 footprint
+        var pair = walls.SelectMany(w => Enumerable.Range(0, 36).Select(i => (w, c: w.Cell + new Vector2I(-3 + i % 6, -3 + i / 6)))).Where(p => Math.Abs(p.c.X - p.w.Cell.X) > 1 || Math.Abs(p.c.Y - p.w.Cell.Y) > 1)
+            .SelectMany(p => battle.Actors.Where(a => a.Alive && !a.Structure && a.Record[3] == 6 && a.Parameters[3] == 1 && (a.Record[0x0d] & 3) == 1 && battle.CanStand(a, p.c)).Select(a => (p.w, p.c, a))).FirstOrDefault();
+        Check(pair.a != null, "An object of participant 6 can stand by a wall");
+        if (pair.a == null) return;
+        var (wall, spot, own) = pair; var home = own.Cell;
+        Teleport(battle, own, (uint)spot.X * 32 + 16, (uint)spot.Y * 32 + 16);
+        bool sunk = false;
+        for (int t = 0; t < 30 * 18 && !sunk; t++) { battle.Advance(1 / 18.2); sunk = wall.Record[0x2a] == 0; }
+        Check(sunk && wall.Record[0x15] == 1, $"An object of participant 6 near the wall makes it sink (+2A {wall.Record[0x2a]}, state {wall.Record[0x15]})");
+        Teleport(battle, own, 16 * 32 + 16, 16 * 32 + 16); own.Goal = null; own.Route.Clear();
+        bool raised = false;
+        for (int t = 0; t < 30 * 18 && !raised; t++) { battle.Advance(1 / 18.2); raised = wall.Record[0x15] == 0 && wall.Record[0x2a] == 0x0a; }
+        int plane = battle.Occupancy.Width * battle.Occupancy.Height; uint x0 = (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(wall.Record.AsSpan(4)) >> 5) - 1, y0 = (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(wall.Record.AsSpan(8)) >> 5) - 1;
+        int layer = (wall.Record[0x0d] & 3) + 1; int claimed = 0;
+        for (uint y = y0; y < y0 + 2; y++) for (uint x = x0; x < x0 + 2; x++) if (battle.Occupancy.Cells[layer * plane + (int)(y * (uint)battle.Occupancy.Width + x)] == wall.Id) claimed++;
+        Check(raised && claimed == 4, $"Without it the wall rises again and holds its 2×2 cells in the plane {layer} ({claimed} of 4)");
+    }
+}

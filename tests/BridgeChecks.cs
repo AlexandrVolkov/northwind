@@ -96,8 +96,26 @@ public partial class TestRunner
 public partial class TestRunner
 {
     /// <summary>Repair (the «Ремонт» button) pays per condition step and restores a damaged building; a destroyed building falls apart and disappears.</summary>
+    /// <summary>The ruins of the horde's buildings (map 3): ARMY__01 117B..11C0 make the types 16h..1Ah with the frame and the owner of the collapsed building, drawn from the ARMY__01 sprite.</summary>
+    private void Army01RuinChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.EnemySlot = 4;   // the settlement of Teymur (ARMY__01): the skirmish loads the objects of the player's and the enemy's slots only
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(3) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(3) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules) { AiEnabled = false };
+        var buildings = battle.Actors.Where(a => a.Alive && a.Structure && a.ConstructionRemaining <= 0 && a.Source.TemplateFile == "ARMY__01.DAT" && a.Parameters.Length > 0x50 && a.Parameters[0x50] is >= 0x16 and <= 0x1a).ToList();
+        Check(buildings.Count > 0, $"Map 3 has buildings of the horde with a ruin DAT[50] ({buildings.Count})");
+        var kill = typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        var types = new HashSet<byte>();
+        foreach (var b in buildings.GroupBy(b => b.Parameters[0x50]).Select(g => g.First())) { b.Record[0x19] = 0; kill.Invoke(battle, [b]); types.Add(b.Parameters[0x50]); }
+        for (int t = 0; t < 12 && buildings.Any(b => b.Collapsing); t++) battle.Advance(1 / 18.2);
+        var ruins = battle.PoolRuins.Where(r => r[1] == 1).ToList();
+        Check(ruins.Count == types.Count && ruins.All(r => types.Contains(r[0]) && BitConverter.ToUInt32(r, 0x18) > 0x1300), $"Each struck horde building leaves its ruin DAT[50] in the pool, ARMY__01 117B..11C0 ({string.Join(" ", ruins.Select(r => r[0].ToString("X2")))} for {string.Join(" ", types.Select(t => t.ToString("X2")))})");
+        Check(ruins.All(r => buildings.Any(b => b.Record[3] == r[2] && b.Frame == BitConverter.ToUInt16(r, 3))), "The ruin keeps the frame (+3) and the owner (+2) of its building");
+    }
+
     private void RepairChecks()
     {
+        Army01RuinChecks();
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
         using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
@@ -126,17 +144,36 @@ public partial class TestRunner
         Check(battle.Demolish(factory) && factory.Alive && factory.Record[0x14] == 5, "The order «Разрушить» puts the factory script into the state 5");
         int updates = 0;
         for (; updates < 10 && factory.Alive; updates++) battle.Advance(1 / 18.2);
-        Check(!factory.Alive && factory.Record[0x19] == 0xff && battle.Ruins.Count > 0, $"A demolished building falls apart: CCC4 leaves the condition 1, the frame tail C8E0 turns the drop into FFh ({updates} updates, +19 {factory.Record[0x19]:X})");
+        Check(!factory.Alive && factory.Record[0x19] == 0xff && factory.Collapsing && battle.Ruins.Count == 0 && battle.PoolRuins.Count == 0, $"A demolished building is not removed at once: CCC4 leaves the condition 1, the frame tail C8E0 turns the drop into FFh and the building stays ({updates} updates, +19 {factory.Record[0x19]:X})");
+        { int down = 0; var seen = new List<byte>();
+          for (; down < 10 && factory.Collapsing; down++) { battle.Advance(1 / 18.2); seen.Add(factory.Record[0x19]); }
+          Check(down == 5 && seen.Take(4).SequenceEqual(new byte[] { 0xfe, 0xfd, 0xfc, 0xfb }) && factory.Removed, $"The tail counts the condition down FFh→FAh, one per update, and removes the building at FAh (C8E0..C8FB, 98CC: {down} updates, {string.Join(" ", seen.Select(b => b.ToString("X2")))})");
+          Check(battle.Ruins.Count > 0 && battle.PoolRuins.Count == 1 && battle.PoolRuins[0][0] == 0x21 && battle.PoolRuins[0][2] == factory.Record[3], $"The removed building leaves the ruin DAT[50] = 21h of the pool (CA28; {battle.PoolRuins.Count})"); }
         // A building whose condition drops to the frame share 0 (here the AI barracks, from full to 1): the tail C8E0 makes it FFh and the building is removed with its ruin (98CC, the skirmish's collapse).
         int ruins = battle.Ruins.Count; barracks.Record[0x19] = 1;
         for (int t = 0; t < 5 && barracks.Alive; t++) battle.Advance(1 / 18.2);
-        Check(!barracks.Alive && barracks.Record[0x19] == 0xff && battle.Ruins.Count > ruins, $"A building beaten down to the frame share 0 collapses into a ruin (+19 {barracks.Record[0x19]:X}, ruins {ruins} → {battle.Ruins.Count})");
+        Check(!barracks.Alive && barracks.Record[0x19] == 0xff && barracks.Collapsing && battle.Ruins.Count == ruins, $"A building beaten down to the frame share 0 waits for the countdown (+19 {barracks.Record[0x19]:X})");
+        for (int t = 0; t < 10 && barracks.Collapsing; t++) battle.Advance(1 / 18.2);
+        Check(barracks.Removed && battle.Ruins.Count > ruins, $"A building beaten down to the frame share 0 collapses into a ruin (+19 {barracks.Record[0x19]:X}, ruins {ruins} → {battle.Ruins.Count})");
+        { // A building struck down by a blow (Kill): the condition 0 waits for the tail, which sees the drop (share 0 → FFh) and counts it down; the cells stay held until 98CC.
+          var struck = battle.Actors.FirstOrDefault(x => x.Team == 1 && x.Alive && x.Structure && x.ConstructionRemaining <= 0 && x != barracks && battle.TailLed(x) && x.Source.TemplateName != "Замок");
+          if (struck != null)
+          {
+              int ruinsBefore = battle.Ruins.Count; struck.Record[0x19] = 0;
+              typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [struck]);
+              Check(struck.Collapsing && !struck.Removed && battle.Ruins.Count == ruinsBefore && battle.Occupancy.Cells.Contains(struck.Id), $"A struck-down {struck.Source.TemplateName} is left to the countdown of its frame tail, its cells held");
+              int n = 0; for (; n < 10 && struck.Collapsing; n++) battle.Advance(1 / 18.2);
+              Check(struck.Removed && n == 6 && battle.Ruins.Count > ruinsBefore, $"The tail turns the struck building's condition 0 into FFh, counts it down to FAh and removes it ({n} updates)");
+          }
+          else Check(false, "An AI building led by its script for the struck-down check"); }
         Run(2);
         Check(battle.Ruins.Count > 0 && battle.Stones.Count > 0, "The falling building raises dust");
         Run(Skirmish.CollapseTicks / 18.2 + 1);
-        Check(battle.Ruins.Count > 0, "The ruin stays for a while after the collapse");
-        Run(Skirmish.RuinTicks / 18.2 + 6);
-        Check(battle.Ruins.Count == 0, "The ruin is gone after its time");
+        Check(battle.Ruins.Count == 0 && battle.PoolRuins.Count == 3, $"After the port's collapse the ruins of the pool stay ({battle.PoolRuins.Count} of the factory, the barracks and the struck building)");
+        { // 1A65..: the ruin counts +18 down from 1388h by one at every step of the pool, two steps per update
+          uint life = battle.PoolRuins.Min(r => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(0x18))); int updates2 = 0;   // the records are copies: count them
+          for (; updates2 < 3000 && battle.PoolRuins.Count == 3; updates2++) battle.Advance(1 / 18.2);
+          Check(battle.PoolRuins.Count == 2 && Math.Abs(updates2 * 2 - (int)life) <= 2, $"The ruin of the pool is gone after 1388h steps, two per update ({updates2} updates for {life} steps)"); }
     }
 }
 
@@ -419,5 +456,32 @@ public partial class TestRunner
         }
         GD.Print($"CHAIN total {total:0} s");
         Check(battle.Available(22) || battle.Available(23) || battle.Available(24), "The chain opens the stable, the mill or the church");
+    }
+}
+
+public partial class TestRunner
+{
+    /// <summary>An idle worker of the player is led by the worker's table (state 0 = 82C3, 20.12), as the AI's are: a push (+17 bit 20h, 8B37) makes it step aside by 8B0F.</summary>
+    private void IdleWorkerChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        battle.GrantPeople(10); battle.QueueWorker();
+        SkirmishActor? worker = null;
+        for (int t = 0; t < (int)(120 * 18.2) && worker == null; t++)
+        {
+            battle.Advance(1 / 18.2);
+            worker = battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Worker && a.Alive && a.Id == battle.LastRecruitId && !a.Stepping && a.Goal == null && a.Route.Count == 0 && (a.Record[0x14] & 0x7f) == 0);
+        }
+        Check(worker != null, "A new worker of the player stands idle");
+        if (worker == null) return;
+        for (int t = 0; t < 4; t++) battle.Advance(1 / 18.2);
+        Check(worker.JobText == "Без задания", $"The idle worker of the player is led by the table 82C3 ({worker.JobText})");
+        var cell = worker.Cell;
+        worker.Record[0x17] |= 0x20;
+        bool moved = false;
+        for (int t = 0; t < 10 * 18 && !moved; t++) { battle.Advance(1 / 18.2); moved = worker.Cell != cell; }
+        Check(moved, "A pushed idle worker of the player steps aside (8B37 → 8B0F)");
     }
 }

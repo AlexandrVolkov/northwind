@@ -217,10 +217,11 @@ public partial class SkirmishMain : Node2D
         rules.Pits = true;   // pit traps of the first map (docs/campaign-items.md)
         rules.Fauna = true;   // wolves and bears of slots 6 and 7 (docs/fauna.md)
         rules.HordeSlot = 4;   // the horde of Teymur (docs/horde.md): camps found a tent at random
-        rules.RivalSlot = MapAssets.Current == 2 ? 5 : 1;
-        rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)   // observation: a second AI settlement (the map 2: Alexander, slot 5) at war with the red one
-        Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")),
-            GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
+        var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+        // The second AI settlement: on the campaign maps the one of the scenario (map 2 Alexander, 5 Mikhail, 7 Igor, 8 Ignaty, 9 Eirik, 22 Anton), on the first map the observation copy of slot 1.
+        rules.RivalSlot = MapAssets.Current == 1 ? 1 : Skirmish.ScenarioRivalSlot(scenario, rules.PlayerSlot, rules.EnemySlot, rules.HordeSlot);
+        rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)
+        Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         StartTweaks(Battle); Battle.Recording = true;   // the journal of the orders is the save (docs/port-saves.md)
         BeginBattle();
@@ -919,11 +920,11 @@ public partial class SkirmishMain : Node2D
             if (_frames.TryGetValue(("ARMY__03.DAT", 12, BinaryPrimitives.ReadUInt16LittleEndian(pit.AsSpan(1))), out var pitFrame))
                 DrawTextureRectRegion(_spritesHorde, new Rect2(spot - new Vector2(pitFrame.Width, pitFrame.Height) / 2, new Vector2(pitFrame.Width, pitFrame.Height)), new Rect2(pitFrame.X, pitFrame.Y, pitFrame.Width, pitFrame.Height));
         }
-        foreach (var actor in Battle.Actors.Where(a => a.Alive && a.Index02 == 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) DrawActor(actor);   // bridges lie under everything that walks
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) DrawActor(actor);   // bridges lie under everything that walks
         // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
         // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
-        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
         foreach (var print in Battle.PoolEffects(0, 1, 0x10, 0x17) ?? []) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), null, print));
         foreach (var (_, _, actor, print) in layer.OrderBy(e => e.Y).ThenBy(e => e.X))
         {
@@ -1005,21 +1006,34 @@ public partial class SkirmishMain : Node2D
         foreach (var (template, finalFrame, at, owner, left) in Battle.Ruins)
         {
             // A building that dies goes through the rest of its destruction frames (the block [4A+4B-1, 2·4A+4B-1] of its shape that a damaged building
-            // shows by its condition, C88C); the last frame is the ruin, it stays for RuinTicks and fades out.
+            // shows by its condition, C88C), the port's collapse asked for by the user; the ruin that stays is the pool's (below).
             var (a4, b4, baseFrame, line) = Battle.Templates02(template);
             int stride = 2 * a4 + b4, shape = line && stride > 0 ? Math.Max(0, (finalFrame - baseFrame) / stride) : 0;
             int blockStart = baseFrame + shape * stride + a4 + b4 - 1, blockEnd = baseFrame + shape * stride + 2 * a4 + b4 - 1;
             int from = finalFrame >= blockStart && finalFrame <= blockEnd ? finalFrame : blockStart;
-            int falling = Math.Max(0, left - Skirmish.RuinTicks);   // collapse ticks still to go
+            int falling = left;   // collapse ticks still to go
             float progress = 1f - falling / (float)Skirmish.CollapseTicks;
             ushort frameNumber = (ushort)Math.Clamp(from + (int)MathF.Round((blockEnd - from) * progress), blockStart, blockEnd);
             if (!_frames.TryGetValue(("ARMY__02.DAT", template, frameNumber), out var ruin) && !_frames.TryGetValue(("ARMY__02.DAT", template, finalFrame), out ruin)) continue;
             var ruinSize = new Vector2(ruin.Width, ruin.Height);
             var ruinAt = at - new Vector2(ruinSize.X / 2, ruinSize.Y - StructureBottom(template));
-            var tint = new Color(1, 1, 1, Math.Min(1f, left / (float)Skirmish.RuinFadeTicks));
+            var tint = Colors.White;
             if (ruin.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(owner), out var ruinSheet))
                 DrawTextureRectRegion(ruinSheet, new Rect2(ruinAt, ruinSize), new Rect2(ruin.TeamSlot % 64 * 64, ruin.TeamSlot / 64 * 64, ruin.Width, ruin.Height), tint);
             else DrawTextureRectRegion(_sprites, new Rect2(ruinAt, ruinSize), new Rect2(ruin.X, ruin.Y, ruin.Width, ruin.Height), tint);
+        }
+        foreach (var ruin in Battle.PoolRuins)
+        {
+            // The ruin of the pool (ARMY__02 1A65..: types 21h..28h; ARMY__01 117B..11C0: types 16h..1Ah) holds the frame (+3) and the owner (+2) of the collapsed building at its point (+7, +0Ch); the frame
+            // numbers are those of the sprite of its army (+1), so any template of that army that has the frame gives its picture. Hidden while the port's collapse still runs at the same point.
+            var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(0xc)));
+            if (Battle.Ruins.Any(c => c.Point.DistanceSquaredTo(at) < 4)) continue;
+            string file = ruin[1] == 1 ? "ARMY__01.DAT" : "ARMY__02.DAT";
+            if (!FrameOfArmy(file, BinaryPrimitives.ReadUInt16LittleEndian(ruin.AsSpan(3)), out var frame)) continue;
+            var size = new Vector2(frame.Width, frame.Height); var place = at - new Vector2(size.X / 2, size.Y - (Battle.StructureFootprintHeight(frame.TemplateIndex, file) * 16 + 16));
+            if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(ruin[2]), out var sheet))
+                DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
+            else DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
         }
         foreach (var corpse in Battle.Corpses)
         {
@@ -1125,6 +1139,14 @@ public partial class SkirmishMain : Node2D
     }
     /// <summary>Distance from the position of a building to the bottom of its sprite: the footprint's lower half plus 16 px (the castle's record
     /// position and its observed top-left corner (−64, −63) fix this, docs/castle-reference.md); a unit's sprite stands 16 px below its position.</summary>
+    private readonly Dictionary<string, Dictionary<int, BattleFrame>> _framesByNumber = [];
+    /// <summary>A frame of the sprite of an army by its number (the atlas keeps the frames by template; a frame number is the same picture for every template of the army that has it).</summary>
+    private bool FrameOfArmy(string file, int number, out BattleFrame frame)
+    {
+        if (!_framesByNumber.TryGetValue(file, out var byNumber))
+            _framesByNumber[file] = byNumber = _frames.Where(f => f.Key.Item1 == file).GroupBy(f => f.Key.Item3).ToDictionary(g => g.Key, g => g.First().Value);
+        return byNumber.TryGetValue(number, out frame!);
+    }
     private float StructureBottom(int templateIndex) => Battle.StructureFootprintHeight(templateIndex) * 16 + 16;
     private void DrawActor(SkirmishActor actor)
     {
@@ -1150,7 +1172,8 @@ public partial class SkirmishMain : Node2D
         }
         int frameIndex = Skirmish.IsMageUnit(actor) && Battle.VanishFrame(actor) is { } vanishing ? vanishing : actor.Frame;
         if (!_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, frameIndex), out var frame))
-            _frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out frame);
+            if (!_frames.TryGetValue((actor.Source.TemplateFile, actor.Source.TemplateIndex, actor.Frame), out frame) && FrameOfArmy(actor.Source.TemplateFile, frameIndex, out var shared))
+                frame = shared;   // the same sprite frame of another template of the army (the hermits 14..21 share Rufin's frames, ARMY__03.SPR from 4)
         if (frame != null)
         {
             var size = new Vector2(frame.Width, frame.Height);

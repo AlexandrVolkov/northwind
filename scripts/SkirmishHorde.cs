@@ -23,7 +23,7 @@ public sealed partial class Skirmish
     {
         if (file == "ARMY__02.DAT") return Rules.Units[template.Name];
         uint flags = BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x40));
-        bool building = (flags & 8) != 0, worker = (flags & 0x300) == 0x300;
+        bool building = (flags & 8) != 0, worker = !building && (flags & 0x20300) == 0x20300;   // the workers of every army (ARMY__01 15..17, ARMY__02 8, 10, 11) carry 20300h; the riders (B00h) and the gates (778h) have only 300h
         return new SkirmishUnitRules { Health = template.InitialCondition, Damage = building || worker ? 0 : 1, Worker = worker, Range = Math.Max(48, parameters[0x72] * 32) };   // DAT[72]: the reach in cells (8B5E: cells > DAT[72] → too far)
     }
 
@@ -36,9 +36,11 @@ public sealed partial class Skirmish
             if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _campRecords[at] = record;   // the walk of the chain of the owner (11B03) finds the camp at its place in the pool
             _camps.Add(record);
         }
-        // The horde is hostile to every settlement (adapter: the scenario's diplomacy leaves slot 4 at peace; message 5 sets war both ways).
-        foreach (int other in new[] { Rules.PlayerSlot, Rules.EnemySlot, Rules.RivalSlot }.Where(o => o >= 0))
-            _diplomacyRules.Send(Diplomacy, 5, (byte)other, (byte)Rules.HordeSlot, (byte)other, 0);
+        // The horde is hostile to every settlement (adapter: the scenario's diplomacy leaves slot 4 at peace on the maps of the camps; message 5 sets war both ways). Where the scenario gives the horde
+        // its wars itself (map 3: Teymur's SCN +0F = 7, at war with the slots 0..2 and not with the enemy 3), they stand as the loader 2EF1 sets them.
+        if (Diplomacy.Hostile[Rules.HordeSlot] == 0)
+            foreach (int other in new[] { Rules.PlayerSlot, Rules.EnemySlot, Rules.RivalSlot }.Where(o => o >= 0))
+                _diplomacyRules.Send(Diplomacy, 5, (byte)other, (byte)Rules.HordeSlot, (byte)other, 0);
         _campWorld = new SkirmishCampWorld(this);
     }
 

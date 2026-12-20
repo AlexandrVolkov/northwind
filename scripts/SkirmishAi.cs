@@ -114,13 +114,13 @@ public sealed partial class Skirmish
             _participants[slot.SlotIndex][0] = Horde && slot.SlotIndex == Rules.HordeSlot ? (byte)1 : armyByte;
             _participants[slot.SlotIndex][0x16] = raw[0x13];   // character (1E53A takes participant +16 from SCN +13)
         }
-        // The observed rival mirrors the enemy (adapter): character and starting resources of the enemy's slot.
+        // The observed rival of the first map mirrors the enemy (adapter): character and starting resources of the enemy's slot; a rival of the scenario keeps its own.
         var enemyRaw = Convert.FromHexString(scenario.Slots.Single(s => s.SlotIndex == Rules.EnemySlot).RawRecordHex);
-        if (Rules.RivalSlot >= 0) _participants[Rules.RivalSlot][0x16] = enemyRaw[0x13];
+        if (Rules.RivalSlot >= 0 && !ScenarioRival) _participants[Rules.RivalSlot][0x16] = enemyRaw[0x13];
         SyncParticipants();
         foreach (int slot in AiSlots)
         {
-            var start = OriginalResourceRules.ReadScenario(Horde && slot == Rules.HordeSlot ? Convert.FromHexString(scenario.Slots.Single(x => x.SlotIndex == slot).RawRecordHex) : enemyRaw);
+            var start = OriginalResourceRules.ReadScenario(Horde && slot == Rules.HordeSlot || ScenarioRival && slot == Rules.RivalSlot ? Convert.FromHexString(scenario.Slots.Single(x => x.SlotIndex == slot).RawRecordHex) : enemyRaw);
             SetAiResources(slot, new ResourceQuad(start.First * Rules.AiStartBoost, start.Second * Rules.AiStartBoost, start.Third * Rules.AiStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.AiStartBoost
         }
         using (var producers = GameData.Read<System.Text.Json.JsonDocument>("res://data/original_producers.json"))
@@ -378,7 +378,8 @@ public sealed partial class Skirmish
 
     /// <summary>Enemy objects that make something (WRK AH=6 table with rows): castle, barracks, factory, stable…</summary>
     private bool IsEnemyProducer(SkirmishActor actor) =>
-        actor.Team != 0 && actor.Structure && Ctx(actor.Record[3]).Makes.TryGetValue((byte)actor.Source.TemplateIndex, out var makes) && makes.Length > 0;
+        actor.Team != 0 && actor.Structure && !actor.Scenery /* a decoration: the living fir is a structure of the mages' slot, which has no AI context */ && Ctx(actor.Record[3]) is var ctx && actor.Record[0] == ctx.Army   // the tables are by the template of the context's army: the ARMY__02 gate of the horde (ARMY__01) is not its stable 14
+        && ctx.Makes.TryGetValue((byte)actor.Source.TemplateIndex, out var makes) && makes.Length > 0;
 
     /// <summary>An AI producer led by its WRK script: a finished building whose script kind (ARMY__01 k 0, 1, 3, 7, 8; ARMY__02 k 9, 10, 16, 17) has the table of data/original_producers.json
     /// (<see cref="OriginalBuildingScripts.Tables"/>: the table of AH = 6 is the one the state 4 passes to FS:49 in EDX) with rows.</summary>

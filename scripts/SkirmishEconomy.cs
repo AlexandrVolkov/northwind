@@ -98,11 +98,13 @@ public sealed partial class Skirmish
         Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)), a.Id);
         return a;
     }
+    /// <summary>The seed cut or padded with zeros to the record size of the template (a soldier of another army can have a longer record than the militia's seed).</summary>
+    private static byte[] Seeded(byte[] seed, int size) { var raw = new byte[size]; seed.AsSpan(0, Math.Min(size, seed.Length)).CopyTo(raw); return raw; }
     private SkirmishActor NewEconomyActor(int templateIndex, Vector2I cell, bool worker, bool soldier = false, int team = 0, string file = "ARMY__02.DAT")
     {
         var template = _templates.Armies[file].Templates[templateIndex];
         var parameters = Convert.FromHexString(template.RawRecordHex);
-        var raw = worker ? Convert.FromHexString(_workerSeed.RawRecordHex) : soldier ? Convert.FromHexString((_soldierSeeds.GetValueOrDefault(templateIndex) ?? _militiaSeed).RawRecordHex).AsSpan(0, template.RuntimeRecordBytes).ToArray() : new byte[template.RuntimeRecordBytes];
+        var raw = worker ? Convert.FromHexString(_workerSeed.RawRecordHex) : soldier ? Seeded(Convert.FromHexString(((file == "ARMY__02.DAT" ? _soldierSeeds.GetValueOrDefault(templateIndex) : null) ?? _militiaSeed).RawRecordHex), template.RuntimeRecordBytes) : new byte[template.RuntimeRecordBytes];
         byte army = (byte)(_armyFiles.IndexOf(file) is var armyIndex and >= 0 ? armyIndex : file[7] - '0');
         uint x = worker ? (uint)(cell.X * 32 + 16) : OriginalWorkerDelivery.BuildingAnchor((byte)cell.X, parameters[3]), y = worker ? (uint)(cell.Y * 32 + 16) : OriginalWorkerDelivery.BuildingAnchor((byte)cell.Y, parameters[4]);
         OriginalObjectAllocator.Fill(raw, army, (byte)SlotOfTeam(team), (byte)templateIndex, 1, x, y, template.InitialCondition, template.InitialFrame);   // the fields A758 writes (the record keeps the rest of its seed)
@@ -194,7 +196,7 @@ public sealed partial class Skirmish
         // The order «Разрушить» (slot 5: 25D) puts the script into the state 5, whose handler ends in FS:12D = CCC4 (the condition 1); the frame tail C8E0 then turns the drop into a negative condition
         // and the building collapses (the skirmish's collapse, see ObjectUpdated). Setting +14 = 5 stands in for the order handlers of the panel (adapter); the buildings without a script, the gates and those under construction keep the direct removal.
         if (building.ConstructionRemaining <= 0 && ConstructionScriptKind(building) is >= 0 and not 5 and not 15) { building.Record[0x14] = 5; building.Demolished = true; return true; }
-        building.ConstructionRemaining = 0; building.Record[0x19] = 0; Kill(building); return true;
+        building.ConstructionRemaining = 0; building.Record[0x19] = 0; Remove(building, true, now: true); return true;
     }
     public TemplateEntry FactoryTemplate => _templates.Armies["ARMY__02.DAT"].Templates[15];
     public static bool IsFactory(SkirmishActor actor) => actor.Alive && actor.Team == 0 && actor.Source.TemplateName == "Завод" && actor.ConstructionRemaining <= 0;
@@ -293,21 +295,20 @@ public sealed partial class Skirmish
     {
         var r = building.Record;
         if (_scriptStart) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
-        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { r[0x19] = 0; Kill(building); }); }
+        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { r[0x19] = 0; KillAfterTail(building); }); }
         catch (Exception e) when (e is DivideByZeroException or OverflowException) { return false; }   // the original faults on a zero DAT[45]+1 or a quotient over 255
     }
     /// <summary>9727 from the frame tail: a damaged building (C9E6..C9F7: the effect DAT[4F] — the explosion 8Ch/8Dh/8Eh of the army 0 —, BH = 2, the drop of the condition +1A - +19 pushed, so AH = 0 gets it in EBX)
-    /// and a collapsed one (CA28..CA3B: the ruin DAT[50] of its army, BH = 0, the record pushed — the ruins 21h..28h of ARMY__02 are not run by the pool, the skirmish's collapse draws them, adapter).</summary>
+    /// and a collapsed one (CA28..CA3B: the ruin DAT[50] of its army, BH = 0, the record pushed; the pool runs the ruins 21h..28h of ARMY__02, Skirmish.CollapseEffect).</summary>
     private void BuildingEffect(SkirmishActor building, byte al, ushort bx, uint x, uint y)
         => Fx.Create(al, (byte)bx, (byte)(bx >> 8), x, y, building.Record, building.Id, (byte)(building.Record[0x1a] - building.Record[0x19]));
     /// <summary>The end of the object update 42BB for a building whose script ran: OBE[1A] keeps the condition of this update, so that a drop is seen (and its frame chosen) once.
-    /// The tail made the condition negative (the demolished building, a worn mine, a decayed farm, a building beaten down to the frame share 0): the original counts it down to FAh and removes it (98CC,
-    /// the cells are freed); the skirmish's collapse (Kill: ruin, dust, removal) stands in for that (adapter). The port's debris that hurts the units around (CollapseDebris) is given only to the demolished
-    /// building here: with it on the worn and decayed buildings the red AI loses the soldiers of its march (SkirmishRivalChecks) — debt, docs/continuation.md.</summary>
+    /// The tail made the condition negative (the demolished building, a worn mine, a decayed farm, a building beaten down to the frame share 0): the building stays in the world and its script
+    /// keeps stepping while the tail counts +19 down to FAh (C8E0..C8FB), then the tail makes the ruin and removes it (98CC, <see cref="KillAfterTail"/>).</summary>
     private void ObjectUpdated(SkirmishActor building)
     {
         if (building.Alive) building.Record[0x1a] = building.Record[0x19];
-        else if ((sbyte)building.Record[0x19] < 0 && Actors.Contains(building)) Remove(building, building.Demolished);
+        else if ((sbyte)building.Record[0x19] < 0 && !building.Removed) building.Collapsing = true;
     }
     private void TickGates()
     {

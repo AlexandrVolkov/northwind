@@ -7,6 +7,18 @@ namespace Northwind;
 /// with the enemy from the start. For an even match it starts with the enemy's resources and character.</summary>
 public sealed partial class Skirmish
 {
+    /// <summary>The rival slot holds a settlement of the scenario (buildings or units of ARMY__02, as on the maps 2, 5, 7, 8, 9 and 22): its own objects are loaded like the enemy's, with its own
+    /// character, stores and relations of the SCN, instead of the observation copy.</summary>
+    public bool ScenarioRival { get; private set; }
+    public static bool HasSettlement(ScenarioData scenario, int slot) => scenario.Slots.Any(s => s.SlotIndex == slot && s.Objects.Any(o => o.TemplateFile == "ARMY__02.DAT"));
+    /// <summary>The second AI settlement of a campaign map: the first slot other than the player's, the enemy's and the horde's, and not of the beasts (6, 7, the last one), with objects of ARMY__02; -1 when there is none.</summary>
+    public static int ScenarioRivalSlot(ScenarioData scenario, int player, int enemy, int horde)
+    {
+        int last = Math.Max(8, scenario.SlotCount) - 1;
+        foreach (var s in scenario.Slots.OrderBy(s => s.SlotIndex))
+            if (s.SlotIndex != player && s.SlotIndex != enemy && s.SlotIndex != horde && s.SlotIndex is not (6 or 7) && !(last > 7 && s.SlotIndex == last) && HasSettlement(scenario, s.SlotIndex)) return s.SlotIndex;
+        return -1;
+    }
     private void CreateRival(ScenarioData scenario, TemplatesData templates)
     {
         var source = scenario.Slots.Single(s => s.SlotIndex == Rules.EnemySlot);

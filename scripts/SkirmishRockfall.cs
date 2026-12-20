@@ -17,15 +17,30 @@ public sealed partial class Skirmish
     private void InitializeRockfalls(ScenarioData scenario)
     {
         if (!Rules.Pits) return;
-        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36))
+        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7))
         {
-            var record = Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
+            // the stone face (4, WRK 2B9) is a visible decoration: its record is the one of its actor (SkirmishScenery), which draws the frame +1 the script sets
+            var record = _scenery.FirstOrDefault(a => a.Source == obj)?.Record ?? Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
-            OriginalObjectScripts.Rockfall(new RockfallWorld(this, record), record, 0);
+            if (obj.TemplateIndex is 4 or 5 or 7) _trapKinds[record] = obj.TemplateIndex;
+            RunRockfall(new RockfallWorld(this, record), record, 0);
         }
     }
 
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<byte[], int> _trapKinds = new(ReferenceEqualityComparer.Instance);
+    /// <summary>The script of the trap: the stone face (ARMY__03 4, WRK 2B9, <see cref="OriginalObjectScripts.Face"/>), the stone wall (5, WRK 3F8, <see cref="OriginalObjectScripts.Wall"/>), the living fir (7, WRK 624, <see cref="OriginalObjectScripts.Tree"/>)
+    /// or the rockfall (2 and 36, WRK 189).</summary>
+    private void RunRockfall(RockfallWorld world, byte[] record, int ah)
+    {
+        switch (_trapKinds.GetValueOrDefault(record))
+        {
+            case 4: OriginalObjectScripts.Face(world, record, ah); break;
+            case 5: OriginalObjectScripts.Wall(world, record, ah); break;
+            case 7: OriginalObjectScripts.Tree(world, record, ah); break;
+            default: OriginalObjectScripts.Rockfall(world, record, ah); break;
+        }
+    }
 
     private void TickRockfalls()
     {
@@ -42,7 +57,7 @@ public sealed partial class Skirmish
                 if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
             }
         }
-        foreach (var fall in _rockfalls) OriginalObjectScripts.Rockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189: every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
+        foreach (var fall in _rockfalls) RunRockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189 (2B9 of the face): every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
     }
 
     /// <summary>The services of the rockfall script (ARMY__03.WRK 189, <see cref="OriginalObjectScripts.Rockfall"/>, verified against the x86): FS:109/FS:10D are the two random streams, FS:14B the ported 11DDE
@@ -123,8 +138,32 @@ public sealed partial class Skirmish
         public byte Tick => battle.Tick19E9(Step);
         public int Step { get; init; }
         private static T No<T>() => throw new NotSupportedException("a service the rockfall script does not call");
-        public uint Reference(byte[] r) => No<uint>(); public uint Claim(uint eax, uint ebx, ushort cx) => No<uint>(); public byte Distance(uint x, uint y) => No<byte>();
-        public void Spawn(ushort eax, byte bl, ushort cx, uint edx) => No<int>(); public void Redraw() => No<int>(); public void Remove(byte[] r) => No<int>();
+        /// <summary>ESI − FS:8: the reference of the object = the id of its actor (the decorations of SkirmishScenery share the record).</summary>
+        public uint Reference(byte[] r) => battle._scenery.First(a => ReferenceEquals(a.Record, r)).Id;
+        /// <summary>FS:157 = D2D1 (<see cref="OriginalUnitActions.FD2D1"/>, as the pits): the cells of the object's footprint (DAT[3] × DAT[4], [273F]/[2740]) in its plane +0D that hold EBX get EAX;
+        /// another object there is counted and, with CL ≠ 0, crushed (health 0, the kind CH in +17).</summary>
+        public uint Claim(uint eax, uint ebx, ushort cx)
+        {
+            var world = new PitActionWorld(battle); world.SetMap();
+            var template = battle._rockfallTemplates[record];
+            world.Ds[0x273f] = template[3]; world.Ds[0x2740] = template[4];
+            var g = new ActionRegs { Eax = eax, Ebx = ebx, Cl = (byte)cx, Ch = (byte)(cx >> 8) };
+            OriginalUnitActions.FD2D1(world, g, record);
+            foreach (var a in world.Touched.ToArray()) if (!a.Alive) battle.Kill(a);
+            return g.Eax;
+        }
+        public byte Distance(uint x, uint y) => No<byte>();
+        /// <summary>FS:69 = BD0F (<see cref="OriginalCatapultRules.Hit"/>): the strike of the living fir — attack AL, kind AH, planes BL, the cell CL/CH, the size DL/DH.</summary>
+        public void Spawn(ushort eax, byte bl, ushort cx, uint edx)
+        {
+            int plane = battle.Occupancy.Width * battle.Occupancy.Height; var struck = new List<SkirmishActor>();
+            OriginalCatapultRules.Hit((byte)eax, (byte)(eax >> 8), bl, (byte)cx, (byte)(cx >> 8), (byte)edx, (byte)(edx >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height,
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
+                r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
+            foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
+        }
+        public void Redraw() { }   // FS:1D: the redraw of the object (the port draws every frame)
+        public void Remove(byte[] r) => No<int>();
         public void Vitals() => No<int>(); public void Actions() => No<int>();
         public byte TemplateByte3 => No<byte>(); public ushort TemplateBase => No<ushort>();
         public void EffectAt(byte army, byte type, byte layer, uint x, uint y) => No<int>();
