@@ -270,6 +270,21 @@ public partial class TestRunner
         Check(ravens.Where((r, i) => r.Alive && r.Cell != cells[i]).Any() && battle.IsBrainLed(ravens[0]), "The ravens fly by the bird's services under the brain");
     }
 
+    /// <summary>The raven of Eirik (ARMY__03 8 in slot 2 of map 9, the rival of the scenario) loads with his settlement and flies for participant 2 (+3 of its record).</summary>
+    private void RivalRavenChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true; rules.HordeSlot = 4;
+        var scenario = GameData.Read<ScenarioData>(MapAssets.Dir(9) + "/scenario.json");
+        rules.RivalSlot = Skirmish.ScenarioRivalSlot(scenario, rules.PlayerSlot, rules.EnemySlot, rules.HordeSlot);
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(9) + "/map.json"), scenario, GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var ravens = battle.Birds.Where(b => Skirmish.IsRaven(b) && b.Record[3] == 2).ToList();
+        Check(rules.RivalSlot == 2 && battle.ScenarioRival && ravens.Count == 1 && (ravens[0].Record[0x0d] & 3) == 2, $"The raven of Eirik's slot 2 loads with the rival of map 9 and flies in plane 2 ({rules.RivalSlot}, {ravens.Count})");
+        if (ravens.Count != 1) return;
+        var cell = ravens[0].Cell;
+        for (int t = 0; t < (int)(60 * 18.2); t++) battle.Advance(1 / 18.2);
+        Check(ravens[0].Alive && ravens[0].Record[3] == 2 && ravens[0].Cell != cell && battle.IsBrainLed(ravens[0]), "It flies by the bird's services under the brain and stays Eirik's");
+    }
+
     /// <summary>The chests with the birds of map 4 (ARMY__03 29, WRK 2A6B): a wounded chest opens frame by frame and, with somebody near it (FS:1BF), lets ten ravens fly up for the participant DAT[3] of its template;
     /// opened it loses health every 50 updates and leaves (FS:15).</summary>
     private void BirdChestChecks()
