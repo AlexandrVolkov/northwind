@@ -163,6 +163,10 @@ public sealed partial class Skirmish
                         ushort ax = OriginalObjectScripts.Manuscript(new GroundItemWorld(battle), box.Record, 8, 0, record[3]);
                         g.Al = (byte)ax; g.Ah = (byte)(ax >> 8); g.Zf = (ax >> 8) == 0; return;
                     }
+                    if (box.Source.TemplateFile == "ARMY__03.DAT" && box.Source.TemplateIndex == 29)   // the chest with the birds (2A6B): any AH but 0 and 1 is MOV AL,1 / RET after CMP AH,1 — AL = 1, AH = 8, ZF = 0
+                    {
+                        g.Al = 1; g.Ah = 8; g.Zf = false; return;
+                    }
                     if (!IsVisitable(box)) throw new ActionNotDriven($"12406: the script AH = 8 of {box.Source.TemplateFile} {box.Source.TemplateIndex}");
                     var (al, zf) = IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : OriginalContainer.Visit(box.Record, IsChest(box));
                     g.Al = al; g.Zf = zf; return;

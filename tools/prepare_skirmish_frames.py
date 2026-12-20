@@ -117,6 +117,9 @@ def prepare(source, output):
     wanted[('ARMY__03.EFF',7)]={0x11b}
     # The birds of the first map (ARMY__05 0): 8 directions of DAT[4A] frames, 32x32, and the swing and death block behind them (shown by the hovering bird).
     bird=bytes.fromhex(tables['ARMY__05.DAT']['templates'][0]['raw_record_hex']);wanted[('ARMY__05.DAT',0)]=set(range(struct.unpack_from('<H',bird,0x48)[0],struct.unpack_from('<H',bird,0x48)[0]+8*bird[0x4a]))|action_frames(bird,struct.unpack_from('<H',bird,0x48)[0])
+    # The chest with the birds (ARMY__03 29, WRK 2A6B): it stands on DAT[48] (3C8h) and opens frame by frame up to DAT[48] + 0Ah (OriginalObjectScripts.Chest).
+    chest=bytes.fromhex(tables['ARMY__03.DAT']['templates'][29]['raw_record_hex']);cbase=struct.unpack_from('<H',chest,0x48)[0]
+    wanted.setdefault(('ARMY__03.DAT',29),set()).update(range(cbase,cbase+0x0b));sized.add(('ARMY__03.DAT',29))
     # The ravens of the campaign maps (ARMY__03 8, WRK 6BA): birds too, 8 directions of DAT[4A] frames from DAT[48] (1B7h), 50x48, and the block behind them (the hovering bird of the brain shows e.g. 23Dh).
     raven=bytes.fromhex(tables['ARMY__03.DAT']['templates'][8]['raw_record_hex']);rbase=struct.unpack_from('<H',raven,0x48)[0];wanted[('ARMY__03.DAT',8)]=set(range(rbase,rbase+8*raven[0x4a]))|action_frames(raven,rbase)
     # The pit trap (ARMY__03 12): 19 opening frames from 289h; its first frame is the closed pit.

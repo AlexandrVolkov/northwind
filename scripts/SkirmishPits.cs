@@ -91,6 +91,12 @@ public sealed partial class Skirmish
             switch (address)
             {
                 case 0x21a00: OriginalUnitActions.F21A00(this, g); break;   // clip the rectangle (CL, CH, DL, DH = left, top, width, height) to the map
+                case 0x219c3:   // the rectangle of the size DL, DH centred on the cell CL, CH, clipped to the map (OriginalTargetRules.Clip): CL, CH the corner, DL, DH the inclusive end; AL keeps DH >> 1
+                {
+                    byte half = (byte)(g.Dh >> 1);
+                    var (left, top, right, bottom) = OriginalTargetRules.Clip(g.Cl, g.Ch, g.Dl, g.Dh, (byte)battle.Map.Width, (byte)battle.Map.Height);
+                    g.Cl = left; g.Ch = top; g.Dl = right; g.Dh = bottom; g.Al = half; break;
+                }
                 case 0xd7b1:    // the list of the unique occupants of the rectangle at DS:1F45, ended by 0
                 {
                     var list = OriginalTargetRules.Collect(new SearchWorld(battle, 0), g.Cl, g.Ch, g.Dl, g.Dh);
