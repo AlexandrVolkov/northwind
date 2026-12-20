@@ -12,7 +12,7 @@
 - **Правило 4** (пересечения пометок с разными статусами): **147 пар**
   - Потери `ported` из-за перекрытия `partial` (уникальные байты объединения): **4244 Б** (`ARMY__01.WRK`: 42 Б, `ARMY__02.WRK`: 108 Б, `ARMY__03.WRK`: 6 Б, `ARMY__05.WRK`: 12 Б, `LE:1`: 4076 Б)
   - Потери `ported` из-за перекрытия `verified` (уникальные байты объединения): **320 Б** (`LE:1`: 320 Б)
-- **Правило 5** (кандидаты «not wired into the skirmish»): **17 пометок**, суммарно **1922 Б**
+- **Правило 5** (кандидаты «not wired into the skirmish»): **16 пометок**, суммарно **1851 Б**
 
 ## Правило 1: пути в `evidence` и `implementation`
 
@@ -310,7 +310,6 @@
 | `army00-fx10b3-10b3` | `ARMY__00.WRK` | `0x10b3..0x1105` | 82 | `ported` | `scripts/OriginalObjectScripts.cs` | FS services are recorded stubs in the check; EDI of the update is assumed to be the effect itself; not wired into the skirmish |
 | `army03-mclear-319c` | `ARMY__03.WRK` | `0x319c..0x31e7` | 75 | `ported` | `scripts/OriginalObjectScripts.cs` | FS services are recorded stubs in the check; not wired into the skirmish |
 | `army00-fxa6c-a6c` | `ARMY__00.WRK` | `0xa6c..0xab4` | 72 | `ported` | `scripts/OriginalObjectScripts.cs` | FS services (11, A1, A5, A9, AD, 35, 19) are recorded stubs in the check; not wired into the skirmish |
-| `army00-exit-3a9` | `ARMY__00.WRK` | `0x3a9..0x3f0` | 71 | `ported` | `scripts/OriginalObjectScripts.cs` | FS services are recorded stubs in the check; not wired into the skirmish |
 | `army00-switch2-371` | `ARMY__00.WRK` | `0x371..0x3a9` | 56 | `ported` | `scripts/OriginalObjectScripts.cs` | FS services are recorded stubs in the check; not wired into the skirmish |
 | `army00-fxab4-ab4` | `ARMY__00.WRK` | `0xab4..0xaeb` | 55 | `ported` | `scripts/OriginalObjectScripts.cs` | FS services (11, A1, A5, A9, AD, 35, 19) are recorded stubs in the check; not wired into the skirmish |
 | `army03-m30a0-30a0` | `ARMY__03.WRK` | `0x30a0..0x30d1` | 49 | `ported` | `scripts/OriginalObjectScripts.cs` | FS services are recorded stubs in the check; not wired into the skirmish |
