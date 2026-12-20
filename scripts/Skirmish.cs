@@ -751,7 +751,7 @@ public sealed partial class Skirmish : IDisposable
             var ru = Ruins[i];
             if (ru.Left <= 1) { Ruins.RemoveAt(i); continue; }
             Ruins[i] = ru with { Left = ru.Left - 1 };
-            if ((ru.Left & 3) == 0 && ru.Left > RuinTicks) CollapseDust(ru);   // dust rises while the walls fall
+            if ((ru.Left & 3) == 0) CollapseDust(ru);   // dust rises while the walls fall
         }
         TestModeStep();
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
@@ -1326,13 +1326,19 @@ public sealed partial class Skirmish : IDisposable
     /// <see cref="DebrisAttack"/> (the combat formula BFC9, kind 3), weak ones die. An addition of the port (asked for; the original code of the
     /// ruin effects, ARMY__02 types 21h..28h, only leaves the ruin picture for 5000 ticks).</summary>
     private const byte DebrisAttack = 16;
-    /// <summary>The picture a collapsed building leaves (ARMY__02 effect types 21h..28h, 1A65): the building's frame and owner for 5000 updates.</summary>
-    /// <summary>Destroyed buildings that are still falling apart: the construction frames run backwards, the walls sink and shake, dust rises, then the
-    /// building is gone for good (user, 22.11: nothing is left on the ground). Left counts down from <see cref="CollapseTicks"/>.</summary>
+    /// <summary>Destroyed buildings that are still falling apart (the port's collapse, asked for by the user 22.11): the rest of the destruction frames run, dust rises; Left counts down
+    /// from <see cref="CollapseTicks"/>. The ruin that stays after it is the original's: the effect DAT[50] of the pool (<see cref="CollapseEffect"/>).</summary>
     public List<(int Template, ushort Frame, Vector2 Point, byte Owner, int Left)> Ruins { get; } = [];
-    /// <summary>The fall through the remaining destruction frames, then the ruin (the last frame) stays for <see cref="RuinTicks"/> (5000, as the original's ruin effects
-    /// ARMY__02.WRK 1A65.. keep the picture) and fades out.</summary>
-    public const int CollapseTicks = 90, RuinTicks = 5000, RuinFadeTicks = 90;
+    /// <summary>The updates of the port's fall through the remaining destruction frames.</summary>
+    public const int CollapseTicks = 90;
+    /// <summary>The ruins of the pool: ARMY__02 types 21h..25h, 27h, 28h (1A65..1ABE: the frame +1 and the owner +3 of the collapsed building, 1388h steps of the pool, two per update).</summary>
+    public List<byte[]> PoolRuins => _fx?.Records(2, 0x21, 0x22, 0x23, 0x24, 0x25, 0x27, 0x28) ?? [];
+    /// <summary>CA28..CA3B: the collapse of a finished building (+17 bit 80h clear) calls 9727 with the ruin DAT[50] of its army (BH = 0, the record pushed: the script copies its frame and owner); FFh: none.</summary>
+    private void CollapseEffect(SkirmishActor building)
+    {
+        var r = building.Record; if ((BinaryPrimitives.ReadUInt16LittleEndian(r.AsSpan(0x17)) & 0x80) != 0 || building.Parameters.Length <= 0x50 || building.Parameters[0x50] == 0xff) return;
+        Fx.Create(r[0], building.Parameters[0x50], 0, BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)), r, building.Id);
+    }
     private void CollapseDust((int Template, ushort Frame, Vector2 Point, byte Owner, int Left) ru)
     {
         var template = _templates.Armies["ARMY__02.DAT"].Templates[ru.Template]; var fp = template.Construction;
@@ -1356,14 +1362,16 @@ public sealed partial class Skirmish : IDisposable
         if (hurt > 0 && building.Team == 0) Log($"Обломки {building.Source.TemplateName.ToLowerInvariant()} задели бойцов: {hurt}.");
     }
     private void Kill(SkirmishActor target) => Remove(target, true);
+    /// <summary>The removal at the end of the frame tail's countdown (C8E0: the ruin DAT[50] has just been made by the tail).</summary>
+    private void KillAfterTail(SkirmishActor target) => Remove(target, true, ruin: false);
     /// <summary>Kill, with the port's debris that hurts the units around a collapsing building only when <paramref name="debris"/> is set.</summary>
-    private void Remove(SkirmishActor target, bool debris)
+    private void Remove(SkirmishActor target, bool debris, bool ruin = true)
     {
         if (IsContainer(target)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer)
         Occupancy.ClearReference(target.Id);
         ReleaseStep(target.Id); target.Route.Clear(); target.Stepping = false;
         target.Dying = !target.Structure;
-        if (target.Structure) { if (debris) CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks + RuinTicks)); }
+        if (target.Structure) { if (debris) CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks)); if (ruin) CollapseEffect(target); }
         if (IsAnimal(target)) AnimalDied(target);
         Log($"{target.Source.TemplateName} {(target.Team == 0 ? "потерян" : "уничтожен")}.");
     }

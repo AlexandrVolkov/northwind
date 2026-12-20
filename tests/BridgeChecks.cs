@@ -126,7 +126,7 @@ public partial class TestRunner
         Check(battle.Demolish(factory) && factory.Alive && factory.Record[0x14] == 5, "The order «Разрушить» puts the factory script into the state 5");
         int updates = 0;
         for (; updates < 10 && factory.Alive; updates++) battle.Advance(1 / 18.2);
-        Check(!factory.Alive && factory.Record[0x19] == 0xff && battle.Ruins.Count > 0, $"A demolished building falls apart: CCC4 leaves the condition 1, the frame tail C8E0 turns the drop into FFh ({updates} updates, +19 {factory.Record[0x19]:X})");
+        Check(!factory.Alive && factory.Record[0x19] == 0xff && battle.Ruins.Count > 0 && battle.PoolRuins.Count == 1 && battle.PoolRuins[0][0] == 0x21 && battle.PoolRuins[0][2] == factory.Record[3], $"A demolished building falls apart and leaves the ruin DAT[50] = 21h of the pool (CA28; {battle.PoolRuins.Count}): CCC4 leaves the condition 1, the frame tail C8E0 turns the drop into FFh ({updates} updates, +19 {factory.Record[0x19]:X})");
         // A building whose condition drops to the frame share 0 (here the AI barracks, from full to 1): the tail C8E0 makes it FFh and the building is removed with its ruin (98CC, the skirmish's collapse).
         int ruins = battle.Ruins.Count; barracks.Record[0x19] = 1;
         for (int t = 0; t < 5 && barracks.Alive; t++) battle.Advance(1 / 18.2);
@@ -134,9 +134,11 @@ public partial class TestRunner
         Run(2);
         Check(battle.Ruins.Count > 0 && battle.Stones.Count > 0, "The falling building raises dust");
         Run(Skirmish.CollapseTicks / 18.2 + 1);
-        Check(battle.Ruins.Count > 0, "The ruin stays for a while after the collapse");
-        Run(Skirmish.RuinTicks / 18.2 + 6);
-        Check(battle.Ruins.Count == 0, "The ruin is gone after its time");
+        Check(battle.Ruins.Count == 0 && battle.PoolRuins.Count == 2, $"After the port's collapse the ruins of the pool stay ({battle.PoolRuins.Count})");
+        { // 1A65..: the ruin counts +18 down from 1388h by one at every step of the pool, two steps per update
+          uint life = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle.PoolRuins[0].AsSpan(0x18)); int updates2 = 0;   // the records are copies: count them
+          for (; updates2 < 3000 && battle.PoolRuins.Count == 2; updates2++) battle.Advance(1 / 18.2);
+          Check(battle.PoolRuins.Count == 1 && Math.Abs(updates2 * 2 - (int)life) <= 2, $"The ruin of the pool is gone after 1388h steps, two per update ({updates2} updates for {life} steps)"); }
     }
 }
 
