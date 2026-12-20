@@ -5998,8 +5998,8 @@
       "classification": "code",
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/army01-effects.json", "tools/verify_army01_effects.py", "tests/OriginalArmy01EffectChecks.cs"],
-      "implementation": ["scripts/OriginalArmy03Effects.cs"],
-      "limitations": "FS:6D and FS:1B7 are recorded stubs; the jumps into E8 and 7F0 are handed to the world"
+      "implementation": ["scripts/OriginalArmy03Effects.cs", "scripts/SkirmishPits.cs"],
+      "limitations": "FS:6D and FS:1B7 are recorded stubs; the jumps into E8 and 7F0 are handed to the world. The skirmish applies the 2B74 branch in Skirmish.MultiPitWrapper (the same +22 rule over Diplomacy.Hostile and the AI strength) before OriginalPit.Step instead of calling the wrapper through a world"
     },
     {
       "id": "army__03-rest-79",

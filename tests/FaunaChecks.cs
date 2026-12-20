@@ -336,6 +336,22 @@ public partial class TestRunner
         Check(quiet, "When the place empties it is ready to speak again (+15 = 0)");
     }
 
+    /// <summary>Map 3: the ARMY__03 objects of Teymur's slot (4) — fifteen multi-pits (31, WRK 2B74) and four raven generators (28) — are played as those of the neutral slots; the generators fill the chain
+    /// of participant 4 by the count of its own records whose +0E is 8 or 1Ch (FS:6D reads only +0E).</summary>
+    private void HordeSlotObjectChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true; rules.HordeSlot = 4;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(3) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(3) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        int hordePits = battle.Pits.Count(p => p[3] == 4 && p[0x0e] == 31);
+        Check(hordePits == 15 && battle.RavenGenerators.Count(g => g[3] == 4) == 4, $"The fifteen multi-pits and four raven generators of slot 4 of map 3 load ({hordePits}, {battle.RavenGenerators.Count(g => g[3] == 4)})");
+        for (int t = 0; t < (int)(90 * 18.2); t++) battle.Advance(1 / 18.2);
+        Check(battle.Pits.Count(p => p[3] == 4) == 15, "The pits of the horde stay in play for 90 s");
+        uint expected = battle.AiStrength(4) > 0x7cf ? battle.Diplomacy.Hostile[4] : 0;
+        Check(battle.Pits.Where(p => p[3] == 4 && p[0x0e] == 31).All(p => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(p.AsSpan(0x22)) == expected),
+            $"The wrapper 2B74 gives each multi-pit the war mask of its owner as +22 while the owner's AI strength is above 7CFh, else 0 ({battle.AiStrength(4):X}, {expected:X})");
+    }
+
     private void StoneWallChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;

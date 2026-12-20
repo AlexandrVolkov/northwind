@@ -13,6 +13,9 @@ public sealed partial class Skirmish
     /// <summary>The beasts are the last participant of the scenario (n − 1, character 6: docs/campaign-plan.md); map 5 has nine participants, so its beasts are in slot 8 (slot 7 is the mage Kevin). Slots 6 and 7 stay as before (adapter: the first map).</summary>
     private bool IsFaunaSlot(int slot) => slot is 6 or 7 || (_lastSlot > 7 && slot == _lastSlot);
     private int _lastSlot = 7;
+    /// <summary>The slots whose ARMY__03 map objects (the pits, the ravens and their generators) the skirmish plays: the neutral slots and the slot of the horde (map 3: the multi-pits 31 and the generators 28 of
+    /// Teymur's participant; its settlement loads only ARMY__01/02, see the loader of the actors).</summary>
+    private bool IsMapObjectSlot(int slot) => IsFaunaSlot(slot) || Rules.HordeSlot >= 0 && slot == Rules.HordeSlot;
 
     private void InitializeFauna(ScenarioData scenario, TemplatesData templates)
     {
