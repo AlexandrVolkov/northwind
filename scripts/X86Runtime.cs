@@ -15,13 +15,18 @@ public interface IX86World
 public sealed class X86Memory
 {
     private readonly Dictionary<uint, byte> _written = [];
+    private readonly byte[]? _initial;
+    public X86Memory() { }
+    /// <summary>A live DS backing for instruction translations; stack bytes remain separate.</summary>
+    public X86Memory(byte[] initial) { _initial = initial; }
     /// <summary>The log of the check: every write (address, size, value) and every stubbed call, in order.</summary>
     public readonly List<byte> Log = [];
     private void Note(uint a, int size, uint v) { if (Stack(a)) return; Log.AddRange(BitConverter.GetBytes(a)); Log.Add((byte)size); Log.AddRange(BitConverter.GetBytes(v)); }
     public const uint StackLow = 0x20000000, StackHigh = 0x20010000;
     private static bool Stack(uint a) => a >= StackLow && a < StackHigh;
     public static byte Base(uint a) { uint v = unchecked(a * 0x9E3779B1u); return (byte)(((v >> 16) & 0xff) ^ (v >> 24)); }
-    public byte Read8(uint a) => _written.TryGetValue(a, out var b) ? b : Stack(a) ? (byte)0 : Base(a);
+    public byte Read8(uint a) => _written.TryGetValue(a, out var b) ? b : Stack(a) ? (byte)0 :
+        _initial is null ? Base(a) : _initial[checked((int)a)];
     public ushort Read16(uint a) => (ushort)(Read8(a) | Read8(a + 1) << 8);
     public uint Read32(uint a) => (uint)(Read8(a) | Read8(a + 1) << 8 | Read8(a + 2) << 16 | Read8(a + 3) << 24);
     /// <summary>A seed of the check (an unlogged write of the memory before the run, like the writes of the oracle before its start).</summary>

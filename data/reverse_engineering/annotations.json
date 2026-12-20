@@ -30866,6 +30866,28 @@
         "tests/test_map_tool_dispatch.py"
       ],
       "limitations": "Все 14 адресов и отмена вне поля. Действия на карте и создание виджета не проверялись."
+    },
+    {
+      "id": "cx-c101-scenario-objects",
+      "module": "LE:1",
+      "start": 11768,
+      "end": 12415,
+      "name": "Scenario object loader with file and allocation services",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioObjects.cs",
+        "scripts/OriginalBlockG2DF8.cs",
+        "scripts/OriginalBlockLoad.cs"
+      ],
+      "evidence": [
+        "docs/scenario-load.md",
+        "tools/scenario_objects.py",
+        "tests/ScenarioObjectChecks.cs",
+        "tests/fixtures/scenario-objects.json",
+        "tests/test_scenario_objects.py"
+      ],
+      "limitations": "37 full 2DF8/36F0 calls with modeled DOS/DPMI, 12 original maps and partial failures. Other 2D9E stages and integration into FC63 remain outside this slice."
     }
   ]
 }
