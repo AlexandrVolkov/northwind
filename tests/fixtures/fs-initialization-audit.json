@@ -1,0 +1,1854 @@
+{
+  "format_version": 1,
+  "source_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "procedure": {
+    "proc_start": "0x285E",
+    "proc_end_exclusive": "0x2CDA",
+    "ret_offset": "0x2CD9",
+    "byte_length": 1148,
+    "instruction_count": 129,
+    "direct_callers_in_le1": [
+      "0x002D"
+    ],
+    "calls_inside_proc": 0,
+    "int31_sites": [
+      "0x2864",
+      "0x2882",
+      "0x289A"
+    ],
+    "error_branch_sites": [
+      "0x286D",
+      "0x2889",
+      "0x28A1"
+    ],
+    "mov_fs_site": "0x28A7",
+    "fs_write_count": 107,
+    "fs_limit_constant": "0x01C3",
+    "fs_region_bytes": 452,
+    "alloc_26f8_fs_stride": "0x01C3",
+    "internal_positions_verified_not_entries": {
+      "0x2AC5": "mov dword ptr fs:[0x0E9], LE:1:0x8273 (write #54 inside 285E)",
+      "0x2C23": "mov dword ptr fs:[0x177], LE:1:0x12B29 (write #89 inside 285E)"
+    },
+    "fixup_counts": {
+      "LE:1": 105,
+      "LE:2": 3,
+      "LE:3": 0
+    },
+    "non_le1_fixups": [
+      {
+        "site": "0x2875",
+        "target": "LE:2:0x069E",
+        "role": "Memory operand [0x69E] (linear FS base pointer)"
+      },
+      {
+        "site": "0x2A03",
+        "target": "LE:2:0x1C8E",
+        "role": "Immediate written to FS:[0x00C]"
+      },
+      {
+        "site": "0x2B89",
+        "target": "LE:2:0x1969",
+        "role": "Immediate written to FS:[0x135]"
+      }
+    ]
+  },
+  "normalization_rule": {
+    "description": "Subtract le1_base (mod 2^32) from the 105 LE:1-relocated 32-bit slots and subtract le2_base (mod 2^32) from the 2 LE:2-relocated 32-bit slots (FS:[0x00C], FS:[0x135]); leave all 24 unwritten bytes inside 0x000..0x1C3 and all 64+64 surrounding guard bytes untouched.",
+    "le1_slot_count": 105,
+    "le2_slots": [
+      "0x00C",
+      "0x135"
+    ],
+    "le3_slots": [],
+    "unmodified_byte_count_in_fs_region": 24,
+    "guard_bytes_each_side": 64
+  },
+  "service_table": [
+    {
+      "fs_offset": "0x00C",
+      "target_obj": "LE:2",
+      "target_offset": "0x1C8E",
+      "insn_offset": "0x29FD",
+      "fixup_site": "0x2A03",
+      "write_order": 34,
+      "note": "LE:2 0x1C8E (data pointer in DS; saved/restored by FAB4/FC63, docs/state-record.md)"
+    },
+    {
+      "fs_offset": "0x011",
+      "target_obj": "LE:1",
+      "target_offset": "0x97C6",
+      "insn_offset": "0x28BD",
+      "fixup_site": "0x28C3",
+      "write_order": 2,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x015",
+      "target_obj": "LE:1",
+      "target_offset": "0x98CC",
+      "insn_offset": "0x28B3",
+      "fixup_site": "0x28B9",
+      "write_order": 1,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x019",
+      "target_obj": "LE:1",
+      "target_offset": "0x9727",
+      "insn_offset": "0x28D1",
+      "fixup_site": "0x28D7",
+      "write_order": 4,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x01D",
+      "target_obj": "LE:1",
+      "target_offset": "0x81D9",
+      "insn_offset": "0x28A9",
+      "fixup_site": "0x28AF",
+      "write_order": 0,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x021",
+      "target_obj": "LE:1",
+      "target_offset": "0x9B86",
+      "insn_offset": "0x28DB",
+      "fixup_site": "0x28E1",
+      "write_order": 5,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x025",
+      "target_obj": "LE:1",
+      "target_offset": "0x9A1B",
+      "insn_offset": "0x28EF",
+      "fixup_site": "0x28F5",
+      "write_order": 7,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x029",
+      "target_obj": "LE:1",
+      "target_offset": "0x996F",
+      "insn_offset": "0x28E5",
+      "fixup_site": "0x28EB",
+      "write_order": 6,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x031",
+      "target_obj": "LE:1",
+      "target_offset": "0xA416",
+      "insn_offset": "0x28F9",
+      "fixup_site": "0x28FF",
+      "write_order": 8,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x035",
+      "target_obj": "LE:1",
+      "target_offset": "0xA47E",
+      "insn_offset": "0x2903",
+      "fixup_site": "0x2909",
+      "write_order": 9,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x039",
+      "target_obj": "LE:1",
+      "target_offset": "0xA5B8",
+      "insn_offset": "0x290D",
+      "fixup_site": "0x2913",
+      "write_order": 10,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x03D",
+      "target_obj": "LE:1",
+      "target_offset": "0xC80D",
+      "insn_offset": "0x2917",
+      "fixup_site": "0x291D",
+      "write_order": 11,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x041",
+      "target_obj": "LE:1",
+      "target_offset": "0xC88C",
+      "insn_offset": "0x2921",
+      "fixup_site": "0x2927",
+      "write_order": 12,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x045",
+      "target_obj": "LE:1",
+      "target_offset": "0xA758",
+      "insn_offset": "0x292B",
+      "fixup_site": "0x2931",
+      "write_order": 13,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x049",
+      "target_obj": "LE:1",
+      "target_offset": "0xA879",
+      "insn_offset": "0x2935",
+      "fixup_site": "0x293B",
+      "write_order": 14,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x04D",
+      "target_obj": "LE:1",
+      "target_offset": "0xAE3A",
+      "insn_offset": "0x293F",
+      "fixup_site": "0x2945",
+      "write_order": 15,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x051",
+      "target_obj": "LE:1",
+      "target_offset": "0xAFDB",
+      "insn_offset": "0x2949",
+      "fixup_site": "0x294F",
+      "write_order": 16,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x055",
+      "target_obj": "LE:1",
+      "target_offset": "0xBB8B",
+      "insn_offset": "0x2953",
+      "fixup_site": "0x2959",
+      "write_order": 17,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x059",
+      "target_obj": "LE:1",
+      "target_offset": "0xB3F7",
+      "insn_offset": "0x295D",
+      "fixup_site": "0x2963",
+      "write_order": 18,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x05D",
+      "target_obj": "LE:1",
+      "target_offset": "0xB394",
+      "insn_offset": "0x2967",
+      "fixup_site": "0x296D",
+      "write_order": 19,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x061",
+      "target_obj": "LE:1",
+      "target_offset": "0xB3B6",
+      "insn_offset": "0x2971",
+      "fixup_site": "0x2977",
+      "write_order": 20,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x065",
+      "target_obj": "LE:1",
+      "target_offset": "0xB47F",
+      "insn_offset": "0x297B",
+      "fixup_site": "0x2981",
+      "write_order": 21,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x069",
+      "target_obj": "LE:1",
+      "target_offset": "0xBD0F",
+      "insn_offset": "0x2985",
+      "fixup_site": "0x298B",
+      "write_order": 22,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x06D",
+      "target_obj": "LE:1",
+      "target_offset": "0x6877",
+      "insn_offset": "0x298F",
+      "fixup_site": "0x2995",
+      "write_order": 23,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x071",
+      "target_obj": "LE:1",
+      "target_offset": "0x68BD",
+      "insn_offset": "0x2999",
+      "fixup_site": "0x299F",
+      "write_order": 24,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x075",
+      "target_obj": "LE:1",
+      "target_offset": "0xC439",
+      "insn_offset": "0x29A3",
+      "fixup_site": "0x29A9",
+      "write_order": 25,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x079",
+      "target_obj": "LE:1",
+      "target_offset": "0xC4CD",
+      "insn_offset": "0x29AD",
+      "fixup_site": "0x29B3",
+      "write_order": 26,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x07D",
+      "target_obj": "LE:1",
+      "target_offset": "0xC74C",
+      "insn_offset": "0x29B7",
+      "fixup_site": "0x29BD",
+      "write_order": 27,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x081",
+      "target_obj": "LE:1",
+      "target_offset": "0xCCCB",
+      "insn_offset": "0x29C1",
+      "fixup_site": "0x29C7",
+      "write_order": 28,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x085",
+      "target_obj": "LE:1",
+      "target_offset": "0xD0D5",
+      "insn_offset": "0x29CB",
+      "fixup_site": "0x29D1",
+      "write_order": 29,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x089",
+      "target_obj": "LE:1",
+      "target_offset": "0xBE2E",
+      "insn_offset": "0x29D5",
+      "fixup_site": "0x29DB",
+      "write_order": 30,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x08D",
+      "target_obj": "LE:1",
+      "target_offset": "0xCA49",
+      "insn_offset": "0x29DF",
+      "fixup_site": "0x29E5",
+      "write_order": 31,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x091",
+      "target_obj": "LE:1",
+      "target_offset": "0xD5B1",
+      "insn_offset": "0x29E9",
+      "fixup_site": "0x29EF",
+      "write_order": 32,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x095",
+      "target_obj": "LE:1",
+      "target_offset": "0xD61D",
+      "insn_offset": "0x29F3",
+      "fixup_site": "0x29F9",
+      "write_order": 33,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x099",
+      "target_obj": "LE:1",
+      "target_offset": "0xBE6F",
+      "insn_offset": "0x2A07",
+      "fixup_site": "0x2A0D",
+      "write_order": 35,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x09D",
+      "target_obj": "LE:1",
+      "target_offset": "0xCA7C",
+      "insn_offset": "0x2A11",
+      "fixup_site": "0x2A17",
+      "write_order": 36,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0A1",
+      "target_obj": "LE:1",
+      "target_offset": "0x982B",
+      "insn_offset": "0x28C7",
+      "fixup_site": "0x28CD",
+      "write_order": 3,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0A5",
+      "target_obj": "LE:1",
+      "target_offset": "0xD6E6",
+      "insn_offset": "0x2A1B",
+      "fixup_site": "0x2A21",
+      "write_order": 37,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0A9",
+      "target_obj": "LE:1",
+      "target_offset": "0xD740",
+      "insn_offset": "0x2A25",
+      "fixup_site": "0x2A2B",
+      "write_order": 38,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0AD",
+      "target_obj": "LE:1",
+      "target_offset": "0xD77A",
+      "insn_offset": "0x2A2F",
+      "fixup_site": "0x2A35",
+      "write_order": 39,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0B1",
+      "target_obj": "LE:1",
+      "target_offset": "0xCF77",
+      "insn_offset": "0x2A39",
+      "fixup_site": "0x2A3F",
+      "write_order": 40,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0B5",
+      "target_obj": "LE:1",
+      "target_offset": "0xBC15",
+      "insn_offset": "0x2A43",
+      "fixup_site": "0x2A49",
+      "write_order": 41,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0B9",
+      "target_obj": "LE:1",
+      "target_offset": "0xCFAC",
+      "insn_offset": "0x2A4D",
+      "fixup_site": "0x2A53",
+      "write_order": 42,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0BD",
+      "target_obj": "LE:1",
+      "target_offset": "0xCB77",
+      "insn_offset": "0x2A57",
+      "fixup_site": "0x2A5D",
+      "write_order": 43,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0C1",
+      "target_obj": "LE:1",
+      "target_offset": "0xD689",
+      "insn_offset": "0x2A61",
+      "fixup_site": "0x2A67",
+      "write_order": 44,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0C5",
+      "target_obj": "LE:1",
+      "target_offset": "0xDC91",
+      "insn_offset": "0x2A6B",
+      "fixup_site": "0x2A71",
+      "write_order": 45,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0C9",
+      "target_obj": "LE:1",
+      "target_offset": "0xC0F6",
+      "insn_offset": "0x2A75",
+      "fixup_site": "0x2A7B",
+      "write_order": 46,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0CD",
+      "target_obj": "LE:1",
+      "target_offset": "0xBE9D",
+      "insn_offset": "0x2A7F",
+      "fixup_site": "0x2A85",
+      "write_order": 47,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0D1",
+      "target_obj": "LE:1",
+      "target_offset": "0xBEA7",
+      "insn_offset": "0x2A89",
+      "fixup_site": "0x2A8F",
+      "write_order": 48,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0D5",
+      "target_obj": "LE:1",
+      "target_offset": "0xDE0C",
+      "insn_offset": "0x2A93",
+      "fixup_site": "0x2A99",
+      "write_order": 49,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0D9",
+      "target_obj": "LE:1",
+      "target_offset": "0xBED7",
+      "insn_offset": "0x2A9D",
+      "fixup_site": "0x2AA3",
+      "write_order": 50,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0DD",
+      "target_obj": "LE:1",
+      "target_offset": "0x90E9",
+      "insn_offset": "0x2AA7",
+      "fixup_site": "0x2AAD",
+      "write_order": 51,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0E1",
+      "target_obj": "LE:1",
+      "target_offset": "0x8227",
+      "insn_offset": "0x2AB1",
+      "fixup_site": "0x2AB7",
+      "write_order": 52,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0E5",
+      "target_obj": "LE:1",
+      "target_offset": "0x8270",
+      "insn_offset": "0x2ABB",
+      "fixup_site": "0x2AC1",
+      "write_order": 53,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0E9",
+      "target_obj": "LE:1",
+      "target_offset": "0x8273",
+      "insn_offset": "0x2AC5",
+      "fixup_site": "0x2ACB",
+      "write_order": 54,
+      "note": "LE:1 0x8273 (written at LE:1 0x2AC5 — instruction inside 285E, not a separate entry)"
+    },
+    {
+      "fs_offset": "0x0ED",
+      "target_obj": "LE:1",
+      "target_offset": "0x82C3",
+      "insn_offset": "0x2ACF",
+      "fixup_site": "0x2AD5",
+      "write_order": 55,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0F1",
+      "target_obj": "LE:1",
+      "target_offset": "0x839F",
+      "insn_offset": "0x2AD9",
+      "fixup_site": "0x2ADF",
+      "write_order": 56,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0F5",
+      "target_obj": "LE:1",
+      "target_offset": "0x843E",
+      "insn_offset": "0x2AE3",
+      "fixup_site": "0x2AE9",
+      "write_order": 57,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0F9",
+      "target_obj": "LE:1",
+      "target_offset": "0x84AA",
+      "insn_offset": "0x2AED",
+      "fixup_site": "0x2AF3",
+      "write_order": 58,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x0FD",
+      "target_obj": "LE:1",
+      "target_offset": "0x8659",
+      "insn_offset": "0x2AF7",
+      "fixup_site": "0x2AFD",
+      "write_order": 59,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x101",
+      "target_obj": "LE:1",
+      "target_offset": "0x877F",
+      "insn_offset": "0x2B01",
+      "fixup_site": "0x2B07",
+      "write_order": 60,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x105",
+      "target_obj": "LE:1",
+      "target_offset": "0x878D",
+      "insn_offset": "0x2B0B",
+      "fixup_site": "0x2B11",
+      "write_order": 61,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x109",
+      "target_obj": "LE:1",
+      "target_offset": "0x9E41",
+      "insn_offset": "0x2B15",
+      "fixup_site": "0x2B1B",
+      "write_order": 62,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x10D",
+      "target_obj": "LE:1",
+      "target_offset": "0x9E55",
+      "insn_offset": "0x2B1F",
+      "fixup_site": "0x2B25",
+      "write_order": 63,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x111",
+      "target_obj": "LE:1",
+      "target_offset": "0xBEBB",
+      "insn_offset": "0x2B29",
+      "fixup_site": "0x2B2F",
+      "write_order": 64,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x115",
+      "target_obj": "LE:1",
+      "target_offset": "0x8917",
+      "insn_offset": "0x2B33",
+      "fixup_site": "0x2B39",
+      "write_order": 65,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x119",
+      "target_obj": "LE:1",
+      "target_offset": "0xBFC9",
+      "insn_offset": "0x2B3D",
+      "fixup_site": "0x2B43",
+      "write_order": 66,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x11D",
+      "target_obj": "LE:1",
+      "target_offset": "0x86B6",
+      "insn_offset": "0x2B47",
+      "fixup_site": "0x2B4D",
+      "write_order": 67,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x121",
+      "target_obj": "LE:1",
+      "target_offset": "0xCC7B",
+      "insn_offset": "0x2B51",
+      "fixup_site": "0x2B57",
+      "write_order": 68,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x125",
+      "target_obj": "LE:1",
+      "target_offset": "0xBEE6",
+      "insn_offset": "0x2B5B",
+      "fixup_site": "0x2B61",
+      "write_order": 69,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x129",
+      "target_obj": "LE:1",
+      "target_offset": "0xA444",
+      "insn_offset": "0x2B65",
+      "fixup_site": "0x2B6B",
+      "write_order": 70,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x12D",
+      "target_obj": "LE:1",
+      "target_offset": "0xCCC4",
+      "insn_offset": "0x2B6F",
+      "fixup_site": "0x2B75",
+      "write_order": 71,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x131",
+      "target_obj": "LE:1",
+      "target_offset": "0x11943",
+      "insn_offset": "0x2B79",
+      "fixup_site": "0x2B7F",
+      "write_order": 72,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x135",
+      "target_obj": "LE:2",
+      "target_offset": "0x1969",
+      "insn_offset": "0x2B83",
+      "fixup_site": "0x2B89",
+      "write_order": 73,
+      "note": "LE:2 0x1969 (pointer to selected-object global in DS; docs/tech.md)"
+    },
+    {
+      "fs_offset": "0x139",
+      "target_obj": "LE:1",
+      "target_offset": "0xBF55",
+      "insn_offset": "0x2B8D",
+      "fixup_site": "0x2B93",
+      "write_order": 74,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x13E",
+      "target_obj": "LE:1",
+      "target_offset": "0x89F1",
+      "insn_offset": "0x2B97",
+      "fixup_site": "0x2B9D",
+      "write_order": 75,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x143",
+      "target_obj": "LE:1",
+      "target_offset": "0xEE38",
+      "insn_offset": "0x2BA1",
+      "fixup_site": "0x2BA7",
+      "write_order": 76,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x147",
+      "target_obj": "LE:1",
+      "target_offset": "0x124D8",
+      "insn_offset": "0x2BAB",
+      "fixup_site": "0x2BB1",
+      "write_order": 77,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x14B",
+      "target_obj": "LE:1",
+      "target_offset": "0x11DDE",
+      "insn_offset": "0x2BB5",
+      "fixup_site": "0x2BBB",
+      "write_order": 78,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x14F",
+      "target_obj": "LE:1",
+      "target_offset": "0x11BE0",
+      "insn_offset": "0x2BBF",
+      "fixup_site": "0x2BC5",
+      "write_order": 79,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x153",
+      "target_obj": "LE:1",
+      "target_offset": "0xEE92",
+      "insn_offset": "0x2BC9",
+      "fixup_site": "0x2BCF",
+      "write_order": 80,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x157",
+      "target_obj": "LE:1",
+      "target_offset": "0xD2D1",
+      "insn_offset": "0x2BD3",
+      "fixup_site": "0x2BD9",
+      "write_order": 81,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x15B",
+      "target_obj": "LE:1",
+      "target_offset": "0x9688",
+      "insn_offset": "0x2BDD",
+      "fixup_site": "0x2BE3",
+      "write_order": 82,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x15F",
+      "target_obj": "LE:1",
+      "target_offset": "0x12AE1",
+      "insn_offset": "0x2BE7",
+      "fixup_site": "0x2BED",
+      "write_order": 83,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x163",
+      "target_obj": "LE:1",
+      "target_offset": "0x11C1A",
+      "insn_offset": "0x2BF1",
+      "fixup_site": "0x2BF7",
+      "write_order": 84,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x167",
+      "target_obj": "LE:1",
+      "target_offset": "0x11C3D",
+      "insn_offset": "0x2BFB",
+      "fixup_site": "0x2C01",
+      "write_order": 85,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x16B",
+      "target_obj": "LE:1",
+      "target_offset": "0x9064",
+      "insn_offset": "0x2C05",
+      "fixup_site": "0x2C0B",
+      "write_order": 86,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x16F",
+      "target_obj": "LE:1",
+      "target_offset": "0x11C73",
+      "insn_offset": "0x2C0F",
+      "fixup_site": "0x2C15",
+      "write_order": 87,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x173",
+      "target_obj": "LE:1",
+      "target_offset": "0x12BA3",
+      "insn_offset": "0x2C19",
+      "fixup_site": "0x2C1F",
+      "write_order": 88,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x177",
+      "target_obj": "LE:1",
+      "target_offset": "0x12B29",
+      "insn_offset": "0x2C23",
+      "fixup_site": "0x2C29",
+      "write_order": 89,
+      "note": "LE:1 0x12B29 (written at LE:1 0x2C23 — instruction inside 285E, not a separate entry)"
+    },
+    {
+      "fs_offset": "0x17B",
+      "target_obj": "LE:1",
+      "target_offset": "0xD895",
+      "insn_offset": "0x2C2D",
+      "fixup_site": "0x2C33",
+      "write_order": 90,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x183",
+      "target_obj": "LE:1",
+      "target_offset": "0x881B",
+      "insn_offset": "0x2C37",
+      "fixup_site": "0x2C3D",
+      "write_order": 91,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x187",
+      "target_obj": "LE:1",
+      "target_offset": "0x10AD2",
+      "insn_offset": "0x2C41",
+      "fixup_site": "0x2C47",
+      "write_order": 92,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x18B",
+      "target_obj": "LE:1",
+      "target_offset": "0x11CC9",
+      "insn_offset": "0x2C4B",
+      "fixup_site": "0x2C51",
+      "write_order": 93,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x18F",
+      "target_obj": "LE:1",
+      "target_offset": "0x103EC",
+      "insn_offset": "0x2C55",
+      "fixup_site": "0x2C5B",
+      "write_order": 94,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x193",
+      "target_obj": "LE:1",
+      "target_offset": "0xD1BA",
+      "insn_offset": "0x2C5F",
+      "fixup_site": "0x2C65",
+      "write_order": 95,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x197",
+      "target_obj": "LE:1",
+      "target_offset": "0x12588",
+      "insn_offset": "0x2C69",
+      "fixup_site": "0x2C6F",
+      "write_order": 96,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x19B",
+      "target_obj": "LE:1",
+      "target_offset": "0x43E5",
+      "insn_offset": "0x2C73",
+      "fixup_site": "0x2C79",
+      "write_order": 97,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x19F",
+      "target_obj": "LE:1",
+      "target_offset": "0xB319",
+      "insn_offset": "0x2C7D",
+      "fixup_site": "0x2C83",
+      "write_order": 98,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x1A3",
+      "target_obj": "LE:1",
+      "target_offset": "0x11D2E",
+      "insn_offset": "0x2C87",
+      "fixup_site": "0x2C8D",
+      "write_order": 99,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x1A7",
+      "target_obj": "LE:1",
+      "target_offset": "0x833F",
+      "insn_offset": "0x2C9B",
+      "fixup_site": "0x2CA1",
+      "write_order": 101,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x1AB",
+      "target_obj": "LE:1",
+      "target_offset": "0x83D9",
+      "insn_offset": "0x2C91",
+      "fixup_site": "0x2C97",
+      "write_order": 100,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x1AF",
+      "target_obj": "LE:1",
+      "target_offset": "0x8A54",
+      "insn_offset": "0x2CA5",
+      "fixup_site": "0x2CAB",
+      "write_order": 102,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x1B3",
+      "target_obj": "LE:1",
+      "target_offset": "0xA6AE",
+      "insn_offset": "0x2CAF",
+      "fixup_site": "0x2CB5",
+      "write_order": 103,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x1B7",
+      "target_obj": "LE:1",
+      "target_offset": "0x1EAD8",
+      "insn_offset": "0x2CB9",
+      "fixup_site": "0x2CBF",
+      "write_order": 104,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x1BB",
+      "target_obj": "LE:1",
+      "target_offset": "0xBF07",
+      "insn_offset": "0x2CC3",
+      "fixup_site": "0x2CC9",
+      "write_order": 105,
+      "note": ""
+    },
+    {
+      "fs_offset": "0x1BF",
+      "target_obj": "LE:1",
+      "target_offset": "0x11D34",
+      "insn_offset": "0x2CCD",
+      "fixup_site": "0x2CD3",
+      "write_order": 106,
+      "note": ""
+    }
+  ],
+  "unwritten_gaps": [
+    {
+      "range": "0x000..0x00C",
+      "length": 12,
+      "note": "12-byte header prefix before FS:[0x0C]; untouched by 285E"
+    },
+    {
+      "range": "0x010..0x011",
+      "length": 1,
+      "note": "1-byte tick/frame counter low byte (FS:10, docs/world.md); untouched by 285E"
+    },
+    {
+      "range": "0x02D..0x031",
+      "length": 4,
+      "note": "4-byte gap between FS:[0x29] and FS:[0x31]; untouched by 285E"
+    },
+    {
+      "range": "0x13D..0x13E",
+      "length": 1,
+      "note": "1-byte speed gate field (FS:13D, FA10B, docs/tech.md); untouched by 285E"
+    },
+    {
+      "range": "0x142..0x143",
+      "length": 1,
+      "note": "1-byte gap between FS:[0x13E] and FS:[0x143]; untouched by 285E"
+    },
+    {
+      "range": "0x17F..0x183",
+      "length": 4,
+      "note": "4-byte gap between FS:[0x17B] and FS:[0x183]; untouched by 285E"
+    },
+    {
+      "range": "0x1C3..0x1C4",
+      "length": 1,
+      "note": "Byte 0x1C3 inside inclusive limit 0x01C3 (452 B); 26F8 advances [0x69E] by +0x1C3 to [0x1926], 285E stops at 0x1C2"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "success_a",
+      "description": "Nominal success with C101 FS linear base 0x03F00000 and LDT selector 0x000F",
+      "params": {
+        "le1_base": "0x01000000",
+        "le2_base": "0x02000000",
+        "fs_base_slot_69e": "0x03F00000",
+        "expected_fs_base": "0x03F00000",
+        "initial_fs_selector": "0x001F",
+        "initial_fs_base": "0x03E00000",
+        "alloc_ldt_index": 1,
+        "fail_func": null
+      },
+      "execution": {
+        "reached_ret": true,
+        "stack_balanced_ret4": true,
+        "executed_instructions": 129,
+        "mov_fs_executed": true,
+        "ldt_accessed_writes": 1,
+        "fs_before_mov_fs": "0x001F",
+        "fs_after_mov_fs": "0x000F"
+      },
+      "final_state": {
+        "eax": "0x00000000",
+        "ebx": "0x0000000F",
+        "ecx": "0x00000000",
+        "edx": "0x03F001C3",
+        "esi_preserved": true,
+        "edi_preserved": true,
+        "ebp_preserved": true,
+        "fs": "0x000F",
+        "fs_changed": true,
+        "cf": 0,
+        "zf": 1,
+        "sf": 0,
+        "pf": 1,
+        "of": 0
+      },
+      "dpmi_calls": [
+        {
+          "call_index": 0,
+          "site_le1": "0x2864",
+          "func": "0x0000",
+          "in": {
+            "eax": "0x00000000",
+            "ebx": "0xCAFEBABE",
+            "ecx": "0x11220001",
+            "edx": "0x55667788",
+            "fs": "0x001F"
+          },
+          "outcome": "ok",
+          "allocated_selector": "0x000F",
+          "out": {
+            "eax": "0x0000000F",
+            "cf": 0,
+            "fs": "0x001F"
+          }
+        },
+        {
+          "call_index": 1,
+          "site_le1": "0x2882",
+          "func": "0x0007",
+          "in": {
+            "eax": "0x00000007",
+            "ebx": "0x0000000F",
+            "ecx": "0x000003F0",
+            "edx": "0x03F00000",
+            "fs": "0x001F"
+          },
+          "outcome": "ok",
+          "selector": "0x000F",
+          "linear_base": "0x03F00000",
+          "out": {
+            "eax": "0x00000007",
+            "cf": 0,
+            "fs": "0x001F"
+          }
+        },
+        {
+          "call_index": 2,
+          "site_le1": "0x289A",
+          "func": "0x0008",
+          "in": {
+            "eax": "0x00000008",
+            "ebx": "0x0000000F",
+            "ecx": "0x00000000",
+            "edx": "0x03F001C3",
+            "fs": "0x001F"
+          },
+          "outcome": "ok",
+          "selector": "0x000F",
+          "segment_limit": "0x000001C3",
+          "out": {
+            "eax": "0x00000008",
+            "cf": 0,
+            "fs": "0x001F"
+          }
+        }
+      ],
+      "host_descriptors_after": [
+        {
+          "selector": "0x000F",
+          "ldt_index": 1,
+          "base": "0x03F00000",
+          "limit": "0x000001C3",
+          "base_set": true,
+          "limit_set": true,
+          "descriptor_after_cpu": {
+            "raw_hex": "c3010000f0f34003",
+            "base": "0x03F00000",
+            "limit": "0x001C3",
+            "access": "0xF3",
+            "dpl": 3,
+            "present": true,
+            "default_32bit": true,
+            "granularity_4k": false
+          }
+        }
+      ],
+      "memory": {
+        "fs_write_events": 107,
+        "outside_fs_write_count": 0,
+        "modified_byte_count": 428,
+        "preserved_byte_count": 24,
+        "modified_min_offset": "0x00C",
+        "modified_max_offset": "0x1C2",
+        "preserved_gaps": [
+          {
+            "start": 0,
+            "end": 12,
+            "length": 12,
+            "range_hex": "0x000..0x00C"
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "length": 1,
+            "range_hex": "0x010..0x011"
+          },
+          {
+            "start": 45,
+            "end": 49,
+            "length": 4,
+            "range_hex": "0x02D..0x031"
+          },
+          {
+            "start": 317,
+            "end": 318,
+            "length": 1,
+            "range_hex": "0x13D..0x13E"
+          },
+          {
+            "start": 322,
+            "end": 323,
+            "length": 1,
+            "range_hex": "0x142..0x143"
+          },
+          {
+            "start": 383,
+            "end": 387,
+            "length": 4,
+            "range_hex": "0x17F..0x183"
+          },
+          {
+            "start": 451,
+            "end": 452,
+            "length": 1,
+            "range_hex": "0x1C3..0x1C4"
+          }
+        ],
+        "pre_guard_unchanged": true,
+        "post_guard_unchanged": true,
+        "initial_fs_page_unchanged": true,
+        "hashes": {
+          "pre_guard_sha256": "907214e1fb47d6232f257784c702ed21762c4ecd95afa915bf97c2cc5dfbc46b",
+          "post_guard_sha256": "100939fc57376348514e45f723995eef122e8401ac8873661c86096c6dbd4b55",
+          "initial_fs_page_sha256": "bfc5be42abd539e2998451b38eb0d2db1ef644f0ccb3c80e7daa688f8d4f145a",
+          "fs_region_init_sha256": "d8b5bab0800ad3ef6e248b1374d05c40c5f03f5e901fa3789e82be746a0dfce5",
+          "fs_region_raw_sha256": "64616cf57b1b08bb2e466f1b920f6815bc2fd795b0753f2959be2107bddeecc3",
+          "fs_region_normalized_sha256": "e5bec481a7fb99ae208dad976039329663eda85d1263e17123e4a61c3ed4963f"
+        }
+      }
+    },
+    {
+      "name": "success_b",
+      "description": "Relocated success with non-page-aligned FS base 0x04123400, LDT selector 0x0017, and shifted LE:1/LE:2 bases",
+      "params": {
+        "le1_base": "0x01400000",
+        "le2_base": "0x02500000",
+        "fs_base_slot_69e": "0x04123400",
+        "expected_fs_base": "0x04123400",
+        "initial_fs_selector": "0x0027",
+        "initial_fs_base": "0x03E10000",
+        "alloc_ldt_index": 2,
+        "fail_func": null
+      },
+      "execution": {
+        "reached_ret": true,
+        "stack_balanced_ret4": true,
+        "executed_instructions": 129,
+        "mov_fs_executed": true,
+        "ldt_accessed_writes": 1,
+        "fs_before_mov_fs": "0x0027",
+        "fs_after_mov_fs": "0x0017"
+      },
+      "final_state": {
+        "eax": "0x00000000",
+        "ebx": "0x00000017",
+        "ecx": "0x00000000",
+        "edx": "0x041201C3",
+        "esi_preserved": true,
+        "edi_preserved": true,
+        "ebp_preserved": true,
+        "fs": "0x0017",
+        "fs_changed": true,
+        "cf": 0,
+        "zf": 1,
+        "sf": 0,
+        "pf": 1,
+        "of": 0
+      },
+      "dpmi_calls": [
+        {
+          "call_index": 0,
+          "site_le1": "0x2864",
+          "func": "0x0000",
+          "in": {
+            "eax": "0x00000000",
+            "ebx": "0xCAFEBABE",
+            "ecx": "0x11220001",
+            "edx": "0x55667788",
+            "fs": "0x0027"
+          },
+          "outcome": "ok",
+          "allocated_selector": "0x0017",
+          "out": {
+            "eax": "0x00000017",
+            "cf": 0,
+            "fs": "0x0027"
+          }
+        },
+        {
+          "call_index": 1,
+          "site_le1": "0x2882",
+          "func": "0x0007",
+          "in": {
+            "eax": "0x00000007",
+            "ebx": "0x00000017",
+            "ecx": "0x00000412",
+            "edx": "0x04123400",
+            "fs": "0x0027"
+          },
+          "outcome": "ok",
+          "selector": "0x0017",
+          "linear_base": "0x04123400",
+          "out": {
+            "eax": "0x00000007",
+            "cf": 0,
+            "fs": "0x0027"
+          }
+        },
+        {
+          "call_index": 2,
+          "site_le1": "0x289A",
+          "func": "0x0008",
+          "in": {
+            "eax": "0x00000008",
+            "ebx": "0x00000017",
+            "ecx": "0x00000000",
+            "edx": "0x041201C3",
+            "fs": "0x0027"
+          },
+          "outcome": "ok",
+          "selector": "0x0017",
+          "segment_limit": "0x000001C3",
+          "out": {
+            "eax": "0x00000008",
+            "cf": 0,
+            "fs": "0x0027"
+          }
+        }
+      ],
+      "host_descriptors_after": [
+        {
+          "selector": "0x0017",
+          "ldt_index": 2,
+          "base": "0x04123400",
+          "limit": "0x000001C3",
+          "base_set": true,
+          "limit_set": true,
+          "descriptor_after_cpu": {
+            "raw_hex": "c301003412f34004",
+            "base": "0x04123400",
+            "limit": "0x001C3",
+            "access": "0xF3",
+            "dpl": 3,
+            "present": true,
+            "default_32bit": true,
+            "granularity_4k": false
+          }
+        }
+      ],
+      "memory": {
+        "fs_write_events": 107,
+        "outside_fs_write_count": 0,
+        "modified_byte_count": 428,
+        "preserved_byte_count": 24,
+        "modified_min_offset": "0x00C",
+        "modified_max_offset": "0x1C2",
+        "preserved_gaps": [
+          {
+            "start": 0,
+            "end": 12,
+            "length": 12,
+            "range_hex": "0x000..0x00C"
+          },
+          {
+            "start": 16,
+            "end": 17,
+            "length": 1,
+            "range_hex": "0x010..0x011"
+          },
+          {
+            "start": 45,
+            "end": 49,
+            "length": 4,
+            "range_hex": "0x02D..0x031"
+          },
+          {
+            "start": 317,
+            "end": 318,
+            "length": 1,
+            "range_hex": "0x13D..0x13E"
+          },
+          {
+            "start": 322,
+            "end": 323,
+            "length": 1,
+            "range_hex": "0x142..0x143"
+          },
+          {
+            "start": 383,
+            "end": 387,
+            "length": 4,
+            "range_hex": "0x17F..0x183"
+          },
+          {
+            "start": 451,
+            "end": 452,
+            "length": 1,
+            "range_hex": "0x1C3..0x1C4"
+          }
+        ],
+        "pre_guard_unchanged": true,
+        "post_guard_unchanged": true,
+        "initial_fs_page_unchanged": true,
+        "hashes": {
+          "pre_guard_sha256": "907214e1fb47d6232f257784c702ed21762c4ecd95afa915bf97c2cc5dfbc46b",
+          "post_guard_sha256": "100939fc57376348514e45f723995eef122e8401ac8873661c86096c6dbd4b55",
+          "initial_fs_page_sha256": "bfc5be42abd539e2998451b38eb0d2db1ef644f0ccb3c80e7daa688f8d4f145a",
+          "fs_region_init_sha256": "d8b5bab0800ad3ef6e248b1374d05c40c5f03f5e901fa3789e82be746a0dfce5",
+          "fs_region_raw_sha256": "d9013aad7b90c955a81194a0ad39132f3d2a46637b6f64fa0259f956e7001182",
+          "fs_region_normalized_sha256": "e5bec481a7fb99ae208dad976039329663eda85d1263e17123e4a61c3ed4963f"
+        }
+      }
+    },
+    {
+      "name": "fail_dpmi_0000",
+      "description": "DPMI 0000h fails (CF=1, AX=0x8011): early RET with EAX=6, CF=1, 0 descriptors, FS and memory untouched",
+      "params": {
+        "le1_base": "0x01000000",
+        "le2_base": "0x02000000",
+        "fs_base_slot_69e": "0x03F00000",
+        "expected_fs_base": "0x03F00000",
+        "initial_fs_selector": "0x001F",
+        "initial_fs_base": "0x03E00000",
+        "alloc_ldt_index": 1,
+        "fail_func": "0x0000"
+      },
+      "execution": {
+        "reached_ret": true,
+        "stack_balanced_ret4": true,
+        "executed_instructions": 7,
+        "mov_fs_executed": false,
+        "ldt_accessed_writes": 0,
+        "fs_before_mov_fs": null,
+        "fs_after_mov_fs": null
+      },
+      "final_state": {
+        "eax": "0x00000006",
+        "ebx": "0x00008011",
+        "ecx": "0x11220001",
+        "edx": "0x55667788",
+        "esi_preserved": true,
+        "edi_preserved": true,
+        "ebp_preserved": true,
+        "fs": "0x001F",
+        "fs_changed": false,
+        "cf": 1,
+        "zf": 1,
+        "sf": 0,
+        "pf": 1,
+        "of": 0
+      },
+      "dpmi_calls": [
+        {
+          "call_index": 0,
+          "site_le1": "0x2864",
+          "func": "0x0000",
+          "in": {
+            "eax": "0x00000000",
+            "ebx": "0xCAFEBABE",
+            "ecx": "0x11220001",
+            "edx": "0x55667788",
+            "fs": "0x001F"
+          },
+          "outcome": "fail",
+          "out": {
+            "eax": "0x00008011",
+            "cf": 1,
+            "fs": "0x001F"
+          }
+        }
+      ],
+      "host_descriptors_after": [],
+      "memory": {
+        "fs_write_events": 0,
+        "outside_fs_write_count": 0,
+        "modified_byte_count": 0,
+        "preserved_byte_count": 452,
+        "modified_min_offset": null,
+        "modified_max_offset": null,
+        "preserved_gaps": [
+          {
+            "start": 0,
+            "end": 452,
+            "length": 452,
+            "range_hex": "0x000..0x1C4"
+          }
+        ],
+        "pre_guard_unchanged": true,
+        "post_guard_unchanged": true,
+        "initial_fs_page_unchanged": true,
+        "hashes": {
+          "pre_guard_sha256": "907214e1fb47d6232f257784c702ed21762c4ecd95afa915bf97c2cc5dfbc46b",
+          "post_guard_sha256": "100939fc57376348514e45f723995eef122e8401ac8873661c86096c6dbd4b55",
+          "initial_fs_page_sha256": "bfc5be42abd539e2998451b38eb0d2db1ef644f0ccb3c80e7daa688f8d4f145a",
+          "fs_region_init_sha256": "d8b5bab0800ad3ef6e248b1374d05c40c5f03f5e901fa3789e82be746a0dfce5",
+          "fs_region_raw_sha256": "d8b5bab0800ad3ef6e248b1374d05c40c5f03f5e901fa3789e82be746a0dfce5",
+          "fs_region_normalized_sha256": null
+        }
+      }
+    },
+    {
+      "name": "fail_dpmi_0007",
+      "description": "DPMI 0007h fails (CF=1, AX=0x8022): early RET with EAX=6, CF=1, leaked allocated selector (base=0, limit=0), FS and memory untouched",
+      "params": {
+        "le1_base": "0x01000000",
+        "le2_base": "0x02000000",
+        "fs_base_slot_69e": "0x03F00000",
+        "expected_fs_base": "0x03F00000",
+        "initial_fs_selector": "0x001F",
+        "initial_fs_base": "0x03E00000",
+        "alloc_ldt_index": 1,
+        "fail_func": "0x0007"
+      },
+      "execution": {
+        "reached_ret": true,
+        "stack_balanced_ret4": true,
+        "executed_instructions": 14,
+        "mov_fs_executed": false,
+        "ldt_accessed_writes": 0,
+        "fs_before_mov_fs": null,
+        "fs_after_mov_fs": null
+      },
+      "final_state": {
+        "eax": "0x00000006",
+        "ebx": "0x0000000F",
+        "ecx": "0x000003F0",
+        "edx": "0x03F00000",
+        "esi_preserved": true,
+        "edi_preserved": true,
+        "ebp_preserved": true,
+        "fs": "0x001F",
+        "fs_changed": false,
+        "cf": 1,
+        "zf": 0,
+        "sf": 0,
+        "pf": 1,
+        "of": 0
+      },
+      "dpmi_calls": [
+        {
+          "call_index": 0,
+          "site_le1": "0x2864",
+          "func": "0x0000",
+          "in": {
+            "eax": "0x00000000",
+            "ebx": "0xCAFEBABE",
+            "ecx": "0x11220001",
+            "edx": "0x55667788",
+            "fs": "0x001F"
+          },
+          "outcome": "ok",
+          "allocated_selector": "0x000F",
+          "out": {
+            "eax": "0x0000000F",
+            "cf": 0,
+            "fs": "0x001F"
+          }
+        },
+        {
+          "call_index": 1,
+          "site_le1": "0x2882",
+          "func": "0x0007",
+          "in": {
+            "eax": "0x00000007",
+            "ebx": "0x0000000F",
+            "ecx": "0x000003F0",
+            "edx": "0x03F00000",
+            "fs": "0x001F"
+          },
+          "outcome": "fail",
+          "out": {
+            "eax": "0x00008022",
+            "cf": 1,
+            "fs": "0x001F"
+          }
+        }
+      ],
+      "host_descriptors_after": [
+        {
+          "selector": "0x000F",
+          "ldt_index": 1,
+          "base": "0x00000000",
+          "limit": "0x00000000",
+          "base_set": false,
+          "limit_set": false,
+          "descriptor_after_cpu": {
+            "raw_hex": "0000000000f24000",
+            "base": "0x00000000",
+            "limit": "0x00000",
+            "access": "0xF2",
+            "dpl": 3,
+            "present": true,
+            "default_32bit": true,
+            "granularity_4k": false
+          }
+        }
+      ],
+      "memory": {
+        "fs_write_events": 0,
+        "outside_fs_write_count": 0,
+        "modified_byte_count": 0,
+        "preserved_byte_count": 452,
+        "modified_min_offset": null,
+        "modified_max_offset": null,
+        "preserved_gaps": [
+          {
+            "start": 0,
+            "end": 452,
+            "length": 452,
+            "range_hex": "0x000..0x1C4"
+          }
+        ],
+        "pre_guard_unchanged": true,
+        "post_guard_unchanged": true,
+        "initial_fs_page_unchanged": true,
+        "hashes": {
+          "pre_guard_sha256": "907214e1fb47d6232f257784c702ed21762c4ecd95afa915bf97c2cc5dfbc46b",
+          "post_guard_sha256": "100939fc57376348514e45f723995eef122e8401ac8873661c86096c6dbd4b55",
+          "initial_fs_page_sha256": "bfc5be42abd539e2998451b38eb0d2db1ef644f0ccb3c80e7daa688f8d4f145a",
+          "fs_region_init_sha256": "d8b5bab0800ad3ef6e248b1374d05c40c5f03f5e901fa3789e82be746a0dfce5",
+          "fs_region_raw_sha256": "d8b5bab0800ad3ef6e248b1374d05c40c5f03f5e901fa3789e82be746a0dfce5",
+          "fs_region_normalized_sha256": null
+        }
+      }
+    },
+    {
+      "name": "fail_dpmi_0008",
+      "description": "DPMI 0008h fails (CF=1, AX=0x8021): early RET with EAX=6, CF=1, leaked selector with base already set (limit=0), FS and memory untouched",
+      "params": {
+        "le1_base": "0x01000000",
+        "le2_base": "0x02000000",
+        "fs_base_slot_69e": "0x03F00000",
+        "expected_fs_base": "0x03F00000",
+        "initial_fs_selector": "0x001F",
+        "initial_fs_base": "0x03E00000",
+        "alloc_ldt_index": 1,
+        "fail_func": "0x0008"
+      },
+      "execution": {
+        "reached_ret": true,
+        "stack_balanced_ret4": true,
+        "executed_instructions": 20,
+        "mov_fs_executed": false,
+        "ldt_accessed_writes": 0,
+        "fs_before_mov_fs": null,
+        "fs_after_mov_fs": null
+      },
+      "final_state": {
+        "eax": "0x00000006",
+        "ebx": "0x0000000F",
+        "ecx": "0x00000000",
+        "edx": "0x03F001C3",
+        "esi_preserved": true,
+        "edi_preserved": true,
+        "ebp_preserved": true,
+        "fs": "0x001F",
+        "fs_changed": false,
+        "cf": 1,
+        "zf": 1,
+        "sf": 0,
+        "pf": 1,
+        "of": 0
+      },
+      "dpmi_calls": [
+        {
+          "call_index": 0,
+          "site_le1": "0x2864",
+          "func": "0x0000",
+          "in": {
+            "eax": "0x00000000",
+            "ebx": "0xCAFEBABE",
+            "ecx": "0x11220001",
+            "edx": "0x55667788",
+            "fs": "0x001F"
+          },
+          "outcome": "ok",
+          "allocated_selector": "0x000F",
+          "out": {
+            "eax": "0x0000000F",
+            "cf": 0,
+            "fs": "0x001F"
+          }
+        },
+        {
+          "call_index": 1,
+          "site_le1": "0x2882",
+          "func": "0x0007",
+          "in": {
+            "eax": "0x00000007",
+            "ebx": "0x0000000F",
+            "ecx": "0x000003F0",
+            "edx": "0x03F00000",
+            "fs": "0x001F"
+          },
+          "outcome": "ok",
+          "selector": "0x000F",
+          "linear_base": "0x03F00000",
+          "out": {
+            "eax": "0x00000007",
+            "cf": 0,
+            "fs": "0x001F"
+          }
+        },
+        {
+          "call_index": 2,
+          "site_le1": "0x289A",
+          "func": "0x0008",
+          "in": {
+            "eax": "0x00000008",
+            "ebx": "0x0000000F",
+            "ecx": "0x00000000",
+            "edx": "0x03F001C3",
+            "fs": "0x001F"
+          },
+          "outcome": "fail",
+          "out": {
+            "eax": "0x00008021",
+            "cf": 1,
+            "fs": "0x001F"
+          }
+        }
+      ],
+      "host_descriptors_after": [
+        {
+          "selector": "0x000F",
+          "ldt_index": 1,
+          "base": "0x03F00000",
+          "limit": "0x00000000",
+          "base_set": true,
+          "limit_set": false,
+          "descriptor_after_cpu": {
+            "raw_hex": "00000000f0f24003",
+            "base": "0x03F00000",
+            "limit": "0x00000",
+            "access": "0xF2",
+            "dpl": 3,
+            "present": true,
+            "default_32bit": true,
+            "granularity_4k": false
+          }
+        }
+      ],
+      "memory": {
+        "fs_write_events": 0,
+        "outside_fs_write_count": 0,
+        "modified_byte_count": 0,
+        "preserved_byte_count": 452,
+        "modified_min_offset": null,
+        "modified_max_offset": null,
+        "preserved_gaps": [
+          {
+            "start": 0,
+            "end": 452,
+            "length": 452,
+            "range_hex": "0x000..0x1C4"
+          }
+        ],
+        "pre_guard_unchanged": true,
+        "post_guard_unchanged": true,
+        "initial_fs_page_unchanged": true,
+        "hashes": {
+          "pre_guard_sha256": "907214e1fb47d6232f257784c702ed21762c4ecd95afa915bf97c2cc5dfbc46b",
+          "post_guard_sha256": "100939fc57376348514e45f723995eef122e8401ac8873661c86096c6dbd4b55",
+          "initial_fs_page_sha256": "bfc5be42abd539e2998451b38eb0d2db1ef644f0ccb3c80e7daa688f8d4f145a",
+          "fs_region_init_sha256": "d8b5bab0800ad3ef6e248b1374d05c40c5f03f5e901fa3789e82be746a0dfce5",
+          "fs_region_raw_sha256": "d8b5bab0800ad3ef6e248b1374d05c40c5f03f5e901fa3789e82be746a0dfce5",
+          "fs_region_normalized_sha256": null
+        }
+      }
+    }
+  ],
+  "sabotage_checks": [
+    {
+      "name": "sabotage_service_target",
+      "mutation": "LE:1 0x28AF immediate for FS:[0x01D]: 0x81D9 -> 0x81DA",
+      "reached_ret": true,
+      "final_eax": "0x00000000",
+      "final_cf": 0,
+      "baseline_normalized_sha256": "e5bec481a7fb99ae208dad976039329663eda85d1263e17123e4a61c3ed4963f",
+      "mutated_normalized_sha256": "8c589f08727dd41009a4de0e5ce8b5cc19dac7661719cb50d28f66ee739a4fdf",
+      "detected": true,
+      "observable_diff": "Normalized FS SHA-256 and FS:[0x01D] target changed (0x81D9 -> 0x81DA)"
+    },
+    {
+      "name": "sabotage_fs_offset",
+      "mutation": "LE:1 0x28AD disp16 for first FS write: 0x001D -> 0x001C",
+      "reached_ret": true,
+      "final_eax": "0x00000000",
+      "final_cf": 0,
+      "baseline_raw_sha256": "64616cf57b1b08bb2e466f1b920f6815bc2fd795b0753f2959be2107bddeecc3",
+      "mutated_raw_sha256": "55125e85cf9b88eb67349ff2efaee16e75f4ad5368668859cddda6cd27e2d32a",
+      "baseline_modified_bytes": 428,
+      "mutated_modified_bytes": 427,
+      "detected": true,
+      "observable_diff": "FS raw SHA-256 and modified/preserved byte map changed (0x01C overwritten, 0x020 untouched)"
+    },
+    {
+      "name": "sabotage_segment_limit",
+      "mutation": "LE:1 0x2894 DPMI 0008h DX immediate: 0x01C3 -> 0x01C2",
+      "reached_ret": true,
+      "final_eax": "0x00000000",
+      "final_cf": 0,
+      "baseline_limit": "0x000001C3",
+      "mutated_limit": "0x000001C2",
+      "detected": true,
+      "observable_diff": "DPMI 0008h CX:DX and LDT descriptor limit changed (0x000001C3 -> 0x000001C2)"
+    },
+    {
+      "name": "sabotage_fs_base_value",
+      "mutation": "LE:2 [0x069E] linear base: 0x03F00000 -> 0x03F00010",
+      "reached_ret": true,
+      "final_eax": "0x00000000",
+      "final_cf": 0,
+      "baseline_base": "0x03F00000",
+      "mutated_base": "0x03F00010",
+      "post_guard_unchanged": false,
+      "detected": true,
+      "observable_diff": "DPMI 0007h base, LDT descriptor base, FS SHA-256 and trailing guard bytes all changed"
+    },
+    {
+      "name": "sabotage_error_code_branch",
+      "mutation": "LE:1 0x2885 error code on DPMI 0007h failure: EAX 6 -> 7",
+      "reached_ret": true,
+      "final_eax": "0x00000007",
+      "final_cf": 1,
+      "baseline_eax": "0x00000006",
+      "mutated_eax": "0x00000007",
+      "detected": true,
+      "observable_diff": "Early-exit return code on DPMI 0007h failure changed (0x00000006 -> 0x00000007)"
+    }
+  ]
+}
