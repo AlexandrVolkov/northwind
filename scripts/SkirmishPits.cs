@@ -16,7 +16,7 @@ public sealed partial class Skirmish
     private void InitializePits(ScenarioData scenario)
     {
         if (!Rules.Pits) return;
-        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex is 6 or 7))
+        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex is 6 or 7 || Rules.HordeSlot >= 0 && s.SlotIndex == Rules.HordeSlot))
             foreach (var obj in slot.Objects.Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 12 or 31))
             {
                 var record = Convert.FromHexString(obj.RawRecordHex);
@@ -30,7 +30,21 @@ public sealed partial class Skirmish
     private void TickPits()
     {
         if (_pitWorld == null) return;
-        foreach (var pit in _pits) OriginalPit.Step(_pitWorld, pit, (byte)_globalTick, 0);
+        foreach (var pit in _pits)
+        {
+            if (pit[0x0e] == 31) MultiPitWrapper(pit);
+            OriginalPit.Step(_pitWorld, pit, (byte)_globalTick, 0);
+        }
+    }
+
+    /// <summary>The wrapper 2B74 of the multi-pit (ARMY__03 31) at AH = 1, as the ported <see cref="OriginalArmy03Effects.Wrapper"/>: +22 (the trap's hostile mask) is the field +12h of the owner's
+    /// participant record (FS:6D, the war mask) when the strength +19F1 of the owner's AI record (FS:1B7) is above 7CFh, else 0; then the pit 7F0 steps.</summary>
+    private void MultiPitWrapper(byte[] pit)
+    {
+        byte owner = pit[3];
+        uint mask = owner < Diplomacy.Count ? Diplomacy.Hostile[owner] : 0;
+        if (AiStrength(owner) <= 0x7cf) mask = 0;
+        BinaryPrimitives.WriteUInt32LittleEndian(pit.AsSpan(0x22), mask);
     }
 
     private sealed class SkirmishPitWorld(Skirmish battle) : IPitWorld
