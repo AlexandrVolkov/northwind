@@ -1,0 +1,1163 @@
+{
+  "format_version": 1,
+  "task": "G14",
+  "addressed_to": "Codex",
+  "source_sha256": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8"
+  },
+  "le1_verified_anchors": {
+    "0x032AA": "ba66000000",
+    "0x032AF": "e8c5c70000",
+    "0x0FAC1": "be99900000",
+    "0x0FACD": "c607ff",
+    "0x0FAD3": "be80010000",
+    "0x0FAE2": "be7a090000",
+    "0x0FB2E": "a1a91c0000",
+    "0x0FB36": "a1da3c0000",
+    "0x0FB69": "be8e1c0000",
+    "0x0FB78": "be971c0000",
+    "0x0FBB7": "f625de180000",
+    "0x0FC14": "8b15b2060000",
+    "0x0FC34": "8b15ba060000",
+    "0x0FC4B": "8b5651",
+    "0x0FC9C": "a0661f0000",
+    "0x0FDBF": "83c709",
+    "0x0FE0D": "f625de180000",
+    "0x0FE79": "a3e0190000",
+    "0x0FEE1": "a1ad1c0000",
+    "0x0FEE9": "a1b11c0000",
+    "0x0FEF4": "beb51c0000",
+    "0x0FF78": "a3ad1c0000",
+    "0x10582": "66ba2200",
+    "0x10A55": "f66623",
+    "0x196A0": "ba66000000"
+  },
+  "initial_exe_values": {
+    "le3_9099_19b_hex": "ffffffffffffffffffffffffffffffffffffff",
+    "le2_0180_13b_ascii": "game    .epi",
+    "le2_0180_13b_hex": "67616d65202020202e65706900"
+  },
+  "fields": [
+    {
+      "record": "container",
+      "offset": "file+0x00",
+      "length": "4",
+      "ds_source": "DS:3D10",
+      "writer_le1": "0xFA27 / 0xFA6B",
+      "reader_le1": "0xF8FD",
+      "meaning": "Количество записей N в контейнере .sav",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalSaveContainer, OriginalBlockSave",
+      "issue_category": "ok"
+    },
+    {
+      "record": "container",
+      "offset": "entry+0x00..+0x07",
+      "length": "8",
+      "ds_source": "DS:3D08 (size), DS:3D0C (key)",
+      "writer_le1": "0xFA4C / 0xF983",
+      "reader_le1": "0xF919",
+      "meaning": "Заголовок записи: dword размер данных + dword ключ ((place_y<<24)|(place_x<<16)|type)",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalSaveContainer, OriginalBlockSave",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x00..+0x12",
+      "length": "19 (0x13)",
+      "ds_source": "LE:3 0x9099..0x90AB (внутри config. 0x908D..0x90CB)",
+      "writer_le1": "0xFAC1..0xFACB",
+      "reader_le1": "НЕ ЧИТАЕТСЯ (FC63 читает 0x4D в 1F45, но начинает разбор с 1F66 = +0x21)",
+      "meaning": "19 байт из блока config. (в LE:3 инициализированы 0xFF×19; в LE:1 единственная ссылка — FAC1)",
+      "documented_in_save_format": "partial (указан адрес DS:9099 без смысла и без отметки о нечтении)",
+      "ported_in_csharp": "OriginalStateWriter (копирует ds[0x9099..]; если DS не заполнен из LE:3 — пишет нули); OriginalStateReader не читает",
+      "issue_category": "unread_and_zero_if_uninit"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x13",
+      "length": "1",
+      "ds_source": "константа 0xFF",
+      "writer_le1": "0xFACD",
+      "reader_le1": "НЕ ЧИТАЕТСЯ",
+      "meaning": "Терминатор 0xFF строки/буфера +0x00..+0x12",
+      "documented_in_save_format": "partial (упомянуто в разделе 0x99, не в таблице 0x11)",
+      "ported_in_csharp": "OriginalStateWriter пишет 0xFF; OriginalStateReader не читает",
+      "issue_category": "unread"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x14..+0x20",
+      "length": "13 (0x0D)",
+      "ds_source": "LE:2 0x0180..0x018C (`game   .epi`)",
+      "writer_le1": "0xFAD0..0xFADD",
+      "reader_le1": "НЕ ЧИТАЕТСЯ (FC63 пропускает)",
+      "meaning": "Имя текущего файла эпизода кампании (ASCIIZ, напр. `game   .epi`, пишется в 308D/310F, открывается в 3396)",
+      "documented_in_save_format": "no (упомянуто как '13 байт из DS:180' без смысла и без отметки о нечтении)",
+      "ported_in_csharp": "OriginalStateWriter (копирует ds[0x180..]; при нулевом ds пишет нули); OriginalStateReader не читает",
+      "issue_category": "unread_and_undocumented"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x21",
+      "length": "1",
+      "ds_source": "DS:1EC5",
+      "writer_le1": "0xFAEE..0xFAF3",
+      "reader_le1": "0xFC9C..0xFCA1 (→ 0x1EC5, 0x196 имя карты, вызов 2D9E)",
+      "meaning": "Номер файла карты/сценария (`map_1_XX.obe`, 0x15 по умолчанию при загрузке 30C2)",
+      "documented_in_save_format": "no (в таблице save-format.md пропущено; есть только в state-record.md)",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalBlockSave",
+      "issue_category": "undocumented_in_save_format"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x22..+0x23",
+      "length": "2",
+      "ds_source": "DS:18DE (w), DS:18E2 (h)",
+      "writer_le1": "0xFAF6..0xFB03",
+      "reader_le1": "0xFD4B..0xFD6E (сверка с загруженной 2D9E картой), 0x104B1, 0x10A51",
+      "meaning": "Ширина и высота карты в клетках (младшие байты)",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalBlockSave",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x24..+0x2B",
+      "length": "8",
+      "ds_source": "DS:190E (cam_x), DS:1912 (cam_y)",
+      "writer_le1": "0xFB06..0xFB13",
+      "reader_le1": "0xFCD6..0xFCF1 (восстанавливает 190E/1912 и тайлы 1906/190A = >>5)",
+      "meaning": "Позиция камеры в пикселях (два dword)",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalBlockSave",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x2C..+0x2E",
+      "length": "3",
+      "ds_source": "DS:6C6 (pool segs), DS:6C7 (armies), DS:6C8 (AI blocks)",
+      "writer_le1": "0xFB16..0xFB2B",
+      "reader_le1": "0xFD70..0xFD96 (сверка с 2D9E), 0x10A5F",
+      "meaning": "Число сегментов пула (6C6), модулей армий (6C7) и ИИ-поселений (6C8)",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalBlockSave",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x2F..+0x32",
+      "length": "4",
+      "ds_source": "DS:1CA9",
+      "writer_le1": "0xFB2E..0xFB33",
+      "reader_le1": "0xFCF1..0xFCF4 (также обнуляется при загрузке слота в 0xFFEE)",
+      "meaning": "Глобальный счётчик игровых тактов миссии (растёт на каждом такте мира; сравнивается в дипломатии EE13/EEDD, копируется в 3CDA в F776, накручивается в 10E2E/10F05)",
+      "documented_in_save_format": "no (указано только `+0x2F/+0x33` без смысла)",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalWorldStep (OriginalParticipantStats.Grow)",
+      "issue_category": "undocumented_in_save_format"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x33..+0x36",
+      "length": "4",
+      "ds_source": "LE:3 0x3CDA",
+      "writer_le1": "0xFB36..0xFB3B",
+      "reader_le1": "0xFCF9..0xFCFC",
+      "meaning": "Метка времени (значение `[1CA9]`) последней проверки входящих дипломатических сообщений (`F668 cmp eax, [3cda]`, обновляется в `F77B`, иниц. в `2572`)",
+      "documented_in_save_format": "no (не описано ни в save-format.md, ни в state-record.md)",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalScenarioLoad (мапит 3CDA..3CDD в l3Base)",
+      "issue_category": "undocumented_in_save_format"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x37..+0x3B",
+      "length": "5",
+      "ds_source": "DS:19E8..19EC",
+      "writer_le1": "0xFB3E..0xFB63",
+      "reader_le1": "0xFD01..0xFD28",
+      "meaning": "Три 8-битных фазовых счётчика + два индекса ГПСЧ: `19E8` (таймер смены ветра 9BF9/9F02), `19E9` (тик анимации/проверок 9C08/9D30/F629), `19EA` (фаза кадра 42DB/4375), `19EB` (индекс 9E41), `19EC` (индекс 9E55)",
+      "documented_in_save_format": "inaccurate (все 5 названы «генераторами случайных чисел»)",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalBlockSave",
+      "issue_category": "inaccurate_in_save_format"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x3C..+0x44",
+      "length": "9",
+      "ds_source": "DS:1C8E..1C96",
+      "writer_le1": "0xFB66..0xFB73",
+      "reader_le1": "0xFD29..0xFD37",
+      "meaning": "Состояние ветра: `1C8E` (dword wind_x), `1C92` (dword wind_y), `1C96` (byte направление 0..15, компас 6632; адрес 1C8E публикуется в FS:[0Ch] в 29FD)",
+      "documented_in_save_format": "inaccurate (опечатка «девять 9-байтовых блоков» без смысла)",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalScenarioInitialize (WindState)",
+      "issue_category": "inaccurate_in_save_format"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x45..+0x4C",
+      "length": "8",
+      "ds_source": "DS:1C97..1C9E",
+      "writer_le1": "0xFB75..0xFB82",
+      "reader_le1": "0xFD38..0xFD46",
+      "meaning": "Ускорение ветра `(dvx, dvy)`: два signed dword в `[-3..+3]`, выбираются случайно при `[19E8]==0` (9F0B..9F32) и прибавляются к `1C8E/1C92` (9E86..9EB9)",
+      "documented_in_save_format": "no (указано только «8 байт из DS:1C97» без смысла)",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalScenarioInitialize (WindState)",
+      "issue_category": "undocumented_in_save_format"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x4D..+0xF9C (внутри каждого из 16 участников: +0x00..+0x08)",
+      "length": "144 (16 × 9)",
+      "ds_source": "DS:97A + k*0xF5 + 0..8",
+      "writer_le1": "0xFADF..0xFAEC (пишет полные 16×0xF5 = 0xF50)",
+      "reader_le1": "НЕ ЧИТАЕТСЯ (0xFDBF `add edi,9; add esi,9` пропускает первые 9 байт каждого участника; сохраняются значения из 2D9E)",
+      "meaning": "Первые 9 байт записи участника (номер армии +0, цвет/флаги/статические смещения из карты/EPI)",
+      "documented_in_save_format": "partial (указано копирование 0xEC, но не отмечено, что 16×9 байт пишутся впустую)",
+      "ported_in_csharp": "OriginalStateWriter пишет все 0xF50; OriginalStateReader повторяет пропуск +0..+8",
+      "issue_category": "unread"
+    },
+    {
+      "record": "0x11",
+      "offset": "+0x4D..+0xF9C (внутри каждого из 16 участников: +0x09..+0xF4)",
+      "length": "3776 (16 × 0xEC)",
+      "ds_source": "DS:97A + k*0xF5 + 9..0xF4",
+      "writer_le1": "0xFADF..0xFAEC",
+      "reader_le1": "0xFDBF..0xFDD7 (плюс 0xFDD9..0xFDF3 обновляют 1C62/1C66/1C6A = ресурсы игрока + 1)",
+      "meaning": "Динамическое состояние 16 участников: цепочка объектов (+9/+0E), ресурсы (+18..+27), статистика, отношения (+B9..), инвентарь (+CD..)",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalSaveLoad",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x11",
+      "offset": "block 2 (+0xF9D)",
+      "length": "w*w (mul byte [18DE])",
+      "ds_source": "[0x18DA]",
+      "writer_le1": "0xFBAC..0xFBBF",
+      "reader_le1": "0xFDF7..0xFE09",
+      "meaning": "Карта тумана войны (1 байт на клетку). Внимание: FAB4 и FC63 считают `w*w`, а 1045D/10A32 — `w*h`!",
+      "documented_in_save_format": "yes (w*w указано, но конфликт с w*h в 1045D/10A32 не отмечен)",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalSaveLoad (повторяют w*w)",
+      "issue_category": "size_formula_conflict"
+    },
+    {
+      "record": "0x11",
+      "offset": "block 3",
+      "length": "4*w*w",
+      "ds_source": "[0x18EE]",
+      "writer_le1": "0xFBC4..0xFBD1",
+      "reader_le1": "0xFE0E..0xFE1B",
+      "meaning": "Таблица клеток карты (4 байта на клетку: тип тайла, руда, модификаторы)",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalSaveLoad",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x11",
+      "offset": "block 4",
+      "length": "12*w*w",
+      "ds_source": "[0x18CE]",
+      "writer_le1": "0xFBD6..0xFBDF",
+      "reader_le1": "0xFE20..0xFE29",
+      "meaning": "Три плоскости занятости (3 × 4 байта на клетку)",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalSaveLoad",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x11",
+      "offset": "block 5",
+      "length": "[6C6] * 0x10000",
+      "ds_source": "[0x6AA]",
+      "writer_le1": "0xFBE4..0xFBF4",
+      "reader_le1": "0xFE2E..0xFE3E (также 0x104B1 читает 1 сегмент участника)",
+      "meaning": "Пул объектов мира (сегменты по 64 КБ)",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalSaveLoad",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x11",
+      "offset": "block 6",
+      "length": "[6C6] * 0x2000",
+      "ds_source": "[0x6B6]",
+      "writer_le1": "0xFBF9..0xFC0F",
+      "reader_le1": "0xFE43..0xFE65",
+      "meaning": "Пул упакованных маршрутов (OriginalRoutePool)",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalSaveLoad",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x11",
+      "offset": "block 7",
+      "length": "0x8000 (32768)",
+      "ds_source": "[0x6B2] (при чтении `[0x19E0] = base + 0x8000 - 0x21`)",
+      "writer_le1": "0xFC14..0xFC1F",
+      "reader_le1": "0xFE6A..0xFE7E",
+      "meaning": "Пул активных эффектов (`OriginalEffectPool`, 992 слота по 0x21 = 33 байта; `[19E0]` — указатель на последний слот, используется в 96D6/9727/1D301/1D53F)",
+      "documented_in_save_format": "no (указано только `(хранилище)` без смысла; в OriginalSaveLoad названо `extra`)",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalSaveLoad (`extra`)",
+      "issue_category": "undocumented_in_save_format"
+    },
+    {
+      "record": "0x11",
+      "offset": "block 8",
+      "length": "[6C8] * 0x1A35",
+      "ds_source": "[0x6BA]",
+      "writer_le1": "0xFC24..0xFC3A",
+      "reader_le1": "0xFE83..0xFE99 (также 0x10A32 читает при приходе на карту)",
+      "meaning": "Блоки состояния ИИ поселений (`OriginalAiRules`/`OriginalAiSquads`, по 0x1A35 = 6709 байт на поселение)",
+      "documented_in_save_format": "inaccurate (названо «записи участников (статистика)»)",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalSaveLoad (`settlements`)",
+      "issue_category": "inaccurate_in_save_format"
+    },
+    {
+      "record": "0x11",
+      "offset": "block 9",
+      "length": "для каждой из [6C7] армий: `[slot+0] - [slot+0x51]`",
+      "ds_source": "[DS:6CA + i*0x56 + 0x51]..[+0x00]",
+      "writer_le1": "0xFC3F..0xFC5B",
+      "reader_le1": "0xFE9E..0xFEBA",
+      "meaning": "**16 изменяемых копий дерева технологий `ARMY__0x.TRE`** (по одной на каждого участника, грузятся циклом 35E3..3604 перед `ARMY__0x.SPR` в `[slot+0]`) — НЕ `.DAT`!",
+      "documented_in_save_format": "inaccurate (ошибочно названо «таблицы шаблонов армии (DAT)»)",
+      "ported_in_csharp": "OriginalStateWriter, OriginalStateReader, OriginalSaveLoad (`army-i`)",
+      "issue_category": "inaccurate_in_save_format"
+    },
+    {
+      "record": "0x99",
+      "offset": "+0x00",
+      "length": "1",
+      "ds_source": "DS:1972",
+      "writer_le1": "0xFEDB..0xFEDF",
+      "reader_le1": "0xFF81..0xFF89 (ТОЛЬКО если `[1CAD] != 0xFFFFFFFF`!)",
+      "meaning": "Номер участника игрока; при `[1CAD] == -1` `FF3A` это поле пропускает (не перезаписывает `1972`)",
+      "documented_in_save_format": "partial (условный пропуск в FF3A не отмечен в save-format.md)",
+      "ported_in_csharp": "OriginalCampaignSlot, OriginalBlockSave",
+      "issue_category": "conditional_read"
+    },
+    {
+      "record": "0x99",
+      "offset": "+0x01..+0x04",
+      "length": "4",
+      "ds_source": "DS:1CAD",
+      "writer_le1": "0xFEE1..0xFEE6",
+      "reader_le1": "0xFF73..0xFF78, 0x196C8 (комод), 0x1BD64",
+      "meaning": "Обратный таймер хода/миссии (`-1` = без таймера; декрементируется в 9C94, при `0x400` показывает предупреждение DEE4(0x490) в 9C7E..9C8F, задаётся в 451E/1C0C3)",
+      "documented_in_save_format": "no (в save-format.md только `−1 — нет`; в OriginalCampaignSlot.cs ошибочно названо `message counter`)",
+      "ported_in_csharp": "OriginalCampaignSlot, OriginalBlockSave, OriginalMissionRules",
+      "issue_category": "undocumented_in_save_format"
+    },
+    {
+      "record": "0x99",
+      "offset": "+0x05..+0x08",
+      "length": "4",
+      "ds_source": "DS:1CB1",
+      "writer_le1": "0xFEE9..0xFEEE",
+      "reader_le1": "0xFF89..0xFF8C, 0x19728 (комод проверяет `!= -1`), 0x1BD74",
+      "meaning": "Исходный/максимальный лимит таймера хода (перезагружает `[1CAD]` в 9CD5, используется ползунком меню 11441 и флагом комода `0xB515` в 19728)",
+      "documented_in_save_format": "no (указано только `DS:1CB1` без смысла)",
+      "ported_in_csharp": "OriginalCampaignSlot, OriginalBlockSave",
+      "issue_category": "undocumented_in_save_format"
+    },
+    {
+      "record": "0x99",
+      "offset": "+0x09..+0x18",
+      "length": "16 (0x10)",
+      "ds_source": "DS:1CB5..1CC4",
+      "writer_le1": "0xFEF1..0xFEFC",
+      "reader_le1": "0xFF91..0xFF9F",
+      "meaning": "Таблица очереди/активных участников-людей (hot-seat, терминатор `0xFF`, читается в 447C, 9CB8, 1B6F0, 1BDAE)",
+      "documented_in_save_format": "no (указано только «16 байт DS:1CB5» без смысла)",
+      "ported_in_csharp": "OriginalCampaignSlot, OriginalBlockSave, OriginalScreenPlayers, OriginalMissionRules",
+      "issue_category": "undocumented_in_save_format"
+    },
+    {
+      "record": "0x99",
+      "offset": "+0x19..+0x218",
+      "length": "512 (0x200)",
+      "ds_source": "DS:1CC5..1EC4",
+      "writer_le1": "0xFF0A..0xFF14",
+      "reader_le1": "0xFFA4..0xFFAE (и 196CD в комоде: копирует 0x160 байт с +0x06 = 1CCB)",
+      "meaning": "Сетка кампании, текущее место `[1CC7]/[1CC8]`, таблица мест и предводителей",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalCampaignSlot, OriginalBlockSave",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x99",
+      "offset": "+0x219..",
+      "length": "[6C9] * 0x841",
+      "ds_source": "[0x3E87]",
+      "writer_le1": "0xFF19..0xFF2F (также частичное обновление 0x9DA5..0x9DC5)",
+      "reader_le1": "0xFFBA..0xFFD1",
+      "meaning": "Массив регионов кампании (`OriginalCampaignRegions`, по 2113 байт на регион)",
+      "documented_in_save_format": "yes",
+      "ported_in_csharp": "OriginalCampaignSlot, OriginalCampaignRegions, OriginalBlockSave",
+      "issue_category": "ok"
+    },
+    {
+      "record": "0x22",
+      "offset": "+0x00..+0xF4F",
+      "length": "3920 (0xF50)",
+      "ds_source": "[0x696] (нули при создании 1059C; далее ресурсы/инвентарь уходящего героя)",
+      "writer_le1": "0x10594..0x105AA (и запись долей в 106A0+)",
+      "reader_le1": "0x10820..0x10890",
+      "meaning": "Транзитные ресурсы и инвентарь (16×0xF5) участников, перешедших на эту карту",
+      "documented_in_save_format": "partial (упомянуто только создание и обнуление 0xF50)",
+      "ported_in_csharp": "OriginalCampaignTransfer, OriginalCampaignArrive",
+      "issue_category": "partial_in_save_format"
+    },
+    {
+      "record": "0x22",
+      "offset": "+0xF50..+0xF8F (и [6C6]×0x2000)",
+      "length": "0x40 + [6C6]*0x2000",
+      "ds_source": "DS:1F45 (16 dword счётчиков заполнения) + буферы прибывающих объектов по 0x2000",
+      "writer_le1": "0x105AF..0x105E2 (обнуление), 0x1061A..0x10780",
+      "reader_le1": "0x105EE..0x10602, 0x108B0..0x10A20",
+      "meaning": "Очередь прибывающих объектов по участникам (по 8 КБ на сегмент + 16 dword смещений)",
+      "documented_in_save_format": "partial (описано в campaign-transition.md, не полностью в save-format.md)",
+      "ported_in_csharp": "OriginalCampaignTransfer, OriginalCampaignArrive",
+      "issue_category": "partial_in_save_format"
+    },
+    {
+      "record": "0x66",
+      "offset": "(0 байт)",
+      "length": "0",
+      "ds_source": "(пустая запись-маркер, ключ 0x00000066)",
+      "writer_le1": "0x032AA..0x032B4",
+      "reader_le1": "0x196A0..0x196AA (ставит слоту комода статус `[ebp+0x21] = 4`)",
+      "meaning": "Маркер завершённой/проигранной кампании в слоте сохранения",
+      "documented_in_save_format": "no (полностью отсутствует в docs/save-format.md!)",
+      "ported_in_csharp": "НЕ ПЕРЕНЕСЕНО (в OriginalSaveLoad/OriginalCampaignSlot не обрабатывается)",
+      "issue_category": "missing_record_type"
+    }
+  ],
+  "le1_xrefs_for_audited_fields": {
+    "DS:9099 (rec 0x11 +00..+12)": [
+      {
+        "le1": "0x0FAC1",
+        "disasm": "mov esi, 0x9099"
+      }
+    ],
+    "LE:2 0x0180 (rec 0x11 +14..+20)": [
+      {
+        "le1": "0x0308D",
+        "disasm": "mov edi, 0x180"
+      },
+      {
+        "le1": "0x0310F",
+        "disasm": "mov edi, 0x180"
+      },
+      {
+        "le1": "0x03396",
+        "disasm": "mov edx, 0x180"
+      },
+      {
+        "le1": "0x0FAD3",
+        "disasm": "mov esi, 0x180"
+      },
+      {
+        "le1": "0x1A58E",
+        "disasm": "mov ecx, 0x180"
+      },
+      {
+        "le1": "0x1A64B",
+        "disasm": "mov ecx, 0x180"
+      },
+      {
+        "le1": "0x1A6D1",
+        "disasm": "mov ecx, 0x180"
+      }
+    ],
+    "DS:1EC5 (rec 0x11 +21)": [
+      {
+        "le1": "0x02DFE",
+        "disasm": "mov al, byte ptr [0x1ec5]"
+      },
+      {
+        "le1": "0x030C3",
+        "disasm": "add eax, 0x1ec5"
+      },
+      {
+        "le1": "0x0315F",
+        "disasm": "mov byte ptr [0x1ec5], al"
+      },
+      {
+        "le1": "0x03348",
+        "disasm": "mov byte ptr [0x1ec5], al"
+      },
+      {
+        "le1": "0x0FAEE",
+        "disasm": "mov al, byte ptr [0x1ec5]"
+      },
+      {
+        "le1": "0x0FCA1",
+        "disasm": "mov byte ptr [0x1ec5], al"
+      },
+      {
+        "le1": "0x120F1",
+        "disasm": "mov al, byte ptr [0x1ec5]"
+      },
+      {
+        "le1": "0x12189",
+        "disasm": "mov al, byte ptr [0x1ec5]"
+      },
+      {
+        "le1": "0x121A3",
+        "disasm": "mov al, byte ptr [0x1ec5]"
+      },
+      {
+        "le1": "0x121F0",
+        "disasm": "mov al, byte ptr [0x1ec5]"
+      }
+    ],
+    "DS:1CA9 (rec 0x11 +2F)": [
+      {
+        "le1": "0x0256D",
+        "disasm": "mov dword ptr [0x1ca9], eax"
+      },
+      {
+        "le1": "0x0334E",
+        "disasm": "xor eax, 0x1ca9"
+      },
+      {
+        "le1": "0x0335C",
+        "disasm": "add eax, 0x1ca9"
+      },
+      {
+        "le1": "0x0337F",
+        "disasm": "sbb eax, 0x1ca9"
+      },
+      {
+        "le1": "0x09C0F",
+        "disasm": "add eax, 0x1ca9"
+      },
+      {
+        "le1": "0x09C14",
+        "disasm": "mov eax, dword ptr [0x1ca9]"
+      },
+      {
+        "le1": "0x09D3A",
+        "disasm": "add eax, 0x1ca9"
+      },
+      {
+        "le1": "0x0D433",
+        "disasm": "add eax, 0x1ca9"
+      },
+      {
+        "le1": "0x0EE13",
+        "disasm": "mov eax, dword ptr [0x1ca9]"
+      },
+      {
+        "le1": "0x0EEDE",
+        "disasm": "add eax, 0x1ca9"
+      },
+      {
+        "le1": "0x0F776",
+        "disasm": "mov eax, dword ptr [0x1ca9]"
+      },
+      {
+        "le1": "0x0FB2E",
+        "disasm": "mov eax, dword ptr [0x1ca9]"
+      },
+      {
+        "le1": "0x0FCF4",
+        "disasm": "mov dword ptr [0x1ca9], eax"
+      },
+      {
+        "le1": "0x0FFEF",
+        "disasm": "add eax, 0x1ca9"
+      },
+      {
+        "le1": "0x10E2F",
+        "disasm": "add eax, 0x1ca9"
+      },
+      {
+        "le1": "0x10F06",
+        "disasm": "add eax, 0x1ca9"
+      }
+    ],
+    "LE:3 0x3CDA (rec 0x11 +33)": [
+      {
+        "le1": "0x02572",
+        "disasm": "mov dword ptr [0x3cda], eax"
+      },
+      {
+        "le1": "0x0F669",
+        "disasm": "add eax, 0x3cda"
+      },
+      {
+        "le1": "0x0F77B",
+        "disasm": "mov dword ptr [0x3cda], eax"
+      },
+      {
+        "le1": "0x0FB36",
+        "disasm": "mov eax, dword ptr [0x3cda]"
+      },
+      {
+        "le1": "0x0FCFC",
+        "disasm": "mov dword ptr [0x3cda], eax"
+      }
+    ],
+    "DS:19E8..19EC (rec 0x11 +37..+3B)": [
+      {
+        "le1": "0x02559",
+        "disasm": "mov byte ptr [0x19eb], al"
+      },
+      {
+        "le1": "0x0255E",
+        "disasm": "mov byte ptr [0x19ec], al"
+      },
+      {
+        "le1": "0x02627",
+        "disasm": "mov al, byte ptr [0x19ea]"
+      },
+      {
+        "le1": "0x042DC",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x04376",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x04534",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0913B",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0918A",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x09BFA",
+        "disasm": "add eax, 0x19e8"
+      },
+      {
+        "le1": "0x09C09",
+        "disasm": "add eax, 0x19e9"
+      },
+      {
+        "le1": "0x09D31",
+        "disasm": "add eax, 0x19e9"
+      },
+      {
+        "le1": "0x09E43",
+        "disasm": "mov al, byte ptr [0x19eb]"
+      },
+      {
+        "le1": "0x09E4F",
+        "disasm": "add eax, 0x19eb"
+      },
+      {
+        "le1": "0x09E57",
+        "disasm": "mov al, byte ptr [0x19ec]"
+      },
+      {
+        "le1": "0x09E63",
+        "disasm": "add eax, 0x19ec"
+      },
+      {
+        "le1": "0x09F03",
+        "disasm": "cmp eax, 0x19e8"
+      },
+      {
+        "le1": "0x0A464",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0B4E4",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0C927",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0C94F",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0CCAF",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0CD06",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0D3EF",
+        "disasm": "add eax, 0x19e9"
+      },
+      {
+        "le1": "0x0EEBB",
+        "disasm": "mov al, byte ptr [0x19e9]"
+      },
+      {
+        "le1": "0x0F62A",
+        "disasm": "add eax, 0x19e9"
+      },
+      {
+        "le1": "0x0F7A2",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0F7E4",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0F863",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x0FB3E",
+        "disasm": "mov al, byte ptr [0x19e8]"
+      },
+      {
+        "le1": "0x0FB46",
+        "disasm": "mov al, byte ptr [0x19e9]"
+      },
+      {
+        "le1": "0x0FB4E",
+        "disasm": "mov al, byte ptr [0x19ea]"
+      },
+      {
+        "le1": "0x0FB56",
+        "disasm": "mov al, byte ptr [0x19eb]"
+      },
+      {
+        "le1": "0x0FB5E",
+        "disasm": "mov al, byte ptr [0x19ec]"
+      },
+      {
+        "le1": "0x0FD04",
+        "disasm": "mov byte ptr [0x19e8], al"
+      },
+      {
+        "le1": "0x0FD0C",
+        "disasm": "mov byte ptr [0x19e9], al"
+      },
+      {
+        "le1": "0x0FD14",
+        "disasm": "mov byte ptr [0x19ea], al"
+      },
+      {
+        "le1": "0x0FD1C",
+        "disasm": "mov byte ptr [0x19eb], al"
+      },
+      {
+        "le1": "0x0FD24",
+        "disasm": "mov byte ptr [0x19ec], al"
+      },
+      {
+        "le1": "0x10D23",
+        "disasm": "mov eax, dword ptr [esi + 0x19e9]"
+      },
+      {
+        "le1": "0x10E82",
+        "disasm": "mov eax, dword ptr [esi + 0x19e9]"
+      },
+      {
+        "le1": "0x10F5E",
+        "disasm": "mov eax, dword ptr [esi + 0x19e9]"
+      },
+      {
+        "le1": "0x10FE6",
+        "disasm": "mov ecx, dword ptr [esi + 0x19e9]"
+      },
+      {
+        "le1": "0x10FF5",
+        "disasm": "mov ebx, dword ptr [esi + 0x19e9]"
+      },
+      {
+        "le1": "0x11816",
+        "disasm": "mov eax, dword ptr [eax + 0x19e9]"
+      },
+      {
+        "le1": "0x11890",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x11A64",
+        "disasm": "mov edx, 0x19e9"
+      },
+      {
+        "le1": "0x11F75",
+        "disasm": "add eax, 0x19e9"
+      },
+      {
+        "le1": "0x11FD9",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x12033",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x121AF",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x12D48",
+        "disasm": "add eax, 0x19ea"
+      },
+      {
+        "le1": "0x1E625",
+        "disasm": "mov byte ptr [esi + 0x19e8], al"
+      },
+      {
+        "le1": "0x1E891",
+        "disasm": "mov dword ptr [esi + 0x19e9], eax"
+      },
+      {
+        "le1": "0x1E961",
+        "disasm": "add dword ptr [esi + 0x19e9], eax"
+      },
+      {
+        "le1": "0x1EA4C",
+        "disasm": "mov esi, 0x19e9"
+      },
+      {
+        "le1": "0x1F080",
+        "disasm": "mov byte ptr [esi + 0x19e8], cl"
+      },
+      {
+        "le1": "0x1F0AB",
+        "disasm": "inc byte ptr [esi + 0x19e8]"
+      },
+      {
+        "le1": "0x1F72D",
+        "disasm": "cmp eax, 0x19e9"
+      },
+      {
+        "le1": "0x20BDB",
+        "disasm": "cmp ah, byte ptr [esi + 0x19e8]"
+      },
+      {
+        "le1": "0x20FF4",
+        "disasm": "mov eax, dword ptr [esi + 0x19e9]"
+      },
+      {
+        "le1": "0x20FFB",
+        "disasm": "lcall 0xdb03, 0x19e9"
+      }
+    ],
+    "DS:1C8E..1C96 (rec 0x11 +3C..+44)": [
+      {
+        "le1": "0x02604",
+        "disasm": "mov dword ptr [0x1c8e], eax"
+      },
+      {
+        "le1": "0x02609",
+        "disasm": "mov dword ptr [0x1c92], eax"
+      },
+      {
+        "le1": "0x029FE",
+        "disasm": "mov dword ptr [0xc], 0x1c8e"
+      },
+      {
+        "le1": "0x06634",
+        "disasm": "add eax, 0x1c96"
+      },
+      {
+        "le1": "0x09E8C",
+        "disasm": "add eax, 0x1c8e"
+      },
+      {
+        "le1": "0x09E9D",
+        "disasm": "mov dword ptr [0x1c8e], eax"
+      },
+      {
+        "le1": "0x09EA8",
+        "disasm": "add eax, 0x1c92"
+      },
+      {
+        "le1": "0x09EB9",
+        "disasm": "mov dword ptr [0x1c92], eax"
+      },
+      {
+        "le1": "0x09EBE",
+        "disasm": "mov eax, dword ptr [0x1c8e]"
+      },
+      {
+        "le1": "0x09EC4",
+        "disasm": "sbb eax, 0x1c92"
+      },
+      {
+        "le1": "0x09EFD",
+        "disasm": "mov byte ptr [0x1c96], al"
+      },
+      {
+        "le1": "0x0FB69",
+        "disasm": "mov esi, 0x1c8e"
+      },
+      {
+        "le1": "0x0FD2E",
+        "disasm": "mov edi, 0x1c8e"
+      }
+    ],
+    "DS:1C97..1C9E (rec 0x11 +45..+4C)": [
+      {
+        "le1": "0x09E86",
+        "disasm": "mov eax, dword ptr [0x1c97]"
+      },
+      {
+        "le1": "0x09EA2",
+        "disasm": "mov eax, dword ptr [0x1c9b]"
+      },
+      {
+        "le1": "0x09F1C",
+        "disasm": "mov dword ptr [0x1c97], eax"
+      },
+      {
+        "le1": "0x09F32",
+        "disasm": "mov dword ptr [0x1c9b], eax"
+      },
+      {
+        "le1": "0x0FB78",
+        "disasm": "mov esi, 0x1c97"
+      },
+      {
+        "le1": "0x0FD3F",
+        "disasm": "mov edi, 0x1c97"
+      }
+    ],
+    "DS:06B2 & 0x19E0 (rec 0x11 block 7)": [
+      {
+        "le1": "0x024A1",
+        "disasm": "cmp eax, 0x6b2"
+      },
+      {
+        "le1": "0x024AD",
+        "disasm": "mov dword ptr [0x19e0], eax"
+      },
+      {
+        "le1": "0x02ED6",
+        "disasm": "sbb eax, 0x6b2"
+      },
+      {
+        "le1": "0x096D7",
+        "disasm": "xor eax, 0x6b2"
+      },
+      {
+        "le1": "0x09717",
+        "disasm": "xor eax, 0x19e0"
+      },
+      {
+        "le1": "0x09721",
+        "disasm": "mov dword ptr [0x19e0], eax"
+      },
+      {
+        "le1": "0x09746",
+        "disasm": "cmp eax, 0x6b2"
+      },
+      {
+        "le1": "0x097AF",
+        "disasm": "cmp eax, 0x19e0"
+      },
+      {
+        "le1": "0x097BD",
+        "disasm": "mov dword ptr [0x19e0], eax"
+      },
+      {
+        "le1": "0x0FC15",
+        "disasm": "adc eax, 0x6b2"
+      },
+      {
+        "le1": "0x0FE6B",
+        "disasm": "adc eax, 0x6b2"
+      },
+      {
+        "le1": "0x0FE79",
+        "disasm": "mov dword ptr [0x19e0], eax"
+      },
+      {
+        "le1": "0x1D1ED",
+        "disasm": "adc eax, 0x6b2"
+      },
+      {
+        "le1": "0x1D302",
+        "disasm": "xor eax, 0x6b2"
+      },
+      {
+        "le1": "0x1D398",
+        "disasm": "xor eax, 0x19e0"
+      },
+      {
+        "le1": "0x1D3BC",
+        "disasm": "xor eax, 0x6b2"
+      },
+      {
+        "le1": "0x1D540",
+        "disasm": "xor eax, 0x6b2"
+      },
+      {
+        "le1": "0x1D60A",
+        "disasm": "xor eax, 0x19e0"
+      }
+    ],
+    "DS:1CAD (rec 0x99 +01)": [
+      {
+        "le1": "0x036A3",
+        "disasm": "cmp eax, 0x1cad"
+      },
+      {
+        "le1": "0x04474",
+        "disasm": "cmp eax, 0x1cad"
+      },
+      {
+        "le1": "0x044B6",
+        "disasm": "add eax, 0x1cad"
+      },
+      {
+        "le1": "0x04516",
+        "disasm": "cmp eax, 0x1cad"
+      },
+      {
+        "le1": "0x0451F",
+        "disasm": "add eax, 0x1cad"
+      },
+      {
+        "le1": "0x0452B",
+        "disasm": "cmp eax, 0x1cad"
+      },
+      {
+        "le1": "0x066BE",
+        "disasm": "mov eax, dword ptr [0x1cad]"
+      },
+      {
+        "le1": "0x09C76",
+        "disasm": "cmp eax, 0x1cad"
+      },
+      {
+        "le1": "0x09C7F",
+        "disasm": "cmp eax, 0x1cad"
+      },
+      {
+        "le1": "0x09C95",
+        "disasm": "or eax, 0x1cad"
+      },
+      {
+        "le1": "0x09CDA",
+        "disasm": "mov dword ptr [0x1cad], eax"
+      },
+      {
+        "le1": "0x0FEE1",
+        "disasm": "mov eax, dword ptr [0x1cad]"
+      },
+      {
+        "le1": "0x0FF3B",
+        "disasm": "cmp eax, 0x1cad"
+      },
+      {
+        "le1": "0x0FF78",
+        "disasm": "mov dword ptr [0x1cad], eax"
+      },
+      {
+        "le1": "0x111A8",
+        "disasm": "cmp eax, 0x1cad"
+      },
+      {
+        "le1": "0x1144C",
+        "disasm": "mov eax, dword ptr [0x1cad]"
+      },
+      {
+        "le1": "0x1882B",
+        "disasm": "add eax, 0x1cad"
+      },
+      {
+        "le1": "0x1C0C3",
+        "disasm": "mov dword ptr [0x1cad], eax"
+      },
+      {
+        "le1": "0x1C336",
+        "disasm": "add eax, 0x1cad"
+      }
+    ],
+    "DS:1CB1 (rec 0x99 +05)": [
+      {
+        "le1": "0x09CD5",
+        "disasm": "mov eax, dword ptr [0x1cb1]"
+      },
+      {
+        "le1": "0x0FEE9",
+        "disasm": "mov eax, dword ptr [0x1cb1]"
+      },
+      {
+        "le1": "0x0FF8C",
+        "disasm": "mov dword ptr [0x1cb1], eax"
+      },
+      {
+        "le1": "0x11441",
+        "disasm": "mov eax, dword ptr [0x1cb1]"
+      },
+      {
+        "le1": "0x18821",
+        "disasm": "add eax, 0x1cb1"
+      },
+      {
+        "le1": "0x1BD74",
+        "disasm": "mov eax, dword ptr [0x1cb1]"
+      },
+      {
+        "le1": "0x1C0BE",
+        "disasm": "mov dword ptr [0x1cb1], eax"
+      }
+    ],
+    "DS:1CB5..1CB6 (rec 0x99 +09..+18)": [
+      {
+        "le1": "0x0447D",
+        "disasm": "cmp eax, 0x1cb6"
+      },
+      {
+        "le1": "0x09CB9",
+        "disasm": "or eax, 0x1cb5"
+      },
+      {
+        "le1": "0x0FEF4",
+        "disasm": "mov esi, 0x1cb5"
+      },
+      {
+        "le1": "0x0FF94",
+        "disasm": "mov edi, 0x1cb5"
+      },
+      {
+        "le1": "0x1B6F0",
+        "disasm": "mov edi, 0x1cb5"
+      },
+      {
+        "le1": "0x1B758",
+        "disasm": "mov ebx, 0x1cb5"
+      },
+      {
+        "le1": "0x1BDAE",
+        "disasm": "mov edi, 0x1cb5"
+      },
+      {
+        "le1": "0x1BDC5",
+        "disasm": "mov al, byte ptr [0x1cb5]"
+      }
+    ]
+  },
+  "summary": {
+    "total_fields_cataloged": 33,
+    "record_types_cataloged": [
+      "container",
+      "0x11",
+      "0x99",
+      "0x22",
+      "0x66"
+    ],
+    "unread_or_conditional_fields": 5,
+    "undocumented_or_inaccurate_in_save_format": 14,
+    "rec11_unreferenced_header_bytes": 33,
+    "rec11_skipped_participant_prefix_bytes": 144,
+    "w_times_w_vs_w_times_h_conflict_confirmed": true
+  }
+}

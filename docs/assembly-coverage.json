@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "90f56f1aa1d2fe46e72ab6f6a64621da3c598f5afb1fdec4e47e323dee617f62",
+  "annotation_sha256": "baa52ba0313b0f866476be28dcdc9998075928d234af7953d475aaf73108c946",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -2394,7 +2394,8 @@
           "classification": "code",
           "claims": [
             "health-gauge-color",
-            "le1-ui-health-63cb"
+            "le1-ui-health-63cb",
+            "gm-c81-063cb-health-gauge"
           ]
         },
         {
@@ -2705,7 +2706,8 @@
           "classification": "code",
           "claims": [
             "single-command-panel",
-            "le1-unit-actions-6ec1"
+            "le1-unit-actions-6ec1",
+            "gm-c81-06ec1-single-panel"
           ]
         },
         {
@@ -2967,7 +2969,8 @@
           "classification": "code",
           "claims": [
             "worker-action-dispatch",
-            "le1-unit-actions-8227"
+            "le1-unit-actions-8227",
+            "gm-c81-08227-action-dispatch"
           ]
         },
         {
@@ -3088,7 +3091,8 @@
           "claims": [
             "forestry-work",
             "le1-unit-actions-84aa",
-            "cx-c71-harvest"
+            "cx-c71-harvest",
+            "gm-c81-08585-forestry-work"
           ]
         },
         {
@@ -3155,7 +3159,8 @@
           "classification": "code",
           "claims": [
             "le1-vanish-action-878d",
-            "le1-unit-actions-878d"
+            "le1-unit-actions-878d",
+            "gm-c81-0878d-vanish-action"
           ]
         },
         {
@@ -3411,7 +3416,8 @@
           "claims": [
             "worker-approach",
             "le1-unit-actions-8f70",
-            "cx-c71-approach"
+            "cx-c71-approach",
+            "gm-c81-08f70-worker-approach"
           ]
         },
         {
@@ -3442,7 +3448,8 @@
           "claims": [
             "worker-common-update",
             "unit-vitals-prefix",
-            "cx-c71-vitals"
+            "cx-c71-vitals",
+            "gm-c81-090e9-unit-vitals"
           ]
         },
         {
@@ -3463,7 +3470,8 @@
           "claims": [
             "worker-animation-dispatch",
             "le1-unit-motion-9210",
-            "cx-c71-dispatch"
+            "cx-c71-dispatch",
+            "gm-c81-09210-motion-dispatch"
           ]
         },
         {
@@ -3502,7 +3510,8 @@
           "claims": [
             "worker-strike-init",
             "le1-unit-motion-9210",
-            "cx-c71-swing"
+            "cx-c71-swing",
+            "gm-c81-093ad-strike-init"
           ]
         },
         {
@@ -3514,7 +3523,8 @@
             "worker-strike-init",
             "swing-object-target",
             "le1-unit-motion-9210",
-            "cx-c71-swing"
+            "cx-c71-swing",
+            "gm-c81-093ad-strike-init"
           ]
         },
         {
@@ -3525,7 +3535,8 @@
           "claims": [
             "worker-strike-init",
             "le1-unit-motion-9210",
-            "cx-c71-swing"
+            "cx-c71-swing",
+            "gm-c81-093ad-strike-init"
           ]
         },
         {
@@ -3546,7 +3557,8 @@
           "claims": [
             "worker-strike-effect-args",
             "le1-unit-motion-9210",
-            "cx-c71-impact"
+            "cx-c71-impact",
+            "gm-c81-0945c-strike-effect-args"
           ]
         },
         {
@@ -4363,7 +4375,8 @@
           "classification": "code",
           "claims": [
             "group-command-panel-filter",
-            "le1-unit-actions-b6f1"
+            "le1-unit-actions-b6f1",
+            "gm-c81-0b72d-group-panel-filter"
           ]
         },
         {
@@ -10384,7 +10397,8 @@
       "byte_status": {
         "partial": 20198,
         "ported": 4826,
-        "unreviewed": 36809
+        "unreviewed": 10685,
+        "verified": 26124
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -10861,10 +10875,19 @@
         },
         {
           "start": 1207,
-          "end": 1325,
+          "end": 1264,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 1264,
+          "end": 1325,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-04f0-pointer-work-fields"
+          ]
         },
         {
           "start": 1325,
@@ -10931,10 +10954,46 @@
         },
         {
           "start": 1946,
-          "end": 3835,
+          "end": 2004,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 2004,
+          "end": 2034,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-07d4-widget-queue-aux"
+          ]
+        },
+        {
+          "start": 2034,
+          "end": 3534,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-07f2-widget-queue-slots"
+          ]
+        },
+        {
+          "start": 3534,
+          "end": 3540,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0dce-widget-queue-end"
+          ]
+        },
+        {
+          "start": 3540,
+          "end": 3835,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0dd4-diplomacy-reaction-table"
+          ]
         },
         {
           "start": 3835,
@@ -13691,10 +13750,44 @@
         },
         {
           "start": 15612,
-          "end": 16015,
+          "end": 15648,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-3cfc-save-stream-state"
+          ]
+        },
+        {
+          "start": 15648,
+          "end": 15685,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 15685,
+          "end": 15917,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-3d45-ai-formations"
+          ]
+        },
+        {
+          "start": 15917,
+          "end": 16003,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 16003,
+          "end": 16015,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-3e83-region-snapshot-ptrs"
+          ]
         },
         {
           "start": 16015,
@@ -13924,9 +14017,11 @@
         {
           "start": 16744,
           "end": 16784,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-4168-demo-playback-state"
+          ]
         },
         {
           "start": 16784,
@@ -14333,10 +14428,55 @@
         },
         {
           "start": 18306,
-          "end": 27209,
+          "end": 18320,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 18320,
+          "end": 18384,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-4790-heading-step-table"
+          ]
+        },
+        {
+          "start": 18384,
+          "end": 21220,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-47d0-ail3dig-driver-0"
+          ]
+        },
+        {
+          "start": 21220,
+          "end": 23983,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-52e4-ail3dig-driver-1"
+          ]
+        },
+        {
+          "start": 23983,
+          "end": 27108,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-5daf-ail3dig-driver-2"
+          ]
+        },
+        {
+          "start": 27108,
+          "end": 27209,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-69e4-audio-dispatch-table"
+          ]
         },
         {
           "start": 27209,
@@ -14403,10 +14543,46 @@
         },
         {
           "start": 27559,
-          "end": 37294,
+          "end": 27641,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-6ba7-mapfx-and-sfx-config"
+          ]
+        },
+        {
+          "start": 27641,
+          "end": 28838,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-6bf9-mixer-channel-state"
+          ]
+        },
+        {
+          "start": 28838,
+          "end": 36998,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-70a6-sfx-voice-slots"
+          ]
+        },
+        {
+          "start": 36998,
+          "end": 37005,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 37005,
+          "end": 37294,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-908d-game-and-audio-settings"
+          ]
         },
         {
           "start": 37294,
@@ -14419,10 +14595,19 @@
         },
         {
           "start": 39214,
-          "end": 39296,
+          "end": 39228,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 39228,
+          "end": 39296,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-993c-palette-scale-table"
+          ]
         },
         {
           "start": 39296,
@@ -14569,6 +14754,24 @@
         },
         {
           "start": 40821,
+          "end": 41132,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-9f75-smacker-and-ui-globals"
+          ]
+        },
+        {
+          "start": 41132,
+          "end": 44220,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-a0ac-save-slot-directory"
+          ]
+        },
+        {
+          "start": 44220,
           "end": 44476,
           "status": "unreviewed",
           "classification": "unknown",
@@ -14666,6 +14869,22 @@
         },
         {
           "start": 44905,
+          "end": 46350,
+          "status": "unreviewed",
+          "classification": "unknown",
+          "claims": []
+        },
+        {
+          "start": 46350,
+          "end": 46376,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-b50e-hotseat-player-roster"
+          ]
+        },
+        {
+          "start": 46376,
           "end": 46938,
           "status": "unreviewed",
           "classification": "unknown",
@@ -14682,10 +14901,28 @@
         },
         {
           "start": 47290,
-          "end": 51726,
+          "end": 47334,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-b8ba-turn-banner-and-startup-spr"
+          ]
+        },
+        {
+          "start": 47334,
+          "end": 51535,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 51535,
+          "end": 51726,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-c94f-region-stat-labels"
+          ]
         },
         {
           "start": 51726,
@@ -15504,10 +15741,21 @@
         },
         {
           "start": 55625,
+          "end": 55925,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-d949-victory-screen-entries"
+          ]
+        },
+        {
+          "start": 55925,
           "end": 56796,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-da75-stats-screen-widgets"
+          ]
         },
         {
           "start": 56796,
@@ -16068,9 +16316,11 @@
         {
           "start": 60668,
           "end": 60704,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-ecfc-ai-pre-participant-vars"
+          ]
         },
         {
           "start": 60704,
@@ -16084,9 +16334,11 @@
         {
           "start": 60708,
           "end": 60716,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-ed24-ai-squad-cursor"
+          ]
         },
         {
           "start": 60716,
@@ -16109,9 +16361,11 @@
         {
           "start": 60721,
           "end": 60739,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-ed31-ai-coord-scratch"
+          ]
         },
         {
           "start": 60739,
@@ -16124,10 +16378,55 @@
         },
         {
           "start": 61486,
-          "end": 61833,
+          "end": 61546,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-f02e-ai-squad-messages"
+          ]
+        },
+        {
+          "start": 61546,
+          "end": 61670,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-f06a-ai-squad-jump-tables"
+          ]
+        },
+        {
+          "start": 61670,
+          "end": 61675,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-f0e6-ai-army-classes"
+          ]
+        },
+        {
+          "start": 61675,
+          "end": 61688,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 61688,
+          "end": 61769,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-f0f8-ai-fortifications"
+          ]
+        },
+        {
+          "start": 61769,
+          "end": 61833,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-f149-ai-build-scratch"
+          ]
         }
       ]
     },

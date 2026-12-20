@@ -4,10 +4,10 @@
 
 ## 1. Сводка
 
-- Всего фикстур в `tests/fixtures/*.json`: **521**.
-- Фикстур с найденным генератором в `tools/`: **521**; без генератора: **0**.
-- Фикстур с найденным читателем в `tests/` (C# `TestRunner` или Python): **519**; без читателя: **2**.
-- Автоматически пересобираемых одной стандартной командой (`--game` + `--fixture`/`--output`): **308**.
+- Всего фикстур в `tests/fixtures/*.json`: **533**.
+- Фикстур с найденным генератором в `tools/`: **533**; без генератора: **0**.
+- Фикстур с найденным читателем в `tests/` (C# `TestRunner` или Python): **522**; без читателя: **11**.
+- Автоматически пересобираемых одной стандартной командой (`--game` + `--fixture`/`--output`): **320**.
 - **Итоги живой пересборки во временный каталог (`308` фикстур):**
   - `exact_bytes` (совпадение байт в байт): **255**
   - `json_equal` (совпадение по содержимому JSON, отличие форматирования): **4**
@@ -19,14 +19,23 @@
 
 ### 2.1. Фикстуры без найденного генератора (0)
 
-Таких фикстур нет: для всех 521 фикстур найден инструмент в `tools/`.
+Таких фикстур нет: для всех 533 фикстур найден инструмент в `tools/`.
 
-### 2.2. Фикстуры без читателя в `tests/` (2)
+### 2.2. Фикстуры без читателя в `tests/` (11)
 
 | Фикстура | Генератор | Пояснение |
 |---|---|---|
+| `tests/fixtures/ai-divergence-audit.json` | `tools/ai_divergence_audit.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
 | `tests/fixtures/ai-visibility-filter.json` | `tools/verify_ai_visibility_filter.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
+| `tests/fixtures/c81-partial-audit.json` | `tools/c81_partial_audit.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
+| `tests/fixtures/campaign-initial-memory.json` | `tools/campaign_initial_memory_audit.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
 | `tests/fixtures/fs-loader-audit.json` | `tools/fs_loader_audit.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
+| `tests/fixtures/le3-tables-audit.json` | `tools/le3_tables_audit.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
+| `tests/fixtures/mission-indirect-paths.json` | `tools/mission_indirect_paths_audit.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
+| `tests/fixtures/pointer-commands-extended.json` | `tools/pointer_commands_extended_oracle.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
+| `tests/fixtures/save-field-audit.json` | `tools/save_field_audit.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
+| `tests/fixtures/strings-completeness-audit.json` | `tools/strings_completeness_audit.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
+| `tests/fixtures/work-358-search.json` | `tools/work_358_search_audit.py` | Не упоминается ни в одном `tests/**/*.cs` или `tests/**/*.py` |
 
 ## 3. Проблемные пересборки (`diff` / `error` / `timeout` / `no_output`)
 
@@ -87,6 +96,7 @@
 | Фикстура | Генератор | Команда пересборки | Читатели (`TestRunner` / Python) | Сверка пересборки |
 |---|---|---|---|---|
 | `ai-census.json` | `tools/verify_ai_census.py` | `python3 tools/verify_ai_census.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalAiChecks.cs (original-ai, simulation) | `exact_bytes` |
+| `ai-divergence-audit.json` | `tools/ai_divergence_audit.py` | `python3 tools/ai_divergence_audit.py --game "$NORTHWIND_GAME" --fixture <out> --write-fixture` | **нет читателя** | `авто-команда есть` |
 | `ai-economy.json` | `tools/verify_ai_economy.py` | `python3 tools/verify_ai_economy.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalAiEconomyChecks.cs (original-ai, simulation) | `exact_bytes` |
 | `ai-formations.json` | `tools/verify_ai_formations.py` | `python3 tools/verify_ai_formations.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalAiFormationChecks.cs (ai-formations, original-ai, simulation) | `exact_bytes` |
 | `ai-garrison.json` | `tools/verify_ai_garrison.py` | `python3 tools/verify_ai_garrison.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalAiGarrisonChecks.cs (original-ai, simulation) | `exact_bytes` |
@@ -315,12 +325,14 @@
 | `c27-signed-radix.json` | `tools/verify_c27_signed_radix.py` | `python3 tools/verify_c27_signed_radix.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalStringBoundsChecks.cs (c27-strings, simulation) | `exact_bytes` |
 | `c27-startup.json` | `tools/verify_c27_startup.py` | `python3 tools/verify_c27_startup.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalStartupChecks.cs (simulation, startup27) | `exact_bytes` |
 | `c27-strings.json` | `tools/verify_c27_strings.py` | `python3 tools/verify_c27_strings.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalStringBoundsChecks.cs (c27-strings, simulation) | `exact_bytes` |
+| `c81-partial-audit.json` | `tools/c81_partial_audit.py` | `python3 tools/c81_partial_audit.py --game "$NORTHWIND_GAME" --fixture <out> --write-fixture` | **нет читателя** | `авто-команда есть` |
 | `callback-loops.json` | `tools/verify_callback_loops.py` | `python3 tools/verify_callback_loops.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalCallbackLoopsChecks.cs (callback-loops, simulation) | `exact_bytes` |
 | `camp.json` | `tools/verify_camp.py` | `python3 tools/verify_camp.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalCampChecks.cs (original-combat, simulation) | `exact_bytes` |
 | `campaign-arrival.json` | `tools/verify_campaign_arrival.py` | `python3 tools/verify_campaign_arrival.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalCampaignChecks.cs (original-campaign, simulation) | `exact_bytes` |
 | `campaign-arrive.json` | `tools/verify_campaign_arrive.py` | `python3 tools/verify_campaign_arrive.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalCampaignArriveChecks.cs (original-combat) | `exact_bytes` |
 | `campaign-catchup.json` | `tools/verify_campaign_catchup.py` | `python3 tools/verify_campaign_catchup.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalCampaignCatchupChecks.cs (original-combat, simulation) | `exact_bytes` |
 | `campaign-flagfit.json` | `tools/verify_campaign_flagfit.py` | `python3 tools/verify_campaign_flagfit.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalCampaignFlagFitChecks.cs (original-combat) | `exact_bytes` |
+| `campaign-initial-memory.json` | `tools/campaign_initial_memory_audit.py` | `python3 tools/campaign_initial_memory_audit.py --game "$NORTHWIND_GAME" --fixture <out> --write-fixture` | **нет читателя** | `авто-команда есть` |
 | `campaign-leaders.json` | `tools/verify_campaign_leaders.py` | `python3 tools/verify_campaign_leaders.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalCampaignLeaderFramesChecks.cs (campaign-leaders, simulation) | `exact_bytes` |
 | `campaign-losses.json` | `tools/verify_campaign_losses.py` | `python3 tools/verify_campaign_losses.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalCampaignLossChecks.cs (original-combat, simulation) | `exact_bytes` |
 | `campaign-mapinit.json` | `tools/verify_campaign_mapinit.py` | `python3 tools/verify_campaign_mapinit.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalCampaignMapInitChecks.cs (original-combat) | `exact_bytes` |
@@ -394,6 +406,7 @@
 | `kochet.json` | `tools/verify_hermit.py` | `python3 tools/verify_hermit.py --game "$NORTHWIND_GAME" --fixture <out> --script kochet` | OriginalRufinChecks.cs (original-combat, simulation) | `exact_bytes` |
 | `lab-screen.json` | `tools/verify_lab_screen.py` | `python3 tools/verify_lab_screen.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalLabScreenChecks.cs (original-combat, original-lab-screen, simulation) | `exact_bytes` |
 | `lab.json` | `tools/verify_lab.py` | `python3 tools/verify_lab.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalLabResearchChecks.cs (original-combat, simulation) | `exact_bytes` |
+| `le3-tables-audit.json` | `tools/le3_tables_audit.py` | `python3 tools/le3_tables_audit.py --game "$NORTHWIND_GAME" --fixture <out> --write-fixture` | **нет читателя** | `авто-команда есть` |
 | `leader-corpse.json` | `tools/make_mission_rules.py` | `python3 tools/make_mission_rules.py --game "$NORTHWIND_GAME" --fixture <out> (групповой оракул)` | LeaderStepChecks.cs; test_leader_step.py | `нужны параметры блока/группы` |
 | `leader-drops.json` | `tools/leader_drops.py` | `python3 tools/leader_drops.py --game "$NORTHWIND_GAME" (доп. аргументы / stdout)` | LeaderDropChecks.cs; test_leader_drops.py | `нужны параметры блока/группы` |
 | `leader-feedback.json` | `tools/leader_feedback.py` | `python3 tools/leader_feedback.py --game "$NORTHWIND_GAME" (доп. аргументы / stdout)` | LeaderFeedbackChecks.cs; test_leader_feedback.py | `нужны параметры блока/группы` |
@@ -426,6 +439,7 @@
 | `minimap-sequence.json` | `tools/minimap_sequence.py` | `python3 tools/minimap_sequence.py --game "$NORTHWIND_GAME" (доп. аргументы / stdout)` | MinimapPointerChecks.cs; test_minimap_pointer.py | `нужны параметры блока/группы` |
 | `minimap-targets.json` | `tools/minimap_targets.py` | `python3 tools/minimap_targets.py --game "$NORTHWIND_GAME" (доп. аргументы / stdout)` | MinimapPointerChecks.cs; test_minimap_pointer.py | `нужны параметры блока/группы` |
 | `miron.json` | `tools/verify_hermit.py` | `python3 tools/verify_hermit.py --game "$NORTHWIND_GAME" --fixture <out> --script miron` | OriginalRufinChecks.cs (original-combat, simulation) | `exact_bytes` |
+| `mission-indirect-paths.json` | `tools/mission_indirect_paths_audit.py` | `python3 tools/mission_indirect_paths_audit.py --game "$NORTHWIND_GAME" --fixture <out> --write-fixture` | **нет читателя** | `авто-команда есть` |
 | `mission-rules.json` | `tools/make_mission_rules.py` | `python3 tools/make_mission_rules.py --game "$NORTHWIND_GAME" --fixture <out>` | MissionRulesChecks.cs (mission-rules, simulation) | `exact_bytes` |
 | `motion-preparation.json` | `tools/verify_motion_preparation.py` | `python3 tools/verify_motion_preparation.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalMotionPreparationChecks.cs (original-motion, simulation) | `exact_bytes` |
 | `movement-admission.json` | `tools/verify_movement_admission.py` | `python3 tools/verify_movement_admission.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalMovementAdmissionChecks.cs (original-movement-admission, simulation) | `timeout` |
@@ -506,6 +520,7 @@
 | `placement.json` | `tools/verify_placement.py` | `python3 tools/verify_placement.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalPlacementChecks.cs (original-combat, simulation) | `exact_bytes` |
 | `player-screen.json` | `tools/verify_player_screen.py` | `python3 tools/verify_player_screen.py --game "$NORTHWIND_GAME" --fixture <out>` | PlayerScreenDataChecks.cs (player-screen-data, simulation) | `exact_bytes` |
 | `point-order.json` | `tools/point_order.py` | `python3 tools/point_order.py --game "$NORTHWIND_GAME" (доп. аргументы / stdout)` | PointOrderChecks.cs; test_point_order.py | `нужны параметры блока/группы` |
+| `pointer-commands-extended.json` | `tools/pointer_commands_extended_oracle.py` | `python3 tools/pointer_commands_extended_oracle.py --game "$NORTHWIND_GAME" --fixture <out> --write-fixture` | **нет читателя** | `авто-команда есть` |
 | `pointer-commands.json` | `tools/make_pointer_oracle.py` | `python3 tools/make_pointer_oracle.py --game "$NORTHWIND_GAME" --fixture <out>` | PointerCommandsChecks.cs (pointer-commands, simulation) | `exact_bytes` |
 | `pool-allocator.json` | `tools/verify_pool_allocator.py` | `python3 tools/verify_pool_allocator.py --game "$NORTHWIND_GAME" --fixture <out>` | PoolAllocatorChecks.cs (pool-allocator, simulation) | `exact_bytes` |
 | `pool-cycle-frames.json` | `tools/make_pool_cycle_oracle.py` | `python3 tools/make_pool_cycle_oracle.py --game "$NORTHWIND_GAME" --fixture <out>` | PoolCycleFrameChecks.cs | `exact_bytes` |
@@ -531,6 +546,7 @@
 | `rufin.json` | `tools/verify_rufin.py` | `python3 tools/verify_rufin.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalRufinChecks.cs (original-combat, simulation) | `exact_bytes` |
 | `runtime-entries.json` | `tools/verify_runtime_entries.py` | `python3 tools/verify_runtime_entries.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalRuntimeEntriesChecks.cs (runtime-entries, simulation) | `exact_bytes` |
 | `save-container.json` | `tools/verify_save_container.py` | `python3 tools/verify_save_container.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalSaveContainerChecks.cs (original-combat) | `exact_bytes` |
+| `save-field-audit.json` | `tools/save_field_audit.py` | `python3 tools/save_field_audit.py --game "$NORTHWIND_GAME" --fixture <out> --write-fixture` | **нет читателя** | `авто-команда есть` |
 | `save-load.json` | `tools/make_save_load.py` | `python3 tools/make_save_load.py --game "$NORTHWIND_GAME" --fixture <out>` | SaveLoadChecks.cs (save-load, simulation) | `exact_bytes` |
 | `scenario-ambient.json` | `tools/scenario_ambient.py` | `python3 tools/scenario_ambient.py --game "$NORTHWIND_GAME" --fixture <out>` | ScenarioAmbientChecks.cs; test_scenario_ambient.py | `exact_bytes` |
 | `scenario-campaign-read.json` | `tools/scenario_campaign_read.py` | `python3 tools/scenario_campaign_read.py --game "$NORTHWIND_GAME" --fixture <out>` | ScenarioCampaignReadChecks.cs; test_scenario_campaign_read.py | `exact_bytes` |
@@ -568,6 +584,7 @@
 | `state-writer.json` | `tools/verify_state_writer.py` | `python3 tools/verify_state_writer.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalStateWriterChecks.cs (original-combat) | `exact_bytes` |
 | `status-bars.json` | `tools/verify_status_bars.py` | `python3 tools/verify_status_bars.py --game "$NORTHWIND_GAME" --fixture <out>` | StatusBarChecks.cs (status-bars) | `exact_bytes` |
 | `stereo-mixer.json` | `tools/verify_stereo_mixer.py` | `python3 tools/verify_stereo_mixer.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalStereoMixerChecks.cs (simulation, stereo-mixer) | `exact_bytes` |
+| `strings-completeness-audit.json` | `tools/strings_completeness_audit.py` | `python3 tools/strings_completeness_audit.py --game "$NORTHWIND_GAME" --fixture <out> --write-fixture` | **нет читателя** | `авто-команда есть` |
 | `tech.json` | `tools/verify_tech.py` | `python3 tools/verify_tech.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalAiChecks.cs (original-ai, simulation); OriginalAiEconomyChecks.cs (original-ai, simulation); OriginalAiGarrisonChecks.cs (original-ai, simulation); OriginalAiMilitaryChecks.cs (original-ai, simulation); OriginalAiOrderChecks.cs (original-ai, simulation); OriginalTechChecks.cs (original-tech, simulation) | `exact_bytes` |
 | `texts.json` | `tools/verify_texts.py` | `python3 tools/verify_texts.py --game "$NORTHWIND_GAME" --fixture <out>` | TextsChecks.cs | `exact_bytes` |
 | `timing.json` | `tools/make_timing.py` | `python3 tools/make_timing.py --game "$NORTHWIND_GAME" --fixture <out>` | FrameClockChecks.cs (frame-clock, simulation) | `exact_bytes` |
@@ -592,6 +609,7 @@
 | `walk-oracle-real.json` | `tools/make_walk_oracle.py` | `python3 tools/make_walk_oracle.py (нестандартный CLI)` | WalkOracleChecks.cs (original-route-search) | `нужны параметры блока/группы` |
 | `walk-oracle.json` | `tools/make_walk_oracle.py` | `python3 tools/make_walk_oracle.py (нестандартный CLI)` | WalkOracleChecks.cs (original-route-search) | `нужны параметры блока/группы` |
 | `wind.json` | `tools/verify_wind.py` | `python3 tools/verify_wind.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalWindChecks.cs (original-combat, simulation) | `exact_bytes` |
+| `work-358-search.json` | `tools/work_358_search_audit.py` | `python3 tools/work_358_search_audit.py --game "$NORTHWIND_GAME" --fixture <out> --write-fixture` | **нет читателя** | `авто-команда есть` |
 | `work-sprites.json` | `tools/verify_work_sprites.py` | `python3 tools/verify_work_sprites.py --game "$NORTHWIND_GAME" --fixture <out>` | WorkSpriteChecks.cs; test_work_sprite_source.py | `exact_bytes` |
 | `worker-animation.json` | `tools/verify_worker_animation.py` | `python3 tools/verify_worker_animation.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalWorkerAnimationChecks.cs (original-worker-animation, simulation) | `exact_bytes` |
 | `worker-approach.json` | `tools/verify_worker_approach.py` | `python3 tools/verify_worker_approach.py --game "$NORTHWIND_GAME" --fixture <out>` | OriginalWorkerApproachChecks.cs (original-worker-approach, simulation) | `exact_bytes` |
@@ -603,7 +621,10 @@
 | `world-step-castle.json` | `tools/make_world_step_oracle.py` | `python3 tools/make_world_step_oracle.py --game "$NORTHWIND_GAME" --fixture <out> --castle` | WorldStepChecks.cs (simulation, world-step) | `exact_bytes` |
 | `world-step-forest.json` | `tools/make_world_step_oracle.py` | `python3 tools/make_world_step_oracle.py --game "$NORTHWIND_GAME" --fixture <out> --forest` | WorldStepChecks.cs (simulation, world-step) | `exact_bytes` |
 | `world-step-militia.json` | `tools/make_world_step_oracle.py` | `python3 tools/make_world_step_oracle.py --game "$NORTHWIND_GAME" --fixture <out> --militia` | WorldStepChecks.cs (simulation, world-step) | `exact_bytes` |
+| `world-step-mine-workers.json` | `tools/make_world_step_extended_oracle.py` | `python3 tools/make_world_step_extended_oracle.py --game "$NORTHWIND_GAME" --fixture <out> --scenario mine-workers` | WorldStepChecks.cs (simulation, world-step) | `авто-команда есть` |
+| `world-step-route-replan.json` | `tools/make_world_step_extended_oracle.py` | `python3 tools/make_world_step_extended_oracle.py --game "$NORTHWIND_GAME" --fixture <out> --scenario route-replan` | WorldStepChecks.cs (simulation, world-step) | `авто-команда есть` |
 | `world-step-settlement.json` | `tools/make_world_step_oracle.py` | `python3 tools/make_world_step_oracle.py --game "$NORTHWIND_GAME" --fixture <out> --settlement` | WorldStepChecks.cs (simulation, world-step); test_rng_sequence.py | `exact_bytes` |
+| `world-step-squad-combat.json` | `tools/make_world_step_extended_oracle.py` | `python3 tools/make_world_step_extended_oracle.py --game "$NORTHWIND_GAME" --fixture <out> --scenario squad-combat` | WorldStepChecks.cs (simulation, world-step) | `авто-команда есть` |
 | `world-step-workers.json` | `tools/make_world_step_oracle.py` | `python3 tools/make_world_step_oracle.py --game "$NORTHWIND_GAME" --fixture <out> --workers` | WorldStepChecks.cs (simulation, world-step) | `exact_bytes` |
 | `world-step.json` | `tools/make_world_step_oracle.py` | `python3 tools/make_world_step_oracle.py --game "$NORTHWIND_GAME" --fixture <out>` | WorldStepChecks.cs (simulation, world-step) | `exact_bytes` |
 | `wrk-worker.json` | `tools/verify_wrk_worker.py` | `python3 tools/verify_wrk_worker.py --game "$NORTHWIND_GAME" --fixture <out>` | WrkWorkerChecks.cs (simulation, wrk-worker) | `exact_bytes` |

@@ -1,0 +1,399 @@
+{
+  "source_exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "le2_size": 15872,
+  "le3_size": 61833,
+  "le3_internal_fixup_count": 910,
+  "ai_json_verification": {
+    "all_match": true,
+    "tables": [
+      {
+        "name": "characters (OriginalAiData.Table)",
+        "segment": "LE:3",
+        "offset": "0xED43",
+        "length": 747,
+        "match": true,
+        "sha256": "2be8aa1ae0d496e181002c03e89999b6a0a51945058497073d88c1ffac2cf993"
+      },
+      {
+        "name": "squad_messages (SquadMessagesHex)",
+        "segment": "LE:3",
+        "offset": "0xF02E",
+        "length": 60,
+        "match": true,
+        "sha256": "5afdb2eea1d1215e84d20214040aafb5564d37b05e3986a1abb3076889030894"
+      },
+      {
+        "name": "army_classes (ArmyClassesHex)",
+        "segment": "LE:3",
+        "offset": "0xF0E6",
+        "length": 5,
+        "match": true,
+        "sha256": "1c71226f397ae9c6bbf014a4e64599261382d69aef00a0d1f6258efd09a0d8ca"
+      },
+      {
+        "name": "fortifications (Fortifications)",
+        "segment": "LE:3",
+        "offset": "0xF0F8",
+        "length": 81,
+        "match": true,
+        "sha256": "532ea3e0cd06b9658cec60d3174601fb7d526fe2d29d1b0fe612e8d35533f022"
+      },
+      {
+        "name": "formations (Formations)",
+        "segment": "LE:3",
+        "offset": "0x3D55",
+        "length": 216,
+        "match": true,
+        "sha256": "c015f5bd2cee3c79bb992f90c0cba33a5bb9adc764e469ff1554039c96660a1f"
+      },
+      {
+        "name": "arctangent (ArctangentHex)",
+        "segment": "LE:2",
+        "offset": "0x287E",
+        "length": 256,
+        "match": true,
+        "sha256": "fbefee21115d4c6fb6ae92c8cb4f35f32e1e7ff666de68ac6dea3d023b53c985"
+      },
+      {
+        "name": "half_sine (SineHex)",
+        "segment": "LE:2",
+        "offset": "0x2A7E",
+        "length": 64,
+        "match": true,
+        "sha256": "979a18f602bd445c836b034c09d99703c54b1e652ba651cd5c1254d9246a57e2"
+      }
+    ]
+  },
+  "le3_18c_template": {
+    "offset": "0x018C",
+    "total_length": 69,
+    "payload_size": 60,
+    "callback_le1": "0xE65A",
+    "mode_byte": "0x64",
+    "record_count": 2,
+    "record0_offset": "0x0195",
+    "record0_cb_le1": "0x11150",
+    "record1_offset": "0x01B3",
+    "record1_cb_le1": "0xEBD8",
+    "sha256": "310c9d240d225008773284cfe9f6af008d4b5f173b78e23960d5853e345f1af3",
+    "fixups": [
+      {
+        "le3_off": "0x01A1",
+        "target_obj": "LE:1",
+        "target_off": "0x11150"
+      },
+      {
+        "le3_off": "0x0190",
+        "target_obj": "LE:1",
+        "target_off": "0xE65A"
+      },
+      {
+        "le3_off": "0x01BF",
+        "target_obj": "LE:1",
+        "target_off": "0xEBD8"
+      }
+    ]
+  },
+  "unicorn_real_image_rbw": {
+    "chain_ok": true,
+    "save_sha256": "145dd4323d69b49515655ef06a0c673e7bf0da7369c52466f10b102391f99259",
+    "le2_rbw_range_count": 95,
+    "le2_key_rbw_ranges": [
+      {
+        "start": "0x1C97",
+        "end": "0x1C9E",
+        "length": 8,
+        "first_phase": "2D9E"
+      },
+      {
+        "start": "0x1CAD",
+        "end": "0x1CB0",
+        "length": 4,
+        "first_phase": "2D9E"
+      },
+      {
+        "start": "0x1F66",
+        "end": "0x1F91",
+        "length": 44,
+        "first_phase": "FC63"
+      },
+      {
+        "start": "0x2741",
+        "end": "0x2742",
+        "length": 2,
+        "first_phase": "42BB"
+      },
+      {
+        "start": "0x297E",
+        "end": "0x297E",
+        "length": 1,
+        "first_phase": "2D9E"
+      },
+      {
+        "start": "0x297F",
+        "end": "0x29B8",
+        "length": 58,
+        "first_phase": "42BB"
+      }
+    ],
+    "le3_rbw_range_count": 9,
+    "le3_rbw_ranges": [
+      {
+        "start": "0x018C",
+        "end": "0x01D0",
+        "length": 69,
+        "first_phase": "2D9E"
+      },
+      {
+        "start": "0x4169",
+        "end": "0x4169",
+        "length": 1,
+        "first_phase": "A10B"
+      },
+      {
+        "start": "0x908D",
+        "end": "0x908D",
+        "length": 1,
+        "first_phase": "2D9E"
+      },
+      {
+        "start": "0x908E",
+        "end": "0x908E",
+        "length": 1,
+        "first_phase": "A10B"
+      },
+      {
+        "start": "0x9090",
+        "end": "0x9090",
+        "length": 1,
+        "first_phase": "3396"
+      },
+      {
+        "start": "0x9099",
+        "end": "0x90AB",
+        "length": 19,
+        "first_phase": "FAB4"
+      },
+      {
+        "start": "0xED43",
+        "end": "0xEE3B",
+        "length": 249,
+        "first_phase": "2D9E"
+      },
+      {
+        "start": "0xEE8F",
+        "end": "0xEEE1",
+        "length": 83,
+        "first_phase": "2D9E"
+      },
+      {
+        "start": "0xEF35",
+        "end": "0xF02D",
+        "length": 249,
+        "first_phase": "2D9E"
+      }
+    ]
+  },
+  "memory_table": [
+    {
+      "address": "LE:3 0xED43..0xF02D",
+      "length": 747,
+      "name": "Таблица характеров ИИ (9 × 0x53 Б)",
+      "original_source": "NORWIND.EXE LE:3 (`data/original_ai.json` / `OriginalAiData.Table()`, 100% совпадение)",
+      "port_value": "Синтетический паттерн `(i*13+seed*31)&0xFF` (`ScenarioFullLoadChecks.cs:38`)",
+      "match": "нет (синтетика; экспорт уже готов)"
+    },
+    {
+      "address": "LE:3 0x018C..0x01D0",
+      "length": 69,
+      "name": "Шаблон окна/виджетов `18C` (2 записи: `195`, `1B3`)",
+      "original_source": "NORWIND.EXE LE:3: `size=60`, `cb=0xE65A`, `mode=0x64`, 2 записи × 30 Б (`cb=0x11150`, `0xEBD8`)",
+      "port_value": "`size=60`, `cb=0xE65A`, `mode=0x07` + 60 синтетических байт `(i*11+seed)` (`ScenarioFullLoadChecks.cs:41-42`)",
+      "match": "нет (неверный mode `0x07` ≠ `0x64` и синтетика 60 Б)"
+    },
+    {
+      "address": "LE:3 0xF02E..0xF069",
+      "length": 60,
+      "name": "ID сообщений отрядов ИИ (`SquadMessagesHex`)",
+      "original_source": "NORWIND.EXE LE:3 (`data/original_ai.json`, 100% совпадение)",
+      "port_value": "Синтетический паттерн `LE:3` (`ScenarioFullLoadChecks.cs:38`)",
+      "match": "нет (синтетика; экспорт уже готов)"
+    },
+    {
+      "address": "LE:3 0xF0E6..0xF0EA",
+      "length": 5,
+      "name": "Классы армий военного запроса 7 (`ArmyClassesHex`)",
+      "original_source": "NORWIND.EXE LE:3 (`data/original_ai.json`, 100% совпадение)",
+      "port_value": "Синтетический паттерн `LE:3` (`ScenarioFullLoadChecks.cs:38`)",
+      "match": "нет (синтетика; экспорт уже готов)"
+    },
+    {
+      "address": "LE:3 0xF0F8..0xF148",
+      "length": 81,
+      "name": "Шаблоны укреплений (`Fortifications`)",
+      "original_source": "NORWIND.EXE LE:3 (`data/original_ai.json`, 100% совпадение)",
+      "port_value": "Синтетический паттерн `LE:3` (`ScenarioFullLoadChecks.cs:38`)",
+      "match": "нет (синтетика; экспорт уже готов)"
+    },
+    {
+      "address": "LE:3 0x3D55..0x3E2C",
+      "length": 216,
+      "name": "Строи отрядов ИИ (`Formations`)",
+      "original_source": "NORWIND.EXE LE:3 (`data/original_ai.json`, 100% совпадение)",
+      "port_value": "Синтетический паттерн `LE:3` (`ScenarioFullLoadChecks.cs:38`)",
+      "match": "нет (синтетика; экспорт уже готов)"
+    },
+    {
+      "address": "LE:3 0x6BC6..0x6BCE",
+      "length": 9,
+      "name": "Имя файла звуков карты",
+      "original_source": "NORWIND.EXE LE:3: `\"MAP_1.FX\"` (верхний регистр)",
+      "port_value": "`\"map_1.fx\\0\"` (`ScenarioFullLoadChecks.cs:43`)",
+      "match": "частично (регистр букв; DOS-хост нормализует)"
+    },
+    {
+      "address": "LE:3 0x4168..0x4169",
+      "length": 2,
+      "name": "Флаг демо-режима (`4168`) и паузы (`4169`)",
+      "original_source": "NORWIND.EXE LE:3: `0x00`, `0x00` (оба 0)",
+      "port_value": "Синтетический паттерн `LE:3` (не обнуляется!)",
+      "match": "нет (при ненулевом `4169` процедура `A10B` выходит сразу)"
+    },
+    {
+      "address": "LE:3 0x908D",
+      "length": 1,
+      "name": "Флаг инициализации аудиодрайвера",
+      "original_source": "NORWIND.EXE LE:3: `0x01` (меняется кодом инициализации звука)",
+      "port_value": "`0x00` (`ScenarioFullLoadChecks.cs:43`)",
+      "match": "частично (задаётся 0 без звуковой карты)"
+    },
+    {
+      "address": "LE:3 0x908E",
+      "length": 1,
+      "name": "Скорость игры (делитель `A10B`: `0xFF - [908E]`)",
+      "original_source": "NORWIND.EXE LE:3: `0xFD` (шаг 2 тика)",
+      "port_value": "Синтетический паттерн `LE:3` (`ScenarioFullLoadChecks.cs:38`)",
+      "match": "нет (синтетика влияет на частоту тиков в `A10B`)"
+    },
+    {
+      "address": "LE:3 0x9090, 0x9092",
+      "length": 2,
+      "name": "Флаги звука (`9090`) и музыки (`9092`)",
+      "original_source": "NORWIND.EXE LE:3: `0x01`, `0x01`",
+      "port_value": "Параметр сценария `sound` 0/1 (`ScenarioFullLoadChecks.cs:43`)",
+      "match": "да (настраиваемый профиль)"
+    },
+    {
+      "address": "LE:3 0x9099..0x90AB",
+      "length": 19,
+      "name": "Заголовочная строка сохранения (`FAB4` → запись `11h` +00..+12)",
+      "original_source": "NORWIND.EXE LE:3: 19 байт `0xFF` (заполняется слотом кампании)",
+      "port_value": "Синтетический паттерн `LE:3` (`ScenarioFullLoadChecks.cs:38`)",
+      "match": "нет (синтетика попадает в заголовок `.sav`)"
+    },
+    {
+      "address": "LE:3 0x3CDA..0x3CDD",
+      "length": 4,
+      "name": "Поле заголовка сохранения (`FAB4` +33h / `FC63`)",
+      "original_source": "NORWIND.EXE LE:3: `0x00000000`",
+      "port_value": "Синтетический паттерн `LE:3` (зеркалится `ScenarioCampaignWriterBridge`)",
+      "match": "нет (синтетика)"
+    },
+    {
+      "address": "LE:3 0x3E87..0x3E8A",
+      "length": 4,
+      "name": "Указатель массива снимков регионов кампании (`3396` → `10CA0`)",
+      "original_source": "Выделяется в рантайме (`3396` через DPMI `0501h`, обнуляется `[6C9]*0x841` Б)",
+      "port_value": "Выделяется `OriginalScenarioLoad.LoadEpisode` (`3396`)",
+      "match": "да (заполняется `3396`)"
+    },
+    {
+      "address": "LE:2 0x0168..0x02C7",
+      "length": 352,
+      "name": "Шаблоны имён файлов (`work.spr`, `game    .epi`, `scena_01.scn`, `army__00.*`, `color_00.tab`, `work.fx `, `save\\game_00 .sav`)",
+      "original_source": "NORWIND.EXE LE:2 (`work.spr`, `game    .epi`, `scena_01.scn`, ...)",
+      "port_value": "Записываются поимённо (`ScenarioFullLoadChecks.cs:44`, `ScenarioCampaignReadChecks.cs:19,24`); нет пробелов-заполнителей и `army__00.ani`",
+      "match": "частично (основные имена заданы; формат `save\\game_00 .sav` упрощён до `save`)"
+    },
+    {
+      "address": "LE:2 0x064C, 0x0696, 0x069E",
+      "length": 12,
+      "name": "Указатели базовых буферов (`64C` временный, `696` буфер чтения/записи, `69E` база FS)",
+      "original_source": "Выделяются `LE:1 26F8` через DPMI `0501h` (до `285E`)",
+      "port_value": "`0x696=0x30000`, `0x64C=0x33000` (`ScenarioFullLoadChecks.cs:45`); `0x69E` не задаётся (`fsBase` передаётся параметром)",
+      "match": "частично (`0x69E` нужно задать для вызова `F285E`, см. G15)"
+    },
+    {
+      "address": "LE:2 0x1CAD..0x1CB0",
+      "length": 4,
+      "name": "Флаг отладочного вывода свободной памяти (`36A2` → DPMI `0500h`)",
+      "original_source": "NORWIND.EXE LE:2: `0xFFFFFFFF` (`-1` в EXE; если `-1`, `2D9E` вызывает `INT 31h/0500h`)",
+      "port_value": "`0x00000000` (`ScenarioFullLoadChecks.cs:45`)",
+      "match": "частично (намеренное отключение `36A2` в порте)"
+    },
+    {
+      "address": "LE:2 0x1972, 0x1EC5",
+      "length": 2,
+      "name": "Индекс игрока (`1972`) и номер карты (`1EC5`)",
+      "original_source": "Задаются `307F` из заголовка `.EPI` (`312D..315F` / `30C2`)",
+      "port_value": "Задаются из параметров сценария (`ScenarioFullLoadChecks.cs:45-46`)",
+      "match": "да"
+    },
+    {
+      "address": "LE:2 0x19E8..0x19EC",
+      "length": 5,
+      "name": "Счётчики кадров/ГПСЧ (`19E8..19EA`, индексы `19EB..19EC`)",
+      "original_source": "NORWIND.EXE LE:2: `0x0000000000` (нулевые в образе)",
+      "port_value": "`19E8=seed&1`, `19EA=1`; `19E9/19EB/19EC` — синтетика `(i*37+11)` (`ScenarioFullLoadChecks.cs:37,46`)",
+      "match": "частично (`19E9/19EB/19EC` синтетика)"
+    },
+    {
+      "address": "LE:2 0x272D..0x279B",
+      "length": 111,
+      "name": "Состояние поиска пути (в т. ч. `2741..2742`, читается на первом такте `42BB`)",
+      "original_source": "NORWIND.EXE LE:2: нули, кроме `0x2730=0xFF`, `0x2735=0xFF`",
+      "port_value": "Синтетический паттерн `(i*37+11)` (`ScenarioFullLoadChecks.cs:37`)",
+      "match": "нет (необнулённое состояние поиска пути!)"
+    },
+    {
+      "address": "LE:2 0x287E..0x297D",
+      "length": 256,
+      "name": "Таблица арктангенса (`6996`, `ArctangentHex`)",
+      "original_source": "NORWIND.EXE LE:2 (`data/original_ai.json`, 100% совпадение)",
+      "port_value": "Синтетический паттерн `LE:2` (`ScenarioFullLoadChecks.cs:37`)",
+      "match": "нет (синтетика; экспорт уже готов)"
+    },
+    {
+      "address": "LE:2 0x297E..0x2A7D",
+      "length": 256,
+      "name": "Таблица ГПСЧ (`9E41/9E55/9E69`, читается в `2D9E` и на первом такте `42BB`!)",
+      "original_source": "NORWIND.EXE LE:2 (`SHA-256: 908b529108dc…`, сверена в `rng-sequence.json`)",
+      "port_value": "Синтетический паттерн `(i*37+11)` (`ScenarioFullLoadChecks.cs:37`)",
+      "match": "нет (синтетика ломает все случайные броски `2D9E` и `42BB`!)"
+    },
+    {
+      "address": "LE:2 0x2A7E..0x2ABF",
+      "length": 66,
+      "name": "Полупериод синуса (`10262`, `SineHex` — 64 Б + 2 Б концевой 0x0000)",
+      "original_source": "NORWIND.EXE LE:2 (`data/original_ai.json` 64 Б, 100% совпадение)",
+      "port_value": "Синтетический паттерн `LE:2` (`ScenarioFullLoadChecks.cs:37`)",
+      "match": "нет (синтетика; экспорт уже готов)"
+    },
+    {
+      "address": "LE:2 0x097A..0x18C9",
+      "length": 3920,
+      "name": "Таблица 16 участников (16 × `0xF5` Б)",
+      "original_source": "NORWIND.EXE LE:2: нули; активные слоты заполняются `2D9E` из `.SCN` (неиспользуемые слоты и поля `+34..+B8` копируются в `.sav` в `FAB4`)",
+      "port_value": "Синтетика `(i*37+11)` до `2D9E`, активные слоты перезаписываются `2D9E`",
+      "match": "частично (неактивные слоты 8..15 остаются синтетикой)"
+    },
+    {
+      "address": "LE:2 0x1C97..0x1C9E",
+      "length": 8,
+      "name": "Глобалы состояния (`2D9E` читает до записи, сохраняются `FAB4` +45h..+4Ch)",
+      "original_source": "NORWIND.EXE LE:2: `0x0000000000000000` (нули)",
+      "port_value": "Синтетический паттерн `(i*37+11)` (`ScenarioFullLoadChecks.cs:37`)",
+      "match": "нет (синтетика)"
+    }
+  ]
+}
