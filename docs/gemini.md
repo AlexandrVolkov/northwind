@@ -25,7 +25,7 @@
 
 - Номера задач — `G1`, `G2`, … (не `C…`: это номера Codex).
 - Пометки в `data/reverse_engineering/annotations.json` добавляй **только в конец, с `id` вида `gm-…`**. Чужие пометки не меняй. Если нашёл в них ошибку, запиши её в журнал.
-- После правки пометок выполни `python3 tools/assembly_database.py sync` и `python3 tools/assembly_database.py report`, но **не коммить `docs/assembly-coverage.json` и `docs/assembly-progress.md`**. Это генерируемые файлы: их пересобирает Claude при приёмке, иначе каждое слияние даёт конфликт.
+- После правки пометок выполни `python3 tools/assembly_database.py sync` и `python3 tools/assembly_database.py report` и **закоммить пересобранные `docs/assembly-coverage.json` и `docs/assembly-progress.md` вместе с пометками**: `tests/test_assembly_database.py` падает, если файл покрытия не соответствует пометкам. При слиянии `main` конфликт в этих двух файлах не решай вручную: возьми любую версию и пересобери их теми же двумя командами.
 - Отчёты пиши в `docs/` с понятным именем (например `docs/adapter-registry.md`), инструменты — в `tools/`, тесты к ним — в `tests/test_*.py`.
 - Для себя пиши в `build/`: эта папка не попадает в Git.
 
