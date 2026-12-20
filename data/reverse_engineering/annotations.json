@@ -31029,6 +31029,27 @@
         "tests/test_scenario_resources.py"
       ],
       "limitations": "27 whole 3B23 calls with real 36F0/14CD7 and modeled DOS/DPMI, files over 64 KiB, missing/vanishing files and memory-lock refusal. Separate stage starts with zero registers; full 2D9E/FC63 integration is still outside this slice."
+    },
+    {
+      "id": "cx-c101-plane-allocation",
+      "module": "LE:1",
+      "start": 16909,
+      "end": 17009,
+      "name": "Cell plane and fog allocation with original byte multiplication",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioPlanes.cs",
+        "scripts/OriginalBlockG40C4B.cs"
+      ],
+      "evidence": [
+        "docs/scenario-planes.md",
+        "tools/scenario_planes.py",
+        "tests/ScenarioPlaneChecks.cs",
+        "tests/fixtures/scenario-planes.json",
+        "tests/test_scenario_planes.py"
+      ],
+      "limitations": "6144 whole 420D calls, all byte dimensions, dword high bits, allocation success/failure and two address/handle pairs. Only DPMI is modeled; the full 2D9E/FC63 chain remains separate."
     }
   ]
 }
