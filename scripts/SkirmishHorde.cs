@@ -23,7 +23,7 @@ public sealed partial class Skirmish
     {
         if (file == "ARMY__02.DAT") return Rules.Units[template.Name];
         uint flags = BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x40));
-        bool building = (flags & 8) != 0, worker = (flags & 0x300) == 0x300;
+        bool building = (flags & 8) != 0, worker = !building && (flags & 0x20300) == 0x20300;   // the workers of every army (ARMY__01 15..17, ARMY__02 8, 10, 11) carry 20300h; the riders (B00h) and the gates (778h) have only 300h
         return new SkirmishUnitRules { Health = template.InitialCondition, Damage = building || worker ? 0 : 1, Worker = worker, Range = Math.Max(48, parameters[0x72] * 32) };   // DAT[72]: the reach in cells (8B5E: cells > DAT[72] → too far)
     }
 

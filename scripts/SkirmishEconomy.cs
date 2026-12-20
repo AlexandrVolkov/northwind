@@ -98,11 +98,13 @@ public sealed partial class Skirmish
         Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)), a.Id);
         return a;
     }
+    /// <summary>The seed cut or padded with zeros to the record size of the template (a soldier of another army can have a longer record than the militia's seed).</summary>
+    private static byte[] Seeded(byte[] seed, int size) { var raw = new byte[size]; seed.AsSpan(0, Math.Min(size, seed.Length)).CopyTo(raw); return raw; }
     private SkirmishActor NewEconomyActor(int templateIndex, Vector2I cell, bool worker, bool soldier = false, int team = 0, string file = "ARMY__02.DAT")
     {
         var template = _templates.Armies[file].Templates[templateIndex];
         var parameters = Convert.FromHexString(template.RawRecordHex);
-        var raw = worker ? Convert.FromHexString(_workerSeed.RawRecordHex) : soldier ? Convert.FromHexString((_soldierSeeds.GetValueOrDefault(templateIndex) ?? _militiaSeed).RawRecordHex).AsSpan(0, template.RuntimeRecordBytes).ToArray() : new byte[template.RuntimeRecordBytes];
+        var raw = worker ? Convert.FromHexString(_workerSeed.RawRecordHex) : soldier ? Seeded(Convert.FromHexString(((file == "ARMY__02.DAT" ? _soldierSeeds.GetValueOrDefault(templateIndex) : null) ?? _militiaSeed).RawRecordHex), template.RuntimeRecordBytes) : new byte[template.RuntimeRecordBytes];
         byte army = (byte)(_armyFiles.IndexOf(file) is var armyIndex and >= 0 ? armyIndex : file[7] - '0');
         uint x = worker ? (uint)(cell.X * 32 + 16) : OriginalWorkerDelivery.BuildingAnchor((byte)cell.X, parameters[3]), y = worker ? (uint)(cell.Y * 32 + 16) : OriginalWorkerDelivery.BuildingAnchor((byte)cell.Y, parameters[4]);
         OriginalObjectAllocator.Fill(raw, army, (byte)SlotOfTeam(team), (byte)templateIndex, 1, x, y, template.InitialCondition, template.InitialFrame);   // the fields A758 writes (the record keeps the rest of its seed)
