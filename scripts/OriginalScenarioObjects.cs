@@ -114,8 +114,7 @@ public static class OriginalScenarioObjects
                     if (!_open.TryGetValue(handle, out var file)) { BadHandle(s); return; }
                     int count = checked((int)Math.Min(s.R[1], (uint)Math.Max(0, file.Data.Length - file.Position)));
                     var bytes = file.Data.AsSpan(Math.Min(file.Position, file.Data.Length), count);
-                    bytes.CopyTo(ds.AsSpan(checked((int)s.R[2]), count));
-                    for (uint i = 0; i < count; i++) s.M.Seed(s.R[2] + i, 1, bytes[(int)i]);
+                    s.M.Load(s.R[2], bytes);
                     _open[handle] = (file.Data, file.Position + count);
                     s.R[0] = (uint)count;
                     return;

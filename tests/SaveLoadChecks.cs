@@ -13,6 +13,7 @@ public partial class TestRunner
         ScenarioResourceChecks();
         ScenarioPlaneChecks();
         ScenarioAmbientChecks();
+        ScenarioReadOverlapChecks();
         using var doc = GameData.Read<JsonDocument>("res://tests/fixtures/save-load.json");
         int i = 0;
         foreach (var row in doc.RootElement.EnumerateArray())

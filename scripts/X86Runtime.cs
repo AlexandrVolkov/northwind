@@ -31,6 +31,18 @@ public sealed class X86Memory
     public uint Read32(uint a) => (uint)(Read8(a) | Read8(a + 1) << 8 | Read8(a + 2) << 16 | Read8(a + 3) << 24);
     /// <summary>A seed of the check (an unlogged write of the memory before the run, like the writes of the oracle before its start).</summary>
     public void Seed(uint a, int size, uint v) { for (int i = 0; i < size; i++) _written[a + (uint)i] = (byte)(v >> (8 * i)); }
+    /// <summary>A host read into the live DS. Remove instruction overlays overwritten by the read.</summary>
+    internal void Load(uint at, ReadOnlySpan<byte> bytes)
+    {
+        if (_initial is null) throw new InvalidOperationException("Host reads require a live data segment");
+        bytes.CopyTo(_initial.AsSpan(checked((int)at), bytes.Length));
+        ulong end = (ulong)at + (uint)bytes.Length;
+        List<uint>? overwritten = null;
+        foreach (uint key in _written.Keys)
+            if (key >= at && key < end) (overwritten ??= []).Add(key);
+        if (overwritten is not null)
+            foreach (uint key in overwritten) _written.Remove(key);
+    }
     public void Write8(uint a, byte v) { _written[a] = v; Note(a, 1, v); }
     public void Write16(uint a, ushort v) { _written[a] = (byte)v; _written[a + 1] = (byte)(v >> 8); Note(a, 2, v); }
     public void Write32(uint a, uint v) { for (int i = 0; i < 4; i++) _written[a + (uint)i] = (byte)(v >> (8 * i)); Note(a, 4, v); }
