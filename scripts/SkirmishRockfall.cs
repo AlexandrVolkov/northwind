@@ -17,19 +17,20 @@ public sealed partial class Skirmish
     private void InitializeRockfalls(ScenarioData scenario)
     {
         if (!Rules.Pits) return;
-        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7))
+        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7 or 29))
         {
             // the stone face (4, WRK 2B9) is a visible decoration: its record is the one of its actor (SkirmishScenery), which draws the frame +1 the script sets
             var record = _scenery.FirstOrDefault(a => a.Source == obj)?.Record ?? Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
-            if (obj.TemplateIndex is 4 or 5 or 7) _trapKinds[record] = obj.TemplateIndex;
+            if (obj.TemplateIndex is 4 or 5 or 7 or 29) _trapKinds[record] = obj.TemplateIndex;
             RunRockfall(new RockfallWorld(this, record), record, 0);
         }
     }
 
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<byte[], int> _trapKinds = new(ReferenceEqualityComparer.Instance);
-    /// <summary>The script of the trap: the stone face (ARMY__03 4, WRK 2B9, <see cref="OriginalObjectScripts.Face"/>), the stone wall (5, WRK 3F8, <see cref="OriginalObjectScripts.Wall"/>), the living fir (7, WRK 624, <see cref="OriginalObjectScripts.Tree"/>)
+    /// <summary>The script of the trap: the stone face (ARMY__03 4, WRK 2B9, <see cref="OriginalObjectScripts.Face"/>), the stone wall (5, WRK 3F8, <see cref="OriginalObjectScripts.Wall"/>), the living fir (7, WRK 624, <see cref="OriginalObjectScripts.Tree"/>),
+    /// the chest with the birds (29, WRK 2A6B, <see cref="OriginalObjectScripts.Chest"/>)
     /// or the rockfall (2 and 36, WRK 189).</summary>
     private void RunRockfall(RockfallWorld world, byte[] record, int ah)
     {
@@ -38,6 +39,7 @@ public sealed partial class Skirmish
             case 4: OriginalObjectScripts.Face(world, record, ah); break;
             case 5: OriginalObjectScripts.Wall(world, record, ah); break;
             case 7: OriginalObjectScripts.Tree(world, record, ah); break;
+            case 29: OriginalObjectScripts.Chest(world, record, ah); break;
             default: OriginalObjectScripts.Rockfall(world, record, ah); break;
         }
     }
@@ -57,7 +59,7 @@ public sealed partial class Skirmish
                 if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
             }
         }
-        foreach (var fall in _rockfalls) RunRockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189 (2B9 of the face): every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
+        foreach (var fall in _rockfalls.ToArray()) RunRockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189 (2B9 of the face): every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
     }
 
     /// <summary>The services of the rockfall script (ARMY__03.WRK 189, <see cref="OriginalObjectScripts.Rockfall"/>, verified against the x86): FS:109/FS:10D are the two random streams, FS:14B the ported 11DDE
@@ -163,9 +165,17 @@ public sealed partial class Skirmish
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
         public void Redraw() { }   // FS:1D: the redraw of the object (the port draws every frame)
-        public void Remove(byte[] r) => No<int>();
+        /// <summary>FS:15 = 98CC: the object leaves (the chest with the birds after its health ran out): its actor of the decorations goes, as a broken jug's (SkirmishContainers).</summary>
+        public void Remove(byte[] r)
+        {
+            battle._rockfalls.Remove(r);
+            if (battle._scenery.FirstOrDefault(a => ReferenceEquals(a.Record, r)) is not { } actor) return;
+            battle.Occupancy.ClearReference(actor.Id); battle.Actors.Remove(actor); battle._scenery.Remove(actor);
+        }
         public void Vitals() => No<int>(); public void Actions() => No<int>();
-        public byte TemplateByte3 => No<byte>(); public ushort TemplateBase => No<ushort>();
+        /// <summary>EDI of AH = 1 is the template of the object (6877 = FS:6D leaves it there): DAT[3] and the base frame DAT[48].</summary>
+        public byte TemplateByte3 => battle._rockfallTemplates[record][3];
+        public ushort TemplateBase => BinaryPrimitives.ReadUInt16LittleEndian(battle._rockfallTemplates[record].AsSpan(0x48));
         public void EffectAt(byte army, byte type, byte layer, uint x, uint y) => No<int>();
         public byte[]? FindObject(byte owner, byte army, byte template, byte skip) => No<byte[]>();
         public void ClearQuestField(byte[] r) => No<int>();
@@ -196,10 +206,32 @@ public sealed partial class Skirmish
         public void LevelExit(byte mode) => No<int>(); public void Appearance(byte army) => No<int>();
         public (bool Found, uint Reference) ScanMasked(byte mode, uint mask) => No<(bool, uint)>(); public uint QuestField(byte[] r) => No<uint>();
         public uint AiStrength(byte owner) => No<uint>(); public byte ParticipantCount => No<byte>(); public uint TemplateSound => No<uint>();
-        public void OccupyRef(uint reference) => No<int>(); public void Handler(byte slot) => No<int>(); public bool Service1BF(uint edx) => No<bool>();
-        public (bool Found, uint X, uint Y) FreeSpot(byte al, byte ah, byte bl, uint x, uint y) => No<(bool, uint, uint)>();
+        public void OccupyRef(uint reference) => No<int>(); public void Handler(byte slot) => No<int>();
+        /// <summary>FS:1BF = 11D34 (<see cref="OriginalUnitActions.F11D34"/>): the nearest object round the object in the square EDX (the template's planes +74, the health above the template's +46, the bit of the owner in +20); ZF = none.</summary>
+        public bool Service1BF(uint edx)
+        {
+            var world = new PitActionWorld(battle) { Self = record, SelfTemplate = battle._rockfallTemplates[record] }; world.SetMap();
+            var g = new ActionRegs { Edx = edx, Esi = PitActionWorld.SelfPointer };
+            OriginalUnitActions.F11D34(world, g, record);
+            return g.Zf;
+        }
+        /// <summary>FS:187 = 10AD2 (<see cref="OriginalCreationPlacement.Search"/>): a free place for the template AL of the army AH in the plane BL in growing squares round the point, each checked by AC63.</summary>
+        public (bool Found, uint X, uint Y) FreeSpot(byte al, byte ah, byte bl, uint x, uint y)
+        {
+            var template = Convert.FromHexString(battle._templates.Armies[battle.ArmyFileName(ah)].Templates[al].RawRecordHex);
+            byte plane = (byte)Math.Min(bl & 3, 2);
+            return OriginalCreationPlacement.Search(Random, Random2, (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32, template, x, y,
+                (px, py) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, plane, template, px, py,
+                    reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status);
+        }
         public (bool Found, byte Al, byte Ah, byte Bl) Beside(byte al, byte ah) => No<(bool, byte, byte, byte)>();
-        public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y) => No<(bool, byte[]?)>();
-        public void Occupy(byte[] r) => No<int>(); public IEnumerable<byte> OwnTemplates(byte[] r) => No<IEnumerable<byte>>();
+        /// <summary>FS:45 = A758 for the ravens of the chest (<see cref="SpawnRaven"/>): the first-fit block of the chain of the owner and the actor of the bird.</summary>
+        public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
+        {
+            var raven = battle.SpawnRaven(army, owner, template, layer, x, y);
+            return (raven != null, raven?.Record);
+        }
+        public void Occupy(byte[] r) { }   // FS:19B = 43E5: AddBird writes the footprint
+        public IEnumerable<byte> OwnTemplates(byte[] r) => No<IEnumerable<byte>>();
     }
 }

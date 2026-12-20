@@ -158,7 +158,7 @@ public sealed partial class Skirmish
         var source = new ObjectRecord { RuntimeReference = _nextEconomyId++, TemplateName = template.Name, TemplateFile = file, TemplateIndex = templateIndex, RecordBytes = raw.Length,
             RawX = x, RawY = y, RawLayer = layer };
         var raven = AddBird(source, raw, file, templateIndex);
-        raven.PoolRecord = at;
+        raven.PoolRecord = at; raven.Team = TeamOfSlot(owner);   // the chest gives its ravens to the participant DAT[3] of its template
         return raven;
     }
 
