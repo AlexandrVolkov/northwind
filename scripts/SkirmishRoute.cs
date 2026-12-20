@@ -11,6 +11,8 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     private OriginalRoutePool? _pool;
     private byte[] _record = [];
     private Vector2I _head;
+    /// <summary>The block of the pool this mirror stored its route in (8071 writes +28 = block · 2), or -1.</summary>
+    private int _block = -1;
     public int Count { get; private set; }
     /// <summary>All steps were read by 7FA7 and the cursor stands on the terminator: the route is still allocated until the next call of 7FA7 releases it (8120).</summary>
     public bool AtTerminator { get; private set; }
@@ -33,7 +35,7 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
             directions[i] = (byte)direction;
         }
         if (!_pool.Allocate(_record, directions)) return false;
-        _head = path[0]; Count = count; return true;
+        _head = path[0]; Count = count; _block = (int)(OriginalRoutePool.Cursor(_record) / 2) & ~(OriginalRoutePool.BlockBytes - 1); return true;
     }
     /// <summary>The ported walk (70B0, state default: Put(r, 28h, FFFFFFFFh)) can release the cursor of the record without the object knowing: a count with no cursor is stale and becomes an empty route.</summary>
     public int Live()
@@ -60,11 +62,11 @@ public sealed class SkirmishRoute : IEnumerable<Vector2I>
     }
     public void Clear()
     {
-        // +28 is a union: the swing 93AD writes the target's coordinates there (two words, 93C6/93D5, 93F3/93FA) over the cursor without releasing the block, and other code reuses the field too.
-        // 8071 allocates a block only in the region of the record's owner (+3 · 2000h bytes), so a value outside that region is not this record's cursor: the mirror forgets the route and releases
-        // nothing (20.12: a horde worker with +28 = 0 released the block 0 of participant 0, and a militiaman of the player walking on it failed in SkirmishRoute.Peek; the original never releases from here).
-        if ((Count > 0 || AtTerminator) && OriginalRoutePool.Cursor(_record) is var cursor && (cursor == OriginalRoutePool.NoRoute || cursor / 2 < (uint)_pool!.Bytes.Length && cursor / 2 / OriginalRoutePool.OwnerBytes == _record[3])) _pool.Release(_record);
-        Count = 0; AtTerminator = false;
+        // +28 is a union: the swing 93AD/93DF writes the target's coordinates there (two words, 93C6/93D5, 93F3/93FA) over the cursor without releasing the block, and A758 creates a record
+        // with +28 = 0 (docs/record28-writers.md, G9). The mirror releases only the block it stored its route in; when +28 points elsewhere the route is forgotten and nothing is released
+        // (20.12: a cursor 0 left by the swing released the block 0 of participant 0 while a militiaman of the player walked on it).
+        if ((Count > 0 || AtTerminator) && OriginalRoutePool.Cursor(_record) is var cursor && cursor != OriginalRoutePool.NoRoute && cursor / 2 < (uint)_pool!.Bytes.Length && ((int)(cursor / 2) & ~(OriginalRoutePool.BlockBytes - 1)) == _block) _pool.Release(_record);
+        Count = 0; AtTerminator = false; _block = -1;
     }
     public IEnumerator<Vector2I> GetEnumerator()
     {
