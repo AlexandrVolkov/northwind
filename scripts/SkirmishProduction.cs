@@ -44,7 +44,7 @@ public sealed partial class Skirmish
     private readonly HashSet<uint> _blockedBarracks = [];
     public bool BarracksRecruitmentBlocked(SkirmishActor barracks) => _blockedBarracks.Contains(barracks.Id);
     private static int CountQueue(SkirmishActor producer)
-    { int count = 0; foreach (byte slot in producer.Record.AsSpan(0x22, 5)) if (slot != 0xff) count++; return count; }
+    { if (producer.Record.Length < 0x27) return 0; int count = 0; foreach (byte slot in producer.Record.AsSpan(0x22, 5)) if (slot != 0xff) count++; return count; }   // a short record (ARMY__01 buildings) holds no queue
     private TemplateEntry? QueuedTemplate(SkirmishActor producer) => CountQueue(producer) == 0 ? null : _templates.Armies[producer.Source.TemplateFile].Templates[producer.Record[0x22]];
     private string ProductionText(SkirmishActor producer)
     {

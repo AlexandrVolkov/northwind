@@ -1338,7 +1338,8 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The updates of the port's fall through the remaining destruction frames.</summary>
     public const int CollapseTicks = 90;
     /// <summary>The ruins of the pool: ARMY__02 types 21h..25h, 27h, 28h (1A65..1ABE: the frame +1 and the owner +3 of the collapsed building, 1388h steps of the pool, two per update).</summary>
-    public List<byte[]> PoolRuins => _fx?.Records(2, 0x21, 0x22, 0x23, 0x24, 0x25, 0x27, 0x28) ?? [];
+    /// <summary>The ruins of the pool: ARMY__02 types 21h..28h (1A65..) and ARMY__01 types 16h..1Ah (117B, 11A2, 11AC, 11B6, 11C0: the same record, the frame +3 and the owner +2 of the building for 1388h steps).</summary>
+    public List<byte[]> PoolRuins => _fx == null ? [] : [.. _fx.Records(2, 0x21, 0x22, 0x23, 0x24, 0x25, 0x27, 0x28), .. _fx.Records(1, 0x16, 0x17, 0x18, 0x19, 0x1a)];
     /// <summary>CA28..CA3B: the collapse of a finished building (+17 bit 80h clear) calls 9727 with the ruin DAT[50] of its army (BH = 0, the record pushed: the script copies its frame and owner); FFh: none.</summary>
     private void CollapseEffect(SkirmishActor building)
     {
