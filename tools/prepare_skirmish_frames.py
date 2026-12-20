@@ -76,6 +76,14 @@ def prepare(source, output):
             wanted.setdefault(key,set()).update(range(base,base+raw[0x4a]+1))
             continue
         wanted.setdefault(key,set()).update(range(base,base+8*raw[0x4a]));wanted[key].update(action_frames(raw,base))
+    # The buildings of the horde (ARMY__01: the settlement of Teymur on map 3, docs/horde.md): every frame from the template's base up to the next template's base (the construction and
+    # destruction stages, the working animation, the shapes of the fence, the bridge and the gate) that has the template's size, the prison (21) its 2·DAT[4A] + DAT[4B] frames.
+    sized=set()
+    bases=sorted({struct.unpack_from('<H',bytes.fromhex(t['raw_record_hex']),0x48)[0] for t in tables['ARMY__01.DAT']['templates']})
+    for index in [2,3,4,6,8,9,10,11,13,14,21]:
+        key=('ARMY__01.DAT',index);raw=bytes.fromhex(tables[key[0]]['templates'][index]['raw_record_hex']);base=struct.unpack_from('<H',raw,0x48)[0]
+        end=next((b for b in bases if b>base),base+2*raw[0x4a]+raw[0x4b])
+        wanted.setdefault(key,set()).update(range(base,min(end,base+2*raw[0x4a]+raw[0x4b]) if index==21 else end));sized.add(key)
     # The scenery of the first map (slots 6 and 7: jugs, chests, manuscripts, the mage): the frame each object stands on.
     for slot in scenario['slots']:
         if slot['slot_index'] not in (6,7):continue
@@ -129,7 +137,11 @@ def prepare(source, output):
         else:entry=tables[filename]['templates'][index];sprite_name=filename.replace('.DAT','.SPR')
         data=files[sprite_name].read_bytes();hashes[sprite_name]=hashlib.sha256(data).hexdigest()
         for frame in sorted(frames):
-            pixels=decode_spr_frame(data,frame)
+            try:pixels=decode_spr_frame(data,frame)
+            except ValueError:
+                if (filename,index) in sized:continue   # a frame of another template beyond the template's own
+                raise
+            if (filename,index) in sized and len(pixels)!=entry['width']*entry['height']:continue
             if len(pixels)!=entry['width']*entry['height']:raise ValueError(f'Frame size mismatch: {filename}:{index}:{frame}')
             image=Image.new('RGBA',(entry['width'],entry['height']))
             image.putdata([tuple((c&252)|(c>>6) for c in palette[table[v]*3:table[v]*3+3])+(255,) if v>=0 else (0,0,0,0) for v in pixels])
