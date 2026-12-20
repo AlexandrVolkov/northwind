@@ -17,22 +17,28 @@ public sealed partial class Skirmish
     private void InitializeRockfalls(ScenarioData scenario)
     {
         if (!Rules.Pits) return;
-        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4))
+        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 7))
         {
             // the stone face (4, WRK 2B9) is a visible decoration: its record is the one of its actor (SkirmishScenery), which draws the frame +1 the script sets
             var record = _scenery.FirstOrDefault(a => a.Source == obj)?.Record ?? Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
-            if (obj.TemplateIndex == 4) _faces.Add(record);
+            if (obj.TemplateIndex is 4 or 7) _trapKinds[record] = obj.TemplateIndex;
             RunRockfall(new RockfallWorld(this, record), record, 0);
         }
     }
 
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);
-    private readonly HashSet<byte[]> _faces = new(ReferenceEqualityComparer.Instance);
-    /// <summary>The script of the trap: the stone face (ARMY__03 4, WRK 2B9, <see cref="OriginalObjectScripts.Face"/>) or the rockfall (2 and 36, WRK 189).</summary>
+    private readonly Dictionary<byte[], int> _trapKinds = new(ReferenceEqualityComparer.Instance);
+    /// <summary>The script of the trap: the stone face (ARMY__03 4, WRK 2B9, <see cref="OriginalObjectScripts.Face"/>), the living fir (7, WRK 624, <see cref="OriginalObjectScripts.Tree"/>)
+    /// or the rockfall (2 and 36, WRK 189).</summary>
     private void RunRockfall(RockfallWorld world, byte[] record, int ah)
     {
-        if (_faces.Contains(record)) OriginalObjectScripts.Face(world, record, ah); else OriginalObjectScripts.Rockfall(world, record, ah);
+        switch (_trapKinds.GetValueOrDefault(record))
+        {
+            case 4: OriginalObjectScripts.Face(world, record, ah); break;
+            case 7: OriginalObjectScripts.Tree(world, record, ah); break;
+            default: OriginalObjectScripts.Rockfall(world, record, ah); break;
+        }
     }
 
     private void TickRockfalls()
@@ -132,7 +138,17 @@ public sealed partial class Skirmish
         public int Step { get; init; }
         private static T No<T>() => throw new NotSupportedException("a service the rockfall script does not call");
         public uint Reference(byte[] r) => No<uint>(); public uint Claim(uint eax, uint ebx, ushort cx) => No<uint>(); public byte Distance(uint x, uint y) => No<byte>();
-        public void Spawn(ushort eax, byte bl, ushort cx, uint edx) => No<int>(); public void Redraw() => No<int>(); public void Remove(byte[] r) => No<int>();
+        /// <summary>FS:69 = BD0F (<see cref="OriginalCatapultRules.Hit"/>): the strike of the living fir — attack AL, kind AH, planes BL, the cell CL/CH, the size DL/DH.</summary>
+        public void Spawn(ushort eax, byte bl, ushort cx, uint edx)
+        {
+            int plane = battle.Occupancy.Width * battle.Occupancy.Height; var struck = new List<SkirmishActor>();
+            OriginalCatapultRules.Hit((byte)eax, (byte)(eax >> 8), bl, (byte)cx, (byte)(cx >> 8), (byte)edx, (byte)(edx >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height,
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
+                r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
+            foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
+        }
+        public void Redraw() { }   // FS:1D: the redraw of the object (the port draws every frame)
+        public void Remove(byte[] r) => No<int>();
         public void Vitals() => No<int>(); public void Actions() => No<int>();
         public byte TemplateByte3 => No<byte>(); public ushort TemplateBase => No<ushort>();
         public void EffectAt(byte army, byte type, byte layer, uint x, uint y) => No<int>();
