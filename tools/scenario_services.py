@@ -17,7 +17,8 @@ def install_services(cpu, state, used):
                 fail(0x8012)
             else:
                 setreg(BX, state.get('address', 0x400000) >> 16); setreg(CX, state.get('address', 0x400000) & 65535)
-                setreg(SI, 0x7654); setreg(DI, 0x3210)
+                handle = state.get('handle', 0x76543210)
+                setreg(SI, handle >> 16); setreg(DI, handle & 65535)
                 setreg(FLAGS, reg(FLAGS) & ~1)
             return
         if number != 0x21: raise ValueError(f'Interrupt {number:X}')

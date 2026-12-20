@@ -30964,6 +30964,27 @@
         "tests/test_scenario_assets_restore.py"
       ],
       "limitations": "Restores the four procedures overwritten in #767. 24 native inputs each, DOS/DPMI/BIOS and external 36F0/14CD7 remain recorded services in this fixture; full successful map asset loading is separate work."
+    },
+    {
+      "id": "cx-c101-settlement-allocation",
+      "module": "LE:1",
+      "start": 124144,
+      "end": 124218,
+      "name": "Correct entry for participant settlement allocation",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioSettlements.cs",
+        "scripts/OriginalBlockScenarioSettlements.cs"
+      ],
+      "evidence": [
+        "docs/scenario-settlements.md",
+        "tools/scenario_settlements.py",
+        "tests/ScenarioSettlementChecks.cs",
+        "tests/fixtures/scenario-settlements.json",
+        "tests/test_scenario_settlements.py"
+      ],
+      "limitations": "All 256 participant counts, allocation success/failure, two base addresses and handles. Only DPMI is modeled. Full 2D9E and FC63 integration are separate. The pre-existing 1E4E9 translation has a different entry and is preserved."
     }
   ]
 }

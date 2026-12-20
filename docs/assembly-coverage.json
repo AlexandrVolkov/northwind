@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "b35b00f454a4f7a0a89b97a24cf8ae7df0666556d78a6e59e16ae89be69fd6c1",
+  "annotation_sha256": "5c5c342b41d9a860bf33c1f447110c5dda693ffbaeb1112829ff89546dbcb943",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -9054,11 +9054,21 @@
         },
         {
           "start": 124137,
-          "end": 124218,
+          "end": 124144,
           "status": "ported",
           "classification": "code",
           "claims": [
             "le1-block-g1e4e9-1e4e9"
+          ]
+        },
+        {
+          "start": 124144,
+          "end": 124218,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g1e4e9-1e4e9",
+            "cx-c101-settlement-allocation"
           ]
         },
         {
