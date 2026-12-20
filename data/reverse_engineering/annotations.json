@@ -4822,8 +4822,8 @@
       "classification": "code",
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-face.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
-      "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not yet wired into the skirmish"
+      "implementation": ["scripts/OriginalObjectScripts.cs", "scripts/SkirmishRockfall.cs"],
+      "limitations": "FS services are recorded stubs in the check; in the skirmish it runs in the world of the rockfalls (SkirmishRockfall.RunRockfall, StoneFaceChecks)"
     },
     {
       "id": "army03-wall-3f8",
@@ -4834,8 +4834,8 @@
       "classification": "code",
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-wall.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
-      "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not yet wired into the skirmish"
+      "implementation": ["scripts/OriginalObjectScripts.cs", "scripts/SkirmishRockfall.cs"],
+      "limitations": "FS services are recorded stubs in the check; in the skirmish it runs in the world of the rockfalls (FS:157 = D2D1; StoneWallChecks)"
     },
     {
       "id": "army03-head-522",
@@ -4858,8 +4858,8 @@
       "classification": "code",
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-tree.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
-      "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not yet wired into the skirmish"
+      "implementation": ["scripts/OriginalObjectScripts.cs", "scripts/SkirmishRockfall.cs"],
+      "limitations": "FS services are recorded stubs in the check; in the skirmish it runs in the world of the rockfalls (SkirmishRockfall.RunRockfall, LivingFirChecks)"
     },
     {
       "id": "army03-raven-6ba",
@@ -4870,8 +4870,8 @@
       "classification": "code",
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-raven.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
-      "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not yet wired into the skirmish"
+      "implementation": ["scripts/OriginalObjectScripts.cs", "scripts/SkirmishBirds.cs"],
+      "limitations": "FS services are recorded stubs in the check; in the skirmish the raven is a bird led by the brain with the bird table FS:177/15F/173 (SkirmishBirds, RavenChecks)"
     },
     {
       "id": "army__01-unit-script-0",
@@ -4966,8 +4966,8 @@
       "classification": "code",
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-generator.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
-      "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not yet wired into the skirmish"
+      "implementation": ["scripts/OriginalObjectScripts.cs", "scripts/SkirmishBirds.cs"],
+      "limitations": "FS services are recorded stubs in the check; in the skirmish it runs over the shadow pool (RavenGeneratorWorld: FS:6D chain, FS:16B = 9064, FS:45 = A758; RavenChecks); the generators of the horde slot of map 3 are not loaded"
     },
     {
       "id": "army03-dragon-279a",

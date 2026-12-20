@@ -12,7 +12,15 @@ public sealed partial class Skirmish
     private readonly List<SkirmishActor> _birds = [];
     public IReadOnlyList<SkirmishActor> Birds => _birds;
     public IReadOnlyList<byte[]> Generators => _generators;
-    public static bool IsBird(SkirmishActor actor) => actor.Source.TemplateFile == FaunaFile && actor.Source.TemplateIndex == 0;
+    public static bool IsBird(SkirmishActor actor) => actor.Source.TemplateFile == FaunaFile && actor.Source.TemplateIndex == 0 || IsRaven(actor);
+    /// <summary>The raven (ARMY__03 8, WRK 6BA, <see cref="OriginalObjectScripts.Raven"/>): a bird of the campaign maps. Its script is the bird's without the voice FS:129 and its table after FS:E1 is the bird's
+    /// [FS:177, FS:15F, FS:173, empty…] (ARMY__03.WRK 6ED: 1Bh, 21h, 27h, 18h…), so the brain leads it with <see cref="BirdHandlers"/>.</summary>
+    public static bool IsRaven(SkirmishActor actor) => actor.Source.TemplateFile == RavenFile && actor.Source.TemplateIndex == RavenTemplate;
+    private const string RavenFile = "ARMY__03.DAT";
+    private const int RavenTemplate = 8, RavenGeneratorTemplate = 0x1c;
+    /// <summary>The generators of the ravens (ARMY__03 28, WRK 29F1, <see cref="OriginalObjectScripts.Generator"/>): records of the scenario without an actor (the original does not draw them).</summary>
+    private readonly List<byte[]> _ravenGenerators = [];
+    public IReadOnlyList<byte[]> RavenGenerators => _ravenGenerators;
     /// <summary>Animals that are never drawn (wolves and bears live in the forest); birds are drawn.</summary>
     public static bool IsHiddenAnimal(SkirmishActor actor) => IsAnimal(actor) && !IsBird(actor);
 
@@ -24,14 +32,19 @@ public sealed partial class Skirmish
             if (obj.TemplateIndex == 1) _generators.Add(Convert.FromHexString(obj.RawRecordHex));
             else if (obj.TemplateIndex == 0) AddBird(obj, Convert.FromHexString(obj.RawRecordHex));
         }
+        foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == RavenFile))
+        {
+            if (obj.TemplateIndex == RavenGeneratorTemplate) _ravenGenerators.Add(Convert.FromHexString(obj.RawRecordHex));
+            else if (obj.TemplateIndex == RavenTemplate) AddBird(obj, Convert.FromHexString(obj.RawRecordHex), RavenFile, RavenTemplate);
+        }
     }
 
-    private SkirmishActor AddBird(ObjectRecord source, byte[] record)
+    private SkirmishActor AddBird(ObjectRecord source, byte[] record, string file = FaunaFile, int index = 0)
     {
-        var template = _templates.Armies[FaunaFile].Templates[0];
+        var template = _templates.Armies[file].Templates[index];
         var parameters = Convert.FromHexString(template.RawRecordHex);
-        if (BirdBrain && OriginalBrain) { record[0x0f] = 7; record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x60); }   // the script of the bird, AH = 0 (OriginalFauna.Bird): hovers at rest (+F = 7, request 6)
-        var bird = new SkirmishActor { Source = source, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(FaunaFile, template, parameters), Team = 4 };
+        if (BirdBrain && OriginalBrain) { record[0x0f] = 7; record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x60); }   // the script of the bird (and of the raven), AH = 0 (OriginalFauna.Bird, OriginalObjectScripts.Raven): hovers at rest (+F = 7, request 6)
+        var bird = new SkirmishActor { Source = source, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(file, template, parameters), Team = 4 };
         bird.Route.Attach(_routes, bird.Record);
         Actors.Add(bird); _birds.Add(bird);
         Occupancy.WriteFootprint(parameters[3], parameters[4], record[0x0d], (uint)BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(8)), bird.Id);
@@ -45,6 +58,8 @@ public sealed partial class Skirmish
         if (_globalTick == 0)
             foreach (var generator in _generators.ToArray())   // WRK 70 AH = 1 of every generator (OriginalFauna.Generator): counter 0, fewer than four birds per generator, 9064 beside the generator, A758
                 OriginalFauna.Generator(new BirdGeneratorWorld(this, generator), 1, generator);
+        foreach (var generator in _ravenGenerators.ToArray())   // WRK 29F1 AH = 1 of every raven generator (it looks at the counter itself)
+            OriginalObjectScripts.Generator(new RavenGeneratorWorld(this, generator), generator, 1);
         foreach (var bird in _birds)
         {
             if (BrainLed(bird)) continue;   // the bird flies by 12B29 (state 0: rest, turn from a wall, the walk request)
@@ -63,7 +78,7 @@ public sealed partial class Skirmish
         public uint RandomA() => battle._terrainCatalog.NextRandomByte();
         public byte Tick => battle._globalTick;
         public IReadOnlyList<byte> Children(byte owner) =>
-            [.. battle._birds.Where(b => b.Alive).Select(_ => (byte)0), .. battle._generators.Select(_ => (byte)1)];
+            [.. battle._birds.Where(b => b.Alive && !IsRaven(b)).Select(_ => (byte)0), .. battle._generators.Select(_ => (byte)1)];
         public (bool None, uint Eax, uint Ebx) Spot(byte al, byte ah)
         {
             var bird = Convert.FromHexString(battle._templates.Armies[FaunaFile].Templates[0].RawRecordHex);
@@ -85,6 +100,66 @@ public sealed partial class Skirmish
         public uint PoolBase => No<uint>(); public uint Mask(byte owner) => No<uint>(); public void SetMask(byte owner, uint value) => No<int>();
         public (bool Found, uint Target) Scan(byte al, byte owner) => No<(bool, uint)>(); public uint TemplateFlags(uint target) => No<uint>(); public void Sound(uint eax, uint target) => No<int>();
         public (bool Zf, uint Flags) Lookup(byte[] r) => No<(bool, uint)>();
+    }
+
+    /// <summary>The services of the raven generator (ARMY__03.WRK 29F1): FS:10 the update counter; FS:6D the participant of the owner, whose chain the script walks from its hint (+0Eh) to its end (+09h) reading +0Eh
+    /// of every record (the shadow pool, <see cref="SkirmishObjectPool"/>); FS:16B the ported 9064 (<see cref="OriginalSpotFinder"/> with the placement check AC63 of the raven) — the found point is kept for FS:45, which takes
+    /// it in ECX/EDX (the script passes the registers on; the recorded stub of the check leaves the two counts there); FS:45 = A758: the first-fit block of the chain of the owner and the raven's actor; FS:19B (43E5): the
+    /// footprint, written by <see cref="AddBird"/>.</summary>
+    private sealed class RavenGeneratorWorld(Skirmish battle, byte[] generator) : StubObjectScriptWorld("29F1")
+    {
+        private uint _x, _y;
+        public override byte Tick => battle._globalTick;
+        public override IEnumerable<byte> OwnTemplates(byte[] record)
+        {
+            int owner = record[3]; var templates = new List<byte>();
+            if (owner >= SkirmishObjectPool.Owners) return templates;
+            battle.SyncObjectPool();
+            var pool = battle.ObjectPool; uint end = (uint)(owner * SkirmishObjectPool.Span) + pool.Length(owner);
+            for (uint at = pool.Hint(owner); at < end;)
+            {
+                var head = pool.Record((int)at, 0x14);
+                templates.Add(head[0x0e]);
+                uint step = BinaryPrimitives.ReadUInt32LittleEndian(head[0x10..]);
+                if (step == 0) break;
+                at += step;
+            }
+            return templates;
+        }
+        public override (bool Found, byte Al, byte Ah, byte Bl) Beside(byte al, byte ah)
+        {
+            var raven = Convert.FromHexString(battle._templates.Armies[battle.ArmyFileName(ah)].Templates[al].RawRecordHex);
+            var parameters = Convert.FromHexString(battle._templates.Armies[RavenFile].Templates[RavenGeneratorTemplate].RawRecordHex);
+            var spot = OriginalSpotFinder.Find(generator, raven, parameters, battle._terrainCatalog.NextRandomByte, (layer, x, y) =>
+                OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2), raven, x, y,
+                    reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status == BuilderProbe.Clear);
+            _x = spot.X; _y = spot.Y;
+            return (spot.Found, al, ah, spot.Layer);
+        }
+        public override (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
+        {
+            if (_x >= battle.Map.Width * 32 || _y >= battle.Map.Height * 32) return (false, null);
+            var raven = battle.SpawnRaven(army, owner, template, layer, _x, _y);
+            return (raven != null, raven?.Record);
+        }
+        public override void Occupy(byte[] record) { }   // 43E5: AddBird writes the footprint
+    }
+
+    /// <summary>A758 for a raven: the first-fit block of the chain of the owner (<see cref="SkirmishObjectPool.Place"/>; a full chain makes nothing, as AL = FFh of the original) and the fields A758 writes.</summary>
+    private SkirmishActor? SpawnRaven(byte army, byte owner, byte templateIndex, byte layer, uint x, uint y)
+    {
+        string file = ArmyFileName(army);
+        var template = _templates.Armies[file].Templates[templateIndex];
+        int at = ObjectPool.Place(owner, army, templateIndex, x, y, layer, template.InitialCondition, template.InitialFrame);
+        if (at < 0) return null;
+        var raw = new byte[template.RuntimeRecordBytes];
+        OriginalObjectAllocator.Fill(raw, army, owner, templateIndex, layer, x, y, template.InitialCondition, template.InitialFrame);
+        BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x10), (uint)raw.Length);
+        var source = new ObjectRecord { RuntimeReference = _nextEconomyId++, TemplateName = template.Name, TemplateFile = file, TemplateIndex = templateIndex, RecordBytes = raw.Length,
+            RawX = x, RawY = y, RawLayer = layer };
+        var raven = AddBird(source, raw, file, templateIndex);
+        raven.PoolRecord = at;
+        return raven;
     }
 
     private void SpawnBird(Vector2I cell) => SpawnBirdAt((uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16), 7);
