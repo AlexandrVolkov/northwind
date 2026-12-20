@@ -19,8 +19,9 @@ public sealed class SkirmishEffects
         [0x16dd, 0x170c, 0x1775, 0x1795, 0x1828, 0x18b8, 0x18fc, 0x1989, 0x1a06, 0x1a65, 0x1a8c, 0x1a96, 0x1aa0, 0x1aaa, 0x1ab4, 0x1abe, 0x1ac8],
     ];
     /// <summary>The scripts the pool runs: those that need no service but ObjectAt (the creator they follow): ARMY__01 k = 0..8, ARMY__02 k = 0, 1, 2, 5, 8, 16; and the flags of the finished buildings with their sparks
-    /// (ARMY__01 k = 9, 10: 1258, 12E5; ARMY__02 k = 6, 7: 18FC, 1989), whose services FS:AD, A5, A9, 71, 35 and the wind the skirmish gives (docs/object-scripts.md «C55»).</summary>
-    private static readonly HashSet<int>[] Pure = [[], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 5, 6, 7, 8, 16]];
+    /// (ARMY__01 k = 9, 10: 1258, 12E5; ARMY__02 k = 6, 7: 18FC, 1989), the ruins of the collapsed buildings (ARMY__02 k = 9..15: 1A65.., types 21h..28h, the frame and the owner of the
+    /// building for 1388h steps), whose services FS:AD, A5, A9, 71, 35 and the wind the skirmish gives (docs/object-scripts.md «C55»).</summary>
+    private static readonly HashSet<int>[] Pure = [[], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]];
 
     /// <summary>The kinds of the army 0 scripts the pool runs: the sparks 6FE (type 4) and 735 (type 5).</summary>
     public const int SparkKind = 100, HardSparkKind = 101;

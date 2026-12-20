@@ -293,11 +293,11 @@ public sealed partial class Skirmish
     {
         var r = building.Record;
         if (_scriptStart) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
-        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { r[0x19] = 0; Kill(building); }); }
+        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { r[0x19] = 0; KillAfterTail(building); }); }
         catch (Exception e) when (e is DivideByZeroException or OverflowException) { return false; }   // the original faults on a zero DAT[45]+1 or a quotient over 255
     }
     /// <summary>9727 from the frame tail: a damaged building (C9E6..C9F7: the effect DAT[4F] — the explosion 8Ch/8Dh/8Eh of the army 0 —, BH = 2, the drop of the condition +1A - +19 pushed, so AH = 0 gets it in EBX)
-    /// and a collapsed one (CA28..CA3B: the ruin DAT[50] of its army, BH = 0, the record pushed — the ruins 21h..28h of ARMY__02 are not run by the pool, the skirmish's collapse draws them, adapter).</summary>
+    /// and a collapsed one (CA28..CA3B: the ruin DAT[50] of its army, BH = 0, the record pushed; the pool runs the ruins 21h..28h of ARMY__02, Skirmish.CollapseEffect).</summary>
     private void BuildingEffect(SkirmishActor building, byte al, ushort bx, uint x, uint y)
         => Fx.Create(al, (byte)bx, (byte)(bx >> 8), x, y, building.Record, building.Id, (byte)(building.Record[0x1a] - building.Record[0x19]));
     /// <summary>The end of the object update 42BB for a building whose script ran: OBE[1A] keeps the condition of this update, so that a drop is seen (and its frame chosen) once.

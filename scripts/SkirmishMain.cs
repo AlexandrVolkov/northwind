@@ -1005,21 +1005,33 @@ public partial class SkirmishMain : Node2D
         foreach (var (template, finalFrame, at, owner, left) in Battle.Ruins)
         {
             // A building that dies goes through the rest of its destruction frames (the block [4A+4B-1, 2·4A+4B-1] of its shape that a damaged building
-            // shows by its condition, C88C); the last frame is the ruin, it stays for RuinTicks and fades out.
+            // shows by its condition, C88C), the port's collapse asked for by the user; the ruin that stays is the pool's (below).
             var (a4, b4, baseFrame, line) = Battle.Templates02(template);
             int stride = 2 * a4 + b4, shape = line && stride > 0 ? Math.Max(0, (finalFrame - baseFrame) / stride) : 0;
             int blockStart = baseFrame + shape * stride + a4 + b4 - 1, blockEnd = baseFrame + shape * stride + 2 * a4 + b4 - 1;
             int from = finalFrame >= blockStart && finalFrame <= blockEnd ? finalFrame : blockStart;
-            int falling = Math.Max(0, left - Skirmish.RuinTicks);   // collapse ticks still to go
+            int falling = left;   // collapse ticks still to go
             float progress = 1f - falling / (float)Skirmish.CollapseTicks;
             ushort frameNumber = (ushort)Math.Clamp(from + (int)MathF.Round((blockEnd - from) * progress), blockStart, blockEnd);
             if (!_frames.TryGetValue(("ARMY__02.DAT", template, frameNumber), out var ruin) && !_frames.TryGetValue(("ARMY__02.DAT", template, finalFrame), out ruin)) continue;
             var ruinSize = new Vector2(ruin.Width, ruin.Height);
             var ruinAt = at - new Vector2(ruinSize.X / 2, ruinSize.Y - StructureBottom(template));
-            var tint = new Color(1, 1, 1, Math.Min(1f, left / (float)Skirmish.RuinFadeTicks));
+            var tint = Colors.White;
             if (ruin.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(owner), out var ruinSheet))
                 DrawTextureRectRegion(ruinSheet, new Rect2(ruinAt, ruinSize), new Rect2(ruin.TeamSlot % 64 * 64, ruin.TeamSlot / 64 * 64, ruin.Width, ruin.Height), tint);
             else DrawTextureRectRegion(_sprites, new Rect2(ruinAt, ruinSize), new Rect2(ruin.X, ruin.Y, ruin.Width, ruin.Height), tint);
+        }
+        foreach (var ruin in Battle.PoolRuins)
+        {
+            // The ruin of the pool (ARMY__02 1A65..: types 21h..28h) holds the frame (+3) and the owner (+2) of the collapsed building at its point (+7, +0Ch); the frame numbers are those of the
+            // sprite of the army, so any template that has the frame gives its picture. Hidden while the port's collapse still runs at the same point.
+            var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(ruin.AsSpan(0xc)));
+            if (Battle.Ruins.Any(c => c.Point.DistanceSquaredTo(at) < 4)) continue;
+            if (!FrameOf02(BinaryPrimitives.ReadUInt16LittleEndian(ruin.AsSpan(3)), out var frame)) continue;
+            var size = new Vector2(frame.Width, frame.Height); var place = at - new Vector2(size.X / 2, size.Y - StructureBottom(frame.TemplateIndex));
+            if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(ruin[2]), out var sheet))
+                DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
+            else DrawTextureRectRegion(_sprites, new Rect2(place, size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
         }
         foreach (var corpse in Battle.Corpses)
         {
@@ -1125,6 +1137,13 @@ public partial class SkirmishMain : Node2D
     }
     /// <summary>Distance from the position of a building to the bottom of its sprite: the footprint's lower half plus 16 px (the castle's record
     /// position and its observed top-left corner (−64, −63) fix this, docs/castle-reference.md); a unit's sprite stands 16 px below its position.</summary>
+    private Dictionary<int, BattleFrame>? _frames02;
+    /// <summary>A frame of the sprite of ARMY__02 by its number (the atlas keeps the frames by template; a frame number is the same picture for every template that has it).</summary>
+    private bool FrameOf02(int number, out BattleFrame frame)
+    {
+        _frames02 ??= _frames.Where(f => f.Key.Item1 == "ARMY__02.DAT").GroupBy(f => f.Key.Item3).ToDictionary(g => g.Key, g => g.First().Value);
+        return _frames02.TryGetValue(number, out frame!);
+    }
     private float StructureBottom(int templateIndex) => Battle.StructureFootprintHeight(templateIndex) * 16 + 16;
     private void DrawActor(SkirmishActor actor)
     {
