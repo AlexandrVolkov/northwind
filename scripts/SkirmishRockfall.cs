@@ -17,12 +17,12 @@ public sealed partial class Skirmish
     private void InitializeRockfalls(ScenarioData scenario)
     {
         if (!Rules.Pits) return;
-        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7 or 29))
+        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7 or 29 or 34))
         {
             // the stone face (4, WRK 2B9) is a visible decoration: its record is the one of its actor (SkirmishScenery), which draws the frame +1 the script sets
             var record = _scenery.FirstOrDefault(a => a.Source == obj)?.Record ?? Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
-            if (obj.TemplateIndex is 4 or 5 or 7 or 29) _trapKinds[record] = obj.TemplateIndex;
+            if (obj.TemplateIndex is 4 or 5 or 7 or 29 or 34) _trapKinds[record] = obj.TemplateIndex;
             RunRockfall(new RockfallWorld(this, record), record, 0);
         }
     }
@@ -30,7 +30,7 @@ public sealed partial class Skirmish
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<byte[], int> _trapKinds = new(ReferenceEqualityComparer.Instance);
     /// <summary>The script of the trap: the stone face (ARMY__03 4, WRK 2B9, <see cref="OriginalObjectScripts.Face"/>), the stone wall (5, WRK 3F8, <see cref="OriginalObjectScripts.Wall"/>), the living fir (7, WRK 624, <see cref="OriginalObjectScripts.Tree"/>),
-    /// the chest with the birds (29, WRK 2A6B, <see cref="OriginalObjectScripts.Chest"/>)
+    /// the chest with the birds (29, WRK 2A6B, <see cref="OriginalObjectScripts.Chest"/>), the talking object (34, WRK 2D08, <see cref="OriginalObjectScripts.Talking"/>)
     /// or the rockfall (2 and 36, WRK 189).</summary>
     private void RunRockfall(RockfallWorld world, byte[] record, int ah)
     {
@@ -40,6 +40,7 @@ public sealed partial class Skirmish
             case 5: OriginalObjectScripts.Wall(world, record, ah); break;
             case 7: OriginalObjectScripts.Tree(world, record, ah); break;
             case 29: OriginalObjectScripts.Chest(world, record, ah); break;
+            case 34: OriginalObjectScripts.Talking(world, record, ah); break;
             default: OriginalObjectScripts.Rockfall(world, record, ah); break;
         }
     }
@@ -134,7 +135,14 @@ public sealed partial class Skirmish
             if ((second >> 8 & 2) == 0) dy = unchecked(0u - dy);
             OriginalArrowRules.Velocity(rock, unchecked(dx + U32(rock, 7)), unchecked(dy + U32(rock, 0xc)), bl);
         }
-        public void Sound(uint id) { if (battle.Sounds.Count < 64) battle.Sounds.Add(new("ARMY__03.FX", (int)id, battle.SoundRandom(), _point)); }
+        /// <summary>FS:31 = A416: the sound EAX of the object ESI (0 plays nothing) in the bank of its army at its cell (+4/+8 &gt;&gt; 5). The script of a trap runs with ESI = the trap; the scripts of the rocks keep
+        /// the point of their stone.</summary>
+        public void Sound(uint id)
+        {
+            if (id == 0 || battle.Sounds.Count >= 64) return;
+            var at = Rock == null ? new Vector2((U32(record, 4) >> 5) * 32 + 16, (U32(record, 8) >> 5) * 32 + 16) : _point;
+            battle.Sounds.Add(new("ARMY__03.FX", (int)id, battle.SoundRandom(), at));
+        }
         /// <summary>The counter [19E9] (fs:[10]): 9BF9 raises it in every world step (11087 runs 96CD and 9BF9 together, docs/continuation.md 5.12), and an object update is two world steps, so the step
         /// of the pool <see cref="Step"/> (0 or 1) sees twice the update counter plus the step.</summary>
         public byte Tick => battle.Tick19E9(Step);
@@ -205,7 +213,9 @@ public sealed partial class Skirmish
         }
         public void LevelExit(byte mode) => No<int>(); public void Appearance(byte army) => No<int>();
         public (bool Found, uint Reference) ScanMasked(byte mode, uint mask) => No<(bool, uint)>(); public uint QuestField(byte[] r) => No<uint>();
-        public uint AiStrength(byte owner) => No<uint>(); public byte ParticipantCount => No<byte>(); public uint TemplateSound => No<uint>();
+        public uint AiStrength(byte owner) => No<uint>(); public byte ParticipantCount => No<byte>();
+        /// <summary>DAT[A3] of the template of the object (EDI of AH = 1): the sound of the talking object.</summary>
+        public uint TemplateSound => BinaryPrimitives.ReadUInt32LittleEndian(battle._rockfallTemplates[record].AsSpan(0xa3));
         public void OccupyRef(uint reference) => No<int>(); public void Handler(byte slot) => No<int>();
         /// <summary>FS:1BF = 11D34 (<see cref="OriginalUnitActions.F11D34"/>): the nearest object round the object in the square EDX (the template's planes +74, the health above the template's +46, the bit of the owner in +20); ZF = none.</summary>
         public bool Service1BF(uint edx)

@@ -5026,8 +5026,8 @@
       "classification": "code",
       "status": "ported",
       "evidence": ["docs/object-scripts.md", "tests/fixtures/obj-talking.json", "tools/verify_object_scripts.py", "tests/OriginalObjectScriptChecks.cs"],
-      "implementation": ["scripts/OriginalObjectScripts.cs"],
-      "limitations": "FS services are recorded stubs in the check; not yet wired into the skirmish"
+      "implementation": ["scripts/OriginalObjectScripts.cs", "scripts/SkirmishRockfall.cs"],
+      "limitations": "FS services are recorded stubs in the check; in the skirmish it runs in the world of the rockfalls (FS:1BF = 11D34, FS:31 = A416; TalkingChecks)"
     },
     {
       "id": "army03-faceb-2d52",

@@ -14,6 +14,8 @@ public sealed partial class Skirmish
          ("ARMY__03.DAT", 14), ("ARMY__03.DAT", 15), ("ARMY__03.DAT", 16), ("ARMY__03.DAT", 17), ("ARMY__03.DAT", 18), ("ARMY__03.DAT", 19), ("ARMY__03.DAT", 20), ("ARMY__03.DAT", 21)];
     private readonly List<SkirmishActor> _scenery = [];
     public IReadOnlyList<SkirmishActor> SceneryObjects => _scenery;
+    /// <summary>DAT+40 &amp; 80000h: the sprite list of the original (1D227) leaves the object out.</summary>
+    public static bool UndrawnTemplate(SkirmishActor actor) => actor.Parameters.Length >= 0x44 && (BitConverter.ToUInt32(actor.Parameters, 0x40) & 0x80000) != 0;
     /// <summary>A hermit (ARMY__03 13 Rufin … 21 Kochet): the only decorations that may be attacked.</summary>
     public static bool IsMage(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is >= 13 and <= 21;
 
