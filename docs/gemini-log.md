@@ -359,5 +359,30 @@
 Проверки: `make_ai_plus67_oracle.py --check` — OK; `test_ai_plus67_oracle.py` — 3/3 OK (0.22s); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/ai-plus67-oracle.md`.
 
+## G27: Начальная память кампании — происхождение и порядок подключения 22 областей — 2026-12-20
+Коммиты: 2a49aa21
+Сделано: создан инструмент `tools/campaign_memory_gaps_audit.py`, фикстура `tests/fixtures/campaign-memory-gaps.json`, отчёт `docs/campaign-memory-gaps.md` и тест `tests/test_campaign_memory_gaps.py`.
+Доказательства: по `NORWIND.EXE` (`LE:1` fixups, Capstone-дизассемблер и граф прямых `CALL` цепочки `0x78 → 0x10 → 26F8/285E/3AAB/3C08 → 18741 → 307F → 3396 → 2D9E → 2DF8/14771/2480/2481`) и `annotations.json` разобраны все **22** несовпадающих (**15**) и частичных (**7**) области G16:
+- **11** областей — чистые статические данные образа `NORWIND.EXE` (`LE:2`/`LE:3`), загружаемые DOS/4GW до `main` (`0x78`), без процедур-инициализаторов в `LE:1`.
+- **10** областей имеют статическое начальное значение из `LE:2`/`LE:3` и обновляются штатными процедурами; **1** область (`0x064C/0x0696/0x069E`) выделяется только в рантайме (`26F8`).
+- Все **12** процедур цепочки запуска и заполнения (`0x10`, `26F8`, `285E`, `3AAB`, `3C08`, `18741`, `307F`, `3396`, `2DF8`, `14771`, `2480/2481`, `9E7D`) уже перенесены в C# (`status: ported`).
+- Области упорядочены по зависимостям в 4 уровня (Tier 1: статический образ/таблицы вместо синтетики; Tier 2: `26F8 → 285E`; Tier 3: `307F → 3396 → 2D9E → 2480/2481`; Tier 4: хостовые флаги `908D`/`1CAD`).
+Поломки: `test_sabotage_corrupted_call_target_fails_verification` подтверждает проверку целей `CALL` цепочки запуска.
+Проверки: `campaign_memory_gaps_audit.py --check` — OK; `test_campaign_memory_gaps.py` — 3/3 OK (0.50s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/campaign-memory-gaps.md`.
+
+## G34 (срочная): Регистры `ECX`/`EDX`/`EBP` на выходе процедур ИИ для вставки `1EB05` (`23C11..23DC1`) — 2026-12-20
+Коммиты: 9332cb3d
+Сделано: создан инструмент `tools/ai_research_registers_audit.py`, фикстура `tests/fixtures/ai-research-registers.json` (**520** случаев без заглушек), отчёт `docs/ai-research-registers.md` и тест `tests/test_ai_research_registers.py`.
+Доказательства:
+- Выходные контракты `ECX`/`EDX`/`EBP` всех 4 вспомогательных процедур подтверждены в Unicorn (120 случаев, 100 % совпадение): `9E41` (20: сохраняет все 3), `1ECA0` (30: сохраняет `ECX/EDX`, `EBP=[6AA]+part[+9]`), `223B4` (40: `ECX=DAT[last][40]&mask` или `A673.cl`, `EDX=(army<<8)|dl_in` либо `(eax_hi)|(army<<8)|t_match` после `A673`, `EBP` не трогает), `22E46` (30: `ECX` от `223B4`, `EDX=(army<<8)|((0xF5*owner)&0xFF)` при `ZF=1` или `dat_base+0xAB*chosen` при `ZF=0`, `EBP` не трогает).
+- Трассирован единственный вызывающий `23C11` (`1E869` в `1E7EA` после `2323A` и `23667`): `ECX=[ED2D]` при выключенной дипломатии/пустом `+697`.
+- Замкнутые формулы для всех 3 вызовов `1EB5C` (`23C7B`, `23CBF`, `23D03`, включая обработку записи `23CBF` в том же проходе `+83B` и наследование регистров от неудавшегося `mode=2` на слоте `j < k`) сверены на **520/520** непатченных прогонах `23C11` в Unicorn (**100 %** побайтовое совпадение всех `+4..+B`).
+Поломки: `test_sabotage_zeroing_dl_dh_fails_matrix_comparison` подтверждает, что обнуление `DL`/`DH` (как в текущем C#) ломает >300 из 520 случаев.
+Проверки: `ai_research_registers_audit.py --check` — OK; `test_ai_research_registers.py` — 3/3 OK (0.33s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/ai-research-registers.md`.
+
+
+
 
 
