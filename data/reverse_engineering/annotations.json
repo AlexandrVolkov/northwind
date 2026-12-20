@@ -31050,6 +31050,29 @@
         "tests/test_scenario_planes.py"
       ],
       "limitations": "6144 whole 420D calls, all byte dimensions, dword high bits, allocation success/failure and two address/handle pairs. Only DPMI is modeled; the full 2D9E/FC63 chain remains separate."
+    },
+    {
+      "id": "cx-c101-ambient-file",
+      "module": "LE:1",
+      "start": 83825,
+      "end": 83970,
+      "name": "Ambient file with real filesize, aligned allocator and diagnostic-off message",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalScenarioAmbient.cs",
+        "scripts/OriginalBlockPixel.cs",
+        "scripts/OriginalBlockG14ADE.cs",
+        "scripts/OriginalBlockG15450.cs"
+      ],
+      "evidence": [
+        "docs/scenario-ambient.md",
+        "tools/scenario_ambient.py",
+        "tests/ScenarioAmbientChecks.cs",
+        "tests/fixtures/scenario-ambient.json",
+        "tests/test_scenario_ambient.py"
+      ],
+      "limitations": "42 calls with real 14771/36F0/14ADE/15501 and modeled DOS/DPMI. Diagnostic drawing is disabled by original 908D setting. Separate API starts with zero registers; full 2D9E/FC63 integration remains separate."
     }
   ]
 }

@@ -66,6 +66,8 @@ public static class OriginalScenarioObjects
             {
                 case 0x36f0: OriginalBlockLoad.F36F0(s); break;
                 case 0x14cd7: OriginalBlockG14CB5.F14CD7(s); break;
+                case 0x14ade: OriginalBlockG14ADE.F14ADE(s); break;
+                case 0x15501: OriginalBlockG15450.F15501(s); break;
                 default: throw new InvalidOperationException($"Scenario call {target:X}");
             }
         }
