@@ -36,3 +36,19 @@
 - Правила 1, 2, 3: 0 нарушений (все пути существуют, у всех `ported`-кода есть реализация и тест/фикстура, все 411 фикстур используются тестами).
 - Правило 4: найдено **147 пар** пересечений с разными статусами. Из-за `partial` теряется **4244 уникальных байта `ported`** (`LE:1`: 4076 Б, `ARMY__02.WRK`: 108 Б, `ARMY__01.WRK`: 42 Б, `ARMY__05.WRK`: 12 Б, `ARMY__03.WRK`: 6 Б), из-за `verified` ещё **320 Б** (`LE:1`). Крупнейшие потери `ported` в `LE:1`: `route-search-state-machine` (1321 Б), `cx-c101-real-map-read` (611 Б), `cx-c101-empty-world-init` (454 Б), `worker-animation-dispatch` (236 Б), `worker-approach` (191 Б), `route-prepare` (162 Б), `le1-vanish-action-878d` (142 Б), `worker-strike-init` (124 Б), `cx-c27-watcom-runtime-banner` (`verified`, 120 Б), `cx-c101-full-map-load` (90 Б), а также серия мелких 3–7 Б `partial`-пометок `cx-c75-*` поверх `ported`-блоков.
 - Правило 5: **17 пометок** с «not wired into the skirmish» суммарно на **1922 Б** (полный список с адресами и размерами в `docs/annotation-audit.md`, крупнейшие: `army00-fx1105-1105` 354 Б, `army00-fx8da-8da` 172 Б, `army00-fx1012-1012` 161 Б, `army00-fxaeb-aeb` 119 Б).
+
+## G4: Кадры шаблонов, которых нет в атласе — 2026-12-20
+Коммиты: 2064d46a
+Сделано: создан инструмент `tools/atlas_coverage_audit.py`, использующий правила загрузки из G1 (`tools/scenario_load_audit.py`), сгенерирован отчёт `docs/atlas-coverage-audit.md` по всем 79 уникальным парам `(армия, шаблон)` из 12 импортированных карт, добавлен тест `tests/test_atlas_coverage_audit.py`.
+Доказательства: сопоставление `assets/imported/battle_frames.json` и `assets/imported/templates.json` с кадрами из всех 12 `scenario.json` и логикой отрисовки `scripts/SkirmishMain.cs:920,1155,1182-1183` (`_frames`, `FrameOfArmy`) и `scripts/SkirmishScenery.cs:18` (`DAT[40] & 80000h`). Команда построения: `python3 tools/atlas_coverage_audit.py --write`.
+Поломка: (1) в `docs/atlas-coverage-audit.md` изменено слово в строке итога → `test_report_is_up_to_date` упал с `AssertionError`, после перегенерации прошёл; (2) в `test_sabotage_removing_atlas_frame_flags_template_missing` из временной копии `battle_frames.json` удалены кадры дракона (`ARMY__03.DAT:27`) — аудит немедленно пометил дракона как `нет в атласе` среди загружаемых шаблонов.
+Не подтверждено / допущения: проверяются стартовые кадры объектов из `scenario.json` (поле +1 записи) и наличие записей в `battle_frames.json`; динамические кадры редких состояний скриптов не перебираются (кроме проверки наличия базы `DAT[48]`). `assets/imported/` не изменялись.
+Проверки: `python3 -m unittest tests/test_atlas_coverage_audit.py -v` — 3/3 OK.
+Находки для Claude:
+- **3 видимых шаблона, загружаемых схваткой (G1), полностью отсутствуют в `battle_frames.json`** (рисуются кругом/заглушкой):
+  1. `ARMY__01.DAT:15` («Рабочий», карта 03, слот 4, 62×62, кадры `1647, 1658`, база `0x643`) — пропущен в списке `[0,1,5,7,12,19,18]` в `tools/prepare_skirmish_frames.py:73` (также отсутствуют рабочие орды `16, 17`).
+  2. `ARMY__03.DAT:10` («Cундук+розов.», карта 09, слот 6, 46×46, кадр `296 = 0x128`) — `tools/prepare_skirmish_frames.py:88-92` читает только карту 1, где стоит лишь сундук 9 (`0x11c..0x127`).
+  3. `ARMY__03.DAT:11` («Сундук+шар», карта 07, слот 6, 46×46, кадр `308 = 0x134`) — та же причина.
+- **1 видимый незагружаемый (G1) шаблон без кадров в атласе**: `ARMY__01.DAT:20` («Закованный воин», карты 02 и 22, слот 6, 62×62, кадр `2311 = 0x907`) — упомянут в комментарии `tools/prepare_skirmish_frames.py:72`, но забыт в списке на строке 73.
+- **13 загружаемых шаблонов работают только через `FrameOfArmy` / шаблон 12** (своих записей в `battle_frames.json` нет): маги `ARMY__03:14..23`, рукописи `ARMY__03:25,26` и мульти-яма `ARMY__03:31`.
+- **9 невидимых шаблонов** (`DAT[40] & 80000h`): `ARMY__00:0,24`, `ARMY__03:2,28,34`, `ARMY__05:1..4` — намеренно без кадров.
