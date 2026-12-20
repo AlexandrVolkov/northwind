@@ -57,6 +57,12 @@ public sealed partial class Skirmish
     public bool OreBrain { get; set; } = System.Environment.GetEnvironmentVariable("ORE_BRAIN") != "0";
     private bool OreLed(SkirmishActor actor) => OreBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && actor.MineJob && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT"
         && BitConverter.ToUInt32(actor.Parameters, 0x3b) is 0x7f5 or 0x9ed;
+    /// <summary>An empty worker of an AI settlement sent to a mine by the original AI (1F701: +1C = the mine, +14 |= 60h) is led by its record, as the feller is (<see cref="AiFellerLed"/>): 8227 takes the request,
+    /// the table 7F5 / 9ED runs the state 4 = 86B6 (<see cref="OriginalOreRules.CarrierStep"/>), no job of the port (<see cref="SkirmishActor.MineJob"/>) is set (20.12; docs/mine-path-audit.md, G10).</summary>
+    public bool IsAiMinerLed(SkirmishActor actor) => AiMinerLed(actor);
+    internal bool AiMinerLed(SkirmishActor actor) => OreBrain && WorkerBrain && OriginalBrain && !ImprovedAi && actor.Worker && actor.Alive && !actor.MineJob && actor.GatherTree == null && actor.PreferredMill == 0
+        && actor.Team != 0 && AiSlots.Contains(actor.Record[3]) && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) is 0x7f5 or 0x9ed
+        && ((actor.Record[0x14] & 0x78) == 0x60 || (actor.Record[0x14] & 0x47) == 4);
     public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") != "0";
     private bool CarrierLed(SkirmishActor actor) => CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.Record[0x31] == 3 && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT"
         && BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x8fe && (Find(BitConverter.ToUInt32(actor.Record, 0x1c)) is not { } mill || mill.Team == actor.Team);   // no receiver yet (+15 = 0): 8659 looks for one itself (C439)
@@ -110,6 +116,8 @@ public sealed partial class Skirmish
         { actor.Record[0x14] = (byte)((actor.Record[0x14] >> 3) & 7); actor.Record[0x30] = 0; actor.Record[0x15] = 0; return; }
         // The motion machine 9210 acts on the state and the request of the previous update, then the script decides (the request 20h of the walk is seen one update, the walk starts on the next).
         // An attack order of the player (Attack sets Target): the target goes into +1C, where the handlers (8EC7, 8E81) look for it.
+        // A worker led by its record (the AI's 58h/48h/60h): +1C is the job the AI wrote (a mine), not an attack order; Target only mirrors it.
+        if (AiMinerLed(actor) || AiFellerLed(actor)) actor.Target = BitConverter.ToUInt32(actor.Record, 0x1c);
         if (actor.Target != 0 && Find(actor.Target) is not { Alive: true }) actor.Target = 0;   // the ordered target is gone: the order ends (otherwise it is written again every update)
         if (actor.Target != 0 && BitConverter.ToUInt32(actor.Record, 0x1c) != actor.Target)
         { BitConverter.TryWriteBytes(actor.Record.AsSpan(0x1c), actor.Target); actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x50); }   // +14 bits 3..5 = the next state 2 (839F: the unit has a target), bit 6 = the flag in BL: the same OriginalFauna.Hunt writes

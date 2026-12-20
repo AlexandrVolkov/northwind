@@ -26,6 +26,32 @@ public partial class TestRunner
         Check(walked, "An enemy worker walks by its record too (48h → 8227 → state 1 = 8273)");
     }
 
+    private void AiMinerChecks()
+    {
+        using var battle = CreateSkirmish(); battle.ImprovedAi = false;
+        bool led = false, ore = false, delivered = false, portJob = false;
+        for (int t = 0; t < (int)(600 * 18.2) && !delivered; t++)
+        {
+            battle.Advance(1 / 18.2);
+            foreach (var w in battle.Actors.Where(a => a.Team == 1 && a.Alive && a.Worker))
+            {
+                if (w.MineJob) portJob = true;
+                if (!battle.IsAiMinerLed(w)) continue;
+                led = true;
+                if (w.Record[0x31] is 1 or 2) ore = true;
+                else if (ore && (w.Record[0x15] & 15) == 1) delivered = true;   // the carrier gave the bag in the castle and went back to the mine (86B6 phase 2 → 1)
+            }
+        }
+        Check(led && ore && delivered && !portJob, $"An enemy worker mines by its record (60h → 8227 → state 4 = 86B6), with no job of the port (led {led}, ore {ore}, delivered {delivered}, port job {portJob})");
+        // The AI sends the miner elsewhere (1F701: +1C = the new building, +14 = (+14 & 7) | 60h): the record leads, Target does not write the old mine back with the attack request 50h.
+        var miner = battle.Actors.First(a => a.Team == 1 && a.Alive && battle.IsAiMinerLed(a) && (a.Record[0x14] & 7) == 4);
+        uint old = BinaryPrimitives.ReadUInt32LittleEndian(miner.Record.AsSpan(0x1c));
+        var other = battle.Actors.First(a => a.Team == 1 && a.Alive && a.Structure && a.Id != old);
+        BinaryPrimitives.WriteUInt32LittleEndian(miner.Record.AsSpan(0x1c), other.Id); miner.Record[0x14] = (byte)((miner.Record[0x14] & 7) | 0x60);
+        battle.Advance(1 / 18.2);
+        Check(BinaryPrimitives.ReadUInt32LittleEndian(miner.Record.AsSpan(0x1c)) != old && (miner.Record[0x14] & 0x78) != 0x50, "A new job of the AI in +1C is not overwritten by the old mine with an attack request");
+    }
+
     private void SkirmishAiChecks()
     {
         using var battle = CreateSkirmish(); battle.ImprovedAi = false;   // the original's logic (the setting «ИИ: оригинальный»)
