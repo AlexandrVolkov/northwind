@@ -373,13 +373,15 @@ public sealed partial class Skirmish : IDisposable
         foreach (var (reference, obj) in snapshot.References)
             _sourceMovementObjects[reference] = new(Convert.FromHexString(obj.RawRecordHex),
                 Convert.FromHexString(templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex));
-        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex == rules.PlayerSlot || s.SlotIndex == rules.EnemySlot))
+        ScenarioRival = rules.RivalSlot >= 0 && HasSettlement(scenario, rules.RivalSlot);
+        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex == rules.PlayerSlot || s.SlotIndex == rules.EnemySlot || ScenarioRival && s.SlotIndex == rules.RivalSlot))
         foreach (var obj in slot.Objects)
         {
             if (!rules.Units.TryGetValue(obj.TemplateName, out var spec) || spec.Worker) continue;
+            if (slot.SlotIndex == rules.RivalSlot && obj.TemplateFile != "ARMY__02.DAT") continue;
             var template = templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex];
             Actors.Add(new SkirmishActor { Source = obj, Template = template, Parameters = Convert.FromHexString(template.RawRecordHex),
-                Record = Convert.FromHexString(obj.RawRecordHex), Rules = spec, Team = slot.SlotIndex == rules.PlayerSlot ? 0 : 1 });
+                Record = Convert.FromHexString(obj.RawRecordHex), Rules = spec, Team = slot.SlotIndex == rules.PlayerSlot ? 0 : slot.SlotIndex == rules.EnemySlot ? 1 : 2 });
         }
         _guidance.Region = new Rect2I(0, 0, map.Width, map.Height);
         _guidance.DiagonalMode = AStarGrid2D.DiagonalModeEnum.Always;
@@ -391,7 +393,7 @@ public sealed partial class Skirmish : IDisposable
         InitializePopulation(scenario);
         InitializeDiplomacy(scenario);
         InitializeProduction();
-        if (rules.RivalSlot >= 0) CreateRival(scenario, templates);
+        if (rules.RivalSlot >= 0 && !ScenarioRival) CreateRival(scenario, templates);   // the observation adapter of the first map; a settlement of the scenario is loaded above
         InitializeAi(scenario, templates);
         InitializeHorde(scenario);
         InitializeFauna(scenario, templates);

@@ -217,10 +217,11 @@ public partial class SkirmishMain : Node2D
         rules.Pits = true;   // pit traps of the first map (docs/campaign-items.md)
         rules.Fauna = true;   // wolves and bears of slots 6 and 7 (docs/fauna.md)
         rules.HordeSlot = 4;   // the horde of Teymur (docs/horde.md): camps found a tent at random
-        rules.RivalSlot = MapAssets.Current == 2 ? 5 : 1;
-        rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)   // observation: a second AI settlement (the map 2: Alexander, slot 5) at war with the red one
-        Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")),
-            GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
+        var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+        // The second AI settlement: on the campaign maps the one of the scenario (map 2 Alexander, 5 Mikhail, 7 Igor, 8 Ignaty, 9 Eirik, 22 Anton), on the first map the observation copy of slot 1.
+        rules.RivalSlot = MapAssets.Current == 1 ? 1 : Skirmish.ScenarioRivalSlot(scenario, rules.PlayerSlot, rules.EnemySlot, rules.HordeSlot);
+        rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)
+        Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         StartTweaks(Battle); Battle.Recording = true;   // the journal of the orders is the save (docs/port-saves.md)
         BeginBattle();

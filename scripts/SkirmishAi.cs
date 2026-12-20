@@ -114,13 +114,13 @@ public sealed partial class Skirmish
             _participants[slot.SlotIndex][0] = Horde && slot.SlotIndex == Rules.HordeSlot ? (byte)1 : armyByte;
             _participants[slot.SlotIndex][0x16] = raw[0x13];   // character (1E53A takes participant +16 from SCN +13)
         }
-        // The observed rival mirrors the enemy (adapter): character and starting resources of the enemy's slot.
+        // The observed rival of the first map mirrors the enemy (adapter): character and starting resources of the enemy's slot; a rival of the scenario keeps its own.
         var enemyRaw = Convert.FromHexString(scenario.Slots.Single(s => s.SlotIndex == Rules.EnemySlot).RawRecordHex);
-        if (Rules.RivalSlot >= 0) _participants[Rules.RivalSlot][0x16] = enemyRaw[0x13];
+        if (Rules.RivalSlot >= 0 && !ScenarioRival) _participants[Rules.RivalSlot][0x16] = enemyRaw[0x13];
         SyncParticipants();
         foreach (int slot in AiSlots)
         {
-            var start = OriginalResourceRules.ReadScenario(Horde && slot == Rules.HordeSlot ? Convert.FromHexString(scenario.Slots.Single(x => x.SlotIndex == slot).RawRecordHex) : enemyRaw);
+            var start = OriginalResourceRules.ReadScenario(Horde && slot == Rules.HordeSlot || ScenarioRival && slot == Rules.RivalSlot ? Convert.FromHexString(scenario.Slots.Single(x => x.SlotIndex == slot).RawRecordHex) : enemyRaw);
             SetAiResources(slot, new ResourceQuad(start.First * Rules.AiStartBoost, start.Second * Rules.AiStartBoost, start.Third * Rules.AiStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.AiStartBoost
         }
         using (var producers = GameData.Read<System.Text.Json.JsonDocument>("res://data/original_producers.json"))

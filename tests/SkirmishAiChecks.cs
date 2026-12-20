@@ -82,4 +82,22 @@ public partial class TestRunner
         for (int t = 0; t < 10 && building.Collapsing; t++) battle.Advance(1 / 18.2);   // a building led by its script falls when its frame tail's countdown FFh→FAh ends
         Check(unit.Health < before || !unit.Alive, $"The debris of a collapsed building hurts the unit under it ({before} → {unit.Health})");
     }
+
+    /// <summary>The second AI settlement of a campaign map is the scenario's own (its slot, objects, character, stores and relations), not the observation copy of the first map.</summary>
+    private void ScenarioRivalChecks()
+    {
+        var expected = new Dictionary<int, int> { [2] = 5, [3] = -1, [4] = -1, [5] = 5, [6] = -1, [7] = 1, [8] = 5, [9] = 2, [10] = -1, [21] = -1, [22] = 5 };
+        var found = expected.Keys.ToDictionary(m => m, m => Skirmish.ScenarioRivalSlot(GameData.Read<ScenarioData>(MapAssets.Dir(m) + "/scenario.json"), 0, 3, 4));
+        Check(expected.All(e => found[e.Key] == e.Value), $"The second settlement of each campaign map is the slot of the scenario with ARMY__02 objects ({string.Join(" ", found.Select(f => $"{f.Key}:{f.Value}"))})");
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.RivalSlot = 5;
+        var scenario = GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json");
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), scenario, GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var slot = scenario.Slots.Single(x => x.SlotIndex == 5);
+        var mine = battle.Actors.Where(a => a.Team == 2).ToList();
+        int wanted = slot.Objects.Count(o => o.TemplateFile == "ARMY__02.DAT" && rules.Units.TryGetValue(o.TemplateName, out var u) && !u.Worker);
+        Check(battle.ScenarioRival && mine.Count == wanted && mine.All(a => a.Record[3] == 5 && slot.Objects.Contains(a.Source)), $"Alexander's settlement on map 2 is his own objects of slot 5 ({mine.Count} of {wanted})");
+        var raw = Convert.FromHexString(slot.RawRecordHex); var start = OriginalResourceRules.ReadScenario(raw);
+        Check(battle.AiResources(5).First == start.First * rules.AiStartBoost, $"The rival starts with the stores of its own SCN record ({battle.AiResources(5).First} = {start.First}·{rules.AiStartBoost})");
+        Check(battle.Diplomacy.AtWar(3, 5) == ((BitConverter.ToUInt32(raw, 0x0f) & (1u << 3)) != 0), "The rival's relations to the enemy are those of the scenario (no declared war of the observation copy)");
+    }
 }
