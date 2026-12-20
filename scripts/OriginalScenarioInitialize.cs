@@ -21,15 +21,20 @@ public static class OriginalScenarioInitialize
         uint Map(uint a)=>a<=2||a is >=5 and <=8||a==0x12||a==0x4c||a is >=0x3cda and <=0x3cdd||a is 0x9090 or 0x9091?l3Base+a:a;
         var s=new X86State{M=new X86Memory(ds,Map),Df=true};
         s.SegBase[4]=fsBase;
-        s.W=new Services(ds,l3Base);
         s.R[4]=X86Memory.StackHigh-256;s.Push(0);
         try
         {
-            OriginalEntryFragments.Run(0x2480,s);
-            OriginalBlockG2481.F2481(s);
+            Execute(s,ds,l3Base);
             return new(s.Df);
         }
         finally{s.M.Flush();}
+    }
+
+    internal static void Execute(X86State s,byte[] ds,uint l3Base)
+    {
+        var previous=s.W;s.W=new Services(ds,l3Base);
+        try { OriginalEntryFragments.Run(0x2480,s);OriginalBlockG2481.F2481(s); }
+        finally { s.M.Flush();s.W=previous; }
     }
 
     private sealed class Services(byte[] ds,uint l3Base):IX86World

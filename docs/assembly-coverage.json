@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "fe102959297119cf74c626972407fdb69026a7f3edc351b1cd2d3e561bac5a96",
+  "annotation_sha256": "496ba2a5a1ffd6bd51a58e9aadca6a270d1d585dc1221912a5ec07e3e6198328",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,8 +32,8 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 3375,
-        "ported": 143187,
+        "partial": 4076,
+        "ported": 142486,
         "verified": 320
       },
       "linear_rows": 45008,
@@ -1212,11 +1212,21 @@
         },
         {
           "start": 11482,
-          "end": 11768,
+          "end": 11678,
           "status": "ported",
           "classification": "code",
           "claims": [
             "le1-block-rest-2cda"
+          ]
+        },
+        {
+          "start": 11678,
+          "end": 11768,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-2cda",
+            "cx-c101-full-map-load"
           ]
         },
         {
@@ -1271,11 +1281,21 @@
         },
         {
           "start": 13059,
-          "end": 13715,
+          "end": 13206,
           "status": "ported",
           "classification": "code",
           "claims": [
             "le1-block-load-307f"
+          ]
+        },
+        {
+          "start": 13206,
+          "end": 13715,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-load-307f",
+            "cx-c101-episode-army-load"
           ]
         },
         {
@@ -1285,7 +1305,8 @@
           "classification": "code",
           "claims": [
             "dat-loader-evidence",
-            "le1-block-load-307f"
+            "le1-block-load-307f",
+            "cx-c101-episode-army-load"
           ]
         },
         {
@@ -1294,7 +1315,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "le1-block-load-307f"
+            "le1-block-load-307f",
+            "cx-c101-episode-army-load"
           ]
         },
         {
@@ -1304,11 +1326,22 @@
           "classification": "code",
           "claims": [
             "wrk-base-loader-evidence",
-            "le1-block-load-307f"
+            "le1-block-load-307f",
+            "cx-c101-episode-army-load"
           ]
         },
         {
           "start": 13762,
+          "end": 13986,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-load-307f",
+            "cx-c101-episode-army-load"
+          ]
+        },
+        {
+          "start": 13986,
           "end": 14248,
           "status": "ported",
           "classification": "code",
@@ -5670,6 +5703,16 @@
         },
         {
           "start": 64611,
+          "end": 65222,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-save-fc63",
+            "cx-c101-real-map-read"
+          ]
+        },
+        {
+          "start": 65222,
           "end": 65541,
           "status": "ported",
           "classification": "code",

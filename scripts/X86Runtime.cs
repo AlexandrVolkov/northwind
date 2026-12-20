@@ -38,6 +38,7 @@ public sealed class X86Memory
     internal void Load(uint at, ReadOnlySpan<byte> bytes)
     {
         if (_initial is null) throw new InvalidOperationException("Host reads require a live data segment");
+        at=Address(at);
         bytes.CopyTo(_initial.AsSpan(checked((int)at), bytes.Length));
         ulong end = (ulong)at + (uint)bytes.Length;
         List<uint>? overwritten = null;

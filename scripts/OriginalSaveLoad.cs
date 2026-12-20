@@ -12,6 +12,10 @@ public sealed class OriginalSaveLoad
     public static OriginalSaveLoad? Read(byte[] ds, ISaveDos dos, IStateReadWorld map)
         => new OriginalStateReader(ds, dos, map).Read() ? new(ds) : null;
 
+    /// <summary>Read through the translated FC63 and real map loader, with separate LE:3/FS.</summary>
+    public static OriginalSaveLoad? ReadMap(byte[] ds,IScenarioObjectWorld files,uint l3Base,uint fsBase)
+        =>OriginalScenarioLoad.ReadState(ds,files,l3Base,fsBase).Carry?null:new(ds);
+
     private OriginalSaveLoad(byte[] ds)
     {
         int Address(int p) => BinaryPrimitives.ReadInt32LittleEndian(ds.AsSpan(p));

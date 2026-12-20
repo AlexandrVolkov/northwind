@@ -32,21 +32,29 @@ def install_services(cpu, state, used):
         function, handle = reg(AX) >> 8 & 255, reg(BX)
         setreg(FLAGS, reg(FLAGS) & ~1)
         opened = state['open']
-        if function == 0x3d:
+        if function in (0x3d,0x3c):
+            if function==0x3c and not state.get('writable'):raise ValueError('Scenario create service missing')
             p = reg(DX)
             name = bytes(cpu.mem_read(p, 260)).split(b'\0', 1)[0].decode('ascii').lower()
-            state['calls'].append('O:'+name)
+            state['calls'].append(('O:' if function==0x3d else 'C:')+name)
             data = state['opener'](name) if state.get('opener') else state['files'].get(name)
+            if function==0x3c:
+                data=bytearray();state['files'][name]=data
             if data is None: fail(2); return
             if state['case']['kind'] == 'real': used[name] = hashlib.sha256(data).hexdigest()
             h = state['next']; state['next'] += 1
             opened[h] = [data, 0]; setreg(AX, h)
-        elif function in (0x3f, 0x42, 0x3e):
+        elif function in (0x3f, 0x40, 0x42, 0x3e):
             if handle not in opened: fail(6); return
             data, pos = opened[handle]
-            if function == 0x3f:
+            if function == 0x40:
+                if not state.get('writable'): raise ValueError('Scenario write service missing')
+                buf=bytes(cpu.mem_read(reg(DX),reg(CX)))
+                data[pos:pos+len(buf)]=buf
+                opened[handle][1]+=len(buf);setreg(AX,len(buf))
+            elif function == 0x3f:
                 buf = data[pos:pos+reg(CX)]
-                write(reg(DX), buf)
+                write(reg(DX), bytes(buf))
                 opened[handle][1] += len(buf)
                 setreg(AX, len(buf))
             elif function == 0x42:
