@@ -711,12 +711,18 @@ def main() -> int:
     parser.add_argument("--fixture", type=Path, default=FIXTURE_PATH)
     parser.add_argument("--doc", type=Path, default=DOC_PATH)
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--write-fixture", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
     data = collect(args.game)
     fixture_text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     doc_text = render_doc(data)
+
+    if args.write_fixture and not args.write:
+        args.fixture.write_text(fixture_text, encoding="utf-8")
+        print(f"Wrote {args.fixture}")
+        return 0
 
     if args.write:
         args.fixture.write_text(fixture_text, encoding="utf-8")

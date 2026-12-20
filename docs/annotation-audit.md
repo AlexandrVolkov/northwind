@@ -5,11 +5,11 @@
 
 ## Итог
 
-- Всего пометок в `annotations.json`: **1885**
+- Всего пометок в `annotations.json`: **1930**
 - **Правило 1** (несуществующие пути в `evidence` / `implementation`): **0**
 - **Правило 2** (`ported`-код без `implementation` или без теста/фикстуры в `evidence`): **0**
-- **Правило 3** (фикстуры `tests/fixtures/*.json` из `evidence`, не используемые ни одним тестом): **0** из 416
-- **Правило 4** (пересечения пометок с разными статусами): **147 пар**
+- **Правило 3** (фикстуры `tests/fixtures/*.json` из `evidence`, не используемые ни одним тестом): **6** из 422
+- **Правило 4** (пересечения пометок с разными статусами): **176 пар**
   - Потери `ported` из-за перекрытия `partial` (уникальные байты объединения): **4244 Б** (`ARMY__01.WRK`: 42 Б, `ARMY__02.WRK`: 108 Б, `ARMY__03.WRK`: 6 Б, `ARMY__05.WRK`: 12 Б, `LE:1`: 4076 Б)
   - Потери `ported` из-за перекрытия `verified` (уникальные байты объединения): **320 Б** (`LE:1`: 320 Б)
 - **Правило 5** (кандидаты «not wired into the skirmish»): **16 пометок**, суммарно **1851 Б**
@@ -24,7 +24,14 @@
 
 ## Правило 3: неиспользуемые фикстуры `tests/fixtures/*.json`
 
-Нарушений нет: все 416 фикстур из `evidence` упоминаются в тестах `tests/`.
+| Фикстура | Пометки в `annotations.json` |
+| --- | --- |
+| `tests/fixtures/c81-partial-audit.json` | `gm-c81-063cb-health-gauge`, `gm-c81-06ec1-single-panel`, `gm-c81-08227-action-dispatch`, `gm-c81-0878d-vanish-action`, `gm-c81-0b72d-group-panel-filter` |
+| `tests/fixtures/le3-tables-audit.json` | `gm-le3-04f0-pointer-work-fields`, `gm-le3-07d4-widget-queue-aux`, `gm-le3-07f2-widget-queue-slots`, `gm-le3-0dce-widget-queue-end`, `gm-le3-0dd4-diplomacy-reaction-table`, `gm-le3-3cfc-save-stream-state`, `gm-le3-3d45-ai-formations`, `gm-le3-3e83-region-snapshot-ptrs`, `gm-le3-4168-demo-playback-state`, `gm-le3-4790-heading-step-table`, `gm-le3-47d0-ail3dig-driver-0`, `gm-le3-52e4-ail3dig-driver-1`, `gm-le3-5daf-ail3dig-driver-2`, `gm-le3-69e4-audio-dispatch-table`, `gm-le3-6ba7-mapfx-and-sfx-config`, `gm-le3-6bf9-mixer-channel-state`, `gm-le3-70a6-sfx-voice-slots`, `gm-le3-908d-game-and-audio-settings`, `gm-le3-993c-palette-scale-table`, `gm-le3-9f75-smacker-and-ui-globals`, `gm-le3-a0ac-save-slot-directory`, `gm-le3-b50e-hotseat-player-roster`, `gm-le3-b8ba-turn-banner-and-startup-spr`, `gm-le3-c94f-region-stat-labels`, `gm-le3-d949-victory-screen-entries`, `gm-le3-da75-stats-screen-widgets`, `gm-le3-ecfc-ai-pre-participant-vars`, `gm-le3-ed24-ai-squad-cursor`, `gm-le3-ed31-ai-coord-scratch`, `gm-le3-f02e-ai-squad-messages`, `gm-le3-f06a-ai-squad-jump-tables`, `gm-le3-f0e6-ai-army-classes`, `gm-le3-f0f8-ai-fortifications`, `gm-le3-f149-ai-build-scratch` |
+| `tests/fixtures/world-step-forest.json` | `gm-c81-08585-forestry-work`, `gm-c81-09210-motion-dispatch` |
+| `tests/fixtures/world-step-militia.json` | `gm-c81-08227-action-dispatch`, `gm-c81-090e9-unit-vitals` |
+| `tests/fixtures/world-step-mine-workers.json` | `gm-c81-08f70-worker-approach` |
+| `tests/fixtures/world-step-squad-combat.json` | `gm-c81-093ad-strike-init`, `gm-c81-0945c-strike-effect-args` |
 
 ## Правило 4: пересечения пометок с разными статусами
 
@@ -35,21 +42,32 @@
 | `LE:1` | `route-search-state-machine` | `partial` | 1321 |
 | `LE:1` | `cx-c101-real-map-read` | `partial` | 611 |
 | `LE:1` | `cx-c101-empty-world-init` | `partial` | 454 |
+| `LE:1` | `gm-c81-09210-motion-dispatch` | `verified` | 236 |
 | `LE:1` | `worker-animation-dispatch` | `partial` | 236 |
+| `LE:1` | `gm-c81-08f70-worker-approach` | `verified` | 191 |
 | `LE:1` | `worker-approach` | `partial` | 191 |
 | `LE:1` | `route-prepare` | `partial` | 162 |
+| `LE:1` | `gm-c81-0878d-vanish-action` | `verified` | 142 |
 | `LE:1` | `le1-vanish-action-878d` | `partial` | 142 |
+| `LE:1` | `gm-c81-093ad-strike-init` | `verified` | 124 |
 | `LE:1` | `worker-strike-init` | `partial` | 124 |
 | `LE:1` | `cx-c27-watcom-runtime-banner` | `verified` | 120 |
 | `LE:1` | `cx-c101-full-map-load` | `partial` | 90 |
+| `LE:1` | `gm-c81-06ec1-single-panel` | `verified` | 87 |
 | `LE:1` | `single-command-panel` | `partial` | 87 |
 | `LE:1` | `forestry-work` | `partial` | 71 |
+| `LE:1` | `gm-c81-08585-forestry-work` | `verified` | 71 |
+| `LE:1` | `gm-c81-0945c-strike-effect-args` | `verified` | 60 |
 | `LE:1` | `timing-418a` | `verified` | 60 |
 | `LE:1` | `worker-strike-effect-args` | `partial` | 60 |
+| `LE:1` | `gm-c81-090e9-unit-vitals` | `verified` | 59 |
 | `LE:1` | `worker-common-update` | `partial` | 59 |
+| `LE:1` | `gm-c81-0b72d-group-panel-filter` | `verified` | 55 |
 | `LE:1` | `group-command-panel-filter` | `partial` | 55 |
 | `ARMY__02.WRK` | `castle-production-table` | `partial` | 48 |
+| `LE:1` | `gm-c81-063cb-health-gauge` | `verified` | 44 |
 | `LE:1` | `health-gauge-color` | `partial` | 44 |
+| `LE:1` | `gm-c81-08227-action-dispatch` | `verified` | 40 |
 | `LE:1` | `worker-action-dispatch` | `partial` | 40 |
 | `LE:1` | `cx-c27-digits-14ab` | `verified` | 37 |
 | `LE:1` | `cx-c27-digits-1547` | `verified` | 37 |
@@ -202,33 +220,62 @@
 | `LE:1` | `0x4346..0x434c` | 6 | `update-traversal` (`ported`) | `cx-c75-4346` (`partial`) | 6 |
 | `LE:1` | `0x4346..0x434c` | 6 | `wrk-callback-dispatch` (`ported`) | `cx-c75-4346` (`partial`) | 6 |
 | `LE:1` | `0x4930..0x4937` | 7 | `le1-minimap-486d` (`ported`) | `cx-c75-4930` (`partial`) | 7 |
+| `LE:1` | `0x63cb..0x63f7` | 44 | `gm-c81-063cb-health-gauge` (`verified`) | `health-gauge-color` (`partial`) | 0 |
+| `LE:1` | `0x63cb..0x63f7` | 44 | `gm-c81-063cb-health-gauge` (`verified`) | `le1-ui-health-63cb` (`ported`) | 0 |
 | `LE:1` | `0x63cb..0x63f7` | 44 | `health-gauge-color` (`partial`) | `le1-ui-health-63cb` (`ported`) | 44 |
+| `LE:1` | `0x6ec1..0x6f18` | 87 | `gm-c81-06ec1-single-panel` (`verified`) | `le1-unit-actions-6ec1` (`ported`) | 0 |
+| `LE:1` | `0x6ec1..0x6f18` | 87 | `gm-c81-06ec1-single-panel` (`verified`) | `single-command-panel` (`partial`) | 0 |
 | `LE:1` | `0x6ec1..0x6f18` | 87 | `le1-unit-actions-6ec1` (`ported`) | `single-command-panel` (`partial`) | 87 |
 | `LE:1` | `0x73f5..0x7497` | 162 | `cx-c81-73f5` (`ported`) | `route-prepare` (`partial`) | 162 |
 | `LE:1` | `0x73f5..0x7497` | 162 | `route-prepare` (`partial`) | `le1-block-g73f5-73f5` (`ported`) | 162 |
 | `LE:1` | `0x7497..0x79c0` | 1321 | `le1-block-g73f5-73f5` (`ported`) | `route-search-state-machine` (`partial`) | 1321 |
+| `LE:1` | `0x8227..0x824f` | 40 | `gm-c81-08227-action-dispatch` (`verified`) | `worker-action-dispatch` (`partial`) | 0 |
+| `LE:1` | `0x8227..0x824f` | 40 | `gm-c81-08227-action-dispatch` (`verified`) | `le1-unit-actions-8227` (`ported`) | 0 |
 | `LE:1` | `0x8227..0x824f` | 40 | `worker-action-dispatch` (`partial`) | `le1-unit-actions-8227` (`ported`) | 40 |
 | `LE:1` | `0x8255..0x825b` | 6 | `le1-unit-actions-8227` (`ported`) | `cx-c75-8255` (`partial`) | 6 |
 | `LE:1` | `0x8585..0x85cc` | 71 | `le1-unit-actions-84aa` (`ported`) | `forestry-work` (`partial`) | 71 |
+| `LE:1` | `0x8585..0x85cc` | 71 | `le1-unit-actions-84aa` (`ported`) | `gm-c81-08585-forestry-work` (`verified`) | 0 |
+| `LE:1` | `0x8585..0x85cc` | 71 | `forestry-work` (`partial`) | `gm-c81-08585-forestry-work` (`verified`) | 0 |
 | `LE:1` | `0x8585..0x85cc` | 71 | `forestry-work` (`partial`) | `cx-c71-harvest` (`ported`) | 71 |
+| `LE:1` | `0x8585..0x85cc` | 71 | `gm-c81-08585-forestry-work` (`verified`) | `cx-c71-harvest` (`ported`) | 0 |
+| `LE:1` | `0x878d..0x881b` | 142 | `gm-c81-0878d-vanish-action` (`verified`) | `le1-unit-actions-878d` (`ported`) | 0 |
+| `LE:1` | `0x878d..0x881b` | 142 | `gm-c81-0878d-vanish-action` (`verified`) | `le1-vanish-action-878d` (`partial`) | 0 |
 | `LE:1` | `0x878d..0x881b` | 142 | `le1-unit-actions-878d` (`ported`) | `le1-vanish-action-878d` (`partial`) | 142 |
+| `LE:1` | `0x8f70..0x902f` | 191 | `cx-c71-approach` (`ported`) | `gm-c81-08f70-worker-approach` (`verified`) | 0 |
 | `LE:1` | `0x8f70..0x902f` | 191 | `cx-c71-approach` (`ported`) | `worker-approach` (`partial`) | 191 |
+| `LE:1` | `0x8f70..0x902f` | 191 | `gm-c81-08f70-worker-approach` (`verified`) | `le1-unit-actions-8f70` (`ported`) | 0 |
+| `LE:1` | `0x8f70..0x902f` | 191 | `gm-c81-08f70-worker-approach` (`verified`) | `worker-approach` (`partial`) | 0 |
 | `LE:1` | `0x8f70..0x902f` | 191 | `le1-unit-actions-8f70` (`ported`) | `worker-approach` (`partial`) | 191 |
+| `LE:1` | `0x90e9..0x9124` | 59 | `gm-c81-090e9-unit-vitals` (`verified`) | `worker-common-update` (`partial`) | 0 |
+| `LE:1` | `0x90e9..0x9124` | 59 | `gm-c81-090e9-unit-vitals` (`verified`) | `cx-c71-vitals` (`ported`) | 0 |
+| `LE:1` | `0x90e9..0x9124` | 59 | `gm-c81-090e9-unit-vitals` (`verified`) | `unit-vitals-prefix` (`ported`) | 0 |
 | `LE:1` | `0x90e9..0x9124` | 59 | `worker-common-update` (`partial`) | `cx-c71-vitals` (`ported`) | 59 |
 | `LE:1` | `0x90e9..0x9124` | 59 | `worker-common-update` (`partial`) | `unit-vitals-prefix` (`ported`) | 59 |
+| `LE:1` | `0x9210..0x92fc` | 236 | `cx-c71-dispatch` (`ported`) | `gm-c81-09210-motion-dispatch` (`verified`) | 0 |
 | `LE:1` | `0x9210..0x92fc` | 236 | `cx-c71-dispatch` (`ported`) | `worker-animation-dispatch` (`partial`) | 236 |
+| `LE:1` | `0x9210..0x92fc` | 236 | `gm-c81-09210-motion-dispatch` (`verified`) | `worker-animation-dispatch` (`partial`) | 0 |
+| `LE:1` | `0x9210..0x92fc` | 236 | `gm-c81-09210-motion-dispatch` (`verified`) | `le1-unit-motion-9210` (`ported`) | 0 |
 | `LE:1` | `0x9210..0x92fc` | 236 | `worker-animation-dispatch` (`partial`) | `le1-unit-motion-9210` (`ported`) | 236 |
+| `LE:1` | `0x93ad..0x9429` | 124 | `le1-unit-motion-9210` (`ported`) | `gm-c81-093ad-strike-init` (`verified`) | 0 |
 | `LE:1` | `0x93ad..0x9429` | 124 | `le1-unit-motion-9210` (`ported`) | `worker-strike-init` (`partial`) | 124 |
+| `LE:1` | `0x945c..0x9498` | 60 | `le1-unit-motion-9210` (`ported`) | `gm-c81-0945c-strike-effect-args` (`verified`) | 0 |
 | `LE:1` | `0x945c..0x9498` | 60 | `le1-unit-motion-9210` (`ported`) | `worker-strike-effect-args` (`partial`) | 60 |
+| `LE:1` | `0x93ad..0x9429` | 124 | `cx-c71-swing` (`ported`) | `gm-c81-093ad-strike-init` (`verified`) | 0 |
 | `LE:1` | `0x93ad..0x9429` | 124 | `cx-c71-swing` (`ported`) | `worker-strike-init` (`partial`) | 124 |
+| `LE:1` | `0x93ad..0x9429` | 124 | `gm-c81-093ad-strike-init` (`verified`) | `worker-strike-init` (`partial`) | 0 |
+| `LE:1` | `0x93df..0x9406` | 39 | `gm-c81-093ad-strike-init` (`verified`) | `swing-object-target` (`ported`) | 0 |
 | `LE:1` | `0x93df..0x9406` | 39 | `worker-strike-init` (`partial`) | `swing-object-target` (`ported`) | 39 |
+| `LE:1` | `0x945c..0x9498` | 60 | `cx-c71-impact` (`ported`) | `gm-c81-0945c-strike-effect-args` (`verified`) | 0 |
 | `LE:1` | `0x945c..0x9498` | 60 | `cx-c71-impact` (`ported`) | `worker-strike-effect-args` (`partial`) | 60 |
+| `LE:1` | `0x945c..0x9498` | 60 | `gm-c81-0945c-strike-effect-args` (`verified`) | `worker-strike-effect-args` (`partial`) | 0 |
 | `LE:1` | `0x970a..0x9710` | 6 | `le1-effect-pool-96cd` (`ported`) | `cx-c75-970a` (`partial`) | 6 |
 | `LE:1` | `0x97a6..0x97ac` | 6 | `le1-effect-pool-96cd` (`ported`) | `cx-c75-97a6` (`partial`) | 6 |
 | `LE:1` | `0xa866..0xa86c` | 6 | `castle-create-outer` (`ported`) | `cx-c75-a866` (`partial`) | 6 |
 | `LE:1` | `0xa866..0xa86c` | 6 | `le1-object-allocator-a758` (`ported`) | `cx-c75-a866` (`partial`) | 6 |
 | `LE:1` | `0xaf7d..0xaf83` | 6 | `build-check-af07` (`ported`) | `cx-c75-af7d` (`partial`) | 6 |
+| `LE:1` | `0xb72d..0xb764` | 55 | `le1-unit-actions-b6f1` (`ported`) | `gm-c81-0b72d-group-panel-filter` (`verified`) | 0 |
 | `LE:1` | `0xb72d..0xb764` | 55 | `le1-unit-actions-b6f1` (`ported`) | `group-command-panel-filter` (`partial`) | 55 |
+| `LE:1` | `0xb72d..0xb764` | 55 | `gm-c81-0b72d-group-panel-filter` (`verified`) | `group-command-panel-filter` (`partial`) | 0 |
 | `LE:1` | `0xc8c1..0xc8c7` | 6 | `building-dispatch` (`ported`) | `cx-c75-c8c1` (`partial`) | 6 |
 | `LE:1` | `0xd196..0xd19c` | 6 | `le1-unit-actions-d182` (`ported`) | `cx-c75-d196` (`partial`) | 6 |
 | `LE:1` | `0xd1b4..0xd1ba` | 6 | `le1-unit-actions-d182` (`ported`) | `cx-c75-d1b4` (`partial`) | 6 |
