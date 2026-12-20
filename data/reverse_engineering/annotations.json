@@ -30888,6 +30888,82 @@
         "tests/test_scenario_objects.py"
       ],
       "limitations": "37 full 2DF8/36F0 calls with modeled DOS/DPMI, 12 original maps and partial failures. Other 2D9E stages and integration into FC63 remain outside this slice."
+    },
+    {
+      "id": "cx-c101-restored-37f5",
+      "module": "LE:1",
+      "start": 14325,
+      "end": 14606,
+      "name": "Restored loader procedure 37F5 under a distinct class name",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockScenarioAssets.cs"
+      ],
+      "evidence": [
+        "docs/scenario-assets-restoration.md",
+        "tests/fixtures/block-scenario-assets.json",
+        "tests/BlockPortChecks.cs",
+        "tests/test_scenario_assets_restore.py"
+      ],
+      "limitations": "Restores the four procedures overwritten in #767. 24 native inputs each, DOS/DPMI/BIOS and external 36F0/14CD7 remain recorded services in this fixture; full successful map asset loading is separate work."
+    },
+    {
+      "id": "cx-c101-restored-3a75",
+      "module": "LE:1",
+      "start": 14965,
+      "end": 14989,
+      "name": "Restored loader procedure 3A75 under a distinct class name",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockScenarioAssets.cs"
+      ],
+      "evidence": [
+        "docs/scenario-assets-restoration.md",
+        "tests/fixtures/block-scenario-assets.json",
+        "tests/BlockPortChecks.cs",
+        "tests/test_scenario_assets_restore.py"
+      ],
+      "limitations": "Restores the four procedures overwritten in #767. 24 native inputs each, DOS/DPMI/BIOS and external 36F0/14CD7 remain recorded services in this fixture; full successful map asset loading is separate work."
+    },
+    {
+      "id": "cx-c101-restored-3a8d",
+      "module": "LE:1",
+      "start": 14989,
+      "end": 15019,
+      "name": "Restored loader procedure 3A8D under a distinct class name",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockScenarioAssets.cs"
+      ],
+      "evidence": [
+        "docs/scenario-assets-restoration.md",
+        "tests/fixtures/block-scenario-assets.json",
+        "tests/BlockPortChecks.cs",
+        "tests/test_scenario_assets_restore.py"
+      ],
+      "limitations": "Restores the four procedures overwritten in #767. 24 native inputs each, DOS/DPMI/BIOS and external 36F0/14CD7 remain recorded services in this fixture; full successful map asset loading is separate work."
+    },
+    {
+      "id": "cx-c101-restored-3b23",
+      "module": "LE:1",
+      "start": 15139,
+      "end": 15368,
+      "name": "Restored loader procedure 3B23 under a distinct class name",
+      "classification": "code",
+      "status": "ported",
+      "implementation": [
+        "scripts/OriginalBlockScenarioAssets.cs"
+      ],
+      "evidence": [
+        "docs/scenario-assets-restoration.md",
+        "tests/fixtures/block-scenario-assets.json",
+        "tests/BlockPortChecks.cs",
+        "tests/test_scenario_assets_restore.py"
+      ],
+      "limitations": "Restores the four procedures overwritten in #767. 24 native inputs each, DOS/DPMI/BIOS and external 36F0/14CD7 remain recorded services in this fixture; full successful map asset loading is separate work."
     }
   ]
 }

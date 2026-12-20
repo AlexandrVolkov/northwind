@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "f231bbbf5bdfcbe6d30a9516d4e92f0660ae16f9e1221d6627cd4a21df7cfb9e",
+  "annotation_sha256": "b35b00f454a4f7a0a89b97a24cf8ae7df0666556d78a6e59e16ae89be69fd6c1",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -1339,7 +1339,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "le1-block-g37cc-37f5"
+            "le1-block-g37cc-37f5",
+            "cx-c101-restored-37f5"
           ]
         },
         {
@@ -1362,11 +1363,22 @@
         },
         {
           "start": 14965,
+          "end": 14989,
+          "status": "ported",
+          "classification": "code",
+          "claims": [
+            "le1-block-g37cc-3a75",
+            "cx-c101-restored-3a75"
+          ]
+        },
+        {
+          "start": 14989,
           "end": 15019,
           "status": "ported",
           "classification": "code",
           "claims": [
-            "le1-block-g37cc-3a75"
+            "le1-block-g37cc-3a75",
+            "cx-c101-restored-3a8d"
           ]
         },
         {
@@ -1384,7 +1396,8 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "le1-block-g37cc-3b23"
+            "le1-block-g37cc-3b23",
+            "cx-c101-restored-3b23"
           ]
         },
         {
