@@ -16,6 +16,8 @@ public sealed partial class Skirmish
     /// <summary>The slots whose ARMY__03 map objects (the pits, the ravens and their generators) the skirmish plays: the neutral slots and the slot of the horde (map 3: the multi-pits 31 and the generators 28 of
     /// Teymur's participant; its settlement loads only ARMY__01/02, see the loader of the actors).</summary>
     private bool IsMapObjectSlot(int slot) => IsFaunaSlot(slot) || Rules.HordeSlot >= 0 && slot == Rules.HordeSlot;
+    /// <summary>The slots of the settlements the skirmish loads (the player, the enemy, the rival of the scenario). The loader 2EA0 of the original reads every slot's objects; the raven of Eirik (slot 2 of map 9) stands in such a slot.</summary>
+    private bool IsSettlementSlot(int slot) => slot == Rules.PlayerSlot || slot == Rules.EnemySlot || ScenarioRival && slot == Rules.RivalSlot;
 
     private void InitializeFauna(ScenarioData scenario, TemplatesData templates)
     {

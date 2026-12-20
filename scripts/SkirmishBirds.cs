@@ -32,7 +32,7 @@ public sealed partial class Skirmish
             if (obj.TemplateIndex == 1) _generators.Add(Convert.FromHexString(obj.RawRecordHex));
             else if (obj.TemplateIndex == 0) AddBird(obj, Convert.FromHexString(obj.RawRecordHex));
         }
-        foreach (var obj in scenario.Slots.Where(s => IsMapObjectSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == RavenFile))
+        foreach (var obj in scenario.Slots.Where(s => IsMapObjectSlot(s.SlotIndex) || IsSettlementSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == RavenFile))
         {
             if (obj.TemplateIndex == RavenGeneratorTemplate) _ravenGenerators.Add(Convert.FromHexString(obj.RawRecordHex));
             else if (obj.TemplateIndex == RavenTemplate) AddBird(obj, Convert.FromHexString(obj.RawRecordHex), RavenFile, RavenTemplate);
