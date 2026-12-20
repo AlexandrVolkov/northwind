@@ -248,3 +248,34 @@ public partial class TestRunner
         Check(struck, $"The fir strikes the soldier beside it at its frame 1B3h (FS:69 = BD0F; {pair.c}, fir {fir.Cell}, health {before} → {victim.Health})");
     }
 }
+
+public partial class TestRunner
+{
+    /// <summary>The stone walls of map 9 (ARMY__03 5, WRK 3F8): decorations that run their ported script; an object of participant 6 within the 6×6 cells (outside the mask +22) makes a wall sink
+    /// (+2A to 0, its cells freed by D2D1), and when it is gone the wall rises again and claims its 2×2 cells in the plane above its own.</summary>
+    private void StoneWallChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(9) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(9) + "/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        var walls = battle.SceneryObjects.Where(a => a.Source.TemplateFile == "ARMY__03.DAT" && a.Source.TemplateIndex == 5).ToList();
+        Check(walls.Count == 6 && walls.All(w => battle.Rockfalls.Any(r => ReferenceEquals(r, w.Record)) && w.Record[0x2a] == 0x0a), $"The six stone walls of map 9 load raised and run their script ({walls.Count})");
+        // a ground object of participant 6 that can stand within the square of a wall (from −3, 6×6 cells) but off its 2×2 footprint
+        var pair = walls.SelectMany(w => Enumerable.Range(0, 36).Select(i => (w, c: w.Cell + new Vector2I(-3 + i % 6, -3 + i / 6)))).Where(p => Math.Abs(p.c.X - p.w.Cell.X) > 1 || Math.Abs(p.c.Y - p.w.Cell.Y) > 1)
+            .SelectMany(p => battle.Actors.Where(a => a.Alive && !a.Structure && a.Record[3] == 6 && a.Parameters[3] == 1 && (a.Record[0x0d] & 3) == 1 && battle.CanStand(a, p.c)).Select(a => (p.w, p.c, a))).FirstOrDefault();
+        Check(pair.a != null, "An object of participant 6 can stand by a wall");
+        if (pair.a == null) return;
+        var (wall, spot, own) = pair; var home = own.Cell;
+        Teleport(battle, own, (uint)spot.X * 32 + 16, (uint)spot.Y * 32 + 16);
+        bool sunk = false;
+        for (int t = 0; t < 30 * 18 && !sunk; t++) { battle.Advance(1 / 18.2); sunk = wall.Record[0x2a] == 0; }
+        Check(sunk && wall.Record[0x15] == 1, $"An object of participant 6 near the wall makes it sink (+2A {wall.Record[0x2a]}, state {wall.Record[0x15]})");
+        Teleport(battle, own, 16 * 32 + 16, 16 * 32 + 16); own.Goal = null; own.Route.Clear();
+        bool raised = false;
+        for (int t = 0; t < 30 * 18 && !raised; t++) { battle.Advance(1 / 18.2); raised = wall.Record[0x15] == 0 && wall.Record[0x2a] == 0x0a; }
+        int plane = battle.Occupancy.Width * battle.Occupancy.Height; uint x0 = (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(wall.Record.AsSpan(4)) >> 5) - 1, y0 = (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(wall.Record.AsSpan(8)) >> 5) - 1;
+        int layer = (wall.Record[0x0d] & 3) + 1; int claimed = 0;
+        for (uint y = y0; y < y0 + 2; y++) for (uint x = x0; x < x0 + 2; x++) if (battle.Occupancy.Cells[layer * plane + (int)(y * (uint)battle.Occupancy.Width + x)] == wall.Id) claimed++;
+        Check(raised && claimed == 4, $"Without it the wall rises again and holds its 2×2 cells in the plane {layer} ({claimed} of 4)");
+    }
+}

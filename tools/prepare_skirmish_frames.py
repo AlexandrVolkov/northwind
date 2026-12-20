@@ -99,6 +99,8 @@ def prepare(source, output):
         wanted.setdefault(('ARMY__00.DAT',index),set()).update(frames)
     # The stone face (ARMY__03 4, WRK 2B9): it opens by the frames 140h..154h and closes from 14Bh (OriginalObjectScripts.Face); the frames are kept only when they have its size.
     wanted.setdefault(('ARMY__03.DAT',4),set()).update(range(0x140,0x155));sized.add(('ARMY__03.DAT',4))
+    # The stone wall (ARMY__03 5, WRK 3F8): 15Fh + 11·k and the ten frames of its sinking (OriginalObjectScripts.Wall), from the template's base 155h.
+    wanted.setdefault(('ARMY__03.DAT',5),set()).update(range(0x155,0x181));sized.add(('ARMY__03.DAT',5))
     # The living fir (ARMY__03 7, WRK 624): it sways through the frames 1ABh..1B6h (OriginalObjectScripts.Tree).
     wanted.setdefault(('ARMY__03.DAT',7),set()).update(range(0x1ab,0x1b7));sized.add(('ARMY__03.DAT',7))
     # Jugs (ARMY__03 1, 30, 33: frames 110h..11Ah, the breaking animation of WRK E4) and the chest (9: 11Ch..127h).
