@@ -112,6 +112,7 @@ public partial class TestRunner
         Check(new[] { "Замок", "Казарма", "Завод", "Башня", "Забор", "Всадник", "Лучник", "Мавр", "Поджигатель" }.All(names.Contains) && horde.All(a => a.Record[3] == 4),
             $"Teymur's settlement on map 3 is loaded from slot 4 ({horde.Count} objects of ARMY__01: {string.Join(",", names)})");
         Check(horde.Where(a => a.Source.TemplateName == "Всадник").All(a => !a.Worker && a.Rules.Damage != 0), "The horde's riders (DAT[40] = B00h) are soldiers, not workers");
+        Check(battle.Diplomacy.AtWar(4, 0) && battle.Diplomacy.AtWar(0, 4) && !battle.Diplomacy.AtWar(4, 3) && !battle.Diplomacy.AtWar(3, 4), "Teymur's wars on map 3 are those of the scenario (SCN +0F = 7: the slots 0..2, not the enemy 3)");
         int before = battle.Actors.Count(a => a.Team == 3 && !a.Structure);
         for (int t = 0; t < 18 * 90; t++) battle.Advance(1 / 18.2);
         var made = battle.Actors.Where(a => a.Team == 3 && !a.Structure && a.Source.RuntimeReference >= 0x100000).ToList();
