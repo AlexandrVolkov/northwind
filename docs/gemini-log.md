@@ -431,6 +431,19 @@
 Проверки: `save_rect_conflict_oracle.py --check` — OK; `test_save_rect_conflict_oracle.py` — 3/3 OK (0.09s); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude/Codex: сохранять `W×W` побайтно (`AGENTS.md`), но зафиксировать инвариант `width == height` на границе `.sav` (см. «Что сделать Claude» в `docs/save-rect-conflict-audit.md`).
 
+## G32: Реестр оставшегося кода `LE:1` и `*.WRK` — 2026-12-20
+Коммиты: 50b08928
+Сделано: создан инструмент `tools/remaining_code_audit.py`, фикстура `tests/fixtures/remaining-code.json`, отчёт `docs/remaining-code.md` и нехрупкий тест `tests/test_remaining_code_audit.py` (по G25 — без хрупкой сверки номеров строк и плавающих счётчиков).
+Доказательства:
+- По `docs/assembly-coverage.json`, `annotations.json` и графу вызовов `tools/call_graph.py` по всему `LE:1` (корни схватки + 107 служб FS + корни кампании) проиндексированы все **100** `code`-участков (`4172` Б) без статуса `ported`/`verified` (`unreviewed = 0` Б):
+  - **Приоритет 1 (`genuine_remaining_code` без `ported`-пометки): 0 участков, 0 Б** — весь исполняемый код `LE:1` и `ARMY__00..05.WRK` уже имеет `ported`-перевод.
+  - **Приоритет 2 (`partial_over_ported_overlay`): 19 участков, 3747 Б (90 % остатка!)** — устаревшие `partial`-пометки поверх уже `ported`-блоков (крупнейшие: `07497..079C0` 1321 Б, `0FC63..0FEC6` 611 Б, `02481..02646` 453 Б, `09210..092FC` 236 Б, `08F70..0902F` 191 Б, `073F5..07497` 162 Б).
+  - **Приоритет 3 (`cx-c75-*`/`cx-c76-*` 2–7 Б): 81 участок, 425 Б**.
+Поломки: `test_sabotage_classification_distinguishes_genuine_vs_overlay` проверяет разделение категорий.
+Проверки: `remaining_code_audit.py --check` — OK; `test_remaining_code_audit.py` — 3/3 OK (0.04s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/remaining-code.md`.
+
+
 
 
 
