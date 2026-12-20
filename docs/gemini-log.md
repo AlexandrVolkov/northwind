@@ -395,6 +395,19 @@
 Проверки: `worker_group_order_oracle.py --check` — OK; `test_worker_group_order_oracle.py` — 3/3 OK (0.21s); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/worker-group-order-audit.md`.
 
+## G29: Рабочие орды `ARMY__01.WRK` — таблицы состояний и отличия от `ARMY__02.WRK` — 2026-12-20
+Коммиты: 6b71df78
+Сделано: создан инструмент `tools/army01_worker_audit.py`, фикстура `tests/fixtures/army01-worker-audit.json`, отчёт `docs/army01-worker-audit.md` и тест `tests/test_army01_worker_audit.py`.
+Доказательства:
+- Декодированы таблицы состояний всех 3 рабочих орды (`ARMY__01:15 0x0A77` пустой, `16 0x0B4F` с деревом, `17 0x0C1C` с рудой) + лесопилки (`13 0x0896`) в сравнении с `ARMY__02` (`7F5 / 8FE / 9ED`):
+  - Состояния 0..4 пустого рабочего `0x0A77` вызывают ровно те же FS-службы/LE:1 (`82C3, 8273, 839F, 84AA, 86B6`), что и `7F5`; отличие одно — состояние 5 (стройка) пустое (`xor al,al; ret`), `+0F = 0x1F` и нет `AH=6`.
+  - Носильщики `0x0B4F`/`0x0C1C`: состояние 0 (`0xBD1`/`0xC9E`) проверяет только удар `+17 & 1` и `cmp bl, 0x40` (без авто-запроса `0x60`), возврат ставит `+0E = 0x0F`, эффекты сброса `0x1B`/`0x1C` (вместо `0x1A`/`0x26`), без принудительного `+14 = 0x58` и без `FS:1BB` в голосе.
+  - Все 4 скрипта `ARMY__01.WRK` и все 35 вызовов FS-служб уже `ported` (`OriginalObjectScripts.cs`, `OriginalUnitActions.cs`, `OriginalBuildingScripts.cs`).
+Поломки: `test_sabotage_corrupted_state5_entry_detected` подтверждает обнаружение подмены смещения состояния 5.
+Проверки: `army01_worker_audit.py --check` — OK; `test_army01_worker_audit.py` — 3/3 OK (0.08s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/army01-worker-audit.md`.
+
+
 
 
 
