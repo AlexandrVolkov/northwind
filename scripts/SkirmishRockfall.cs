@@ -17,12 +17,13 @@ public sealed partial class Skirmish
     private void InitializeRockfalls(ScenarioData scenario)
     {
         if (!Rules.Pits) return;
-        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7 or 29 or 34))
+        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7 or 27 or 29 or 34))
         {
             // the stone face (4, WRK 2B9) is a visible decoration: its record is the one of its actor (SkirmishScenery), which draws the frame +1 the script sets
             var record = _scenery.FirstOrDefault(a => a.Source == obj)?.Record ?? Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
-            if (obj.TemplateIndex is 4 or 5 or 7 or 29 or 34) _trapKinds[record] = obj.TemplateIndex;
+            if (obj.TemplateIndex is 4 or 5 or 7 or 27 or 29 or 34) _trapKinds[record] = obj.TemplateIndex;
+            if (obj.TemplateIndex == 27) continue;   // the dragon: the loader 2EA0 runs no script; its scenario record already holds what AH = 0 writes (+22 = FFFFFFFFh, the frame 2E5h), a second AH = 0 would move it by 16 px
             RunRockfall(new RockfallWorld(this, record), record, 0);
         }
     }
@@ -39,6 +40,7 @@ public sealed partial class Skirmish
             case 4: OriginalObjectScripts.Face(world, record, ah); break;
             case 5: OriginalObjectScripts.Wall(world, record, ah); break;
             case 7: OriginalObjectScripts.Tree(world, record, ah); break;
+            case 27: OriginalObjectScripts.Dragon(world, record, ah); break;
             case 29: OriginalObjectScripts.Chest(world, record, ah); break;
             case 34: OriginalObjectScripts.Talking(world, record, ah); break;
             default: OriginalObjectScripts.Rockfall(world, record, ah); break;
@@ -147,7 +149,8 @@ public sealed partial class Skirmish
         }
         /// <summary>The counter [19E9] (fs:[10]): 9BF9 raises it in every world step (11087 runs 96CD and 9BF9 together, docs/continuation.md 5.12), and an object update is two world steps, so the step
         /// of the pool <see cref="Step"/> (0 or 1) sees twice the update counter plus the step.</summary>
-        public byte Tick => battle.Tick19E9(Step);
+        /// <summary>FS:10: the object scripts (the trap itself, Rock = null) read fs:[10] = [19EA], raised in 42BB before each object update (= _globalTick); the scripts of the pool's effects (the rocks, the remains) read [19E9] of their world step.</summary>
+        public byte Tick => Rock == null ? battle._globalTick : battle.Tick19E9(Step);
         public int Step { get; init; }
         private static T No<T>() => throw new NotSupportedException("a service the rockfall script does not call");
         /// <summary>ESI − FS:8: the reference of the object = the id of its actor (the decorations of SkirmishScenery share the record).</summary>
@@ -186,9 +189,16 @@ public sealed partial class Skirmish
         /// <summary>EDI of AH = 1 is the template of the object (6877 = FS:6D leaves it there): DAT[3] and the base frame DAT[48].</summary>
         public byte TemplateByte3 => battle._rockfallTemplates[record][3];
         public ushort TemplateBase => BinaryPrimitives.ReadUInt16LittleEndian(battle._rockfallTemplates[record].AsSpan(0x48));
-        public void EffectAt(byte army, byte type, byte layer, uint x, uint y) => No<int>();
-        public byte[]? FindObject(byte owner, byte army, byte template, byte skip) => No<byte[]>();
-        public void ClearQuestField(byte[] r) => No<int>();
+        /// <summary>FS:19 = 9727 with the registers only (the dragon's fire 10h and fall 11h): the pool runs the effect's script with the object as its creator.</summary>
+        public void EffectAt(byte army, byte type, byte layer, uint x, uint y) => battle.Fx.Create(army, type, layer, x, y, record, 0);
+        /// <summary>FS:14F = 11BE0 over the chain of the owner (the records the skirmish ticks: the actors', the pits').</summary>
+        public byte[]? FindObject(byte owner, byte army, byte template, byte skip) => battle.FindChainObject(owner, army, template, skip);
+        /// <summary>[participant of the owner + 12h] = 0 (FS:6D): the war mask, kept in <see cref="DiplomacyState.Hostile"/> (SyncParticipants writes it into the record), which the multi-pits' wrapper 2B74 reads.</summary>
+        public void ClearQuestField(byte[] r)
+        {
+            if (r[3] < battle.Diplomacy.Count) battle.Diplomacy.Hostile[r[3]] = 0;
+            if (r[3] < battle._participants.Length) BinaryPrimitives.WriteUInt32LittleEndian(battle._participants[r[3]].AsSpan(0x12), 0);
+        }
         /// <summary>FS:A1 = 982B at the point of the effect: the object under it and the terrain class (AL).</summary>
         public (bool Zf, byte Al, byte[] Object, uint Reference) ServiceA1()
         {
