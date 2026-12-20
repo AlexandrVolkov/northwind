@@ -29,10 +29,12 @@ public static class OriginalScenarioObjects
     public static Result Load(byte[] ds, IScenarioObjectWorld world)
         => Execute(ds, world, OriginalBlockG2DF8.F2DF8);
 
-    internal static Result Execute(byte[] ds, IScenarioObjectWorld world, Action<X86State> entry)
+    internal static Result Execute(byte[] ds, IScenarioObjectWorld world, Action<X86State> entry,
+        Func<uint,uint>? map=null,uint l3Base=0,uint fsBase=0)
     {
-        var bridge = new Bridge(ds, world);
-        var s = new X86State { W = bridge, M = new X86Memory(ds) };
+        var bridge = new Bridge(ds, world,l3Base);
+        var s = new X86State { W = bridge, M = map is null?new X86Memory(ds):new X86Memory(ds,map) };
+        s.SegBase[4]=fsBase;
         s.R[4] = X86Memory.StackHigh - 256;
         s.Push(0);
         try
@@ -42,19 +44,11 @@ public static class OriginalScenarioObjects
         }
         finally
         {
-            // Bulk DOS reads already copied their bytes; use final memory values so later
-            // reads/writes to an overlapping range retain the original execution order.
-            var log = s.M.Log;
-            for (int i = 0; i < log.Count; i += 9)
-            {
-                uint at = (uint)(log[i] | log[i + 1] << 8 | log[i + 2] << 16 | log[i + 3] << 24);
-                for (uint j = 0; j < log[i + 4]; j++)
-                    ds[checked((int)(at + j))] = s.M.Read8(at + j);
-            }
+            s.M.Flush();
         }
     }
 
-    private sealed class Bridge(byte[] ds, IScenarioObjectWorld world) : IX86World
+    private sealed class Bridge(byte[] ds, IScenarioObjectWorld world,uint l3Base) : IX86World
     {
         private readonly Dictionary<uint, (byte[] Data, int Position)> _open = [];
         private uint _next = 5;
@@ -68,6 +62,14 @@ public static class OriginalScenarioObjects
                 case 0x14cd7: OriginalBlockG14CB5.F14CD7(s); break;
                 case 0x14ade: OriginalBlockG14ADE.F14ADE(s); break;
                 case 0x15501: OriginalBlockG15450.F15501(s); break;
+                case 0x36a2: OriginalBlockLoad.F36A2(s); break;
+                case 0x2df8: OriginalBlockG2DF8.F2DF8(s); break;
+                case 0x37f5: OriginalBlockScenarioAssets.F37F5(s); break;
+                case 0x14771: OriginalBlockPixel.F14771(s); break;
+                case 0x3b23: OriginalBlockScenarioAssets.F3B23(s); break;
+                case 0x420d: OriginalBlockG40C4B.F420D(s); break;
+                case 0x1e4f0: OriginalBlockScenarioSettlements.F1E4F0(s); break;
+                case 0x2480: OriginalScenarioInitialize.Execute(s,ds,l3Base);break;
                 default: throw new InvalidOperationException($"Scenario call {target:X}");
             }
         }

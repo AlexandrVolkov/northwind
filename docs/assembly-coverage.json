@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "27952906122b940307c7819a25abe0367f55349c64890c163b48a1051ce839ba",
+  "annotation_sha256": "86897197f4c940197477a3340e6f594e16a57b8065ccbc814c559fbf352d5876",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -32,8 +32,8 @@
       "zero_fill_bytes": 0,
       "sha256": "942416be1088d1fd44ca43fd4a14b8d6b2629e9c1f80b2cce41ac788c0d1faa4",
       "byte_status": {
-        "partial": 3375,
-        "ported": 143187,
+        "partial": 3465,
+        "ported": 143097,
         "verified": 320
       },
       "linear_rows": 45008,
@@ -1212,11 +1212,21 @@
         },
         {
           "start": 11482,
-          "end": 11768,
+          "end": 11678,
           "status": "ported",
           "classification": "code",
           "claims": [
             "le1-block-rest-2cda"
+          ]
+        },
+        {
+          "start": 11678,
+          "end": 11768,
+          "status": "partial",
+          "classification": "code",
+          "claims": [
+            "le1-block-rest-2cda",
+            "cx-c101-full-map-load"
           ]
         },
         {
