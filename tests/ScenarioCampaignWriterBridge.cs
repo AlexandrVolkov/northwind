@@ -31,9 +31,9 @@ public partial class TestRunner
         public void Snapshot(SlotRegs r)=>OriginalCampaignRegions.Snapshot(ds);
     }
 
-    private sealed class ScenarioWriterDos(List<string> calls):ISaveDos
+    private sealed class ScenarioWriterDos(List<string> calls, byte[]? initial = null):ISaveDos
     {
-        public byte[]? File;private bool _open;private int _position;
+        public byte[]? File = initial;private bool _open;private int _position;
         public void Int21(DosRegs r,byte[] ds)
         {
             int function=(int)(r.Eax>>8)&255;byte mode=(byte)r.Eax;

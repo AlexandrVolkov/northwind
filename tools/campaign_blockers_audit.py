@@ -115,7 +115,7 @@ def _check_live_flags() -> dict[str, bool]:
         "default_player_slot_0": _has_pattern("scripts/Skirmish.cs", r"public int PlayerSlot \{ get; set; \}"),
         "default_enemy_slot_3": _has_pattern("scripts/Skirmish.cs", r"public int EnemySlot \{ get; set; \} = 3;"),
         "hardcoded_horde_4": _has_pattern("scripts/SkirmishMain.cs", r"rules\.HordeSlot\s*=\s*4;"),
-        "rival_map1_copy": _has_pattern("scripts/SkirmishMain.cs", r"rules\.RivalSlot\s*=\s*MapAssets\.Current\s*==\s*1\s*\?\s*1"),
+        "rival_map1_copy": _has_pattern("scripts/SkirmishMain.cs", r"rules\.RivalSlot\s*=\s*MapAssets\.Current\s*==\s*1\b[^?;]*\?\s*1"),
         "travel_calls_restart": _has_pattern("scripts/SkirmishMain.cs", r"MapAssets\.Current\s*=\s*next;.*Restart\(\);"),
         "skirmish_victory_blocks_exit": _has_pattern("scripts/Skirmish.cs", r'Outcome\s*=\s*"Победа — вражеское поселение разбито"'),
         "border_blocked_on_outcome": _has_pattern("scripts/SkirmishMain.cs", r'Battle\.Outcome\s*!=\s*""\)\s*return false;'),

@@ -16,6 +16,8 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 OTHER_CHECKS = {
+    "campaign_revisit": "Unicorn: 3 поломки записи/чтения трёх карт и снимка региона; [test_campaign_revisit](../tests/test_campaign_revisit.py)",
+    "campaign_endings": "Unicorn: 6 поломок условий кампании, 135 региональных / 216 лидерских / 144 выходных случаев; [test_campaign_endings](../tests/test_campaign_endings.py)",
     "campaign_mission_areas": "Unicorn: пропуск 26C6 ломает все 12 миссий; [test_campaign_mission_areas_unicorn](../tests/test_campaign_mission_areas_unicorn.py)",
     "missing_pool_effects": "Unicorn: испорченный WRK и отключённое порождение потомка; [test_missing_pool_effects_oracles](../tests/test_missing_pool_effects_oracles.py)",
     "map_events": "Unicorn: 6 поломок трёх сценарных объектов, 48 случаев / 1536 снимков; [test_map_events_oracle](../tests/test_map_events_oracle.py)",
@@ -133,6 +135,10 @@ def render():
              '[make_player_group_oracle](../tools/make_player_group_oracle.py), '
              '[PlayerGroupOracleChecks](../tests/PlayerGroupOracleChecks.cs), '
              '[три валидные поломки / 144 снимка](../tests/test_player_group_oracle.py).', '',
+             'Дополнительный генератор C121 вне инвентаря `verify_*.py`: '
+             '[campaign_start_oracle](../tools/campaign_start_oracle.py), '
+             '[CampaignStartChecks](../tests/CampaignStartChecks.cs), '
+             '[две валидные поломки](../tests/test_campaign_start.py).', '',
              '| Генератор | Связанный тест C# | Проверка |', '|---|---|---|']
     for path, cases, state in rows:
         links = ', '.join(f'[{p.stem}](../{p.as_posix()})' for p in cases)
