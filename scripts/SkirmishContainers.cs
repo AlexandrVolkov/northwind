@@ -5,7 +5,7 @@ namespace Northwind;
 public sealed class OriginalItemData { public List<OriginalItem> Items { get; set; } = []; }
 public sealed class OriginalItem { public string StaticHex { get; set; } = ""; public int Code { get; set; } public int Icon { get; set; } public string Handler { get; set; } = ""; public string Name { get; set; } = ""; public int Class { get; set; } public int Parameter { get; set; } }
 
-/// <summary>Jugs and chests of the first map (ARMY__03 1, 9, 10, 11, 30, 33; docs/campaign-items.md): hit by anyone of the player they break open
+/// <summary>Jugs and chests of the first map (ARMY__03 1, 9, 10, 11, 30, 33; docs/campaign-items.md; the jug 33 with the phantom runs its own 2C6D, <see cref="IsPhantomJug"/>): hit by anyone of the player they break open
 /// (<see cref="OriginalContainer"/>), then a visiting unit takes the item (LE:1 902F → 12406 → 1243A): gold items (code 34, handler 11EE6) pay 5000 + 32·random into the
 /// wallet, the others go into the 20 slots of the participant's inventory (+CD). The visit is the original 902F (OriginalVisit) on a copy of the unit record, the walk to the object is an adapter; the
 /// effects of the stones, staffs and manuscripts (handlers 11F5B…122D6) are not ported — the items are only kept; the remains of a broken jug are in the pool, not drawn.</summary>
@@ -37,13 +37,42 @@ public sealed partial class Skirmish
         }
     }
     private static bool IsChest(SkirmishActor actor) => actor.Source.TemplateIndex is 9 or 10 or 11;
+    /// <summary>The jug with the phantom (ARMY__03 33, WRK 2C6D, <see cref="OriginalObjectScripts.JugPhantom"/>): it opens for nobody (AH = 8 answers AL = 1, ZF = 0); broken, it releases the hidden phantom 20h of the last participant.</summary>
+    public static bool IsPhantomJug(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex == 33;
+    /// <summary>The services of 2C6D: 43E5 with EAX = 0 takes the jug's footprint away; FS:187 = 10AD2 (<see cref="OriginalCreationPlacement.Search"/> with AC63 on the plane BL) finds a free place for the template AL
+    /// of the army AH; FS:45 = A758 makes the phantom (<see cref="SpawnPhantom"/>: its AH = 0 and its footprint, so the 43E5 after it has nothing left to write); FS:19 the dust 7 and FS:15 the removal as for the other jugs.</summary>
+    private sealed class PhantomJugWorld(Skirmish battle, SkirmishActor jug, ContainerServices services) : StubObjectScriptWorld("jug 2C6D")
+    {
+        public override void Redraw() { }
+        public override void OccupyRef(uint reference) { if (reference != 0) No<int>("OccupyRef"); battle.Occupancy.ClearReference(jug.Id); }
+        public override byte ParticipantCount => battle._participantCount;
+        public override (bool Found, uint X, uint Y) FreeSpot(byte al, byte ah, byte bl, uint x, uint y)
+        {
+            var template = Convert.FromHexString(battle._templates.Armies[battle.ArmyFileName(ah)].Templates[al].RawRecordHex);
+            byte plane = (byte)Math.Min(bl & 3, 2);
+            BuilderProbe Probe(uint px, uint py) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
+                battle.Occupancy.Cells, plane, template, px, py, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
+            return OriginalCreationPlacement.Search(() => battle._terrainCatalog.NextRandomByte(), () => battle._terrainCatalog.NextSecondaryByte(), (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32, template, x, y, Probe);
+        }
+        public override (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
+        {
+            if (army != 3 || template != 0x20) No<int>("Create");
+            var phantom = battle.SpawnPhantom(owner, template, layer, x, y);
+            return phantom == null ? (false, null) : (true, phantom.Record);
+        }
+        public override void Occupy(byte[] record) { }
+        public override void EffectAt(byte army, byte type, byte layer, uint x, uint y) => services.Effect(army, type, layer, x, y);
+        public override void Remove(byte[] record) => services.Remove();
+    }
 
     private void TickContainers()
     {
         if (_scenery.Count == 0) return;
         foreach (var container in _scenery.Where(IsContainer).ToArray())
         {
-            var services = new ContainerServices(this, container.Record); OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
+            var services = new ContainerServices(this, container.Record);
+            if (IsPhantomJug(container)) OriginalObjectScripts.JugPhantom(new PhantomJugWorld(this, container, services), container.Record, 1);
+            else OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
             if (!services.Removed) continue;
             Occupancy.ClearReference(container.Id); Actors.Remove(container); _scenery.Remove(container);
             foreach (var unit in Actors.Where(a => a.VisitTarget == container.Id)) unit.VisitTarget = 0;
@@ -66,7 +95,7 @@ public sealed partial class Skirmish
     private sealed class VisitWorld(Skirmish battle, SkirmishActor unit, SkirmishActor box) : IVisitWorld
     {
         public bool Taken;
-        public (byte Al, bool Zf) Service() => IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : OriginalContainer.Visit(box.Record, IsChest(box));   // 12406 → WRK AH = 8 (an item on the ground answers ZF = 1)
+        public (byte Al, bool Zf) Service() => IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : IsPhantomJug(box) ? ((byte)1, false) : OriginalContainer.Visit(box.Record, IsChest(box));   // 2C6D: AH = 8 is «mov al, 1; ret» after cmp ah, 1   // 12406 → WRK AH = 8 (an item on the ground answers ZF = 1)
         public void Pickup(byte item, byte owner) { if (item != 0) { battle.PickUp(unit, item); Taken = true; } }
     }
 

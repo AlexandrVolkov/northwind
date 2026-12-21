@@ -1565,7 +1565,7 @@
       "template_index": 33,
       "name": "Кувшин+фантом",
       "g11_section": "2.2 (частично подключён)",
-      "g11_wiring_status": "частично",
+      "g11_wiring_status": "подключён",
       "annotation_id": "army03-jugphantom-2c6d",
       "annotation_status": "ported",
       "map_objects": 6,
