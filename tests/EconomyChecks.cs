@@ -141,12 +141,16 @@ public partial class TestRunner
             var nextTree = EconomyTree(battle, worker); battle.GatherTimber([worker.Id], nextTree);
             for (int i = 0; i < 1800 && worker.Record[0x31] != 3; i++) battle.Advance(.1);
             battle.Stop([worker.Id]); Check(worker.Record[0x31] == 3 && battle.DeliverTimber([worker.Id], mill.Id), "Another cargo starts a delivery to the original receiver");
-            for (int i = 0; i < 3600 && ((worker.Record[0x30] & 15) != 1 || BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)) != mill.Id); i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
-            Check((worker.Record[0x30] & 15) == 1 && BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)) == mill.Id, "Target is lost during the native approach phase");
-            mill.Health = 0; mill.Record[0x19] = 0;
-            battle.Occupancy.ReplaceMatchingFootprint(mill.Parameters[3], mill.Parameters[4], mill.Record[0x0d], (uint)mill.Position.X, (uint)mill.Position.Y, mill.Id, 0);
-            for (int i = 0; i < 1200 && BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)) != reserveMill!.Id; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
-            Check(BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)) == reserveMill!.Id && worker.Record[0x31] == 3 && battle.ProducedWood == 70,
+            // 8659 chooses the receiver itself (the nearer of the two sawmills may replace the one of the order): the one it approaches is lost, the other must take the cargo.
+            uint Receiver() => BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c));
+            for (int i = 0; i < 3600 && ((worker.Record[0x30] & 15) != 1 || (Receiver() != mill.Id && Receiver() != reserveMill!.Id)); i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
+            var lost = battle.Find(Receiver()); var surviving = lost == mill ? reserveMill! : mill;
+            Check((worker.Record[0x30] & 15) == 1 && lost != null && (lost == mill || lost == reserveMill), "Target is lost during the native approach phase");
+            if (lost == null) return;
+            lost.Health = 0; lost.Record[0x19] = 0;
+            battle.Occupancy.ReplaceMatchingFootprint(lost.Parameters[3], lost.Parameters[4], lost.Record[0x0d], (uint)lost.Position.X, (uint)lost.Position.Y, lost.Id, 0);
+            for (int i = 0; i < 1200 && Receiver() != surviving.Id; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
+            Check(Receiver() == surviving.Id && worker.Record[0x31] == 3 && battle.ProducedWood == 70,
                 "Worker selects the surviving receiver while preserving the undelivered cargo");
             for (int i = 0; i < 3600 && battle.ProducedWood < 80; i++) battle.Advance(.1);
             Check(battle.ProducedWood == 80 && worker.Record[0x31] == 0 && worker.Source.TemplateIndex == 10, "Retargeted delivery completes once through the replacement sawmill");

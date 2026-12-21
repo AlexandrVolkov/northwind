@@ -22216,14 +22216,23 @@
       "end": 2823,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/indirect-jumps.md",
         "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "tests/test_indirect_jumps.py",
+        "docs/partial-after21.md",
+        "tools/verify_wrk_tail_calls.py",
+        "tests/fixtures/wrk-tail-calls.json",
+        "tests/WrkTailCallChecks.cs",
+        "tests/test_wrk_tail_calls.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица AE6 после CALL 8227. Кандидат B02 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs",
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs"
+      ],
+      "limitations": "C109: настоящий AH=1 → 8227 → JMP FS:[E9] → 8273 сверен на 384 входах, включая исходный FS-префикс, AL/BL/ESI листа, запись и [50E]. Шесть валидных поломок обнаружены. Статус относится только к шести байтам JMP при штатном векторе 2AC5. Vitals и тело уже перенесённого листа — записанные службы; полное движение этим срезом не проверяется."
     },
     {
       "id": "cx-c76-01-bcb",
@@ -22232,14 +22241,23 @@
       "end": 3025,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/indirect-jumps.md",
         "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "tests/test_indirect_jumps.py",
+        "docs/partial-after21.md",
+        "tools/verify_wrk_tail_calls.py",
+        "tests/fixtures/wrk-tail-calls.json",
+        "tests/WrkTailCallChecks.cs",
+        "tests/test_wrk_tail_calls.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица BB0 после CALL 8227. Кандидат BCC пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs",
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs"
+      ],
+      "limitations": "C109: настоящий AH=1 → 8227 → JMP FS:[E9] → 8273 сверен на 384 входах, включая исходный FS-префикс, AL/BL/ESI листа, запись и [50E]. Шесть валидных поломок обнаружены. Статус относится только к шести байтам JMP при штатном векторе 2AC5. Vitals и тело уже перенесённого листа — записанные службы; полное движение этим срезом не проверяется."
     },
     {
       "id": "cx-c76-01-c98",
@@ -22248,14 +22266,23 @@
       "end": 3230,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
         "docs/indirect-jumps.md",
         "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "tests/test_indirect_jumps.py",
+        "docs/partial-after21.md",
+        "tools/verify_wrk_tail_calls.py",
+        "tests/fixtures/wrk-tail-calls.json",
+        "tests/WrkTailCallChecks.cs",
+        "tests/test_wrk_tail_calls.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица C7D после CALL 8227. Кандидат C99 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalObjectScripts.cs",
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs"
+      ],
+      "limitations": "C109: настоящий AH=1 → 8227 → JMP FS:[E9] → 8273 сверен на 384 входах, включая исходный FS-префикс, AL/BL/ESI листа, запись и [50E]. Шесть валидных поломок обнаружены. Статус относится только к шести байтам JMP при штатном векторе 2AC5. Vitals и тело уже перенесённого листа — записанные службы; полное движение этим срезом не проверяется."
     },
     {
       "id": "cx-c76-01-f52",
