@@ -508,3 +508,15 @@
 - Для кандидатов 1–6 (§3.1) выведены статус, адреса таблиц WRK/C#, псевдоадреса `0xf000…` и остаток: `#1 ARMY__01:15` **частично** (`0x0AE6`/`0x0BB0`/`0x0C7D`, `OreHandler = 0xf00086b6`, `HordeCarrierZero = 0xf0000bd1`; осталась руда `C1C/86B6`), `#2 ARMY__01:20` **нет** (G1 + `Shackled`), `#3 ARMY__01:21` **нет** (G1 + `k=28`/`FS:45`), `#4 ARMY__00:0` **частично** (обёртка `Camp`), `#5 ARMY__02:14` **частично** (`AH=0` + `Collapsing`), `#6 ARMY__03:8` **частично** (WRK `0x06ED` / `BirdHandlers`, обёртка `Raven`).
 Проверки: `wrk_wiring_candidates_audit.py --check` — OK; `test_wrk_wiring_candidates.py` — 3/3 OK; `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. таблицу 6 оставшихся срезов в разделе «Что сделать Claude» в `docs/wrk-wiring-candidates.md`.
+
+## G39: Аудит — как оригинал создаёт группу игрока при выделении (`[1C87]`, `[1C89]`, `+9DF`) — 2026-12-21
+Коммиты: 8eca42dc
+Сделано: создан `tools/player_group_selection_audit.py` (непатченный `NORWIND.EXE` LE:1 в Unicorn, только перехват UI/SFX-выходов через `UC_HOOK_CODE`), фикстура `tests/fixtures/player-group-selection.json`, отчёт `docs/player-group-selection.md` и тест `tests/test_player_group_selection.py`.
+Доказательства:
+- Все писатели `[1C87]`, `[1C89]` и `+9DF` разобраны и сверены с `data/original_order_buttons.json` (все `mode_targets` совпадают): группа игрока хранится в 82-байтовой записи отряда в блоке ИИ игрока `[0xED20]+0x9DF` (битовая карта номеров `+7B..+17A`, `20095` выдаёт старший свободный `id` от `0xFF` вниз).
+- Сценарий 1a (щелчок `4965 → 6A73`) и 1b (рамка вокруг 1 юнита `4B12 → 200B5 → B616(1) → 4B82 → 6A73 → 20143/200AB`): группа НЕ создаётся (`[1C89]=0`, `ai[+9DF]=0`, `unit[+1B]=0`, `[1969]=+0x40`).
+- Сценарий 2 (рамка вокруг 3 юнитов + замка `4B12`): замок пропущен (`DAT[+40]&0xC`), создан отряд `id=0xFF`, `[1C87]=0xFF`, `[1C89]=1`, `[1969]=0`, `ai[+9DF]=1`, `205FB` заполнил `+22=3`, `roles=[0,0,258,0,60]`, `planes=0x06`, `1F3E9(0)` обнулил `+2/+4/+5`, баннер `[0x4C]=1`.
+- Сценарий 3 (приказ «Идти (12,14)» `4D50 → 20232 → 1F464(BL=0x80)` + 40 тиков `1ED26`/`1F078`): в `+9E0` записаны `state=1, prio=0x80, target=(12,14)`, затем все 3/3 бойца получили `+14=0x48` и клетки у `(12,14)`.
+Проверки: `player_group_selection_audit.py --check` — OK; `test_player_group_selection.py` — 3/3 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. «Что сделать Claude» в `docs/player-group-selection.md` (заведение `_aiBlocks[player]`, тик `1ED26`/`1F078` и замена 6 адаптеров приказов в `SkirmishMain`/`Skirmish`).
+
