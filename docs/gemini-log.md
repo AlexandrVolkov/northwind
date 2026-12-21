@@ -578,3 +578,189 @@
 - Итого в `LE:2` теперь **39** участков `gm-le2-…` (`10 957 Б` `verified`) + `37 Б` `cx-c78-*` = `10 994 / 15 872 Б` (69,3 %, 99,9 % всех игровых данных в `0004..2AC0`). Вне разметки оставлены только внутренние данные Watcom CRT (`2AD4..2DE0`, 772 Б, ссылки только из `LE:1 <= 0x2386`), динамический `argv`+стек (`2E00..3DFC`, 4 092 Б) и 14 неадресуемых байт выравнивания.
 Проверки: `le2_references.py --game "$GAME" --verify --check` — OK (`Verified 39 LE:2 regions (10957 bytes)`); `test_le2_references.py` — 2/2 OK (включая саботаж на `0x1C50` и `0x297E`); `test_audit_annotations.py` — 3/3 OK; `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/c78-le2.md` (пересборка `assembly-coverage.json` / `annotation-audit.md` при принятии и сверка палитры миникарты `1C50..1C58`).
+
+## G47: Сводная очередь подключения для Claude — 2026-12-21
+Коммиты: c83fe175
+Сделано: создан сводный документ `docs/claude-wiring-queue.md` и тест свежести `tests/test_claude_wiring_queue.py`.
+Доказательства:
+- Сведены все разделы «Что сделать Claude» из **18 / 18** исходных отчётов (**C103–C109** и **G36–G46**) в **26** приоритетных пунктов в 4 уровнях (Tier 1: загрузчик кампании, `6Ah +6/+7`, `EEBB`, `9ED`, руда орды, группы игрока и групповой «Захватить»; Tier 2: эффекты пула и скрипты `WRK`; Tier 3: границы адаптеров, UI/рендер/палитра миникарты; Tier 4: тесты, саботажи, пересборка сводок).
+- Для каждого пункта указаны файл/метод схватки, исчезающий адаптер/долг, фикстура/тест и оценка размера (S/M/L).
+Проверки: `test_claude_wiring_queue.py` — 2/2 OK (включая саботаж пропущенного источника и битой ссылки); `docs_link_audit.py --check` — 0 битых ссылок по 218 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/claude-wiring-queue.md` (рекомендованный порядок быстрых срезов размера S: п. 3 `EEBB` → п. 8+10 `Pure[0]`/`7FE`/`AEB` → п. 12–15 `WRK`-обёртки).
+
+## G48: Недостающие типы эффектов пула — доказательства — 2026-12-21
+Коммиты: 2a99a758
+Сделано: создан инструмент `tools/missing_pool_effects_evidence.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/missing-pool-effects.json`, отчёт `docs/missing-pool-effects.md` и тест `tests/test_missing_pool_effects.py`.
+Доказательства:
+- Для всех **29** запрашиваемых, но отсутствующих в `Pure`/`Skirmish*` типов из G43 извлечены: точное смещение и сырые 7 байт `ARMY__0n.DAT`, W×H, режим, диапазон и размер скрипта `WRK`, литеральные кадры `+3`, вызываемые службы `FS`, адреса/аргументы вызова, карты `assets/imported/maps/*/scenario.json` (где встречаются шаблоны-триггеры) и целевые методы C# (`OriginalArmy00Effects`, `OriginalObjectScripts`, `OriginalBuildingScripts`, `OriginalVolcanoScript`, `OriginalFauna`).
+- Все 29 типов разбиты на 3 пакета подключения: A (10 типов `ARMY__00` без новых таблиц), B (15 трупов/эффектов `ARMY__01`/`ARMY__03`), C (4 типа `ARMY__04`/`ARMY__05`).
+Проверки: `missing_pool_effects_evidence.py --check` — OK; `test_missing_pool_effects.py` — 3/3 OK (кросс-сверка с G43, живой прогон и 2 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 219 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/missing-pool-effects.md` (пакеты A → B → C).
+
+## G49: Реестр адаптеров — план замены — 2026-12-21
+Коммиты: d5baf871, d6690a89
+Сделано: создан генератор `tools/adapter_replacement_plan.py` (`--write`/`--check`), автоматически сгенерирован отчёт `docs/adapter-replacement-plan.md` и добавлен тест свежести G25 + саботажа `tests/test_adapter_replacement_plan.py`.
+Доказательства:
+- По живому выводу `tools/adapter_registry.py` и `data/reverse_engineering/annotations.json` разобраны все **97** записей адаптеров/заглушек/исключений (14 исключений пользователя, 71 `ported`, 10 `partial`/`partial+ported`, 16 без прямой пометки, 81 с фикстурой/тестом `tests/`) и все **7** псевдообработчиков `0xf000xxxx` из G44.
+- Для каждой строки автоматически выводятся адрес оригинала, статус переноса, наличие сверки, блокер и один конкретный следующий шаг (0 общих заглушек `требуется сопоставление`).
+Проверки: `adapter_replacement_plan.py --check` — OK (`97 adapters, 7 pseudo-handlers`); `test_adapter_replacement_plan.py` — 2/2 OK (включая саботаж удаления строки и добавления `0xf000beef`); `docs_link_audit.py --check` — 0 битых ссылок по 220 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/adapter-replacement-plan.md`.
+
+## G50: Загрузчик кампании — области из данных миссий — 2026-12-21
+Коммиты: 166407be
+Сделано: создан инструмент `tools/campaign_mission_areas.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/campaign-mission-areas.json`, отчёт `docs/campaign-mission-areas.md` и тест `tests/test_campaign_mission_areas.py`.
+Доказательства:
+- Для всех **15** статических/экспортируемых областей Tier 1 из G27/G42 вычислены и сверены побайтно с `NORWIND.EXE` (`LE:2`/`LE:3`) `SHA-256` и размеры — все таблицы `data/original_ai.json` (`287E`, `2A7E+0000`, `3D55`, `ED43`, `F02E`, `F0E6`, `F0F8`) и константы (`4168=0`, `6BC6="MAP_1.FX\0"`, `908E=0xFD`, `9099=19×0xFF`) совпали на 100 %.
+- Для всех **12** карт кампании (`SCENA_01..10, 21, 22`, включая 9-слотовую `SCENA_05.SCN` с нейтральным слотом 8) по правилам `LE:1 0x2DF8` + `26DD` построены таблицы участников `LE:2 097A..18C9` (3920 Б), а также `19E8..19EC` (5 нулей), `3CDA..3CDD` (4 нуля) и стартовый ветер `1C97..1C9E` (прогон непатченного `LE:1 0x9E7D` в Unicorn: `dx=0, dy=0`, `19EB..19ED=[1, 1, 0]`).
+Проверки: `campaign_mission_areas.py --check` — OK; `test_campaign_mission_areas.py` — 3/3 OK (включая живой прогон Unicorn и 2 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 221 документу.
+Для Claude: см. раздел «Что сделать Claude» в `docs/campaign-mission-areas.md`.
+
+## G51: `partial` — 72 Б класса `unknown` — 2026-12-21
+Коммиты: 5121c454
+Сделано: создан инструмент `tools/partial_unknown_72b_audit.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/partial-unknown-72b.json`, отчёт `docs/partial-unknown-72b.md` и тест `tests/test_partial_unknown_72b.py`. Пометки Codex и существующие записи `annotations.json` не изменялись.
+Доказательства:
+- Оба участка класса `unknown` из `docs/partial-after21.md` (`ARMY__02.WRK 0x0221..0x0251` = 48 Б и `0x0336..0x034E` = 24 Б; итого **72 Б**) — **100 % чистые данные** (встроенные таблицы `AH=6` / `FS:49`), а не код: перед `0x0221` стоит `jmp 0x01B8` и после `0xFF` код возобновляется с `0x0251`; перед `0x0336` стоит `ret` и код возобновляется с `0x034E`.
+- Причина класса `unknown` — перекрытие `data`-пометок `castle-production-table`/`barracks-production-table` (`partial`) с широкими `code`-пометками `army__02-building-fe`/`army__02-building-263` (`ported`) в `tools/assembly_database.py` (`partition()`).
+- Установлен смысл байта `+6` заголовка `00 00 00 00 00 00 80`: в `LE:1 58DB` он передаётся в `AH` вызову `A5F4` (`[0x1F0A]`) и на `A640` сравнивается на равенство с байтом узла дерева владельца (`cmp cl, [ebx]; jne 0xA65E`); найденные **11** таблиц `ARMY__01/02.WRK` (9 из них — `FS:49`) разделяют тот же 7-байтный заголовок.
+Проверки: `partial_unknown_72b_audit.py --check` — OK; `test_partial_unknown_72b.py` — 4/4 OK (включая 3 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 222 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/partial-unknown-72b.md` (разбить `army__02-building-fe` и `army__02-building-263` вокруг таблиц → 0 Б `unknown`).
+
+## G52: Разметка `LE:2` — следующий остаток — 2026-12-21
+Коммиты: 04aa0b6a
+Сделано: добавлены **14** новых проверенных пометок `gm-le2-…` (`classification: data`, `status: verified`, **+772 Б**) в `tools/le2_references.py` и `data/reverse_engineering/annotations.json`, дополнен `docs/c78-le2.md` разделом `## G52` и расширен тест `tests/test_le2_references.py` (включая саботаж на таблице `errno` `2DB4`). Пометки `cx-c78-*` не изменялись.
+Доказательства:
+- Подтверждено по таблице перемещений `LE:1 → LE:2`: ни одна инструкция игрового кода `LE:1 >= 0x2400` (включая `OriginalAi*`, загрузчик `2D9E`/`3396`/`26DD` и сохранение/загрузку `FAB4`/`FC63`) не ссылается на `2AD4..2DE0`, `2E00..3DFC` или 14 выравнивающих байт; все игровые поля уже покрыты G6 + G46 (`0004..2AC0`).
+- Закрыты все оставшиеся 772 Б Watcom CRT (`2AD4..2AE0`, `2AE4..2AF4`, `2AF8..2DE0`: `_LpCmdLine`/`_LpPgmName`/`_psp`/`__STACKLOW`, `__iob` `20×0x1A` Б, `_nfile=20`, таблица дескрипторов `2D60..2DB0`, таблица `DOS→errno` `2DB4..2DC8`, таблицы `__xi`/`__yi` `2DCC..2DE0`).
+- Итог покрытия `LE:2`: **53 участка `gm-le2-*` (`11 729 Б` `verified`)** + `37 Б` `cx-c78-*` = **`11 766 / 15 872 Б` (74,1 %)**; 100 % адресуемых поправками `LE:1` байт в `0004..2E00`.
+Проверки: `le2_references.py --verify --check` — OK (`53 regions, 11729 bytes`); `test_le2_references.py` + `test_audit_annotations.py` — 5/5 OK; `docs_link_audit.py --check` — 0 битых ссылок по 222 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/c78-le2.md` (пересобрать `assembly-coverage.json` и `annotation-audit.md`).
+
+## G53: `LE:3` и строки — остаток G21/G22 — 2026-12-21
+Коммиты: 6f1e7dcf
+Сделано: создан инструмент `tools/le3_strings_remaining_audit.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/le3-strings-remaining.json`, отчёт `docs/le3-strings-remaining.md`, тест `tests/test_le3_strings_remaining.py`, и добавлены **39** новых непересекающихся проверенных пометок `gm-le3-…` (`classification: data`, `status: verified`, **+6 101 Б**) в `data/reverse_engineering/annotations.json`. Существующие пометки `cx-*` и прежние `gm-le3-*` не изменялись.
+Доказательства:
+- Из 46 прежних `unreviewed`-промежутков `LE:3` (`10 685 Б`) закрыты **39** участков (**+6 101 Б**: 1 177 Б строк, уже входящих в `data/strings.json`; 2 550 Б — 10 хвостов `0xFF`-заполнения слотов финала `E26B..EC8D`; 2 374+ Б — таблицы/глобалы с поправками `LE:1`, включая 256-Б таблицу переключения регистра `ASCII + CP866` `0x0ACBC..0x0ADBC` и 1445-Б блок настройки сетевой/hotseat игры `0x0AF69..0x0B50E` с двумя 27-Б массивами виджетов `B1C4`/`B3C9`). Покрытие `LE:3` выросло с `51 148` (82,7 %) до **`57 249 / 61 833 Б` (92,6 %)**; оставшиеся **7** промежутков (**4 584 Б**) без прямых поправок `LE:1` задокументированы без догадок.
+- Аудит полноты строк вне 518 известных адресов `data/strings.json`: **0** длинных (≥ 4 Б, NUL/FF-терминированных) строк с поправками `LE:1`; найдена **1** короткая 4-Б ASCII-таблица без терминатора — `LE:3 0x0B756..0x0B75A` (`" _ +"`, `LE:1 1BEC9`).
+Проверки: `le3_strings_remaining_audit.py --check` — OK (`39 new LE:3 regions, +6101 B, 0 unindexed long strings`); `test_le3_strings_remaining.py` + `test_audit_annotations.py` — 8/8 OK (включая 3 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 223 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/le3-strings-remaining.md`.
+
+## G54: Разбить `army__02-building-fe`/`-263` вокруг таблиц (по G51) — 2026-12-21
+Коммиты: d1c8904d
+Сделано: по разрешению Claude в `data/reverse_engineering/annotations.json` разбиты `army__02-building-fe` (`254..545` + `army__02-building-fe-tail` `593..611`) и `army__02-building-263` (`611..822` + `army__02-building-263-tail` `846..852`) вокруг `castle-production-table` (`545..593`) и `barracks-production-table` (`822..846`) с полным сохранением `evidence`/`implementation`/`limitations` и статуса `ported`. Синхронизированы `docs/assembly-coverage.json`, `docs/assembly-progress.md` и `docs/annotation-audit.md`; обновлены `tools/partial_unknown_72b_audit.py`, фикстура, отчёт и тест `tests/test_partial_unknown_72b.py` под состояние `0 Б unknown`. Чужие пометки не тронуты.
+Доказательства: `assembly_database.py sync` (`2002` пометки) + `report` → `ARMY__02.WRK`: `unknown_regions=0 (0 B)`, `ported=6822`, `partial=108`; `LE:2`: `verified=11729`, `partial=37`, `unreviewed=4106`; `LE:3`: `verified=32225`, `ported=4826`, `partial=20198`, `unreviewed=4584`.
+Проверки: `test_assembly_database.py`, `test_audit_annotations.py`, `test_partial_after21_audit.py`, `test_partial_unknown_72b.py`, `test_wrk_wiring_audit.py` — **27/27 OK**; `docs_link_audit.py --check` — 0 битых ссылок по 223 документам.
+Примечание: исторический снимок Codex `docs/partial-after21.md` (C109) не переписывался (`partial_after21_audit.py --check` ожидаемо сообщает `C109 report is stale` до следующего запуска владельцем C109).
+
+## G55: `LE:3` — оставшиеся 7 промежутков после G53 — 2026-12-21
+Коммиты: 45e61922
+Сделано: создан инструмент `tools/le3_remaining_7gaps_audit.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/le3-remaining-7gaps.json`, отчёт `docs/le3-remaining-7gaps.md`, тест `tests/test_le3_remaining_7gaps.py`. Добавлены **2** новые доказанные пометки `gm-le3-*` (`+253 Б`) в `data/reverse_engineering/annotations.json`, синхронизированы `assembly_database.py sync && report`, `audit_annotations.py --write` и снимок G53.
+Доказательства:
+- `gm-le3-019be-dip-types-145-152` (`0x019BE..0x01A56`, **152 Б**): 8 × 19-Б записей дипломатии (продолжение `cx-c77-dip-19ab`), каждый указатель текста указывает в `data/strings.json` (с учётом байта числа вариантов), каждый колбэк — `LE:1 E65A` или `F5AF`.
+- `gm-le3-0b8e6-campaign-screen-widgets` (`0x0B8E6..0x0B94B`, **101 Б**): 2 × 49-Б виджета экрана кампании (`18F16`, `1A242`/`1A236`) + терминатор `FFFFFF`, вход с `LE:1 1A0CC: mov edi, 0xB8E5; call 0x18EC5`.
+- Честно оставлены «не доказано» (**4 331 Б**): `0x002DC..0x0033F` (99 Б), `0x03E2D..0x03E83` (86 Б — неадресуемый блок после `3D45`), `0x04782..0x04790` (14 Б нули), `0x0B94B..0x0C94F` (4 100 Б нули), `0x0D03E..0x0D04E` (16 Б нули), `0x0D052..0x0D062` (16 Б нули). Итог `LE:3`: **`57 502 / 61 833 Б` (93,0 %)**.
+Проверки: `le3_remaining_7gaps_audit.py --check` — OK; `test_le3_remaining_7gaps.py` + `test_le3_strings_remaining.py` + `test_audit_annotations.py` — **11/11 OK** (включая саботажи); `docs_link_audit.py --check` — 0 битых ссылок по 224 документам.
+
+## G56: `LE:2` — что осталось вне 74,1 % — 2026-12-21
+Коммиты: 114b9a83
+Сделано: создан инструмент `tools/le2_remaining_audit.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/le2-remaining.json`, отчёт `docs/le2-remaining.md`, тест `tests/test_le2_remaining.py`. Добавлена последняя адресуемая поправкой `LE:1` ячейка ниже `0x2E00` — `gm-le2-2ac0-crt-stack-seg` (`0x2AC0..0x2AC2`, **+2 Б**, селектор `SS`: `mov [2AC0], ss` в `LE:1 0144` и `cmp ax, [2AC0]` в `__CHK 0173`), синхронизированы `assembly_database.py sync && report`, `audit_annotations.py --write` и `docs/c78-le2.md`.
+Доказательства: покрытие `LE:2` выросло до **`11 768 / 15 872 Б` (74,14 %)**; **100 %** адресов с поправками `LE:1` ниже `0x2E00` покрыты. Оставшиеся **4 104 Б** классифицированы без догадок: `dynamic_argv_stack_file_backed` (`0x2E00..0x3000`, 512 Б), `dynamic_stack_zero_tail` (`0x3000..0x3DFC`, 3 580 Б), `unreferenced_padding_or_header` (12 Б в 5 промежутках с 0 поправок `LE:1`).
+Проверки: `le2_remaining_audit.py --check` — OK; `test_le2_remaining.py` + `test_le2_references.py` + `test_audit_annotations.py` — **7/7 OK** (включая саботаж удаления `gm-le2-2ac0-crt-stack-seg`); `docs_link_audit.py --check` — 0 битых ссылок по 225 документам.
+
+## G57: Типы эффектов вне пула — оракулы обновления — 2026-12-21
+Коммиты: 58a99919
+Сделано: создан инструмент `tools/verify_missing_pool_effects.py` (`--game`, `--write`, `--check`, Unicorn 2.1.4 с реальным GDT-дескриптором `FS`), фикстура `tests/fixtures/missing-pool-effects-oracles.json`, отчёт `docs/missing-pool-effects-oracles.md` и тест `tests/test_missing_pool_effects_oracles.py`.
+Доказательства:
+- Все **29/29** недостающих типов эффектов из G48 создаются настоящим `LE:1 0x9727` (`AH=0`, `AL=армия`, `BL=тип`, сырые 7-байтные записи `ARMY__0n.DAT`, реальные скрипты `ARMY__00/01/03/04/05.WRK`) и обновляются **60 тактов** настоящим `LE:1 0x96CD` (`0` ошибок CPU). Настоящие службы `FS`: `FS:19` (`9727`, включая порождение дочерних эффектов: `A1:01` и `A3:14` создают по 1 ребёнку), `FS:109` (`9E41`), `FS:10D` (`9E55`); 10 внешних служб — детерминированные записанные заглушки.
+- Наблюдаемое поведение подтверждает живой оригинал: `A3:05/06/09..0C` живут 18 тактов (смерть на 19-м), `A0:1E/1F/20` и `A3:14` живут 7 тактов (смерть на 8-м), `A4:02` вызывает `FS:A5`/`FS:AD` каждый такт (`61` вызов).
+Проверки: `test_missing_pool_effects_oracles.py` — **3/3 OK** (`0.862s`, включая саботаж `ARMY__04.WRK` и отключение `FS:19` для `A1:01`/`A3:14`); `docs_link_audit.py --check` — 0 битых ссылок по 226 документам.
+
+## G58: Загрузчик кампании — сверка G50 с исполнением в Unicorn — 2026-12-21
+Коммиты: 4194a8a3
+Сделано: создан инструмент `tools/verify_campaign_mission_areas.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/campaign-mission-areas-unicorn.json`, отчёт `docs/campaign-mission-areas-unicorn.md` и тест `tests/test_campaign_mission_areas_unicorn.py`.
+Доказательства: для всех **12** файлов `SCENA_01..10, 21, 22.SCN` исполнены непатченные `LE:1 0x2EEC..0x2F74` + `0x26C6..0x26E5` и `0x9E7D` в Unicorn без живой игры; **`12/12` полных побайтовых совпадений `SHA-256`** с таблицами участников `LE:2 0x097A..0x18CA` (3 920 Б) и ветром `1C97..1C9E` (`0000000000000000`, `19EB..19ED=[1,1,0]`) из G50; пропуск `26C6..26E5` даёт `72` расхождения на 8-слотовых картах и `81` на 9-слотовой `SCENA_05.SCN`.
+Проверки: `test_campaign_mission_areas_unicorn.py` — **2/2 OK** (`0.096s`, включая саботаж пропуска `26C6`); `docs_link_audit.py --check` — 0 битых ссылок по 227 документам.
+
+## G59: Группа игрока — здания, смешанное выделение, герой — 2026-12-21
+Коммиты: 78750a2d
+Сделано: создан инструмент `tools/player_group_extended_audit.py` (`--game`, `--write`, `--check`, переиспользует G39), фикстура `tests/fixtures/player-group-extended.json`, отчёт `docs/player-group-extended.md` и тест `tests/test_player_group_extended.py`.
+Доказательства: выполнены **9** сценариев на непатченном `LE:1` (`0x4965`, `0x4B12`, `0x200B5`, `0xB616`, `0x6A73`, `0x6ACD`, `0x205FB`, `0x1F3E9`) в Unicorn: щелчок и рамка по зданию (`template 2`, `DAT[+40]&0xC=8`), смешанная рамка (2 ополченца + лучник + замок + казарма → ровно 3 члена, здания пропущены), герой (`template 20`, `DAT[+40]=0x200F00`, `&0xC=0` → входит в группу наравне с ополченцами), пустая рамка и пустой клик (сохраняют группу), клик по одиночному юниту/зданию (`[1C89]=0`, `[1969]=obj`, но `+9DF=1` и `[1C87]=0xFF` сохраняются).
+Проверки: `test_player_group_extended.py` — **2/2 OK** (`0.502s`, включая саботаж сброса битов здания `DAT[+40]&0xC` → в группу попадают все 5 объектов); `docs_link_audit.py --check` — 0 битых ссылок по 228 документам.
+
+## G60: Пакеты переноса для пяти главных адаптеров — 2026-12-21
+Коммиты: 404a8e86
+Сделано: создан генератор `tools/adapter_transfer_packs.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/adapter-transfer-packs.json`, отчёт `docs/adapter-transfer-packs.md` и тест `tests/test_adapter_transfer_packs.py`.
+Доказательства: выполнены **500** реальных Unicorn-случаев (**100** на адаптер, непатченный `LE:1`) для 5 ключевых адаптеров из G49: `pack1_route_cursor_8120` (`LE:1 0x8120..0x813D`, `OriginalRoutePool.Release`), `pack2_population_step_d40c` (`LE:1 0xD40C..0xD452`, `OriginalParticipantStats.Step`), `pack3_selection_switch_6a73` (`LE:1 0x6A73`/`0x6ACD`, `F6A73`/`F6ACD`), `pack4_template_lookup_6885` (`LE:1 0x6885..0x689F`, `TemplateOffset`), `pack5_step_admission_7c63` (`LE:1 0x7C63..0x7CE0`, `OriginalPathfinder`).
+Проверки: `test_adapter_transfer_packs.py` — **2/2 OK** (`0.398s`, включая саботаж курсора `0 → 0x80` в `pack1`); `docs_link_audit.py --check` — 0 битых ссылок по 229 документам.
+
+## G61: Время Python-проверок — 2026-12-21
+Коммиты: 06a1344a
+Сделано: замерены все **160** модулей `tests/test_*.py` (таймаут `25s` на модуль), создан контентно-адресованный кэш метаданных `tools/game_parse_cache.py` (`build/game_parse_cache/`, только JSON, без сырых `.bin`), ускорен `tests/test_fixture_audit.py` и подключён кэш к `tools/verify_missing_pool_effects.py`; добавлены `tests/fixtures/python-test-timing.json`, `docs/python-test-timing.md` и `tests/test_python_test_timing.py`.
+Доказательства:
+- `analyze(GAME_DIR)` занимает всего `0.012s` — реальный тормоз полного прогона `unittest discover` (12–16 мин) в повторной компиляции Unicorn TCG и тяжёлых подпроцессных пересборках (один `all-maps.json` = `21.575s`).
+- `tests/test_fixture_audit.py`: **`>25.0s` (`TIMEOUT`) → `2.747s` (×9.1 быстрее)** за счёт `setUpClass`-кэша `discover_catalog()` и замены `all-maps.json` в fast-subset на `efil.json` + `block16-row-step-direct.json`.
+- `tests/test_missing_pool_effects_oracles.py`: **`1.098s` (cold) → `0.908s` (warm)** через `game_parse_cache.py`.
+- Топ-10 самых медленных модулей (включая 8 чужих) с рекомендациями перечислен в `docs/python-test-timing.md`.
+Проверки: `test_fixture_audit.py` + `test_missing_pool_effects_oracles.py` + `test_python_test_timing.py` — **10/10 OK** (`3.539s`, включая саботаж инвалидации кэша при изменении `ARMY__00.WRK`); `docs_link_audit.py --check` — 0 битых ссылок по 230 документам.
+
+
+
+
+
+
+
+
+
+
+
+
+## G62: Реестр блокеров прохождения кампании — 2026-12-21
+Коммиты: см. следующий коммит `G62:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_blockers_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-blockers.md`, добавлен тест `tests/test_campaign_blockers.py`.
+Доказательства: аудит живых проверок в `scripts/Skirmish.cs`, `scripts/SkirmishMain.cs`, `scripts/SkirmishRival.cs`, `scripts/SkirmishPopulation.cs`, `scripts/SkirmishCampaign.cs`, `scripts/SkirmishPits.cs`, `scripts/SkirmishRockfall.cs`, `scripts/SkirmishContainers.cs`, `scripts/OriginalMenus.cs`, всех 12 `assets/imported/**/scenario.json`, `assets/imported/campaign/game_epi.json`, `docs/scenario-load-audit.md` и `docs/adapter-registry.md`. Итог: 17 блокеров (`не пройти`: 7, `неудобно`: 7, `мелочь`: 3), упорядоченных по тяжести.
+Поломка: в `test_sabotage_detects_changed_report_and_changed_flag` подмена `s0` в данных сценария ломает совпадение с отчётом, а отключение `hardcoded_map1` переводит `B01` в статус `снят (проверить)`.
+Не подтверждено / допущения: проверка статусов по `scripts/*.cs` использует регулярные выражения по ключевым местам; `ARMY__00 24` («Выход», карта 10) уже подхватывается в `SkirmishRockfall.cs`, хотя отсутствует в правилах более раннего отчёта G1.
+Проверки: `python3 tools/campaign_blockers_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_blockers.py -v` — 5/5 OK (`0.139s`).
+Находки для Claude:
+- Критические (`не пройти`): **B01** (старт всегда с карты 1 и слота 0, хотя Игорь `(0,2)→7/s1`, Эйрик `(2,2)→9/s2`), **B02** (возврат на посещённую карту делает `Restart()` из `scenario.json`), **B03** (локальная победа останавливает мир и блокирует `CheckBorderCrossing`), **B04** (жёсткие `PlayerSlot=0`/`EnemySlot=3`/`HordeSlot=4`/один `RivalSlot`, пустой слот 0 на 10 картах, пустой слот 3 на картах 10 и 21), **B05** (`Objective` = первый замок команды 1), **B06** (`_militiaSeed` fallback на чужие объекты, на карте 10 нет `ARMY__02`), **B07** (незагруженные сюжетные объекты G1).
+
+## G63: Маршрут кампании по картам — 2026-12-21
+Коммиты: см. следующий коммит `G63:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_route_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-route.md` (сетка `4×3`, граф переходов Mermaid, BFS-пути от Олега/Игоря/Эйрика до карты 10, проходимость краёв `D12C` по всем 12 `map.json`, сравнение `GAME/DEMO/DEMO2.EPI` с `data/original_episodes.json`), добавлен тест `tests/test_campaign_route.py`.
+Доказательства: сверка `assets/imported/campaign/{game,demo,demo2}_epi.json` с `data/original_episodes.json` (3/3 совпадают), формулы `scripts/OriginalCampaignExit.cs` (`DS:19C7`, `LE:1 9302..932C`, `10799..107D7`) и `scripts/OriginalCampaignTopology.cs`, проверка `(desc & 7) != 1` на границах всех 12 карт.
+Поломка: в `test_sabotage_detects_tampered_grid` подмена клетки `(3,0)` сетки `GAME.EPI` на `99` ломает совпадение с `docs/campaign-route.md`.
+Не подтверждено / допущения: статический подсчёт `D12C` не учитывает препятствия из объектов сценария (стены, леса, здания) рядом с кромкой карты.
+Проверки: `python3 tools/campaign_route_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_route.py -v` — 5/5 OK (`0.102s`).
+Находки для Claude:
+- **`CampaignEpisode.PlaceOf(10)` всегда возвращает `(3, 0)`**, хотя карта 10 занимает весь столбец `x=3`: `(3,0)`, `(3,1)`, `(3,2)`. В `SkirmishMain.CheckBorderCrossing` нужно использовать фактическое `(Campaign.PlaceX, Campaign.PlaceY)`, иначе возврат на запад с `(3,1)` или `(3,2)` уводит в карту 3 вместо карт 6 и 9.
+- Старт героев: Олег `(0,0)→1` (3 перехода до к.10), Игорь `(0,2)→7` (3 перехода), Эйрик `(2,2)→9` (1 переход).
+
+## G64: Тексты и диалоги кампании по картам — 2026-12-21
+Коммиты: см. следующий коммит `G64:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_texts_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-texts.md`, добавлен тест `tests/test_campaign_texts.py`.
+Доказательства: разбор всех 518 записей `data/strings.json` (`LE:3`: 176 реплик дипломатии `0x1A56..0x3B27` + 4 заголовка `0x3B4E..0x3BF3`, 24 названия предметов `0x4515..0x465C`, 10 строк итогов кампании `0xC953..0xC9C4`, прокрутка истории и 22 строки финала из `data/original_victory_scroll.json`, 159 строк шаблонов армий), сопоставление со всеми 12 `scenario.json` (носители предметов, маги, рукописи, говорящие объекты, выход карты 10) и живыми проверками подключения в `OriginalMenus.cs`, `CampaignMapWindow.cs`, `SkirmishMain.cs`, `SkirmishContainers.cs`.
+Поломка: в `test_sabotage_detects_missing_diplomacy_and_tampered_strings` удаление записи `0x4515` и подмена флага `diplomacy_ui_wired` меняют генерируемый отчёт.
+Не подтверждено / допущения: сырой текст внешнего файла `MESSAGES.TXT` не копируется в репозиторий (указаны только числовые индексы вызовов `15501(0x4B)`, `EDD5(0x0E)`).
+Проверки: `python3 tools/campaign_texts_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_texts.py -v` — 4/4 OK (`0.126s`).
+Находки для Claude:
+- Окно дипломатии (`176 + 4` строки `LE:3 0x1A56..0x3BF3`) не подключено в интерфейсе порта.
+- `CampaignMapWindow.cs:75` держит строки итогов `0xC953..0xCA08` встроенным hex-литералом вместо чтения `data/strings.json`.
+- `EDD5(0Eh)` при гибели предводителя не выводится.
+
+## G65: Музыка и звук кампании по картам — 2026-12-21
+Коммиты: см. следующий коммит `G65:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_audio_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-audio-by-map.md`, добавлен тест `tests/test_campaign_audio_audit.py`.
+Доказательства: сверка `data/original_audio_scenes.json`, `docs/campaign-audio.md`, `scripts/OriginalMenuMusic.cs`, `scripts/SkirmishAmbient.cs`, WAV-банков `assets/imported/sound/` (0 отсутствующих банков на всех 12 картах) и классов местности `map.json`. Каналы `MAP_1.FX` (`[3, 1, 0, 4, 5, 2]`) совпадают между `original_audio_scenes.json` и `SkirmishAmbient.cs`.
+Поломка: в `test_sabotage_detects_changed_track_and_switches` подмена `Victory → 99` и флага переключателей `[9091]/[9092]` меняют отчёт.
+Не подтверждено / допущения: реальная громкость в микшере `OriginalStereoMixer` (140DB/144DA) не сравнивалась с шинами Godot `AmbientLeft`/`AmbientRight`.
+Проверки: `python3 tools/campaign_audio_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_audio_audit.py -v` — 4/4 OK (`0.635s`).
+Находки для Claude:
+- В `docs/campaign-audio.md` L53 устаревшая пометка: `OriginalMenuMusic.Track` уже подключает `Defeat → 3` и `Victory → 4`.
+- Основные расхождения: нет вызова `14201` при переходе между картами, нет `EDD5(0Eh)` при гибели героя, видео `INTRO.SMK`/`FROM.SMK` не подключены, переключатели `[9091]/[9092]` в `SkirmishAmbient.cs` жёстко `true, true`.
+
+## G66: Памятка игроку: тестовый и обычный режимы — 2026-12-21
+Коммиты: см. следующий коммит `G66:` в `gemini-work`.
+Сделано: написана русская памятка `docs/player-guide.md` (запуск кампании, все клавиши и мышь из кода, сравнение обычного и тестового режимов, сохранения, известные упрощения и блокеры из G62–G65, шаблон сообщения о несовпадении, «Что сделать Claude»), добавлен тест `tests/test_player_guide.py`.
+Доказательства: клавиши сверены напрямую по `scripts/SkirmishMain.cs` (`_UnhandledInput`, `_Input`, скролл WASD/стрелки) и `scripts/OriginalMenus.cs` (`Key`), описание тестового режима сверено по `docs/test-mode.md`, блокеры — по `docs/campaign-blockers.md` и `docs/campaign-route.md`.
+Поломка: `test_sabotage_detects_unknown_documented_key` проверяет, что несуществующая в коде клавиша `F12` не попадает в памятку; `test_documented_hotkeys_exist_in_code` сверяет все 18 документированных горячих клавиш, WASD и клавиши меню с исходным кодом.
+Не подтверждено / допущения: горячие клавиши панели команд `Hud.Hotkey` зависят от выбранного объекта/шаблона (`OriginalHud.cs`) и не перечислялись поимённо.
+Проверки: `python3 -m unittest tests/test_player_guide.py -v` — 3/3 OK.

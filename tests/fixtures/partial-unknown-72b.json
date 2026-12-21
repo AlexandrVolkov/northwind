@@ -1,0 +1,319 @@
+{
+  "format_version": 1,
+  "source_sha256": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "ARMY__01.WRK": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
+    "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b"
+  },
+  "total_unknown_partial_bytes": 0,
+  "partial_doc_unknown_bytes": 72,
+  "partial_doc_rows": [
+    {
+      "module": "ARMY__02.WRK",
+      "range": "221..251",
+      "bytes": 48,
+      "claims": "castle-production-table"
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "range": "336..34E",
+      "bytes": 24,
+      "claims": "barracks-production-table"
+    }
+  ],
+  "unknown_regions": [],
+  "boundary_checks": {
+    "castle": {
+      "before_addr": "0x021F",
+      "before_hex_sha256": "77e4da113027e48f73606b32b08116b3ad04100d6c4545b45993283328dd837d",
+      "before_is_jmp_1b8": true,
+      "after_addr": "0x0251",
+      "after_is_mov_edx_m3b_call_fs49": true
+    },
+    "barracks": {
+      "before_addr": "0x0335",
+      "before_hex_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "before_is_ret": true,
+      "after_addr": "0x034E",
+      "after_is_jmp_fs12d": true
+    }
+  },
+  "le1_checks": [
+    {
+      "address": "0x2935",
+      "length": 10,
+      "sha256": "fca31956ba593c90c5bbf03c52ad8e4e9b68dfc9243be74aa1f063cb9f98192d",
+      "label": "FS:49 vector = 0xA879"
+    },
+    {
+      "address": "0xA879",
+      "length": 3,
+      "sha256": "6da3377e54411634d42ef4db230c628a9ec2bec60f56aa21212127ef73c25037",
+      "label": "FS:49: edx += [esp] (caller ret addr)"
+    },
+    {
+      "address": "0xA87F",
+      "length": 3,
+      "sha256": "ff129946f03355c3d9dadcb7e0579b5c09e6ff20c74817ee819c29429b07dba9",
+      "label": "FS:49: edx += 3"
+    },
+    {
+      "address": "0xA882",
+      "length": 3,
+      "sha256": "3858273cf877d2a15f98ad0ea0801c5b893b820c3d4b2466e55e02a281ad1e1f",
+      "label": "FS:49: edx += 4 (first row at +7)"
+    },
+    {
+      "address": "0xA885",
+      "length": 2,
+      "sha256": "32b24fcb9a68f785a4b1f0d68d64c95e2d3d84b7b8df8990d7fe127e39028d84",
+      "label": "FS:49: cmp al, [edx]"
+    },
+    {
+      "address": "0x58DB",
+      "length": 3,
+      "sha256": "5e211d86bacb4721d18e4c1779301c853045f8717a9c89511d66240782ef0252",
+      "label": "UI command panel: ah = [edx+6] (0x80)"
+    },
+    {
+      "address": "0x58DE",
+      "length": 3,
+      "sha256": "0357d10823ad06e870ff5305bfd55e80efc6f4e78820ede309ca33224e447b3b",
+      "label": "UI command panel: edx += 7"
+    },
+    {
+      "address": "0x58E1",
+      "length": 5,
+      "sha256": "07a891f37760ca7b20d92a55b98071eb5ae40808b0c2995be51a9b25cd1fc03b",
+      "label": "UI command panel: call 0xA5F4"
+    },
+    {
+      "address": "0xA5FB",
+      "length": 6,
+      "sha256": "5a9da4f2fd14b22407746e222214b4760061b2c24affb093921af6df60e5a99d",
+      "label": "A5F4: [0x1F0A] = ah"
+    },
+    {
+      "address": "0xA63A",
+      "length": 6,
+      "sha256": "77c224e0b51cdca9f1e5589cdafc8e7cec4176fdadb7d35522de3f0cd404538f",
+      "label": "A5F4: cl = [0x1F0A]"
+    },
+    {
+      "address": "0xA640",
+      "length": 4,
+      "sha256": "831c9fda37b6059c2820f25747625d907bd4de554330813f3c308380a76c74ce",
+      "label": "A5F4: cmp cl, [ebx]; jne 0xA65E"
+    },
+    {
+      "address": "0xA654",
+      "length": 7,
+      "sha256": "61a7e6da65071b2382610b5141c9a4229c2eb466250f57a6f6007c61e202c1df",
+      "label": "A5F4: copy 4-byte row"
+    },
+    {
+      "address": "0x51CF",
+      "length": 4,
+      "sha256": "617a6023ab41dc73fe5cac080bc07fa707db285f38153ca405c8e0e20d14e21f",
+      "label": "Cursor 51AC: lea edx, [edx+eax+7]"
+    },
+    {
+      "address": "0x22EB2",
+      "length": 3,
+      "sha256": "0357d10823ad06e870ff5305bfd55e80efc6f4e78820ede309ca33224e447b3b",
+      "label": "AI 22EA0: add edx, 7"
+    }
+  ],
+  "header_tables_count": 11,
+  "header_tables_fs49_count": 9,
+  "header_tables": [
+    {
+      "module": "ARMY__01.WRK",
+      "start": 539,
+      "end": 571,
+      "size": 32,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 6,
+      "table_sha256": "5e1b96a1778b76cc0705fdda6f3bea08b7ad0a1196e367a06ae9b66bea7e455a",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x0137",
+      "ah6_disp": 228,
+      "fs49_ret": "0x0246",
+      "fs49_disp": -43
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 822,
+      "end": 846,
+      "size": 24,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 4,
+      "table_sha256": "cf97af8f3a438c5fd0f938aad1b3ecc9d7d6478cf6ac0a13e758e184bd70cb24",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x0281",
+      "ah6_disp": 181,
+      "fs49_ret": "0x0335",
+      "fs49_disp": 1
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 1222,
+      "end": 1246,
+      "size": 24,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 4,
+      "table_sha256": "9ba6d956cbf9007229268896f72c915ab06096dce9e3a7e853abd2be7ca75aac",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x0421",
+      "ah6_disp": 165,
+      "fs49_ret": "0x04E9",
+      "fs49_disp": -35
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 2661,
+      "end": 2673,
+      "size": 12,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 1,
+      "table_sha256": "bd725f56f130f85e11b8cd12f8d6576fe5f59c98a6772290854206d3831fad97",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x09BA",
+      "ah6_disp": 171,
+      "fs49_ret": "0x0A64",
+      "fs49_disp": 1
+    },
+    {
+      "module": "ARMY__01.WRK",
+      "start": 3533,
+      "end": 3561,
+      "size": 28,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 5,
+      "table_sha256": "9a32fe30b1755f7ebc3f18925718ef683b95eeff72a9ec4947d473b096ae0982",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x0D17",
+      "ah6_disp": 182,
+      "fs49_ret": "0x0DCC",
+      "fs49_disp": 1
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 545,
+      "end": 593,
+      "size": 48,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 10,
+      "table_sha256": "d5ed8e2dd1f1d5f2a9dd00878cbbc06f09985e7ec9f0e334fb1dee4789c7ebd0",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x0137",
+      "ah6_disp": 234,
+      "fs49_ret": "0x025C",
+      "fs49_disp": -59
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 822,
+      "end": 846,
+      "size": 24,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 4,
+      "table_sha256": "87324ffcd8ffad63d1b7d754eaab940a57019c0452764b8fd50ead39aa769670",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x0297",
+      "ah6_disp": 159,
+      "fs49_ret": "0x0335",
+      "fs49_disp": 1
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 2113,
+      "end": 2129,
+      "size": 16,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 2,
+      "table_sha256": "a4c0430b98f2c089e09300891131e8561b4fb60870e2f8d5748abb2806ffd365",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x083D",
+      "ah6_disp": 4,
+      "fs49_ret": null,
+      "fs49_disp": null
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 3924,
+      "end": 3956,
+      "size": 32,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 6,
+      "table_sha256": "e82a9740f0fdb37e79e73b67fac4a5e04d72cce53bc7934956bfcd22edc8b591",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x0EAF",
+      "ah6_disp": 165,
+      "fs49_ret": "0x0F7F",
+      "fs49_disp": -43
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 4520,
+      "end": 4532,
+      "size": 12,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 1,
+      "table_sha256": "9ab2e68626e28addee4e3698a8e8f40d09c7fd69f2a13343ca3bd36266346bb5",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x1116",
+      "ah6_disp": 146,
+      "fs49_ret": null,
+      "fs49_disp": null
+    },
+    {
+      "module": "ARMY__02.WRK",
+      "start": 4876,
+      "end": 4888,
+      "size": 12,
+      "header_sha256": "5b75f893aab1499bc3f399c2f03a018059f4fba492e2961d6c63a88fee6f637e",
+      "header_byte6": 128,
+      "row_count": 1,
+      "table_sha256": "ceb94f46b469a86cc2c417a781b088a7b52f6a4ccddd5900c2a86325e7773598",
+      "sentinel": "0xFF",
+      "ah6_call_plus5": "0x1261",
+      "ah6_disp": 171,
+      "fs49_ret": "0x130B",
+      "fs49_disp": 1
+    }
+  ],
+  "header_byte6_meaning": "Exact-match filter byte passed in AH by LE:1 58DB to A5F4 ([0x1F0A]) and compared against owner tree node byte [ebx] at A640.",
+  "proposed_splits": [
+    {
+      "code_annotation": "army__02-building-fe",
+      "original_range": "0x00FE..0x0263",
+      "replace_with": [
+        "0x00FE..0x0221 (code, ported)",
+        "0x0251..0x0263 (code, ported)"
+      ],
+      "data_annotation_kept": "castle-production-table (0x0221..0x0251, data, partial)",
+      "frees_unknown_bytes": 48
+    },
+    {
+      "code_annotation": "army__02-building-263",
+      "original_range": "0x0263..0x0354",
+      "replace_with": [
+        "0x0263..0x0336 (code, ported)",
+        "0x034E..0x0354 (code, ported)"
+      ],
+      "data_annotation_kept": "barracks-production-table (0x0336..0x034E, data, partial)",
+      "frees_unknown_bytes": 24
+    }
+  ]
+}

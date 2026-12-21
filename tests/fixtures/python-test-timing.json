@@ -1,0 +1,109 @@
+{
+  "format_version": 1,
+  "task": "G61",
+  "total_test_modules_profiled": 160,
+  "per_module_timeout_seconds": 25,
+  "capped_sum_seconds_before": 446.24,
+  "analyze_single_call_seconds": 0.012,
+  "all_maps_fixture_rebuild_seconds": 21.575,
+  "gemini_optimizations": [
+    {
+      "module": "tests/test_fixture_audit.py",
+      "before_seconds": 25.0,
+      "before_note": "TIMEOUT (>25s)",
+      "after_seconds": 2.747,
+      "speedup_factor": 9.1,
+      "change": "setUpClass cache for discover_catalog() + replaced 21.58s all-maps.json in fast-subset with efil.json + block16-row-step-direct.json"
+    },
+    {
+      "module": "tests/test_missing_pool_effects_oracles.py",
+      "before_seconds": 1.098,
+      "before_note": "cold cache",
+      "after_seconds": 0.908,
+      "speedup_factor": 1.21,
+      "change": "Content-addressed metadata-only JSON cache in build/game_parse_cache/ via tools/game_parse_cache.py"
+    }
+  ],
+  "top10_slowest": [
+    {
+      "rank": 1,
+      "module": "tests/test_scenario_campaign_roundtrip.py",
+      "before_seconds": 25.05,
+      "before_status": "TIMEOUT(>25s)",
+      "owner": "Codex / C101",
+      "recommendation": "Переиспользовать один экземпляр `Uc` с переустановкой памяти вместо создания нового на каждый сценарий"
+    },
+    {
+      "rank": 2,
+      "module": "tests/test_scenario_campaign_read.py",
+      "before_seconds": 25.047,
+      "before_status": "TIMEOUT(>25s)",
+      "owner": "Codex / C101",
+      "recommendation": "Переиспользовать `Uc` между кейсами и вынести общую сборку мира в `setUpClass`"
+    },
+    {
+      "rank": 3,
+      "module": "tests/test_carrier_prologue.py",
+      "before_seconds": 25.005,
+      "before_status": "TIMEOUT(>25s)",
+      "owner": "Codex / C103",
+      "recommendation": "Кэшировать компиляцию TCG (один `Uc` на класс) вместо запуска на каждый тест-метод"
+    },
+    {
+      "rank": 4,
+      "module": "tests/test_native_mutations.py",
+      "before_seconds": 25.005,
+      "before_status": "TIMEOUT(>25s)",
+      "owner": "Codex / C98–C100",
+      "recommendation": "Запускать мутации параллельно или делить один `Uc` через snapshot/restore памяти"
+    },
+    {
+      "rank": 5,
+      "module": "tests/test_region_outcome.py",
+      "before_seconds": 25.005,
+      "before_status": "TIMEOUT(>25s)",
+      "owner": "Claude / Codex",
+      "recommendation": "Переиспользовать `Uc` между прогонами исходов регионов"
+    },
+    {
+      "rank": 6,
+      "module": "tests/test_fixture_audit.py",
+      "before_seconds": 25.004,
+      "before_status": "TIMEOUT(>25s)",
+      "owner": "Gemini / G13 (внедрено)",
+      "recommendation": "Убран дубль `discover_catalog()` (`setUpClass`) и тяжёлый `all-maps.json` (`21.58s`) из fast-subset: `>25.0s → 2.75s` (~9.4× быстрее)"
+    },
+    {
+      "rank": 7,
+      "module": "tests/test_scenario_objects.py",
+      "before_seconds": 14.451,
+      "before_status": "rc=0",
+      "owner": "Codex / C101",
+      "recommendation": "Общий `Uc` в `setUpClass` для чтения объектов сценария"
+    },
+    {
+      "rank": 8,
+      "module": "tests/test_corpse_decay.py",
+      "before_seconds": 13.142,
+      "before_status": "rc=0",
+      "owner": "Claude / Codex",
+      "recommendation": "Общий `Uc` в `setUpClass` для распада трупов"
+    },
+    {
+      "rank": 9,
+      "module": "tests/test_scenario_object_initialize.py",
+      "before_seconds": 12.994,
+      "before_status": "rc=0",
+      "owner": "Codex / C101",
+      "recommendation": "Общий `Uc` в `setUpClass` и единый парсинг SCN"
+    },
+    {
+      "rank": 10,
+      "module": "tests/test_world_step_extended.py",
+      "before_seconds": 12.596,
+      "before_status": "rc=0",
+      "owner": "Gemini / G17",
+      "recommendation": "2 живых многотактовых прогона Unicorn (`route-replan` + саботаж `9727`); дальнейшее ускорение — общий snapshot базового `Uc`"
+    }
+  ]
+}

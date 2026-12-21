@@ -1,0 +1,331 @@
+{
+  "format_version": 1,
+  "task": "G59",
+  "exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "scenarios": {
+    "building_direct_click": {
+      "g1969_rel": 64,
+      "g1c87_squad_id": 0,
+      "g1c88_temp_id": 0,
+      "g1c89_is_group": 0,
+      "g1a1b_panel_dirty": 1,
+      "g004c_banner_count": 0,
+      "ai_9df_squad_count": 0,
+      "ai_7b_allocated_ids": [],
+      "squad_member_count_22": 0,
+      "squad_role_counts_26_36": [],
+      "squad_raw_sha256_prefix": "",
+      "units_squad_1b": [
+        0
+      ],
+      "units_templates": [
+        2
+      ],
+      "sinks_called": [
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_clear_widgets_670f",
+        "ui_clear_command_slots_6eb2",
+        "ui_spawn_panel_dee4",
+        "wrk_dispatch_d182",
+        "ui_spawn_panel_dee4",
+        "sfx_play_a4a9"
+      ]
+    },
+    "building_box_select": {
+      "g1969_rel": 0,
+      "g1c87_squad_id": 0,
+      "g1c88_temp_id": 255,
+      "g1c89_is_group": 0,
+      "g1a1b_panel_dirty": 0,
+      "g004c_banner_count": 0,
+      "ai_9df_squad_count": 0,
+      "ai_7b_allocated_ids": [],
+      "squad_member_count_22": 0,
+      "squad_role_counts_26_36": [],
+      "squad_raw_sha256_prefix": "",
+      "units_squad_1b": [
+        0
+      ],
+      "units_templates": [
+        2
+      ],
+      "sinks_called": []
+    },
+    "mixed_box_units_and_buildings": {
+      "g1969_rel": 0,
+      "g1c87_squad_id": 255,
+      "g1c88_temp_id": 255,
+      "g1c89_is_group": 1,
+      "g1a1b_panel_dirty": 1,
+      "g004c_banner_count": 1,
+      "ai_9df_squad_count": 1,
+      "ai_7b_allocated_ids": [
+        255
+      ],
+      "squad_member_count_22": 3,
+      "squad_role_counts_26_36": [
+        0,
+        0,
+        258,
+        0,
+        60
+      ],
+      "squad_raw_sha256_prefix": "8d191dbd4ff52a5d",
+      "units_squad_1b": [
+        255,
+        255,
+        255,
+        0,
+        0
+      ],
+      "units_templates": [
+        0,
+        0,
+        1,
+        2,
+        3
+      ],
+      "sinks_called": [
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_clear_widgets_670f",
+        "ui_spawn_panel_dee4",
+        "ui_spawn_panel_dee4",
+        "ui_alloc_banner_df7e",
+        "ui_banner_tick_65df",
+        "sfx_play_a4a9"
+      ]
+    },
+    "hero_direct_click": {
+      "g1969_rel": 64,
+      "g1c87_squad_id": 0,
+      "g1c88_temp_id": 0,
+      "g1c89_is_group": 0,
+      "g1a1b_panel_dirty": 1,
+      "g004c_banner_count": 0,
+      "ai_9df_squad_count": 0,
+      "ai_7b_allocated_ids": [],
+      "squad_member_count_22": 0,
+      "squad_role_counts_26_36": [],
+      "squad_raw_sha256_prefix": "",
+      "units_squad_1b": [
+        0
+      ],
+      "units_templates": [
+        20
+      ],
+      "sinks_called": [
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_clear_widgets_670f",
+        "ui_clear_command_slots_6eb2",
+        "ui_spawn_panel_dee4",
+        "wrk_dispatch_d182",
+        "ui_spawn_panel_dee4",
+        "sfx_play_a4a9"
+      ]
+    },
+    "hero_and_units_mixed_box": {
+      "g1969_rel": 0,
+      "g1c87_squad_id": 255,
+      "g1c88_temp_id": 255,
+      "g1c89_is_group": 1,
+      "g1a1b_panel_dirty": 1,
+      "g004c_banner_count": 1,
+      "ai_9df_squad_count": 1,
+      "ai_7b_allocated_ids": [
+        255
+      ],
+      "squad_member_count_22": 3,
+      "squad_role_counts_26_36": [
+        0,
+        0,
+        2,
+        16777216,
+        100
+      ],
+      "squad_raw_sha256_prefix": "ef90ddd6e46e14e7",
+      "units_squad_1b": [
+        255,
+        255,
+        255
+      ],
+      "units_templates": [
+        20,
+        0,
+        0
+      ],
+      "sinks_called": [
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_clear_widgets_670f",
+        "ui_spawn_panel_dee4",
+        "ui_spawn_panel_dee4",
+        "ui_alloc_banner_df7e",
+        "ui_banner_tick_65df",
+        "sfx_play_a4a9"
+      ]
+    },
+    "deselect_empty_box_keeps_group": {
+      "g1969_rel": 0,
+      "g1c87_squad_id": 255,
+      "g1c88_temp_id": 254,
+      "g1c89_is_group": 1,
+      "g1a1b_panel_dirty": 1,
+      "g004c_banner_count": 1,
+      "ai_9df_squad_count": 1,
+      "ai_7b_allocated_ids": [
+        255
+      ],
+      "squad_member_count_22": 3,
+      "squad_role_counts_26_36": [
+        0,
+        0,
+        258,
+        0,
+        60
+      ],
+      "squad_raw_sha256_prefix": "8d191dbd4ff52a5d",
+      "units_squad_1b": [
+        255,
+        255,
+        255,
+        0
+      ],
+      "units_templates": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "sinks_called": []
+    },
+    "deselect_empty_click_keeps_group": {
+      "g1969_rel": 0,
+      "g1c87_squad_id": 255,
+      "g1c88_temp_id": 255,
+      "g1c89_is_group": 1,
+      "g1a1b_panel_dirty": 1,
+      "g004c_banner_count": 1,
+      "ai_9df_squad_count": 1,
+      "ai_7b_allocated_ids": [
+        255
+      ],
+      "squad_member_count_22": 3,
+      "squad_role_counts_26_36": [
+        0,
+        0,
+        258,
+        0,
+        60
+      ],
+      "squad_raw_sha256_prefix": "8d191dbd4ff52a5d",
+      "units_squad_1b": [
+        255,
+        255,
+        255,
+        0
+      ],
+      "units_templates": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "sinks_called": []
+    },
+    "deselect_group_by_single_unit_click": {
+      "g1969_rel": 64,
+      "g1c87_squad_id": 255,
+      "g1c88_temp_id": 255,
+      "g1c89_is_group": 0,
+      "g1a1b_panel_dirty": 1,
+      "g004c_banner_count": 1,
+      "ai_9df_squad_count": 1,
+      "ai_7b_allocated_ids": [
+        255
+      ],
+      "squad_member_count_22": 3,
+      "squad_role_counts_26_36": [
+        0,
+        0,
+        258,
+        0,
+        60
+      ],
+      "squad_raw_sha256_prefix": "8d191dbd4ff52a5d",
+      "units_squad_1b": [
+        255,
+        255,
+        255,
+        0
+      ],
+      "units_templates": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "sinks_called": [
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_clear_widgets_670f",
+        "ui_clear_command_slots_6eb2",
+        "ui_spawn_panel_dee4",
+        "wrk_dispatch_d182",
+        "ui_spawn_panel_dee4",
+        "sfx_play_a4a9"
+      ]
+    },
+    "deselect_group_by_building_click": {
+      "g1969_rel": 256,
+      "g1c87_squad_id": 255,
+      "g1c88_temp_id": 255,
+      "g1c89_is_group": 0,
+      "g1a1b_panel_dirty": 1,
+      "g004c_banner_count": 1,
+      "ai_9df_squad_count": 1,
+      "ai_7b_allocated_ids": [
+        255
+      ],
+      "squad_member_count_22": 3,
+      "squad_role_counts_26_36": [
+        0,
+        0,
+        258,
+        0,
+        60
+      ],
+      "squad_raw_sha256_prefix": "8d191dbd4ff52a5d",
+      "units_squad_1b": [
+        255,
+        255,
+        255,
+        0
+      ],
+      "units_templates": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "sinks_called": [
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_drop_queue_df2a",
+        "ui_clear_widgets_670f",
+        "ui_clear_command_slots_6eb2",
+        "ui_spawn_panel_dee4",
+        "wrk_dispatch_d182",
+        "ui_spawn_panel_dee4",
+        "sfx_play_a4a9"
+      ]
+    }
+  }
+}

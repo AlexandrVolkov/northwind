@@ -221,6 +221,11 @@ public partial class TestRunner
             for (int y = 0; y < episode.Rows; y++) for (int x = 0; x < episode.Columns; x++) foreach (int direction in new[] { 0, 2, 4, 6 })
             { var (dx, dy) = OriginalCampaignExit.Steps[direction]; int a = episode.MapAt(x, y), b = episode.MapAt(x + dx, y + dy); if (a != 0 && b != 0 && a != b) edges++; }
             Check(starts.Count == 3 && rows.Count == edges * 3, $"C117 diagnostic covered three heroes and all {edges} directed borders, including blocked/unreachable rows");
+            // Fixed by Claude 21.12 (blockers of docs/campaign-walk.md): the record 0x22 keeps the place the leader left ([1CC7]/[1CC8] = the place of the running mission), and a map of several
+            // cells (map 10) is left from the cell the leader came to, not from its first cell.
+            var sent = rows.Where(r => r.TransferPlace.Length > 0 && r.TransferSource.Length > 0).ToList();
+            Check(sent.Count > 0 && sent.All(r => r.TransferPlace.SequenceEqual(r.To) && r.TransferSource.SequenceEqual(r.From)),
+                $"C117: every record 0x22 holds the place of destination and the place left ({sent.Count(r => !(r.TransferPlace.SequenceEqual(r.To) && r.TransferSource.SequenceEqual(r.From)))} of {sent.Count} wrong)");
             GD.Print($"C117 report: {report}; loaded {rows.Count(r => r.Result == "карта загружена")}/{rows.Count}, exceptions {rows.Count(r => r.Result == "исключение")}, unreachable {rows.Count(r => r.Result == "не достигнута исходная карта")}. Diagnostic PASS does not mean campaign completion.");
         }
         finally

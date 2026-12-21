@@ -1,0 +1,1082 @@
+{
+  "tool": "tools/campaign_mission_areas.py",
+  "task": "G50",
+  "sha256": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "SCENA_01.SCN": "6293d8f49adb517055af9ea3545c965948669eed8d769f1967e6f753a27c081f",
+    "SCENA_02.SCN": "2c69979a0d9f049b4d82170241006aa7e91bac4dd6caca02442eb7270e164db7",
+    "SCENA_03.SCN": "ee19f68c5fd5fa38005ba12f6390aba007b1a17f1f528b7849d76061ea5e2880",
+    "SCENA_04.SCN": "f514d2de1cc68b0d490f0818e79a19d4f108d26da7bfef8d2e1e7b6e6306155e",
+    "SCENA_05.SCN": "1e2b4c4168ef33f1d2c776f9609a0c39ec8e81af09ebff0ec66744534c2f0a3b",
+    "SCENA_06.SCN": "a54fbde66242e0001778332d88772f0aec0f5c0a3418a43adf40d185623f6652",
+    "SCENA_07.SCN": "3988005f74ac979ac5346dee965ba1c38ec28fb89a905693cb7000f3aa9f1836",
+    "SCENA_08.SCN": "bf9549f255fbb5e93542b0d6431ef9be24db44dfaf8212f3630406ea7c0383c3",
+    "SCENA_09.SCN": "8a129af26d3c67e2ab7600d072e011aa4f0486fe67fbc7e5c462920aa32edb1e",
+    "SCENA_10.SCN": "badce1de60f8c3670e37c69647ae3a23ad186036d33e47cd55c4b9333eb23c7f",
+    "SCENA_21.SCN": "6bf1adda9f6b3c7a28e18820cefe371d3fc1d6fce78d2aedc69b179529ce3335",
+    "SCENA_22.SCN": "87845d0bd92567a9230e9eb96844fe4c2525bc7a2ed10e36aa0887c2ef561c48"
+  },
+  "g27_comparison": {
+    "g27_total_regions": 22,
+    "static_export_built": 15,
+    "mission_derived_areas": 5,
+    "host_runtime_only": 2,
+    "g27_tier1_count": 15,
+    "g27_tier2_count": 1,
+    "g27_tier3_count": 4,
+    "g27_tier4_count": 2
+  },
+  "static_and_export_areas": [
+    {
+      "kind": "export",
+      "module": "LE:2",
+      "start": 10366,
+      "end": 10622,
+      "range": "LE:2 0x287E..0x297D",
+      "size": 256,
+      "label": "Таблица арктангенса (ArctangentHex)",
+      "sha256": "fbefee21115d4c6fb6ae92c8cb4f35f32e1e7ff666de68ac6dea3d023b53c985",
+      "matches_export_or_constant": true
+    },
+    {
+      "kind": "export",
+      "module": "LE:2",
+      "start": 10622,
+      "end": 10878,
+      "range": "LE:2 0x297E..0x2A7D",
+      "size": 256,
+      "label": "Таблица ГПСЧ (rng-sequence.json)",
+      "sha256": "908b529108dcbcd3fe82907cd646e08b12404a893eda2165fe58dadd709a413f",
+      "matches_export_or_constant": null
+    },
+    {
+      "kind": "export",
+      "module": "LE:2",
+      "start": 10878,
+      "end": 10944,
+      "range": "LE:2 0x2A7E..0x2ABF",
+      "size": 66,
+      "label": "Полупериод синуса (SineHex + концевой 0x0000)",
+      "sha256": "e7b0a56180d9bd40f5158679487ca8ec55c6bdd731eb8642154ea7e1f8357573",
+      "matches_export_or_constant": true
+    },
+    {
+      "kind": "export",
+      "module": "LE:3",
+      "start": 15701,
+      "end": 15917,
+      "range": "LE:3 0x3D55..0x3E2C",
+      "size": 216,
+      "label": "Строи отрядов ИИ (Formations)",
+      "sha256": "c015f5bd2cee3c79bb992f90c0cba33a5bb9adc764e469ff1554039c96660a1f",
+      "matches_export_or_constant": true
+    },
+    {
+      "kind": "export",
+      "module": "LE:3",
+      "start": 60739,
+      "end": 61486,
+      "range": "LE:3 0xED43..0xF02D",
+      "size": 747,
+      "label": "Таблица характеров ИИ (9 × 0x53 Б)",
+      "sha256": "2be8aa1ae0d496e181002c03e89999b6a0a51945058497073d88c1ffac2cf993",
+      "matches_export_or_constant": true
+    },
+    {
+      "kind": "export",
+      "module": "LE:3",
+      "start": 61486,
+      "end": 61546,
+      "range": "LE:3 0xF02E..0xF069",
+      "size": 60,
+      "label": "ID сообщений отрядов ИИ (SquadMessagesHex)",
+      "sha256": "5afdb2eea1d1215e84d20214040aafb5564d37b05e3986a1abb3076889030894",
+      "matches_export_or_constant": true
+    },
+    {
+      "kind": "export",
+      "module": "LE:3",
+      "start": 61670,
+      "end": 61675,
+      "range": "LE:3 0xF0E6..0xF0EA",
+      "size": 5,
+      "label": "Классы армий военного запроса 7 (ArmyClassesHex)",
+      "sha256": "1c71226f397ae9c6bbf014a4e64599261382d69aef00a0d1f6258efd09a0d8ca",
+      "matches_export_or_constant": true
+    },
+    {
+      "kind": "export",
+      "module": "LE:3",
+      "start": 61688,
+      "end": 61769,
+      "range": "LE:3 0xF0F8..0xF148",
+      "size": 81,
+      "label": "Шаблоны укреплений (Fortifications)",
+      "sha256": "532ea3e0cd06b9658cec60d3174601fb7d526fe2d29d1b0fe612e8d35533f022",
+      "matches_export_or_constant": true
+    },
+    {
+      "kind": "static",
+      "module": "LE:2",
+      "start": 360,
+      "end": 712,
+      "range": "LE:2 0x0168..0x02C7",
+      "size": 352,
+      "label": "Шаблоны имён файлов (work.spr .. save\\game_00 .sav)",
+      "sha256": "df4b7ce70581986d8f7f95e24d6d5628534376597a324b0e9e5ca7756af173c2",
+      "matches_export_or_constant": null
+    },
+    {
+      "kind": "static",
+      "module": "LE:2",
+      "start": 10029,
+      "end": 10140,
+      "range": "LE:2 0x272D..0x279B",
+      "size": 111,
+      "label": "Состояние поиска пути (2730=FF, 2735=FF)",
+      "sha256": "9ed86ec0a819f7708dd16bc9531817e96dd39c70e3ba4f3a7cf9241d24c9a0f6",
+      "matches_export_or_constant": null
+    },
+    {
+      "kind": "static",
+      "module": "LE:3",
+      "start": 396,
+      "end": 465,
+      "range": "LE:3 0x018C..0x01D0",
+      "size": 69,
+      "label": "Шаблон окна/виджетов 18C (mode=0x64)",
+      "sha256": "310c9d240d225008773284cfe9f6af008d4b5f173b78e23960d5853e345f1af3",
+      "matches_export_or_constant": null
+    },
+    {
+      "kind": "static",
+      "module": "LE:3",
+      "start": 16744,
+      "end": 16746,
+      "range": "LE:3 0x4168..0x4169",
+      "size": 2,
+      "label": "Флаг демо-режима (4168) и паузы (4169) = 0",
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "matches_export_or_constant": true
+    },
+    {
+      "kind": "static",
+      "module": "LE:3",
+      "start": 27590,
+      "end": 27599,
+      "range": "LE:3 0x6BC6..0x6BCE",
+      "size": 9,
+      "label": "Имя файла звуков карты (MAP_1.FX\\0)",
+      "sha256": "ef49ed0707e0c4f3dd88b2ba7e292547e78090b088d713cbbc530fae7548277f",
+      "matches_export_or_constant": true
+    },
+    {
+      "kind": "static",
+      "module": "LE:3",
+      "start": 37006,
+      "end": 37007,
+      "range": "LE:3 0x908E..0x908E",
+      "size": 1,
+      "label": "Скорость игры = 0xFD",
+      "sha256": "3e151409ace91cb3394fecd59e92b5dc42c0aad29993a1858f2f70a0866a539b",
+      "matches_export_or_constant": true
+    },
+    {
+      "kind": "static",
+      "module": "LE:3",
+      "start": 37017,
+      "end": 37036,
+      "range": "LE:3 0x9099..0x90AB",
+      "size": 19,
+      "label": "Заголовочная строка сохранения = 19 × 0xFF",
+      "sha256": "9f83412475f4342b5c1e302ee014e148cb7e81c4cef45c60c85c199f995a095f",
+      "matches_export_or_constant": true
+    }
+  ],
+  "deterministic_wind_9e7d": {
+    "range": "LE:2 0x1C97..0x1C9E",
+    "size": 8,
+    "dx": 0,
+    "dy": 0,
+    "sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+    "hex": "0000000000000000",
+    "rng_indices_after": [
+      1,
+      1,
+      0
+    ]
+  },
+  "missions": [
+    {
+      "map_file": "map_1   .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "de61179fd966efbdb75e135e7465f8a7eaa6abfe11c82dc7423852d4f6fa4c73",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 7,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 8,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 4
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 4,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_01.SCN",
+      "scn_size": 932,
+      "scn_sha256": "6293d8f49adb517055af9ea3545c965948669eed8d769f1967e6f753a27c081f",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_2   .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "4b59254579c4e23db19bfb404ab22e7416ebb7a510bcf2302632901f40c6bf7a",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 7,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 8,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 3
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 4,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_02.SCN",
+      "scn_size": 932,
+      "scn_sha256": "2c69979a0d9f049b4d82170241006aa7e91bac4dd6caca02442eb7270e164db7",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_3   .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "bcd6cb90ace460a795a7c501830e351de17f5d62e6a45fccb3d2069bdb383a60",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000010",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000010",
+          "ai_personality": 7,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000010",
+          "ai_personality": 8,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 4
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000007",
+          "ai_personality": 1,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_03.SCN",
+      "scn_size": 932,
+      "scn_sha256": "ee19f68c5fd5fa38005ba12f6390aba007b1a17f1f528b7849d76061ea5e2880",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_4   .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "8f21492faf53dc0caffb3d9bf7560cd41314a909bc6e8d5b14fb1109d1da8f44",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 7,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 8,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 4
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 4,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_04.SCN",
+      "scn_size": 932,
+      "scn_sha256": "f514d2de1cc68b0d490f0818e79a19d4f108d26da7bfef8d2e1e7b6e6306155e",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_5   .map",
+      "slot_count": 9,
+      "neutral_slot": 8,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "2319c0162d734f7b85b046cd19d202c67c21514d1dd9d6a0173409d29544ae59",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=9",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 7,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 8,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 4
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 4,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 8,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_05.SCN",
+      "scn_size": 1046,
+      "scn_sha256": "1e2b4c4168ef33f1d2c776f9609a0c39ec8e81af09ebff0ec66744534c2f0a3b",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_6   .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "369f600e53c1a0d1d0753d33afa6765722e5ac1860392c3137426edcf18f9305",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 7,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 8,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 4
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 4,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_06.SCN",
+      "scn_size": 932,
+      "scn_sha256": "a54fbde66242e0001778332d88772f0aec0f5c0a3418a43adf40d185623f6652",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_7   .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "39776d0554857765463d4ed005112e9586640d4811091a0b8bea13808914851a",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 7,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 8,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 4
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_07.SCN",
+      "scn_size": 932,
+      "scn_sha256": "3988005f74ac979ac5346dee965ba1c38ec28fb89a905693cb7000f3aa9f1836",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_8   .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "6f896936688fe1c7d8e3c2d86874fe42b532e50e12b1dfe7afff26bf8aa9cb7b",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 7,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 8,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 4
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_08.SCN",
+      "scn_size": 932,
+      "scn_sha256": "bf9549f255fbb5e93542b0d6431ef9be24db44dfaf8212f3630406ea7c0383c3",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_9   .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "d4e5917f16be46d1c7ac4b4bd02671b46c6b7660219eac87044bdf8794796174",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 7,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 8,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 4
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_09.SCN",
+      "scn_size": 932,
+      "scn_sha256": "8a129af26d3c67e2ab7600d072e011aa4f0486fe67fbc7e5c462920aa32edb1e",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_10  .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "895b0ed292149e92d2a77264836c4b359cc13fb5e9e7a6c3a4b409f3f2e7000c",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000040",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000040",
+          "ai_personality": 7,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000040",
+          "ai_personality": 8,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 4
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000007",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_10.SCN",
+      "scn_size": 932,
+      "scn_sha256": "badce1de60f8c3670e37c69647ae3a23ad186036d33e47cd55c4b9333eb23c7f",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_21  .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "f074ac4bfeb841585adf6887e83322a8f4984c55475e00c669614e5a34af81b3",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000040",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 4
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 4,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000007",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_21.SCN",
+      "scn_size": 932,
+      "scn_sha256": "6bf1adda9f6b3c7a28e18820cefe371d3fc1d6fce78d2aedc69b179529ce3335",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    },
+    {
+      "map_file": "map_22  .map",
+      "slot_count": 8,
+      "neutral_slot": 7,
+      "participant_table_size": 3920,
+      "participant_table_sha256": "84199770e46ebc205bd9f3e666e7a6e6d00a61228ad19fefe2a434dc254eb3ac",
+      "fs_000_004_010_142_note": "FS:000/004/010/142 derived from map header + slot_count=8",
+      "slots": [
+        {
+          "slot": 0,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 1
+        },
+        {
+          "slot": 1,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 2
+        },
+        {
+          "slot": 2,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 0
+        },
+        {
+          "slot": 3,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 3
+        },
+        {
+          "slot": 4,
+          "byte0": 1,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 4,
+          "flag_17": 3
+        },
+        {
+          "slot": 5,
+          "byte0": 2,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 1,
+          "flag_17": 5
+        },
+        {
+          "slot": 6,
+          "byte0": 3,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 2,
+          "flag_17": 6
+        },
+        {
+          "slot": 7,
+          "byte0": 4,
+          "hostile_hex": "0x00000000",
+          "ai_personality": 6,
+          "flag_17": 0
+        }
+      ],
+      "scn_file": "SCENA_22.SCN",
+      "scn_size": 932,
+      "scn_sha256": "87845d0bd92567a9230e9eb96844fe4c2525bc7a2ed10e36aa0887c2ef561c48",
+      "le2_19e8_19ec_sha256": "8855508aade16ec573d21e6a485dfd0a7624085c1a14b5ecdd6485de0c6839a4",
+      "le3_3cda_3cdd_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "wind_1c97_1c9e_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
+    }
+  ]
+}
