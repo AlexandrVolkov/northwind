@@ -114,10 +114,17 @@ public partial class SkirmishMain : Node2D
     public string CampaignSavePath { get; set; } = CampaignPath;
     /// <summary>The leader of the player reaches the edge of the map: he goes to the next map of the campaign through the record (place, 0x22) of the save file (<see cref="Skirmish.SendToMap"/>, <see cref="Skirmish.ReceiveFromMap"/>,
     /// docs/campaign-transition.md). The direction and the arrival position are the original's (<see cref="OriginalCampaignExit"/>); adapters: no terrain-class check (D12C), a neighbour whose map is not imported does not count.</summary>
+    /// <summary>[1CC7]/[1CC8]: the place of the running mission. A map can fill several cells of the grid (map 10 is the whole column x = 3), so the place the leader came to is kept
+    /// (<see cref="CampaignState.PlaceX"/>, set on the arrival); the first cell of the map only when the kept place is not on this map (a new game, a skirmish).</summary>
+    public (int X, int Y)? CurrentPlace()
+    {
+        var episode = CampaignEpisode.Load();
+        return episode.MapAt(Campaign.PlaceX, Campaign.PlaceY) == MapAssets.Current ? (Campaign.PlaceX, Campaign.PlaceY) : episode.PlaceOf(MapAssets.Current);
+    }
     public bool CheckBorderCrossing()
     {
         if (!Battle.HasPlayer || !Battle.Hero.Alive || Battle.Outcome != "") return false;
-        var episode = CampaignEpisode.Load(); var here = episode.PlaceOf(MapAssets.Current); if (here == null) return false;
+        var episode = CampaignEpisode.Load(); var here = CurrentPlace(); if (here == null) return false;
         var at = Battle.Hero.Position; float width = Battle.Map.Width * 32, height = Battle.Map.Height * 32;
         int direction = OriginalCampaignExit.Direction((int)(at.X / 32), (int)(at.Y / 32), Battle.Map.Width, Battle.Map.Height); if (direction < 0) return false;   // 9302..932C
         if ((Battle.TerrainByte(new Vector2I((int)(at.X / 32), (int)(at.Y / 32))) & 7) == 1) return false;   // D12C: the terrain class 1 under the leader forbids the exit (932C..9335)
@@ -240,6 +247,7 @@ public partial class SkirmishMain : Node2D
     private static void StartTweaks(Skirmish battle)
     {
         // The idle castle shows «Выбор» and «Разрушить» (WorkFlags 24h) although its scenario record holds 0: the ported castle script sets them (Skirmish.TickBuildingScripts).
+        battle.LocalVictory = false;   // the game is the campaign: no local victory of the test skirmish (docs/campaign-blockers.md B03)
     }
     /// <summary>The files of the slot of the chest (<see cref="GameSession.Slot"/>): the save of F5, the autosave of the test mode and the file of the campaign (the records 0x99, 0x7002, 0x22, 66h).</summary>
     public static string SavePath => SlotFile("game");
@@ -268,7 +276,7 @@ public partial class SkirmishMain : Node2D
     public bool TravelTo(int map)
     {
         if (!Battle.HasPlayer || !Battle.Hero.Alive || map == MapAssets.Current || !MapAssets.Exists(map)) return false;
-        var episode = CampaignEpisode.Load(); var here = episode.PlaceOf(MapAssets.Current); var there = episode.PlaceOf(map);
+        var episode = CampaignEpisode.Load(); var here = CurrentPlace(); var there = episode.PlaceOf(map);
         if (there == null) { Battle.Log($"Карты {map} нет на сетке кампании."); return false; }
         var from = here ?? there.Value;
         return Travel(map, there.Value.X, there.Value.Y, TestEntry.X, TestEntry.Y, (from.X, from.Y));
@@ -316,7 +324,7 @@ public partial class SkirmishMain : Node2D
     {
         Battle.CampaignRegions = Campaign.Regions;   // FS:18B (11CC9) of the hermits counts the free areas of the campaign table
         Battle.CampaignFile = CampaignSavePath;   // FS:18F (103EC) of the object scripts writes the sent objects (the switches of the hermits) into the file of the campaign
-        Battle.CampaignPlace = CampaignEpisode.Load().PlaceOf(MapAssets.Current) is { } place ? ((byte)place.X, (byte)place.Y) : null;   // [1CC7]/[1CC8] for the beacons of the horde
+        Battle.CampaignPlace = CurrentPlace() is { } place ? ((byte)place.X, (byte)place.Y) : null;   // [1CC7]/[1CC8]: the beacons of the horde, the place left in the record 0x22
         _lastAutoSave = Battle.Elapsed;
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;

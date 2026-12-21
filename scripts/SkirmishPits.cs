@@ -16,7 +16,7 @@ public sealed partial class Skirmish
     private void InitializePits(ScenarioData scenario)
     {
         if (!Rules.Pits) return;
-        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex is 6 or 7 || Rules.HordeSlot >= 0 && s.SlotIndex == Rules.HordeSlot))
+        foreach (var slot in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex) || Rules.HordeSlot >= 0 && s.SlotIndex == Rules.HordeSlot))
             foreach (var obj in slot.Objects.Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 12 or 31))
             {
                 var record = Convert.FromHexString(obj.RawRecordHex);
