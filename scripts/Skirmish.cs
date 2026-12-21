@@ -1416,7 +1416,7 @@ public sealed partial class Skirmish : IDisposable
         }
         if (hurt > 0 && building.Team == 0) Log($"Обломки {building.Source.TemplateName.ToLowerInvariant()} задели бойцов: {hurt}.");
     }
-    private void Kill(SkirmishActor target) { LeaderContinuation(target); Remove(target, true); }
+    private void Kill(SkirmishActor target) { LeaderContinuation(target); SiegeDebris(target); Remove(target, true); }
     /// <summary>The removal at the end of the frame tail's countdown (C8E0..CA3B: at +19 = FAh the tail has just made the ruin DAT[50] and calls 98CC). The port's debris falls on the beaten-down
     /// and the demolished buildings, not on the worn and decayed ones (with it there the red AI loses the soldiers of its march, SkirmishRivalChecks — debt, docs/continuation.md).</summary>
     private void KillAfterTail(SkirmishActor target) => Remove(target, target.Demolished || target.Struck, ruin: false, now: true);
