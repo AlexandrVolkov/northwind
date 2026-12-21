@@ -578,6 +578,7 @@ public partial class SkirmishMain : Node2D
     public void ChangeScrollSpeed(int step) => Pan = OriginalScrollRules.ChangePan(Pan, step);
     /// <summary>Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.</summary>
     public int PendingOrder { get; private set; }
+    private uint _orderUnit;   // [1969]: the object whose slot armed the pending mode
     public void CancelOrder() => PendingOrder = 0;
     /// <summary>Use the decoded DAT mode/group pair, shared by differently drawn worker and soldier buttons.</summary>
     public void OrderSlot(SkirmishActor unit, InterfaceSlot slot)
@@ -590,6 +591,7 @@ public partial class SkirmishMain : Node2D
             case (2, 3): PendingOrder = 3; break;
             case (4, 4) when unit.Worker: PendingOrder = 4; break;
             case (8, 7) when unit.Worker: PendingOrder = 8; break;
+            case (6, 6): PendingOrder = 6; _orderUnit = unit.Id; break;   // «Захватить»: 5297 arms the mode 6, the map click goes to 52A6
             case var _ when slot.Sprite == 874 && unit.Id == Battle.PlayerCastle.Id: BuildMenuOpen = !BuildMenuOpen; break;
             case (9, _) when Skirmish.IsPlayerLab(unit): OpenLabDialog(unit); break;
             case (5, _) when unit.Hero: _placingLeader = unit.Id; PlacingLeader = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingBridge = false; PendingOrder = 0; RefreshUi(); break;   // 61C7 → 51AC: [2849] = the castle, [2] = 5
@@ -612,6 +614,7 @@ public partial class SkirmishMain : Node2D
             3 => target is { Team: 1 } && Battle.Attack(Selection, target.Id),
             4 => Battle.GatherTimber(Selection, cell) > 0,
             8 => target?.Source.TemplateName == "Шахта" && Battle.WorkMine(Selection, target.Id),
+            6 => target != null && Battle.Find(_orderUnit) is { } unit && Battle.OrderCapture(unit, target.Id),
             _ => false,
         };
         if (accepted) { PendingOrder = 0; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
