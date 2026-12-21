@@ -47,9 +47,9 @@ WIRING_RULES: dict[tuple[str, int], tuple[str, str | None, str]] = {
     ("ARMY__01.DAT", 0x0A77): (r"OreLed\([^)]*ARMY__01", r"HordeWorkerHandlers", "Дерево подключено (21.12: HordeWorkerHandlers, 123D3 → OriginalUnitScript.Worker, лесопилка 896); руда орды C1C/86B6 открыта (OreLed, SkirmishMining.WorkerVariant, Skirmish.cs A9B — только ARMY__02)"),
     ("ARMY__01.DAT", 0x0B4F): (r"HordeCarrierHandlers", None, "SkirmishActionWorld (21.12: HordeCarrierHandlers, HordeCarrierZero=0xf0000bd1 → OriginalCarrierRules, 123D3 → OriginalUnitScript.Worker)"),
     ("ARMY__01.DAT", 0x0C1C): (r"OreLed\([^)]*ARMY__01", r"HordeOreCarrierHandlers", "Таблица HordeOreCarrierHandlers + HordeCarrierZero (0x0C9E/0xCB0) и AiMinerLed (OreScript) подключены; руда игрока/шахты (OreLed, SkirmishMining.WorkerVariant, Skirmish.cs A9B) — только ARMY__02"),
-    ("ARMY__01.DAT", 0x0DEF): (r"OriginalBuildingScripts\.Run\([^)]*26", r"0xdef.*CavalryUnitHandlers|CavalryUnitHandlers", "Через BrainHandlers (CavalryUnitHandlers); скрипт спавнера DEF (k=26) не шагается"),
-    ("ARMY__01.DAT", 0x0F64): (r"OriginalObjectScripts\.Shackled\(", None, "Закованный воин (F64): Shackled не вызывается (и не загружается в G1)"),
-    ("ARMY__01.DAT", 0x0FD1): (r"OriginalBuildingScripts\.Run\([^)]*28", None, "Тюрьма (FD1, k=28): k>=20 не шагается в SkirmishBuildingScripts (и не загружается в G1)"),
+    ("ARMY__01.DAT", 0x0DEF): (r"OriginalBuildingScripts\.Run\(new StoryWorld\(this, actor\), actor\.Record, 1, 0, 26", r"0xdef.*CavalryUnitHandlers|CavalryUnitHandlers", "Скрипт DEF (k=26) шагает SkirmishCaptives.StepBewitched, действия — BrainHandlers (CavalryUnitHandlers)"),
+    ("ARMY__01.DAT", 0x0F64): (r"OriginalBuildingScripts\.Run\(world, captive\.Record, 1, 0, captive\.Source\.TemplateIndex == 20 \? 27 : 28", None, "Закованный воин (F64, k=27): SkirmishCaptives.TickCaptives"),
+    ("ARMY__01.DAT", 0x0FD1): (r"OriginalBuildingScripts\.Run\(world, captive\.Record, 1, 0, captive\.Source\.TemplateIndex == 20 \? 27 : 28", None, "Тюрьма (FD1, k=28): SkirmishCaptives.TickCaptives"),
     # ARMY__02 units / workers / special
     ("ARMY__02.DAT", 0x0000): (r"OriginalObjectScripts\.Run\(", r"StandardUnitHandlers", "Через BrainHandlers (StandardUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается"),
     ("ARMY__02.DAT", 0x007F): (r"OriginalObjectScripts\.Run\(", r"StandardUnitHandlers", "Через BrainHandlers (StandardUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается"),
