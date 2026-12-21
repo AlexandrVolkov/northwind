@@ -27,13 +27,83 @@ public partial class TestRunner
         try { var box = new OriginalSaveContainer(ds, dos); box.Find(0x11u | (uint)place.X << 16 | (uint)place.Y << 24); bool found = !box.Cf; box.Finish(); return found; }
         finally { dos.Close(); }
     }
+    private static Vector2I ReachableEdge(Skirmish battle, int direction)
+    {
+        int w = battle.Map.Width, h = battle.Map.Height; var seen = new HashSet<Vector2I> { battle.Hero.Cell }; var queue = new Queue<Vector2I>(seen);
+        while (queue.TryDequeue(out var c))
+        {
+            if ((direction == 0 ? c.Y == 0 : direction == 2 ? c.X == w - 1 : direction == 4 ? c.Y == h - 1 : c.X == 0) && (battle.TerrainByte(c) & 7) != 1) return c;
+            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) { var n = c + new Vector2I(dx, dy); if (battle.Inside(n) && !seen.Contains(n) && battle.CanStand(battle.Hero, n)) { seen.Add(n); queue.Enqueue(n); } }
+        }
+        throw new InvalidOperationException($"No reachable edge {direction} from {battle.Hero.Cell}");
+    }
+    /// <summary>B02 (Claude, 21.12): the leader plays the map 1, goes to the map 4, plays there and comes back: the map 1 is the one he left, with the time that passed (10E19), one living leader and his stores;
+    /// the same through a save made on the map 4 (the left map is replayed from the save).</summary>
+    private async Task CampaignReturnChecks()
+    {
+        var before = (GameSession.Slot, GameSession.HeroName, GameSession.HeroRecord, GameSession.TestMode, GameSession.NewGame, GameSession.StartMap, GameSession.LoadPath, MapAssets.Current);
+        int slot = 9950; while (new[] { "game", "campaign", "auto" }.Any(k => System.IO.File.Exists(SkirmishMain.SlotFile(k, slot)))) slot++;
+        try
+        {
+            (GameSession.Slot, GameSession.HeroName, GameSession.HeroRecord, GameSession.TestMode, GameSession.NewGame, GameSession.LoadPath) = (slot, "Олег", 0, false, true, null);
+            var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); scene.ProcessMode = ProcessModeEnum.Disabled; AddChild(scene);
+            try
+            {
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                void Play(int updates) { for (int i = 0; i < updates; i++) { long was = scene.Battle.UpdatesRun; scene.Battle.Advance(1 / scene.Battle.Rules.TicksPerSecond); scene.Campaign.Advance((int)(scene.Battle.UpdatesRun - was), 0); } }
+                bool Cross(int map)
+                {
+                    var here = scene.Battle.CampaignPlace!.Value; var there = CampaignEpisode.Load().PlaceOf(map)!.Value;
+                    int direction = new[] { 0, 2, 4, 6 }.First(d => (here.X + OriginalCampaignExit.Steps[d].Dx, here.Y + OriginalCampaignExit.Steps[d].Dy) == (there.X, there.Y));
+// he walks there by an order (the journal of the save repeats it): the nearest cell of the edge he can reach
+                    var goal = ReachableEdge(scene.Battle, direction); int spent = 0;
+                    for (; spent < 6000 && scene.Battle.Hero.Alive; spent += 5)
+                    {
+                        if (spent % 400 == 0) scene.Battle.Move([scene.Battle.Hero.Id], goal);
+                        Play(5); if (scene.CheckBorderCrossing()) { GD.Print($"B02: crossed to the map {MapAssets.Current} after {spent} updates"); return MapAssets.Current == map; }
+                    }
+                    GD.Print($"B02: not crossed, the leader {scene.Battle.Hero.Cell} of {goal}, alive {scene.Battle.Hero.Alive}"); return false;
+                }
+                var home = scene.Battle; Check(home.QueueWorker(), "B02: a worker is ordered on the map 1"); var farm = home.BuildFarm(FarmSite(home))!;
+                uint farmId = farm.Id; int own = home.Actors.Count(a => a.Team == 0 && a.Alive); int hidden = home.FogMap.Count(f => (f & 1) != 0); var leader = home.Hero; uint gold = home.Gold; bool left = Cross(4); long updates = home.UpdatesRun; uint counter = scene.Campaign.Counter;
+                Skirmish Again(Skirmish b, int map) { int was = MapAssets.Current; MapAssets.Current = map; try { return SkirmishSave.Restore(SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(b, "", map))), GameData.Read<MapData>(MapAssets.Path("map.json")),
+                    GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), SkirmishMain.StartTweaks); } finally { MapAssets.Current = was; } }
+                using (var again = Again(home, 1)) Check(WorldFingerprint(again) == WorldFingerprint(home) && again.LeaderAway, "B02: the map 1 left behind is the same world after a replay of its journal");
+                Check(left && scene.LeftPlaces.Contains((0, 0)) && !leader.Alive && home.LeaderAway && home.Gold > 0 && home.Gold < gold, $"B02: the leader leaves with half of the stores and the map 1 is kept ({home.Gold} of {gold})");
+                Check(scene.Battle != home && scene.Battle.Actors.Count(a => a.Team == 0 && a.Hero && a.Alive) == 1, "B02: he arrives on the map 4");
+                Play(1500); scene.SaveGame();
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                Check(Cross(1) && scene.Battle == home, "B02: he comes back to the same world of the map 1");
+                GD.Print($"B02: the return took {clock.ElapsedMilliseconds} ms");
+                using (var again = Again(home, 1)) Check(WorldFingerprint(again) == WorldFingerprint(home), "B02: the return is replayed by the journal");
+                Check(home.UpdatesRun == updates + 0x400, $"B02: 800h world steps passed before the arrival (11087; {home.UpdatesRun - updates} updates)");
+                Check(home.AwaySteps == 2 * (scene.Campaign.Counter - counter) - 0x800, $"B02: the rest of the time away is added to the time of the world (10E2E; {home.AwaySteps})");
+                Check(home.Actors.Count(a => a.Team == 0 && a.Hero && a.Alive) == 1 && home.Hero != leader && home.Hero.Alive && !home.LeaderAway && home.Outcome == "", $"B02: one living leader ({home.Outcome})");
+                Check(home.Find(farmId) is { } kept && kept.ConstructionRemaining <= 0 && home.Actors.Count(a => a.Team == 0 && a.Alive) >= own - 1 && home.FogMap.Count(f => (f & 1) != 0) <= hidden, "B02: the farm, the people and the explored land of the map 1 are there");
+                string live = WorldFingerprint(home); Play(600); string later = WorldFingerprint(home);
+                Check(home.Hero.Alive && home.Outcome == "" && home.LoopState == 0, "B02: the mission goes on after the return");
+                scene.SaveGame(System.IO.Path.ChangeExtension(SkirmishMain.SavePath, ".back"), "Игра");
+                Check(scene.LoadGame(System.IO.Path.ChangeExtension(SkirmishMain.SavePath, ".back")) && WorldFingerprint(scene.Battle) == later && scene.LeftPlaces.Contains((0, 1)), "B02: F5/F9 on the map come back to gives the same world and keeps the map 4");
+                Check(scene.LoadGame(SkirmishMain.SavePath) && MapAssets.Current == 4 && scene.Campaign.Counter == counter + 1500 && scene.LeftPlaces.SequenceEqual([(0, 0)]), "B02: the save of the map 4 keeps the map 1");
+                Check(Cross(1) && scene.Battle != home && scene.Battle.UpdatesRun == updates + 0x400, "B02: he comes back to the map 1 of the save");
+                Check(WorldFingerprint(scene.Battle) == live, "B02: the map 1 of the save is the same world as the one kept in memory");
+            }
+            finally { RemoveChild(scene); scene.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        }
+        finally
+        {
+            foreach (var kind in new[] { "game", "campaign", "auto" }) System.IO.File.Delete(SkirmishMain.SlotFile(kind, slot));
+            System.IO.File.Delete(System.IO.Path.ChangeExtension(SkirmishMain.SlotFile("game", slot), ".back"));
+            (GameSession.Slot, GameSession.HeroName, GameSession.HeroRecord, GameSession.TestMode, GameSession.NewGame, GameSession.StartMap, GameSession.LoadPath, MapAssets.Current) = before;
+        }
+    }
     private async Task CampaignRevisitSceneChecks()
     {
         string report = System.Environment.GetEnvironmentVariable("NORTHWIND_REVISIT_REPORT") ?? "build/campaign-revisit-scene.json";
         string root = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "northwind-c120-" + Guid.NewGuid().ToString("N"));
         System.IO.Directory.CreateDirectory(root);
         var previous = (GameSession.Slot, GameSession.HeroName, GameSession.HeroRecord, GameSession.TestMode, GameSession.NewGame, GameSession.StartMap, GameSession.LoadPath, MapAssets.Current);
-        var rows = new List<object>(); var episode = CampaignEpisode.Load(); int reached = 0;
+        var rows = new List<object>(); var episode = CampaignEpisode.Load(); int reached = 0, restoredCount = 0;
         try
         {
             string[] names = ["Олег", "Игорь", "Эйрик"];
@@ -69,6 +139,7 @@ public partial class TestRunner
                         }
                         catch (Exception e) { error = e.GetType().Name + ": " + e.Message; }
                         RevisitMarker? expected = visited ? markers[target] : null;
+                        if (visited && actual.HasValue && actual.Value.Health == expected!.Health && actual.Value.Cell == expected.Cell) restoredCount++;
                         rows.Add(new { hero = names[hero], from, target, visited, crossed, actualMap = MapAssets.Current,
                             state11Source = RevisitHasRecord(scene.CampaignSavePath, here), state11Target = RevisitHasRecord(scene.CampaignSavePath, there),
                             expectedHealth = expected?.Health, actualHealth = actual?.Health, expectedCell = expected?.Cell, actualCell = actual?.Cell,
@@ -80,6 +151,8 @@ public partial class TestRunner
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(report))!);
             System.IO.File.WriteAllText(report, JsonSerializer.Serialize(new { formatVersion = 1, reached, rows }, new JsonSerializerOptions { WriteIndented = true }));
             Check(rows.Count == 18, "C120 diagnostic attempted all 18 borders; the report records restoration failures");
+            // Fixed by Claude 21.12 (B02): every map come back to is the one that was left (the port keeps the world itself instead of the record 0x11).
+            Check(restoredCount == 12, $"C120: the health and the cell of the 12 maps visited again are those left there ({restoredCount})");
         }
         finally
         {

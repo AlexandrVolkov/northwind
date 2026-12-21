@@ -232,6 +232,8 @@ public sealed partial class Skirmish : IDisposable
     public double Elapsed { get; private set; }
     /// <summary>How many world updates have run (the campaign layer counts them, docs/campaign-layer.md).</summary>
     public long UpdatesRun { get; private set; }
+    /// <summary>[1CA9] in the unit of the port's diplomacy (two per world step), with the time that passed on the other maps (<see cref="AwaySteps"/>).</summary>
+    internal uint WorldTime => (uint)(Elapsed * 72.8165) + 2 * AwaySteps;
     private readonly OriginalRouteSearch _search = new();
     private readonly AStarGrid2D _guidance = new();
     private readonly Dictionary<(int, int, int), (AStarGrid2D Grid, double At)> _guidanceGrids = [];
@@ -322,7 +324,8 @@ public sealed partial class Skirmish : IDisposable
             ObjectPool.Store(actor.PoolRecord, actor.Record, actor.Record[0], actor.Record[0xe]);
         }
     }
-    public SkirmishActor Hero => Actors.SingleOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
+    /// <summary>The leader of the player ([1974]): the last one, because a leader who left the map and came back is a new object beside his dead record (<see cref="Depart"/>).</summary>
+    public SkirmishActor Hero => Actors.LastOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
     /// <summary>The enemy's first castle (the AI may found more later).</summary>
     public SkirmishActor Objective => Actors.FirstOrDefault(a => a.Team == 1 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;   // a map without the enemy castle: nobody (adapter)
 
@@ -715,7 +718,7 @@ public sealed partial class Skirmish : IDisposable
             Log("Этот народ с вами не воюет. Повторите приказ атаки, чтобы объявить войну.");
             return false;
         }
-        Diplomacy.Time = (uint)(Elapsed * 72.8165);
+        Diplomacy.Time = WorldTime;
         _diplomacyRules.Send(Diplomacy, 5, them, me, them, 0);
         if (them == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);   // the beasts are Rufin's allies: war on him is war with the forest
         Log("Вы объявили войну.");
@@ -792,7 +795,7 @@ public sealed partial class Skirmish : IDisposable
             Ruins[i] = ru with { Left = ru.Left - 1 };
             if ((ru.Left & 3) == 0) CollapseDust(ru);   // dust rises while the walls fall
         }
-        TestModeStep();
+        TestModeStep(); DetachDeparted();
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("gates", TickGates); Prof("production", TickProduction);
         // 42BB visits the settlements in order and each settlement's objects in pool order (the chain from +0E by the strides +10; an actor not placed in the pool yet comes last).
@@ -823,7 +826,8 @@ public sealed partial class Skirmish : IDisposable
         }
         _poolStep = 0; _aiSecondPass = false;
         TestModeStep();
-        if (HasPlayer && !Hero.Alive)
+        if (LeaderAway) { }   // 11087 runs the world without 44C0 (Skirmish.CatchUp)
+        else if (HasPlayer && !Hero.Alive)
         {
             // 44C0: the first frame after the death of the leader only clears [1974] (EDD5(0Eh), the entry of the participant gets FFh); the defeat ([1EC6] = 2) comes on a later frame
             // when [1CAD] = -1 (no rotation of the participants in the port) and the low byte of the update counter [19EA] is 0: up to 256 updates later.
@@ -1532,7 +1536,7 @@ public sealed partial class Skirmish : IDisposable
         public void Contacted(FirstContact contact)
         {
             if (contact.Owner >= battle.Diplomacy.Count || contact.TheirOwner >= battle.Diplomacy.Count) return;
-            battle.Diplomacy.Time = (uint)(battle.Elapsed * 72.8165);
+            battle.Diplomacy.Time = battle.WorldTime;
             // D98F..D997: message 3 to the searcher's own queue; F250 marks contact both ways.
             battle._diplomacyRules.Send(battle.Diplomacy, 3, contact.Owner, contact.Owner, contact.TheirOwner,
                 ((uint)contact.TheirOwner << 16) | ((uint)contact.CellY << 8) | contact.CellX);

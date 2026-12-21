@@ -60,6 +60,7 @@ public partial class TestRunner : Node
                 case "campaign-start": CampaignStartChecks(); break;
                 case "campaign-start-scene": await CampaignStartSceneChecks(); break;
                 case "campaign-revisit-scene": await CampaignRevisitSceneChecks(); break;
+                case "campaign-return": await CampaignReturnChecks(); break;
                 case "campaign-revisit": CampaignRevisitChecks(); break;
                 case "campaign-endings": CampaignEndingChecks(); break;
                 case "map-event-oracle": MapEventOracleChecks(); break;

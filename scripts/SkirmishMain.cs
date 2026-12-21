@@ -107,7 +107,7 @@ public partial class SkirmishMain : Node2D
     private void StartCampaign(int hero)
     {
         var episode = CampaignEpisode.Load(); var (x, y) = episode.HeroPlace(hero);
-        PlayerSlot = hero; Campaign.PlaceX = (byte)x; Campaign.PlaceY = (byte)y; MapAssets.Current = episode.MapAt(x, y);
+        ForgetLeft(); PlayerSlot = hero; Campaign.PlaceX = (byte)x; Campaign.PlaceY = (byte)y; MapAssets.Current = episode.MapAt(x, y);
         foreach (var file in new[] { CampaignPath, AutoSavePath }) if (System.IO.File.Exists(file)) System.IO.File.Delete(file);
     }
     /// <summary>The textures that belong to the map (docs/campaign-plan.md): the terrain tiles, their colours and the minimap.</summary>
@@ -147,13 +147,16 @@ public partial class SkirmishMain : Node2D
     private bool Travel(int next, int nx, int ny, uint px, uint py, (int X, int Y) here)
     {
         var dos = new FileSaveDos(CampaignSavePath);
-        var leaving = Battle.CampaignParticipants(); var armies = Battle.CampaignArmyStates();
-        bool sent = Battle.SendToMap(Battle.Hero, (byte)nx, (byte)ny, px, py, dos); dos.Close();
+        bool sent = Battle.Depart((byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
-        Campaign.Snapshot(leaving, armies, (byte)here.X, (byte)here.Y); Campaign.State = 1;   // 10CA0 and the state "the leader has left" ([1EC6] = 1)
+        Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
+        int map = MapAssets.Current;
         void Arrive()
         {
-            MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures(); Restart();
+            _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map)))); Battle = null!;   // the record (place, 0x11) of FAB4
+            MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures();
+            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny); return; }   // 3353: the record 0x11 of the place is found
+            Restart();
             var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
             Battle.ArrivalFile = System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(CampaignSavePath)); Battle.ArrivalPlace = ((byte)nx, (byte)ny);   // a save of this map repeats the arrival
             var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.ReceiveFromMap((byte)nx, (byte)ny, receiving); receiving.Close();
@@ -165,6 +168,28 @@ public partial class SkirmishMain : Node2D
         if (GetTree().CurrentScene == this) FadeOut(Arrive, 0x4b); else Arrive();   // 15501(4Bh): « Переход на новую карту...»
         return true;
     }
+    /// <summary>The maps the leader has left, by their places: the world itself and its save (null world: known only from a loaded save, replayed on the return).</summary>
+    private readonly Dictionary<(int X, int Y), LeftWorld> _left = [];
+    private sealed record LeftWorld(Skirmish? World, SkirmishSave.LeftMap Save);
+    /// <summary>The places whose worlds are kept.</summary>
+    public IReadOnlyCollection<(int X, int Y)> LeftPlaces => _left.Keys;
+    private void ForgetLeft() { foreach (var left in _left.Values) left.World?.Dispose(); _left.Clear(); }
+    /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
+    private void ComeBack(LeftWorld left, int nx, int ny)
+    {
+        Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false;
+        Battle.CampaignRegions = Campaign.Regions; Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
+        var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
+        uint away = 2 * unchecked(Campaign.Counter - left.Save.Counter);   // the campaign counts the updates of the world, two world steps each
+        int region = (ny * CampaignState.Columns + nx) * OriginalCampaignRegions.Region;
+        var arrived = Battle.Return((byte)nx, (byte)ny, away, Campaign.Regions.AsSpan(region, OriginalCampaignRegions.Region).ToArray(), ProjectSettings.GlobalizePath(CampaignSavePath));
+        BeginBattle();
+        Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
+        if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {MapAssets.Current}: предводитель вернулся.");
+        if (Battle.Rules.TestMode) AutoSave();
+    }
+    private static Skirmish RestoreSkirmish(SkirmishSave.Data data) => SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
+        GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
     /// <summary>F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player.</summary>
     /// <summary>The state 3 of the campaign ([1EC6], 32AA): the record 66h is written into the file of the campaign and the victory is announced; the original then leaves the game to its menu (adapter: the port goes on).</summary>
     private bool _leaderRecorded;
@@ -234,7 +259,7 @@ public partial class SkirmishMain : Node2D
         MapAssets.Current = maps[(maps.IndexOf(MapAssets.Current) + 1) % maps.Count];
         LoadMapTextures(); Restart(); Battle.Log($"Карта {MapAssets.Current}.");
     }
-    public override void _ExitTree() { StopAmbient(); if (Battle != null) Battle.Dispose(); }
+    public override void _ExitTree() { StopAmbient(); if (Battle != null) Battle.Dispose(); ForgetLeft(); }
     public void Restart()
     {
         if (Battle != null) Battle.Dispose();
@@ -256,7 +281,7 @@ public partial class SkirmishMain : Node2D
         BeginBattle();
     }
     /// <summary>What the game does to a new skirmish before the first update (the same for a loaded one).</summary>
-    private static void StartTweaks(Skirmish battle)
+    internal static void StartTweaks(Skirmish battle)
     {
         // The idle castle shows «Выбор» and «Разрушить» (WorkFlags 24h) although its scenario record holds 0: the ported castle script sets them (Skirmish.TickBuildingScripts).
         battle.LocalVictory = false;   // the game is the campaign: no local victory of the test skirmish (docs/campaign-blockers.md B03)
@@ -301,8 +326,9 @@ public partial class SkirmishMain : Node2D
         {
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
             string campaignFile = ProjectSettings.GlobalizePath(CampaignSavePath);
+            var table = new FileSaveDos(CampaignSavePath); Campaign.Write(table); table.Close();   // FEC6 writes the table of the regions and the time as they are now, not as they were at the arrival
             var data = SkirmishSave.Capture(Battle, $"{GameSession.HeroName} к.{MapAssets.Current} {(int)Battle.Elapsed / 60}:{(int)Battle.Elapsed % 60:00}{(kind == "Игра" ? "" : " авто")}") with
-                { Campaign = System.IO.File.Exists(campaignFile) ? System.IO.File.ReadAllBytes(campaignFile) : null, Hero = GameSession.HeroName, HeroRecord = GameSession.HeroRecord };
+                { Campaign = System.IO.File.Exists(campaignFile) ? System.IO.File.ReadAllBytes(campaignFile) : null, Hero = GameSession.HeroName, HeroRecord = GameSession.HeroRecord, Left = [.. _left.Values.Select(l => l.Save)] };
             SkirmishSave.Write(path, data, Battle, ViewCorner(), (Campaign.PlaceX, Campaign.PlaceY)); Battle.Log(kind == "Игра" ? "Игра сохранена (F5)." : $"{kind}: игра сохранена.");
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Battle.Log($"Сохранить не удалось: {e.Message}"); }
@@ -324,8 +350,7 @@ public partial class SkirmishMain : Node2D
         }
         if (data.Hero != "") { GameSession.HeroName = data.Hero; GameSession.HeroRecord = data.HeroRecord; HeroName = data.Hero; }
         if (data.MapNumber != MapAssets.Current) { MapAssets.Current = data.MapNumber; LoadMapTextures(); }
-        var loaded = SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
-            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
+        var loaded = RestoreSkirmish(data); ForgetLeft(); foreach (var left in data.Left ?? []) _left[(left.X, left.Y)] = new LeftWorld(null, left);
         GameSession.TestMode = loaded.Rules.TestMode; PlayerSlot = loaded.Rules.PlayerSlot;
         var differ = SkirmishSave.VerifyState(path, loaded, (Campaign.PlaceX, Campaign.PlaceY));
         Battle.Dispose(); Battle = loaded; _leaderRecorded = false; _lastAutoSave = Battle.Elapsed; BeginBattle(); Battle.Log(path == AutoSavePath ? "Автосохранение загружено (F8)." : "Игра загружена (F9).");
