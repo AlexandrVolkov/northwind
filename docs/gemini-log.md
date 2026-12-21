@@ -796,3 +796,10 @@
 Доказательства: повторное использование `AllocOracle` из `tools/verify_object_alloc.py` подтверждает, что `A758` выделяет очищенный нулями блок размера `DAT[0]`, заполняет поля напрямую из `DS:6CA` и аргументов вызова (`+14=80h`, `+20=FFh`) и **никогда не копирует объекты сценария** (`_militiaSeed`). `D453` только пересчитывает население по существующим объектам.
 Поломка: `test_sabotage_mutating_dat_hp_changes_sha256` инвертирует `DAT[0x45]` ополченца и подтверждает изменение SHA-256 фикстуры.
 Проверки: `python3 tools/recruits_no_militia_audit.py --write && --check`, `python3 -m unittest tests/test_recruits_no_militia.py -v` — 3/3 OK (`0.154s`).
+
+## G71: Выход кампании и карта 10 — 2026-12-21
+Коммиты: см. следующий коммит `G71:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_exit_audit.py` (`--write`/`--check`), отчёт `docs/campaign-exit.md` (таблица «путь победы → что сделано → что осталось», 2 объекта `ARMY__00:24`, условия по 3 героям, роль регионов `110C8/11148`) и тест `tests/test_campaign_exit.py`.
+Доказательства: сверено по `assets/imported/maps/10/scenario.json`, `scripts/SkirmishRockfall.cs`, `scripts/SkirmishMain.cs`, `scripts/OriginalCampaignRegions.cs` (`int third = 2 * Region` → индекс 2 = `(2,0)` = карта 3!), `tests/FaunaChecks.cs` (`LevelExitChecks`).
+Поломка: `test_sabotage_detects_missing_exit_or_changed_flag` подменяет маску `+0x22` выхода на `1` и подтверждает расхождение с отчётом.
+Проверки: `python3 tools/campaign_exit_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_exit.py -v` — 3/3 OK (`0.008s`).
