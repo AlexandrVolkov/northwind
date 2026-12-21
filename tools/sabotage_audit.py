@@ -16,6 +16,7 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 OTHER_CHECKS = {
+    "horde_ore_cycle": "Unicorn: 6 поломок рудного цикла C1C/86B6, 12×240 тактов; [test_horde_ore_cycle](../tests/test_horde_ore_cycle.py)",
     "capture_cursor": "Unicorn: 8 поломок диапазонов, привязок и классификации цели; [test_capture_cursor](../tests/test_capture_cursor.py)",
     "carrier_prologue": "Unicorn: 16 поломок четырёх WRK-прологов/возвратов; [test_carrier_prologue](../tests/test_carrier_prologue.py)",
     "leader_buildcheck": "Unicorn: 10 поломок AF07 и DAT замка; [test_leader_buildcheck](../tests/test_leader_buildcheck.py)",
