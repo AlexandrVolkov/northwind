@@ -887,6 +887,7 @@ public sealed partial class Skirmish : IDisposable
                 actor.BrainTree = null;
                 if (actor.Source.TemplateIndex == OriginalOreRules.OreWorker && actor.Record[0x31] == 0)   // ARMY__02.WRK A9B: the carrier without cargo becomes the empty worker (+14/+15 are kept)
                 { OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
+                if (WorkerScript(actor) is (true, 0xc1c) && ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0)) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(true);   // ARMY__01.WRK C60..C71 → CB0
                 OriginalBrainUpdate(actor);
                 uint mineTarget = BitConverter.ToUInt32(actor.Record, 0x1c);
                 if (!aiMiner && (actor.Record[0x15] & 15) == 1 && mineTarget == 0) { actor.MineJob = false; actor.JobText = "Шахта недоступна · укажите другую"; }

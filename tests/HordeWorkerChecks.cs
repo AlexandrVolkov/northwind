@@ -64,6 +64,16 @@ public partial class TestRunner
             }
             Check(delivered && credited > 0 && w.Source.TemplateIndex == 15 && w.Record[0x0e] == 0x0f,
                 $"The carrier delivers to the horde's lumbermill (+{credited} timber of participant 4) and is the worker ARMY__01 {w.Source.TemplateIndex} again");
+            // BE9 keeps +14 = 4 and +15 of 8659: the empty worker runs 86B6 (AiMinerLed), 8A7F answers BL = 2 for +1C = 0, so it backs off by 8B0F (the state 3 of +15) and, after +30 wraps, ends
+            // the action through 8707 (+32 = 0). Before 21.12 EnemyWorkerCommand wrote +14 = 0 / +15 = 0 and the worker stood on the lumbermill's entry.
+            var entry = w.Cell; bool backedOff = false, moved = false, ended = false;
+            for (int t = 0; t < 18 * 60 && !ended; t++)
+            {
+                battle.Advance(1 / 18.2);
+                backedOff |= w.Record[0x15] == 3 && (w.Record[0x14] & 7) == 4; moved |= w.Cell != entry; ended = backedOff && (w.Record[0x14] & 7) == 0;
+            }
+            Check(battle.IsAiMinerLed(w) || ended, "The empty worker of the horde with the state 4 after BE9 is led by 86B6 (AiMinerLed)");
+            Check(backedOff && ended, $"86B6 with +1C = 0 backs off (+15 = 3, 8B0F) and ends: backed off {backedOff} (left {entry}: {moved}), ended {ended} (+14 = {w.Record[0x14]:X}h, +15 = {w.Record[0x15]})");
         }
         // The improved AI keeps the jobs of the port: the worker fells, delivers and fells again (the flow adapter of docs/flow.md «Рабочие орды»), never walking to the cell (0, 0).
         {

@@ -142,7 +142,8 @@ public partial class TestRunner
         Check(visible.Length > 0 && scene.Selection.Count == visible.Length && visible.All(a => scene.Selection.Contains(a.Id)), "Mouse drag in the map window selects the framed army");
         scene.FocusObjective();
         for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        var targetPoint = scene.GetViewport().GetCanvasTransform() * (scene.Battle.Objective.Position - new Vector2(0, 70));
+        var castlePreview = scene.Battle.Objective.Template.Preview;   // the centre of the castle's frame as 1D3A4 places it (#940: X − W/2, Y − H/2 − +0C)
+        var targetPoint = scene.GetViewport().GetCanvasTransform() * (SkirmishMain.OriginalAnchor(scene.Battle.Objective, castlePreview.Width, castlePreview.Height) + new Vector2(castlePreview.Width, castlePreview.Height) / 2);
         // Without war the first right-click only warns (4F04); the repeated order declares war.
         for (int click = 0; click < 2; click++)
         {
