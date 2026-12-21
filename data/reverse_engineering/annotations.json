@@ -36555,6 +36555,24 @@
       ],
       "implementation": [],
       "limitations": "Entered at 0xB8E5 via LE:1 1A0CC (mov edi, 0xB8E5; call 0x18EC5); two 49-byte widget records referencing LE:1 18F16, 1A242, 1A236 plus 3-byte FFFFFF terminator."
+    },
+    {
+      "id": "gm-le2-2ac0-crt-stack-seg",
+      "module": "LE:2",
+      "start": 10944,
+      "end": 10946,
+      "name": "Watcom CRT saved stack segment selector (mov [2AC0], ss in __xi 0144; checked by __CHK 0173)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-remaining.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py",
+        "tests/test_le2_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "2-byte zero-initialized selector saved by LE:1 0144 (__xi entry 0) and compared with SS in __CHK (0173)."
     }
   ]
 }

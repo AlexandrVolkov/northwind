@@ -5,7 +5,7 @@
 | Модуль | Байт | Не разобрано | Частично | Проверено | Перенесено | Неразрешённые косвенные переходы |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | LE:1 | 146882 | 0 | 4076 | 320 | 142486 | 64 |
-| LE:2 | 15872 | 4106 | 37 | 11729 | 0 | 0 |
+| LE:2 | 15872 | 4104 | 37 | 11731 | 0 | 0 |
 | LE:3 | 61833 | 4331 | 20198 | 32478 | 4826 | 0 |
 | ARMY__00.WRK | 5403 | 0 | 0 | 0 | 5403 | 0 |
 | ARMY__01.WRK | 4951 | 0 | 24 | 0 | 4927 | 0 |
@@ -1332,6 +1332,7 @@
 | LE:2 `0x287E..0x297E` | 256-byte angle/arctangent lookup table (0..0x20) | verified | [c78-le2.md](../docs/c78-le2.md); [le2-references.md](../docs/le2-references.md); [le2_references.py](../tools/le2_references.py); [test_le2_references.py](../tests/test_le2_references.py) | 256-byte monotonic lookup indexed with (eax & 0xFF) at LE:1 069D5 and 069F1 for octant angle calculation. |
 | LE:2 `0x297E..0x2A7E` | 256-byte pseudorandom byte lookup table | verified | [c78-le2.md](../docs/c78-le2.md); [le2-references.md](../docs/le2-references.md); [le2_references.py](../tools/le2_references.py); [test_le2_references.py](../tests/test_le2_references.py); [rng-sequence.json](../tests/fixtures/rng-sequence.json) | 256-byte RNG table read at LE:1 09E41..09E72 (verified by tests/fixtures/rng-sequence.json). |
 | LE:2 `0x2A7E..0x2AC0` | 16-bit half-sine lookup table (33 uint16 entries, 0..pi) | verified | [c78-le2.md](../docs/c78-le2.md); [le2-references.md](../docs/le2-references.md); [le2_references.py](../tools/le2_references.py); [test_le2_references.py](../tests/test_le2_references.py) | 32-step symmetric half-sine table (0x0000..0xFFFF..0x0000) indexed via [ebx*2 + 2A7E] at LE:1 10290/102A4/1DAFB/1DB0F. |
+| LE:2 `0x2AC0..0x2AC2` | Watcom CRT saved stack segment selector (mov [2AC0], ss in __xi 0144; checked by __CHK 0173) | verified | [c78-le2.md](../docs/c78-le2.md); [le2-remaining.md](../docs/le2-remaining.md); [le2_references.py](../tools/le2_references.py); [test_le2_references.py](../tests/test_le2_references.py); [test_le2_remaining.py](../tests/test_le2_remaining.py) | 2-byte zero-initialized selector saved by LE:1 0144 (__xi entry 0) and compared with SS in __CHK (0173). |
 | LE:2 `0x2AC2..0x2AD4` | Watcom Stack Overflow! error string | verified | [c78-le2.md](../docs/c78-le2.md); [le2-references.md](../docs/le2-references.md); [le2_references.py](../tools/le2_references.py); [test_le2_references.py](../tests/test_le2_references.py) | 18-byte ASCII string 'Stack Overflow!\r\n\0' referenced by Watcom __CHK at LE:1 0017E. |
 | LE:2 `0x2AD4..0x2AE0` | Watcom CRT startup scalars and saved initial ESP (2AD4..2ADF) | verified | [c78-le2.md](../docs/c78-le2.md); [le2-references.md](../docs/le2-references.md); [le2_references.py](../tools/le2_references.py); [test_le2_references.py](../tests/test_le2_references.py) | 12-byte Watcom CRT startup state: 2AD4 (002D0), 2AD8=0x20 (0031B), 2ADC saved ESP (003FC). |
 | LE:2 `0x2AE0..0x2AE4` | Initial memory limit | partial | [c78-le2.md](../docs/c78-le2.md); [check_le2_startup.py](../tools/check_le2_startup.py) | 252 сохраняет ESP, 2AC заменяет на округлённое значение для DX. Проверена только ветвь DX до 292. |

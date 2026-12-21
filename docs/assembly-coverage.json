@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "09d514a12aa6cd43aeadb7ae69772140f3f9d17668137291e3974b112e7e02f5",
+  "annotation_sha256": "21886dea8d1f7ee5f055bd904dda192824f44132cfb76388c44a4b1a1ce43039",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10004,8 +10004,8 @@
       "sha256": "b069cc2141a745d7a00bf66b3cc2bbc7b2ab46356fd271847045985714521d3e",
       "byte_status": {
         "partial": 37,
-        "unreviewed": 4106,
-        "verified": 11729
+        "unreviewed": 4104,
+        "verified": 11731
       },
       "linear_rows": 7821,
       "flow_candidate_instructions": 0,
@@ -10404,9 +10404,11 @@
         {
           "start": 10944,
           "end": 10946,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2ac0-crt-stack-seg"
+          ]
         },
         {
           "start": 10946,

@@ -366,6 +366,15 @@ VERIFIED_REGIONS: tuple[VerifiedLe2Region, ...] = (
         "32-step symmetric half-sine table (0x0000..0xFFFF..0x0000) indexed via [ebx*2 + 2A7E] at LE:1 10290/102A4/1DAFB/1DB0F.",
     ),
     VerifiedLe2Region(
+        "gm-le2-2ac0-crt-stack-seg",
+        0x2AC0,
+        0x2AC2,
+        "Watcom CRT saved stack segment selector (mov [2AC0], ss in __xi 0144; checked by __CHK 0173)",
+        None,
+        ((0x2AC0, 0x00147), (0x2AC0, 0x00176)),
+        "2-byte zero-initialized selector saved by LE:1 0144 (__xi entry 0) and compared with SS in __CHK (0173).",
+    ),
+    VerifiedLe2Region(
         "gm-le2-2ac2-stack-overflow-string",
         0x2AC2,
         0x2AD4,
