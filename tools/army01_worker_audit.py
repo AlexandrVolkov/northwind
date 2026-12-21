@@ -12,6 +12,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import re
 import struct
 import sys
 from pathlib import Path
@@ -23,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 
+DEFAULT_GAME = Path(os.environ.get("NORTHWIND_GAME", "/tmp/game/Program_Executable_Files"))
 FS_FIXTURE = ROOT / "tests" / "fixtures" / "fs-initialization-audit.json"
 ANNOTATIONS_PATH = ROOT / "data" / "reverse_engineering" / "annotations.json"
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "army01-worker-audit.json"
@@ -130,10 +133,65 @@ def _decode_state_table(
     return states
 
 
-def collect(game: Path) -> dict[str, Any]:
-    fs_fix = json.loads(FS_FIXTURE.read_text(encoding="utf-8"))
+def inspect_skirmish_wiring(root: Path = ROOT) -> dict[str, Any]:
+    """Dynamically inspect live C# wiring status of ARMY__01 worker wood & ore paths (G38)."""
+    saw = (root / "scripts" / "SkirmishActionWorld.cs").read_text(encoding="utf-8")
+    mining = (root / "scripts" / "SkirmishMining.cs").read_text(encoding="utf-8")
+    skirmish = (root / "scripts" / "Skirmish.cs").read_text(encoding="utf-8")
+
+    wood_checks = {
+        "horde_worker_handlers": bool(re.search(r"HordeWorkerHandlers\s*=", saw)),
+        "horde_carrier_handlers": bool(re.search(r"HordeCarrierHandlers\s*=", saw)),
+        "horde_carrier_zero_bd1": bool(re.search(r"HordeCarrierZero\s*=\s*0xf0000bd1", saw)),
+        "grant_timber_123d3_worker": bool(re.search(r"OriginalUnitScript\.Worker\(", saw)),
+        "return_be9_cb0_carrier_rules": bool(re.search(r"OriginalCarrierRules\.Return\([^;\n]*horde", saw)),
+        "sawmill_896_building_kinds": bool(re.search(r'\("ARMY__01\.DAT",\s*0x896\)', saw)),
+        "empty_worker_script_predicates": bool(re.search(r"EmptyWorkerScript\(", saw)),
+        "timber_carrier_script_predicate": bool(re.search(r"TimberCarrierScript\(", saw)),
+    }
+
+    ore_led_m = re.search(r"private bool OreLed\(SkirmishActor actor\)\s*=>[^;]+;", saw)
+    ore_led_body = ore_led_m.group(0) if ore_led_m else ""
+    ai_miner_m = re.search(r"internal bool AiMinerLed\(SkirmishActor actor\)\s*=>[^;]+;", saw)
+    ai_miner_body = ai_miner_m.group(0) if ai_miner_m else ""
+    worker_variant_m = re.search(r"private byte\[\] WorkerVariant\([^)]*\)\s*=>[^;]+;", mining)
+    worker_variant_body = worker_variant_m.group(0) if worker_variant_m else ""
+
+    ore_checks = {
+        "horde_ore_carrier_handlers": bool(re.search(r"HordeOreCarrierHandlers\s*=", saw)),
+        "ai_miner_led_accepts_army01": "OreScript(" in ai_miner_body,
+        "skirmish_cb0_return_present": bool(re.search(r"WorkerScript\(actor\)\s+is\s+\(true,\s*0xc1c\)", skirmish)),
+        "ore_led_accepts_army01": "ARMY__02.DAT" not in ore_led_body and ("OreScript(" in ore_led_body or "ARMY__01.DAT" in ore_led_body),
+        "mining_worker_variant_supports_army01": "ARMY__02.DAT" not in worker_variant_body,
+        "skirmish_a9b_branch_parameterized": not bool(
+            re.search(r"OriginalOreRules\.ReturnEmpty\(actor\.Record,\s*WorkerVariant\(OriginalOreRules\.EmptyWorker\)", skirmish)
+        ),
+    }
+
+    wood_wired = all(wood_checks.values())
+    ore_wired = all(ore_checks.values())
+    open_ore_items: list[str] = []
+    if not ore_checks["ore_led_accepts_army01"]:
+        open_ore_items.append("`SkirmishActionWorld.OreLed`: жёсткий фильтр `ARMY__02.DAT` (в отличие от `AiMinerLed`, который уже принимает `OreScript(actor)`)")
+    if not ore_checks["mining_worker_variant_supports_army01"]:
+        open_ore_items.append("`SkirmishMining.WorkerVariant` / `MineExtract`: жёсткая индексация `_templates.Armies[\"ARMY__02.DAT\"]` вместо армии рабочего (`ARMY__01` шаблоны `15`/`16`/`17`)")
+    if not ore_checks["skirmish_a9b_branch_parameterized"]:
+        open_ore_items.append("`Skirmish.cs` ветка `A9B` (`OriginalOreRules.ReturnEmpty`): завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`); парный `CB0` уже стоит отдельной строкой, но шахтная добыча орды (`C1C`/`86B6`) целиком ещё не сведена")
+
+    return {
+        "wood_wired": wood_wired,
+        "ore_wired": ore_wired,
+        "overall_status": "подключён" if (wood_wired and ore_wired) else ("частично" if wood_wired else "нет"),
+        "wood_checks": wood_checks,
+        "ore_checks": ore_checks,
+        "open_ore_items": open_ore_items,
+    }
+
+
+def collect(game: Path, root: Path = ROOT) -> dict[str, Any]:
+    fs_fix = json.loads((root / "tests" / "fixtures" / "fs-initialization-audit.json").read_text(encoding="utf-8"))
     fs_map = {int(r["fs_offset"], 16): r["target_offset"] for r in fs_fix["service_table"]}
-    ann_regions = json.loads(ANNOTATIONS_PATH.read_text(encoding="utf-8"))["regions"]
+    ann_regions = json.loads((root / "data" / "reverse_engineering" / "annotations.json").read_text(encoding="utf-8"))["regions"]
 
     wrk_bytes = {
         "ARMY__01.WRK": (game / "ARMY__01.WRK").read_bytes(),
@@ -226,10 +284,11 @@ def collect(game: Path) -> dict[str, Any]:
         for c in sc["fs_calls"]
     ]
     all_a01_fs_ported = all(st == "ported" for st in a01_fs_statuses)
+    wiring = inspect_skirmish_wiring(root)
 
     return {
-        "format_version": 1,
-        "task": "G29",
+        "format_version": 2,
+        "task": "G29/G38",
         "source_army01_wrk_sha256": hashlib.sha256(wrk_bytes["ARMY__01.WRK"]).hexdigest(),
         "source_army02_wrk_sha256": hashlib.sha256(wrk_bytes["ARMY__02.WRK"]).hexdigest(),
         "summary": {
@@ -240,7 +299,11 @@ def collect(game: Path) -> dict[str, Any]:
             ),
             "all_army01_fs_handlers_ported": all_a01_fs_ported,
             "total_army01_fs_callsites": len(a01_fs_statuses),
+            "wood_wired_in_skirmish": wiring["wood_wired"],
+            "ore_wired_in_skirmish": wiring["ore_wired"],
+            "skirmish_wiring_status": wiring["overall_status"],
         },
+        "skirmish_wiring": wiring,
         "differences_army01_vs_army02": [
             {
                 "aspect": "Индексы шаблонов в .DAT",
@@ -279,8 +342,8 @@ def collect(game: Path) -> dict[str, Any]:
             },
             {
                 "aspect": "Лесопилка (`ARMY__01:13 0x0896` vs `ARMY__02:1 0x0354`)",
-                "army01": "`0x0896` (`army__01-building-896`, `ported`): принимает `DAT[40]&0x20000`, `+31==3` (`ARMY__01:16`), `+10` дерева через `FS:[0x6D]`",
-                "army02": "`0x0354` (в `BuildingKinds` подключена только `ARMY__02.DAT:0x354`, `ARMY__01.DAT:0x896` не добавлена)",
+                "army01": "`0x0896` (`army__01-building-896`, `ported`): принимает `DAT[40]&0x20000`, `+31==3` (`ARMY__01:16`), `+10` дерева через `FS:[0x6D]` — **подключена в `BuildingKinds` (21.12)**",
+                "army02": "`0x0354` (подключена в `BuildingKinds` как `k=11`)",
             },
         ],
         "scripts": scripts_out,
@@ -289,27 +352,32 @@ def collect(game: Path) -> dict[str, Any]:
 
 def render_doc(data: dict[str, Any]) -> str:
     s = data["summary"]
+    w = data["skirmish_wiring"]
+    wood_label = "подключено (21.12)" if w["wood_wired"] else "не подключено"
+    ore_label = "подключена" if w["ore_wired"] else "открыта (частично: `OreLed`/`WorkerVariant`/`A9B` — только `ARMY__02`)"
     lines = [
-        "# G29. Рабочие орды `ARMY__01.WRK`: таблицы состояний и отличия от `ARMY__02.WRK`",
+        "# G29/G38. Рабочие орды `ARMY__01.WRK`: таблицы состояний, отличия от `ARMY__02.WRK` и статус подключения",
         "",
         "Инструмент: [`tools/army01_worker_audit.py`](../tools/army01_worker_audit.py), "
         "фикстура: [`tests/fixtures/army01-worker-audit.json`](../tests/fixtures/army01-worker-audit.json), "
-        "тест: [`tests/test_army01_worker_audit.py`](../tests/test_army01_worker_audit.py).",
+        "тест: [`tests/test_army01_worker_audit.py`](../tests/test_army01_worker_audit.py). "
+        "Согласован с G33 ([`docs/wrk-wiring-candidates.md`](wrk-wiring-candidates.md)).",
         "",
         "## 1. Главный вывод",
         "",
         "- В `ARMY__01.WRK` **три** скрипта рабочего орды (полный аналог тройки `7F5 / 8FE / 9ED` в `ARMY__02.WRK`):",
-        "  - **`0x0A77`** (`ARMY__01:15`, пустой рабочий, `DAT[31]=8, DAT[9D]=10`),",
-        "  - **`0x0B4F`** (`ARMY__01:16`, рабочий с деревом),",
-        "  - **`0x0C1C`** (`ARMY__01:17`, рабочий с рудой);",
-        "  - а упомянутый в задаче адрес **`0x0896..0x0985`** (`ARMY__01:13`) — это **Лесопилка орды**, принимающая брёвна от `0x0B4F` (`+31 == 3`, `DAT[40] & 0x20000`).",
-        f"- **100 % кода уже перенесено (`ported`):** все 4 скрипта `ARMY__01.WRK` (`0x0A77`, `0x0B4F`, `0x0C1C`, `0x0896`) уже переведены в [`scripts/OriginalObjectScripts.cs`](../scripts/OriginalObjectScripts.cs) (`OriginalUnitScript.Worker`, `OriginalBuildingScripts`), и все **{s['total_army01_fs_callsites']}** вызовов `FS`-служб/обработчиков `LE:1` имеют статус `ported`.",
+        "  - **`0x0A77`** (`ARMY__01:15`, пустой рабочий, таблица `0x0AE6`, `DAT[31]=8, DAT[9D]=10`),",
+        "  - **`0x0B4F`** (`ARMY__01:16`, рабочий с деревом, таблица `0x0BB0`),",
+        "  - **`0x0C1C`** (`ARMY__01:17`, рабочий с рудой, таблица `0x0C7D`);",
+        "  - а адрес **`0x0896..0x0985`** (`ARMY__01:13`) — **Лесопилка орды**, принимающая брёвна от `0x0B4F` (`+31 == 3`, `DAT[40] & 0x20000`).",
+        f"- **100 % кода уже перенесено (`ported`):** все 4 скрипта `ARMY__01.WRK` (`0x0A77`, `0x0B4F`, `0x0C1C`, `0x0896`) переведены в [`scripts/OriginalObjectScripts.cs`](../scripts/OriginalObjectScripts.cs) (`OriginalUnitScript.Worker`, `OriginalBuildingScripts`), и все **{s['total_army01_fs_callsites']}** вызовов `FS`-служб/обработчиков `LE:1` имеют статус `ported`.",
         "- **Состояния 0..4 пустого рабочего `0x0A77` вызывают ровно те же `LE:1`-обработчики, что и `7F5` (`82C3, 8273, 839F, 84AA, 86B6`)!** Единственное отличие таблицы `0x0A77` от `7F5` — состояние 5 (стройка) пустое (`xor al, al; ret`), так как рабочий орды не строит.",
+        f"- **Статус в схватке (G38, проверено динамически по `scripts/Skirmish*.cs`):** итоговый статус **`{w['overall_status']}`** — дерево: **{wood_label}** (`HordeWorkerHandlers` / `HordeCarrierHandlers`, `HordeCarrierZero = 0xf0000bd1`, возврат `BE9`/`CB0` в `OriginalCarrierRules`, `123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` в `BuildingKinds`); руда орды (`C1C`/`86B6`): **{ore_label}**.",
         "",
         "## 2. Таблицы состояний `ARMY__01.WRK` (`0x0A77 / 0x0B4F / 0x0C1C`) против `ARMY__02.WRK` (`0x07F5 / 0x08FE / 0x09ED`)",
         "",
-        "| Скрипт | Роль | State 0 | State 1 | State 2 | State 3 | State 4 | State 5 | Статус WRK |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Скрипт | Роль | Таблица | State 0 | State 1 | State 2 | State 3 | State 4 | State 5 | Статус WRK |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for sc in data["scripts"]:
         if sc["role"] == "sawmill":
@@ -323,7 +391,7 @@ def render_doc(data: dict[str, Any]) -> str:
             else:
                 cols.append(f"`inline {st['target']}`")
         lines.append(
-            f"| `{sc['wrk']} {sc['entry']}` (t={sc['template_index']}) | {sc['label']} | "
+            f"| `{sc['wrk']} {sc['entry']}` (t={sc['template_index']}) | {sc['label']} | `{sc['table_off']}` | "
             + " | ".join(cols)
             + f" | `{sc['wrk_status']}` |"
         )
@@ -355,35 +423,46 @@ def render_doc(data: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
+            "## 5. Статус подключения в схватке (G38)",
+            "",
+            "- **Дерево орды (`0x0A77` / `0x0B4F` / лесопилка `0x0896`) — подключено (21.12):**",
+            "  - В [`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs) добавлены таблицы `HordeWorkerHandlers`, `HordeCarrierHandlers`, `HordeOreCarrierHandlers`, псевдоадрес `HordeCarrierZero = 0xf0000bd1` (состояние 0 `0x0BD1`/`0x0C9E`), возврат `BE9`/`CB0` через `OriginalCarrierRules.Return(..., horde: true)` и `OriginalUnitScript.Worker`, выдача бревна `case 0x123d3` через `OriginalUnitScript.Worker(..., 7, ...)`, предикаты `EmptyWorkerScript`/`TimberCarrierScript`/`OreScript` и лесопилка `(\"ARMY__01.DAT\", 0x896)` (`k = 6`) в `BuildingKinds`.",
+            "- **Руда орды (`0x0C1C` / `0x86B6`) — остаётся открытой:**",
+        ]
+    )
+    if w["open_ore_items"]:
+        for item in w["open_ore_items"]:
+            lines.append(f"  - {item}.")
+    else:
+        lines.append("  - Открытых пунктов нет: руда орды полностью подключена.")
+
+    lines.extend(
+        [
+            "",
             "## Что сделать Claude",
             "",
-            "Чтобы вести рабочих орды (`ARMY__01:15/16/17`) записью по тому же пути, что и `ARMY__02` (G10):",
+            "Дерево рабочих орды (`ARMY__01:15/16` + лесопилка `0x0896`) уже подключено 21.12. Для закрытия оставшейся **руды орды (`C1C`/`86B6`)**:",
             "",
-            "1. **Добавить таблицу пустого рабочего орды и отдельный `HordeCarrierZero` в [`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs):**",
-            "   - `HordeWorkerHandlers = [0x82c3, 0x8273, 0x839f, 0x84aa, OreHandler, 0xffff0000, 0xffff0000, 0xffff0000]` (отличается от `WorkerHandlers` только пустым состоянием 5).",
-            "   - В `BrainHandlers` (строка ~90): для `ARMY__01.DAT` возвращать `0xa77 => HordeWorkerHandlers`, `0xb4f => HordeCarrierHandlers`, `0xc1c => HordeOreCarrierHandlers`.",
-            "   - В `CarrierZero` (строка ~369): для `ARMY__01.DAT` (`0xb4f`/`0xc1c`) выполнять ветвь `0xBD1`/`0xC9E`: только проверка `(record[0x17] & 1) != 0` → возврат в шаблон `15` (`0x0F`, эффект `0x1B` дерево / `0x1C` руда, без принудительного `+14 = 0x58`), без авто-запроса `0x60` по `+31`/`+2E`.",
-            "   - В `OreLed`, `AiMinerLed`, `CarrierLed`, `IdleLed`, `WorkerLed`, `AiFellerLed` (строки 58–81): снять жёсткий фильтр `\"ARMY__02.DAT\"` и принимать обе армии: `(\"ARMY__02.DAT\", 0x7f5 / 0x8fe / 0x9ed)` и `(\"ARMY__01.DAT\", 0xa77 / 0xb4f / 0xc1c)`.",
-            "   - В `case 0x123d3` (строка ~261, `AH=7` выдача груза) и в `D182` (`standardUnit` строка ~335, `BuildingKinds` строка ~347): параметризовать шаблон носильщика по армии (`ARMY__01`: `16` дерево / `17` руда; `ARMY__02`: `11` дерево / `8` руда), добавить `0xa77` в `standardUnit` и `(\"ARMY__01.DAT\", 0x896)` (лесопилка орды) в `BuildingKinds`.",
-            "2. **Убрать хардкод `\"ARMY__02.DAT\"` в [`scripts/SkirmishMining.cs`](../scripts/SkirmishMining.cs) и [`scripts/Skirmish.cs`](../scripts/Skirmish.cs):**",
-            "   - В `SkirmishMining.WorkerVariant` (строка ~13) и `Skirmish.cs` (строка ~880): выбирать шаблон пустого/рудного рабочего по `actor.Source.TemplateFile` (`ARMY__01`: `15`/`17`; `ARMY__02`: `10`/`8`).",
-            "3. **Чем проверить:**",
-            "   - Python-аудит G29: `NORTHWIND_GAME=\"$NORTHWIND_GAME\" python3 tools/army01_worker_audit.py --game \"$NORTHWIND_GAME\" --check && NORTHWIND_GAME=\"$NORTHWIND_GAME\" python3 -m unittest tests/test_army01_worker_audit.py`.",
-            "   - C#-проверка после правки: `godot --headless --path . tests/TestRunner.tscn -- skirmish-ai` (карта 03 с ордой Теймура — проверить, что `ARMY__01:15/16/17` ведут добычу дерева/руды через `OriginalBrainUpdate` без адаптеров).",
+            "1. **[`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs), метод `OreLed`:** заменить жёсткий фильтр `ArmyFileName(actor.Record[0]) == \"ARMY__02.DAT\" && ... is 0x7f5 or 0x9ed` на общий `OreScript(actor)` (как уже сделано в `AiMinerLed`).",
+            "2. **[`scripts/SkirmishMining.cs`](../scripts/SkirmishMining.cs), методы `WorkerVariant` и `MineExtract`:** параметризовать выбор таблицы шаблонов по армии рабочего (`ARMY__01.DAT`: пустой `15`, дерево `16`, руда `17`; `ARMY__02.DAT`: `10`, `11`, `8`), а в `MineExtract` передавать `OriginalUnitScript.Worker` / шаблоны `ARMY__01` при `visitor.Source.TemplateFile == \"ARMY__01.DAT\"` (после сверки сценария C108 в Unicorn).",
+            "3. **[`scripts/Skirmish.cs`](../scripts/Skirmish.cs), ветка `OreLed(actor) || aiMiner`:** свести возврат пустого рабочего (`A9B` для `ARMY__02` и `CB0` для `ARMY__01`) на единую ветвь через `ReturnToWorker(horde)` / `WorkerVariant` с параметром армии.",
+            "4. **Чем проверить:**",
+            "   - Python-аудит G29/G38 и G33: `python3 tools/army01_worker_audit.py --check && python3 tools/wrk_wiring_candidates_audit.py --check && python3 -m unittest tests/test_army01_worker_audit.py tests/test_wrk_wiring_candidates.py`.",
+            "   - C#-проверка: `dotnet run --project tests/Northwind.Tests.csproj -- wrk-worker` и `dotnet run --project tests/Northwind.Tests.csproj -- ai-workers`.",
             "",
         ]
     )
     return "\n".join(lines)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--game", type=Path, required=True)
+    parser.add_argument("--game", type=Path, default=DEFAULT_GAME)
     parser.add_argument("--fixture", type=Path, default=FIXTURE_PATH)
     parser.add_argument("--doc", type=Path, default=DOC_PATH)
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     data = collect(args.game)
     fixture_text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"

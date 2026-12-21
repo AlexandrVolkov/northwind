@@ -1,6 +1,6 @@
-# G34. Регистры `ECX`, `EDX`, `EBP` на выходе процедур ИИ для вставки `1EB05` (`23C11..23DC1`)
+# G34 / G36. Регистры `ECX`, `EDX`, `EBP` на выходе процедур ИИ для вставки `1EB05` (`23C11..23DC1`)
 
-Инструмент: [`tools/ai_research_registers_audit.py`](../tools/ai_research_registers_audit.py), фикстура: [`tests/fixtures/ai-research-registers.json`](../tests/fixtures/ai-research-registers.json) (**520** случаев без заглушек), тест: [`tests/test_ai_research_registers.py`](../tests/test_ai_research_registers.py).
+Инструмент: [`tools/ai_research_registers_audit.py`](../tools/ai_research_registers_audit.py), фикстура: [`tests/fixtures/ai-research-registers.json`](../tests/fixtures/ai-research-registers.json) (**520** основных случаев G34 + **24** случаев выхода `Unlock` по `0xFF` из G36, без заглушек), тест: [`tests/test_ai_research_registers.py`](../tests/test_ai_research_registers.py).
 
 ## 1. Выходные регистры вспомогательных процедур (проверено в Unicorn)
 
@@ -41,7 +41,7 @@
      - `EBP (+8..+B)` = `(tree_base & 0xFFFF0000) | (req[+10] << 8) | req[+9]` (старшие 16 бит из адреса дерева `23D24`, младшие 16 бит перезаписаны `23CF2 mov bp, [edi+9]`).
    - **Ветвь 3B (прямой `mode == 1` на слоте `k`, без `Unlock` на текущем `k`):**
      - `EBP[15:0]` = `(req[+10] << 8) | req[+9]`; **все остальные байты (`CL, CH, DL, DH, EBP[31:16]`) наследуются от последнего события**:
-       1. Если на предыдущем слоте `j < k` выполнялся `mode == 2` (даже если `Unlock` **провалился**!): `EBP[31:16] = tree_base[31:16]`, `DH = 0`, `DL` = число детей последнего просмотренного узла (при `not found` / `unmet == 0`) или индекс ребра, на котором завершился цикл `23D5C..23D6C`; `CL` = остаток `pick` (если дошло до `23D4B`).
+       1. Если на предыдущем слоте `j < k` выполнялся `mode == 2` (даже если `Unlock` **провалился**!): `EBP[31:16] = tree_base[31:16]`, `DH = 0`, `DL` = число детей последнего просмотренного узла (при `not found` / `unmet == 0`) или индекс ребра, на котором завершился цикл `23D5C..23D6C` (`tail_children_count` при выходе по `0xFF`); `CL` = остаток `pick` (если дошло до `23D4B`).
        2. Иначе, если на этом ходе работала ветвь лаборатории (`((turn+0x85)&0xFF)==0 && ai[0x53]!=0`): берутся выходные `(CX, DX, EBP)` соответствующей подветви L1 (`1ECA0`: `0x0F08 / 0x0808 / chain_end`), L2 (`23C7B`), L3 (`223B4(0)` пуст: `last_fl&0xF08 / (army<<8)|8 / chain_end`) или L4 (`23CBF`).
        3. Иначе: входные `(CX_in, DX_in, EBP_in)` процедуры `23C11`.
 
@@ -51,16 +51,25 @@
 - Покрытие вызовов `1EB5C`: `23C7B` = **104**, `23CBF` = **104**, `23D03` = **520**.
 - SHA-256 матрицы 520 случаев: `9bf264d9a7c04366…`.
 
+## 5. G36: выходы `Unlock` по концу дерева (`0xFF`) с ненулевым числом детей у хвостового узла
+
+В исходной матрице из 520 случаев последний узел дерева `(2, 12)` имел 0 детей, поэтому выход `Unlock` по `0xFF` оставлял `DL = 0` и не ловил саботаж `23D26..23D34` и `23D67`. В секцию `tree_end_cases` фикстуры добавлены **24** непатченных случаев Unicorn с явными `tree_nodes` (существующий массив `cases` из 520 случаев не изменён, чтобы `AiResearchRegistersChecks` не сломался до подключения):
+
+- **Проход 1 (`pass1_ff_dl`, 12 случаев, id 0..11):** запрос `(2, 99)` отсутствует в дереве, хвостовой узел перед `0xFF` имеет `tail_children_count ∈ {1, 2, 3, 4, 5, 6}`; следующий слот `+83B[1]` (прямой `mode = 1`) наследует `DL = tail_children_count ≠ 0`. Саботаж «DL не обновляется в `23D26..23D34`» пойман на **12/12** случаях.
+- **Проход 2 (`pass2_ff_dl`, 12 случаев, id 12..23):** цель `(2, 13)` найдена с `unmet > 0`, но поиск родителя `23D53` исчерпывает дерево (id 12..17: ни одного родителя; id 18..23: `unmet = 3`, 1 родитель до хвоста и `pick ≥ 1`), проходит хвостовой узел с `tail_children_count ∈ {1, 2, 3, 4, 5, 7}` и выходит по `0xFF` с `DL = tail_children_count ≠ 0` из `23D67`; следующий слот `+83B[1]` (`mode = 1`) наследует этот `DL`. Саботаж «DL не растёт в `23D67` при выходе по `0xFF`» пойман на **12/12** случаях.
+- Все **24 / 24 (100 %)** случаев `tree_end_cases` совпадают с Unicorn побайтно (`SHA-256: 9fd19872b2b538a4…`).
+
 ## Что сделать Claude
 
-1. **Файл и методы — [`scripts/OriginalAiRules.cs`](../scripts/OriginalAiRules.cs), класс `OriginalAiResearch` (`Add`, `Step`, `Unlock`):**
-   - Расширить `OriginalAiResearch.Add` параметрами `(byte cl, byte ch, byte dl, byte dh, ushort ebpHi = 0)` (записывает `record[4]=cl; record[5]=ch; record[6]=dl; record[7]=dh; W32(record, 8, (parameter & 0xFFFF) | ((uint)ebpHi << 16))` для `mode 5`, либо полный `parameter` для `mode 2`).
-   - В `OriginalAiResearch.Step` протянуть локальное состояние регистров `(uint ecx, uint edx, uint ebp)` по формулам раздела 3 (с опциональными входными параметрами `uint ecxIn = 0, uint edxIn = 0, uint ebpIn = 0, uint datBase = 0, uint treeBase = 0, uint chainEnd = 0` со значениями по умолчанию `0` для обычного C# и точными значениями для оракула):
-     - ветвь лаборатории (`23C25..23CBF`): обновлять `ecx`/`edx`/`ebp` для L1/L2/L3/L4 (включая `dl = 0x08, dh = army` на L3/L4, что закрывает сценарии `direct_mode1` из G26!);
-     - `Unlock` (`23D12..23D88`): обновлять `ref uint ecx, ref uint edx, ref uint ebp` даже при возврате `false` (при успехе `cl = 0xFF, dl = (byte)c, dh = 0`, что закрывает сценарии `child_index > 0` из G26!).
-2. **C#-тест-повтор:**
-   - Добавить прогон всех 520 случаев из `tests/fixtures/ai-research-registers.json` в [`tests/AiScenarioOracleChecks.cs`](../tests/AiScenarioOracleChecks.cs) (передавая `datBase = 0x52000`, `treeBase = 0x40000`, `ecxIn/edxIn/ebpIn` из каждого случая) и сверять все 8 байт `+4..+B` (`out_34f[i].bytes_4_to_b`) побайтно — все 520 случаев должны дать 0 расхождений.
-   - Одновременно проверить 4 сценария G26 (`tests/fixtures/ai-plus67-oracle.json`) — расхождения в решениях и `+2Dh/+2Fh` исчезнут.
-3. **Чем проверить:**
-   - Python-оракул и поломка: `NORTHWIND_GAME="$NORTHWIND_GAME" python3 tools/ai_research_registers_audit.py --game "$NORTHWIND_GAME" --check && NORTHWIND_GAME="$NORTHWIND_GAME" python3 -m unittest tests/test_ai_research_registers.py`.
-   - C#-прогон после правки: `godot --headless --path . tests/TestRunner.tscn -- ai-scenario-oracle`.
+Перенос `OriginalAiResearch.Step` / `Unlock` уже выполнен в PR #942; для закрытия саботажей G36 осталось расширить C#-повтор:
+
+| Файл | Метод | Точное изменение | Чем проверить |
+|---|---|---|---|
+| [`tests/AiResearchRegistersChecks.cs`](../tests/AiResearchRegistersChecks.cs) | `AiResearchRegistersChecks` | После цикла по `root.GetProperty("cases")` добавить второй цикл по `root.GetProperty("tree_end_cases")`: собирать `treeBytes` из явного массива `tree_nodes` (`kind`, `id`, `unmet`, `children`), заполнять `+83B` из `requests_83b`, прогонять `OriginalAiResearch.Step` с `at23c11 = new ResearchAddresses(datAt, treeAt, poolAt + 128)` и сравнивать `out_34f` побайтно (`cases == 544 && mismatches == 0`). | `dotnet run --project tests/Northwind.Tests.csproj -- simulation` (блок `AiResearchRegistersChecks`) и намеренный саботаж строк `r.Edx = (r.Edx & 0xffffff00) \| tree[at + 0xf]` (`OriginalAiRules.cs`) и `r.Edx = (uint)(c + 1)` (оба саботажа должны дать по 12 расхождений). |
+
+### Команды воспроизведения (Python)
+
+```sh
+NORTHWIND_GAME="$NORTHWIND_GAME" python3 tools/ai_research_registers_audit.py --game "$NORTHWIND_GAME" --check
+NORTHWIND_GAME="$NORTHWIND_GAME" python3 -m unittest tests/test_ai_research_registers.py -v
+```

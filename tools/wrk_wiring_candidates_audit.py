@@ -27,6 +27,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
+import army01_worker_audit as a01
 import wrk_wiring_audit as wwa
 
 ROOT = TOOLS_DIR.parent
@@ -37,6 +38,22 @@ FS_FIXTURE_PATH = ROOT / "tests" / "fixtures" / "fs-initialization-audit.json"
 TEST_RUNNER_PATH = ROOT / "tests" / "TestRunner.cs"
 DEFAULT_JSON = ROOT / "tests" / "fixtures" / "wrk-wiring-candidates.json"
 DEFAULT_DOC = ROOT / "docs" / "wrk-wiring-candidates.md"
+
+PSEUDO_CONST_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(0xf000[0-9a-fA-F]{4})\b")
+HANDLER_TABLE_RE = re.compile(r"public static readonly uint\[\]\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\[([^\]]+)\];")
+
+
+def parse_skirmish_action_world(root: Path = ROOT) -> tuple[dict[str, str], dict[str, list[str]]]:
+    """Extract all 0xf000xxxx pseudo-address constants and public handler tables from SkirmishActionWorld.cs."""
+    saw = (root / "scripts" / "SkirmishActionWorld.cs").read_text(encoding="utf-8")
+    pseudo_consts: dict[str, str] = {}
+    for m in PSEUDO_CONST_RE.finditer(saw):
+        pseudo_consts[m.group(1)] = m.group(2).lower()
+    tables: dict[str, list[str]] = {}
+    for m in HANDLER_TABLE_RE.finditer(saw):
+        entries = [tok.strip() for tok in m.group(2).split(",") if tok.strip()]
+        tables[m.group(1)] = entries
+    return pseudo_consts, tables
 
 FS_REF_RE = re.compile(r"fs:\[0x([0-9a-fA-F]+)\]")
 FS_DATA_FIELDS: dict[int, str] = {
@@ -108,9 +125,10 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "template_index": 15,
         "wrk_file": "ARMY__01.WRK",
         "wrk_end": 0x0B4F,
-        "g11_section": "2.1 (полностью не подключён)",
-        "readiness": "ready_with_param",
-        "readiness_label": "Готов по переводу (параметризация 3 файлов схватки под ARMY__01)",
+        "g11_section": "2.2 (частично подключён — дерево 21.12, руда открыта)",
+        "skirmish_handler_tables": ["HordeWorkerHandlers", "HordeCarrierHandlers", "HordeOreCarrierHandlers"],
+        "readiness": "wired_wood_ore_open",
+        "readiness_label": "Частично: дерево подключено (21.12), руда C1C/86B6 открыта",
         "port_translation": {
             "file": "scripts/OriginalObjectScripts.cs",
             "symbol": "OriginalUnitScript.Worker",
@@ -118,30 +136,34 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
             "notes": "Обрабатывает все три шаблона рабочего орды: kind=0 (0x0A77, шаблон 15), kind=1 (0x0B4F, шаблон 16, лес), kind=2 (0x0C1C, шаблон 17, руда).",
         },
         "skirmish_hooks": [
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "HordeWorkerHandlers / HordeCarrierHandlers / HordeOreCarrierHandlers", "anchor_regex": r"public static readonly uint\[\] HordeWorkerHandlers"},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "BrainHandlers", "anchor_regex": r"private uint\[\]\? BrainHandlers\("},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "AiFellerLed / AiMinerLed / WorkerLed / CarrierLed / OreLed / IdleLed", "anchor_regex": r"internal bool AiFellerLed\("},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "OreLed / AiMinerLed / OreScript / EmptyWorkerScript", "anchor_regex": r"private bool OreScript\("},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "ReturnToWorker", "anchor_regex": r"void ReturnToWorker\("},
-            {"file": "scripts/SkirmishMining.cs", "symbol": "ApplyWorkerTemplate", "anchor_regex": r"ApplyWorkerTemplate\("},
+            {"file": "scripts/SkirmishMining.cs", "symbol": "WorkerVariant / MineExtract", "anchor_regex": r"private byte\[\] WorkerVariant\("},
+            {"file": "scripts/Skirmish.cs", "symbol": "OreLed || aiMiner (A9B / CB0)", "anchor_regex": r"OriginalOreRules\.ReturnEmpty\("},
         ],
         "extra_subcalls": [0x82C3, 0x8273, 0x839F, 0x84AA, 0x86B6, 0x8659, 0x123D3],
         "spawned_scripts": [
-            {"army_dat": "ARMY__01.DAT", "template_index": 16, "wrk_file": "ARMY__01.WRK", "wrk_start": 0x0B4F, "wrk_end": 0x0C1C, "name": "Носильщик леса орды (0x0B4F)"},
-            {"army_dat": "ARMY__01.DAT", "template_index": 17, "wrk_file": "ARMY__01.WRK", "wrk_start": 0x0C1C, "wrk_end": 0x0CE3, "name": "Носильщик руды орды (0x0C1C)"},
+            {"army_dat": "ARMY__01.DAT", "template_index": 16, "wrk_file": "ARMY__01.WRK", "wrk_start": 0x0B4F, "wrk_end": 0x0C1C, "name": "Носильщик леса орды (0x0B4F, таблица 0x0BB0 — подключён 21.12)"},
+            {"army_dat": "ARMY__01.DAT", "template_index": 17, "wrk_file": "ARMY__01.WRK", "wrk_start": 0x0C1C, "wrk_end": 0x0CE3, "name": "Носильщик руды орды (0x0C1C, таблица 0x0C7D — руда C1C/86B6 открыта)"},
         ],
         "missing_for_call": (
-            "Переводить x86 не нужно (все 11 FS-служб и оба парных носильщика 0x0B4F/0x0C1C уже ported). "
-            "Нужна параметризация в Skirmish*: (1) снять жёсткий фильтр `ARMY__02.DAT` в предикатах `OreLed`/`AiMinerLed`/`CarrierLed`/`IdleLed`/`WorkerLed`/`AiFellerLed` "
-            "в `SkirmishActionWorld.cs` и добавить `HordeWorkerHandlers` (`[82C3, 8273, 839F, 84AA, OreHandler]` без 877F) + ветки `0x0B4F`/`0x0C1C` в `BrainHandlers`; "
-            "(2) при `AH=7` (`123D3`) и возврате носильщика (`ReturnToWorker`, `Skirmish.cs`, `SkirmishMining.cs`) переключать шаблоны `15↔16/17` через `OriginalUnitScript.Worker` "
-            "(с учётом отличий G29: `+0F=0x1F`, эффекты `0x1B`/`0x1C`, отсутствие `+14=58h/+15=0` при возврате из `0x0B4F`). "
-            "Для отрисовки также добавить шаблоны 15..17 `ARMY__01` в `tools/prepare_skirmish_frames.py` (G4)."
+            "**Подключено (21.12, G29 — дерево):** таблицы `HordeWorkerHandlers`/`HordeCarrierHandlers`/`HordeOreCarrierHandlers`, "
+            "состояние 0 `HordeCarrierZero = 0xf0000bd1` (`0x0BD1`/`0x0C9E`), возврат `BE9`/`CB0` в `OriginalCarrierRules`, "
+            "`123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` (`k=6`) в `BuildingKinds`, предикаты `EmptyWorkerScript`/`TimberCarrierScript`/`AiFellerLed`/`WorkerLed`/`CarrierLed`/`IdleLed` и `AiMinerLed` (`OreScript`). "
+            "**Осталось открытым (руда орды `C1C`/`86B6`):** "
+            "(1) `SkirmishActionWorld.OreLed` всё ещё ограничен `ARMY__02.DAT` (нужно перевести на `OreScript(actor)`); "
+            "(2) `SkirmishMining.WorkerVariant` и `MineExtract` жёстко индексируют `_templates.Armies[\"ARMY__02.DAT\"]` (шаблоны `10`/`11`/`8` вместо `15`/`16`/`17` для `ARMY__01`); "
+            "(3) ветка `A9B` в `Skirmish.cs` (`OriginalOreRules.ReturnEmpty`) завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`). "
+            "Также в `tools/prepare_skirmish_frames.py` (G4) проверить кадры шаблонов `ARMY__01:15..17`."
         ),
         "verify_modes": ["wrk-worker", "ai-workers", "horde-shot"],
-        "verify_python": ["python3 tools/army01_worker_audit.py --check"],
+        "verify_python": ["python3 tools/army01_worker_audit.py --check", "python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishActionWorld.cs, scripts/SkirmishMining.cs, scripts/Skirmish.cs",
-            "methods": "BrainHandlers, AiFellerLed, AiMinerLed, WorkerLed, CarrierLed, OreLed, IdleLed, ReturnToWorker, ApplyWorkerTemplate",
-            "change": "Разрешить ARMY__01.DAT (0x0A77/0x0B4F/0x0C1C) в предикатах и BrainHandlers (таблица без 877F), в ReturnToWorker и 123D3 вызывать OriginalUnitScript.Worker для ARMY__01 (шаблоны 15/16/17, эффекты 0x1B/0x1C; детали в docs/army01-worker-audit.md).",
+            "methods": "OreLed, WorkerVariant, MineExtract, UpdateUnit (ветка A9B/CB0)",
+            "change": "Дерево уже подключено (21.12). Для руды орды (C1C/86B6): перевести OreLed на OreScript(actor), параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в Skirmish.cs по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md).",
         },
     },
     {
@@ -151,8 +173,9 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "wrk_file": "ARMY__01.WRK",
         "wrk_end": 0x0FD1,
         "g11_section": "2.1 (полностью не подключён)",
+        "skirmish_handler_tables": [],
         "readiness": "ready_with_loader",
-        "readiness_label": "Готов по переводу (нужна загрузка G1 в SceneryTemplates + замена ручной анимации)",
+        "readiness_label": "Нет — готов по переводу (нужна загрузка G1 в SceneryTemplates + замена ручной анимации)",
         "port_translation": {
             "file": "scripts/OriginalObjectScripts.cs",
             "symbol": "OriginalObjectScripts.Shackled",
@@ -171,7 +194,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "missing_for_call": (
             "Переводить x86 не нужно (все 3 FS-службы 81D9/98CC/A758 и порождаемый скрипт ARMY__01:19 0x0DEF полностью ported). "
             "Не хватает: (1) добавить `(\"ARMY__01.DAT\", 20)` в `SkirmishScenery.SceneryTemplates` (сейчас 2 объекта в слоте 6 карт 2 и 22 не загружаются по G1); "
-            "(2) заменить ручной блок анимации `0x907..0x911` в `Skirmish.cs` (строка с `== 0xf64`, который не делает спавн при `+19 <= 0`) на вызов `OriginalObjectScripts.Shackled(world, actor.Record, 1)`; "
+            "(2) заменить ручной блок анимации `0x907..0x911` в `Skirmish.cs` (ветка `== 0xf64`, которая не делает спавн при `+19 <= 0`) на вызов `OriginalObjectScripts.Shackled(world, actor.Record, 1)`; "
             "(3) поддержать в `IObjectScriptWorld.Create` создание `ARMY__01:19` (владелец 4, `freed[0x31]=8`). "
             "Примечание G4: кадры `0x907..0x911` отсутствуют в атласе (`prepare_skirmish_frames.py` пропустил индекс 20)."
         ),
@@ -190,8 +213,9 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "wrk_file": "ARMY__01.WRK",
         "wrk_end": 0x102D,
         "g11_section": "2.1 (полностью не подключён)",
+        "skirmish_handler_tables": [],
         "readiness": "ready_with_loader",
-        "readiness_label": "Готов по переводу (загрузка G1 + разрешить k=28 и FS:45 в ScriptWorld)",
+        "readiness_label": "Нет — готов по переводу (загрузка G1 + разрешить k=28 и FS:45 в ScriptWorld)",
         "port_translation": {
             "file": "scripts/OriginalBuildingScripts.cs",
             "symbol": "OriginalBuildingScripts.Run (k=28, Breeder)",
@@ -228,8 +252,9 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "wrk_file": "ARMY__00.WRK",
         "wrk_end": 0x0052,
         "g11_section": "2.2 (частично подключён)",
+        "skirmish_handler_tables": [],
         "readiness": "ready_now",
-        "readiness_label": "Готов к подключению сразу (тривиальная обёртка ~5 строк)",
+        "readiness_label": "Частично — готов к доподключению сразу (тривиальная обёртка ~5 строк)",
         "port_translation": {
             "file": "scripts/OriginalObjectScripts.cs",
             "symbol": "OriginalObjectScripts.Camp / CampInit",
@@ -262,8 +287,9 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "wrk_file": "ARMY__02.WRK",
         "wrk_end": 0x0E7B,
         "g11_section": "2.2 (частично подключён)",
+        "skirmish_handler_tables": [],
         "readiness": "ready_now",
-        "readiness_label": "Готов к подключению сразу (2 точечные правки: AH=0 и Collapsing)",
+        "readiness_label": "Частично — готов к доподключению сразу (2 точечные правки: AH=0 и Collapsing)",
         "port_translation": {
             "file": "scripts/OriginalBuildingScripts.cs",
             "symbol": "OriginalBuildingScripts.Run (k=15, Script7A0)",
@@ -299,8 +325,9 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "wrk_file": "ARMY__03.WRK",
         "wrk_end": 0x071A,
         "g11_section": "2.2 (частично подключён)",
+        "skirmish_handler_tables": ["BirdHandlers"],
         "readiness": "ready_now",
-        "readiness_label": "Готов к подключению сразу (чистая обёртка над BirdHandlers)",
+        "readiness_label": "Частично — готов к доподключению сразу (чистая обёртка над BirdHandlers)",
         "port_translation": {
             "file": "scripts/OriginalObjectScripts.cs",
             "symbol": "OriginalObjectScripts.Raven",
@@ -314,7 +341,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "extra_subcalls": [0x12B29, 0x12AE1, 0x12BA3],
         "spawned_scripts": [],
         "missing_for_call": (
-            "Переводить x86 не нужно — все 6 FS-служб (`81D9, 90E9, 8227, 12B29, 12AE1, 12BA3`) уже работают через `BirdHandlers`. "
+            "Переводить x86 не нужно — все 6 FS-служб (`81D9, 90E9, 8227, 12B29, 12AE1, 12BA3`) уже работают через `BirdHandlers` (таблица `0x06ED`, псевдоадресов `0xf000…` нет). "
             "Не хватает только замены дублирующих строк на вызов обёртки: в `SkirmishBirds.AddBird` заменить ручное `record[0x0f]=7; record[0x2d]|=0x60` "
             "на `OriginalObjectScripts.Raven(world, record, 0)`, а в `OriginalBrainUpdate` для `IsRaven(actor)` прогонять `Redraw`/`Vitals`/`Actions` через `OriginalObjectScripts.Raven(..., 1)`."
         ),
@@ -332,37 +359,37 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "template_index": 33,
         "wrk_file": "ARMY__03.WRK",
         "wrk_end": 0x2D08,
-        "g11_section": "2.2 (частично подключён)",
-        "readiness": "ready_now",
-        "readiness_label": "Готов к подключению сразу (реальный баг логики: спавн фантома 32 вместо предмета)",
+        "g11_section": "подключён (21.12)",
+        "skirmish_handler_tables": ["Phantom32Handlers"],
+        "readiness": "wired",
+        "readiness_label": "Подключён (21.12): JugPhantom (2C6D) + Phantom32 (2BA7, таблица 2BFC)",
         "port_translation": {
             "file": "scripts/OriginalObjectScripts.cs",
             "symbol": "OriginalObjectScripts.JugPhantom (+ Phantom32 / Phantom32Idle)",
             "anchor_regex": r"public static void JugPhantom\(IObjectScriptWorld w",
-            "notes": "Разбитый кувшин 33 не выдаёт предмет (AH=8 → AL=1), а освобождает скрытого фантома ARMY__03:32 (WRK 0x2BA7) последнего участника и кидает эффект пыли 7.",
+            "notes": "Разбитый кувшин 33 не выдаёт предмет (AH=8 → AL=1, ZF=0), а освобождает скрытого фантома ARMY__03:32 (WRK 0x2BA7, таблица 0x2BFC) последнего участника и кидает эффект пыли 7.",
         },
         "skirmish_hooks": [
-            {"file": "scripts/SkirmishContainers.cs", "symbol": "IsContainer / TickContainers / VisitWorld", "anchor_regex": r"private void TickContainers\("},
-            {"file": "scripts/SkirmishRufin.cs", "symbol": "SpawnPhantom", "anchor_regex": r"private SkirmishActor\? SpawnPhantom\("},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "BrainHandlers / 12406", "anchor_regex": r"case 0x12406:"},
+            {"file": "scripts/SkirmishContainers.cs", "symbol": "IsPhantomJug / TickContainers / PhantomJugWorld", "anchor_regex": r"OriginalObjectScripts\.JugPhantom\("},
+            {"file": "scripts/SkirmishRufin.cs", "symbol": "IsHiddenPhantom / SpawnPhantom", "anchor_regex": r"public static bool IsHiddenPhantom\("},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "Phantom32Handlers / Phantom32Handler (0xf0002c1d)", "anchor_regex": r"Phantom32Handler\s*=\s*0xf0002c1d"},
         ],
         "extra_subcalls": [],
         "spawned_scripts": [
-            {"army_dat": "ARMY__03.DAT", "template_index": 32, "wrk_file": "ARMY__03.WRK", "wrk_start": 0x2BA7, "wrk_end": 0x2C6D, "name": "Скрытый фантом (0x2BA7, OriginalObjectScripts.Phantom32 / Phantom32Idle)"},
+            {"army_dat": "ARMY__03.DAT", "template_index": 32, "wrk_file": "ARMY__03.WRK", "wrk_start": 0x2BA7, "wrk_end": 0x2C6D, "name": "Скрытый фантом (0x2BA7, таблица 0x2BFC — подключён 21.12 через Phantom32Handlers)"},
         ],
         "missing_for_call": (
-            "Переводить x86 не нужно — и `JugPhantom`, и порождаемый `Phantom32`/`Phantom32Idle`, и все их FS-службы (`81D9, 43E5, 10AD2, A758, 9727, 98CC, AE3A, 9E41, 90E9, 8227, 8273, 6877, D895, 82C3, 839F, 878D`) уже `ported`! "
-            "Сейчас в `SkirmishContainers.cs` кувшин 33 ошибочно включён в `OriginalContainer.Step`, из-за чего он ведёт себя как обычный кувшин и никогда не выпускает фантома. "
-            "Нужно: (1) в `TickContainers` для `TemplateIndex == 33` вызывать `OriginalObjectScripts.JugPhantom(new JugPhantomWorld(...), container.Record, 1)` (в `VisitWorld`/`12406` возвращать `(1, false)`); "
-            "(2) в `SpawnPhantom` поддержать `template == 32` (вызов `OriginalObjectScripts.Phantom32(..., 0)`); "
-            "(3) в `BrainHandlers` добавить таблицу `[Phantom32Idle, 8273, 839F, 878D]` для `ARMY__03:32`."
+            "**Подключено (21.12):** `SkirmishContainers.TickContainers` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` "
+            "(43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitWorld` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) "
+            "ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). "
+            "Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`."
         ),
         "verify_modes": ["scenery-shot"],
         "verify_python": ["python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
-            "files": "scripts/SkirmishContainers.cs, scripts/SkirmishRufin.cs, scripts/SkirmishActionWorld.cs",
-            "methods": "TickContainers, VisitWorld.Service, SpawnPhantom, BrainHandlers",
-            "change": "Вывести ARMY__03:33 из OriginalContainer.Step на OriginalObjectScripts.JugPhantom(world, r, 1) (в AH=8 возвращать AL=1, ZF=0); поддержать спавн ARMY__03:32 через OriginalObjectScripts.Phantom32(..., 0) и добавить Phantom32Idle в BrainHandlers.",
+            "files": "scripts/SkirmishContainers.cs, scripts/SkirmishActionWorld.cs",
+            "methods": "TickContainers, Phantom32Handlers",
+            "change": "Уже подключён 21.12 (JugPhantom 2C6D + Phantom32 2BA7 / Phantom32Handler 0xf0002c1d); новых действий не требуется.",
         },
     },
     {
@@ -371,34 +398,34 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "template_index": 20,
         "wrk_file": "ARMY__02.WRK",
         "wrk_end": 0x11B4,
-        "g11_section": "2.2 (частично подключён)",
-        "readiness": "ready_with_callbacks",
-        "readiness_label": "Готов по переводу (подключить 6 готовых коллбэков в SkirmishActionWorld)",
+        "g11_section": "подключён (21.12)",
+        "skirmish_handler_tables": ["LeaderHandlers"],
+        "readiness": "wired",
+        "readiness_label": "Подключён (21.12): LeaderHandlers (таблица 1156) + 89F1 + 8A54 + 1197",
         "port_translation": {
             "file": "scripts/OriginalObjectScripts.cs",
             "symbol": "OriginalObjectScripts.Leader / LeaderContinuation",
             "anchor_regex": r"public static uint Leader\(IObjectScriptWorld w",
-            "notes": "Перед 8227 зовёт FS:13E (89F1); своя таблица состояний [LeaderContinuation(116E → FS:1AF=8A54), 8273, 839F, empty, 1197(FS:51=AFDB, EDX=6)]; AH=6 → 0x11A8.",
+            "notes": "Перед 8227 зовёт FS:13E (89F1); таблица состояний 0x1156 [82C3, 8273, 839F, empty, 1197(FS:51=AFDB, EDX=6)]; продолжение 116E → FS:1AF=8A54.",
         },
         "skirmish_hooks": [
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "BrainHandlers (сейчас 0x10f1 → StandardUnitHandlers)", "anchor_regex": r"0x10f1"},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "OriginalBrainUpdate", "anchor_regex": r"private void OriginalBrainUpdate\("},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "SkirmishActionWorld.Call / PartOf / SetG1CCB", "anchor_regex": r"public void SetG1CCB\("},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "LeaderHandlers / LeaderBuildHandler (0xf0001197)", "anchor_regex": r"LeaderBuildHandler\s*=\s*0xf0001197"},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "Leader89F1 / SetG1CCB", "anchor_regex": r"public void Leader89F1\("},
+            {"file": "scripts/Skirmish.cs", "symbol": "LeaderContinuation (F8A54)", "anchor_regex": r"private void LeaderContinuation\("},
         ],
         "extra_subcalls": [0x89F1, 0x1ECA0, 0x22E46, 0xBE2E, 0x8A54, 0x12588, 0x4473, 0xAFDB, 0x8273, 0x839F],
         "spawned_scripts": [],
         "missing_for_call": (
-            "Переводить x86 не нужно — `Leader`, `LeaderContinuation`, `F89F1`, `F8A54`, `FBE2E`, `F4473`, `1ECA0`, `22E46`, `12588`, `AFDB` уже `ported`! "
-            "Сейчас `SkirmishActionWorld.cs` гоняет `0x10F1` через `StandardUnitHandlers`, минуя `F89F1` (флаги кнопок замка/инвентаря `+0F`), "
-            "`LeaderContinuation` → `F8A54` (сброс инвентаря `12588`, обнуление `[1CCB]` и проверка миссии `4473` при гибели предводителя) и состояние 4 (`AFDB(6)` постройка замка). "
-            "В `SkirmishActionWorld` нужно подключить 6 готовых коллбэков: `PartOf(owner)` (вернуть `_participants[owner]`), `SetG1CCB`, и `case` для `0x1eca0`, `0x22e46`, `0x12588` (`battle.DropItems`), `0xafdb`."
+            "**Подключено (21.12):** `LeaderHandlers` (таблица `0x1156`, `LeaderBuildHandler = 0xf0001197` → `LeaderBuild` + `+0F &= 0xEF`), "
+            "`world.Leader89F1()` перед `F8227` (`1ECA0`, `22E46`, `BE2E`), продолжение `LeaderContinuation` → `OriginalUnitActions.F8A54` (`12588`, `4473`, `SetG1CCB`), "
+            "кнопка основания замка (`51AC`/`520B`). Остатков нет."
         ),
         "verify_modes": ["campaign-leaders", "campaign-roles"],
         "verify_python": ["python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
-            "files": "scripts/SkirmishActionWorld.cs",
-            "methods": "BrainHandlers, OriginalBrainUpdate, SkirmishActionWorld.Call, PartOf, SetG1CCB",
-            "change": "Выделить LeaderHandlers ([LeaderZero→LeaderContinuation, 8273, 839F, empty, LeaderBuild→AFDB(6)]), прогонять 0x10F1 через OriginalObjectScripts.Leader(..., 1) (вызывая F89F1), подключить PartOf, SetG1CCB и case 0x1eca0/0x22e46/0x12588/0xafdb в Call.",
+            "files": "scripts/SkirmishActionWorld.cs, scripts/Skirmish.cs",
+            "methods": "LeaderHandlers, Leader89F1, LeaderContinuation",
+            "change": "Уже подключён 21.12 (LeaderHandlers, LeaderBuildHandler=0xf0001197, Leader89F1, F8A54); новых действий не требуется.",
         },
     },
     {
@@ -407,33 +434,34 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "template_index": 16,
         "wrk_file": "ARMY__02.WRK",
         "wrk_end": 0x1078,
-        "g11_section": "2.2 (частично подключён)",
-        "readiness": "ready_with_callbacks",
-        "readiness_label": "Готов по переводу (подключить 9064 и A758 в SkirmishActionWorld; общий срез с Балистой)",
+        "g11_section": "подключён (21.12)",
+        "skirmish_handler_tables": ["CavalryUnitHandlers"],
+        "readiness": "wired",
+        "readiness_label": "Подключён (21.12): SiegeScript + SiegeCrew (8917) + SiegeDebris + AH=5",
         "port_translation": {
             "file": "scripts/OriginalObjectScripts.cs",
             "symbol": "OriginalObjectScripts.Siege (ballista: false)",
             "anchor_regex": r"public static bool Siege\(IObjectScriptWorld w",
-            "notes": "Также продублирован в OriginalBuildingScripts.Unit20 (k=20), через который AH=5 уже подключён в SkirmishActionWorld.ScriptCall.",
+            "notes": "Также продублирован в OriginalBuildingScripts.Unit20 (k=20), через который AH=5 подключён в SkirmishActionWorld.ScriptCall.",
         },
         "skirmish_hooks": [
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "SiegeScript / SiegeCrew / SiegeDebris", "anchor_regex": r"private bool SiegeCrew\("},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "BrainHandlers (0xf86 → CavalryUnitHandlers)", "anchor_regex": r"0xf86"},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "OriginalBrainUpdate", "anchor_regex": r"private void OriginalBrainUpdate\("},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "ScriptCall (AH=5 уже подключён)", "anchor_regex": r"BuildingKinds\s*="},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "ScriptCall (AH=5, BuildingKinds)", "anchor_regex": r"BuildingKinds\s*="},
         ],
         "extra_subcalls": [0x8917, 0x8C98, 0xC4CD, 0xCAEE, 0xD1BA, 0x9064, 0xA758, 0x82C3, 0x8273, 0x839F],
         "spawned_scripts": [],
         "missing_for_call": (
-            "Переводить x86 не нужно — `Siege`, `F8917` (посадка/высадка экипажа), `FC4CD`, `FCAEE`, `D1BA`, `OriginalSpotFinder` (`9064`), `A758` и `AH=5` уже `ported` (а `AH=5` уже подключён в `ScriptCall`)! "
-            "Сейчас `OriginalBrainUpdate` минует `Siege(..., 1)`: не бросаются обломки `0x16/0x17/0x18` при гибели, не вызывается `F8917` и не блокируется `8227` при `+31 == 0xFF` (пустая осадная машина). "
-            "В `SkirmishActionWorld.Call` уже есть `8C98`, `D1BA` и делегаты `F8917`/`FC4CD`/`FCAEE`; нужно добавить только `case 0x9064:` (`OriginalSpotFinder.Find`) и `case 0xa758:` (создание высаженного экипажа) и вызывать `OriginalObjectScripts.Siege`."
+            "**Подключено (21.12):** `SiegeScript`, `SiegeCrew` (`OriginalUnitActions.F8917` с `case 0x9064`, `case 0xa758`, `case 0xd1ba`, `C4CD`, `CAEE`, пропуск `8227` при `+31 == 0xFF`), "
+            "`SiegeDebris` (`16h/17h/18h` в `Kill`), `AH=5` в `BuildingKinds` и `CavalryUnitHandlers` (таблица `0x104B`). "
+            "Замечание (G43): обломки `17h`/`18h` передаются в `RequestEffect`, но их полная отрисовка зависит от `SkirmishEffects.Pure`."
         ),
         "verify_modes": ["script-kinds", "brain-perf"],
         "verify_python": ["python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishActionWorld.cs",
-            "methods": "OriginalBrainUpdate, SkirmishActionWorld.Call",
-            "change": "Для ARMY__02 0x0F86 и 0x1462 прогонять тик через OriginalObjectScripts.Siege(world, actor.Record, 1, 0, ballista) (бросая эффекты 0x16..0x18 через RequestEffect, вызывая F8917 и не вызывая F8227 при +31==0xFF); добавить case 0x9064 и case 0xa758 в Call.",
+            "methods": "SiegeScript, SiegeCrew, SiegeDebris",
+            "change": "Уже подключён 21.12 (F8917, 9064, A758, D1BA, SiegeDebris, AH=5); новых действий по подключению WRK не требуется.",
         },
     },
     {
@@ -442,31 +470,33 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "template_index": 26,
         "wrk_file": "ARMY__02.WRK",
         "wrk_end": 0x154E,
-        "g11_section": "2.2 (частично подключён)",
-        "readiness": "ready_with_callbacks",
-        "readiness_label": "Готов по переводу (общий срез с Катапультой, ballista: true)",
+        "g11_section": "подключён (21.12)",
+        "skirmish_handler_tables": ["CavalryUnitHandlers"],
+        "readiness": "wired",
+        "readiness_label": "Подключён (21.12): SiegeScript + SiegeCrew (8917) + SiegeDebris + AH=5",
         "port_translation": {
             "file": "scripts/OriginalObjectScripts.cs",
             "symbol": "OriginalObjectScripts.Siege (ballista: true)",
             "anchor_regex": r"public static bool Siege\(IObjectScriptWorld w",
-            "notes": "Также продублирован в OriginalBuildingScripts.Unit20 (k=21, noMiddle: true). Воспроизводит баг оригинала 14D7..14E0 (пропущен call fs:[0x19] для эффекта 0x17). AH=5 уже подключён в ScriptCall.",
+            "notes": "Также продублирован в OriginalBuildingScripts.Unit20 (k=21, noMiddle: true). Воспроизводит баг оригинала 14D7..14E0 (пропущен call fs:[0x19] для эффекта 0x17). AH=5 подключён в ScriptCall.",
         },
         "skirmish_hooks": [
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "SiegeScript / SiegeCrew / SiegeDebris", "anchor_regex": r"private bool SiegeCrew\("},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "BrainHandlers (0x1462 → CavalryUnitHandlers)", "anchor_regex": r"0x1462"},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "OriginalBrainUpdate", "anchor_regex": r"private void OriginalBrainUpdate\("},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "ScriptCall (AH=5 уже подключён)", "anchor_regex": r"BuildingKinds\s*="},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "ScriptCall (AH=5, BuildingKinds)", "anchor_regex": r"BuildingKinds\s*="},
         ],
         "extra_subcalls": [0x8917, 0x8C98, 0xC4CD, 0xCAEE, 0xD1BA, 0x9064, 0xA758, 0x82C3, 0x8273, 0x839F],
         "spawned_scripts": [],
         "missing_for_call": (
-            "Идентична Катапульте (`0x0F86`), подключается тем же срезом с флагом `ballista: true` (все FS-службы `ported`, `AH=5` уже подключён в `ScriptCall`, нужны `case 0x9064:` и `case 0xa758:` в `SkirmishActionWorld.Call`)."
+            "**Подключено (21.12):** вместе с Катапультой через `SiegeScript` (`0x1462`), `SiegeCrew` (`F8917`), `SiegeDebris` (`16h`, `18h` — воспроизведён пропуск `17h`), "
+            "`AH=5` в `BuildingKinds` и `CavalryUnitHandlers` (таблица `0x1521`)."
         ),
         "verify_modes": ["script-kinds", "brain-perf"],
         "verify_python": ["python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishActionWorld.cs",
-            "methods": "OriginalBrainUpdate, SkirmishActionWorld.Call",
-            "change": "Подключается одним срезом с Катапультой (0x0F86): вызов OriginalObjectScripts.Siege(..., ballista: true) при offset == 0x1462.",
+            "methods": "SiegeScript, SiegeCrew, SiegeDebris",
+            "change": "Уже подключён 21.12 вместе с Катапультой (0x0F86); новых действий по подключению WRK не требуется.",
         },
     },
 ]
@@ -558,6 +588,19 @@ def analyze_wrk_slice(
                 fs_calls_ordered.append(foff)
             idx = pos + 1
 
+    # Detect WRK handler table right after `call fs:[0xE1]` (unit step 8227) or `call fs:[0x41]` (building step)
+    e1_pos = blob.find(b"\x64\x67\xff\x16\xe1\x00")
+    f41_pos = blob.find(b"\x64\x67\xff\x16\x41\x00")
+    if e1_pos >= 0:
+        handler_table_offset = f"0x{start + e1_pos + 6:04X}"
+        handler_table_kind = "FS:E1 (8227)"
+    elif f41_pos >= 0:
+        handler_table_offset = f"0x{start + f41_pos + 6:04X}"
+        handler_table_kind = "FS:41 (building)"
+    else:
+        handler_table_offset = None
+        handler_table_kind = "inline"
+
     fs_services: list[dict[str, Any]] = []
     for foff in fs_calls_ordered:
         fe = fs_map.get(foff)
@@ -591,6 +634,8 @@ def analyze_wrk_slice(
         "wrk_start": f"0x{start:04X}",
         "wrk_end": f"0x{end:04X}",
         "size_bytes": end - start,
+        "handler_table_offset": handler_table_offset,
+        "handler_table_kind": handler_table_kind,
         "ah_events": sorted(ah_events),
         "fs_services": fs_services,
         "fs_data_reads": fs_data,
@@ -615,6 +660,8 @@ def build_audit(game_dir: Path = DEFAULT_GAME, root: Path = ROOT) -> dict[str, A
     le1_regions = [r for r in annotations_data["regions"] if r.get("module") == "LE:1"]
     fs_map = load_fs_service_map(root / "tests" / "fixtures" / "fs-initialization-audit.json")
     runner_modes = load_test_runner_modes(root)
+    pseudo_consts, skirmish_tables = parse_skirmish_action_world(root)
+    army01_wiring = a01.inspect_skirmish_wiring(root)
 
     g11_rows = wwa.run_repo_audit(root)
     g11_by_key = {(r.army_dat, r.template_index): r for r in g11_rows}
@@ -697,6 +744,7 @@ def build_audit(game_dir: Path = DEFAULT_GAME, root: Path = ROOT) -> dict[str, A
                 "wrk_file": sp["wrk_file"],
                 "wrk_start": sp_info["wrk_start"],
                 "wrk_end": sp_info["wrk_end"],
+                "handler_table_offset": sp_info["handler_table_offset"],
                 "ah_events": sp_info["ah_events"],
                 "fs_services": sp_info["fs_services"],
                 "all_fs_ported": sp_all_ported,
@@ -730,6 +778,19 @@ def build_audit(game_dir: Path = DEFAULT_GAME, root: Path = ROOT) -> dict[str, A
                 all_modes_ok = False
             modes_out.append({"mode": m, "exists_in_test_runner": ok})
 
+        # Resolve SkirmishActionWorld handler tables & 0xf000xxxx pseudo-addresses leading this candidate
+        table_names = spec.get("skirmish_handler_tables", [])
+        pseudo_used: list[dict[str, str]] = []
+        seen_pseudo: set[str] = set()
+        for tname in table_names:
+            for tok in skirmish_tables.get(tname, []):
+                if tok in pseudo_consts and tok not in seen_pseudo:
+                    seen_pseudo.add(tok)
+                    pseudo_used.append({"name": tok, "address": pseudo_consts[tok], "table": tname})
+
+        # Normalize status_2112: "подключён" | "частично" | "нет"
+        status_2112 = "нет" if row.wiring_status == "не подключён" else row.wiring_status
+
         candidates_out.append({
             "rank": spec["rank"],
             "army_dat": spec["army_dat"],
@@ -737,6 +798,7 @@ def build_audit(game_dir: Path = DEFAULT_GAME, root: Path = ROOT) -> dict[str, A
             "name": row.name,
             "g11_section": spec["g11_section"],
             "g11_wiring_status": row.wiring_status,
+            "status_2112": status_2112,
             "annotation_id": row.ann_id,
             "annotation_status": row.ann_status,
             "map_objects": row.map_objects,
@@ -745,6 +807,8 @@ def build_audit(game_dir: Path = DEFAULT_GAME, root: Path = ROOT) -> dict[str, A
             "template_meta": tm,
             "wrk_file": spec["wrk_file"],
             "wrk_analysis": wrk_info,
+            "skirmish_handler_tables": table_names,
+            "pseudo_addresses": pseudo_used,
             "extra_le1_subcalls": extra_subcalls,
             "spawned_scripts": spawned_out,
             "all_fs_and_subcalls_ported": direct_ported and sub_ported and all(s["all_fs_ported"] for s in spawned_out),
@@ -783,6 +847,7 @@ def build_audit(game_dir: Path = DEFAULT_GAME, root: Path = ROOT) -> dict[str, A
             "name": row.name,
             "wrk_file": g["wrk_file"],
             "wrk_start": wrk_info["wrk_start"],
+            "handler_table_offset": wrk_info["handler_table_offset"],
             "annotation_id": row.ann_id,
             "map_objects": row.map_objects,
             "maps": list(row.maps),
@@ -792,6 +857,9 @@ def build_audit(game_dir: Path = DEFAULT_GAME, root: Path = ROOT) -> dict[str, A
             "all_fs_ported": all(s["status"] in ("ported", "verified") for s in wrk_info["fs_services"]),
         })
 
+    wired_count = sum(1 for c in candidates_out if c["status_2112"] == "подключён")
+    partial_count = sum(1 for c in candidates_out if c["status_2112"] == "частично")
+    unwired_count = sum(1 for c in candidates_out if c["status_2112"] == "нет")
     ready_now_count = sum(1 for c in candidates_out if c["readiness"] == "ready_now")
     total_fs_refs = sum(len(c["wrk_analysis"]["fs_services"]) for c in candidates_out)
     unported_fs_refs = sum(
@@ -802,11 +870,14 @@ def build_audit(game_dir: Path = DEFAULT_GAME, root: Path = ROOT) -> dict[str, A
     )
 
     return {
-        "format_version": 1,
-        "task": "G33",
+        "format_version": 2,
+        "task": "G33/G38/G40",
         "source_sha256": source_sha256,
         "summary": {
             "primary_candidates": len(candidates_out),
+            "wired_since_2112": wired_count,
+            "partial_remaining": partial_count,
+            "unwired_remaining": unwired_count,
             "generic_unit_wrappers_bonus": len(generic_out),
             "g11_on_map_non_wired_total": len(candidates_out) + len(generic_out),
             "ready_now_count": ready_now_count,
@@ -816,7 +887,12 @@ def build_audit(game_dir: Path = DEFAULT_GAME, root: Path = ROOT) -> dict[str, A
             "all_cs_anchors_resolved": all_anchors_ok,
             "all_test_runner_modes_exist": all_modes_ok,
             "new_x86_translations_required": 0 if all_fs_ported else -1,
+            "army01_wood_wired": army01_wiring["wood_wired"],
+            "army01_ore_wired": army01_wiring["ore_wired"],
+            "army01_g29_g33_consistent": (candidates_out[0]["status_2112"] == army01_wiring["overall_status"]),
+            "skirmish_pseudo_address_count": len(pseudo_consts),
         },
+        "skirmish_pseudo_addresses": pseudo_consts,
         "wrk_event_launchers": WRK_EVENT_LAUNCHERS,
         "candidates": candidates_out,
         "generic_unit_wrappers": {
@@ -829,24 +905,47 @@ def build_audit(game_dir: Path = DEFAULT_GAME, root: Path = ROOT) -> dict[str, A
     }
 
 
+def _fmt_table_col(c: dict[str, Any]) -> str:
+    parts: list[str] = []
+    wrk_tbl = c["wrk_analysis"].get("handler_table_offset")
+    if wrk_tbl:
+        parts.append(f"WRK `{wrk_tbl}`")
+    for sp in c["spawned_scripts"]:
+        if sp.get("handler_table_offset"):
+            parts.append(f"`{sp['army_dat']}:{sp['template_index']}`→`{sp['handler_table_offset']}`")
+    cs_tbls = c.get("skirmish_handler_tables") or []
+    if cs_tbls:
+        parts.append("C# " + ", ".join(f"`{t}`" for t in cs_tbls))
+    return "; ".join(parts) if parts else "— (inline WRK)"
+
+
+def _fmt_pseudo_col(c: dict[str, Any]) -> str:
+    ps = c.get("pseudo_addresses") or []
+    if not ps:
+        return "нет"
+    return ", ".join(f"`{p['name']}` (`{p['address']}`)" for p in ps)
+
+
 def render_markdown(audit: dict[str, Any]) -> str:
     s = audit["summary"]
     lines: list[str] = [
-        "# G33. Подключение перенесённых скриптов WRK (продолжение G11)",
+        "# G33/G38/G40. Подключение перенесённых скриптов WRK (актуальный реестр после 21.12)",
         "",
         "Отчёт сгенерирован автоматически инструментом [wrk_wiring_candidates_audit.py](../tools/wrk_wiring_candidates_audit.py) "
         "по бинарным `ARMY__00..03.WRK` (дизассемблирование Capstone), [templates.json](../assets/imported/templates.json), "
         "[fs-initialization-audit.json](../tests/fixtures/fs-initialization-audit.json) (G8), "
-        "[annotations.json](../data/reverse_engineering/annotations.json), данным G1/G11 ([wrk-wiring-audit.md](wrk-wiring-audit.md)) "
-        "и проверке живых якорей в `scripts/*.cs` и [TestRunner.cs](../tests/TestRunner.cs). "
+        "[annotations.json](../data/reverse_engineering/annotations.json), данным G1/G11 ([wrk-wiring-audit.md](wrk-wiring-audit.md)), "
+        "G29/G38 ([army01-worker-audit.md](army01-worker-audit.md)) "
+        "и проверке живых якорей, таблиц обработчиков и псевдоадресов `0xf000…` в `scripts/Skirmish*.cs` и [TestRunner.cs](../tests/TestRunner.cs). "
         "Фикстура: [wrk-wiring-candidates.json](../tests/fixtures/wrk-wiring-candidates.json).",
         "",
-        "## 1. Сводка",
+        "## 1. Сводка (после подключений 21.12)",
         "",
-        f"- Разобрано **10 основных кандидатов** из [wrk-wiring-audit.md](wrk-wiring-audit.md) (§2.1 — все 3 полностью не подключённых на картах; §2.2 — все 7 специализированных частично подключённых) + отдельно сведены **{s['generic_unit_wrappers_bonus']} общих боевых обёрток** из §2.2 (итого покрыты все **{s['g11_on_map_non_wired_total']}** не полностью подключённых шаблонов на 12 картах).",
-        f"- **Новых переводов x86 → C# не требуется: `{s['new_x86_translations_required']}`.** Все 10 скриптов WRK, все `{s['total_direct_fs_service_refs']}` прямых вызовов служб FS (неперенесённых: `{s['unported_fs_service_refs']}`), все подвызовы `LE:1` (`8917`, `89F1`, `8A54`, `4473`, `12588`, `AFDB`, `1ECA0`, `22E46`, `BE2E`, `9064`, `A758` и др.) и все транзитивно порождаемые скрипты (`ARMY__01:16/17`, `ARMY__01:19`, `ARMY__03:32`) уже имеют статус `ported` в `annotations.json`.",
-        f"- **Готовы к подключению прямо сейчас (без новых коллбэков в `SkirmishActionWorld` и без расширения загрузчика G1):** **{s['ready_now_count']}** из 10 (`ARMY__00:0` Лагерь, `ARMY__02:14` Ворота, `ARMY__03:8` Ворон, `ARMY__03:33` Кувшин+фантом).",
-        f"- Проверка якорей C# (`all_cs_anchors_resolved`): **{s['all_cs_anchors_resolved']}**; проверка режимов `TestRunner.cs` (`all_test_runner_modes_exist`): **{s['all_test_runner_modes_exist']}**.",
+        f"- Из **10 основных кандидатов** G33: **{s['wired_since_2112']} подключены (21.12)** (`ARMY__03:33` Кувшин+фантом `2C6D` + `ARMY__03:32` Фантом `2BA7`, `ARMY__02:20` Предводитель `10F1`, `ARMY__02:16` Катапульта `0F86`, `ARMY__02:26` Балиста `1462`), **{s['partial_remaining']} частично** (включая кандидата #1 `ARMY__01:15` — дерево орды подключено 21.12, руда `C1C/86B6` открыта; плюс `ARMY__00:0` Лагерь, `ARMY__02:14` Ворота, `ARMY__03:8` Ворон), **{s['unwired_remaining']} не подключены** (`ARMY__01:20` Прикованный воин, `ARMY__01:21` Тюрьма).",
+        f"- **Согласованность G29/G38 (`army01_worker_audit.py`) и G33 (`army01_g29_g33_consistent`):** **`{s['army01_g29_g33_consistent']}`** (дерево орды подключено: `{s['army01_wood_wired']}`, руда орды подключена: `{s['army01_ore_wired']}`).",
+        f"- **Новых переводов x86 → C# не требуется: `{s['new_x86_translations_required']}`.** Все 10 скриптов WRK, все `{s['total_direct_fs_service_refs']}` прямых вызовов служб FS (неперенесённых: `{s['unported_fs_service_refs']}`), все подвызовы `LE:1` и все транзитивно порождаемые скрипты (`ARMY__01:16/17`, `ARMY__01:19`, `ARMY__03:32`) имеют статус `ported` в `annotations.json`.",
+        f"- **Готовы к доподключению прямо сейчас (из оставшихся 1–6):** **{s['ready_now_count']}** (`ARMY__00:0` Лагерь, `ARMY__02:14` Ворота, `ARMY__03:8` Ворон) + открытая руда орды у `ARMY__01:15/17` (`C1C/86B6`) + загрузка G1 для `ARMY__01:20/21`.",
+        f"- Проверка якорей C# (`all_cs_anchors_resolved`): **{s['all_cs_anchors_resolved']}**; проверка режимов `TestRunner.cs` (`all_test_runner_modes_exist`): **{s['all_test_runner_modes_exist']}**; найдено псевдоадресов `0xf000…` в `SkirmishActionWorld.cs`: **{s['skirmish_pseudo_address_count']}**.",
         "",
         "## 2. Как оригинал запускает скрипты WRK (`LE:1` → таблица шаблона → `AH`)",
         "",
@@ -864,20 +963,36 @@ def render_markdown(audit: dict[str, Any]) -> str:
 
     lines += [
         "",
-        "## 3. Сводная таблица 10 кандидатов",
+        "## 3. Актуальный реестр кандидатов G33 после 21.12 (G38 / G40)",
         "",
-        "| # | Армия:шаблон | Имя | Вход WRK (`DAT[+3B]`) | События `AH` | Службы FS (`ported`/всего) | Объектов на картах (G1) | Место в порте | Готовность |",
-        "|---:|---|---|---|---|---|---:|---|---|",
+        "### 3.1. Кандидаты 1–6 (оставшиеся открытые / частичные)",
+        "",
+        "| # | Армия:шаблон | Имя | Вход WRK | Статус | Таблица обработчиков (WRK / C#) | Псевдоадреса `SkirmishActionWorld` (`0xf000…`) | Что осталось |",
+        "|---:|---|---|---|---|---|---|---|",
     ]
     for c in audit["candidates"]:
+        if c["rank"] > 6:
+            continue
         w = c["wrk_analysis"]
-        ah_str = ", ".join(str(x) for x in w["ah_events"])
-        fs_total = len(w["fs_services"])
-        fs_ok = sum(1 for x in w["fs_services"] if x["status"] in ("ported", "verified"))
-        hooks = ", ".join(f"`{fn}`" for fn in dict.fromkeys(Path(h["file"]).name for h in c["skirmish_hooks"]))
         lines.append(
-            f"| {c['rank']} | `{c['army_dat']}:{c['template_index']}` | {c['name']} | `{w['wrk_start']}` ({w['size_bytes']} B) | "
-            f"`{ah_str}` | **{fs_ok}/{fs_total}** | {c['map_objects']} ({c['map_loaded']}) | {hooks} | {c['readiness_label']} |"
+            f"| {c['rank']} | `{c['army_dat']}:{c['template_index']}` | {c['name']} | `{w['wrk_start']}` | **{c['status_2112']}** | "
+            f"{_fmt_table_col(c)} | {_fmt_pseudo_col(c)} | {c['claude_action']['change']} |"
+        )
+
+    lines += [
+        "",
+        "### 3.2. Кандидаты 7–10 (подключённые с 21.12)",
+        "",
+        "| # | Армия:шаблон | Имя | Вход WRK | Статус | Таблица обработчиков (WRK / C#) | Псевдоадреса `SkirmishActionWorld` (`0xf000…`) | Подключение (21.12) |",
+        "|---:|---|---|---|---|---|---|---|",
+    ]
+    for c in audit["candidates"]:
+        if c["rank"] <= 6:
+            continue
+        w = c["wrk_analysis"]
+        lines.append(
+            f"| {c['rank']} | `{c['army_dat']}:{c['template_index']}` | {c['name']} | `{w['wrk_start']}` | **{c['status_2112']}** | "
+            f"{_fmt_table_col(c)} | {_fmt_pseudo_col(c)} | {c['readiness_label']} |"
         )
 
     lines += ["", "## 4. Подробный разбор каждого из 10 кандидатов", ""]
@@ -889,11 +1004,12 @@ def render_markdown(audit: dict[str, Any]) -> str:
         lines += [
             f"### {c['rank']}. `{c['army_dat']}:{c['template_index']}` — {c['name']} (`{c['wrk_file']} {w['wrk_start']}..{w['wrk_end']}`)",
             "",
-            f"- **G11:** {c['g11_section']}; пометка `{c['annotation_id']}` (`{c['annotation_status']}`); на картах: **{c['map_objects']}** (загружено G1: **{c['map_loaded']}**, карты: {maps_str}).",
+            f"- **Статус после 21.12:** **{c['status_2112']}** ({c['readiness_label']}); G11: {c['g11_section']}; пометка `{c['annotation_id']}` (`{c['annotation_status']}`); на картах: **{c['map_objects']}** (загружено G1: **{c['map_loaded']}**, карты: {maps_str}).",
+            f"- **Таблица обработчиков:** {_fmt_table_col(c)}; **псевдоадреса `SkirmishActionWorld`:** {_fmt_pseudo_col(c)}.",
             f"- **Таблица шаблона (`DAT`):** `DAT[+3B] = {w['wrk_start']}` (совпадает с `templates.json`: `{tm['dat_3b_matches_wrk_entry']}`), флаги `DAT[+40] = {tm['dat_flags_hex']}`, запись `{tm['runtime_record_bytes']}` B, HP `{tm['initial_condition']}`, кадр `{tm['initial_frame_hex']}`.",
             f"- **События `AH`:** `{', '.join(f'AH={x}' for x in w['ah_events'])}`.",
             f"- **Перевод в порте:** [`{pt['symbol']}`](../{pt['file']}) — {pt['notes']}",
-            "- **Где в порте подключать:** " + "; ".join(f"[`{h['symbol']}`](../{h['file']})" for h in c["skirmish_hooks"]) + ".",
+            "- **Якоря в порте:** " + "; ".join(f"[`{h['symbol']}`](../{h['file']})" for h in c["skirmish_hooks"]) + ".",
         ]
         if w["fs_data_reads"]:
             data_str = "; ".join(f"`FS[{d['fs_offset']}]` ({d['meaning']})" for d in w["fs_data_reads"])
@@ -916,9 +1032,10 @@ def render_markdown(audit: dict[str, Any]) -> str:
         if c["spawned_scripts"]:
             sp_parts = []
             for sp in c["spawned_scripts"]:
+                tbl_note = f", таблица `{sp['handler_table_offset']}`" if sp.get("handler_table_offset") else ""
                 sp_parts.append(
                     f"`{sp['army_dat']}:{sp['template_index']}` {sp['name']} "
-                    f"(`{sp['wrk_start']}..{sp['wrk_end']}`, `AH={sp['ah_events']}`, все {len(sp['fs_services'])} FS-служб `ported`: `{sp['all_fs_ported']}`)"
+                    f"(`{sp['wrk_start']}..{sp['wrk_end']}`{tbl_note}, `AH={sp['ah_events']}`, все {len(sp['fs_services'])} FS-служб `ported`: `{sp['all_fs_ported']}`)"
                 )
             lines += ["", "- **Транзитивно порождаемые скрипты WRK:** " + "; ".join(sp_parts) + "."]
 
@@ -926,7 +1043,7 @@ def render_markdown(audit: dict[str, Any]) -> str:
         cmds += [f"`{p}`" for p in c["verify_python"]]
         lines += [
             "",
-            f"- **Чего не хватает для вызова:** {c['missing_for_call']}",
+            f"- **Состояние / что осталось:** {c['missing_for_call']}",
             f"- **Проверка:** {' ; '.join(cmds)}.",
             "",
         ]
@@ -936,31 +1053,31 @@ def render_markdown(audit: dict[str, Any]) -> str:
     lines += [
         "## 5. Бонус: оставшиеся 8 боевых шаблонов из G11 §2.2 (единый `OriginalUnitScript.Run`)",
         "",
-        f"Чтобы покрыть все **18** не полностью подключённых шаблонов на 12 картах из [wrk-wiring-audit.md](wrk-wiring-audit.md) §2.1–2.2, "
-        f"ниже сведены 8 стандартных/кавалерийских юнитов. Все 8 используют один перевод [`{gw['port_translation_symbol']}`](../{gw['port_translation_file']}) "
+        f"Ниже сведены 8 стандартных/кавалерийских юнитов из [wrk-wiring-audit.md](wrk-wiring-audit.md) §2.2. Все 8 используют один перевод [`{gw['port_translation_symbol']}`](../{gw['port_translation_file']}) "
         f"(`AH=0`: `+0F=0x0F`/`0x07`, `FS:4D`, `FS:109`; `AH=1`: `FS:1D`, `FS:DD`, `FS:E1`; `AH=2`: `FS:D1`) и уже ведутся в `{gw['skirmish_hook']}`:",
         "",
-        "| Армия:шаблон | Имя | Вход WRK | Кавалерия (`horseman`) | События `AH` | FS (`ported`) | Объектов на картах |",
-        "|---|---|---|---|---|---:|---:|",
+        "| Армия:шаблон | Имя | Вход WRK | Таблица WRK | Кавалерия (`horseman`) | События `AH` | FS (`ported`) | Объектов на картах |",
+        "|---|---|---|---|---|---|---:|---:|",
     ]
     for t in gw["templates"]:
         ah_str = ", ".join(str(x) for x in t["ah_events"])
+        ht = f"`{t['handler_table_offset']}`" if t.get("handler_table_offset") else "—"
         lines.append(
-            f"| `{t['army_dat']}:{t['template_index']}` | {t['name']} | `{t['wrk_start']}` | `{t['horseman']}` | `{ah_str}` | {t['fs_count']}/{t['fs_count']} | {t['map_objects']} |"
+            f"| `{t['army_dat']}:{t['template_index']}` | {t['name']} | `{t['wrk_start']}` | {ht} | `{t['horseman']}` | `{ah_str}` | {t['fs_count']}/{t['fs_count']} | {t['map_objects']} |"
         )
 
-    # Dedicated "Ready to wire" section with verification commands
+    # Dedicated "Ready to wire" section (only still-open candidates 1-6!)
     lines += [
         "",
-        "## 6. Готовые к подключению (отдельный список с командами проверки)",
+        "## 6. Готовые к подключению (оставшиеся кандидаты 1–6 с командами проверки)",
         "",
-        "Все 10 кандидатов не требуют новых x86-переводов, но различаются объёмом обвязки в `scripts/Skirmish*.cs`. "
-        "Ниже — порядок от минимальных «готовых прямо сейчас» срезов к срезам с коллбэками/загрузчиком:",
+        "Кандидаты 7–10 (`ARMY__03:33`+`32`, `ARMY__02:20`, `ARMY__02:16`, `ARMY__02:26`) и дерево кандидата #1 (`ARMY__01:15/16` + лесопилка `0x0896`) уже подключены 21.12. "
+        "Ниже — оставшиеся 6 срезов в порядке готовности:",
         "",
-        "### 6.1. Готовы к подключению прямо сейчас (нулевые зависимости, ~5–40 строк C#)",
+        "### 6.1. Готовы к доподключению прямо сейчас (нулевые зависимости, ~5–25 строк C#)",
         "",
-        "| Порядок | Кандидат | Суть подключения | Команды проверки |",
-        "|---:|---|---|---|",
+        "| Порядок | Кандидат | Статус | Суть подключения | Команды проверки |",
+        "|---:|---|---|---|---|",
     ]
     ready_now = [c for c in audit["candidates"] if c["readiness"] == "ready_now"]
     for idx, c in enumerate(ready_now, 1):
@@ -968,40 +1085,36 @@ def render_markdown(audit: dict[str, Any]) -> str:
             [f"dotnet run --project tests/Northwind.Tests.csproj -- {m['mode']}" for m in c["verify_modes"]]
             + c["verify_python"]
         )
-        lines.append(f"| {idx} | `{c['army_dat']}:{c['template_index']}` {c['name']} (`{c['wrk_analysis']['wrk_start']}`) | {c['claude_action']['change']} | `{cmds}` |")
+        lines.append(f"| {idx} | `{c['army_dat']}:{c['template_index']}` {c['name']} (`{c['wrk_analysis']['wrk_start']}`) | **{c['status_2112']}** | {c['claude_action']['change']} | `{cmds}` |")
 
     lines += [
         "",
-        "### 6.2. Готовы по переводу (требуется подключение готовых коллбэков / загрузчика G1)",
+        "### 6.2. Готовы по переводу (требуется параметризация руды орды / загрузчик G1)",
         "",
-        "| Порядок | Кандидат | Что подключить в `Skirmish*.cs` | Команды проверки |",
-        "|---:|---|---|---|",
+        "| Порядок | Кандидат | Статус | Что подключить в `Skirmish*.cs` | Команды проверки |",
+        "|---:|---|---|---|---|",
     ]
-    rest = [c for c in audit["candidates"] if c["readiness"] != "ready_now"]
-    # Order: Shackled + Prison (shared ARMY__01:19 spawner), Siege (Catapult+Ballista shared), Leader, Army01 Worker
-    order_ranks = [2, 3, 9, 10, 8, 1]
-    by_rank = {c["rank"]: c for c in rest}
-    for idx, r in enumerate(order_ranks, 1):
-        c = by_rank[r]
+    by_rank_all = {c["rank"]: c for c in audit["candidates"]}
+    for idx, r in enumerate([1, 2, 3], 1):
+        c = by_rank_all[r]
         cmds = " && ".join(
             [f"dotnet run --project tests/Northwind.Tests.csproj -- {m['mode']}" for m in c["verify_modes"]]
             + c["verify_python"]
         )
-        lines.append(f"| {idx} | `{c['army_dat']}:{c['template_index']}` {c['name']} (`{c['wrk_analysis']['wrk_start']}`) | {c['claude_action']['change']} | `{cmds}` |")
+        lines.append(f"| {idx} | `{c['army_dat']}:{c['template_index']}` {c['name']} (`{c['wrk_analysis']['wrk_start']}`) | **{c['status_2112']}** | {c['claude_action']['change']} | `{cmds}` |")
 
     # Mandatory "Что сделать Claude" section
     lines += [
         "",
         "## Что сделать Claude",
         "",
-        "Ниже — конкретные срезы подключения в рекомендуемом порядке (от самых безопасных к более крупным). "
-        "Новых переводов x86 не требуется; везде вызываются уже перенесённые методы `OriginalObjectScripts`, `OriginalBuildingScripts`, `OriginalUnitScript` и `OriginalUnitActions`.",
+        "Ниже — только оставшиеся открытые срезы после подключений 21.12 (кандидаты 7–10 и дерево G29 уже закрыты). "
+        "Новых переводов x86 не требуется; везде вызываются уже перенесённые методы `OriginalObjectScripts`, `OriginalBuildingScripts` и `OriginalUnitScript`.",
         "",
         "| Срез | Файл | Метод | Точное изменение | Чем проверить |",
         "|---:|---|---|---|---|",
     ]
-    claude_order = [4, 5, 6, 7, 2, 3, 9, 8, 1]  # 10 (Ballista) combined with 9 (Catapult)
-    by_rank_all = {c["rank"]: c for c in audit["candidates"]}
+    claude_order = [4, 5, 6, 1, 2, 3]
     for step_idx, r in enumerate(claude_order, 1):
         c = by_rank_all[r]
         act = c["claude_action"]
@@ -1010,12 +1123,12 @@ def render_markdown(audit: dict[str, Any]) -> str:
             + [f"`{p}`" for p in c["verify_python"]]
         )
         title = f"{c['army_dat']}:{c['template_index']} ({c['name']})"
-        if r == 9:
-            title += " + :26 (Балиста)"
+        if r == 1:
+            title += " — руда C1C/86B6"
         lines.append(f"| {step_idx}. {title} | `{act['files']}` | `{act['methods']}` | {act['change']} | {cmds} |")
 
     lines += [
-        f"| 10. 8 боевых шаблонов (§5) | `scripts/SkirmishActionWorld.cs`, `scripts/SkirmishProduction.cs` | `OriginalBrainUpdate`, `ProduceByScript` | Обернуть шаг стандартных/кавалерийских юнитов (`0x0000`, `0x007F`, `0x04F0`, `0x11B4`) в `OriginalUnitScript.Run(w, r, 1/0, bl, horseman)` вместо дублирования init/redraw. | `dotnet run --project tests/Northwind.Tests.csproj -- brain-perf`; `python3 tools/wrk_wiring_audit.py --check` |",
+        f"| 7. 8 боевых шаблонов (§5) | `scripts/SkirmishActionWorld.cs`, `scripts/SkirmishProduction.cs` | `OriginalBrainUpdate`, `ProduceByScript` | Обернуть шаг стандартных/кавалерийских юнитов (`0x0000`, `0x007F`, `0x04F0`, `0x11B4`) в `OriginalUnitScript.Run(w, r, 1/0, bl, horseman)` вместо дублирования init/redraw. | `dotnet run --project tests/Northwind.Tests.csproj -- brain-perf`; `python3 tools/wrk_wiring_audit.py --check` |",
         "",
         "## Команды воспроизведения",
         "",
@@ -1030,7 +1143,7 @@ def render_markdown(audit: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Audit G33: first 10 WRK wiring candidates from G11.")
+    parser = argparse.ArgumentParser(description="Audit G33/G38/G40: WRK wiring candidates after 21.12.")
     parser.add_argument("--game", type=Path, default=DEFAULT_GAME, help="Directory with ARMY__0x.WRK files.")
     parser.add_argument("--json", type=Path, default=DEFAULT_JSON, help="Output JSON fixture path.")
     parser.add_argument("--doc", type=Path, default=DEFAULT_DOC, help="Output Markdown report path.")
@@ -1050,6 +1163,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"Wrote {args.json.relative_to(ROOT)} and {args.doc.relative_to(ROOT)} "
             f"({audit['summary']['primary_candidates']} candidates, "
+            f"{audit['summary']['wired_since_2112']} wired, "
             f"{audit['summary']['ready_now_count']} ready now, "
             f"{audit['summary']['unported_fs_service_refs']} unported FS refs)."
         )

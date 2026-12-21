@@ -472,12 +472,109 @@
 Проверки: `sprite_anchor_audit.py --check` — OK; `test_sprite_anchor_audit.py` — 4/4 OK (0.15s); `docs_link_audit.py --check` — 0 битых ссылок по 205 документам.
 Для Claude: см. пошаговый план перевода эффектов на `OriginalEffectAnchor` в разделе «Что сделать Claude» в `docs/sprite-anchor-audit.md`.
 
+## G36: Фикстура G34 — выходы `Unlock` по концу дерева (`0xFF`) — 2026-12-21
+Коммиты: 1adde62e
+Сделано: расширен `tools/ai_research_registers_audit.py` (добавлена секция `tree_end_cases` из 24 непатченных случаев Unicorn с явными `tree_nodes`), пересобраны `tests/fixtures/ai-research-registers.json` и `docs/ai-research-registers.md`, добавлены оффлайн- и живые саботаж-тесты в `tests/test_ai_research_registers.py`. Исходный массив `cases` (520 случаев) оставлен неизменным, чтобы не сломать `AiResearchRegistersChecks.cs` до подключения.
+Доказательства:
+- 12 случаев `pass1_ff_dl` (`id 0..11`): запрос `(2, 99)` отсутствует в дереве, хвостовой узел перед `0xFF` имеет `1..6` детей; следующий слот `+83B[1]` (`mode=1`) наследует `DL = tail_children_count != 0` — саботаж `23D26..23D34` пойман на **12/12** случаях.
+- 12 случаев `pass2_ff_dl` (`id 12..23`): цель `(2, 13)` найдена с `unmet > 0`, поиск родителя `23D53` исчерпывает дерево (нет родителя либо `unmet=3` и 1 родитель до хвоста при `pick >= 1`), проходит хвостовой узел с `1..7` детьми и выходит по `0xFF` с `DL = tail_children_count` из `23D67`; следующий слот `+83B[1]` (`mode=1`) наследует этот `DL` — саботаж `23D67` пойман на **12/12** случаях.
+Проверки: `ai_research_registers_audit.py --check` — OK (`520/520 main + 24/24 tree-end cases`); `test_ai_research_registers.py` — 4/4 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: добавить цикл по `tree_end_cases` в `tests/AiResearchRegistersChecks.cs` (см. «Что сделать Claude» в `docs/ai-research-registers.md`).
+
+## G37: Аудит якорей — разбор `OriginalEffectAnchor` — 2026-12-21
+Коммиты: 9d827342
+Сделано: исправлен парсер `tools/sprite_anchor_audit.py` (изолированный срез каждого цикла `DrawBody`, разбор `OriginalEffectAnchor` в т. ч. с литеральными `16×16`/`32×32`/`72×72` и 2-аргументного `DrawEffectSprite(type, fx)`), пересобран `docs/sprite-anchor-audit.md` и обновлён `tests/test_sprite_anchor_audit.py`.
+Доказательства:
+- Все **70/70** видимых объектов (`OriginalAnchor`) и все **43/43** спрайта эффектов пула и ям (`OriginalEffectAnchor` / `OriginalFootsteps.Anchor`) показывают **`ΔX = 0, ΔY = 0`** (включая ранее ложные `ARMY__03.EFF:0x07` кувшин, `ARMY__03.EFF:0x00` вспышка мага, `ARMY__03.EFF:0x12` осколки дракона и `ARMY__02.EFF:0x07` пыль ворот).
+- Адаптерные `Battle.Effects` (`-16 px`) и запасные примитивы (`Battle.Arrows` `DrawLine` `-16 px`, `Battle.Stones` `DrawCircle` `-16/-12/-20 px`) вынесены отдельной таблицей §3.2.
+Поломки: `test_sabotage_reverting_arrows_or_objects_restores_nonzero_delta` проверяет: (1) возврат `DrawEffectSprite(2, arrow, at - new Vector2(0, 16))` → `ΔY = -16`; (2) порчу литерала `OriginalEffectAnchor(flash, 32, 32)` → `Δ = (+20, +20)`; (3) возврат `DrawActor` «от ног» → `ΔY = -15`.
+Проверки: `sprite_anchor_audit.py --check` — OK; `test_sprite_anchor_audit.py` — 4/4 OK (0.16s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/sprite-anchor-audit.md` (необязательная подчистка запасных кругов/линий §3.2).
+
+## G38: G33 после переноса G29 (рабочие орды `ARMY__01`) — 2026-12-21
+Коммиты: 6c0aeb40
+Сделано: добавлена динамическая проверка живого кода схватки `inspect_skirmish_wiring()` в `tools/army01_worker_audit.py`, синхронизированы `tools/wrk_wiring_audit.py`, `tools/army01_worker_audit.py` и `tools/wrk_wiring_candidates_audit.py`; пересобраны `docs/army01-worker-audit.md`, `tests/fixtures/army01-worker-audit.json`, `docs/wrk-wiring-audit.md`, `docs/wrk-wiring-candidates.md` и `tests/fixtures/wrk-wiring-candidates.json`; добавлена перекрёстная проверка согласованности G29↔G33 в `tests/test_army01_worker_audit.py` и `tests/test_wrk_wiring_candidates.py`.
+Доказательства:
+- Дерево орды (`ARMY__01:15/16` + лесопилка `0x0896`) подтверждено как подключённое (21.12): `HordeWorkerHandlers` / `HordeCarrierHandlers`, `HordeCarrierZero = 0xf0000bd1`, `OriginalCarrierRules.Return(..., horde: true)`, `123D3 → OriginalUnitScript.Worker`, `("ARMY__01.DAT", 0x896)` в `BuildingKinds`, `EmptyWorkerScript`/`TimberCarrierScript`.
+- Руда орды (`C1C`/`86B6`) оставлена открытой (`overall_status = "частично"` в обоих инструментах, `army01_g29_g33_consistent = true`): `AiMinerLed` уже принимает `OreScript(actor)`, но `OreLed`, `SkirmishMining.WorkerVariant`/`MineExtract` и ветка `A9B` (`OriginalOreRules.ReturnEmpty`) в `Skirmish.cs` всё ещё привязаны к `ARMY__02.DAT`.
+Проверки: `army01_worker_audit.py --check`, `wrk_wiring_audit.py --check`, `wrk_wiring_candidates_audit.py --check` — OK; `test_wrk_wiring_audit.py` + `test_army01_worker_audit.py` + `test_wrk_wiring_candidates.py` — 9/9 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/army01-worker-audit.md` (закрытие руды орды `OreLed` / `WorkerVariant` / `A9B` после C108).
+
+## G40: Реестр кандидатов G33 1–6 после подключений 21.12 — 2026-12-21
+Коммиты: 6c0aeb40
+Сделано: в `tools/wrk_wiring_candidates_audit.py` добавлено динамическое извлечение смещений таблиц обработчиков WRK (`call fs:[0xE1]`/`fs:[0x41]`) и всех псевдоадресов `0xf000xxxx` из `scripts/SkirmishActionWorld.cs`; обновлены `docs/wrk-wiring-candidates.md`, `tests/fixtures/wrk-wiring-candidates.json` и `tests/test_wrk_wiring_candidates.py`.
+Доказательства:
+- Кандидаты 7–10 (`ARMY__03:33` Кувшин+фантом `2C6D` + `ARMY__03:32` Фантом `2BA7` таблица `0x2BFC` / `Phantom32Handler = 0xf0002c1d`; `ARMY__02:20` Предводитель `10F1` таблица `0x1156` / `LeaderBuildHandler = 0xf0001197`; `ARMY__02:16` Катапульта `0F86` таблица `0x104B` и `ARMY__02:26` Балиста `1462` таблица `0x1521` через `SiegeCrew` 8917) отмечены как **подключён** (§3.2).
+- Для кандидатов 1–6 (§3.1) выведены статус, адреса таблиц WRK/C#, псевдоадреса `0xf000…` и остаток: `#1 ARMY__01:15` **частично** (`0x0AE6`/`0x0BB0`/`0x0C7D`, `OreHandler = 0xf00086b6`, `HordeCarrierZero = 0xf0000bd1`; осталась руда `C1C/86B6`), `#2 ARMY__01:20` **нет** (G1 + `Shackled`), `#3 ARMY__01:21` **нет** (G1 + `k=28`/`FS:45`), `#4 ARMY__00:0` **частично** (обёртка `Camp`), `#5 ARMY__02:14` **частично** (`AH=0` + `Collapsing`), `#6 ARMY__03:8` **частично** (WRK `0x06ED` / `BirdHandlers`, обёртка `Raven`).
+Проверки: `wrk_wiring_candidates_audit.py --check` — OK; `test_wrk_wiring_candidates.py` — 3/3 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. таблицу 6 оставшихся срезов в разделе «Что сделать Claude» в `docs/wrk-wiring-candidates.md`.
+
+## G39: Аудит — как оригинал создаёт группу игрока при выделении (`[1C87]`, `[1C89]`, `+9DF`) — 2026-12-21
+Коммиты: 8eca42dc
+Сделано: создан `tools/player_group_selection_audit.py` (непатченный `NORWIND.EXE` LE:1 в Unicorn, только перехват UI/SFX-выходов через `UC_HOOK_CODE`), фикстура `tests/fixtures/player-group-selection.json`, отчёт `docs/player-group-selection.md` и тест `tests/test_player_group_selection.py`.
+Доказательства:
+- Все писатели `[1C87]`, `[1C89]` и `+9DF` разобраны и сверены с `data/original_order_buttons.json` (все `mode_targets` совпадают): группа игрока хранится в 82-байтовой записи отряда в блоке ИИ игрока `[0xED20]+0x9DF` (битовая карта номеров `+7B..+17A`, `20095` выдаёт старший свободный `id` от `0xFF` вниз).
+- Сценарий 1a (щелчок `4965 → 6A73`) и 1b (рамка вокруг 1 юнита `4B12 → 200B5 → B616(1) → 4B82 → 6A73 → 20143/200AB`): группа НЕ создаётся (`[1C89]=0`, `ai[+9DF]=0`, `unit[+1B]=0`, `[1969]=+0x40`).
+- Сценарий 2 (рамка вокруг 3 юнитов + замка `4B12`): замок пропущен (`DAT[+40]&0xC`), создан отряд `id=0xFF`, `[1C87]=0xFF`, `[1C89]=1`, `[1969]=0`, `ai[+9DF]=1`, `205FB` заполнил `+22=3`, `roles=[0,0,258,0,60]`, `planes=0x06`, `1F3E9(0)` обнулил `+2/+4/+5`, баннер `[0x4C]=1`.
+- Сценарий 3 (приказ «Идти (12,14)» `4D50 → 20232 → 1F464(BL=0x80)` + 40 тиков `1ED26`/`1F078`): в `+9E0` записаны `state=1, prio=0x80, target=(12,14)`, затем все 3/3 бойца получили `+14=0x48` и клетки у `(12,14)`.
+Проверки: `player_group_selection_audit.py --check` — OK; `test_player_group_selection.py` — 3/3 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. «Что сделать Claude» в `docs/player-group-selection.md` (заведение `_aiBlocks[player]`, тик `1ED26`/`1F078` и замена 6 адаптеров приказов в `SkirmishMain`/`Skirmish`).
+
+## G41: Адрес шаблона `6Ah` `+6/+7` — разбор `0x3396` и план снимка — 2026-12-21
+Коммиты: 2855e749
+Сделано: создан `tools/template_6a_snapshot_plan.py` (непатченный прогон `LE:1 0x3396..0x36A1` в Unicorn на настоящих `GAME.EPI` и `ARMY__00..05.*` для `[0x9090] ∈ {0, 1}` и двух баз DPMI `0x01000000`/`0x02345000`, плюс утилита `--from-snapshot`), фикстура `tests/fixtures/template-6a-snapshot-plan.json`, отчёт `docs/template-6a-snapshot-plan.md` и тест `tests/test_template_6a_snapshot_plan.py`.
+Доказательства:
+- Все 5 баз `DS:[0x6CE + k*0x56]` (`GAME.EPI`: `N_regions=12`, армии `[0, 1, 2, 3, 5]`) заполняются **один раз** при старте кампании в `0x3396..0x36A1` внутри одного DPMI `0501h`-блока (`0x34D4`, база `B` в `DS:[0x6A2]`/`DS:[0x3E87]`) и не меняются между миссиями.
+- Относительные смещения `DAT_base[k] - B` доказаны инвариантными к `B` в Unicorn: `ARMY__00` `+0x630E`, `ARMY__01` `+0xA3A95`/`+0x127AB6`, `ARMY__02` `+0x3BD3DF`/`+0x50F081`, `ARMY__03` `+0x8B8211`/`+0xB0B5F3`, `ARMY__05` `+0xADC08D`/`+0xDD2EC7` (для `[0x9090]=0`/`1`). При 4-КиБ выравнивании `B` младший байт `+6` (`DL`) и младшая тетрада `+7` уже известны; для полной базы `B` и `[0x9090]` нужен один короткий `reference_run.py peek` / `snapshot` сразу после `reference_run.py mission`.
+Проверки: `template_6a_snapshot_plan.py --check` — OK; `test_template_6a_snapshot_plan.py` — 2/2 OK (включая синтетический снимок и саботаж `+4 B` в `DS:0x77A`); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. точные команды `reference_run.py` и замену в `SkirmishAi.TurnOf` в разделе «Что сделать Claude» в `docs/template-6a-snapshot-plan.md`.
+
+## G42: Загрузчик кампании — сводный остаток G15/G27 — 2026-12-21
+Коммиты: 2b7dbeb9
+Сделано: создан генератор `tools/campaign_loader_audit.py` (`--write`/`--check`), сводный документ `docs/campaign-loader.md` и тест `tests/test_campaign_loader_audit.py`.
+Доказательства:
+- В единую таблицу (§2, Tier 1 → Tier 4) сведены **26** пунктов остатка: **4** механизма G15 (`DPMI 0000/0007/0008` + синхронизация `Seg[4]→SegBase[4]`, 107 статических слотов `F285E`, 7 динамических слотов `FS`, диспетчеризация `WRK→FS→LE:1` и раздельный `DS`/`LE:3` в `OriginalStateWriter`) + все **22** области G27 (**15** несовпадающих и **7** частичных).
+- Отдельно (§3) классифицированы **21/26** областей, получаемых без запуска оригинала (8 из экспортов `data/original_ai.json` и `rng-sequence.json`, 8 статических констант/нулей `LE:2`/`LE:3` + таблица `285E`, 5 из файлов миссии `SCENA_XX.SCN` + детерминированного `2481`/`9E7D`), и **5** пунктов, зависящих от аллокатора хоста/флагов/тиков (включая отсылку к G41 по `DS:[0x6A2]`).
+Проверки: `campaign_loader_audit.py --check` — OK; `test_campaign_loader_audit.py` — 2/2 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. пошаговый 4-уровневый план Tier 1–4 в разделе «Что сделать Claude» в `docs/campaign-loader.md`.
 
 
 
 
+## G43: Эффекты пула — полнота `SkirmishEffects.Pure` — 2026-12-21
+Коммиты: c84117d3
+Сделано: создан инструмент `tools/effect_pool_pure_audit.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/effect-pool-pure.json`, отчёт `docs/effect-pool-pure.md` и тест `tests/test_effect_pool_pure.py`.
+Доказательства:
+- Из настоящих `ARMY__00..05.DAT`, `ARMY__00..05.WRK` и `NORWIND.EXE` (`LE:1`) извлечены все **90** ненулевых типов эффектов (88 запрашиваются через `LE:1 call 9727`, `WRK FS:19/FS:99`, внутренние переходы/мутации WRK или поля `DAT[+4F/+50/+53..56/+70/+A2]`; 2 не имеют прямых запросов — `ARMY__00:0x1B` `1267` и `ARMY__01:0x17` `11A2`). Все 90 скриптов уже `ported` в `annotations.json`.
+- В текущем `scripts/SkirmishEffects.cs`: **32** типа в `Pure` (`Pure[1]` 11/11, `Pure[2]` 17/17 включая `0x17/0x18` `1795/1828`, `Pure[3]` 4/4, `Pure[0]` пуст), **20** типов идут через отдельные `Kind` (`StoneKind`/`FootKind`/`FragmentKind`/`SparkKind`), **8** — через отдельные пути `Skirmish*` (`StrikeEffect`, `CellHitEffect`, `Corpses`, `MageFlashes`, `SkirmishRockfall`, `SkirmishContainers`), и **29** запрашиваемых типов ещё не подключены ни в `Pure`, ни в `Skirmish*` (10 в `ARMY__00` включая `OriginalArmy00Effects` `0x1C/0x1E..0x22`, `0x07/0x0F`, `0x19`, `0x1A`; 1 в `ARMY__01` — труп `0x01` `102D`; 14 в `ARMY__03` — трупы/эффекты магов `0x01..0x06`, `0x09..0x0F`, `0x14`; 3 в `ARMY__04` — вулкан; 1 в `ARMY__05` — останки `0x00` `0313`).
+- Выявлена оговорка: `ARMY__01:0x09`, `ARMY__02:0x09` и `ARMY__02:0x20` уже в `Pure`, но `DeathWorld.Corpse` в `scripts/Skirmish.cs` пропускает всё кроме `ARMY__02:0x01`.
+Проверки: `effect_pool_pure_audit.py --check` — OK; `test_effect_pool_pure.py` — 5/5 OK (свежесть G25 + 3 саботажа); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. 5 конкретных шагов подключения в разделе «Что сделать Claude» в `docs/effect-pool-pure.md`.
 
+## G44: Псевдоадреса обработчиков `SkirmishActionWorld` — 2026-12-21
+Коммиты: a2a124ac
+Сделано: расширен генератор `tools/adapter_registry.py` (`scan_pseudo_handlers`, `PSEUDO_HANDLER_SPECS`), автоматически пересобран `docs/adapter-registry.md` (отдельный раздел «Псевдоадреса обработчиков `SkirmishActionWorld` (G44)» + «Что сделать Claude») и добавлены тесты свежести G25 и саботажа в `tests/test_adapter_registry.py`.
+Доказательства:
+- Из `scripts/SkirmishActionWorld.cs` динамически извлечены все **7** синтетических псевдоадресов `0xf000xxxx`, их таблицы `uint[] *Handlers` и ветки `case`: `LeaderBuildHandler` (`0xf0001197` → `ARMY__02.WRK 0x1197`, обёртка над `OriginalBuilder.RunAt` с инлайн-хвостом `+0F &= EFh; ZF=1`), `HuntHandler` (`0xf000013f` → `ARMY__05.WRK 0x013F/0x0239`), `WoundOnlyHandler` (`0xf00002f7` → `ARMY__05.WRK 0x02F7`), `Phantom32Handler` (`0xf0002c1d` → `ARMY__03.WRK 0x2C1D`), `CarrierZero` (`0xf0000986` → `ARMY__02.WRK 0x0986/0x0A75`), `OreHandler` (`0xf00086b6` → `LE:1 0x86B6`), `HordeCarrierZero` (`0xf0000bd1` → `ARMY__01.WRK 0x0BD1/0x0C9E`).
+- Все 7 сопоставлены с пометками `annotations.json` (все `ported`) и фикстурами/тестами сверки (`obj-leader.json`, `fauna.json`, `obj-phantom32idle.json`, `unit-scripts.json`, `wrk-worker.json`, `ore-extraction.json`, `carrier-bd1.json`).
+Проверки: `adapter_registry.py --check` — OK (`97 entries, 7 pseudo-handlers`); `test_adapter_registry.py` — 5/5 OK (включая саботаж с фиктивным `SneakyHandler = 0xf000beef`); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/adapter-registry.md`.
 
+## G45: `D895` и контакт `F250` — сценарии Unicorn и ручные контакты — 2026-12-21
+Коммиты: 5dd39241
+Сделано: создан непатченный Unicorn-оракул `tools/contact_f250_oracle.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/contact-f250-oracle.json`, отчёт `docs/contact.md` и тест `tests/test_contact_f250_oracle.py`.
+Доказательства:
+- `F250` вызывается не напрямую, а через слот типа `3` таблицы сообщений `DS:0x0EFB` (`0x0F34`: обработчик `+8 = 0xF250`, срок жизни `+0x0C = 512` тактов) из двух мест: `LE:1 0xD997` (внутри `D895`, с `AL=3`, `AH=owner`, `BL=owner`, `BH=their`, после чего `D99D: jmp 0xDA21` пропускает цель на текущем вызове) и `LE:1 0xF285` (рекурсивно из `F250` для обратного контакта `Relations[their, owner] = 1`).
+- В Unicorn на непатченном `NORWIND.EXE` (`LE:1` + `LE:3`) и реальном `ARMY__02.DAT` проверены **5 сценариев**: (1) `D895` без контакта пропускает врага и ставит взаимный контакт + `msg 3` обоим; (2) повторный `D895` находит врага `0x80`; (3) пока `msg 3` (`Other=0`) висит в `Queue[0]`, `EE69` отклоняет повторное `EDD5` и контакт с участником 2 не ставится (`Relations[0,2] = 0`); (4) `EEBB` (`tick=0x11, clock=1512`) очищает истёкший `msg 3`, после чего `D895` устанавливает контакт с участником 2 и затем находит `0xC0`; (5) занятая очередь `msg 3` у получателя даёт односторонний контакт (`Relations[0,1]=1, Relations[1,0]=0`).
+- Выявлен пробел в порте: `OriginalUnitActions.FEEBB` перенесён, но в `scripts/Skirmish*.cs` очистка истёкших сообщений по `Deadline` не вызывается; перечислены все 6 мест ручной установки `Relations[...] = 1` / `Contact => true` в `tests/*.cs`.
+Проверки: `contact_f250_oracle.py --check` — OK; `test_contact_f250_oracle.py` — 3/3 OK (включая живой прогон Unicorn и саботаж); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/contact.md` (подключение `EEBB` в тик `Skirmish.cs` + перевод ручных тестов).
 
-
-
+## G46: Разметка `LE:2` — остаток игровых данных после G6/G21 — 2026-12-21
+Коммиты: 9d3deb84
+Сделано: расширен `tools/le2_references.py` (+17 подтверждённых регионов `gm-le2-…`), добавлены 17 пометок (`classification: data`, `status: verified`) в `data/reverse_engineering/annotations.json`, добавлен раздел `## G46` и «Что сделать Claude» в `docs/c78-le2.md`, расширен `tests/test_le2_references.py`.
+Доказательства:
+- Побайтно (по `SHA-256` или нулевому заполнению) и по таблице адресных поправок `LE:1 → LE:2` верифицированы все **17 оставшихся игровых блоков данных** в `LE:2 064C..284F` (**+752 Б**): `DPMI RMCS` (`064C..0682`), указатели пулов/DPMI (`0682..06CA`), карта/плоскости/камера (`18CA..1932`, включая `18DE/18E2`), ввод/слоты игрока (`1932..1973`, включая `1965`), предводитель и 6 слотов приказов HUD (`1974..19C0`), код команды и косвенная цель WRK `19C3` (`19C0..19C7`), тики/ГПСЧ/звук (`19E0..19FE`), анимация контура (`1A1A..1A20`), векторы ISR и указатель активного шаблона `1C49` (`1C34..1C50`), палитра миникарты `26 87 95 C0 04 53 42 60` (`1C50..1C58`), выделение и группа `1C86..1C89` (`1C58..1C8A`), ветер/D895/часы/ходы (`1C8E..1CC5`), исход миссии (`1EC5..1EC7`), буферы поиска/чисел `1F08..1F45`, состояние поиска пути с габаритами `273F..2740` (`272D..279C`) и поля предпросмотра строительства (`27EC..27F5`, `2841..284F`).
+- Итого в `LE:2` теперь **39** участков `gm-le2-…` (`10 957 Б` `verified`) + `37 Б` `cx-c78-*` = `10 994 / 15 872 Б` (69,3 %, 99,9 % всех игровых данных в `0004..2AC0`). Вне разметки оставлены только внутренние данные Watcom CRT (`2AD4..2DE0`, 772 Б, ссылки только из `LE:1 <= 0x2386`), динамический `argv`+стек (`2E00..3DFC`, 4 092 Б) и 14 неадресуемых байт выравнивания.
+Проверки: `le2_references.py --game "$GAME" --verify --check` — OK (`Verified 39 LE:2 regions (10957 bytes)`); `test_le2_references.py` — 2/2 OK (включая саботаж на `0x1C50` и `0x297E`); `test_audit_annotations.py` — 3/3 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/c78-le2.md` (пересборка `assembly-coverage.json` / `annotation-audit.md` при принятии и сверка палитры миникарты `1C50..1C58`).
