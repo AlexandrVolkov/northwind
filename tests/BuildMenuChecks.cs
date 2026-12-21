@@ -145,6 +145,51 @@ public partial class TestRunner
         scene.QueueFree();
     }
 
+    /// <summary>The footprints (ARMY__00 types 1, 10h, 17h) are drawn as sprites only. Their scripts never write +17 (FFh from 9727), and the fallback circle of the catapult's smoke took them too:
+    /// a white disc of 231 px for every footprint (the user's photo, 21.12). The picture 100 px away from a new footprint must not change.</summary>
+    private async Task FootprintSceneChecks()
+    {
+        GetTree().Root.Size = new Vector2I(1280, 800);
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var battle = scene.Battle; battle.AiEnabled = false; battle.Paused = true;
+        var at = battle.Hero.Position; scene.FocusWorld(at);
+        async Task<Image?> Shot()
+        {
+            scene.QueueRedraw();
+            for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (DisplayServer.GetName() == "headless") return null;
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            return GetViewport().GetTexture().GetImage();
+        }
+        foreach (byte type in new byte[] { 1, 0x10, 0x17 })
+        {
+            var before = await Shot();
+            var print = new byte[0x22]; Array.Fill(print, (byte)0xff);
+            print[3] = (byte)(type == 1 ? 9 : type == 0x10 ? 1 : 17); print[4] = 0;
+            Check(battle.Fx.Adopt(0, type, 0, (uint)at.X, (uint)at.Y, print), $"A footprint of type {type:X}h stands in the pool");
+            var record = battle.Stones.First(r => r[0] == type && r[1] == 0);
+            Check(record[0x17] == 0xff && SkirmishMain.SmokeCircle(record) == null, $"The footprint {type:X}h (+17 = FFh) has no circle, only its sprite");
+            var after = await Shot();
+            if (before != null && after != null)
+            {
+                var centre = scene.GetViewport().GetCanvasTransform() * at; int changed = 0, probes = 0;
+                for (int dy = -120; dy <= 120; dy += 8) for (int dx = -120; dx <= 120; dx += 8)
+                {
+                    if (dx * dx + dy * dy < 80 * 80) continue;
+                    var p = (Vector2I)(centre + new Vector2(dx, dy) * scene.Camera.Zoom.X); if (p.X < 0 || p.Y < 0 || p.X >= before.GetWidth() || p.Y >= before.GetHeight()) continue;
+                    probes++; if (!before.GetPixelv(p).IsEqualApprox(after.GetPixelv(p))) changed++;
+                }
+                DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build")); after.SavePng($"res://build/footprint-{type:x}.png");
+                Check(probes > 100 && changed == 0, $"The footprint {type:X}h changes nothing 80 px away from it ({changed} of {probes} points)");
+            }
+            battle.Stones.Remove(record);
+        }
+        var smoke = new byte[0x22]; smoke[0] = OriginalCatapultRules.Explosion;
+        Check(Enumerable.Range(0, 256).All(b => { smoke[0x17] = (byte)b; return SkirmishMain.SmokeCircle(smoke) is { } c && c.Radius is >= 0 and <= 24 && c.Color.A is >= 0 and <= 1; }), "The stand-in circle of the smoke stays within 24 px for every counter");
+        scene.QueueFree();
+    }
+
     private async Task LeaderBuildSceneChecks()
     {
         GetTree().Root.Size = new Vector2I(1280, 800);
