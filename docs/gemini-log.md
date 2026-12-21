@@ -491,12 +491,20 @@
 Проверки: `sprite_anchor_audit.py --check` — OK; `test_sprite_anchor_audit.py` — 4/4 OK (0.16s); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/sprite-anchor-audit.md` (необязательная подчистка запасных кругов/линий §3.2).
 
+## G38: G33 после переноса G29 (рабочие орды `ARMY__01`) — 2026-12-21
+Коммиты: 6c0aeb40
+Сделано: добавлена динамическая проверка живого кода схватки `inspect_skirmish_wiring()` в `tools/army01_worker_audit.py`, синхронизированы `tools/wrk_wiring_audit.py`, `tools/army01_worker_audit.py` и `tools/wrk_wiring_candidates_audit.py`; пересобраны `docs/army01-worker-audit.md`, `tests/fixtures/army01-worker-audit.json`, `docs/wrk-wiring-audit.md`, `docs/wrk-wiring-candidates.md` и `tests/fixtures/wrk-wiring-candidates.json`; добавлена перекрёстная проверка согласованности G29↔G33 в `tests/test_army01_worker_audit.py` и `tests/test_wrk_wiring_candidates.py`.
+Доказательства:
+- Дерево орды (`ARMY__01:15/16` + лесопилка `0x0896`) подтверждено как подключённое (21.12): `HordeWorkerHandlers` / `HordeCarrierHandlers`, `HordeCarrierZero = 0xf0000bd1`, `OriginalCarrierRules.Return(..., horde: true)`, `123D3 → OriginalUnitScript.Worker`, `("ARMY__01.DAT", 0x896)` в `BuildingKinds`, `EmptyWorkerScript`/`TimberCarrierScript`.
+- Руда орды (`C1C`/`86B6`) оставлена открытой (`overall_status = "частично"` в обоих инструментах, `army01_g29_g33_consistent = true`): `AiMinerLed` уже принимает `OreScript(actor)`, но `OreLed`, `SkirmishMining.WorkerVariant`/`MineExtract` и ветка `A9B` (`OriginalOreRules.ReturnEmpty`) в `Skirmish.cs` всё ещё привязаны к `ARMY__02.DAT`.
+Проверки: `army01_worker_audit.py --check`, `wrk_wiring_audit.py --check`, `wrk_wiring_candidates_audit.py --check` — OK; `test_wrk_wiring_audit.py` + `test_army01_worker_audit.py` + `test_wrk_wiring_candidates.py` — 9/9 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/army01-worker-audit.md` (закрытие руды орды `OreLed` / `WorkerVariant` / `A9B` после C108).
 
-
-
-
-
-
-
-
-
+## G40: Реестр кандидатов G33 1–6 после подключений 21.12 — 2026-12-21
+Коммиты: 6c0aeb40
+Сделано: в `tools/wrk_wiring_candidates_audit.py` добавлено динамическое извлечение смещений таблиц обработчиков WRK (`call fs:[0xE1]`/`fs:[0x41]`) и всех псевдоадресов `0xf000xxxx` из `scripts/SkirmishActionWorld.cs`; обновлены `docs/wrk-wiring-candidates.md`, `tests/fixtures/wrk-wiring-candidates.json` и `tests/test_wrk_wiring_candidates.py`.
+Доказательства:
+- Кандидаты 7–10 (`ARMY__03:33` Кувшин+фантом `2C6D` + `ARMY__03:32` Фантом `2BA7` таблица `0x2BFC` / `Phantom32Handler = 0xf0002c1d`; `ARMY__02:20` Предводитель `10F1` таблица `0x1156` / `LeaderBuildHandler = 0xf0001197`; `ARMY__02:16` Катапульта `0F86` таблица `0x104B` и `ARMY__02:26` Балиста `1462` таблица `0x1521` через `SiegeCrew` 8917) отмечены как **подключён** (§3.2).
+- Для кандидатов 1–6 (§3.1) выведены статус, адреса таблиц WRK/C#, псевдоадреса `0xf000…` и остаток: `#1 ARMY__01:15` **частично** (`0x0AE6`/`0x0BB0`/`0x0C7D`, `OreHandler = 0xf00086b6`, `HordeCarrierZero = 0xf0000bd1`; осталась руда `C1C/86B6`), `#2 ARMY__01:20` **нет** (G1 + `Shackled`), `#3 ARMY__01:21` **нет** (G1 + `k=28`/`FS:45`), `#4 ARMY__00:0` **частично** (обёртка `Camp`), `#5 ARMY__02:14` **частично** (`AH=0` + `Collapsing`), `#6 ARMY__03:8` **частично** (WRK `0x06ED` / `BirdHandlers`, обёртка `Raven`).
+Проверки: `wrk_wiring_candidates_audit.py --check` — OK; `test_wrk_wiring_candidates.py` — 3/3 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. таблицу 6 оставшихся срезов в разделе «Что сделать Claude» в `docs/wrk-wiring-candidates.md`.
