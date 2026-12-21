@@ -1,0 +1,1631 @@
+{
+  "format_version": 1,
+  "task": "G29",
+  "source_army01_wrk_sha256": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
+  "source_army02_wrk_sha256": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
+  "summary": {
+    "army01_worker_entries": [
+      "0x0A77 (t=15)",
+      "0x0B4F (t=16)",
+      "0x0C1C (t=17)"
+    ],
+    "army01_sawmill_entry": "0x0896 (t=13)",
+    "all_army01_scripts_ported": true,
+    "all_army01_fs_handlers_ported": true,
+    "total_army01_fs_callsites": 39
+  },
+  "differences_army01_vs_army02": [
+    {
+      "aspect": "Индексы шаблонов в .DAT",
+      "army01": "15 (`0x0F` пустой), 16 (`0x10` дерево), 17 (`0x11` руда)",
+      "army02": "10 (`0x0A` пустой), 11 (`0x0B` дерево), 8 (`0x08` руда)"
+    },
+    {
+      "aspect": "Состояние 5 пустого рабочего (стройка)",
+      "army01": "**Пустое (`xor al, al; ret`)** — рабочий орды не строит (`+0F = 0x1F`, без `AH=6`)",
+      "army02": "`FS:[0x101] → LE:1 0x877F` (стройка, `+0F = 0x3F`, есть таблица `AH=6` на `0x841`)"
+    },
+    {
+      "aspect": "Состояния 0..4 пустого рабочего",
+      "army01": "`[82C3, 8273, 839F, 84AA, 86B6]` — **100 % те же FS-службы!**",
+      "army02": "`[82C3, 8273, 839F, 84AA, 86B6]`"
+    },
+    {
+      "aspect": "Состояние 0 носильщиков (`0xB4F`/`0xC1C` vs `0x8FE`/`0x9ED`)",
+      "army01": "Только проверка удара `test [esi+0x17], 1 → BE9/CB0` и `cmp bl, 0x40`; **НЕ** перезапрашивает состояние 4 (`0x60`) по `+31`/`+2E`",
+      "army02": "После проверки `+17 & 1` при `+31 != 0 && +2E == 0` самопроизвольно выставляет запрос `0x60` (`+14 |= 0x60`)"
+    },
+    {
+      "aspect": "Возврат носильщика дерева в пустого (`0xBE9` vs `0x9B2`)",
+      "army01": "`+0E = 0x0F`, эффект сброса **`0x1B`**, **НЕ** пишет `+14 = 0x58`",
+      "army02": "`+0E = 0x0A`, эффект сброса **`0x1A`**, пишет `+14 = 0x58, +15 = 0`"
+    },
+    {
+      "aspect": "Возврат носильщика руды в пустого (`0xCB0` vs `0xA9B`)",
+      "army01": "`+0E = 0x0F`, эффект сброса **`0x1C`**",
+      "army02": "`+0E = 0x0A`, эффект сброса **`0x26`**"
+    },
+    {
+      "aspect": "Голос носильщика (`AH = 2`)",
+      "army01": "Только `FS:[0xD1]` (без `FS:[0x1BB]`)",
+      "army02": "`FS:[0x1BB]` затем `FS:[0xD1]`"
+    },
+    {
+      "aspect": "Лесопилка (`ARMY__01:13 0x0896` vs `ARMY__02:1 0x0354`)",
+      "army01": "`0x0896` (`army__01-building-896`, `ported`): принимает `DAT[40]&0x20000`, `+31==3` (`ARMY__01:16`), `+10` дерева через `FS:[0x6D]`",
+      "army02": "`0x0354` (в `BuildingKinds` подключена только `ARMY__02.DAT:0x354`, `ARMY__01.DAT:0x896` не добавлена)"
+    }
+  ],
+  "scripts": [
+    {
+      "wrk": "ARMY__01.WRK",
+      "dat": "ARMY__01.DAT",
+      "template_index": 15,
+      "entry": "0x0A77",
+      "end": "0x0B4F",
+      "role": "empty_worker",
+      "label": "Рабочий (пустой, орда)",
+      "dat_flags_40": "0x020300",
+      "dat_31": 8,
+      "dat_9d": 10,
+      "init_workflags_0f": "0x1F",
+      "has_ah6_build_table": false,
+      "has_ah7_cargo_grant": true,
+      "has_voice_fs_1bb": false,
+      "cargo_drop_effect": null,
+      "dispatcher_off": "0x0AE0",
+      "table_off": "0x0AE6",
+      "wrk_annotation_id": "army__01-worker-a77",
+      "wrk_status": "ported",
+      "wrk_implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ],
+      "states": [
+        {
+          "state": 0,
+          "rel": "0x21",
+          "target": "0x0B07",
+          "kind": "fs_jmp",
+          "fs_offset": "0xED",
+          "le1_target": "0x82C3",
+          "le1_annotation": "le1-unit-actions-82c3",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xed]; jmp dword ptr fs:[0xf1]; jmp dword ptr fs:[0xf9]"
+        },
+        {
+          "state": 1,
+          "rel": "0x1B",
+          "target": "0x0B01",
+          "kind": "fs_jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xe9]; jmp dword ptr fs:[0xed]; jmp dword ptr fs:[0xf1]"
+        },
+        {
+          "state": 2,
+          "rel": "0x27",
+          "target": "0x0B0D",
+          "kind": "fs_jmp",
+          "fs_offset": "0xF1",
+          "le1_target": "0x839F",
+          "le1_annotation": "le1-unit-actions-839f",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xf1]; jmp dword ptr fs:[0xf9]; mov byte ptr [esi + 0xe], 0x10"
+        },
+        {
+          "state": 3,
+          "rel": "0x2D",
+          "target": "0x0B13",
+          "kind": "fs_jmp",
+          "fs_offset": "0xF9",
+          "le1_target": "0x84AA",
+          "le1_annotation": "le1-unit-actions-84aa",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xf9]; mov byte ptr [esi + 0xe], 0x10; push esi"
+        },
+        {
+          "state": 4,
+          "rel": "0x63",
+          "target": "0x0B49",
+          "kind": "fs_jmp",
+          "fs_offset": "0x11D",
+          "le1_target": "0x86B6",
+          "le1_annotation": "ore-carrier-controller",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalOreRules.cs",
+            "scripts/SkirmishMining.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0x11d]; test ah, ah; je 0xb65"
+        },
+        {
+          "state": 5,
+          "rel": "0x18",
+          "target": "0x0AFE",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        }
+      ],
+      "fs_calls": [
+        {
+          "wrk_off": "0x0A8B",
+          "op": "call",
+          "fs_offset": "0xD1",
+          "le1_target": "0xBEA7",
+          "le1_annotation": "le1-widget-follow-bea7",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0A9E",
+          "op": "call",
+          "fs_offset": "0x4D",
+          "le1_target": "0xAE3A",
+          "le1_annotation": "le1-unit-actions-ae3a",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0AA6",
+          "op": "call",
+          "fs_offset": "0x109",
+          "le1_target": "0x9E41",
+          "le1_annotation": "random-streams",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalForestryRules.cs",
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0AD4",
+          "op": "call",
+          "fs_offset": "0x1D",
+          "le1_target": "0x81D9",
+          "le1_annotation": "le1-unit-actions-81d9",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0ADA",
+          "op": "call",
+          "fs_offset": "0xDD",
+          "le1_target": "0x90E9",
+          "le1_annotation": "unit-vitals-prefix",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalCombatRules.cs",
+            "scripts/Skirmish.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0AE0",
+          "op": "call",
+          "fs_offset": "0xE1",
+          "le1_target": "0x8227",
+          "le1_annotation": "le1-unit-actions-8227",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0B01",
+          "op": "jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0B07",
+          "op": "jmp",
+          "fs_offset": "0xED",
+          "le1_target": "0x82C3",
+          "le1_annotation": "le1-unit-actions-82c3",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0B0D",
+          "op": "jmp",
+          "fs_offset": "0xF1",
+          "le1_target": "0x839F",
+          "le1_annotation": "le1-unit-actions-839f",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0B13",
+          "op": "jmp",
+          "fs_offset": "0xF9",
+          "le1_target": "0x84AA",
+          "le1_annotation": "le1-unit-actions-84aa",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0B49",
+          "op": "jmp",
+          "fs_offset": "0x11D",
+          "le1_target": "0x86B6",
+          "le1_annotation": "ore-carrier-controller",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalOreRules.cs",
+            "scripts/SkirmishMining.cs"
+          ]
+        }
+      ],
+      "script_sha256": "3ace9cde4a8bb426c47b3a3088f9a6237bfbaeb74b42dfb1e975d1870802e31c"
+    },
+    {
+      "wrk": "ARMY__01.WRK",
+      "dat": "ARMY__01.DAT",
+      "template_index": 16,
+      "entry": "0x0B4F",
+      "end": "0x0C1C",
+      "role": "wood_carrier",
+      "label": "Рабочий (с деревом, орда)",
+      "dat_flags_40": "0x020300",
+      "dat_31": 0,
+      "dat_9d": 0,
+      "init_workflags_0f": "0x13",
+      "has_ah6_build_table": false,
+      "has_ah7_cargo_grant": false,
+      "has_voice_fs_1bb": false,
+      "cargo_drop_effect": "0x1B",
+      "dispatcher_off": "0x0BAA",
+      "table_off": "0x0BB0",
+      "wrk_annotation_id": "army__01-worker-b4f",
+      "wrk_status": "ported",
+      "wrk_implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ],
+      "states": [
+        {
+          "state": 0,
+          "rel": "0x21",
+          "target": "0x0BD1",
+          "kind": "inline_wrk",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "inline",
+          "le1_implementation": [],
+          "disasm": "test word ptr [esi + 0x17], 1; jne 0xbe9; cmp bl, 0x40"
+        },
+        {
+          "state": 1,
+          "rel": "0x1B",
+          "target": "0x0BCB",
+          "kind": "fs_jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xe9]; test word ptr [esi + 0x17], 1; jne 0xbe9"
+        },
+        {
+          "state": 2,
+          "rel": "0x2D",
+          "target": "0x0BDD",
+          "kind": "fs_jmp",
+          "fs_offset": "0xF1",
+          "le1_target": "0x839F",
+          "le1_annotation": "le1-unit-actions-839f",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xf1]; jmp dword ptr fs:[0xfd]; mov byte ptr [esi + 0xe], 0xf"
+        },
+        {
+          "state": 3,
+          "rel": "0x18",
+          "target": "0x0BC8",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        },
+        {
+          "state": 4,
+          "rel": "0x33",
+          "target": "0x0BE3",
+          "kind": "fs_jmp",
+          "fs_offset": "0xFD",
+          "le1_target": "0x8659",
+          "le1_annotation": "le1-unit-actions-8659",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xfd]; mov byte ptr [esi + 0xe], 0xf; push esi"
+        },
+        {
+          "state": 5,
+          "rel": "0x18",
+          "target": "0x0BC8",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        }
+      ],
+      "fs_calls": [
+        {
+          "wrk_off": "0x0B5E",
+          "op": "call",
+          "fs_offset": "0xD1",
+          "le1_target": "0xBEA7",
+          "le1_annotation": "le1-widget-follow-bea7",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0B71",
+          "op": "call",
+          "fs_offset": "0x4D",
+          "le1_target": "0xAE3A",
+          "le1_annotation": "le1-unit-actions-ae3a",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0B79",
+          "op": "call",
+          "fs_offset": "0x109",
+          "le1_target": "0x9E41",
+          "le1_annotation": "random-streams",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalForestryRules.cs",
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0B8D",
+          "op": "call",
+          "fs_offset": "0x1D",
+          "le1_target": "0x81D9",
+          "le1_annotation": "le1-unit-actions-81d9",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0BA4",
+          "op": "call",
+          "fs_offset": "0xDD",
+          "le1_target": "0x90E9",
+          "le1_annotation": "unit-vitals-prefix",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalCombatRules.cs",
+            "scripts/Skirmish.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0BAA",
+          "op": "call",
+          "fs_offset": "0xE1",
+          "le1_target": "0x8227",
+          "le1_annotation": "le1-unit-actions-8227",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0BCB",
+          "op": "jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0BDD",
+          "op": "jmp",
+          "fs_offset": "0xF1",
+          "le1_target": "0x839F",
+          "le1_annotation": "le1-unit-actions-839f",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0BE3",
+          "op": "jmp",
+          "fs_offset": "0xFD",
+          "le1_target": "0x8659",
+          "le1_annotation": "le1-unit-actions-8659",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0C12",
+          "op": "call",
+          "fs_offset": "0x19",
+          "le1_target": "0x9727",
+          "le1_annotation": "le1-effect-pool-96cd",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalEffectPool.cs"
+          ]
+        }
+      ],
+      "script_sha256": "9ba25d2975702f8edb07d4976faf54cf0421fe239ba8f920456f0464691d352b"
+    },
+    {
+      "wrk": "ARMY__01.WRK",
+      "dat": "ARMY__01.DAT",
+      "template_index": 17,
+      "entry": "0x0C1C",
+      "end": "0x0CE3",
+      "role": "ore_carrier",
+      "label": "Рабочий (с рудой, орда)",
+      "dat_flags_40": "0x020300",
+      "dat_31": 0,
+      "dat_9d": 0,
+      "init_workflags_0f": "0x13",
+      "has_ah6_build_table": false,
+      "has_ah7_cargo_grant": false,
+      "has_voice_fs_1bb": false,
+      "cargo_drop_effect": "0x1C",
+      "dispatcher_off": "0x0C77",
+      "table_off": "0x0C7D",
+      "wrk_annotation_id": "army__01-worker-c1c",
+      "wrk_status": "ported",
+      "wrk_implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ],
+      "states": [
+        {
+          "state": 0,
+          "rel": "0x21",
+          "target": "0x0C9E",
+          "kind": "inline_wrk",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "inline",
+          "le1_implementation": [],
+          "disasm": "test word ptr [esi + 0x17], 1; jne 0xcb0; cmp bl, 0x40"
+        },
+        {
+          "state": 1,
+          "rel": "0x1B",
+          "target": "0x0C98",
+          "kind": "fs_jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xe9]; test word ptr [esi + 0x17], 1; jne 0xcb0"
+        },
+        {
+          "state": 2,
+          "rel": "0x18",
+          "target": "0x0C95",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        },
+        {
+          "state": 3,
+          "rel": "0x18",
+          "target": "0x0C95",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        },
+        {
+          "state": 4,
+          "rel": "0x2D",
+          "target": "0x0CAA",
+          "kind": "fs_jmp",
+          "fs_offset": "0x11D",
+          "le1_target": "0x86B6",
+          "le1_annotation": "ore-carrier-controller",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalOreRules.cs",
+            "scripts/SkirmishMining.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0x11d]; mov byte ptr [esi + 0xe], 0xf; push esi"
+        },
+        {
+          "state": 5,
+          "rel": "0x18",
+          "target": "0x0C95",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        }
+      ],
+      "fs_calls": [
+        {
+          "wrk_off": "0x0C2B",
+          "op": "call",
+          "fs_offset": "0xD1",
+          "le1_target": "0xBEA7",
+          "le1_annotation": "le1-widget-follow-bea7",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0C3E",
+          "op": "call",
+          "fs_offset": "0x4D",
+          "le1_target": "0xAE3A",
+          "le1_annotation": "le1-unit-actions-ae3a",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0C46",
+          "op": "call",
+          "fs_offset": "0x109",
+          "le1_target": "0x9E41",
+          "le1_annotation": "random-streams",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalForestryRules.cs",
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0C5A",
+          "op": "call",
+          "fs_offset": "0x1D",
+          "le1_target": "0x81D9",
+          "le1_annotation": "le1-unit-actions-81d9",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0C71",
+          "op": "call",
+          "fs_offset": "0xDD",
+          "le1_target": "0x90E9",
+          "le1_annotation": "unit-vitals-prefix",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalCombatRules.cs",
+            "scripts/Skirmish.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0C77",
+          "op": "call",
+          "fs_offset": "0xE1",
+          "le1_target": "0x8227",
+          "le1_annotation": "le1-unit-actions-8227",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0C98",
+          "op": "jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0CAA",
+          "op": "jmp",
+          "fs_offset": "0x11D",
+          "le1_target": "0x86B6",
+          "le1_annotation": "ore-carrier-controller",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalOreRules.cs",
+            "scripts/SkirmishMining.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0CD9",
+          "op": "call",
+          "fs_offset": "0x19",
+          "le1_target": "0x9727",
+          "le1_annotation": "le1-effect-pool-96cd",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalEffectPool.cs"
+          ]
+        }
+      ],
+      "script_sha256": "f0e2f89ac886514521c00709ba0f557c07a0387eeb31d512d691f8668d7a6d81"
+    },
+    {
+      "wrk": "ARMY__01.WRK",
+      "dat": "ARMY__01.DAT",
+      "template_index": 13,
+      "entry": "0x0896",
+      "end": "0x0986",
+      "role": "sawmill",
+      "label": "Лесопилка (орда, приёмник 0x0B4F)",
+      "dat_flags_40": "0x010259",
+      "dat_31": 0,
+      "dat_9d": 0,
+      "init_workflags_0f": null,
+      "has_ah6_build_table": false,
+      "has_ah7_cargo_grant": false,
+      "has_voice_fs_1bb": false,
+      "cargo_drop_effect": null,
+      "dispatcher_off": "0x08E0",
+      "table_off": "0x08E6",
+      "wrk_annotation_id": "army__01-building-896",
+      "wrk_status": "ported",
+      "wrk_implementation": [
+        "scripts/OriginalBuildingScripts.cs"
+      ],
+      "states": [
+        {
+          "state": 0,
+          "rel": "0x23",
+          "target": "0x0909",
+          "kind": "inline_wrk",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "inline",
+          "le1_implementation": [],
+          "disasm": "test bl, 0x40; jne 0x900; mov al, byte ptr [edi + 0x46]"
+        },
+        {
+          "state": 1,
+          "rel": "0x1D",
+          "target": "0x0903",
+          "kind": "fs_jmp",
+          "fs_offset": "0x3D",
+          "le1_target": "0xC80D",
+          "le1_annotation": "building-maintenance",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalBuildingRules.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0x3d]; test bl, 0x40; jne 0x900"
+        },
+        {
+          "state": 2,
+          "rel": "0x1A",
+          "target": "0x0900",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0x3d]"
+        },
+        {
+          "state": 3,
+          "rel": "0x1A",
+          "target": "0x0900",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0x3d]"
+        },
+        {
+          "state": 4,
+          "rel": "0x1A",
+          "target": "0x0900",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0x3d]"
+        },
+        {
+          "state": 5,
+          "rel": "0x9A",
+          "target": "0x0980",
+          "kind": "fs_jmp",
+          "fs_offset": "0x12D",
+          "le1_target": "0xCCC4",
+          "le1_annotation": "le1-unit-actions-ccc4",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0x12d]; test ah, ah; je 0x99a"
+        }
+      ],
+      "fs_calls": [
+        {
+          "wrk_off": "0x08A7",
+          "op": "call",
+          "fs_offset": "0x71",
+          "le1_target": "0x68BD",
+          "le1_annotation": "dat-template-lookup",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x08D4",
+          "op": "call",
+          "fs_offset": "0x1D",
+          "le1_target": "0x81D9",
+          "le1_annotation": "le1-unit-actions-81d9",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x08DA",
+          "op": "call",
+          "fs_offset": "0xBD",
+          "le1_target": "0xCB77",
+          "le1_annotation": "le1-unit-actions-cb77",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x08E0",
+          "op": "call",
+          "fs_offset": "0x41",
+          "le1_target": "0xC88C",
+          "le1_annotation": "building-dispatch",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalBuildingDispatch.cs",
+            "tests/OriginalBuildingDispatchChecks.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0903",
+          "op": "jmp",
+          "fs_offset": "0x3D",
+          "le1_target": "0xC80D",
+          "le1_annotation": "building-maintenance",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalBuildingRules.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0920",
+          "op": "call",
+          "fs_offset": "0x129",
+          "le1_target": "0xA444",
+          "le1_annotation": "le1-wound-effect-a444",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x093A",
+          "op": "call",
+          "fs_offset": "0x6D",
+          "le1_target": "0x6877",
+          "le1_annotation": "dat-template-lookup",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0945",
+          "op": "call",
+          "fs_offset": "0x79",
+          "le1_target": "0xC4CD",
+          "le1_annotation": "worker-waiting-lookup",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalWorkerDelivery.cs",
+            "scripts/OriginalWaitingVisitor.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0980",
+          "op": "jmp",
+          "fs_offset": "0x12D",
+          "le1_target": "0xCCC4",
+          "le1_annotation": "le1-unit-actions-ccc4",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ],
+      "script_sha256": "d0fd0ead402265e273beb20adc545a43f04e9ef23b7386d1576d995adc693bef"
+    },
+    {
+      "wrk": "ARMY__02.WRK",
+      "dat": "ARMY__02.DAT",
+      "template_index": 10,
+      "entry": "0x07F5",
+      "end": "0x08FE",
+      "role": "empty_worker",
+      "label": "Рабочий (пустой, княжество)",
+      "dat_flags_40": "0x020300",
+      "dat_31": 8,
+      "dat_9d": 10,
+      "init_workflags_0f": "0x3F",
+      "has_ah6_build_table": true,
+      "has_ah7_cargo_grant": true,
+      "has_voice_fs_1bb": false,
+      "cargo_drop_effect": null,
+      "dispatcher_off": "0x0889",
+      "table_off": "0x088F",
+      "wrk_annotation_id": "army__02-worker-7f5",
+      "wrk_status": "ported",
+      "wrk_implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ],
+      "states": [
+        {
+          "state": 0,
+          "rel": "0x21",
+          "target": "0x08B0",
+          "kind": "fs_jmp",
+          "fs_offset": "0xED",
+          "le1_target": "0x82C3",
+          "le1_annotation": "le1-unit-actions-82c3",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xed]; jmp dword ptr fs:[0xf1]; jmp dword ptr fs:[0xf9]"
+        },
+        {
+          "state": 1,
+          "rel": "0x1B",
+          "target": "0x08AA",
+          "kind": "fs_jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xe9]; jmp dword ptr fs:[0xed]; jmp dword ptr fs:[0xf1]"
+        },
+        {
+          "state": 2,
+          "rel": "0x27",
+          "target": "0x08B6",
+          "kind": "fs_jmp",
+          "fs_offset": "0xF1",
+          "le1_target": "0x839F",
+          "le1_annotation": "le1-unit-actions-839f",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xf1]; jmp dword ptr fs:[0xf9]; jmp dword ptr fs:[0x11d]"
+        },
+        {
+          "state": 3,
+          "rel": "0x2D",
+          "target": "0x08BC",
+          "kind": "fs_jmp",
+          "fs_offset": "0xF9",
+          "le1_target": "0x84AA",
+          "le1_annotation": "le1-unit-actions-84aa",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xf9]; jmp dword ptr fs:[0x11d]; jmp dword ptr fs:[0x101]"
+        },
+        {
+          "state": 4,
+          "rel": "0x33",
+          "target": "0x08C2",
+          "kind": "fs_jmp",
+          "fs_offset": "0x11D",
+          "le1_target": "0x86B6",
+          "le1_annotation": "ore-carrier-controller",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalOreRules.cs",
+            "scripts/SkirmishMining.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0x11d]; jmp dword ptr fs:[0x101]; mov byte ptr [esi + 0xe], 0xb"
+        },
+        {
+          "state": 5,
+          "rel": "0x39",
+          "target": "0x08C8",
+          "kind": "fs_jmp",
+          "fs_offset": "0x101",
+          "le1_target": "0x877F",
+          "le1_annotation": "le1-unit-actions-877f",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0x101]; mov byte ptr [esi + 0xe], 0xb; push esi"
+        }
+      ],
+      "fs_calls": [
+        {
+          "wrk_off": "0x080E",
+          "op": "call",
+          "fs_offset": "0xD1",
+          "le1_target": "0xBEA7",
+          "le1_annotation": "le1-widget-follow-bea7",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0821",
+          "op": "call",
+          "fs_offset": "0x4D",
+          "le1_target": "0xAE3A",
+          "le1_annotation": "le1-unit-actions-ae3a",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0829",
+          "op": "call",
+          "fs_offset": "0x109",
+          "le1_target": "0x9E41",
+          "le1_annotation": "random-streams",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalForestryRules.cs",
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x087D",
+          "op": "call",
+          "fs_offset": "0x1D",
+          "le1_target": "0x81D9",
+          "le1_annotation": "le1-unit-actions-81d9",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0883",
+          "op": "call",
+          "fs_offset": "0xDD",
+          "le1_target": "0x90E9",
+          "le1_annotation": "unit-vitals-prefix",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalCombatRules.cs",
+            "scripts/Skirmish.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0889",
+          "op": "call",
+          "fs_offset": "0xE1",
+          "le1_target": "0x8227",
+          "le1_annotation": "le1-unit-actions-8227",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x08AA",
+          "op": "jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x08B0",
+          "op": "jmp",
+          "fs_offset": "0xED",
+          "le1_target": "0x82C3",
+          "le1_annotation": "le1-unit-actions-82c3",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x08B6",
+          "op": "jmp",
+          "fs_offset": "0xF1",
+          "le1_target": "0x839F",
+          "le1_annotation": "le1-unit-actions-839f",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x08BC",
+          "op": "jmp",
+          "fs_offset": "0xF9",
+          "le1_target": "0x84AA",
+          "le1_annotation": "le1-unit-actions-84aa",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x08C2",
+          "op": "jmp",
+          "fs_offset": "0x11D",
+          "le1_target": "0x86B6",
+          "le1_annotation": "ore-carrier-controller",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalOreRules.cs",
+            "scripts/SkirmishMining.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x08C8",
+          "op": "jmp",
+          "fs_offset": "0x101",
+          "le1_target": "0x877F",
+          "le1_annotation": "le1-unit-actions-877f",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ],
+      "script_sha256": "ecafaa0b5c551c88496be3976748965dd666edd9e767a30ccc896f644b18357e"
+    },
+    {
+      "wrk": "ARMY__02.WRK",
+      "dat": "ARMY__02.DAT",
+      "template_index": 11,
+      "entry": "0x08FE",
+      "end": "0x09ED",
+      "role": "wood_carrier",
+      "label": "Рабочий (с деревом, княжество)",
+      "dat_flags_40": "0x020300",
+      "dat_31": 0,
+      "dat_9d": 0,
+      "init_workflags_0f": "0x13",
+      "has_ah6_build_table": false,
+      "has_ah7_cargo_grant": false,
+      "has_voice_fs_1bb": true,
+      "cargo_drop_effect": "0x1A",
+      "dispatcher_off": "0x095F",
+      "table_off": "0x0965",
+      "wrk_annotation_id": "army__02-worker-8fe",
+      "wrk_status": "ported",
+      "wrk_implementation": [
+        "scripts/OriginalObjectScripts.cs"
+      ],
+      "states": [
+        {
+          "state": 0,
+          "rel": "0x21",
+          "target": "0x0986",
+          "kind": "inline_wrk",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "inline",
+          "le1_implementation": [],
+          "disasm": "test word ptr [esi + 0x17], 1; jne 0x9b2; cmp byte ptr [esi + 0x31], 0"
+        },
+        {
+          "state": 1,
+          "rel": "0x1B",
+          "target": "0x0980",
+          "kind": "fs_jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xe9]; test word ptr [esi + 0x17], 1; jne 0x9b2"
+        },
+        {
+          "state": 2,
+          "rel": "0x41",
+          "target": "0x09A6",
+          "kind": "fs_jmp",
+          "fs_offset": "0xF1",
+          "le1_target": "0x839F",
+          "le1_annotation": "le1-unit-actions-839f",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xf1]; jmp dword ptr fs:[0xfd]; mov byte ptr [esi + 0xe], 0xa"
+        },
+        {
+          "state": 3,
+          "rel": "0x18",
+          "target": "0x097D",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        },
+        {
+          "state": 4,
+          "rel": "0x47",
+          "target": "0x09AC",
+          "kind": "fs_jmp",
+          "fs_offset": "0xFD",
+          "le1_target": "0x8659",
+          "le1_annotation": "le1-unit-actions-8659",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xfd]; mov byte ptr [esi + 0xe], 0xa; push esi"
+        },
+        {
+          "state": 5,
+          "rel": "0x18",
+          "target": "0x097D",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        }
+      ],
+      "fs_calls": [
+        {
+          "wrk_off": "0x090D",
+          "op": "call",
+          "fs_offset": "0x1BB",
+          "le1_target": "0xBF07",
+          "le1_annotation": "le1-widget-picture-bf07",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0913",
+          "op": "call",
+          "fs_offset": "0xD1",
+          "le1_target": "0xBEA7",
+          "le1_annotation": "le1-widget-follow-bea7",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0926",
+          "op": "call",
+          "fs_offset": "0x4D",
+          "le1_target": "0xAE3A",
+          "le1_annotation": "le1-unit-actions-ae3a",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x092E",
+          "op": "call",
+          "fs_offset": "0x109",
+          "le1_target": "0x9E41",
+          "le1_annotation": "random-streams",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalForestryRules.cs",
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0942",
+          "op": "call",
+          "fs_offset": "0x1D",
+          "le1_target": "0x81D9",
+          "le1_annotation": "le1-unit-actions-81d9",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0959",
+          "op": "call",
+          "fs_offset": "0xDD",
+          "le1_target": "0x90E9",
+          "le1_annotation": "unit-vitals-prefix",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalCombatRules.cs",
+            "scripts/Skirmish.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x095F",
+          "op": "call",
+          "fs_offset": "0xE1",
+          "le1_target": "0x8227",
+          "le1_annotation": "le1-unit-actions-8227",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0980",
+          "op": "jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x09A6",
+          "op": "jmp",
+          "fs_offset": "0xF1",
+          "le1_target": "0x839F",
+          "le1_annotation": "le1-unit-actions-839f",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x09AC",
+          "op": "jmp",
+          "fs_offset": "0xFD",
+          "le1_target": "0x8659",
+          "le1_annotation": "le1-unit-actions-8659",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x09E3",
+          "op": "call",
+          "fs_offset": "0x19",
+          "le1_target": "0x9727",
+          "le1_annotation": "le1-effect-pool-96cd",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalEffectPool.cs"
+          ]
+        }
+      ],
+      "script_sha256": "4e73e423583399fd91026257639f55a09cb23153e68be8cd4bcd4a2993fa2952"
+    },
+    {
+      "wrk": "ARMY__02.WRK",
+      "dat": "ARMY__02.DAT",
+      "template_index": 8,
+      "entry": "0x09ED",
+      "end": "0x0ACE",
+      "role": "ore_carrier",
+      "label": "Рабочий (с рудой, княжество)",
+      "dat_flags_40": "0x020300",
+      "dat_31": 0,
+      "dat_9d": 0,
+      "init_workflags_0f": "0x13",
+      "has_ah6_build_table": false,
+      "has_ah7_cargo_grant": false,
+      "has_voice_fs_1bb": true,
+      "cargo_drop_effect": "0x26",
+      "dispatcher_off": "0x0A4E",
+      "table_off": "0x0A54",
+      "wrk_annotation_id": "ore-worker-dispatch",
+      "wrk_status": "ported",
+      "wrk_implementation": [
+        "scripts/OriginalOreRules.cs",
+        "scripts/OriginalObjectScripts.cs",
+        "scripts/OriginalCarrierRules.cs",
+        "scripts/OriginalWrkWorker.cs"
+      ],
+      "states": [
+        {
+          "state": 0,
+          "rel": "0x21",
+          "target": "0x0A75",
+          "kind": "inline_wrk",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "inline",
+          "le1_implementation": [],
+          "disasm": "test word ptr [esi + 0x17], 1; jne 0xa9b; cmp byte ptr [esi + 0x31], 0"
+        },
+        {
+          "state": 1,
+          "rel": "0x1B",
+          "target": "0x0A6F",
+          "kind": "fs_jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0xe9]; test word ptr [esi + 0x17], 1; jne 0xa9b"
+        },
+        {
+          "state": 2,
+          "rel": "0x18",
+          "target": "0x0A6C",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        },
+        {
+          "state": 3,
+          "rel": "0x18",
+          "target": "0x0A6C",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        },
+        {
+          "state": 4,
+          "rel": "0x41",
+          "target": "0x0A95",
+          "kind": "fs_jmp",
+          "fs_offset": "0x11D",
+          "le1_target": "0x86B6",
+          "le1_annotation": "ore-carrier-controller",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalOreRules.cs",
+            "scripts/SkirmishMining.cs"
+          ],
+          "disasm": "jmp dword ptr fs:[0x11d]; mov byte ptr [esi + 0xe], 0xa; push esi"
+        },
+        {
+          "state": 5,
+          "rel": "0x18",
+          "target": "0x0A6C",
+          "kind": "empty_ret",
+          "fs_offset": null,
+          "le1_target": null,
+          "le1_annotation": null,
+          "le1_status": "noop",
+          "le1_implementation": [],
+          "disasm": "xor al, al; ret; jmp dword ptr fs:[0xe9]"
+        }
+      ],
+      "fs_calls": [
+        {
+          "wrk_off": "0x09FC",
+          "op": "call",
+          "fs_offset": "0x1BB",
+          "le1_target": "0xBF07",
+          "le1_annotation": "le1-widget-picture-bf07",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0A02",
+          "op": "call",
+          "fs_offset": "0xD1",
+          "le1_target": "0xBEA7",
+          "le1_annotation": "le1-widget-follow-bea7",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0A15",
+          "op": "call",
+          "fs_offset": "0x4D",
+          "le1_target": "0xAE3A",
+          "le1_annotation": "le1-unit-actions-ae3a",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0A1D",
+          "op": "call",
+          "fs_offset": "0x109",
+          "le1_target": "0x9E41",
+          "le1_annotation": "random-streams",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalForestryRules.cs",
+            "scripts/OriginalAiSquads.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0A31",
+          "op": "call",
+          "fs_offset": "0x1D",
+          "le1_target": "0x81D9",
+          "le1_annotation": "le1-unit-actions-81d9",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0A48",
+          "op": "call",
+          "fs_offset": "0xDD",
+          "le1_target": "0x90E9",
+          "le1_annotation": "unit-vitals-prefix",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalCombatRules.cs",
+            "scripts/Skirmish.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0A4E",
+          "op": "call",
+          "fs_offset": "0xE1",
+          "le1_target": "0x8227",
+          "le1_annotation": "le1-unit-actions-8227",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0A6F",
+          "op": "jmp",
+          "fs_offset": "0xE9",
+          "le1_target": "0x8273",
+          "le1_annotation": "le1-unit-actions-8273",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0A95",
+          "op": "jmp",
+          "fs_offset": "0x11D",
+          "le1_target": "0x86B6",
+          "le1_annotation": "ore-carrier-controller",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalOreRules.cs",
+            "scripts/SkirmishMining.cs"
+          ]
+        },
+        {
+          "wrk_off": "0x0AC4",
+          "op": "call",
+          "fs_offset": "0x19",
+          "le1_target": "0x9727",
+          "le1_annotation": "le1-effect-pool-96cd",
+          "le1_status": "ported",
+          "le1_implementation": [
+            "scripts/OriginalEffectPool.cs"
+          ]
+        }
+      ],
+      "script_sha256": "40bf0c3e34329d33f211ab6f7ffe2f18915b08352a16f7182fcfb6b91311393d"
+    }
+  ]
+}

@@ -1,0 +1,2910 @@
+{
+  "format_version": 1,
+  "task": "G33",
+  "source_sha256": {
+    "ARMY__00.WRK": "0bd52ad3622f86939facd203138676d4c7613c9005717ac46a4b66a09dc8ff33",
+    "ARMY__01.WRK": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
+    "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
+    "ARMY__03.WRK": "58154228904466ade158cf7419b61fa5bbc39a32d84c7241fd8f549c23cb5f27"
+  },
+  "summary": {
+    "primary_candidates": 10,
+    "generic_unit_wrappers_bonus": 8,
+    "g11_on_map_non_wired_total": 18,
+    "ready_now_count": 4,
+    "total_direct_fs_service_refs": 75,
+    "unported_fs_service_refs": 0,
+    "all_fs_and_subcalls_ported": true,
+    "all_cs_anchors_resolved": true,
+    "all_test_runner_modes_exist": true,
+    "new_x86_translations_required": 0
+  },
+  "wrk_event_launchers": [
+    {
+      "ah": 0,
+      "name": "Инициализация записи (создание объекта)",
+      "le1_caller": "LE:1 0xA758 → 0xA864..0xA866 (A758: xor ah, ah; call [19C3])",
+      "dispatch_mechanism": "Таблица армий [0x6CA + army*0x56]: WRK_base=[+9], DAT_base=[+4]; шаблон = DAT + tpl*0xAB; вход = WRK_base + DAT[+3B]. Загрузчик сценария 2EA0 событие AH=0 не вызывает.",
+      "registers": "EDI = новая запись, BL = вариант/армия, AH = 0"
+    },
+    {
+      "ah": 1,
+      "name": "Основной тик объекта (каждые 2 мировых шага)",
+      "le1_caller": "LE:1 0x42BB → 0x430E..0x4346 (обход цепочек всех участников 0..[6C6]-1)",
+      "dispatch_mechanism": "Кладёт tpl в [0x1C49], [tpl+3..+4] в [0x273F], WRK_base+DAT[+3B] в [0x19C3], AH=1, call [19C3]; после возврата копирует +19 → +1A.",
+      "registers": "ESI = текущая запись, AH = 1"
+    },
+    {
+      "ah": 2,
+      "name": "Выделение игроком (голос / виджет)",
+      "le1_caller": "LE:1 0x6AAA → 0x6ABB..0x6ABD (mov ah, 2; call D182)",
+      "dispatch_mechanism": "Трамплин D182: 6885 по [ESI] и [ESI+0E] → [EBX+9] + [EDI+3B] → jmp [19C3].",
+      "registers": "ESI = выбранный объект [1969], AH = 2"
+    },
+    {
+      "ah": 5,
+      "name": "Проверка допуска посетителя / погрузки",
+      "le1_caller": "LE:1 0x8A7F → 0x8A89..0x8A93 (mov ah, 5; call D182)",
+      "dispatch_mechanism": "Трамплин D182 на целевом объекте (+1C посетителя).",
+      "registers": "ESI = цель, EDX = посетитель, AH = 5; выход: ZF=1 допущен"
+    },
+    {
+      "ah": 6,
+      "name": "Таблица команд / производства / постройки",
+      "le1_caller": "LE:1 0x51AC, 0x54B4, 0x58CA (D182) и ИИ 0x22E9E (D19C)",
+      "dispatch_mechanism": "Трамплин D182 (по записи ESI) или D19C (по паре армия/шаблон в EBX).",
+      "registers": "ESI = объект, AH = 6; выход: EDX = адрес таблицы в WRK"
+    },
+    {
+      "ah": 7,
+      "name": "Передача груза рабочему (древесина / руда)",
+      "le1_caller": "LE:1 0x123D3 (worker-grant-timber / выдача мешка руды шахтой)",
+      "dispatch_mechanism": "Прямой вызов скрипта рабочего через [19C3] / D182 с кодом груза в AL (3=лес, 1/2=руда).",
+      "registers": "ESI = рабочий, AL = код груза, AH = 7"
+    },
+    {
+      "ah": 8,
+      "name": "Визит контейнера / предмета на земле",
+      "le1_caller": "LE:1 0x12406 (вызывается из 902F при подходе юнита к объекту с DAT[+40] & 20000h)",
+      "dispatch_mechanism": "Трамплин D182 на контейнере/предмете; выход AL = код предмета, ZF = успех.",
+      "registers": "ESI = контейнер, AH = 8"
+    }
+  ],
+  "candidates": [
+    {
+      "rank": 1,
+      "army_dat": "ARMY__01.DAT",
+      "template_index": 15,
+      "name": "Рабочий",
+      "g11_section": "2.1 (полностью не подключён)",
+      "g11_wiring_status": "не подключён",
+      "annotation_id": "army__01-worker-a77",
+      "annotation_status": "ported",
+      "map_objects": 5,
+      "map_loaded": 5,
+      "maps": [
+        3
+      ],
+      "template_meta": {
+        "name": "Рабочий",
+        "wrk_entry_offset": 2679,
+        "dat_3b_matches_wrk_entry": true,
+        "dat_flags_hex": "0x00020300",
+        "runtime_record_bytes": 54,
+        "initial_condition": 5,
+        "initial_frame_hex": "0x0643"
+      },
+      "wrk_file": "ARMY__01.WRK",
+      "wrk_analysis": {
+        "wrk_start": "0x0A77",
+        "wrk_end": "0x0B4F",
+        "size_bytes": 216,
+        "ah_events": [
+          0,
+          1,
+          2,
+          7
+        ],
+        "fs_services": [
+          {
+            "fs_offset": "0xD1",
+            "target": "LE:1:0xBEA7",
+            "target_addr": 48807,
+            "status": "ported",
+            "annotation_id": "le1-widget-follow-bea7",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x4D",
+            "target": "LE:1:0xAE3A",
+            "target_addr": 44602,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-ae3a",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x109",
+            "target": "LE:1:0x9E41",
+            "target_addr": 40513,
+            "status": "ported",
+            "annotation_id": "random-streams",
+            "implementation": [
+              "scripts/OriginalAiSquads.cs",
+              "scripts/OriginalForestryRules.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x1D",
+            "target": "LE:1:0x81D9",
+            "target_addr": 33241,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-81d9",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xDD",
+            "target": "LE:1:0x90E9",
+            "target_addr": 37097,
+            "status": "ported",
+            "annotation_id": "cx-c71-vitals",
+            "implementation": [
+              "scripts/OriginalCombatRules.cs",
+              "scripts/OriginalWorkerCycle.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xE1",
+            "target": "LE:1:0x8227",
+            "target_addr": 33319,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8227",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xED",
+            "target": "LE:1:0x82C3",
+            "target_addr": 33475,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-82c3",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xF1",
+            "target": "LE:1:0x839F",
+            "target_addr": 33695,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-839f",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xF9",
+            "target": "LE:1:0x84AA",
+            "target_addr": 33962,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-84aa",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x11D",
+            "target": "LE:1:0x86B6",
+            "target_addr": 34486,
+            "status": "ported",
+            "annotation_id": "ore-carrier-controller",
+            "implementation": [
+              "scripts/OriginalOreRules.cs",
+              "scripts/SkirmishMining.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xE9",
+            "target": "LE:1:0x8273",
+            "target_addr": 33395,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8273",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          }
+        ],
+        "fs_data_reads": []
+      },
+      "extra_le1_subcalls": [
+        {
+          "addr": "0x82C3",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-82c3",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x8273",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-8273",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x839F",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-839f",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x84AA",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-84aa",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x86B6",
+          "status": "ported",
+          "annotation_id": "ore-carrier-controller",
+          "implementation": [
+            "scripts/OriginalOreRules.cs",
+            "scripts/SkirmishMining.cs"
+          ]
+        },
+        {
+          "addr": "0x8659",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-8659",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x123D3",
+          "status": "ported",
+          "annotation_id": "worker-grant-timber",
+          "implementation": [
+            "scripts/OriginalGoodsDispatch.cs",
+            "scripts/OriginalObjectScripts.cs",
+            "scripts/OriginalWorkerDelivery.cs"
+          ]
+        }
+      ],
+      "spawned_scripts": [
+        {
+          "army_dat": "ARMY__01.DAT",
+          "template_index": 16,
+          "name": "Носильщик леса орды (0x0B4F)",
+          "wrk_file": "ARMY__01.WRK",
+          "wrk_start": "0x0B4F",
+          "wrk_end": "0x0C1C",
+          "ah_events": [
+            0,
+            1,
+            2
+          ],
+          "fs_services": [
+            {
+              "fs_offset": "0xD1",
+              "target": "LE:1:0xBEA7",
+              "target_addr": 48807,
+              "status": "ported",
+              "annotation_id": "le1-widget-follow-bea7",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x4D",
+              "target": "LE:1:0xAE3A",
+              "target_addr": 44602,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-ae3a",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x109",
+              "target": "LE:1:0x9E41",
+              "target_addr": 40513,
+              "status": "ported",
+              "annotation_id": "random-streams",
+              "implementation": [
+                "scripts/OriginalAiSquads.cs",
+                "scripts/OriginalForestryRules.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x1D",
+              "target": "LE:1:0x81D9",
+              "target_addr": 33241,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-81d9",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xDD",
+              "target": "LE:1:0x90E9",
+              "target_addr": 37097,
+              "status": "ported",
+              "annotation_id": "cx-c71-vitals",
+              "implementation": [
+                "scripts/OriginalCombatRules.cs",
+                "scripts/OriginalWorkerCycle.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xE1",
+              "target": "LE:1:0x8227",
+              "target_addr": 33319,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8227",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xF1",
+              "target": "LE:1:0x839F",
+              "target_addr": 33695,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-839f",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xFD",
+              "target": "LE:1:0x8659",
+              "target_addr": 34393,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8659",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x19",
+              "target": "LE:1:0x9727",
+              "target_addr": 38695,
+              "status": "ported",
+              "annotation_id": "le1-effect-pool-96cd",
+              "implementation": [
+                "scripts/OriginalEffectPool.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xE9",
+              "target": "LE:1:0x8273",
+              "target_addr": 33395,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8273",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            }
+          ],
+          "all_fs_ported": true
+        },
+        {
+          "army_dat": "ARMY__01.DAT",
+          "template_index": 17,
+          "name": "Носильщик руды орды (0x0C1C)",
+          "wrk_file": "ARMY__01.WRK",
+          "wrk_start": "0x0C1C",
+          "wrk_end": "0x0CE3",
+          "ah_events": [
+            0,
+            1,
+            2
+          ],
+          "fs_services": [
+            {
+              "fs_offset": "0xD1",
+              "target": "LE:1:0xBEA7",
+              "target_addr": 48807,
+              "status": "ported",
+              "annotation_id": "le1-widget-follow-bea7",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x4D",
+              "target": "LE:1:0xAE3A",
+              "target_addr": 44602,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-ae3a",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x109",
+              "target": "LE:1:0x9E41",
+              "target_addr": 40513,
+              "status": "ported",
+              "annotation_id": "random-streams",
+              "implementation": [
+                "scripts/OriginalAiSquads.cs",
+                "scripts/OriginalForestryRules.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x1D",
+              "target": "LE:1:0x81D9",
+              "target_addr": 33241,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-81d9",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xDD",
+              "target": "LE:1:0x90E9",
+              "target_addr": 37097,
+              "status": "ported",
+              "annotation_id": "cx-c71-vitals",
+              "implementation": [
+                "scripts/OriginalCombatRules.cs",
+                "scripts/OriginalWorkerCycle.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xE1",
+              "target": "LE:1:0x8227",
+              "target_addr": 33319,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8227",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x11D",
+              "target": "LE:1:0x86B6",
+              "target_addr": 34486,
+              "status": "ported",
+              "annotation_id": "ore-carrier-controller",
+              "implementation": [
+                "scripts/OriginalOreRules.cs",
+                "scripts/SkirmishMining.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x19",
+              "target": "LE:1:0x9727",
+              "target_addr": 38695,
+              "status": "ported",
+              "annotation_id": "le1-effect-pool-96cd",
+              "implementation": [
+                "scripts/OriginalEffectPool.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xE9",
+              "target": "LE:1:0x8273",
+              "target_addr": 33395,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8273",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            }
+          ],
+          "all_fs_ported": true
+        }
+      ],
+      "all_fs_and_subcalls_ported": true,
+      "port_translation": {
+        "file": "scripts/OriginalObjectScripts.cs",
+        "symbol": "OriginalUnitScript.Worker",
+        "anchor_resolved": true,
+        "notes": "Обрабатывает все три шаблона рабочего орды: kind=0 (0x0A77, шаблон 15), kind=1 (0x0B4F, шаблон 16, лес), kind=2 (0x0C1C, шаблон 17, руда)."
+      },
+      "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "BrainHandlers",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "AiFellerLed / AiMinerLed / WorkerLed / CarrierLed / OreLed / IdleLed",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "ReturnToWorker",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishMining.cs",
+          "symbol": "ApplyWorkerTemplate",
+          "anchor_resolved": true
+        }
+      ],
+      "readiness": "ready_with_param",
+      "readiness_label": "Готов по переводу (параметризация 3 файлов схватки под ARMY__01)",
+      "missing_for_call": "Переводить x86 не нужно (все 11 FS-служб и оба парных носильщика 0x0B4F/0x0C1C уже ported). Нужна параметризация в Skirmish*: (1) снять жёсткий фильтр `ARMY__02.DAT` в предикатах `OreLed`/`AiMinerLed`/`CarrierLed`/`IdleLed`/`WorkerLed`/`AiFellerLed` в `SkirmishActionWorld.cs` и добавить `HordeWorkerHandlers` (`[82C3, 8273, 839F, 84AA, OreHandler]` без 877F) + ветки `0x0B4F`/`0x0C1C` в `BrainHandlers`; (2) при `AH=7` (`123D3`) и возврате носильщика (`ReturnToWorker`, `Skirmish.cs`, `SkirmishMining.cs`) переключать шаблоны `15↔16/17` через `OriginalUnitScript.Worker` (с учётом отличий G29: `+0F=0x1F`, эффекты `0x1B`/`0x1C`, отсутствие `+14=58h/+15=0` при возврате из `0x0B4F`). Для отрисовки также добавить шаблоны 15..17 `ARMY__01` в `tools/prepare_skirmish_frames.py` (G4).",
+      "verify_modes": [
+        {
+          "mode": "wrk-worker",
+          "exists_in_test_runner": true
+        },
+        {
+          "mode": "ai-workers",
+          "exists_in_test_runner": true
+        },
+        {
+          "mode": "horde-shot",
+          "exists_in_test_runner": true
+        }
+      ],
+      "verify_python": [
+        "python3 tools/army01_worker_audit.py --check"
+      ],
+      "claude_action": {
+        "files": "scripts/SkirmishActionWorld.cs, scripts/SkirmishMining.cs, scripts/Skirmish.cs",
+        "methods": "BrainHandlers, AiFellerLed, AiMinerLed, WorkerLed, CarrierLed, OreLed, IdleLed, ReturnToWorker, ApplyWorkerTemplate",
+        "change": "Разрешить ARMY__01.DAT (0x0A77/0x0B4F/0x0C1C) в предикатах и BrainHandlers (таблица без 877F), в ReturnToWorker и 123D3 вызывать OriginalUnitScript.Worker для ARMY__01 (шаблоны 15/16/17, эффекты 0x1B/0x1C; детали в docs/army01-worker-audit.md)."
+      }
+    },
+    {
+      "rank": 2,
+      "army_dat": "ARMY__01.DAT",
+      "template_index": 20,
+      "name": "Закованный воин",
+      "g11_section": "2.1 (полностью не подключён)",
+      "g11_wiring_status": "не подключён",
+      "annotation_id": "army__01-shackled-f64",
+      "annotation_status": "ported",
+      "map_objects": 2,
+      "map_loaded": 0,
+      "maps": [
+        2,
+        22
+      ],
+      "template_meta": {
+        "name": "Закованный воин",
+        "wrk_entry_offset": 3940,
+        "dat_3b_matches_wrk_entry": true,
+        "dat_flags_hex": "0x0000007C",
+        "runtime_record_bytes": 34,
+        "initial_condition": 20,
+        "initial_frame_hex": "0x0907"
+      },
+      "wrk_file": "ARMY__01.WRK",
+      "wrk_analysis": {
+        "wrk_start": "0x0F64",
+        "wrk_end": "0x0FD1",
+        "size_bytes": 109,
+        "ah_events": [
+          0,
+          1
+        ],
+        "fs_services": [
+          {
+            "fs_offset": "0x1D",
+            "target": "LE:1:0x81D9",
+            "target_addr": 33241,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-81d9",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x15",
+            "target": "LE:1:0x98CC",
+            "target_addr": 39116,
+            "status": "ported",
+            "annotation_id": "object-detach",
+            "implementation": [
+              "scripts/OriginalSpatialRules.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x45",
+            "target": "LE:1:0xA758",
+            "target_addr": 42840,
+            "status": "ported",
+            "annotation_id": "castle-create-outer",
+            "implementation": [
+              "scripts/OriginalBuildingLifecycle.cs",
+              "scripts/OriginalObjectAllocator.cs",
+              "scripts/OriginalPoolAllocator.cs"
+            ]
+          }
+        ],
+        "fs_data_reads": [
+          {
+            "fs_offset": "0x10",
+            "meaning": "счётчик тиков объектов [0x19EA] (обновляется в LE:1 42E1)"
+          }
+        ]
+      },
+      "extra_le1_subcalls": [],
+      "spawned_scripts": [
+        {
+          "army_dat": "ARMY__01.DAT",
+          "template_index": 19,
+          "name": "Заговоренный (0x0DEF, спавнится при гибели с owner=4, +31=8)",
+          "wrk_file": "ARMY__01.WRK",
+          "wrk_start": "0x0DEF",
+          "wrk_end": "0x0F64",
+          "ah_events": [
+            0,
+            1
+          ],
+          "fs_services": [
+            {
+              "fs_offset": "0x4D",
+              "target": "LE:1:0xAE3A",
+              "target_addr": 44602,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-ae3a",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x109",
+              "target": "LE:1:0x9E41",
+              "target_addr": 40513,
+              "status": "ported",
+              "annotation_id": "random-streams",
+              "implementation": [
+                "scripts/OriginalAiSquads.cs",
+                "scripts/OriginalForestryRules.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x1D",
+              "target": "LE:1:0x81D9",
+              "target_addr": 33241,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-81d9",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x147",
+              "target": "LE:1:0x124D8",
+              "target_addr": 74968,
+              "status": "ported",
+              "annotation_id": "items-find-124d8",
+              "implementation": [
+                "scripts/OriginalItems.cs",
+                "scripts/SkirmishContainers.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x187",
+              "target": "LE:1:0x10AD2",
+              "target_addr": 68306,
+              "status": "ported",
+              "annotation_id": "free-spot-10ad2",
+              "implementation": [
+                "scripts/OriginalCreationPlacement.cs",
+                "scripts/SkirmishAi.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x45",
+              "target": "LE:1:0xA758",
+              "target_addr": 42840,
+              "status": "ported",
+              "annotation_id": "castle-create-outer",
+              "implementation": [
+                "scripts/OriginalBuildingLifecycle.cs",
+                "scripts/OriginalObjectAllocator.cs",
+                "scripts/OriginalPoolAllocator.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x19B",
+              "target": "LE:1:0x43E5",
+              "target_addr": 17381,
+              "status": "ported",
+              "annotation_id": "occupancy-write-wrapper",
+              "implementation": [
+                "scripts/OriginalOccupancyMap.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x75",
+              "target": "LE:1:0xC439",
+              "target_addr": 50233,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-c439",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xDD",
+              "target": "LE:1:0x90E9",
+              "target_addr": 37097,
+              "status": "ported",
+              "annotation_id": "cx-c71-vitals",
+              "implementation": [
+                "scripts/OriginalCombatRules.cs",
+                "scripts/OriginalWorkerCycle.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xE1",
+              "target": "LE:1:0x8227",
+              "target_addr": 33319,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8227",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xED",
+              "target": "LE:1:0x82C3",
+              "target_addr": 33475,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-82c3",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xF1",
+              "target": "LE:1:0x839F",
+              "target_addr": 33695,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-839f",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xE9",
+              "target": "LE:1:0x8273",
+              "target_addr": 33395,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8273",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            }
+          ],
+          "all_fs_ported": true
+        }
+      ],
+      "all_fs_and_subcalls_ported": true,
+      "port_translation": {
+        "file": "scripts/OriginalObjectScripts.cs",
+        "symbol": "OriginalObjectScripts.Shackled",
+        "anchor_resolved": true,
+        "notes": "Также продублирован в OriginalBuildingScripts.Breeder (k=27)."
+      },
+      "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishScenery.cs",
+          "symbol": "SceneryTemplates / InitializeScenery",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/Skirmish.cs",
+          "symbol": "UpdateUnit (ручная ветка 0xf64)",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishRockfall.cs",
+          "symbol": "TickRockfalls / RockfallWorld",
+          "anchor_resolved": true
+        }
+      ],
+      "readiness": "ready_with_loader",
+      "readiness_label": "Готов по переводу (нужна загрузка G1 в SceneryTemplates + замена ручной анимации)",
+      "missing_for_call": "Переводить x86 не нужно (все 3 FS-службы 81D9/98CC/A758 и порождаемый скрипт ARMY__01:19 0x0DEF полностью ported). Не хватает: (1) добавить `(\"ARMY__01.DAT\", 20)` в `SkirmishScenery.SceneryTemplates` (сейчас 2 объекта в слоте 6 карт 2 и 22 не загружаются по G1); (2) заменить ручной блок анимации `0x907..0x911` в `Skirmish.cs` (строка с `== 0xf64`, который не делает спавн при `+19 <= 0`) на вызов `OriginalObjectScripts.Shackled(world, actor.Record, 1)`; (3) поддержать в `IObjectScriptWorld.Create` создание `ARMY__01:19` (владелец 4, `freed[0x31]=8`). Примечание G4: кадры `0x907..0x911` отсутствуют в атласе (`prepare_skirmish_frames.py` пропустил индекс 20).",
+      "verify_modes": [
+        {
+          "mode": "scenery-shot",
+          "exists_in_test_runner": true
+        },
+        {
+          "mode": "script-kinds",
+          "exists_in_test_runner": true
+        }
+      ],
+      "verify_python": [
+        "python3 tools/scenario_load_audit.py --check",
+        "python3 tools/wrk_wiring_audit.py --check"
+      ],
+      "claude_action": {
+        "files": "scripts/SkirmishScenery.cs, scripts/Skirmish.cs",
+        "methods": "SceneryTemplates, UpdateUnit (ветка 0xf64)",
+        "change": "Добавить (\"ARMY__01.DAT\", 20) в SceneryTemplates (разрешить атаку и таймер разрушения); заменить ручное листание 0x907..0x911 в Skirmish.cs на OriginalObjectScripts.Shackled(world, actor.Record, 1) со спавном ARMY__01:19 (owner=4, +31=8)."
+      }
+    },
+    {
+      "rank": 3,
+      "army_dat": "ARMY__01.DAT",
+      "template_index": 21,
+      "name": "Тюрьма",
+      "g11_section": "2.1 (полностью не подключён)",
+      "g11_wiring_status": "не подключён",
+      "annotation_id": "army__01-spawner-def",
+      "annotation_status": "ported",
+      "map_objects": 1,
+      "map_loaded": 0,
+      "maps": [
+        6
+      ],
+      "template_meta": {
+        "name": "Тюрьма",
+        "wrk_entry_offset": 4049,
+        "dat_3b_matches_wrk_entry": true,
+        "dat_flags_hex": "0x0000007C",
+        "runtime_record_bytes": 34,
+        "initial_condition": 20,
+        "initial_frame_hex": "0x0912"
+      },
+      "wrk_file": "ARMY__01.WRK",
+      "wrk_analysis": {
+        "wrk_start": "0x0FD1",
+        "wrk_end": "0x102D",
+        "size_bytes": 92,
+        "ah_events": [
+          0,
+          1
+        ],
+        "fs_services": [
+          {
+            "fs_offset": "0x1D",
+            "target": "LE:1:0x81D9",
+            "target_addr": 33241,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-81d9",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x8D",
+            "target": "LE:1:0xCA49",
+            "target_addr": 51785,
+            "status": "ported",
+            "annotation_id": "le1-health-frame-ca49",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x15",
+            "target": "LE:1:0x98CC",
+            "target_addr": 39116,
+            "status": "ported",
+            "annotation_id": "object-detach",
+            "implementation": [
+              "scripts/OriginalSpatialRules.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x45",
+            "target": "LE:1:0xA758",
+            "target_addr": 42840,
+            "status": "ported",
+            "annotation_id": "castle-create-outer",
+            "implementation": [
+              "scripts/OriginalBuildingLifecycle.cs",
+              "scripts/OriginalObjectAllocator.cs",
+              "scripts/OriginalPoolAllocator.cs"
+            ]
+          }
+        ],
+        "fs_data_reads": []
+      },
+      "extra_le1_subcalls": [],
+      "spawned_scripts": [
+        {
+          "army_dat": "ARMY__01.DAT",
+          "template_index": 19,
+          "name": "Заговоренный (0x0DEF, спавнится при гибели с owner=4, +31=0x14)",
+          "wrk_file": "ARMY__01.WRK",
+          "wrk_start": "0x0DEF",
+          "wrk_end": "0x0F64",
+          "ah_events": [
+            0,
+            1
+          ],
+          "fs_services": [
+            {
+              "fs_offset": "0x4D",
+              "target": "LE:1:0xAE3A",
+              "target_addr": 44602,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-ae3a",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x109",
+              "target": "LE:1:0x9E41",
+              "target_addr": 40513,
+              "status": "ported",
+              "annotation_id": "random-streams",
+              "implementation": [
+                "scripts/OriginalAiSquads.cs",
+                "scripts/OriginalForestryRules.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x1D",
+              "target": "LE:1:0x81D9",
+              "target_addr": 33241,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-81d9",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x147",
+              "target": "LE:1:0x124D8",
+              "target_addr": 74968,
+              "status": "ported",
+              "annotation_id": "items-find-124d8",
+              "implementation": [
+                "scripts/OriginalItems.cs",
+                "scripts/SkirmishContainers.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x187",
+              "target": "LE:1:0x10AD2",
+              "target_addr": 68306,
+              "status": "ported",
+              "annotation_id": "free-spot-10ad2",
+              "implementation": [
+                "scripts/OriginalCreationPlacement.cs",
+                "scripts/SkirmishAi.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x45",
+              "target": "LE:1:0xA758",
+              "target_addr": 42840,
+              "status": "ported",
+              "annotation_id": "castle-create-outer",
+              "implementation": [
+                "scripts/OriginalBuildingLifecycle.cs",
+                "scripts/OriginalObjectAllocator.cs",
+                "scripts/OriginalPoolAllocator.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x19B",
+              "target": "LE:1:0x43E5",
+              "target_addr": 17381,
+              "status": "ported",
+              "annotation_id": "occupancy-write-wrapper",
+              "implementation": [
+                "scripts/OriginalOccupancyMap.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x75",
+              "target": "LE:1:0xC439",
+              "target_addr": 50233,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-c439",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xDD",
+              "target": "LE:1:0x90E9",
+              "target_addr": 37097,
+              "status": "ported",
+              "annotation_id": "cx-c71-vitals",
+              "implementation": [
+                "scripts/OriginalCombatRules.cs",
+                "scripts/OriginalWorkerCycle.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xE1",
+              "target": "LE:1:0x8227",
+              "target_addr": 33319,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8227",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xED",
+              "target": "LE:1:0x82C3",
+              "target_addr": 33475,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-82c3",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xF1",
+              "target": "LE:1:0x839F",
+              "target_addr": 33695,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-839f",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xE9",
+              "target": "LE:1:0x8273",
+              "target_addr": 33395,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8273",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            }
+          ],
+          "all_fs_ported": true
+        }
+      ],
+      "all_fs_and_subcalls_ported": true,
+      "port_translation": {
+        "file": "scripts/OriginalBuildingScripts.cs",
+        "symbol": "OriginalBuildingScripts.Run (k=28, Breeder)",
+        "anchor_resolved": true,
+        "notes": "Общий метод Breeder с k=27 (Shackled); при разрушении (+19<=0 → 0xFA) создаёт ARMY__01:19 (owner=4, +31=0x14). Кадры 0x912 (4 шт.) уже есть в атласе (G4)."
+      },
+      "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishScenery.cs",
+          "symbol": "SceneryTemplates / InitializeScenery",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishBuildingScripts.cs",
+          "symbol": "ConstructionScriptKind",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishBuildingScripts.cs",
+          "symbol": "ScriptWorld.Service",
+          "anchor_resolved": true
+        }
+      ],
+      "readiness": "ready_with_loader",
+      "readiness_label": "Готов по переводу (загрузка G1 + разрешить k=28 и FS:45 в ScriptWorld)",
+      "missing_for_call": "Переводить x86 не нужно (все 4 FS-службы 81D9/CA49/98CC/A758 и порождаемый скрипт ARMY__01:19 0x0DEF полностью ported; кадры Тюрьмы уже есть в атласе). Не хватает: (1) добавить `(\"ARMY__01.DAT\", 21)` в `SkirmishScenery.SceneryTemplates` (1 объект в слоте 6 карты 6 не грузится по G1); (2) разрешить `k == 28` в `SkirmishBuildingScripts.ConstructionScriptKind` (сейчас `k >= 20 and < 29` отсекает `k=28`); (3) добавить `case 0x45:` и свойство `Created` в `SkirmishBuildingScripts.ScriptWorld` (общий спавнер `ARMY__01:19` с `Shackled`).",
+      "verify_modes": [
+        {
+          "mode": "building-services",
+          "exists_in_test_runner": true
+        },
+        {
+          "mode": "script-kinds",
+          "exists_in_test_runner": true
+        }
+      ],
+      "verify_python": [
+        "python3 tools/scenario_load_audit.py --check",
+        "python3 tools/wrk_wiring_audit.py --check"
+      ],
+      "claude_action": {
+        "files": "scripts/SkirmishScenery.cs, scripts/SkirmishBuildingScripts.cs",
+        "methods": "SceneryTemplates, ConstructionScriptKind, ScriptWorld.Service, ScriptWorld.Created",
+        "change": "Добавить (\"ARMY__01.DAT\", 21) в SceneryTemplates; в ConstructionScriptKind разрешить k=28 (и тикать в TickBuildingScripts, вкл. Collapsing); добавить case 0x45 в ScriptWorld.Service для создания ARMY__01:19 (owner=4, +31=0x14)."
+      }
+    },
+    {
+      "rank": 4,
+      "army_dat": "ARMY__00.DAT",
+      "template_index": 0,
+      "name": "Лагерь",
+      "g11_section": "2.2 (частично подключён)",
+      "g11_wiring_status": "частично",
+      "annotation_id": "army00-camp-0",
+      "annotation_status": "ported",
+      "map_objects": 44,
+      "map_loaded": 44,
+      "maps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        22
+      ],
+      "template_meta": {
+        "name": "Лагерь",
+        "wrk_entry_offset": 0,
+        "dat_3b_matches_wrk_entry": true,
+        "dat_flags_hex": "0x000C807C",
+        "runtime_record_bytes": 40,
+        "initial_condition": 1,
+        "initial_frame_hex": "0x0000"
+      },
+      "wrk_file": "ARMY__00.WRK",
+      "wrk_analysis": {
+        "wrk_start": "0x0000",
+        "wrk_end": "0x0052",
+        "size_bytes": 82,
+        "ah_events": [
+          0,
+          1
+        ],
+        "fs_services": [
+          {
+            "fs_offset": "0x109",
+            "target": "LE:1:0x9E41",
+            "target_addr": 40513,
+            "status": "ported",
+            "annotation_id": "random-streams",
+            "implementation": [
+              "scripts/OriginalAiSquads.cs",
+              "scripts/OriginalForestryRules.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x131",
+            "target": "LE:1:0x11943",
+            "target_addr": 72003,
+            "status": "ported",
+            "annotation_id": "horde-camp-11943",
+            "implementation": [
+              "scripts/OriginalCamp.cs"
+            ]
+          }
+        ],
+        "fs_data_reads": []
+      },
+      "extra_le1_subcalls": [],
+      "spawned_scripts": [],
+      "all_fs_and_subcalls_ported": true,
+      "port_translation": {
+        "file": "scripts/OriginalObjectScripts.cs",
+        "symbol": "OriginalObjectScripts.Camp / CampInit",
+        "anchor_resolved": true,
+        "notes": "AH=0 вызывает CampInit (FS:109 = 9E41), AH=1 — прямой переход jmp FS:131 (LE:1 11943 = OriginalCamp.Step)."
+      },
+      "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishHorde.cs",
+          "symbol": "TickCamps",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishHorde.cs",
+          "symbol": "SkirmishCampWorld.Create",
+          "anchor_resolved": true
+        }
+      ],
+      "readiness": "ready_now",
+      "readiness_label": "Готов к подключению сразу (тривиальная обёртка ~5 строк)",
+      "missing_for_call": "Ничего переводить не нужно — логика `AH=0` (`CampInit`) и `AH=1` (`OriginalCamp.Step` = `LE:1 11943`) уже работает в `SkirmishHorde.cs`! Единственное расхождение с G11: `TickCamps()` зовёт `OriginalCamp.Step(_campWorld, camp)` напрямую вместо единого входа `OriginalObjectScripts.Camp(w, camp, 1)`. Достаточно добавить 4-строчный `CampScriptWorld : StubObjectScriptWorld` с `Jump131() => OriginalCamp.Step(_campWorld!, camp)` и `Random()`.",
+      "verify_modes": [
+        {
+          "mode": "horde-shot",
+          "exists_in_test_runner": true
+        },
+        {
+          "mode": "original-campaign",
+          "exists_in_test_runner": true
+        }
+      ],
+      "verify_python": [
+        "python3 tools/wrk_wiring_audit.py --check"
+      ],
+      "claude_action": {
+        "files": "scripts/SkirmishHorde.cs",
+        "methods": "TickCamps, SkirmishCampWorld.Create",
+        "change": "Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в TickCamps (и ah=0 при создании маяка)."
+      }
+    },
+    {
+      "rank": 5,
+      "army_dat": "ARMY__02.DAT",
+      "template_index": 14,
+      "name": "Ворота",
+      "g11_section": "2.2 (частично подключён)",
+      "g11_wiring_status": "частично",
+      "annotation_id": "wrk2-gate-d85",
+      "annotation_status": "ported",
+      "map_objects": 12,
+      "map_loaded": 12,
+      "maps": [
+        3,
+        5,
+        6,
+        8
+      ],
+      "template_meta": {
+        "name": "Ворота",
+        "wrk_entry_offset": 3461,
+        "dat_3b_matches_wrk_entry": true,
+        "dat_flags_hex": "0x00000778",
+        "runtime_record_bytes": 36,
+        "initial_condition": 50,
+        "initial_frame_hex": "0x065D"
+      },
+      "wrk_file": "ARMY__02.WRK",
+      "wrk_analysis": {
+        "wrk_start": "0x0D85",
+        "wrk_end": "0x0E7B",
+        "size_bytes": 246,
+        "ah_events": [
+          0,
+          1
+        ],
+        "fs_services": [
+          {
+            "fs_offset": "0x8D",
+            "target": "LE:1:0xCA49",
+            "target_addr": 51785,
+            "status": "ported",
+            "annotation_id": "le1-health-frame-ca49",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x1D",
+            "target": "LE:1:0x81D9",
+            "target_addr": 33241,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-81d9",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x19",
+            "target": "LE:1:0x9727",
+            "target_addr": 38695,
+            "status": "ported",
+            "annotation_id": "le1-effect-pool-96cd",
+            "implementation": [
+              "scripts/OriginalEffectPool.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x91",
+            "target": "LE:1:0xD5B1",
+            "target_addr": 54705,
+            "status": "ported",
+            "annotation_id": "le1-gate-d5b1",
+            "implementation": [
+              "scripts/OriginalGateMotion.cs",
+              "scripts/SkirmishGates.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x95",
+            "target": "LE:1:0xD61D",
+            "target_addr": 54813,
+            "status": "ported",
+            "annotation_id": "le1-gate-d5b1",
+            "implementation": [
+              "scripts/OriginalGateMotion.cs",
+              "scripts/SkirmishGates.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xC1",
+            "target": "LE:1:0xD689",
+            "target_addr": 54921,
+            "status": "ported",
+            "annotation_id": "le1-gate-d5b1",
+            "implementation": [
+              "scripts/OriginalGateMotion.cs",
+              "scripts/SkirmishGates.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x15",
+            "target": "LE:1:0x98CC",
+            "target_addr": 39116,
+            "status": "ported",
+            "annotation_id": "object-detach",
+            "implementation": [
+              "scripts/OriginalSpatialRules.cs"
+            ]
+          }
+        ],
+        "fs_data_reads": []
+      },
+      "extra_le1_subcalls": [],
+      "spawned_scripts": [],
+      "all_fs_and_subcalls_ported": true,
+      "port_translation": {
+        "file": "scripts/OriginalBuildingScripts.cs",
+        "symbol": "OriginalBuildingScripts.Run (k=15, Script7A0)",
+        "anchor_resolved": true,
+        "notes": "Покрывает и ARMY__01:11 (k=5, 0x07A0), и ARMY__02:14 (k=15, 0x0D85). Все 7 FS-служб уже подключены в SkirmishBuildingScripts.ScriptWorld."
+      },
+      "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishGates.cs",
+          "symbol": "TickGate",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishEconomy.cs",
+          "symbol": "TickGates",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishEconomy.cs",
+          "symbol": "BuildIndex",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishBuildingScripts.cs",
+          "symbol": "TailLed",
+          "anchor_resolved": true
+        }
+      ],
+      "readiness": "ready_now",
+      "readiness_label": "Готов к подключению сразу (2 точечные правки: AH=0 и Collapsing)",
+      "missing_for_call": "Переводить x86 не нужно — `TickGate` уже вызывает `OriginalBuildingScripts.Run(..., 1, 0, kind, ...)` для живых ворот! Остались два реальных пробела: (1) `SkirmishEconomy.TickGates` фильтрует `a.Alive` без `|| a.Collapsing`, поэтому при `+19 <= 0` разрушенные ворота не доходят до ветки `0xE53..0xE62` (отсчёт `FF..FA → FS:15` удаление) и `TailLed` исключает `k is 5 or 15`; (2) `SkirmishEconomy.BuildIndex` для `index == 14` зовёт `MarkConstruction` (`+14=0x81`), а не `OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...)` (`+0F=4, +0C=0x0A, +14=0x84`).",
+      "verify_modes": [
+        {
+          "mode": "building-services",
+          "exists_in_test_runner": true
+        },
+        {
+          "mode": "original-buildings",
+          "exists_in_test_runner": true
+        }
+      ],
+      "verify_python": [
+        "python3 tools/wrk_wiring_audit.py --check"
+      ],
+      "claude_action": {
+        "files": "scripts/SkirmishEconomy.cs, scripts/SkirmishGates.cs, scripts/SkirmishBuildingScripts.cs",
+        "methods": "BuildIndex, TickGates, TickGate, TailLed",
+        "change": "Для index==14 в BuildIndex инициализировать запись через OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...); в TickGates тикать (a.Alive || a.Collapsing) с вызовом ObjectUpdated(gate) и разрешить k=5/15 в TailLed."
+      }
+    },
+    {
+      "rank": 6,
+      "army_dat": "ARMY__03.DAT",
+      "template_index": 8,
+      "name": "Ворон",
+      "g11_section": "2.2 (частично подключён)",
+      "g11_wiring_status": "частично",
+      "annotation_id": "army03-raven-6ba",
+      "annotation_status": "ported",
+      "map_objects": 11,
+      "map_loaded": 11,
+      "maps": [
+        4,
+        7,
+        8,
+        9
+      ],
+      "template_meta": {
+        "name": "Ворон",
+        "wrk_entry_offset": 1722,
+        "dat_3b_matches_wrk_entry": true,
+        "dat_flags_hex": "0x00100000",
+        "runtime_record_bytes": 50,
+        "initial_condition": 7,
+        "initial_frame_hex": "0x01B7"
+      },
+      "wrk_file": "ARMY__03.WRK",
+      "wrk_analysis": {
+        "wrk_start": "0x06BA",
+        "wrk_end": "0x071A",
+        "size_bytes": 96,
+        "ah_events": [
+          0,
+          1
+        ],
+        "fs_services": [
+          {
+            "fs_offset": "0x1D",
+            "target": "LE:1:0x81D9",
+            "target_addr": 33241,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-81d9",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xDD",
+            "target": "LE:1:0x90E9",
+            "target_addr": 37097,
+            "status": "ported",
+            "annotation_id": "cx-c71-vitals",
+            "implementation": [
+              "scripts/OriginalCombatRules.cs",
+              "scripts/OriginalWorkerCycle.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xE1",
+            "target": "LE:1:0x8227",
+            "target_addr": 33319,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8227",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x15F",
+            "target": "LE:1:0x12AE1",
+            "target_addr": 76513,
+            "status": "ported",
+            "annotation_id": "le1-animal-12ae1",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x173",
+            "target": "LE:1:0x12BA3",
+            "target_addr": 76707,
+            "status": "ported",
+            "annotation_id": "le1-animal-12ba3",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x177",
+            "target": "LE:1:0x12B29",
+            "target_addr": 76585,
+            "status": "ported",
+            "annotation_id": "le1-animal-12b29",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          }
+        ],
+        "fs_data_reads": []
+      },
+      "extra_le1_subcalls": [
+        {
+          "addr": "0x12B29",
+          "status": "ported",
+          "annotation_id": "le1-animal-12b29",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x12AE1",
+          "status": "ported",
+          "annotation_id": "le1-animal-12ae1",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x12BA3",
+          "status": "ported",
+          "annotation_id": "le1-animal-12ba3",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ],
+      "spawned_scripts": [],
+      "all_fs_and_subcalls_ported": true,
+      "port_translation": {
+        "file": "scripts/OriginalObjectScripts.cs",
+        "symbol": "OriginalObjectScripts.Raven",
+        "anchor_resolved": true,
+        "notes": "AH=0: +0F=7, +2D=(+2D & 0x0F)|0x60; AH=1: Redraw (81D9), Vitals (90E9), Actions (8227 с [12B29, 12AE1, 12BA3])."
+      },
+      "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishBirds.cs",
+          "symbol": "AddBird",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "OriginalBrainUpdate / BirdHandlers",
+          "anchor_resolved": true
+        }
+      ],
+      "readiness": "ready_now",
+      "readiness_label": "Готов к подключению сразу (чистая обёртка над BirdHandlers)",
+      "missing_for_call": "Переводить x86 не нужно — все 6 FS-служб (`81D9, 90E9, 8227, 12B29, 12AE1, 12BA3`) уже работают через `BirdHandlers`. Не хватает только замены дублирующих строк на вызов обёртки: в `SkirmishBirds.AddBird` заменить ручное `record[0x0f]=7; record[0x2d]|=0x60` на `OriginalObjectScripts.Raven(world, record, 0)`, а в `OriginalBrainUpdate` для `IsRaven(actor)` прогонять `Redraw`/`Vitals`/`Actions` через `OriginalObjectScripts.Raven(..., 1)`.",
+      "verify_modes": [
+        {
+          "mode": "bird-shot",
+          "exists_in_test_runner": true
+        }
+      ],
+      "verify_python": [
+        "python3 tools/wrk_wiring_audit.py --check"
+      ],
+      "claude_action": {
+        "files": "scripts/SkirmishBirds.cs, scripts/SkirmishActionWorld.cs",
+        "methods": "AddBird, OriginalBrainUpdate",
+        "change": "Для IsRaven вызывать OriginalObjectScripts.Raven(world, record, 0) в AddBird и OriginalObjectScripts.Raven(ravenWorld, actor.Record, 1) в OriginalBrainUpdate (где Actions() вызывает F8227(..., BirdHandlers))."
+      }
+    },
+    {
+      "rank": 7,
+      "army_dat": "ARMY__03.DAT",
+      "template_index": 33,
+      "name": "Кувшин+фантом",
+      "g11_section": "2.2 (частично подключён)",
+      "g11_wiring_status": "частично",
+      "annotation_id": "army03-jugphantom-2c6d",
+      "annotation_status": "ported",
+      "map_objects": 6,
+      "map_loaded": 6,
+      "maps": [
+        1,
+        2,
+        4,
+        7,
+        8,
+        9
+      ],
+      "template_meta": {
+        "name": "Кувшин+фантом",
+        "wrk_entry_offset": 11373,
+        "dat_3b_matches_wrk_entry": true,
+        "dat_flags_hex": "0x0002007C",
+        "runtime_record_bytes": 50,
+        "initial_condition": 1,
+        "initial_frame_hex": "0x0110"
+      },
+      "wrk_file": "ARMY__03.WRK",
+      "wrk_analysis": {
+        "wrk_start": "0x2C6D",
+        "wrk_end": "0x2D08",
+        "size_bytes": 155,
+        "ah_events": [
+          0,
+          1
+        ],
+        "fs_services": [
+          {
+            "fs_offset": "0x1D",
+            "target": "LE:1:0x81D9",
+            "target_addr": 33241,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-81d9",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x19B",
+            "target": "LE:1:0x43E5",
+            "target_addr": 17381,
+            "status": "ported",
+            "annotation_id": "occupancy-write-wrapper",
+            "implementation": [
+              "scripts/OriginalOccupancyMap.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x187",
+            "target": "LE:1:0x10AD2",
+            "target_addr": 68306,
+            "status": "ported",
+            "annotation_id": "free-spot-10ad2",
+            "implementation": [
+              "scripts/OriginalCreationPlacement.cs",
+              "scripts/SkirmishAi.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x45",
+            "target": "LE:1:0xA758",
+            "target_addr": 42840,
+            "status": "ported",
+            "annotation_id": "castle-create-outer",
+            "implementation": [
+              "scripts/OriginalBuildingLifecycle.cs",
+              "scripts/OriginalObjectAllocator.cs",
+              "scripts/OriginalPoolAllocator.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x19",
+            "target": "LE:1:0x9727",
+            "target_addr": 38695,
+            "status": "ported",
+            "annotation_id": "le1-effect-pool-96cd",
+            "implementation": [
+              "scripts/OriginalEffectPool.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x15",
+            "target": "LE:1:0x98CC",
+            "target_addr": 39116,
+            "status": "ported",
+            "annotation_id": "object-detach",
+            "implementation": [
+              "scripts/OriginalSpatialRules.cs"
+            ]
+          }
+        ],
+        "fs_data_reads": [
+          {
+            "fs_offset": "0x142",
+            "meaning": "число участников сценария [0x6C6]"
+          }
+        ]
+      },
+      "extra_le1_subcalls": [],
+      "spawned_scripts": [
+        {
+          "army_dat": "ARMY__03.DAT",
+          "template_index": 32,
+          "name": "Скрытый фантом (0x2BA7, OriginalObjectScripts.Phantom32 / Phantom32Idle)",
+          "wrk_file": "ARMY__03.WRK",
+          "wrk_start": "0x2BA7",
+          "wrk_end": "0x2C6D",
+          "ah_events": [
+            0,
+            1
+          ],
+          "fs_services": [
+            {
+              "fs_offset": "0x4D",
+              "target": "LE:1:0xAE3A",
+              "target_addr": 44602,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-ae3a",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x109",
+              "target": "LE:1:0x9E41",
+              "target_addr": 40513,
+              "status": "ported",
+              "annotation_id": "random-streams",
+              "implementation": [
+                "scripts/OriginalAiSquads.cs",
+                "scripts/OriginalForestryRules.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x1D",
+              "target": "LE:1:0x81D9",
+              "target_addr": 33241,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-81d9",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xDD",
+              "target": "LE:1:0x90E9",
+              "target_addr": 37097,
+              "status": "ported",
+              "annotation_id": "cx-c71-vitals",
+              "implementation": [
+                "scripts/OriginalCombatRules.cs",
+                "scripts/OriginalWorkerCycle.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xE1",
+              "target": "LE:1:0x8227",
+              "target_addr": 33319,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8227",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xE9",
+              "target": "LE:1:0x8273",
+              "target_addr": 33395,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-8273",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x6D",
+              "target": "LE:1:0x6877",
+              "target_addr": 26743,
+              "status": "ported",
+              "annotation_id": "dat-template-lookup",
+              "implementation": [
+                "scripts/OriginalAiSquads.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x17B",
+              "target": "LE:1:0xD895",
+              "target_addr": 55445,
+              "status": "ported",
+              "annotation_id": "search-d895",
+              "implementation": [
+                "scripts/OriginalTargetRules.cs",
+                "scripts/Skirmish.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xED",
+              "target": "LE:1:0x82C3",
+              "target_addr": 33475,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-82c3",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0xF1",
+              "target": "LE:1:0x839F",
+              "target_addr": 33695,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-839f",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            },
+            {
+              "fs_offset": "0x105",
+              "target": "LE:1:0x878D",
+              "target_addr": 34701,
+              "status": "ported",
+              "annotation_id": "le1-unit-actions-878d",
+              "implementation": [
+                "scripts/OriginalUnitActions.cs"
+              ]
+            }
+          ],
+          "all_fs_ported": true
+        }
+      ],
+      "all_fs_and_subcalls_ported": true,
+      "port_translation": {
+        "file": "scripts/OriginalObjectScripts.cs",
+        "symbol": "OriginalObjectScripts.JugPhantom (+ Phantom32 / Phantom32Idle)",
+        "anchor_resolved": true,
+        "notes": "Разбитый кувшин 33 не выдаёт предмет (AH=8 → AL=1), а освобождает скрытого фантома ARMY__03:32 (WRK 0x2BA7) последнего участника и кидает эффект пыли 7."
+      },
+      "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishContainers.cs",
+          "symbol": "IsContainer / TickContainers / VisitWorld",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishRufin.cs",
+          "symbol": "SpawnPhantom",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "BrainHandlers / 12406",
+          "anchor_resolved": true
+        }
+      ],
+      "readiness": "ready_now",
+      "readiness_label": "Готов к подключению сразу (реальный баг логики: спавн фантома 32 вместо предмета)",
+      "missing_for_call": "Переводить x86 не нужно — и `JugPhantom`, и порождаемый `Phantom32`/`Phantom32Idle`, и все их FS-службы (`81D9, 43E5, 10AD2, A758, 9727, 98CC, AE3A, 9E41, 90E9, 8227, 8273, 6877, D895, 82C3, 839F, 878D`) уже `ported`! Сейчас в `SkirmishContainers.cs` кувшин 33 ошибочно включён в `OriginalContainer.Step`, из-за чего он ведёт себя как обычный кувшин и никогда не выпускает фантома. Нужно: (1) в `TickContainers` для `TemplateIndex == 33` вызывать `OriginalObjectScripts.JugPhantom(new JugPhantomWorld(...), container.Record, 1)` (в `VisitWorld`/`12406` возвращать `(1, false)`); (2) в `SpawnPhantom` поддержать `template == 32` (вызов `OriginalObjectScripts.Phantom32(..., 0)`); (3) в `BrainHandlers` добавить таблицу `[Phantom32Idle, 8273, 839F, 878D]` для `ARMY__03:32`.",
+      "verify_modes": [
+        {
+          "mode": "scenery-shot",
+          "exists_in_test_runner": true
+        }
+      ],
+      "verify_python": [
+        "python3 tools/wrk_wiring_audit.py --check"
+      ],
+      "claude_action": {
+        "files": "scripts/SkirmishContainers.cs, scripts/SkirmishRufin.cs, scripts/SkirmishActionWorld.cs",
+        "methods": "TickContainers, VisitWorld.Service, SpawnPhantom, BrainHandlers",
+        "change": "Вывести ARMY__03:33 из OriginalContainer.Step на OriginalObjectScripts.JugPhantom(world, r, 1) (в AH=8 возвращать AL=1, ZF=0); поддержать спавн ARMY__03:32 через OriginalObjectScripts.Phantom32(..., 0) и добавить Phantom32Idle в BrainHandlers."
+      }
+    },
+    {
+      "rank": 8,
+      "army_dat": "ARMY__02.DAT",
+      "template_index": 20,
+      "name": "Предводитель",
+      "g11_section": "2.2 (частично подключён)",
+      "g11_wiring_status": "частично",
+      "annotation_id": "army__02-leader-10f1",
+      "annotation_status": "ported",
+      "map_objects": 4,
+      "map_loaded": 4,
+      "maps": [
+        1,
+        7,
+        9,
+        21
+      ],
+      "template_meta": {
+        "name": "Предводитель",
+        "wrk_entry_offset": 4337,
+        "dat_3b_matches_wrk_entry": true,
+        "dat_flags_hex": "0x00200F00",
+        "runtime_record_bytes": 54,
+        "initial_condition": 50,
+        "initial_frame_hex": "0x011E"
+      },
+      "wrk_file": "ARMY__02.WRK",
+      "wrk_analysis": {
+        "wrk_start": "0x10F1",
+        "wrk_end": "0x11B4",
+        "size_bytes": 195,
+        "ah_events": [
+          0,
+          1,
+          2,
+          6
+        ],
+        "fs_services": [
+          {
+            "fs_offset": "0xD1",
+            "target": "LE:1:0xBEA7",
+            "target_addr": 48807,
+            "status": "ported",
+            "annotation_id": "le1-widget-follow-bea7",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x4D",
+            "target": "LE:1:0xAE3A",
+            "target_addr": 44602,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-ae3a",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x109",
+            "target": "LE:1:0x9E41",
+            "target_addr": 40513,
+            "status": "ported",
+            "annotation_id": "random-streams",
+            "implementation": [
+              "scripts/OriginalAiSquads.cs",
+              "scripts/OriginalForestryRules.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x1D",
+            "target": "LE:1:0x81D9",
+            "target_addr": 33241,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-81d9",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xDD",
+            "target": "LE:1:0x90E9",
+            "target_addr": 37097,
+            "status": "ported",
+            "annotation_id": "cx-c71-vitals",
+            "implementation": [
+              "scripts/OriginalCombatRules.cs",
+              "scripts/OriginalWorkerCycle.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x13E",
+            "target": "LE:1:0x89F1",
+            "target_addr": 35313,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-89f1",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xE1",
+            "target": "LE:1:0x8227",
+            "target_addr": 33319,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8227",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x1AF",
+            "target": "LE:1:0x8A54",
+            "target_addr": 35412,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8a54",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xE9",
+            "target": "LE:1:0x8273",
+            "target_addr": 33395,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8273",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xED",
+            "target": "LE:1:0x82C3",
+            "target_addr": 33475,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-82c3",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xF1",
+            "target": "LE:1:0x839F",
+            "target_addr": 33695,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-839f",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x51",
+            "target": "LE:1:0xAFDB",
+            "target_addr": 45019,
+            "status": "ported",
+            "annotation_id": "cx-c42-afdb",
+            "implementation": [
+              "scripts/OriginalPlacementEntries.cs"
+            ]
+          }
+        ],
+        "fs_data_reads": []
+      },
+      "extra_le1_subcalls": [
+        {
+          "addr": "0x89F1",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-89f1",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x1ECA0",
+          "status": "ported",
+          "annotation_id": "ai-first-object-1eca0",
+          "implementation": [
+            "scripts/OriginalAiRules.cs"
+          ]
+        },
+        {
+          "addr": "0x22E46",
+          "status": "ported",
+          "annotation_id": "ai-22e46",
+          "implementation": [
+            "scripts/OriginalAiRules.cs"
+          ]
+        },
+        {
+          "addr": "0xBE2E",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-be2e",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x8A54",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-8a54",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x12588",
+          "status": "ported",
+          "annotation_id": "items-drop-all-12588",
+          "implementation": [
+            "scripts/OriginalItems.cs"
+          ]
+        },
+        {
+          "addr": "0x4473",
+          "status": "ported",
+          "annotation_id": "le1-pending-event-4473",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0xAFDB",
+          "status": "ported",
+          "annotation_id": "cx-c42-afdb",
+          "implementation": [
+            "scripts/OriginalPlacementEntries.cs"
+          ]
+        },
+        {
+          "addr": "0x8273",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-8273",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x839F",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-839f",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ],
+      "spawned_scripts": [],
+      "all_fs_and_subcalls_ported": true,
+      "port_translation": {
+        "file": "scripts/OriginalObjectScripts.cs",
+        "symbol": "OriginalObjectScripts.Leader / LeaderContinuation",
+        "anchor_resolved": true,
+        "notes": "Перед 8227 зовёт FS:13E (89F1); своя таблица состояний [LeaderContinuation(116E → FS:1AF=8A54), 8273, 839F, empty, 1197(FS:51=AFDB, EDX=6)]; AH=6 → 0x11A8."
+      },
+      "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "BrainHandlers (сейчас 0x10f1 → StandardUnitHandlers)",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "OriginalBrainUpdate",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "SkirmishActionWorld.Call / PartOf / SetG1CCB",
+          "anchor_resolved": true
+        }
+      ],
+      "readiness": "ready_with_callbacks",
+      "readiness_label": "Готов по переводу (подключить 6 готовых коллбэков в SkirmishActionWorld)",
+      "missing_for_call": "Переводить x86 не нужно — `Leader`, `LeaderContinuation`, `F89F1`, `F8A54`, `FBE2E`, `F4473`, `1ECA0`, `22E46`, `12588`, `AFDB` уже `ported`! Сейчас `SkirmishActionWorld.cs` гоняет `0x10F1` через `StandardUnitHandlers`, минуя `F89F1` (флаги кнопок замка/инвентаря `+0F`), `LeaderContinuation` → `F8A54` (сброс инвентаря `12588`, обнуление `[1CCB]` и проверка миссии `4473` при гибели предводителя) и состояние 4 (`AFDB(6)` постройка замка). В `SkirmishActionWorld` нужно подключить 6 готовых коллбэков: `PartOf(owner)` (вернуть `_participants[owner]`), `SetG1CCB`, и `case` для `0x1eca0`, `0x22e46`, `0x12588` (`battle.DropItems`), `0xafdb`.",
+      "verify_modes": [
+        {
+          "mode": "campaign-leaders",
+          "exists_in_test_runner": true
+        },
+        {
+          "mode": "campaign-roles",
+          "exists_in_test_runner": true
+        }
+      ],
+      "verify_python": [
+        "python3 tools/wrk_wiring_audit.py --check"
+      ],
+      "claude_action": {
+        "files": "scripts/SkirmishActionWorld.cs",
+        "methods": "BrainHandlers, OriginalBrainUpdate, SkirmishActionWorld.Call, PartOf, SetG1CCB",
+        "change": "Выделить LeaderHandlers ([LeaderZero→LeaderContinuation, 8273, 839F, empty, LeaderBuild→AFDB(6)]), прогонять 0x10F1 через OriginalObjectScripts.Leader(..., 1) (вызывая F89F1), подключить PartOf, SetG1CCB и case 0x1eca0/0x22e46/0x12588/0xafdb в Call."
+      }
+    },
+    {
+      "rank": 9,
+      "army_dat": "ARMY__02.DAT",
+      "template_index": 16,
+      "name": "Катапульта",
+      "g11_section": "2.2 (частично подключён)",
+      "g11_wiring_status": "частично",
+      "annotation_id": "army__02-unit-f86",
+      "annotation_status": "ported",
+      "map_objects": 17,
+      "map_loaded": 17,
+      "maps": [
+        5,
+        6,
+        8
+      ],
+      "template_meta": {
+        "name": "Катапульта",
+        "wrk_entry_offset": 3974,
+        "dat_3b_matches_wrk_entry": true,
+        "dat_flags_hex": "0x00010A11",
+        "runtime_record_bytes": 51,
+        "initial_condition": 10,
+        "initial_frame_hex": "0x06D2"
+      },
+      "wrk_file": "ARMY__02.WRK",
+      "wrk_analysis": {
+        "wrk_start": "0x0F86",
+        "wrk_end": "0x1078",
+        "size_bytes": 242,
+        "ah_events": [
+          0,
+          1,
+          2,
+          5
+        ],
+        "fs_services": [
+          {
+            "fs_offset": "0xD1",
+            "target": "LE:1:0xBEA7",
+            "target_addr": 48807,
+            "status": "ported",
+            "annotation_id": "le1-widget-follow-bea7",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x71",
+            "target": "LE:1:0x68BD",
+            "target_addr": 26813,
+            "status": "ported",
+            "annotation_id": "dat-template-lookup",
+            "implementation": [
+              "scripts/OriginalAiSquads.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x4D",
+            "target": "LE:1:0xAE3A",
+            "target_addr": 44602,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-ae3a",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x109",
+            "target": "LE:1:0x9E41",
+            "target_addr": 40513,
+            "status": "ported",
+            "annotation_id": "random-streams",
+            "implementation": [
+              "scripts/OriginalAiSquads.cs",
+              "scripts/OriginalForestryRules.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x19",
+            "target": "LE:1:0x9727",
+            "target_addr": 38695,
+            "status": "ported",
+            "annotation_id": "le1-effect-pool-96cd",
+            "implementation": [
+              "scripts/OriginalEffectPool.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x1D",
+            "target": "LE:1:0x81D9",
+            "target_addr": 33241,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-81d9",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xDD",
+            "target": "LE:1:0x90E9",
+            "target_addr": 37097,
+            "status": "ported",
+            "annotation_id": "cx-c71-vitals",
+            "implementation": [
+              "scripts/OriginalCombatRules.cs",
+              "scripts/OriginalWorkerCycle.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x115",
+            "target": "LE:1:0x8917",
+            "target_addr": 35095,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8917",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xE1",
+            "target": "LE:1:0x8227",
+            "target_addr": 33319,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8227",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xED",
+            "target": "LE:1:0x82C3",
+            "target_addr": 33475,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-82c3",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xF1",
+            "target": "LE:1:0x839F",
+            "target_addr": 33695,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-839f",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xE9",
+            "target": "LE:1:0x8273",
+            "target_addr": 33395,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8273",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          }
+        ],
+        "fs_data_reads": []
+      },
+      "extra_le1_subcalls": [
+        {
+          "addr": "0x8917",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-8917",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x8C98",
+          "status": "ported",
+          "annotation_id": "visit-8c98",
+          "implementation": [
+            "scripts/OriginalVisit.cs",
+            "scripts/SkirmishContainers.cs"
+          ]
+        },
+        {
+          "addr": "0xC4CD",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-c4cd",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0xCAEE",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-caee",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0xD1BA",
+          "status": "ported",
+          "annotation_id": "le1-object-transfer-d1ba",
+          "implementation": [
+            "scripts/OriginalObjectAllocator.cs"
+          ]
+        },
+        {
+          "addr": "0x9064",
+          "status": "ported",
+          "annotation_id": "le1-spot-9064",
+          "implementation": [
+            "scripts/OriginalSpotFinder.cs"
+          ]
+        },
+        {
+          "addr": "0xA758",
+          "status": "ported",
+          "annotation_id": "castle-create-outer",
+          "implementation": [
+            "scripts/OriginalBuildingLifecycle.cs",
+            "scripts/OriginalObjectAllocator.cs",
+            "scripts/OriginalPoolAllocator.cs"
+          ]
+        },
+        {
+          "addr": "0x82C3",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-82c3",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x8273",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-8273",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x839F",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-839f",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ],
+      "spawned_scripts": [],
+      "all_fs_and_subcalls_ported": true,
+      "port_translation": {
+        "file": "scripts/OriginalObjectScripts.cs",
+        "symbol": "OriginalObjectScripts.Siege (ballista: false)",
+        "anchor_resolved": true,
+        "notes": "Также продублирован в OriginalBuildingScripts.Unit20 (k=20), через который AH=5 уже подключён в SkirmishActionWorld.ScriptCall."
+      },
+      "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "BrainHandlers (0xf86 → CavalryUnitHandlers)",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "OriginalBrainUpdate",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "ScriptCall (AH=5 уже подключён)",
+          "anchor_resolved": true
+        }
+      ],
+      "readiness": "ready_with_callbacks",
+      "readiness_label": "Готов по переводу (подключить 9064 и A758 в SkirmishActionWorld; общий срез с Балистой)",
+      "missing_for_call": "Переводить x86 не нужно — `Siege`, `F8917` (посадка/высадка экипажа), `FC4CD`, `FCAEE`, `D1BA`, `OriginalSpotFinder` (`9064`), `A758` и `AH=5` уже `ported` (а `AH=5` уже подключён в `ScriptCall`)! Сейчас `OriginalBrainUpdate` минует `Siege(..., 1)`: не бросаются обломки `0x16/0x17/0x18` при гибели, не вызывается `F8917` и не блокируется `8227` при `+31 == 0xFF` (пустая осадная машина). В `SkirmishActionWorld.Call` уже есть `8C98`, `D1BA` и делегаты `F8917`/`FC4CD`/`FCAEE`; нужно добавить только `case 0x9064:` (`OriginalSpotFinder.Find`) и `case 0xa758:` (создание высаженного экипажа) и вызывать `OriginalObjectScripts.Siege`.",
+      "verify_modes": [
+        {
+          "mode": "script-kinds",
+          "exists_in_test_runner": true
+        },
+        {
+          "mode": "brain-perf",
+          "exists_in_test_runner": true
+        }
+      ],
+      "verify_python": [
+        "python3 tools/wrk_wiring_audit.py --check"
+      ],
+      "claude_action": {
+        "files": "scripts/SkirmishActionWorld.cs",
+        "methods": "OriginalBrainUpdate, SkirmishActionWorld.Call",
+        "change": "Для ARMY__02 0x0F86 и 0x1462 прогонять тик через OriginalObjectScripts.Siege(world, actor.Record, 1, 0, ballista) (бросая эффекты 0x16..0x18 через RequestEffect, вызывая F8917 и не вызывая F8227 при +31==0xFF); добавить case 0x9064 и case 0xa758 в Call."
+      }
+    },
+    {
+      "rank": 10,
+      "army_dat": "ARMY__02.DAT",
+      "template_index": 26,
+      "name": "Балиста",
+      "g11_section": "2.2 (частично подключён)",
+      "g11_wiring_status": "частично",
+      "annotation_id": "army02-ballista-1462",
+      "annotation_status": "ported",
+      "map_objects": 4,
+      "map_loaded": 4,
+      "maps": [
+        5
+      ],
+      "template_meta": {
+        "name": "Балиста",
+        "wrk_entry_offset": 5218,
+        "dat_3b_matches_wrk_entry": true,
+        "dat_flags_hex": "0x00010A11",
+        "runtime_record_bytes": 51,
+        "initial_condition": 10,
+        "initial_frame_hex": "0x0B34"
+      },
+      "wrk_file": "ARMY__02.WRK",
+      "wrk_analysis": {
+        "wrk_start": "0x1462",
+        "wrk_end": "0x154E",
+        "size_bytes": 236,
+        "ah_events": [
+          0,
+          1,
+          2,
+          5
+        ],
+        "fs_services": [
+          {
+            "fs_offset": "0xD1",
+            "target": "LE:1:0xBEA7",
+            "target_addr": 48807,
+            "status": "ported",
+            "annotation_id": "le1-widget-follow-bea7",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x71",
+            "target": "LE:1:0x68BD",
+            "target_addr": 26813,
+            "status": "ported",
+            "annotation_id": "dat-template-lookup",
+            "implementation": [
+              "scripts/OriginalAiSquads.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x4D",
+            "target": "LE:1:0xAE3A",
+            "target_addr": 44602,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-ae3a",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x109",
+            "target": "LE:1:0x9E41",
+            "target_addr": 40513,
+            "status": "ported",
+            "annotation_id": "random-streams",
+            "implementation": [
+              "scripts/OriginalAiSquads.cs",
+              "scripts/OriginalForestryRules.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x19",
+            "target": "LE:1:0x9727",
+            "target_addr": 38695,
+            "status": "ported",
+            "annotation_id": "le1-effect-pool-96cd",
+            "implementation": [
+              "scripts/OriginalEffectPool.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x1D",
+            "target": "LE:1:0x81D9",
+            "target_addr": 33241,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-81d9",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xDD",
+            "target": "LE:1:0x90E9",
+            "target_addr": 37097,
+            "status": "ported",
+            "annotation_id": "cx-c71-vitals",
+            "implementation": [
+              "scripts/OriginalCombatRules.cs",
+              "scripts/OriginalWorkerCycle.cs"
+            ]
+          },
+          {
+            "fs_offset": "0x115",
+            "target": "LE:1:0x8917",
+            "target_addr": 35095,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8917",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xE1",
+            "target": "LE:1:0x8227",
+            "target_addr": 33319,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8227",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xED",
+            "target": "LE:1:0x82C3",
+            "target_addr": 33475,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-82c3",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xF1",
+            "target": "LE:1:0x839F",
+            "target_addr": 33695,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-839f",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          },
+          {
+            "fs_offset": "0xE9",
+            "target": "LE:1:0x8273",
+            "target_addr": 33395,
+            "status": "ported",
+            "annotation_id": "le1-unit-actions-8273",
+            "implementation": [
+              "scripts/OriginalUnitActions.cs"
+            ]
+          }
+        ],
+        "fs_data_reads": []
+      },
+      "extra_le1_subcalls": [
+        {
+          "addr": "0x8917",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-8917",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x8C98",
+          "status": "ported",
+          "annotation_id": "visit-8c98",
+          "implementation": [
+            "scripts/OriginalVisit.cs",
+            "scripts/SkirmishContainers.cs"
+          ]
+        },
+        {
+          "addr": "0xC4CD",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-c4cd",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0xCAEE",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-caee",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0xD1BA",
+          "status": "ported",
+          "annotation_id": "le1-object-transfer-d1ba",
+          "implementation": [
+            "scripts/OriginalObjectAllocator.cs"
+          ]
+        },
+        {
+          "addr": "0x9064",
+          "status": "ported",
+          "annotation_id": "le1-spot-9064",
+          "implementation": [
+            "scripts/OriginalSpotFinder.cs"
+          ]
+        },
+        {
+          "addr": "0xA758",
+          "status": "ported",
+          "annotation_id": "castle-create-outer",
+          "implementation": [
+            "scripts/OriginalBuildingLifecycle.cs",
+            "scripts/OriginalObjectAllocator.cs",
+            "scripts/OriginalPoolAllocator.cs"
+          ]
+        },
+        {
+          "addr": "0x82C3",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-82c3",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x8273",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-8273",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        },
+        {
+          "addr": "0x839F",
+          "status": "ported",
+          "annotation_id": "le1-unit-actions-839f",
+          "implementation": [
+            "scripts/OriginalUnitActions.cs"
+          ]
+        }
+      ],
+      "spawned_scripts": [],
+      "all_fs_and_subcalls_ported": true,
+      "port_translation": {
+        "file": "scripts/OriginalObjectScripts.cs",
+        "symbol": "OriginalObjectScripts.Siege (ballista: true)",
+        "anchor_resolved": true,
+        "notes": "Также продублирован в OriginalBuildingScripts.Unit20 (k=21, noMiddle: true). Воспроизводит баг оригинала 14D7..14E0 (пропущен call fs:[0x19] для эффекта 0x17). AH=5 уже подключён в ScriptCall."
+      },
+      "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "BrainHandlers (0x1462 → CavalryUnitHandlers)",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "OriginalBrainUpdate",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "ScriptCall (AH=5 уже подключён)",
+          "anchor_resolved": true
+        }
+      ],
+      "readiness": "ready_with_callbacks",
+      "readiness_label": "Готов по переводу (общий срез с Катапультой, ballista: true)",
+      "missing_for_call": "Идентична Катапульте (`0x0F86`), подключается тем же срезом с флагом `ballista: true` (все FS-службы `ported`, `AH=5` уже подключён в `ScriptCall`, нужны `case 0x9064:` и `case 0xa758:` в `SkirmishActionWorld.Call`).",
+      "verify_modes": [
+        {
+          "mode": "script-kinds",
+          "exists_in_test_runner": true
+        },
+        {
+          "mode": "brain-perf",
+          "exists_in_test_runner": true
+        }
+      ],
+      "verify_python": [
+        "python3 tools/wrk_wiring_audit.py --check"
+      ],
+      "claude_action": {
+        "files": "scripts/SkirmishActionWorld.cs",
+        "methods": "OriginalBrainUpdate, SkirmishActionWorld.Call",
+        "change": "Подключается одним срезом с Катапультой (0x0F86): вызов OriginalObjectScripts.Siege(..., ballista: true) при offset == 0x1462."
+      }
+    }
+  ],
+  "generic_unit_wrappers": {
+    "port_translation_file": "scripts/OriginalObjectScripts.cs",
+    "port_translation_symbol": "OriginalUnitScript.Run",
+    "anchor_resolved": true,
+    "skirmish_hook": "scripts/SkirmishActionWorld.cs (OriginalBrainUpdate / StandardUnitHandlers / CavalryUnitHandlers)",
+    "templates": [
+      {
+        "army_dat": "ARMY__01.DAT",
+        "template_index": 1,
+        "name": "Лучник",
+        "wrk_file": "ARMY__01.WRK",
+        "wrk_start": "0x007F",
+        "annotation_id": "army__01-unit-script-7f",
+        "map_objects": 27,
+        "maps": [
+          3
+        ],
+        "horseman": false,
+        "ah_events": [
+          0,
+          1,
+          2
+        ],
+        "fs_count": 10,
+        "all_fs_ported": true
+      },
+      {
+        "army_dat": "ARMY__01.DAT",
+        "template_index": 5,
+        "name": "Мавр",
+        "wrk_file": "ARMY__01.WRK",
+        "wrk_start": "0x0000",
+        "annotation_id": "army__01-unit-script-0",
+        "map_objects": 10,
+        "maps": [
+          3
+        ],
+        "horseman": false,
+        "ah_events": [
+          0,
+          1,
+          2
+        ],
+        "fs_count": 10,
+        "all_fs_ported": true
+      },
+      {
+        "army_dat": "ARMY__01.DAT",
+        "template_index": 7,
+        "name": "Всадник",
+        "wrk_file": "ARMY__01.WRK",
+        "wrk_start": "0x04F0",
+        "annotation_id": "army__01-unit-script-4f0",
+        "map_objects": 6,
+        "maps": [
+          3
+        ],
+        "horseman": true,
+        "ah_events": [
+          0,
+          1,
+          2
+        ],
+        "fs_count": 9,
+        "all_fs_ported": true
+      },
+      {
+        "army_dat": "ARMY__01.DAT",
+        "template_index": 12,
+        "name": "Поджигатель",
+        "wrk_file": "ARMY__01.WRK",
+        "wrk_start": "0x007F",
+        "annotation_id": "army__01-unit-script-7f",
+        "map_objects": 12,
+        "maps": [
+          3
+        ],
+        "horseman": false,
+        "ah_events": [
+          0,
+          1,
+          2
+        ],
+        "fs_count": 10,
+        "all_fs_ported": true
+      },
+      {
+        "army_dat": "ARMY__02.DAT",
+        "template_index": 0,
+        "name": "Ополченец",
+        "wrk_file": "ARMY__02.WRK",
+        "wrk_start": "0x0000",
+        "annotation_id": "army__02-unit-script-0",
+        "map_objects": 128,
+        "maps": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          8,
+          9,
+          21,
+          22
+        ],
+        "horseman": false,
+        "ah_events": [
+          0,
+          1,
+          2
+        ],
+        "fs_count": 10,
+        "all_fs_ported": true
+      },
+      {
+        "army_dat": "ARMY__02.DAT",
+        "template_index": 1,
+        "name": "Лучник",
+        "wrk_file": "ARMY__02.WRK",
+        "wrk_start": "0x007F",
+        "annotation_id": "army__02-unit-script-7f",
+        "map_objects": 125,
+        "maps": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          21
+        ],
+        "horseman": false,
+        "ah_events": [
+          0,
+          1,
+          2
+        ],
+        "fs_count": 10,
+        "all_fs_ported": true
+      },
+      {
+        "army_dat": "ARMY__02.DAT",
+        "template_index": 18,
+        "name": "Рыцарь",
+        "wrk_file": "ARMY__02.WRK",
+        "wrk_start": "0x0000",
+        "annotation_id": "army__02-unit-script-0",
+        "map_objects": 46,
+        "maps": [
+          3,
+          5,
+          6,
+          8
+        ],
+        "horseman": false,
+        "ah_events": [
+          0,
+          1,
+          2
+        ],
+        "fs_count": 10,
+        "all_fs_ported": true
+      },
+      {
+        "army_dat": "ARMY__02.DAT",
+        "template_index": 21,
+        "name": "Всадник",
+        "wrk_file": "ARMY__02.WRK",
+        "wrk_start": "0x11B4",
+        "annotation_id": "army__02-unit-script-11b4",
+        "map_objects": 13,
+        "maps": [
+          3,
+          5
+        ],
+        "horseman": true,
+        "ah_events": [
+          0,
+          1,
+          2
+        ],
+        "fs_count": 9,
+        "all_fs_ported": true
+      }
+    ]
+  }
+}
