@@ -540,3 +540,13 @@
 
 
 
+
+## G43: Эффекты пула — полнота `SkirmishEffects.Pure` — 2026-12-21
+Коммиты: c84117d3
+Сделано: создан инструмент `tools/effect_pool_pure_audit.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/effect-pool-pure.json`, отчёт `docs/effect-pool-pure.md` и тест `tests/test_effect_pool_pure.py`.
+Доказательства:
+- Из настоящих `ARMY__00..05.DAT`, `ARMY__00..05.WRK` и `NORWIND.EXE` (`LE:1`) извлечены все **90** ненулевых типов эффектов (88 запрашиваются через `LE:1 call 9727`, `WRK FS:19/FS:99`, внутренние переходы/мутации WRK или поля `DAT[+4F/+50/+53..56/+70/+A2]`; 2 не имеют прямых запросов — `ARMY__00:0x1B` `1267` и `ARMY__01:0x17` `11A2`). Все 90 скриптов уже `ported` в `annotations.json`.
+- В текущем `scripts/SkirmishEffects.cs`: **32** типа в `Pure` (`Pure[1]` 11/11, `Pure[2]` 17/17 включая `0x17/0x18` `1795/1828`, `Pure[3]` 4/4, `Pure[0]` пуст), **20** типов идут через отдельные `Kind` (`StoneKind`/`FootKind`/`FragmentKind`/`SparkKind`), **8** — через отдельные пути `Skirmish*` (`StrikeEffect`, `CellHitEffect`, `Corpses`, `MageFlashes`, `SkirmishRockfall`, `SkirmishContainers`), и **29** запрашиваемых типов ещё не подключены ни в `Pure`, ни в `Skirmish*` (10 в `ARMY__00` включая `OriginalArmy00Effects` `0x1C/0x1E..0x22`, `0x07/0x0F`, `0x19`, `0x1A`; 1 в `ARMY__01` — труп `0x01` `102D`; 14 в `ARMY__03` — трупы/эффекты магов `0x01..0x06`, `0x09..0x0F`, `0x14`; 3 в `ARMY__04` — вулкан; 1 в `ARMY__05` — останки `0x00` `0313`).
+- Выявлена оговорка: `ARMY__01:0x09`, `ARMY__02:0x09` и `ARMY__02:0x20` уже в `Pure`, но `DeathWorld.Corpse` в `scripts/Skirmish.cs` пропускает всё кроме `ARMY__02:0x01`.
+Проверки: `effect_pool_pure_audit.py --check` — OK; `test_effect_pool_pure.py` — 5/5 OK (свежесть G25 + 3 саботажа); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. 5 конкретных шагов подключения в разделе «Что сделать Claude» в `docs/effect-pool-pure.md`.
