@@ -440,6 +440,32 @@ public sealed partial class Skirmish
         builder.Record[0x22] = 0xff;
     }
 
+    /// <summary>The template the leader founds (ARMY__02.WRK 1197: FS:51 = AFDB with EDX = 6 reads the byte at 1197's return address 11A2 + 6 + 7 = 11AF; tests/test_leader_build.py checks it in the WRK).</summary>
+    public const byte LeaderBuildTemplate = 2;
+    /// <summary>ARMY__02.WRK 1197, the state 4 of the leader: FS:51 = AFDB with EDX = 6. A builder without DAT[40] bit 8 takes the WRK branch AFED..B02E: the template is the WRK byte <see cref="LeaderBuildTemplate"/>
+    /// of the builder's army, the place the cell +32/+33 (×32, +16 for an odd footprint side), and B069 goes on with the ported builder engine (<see cref="OriginalBuilder.RunAt"/>; the three copies of EAX
+    /// the branch pushes under X, Y are the line end, which a castle does not read). With the bit 8 AFDB jumps to B030, the builder's +22 (<see cref="EnemyBuild"/>).</summary>
+    internal void LeaderBuild(SkirmishActor builder)
+    {
+        if ((BinaryPrimitives.ReadUInt32LittleEndian(builder.Parameters.AsSpan(0x40)) & 8) != 0) { EnemyBuild(builder); return; }
+        if (!_templates.Armies.TryGetValue(ArmyFileName(builder.Record[0]), out var army) || LeaderBuildTemplate >= army.Templates.Count()) return;
+        var template = Convert.FromHexString(army.Templates[LeaderBuildTemplate].RawRecordHex);
+        uint x = (uint)(builder.Record[0x32] * 32 + (template[3] & 1) * 16), y = (uint)(builder.Record[0x33] * 32 + (template[4] & 1) * 16);
+        uint packed = (uint)(builder.Record[0] << 8) | LeaderBuildTemplate;   // AFF6..AFFC: AL = the byte, AH = the army; the upper word of EAX is what 8227 left (not read for a castle)
+        int slot = builder.Record[3];
+        var engine = new OriginalBuilder(_arctangent) { Toggle = _builderToggle };
+        var participant = _participants[slot]; var wallet = Wallet(builder.Team);
+        if (builder.Team == 0) { W32(participant, 0x18, wallet.First); W32(participant, 0x1c, wallet.Second); W32(participant, 0x20, wallet.Third); W32(participant, 0x24, wallet.Fourth); }
+        engine.RunAt(new SkirmishBuilderWorld(this, slot), builder.Record, template, participant, LeaderBuildTemplate, x, y, packed, packed);
+        if (builder.Team == 0)
+        {
+            var now = new ResourceQuad(BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x18)), BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x1c)),
+                BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x20)), BinaryPrimitives.ReadUInt32LittleEndian(participant.AsSpan(0x24)));
+            if (now != wallet) SetWallet(0, now);
+        }
+        _builderToggle = engine.Toggle;
+    }
+
     /// <summary>AA07..AA35: a produced unit counts in its class (DAT[41] &amp; 0Fh) in the settlement's statistics (+1A16 + class); the tenth
     /// of class 8 (militia, knights) completes development event (8, kind 2), the tenth of class 9 (archers, arsonists) event 9.</summary>
     private void CountProduced(SkirmishActor recruit)

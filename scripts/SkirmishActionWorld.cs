@@ -35,9 +35,10 @@ public sealed partial class Skirmish
     /// <summary>The same for the scripts of the horsemen (ARMY__01 4F0, ARMY__02 11B4): the state 3 has no handler.</summary>
     public static readonly uint[] CavalryUnitHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The table of the leader (ARMY__02.WRK 10F1, template 20; after FS:E1 at 1156: [118B = FS:ED 82C3, 1185 = FS:E9 8273, 1191 = FS:F1 839F, 1182 empty, 1197 = FS:51 AFDB with EDX = 6, 1182 empty]):
-    /// the state 3 has no handler (the port ran 843E there until 21.12). DEBT: the state 4 (1197: the leader founds the castle, template 2 of the byte at 11AF, on the cell +32/+33 through the WRK branch AFED..B02E → B069)
-    /// is not wired and stays the empty handler; so are FS:13E = 89F1 before the step (+0F bits 10h/20h, read by nothing in the port) — docs/continuation.md.</summary>
-    public static readonly uint[] LeaderHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
+    /// the state 3 has no handler (the port ran 843E there until 21.12); the state 4 (1197) founds the castle (<see cref="Skirmish.LeaderBuild"/>). DEBT: FS:13E = 89F1 before the step (+0F bits 10h/20h,
+    /// read by nothing in the port) is not called — docs/continuation.md.</summary>
+    private const uint LeaderBuildHandler = 0xf0001197;
+    public static readonly uint[] LeaderHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, LeaderBuildHandler, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The handler table of the script of the unit (read from ARMY__01/02.WRK after the call of FS:E1: tools in docs/unit-motion.md), null when the unit has another script (the hero, the animals, the mages): it keeps the adapters.</summary>
     /// <summary>The pseudo addresses of the state 0 handlers of the beasts (ARMY__05.WRK 13F and 239 hunt, 2F7 only draws the wound), driven by <see cref="OriginalFauna.Hunt"/>.</summary>
     private const uint HuntHandler = 0xf000013f, WoundOnlyHandler = 0xf00002f7;
@@ -255,6 +256,7 @@ public sealed partial class Skirmish
                 case 0x7a36: Probe(g); return;
                 case CarrierZero: Carrier(g); return;
                 case HordeCarrierZero: Carrier(g, horde: true); return;
+                case LeaderBuildHandler: battle.LeaderBuild(actor); record[0x0f] &= 0xef; g.Al = 0; g.Zf = true; return;   // 1197: FS:51 = AFDB (EDX = 6), then +0F &= EFh and 1182 xor al, al (ZF = 1: the action ends)
                 case OreHandler: g.Zf = OriginalOreRules.CarrierStep(record, g.Bl != 0, new MiningWorld(battle, actor, this)); return;   // 86B6 over the skirmish (the services of MiningWorld)
                 case 0xc439:   // the ported C439 (OriginalUnitActions.FC439) over the pool of the objects of the owner (SkirmishObjectPool, the chain in the order of the original: pointer = ChainBase + the offset in the pool, the stride is +10h of the record)
                 {
