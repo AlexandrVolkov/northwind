@@ -605,3 +605,12 @@
 - Для каждой строки автоматически выводятся адрес оригинала, статус переноса, наличие сверки, блокер и один конкретный следующий шаг (0 общих заглушек `требуется сопоставление`).
 Проверки: `adapter_replacement_plan.py --check` — OK (`97 adapters, 7 pseudo-handlers`); `test_adapter_replacement_plan.py` — 2/2 OK (включая саботаж удаления строки и добавления `0xf000beef`); `docs_link_audit.py --check` — 0 битых ссылок по 220 документам.
 Для Claude: см. раздел «Что сделать Claude» в `docs/adapter-replacement-plan.md`.
+
+## G50: Загрузчик кампании — области из данных миссий — 2026-12-21
+Коммиты: 166407be
+Сделано: создан инструмент `tools/campaign_mission_areas.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/campaign-mission-areas.json`, отчёт `docs/campaign-mission-areas.md` и тест `tests/test_campaign_mission_areas.py`.
+Доказательства:
+- Для всех **15** статических/экспортируемых областей Tier 1 из G27/G42 вычислены и сверены побайтно с `NORWIND.EXE` (`LE:2`/`LE:3`) `SHA-256` и размеры — все таблицы `data/original_ai.json` (`287E`, `2A7E+0000`, `3D55`, `ED43`, `F02E`, `F0E6`, `F0F8`) и константы (`4168=0`, `6BC6="MAP_1.FX\0"`, `908E=0xFD`, `9099=19×0xFF`) совпали на 100 %.
+- Для всех **12** карт кампании (`SCENA_01..10, 21, 22`, включая 9-слотовую `SCENA_05.SCN` с нейтральным слотом 8) по правилам `LE:1 0x2DF8` + `26DD` построены таблицы участников `LE:2 097A..18C9` (3920 Б), а также `19E8..19EC` (5 нулей), `3CDA..3CDD` (4 нуля) и стартовый ветер `1C97..1C9E` (прогон непатченного `LE:1 0x9E7D` в Unicorn: `dx=0, dy=0`, `19EB..19ED=[1, 1, 0]`).
+Проверки: `campaign_mission_areas.py --check` — OK; `test_campaign_mission_areas.py` — 3/3 OK (включая живой прогон Unicorn и 2 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 221 документу.
+Для Claude: см. раздел «Что сделать Claude» в `docs/campaign-mission-areas.md`.
