@@ -176,6 +176,8 @@ public partial class TestRunner
           var lost = new CampaignState(); bool before = lost.IsLost(0); lost.LeaderLost(0); string tmp2 = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-lost-{System.Environment.ProcessId}.sav"); if (System.IO.File.Exists(tmp2)) System.IO.File.Delete(tmp2);
           var w2 = new FileSaveDos(tmp2); lost.Write(w2); w2.Close(); var back2 = new CampaignState(); var r2 = new FileSaveDos(tmp2); bool okLost = back2.Read(r2); r2.Close(); System.IO.File.Delete(tmp2);
           Check(!before && okLost && back2.IsLost(0) && !back2.IsLost(1) && back2.Episode[6 + 0x16 * 2] == lost.Episode[6 + 0x16 * 2], "The lost leader's entry (FFh) survives the slot record, the other entries stay");
+          { byte ai = (byte)Enumerable.Range(0, 8).First(p => p != scene.Battle.Rules.PlayerSlot && !scene.Campaign.IsLost((byte)p)); bool was = scene.Campaign.IsLost(ai); scene.Battle.LeaderEntryLost(ai); scene.ApplyLostLeaders();
+            Check(!was && scene.Campaign.IsLost(ai), $"8A54's FFh of another participant's leader (slot {ai}) reaches the episode block of the campaign"); }
           scene.Battle.Hero.Health = 0; for (int i = 0; i < 600 && !scene.Battle.Outcome.StartsWith("Поражение"); i++) scene.Battle.Advance(1 / 18.2);
           Check(scene.Battle.Outcome.StartsWith("Поражение"), "The dead leader of the second map ends the mission after the delay of 44C0");
           scene.CampaignLeaderLost(); var d3 = new FileSaveDos(scene.CampaignSavePath); var fileState = new CampaignState(); bool ok3 = fileState.Read(d3); d3.Close();
