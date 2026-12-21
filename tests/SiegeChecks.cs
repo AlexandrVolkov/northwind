@@ -80,7 +80,8 @@ public partial class TestRunner
             typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [engine]);
             var thrown = battle.EffectRequests.Skip(requests).Select(e => e.Type).ToArray();
             var expected = template == 16 ? new byte[] { 0x16, 0x17, 0x18 } : [0x16, 0x18];
-            Check(thrown.SequenceEqual(expected) && battle.Fx.Records(engine.Record[0], 0x16).Count > 0, $"FD9: the machine {template} killed by the hit kind 2 throws the debris {string.Join(",", thrown.Select(k => k.ToString("X")))} (the pool runs 16h: {battle.Fx.Records(engine.Record[0], 0x16).Count})");
+            int Live(byte type) => battle.Fx.Records(engine.Record[0], type).Count;
+            Check(thrown.SequenceEqual(expected) && expected.All(k => Live(k) > 0), $"FD9: the machine {template} killed by the hit kind 2 throws the debris {string.Join(",", thrown.Select(k => k.ToString("X")))} (live in the pool: 16h {Live(0x16)}, 17h {Live(0x17)}, 18h {Live(0x18)})");
         }
     }
 
