@@ -745,3 +745,14 @@
 - Окно дипломатии (`176 + 4` строки `LE:3 0x1A56..0x3BF3`) не подключено в интерфейсе порта.
 - `CampaignMapWindow.cs:75` держит строки итогов `0xC953..0xCA08` встроенным hex-литералом вместо чтения `data/strings.json`.
 - `EDD5(0Eh)` при гибели предводителя не выводится.
+
+## G65: Музыка и звук кампании по картам — 2026-12-21
+Коммиты: см. следующий коммит `G65:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_audio_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-audio-by-map.md`, добавлен тест `tests/test_campaign_audio_audit.py`.
+Доказательства: сверка `data/original_audio_scenes.json`, `docs/campaign-audio.md`, `scripts/OriginalMenuMusic.cs`, `scripts/SkirmishAmbient.cs`, WAV-банков `assets/imported/sound/` (0 отсутствующих банков на всех 12 картах) и классов местности `map.json`. Каналы `MAP_1.FX` (`[3, 1, 0, 4, 5, 2]`) совпадают между `original_audio_scenes.json` и `SkirmishAmbient.cs`.
+Поломка: в `test_sabotage_detects_changed_track_and_switches` подмена `Victory → 99` и флага переключателей `[9091]/[9092]` меняют отчёт.
+Не подтверждено / допущения: реальная громкость в микшере `OriginalStereoMixer` (140DB/144DA) не сравнивалась с шинами Godot `AmbientLeft`/`AmbientRight`.
+Проверки: `python3 tools/campaign_audio_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_audio_audit.py -v` — 4/4 OK (`0.635s`).
+Находки для Claude:
+- В `docs/campaign-audio.md` L53 устаревшая пометка: `OriginalMenuMusic.Track` уже подключает `Defeat → 3` и `Victory → 4`.
+- Основные расхождения: нет вызова `14201` при переходе между картами, нет `EDD5(0Eh)` при гибели героя, видео `INTRO.SMK`/`FROM.SMK` не подключены, переключатели `[9091]/[9092]` в `SkirmishAmbient.cs` жёстко `true, true`.
