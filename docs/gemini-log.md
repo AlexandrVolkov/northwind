@@ -756,3 +756,11 @@
 Находки для Claude:
 - В `docs/campaign-audio.md` L53 устаревшая пометка: `OriginalMenuMusic.Track` уже подключает `Defeat → 3` и `Victory → 4`.
 - Основные расхождения: нет вызова `14201` при переходе между картами, нет `EDD5(0Eh)` при гибели героя, видео `INTRO.SMK`/`FROM.SMK` не подключены, переключатели `[9091]/[9092]` в `SkirmishAmbient.cs` жёстко `true, true`.
+
+## G66: Памятка игроку: тестовый и обычный режимы — 2026-12-21
+Коммиты: см. следующий коммит `G66:` в `gemini-work`.
+Сделано: написана русская памятка `docs/player-guide.md` (запуск кампании, все клавиши и мышь из кода, сравнение обычного и тестового режимов, сохранения, известные упрощения и блокеры из G62–G65, шаблон сообщения о несовпадении, «Что сделать Claude»), добавлен тест `tests/test_player_guide.py`.
+Доказательства: клавиши сверены напрямую по `scripts/SkirmishMain.cs` (`_UnhandledInput`, `_Input`, скролл WASD/стрелки) и `scripts/OriginalMenus.cs` (`Key`), описание тестового режима сверено по `docs/test-mode.md`, блокеры — по `docs/campaign-blockers.md` и `docs/campaign-route.md`.
+Поломка: `test_sabotage_detects_unknown_documented_key` проверяет, что несуществующая в коде клавиша `F12` не попадает в памятку; `test_documented_hotkeys_exist_in_code` сверяет все 18 документированных горячих клавиш, WASD и клавиши меню с исходным кодом.
+Не подтверждено / допущения: горячие клавиши панели команд `Hud.Hotkey` зависят от выбранного объекта/шаблона (`OriginalHud.cs`) и не перечислялись поимённо.
+Проверки: `python3 -m unittest tests/test_player_guide.py -v` — 3/3 OK.
