@@ -771,3 +771,11 @@
 Доказательства: живые проверки кода подтверждают закрытие **B03** (`LocalVictory = false`, `#968`), **B10** (`IsFaunaSlot` в `SkirmishPits`/`SkirmishRockfall`, `#968`), **B19** (`CurrentPlace()` и `CampaignPlace` в `0x22`, `#968`), **B20** (`SmokeCircle`, `#969`). Из `docs/campaign-walk.md` добавлен **B18** (6 исключений `F9` после прибытия на карту 1: `InvalidOperationException` из-за двух живых предводителей, следствие B02).
 Поломка: `test_sabotage_detects_changed_report_and_reopened_fix` проверяет, что откат флага `local_victory_disabled_in_campaign` возвращает `B03` в тяжесть `не пройти` и статус `актуален`, а изменение `s0` ломает совпадение с отчётом.
 Проверки: `python3 tools/campaign_blockers_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_blockers.py -v` — 6/6 OK (`0.168s`).
+
+## G68: Сюжетные объекты B07: пакеты подключения — 2026-12-21
+Коммиты: см. следующий коммит `G68:` в `gemini-work`.
+Сделано: создан инструмент `tools/b07_story_packs.py` (`--write`/`--check`), фикстура `tests/fixtures/b07-story-packs.json` (**300** реальных Unicorn-случаев: 6 × 50 с настоящим GDT-сегментом `FS`), отчёт `docs/b07-story-packs.md` (по числу карт: Закованный воин, Выход, Тюрьма, Шар прозрения, Болезнь, Фантом) и тест `tests/test_b07_story_packs.py`.
+Доказательства: прогон реальных WRK-скриптов `ARMY__01.WRK` (`0xF64..0xFD1`, `0xFD1..0x102D`), `ARMY__00.WRK` (`0x3A9..0x3F0`, `0x488..0x499`, `0x29B..0x311`) и `ARMY__03.WRK` (`0x212..0x2B9`) с перехватом всех 15 вызываемых служб `FS` (`0x015..0x1A3`) и сверкой их статусов в `data/reverse_engineering/annotations.json`.
+Поломка: `test_sabotage_mutating_wrk_changes_digest` инвертирует байт кадра `0x907 → 0x908` по смещению `0xF71` в `ARMY__01.WRK` и подтверждает изменение SHA-256 пакета.
+Не подтверждено / допущения: встроенная таблица `0x267..0x27E` после `FS:0E1` в `Фантоме` пропускается стабом `8227` (`ret_addr + 0x18`), как в оригинале; сами тела служб `FS` заменены перехватами для изоляции логики WRK-скриптов.
+Проверки: `python3 tools/b07_story_packs.py --write && --check`, `python3 -m unittest tests/test_b07_story_packs.py -v` — 4/4 OK (`1.643s`).
