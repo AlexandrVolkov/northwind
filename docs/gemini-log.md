@@ -625,3 +625,14 @@
 Проверки: `partial_unknown_72b_audit.py --check` — OK; `test_partial_unknown_72b.py` — 4/4 OK (включая 3 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 222 документам.
 Для Claude: см. раздел «Что сделать Claude» в `docs/partial-unknown-72b.md` (разбить `army__02-building-fe` и `army__02-building-263` вокруг таблиц → 0 Б `unknown`).
 
+## G52: Разметка `LE:2` — следующий остаток — 2026-12-21
+Коммиты: 04aa0b6a
+Сделано: добавлены **14** новых проверенных пометок `gm-le2-…` (`classification: data`, `status: verified`, **+772 Б**) в `tools/le2_references.py` и `data/reverse_engineering/annotations.json`, дополнен `docs/c78-le2.md` разделом `## G52` и расширен тест `tests/test_le2_references.py` (включая саботаж на таблице `errno` `2DB4`). Пометки `cx-c78-*` не изменялись.
+Доказательства:
+- Подтверждено по таблице перемещений `LE:1 → LE:2`: ни одна инструкция игрового кода `LE:1 >= 0x2400` (включая `OriginalAi*`, загрузчик `2D9E`/`3396`/`26DD` и сохранение/загрузку `FAB4`/`FC63`) не ссылается на `2AD4..2DE0`, `2E00..3DFC` или 14 выравнивающих байт; все игровые поля уже покрыты G6 + G46 (`0004..2AC0`).
+- Закрыты все оставшиеся 772 Б Watcom CRT (`2AD4..2AE0`, `2AE4..2AF4`, `2AF8..2DE0`: `_LpCmdLine`/`_LpPgmName`/`_psp`/`__STACKLOW`, `__iob` `20×0x1A` Б, `_nfile=20`, таблица дескрипторов `2D60..2DB0`, таблица `DOS→errno` `2DB4..2DC8`, таблицы `__xi`/`__yi` `2DCC..2DE0`).
+- Итог покрытия `LE:2`: **53 участка `gm-le2-*` (`11 729 Б` `verified`)** + `37 Б` `cx-c78-*` = **`11 766 / 15 872 Б` (74,1 %)**; 100 % адресуемых поправками `LE:1` байт в `0004..2E00`.
+Проверки: `le2_references.py --verify --check` — OK (`53 regions, 11729 bytes`); `test_le2_references.py` + `test_audit_annotations.py` — 5/5 OK; `docs_link_audit.py --check` — 0 битых ссылок по 222 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/c78-le2.md` (пересобрать `assembly-coverage.json` и `annotation-audit.md`).
+
+
