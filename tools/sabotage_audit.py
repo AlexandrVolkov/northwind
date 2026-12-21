@@ -16,6 +16,7 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 OTHER_CHECKS = {
+    "wrk_dispatch_tails": "Unicorn: FS→DS и E9→F1 в десяти WRK-хвостах, 1280 входов; [test_wrk_dispatch_tails](../tests/test_wrk_dispatch_tails.py)",
     "wrk_tail_calls": "Unicorn: FS→DS и E9→F1 в трёх WRK-хвостах, 384 входа; [test_wrk_tail_calls](../tests/test_wrk_tail_calls.py)",
     "horde_ore_cycle": "Unicorn: 6 поломок рудного цикла C1C/86B6, 12×240 тактов; [test_horde_ore_cycle](../tests/test_horde_ore_cycle.py)",
     "capture_cursor": "Unicorn: 8 поломок диапазонов, привязок и классификации цели; [test_capture_cursor](../tests/test_capture_cursor.py)",
