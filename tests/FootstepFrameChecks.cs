@@ -22,7 +22,7 @@ public partial class TestRunner
         using var log = new MemoryStream();
         using var pixels = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         byte[] frame = new byte[640*480];
-        int visible = 0, anchored = 0, anchorMismatches = 0;
+        int visible = 0, anchored = 0, anchorMismatches = 0, effectMismatches = 0;
         uint[] xs = [0,1,127,128,143,160,512,575,576,605,1023,1024];
         uint[] ys = [0,99,118,128,155,378,562,575,590,607,1023,1024];
         for (int i = 0; i < root.GetProperty("cases").GetInt32(); i++)
@@ -55,6 +55,10 @@ public partial class TestRunner
                 var a = OriginalFootsteps.Anchor(fx, types);
                 anchored++;
                 if (a is not { } at || at.X != f.X - 16 - f.SourceX + 128 || at.Y != f.Y - 16 - f.SourceY + 128) anchorMismatches++;
+                // the anchor the view uses for every effect of the pool (SkirmishMain.OriginalEffectAnchor) is the same 1D3A4 anchor
+                var lifted = (byte[])fx.Clone(); lifted[0x11] = (byte)(visible * 7);   // and with a height +11 (0 for the footprints of the original)
+                if (a is not { } same || SkirmishMain.OriginalEffectAnchor(fx, same.Width, same.Height) != new Godot.Vector2(same.X, same.Y)
+                    || OriginalFootsteps.Anchor(lifted, types) is not { } up || SkirmishMain.OriginalEffectAnchor(lifted, up.Width, up.Height) != new Godot.Vector2(up.X, up.Y)) effectMismatches++;
                 for (int y = 0; y < f.Height; y++)
                     for (int x = 0; x < f.Width; x++)
                         frame[(f.Y+y)*640+f.X+x] = (byte)(f.Sprite*11+(f.SourceX+x)*3+(f.SourceY+y)*7);
@@ -70,6 +74,7 @@ public partial class TestRunner
         Check(visible == root.GetProperty("visible").GetInt32(), "Footstep visible count");
         Check(Convert.ToHexStringLower(pixels.GetHashAndReset()) == root.GetProperty("pixels").GetString(),
             "Footstep anchor and clipping in indexed framebuffer");
+        Check(anchored > 0 && effectMismatches == 0, $"The anchor of the pool's effects in the view (SkirmishMain.OriginalEffectAnchor) is the anchor of 1D3A4 on every visible footprint ({anchored} cases, {effectMismatches} mismatches)");
         Check(anchored > 0 && anchorMismatches == 0, $"The map-space anchor of the skirmish view (OriginalFootsteps.Anchor) is the anchor of 1D3A4 on every visible case ({anchored} cases, {anchorMismatches} mismatches)");
     }
 }
