@@ -4,7 +4,8 @@
 
 ## Итог
 
-- Всего `partial`-диапазонов класса `unknown` в [assembly-coverage.json](assembly-coverage.json): **2**, сумма: **72 Б** (в [partial-after21.md](partial-after21.md): **72 Б**).
+- Всего `partial`-диапазонов класса `unknown` в актуальном [assembly-coverage.json](assembly-coverage.json): **0**, сумма: **0 Б** (в историческом снимке C109 [partial-after21.md](partial-after21.md) до G54: **72 Б**).
+- **Статус после G54:** пометки `army__02-building-fe` и `army__02-building-263` разбиты вокруг обеих таблиц (`army__02-building-fe-tail`, `army__02-building-263-tail`), поэтому `ARMY__02.WRK` теперь содержит **0 Б `unknown`** (обе таблицы чисто имеют класс `data`).
 - **Оба участка — 100 % чистые данные** (встроенные таблицы `AH=6` / `FS:49`), а **не** исполняемый код.
 - Причина класса `unknown`: в [assembly_database.py](../tools/assembly_database.py) (`partition()`) если на одни байты накладываются пометки с разными классами (`code` и `data`), объединение ставит `classification = "unknown"` и `status = min(ported, partial) = "partial"`.
 - Дополнительно установлен смысл байта `+6` заголовка (`0x80`): в `LE:1 58DB` он передаётся в `AH` вызову `LE:1 A5F4`, сохраняется в `[0x1F0A]` и на `A640` сравнивается на точное равенство с байтом узла дерева владельца (`cmp cl, byte ptr [ebx]; jne 0xA65E`). Это **тег фильтрации `0x80`**, а не мусор и не запись юнита.
@@ -13,8 +14,6 @@
 
 | Модуль | Диапазон | Б | `data`-пометка | Перекрывающая `code`-пометка | Причина `unknown` |
 |---|---|---:|---|---|---|
-| `ARMY__02.WRK` | `0x0221..0x0251` | 48 | `castle-production-table` (`partial`, `0x0221..0x0251`) | `army__02-building-fe` (`ported`, `0x00FE..0x0263`) | пересечение `code` + `data` |
-| `ARMY__02.WRK` | `0x0336..0x034E` | 24 | `barracks-production-table` (`partial`, `0x0336..0x034E`) | `army__02-building-263` (`ported`, `0x0263..0x0354`) | пересечение `code` + `data` |
 
 ## Доказательства: код обходит таблицы, данные читаются как `AH=6` и `FS:49`
 

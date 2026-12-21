@@ -7404,8 +7404,27 @@
       "id": "army__02-building-fe",
       "module": "ARMY__02.WRK",
       "start": 254,
-      "end": 611,
+      "end": 545,
       "name": "Building P: init, step, voice, visitor test, table AH=6, six state handlers",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/object-scripts.md",
+        "tests/fixtures/building-scripts.json",
+        "tools/verify_building_scripts.py",
+        "tests/OriginalBuildingScriptChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildingScripts.cs"
+      ],
+      "limitations": "FS:41 (C88C) is emulated only as far as its front half; the services are recorded stubs (FS:79, FS:1B7, FS:6D and FS:71 with fixed buffers)"
+    },
+    {
+      "id": "army__02-building-fe-tail",
+      "module": "ARMY__02.WRK",
+      "start": 593,
+      "end": 611,
+      "name": "Building P tail after castle production table (0x0251..0x0263: FS:49 call and FS:12D jump)",
       "classification": "code",
       "status": "ported",
       "evidence": [
@@ -7423,8 +7442,27 @@
       "id": "army__02-building-263",
       "module": "ARMY__02.WRK",
       "start": 611,
-      "end": 852,
+      "end": 822,
       "name": "Building Q: init, step, voice, table AH=6, six state handlers",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/object-scripts.md",
+        "tests/fixtures/building-scripts.json",
+        "tools/verify_building_scripts.py",
+        "tests/OriginalBuildingScriptChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildingScripts.cs"
+      ],
+      "limitations": "FS:41 (C88C) is emulated only as far as its front half; the services are recorded stubs (FS:79, FS:1B7, FS:6D and FS:71 with fixed buffers)"
+    },
+    {
+      "id": "army__02-building-263-tail",
+      "module": "ARMY__02.WRK",
+      "start": 846,
+      "end": 852,
+      "name": "Building Q tail after barracks production table (0x034E..0x0354: FS:12D jump)",
       "classification": "code",
       "status": "ported",
       "evidence": [

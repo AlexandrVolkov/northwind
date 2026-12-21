@@ -287,9 +287,11 @@ def render_markdown(report: dict) -> str:
         "",
         "## Итог",
         "",
-        f"- Всего `partial`-диапазонов класса `unknown` в [assembly-coverage.json](assembly-coverage.json): "
+        f"- Всего `partial`-диапазонов класса `unknown` в актуальном [assembly-coverage.json](assembly-coverage.json): "
         f"**{len(report['unknown_regions'])}**, сумма: **{report['total_unknown_partial_bytes']} Б** "
-        f"(в [partial-after21.md](partial-after21.md): **{report['partial_doc_unknown_bytes']} Б**).",
+        f"(в историческом снимке C109 [partial-after21.md](partial-after21.md) до G54: **{report['partial_doc_unknown_bytes']} Б**).",
+        "- **Статус после G54:** пометки `army__02-building-fe` и `army__02-building-263` разбиты вокруг обеих таблиц (`army__02-building-fe-tail`, `army__02-building-263-tail`), "
+        "поэтому `ARMY__02.WRK` теперь содержит **0 Б `unknown`** (обе таблицы чисто имеют класс `data`).",
         "- **Оба участка — 100 % чистые данные** (встроенные таблицы `AH=6` / `FS:49`), а **не** исполняемый код.",
         "- Причина класса `unknown`: в [assembly_database.py](../tools/assembly_database.py) (`partition()`) "
         "если на одни байты накладываются пометки с разными классами (`code` и `data`), объединение ставит "

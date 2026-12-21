@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "0ddbfad8373c556b321dc0743153a82cf073a3ba0494856567de9ff99de04f9c",
+  "annotation_sha256": "59d5900352841802948c96842172d53159821a4e5d359acd8bfd1dad1e3bff28",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10004,8 +10004,8 @@
       "sha256": "b069cc2141a745d7a00bf66b3cc2bbc7b2ab46356fd271847045985714521d3e",
       "byte_status": {
         "partial": 37,
-        "unreviewed": 4878,
-        "verified": 10957
+        "unreviewed": 4106,
+        "verified": 11729
       },
       "linear_rows": 7821,
       "flow_candidate_instructions": 0,
@@ -10420,9 +10420,11 @@
         {
           "start": 10964,
           "end": 10976,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2ad4-crt-startup-scalars"
+          ]
         },
         {
           "start": 10976,
@@ -10436,9 +10438,11 @@
         {
           "start": 10980,
           "end": 10996,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2ae4-crt-argv-stacklow"
+          ]
         },
         {
           "start": 10996,
@@ -10451,10 +10455,111 @@
         },
         {
           "start": 11000,
+          "end": 11040,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2af8-crt-env-os-flags"
+          ]
+        },
+        {
+          "start": 11040,
+          "end": 11560,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2b20-crt-iob-table"
+          ]
+        },
+        {
+          "start": 11560,
+          "end": 11576,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2d28-crt-stdio-tail"
+          ]
+        },
+        {
+          "start": 11576,
+          "end": 11588,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2d38-crt-hook-ptrs"
+          ]
+        },
+        {
+          "start": 11588,
+          "end": 11600,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2d44-crt-atexit-heap"
+          ]
+        },
+        {
+          "start": 11600,
+          "end": 11608,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2d50-crt-signal-ptrs"
+          ]
+        },
+        {
+          "start": 11608,
+          "end": 11616,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2d58-crt-nfile-limits"
+          ]
+        },
+        {
+          "start": 11616,
+          "end": 11696,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2d60-crt-handle-flags"
+          ]
+        },
+        {
+          "start": 11696,
+          "end": 11700,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2db0-crt-handle-table-ptr"
+          ]
+        },
+        {
+          "start": 11700,
+          "end": 11720,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2db4-crt-dos-errno-map"
+          ]
+        },
+        {
+          "start": 11720,
+          "end": 11724,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2dc8-crt-mode-flag"
+          ]
+        },
+        {
+          "start": 11724,
           "end": 11744,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2dcc-crt-init-fini-table"
+          ]
         },
         {
           "start": 11744,
@@ -10494,8 +10599,8 @@
       "byte_status": {
         "partial": 20198,
         "ported": 4826,
-        "unreviewed": 10685,
-        "verified": 26124
+        "unreviewed": 4584,
+        "verified": 32225
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -10508,9 +10613,11 @@
         {
           "start": 0,
           "end": 2,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-00000-ui-flag-word"
+          ]
         },
         {
           "start": 2,
@@ -10524,9 +10631,11 @@
         {
           "start": 4,
           "end": 5,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-00004-ui-flag-byte"
+          ]
         },
         {
           "start": 5,
@@ -10558,9 +10667,11 @@
         {
           "start": 14,
           "end": 18,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0000e-ui-state-dword"
+          ]
         },
         {
           "start": 18,
@@ -10592,9 +10703,11 @@
         {
           "start": 76,
           "end": 78,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0004c-sound-ui-bytes"
+          ]
         },
         {
           "start": 78,
@@ -10921,9 +11034,11 @@
         {
           "start": 1080,
           "end": 1099,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-00438-strings-count-squad"
+          ]
         },
         {
           "start": 1099,
@@ -10973,9 +11088,11 @@
         {
           "start": 1207,
           "end": 1264,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-004b7-string-turn-transition"
+          ]
         },
         {
           "start": 1264,
@@ -11052,9 +11169,11 @@
         {
           "start": 1946,
           "end": 2004,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0079a-army03-obe-and-globals"
+          ]
         },
         {
           "start": 2004,
@@ -12533,9 +12652,11 @@
         {
           "start": 8189,
           "end": 8260,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-01ffd-strings-alliance"
+          ]
         },
         {
           "start": 8260,
@@ -13242,9 +13363,11 @@
         {
           "start": 12586,
           "end": 12619,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0312a-string-peace-forest"
+          ]
         },
         {
           "start": 12619,
@@ -13303,9 +13426,11 @@
         {
           "start": 12855,
           "end": 12889,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-03237-string-peace-kalach"
+          ]
         },
         {
           "start": 12889,
@@ -13652,9 +13777,11 @@
         {
           "start": 14701,
           "end": 15143,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0396d-strings-campaign-events"
+          ]
         },
         {
           "start": 15143,
@@ -13677,9 +13804,11 @@
         {
           "start": 15182,
           "end": 15197,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-03b4e-string-choose-nation"
+          ]
         },
         {
           "start": 15197,
@@ -13702,9 +13831,11 @@
         {
           "start": 15236,
           "end": 15252,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-03b84-string-their-offers"
+          ]
         },
         {
           "start": 15252,
@@ -13727,9 +13858,11 @@
         {
           "start": 15291,
           "end": 15308,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-03bbb-string-our-offers"
+          ]
         },
         {
           "start": 15308,
@@ -13752,9 +13885,11 @@
         {
           "start": 15347,
           "end": 15361,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-03bf3-string-send-reply"
+          ]
         },
         {
           "start": 15361,
@@ -13832,9 +13967,11 @@
         {
           "start": 15569,
           "end": 15582,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-03cd1-runtime-globals"
+          ]
         },
         {
           "start": 15582,
@@ -13857,9 +13994,11 @@
         {
           "start": 15648,
           "end": 15685,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-03d20-runtime-globals"
+          ]
         },
         {
           "start": 15685,
@@ -14456,9 +14595,11 @@
         {
           "start": 17685,
           "end": 18030,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-04515-strings-item-names"
+          ]
         },
         {
           "start": 18030,
@@ -14668,9 +14809,11 @@
         {
           "start": 36998,
           "end": 37005,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-09086-audio-runtime-bytes"
+          ]
         },
         {
           "start": 37005,
@@ -14693,9 +14836,11 @@
         {
           "start": 39214,
           "end": 39228,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0992e-intro-smk"
+          ]
         },
         {
           "start": 39228,
@@ -14718,9 +14863,11 @@
         {
           "start": 39552,
           "end": 39556,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-09a80-video-handle"
+          ]
         },
         {
           "start": 39556,
@@ -14734,9 +14881,11 @@
         {
           "start": 39576,
           "end": 39614,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-09a98-video-runtime-state"
+          ]
         },
         {
           "start": 39614,
@@ -14777,9 +14926,11 @@
         {
           "start": 39714,
           "end": 39730,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-09b22-video-viewport-state"
+          ]
         },
         {
           "start": 39730,
@@ -14793,9 +14944,11 @@
         {
           "start": 39734,
           "end": 39742,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-09b36-video-loop-state"
+          ]
         },
         {
           "start": 39742,
@@ -14809,9 +14962,11 @@
         {
           "start": 39745,
           "end": 39753,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-09b41-video-word-fields"
+          ]
         },
         {
           "start": 39753,
@@ -14870,9 +15025,11 @@
         {
           "start": 44220,
           "end": 44476,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0acbc-case-swap-lut"
+          ]
         },
         {
           "start": 44476,
@@ -14967,9 +15124,11 @@
         {
           "start": 44905,
           "end": 46350,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0af69-hotseat-setup-state"
+          ]
         },
         {
           "start": 46350,
@@ -14983,9 +15142,11 @@
         {
           "start": 46376,
           "end": 46938,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0b528-setup-strings-and-ff-pad"
+          ]
         },
         {
           "start": 46938,
@@ -16163,9 +16324,11 @@
         {
           "start": 57963,
           "end": 58218,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0e26b-victory-pad-10"
+          ]
         },
         {
           "start": 58218,
@@ -16179,9 +16342,11 @@
         {
           "start": 58219,
           "end": 58474,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0e36b-victory-pad-11"
+          ]
         },
         {
           "start": 58474,
@@ -16195,9 +16360,11 @@
         {
           "start": 58475,
           "end": 58730,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0e46b-victory-pad-12"
+          ]
         },
         {
           "start": 58730,
@@ -16220,9 +16387,11 @@
         {
           "start": 58743,
           "end": 58998,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0e577-victory-pad-13"
+          ]
         },
         {
           "start": 58998,
@@ -16236,9 +16405,11 @@
         {
           "start": 58999,
           "end": 59254,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0e677-victory-pad-14"
+          ]
         },
         {
           "start": 59254,
@@ -16261,9 +16432,11 @@
         {
           "start": 59278,
           "end": 59533,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0e78e-victory-pad-15"
+          ]
         },
         {
           "start": 59533,
@@ -16277,9 +16450,11 @@
         {
           "start": 59534,
           "end": 59789,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0e88e-victory-pad-16"
+          ]
         },
         {
           "start": 59789,
@@ -16293,9 +16468,11 @@
         {
           "start": 59790,
           "end": 60045,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0e98e-victory-pad-17"
+          ]
         },
         {
           "start": 60045,
@@ -16309,9 +16486,11 @@
         {
           "start": 60046,
           "end": 60301,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0ea8e-victory-pad-18"
+          ]
         },
         {
           "start": 60301,
@@ -16325,9 +16504,11 @@
         {
           "start": 60302,
           "end": 60557,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0eb8e-victory-pad-19"
+          ]
         },
         {
           "start": 60557,
@@ -16503,9 +16684,11 @@
         {
           "start": 61675,
           "end": 61688,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0f0eb-ai-fort-ptrs"
+          ]
         },
         {
           "start": 61688,
@@ -17338,10 +17521,9 @@
           "start": 545,
           "end": 593,
           "status": "partial",
-          "classification": "unknown",
+          "classification": "data",
           "claims": [
-            "castle-production-table",
-            "army__02-building-fe"
+            "castle-production-table"
           ]
         },
         {
@@ -17350,7 +17532,7 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "army__02-building-fe"
+            "army__02-building-fe-tail"
           ]
         },
         {
@@ -17366,10 +17548,9 @@
           "start": 822,
           "end": 846,
           "status": "partial",
-          "classification": "unknown",
+          "classification": "data",
           "claims": [
-            "barracks-production-table",
-            "army__02-building-263"
+            "barracks-production-table"
           ]
         },
         {
@@ -17378,7 +17559,7 @@
           "status": "ported",
           "classification": "code",
           "claims": [
-            "army__02-building-263"
+            "army__02-building-263-tail"
           ]
         },
         {

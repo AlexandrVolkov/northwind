@@ -5,12 +5,12 @@
 
 ## Итог
 
-- Всего пометок в `annotations.json`: **1930**
+- Всего пометок в `annotations.json`: **2002**
 - **Правило 1** (несуществующие пути в `evidence` / `implementation`): **0**
 - **Правило 2** (`ported`-код без `implementation` или без теста/фикстуры в `evidence`): **0**
-- **Правило 3** (фикстуры `tests/fixtures/*.json` из `evidence`, не используемые ни одним тестом): **6** из 422
-- **Правило 4** (пересечения пометок с разными статусами): **176 пар**
-  - Потери `ported` из-за перекрытия `partial` (уникальные байты объединения): **4244 Б** (`ARMY__01.WRK`: 42 Б, `ARMY__02.WRK`: 108 Б, `ARMY__03.WRK`: 6 Б, `ARMY__05.WRK`: 12 Б, `LE:1`: 4076 Б)
+- **Правило 3** (фикстуры `tests/fixtures/*.json` из `evidence`, не используемые ни одним тестом): **7** из 425
+- **Правило 4** (пересечения пометок с разными статусами): **171 пар**
+  - Потери `ported` из-за перекрытия `partial` (уникальные байты объединения): **4154 Б** (`ARMY__01.WRK`: 24 Б, `ARMY__02.WRK`: 36 Б, `ARMY__03.WRK`: 6 Б, `ARMY__05.WRK`: 12 Б, `LE:1`: 4076 Б)
   - Потери `ported` из-за перекрытия `verified` (уникальные байты объединения): **320 Б** (`LE:1`: 320 Б)
 - **Правило 5** (кандидаты «not wired into the skirmish»): **16 пометок**, суммарно **1851 Б**
 
@@ -27,6 +27,7 @@
 | Фикстура | Пометки в `annotations.json` |
 | --- | --- |
 | `tests/fixtures/c81-partial-audit.json` | `gm-c81-063cb-health-gauge`, `gm-c81-06ec1-single-panel`, `gm-c81-08227-action-dispatch`, `gm-c81-0878d-vanish-action`, `gm-c81-0b72d-group-panel-filter` |
+| `tests/fixtures/le3-strings-remaining.json` | `gm-le3-00000-ui-flag-word`, `gm-le3-00004-ui-flag-byte`, `gm-le3-0000e-ui-state-dword`, `gm-le3-0004c-sound-ui-bytes`, `gm-le3-00438-strings-count-squad`, `gm-le3-004b7-string-turn-transition`, `gm-le3-0079a-army03-obe-and-globals`, `gm-le3-01ffd-strings-alliance`, `gm-le3-0312a-string-peace-forest`, `gm-le3-03237-string-peace-kalach`, `gm-le3-0396d-strings-campaign-events`, `gm-le3-03b4e-string-choose-nation`, `gm-le3-03b84-string-their-offers`, `gm-le3-03bbb-string-our-offers`, `gm-le3-03bf3-string-send-reply`, `gm-le3-03cd1-runtime-globals`, `gm-le3-03d20-runtime-globals`, `gm-le3-04515-strings-item-names`, `gm-le3-09086-audio-runtime-bytes`, `gm-le3-0992e-intro-smk`, `gm-le3-09a80-video-handle`, `gm-le3-09a98-video-runtime-state`, `gm-le3-09b22-video-viewport-state`, `gm-le3-09b36-video-loop-state`, `gm-le3-09b41-video-word-fields`, `gm-le3-0acbc-case-swap-lut`, `gm-le3-0af69-hotseat-setup-state`, `gm-le3-0b528-setup-strings-and-ff-pad`, `gm-le3-0e26b-victory-pad-10`, `gm-le3-0e36b-victory-pad-11`, `gm-le3-0e46b-victory-pad-12`, `gm-le3-0e577-victory-pad-13`, `gm-le3-0e677-victory-pad-14`, `gm-le3-0e78e-victory-pad-15`, `gm-le3-0e88e-victory-pad-16`, `gm-le3-0e98e-victory-pad-17`, `gm-le3-0ea8e-victory-pad-18`, `gm-le3-0eb8e-victory-pad-19`, `gm-le3-0f0eb-ai-fort-ptrs` |
 | `tests/fixtures/le3-tables-audit.json` | `gm-le3-04f0-pointer-work-fields`, `gm-le3-07d4-widget-queue-aux`, `gm-le3-07f2-widget-queue-slots`, `gm-le3-0dce-widget-queue-end`, `gm-le3-0dd4-diplomacy-reaction-table`, `gm-le3-3cfc-save-stream-state`, `gm-le3-3d45-ai-formations`, `gm-le3-3e83-region-snapshot-ptrs`, `gm-le3-4168-demo-playback-state`, `gm-le3-4790-heading-step-table`, `gm-le3-47d0-ail3dig-driver-0`, `gm-le3-52e4-ail3dig-driver-1`, `gm-le3-5daf-ail3dig-driver-2`, `gm-le3-69e4-audio-dispatch-table`, `gm-le3-6ba7-mapfx-and-sfx-config`, `gm-le3-6bf9-mixer-channel-state`, `gm-le3-70a6-sfx-voice-slots`, `gm-le3-908d-game-and-audio-settings`, `gm-le3-993c-palette-scale-table`, `gm-le3-9f75-smacker-and-ui-globals`, `gm-le3-a0ac-save-slot-directory`, `gm-le3-b50e-hotseat-player-roster`, `gm-le3-b8ba-turn-banner-and-startup-spr`, `gm-le3-c94f-region-stat-labels`, `gm-le3-d949-victory-screen-entries`, `gm-le3-da75-stats-screen-widgets`, `gm-le3-ecfc-ai-pre-participant-vars`, `gm-le3-ed24-ai-squad-cursor`, `gm-le3-ed31-ai-coord-scratch`, `gm-le3-f02e-ai-squad-messages`, `gm-le3-f06a-ai-squad-jump-tables`, `gm-le3-f0e6-ai-army-classes`, `gm-le3-f0f8-ai-fortifications`, `gm-le3-f149-ai-build-scratch` |
 | `tests/fixtures/world-step-forest.json` | `gm-c81-08585-forestry-work`, `gm-c81-09210-motion-dispatch` |
 | `tests/fixtures/world-step-militia.json` | `gm-c81-08227-action-dispatch`, `gm-c81-090e9-unit-vitals` |
@@ -64,7 +65,6 @@
 | `LE:1` | `worker-common-update` | `partial` | 59 |
 | `LE:1` | `gm-c81-0b72d-group-panel-filter` | `verified` | 55 |
 | `LE:1` | `group-command-panel-filter` | `partial` | 55 |
-| `ARMY__02.WRK` | `castle-production-table` | `partial` | 48 |
 | `LE:1` | `gm-c81-063cb-health-gauge` | `verified` | 44 |
 | `LE:1` | `health-gauge-color` | `partial` | 44 |
 | `LE:1` | `gm-c81-08227-action-dispatch` | `verified` | 40 |
@@ -72,7 +72,6 @@
 | `LE:1` | `cx-c27-digits-14ab` | `verified` | 37 |
 | `LE:1` | `cx-c27-digits-1547` | `verified` | 37 |
 | `LE:1` | `timing-41c6` | `verified` | 37 |
-| `ARMY__02.WRK` | `barracks-production-table` | `partial` | 24 |
 | `LE:1` | `cx-c42-pad-2473` | `verified` | 13 |
 | `LE:1` | `cx-c42-pad-3` | `verified` | 13 |
 | `LE:1` | `cx-c75-12fce` | `partial` | 7 |
@@ -85,9 +84,6 @@
 | `LE:1` | `cx-c75-4930` | `partial` | 7 |
 | `ARMY__01.WRK` | `cx-c76-01-557` | `partial` | 6 |
 | `ARMY__01.WRK` | `cx-c76-01-67` | `partial` | 6 |
-| `ARMY__01.WRK` | `cx-c76-01-b01` | `partial` | 6 |
-| `ARMY__01.WRK` | `cx-c76-01-bcb` | `partial` | 6 |
-| `ARMY__01.WRK` | `cx-c76-01-c98` | `partial` | 6 |
 | `ARMY__01.WRK` | `cx-c76-01-e6` | `partial` | 6 |
 | `ARMY__01.WRK` | `cx-c76-01-f52` | `partial` | 6 |
 | `ARMY__02.WRK` | `cx-c76-02-1066` | `partial` | 6 |
@@ -167,14 +163,9 @@
 | `ARMY__01.WRK` | `0x67..0x6d` | 6 | `army__01-unit-script-0` (`ported`) | `cx-c76-01-67` (`partial`) | 6 |
 | `ARMY__01.WRK` | `0xe6..0xec` | 6 | `army__01-unit-script-7f` (`ported`) | `cx-c76-01-e6` (`partial`) | 6 |
 | `ARMY__01.WRK` | `0x557..0x55d` | 6 | `army__01-unit-script-4f0` (`ported`) | `cx-c76-01-557` (`partial`) | 6 |
-| `ARMY__01.WRK` | `0xb01..0xb07` | 6 | `army__01-worker-a77` (`ported`) | `cx-c76-01-b01` (`partial`) | 6 |
-| `ARMY__01.WRK` | `0xbcb..0xbd1` | 6 | `army__01-worker-b4f` (`ported`) | `cx-c76-01-bcb` (`partial`) | 6 |
-| `ARMY__01.WRK` | `0xc98..0xc9e` | 6 | `army__01-worker-c1c` (`ported`) | `cx-c76-01-c98` (`partial`) | 6 |
 | `ARMY__01.WRK` | `0xf52..0xf58` | 6 | `army__01-spawner-def` (`ported`) | `cx-c76-01-f52` (`partial`) | 6 |
 | `ARMY__02.WRK` | `0x67..0x6d` | 6 | `army__02-unit-script-0` (`ported`) | `cx-c76-02-67` (`partial`) | 6 |
 | `ARMY__02.WRK` | `0xe6..0xec` | 6 | `army__02-unit-script-7f` (`ported`) | `cx-c76-02-e6` (`partial`) | 6 |
-| `ARMY__02.WRK` | `0x221..0x251` | 48 | `army__02-building-fe` (`ported`) | `castle-production-table` (`partial`) | 48 |
-| `ARMY__02.WRK` | `0x336..0x34e` | 24 | `army__02-building-263` (`ported`) | `barracks-production-table` (`partial`) | 24 |
 | `ARMY__02.WRK` | `0x1066..0x106c` | 6 | `army02-catapult-f86` (`ported`) | `cx-c76-02-1066` (`partial`) | 6 |
 | `ARMY__02.WRK` | `0x121b..0x1221` | 6 | `army__02-unit-script-11b4` (`ported`) | `cx-c76-02-121b` (`partial`) | 6 |
 | `ARMY__02.WRK` | `0x153c..0x1542` | 6 | `army02-ballista-1462` (`ported`) | `cx-c76-02-153c` (`partial`) | 6 |

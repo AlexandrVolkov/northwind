@@ -5,7 +5,7 @@
     "ARMY__01.WRK": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
     "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b"
   },
-  "total_unknown_partial_bytes": 72,
+  "total_unknown_partial_bytes": 0,
   "partial_doc_unknown_bytes": 72,
   "partial_doc_rows": [
     {
@@ -21,58 +21,7 @@
       "claims": "barracks-production-table"
     }
   ],
-  "unknown_regions": [
-    {
-      "module": "ARMY__02.WRK",
-      "start": 545,
-      "end": 593,
-      "size": 48,
-      "start_hex": "0x0221",
-      "end_hex": "0x0251",
-      "claims": [
-        {
-          "id": "castle-production-table",
-          "classification": "data",
-          "status": "partial",
-          "start": 545,
-          "end": 593
-        },
-        {
-          "id": "army__02-building-fe",
-          "classification": "code",
-          "status": "ported",
-          "start": 254,
-          "end": 611
-        }
-      ],
-      "root_cause": "mixed_code_and_data_claims"
-    },
-    {
-      "module": "ARMY__02.WRK",
-      "start": 822,
-      "end": 846,
-      "size": 24,
-      "start_hex": "0x0336",
-      "end_hex": "0x034E",
-      "claims": [
-        {
-          "id": "barracks-production-table",
-          "classification": "data",
-          "status": "partial",
-          "start": 822,
-          "end": 846
-        },
-        {
-          "id": "army__02-building-263",
-          "classification": "code",
-          "status": "ported",
-          "start": 611,
-          "end": 852
-        }
-      ],
-      "root_cause": "mixed_code_and_data_claims"
-    }
-  ],
+  "unknown_regions": [],
   "boundary_checks": {
     "castle": {
       "before_addr": "0x021F",

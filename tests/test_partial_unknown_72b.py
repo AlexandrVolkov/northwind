@@ -25,26 +25,28 @@ class PartialUnknown72bTest(unittest.TestCase):
 
         self.assertEqual(audit.DEFAULT_FIXTURE.read_text(encoding="utf-8"), expected_fixture)
         self.assertEqual(audit.DEFAULT_DOC.read_text(encoding="utf-8"), expected_doc)
-        self.assertEqual(report["total_unknown_partial_bytes"], 72)
+        self.assertEqual(report["total_unknown_partial_bytes"], 0)
         self.assertEqual(report["partial_doc_unknown_bytes"], 72)
         self.assertEqual(report["header_tables_count"], 11)
         self.assertEqual(report["header_tables_fs49_count"], 9)
-        self.assertTrue(all(r["root_cause"] == "mixed_code_and_data_claims" for r in report["unknown_regions"]))
+        self.assertEqual(report["unknown_regions"], [])
         self.assertTrue(all(t["header_byte6"] == 0x80 for t in report["header_tables"]))
         self.assertIn("## Что сделать Claude", expected_doc)
 
-    def test_sabotage_corrupted_coverage_claim_is_detected(self) -> None:
+    def test_sabotage_reintroduced_unknown_overlap_is_detected(self) -> None:
         coverage = json.loads(audit.COVERAGE_PATH.read_text(encoding="utf-8"))
         for mod in coverage["modules"]:
             if mod["module"] == "ARMY__02.WRK":
                 for reg in mod["regions"]:
                     if reg["start"] == 545 and reg["end"] == 593:
-                        reg["claims"] = ["castle-production-table"]
+                        reg["classification"] = "unknown"
+                        reg["claims"] = ["castle-production-table", "army__02-building-fe"]
         with tempfile.TemporaryDirectory() as tmp:
             cov_path = Path(tmp) / "assembly-coverage.json"
             cov_path.write_text(json.dumps(coverage), encoding="utf-8")
             report = audit.build_report(GAME_DIR, coverage_path=cov_path)
-            self.assertNotEqual(report["unknown_regions"][0]["root_cause"], "mixed_code_and_data_claims")
+            self.assertEqual(report["total_unknown_partial_bytes"], 48)
+            self.assertEqual(report["unknown_regions"][0]["root_cause"], "mixed_code_and_data_claims")
 
     def test_sabotage_corrupted_header_byte_is_detected(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
