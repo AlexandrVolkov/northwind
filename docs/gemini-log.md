@@ -614,3 +614,14 @@
 - Для всех **12** карт кампании (`SCENA_01..10, 21, 22`, включая 9-слотовую `SCENA_05.SCN` с нейтральным слотом 8) по правилам `LE:1 0x2DF8` + `26DD` построены таблицы участников `LE:2 097A..18C9` (3920 Б), а также `19E8..19EC` (5 нулей), `3CDA..3CDD` (4 нуля) и стартовый ветер `1C97..1C9E` (прогон непатченного `LE:1 0x9E7D` в Unicorn: `dx=0, dy=0`, `19EB..19ED=[1, 1, 0]`).
 Проверки: `campaign_mission_areas.py --check` — OK; `test_campaign_mission_areas.py` — 3/3 OK (включая живой прогон Unicorn и 2 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 221 документу.
 Для Claude: см. раздел «Что сделать Claude» в `docs/campaign-mission-areas.md`.
+
+## G51: `partial` — 72 Б класса `unknown` — 2026-12-21
+Коммиты: 5121c454
+Сделано: создан инструмент `tools/partial_unknown_72b_audit.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/partial-unknown-72b.json`, отчёт `docs/partial-unknown-72b.md` и тест `tests/test_partial_unknown_72b.py`. Пометки Codex и существующие записи `annotations.json` не изменялись.
+Доказательства:
+- Оба участка класса `unknown` из `docs/partial-after21.md` (`ARMY__02.WRK 0x0221..0x0251` = 48 Б и `0x0336..0x034E` = 24 Б; итого **72 Б**) — **100 % чистые данные** (встроенные таблицы `AH=6` / `FS:49`), а не код: перед `0x0221` стоит `jmp 0x01B8` и после `0xFF` код возобновляется с `0x0251`; перед `0x0336` стоит `ret` и код возобновляется с `0x034E`.
+- Причина класса `unknown` — перекрытие `data`-пометок `castle-production-table`/`barracks-production-table` (`partial`) с широкими `code`-пометками `army__02-building-fe`/`army__02-building-263` (`ported`) в `tools/assembly_database.py` (`partition()`).
+- Установлен смысл байта `+6` заголовка `00 00 00 00 00 00 80`: в `LE:1 58DB` он передаётся в `AH` вызову `A5F4` (`[0x1F0A]`) и на `A640` сравнивается на равенство с байтом узла дерева владельца (`cmp cl, [ebx]; jne 0xA65E`); найденные **11** таблиц `ARMY__01/02.WRK` (9 из них — `FS:49`) разделяют тот же 7-байтный заголовок.
+Проверки: `partial_unknown_72b_audit.py --check` — OK; `test_partial_unknown_72b.py` — 4/4 OK (включая 3 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 222 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/partial-unknown-72b.md` (разбить `army__02-building-fe` и `army__02-building-263` вокруг таблиц → 0 Б `unknown`).
+
