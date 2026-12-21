@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 235 проверок. Для 218 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 241 проверок. Для 222 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -13,6 +13,8 @@
 После сборки и импорта проекта выполнить `python tools/replay_mutations.py --godot /путь/к/godot`.
 
 Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.
+
+Дополнительный сценарный генератор C112 вне инвентаря `verify_*.py`: [make_player_group_oracle](../tools/make_player_group_oracle.py), [PlayerGroupOracleChecks](../tests/PlayerGroupOracleChecks.cs), [три валидные поломки / 144 снимка](../tests/test_player_group_oracle.py).
 
 | Генератор | Связанный тест C# | Проверка |
 |---|---|---|
@@ -86,6 +88,7 @@
 | [verify_campaign_losses](../tools/verify_campaign_losses.py) | [OriginalCampaignLossChecks](../tests/OriginalCampaignLossChecks.cs) | C# population XOR 1 |
 | [verify_campaign_mapinit](../tools/verify_campaign_mapinit.py) | [OriginalCampaignMapInitChecks](../tests/OriginalCampaignMapInitChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_marks](../tools/verify_campaign_marks.py) | [OriginalCampaignMarksChecks](../tests/OriginalCampaignMarksChecks.cs) | Unicorn 1A566, 80 → 81 |
+| [verify_campaign_mission_areas](../tools/verify_campaign_mission_areas.py) | — | Unicorn: пропуск 26C6 ломает все 12 миссий; [test_campaign_mission_areas_unicorn](../tests/test_campaign_mission_areas_unicorn.py) |
 | [verify_campaign_regions](../tools/verify_campaign_regions.py) | [OriginalCampaignRegionChecks](../tests/OriginalCampaignRegionChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_roles](../tools/verify_campaign_roles.py) | [CampaignRolesChecks](../tests/CampaignRolesChecks.cs) | Unicorn 110DA, 01 → 00 |
 | [verify_campaign_slot](../tools/verify_campaign_slot.py) | [OriginalCampaignSlotChecks](../tests/OriginalCampaignSlotChecks.cs) | C# seed XOR 1 |
@@ -106,6 +109,7 @@
 | [verify_command_panel](../tools/verify_command_panel.py) | [HudChecks](../tests/HudChecks.cs) | Unicorn 6EDA, 06 → 05 |
 | [verify_complete_save](../tools/verify_complete_save.py) | [CompleteSaveChecks](../tests/CompleteSaveChecks.cs) | C# seed XOR 1 |
 | [verify_construction](../tools/verify_construction.py) | [OriginalConstructionChecks](../tests/OriginalConstructionChecks.cs) | Unicorn B09A, 18 → 1C |
+| [verify_contact_queue](../tools/verify_contact_queue.py) | [ContactQueueChecks](../tests/ContactQueueChecks.cs) | Unicorn: 4 поломки очереди контактов/истечения, 384 последовательности; [test_contact_queue](../tests/test_contact_queue.py) |
 | [verify_container](../tools/verify_container.py) | [OriginalContainerChecks](../tests/OriginalContainerChecks.cs) | C# timer XOR 1 |
 | [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | Unicorn 9858, 07 → 00 |
 | [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | Unicorn 19481, 80 → 7F |
@@ -140,6 +144,7 @@
 | [verify_group_panel](../tools/verify_group_panel.py) | [OriginalGroupPanelChecks](../tests/OriginalGroupPanelChecks.cs), [OriginalUnitActionChecks](../tests/OriginalUnitActionChecks.cs), [PaletteClockChecks](../tests/PaletteClockChecks.cs) | Копия C# в отдельном каталоге, изменение первого байта каждого из двух шаблонов |
 | [verify_hermit](../tools/verify_hermit.py) | [OriginalRufinChecks](../tests/OriginalRufinChecks.cs) | Unicorn ARMY__03.WRK+DE0 7F → 7E (onis) |
 | [verify_horde_ore_cycle](../tools/verify_horde_ore_cycle.py) | [HordeOreCycleChecks](../tests/HordeOreCycleChecks.cs) | Unicorn: 6 поломок рудного цикла C1C/86B6, 12×240 тактов; [test_horde_ore_cycle](../tests/test_horde_ore_cycle.py) |
+| [verify_horde_ore_depletion](../tools/verify_horde_ore_depletion.py) | [HordeOreDepletionChecks](../tests/HordeOreDepletionChecks.cs) | Unicorn: 6 поломок 8F70/истощения, 6×300 тактов; [test_horde_ore_depletion](../tests/test_horde_ore_depletion.py) |
 | [verify_input_interrupts](../tools/verify_input_interrupts.py) | [OriginalInputInterruptsChecks](../tests/OriginalInputInterruptsChecks.cs) | Unicorn 4109, E0 → E1 |
 | [verify_inventory_window](../tools/verify_inventory_window.py) | [InventoryWindowChecks](../tests/InventoryWindowChecks.cs) | Unicorn 125E2, 14 → 13 |
 | [verify_item_use](../tools/verify_item_use.py) | [OriginalItemUseChecks](../tests/OriginalItemUseChecks.cs) | C# create_zf XOR 1 |
@@ -155,6 +160,7 @@
 | [verify_mage_dispatch](../tools/verify_mage_dispatch.py) | [MageDispatchChecks](../tests/MageDispatchChecks.cs) | Unicorn 8248, 40 → 41 |
 | [verify_mage_spell](../tools/verify_mage_spell.py) | [OriginalMageSpellChecks](../tests/OriginalMageSpellChecks.cs) | C# seed XOR 1 |
 | [verify_manuscript_window](../tools/verify_manuscript_window.py) | [ManuscriptWindowChecks](../tests/ManuscriptWindowChecks.cs) | Unicorn 11F06, 03 → 04 |
+| [verify_map_events](../tools/verify_map_events.py) | [MapEventOracleChecks](../tests/MapEventOracleChecks.cs) | Unicorn: 6 поломок трёх сценарных объектов, 48 случаев / 1536 снимков; [test_map_events_oracle](../tests/test_map_events_oracle.py) |
 | [verify_menu_animation](../tools/verify_menu_animation.py) | [OriginalMenuAnimationChecks](../tests/OriginalMenuAnimationChecks.cs) | Unicorn 18EDE, 13 → 12 |
 | [verify_menu_button_hover](../tools/verify_menu_button_hover.py) | [OriginalMenuPlaqueHoverChecks](../tests/OriginalMenuPlaqueHoverChecks.cs) | Unicorn 18EE8, 28 → 24 |
 | [verify_menu_button_press](../tools/verify_menu_button_press.py) | [OriginalMenuPlaqueChecks](../tests/OriginalMenuPlaqueChecks.cs) | Unicorn 18EDE, 13 → 12 |
@@ -165,6 +171,7 @@
 | [verify_menu_widgets](../tools/verify_menu_widgets.py) | [OriginalMenuWidgetChecks](../tests/OriginalMenuWidgetChecks.cs) | Unicorn 18EE8, 28 → 24 |
 | [verify_message_loop](../tools/verify_message_loop.py) | [OriginalMessageLoopChecks](../tests/OriginalMessageLoopChecks.cs) | Unicorn 1C419, 00 → 01 |
 | [verify_mine_deposits](../tools/verify_mine_deposits.py) | [MineChecks](../tests/MineChecks.cs) | Unicorn B3FA, 05 → 06 |
+| [verify_missing_pool_effects](../tools/verify_missing_pool_effects.py) | — | Unicorn: испорченный WRK и отключённое порождение потомка; [test_missing_pool_effects_oracles](../tests/test_missing_pool_effects_oracles.py) |
 | [verify_motion_preparation](../tools/verify_motion_preparation.py) | [OriginalMotionPreparationChecks](../tests/OriginalMotionPreparationChecks.cs) | Unicorn 9B13, 20 → 1F |
 | [verify_movement_admission](../tools/verify_movement_admission.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | Unicorn 7D02, C7 → C8 |
 | [verify_music](../tools/verify_music.py) | [MusicChecks](../tests/MusicChecks.cs) | Unicorn 1CC0C, 01 → 02 |
@@ -249,5 +256,6 @@
 | [verify_worker_delivery](../tools/verify_worker_delivery.py) | [OriginalWorkerDeliveryChecks](../tests/OriginalWorkerDeliveryChecks.cs) | Unicorn 900A, F3 → E3 |
 | [verify_worker_motion](../tools/verify_worker_motion.py) | [WorkerMotionChecks](../tests/WorkerMotionChecks.cs) | Unicorn 93C2, 05 → 04 |
 | [verify_worker_receivers](../tools/verify_worker_receivers.py) | [WorkerCycleChecks](../tests/WorkerCycleChecks.cs) | Unicorn 8FA3, 91 → 90 |
+| [verify_wrk_dispatch_tails](../tools/verify_wrk_dispatch_tails.py) | [WrkDispatchTailChecks](../tests/WrkDispatchTailChecks.cs) | Unicorn: FS→DS и E9→F1 в десяти WRK-хвостах, 1280 входов; [test_wrk_dispatch_tails](../tests/test_wrk_dispatch_tails.py) |
 | [verify_wrk_tail_calls](../tools/verify_wrk_tail_calls.py) | [WrkTailCallChecks](../tests/WrkTailCallChecks.cs) | Unicorn: FS→DS и E9→F1 в трёх WRK-хвостах, 384 входа; [test_wrk_tail_calls](../tests/test_wrk_tail_calls.py) |
 | [verify_wrk_worker](../tools/verify_wrk_worker.py) | [WrkWorkerChecks](../tests/WrkWorkerChecks.cs) | Unicorn ARMY__02.WRK+764 80 → 40, Unicorn ARMY__02.WRK+98A 01 → 02, Unicorn ARMY__02.WRK+A79 01 → 02 |

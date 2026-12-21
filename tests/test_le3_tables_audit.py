@@ -32,8 +32,9 @@ class Le3TablesAuditOfflineTests(unittest.TestCase):
         self.assertGreater(fixture["le3_added_bytes"], 25000)
 
         ann = json.loads(audit.ANNOTATIONS_PATH.read_text(encoding="utf-8"))
-        gm_le3 = {r["id"]: r for r in ann["regions"] if r["id"].startswith("gm-le3-")}
-        self.assertEqual(len(gm_le3), 34)
+        own = {spec["id"] for spec in fixture["regions"]} if "regions" in fixture else None
+        gm_le3 = {r["id"]: r for r in ann["regions"] if r["id"].startswith("gm-le3-") and (own is None or r["id"] in own)}
+        self.assertEqual(len(gm_le3), 34)   # this audit's own regions; later G53/G55 add more gm-le3-* of their own
         for gid, rec in gm_le3.items():
             self.assertEqual(rec["module"], "LE:3")
             self.assertEqual(rec["classification"], "data")

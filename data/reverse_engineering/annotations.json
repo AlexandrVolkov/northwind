@@ -22206,14 +22206,19 @@
       "end": 109,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "docs/wrk-dispatch-tails.md",
+        "tools/verify_wrk_dispatch_tails.py",
+        "tests/fixtures/wrk-dispatch-tails.json",
+        "tests/test_wrk_dispatch_tails.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица 4C после CALL 8227. Кандидат 68 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs",
+        "tests/WrkDispatchTailChecks.cs"
+      ],
+      "limitations": "C110: native CALL FS:E1 / 8227 / inline table / JMP FS:E9 / return verified; 128 cases per tail and two valid mutations. Only this 6-byte transfer at the canonical loader binding E9->8273 is ported; the movement leaf is recorded with controlled ZF, AH=1 unit prologue is outside this proof."
     },
     {
       "id": "cx-c76-01-e6",
@@ -22222,14 +22227,19 @@
       "end": 236,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "docs/wrk-dispatch-tails.md",
+        "tools/verify_wrk_dispatch_tails.py",
+        "tests/fixtures/wrk-dispatch-tails.json",
+        "tests/test_wrk_dispatch_tails.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица CB после CALL 8227. Кандидат E7 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs",
+        "tests/WrkDispatchTailChecks.cs"
+      ],
+      "limitations": "C110: native CALL FS:E1 / 8227 / inline table / JMP FS:E9 / return verified; 128 cases per tail and two valid mutations. Only this 6-byte transfer at the canonical loader binding E9->8273 is ported; the movement leaf is recorded with controlled ZF, AH=1 unit prologue is outside this proof."
     },
     {
       "id": "cx-c76-01-557",
@@ -22238,14 +22248,19 @@
       "end": 1373,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "docs/wrk-dispatch-tails.md",
+        "tools/verify_wrk_dispatch_tails.py",
+        "tests/fixtures/wrk-dispatch-tails.json",
+        "tests/test_wrk_dispatch_tails.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица 53C после CALL 8227. Кандидат 558 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs",
+        "tests/WrkDispatchTailChecks.cs"
+      ],
+      "limitations": "C110: native CALL FS:E1 / 8227 / inline table / JMP FS:E9 / return verified; 128 cases per tail and two valid mutations. Only this 6-byte transfer at the canonical loader binding E9->8273 is ported; the movement leaf is recorded with controlled ZF, AH=1 unit prologue is outside this proof."
     },
     {
       "id": "cx-c76-01-b01",
@@ -22329,14 +22344,19 @@
       "end": 3928,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "docs/wrk-dispatch-tails.md",
+        "tools/verify_wrk_dispatch_tails.py",
+        "tests/fixtures/wrk-dispatch-tails.json",
+        "tests/test_wrk_dispatch_tails.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица F31 после CALL 8227. Кандидат F53 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs",
+        "tests/WrkDispatchTailChecks.cs"
+      ],
+      "limitations": "C110: native CALL FS:E1 / 8227 / inline table / JMP FS:E9 / return verified; 128 cases per tail and two valid mutations. Only this 6-byte transfer at the canonical loader binding E9->8273 is ported; the movement leaf is recorded with controlled ZF, AH=1 unit prologue is outside this proof."
     },
     {
       "id": "cx-c76-02-67",
@@ -22345,14 +22365,19 @@
       "end": 109,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "docs/wrk-dispatch-tails.md",
+        "tools/verify_wrk_dispatch_tails.py",
+        "tests/fixtures/wrk-dispatch-tails.json",
+        "tests/test_wrk_dispatch_tails.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица 4C после CALL 8227. Кандидат 68 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs",
+        "tests/WrkDispatchTailChecks.cs"
+      ],
+      "limitations": "C110: native CALL FS:E1 / 8227 / inline table / JMP FS:E9 / return verified; 128 cases per tail and two valid mutations. Only this 6-byte transfer at the canonical loader binding E9->8273 is ported; the movement leaf is recorded with controlled ZF, AH=1 unit prologue is outside this proof."
     },
     {
       "id": "cx-c76-02-e6",
@@ -22361,14 +22386,19 @@
       "end": 236,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "docs/wrk-dispatch-tails.md",
+        "tools/verify_wrk_dispatch_tails.py",
+        "tests/fixtures/wrk-dispatch-tails.json",
+        "tests/test_wrk_dispatch_tails.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица CB после CALL 8227. Кандидат E7 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs",
+        "tests/WrkDispatchTailChecks.cs"
+      ],
+      "limitations": "C110: native CALL FS:E1 / 8227 / inline table / JMP FS:E9 / return verified; 128 cases per tail and two valid mutations. Only this 6-byte transfer at the canonical loader binding E9->8273 is ported; the movement leaf is recorded with controlled ZF, AH=1 unit prologue is outside this proof."
     },
     {
       "id": "cx-c76-02-1066",
@@ -22377,14 +22407,19 @@
       "end": 4204,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "docs/wrk-dispatch-tails.md",
+        "tools/verify_wrk_dispatch_tails.py",
+        "tests/fixtures/wrk-dispatch-tails.json",
+        "tests/test_wrk_dispatch_tails.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица 104B после CALL 8227. Кандидат 1067 пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs",
+        "tests/WrkDispatchTailChecks.cs"
+      ],
+      "limitations": "C110: native CALL FS:E1 / 8227 / inline table / JMP FS:E9 / return verified; 128 cases per tail and two valid mutations. Only this 6-byte transfer at the canonical loader binding E9->8273 is ported; the movement leaf is recorded with controlled ZF, AH=1 unit prologue is outside this proof."
     },
     {
       "id": "cx-c76-02-121b",
@@ -22393,14 +22428,19 @@
       "end": 4641,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "docs/wrk-dispatch-tails.md",
+        "tools/verify_wrk_dispatch_tails.py",
+        "tests/fixtures/wrk-dispatch-tails.json",
+        "tests/test_wrk_dispatch_tails.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица 1200 после CALL 8227. Кандидат 121C пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs",
+        "tests/WrkDispatchTailChecks.cs"
+      ],
+      "limitations": "C110: native CALL FS:E1 / 8227 / inline table / JMP FS:E9 / return verified; 128 cases per tail and two valid mutations. Only this 6-byte transfer at the canonical loader binding E9->8273 is ported; the movement leaf is recorded with controlled ZF, AH=1 unit prologue is outside this proof."
     },
     {
       "id": "cx-c76-02-153c",
@@ -22409,14 +22449,19 @@
       "end": 5442,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "docs/wrk-dispatch-tails.md",
+        "tools/verify_wrk_dispatch_tails.py",
+        "tests/fixtures/wrk-dispatch-tails.json",
+        "tests/test_wrk_dispatch_tails.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица 1521 после CALL 8227. Кандидат 153D пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs",
+        "tests/WrkDispatchTailChecks.cs"
+      ],
+      "limitations": "C110: native CALL FS:E1 / 8227 / inline table / JMP FS:E9 / return verified; 128 cases per tail and two valid mutations. Only this 6-byte transfer at the canonical loader binding E9->8273 is ported; the movement leaf is recorded with controlled ZF, AH=1 unit prologue is outside this proof."
     },
     {
       "id": "cx-c76-02-160b",
@@ -22425,14 +22470,19 @@
       "end": 5649,
       "name": "JMP FS:[E9] → LE:1 8273",
       "classification": "code",
-      "status": "partial",
+      "status": "ported",
       "evidence": [
-        "docs/indirect-jumps.md",
-        "tools/indirect_jumps.py",
-        "tests/test_indirect_jumps.py"
+        "docs/wrk-dispatch-tails.md",
+        "tools/verify_wrk_dispatch_tails.py",
+        "tests/fixtures/wrk-dispatch-tails.json",
+        "tests/test_wrk_dispatch_tails.py"
       ],
-      "implementation": [],
-      "limitations": "Таблица 15F0 после CALL 8227. Кандидат 160C пропускает FS. Загрузчик 2AC5. Статическая цель, состояние игры не проверено."
+      "implementation": [
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishActionWorld.cs",
+        "tests/WrkDispatchTailChecks.cs"
+      ],
+      "limitations": "C110: native CALL FS:E1 / 8227 / inline table / JMP FS:E9 / return verified; 128 cases per tail and two valid mutations. Only this 6-byte transfer at the canonical loader binding E9->8273 is ported; the movement leaf is recorded with controlled ZF, AH=1 unit prologue is outside this proof."
     },
     {
       "id": "cx-c76-03-708",

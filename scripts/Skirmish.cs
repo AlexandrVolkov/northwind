@@ -831,8 +831,12 @@ public sealed partial class Skirmish : IDisposable
             else if (_globalTick == 0) Outcome = "Поражение — предводитель погиб";
         }
         else if (!_enemyKnown && Actors.Any(a => a.Team == 1)) _enemyKnown = true;
-        if (!Rules.TestMode && !(HasPlayer && !Hero.Alive) && _enemyKnown && !Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
+        // The local victory is a rule of the port's test skirmish, not of the original (docs/campaign-blockers.md B03): the campaign (the game's scene, LocalVictory = false)
+        // goes on after an enemy settlement falls, the leader may leave the map, and only 110C8/11148 or the exit of map 10 end it ([1EC6] = 3).
+        if (LocalVictory && !Rules.TestMode && !(HasPlayer && !Hero.Alive) && _enemyKnown && !Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
     }
+    /// <summary>The port's test skirmish ends with «Победа» when the enemy settlement falls (not the original: docs/campaign-blockers.md B03); the game's campaign turns it off.</summary>
+    public bool LocalVictory { get; set; } = true;
     /// <summary>The stores (metal, wood, gold) and the free people the test mode keeps for the player (<see cref="SkirmishRules.TestMode"/>).</summary>
     public const uint TestStores = 999_999, TestPeople = 9_999;
     /// <summary>The test mode (not the original, asked for by the user): before and after every update the player's stores and free people are topped up and the leader gets his full

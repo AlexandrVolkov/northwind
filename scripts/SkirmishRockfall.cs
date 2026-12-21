@@ -17,7 +17,7 @@ public sealed partial class Skirmish
     private void InitializeRockfalls(ScenarioData scenario)
     {
         if (!Rules.Pits) return;
-        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7 or 27 or 29 or 34))
+        foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7 or 27 or 29 or 34))
         {
             // the stone face (4, WRK 2B9) is a visible decoration: its record is the one of its actor (SkirmishScenery), which draws the frame +1 the script sets
             var record = _scenery.FirstOrDefault(a => a.Source == obj)?.Record ?? Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
@@ -27,7 +27,7 @@ public sealed partial class Skirmish
             RunRockfall(new RockfallWorld(this, record), record, 0);
         }
         // The exit (ARMY__00 24, WRK 3A9, map 10): the loader 2EA0 runs no script, the scenario record already holds the mask +22 = 7 that AH = 0 writes
-        foreach (var obj in scenario.Slots.Where(s => s.SlotIndex is 6 or 7).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__00.DAT" && o.TemplateIndex == ExitTemplate))
+        foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__00.DAT" && o.TemplateIndex == ExitTemplate))
         {
             var record = Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);

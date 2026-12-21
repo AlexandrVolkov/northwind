@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "21886dea8d1f7ee5f055bd904dda192824f44132cfb76388c44a4b1a1ce43039",
+  "annotation_sha256": "4e6f55bf3bb6ecc41924b9c228ab44c9fcec1632fbd8cc494cf326424fdb75ec",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -17072,8 +17072,7 @@
       "zero_fill_bytes": 0,
       "sha256": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
       "byte_status": {
-        "partial": 24,
-        "ported": 4927
+        "ported": 4951
       },
       "linear_rows": 1625,
       "flow_candidate_instructions": 1221,
@@ -17095,7 +17094,7 @@
         {
           "start": 103,
           "end": 109,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "army__01-unit-script-0",
@@ -17123,7 +17122,7 @@
         {
           "start": 230,
           "end": 236,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "army__01-unit-script-7f",
@@ -17187,7 +17186,7 @@
         {
           "start": 1367,
           "end": 1373,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "army__01-unit-script-4f0",
@@ -17371,7 +17370,7 @@
         {
           "start": 3922,
           "end": 3928,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "army__01-spawner-def",
@@ -17435,8 +17434,8 @@
       "zero_fill_bytes": 0,
       "sha256": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
       "byte_status": {
-        "partial": 108,
-        "ported": 6822
+        "partial": 72,
+        "ported": 6858
       },
       "linear_rows": 2285,
       "flow_candidate_instructions": 1532,
@@ -17458,7 +17457,7 @@
         {
           "start": 103,
           "end": 109,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "army__02-unit-script-0",
@@ -17486,7 +17485,7 @@
         {
           "start": 230,
           "end": 236,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "army__02-unit-script-7f",
@@ -17946,7 +17945,7 @@
         {
           "start": 4198,
           "end": 4204,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "army02-catapult-f86",
@@ -17992,7 +17991,7 @@
         {
           "start": 4635,
           "end": 4641,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "army__02-unit-script-11b4",
@@ -18048,7 +18047,7 @@
         {
           "start": 5436,
           "end": 5442,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "army02-ballista-1462",
@@ -18078,7 +18077,7 @@
         {
           "start": 5643,
           "end": 5649,
-          "status": "partial",
+          "status": "ported",
           "classification": "code",
           "claims": [
             "army__02-script-154e",

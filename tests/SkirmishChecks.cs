@@ -83,6 +83,15 @@ public partial class TestRunner
             Check(battle.Move(ids, next + new Vector2I(3, 0)) == 5 && friends.Select(a => a.Goal).Distinct().Count() == 5,
                 "Group move assigns distinct reachable destinations");
         }
+        // B03 (docs/campaign-blockers.md): the local victory is the test skirmish's rule only; the campaign (LocalVictory = false, set by the game's scene) goes on when the enemy is gone.
+        foreach (bool local in new[] { true, false })
+        {
+            using var battle = CreateSkirmish();
+            battle.AiEnabled = false; battle.LocalVictory = local; battle.Advance(.1);
+            battle.Actors.RemoveAll(a => a.Team == 1); battle.Advance(1);
+            Check(local ? battle.Outcome.StartsWith("Победа") : battle.Outcome == "",
+                local ? "The test skirmish ends when the enemy settlement is gone" : "The campaign goes on after the enemy settlement is gone (no local victory, B03): " + battle.Outcome);
+        }
         // Movement and combat flow against the scenario's own defenders: the enemy AI (which now hires an army) is off here;
         // its behaviour is checked by mode "skirmish-ai".
         using (var battle = CreateSkirmish())
