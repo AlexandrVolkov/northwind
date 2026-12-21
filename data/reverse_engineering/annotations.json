@@ -35582,6 +35582,244 @@
       ],
       "implementation": [],
       "limitations": "14-byte zero-initialized building placement target state written in 4FD9..4FE9 and read by AEBC..AEEF."
+    },
+    {
+      "id": "gm-le2-2ad4-crt-startup-scalars",
+      "module": "LE:2",
+      "start": 10964,
+      "end": 10976,
+      "name": "Watcom CRT startup scalars and saved initial ESP (2AD4..2ADF)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "12-byte Watcom CRT startup state: 2AD4 (002D0), 2AD8=0x20 (0031B), 2ADC saved ESP (003FC)."
+    },
+    {
+      "id": "gm-le2-2ae4-crt-argv-stacklow",
+      "module": "LE:2",
+      "start": 10980,
+      "end": 10996,
+      "name": "Watcom CRT _LpCmdLine (2AE4), _LpPgmName (2AE8), _psp selector (2AEC), and __STACKLOW (2AF0)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "16-byte zero-initialized Watcom startup pointers filled in cstart (LE:1 0025C..00446); 2AF0 is checked by __CHK (00167)."
+    },
+    {
+      "id": "gm-le2-2af8-crt-env-os-flags",
+      "module": "LE:2",
+      "start": 11000,
+      "end": 11040,
+      "name": "Watcom CRT startup/DOS/extender flags, _osmajor/_osminor (2B17..2B18), and callback ptr (2B19)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "40-byte Watcom CRT block: stack-probe/exit flags (2AF8..2B0B), no87 flag (2B0C), extender flags (2B0E..2B10), env ptr/seg (2B11..2B16), DOS version (2B17..2B18), callback dword (2B19=0x04C3)."
+    },
+    {
+      "id": "gm-le2-2b20-crt-iob-table",
+      "module": "LE:2",
+      "start": 11040,
+      "end": 11560,
+      "name": "Watcom CRT __iob stdio stream table (20 × 26 bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "520-byte Watcom FILE array (20 entries of 0x1A bytes starting at 2B20, loop bound cmp ecx, 0x2D28 at LE:1 016EA)."
+    },
+    {
+      "id": "gm-le2-2d28-crt-stdio-tail",
+      "module": "LE:2",
+      "start": 11560,
+      "end": 11576,
+      "name": "Watcom CRT stdio tail marker / atexit metadata (2D28..2D37)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "16-byte CRT block immediately after __iob: sentinel/pointer to 2DE4 and runtime pointer slot 2D34 (LE:1 00646)."
+    },
+    {
+      "id": "gm-le2-2d38-crt-hook-ptrs",
+      "module": "LE:2",
+      "start": 11576,
+      "end": 11588,
+      "name": "Watcom CRT indirect hook pointers (3 × dword = LE:1 0x1252)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "Three 32-bit function pointers initialized to LE:1 1252 (ret), invoked indirectly in LE:1 01256..01274."
+    },
+    {
+      "id": "gm-le2-2d44-crt-atexit-heap",
+      "module": "LE:2",
+      "start": 11588,
+      "end": 11600,
+      "name": "Watcom CRT heap/allocator list pointers (2D44..2D4F)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "12-byte zero-initialized Watcom allocator/list head pointers updated by LE:1 013E9..01458 and 01ABD..01ADD."
+    },
+    {
+      "id": "gm-le2-2d50-crt-signal-ptrs",
+      "module": "LE:2",
+      "start": 11600,
+      "end": 11608,
+      "name": "Watcom CRT runtime handler pointers (2 × dword = LE:1 0x1535)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "Two 32-bit pointers initialized to LE:1 1535; referenced at LE:1 00D19."
+    },
+    {
+      "id": "gm-le2-2d58-crt-nfile-limits",
+      "module": "LE:2",
+      "start": 11608,
+      "end": 11616,
+      "name": "Watcom CRT heap granularity (2D58) and open-file handle limit _nfile (2D5C=20)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "8-byte block: 2D58 (initial 0x10, set to 0x8000 at LE:1 01249) and 2D5C=0x14 (20 open-file slots checked at LE:1 02047)."
+    },
+    {
+      "id": "gm-le2-2d60-crt-handle-flags",
+      "module": "LE:2",
+      "start": 11616,
+      "end": 11696,
+      "name": "Watcom CRT low-level file handle attribute table (20 × 4 bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "80-byte table addressed indirectly through pointer [2DB0]=0x2D60 in LE:1 0205C..020A7 (stdin/stdout/stderr/stdaux/stdprn flags in entries 0..4)."
+    },
+    {
+      "id": "gm-le2-2db0-crt-handle-table-ptr",
+      "module": "LE:2",
+      "start": 11696,
+      "end": 11700,
+      "name": "Watcom CRT pointer to file handle attribute table (0x2D60)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "32-bit pointer initialized to LE:2 0x2D60, read at LE:1 0205C/02081/0208B/0209F."
+    },
+    {
+      "id": "gm-le2-2db4-crt-dos-errno-map",
+      "module": "LE:2",
+      "start": 11700,
+      "end": 11720,
+      "name": "Watcom CRT DOS-to-errno translation table (20 signed bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "20-byte signed error-map read via mov eax, [edx+0x2DB1]; sar eax, 24 at LE:1 020FC..02102 (effective base 0x2DB4)."
+    },
+    {
+      "id": "gm-le2-2dc8-crt-mode-flag",
+      "module": "LE:2",
+      "start": 11720,
+      "end": 11724,
+      "name": "Watcom CRT runtime mode flag dword (initial 1)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "4-byte runtime flag initialized to 1, tested/updated in LE:1 01DDD/01EB4/02207/0220D."
+    },
+    {
+      "id": "gm-le2-2dcc-crt-init-fini-table",
+      "module": "LE:2",
+      "start": 11724,
+      "end": 11744,
+      "name": "Watcom CRT __xi/__yi init-fini tables (2 init + 1 fini 6-byte entries + 2 pad bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "20-byte table: __xi 2DCC..2DD8 (LE:1 0144, 1281), __yi 2DD8..2DDE (LE:1 12F9), 2 trailing zero bytes; walked by LE:1 005B1..00608."
     }
   ]
 }
