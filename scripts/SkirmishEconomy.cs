@@ -50,6 +50,8 @@ public sealed partial class Skirmish
     public int TerrainRevision { get; private set; }
     public HashSet<Vector2I> ClearedGroves { get; } = [];
     private OriginalTerrainCatalog _terrainCatalog = null!;
+    /// <summary>Only for the checks: the same battle on another part of the random stream.</summary>
+    public void SkipRandomForTest(int count) { for (; count > 0; count--) _terrainCatalog.NextRandomByte(); }
     /// <summary>The castle of the player; a map whose slot of the player is empty (the map 2: the player comes from the campaign) has none (<see cref="SkirmishActor.Nobody"/>: dead; the callers of the world step check <see cref="HasPlayer"/>).
     /// The leader founds more (ARMY__02.WRK 1197): the first living one in the object order, then the first one.</summary>
     public SkirmishActor PlayerCastle => Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок") ?? Actors.FirstOrDefault(a => a.Team == 0 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;

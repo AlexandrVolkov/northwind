@@ -48,11 +48,7 @@ public sealed partial class Skirmish
         public override byte ParticipantCount => battle._participantCount;
         public override (bool Found, uint X, uint Y) FreeSpot(byte al, byte ah, byte bl, uint x, uint y)
         {
-            var template = Convert.FromHexString(battle._templates.Armies[battle.ArmyFileName(ah)].Templates[al].RawRecordHex);
-            byte plane = (byte)Math.Min(bl & 3, 2);
-            BuilderProbe Probe(uint px, uint py) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
-                battle.Occupancy.Cells, plane, template, px, py, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
-            return OriginalCreationPlacement.Search(() => battle._terrainCatalog.NextRandomByte(), () => battle._terrainCatalog.NextSecondaryByte(), (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32, template, x, y, Probe);
+            return battle.FreeSpotFor(al, ah, bl, x, y);
         }
         public override (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
         {

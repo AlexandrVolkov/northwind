@@ -67,7 +67,7 @@ public partial class TestRunner
             Check(worker.Frame == swingFrame + 6 && worker.Record[0x2f] == 0 && battle.Effects.Count + battle.Sparks.Count == 1 && worker.Record[0x31] == 0,
                 "Native impact frame resets the gate and emits one effect before cargo is granted");
             for (int i = 0; i < 900 && worker.Record[0x31] != 3; i++) battle.Advance(.1);
-            Check(worker.Record[0x31] == 3 && worker.Source.TemplateIndex == 11 && worker.Record[0x0f] == 0x13 && worker.Record[0x20] == 255 && battle.Harvestable(tree) && worker.Record[0x34] == 0x20 && worker.Record[0x16] == 5,
+            Check(worker.Record[0x31] == 3 && worker.Source.TemplateIndex == 11 && worker.Record[0x0f] == 0x13 && worker.Record[0x20] == 255 && battle.Harvestable(tree) && worker.Record[0x34] == 0x20 && worker.Record[0x16] is 5 or 7,   // 91AB: +2 of experience by chance every 256 updates
                 "Worker uses native work counters, retains the grove after one load and switches to loaded template");
             uint before = battle.Wood; battle.Advance(5);
             Check(battle.Wood == before && worker.Record[0x31] == 3 && battle.ProducedWood == 0,

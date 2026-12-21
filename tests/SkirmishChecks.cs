@@ -65,9 +65,9 @@ public partial class TestRunner
         GetTree().Root.Size = new Vector2I(1280, 800);
         using (var battle = CreateSkirmish())
         {
-            var friends = battle.Actors.Where(a => a.Team == 0 && !a.Structure).ToArray();
-            Check(friends.Length == 5 && battle.Hero.Id == 99 && battle.Objective.Id == 196609,
-                "Playable mission uses five original Oleg combatants and Ilya's source castle");
+            var friends = battle.Actors.Where(a => a.Team == 0 && !a.Structure && !Skirmish.IsPhantom(a)).ToArray();
+            Check(friends.Length == 5 && battle.Phantoms.Count == 1 && battle.Phantoms[0].Team == 0 && battle.Hero.Id == 99 && battle.Objective.Id == 196609,
+                "Playable mission uses five original Oleg combatants, his phantom and Ilya's source castle");
             var hero = battle.Hero; var before = hero.Position;
             var next = new[] { Vector2I.Right, Vector2I.Down, Vector2I.Left, Vector2I.Up }.Select(d => hero.Cell + d).First(c => battle.CanStand(hero, c));
             Check(battle.Move([hero.Id], next) == 1, "Move order accepts a reachable cell");
@@ -132,7 +132,7 @@ public partial class TestRunner
         var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
         for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Check(scene.ReadyToPlay, "Default realtime scene loads bundled textures and scenario");
-        scene.SelectArmy(); Check(scene.Selection.Count == 5, "Select-army UI command selects all five live combatants");
+        scene.SelectArmy(); Check(scene.Selection.Count == 6, "Select-army UI command selects all five live combatants and the phantom");
         scene.Selection.Clear();
         var army = scene.Battle.Actors.Where(a => a.Team == 0 && !a.Structure).ToArray();
         scene.FocusWorld(army.Aggregate(Vector2.Zero, (sum, a) => sum + a.Position) / army.Length);

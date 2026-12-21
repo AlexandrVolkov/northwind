@@ -16,9 +16,8 @@ public sealed partial class Skirmish
     public static bool IsFirstMage(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is 0 or 22 or 23;
     public static bool IsHermit(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is >= 13 and <= 21;
 
-    /// <summary>A mage at war with the player (the player attacked him or his friends): he fights back like any unit (DAT of ARMY__03 13: reach 10, strike 7).</summary>
-    /// <summary>A mage or a phantom at war with the player is led as a unit. The hidden phantom 32 (2BA7) always is: its AH = 1 runs FS:E1 every update and its idle handler 2C1D picks any participant but its own.</summary>
-    public bool MageFights(SkirmishActor mage) => IsMageUnit(mage) && (IsHiddenPhantom(mage) || Diplomacy.AtWar(mage.Record[3], Rules.PlayerSlot));
+    /// <summary>A mage at war with the player is led as a unit (DAT of ARMY__03 13: reach 10, strike 7). A phantom always is, whoever owns him: the AH = 1 of the phantoms 3 (246) and 32 (2BA7) runs FS:E1 every update.</summary>
+    public bool MageFights(SkirmishActor mage) => IsMageUnit(mage) && (IsPhantom(mage) || Diplomacy.AtWar(mage.Record[3], Rules.PlayerSlot));
     public static bool IsHiddenPhantom(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex == 32;
 
     /// <summary>The flashes of the mages' strikes (ARMY__03 effect type 0, 22h-byte records): 72×72, F0h + 4·heading + stage.</summary>
@@ -137,7 +136,7 @@ public sealed partial class Skirmish
     private void TickMages()
     {
         TickMageFlashes();
-        if (!Rules.Fauna || _scenery.Count == 0) return;
+        if (_phantoms.Count == 0 && (!Rules.Fauna || _scenery.Count == 0)) return;
         foreach (var mage in _scenery.Where(a => IsHermit(a) || IsFirstMage(a)).ToArray())
         {
             _rufinWorld ??= new SkirmishRufinWorld(this);
@@ -165,8 +164,8 @@ public sealed partial class Skirmish
         }
         foreach (var phantom in _phantoms.ToArray())
         {
-            if (!phantom.Alive) { _phantoms.Remove(phantom); continue; }
-            MageStandardStep(phantom);
+            if (phantom.Alive) MageStandardStep(phantom);
+            if (!phantom.Alive) { if (!phantom.Removed) Kill(phantom); _phantoms.Remove(phantom); continue; }   // his life has run out (28B): he dies as any unit (90EF → 95D3)
             if ((phantom.Record[0x14] & 7) == 3) { phantom.Route.Clear(); phantom.Goal = null; continue; }   // still appearing
         }
     }
@@ -189,6 +188,20 @@ public sealed partial class Skirmish
         public byte Random() => battle._terrainCatalog.NextRandomByte();
     }
     private PhantomWorld? _phantomWorld;
+
+    /// <summary>The phantoms the scenario itself places (map 1, participant 0: the phantom of Oleg). The loader 2EA0 takes the record as it is and calls no script: the record already holds what AH = 0 writes
+    /// (+14 = D8, +20 = FF, +31 = 7F, +32 = FF), so he appears and lives his 7Fh × 8 updates (212..29A).</summary>
+    private void InitializePhantoms(ScenarioData scenario, TemplatesData templates)
+    {
+        foreach (var slot in scenario.Slots) foreach (var obj in slot.Objects)
+        {
+            if (obj.TemplateFile != "ARMY__03.DAT" || obj.TemplateIndex is not (3 or 32)) continue;
+            var template = templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex]; var parameters = Convert.FromHexString(template.RawRecordHex);
+            var phantom = new SkirmishActor { Source = obj, Template = template, Parameters = parameters, Record = Convert.FromHexString(obj.RawRecordHex), Rules = SpecOf(obj.TemplateFile, template, parameters), Team = TeamOfSlot(slot.SlotIndex) };
+            phantom.Route.Attach(_routes, phantom.Record);
+            Actors.Add(phantom); _phantoms.Add(phantom);
+        }
+    }
 
     /// <summary>FS:45 (A758) for the phantom: a new unit of the mage's settlement at the point, then AH = 0 of its script (<see cref="OriginalPhantom"/>).</summary>
     private SkirmishActor? SpawnPhantom(byte owner, byte template, byte layer, uint x, uint y)

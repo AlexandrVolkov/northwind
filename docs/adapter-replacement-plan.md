@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **99** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **72**
+- Записей адаптеров/заглушек/исключений: **101** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **73**
   - статус `partial` / `partial + ported`: **11**
-  - без прямой пометки: **16**
-  - с существующей фикстурой/тестом `tests/`: **83**
+  - без прямой пометки: **17**
+  - с существующей фикстурой/тестом `tests/`: **84**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -32,6 +32,7 @@
 | `scripts/Skirmish.cs` | `Objective` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `BuildObjectPool` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `StepAdmission` | временный адаптер | `LE:1 0x7C63` | ported | да: `movement-admission.json` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
+| `scripts/Skirmish.cs` | `Attackable` | временный адаптер | `LE:1 0x4E40`, `LE:1 0x7FA7` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `UpdateUnit` | временный адаптер | `LE:1 0x86B6` | ported | да: `ore-extraction.json` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `UpdateUnit` | исключение пользователя | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/Skirmish.cs` | `OriginalWalkEnd` | временный адаптер | `LE:1 0x7FA7`, `LE:1 0x7FA7` | ported | да: `route-pool.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
@@ -67,6 +68,7 @@
 | `scripts/SkirmishCampaign.cs` | `SendToMap` | временный адаптер | `LE:1 0xDE0C`, `LE:1 0x9A8E` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | неподключённый `F26F8→F285E` и реальная база `LE:2`/`LE:3` (G42) | перевести на `OriginalCampaignMemory` и DPMI `0000`/`0007`/`0008` (Tier 1–2 `docs/campaign-loader.md`) |
 | `scripts/SkirmishCampaign.cs` | `TickSwitches` | временный адаптер | `LE:1 2D9E`/`3396`/`FC63` | не привязано к пометке | нет прямой фикстуры | неподключённый `F26F8→F285E` и реальная база `LE:2`/`LE:3` (G42) | перевести на `OriginalCampaignMemory` и DPMI `0000`/`0007`/`0008` (Tier 1–2 `docs/campaign-loader.md`) |
 | `scripts/SkirmishCampaign.cs` | `ArrivalFile` | временный адаптер | `LE:1 2D9E`/`3396`/`FC63` | не привязано к пометке | нет прямой фикстуры | неподключённый `F26F8→F285E` и реальная база `LE:2`/`LE:3` (G42) | перевести на `OriginalCampaignMemory` и DPMI `0000`/`0007`/`0008` (Tier 1–2 `docs/campaign-loader.md`) |
+| `scripts/SkirmishCaptives.cs` | `ReviveBewitched` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishContainers.cs` | `Skirmish` | временный адаптер | `LE:1 0x285E`, `LE:1 0x902F` | ported | да: `block-h285e.json`, `BlockPortChecks.cs` | эффекты камней/посохов/свитков `11F5B..122D6` не подключены | подключить `Fx1105`/`OriginalArmy00Effects` (`0x1A/0x1E..0x20`, G48 пакет A) |
 | `scripts/SkirmishContainers.cs` | `Give` | временный адаптер | `LE:1 0xAC63` | ported | да: `placement.json`, `verify_placement.py` | эффекты камней/посохов/свитков `11F5B..122D6` не подключены | подключить `Fx1105`/`OriginalArmy00Effects` (`0x1A/0x1E..0x20`, G48 пакет A) |
 | `scripts/SkirmishContainers.cs` | `PlacementFree` | временный адаптер | `LE:1 0xA758`, `LE:1 0xA758` | ported | да: `building-lifecycle.json`, `verify_pool_allocator.py` | эффекты камней/посохов/свитков `11F5B..122D6` не подключены | подключить `Fx1105`/`OriginalArmy00Effects` (`0x1A/0x1E..0x20`, G48 пакет A) |

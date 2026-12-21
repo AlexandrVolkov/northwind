@@ -172,10 +172,10 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "template_index": 20,
         "wrk_file": "ARMY__01.WRK",
         "wrk_end": 0x0FD1,
-        "g11_section": "2.1 (полностью не подключён)",
+        "g11_section": "подключён (21.12)",
         "skirmish_handler_tables": [],
-        "readiness": "ready_with_loader",
-        "readiness_label": "Нет — готов по переводу (нужна загрузка G1 в SceneryTemplates + замена ручной анимации)",
+        "readiness": "wired",
+        "readiness_label": "Да — подключён 21.12 (SkirmishCaptives)",
         "port_translation": {
             "file": "scripts/OriginalObjectScripts.cs",
             "symbol": "OriginalObjectScripts.Shackled",
@@ -191,19 +191,13 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "spawned_scripts": [
             {"army_dat": "ARMY__01.DAT", "template_index": 19, "wrk_file": "ARMY__01.WRK", "wrk_start": 0x0DEF, "wrk_end": 0x0F64, "name": "Заговоренный (0x0DEF, спавнится при гибели с owner=4, +31=8)"},
         ],
-        "missing_for_call": (
-            "Переводить x86 не нужно (все 3 FS-службы 81D9/98CC/A758 и порождаемый скрипт ARMY__01:19 0x0DEF полностью ported). "
-            "Не хватает: (1) добавить `(\"ARMY__01.DAT\", 20)` в `SkirmishScenery.SceneryTemplates` (сейчас 2 объекта в слоте 6 карт 2 и 22 не загружаются по G1); "
-            "(2) заменить ручной блок анимации `0x907..0x911` в `Skirmish.cs` (ветка `== 0xf64`, которая не делает спавн при `+19 <= 0`) на вызов `OriginalObjectScripts.Shackled(world, actor.Record, 1)`; "
-            "(3) поддержать в `IObjectScriptWorld.Create` создание `ARMY__01:19` (владелец 4, `freed[0x31]=8`). "
-            "Примечание G4: кадры `0x907..0x911` отсутствуют в атласе (`prepare_skirmish_frames.py` пропустил индекс 20)."
-        ),
+        "missing_for_call": "Ничего: загрузка, шаг скрипта и создание Заговоренного — scripts/SkirmishCaptives.cs (21.12).",
         "verify_modes": ["scenery-shot", "script-kinds"],
         "verify_python": ["python3 tools/scenario_load_audit.py --check", "python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
-            "files": "scripts/SkirmishScenery.cs, scripts/Skirmish.cs",
-            "methods": "SceneryTemplates, UpdateUnit (ветка 0xf64)",
-            "change": "Добавить (\"ARMY__01.DAT\", 20) в SceneryTemplates (разрешить атаку и таймер разрушения); заменить ручное листание 0x907..0x911 в Skirmish.cs на OriginalObjectScripts.Shackled(world, actor.Record, 1) со спавном ARMY__01:19 (owner=4, +31=8).",
+            "files": "scripts/SkirmishCaptives.cs",
+            "methods": "InitializeStoryObjects, TickCaptives",
+            "change": "Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется.",
         },
     },
     {
@@ -212,10 +206,10 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "template_index": 21,
         "wrk_file": "ARMY__01.WRK",
         "wrk_end": 0x102D,
-        "g11_section": "2.1 (полностью не подключён)",
+        "g11_section": "подключён (21.12)",
         "skirmish_handler_tables": [],
-        "readiness": "ready_with_loader",
-        "readiness_label": "Нет — готов по переводу (загрузка G1 + разрешить k=28 и FS:45 в ScriptWorld)",
+        "readiness": "wired",
+        "readiness_label": "Да — подключён 21.12 (SkirmishCaptives)",
         "port_translation": {
             "file": "scripts/OriginalBuildingScripts.cs",
             "symbol": "OriginalBuildingScripts.Run (k=28, Breeder)",
@@ -231,18 +225,13 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "spawned_scripts": [
             {"army_dat": "ARMY__01.DAT", "template_index": 19, "wrk_file": "ARMY__01.WRK", "wrk_start": 0x0DEF, "wrk_end": 0x0F64, "name": "Заговоренный (0x0DEF, спавнится при гибели с owner=4, +31=0x14)"},
         ],
-        "missing_for_call": (
-            "Переводить x86 не нужно (все 4 FS-службы 81D9/CA49/98CC/A758 и порождаемый скрипт ARMY__01:19 0x0DEF полностью ported; кадры Тюрьмы уже есть в атласе). "
-            "Не хватает: (1) добавить `(\"ARMY__01.DAT\", 21)` в `SkirmishScenery.SceneryTemplates` (1 объект в слоте 6 карты 6 не грузится по G1); "
-            "(2) разрешить `k == 28` в `SkirmishBuildingScripts.ConstructionScriptKind` (сейчас `k >= 20 and < 29` отсекает `k=28`); "
-            "(3) добавить `case 0x45:` и свойство `Created` в `SkirmishBuildingScripts.ScriptWorld` (общий спавнер `ARMY__01:19` с `Shackled`)."
-        ),
+        "missing_for_call": "Ничего: загрузка, шаг скрипта и создание Заговоренного — scripts/SkirmishCaptives.cs (21.12).",
         "verify_modes": ["building-services", "script-kinds"],
         "verify_python": ["python3 tools/scenario_load_audit.py --check", "python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
-            "files": "scripts/SkirmishScenery.cs, scripts/SkirmishBuildingScripts.cs",
-            "methods": "SceneryTemplates, ConstructionScriptKind, ScriptWorld.Service, ScriptWorld.Created",
-            "change": "Добавить (\"ARMY__01.DAT\", 21) в SceneryTemplates; в ConstructionScriptKind разрешить k=28 (и тикать в TickBuildingScripts, вкл. Collapsing); добавить case 0x45 в ScriptWorld.Service для создания ARMY__01:19 (owner=4, +31=0x14).",
+            "files": "scripts/SkirmishCaptives.cs",
+            "methods": "InitializeStoryObjects, TickCaptives",
+            "change": "Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется.",
         },
     },
     {

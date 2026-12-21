@@ -1,4 +1,5 @@
 import sys
+import re
 import unittest
 from pathlib import Path
 
@@ -121,16 +122,16 @@ class ScenarioLoadAuditTests(unittest.TestCase):
         # Unloaded: slot not loaded
         self.assertEqual(by_key[(2, "ARMY__02.DAT", 0)].unloaded_reason, sla.REASON_SLOT_NOT_LOADED)
         self.assertEqual(by_key[(4, "ARMY__03.DAT", 2)].unloaded_reason, sla.REASON_SLOT_NOT_LOADED)
-        self.assertEqual(by_key[(6, "ARMY__01.DAT", 20)].unloaded_reason, sla.REASON_SLOT_NOT_LOADED)
         self.assertEqual(by_key[(8, "ARMY__03.DAT", 12)].unloaded_reason, sla.REASON_SLOT_NOT_LOADED)
 
-        # Unloaded: unknown template
-        self.assertEqual(by_key[(0, "ARMY__03.DAT", 3)].unloaded_reason, sla.REASON_UNKNOWN_TEMPLATE)
-        self.assertEqual(by_key[(6, "ARMY__00.DAT", 24)].unloaded_reason, sla.REASON_UNKNOWN_TEMPLATE)
+        # Loaded since 21.12: the phantom of Oleg, the exits of the map 10 and the captives
+        self.assertEqual(by_key[(6, "ARMY__01.DAT", 20)].loaders, ("story-objects",))
+        self.assertEqual(by_key[(0, "ARMY__03.DAT", 3)].loaders, ("phantoms",))
+        self.assertEqual(by_key[(6, "ARMY__00.DAT", 24)].loaders, ("exits",))
 
     def test_sabotage_stale_report_detected(self) -> None:
         fresh = sla.render_markdown(sla.audit_all_maps(ROOT))
-        stale = fresh.replace("не загружено: 8 объектов", "не загружено: 999 объектов", 1)
+        stale = re.sub(r"не загружено: \d+ объектов", "не загружено: 999 объектов", fresh, count=1)
         self.assertNotEqual(fresh, stale)
 
 

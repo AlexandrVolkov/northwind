@@ -78053,6 +78053,127 @@
       "y": 13696,
       "width": 32,
       "height": 32
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2311,
+      "page": 1,
+      "x": 2432,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4479
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2312,
+      "page": 1,
+      "x": 2560,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4480
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2313,
+      "page": 1,
+      "x": 2688,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4481
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2314,
+      "page": 1,
+      "x": 2816,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4482
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2315,
+      "page": 1,
+      "x": 2944,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4483
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2316,
+      "page": 1,
+      "x": 3072,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4484
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2317,
+      "page": 1,
+      "x": 3200,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4485
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2318,
+      "page": 1,
+      "x": 3328,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4486
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2319,
+      "page": 1,
+      "x": 3456,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4487
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2320,
+      "page": 1,
+      "x": 3584,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4488
+    },
+    {
+      "template_file": "ARMY__01.DAT",
+      "template_index": 20,
+      "frame": 2321,
+      "page": 1,
+      "x": 3712,
+      "y": 13696,
+      "width": 62,
+      "height": 62,
+      "team_slot": 4489
     }
   ]
 }

@@ -91,6 +91,18 @@
           "flags": 6144,
           "bytes": 49,
           "sha256": "e22fdff484ad54579211ada6cbcf0d50c36d9a7045f20990212db2257e54b830"
+        },
+        {
+          "army": 3,
+          "template": 3,
+          "owner": 0,
+          "x": 432,
+          "y": 944,
+          "layer": 1,
+          "health": 60,
+          "flags": 8192,
+          "bytes": 51,
+          "sha256": "20787605c4b09b2bb83d03e87b4ca3b3d07fadcd89ff2f81f58171a59ed496d9"
         }
       ]
     },
