@@ -167,6 +167,36 @@ FILE_DEFAULTS: dict[str, dict[str, str]] = {
         "blocker": "корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов",
         "step": "подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39)",
     },
+    "scripts/CampaignMapWindow.cs": {
+        "addr": "`LE:1 1864D`",
+        "blocker": "оконный мост Godot для карты кампании (упрощённая отрисовка спрайтов)",
+        "step": "свести вывод спрайтов окна карты кампании к общему `OriginalSpriteRenderer`",
+    },
+    "scripts/CampaignWindowFont.cs": {
+        "addr": "`LE:1 6C66`/`1D02`",
+        "blocker": "адаптер растрового шрифта окна кампании в Godot",
+        "step": "сохранить как UI-мост Godot либо сверить ширины глифов с `scroll.fnt`",
+    },
+    "scripts/OriginalAiSquads.cs": {
+        "addr": "`LE:1 20DD0`",
+        "blocker": "интерфейсный контракт `IAiMilitaryWorld` (нереализованные методы в заглушках миров)",
+        "step": "подключить блок отрядов игрока `+9DF` (G39) через `IAiMilitaryWorld`",
+    },
+    "scripts/OriginalHud.cs": {
+        "addr": "`LE:1` HUD-полоски",
+        "blocker": "графический мост полоски здоровья/ресурсов в HUD",
+        "step": "сверить формулу длины полосы с оригинальной процедурой отрисовки HUD",
+    },
+    "scripts/OriginalUnitActions.cs": {
+        "addr": "`LE:1 C74C`",
+        "blocker": "отдельный метод `FC74C` с адаптерной заглушкой ненужной подслужбы",
+        "step": "доснять/проверить оставшиеся `partial`-ветви `C74C` по `docs/partial-after21.md`",
+    },
+    "scripts/OriginalWorldStep.cs": {
+        "addr": "`LE:1 31D6`/`D401`",
+        "blocker": "мост внешнего цикла шага мира (заглушки подсистем вне схватки)",
+        "step": "подключить очистку `EEBB` (G45) и расширить профили шага мира (C115)",
+    },
 }
 
 
