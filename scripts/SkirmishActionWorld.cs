@@ -34,6 +34,10 @@ public sealed partial class Skirmish
     public static readonly uint[] StandardUnitHandlers = [0x82c3, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The same for the scripts of the horsemen (ARMY__01 4F0, ARMY__02 11B4): the state 3 has no handler.</summary>
     public static readonly uint[] CavalryUnitHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
+    /// <summary>The table of the leader (ARMY__02.WRK 10F1, template 20; after FS:E1 at 1156: [118B = FS:ED 82C3, 1185 = FS:E9 8273, 1191 = FS:F1 839F, 1182 empty, 1197 = FS:51 AFDB with EDX = 6, 1182 empty]):
+    /// the state 3 has no handler (the port ran 843E there until 21.12). DEBT: the state 4 (1197: the leader founds the castle, template 2 of the byte at 11AF, on the cell +32/+33 through the WRK branch AFED..B02E → B069)
+    /// is not wired and stays the empty handler; so are FS:13E = 89F1 before the step (+0F bits 10h/20h, read by nothing in the port) — docs/continuation.md.</summary>
+    public static readonly uint[] LeaderHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The handler table of the script of the unit (read from ARMY__01/02.WRK after the call of FS:E1: tools in docs/unit-motion.md), null when the unit has another script (the hero, the animals, the mages): it keeps the adapters.</summary>
     /// <summary>The pseudo addresses of the state 0 handlers of the beasts (ARMY__05.WRK 13F and 239 hunt, 2F7 only draws the wound), driven by <see cref="OriginalFauna.Hunt"/>.</summary>
     private const uint HuntHandler = 0xf000013f, WoundOnlyHandler = 0xf00002f7;
@@ -101,6 +105,8 @@ public sealed partial class Skirmish
     public static readonly uint[] BirdHandlers = [0x12b29, 0x12ae1, 0x12ba3, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The birds fly by the original services 12B29/12AE1 (on by default; the pixel flight is the motion state 4 = 12930 over MoveStepOf). BIRD_BRAIN=0: the adapter of TickBirds, a random point every 64 updates.</summary>
     public bool BirdBrain { get; set; } = System.Environment.GetEnvironmentVariable("BIRD_BRAIN") != "0";
+    /// <summary>The handler table the brain gives the actor (tests).</summary>
+    public uint[]? BrainTable(SkirmishActor actor) => BrainHandlers(actor);
     private uint[]? BrainHandlers(SkirmishActor actor)
     {
         if (BirdBrain && OriginalBrain && IsBird(actor)) return BirdHandlers;
@@ -114,7 +120,8 @@ public sealed partial class Skirmish
         if (file == FaunaFile) return !FaunaBrain ? null : BitConverter.ToUInt32(actor.Parameters, 0x3b) switch { 0xea or 0x1a8 => WolfHandlers, 0x2a2 => SecondWolfHandlers, _ => null };   // the wolf and the bear hunt, the second wolf only draws the wound; the birds and the generators are not driven
         if (file is not ("ARMY__01.DAT" or "ARMY__02.DAT")) return null;
         uint offset = BitConverter.ToUInt32(actor.Parameters, 0x3b);
-        if (offset is 0 or 0x7f || (file == "ARMY__02.DAT" && offset == 0x10f1)) return StandardUnitHandlers;
+        if (file == "ARMY__02.DAT" && offset == 0x10f1) return LeaderHandlers;
+        if (offset is 0 or 0x7f) return StandardUnitHandlers;
         // The table of the script (after FS:E1: six offsets to the stubs; state 3 → the empty stub): the horsemen, the catapult (ARMY__02 F86), the ballista (1462) and the invincible one (154E) have [82C3, 8273, 839F] and no state 3 handler.
         // The bewitched one (ARMY__01 DEF): the same table, [82C3, 8273, 839F, empty].
         return (file == "ARMY__01.DAT" && offset is 0x4f0 or 0xdef) || (file == "ARMY__02.DAT" && offset is 0x11b4 or 0xf86 or 0x1462 or 0x154e) ? CavalryUnitHandlers : null;
@@ -228,6 +235,8 @@ public sealed partial class Skirmish
                 case 0x9e55: g.Eax = battle._terrainCatalog.NextSecondaryByte(); return;   // random stream [19EC]
                 case 0x68bd: g.Edx = TemplateBase + g.Edi; return;
                 case 0xd182: ScriptCall(g); return;
+                case 0x12588: battle.DropItems((byte)(g.Eax >> 8), (byte)g.Ecx, (byte)(g.Ecx >> 8)); return;   // 8A54: every item of the owner AH falls on the cell CL, CH (the ported 12546/12588 of the ground items)
+                case 0x4473: return;   // 8A54's 4473 returns at once for [1CAD] = -1: the skirmish has no rotation of the participants' turns (the same assumption as its 44C0, Skirmish.Update)
                 case 0x8b5e: Reach(g); return;
                 case 0x8db0:   // the entry point of a visitor into the object EDI (OriginalWorkerDelivery): ECX, EDX the point in pixels, AL = 1 at the centre, BL = 0 inside the map (else AL = FFh)
                 {
@@ -568,6 +577,6 @@ public sealed partial class Skirmish
         public byte[] L3 => No<byte[]>("L3");
         public void CallHandler(uint mode, ActionRegs g) => No<int>("CallHandler");
         public byte Peek(uint address) => No<byte>("Peek"); public void Poke(uint address, byte value) => No<int>("Poke");
-        public void SetG1CCB(int index, byte value) => No<int>("SetG1CCB");
+        public void SetG1CCB(int index, byte value) { if (value == 0xff) battle.LeaderEntryLost((byte)(index / 0x16)); }   // 8A54: [1CCB + 16h · owner] = FFh, the participant's entry is lost for the campaign
     }
 }
