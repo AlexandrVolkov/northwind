@@ -67,6 +67,7 @@ public sealed partial class Skirmish
             for (int i = 0; i < templates.Length; i++) { var raw = Convert.FromHexString(templates[i].RawRecordHex); raw.AsSpan(0, Math.Min(raw.Length, 0xab)).CopyTo(ds.AsSpan((int)(CampaignTemplates + army * 0x8000 + i * 0xab))); }
         }
         for (int slot = 0; slot < _participants.Length; slot++) _participants[slot].CopyTo(ds, 0x97a + 0xf5 * slot);   // the 16 places of DS:97A..18CA (FADF copies F50h bytes)
+        if (CampaignPlace is { } place) { ds[0x1cc7] = place.X; ds[0x1cc8] = place.Y; }   // [1CC7]/[1CC8]: the place of the running mission (103EC keeps it in the record 0x22 as the place left)
         return ds;
     }
     private void CampaignPlayerToMemory(byte[] ds)
