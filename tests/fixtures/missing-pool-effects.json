@@ -1,0 +1,1165 @@
+{
+  "tool": "tools/missing_pool_effects_evidence.py",
+  "task": "G48",
+  "sha256": {
+    "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
+    "ARMY__00.WRK": "0bd52ad3622f86939facd203138676d4c7613c9005717ac46a4b66a09dc8ff33",
+    "ARMY__01.DAT": "a8c5aa398ff63219eefcd58e56f89653b1135cd1443fed9d7cedd2cb03c61d6e",
+    "ARMY__01.WRK": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
+    "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+    "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
+    "ARMY__03.DAT": "d6110b1bbdd2365dfd50df089f48a96b9ee2220ce2a6a4b66d5f1881c3437b1a",
+    "ARMY__03.WRK": "58154228904466ade158cf7419b61fa5bbc39a32d84c7241fd8f549c23cb5f27",
+    "ARMY__04.DAT": "ca28d553d813348c3b93f2ff4b8ca8d5b64609cd9700f613c2473789610155c7",
+    "ARMY__04.WRK": "c419f791822084e83013a8988d792948cadb4f5f3b5606149b000300c9ee2316",
+    "ARMY__05.DAT": "2ec96a210a3cca53c1c50cb5fbd52686e40e8878098010a9905891471660d013",
+    "ARMY__05.WRK": "75e339a4869a7466714661f036fb3b933acab4ba73aaf2898dfd60691a13fafb"
+  },
+  "count": 29,
+  "entries": [
+    {
+      "army": 0,
+      "type": 7,
+      "type_hex": "0x07",
+      "dat_file": "ARMY__00.DAT",
+      "dat_offset": 5181,
+      "dat_offset_hex": "0x143D",
+      "dat_raw_hex": "2020fe07000004",
+      "width": 32,
+      "height": 32,
+      "script": 2046,
+      "script_hex": "0x07FE",
+      "script_end_hex": "0x085A",
+      "mode": 4,
+      "wrk_frames": [
+        "0x39",
+        "0x48"
+      ],
+      "wrk_fs_calls": [
+        "FS:109",
+        "FS:A5",
+        "FS:AD"
+      ],
+      "wrk_bytes": 92,
+      "requests": [
+        {
+          "source": "ARMY__00.WRK",
+          "site": "0x67E",
+          "mechanism": "переход je 0x07FE"
+        }
+      ],
+      "args_note": "внутри `ARMY__00.WRK 0x67E` (`je 0x07FE`): продолжение полёта стрелы `593` при отскоке (без нового `9727`)",
+      "maps": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        21
+      ],
+      "annotation_id": "army00-fx7fe-7fe",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts.Fx7fe`"
+    },
+    {
+      "army": 0,
+      "type": 15,
+      "type_hex": "0x0F",
+      "dat_file": "ARMY__00.DAT",
+      "dat_offset": 5237,
+      "dat_offset_hex": "0x1475",
+      "dat_raw_hex": "2020eb0a000000",
+      "width": 32,
+      "height": 32,
+      "script": 2795,
+      "script_hex": "0x0AEB",
+      "script_end_hex": "0x0B62",
+      "mode": 0,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:A1"
+      ],
+      "wrk_bytes": 119,
+      "requests": [
+        {
+          "source": "ARMY__00.WRK",
+          "site": "0x684",
+          "mechanism": "переход jmp 0x0AEB"
+        }
+      ],
+      "args_note": "внутри `ARMY__00.WRK 0x684` (`jmp 0x0AEB`): продолжение стрелы `593` при попадании/застревании в цели",
+      "maps": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        21
+      ],
+      "annotation_id": "army00-fxaeb-aeb",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts.FxAeb`"
+    },
+    {
+      "army": 0,
+      "type": 25,
+      "type_hex": "0x19",
+      "dat_file": "ARMY__00.DAT",
+      "dat_offset": 5307,
+      "dat_offset_hex": "0x14BB",
+      "dat_raw_hex": "0000b310000001",
+      "width": 0,
+      "height": 0,
+      "script": 4275,
+      "script_hex": "0x10B3",
+      "script_end_hex": "0x1105",
+      "mode": 1,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:119",
+        "FS:35"
+      ],
+      "wrk_bytes": 82,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t8+70",
+          "mechanism": "LE:1 948B (DAT[+70]=0x99)"
+        },
+        {
+          "source": "ARMY__05.DAT",
+          "site": "t0+70",
+          "mechanism": "LE:1 948B (DAT[+70]=0x99)"
+        }
+      ],
+      "args_note": "`LE:1 948B`: `AL=army`, `BL=DAT[+70]=0x99`, `BH=[esi+27h]`, `ECX/EDX=pos+offset`, `stack=(esi, [esi+28h], [esi+2Ah])`",
+      "maps": [
+        4,
+        5,
+        7,
+        8,
+        9
+      ],
+      "annotation_id": "army00-fx10b3-10b3",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts.Fx10b3`"
+    },
+    {
+      "army": 0,
+      "type": 26,
+      "type_hex": "0x1A",
+      "dat_file": "ARMY__00.DAT",
+      "dat_offset": 5314,
+      "dat_offset_hex": "0x14C2",
+      "dat_raw_hex": "00000511000001",
+      "width": 0,
+      "height": 0,
+      "script": 4357,
+      "script_hex": "0x1105",
+      "script_end_hex": "0x1267",
+      "mode": 1,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:109",
+        "FS:10D",
+        "FS:11",
+        "FS:19"
+      ],
+      "wrk_bytes": 354,
+      "requests": [
+        {
+          "source": "LE:1",
+          "site": "0x120D8",
+          "mechanism": "call 9727 (BL=0x9A)"
+        },
+        {
+          "source": "ARMY__00.WRK",
+          "site": "0x1185",
+          "mechanism": "FS:19 (9727), BL=0x9A"
+        }
+      ],
+      "args_note": "`LE:1 120D8` (предмет): `AL=army`, `BL=0x9A`, `BH=[eax+0Dh]&3`, `stack=(eax)`; `WRK 0x1185`: `BL=0x9A`",
+      "maps": [
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "annotation_id": "army00-fx1105-1105",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts.Fx1105`"
+    },
+    {
+      "army": 0,
+      "type": 28,
+      "type_hex": "0x1C",
+      "dat_file": "ARMY__00.DAT",
+      "dat_offset": 5328,
+      "dat_offset_hex": "0x14D0",
+      "dat_raw_hex": "00009d12000001",
+      "width": 0,
+      "height": 0,
+      "script": 4765,
+      "script_hex": "0x129D",
+      "script_end_hex": "0x12EC",
+      "mode": 1,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:119",
+        "FS:35",
+        "FS:A1"
+      ],
+      "wrk_bytes": 79,
+      "requests": [
+        {
+          "source": "ARMY__01.DAT",
+          "site": "t19+70",
+          "mechanism": "LE:1 948B (DAT[+70]=0x9C)"
+        }
+      ],
+      "args_note": "`LE:1 948B` (`ARMY__01:t19`): `BL=0x9C`, `BH=[esi+27h]`, `stack=(esi, [esi+28h], [esi+2Ah])`",
+      "maps": [],
+      "annotation_id": "army__00-effects-1267",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalArmy00Effects.Run(..., k: 1, ...)`"
+    },
+    {
+      "army": 0,
+      "type": 30,
+      "type_hex": "0x1E",
+      "dat_file": "ARMY__00.DAT",
+      "dat_offset": 5342,
+      "dat_offset_hex": "0x14DE",
+      "dat_raw_hex": "4848a313000004",
+      "width": 72,
+      "height": 72,
+      "script": 5027,
+      "script_hex": "0x13A3",
+      "script_end_hex": "0x13F9",
+      "mode": 4,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:35",
+        "FS:A1"
+      ],
+      "wrk_bytes": 86,
+      "requests": [
+        {
+          "source": "LE:1",
+          "site": "0x1228C",
+          "mechanism": "call 9727 (BL=0x9E)"
+        }
+      ],
+      "args_note": "`LE:1 1228C` (предмет, зелье/свиток): `BL=0x9E`, `BH=layer`, `ECX/EDX=pos`, `stack=(ebx)`",
+      "maps": [
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "annotation_id": "army__00-effects-1267",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalArmy00Effects.Run(..., k: 3, ...)`"
+    },
+    {
+      "army": 0,
+      "type": 31,
+      "type_hex": "0x1F",
+      "dat_file": "ARMY__00.DAT",
+      "dat_offset": 5349,
+      "dat_offset_hex": "0x14E5",
+      "dat_raw_hex": "4848f913000004",
+      "width": 72,
+      "height": 72,
+      "script": 5113,
+      "script_hex": "0x13F9",
+      "script_end_hex": "0x143D",
+      "mode": 4,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:35"
+      ],
+      "wrk_bytes": 68,
+      "requests": [
+        {
+          "source": "LE:1",
+          "site": "0x122CC",
+          "mechanism": "call 9727 (BL=0x9F)"
+        }
+      ],
+      "args_note": "`LE:1 122CC` (предмет): `BL=0x9F`, `BH=layer`, `ECX/EDX=pos`, `stack=(ebx)`",
+      "maps": [
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "annotation_id": "army__00-effects-1267",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalArmy00Effects.Run(..., k: 4, ...)`"
+    },
+    {
+      "army": 0,
+      "type": 32,
+      "type_hex": "0x20",
+      "dat_file": "ARMY__00.DAT",
+      "dat_offset": 5356,
+      "dat_offset_hex": "0x14EC",
+      "dat_raw_hex": "48483d14000004",
+      "width": 72,
+      "height": 72,
+      "script": 5181,
+      "script_hex": "0x143D",
+      "script_end_hex": "0x1481",
+      "mode": 4,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:35"
+      ],
+      "wrk_bytes": 68,
+      "requests": [
+        {
+          "source": "LE:1",
+          "site": "0x1230C",
+          "mechanism": "call 9727 (BL=0xA0)"
+        }
+      ],
+      "args_note": "`LE:1 1230C` (предмет): `BL=0xA0`, `BH=layer`, `ECX/EDX=pos`, `stack=(ebx)`",
+      "maps": [
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "annotation_id": "army__00-effects-1267",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalArmy00Effects.Run(..., k: 5, ...)`"
+    },
+    {
+      "army": 0,
+      "type": 33,
+      "type_hex": "0x21",
+      "dat_file": "ARMY__00.DAT",
+      "dat_offset": 5363,
+      "dat_offset_hex": "0x14F3",
+      "dat_raw_hex": "00008114000001",
+      "width": 0,
+      "height": 0,
+      "script": 5249,
+      "script_hex": "0x1481",
+      "script_end_hex": "0x14CE",
+      "mode": 1,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:119",
+        "FS:35",
+        "FS:A1"
+      ],
+      "wrk_bytes": 77,
+      "requests": [
+        {
+          "source": "ARMY__05.DAT",
+          "site": "t2+70",
+          "mechanism": "LE:1 948B (DAT[+70]=0xA1)"
+        },
+        {
+          "source": "ARMY__05.DAT",
+          "site": "t4+70",
+          "mechanism": "LE:1 948B (DAT[+70]=0xA1)"
+        }
+      ],
+      "args_note": "`LE:1 948B` (`ARMY__05:t2,t4` волк): `BL=0xA1`, `BH=[esi+27h]`, `stack=(esi, [esi+28h], [esi+2Ah])`",
+      "maps": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "annotation_id": "army__00-effects-1267",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalArmy00Effects.Run(..., k: 6, ...)`"
+    },
+    {
+      "army": 0,
+      "type": 34,
+      "type_hex": "0x22",
+      "dat_file": "ARMY__00.DAT",
+      "dat_offset": 5370,
+      "dat_offset_hex": "0x14FA",
+      "dat_raw_hex": "0000ce14000001",
+      "width": 0,
+      "height": 0,
+      "script": 5326,
+      "script_hex": "0x14CE",
+      "script_end_hex": "0x151B",
+      "mode": 1,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:119",
+        "FS:35",
+        "FS:A1"
+      ],
+      "wrk_bytes": 77,
+      "requests": [
+        {
+          "source": "ARMY__05.DAT",
+          "site": "t3+70",
+          "mechanism": "LE:1 948B (DAT[+70]=0xA2)"
+        }
+      ],
+      "args_note": "`LE:1 948B` (`ARMY__05:t3` медведь): `BL=0xA2`, `BH=[esi+27h]`, `stack=(esi, [esi+28h], [esi+2Ah])`",
+      "maps": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "annotation_id": "army__00-effects-1267",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalArmy00Effects.Run(..., k: 7, ...)`"
+    },
+    {
+      "army": 1,
+      "type": 1,
+      "type_hex": "0x01",
+      "dat_file": "ARMY__01.DAT",
+      "dat_offset": 3771,
+      "dat_offset_hex": "0x0EBB",
+      "dat_raw_hex": "3e3e2d10000006",
+      "width": 62,
+      "height": 62,
+      "script": 4141,
+      "script_hex": "0x102D",
+      "script_end_hex": "0x10ED",
+      "mode": 6,
+      "wrk_frames": [
+        "0x221"
+      ],
+      "wrk_fs_calls": [
+        "FS:109",
+        "FS:19",
+        "FS:A1"
+      ],
+      "wrk_bytes": 192,
+      "requests": [
+        {
+          "source": "ARMY__01.DAT",
+          "site": "t0+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x01)"
+        },
+        {
+          "source": "ARMY__01.DAT",
+          "site": "t1+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x01)"
+        },
+        {
+          "source": "ARMY__01.DAT",
+          "site": "t5+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x01)"
+        },
+        {
+          "source": "ARMY__01.DAT",
+          "site": "t12+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x01)"
+        },
+        {
+          "source": "ARMY__01.DAT",
+          "site": "t15+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x01)"
+        },
+        {
+          "source": "ARMY__01.DAT",
+          "site": "t19+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x01)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` (смерть юнита `ARMY__01`): `AL=1`, `BL=0x01`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        3
+      ],
+      "annotation_id": "army__01-script-102d",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalBuildingScripts` (`102D`)"
+    },
+    {
+      "army": 3,
+      "type": 1,
+      "type_hex": "0x01",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6336,
+      "dat_offset_hex": "0x18C0",
+      "dat_raw_hex": "3e3e4e2f000002",
+      "width": 62,
+      "height": 62,
+      "script": 12110,
+      "script_hex": "0x2F4E",
+      "script_end_hex": "0x2F75",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [],
+      "wrk_bytes": 39,
+      "requests": [
+        {
+          "source": "ARMY__03.WRK",
+          "site": "0x2CBB→0x2CFB",
+          "mechanism": "FS:19 (9727) через переход, BL=0x01"
+        },
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t0+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x01)"
+        },
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t3+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x01)"
+        },
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t32+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x01)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` (`t0/t3/t32`): `AL=3`, `BL=0x01`, `BH=0`, `stack=(esi)`; `WRK 0x2CBB→2CFB` (кувшин 33)",
+      "maps": [],
+      "annotation_id": "army03-m2f4e-2f4e",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts.MageFx2f4e`"
+    },
+    {
+      "army": 3,
+      "type": 2,
+      "type_hex": "0x02",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6343,
+      "dat_offset_hex": "0x18C7",
+      "dat_raw_hex": "3e3e752f000002",
+      "width": 62,
+      "height": 62,
+      "script": 12149,
+      "script_hex": "0x2F75",
+      "script_end_hex": "0x2FA7",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:143",
+        "FS:17B"
+      ],
+      "wrk_bytes": 50,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t13+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x02)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [],
+      "annotation_id": "army03-mblast-2f75",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 3,
+      "type_hex": "0x03",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6350,
+      "dat_offset_hex": "0x18CE",
+      "dat_raw_hex": "3e3ea72f000002",
+      "width": 62,
+      "height": 62,
+      "script": 12199,
+      "script_hex": "0x2FA7",
+      "script_end_hex": "0x2FD9",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:143",
+        "FS:17B"
+      ],
+      "wrk_bytes": 50,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t14+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x03)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        9
+      ],
+      "annotation_id": "army03-mblast-2f75",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 4,
+      "type_hex": "0x04",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6357,
+      "dat_offset_hex": "0x18D5",
+      "dat_raw_hex": "3e3ed92f000002",
+      "width": 62,
+      "height": 62,
+      "script": 12249,
+      "script_hex": "0x2FD9",
+      "script_end_hex": "0x300B",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:143",
+        "FS:17B"
+      ],
+      "wrk_bytes": 50,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t15+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x04)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        7
+      ],
+      "annotation_id": "army03-mblast-2f75",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 5,
+      "type_hex": "0x05",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6364,
+      "dat_offset_hex": "0x18DC",
+      "dat_raw_hex": "3e3e0b30000003",
+      "width": 62,
+      "height": 62,
+      "script": 12299,
+      "script_hex": "0x300B",
+      "script_end_hex": "0x307F",
+      "mode": 3,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:109",
+        "FS:10D",
+        "FS:19"
+      ],
+      "wrk_bytes": 116,
+      "requests": [
+        {
+          "source": "ARMY__03.WRK",
+          "site": "0x309B",
+          "mechanism": "переход в тело 300B (jmp 0x3010)"
+        },
+        {
+          "source": "ARMY__03.WRK",
+          "site": "0x3134",
+          "mechanism": "переход в тело 300B (jmp 0x3010)"
+        },
+        {
+          "source": "ARMY__03.WRK",
+          "site": "0x3155",
+          "mechanism": "переход в тело 300B (jmp 0x3010)"
+        },
+        {
+          "source": "ARMY__03.WRK",
+          "site": "0x3176",
+          "mechanism": "переход в тело 300B (jmp 0x3010)"
+        },
+        {
+          "source": "ARMY__03.WRK",
+          "site": "0x3197",
+          "mechanism": "переход в тело 300B (jmp 0x3010)"
+        },
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t16+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x05)"
+        }
+      ],
+      "args_note": "`jmp 0x3010` из `t17..t21` прелюдий смерти магов (пишет `[edi]=0x05`, вызывает `340F` при падении)",
+      "maps": [
+        2,
+        4,
+        5,
+        6,
+        8,
+        22
+      ],
+      "annotation_id": "army03-mspray-300b",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts.MageFx300b`"
+    },
+    {
+      "army": 3,
+      "type": 6,
+      "type_hex": "0x06",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6371,
+      "dat_offset_hex": "0x18E3",
+      "dat_raw_hex": "3e3e7f30000002",
+      "width": 62,
+      "height": 62,
+      "script": 12415,
+      "script_hex": "0x307F",
+      "script_end_hex": "0x30A0",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [],
+      "wrk_bytes": 33,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t17+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x06)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        5
+      ],
+      "annotation_id": "army03-mspray-300b",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 9,
+      "type_hex": "0x09",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6392,
+      "dat_offset_hex": "0x18F8",
+      "dat_raw_hex": "3e3e1831000002",
+      "width": 62,
+      "height": 62,
+      "script": 12568,
+      "script_hex": "0x3118",
+      "script_end_hex": "0x3139",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [],
+      "wrk_bytes": 33,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t18+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x09)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        5
+      ],
+      "annotation_id": "army03-mspray2-3118",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 10,
+      "type_hex": "0x0A",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6399,
+      "dat_offset_hex": "0x18FF",
+      "dat_raw_hex": "3e3e3931000002",
+      "width": 62,
+      "height": 62,
+      "script": 12601,
+      "script_hex": "0x3139",
+      "script_end_hex": "0x315A",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [],
+      "wrk_bytes": 33,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t19+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x0A)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        6
+      ],
+      "annotation_id": "army03-mspray2-3118",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 11,
+      "type_hex": "0x0B",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6406,
+      "dat_offset_hex": "0x1906",
+      "dat_raw_hex": "3e3e5a31000002",
+      "width": 62,
+      "height": 62,
+      "script": 12634,
+      "script_hex": "0x315A",
+      "script_end_hex": "0x317B",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [],
+      "wrk_bytes": 33,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t20+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x0B)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        8
+      ],
+      "annotation_id": "army03-mspray2-3118",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 12,
+      "type_hex": "0x0C",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6413,
+      "dat_offset_hex": "0x190D",
+      "dat_raw_hex": "3e3e7b31000002",
+      "width": 62,
+      "height": 62,
+      "script": 12667,
+      "script_hex": "0x317B",
+      "script_end_hex": "0x319C",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [],
+      "wrk_bytes": 33,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t21+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x0C)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        2,
+        22
+      ],
+      "annotation_id": "army03-mspray2-3118",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 13,
+      "type_hex": "0x0D",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6420,
+      "dat_offset_hex": "0x1914",
+      "dat_raw_hex": "3e3e9c31000002",
+      "width": 62,
+      "height": 62,
+      "script": 12700,
+      "script_hex": "0x319C",
+      "script_end_hex": "0x31D0",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:14F"
+      ],
+      "wrk_bytes": 52,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t22+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x0D)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        3
+      ],
+      "annotation_id": "army03-mclear-319c",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 14,
+      "type_hex": "0x0E",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6427,
+      "dat_offset_hex": "0x191B",
+      "dat_raw_hex": "3e3ed031000002",
+      "width": 62,
+      "height": 62,
+      "script": 12752,
+      "script_hex": "0x31D0",
+      "script_end_hex": "0x31E7",
+      "mode": 2,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:14F"
+      ],
+      "wrk_bytes": 23,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t23+53..56",
+          "mechanism": "LE:1 A5A1 (DAT[+53..56]=0x0E)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        3
+      ],
+      "annotation_id": "army03-mclear-319c",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 15,
+      "type_hex": "0x0F",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6434,
+      "dat_offset_hex": "0x1922",
+      "dat_raw_hex": "3230e731000006",
+      "width": 50,
+      "height": 48,
+      "script": 12775,
+      "script_hex": "0x31E7",
+      "script_end_hex": "0x324C",
+      "mode": 6,
+      "wrk_frames": [
+        "0x29D"
+      ],
+      "wrk_fs_calls": [
+        "FS:A1"
+      ],
+      "wrk_bytes": 101,
+      "requests": [
+        {
+          "source": "ARMY__03.DAT",
+          "site": "t8+53..56",
+          "mechanism": "LE:1 12DF9 (DAT[+53..56]=0x0F)"
+        }
+      ],
+      "args_note": "`LE:1 A5A1` / `12DF9` (смерть юнита/птицы): `AL=army`, `BL=DAT[+53..56]`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        4,
+        7,
+        8,
+        9
+      ],
+      "annotation_id": "army03-m31e7-31e7",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts` (прелюдия смерти `ARMY__03`)"
+    },
+    {
+      "army": 3,
+      "type": 20,
+      "type_hex": "0x14",
+      "dat_file": "ARMY__03.DAT",
+      "dat_offset": 6469,
+      "dat_offset_hex": "0x1945",
+      "dat_raw_hex": "48480f34000004",
+      "width": 72,
+      "height": 72,
+      "script": 13327,
+      "script_hex": "0x340F",
+      "script_end_hex": "0x3464",
+      "mode": 4,
+      "wrk_frames": [
+        "0xF0"
+      ],
+      "wrk_fs_calls": [
+        "FS:19",
+        "FS:35"
+      ],
+      "wrk_bytes": 85,
+      "requests": [
+        {
+          "source": "ARMY__03.WRK",
+          "site": "0x306F",
+          "mechanism": "FS:19 (9727), BL=0x14"
+        }
+      ],
+      "args_note": "`ARMY__03.WRK 0x306F`: `AL=[esi+1]`, `EBX=0x114` (`BL=0x14, BH=1`), `ECX/EDX=pos`, `stack=(rand&7)`",
+      "maps": [
+        2,
+        5,
+        6,
+        8,
+        22
+      ],
+      "annotation_id": "army03-m340f-340f",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalObjectScripts.MageFx340f`"
+    },
+    {
+      "army": 4,
+      "type": 0,
+      "type_hex": "0x00",
+      "dat_file": "ARMY__04.DAT",
+      "dat_offset": 173,
+      "dat_offset_hex": "0x00AD",
+      "dat_raw_hex": "8080a000000000",
+      "width": 128,
+      "height": 128,
+      "script": 160,
+      "script_hex": "0x00A0",
+      "script_end_hex": "0x00D3",
+      "mode": 0,
+      "wrk_frames": [
+        "0x1"
+      ],
+      "wrk_fs_calls": [],
+      "wrk_bytes": 51,
+      "requests": [
+        {
+          "source": "ARMY__04.WRK",
+          "site": "0x7E",
+          "mechanism": "FS:19 (9727), BL=0x00"
+        }
+      ],
+      "args_note": "`ARMY__04.WRK 0x7E` (вулкан): `AL=[esi]`, `BL=0x00`, `BH=1`, `ECX=+4+3`, `EDX=+8`",
+      "maps": [],
+      "annotation_id": "cx-c61-a0",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalVolcanoScript` (`00A0`)"
+    },
+    {
+      "army": 4,
+      "type": 1,
+      "type_hex": "0x01",
+      "dat_file": "ARMY__04.DAT",
+      "dat_offset": 180,
+      "dat_offset_hex": "0x00B4",
+      "dat_raw_hex": "4b4bd300000004",
+      "width": 75,
+      "height": 75,
+      "script": 211,
+      "script_hex": "0x00D3",
+      "script_end_hex": "0x010A",
+      "mode": 4,
+      "wrk_frames": [
+        "0x24"
+      ],
+      "wrk_fs_calls": [],
+      "wrk_bytes": 55,
+      "requests": [
+        {
+          "source": "ARMY__04.WRK",
+          "site": "0x69",
+          "mechanism": "FS:19 (9727), BL=0x01"
+        }
+      ],
+      "args_note": "`ARMY__04.WRK 0x69` (вулкан): `AL=[esi]`, `BL=0x01`, `BH=0`, `ECX=+4+1`, `EDX=+8+0x1B`",
+      "maps": [],
+      "annotation_id": "cx-c61-d3",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalVolcanoScript` (`00D3`)"
+    },
+    {
+      "army": 4,
+      "type": 2,
+      "type_hex": "0x02",
+      "dat_file": "ARMY__04.DAT",
+      "dat_offset": 187,
+      "dat_offset_hex": "0x00BB",
+      "dat_raw_hex": "20200a01000000",
+      "width": 32,
+      "height": 32,
+      "script": 266,
+      "script_hex": "0x010A",
+      "script_end_hex": "0x019B",
+      "mode": 0,
+      "wrk_frames": [
+        "0x48"
+      ],
+      "wrk_fs_calls": [
+        "FS:109",
+        "FS:A5",
+        "FS:A9",
+        "FS:AD"
+      ],
+      "wrk_bytes": 145,
+      "requests": [
+        {
+          "source": "ARMY__04.WRK",
+          "site": "0x96",
+          "mechanism": "FS:19 (9727), BL=0x02"
+        }
+      ],
+      "args_note": "`ARMY__04.WRK 0x96` (вулкан): `AL=[esi]`, `BL=0x02`, `BH=1`, `ECX=+4`, `EDX=+8`",
+      "maps": [],
+      "annotation_id": "cx-c61-10a",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalVolcanoScript` (`010A`)"
+    },
+    {
+      "army": 5,
+      "type": 0,
+      "type_hex": "0x00",
+      "dat_file": "ARMY__05.DAT",
+      "dat_offset": 857,
+      "dat_offset_hex": "0x0359",
+      "dat_raw_hex": "20201303000006",
+      "width": 32,
+      "height": 32,
+      "script": 787,
+      "script_hex": "0x0313",
+      "script_end_hex": "0x0372",
+      "mode": 6,
+      "wrk_frames": [],
+      "wrk_fs_calls": [
+        "FS:A1"
+      ],
+      "wrk_bytes": 95,
+      "requests": [
+        {
+          "source": "ARMY__05.DAT",
+          "site": "t0+53..56",
+          "mechanism": "LE:1 12DF9 (DAT[+53..56]=0x00)"
+        }
+      ],
+      "args_note": "`LE:1 12DF9` (смерть птицы `ARMY__05:t0`): `AL=5`, `BL=0x00`, `BH=0`, `ECX/EDX=pos`, `stack=(esi)`",
+      "maps": [
+        5
+      ],
+      "annotation_id": "army05-remains-313",
+      "annotation_status": "ported",
+      "cs_hint": "`OriginalFauna` (`0313`)"
+    }
+  ]
+}
