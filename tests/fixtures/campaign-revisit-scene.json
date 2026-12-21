@@ -44,10 +44,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 39,
-      "actualHealth": 127,
+      "actualHealth": 39,
       "expectedCell": 66076,
-      "actualCell": 540,
-      "restored": false,
+      "actualCell": 66076,
+      "restored": true,
       "error": ""
     },
     {
@@ -60,10 +60,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 40,
-      "actualHealth": 50,
+      "actualHealth": 40,
       "expectedCell": 66179,
-      "actualCell": 643,
-      "restored": false,
+      "actualCell": 66179,
+      "restored": true,
       "error": ""
     },
     {
@@ -76,10 +76,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 39,
-      "actualHealth": 127,
+      "actualHealth": 39,
       "expectedCell": 66076,
-      "actualCell": 540,
-      "restored": false,
+      "actualCell": 66076,
+      "restored": true,
       "error": ""
     },
     {
@@ -92,10 +92,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 38,
-      "actualHealth": 127,
+      "actualHealth": 38,
       "expectedCell": 65743,
-      "actualCell": 207,
-      "restored": false,
+      "actualCell": 65743,
+      "restored": true,
       "error": ""
     },
     {
@@ -140,10 +140,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 45,
-      "actualHealth": 127,
+      "actualHealth": 45,
       "expectedCell": 66046,
-      "actualCell": 510,
-      "restored": false,
+      "actualCell": 66046,
+      "restored": true,
       "error": ""
     },
     {
@@ -156,10 +156,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 46,
-      "actualHealth": 127,
+      "actualHealth": 46,
       "expectedCell": 66234,
-      "actualCell": 698,
-      "restored": false,
+      "actualCell": 66234,
+      "restored": true,
       "error": ""
     },
     {
@@ -172,10 +172,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 45,
-      "actualHealth": 127,
+      "actualHealth": 45,
       "expectedCell": 66046,
-      "actualCell": 510,
-      "restored": false,
+      "actualCell": 66046,
+      "restored": true,
       "error": ""
     },
     {
@@ -188,10 +188,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 44,
-      "actualHealth": 127,
+      "actualHealth": 44,
       "expectedCell": 65875,
-      "actualCell": 339,
-      "restored": false,
+      "actualCell": 65875,
+      "restored": true,
       "error": ""
     },
     {
@@ -236,10 +236,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 45,
-      "actualHealth": 127,
+      "actualHealth": 45,
       "expectedCell": 66046,
-      "actualCell": 510,
-      "restored": false,
+      "actualCell": 66046,
+      "restored": true,
       "error": ""
     },
     {
@@ -252,10 +252,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 44,
-      "actualHealth": 127,
+      "actualHealth": 44,
       "expectedCell": 65875,
-      "actualCell": 339,
-      "restored": false,
+      "actualCell": 65875,
+      "restored": true,
       "error": ""
     },
     {
@@ -268,10 +268,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 45,
-      "actualHealth": 127,
+      "actualHealth": 45,
       "expectedCell": 66046,
-      "actualCell": 510,
-      "restored": false,
+      "actualCell": 66046,
+      "restored": true,
       "error": ""
     },
     {
@@ -284,10 +284,10 @@
       "state11Source": false,
       "state11Target": false,
       "expectedHealth": 46,
-      "actualHealth": 127,
+      "actualHealth": 46,
       "expectedCell": 66234,
-      "actualCell": 698,
-      "restored": false,
+      "actualCell": 66234,
+      "restored": true,
       "error": ""
     }
   ]

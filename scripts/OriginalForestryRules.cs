@@ -98,6 +98,8 @@ public sealed class OriginalTerrainCatalog
     public uint Descriptor(int tile) => OriginalForestryRules.Property(_properties, (uint)tile);
     /// <summary>CE9D: random tile whose descriptor matches under FFFF0F00; consumes RNG only when a candidate exists.</summary>
     public bool ReplaceSurface(uint descriptor, out ushort tile) => Choose(descriptor, out tile);
+    /// <summary>The table DS:297E of the random streams (256 bytes).</summary>
+    public ReadOnlySpan<byte> RandomValues => _random;
     /// <summary>Second index into the same table, used by 9E55 ([19EC]).</summary>
     public byte SecondaryIndex { get; set; }
     public byte NextSecondaryByte()

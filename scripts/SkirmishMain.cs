@@ -159,7 +159,7 @@ public partial class SkirmishMain : Node2D
             Restart();
             var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
             Battle.ArrivalFile = System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(CampaignSavePath)); Battle.ArrivalPlace = ((byte)nx, (byte)ny);   // a save of this map repeats the arrival
-            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.ReceiveFromMap((byte)nx, (byte)ny, receiving); receiving.Close();
+            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving); receiving.Close();
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
             if (Battle.Rules.TestMode) AutoSave();
@@ -365,7 +365,7 @@ public partial class SkirmishMain : Node2D
         _lastAutoSave = Battle.Elapsed;
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
-        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested += OpenInventory;
+        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory;   // once, also for a map come back to
         _terrainRevision = -1; RefreshTerrain(); FocusHero(); RefreshUi(); QueueRedraw();
     }
     public void SelectArmy()

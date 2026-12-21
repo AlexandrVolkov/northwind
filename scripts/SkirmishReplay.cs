@@ -119,7 +119,7 @@ public static class SkirmishSave
     /// <summary>The save of the port. Version 4 adds <paramref name="Arrival"/> — the file of the campaign as the arrival on this map read it (the record (place, 0x22) of the leader who came from
     /// another map, <see cref="Skirmish.ReceiveFromMap"/>), with the place <paramref name="ArrivalX"/>/<paramref name="ArrivalY"/> — <paramref name="Campaign"/>, the file of the campaign at the save, and the leader's name and GAME.EPI record (<see cref="GameSession"/>).</summary>
     public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber,
-        byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null);
+        byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false);
     /// <summary>A map the leader has left (version 5): its place, the counter of the campaign at the leaving and its own save (<see cref="Encode"/>), deflated.</summary>
     public sealed record LeftMap(int X, int Y, uint Counter, byte[] Saved);
 
@@ -128,7 +128,7 @@ public static class SkirmishSave
         var flags = new Dictionary<string, bool>();
         foreach (var name in Switches) flags[name] = (bool)typeof(Skirmish).GetProperty(name)!.GetValue(battle)!;
         return new Data(System.Text.Json.JsonSerializer.Serialize(battle.Rules), flags, battle.TreeKillPercent, [.. battle.Journal], title, [.. battle.SearchCuts], map > 0 ? map : MapAssets.Current,
-            battle.ArrivalFile, battle.ArrivalPlace.X, battle.ArrivalPlace.Y);
+            battle.ArrivalFile, battle.ArrivalPlace.X, battle.ArrivalPlace.Y, OldArrival: battle.OldArrival);
     }
 
     /// <summary>Builds the skirmish of the save: the same rules and switches, <paramref name="setup"/> (what the game does to a new skirmish before the first update) and the journal; the journal goes on being written.</summary>
@@ -138,17 +138,18 @@ public static class SkirmishSave
         var battle = new Skirmish(map, scenario, templates, rules) { TreeKillPercent = data.TreeKillPercent };
         foreach (var (name, value) in data.Switches) typeof(Skirmish).GetProperty(name)!.SetValue(battle, value);
         setup?.Invoke(battle);
+        battle.OldArrival = data.OldArrival;
+        battle.CampaignPlace = data.Arrival is { Length: > 0 } ? ((byte)data.ArrivalX, (byte)data.ArrivalY) : CampaignEpisode.Load().PlaceOf(data.MapNumber) is { } place ? ((byte)place.X, (byte)place.Y) : null;
         if (data.Arrival is { Length: > 0 } arrival)
         {   // the leader came from another map: the arrival reads the same file of the campaign before the first update, as in SkirmishMain.CheckBorderCrossing
-            string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"northwind-arrival-{System.Environment.ProcessId}.sav");
+            string path = Skirmish.TempFile(); battle.CampaignFile = path;
             System.IO.File.WriteAllBytes(path, arrival);
-            var dos = new FileSaveDos(path); battle.ReceiveFromMap((byte)data.ArrivalX, (byte)data.ArrivalY, dos); dos.Close();
+            var dos = new FileSaveDos(path); battle.FirstArrival((byte)data.ArrivalX, (byte)data.ArrivalY, dos); dos.Close();
             System.IO.File.Delete(path);
             battle.ArrivalFile = arrival; battle.ArrivalPlace = ((byte)data.ArrivalX, (byte)data.ArrivalY);
         }
         // the scripts of the world send objects into the file of the campaign (FS:18F): the replay gives them a file of its own, the real one is put back by the game
         string scratch = Skirmish.TempFile(); battle.CampaignFile = scratch;
-        battle.CampaignPlace = data.Arrival is { Length: > 0 } ? ((byte)data.ArrivalX, (byte)data.ArrivalY) : CampaignEpisode.Load().PlaceOf(data.MapNumber) is { } place ? ((byte)place.X, (byte)place.Y) : null;
         try { battle.Replay(data.Journal, data.SearchCuts); }
         finally { battle.CampaignFile = null; System.IO.File.Delete(scratch); }
         battle.Journal.AddRange(data.Journal); battle.Recording = true;
@@ -178,7 +179,7 @@ public static class SkirmishSave
         w.Write(data.SearchCuts.Count); foreach (var cut in data.SearchCuts) w.Write(cut);
         w.Write(data.MapNumber);
         WriteBytes(w, data.Arrival); w.Write(data.ArrivalX); w.Write(data.ArrivalY); WriteBytes(w, data.Campaign); w.Write(data.Hero); w.Write(data.HeroRecord);
-        w.Write(data.Left?.Count ?? 0); foreach (var left in data.Left ?? []) { w.Write(left.X); w.Write(left.Y); w.Write(left.Counter); WriteBytes(w, left.Saved); }
+        w.Write(data.OldArrival); w.Write(data.Left?.Count ?? 0); foreach (var left in data.Left ?? []) { w.Write(left.X); w.Write(left.Y); w.Write(left.Counter); WriteBytes(w, left.Saved); }
         return stream.ToArray();
     }
     private static void WriteBytes(System.IO.BinaryWriter w, byte[]? bytes) { w.Write(bytes?.Length ?? -1); if (bytes != null) w.Write(bytes); }
@@ -205,8 +206,9 @@ public static class SkirmishSave
         var arrivalFile = ReadBytes(r); int ax = r.ReadInt32(), ay = r.ReadInt32();
         var campaign = ReadBytes(r);
         string hero = r.ReadString(); int heroRecord = r.ReadInt32(); var left = new List<LeftMap>();
+        bool old = version < 5 || r.ReadBoolean();
         if (version >= 5) for (int n = r.ReadInt32(); n > 0; n--) left.Add(new LeftMap(r.ReadInt32(), r.ReadInt32(), r.ReadUInt32(), ReadBytes(r)!));
-        return new Data(rules, flags, kill, journal, title, cuts, map, arrivalFile, ax, ay, campaign, hero, heroRecord, left);
+        return new Data(rules, flags, kill, journal, title, cuts, map, arrivalFile, ax, ay, campaign, hero, heroRecord, left, old);
     }
 
     /// <summary>Writes the file: the header of the slot (record 0x99: 19h bytes, 200h of text, no trees) and the record of the skirmish.</summary>

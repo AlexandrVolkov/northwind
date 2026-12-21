@@ -126,12 +126,12 @@ def _campaign_walk_summary() -> dict[str, int]:
 
 def _check_live_flags() -> dict[str, bool]:
     return {
-        "hardcoded_map1": _has_pattern("scripts/SkirmishMain.cs", r"GameSession\.NewGame\)\s*\{\s*MapAssets\.Current\s*=\s*1;"),
+        "hardcoded_map1": not (_has_pattern("scripts/SkirmishMain.cs", r"void StartCampaign\(int hero\)") and _has_pattern("scripts/SkirmishMain.cs", r"rules\.PlayerSlot\s*=\s*PlayerSlot;")),
         "default_player_slot_0": _has_pattern("scripts/Skirmish.cs", r"public int PlayerSlot \{ get; set; \}"),
         "default_enemy_slot_3": _has_pattern("scripts/Skirmish.cs", r"public int EnemySlot \{ get; set; \} = 3;"),
         "hardcoded_horde_4": _has_pattern("scripts/SkirmishMain.cs", r"rules\.HordeSlot\s*=\s*4;"),
         "rival_map1_copy": _has_pattern("scripts/SkirmishMain.cs", r"rules\.RivalSlot\s*=\s*MapAssets\.Current\s*==\s*1\b[^?;]*\?\s*1"),
-        "travel_calls_restart": _has_pattern("scripts/SkirmishMain.cs", r"MapAssets\.Current\s*=\s*next;.*Restart\(\);"),
+        "travel_calls_restart": not (_has_pattern("scripts/SkirmishMain.cs", r"_left\.Remove\(\(nx, ny\), out var known\)\) \{ ComeBack\(known, nx, ny\); return; \}") and _has_pattern("scripts/SkirmishRevisit.cs", r"OriginalCampaignCatchup\.Away")),
         "local_victory_disabled_in_campaign": _has_pattern("scripts/SkirmishMain.cs", r"LocalVictory\s*=\s*false") and _has_pattern("scripts/Skirmish.cs", r"LocalVictory"),
         "objective_castle_hardcoded": _has_pattern("scripts/Skirmish.cs", r'TemplateName\s*==\s*"Замок"\)\s*\?\?\s*SkirmishActor\.Nobody'),
         "militia_seed_fallback": _has_pattern("scripts/SkirmishPopulation.cs", r"_militiaSeed\s*=\s*all\.FirstOrDefault"),
@@ -173,27 +173,27 @@ def build_blockers(
     rows: list[dict[str, str]] = [
         # --- НЕ ПРОЙТИ ---
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["hardcoded_map1"] else "закрыт",
             "id": "B01",
             "maps": "1, 7, 9 (старт кампании за Игоря и Эйрика)",
             "title": "Выбор героя меняет только имя: старт всегда с карты 1 и слота 0",
             "location": "`scripts/OriginalMenus.cs` (`SubmitName`), `scripts/SkirmishMain.cs` (`_Ready`, `Restart`), `scripts/Skirmish.cs` (`PlayerSlot`)",
             "origin": "`LE:1 3321..334D`, `DS:1972`, `GAME.EPI` (`DS:1CC5`)",
             "proposal": f"Передавать выбранного героя ({hero_desc}) в стартовую карту `MapAssets.Current` и `Rules.PlayerSlot` = номер записи участника (`[1972]`); см. C121.",
-            "state": active_or_closed(flags["hardcoded_map1"] and flags["default_player_slot_0"], "проверить")[0],
+            "state": active_or_closed(flags["hardcoded_map1"], "#970")[0],
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["travel_calls_restart"] else "закрыт",
             "id": "B02",
             "maps": "1–10 (все переходы и возврат на посещённую карту)",
             "title": "Возврат на посещённую карту строит её заново из `scenario.json`",
             "location": "`scripts/SkirmishMain.cs` (`Travel` → `Arrive` → `Restart`)",
             "origin": "`LE:1 10CA0`, `10802`, запись `(место, 0x11)`",
             "proposal": "Сохранять и восстанавливать снимок состояния покинутой карты `(place, 0x11)` вместо повторного `Restart()` (см. C120).",
-            "state": active_or_closed(flags["travel_calls_restart"], "проверить")[0],
+            "state": active_or_closed(flags["travel_calls_restart"], "21.12")[0],
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if walk["exceptions"] > 0 else "закрыт",
             "id": "B18",
             "maps": "1 (возврат `2→1` и `4→1` для всех 3 героев)",
             "title": f"Исключение `F9` после прибытия на карту 1: два живых предводителя (`SingleOrDefault`, {walk['exceptions']} строк `campaign-walk`)",
@@ -365,7 +365,7 @@ def build_blockers(
             "title": "Выход с карты 10 из фактической клетки (`CurrentPlace()`) и запись прежнего места в `0x22`",
             "location": "`scripts/SkirmishMain.cs` (`CurrentPlace`, `CheckBorderCrossing`, `BeginBattle`), `scripts/SkirmishCampaign.cs`",
             "origin": "`LE:1 103EC`, `10799..107D7`, `GAME.EPI`",
-            "proposal": "Устранён возврат на карту 3 при выходе на запад с `(3,1)`/`(3,2)`; подтверждено `campaign-walk` (84/90).",
+            "proposal": "Устранён возврат на карту 3 при выходе на запад с `(3,1)`/`(3,2)`; подтверждено `campaign-walk`.",
             "state": "закрыт (#968)" if (flags["current_place_fixed"] and flags["transfer_prev_place_fixed"]) else "актуален",
         },
         {
@@ -457,10 +457,8 @@ def render_report() -> str:
             "",
             "## Что сделать Claude",
             "",
-            "1. **B01** — `scripts/SkirmishMain.cs` (`_Ready`, `Restart`): стартовать за выбранного героя (`GAME.EPI`: Олег → 1/0, Игорь → 7/1, Эйрик → 9/2). Проверить: `campaign-walk`.",
-            "2. **B02 и B18** — `scripts/SkirmishMain.cs` (`Travel`, `Arrive`): восстанавливать покинутую карту из `(place, 0x11)` вместо `Restart()`, чтобы убрать 6 исключений `InvalidOperationException` (`F9` после возврата на карту 1). Проверить: `campaign-walk` (0 исключений).",
-            "3. **B04–B06** — подключить `data/campaign_roles.json` (G69) и шаблон новобранца (G70) вместо жёстких слотов `EnemySlot=3`/`HordeSlot=4`/`RivalSlot` и `_militiaSeed`. Проверить: загрузка всех 12 карт (вкл. карту 10 без `ARMY__02`).",
-            "4. **B07** — подключить сюжетные объекты из пакетов G68 (`ARMY__01 20/21` в слоте 6, `ARMY__00 15/28`, `ARMY__03 3`). Проверить: `python3 tools/scenario_load_audit.py --check`.",
+            "1. **B04–B06** — подключить `data/campaign_roles.json` (G69) и шаблон новобранца (G70) вместо жёстких слотов `EnemySlot=3`/`HordeSlot=4`/`RivalSlot` и `_militiaSeed`. Проверить: загрузка всех 12 карт (вкл. карту 10 без `ARMY__02`).",
+            "2. **B07** — подключить сюжетные объекты из пакетов G68. Первым — Фантом Олега (карта 1, `ARMY__03:3`, клетка (13, 29)): он не создан юнитом, но держит свою клетку, и путь героя через неё ждёт вечно. Объекты (`ARMY__01 20/21` в слоте 6, `ARMY__00 15/28`, `ARMY__03 3`). Проверить: `python3 tools/scenario_load_audit.py --check`.",
             "",
         ]
     )

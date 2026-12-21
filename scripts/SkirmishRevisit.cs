@@ -23,6 +23,16 @@ public sealed partial class Skirmish
         _departed.Add(hero); LeaderAway = true; return true;
     }
 
+    /// <summary>The first arrival on this map repeats a save of the versions 3 and 4: without the five steps and with the search 10AD2 on a zero table, as the port did before 21.12.</summary>
+    public bool OldArrival { get; set; }
+    /// <summary>The first arrival on a map (3376..3389, 3184): 2D9E has loaded it (the random indices are 0), 11087(5) runs five steps of its world without the leader, then 10802 receives him. DEBT: five steps
+    /// are two updates of the port here (the unit of the original is C123).</summary>
+    public List<SkirmishActor> FirstArrival(byte placeX, byte placeY, ISaveDos dos)
+    {
+        if (OldArrival) return ReceiveFromMap(placeX, placeY, dos, true);
+        LeaderAway = true; RunSteps(5); LeaderAway = false; return ReceiveFromMap(placeX, placeY, dos);
+    }
+
     /// <summary>The leader comes back: <paramref name="away"/> world steps have passed on the other maps ([1CA9] now less the saved one). <paramref name="region"/> is the region of this place in the table of the
     /// campaign (841h bytes, <see cref="OriginalCampaignRegions"/>), <paramref name="campaign"/> the file with the record (place, 0x22). Returns the arrived objects.</summary>
     public List<SkirmishActor> Return(byte placeX, byte placeY, uint away, byte[] region, string campaign)
@@ -68,13 +78,15 @@ public sealed partial class Skirmish
         /// <summary>1E740(player, 1): the settlement of the player is led by the character 1 while the time passes, and 338E (1E6C2) takes it back. DEBT: the port has no AI turn for the player's participant
         /// (<see cref="AiSlots"/>), so his settlement only works off its orders.</summary>
         public void System(byte army, byte mode) { }
-        public void RunWorld(uint steps)   // 11087: 42BB, 96CD, D3E5, 1E7EA, 9BF9 per step; an update of the port is two steps
-        {
-            double step = 1.0 / battle.Rules.TicksPerSecond; bool inTick = battle._inTick; double limit = battle.SearchTimeLimitMs; battle._inTick = true;
-            battle.SearchTimeLimitMs = 0;   // nobody waits for a frame here: the clock must not cut the searches
-            try { for (uint n = steps / 2; n > 0 && battle.Outcome == ""; n--) { battle.Tick(step); battle.UpdatesRun++; } } finally { battle._inTick = inTick; battle.SearchTimeLimitMs = limit; }
-            battle.Sounds.Clear();
-        }
+        public void RunWorld(uint steps) => battle.RunSteps(steps);
+    }
+    /// <summary>11087: 42BB, 96CD, D3E5, 1E7EA, 9BF9 per step, without 44C0 and without sound; an update of the port is two steps.</summary>
+    private void RunSteps(uint steps)
+    {
+            double step = 1.0 / Rules.TicksPerSecond; bool inTick = _inTick; double limit = SearchTimeLimitMs; _inTick = true;
+            SearchTimeLimitMs = 0;   // nobody waits for a frame here: the clock must not cut the searches
+            try { for (uint n = steps / 2; n > 0 && Outcome == ""; n--) { Tick(step); UpdatesRun++; } } finally { _inTick = inTick; SearchTimeLimitMs = limit; }
+            Sounds.Clear();
     }
 
     private void DetachDeparted()

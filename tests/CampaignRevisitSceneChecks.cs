@@ -32,7 +32,7 @@ public partial class TestRunner
         int w = battle.Map.Width, h = battle.Map.Height; var seen = new HashSet<Vector2I> { battle.Hero.Cell }; var queue = new Queue<Vector2I>(seen);
         while (queue.TryDequeue(out var c))
         {
-            if ((direction == 0 ? c.Y == 0 : direction == 2 ? c.X == w - 1 : direction == 4 ? c.Y == h - 1 : c.X == 0) && (battle.TerrainByte(c) & 7) != 1) return c;
+            if (OriginalCampaignExit.Direction(c.X, c.Y, w, h) == direction && (battle.TerrainByte(c) & 7) != 1) return c;
             for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) { var n = c + new Vector2I(dx, dy); if (battle.Inside(n) && !seen.Contains(n) && battle.CanStand(battle.Hero, n)) { seen.Add(n); queue.Enqueue(n); } }
         }
         throw new InvalidOperationException($"No reachable edge {direction} from {battle.Hero.Cell}");
@@ -45,7 +45,9 @@ public partial class TestRunner
         int slot = 9950; while (new[] { "game", "campaign", "auto" }.Any(k => System.IO.File.Exists(SkirmishMain.SlotFile(k, slot)))) slot++;
         try
         {
-            (GameSession.Slot, GameSession.HeroName, GameSession.HeroRecord, GameSession.TestMode, GameSession.NewGame, GameSession.LoadPath) = (slot, "Олег", 0, false, true, null);
+            foreach (var (hero, record) in new[] { ("Игорь", 1), ("Олег", 0) })
+            {
+            (GameSession.Slot, GameSession.HeroName, GameSession.HeroRecord, GameSession.TestMode, GameSession.NewGame, GameSession.LoadPath) = (slot, hero, record, false, true, null);
             var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); scene.ProcessMode = ProcessModeEnum.Disabled; AddChild(scene);
             try
             {
@@ -64,10 +66,37 @@ public partial class TestRunner
                     }
                     GD.Print($"B02: not crossed, the leader {scene.Battle.Hero.Cell} of {goal}, alive {scene.Battle.Hero.Alive}"); return false;
                 }
-                var home = scene.Battle; Check(home.QueueWorker(), "B02: a worker is ordered on the map 1"); var farm = home.BuildFarm(FarmSite(home))!;
-                uint farmId = farm.Id; int own = home.Actors.Count(a => a.Team == 0 && a.Alive); int hidden = home.FogMap.Count(f => (f & 1) != 0); var leader = home.Hero; uint gold = home.Gold; bool left = Cross(4); long updates = home.UpdatesRun; uint counter = scene.Campaign.Counter;
                 Skirmish Again(Skirmish b, int map) { int was = MapAssets.Current; MapAssets.Current = map; try { return SkirmishSave.Restore(SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(b, "", map))), GameData.Read<MapData>(MapAssets.Path("map.json")),
                     GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), SkirmishMain.StartTweaks); } finally { MapAssets.Current = was; } }
+                async Task Return(int map)
+                {
+                    var place = CampaignEpisode.Load().PlaceOf(map)!.Value; string name = $"{GameSession.HeroName}, map {map}";
+                    Check(scene.LeftPlaces.Contains((place.X, place.Y)) && Cross(map), $"B02: {name}: the leader comes back"); var b = scene.Battle;
+                    int returns = b.Journal.Count(e => e.Op == "Return"); var last = b.Journal.Last(e => e.Op == "Return"); uint time = (uint)last.Ints[2];
+                    long ticks = b.Journal.Where(e => e.Op == "Ticks").Sum(e => (long)e.Ints[0]); long catchup = returns * 0x400L;   // 10E19 always runs 800h steps, however short the time away was
+                    if (b.ArrivalFile != null) catchup += 2;   // the five steps before the first arrival
+                    Check(time > 0 && b.UpdatesRun == ticks + catchup, $"B02: {name}: the time away ({time} steps) is followed by exactly 800h steps ({b.UpdatesRun} = {ticks} + {catchup}, returns {returns})");
+                    Check(b.Actors.Count(a => a.Team == 0 && a.Hero && a.Alive) == 1 && b.Hero.Alive && !b.LeaderAway && b.Outcome == "" && b.LoopState == 0, $"B02: {name}: one living leader and no defeat («{b.Outcome}», {b.LoopState})");
+                    string now = WorldFingerprint(b); using (var again = Again(b, map)) Check(WorldFingerprint(again) == now, $"B02: {name}: the journal repeats the return");
+                    string file = System.IO.Path.ChangeExtension(SkirmishMain.SavePath, ".back"); scene.SaveGame(file, "Игра"); int kept = scene.LeftPlaces.Count;
+                    Check(scene.LoadGame(file) && WorldFingerprint(scene.Battle) == now && scene.LeftPlaces.Count == kept, $"B02: {name}: F5/F9 after the return");
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+                async Task Frames(string name)
+                {   // the frame path of the game itself after a return: the clock, the campaign, the drawing
+                    long was = scene.Battle.UpdatesRun; uint count = scene.Campaign.Counter; scene.ProcessMode = ProcessModeEnum.Inherit; scene.Show();
+                    for (int i = 0; i < 40; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                    if (DisplayServer.GetName() != "headless")
+                    {
+                        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build"));
+                        GetViewport().GetTexture().GetImage().SavePng($"res://build/campaign-return-{name}.png");
+                    }
+                    scene.ProcessMode = ProcessModeEnum.Disabled;
+                    Check(scene.Battle.UpdatesRun > was && scene.Campaign.Counter - count == scene.Battle.UpdatesRun - was, $"B02: {name}: the frames run the world and count its time once ({scene.Battle.UpdatesRun - was}, {scene.Campaign.Counter - count})");
+                }
+                if (record == 1) { Check(Cross(4) && scene.Battle.Hero.Alive, "B02: Игорь leaves his map 7 by its corner, where the point of arrival is closed: 10AD2 finds a cell near it"); await Return(7); await Frames("igor"); continue; }   // the participant 1
+                var home = scene.Battle; Check(home.QueueWorker(), "B02: a worker is ordered on the map 1"); var farm = home.BuildFarm(FarmSite(home))!;
+                uint farmId = farm.Id; int own = home.Actors.Count(a => a.Team == 0 && a.Alive); int hidden = home.FogMap.Count(f => (f & 1) != 0); var leader = home.Hero; uint gold = home.Gold; bool left = Cross(4); long updates = home.UpdatesRun; uint counter = scene.Campaign.Counter;
                 using (var again = Again(home, 1)) Check(WorldFingerprint(again) == WorldFingerprint(home) && again.LeaderAway, "B02: the map 1 left behind is the same world after a replay of its journal");
                 Check(left && scene.LeftPlaces.Contains((0, 0)) && !leader.Alive && home.LeaderAway && home.Gold > 0 && home.Gold < gold, $"B02: the leader leaves with half of the stores and the map 1 is kept ({home.Gold} of {gold})");
                 Check(scene.Battle != home && scene.Battle.Actors.Count(a => a.Team == 0 && a.Hero && a.Alive) == 1, "B02: he arrives on the map 4");
@@ -87,8 +116,13 @@ public partial class TestRunner
                 Check(scene.LoadGame(SkirmishMain.SavePath) && MapAssets.Current == 4 && scene.Campaign.Counter == counter + 1500 && scene.LeftPlaces.SequenceEqual([(0, 0)]), "B02: the save of the map 4 keeps the map 1");
                 Check(Cross(1) && scene.Battle != home && scene.Battle.UpdatesRun == updates + 0x400, "B02: he comes back to the map 1 of the save");
                 Check(WorldFingerprint(scene.Battle) == live, "B02: the map 1 of the save is the same world as the one kept in memory");
+                // The map 4 has nothing of the player's while he is away; then home is left and come back to once more.
+                Play(300); await Return(4); Play(300); await Return(1); Play(300);
+                Check(scene.Battle.Hero.Alive && scene.Battle.Outcome == "" && scene.Battle.LoopState == 0, "B02: the mission goes on after the third return");
+                await Frames("oleg");
             }
             finally { RemoveChild(scene); scene.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+            }
         }
         finally
         {

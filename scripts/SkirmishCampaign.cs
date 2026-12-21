@@ -244,7 +244,7 @@ public sealed partial class Skirmish
     }
     private static WrkInitData? _wrkInit;
 
-    private sealed class ArriveWorld(Skirmish battle, List<(uint At, int Offset)> created) : IArriveWorld
+    private sealed class ArriveWorld(Skirmish battle, byte[]? ds, List<(uint At, int Offset)> created) : IArriveWorld
     {
         public bool Allocate(uint eax, uint ebx, out uint edi)   // A758 in the chain of the participant AH (SkirmishObjectPool.Place); the record is copied into the data memory and stored into the pool after
         {
@@ -253,7 +253,8 @@ public sealed partial class Skirmish
             var row = battle.ObjectPool.TemplateRow(army, template);
             int offset = battle.ObjectPool.Place(owner, army, template, 0, 0, layer, row.Health, row.Frame);
             if (offset < 0) return false;   // the chain of the owner is full: AL = FFh
-            battle.ArrivalInit(army, template);
+            if (ds != null) battle._terrainCatalog.RandomIndex = ds[0x19eb];
+            battle.ArrivalInit(army, template); if (ds != null) ds[0x19eb] = battle._terrainCatalog.RandomIndex;   // one stream: the search 10AD2 reads it in the data memory
             edi = CampaignPool + 0x1000u + 0x100u * (uint)created.Count; created.Add((edi, offset)); return true;
         }
         public bool Probe(uint eax, uint ebx, uint ecx, uint edx)
@@ -270,11 +271,13 @@ public sealed partial class Skirmish
     /// <summary>The file of the campaign the arrival on this map read and its place (a save of the port keeps them to repeat the arrival before the journal; null: the map was started, not arrived at).</summary>
     public byte[]? ArrivalFile { get; set; }
     public (byte X, byte Y) ArrivalPlace { get; set; }
-    public List<SkirmishActor> ReceiveFromMap(byte placeX, byte placeY, ISaveDos dos)
+    public List<SkirmishActor> ReceiveFromMap(byte placeX, byte placeY, ISaveDos dos, bool oldRandom = false)
     {
         var ds = CampaignMemory(); CampaignPlayerToMemory(ds); ds[0x1cc7] = placeX; ds[0x1cc8] = placeY;
-        var created = new List<(uint At, int Offset)>(); var arrive = new OriginalCampaignArrive(ds, new CampaignDos(dos), new ArriveWorld(this, created));
-        arrive.Arrive();
+        var created = new List<(uint At, int Offset)>(); var arrive = new OriginalCampaignArrive(ds, new CampaignDos(dos), new ArriveWorld(this, oldRandom ? null : ds, created));
+        // 10AD2 looks for a free cell around the point of arrival with the random streams 9E41/9E55: the table DS:297E and the indices [19EB]/[19EC] are those of the world
+        if (!oldRandom) { _terrainCatalog.RandomValues.CopyTo(ds.AsSpan(0x297e)); ds[0x19eb] = _terrainCatalog.RandomIndex; ds[0x19ec] = _terrainCatalog.SecondaryIndex; }
+        arrive.Arrive(); if (!oldRandom) { _terrainCatalog.RandomIndex = ds[0x19eb]; _terrainCatalog.SecondaryIndex = ds[0x19ec]; }
         var result = new List<SkirmishActor>();
         foreach (var (at, offset) in created)
         {
