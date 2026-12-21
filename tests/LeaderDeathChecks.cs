@@ -15,6 +15,26 @@ public partial class TestRunner
         Check(hero.Alive && hero.Source.TemplateFile == "ARMY__02.DAT" && System.BitConverter.ToUInt32(hero.Parameters, 0x3b) == 0x10f1, $"The player's leader runs the script 10F1 ({hero.Source.TemplateFile}:{hero.Source.TemplateIndex})");
         var table = battle.BrainTable(hero);
         Check(table != null && table[3] == 0xffff0000 && table[2] == 0x839f, "The leader's table has no state 3 handler (1182: xor al, al), the state 2 is 839F");
+        // The state 4 = 1197: the order 60h with the place +32/+33 founds a castle (template 2) there through AFDB's WRK branch; +0F bit 10h is cleared and the action ends.
+        {
+            int castles = battle.Actors.Count(a => a.Team == 0 && a.Source.TemplateIndex == Skirmish.LeaderBuildTemplate && a.Source.TemplateFile == "ARMY__02.DAT");
+            SkirmishActor? founded = null; Godot.Vector2I place = default;
+            foreach (var offset in new Godot.Vector2I[] { new(6, 0), new(-6, 0), new(0, 6), new(0, -6), new(6, 6), new(-6, -6), new(8, -4), new(-8, 4) })
+            {
+                place = hero.Cell + offset;
+                hero.Record[0x32] = (byte)place.X; hero.Record[0x33] = (byte)place.Y; hero.Record[0x0f] |= 0x10;
+                hero.Record[0x14] = (byte)((hero.Record[0x14] & 7) | 0x60);
+                for (int t = 0; t < 4 && founded == null; t++)
+                {
+                    battle.Advance(1 / 18.2);
+                    founded = battle.Actors.Where(a => a.Team == 0 && a.Source.TemplateFile == "ARMY__02.DAT" && a.Source.TemplateIndex == Skirmish.LeaderBuildTemplate).Skip(castles).FirstOrDefault();   // the first new castle ends the tries
+                }
+                if (founded != null) break;
+            }
+            int after = battle.Actors.Count(a => a.Team == 0 && a.Source.TemplateIndex == Skirmish.LeaderBuildTemplate && a.Source.TemplateFile == "ARMY__02.DAT");
+            Check(founded != null && founded.Cell == place && after == castles + 1 && (hero.Record[0x14] & 7) == 0 && (hero.Record[0x0f] & 0x10) == 0,
+                $"The leader's state 4 (1197, AFDB with EDX = 6) founds the castle on +32/+33 {place}: {founded?.Cell} ({castles} → {after}), the state {hero.Record[0x14] & 7}, +0F = {hero.Record[0x0f]:X}h");
+        }
         System.Array.Clear(battle.Inventory); battle.Inventory[0] = 6; battle.Inventory[1] = 7;   // two items of a class ≠ 0 (the class-0 ones lie in no ground object)
         int before = battle.GroundItems.Count; var cell = hero.Cell;
         hero.Record[0x19] = 0;
