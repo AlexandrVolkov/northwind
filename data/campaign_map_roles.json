@@ -1,0 +1,2935 @@
+{
+  "format_version": 1,
+  "source_roles": "data/campaign_roles.json",
+  "source_episode": "assets/imported/campaign/game_epi.json",
+  "heroes": [
+    {
+      "player_slot": 0,
+      "name": "Олег",
+      "start_place": [
+        0,
+        0
+      ],
+      "start_map": 1
+    },
+    {
+      "player_slot": 1,
+      "name": "Игорь",
+      "start_place": [
+        0,
+        2
+      ],
+      "start_map": 7
+    },
+    {
+      "player_slot": 2,
+      "name": "Эйрик",
+      "start_place": [
+        2,
+        2
+      ],
+      "start_map": 9
+    }
+  ],
+  "maps": [
+    {
+      "map": 1,
+      "file": "SCENA_01.SCN",
+      "sha256": "6293d8f49adb517055af9ea3545c965948669eed8d769f1967e6f753a27c081f",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [
+        3
+      ],
+      "castles": {
+        "0": [
+          {
+            "x": 19,
+            "y": 22
+          }
+        ],
+        "3": [
+          {
+            "x": 61,
+            "y": 63
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 7,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 19,
+              "y": 22
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 7,
+          "role_label": "поселение/герой-1",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 8,
+          "role_label": "поселение/герой-2",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 3,
+          "name": "Илья",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 6,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 61,
+              "y": 63
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role_label": "орда",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 4,
+          "has_army02": false,
+          "has_camp": true,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Владимир",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Руфин",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 18,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 45,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": true,
+          "castles": {
+            "3": [
+              {
+                "x": 61,
+                "y": 63
+              }
+            ]
+          }
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            0,
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "0": [
+              {
+                "x": 19,
+                "y": 22
+              }
+            ],
+            "3": [
+              {
+                "x": 61,
+                "y": 63
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            0,
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "0": [
+              {
+                "x": 19,
+                "y": 22
+              }
+            ],
+            "3": [
+              {
+                "x": 61,
+                "y": 63
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "map": 2,
+      "file": "SCENA_02.SCN",
+      "sha256": "2c69979a0d9f049b4d82170241006aa7e91bac4dd6caca02442eb7270e164db7",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [
+        3,
+        5
+      ],
+      "castles": {
+        "3": [
+          {
+            "x": 33,
+            "y": 98
+          }
+        ],
+        "5": [
+          {
+            "x": 42,
+            "y": 26
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 7,
+          "role_label": "поселение/герой-1",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 8,
+          "role_label": "поселение/герой-2",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 3,
+          "name": "Сергей",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 152,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 33,
+              "y": 98
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role_label": "орда",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 5,
+          "has_army02": false,
+          "has_camp": true,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Александр",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 37,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 42,
+              "y": 26
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Кочет",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 26,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 26,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 33,
+                "y": 98
+              }
+            ],
+            "5": [
+              {
+                "x": 42,
+                "y": 26
+              }
+            ]
+          }
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 33,
+                "y": 98
+              }
+            ],
+            "5": [
+              {
+                "x": 42,
+                "y": 26
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 33,
+                "y": 98
+              }
+            ],
+            "5": [
+              {
+                "x": 42,
+                "y": 26
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "map": 3,
+      "file": "SCENA_03.SCN",
+      "sha256": "ee19f68c5fd5fa38005ba12f6390aba007b1a17f1f528b7849d76061ea5e2880",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [
+        3
+      ],
+      "castles": {
+        "3": [
+          {
+            "x": 52,
+            "y": 78
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 16,
+          "enemies": [
+            4
+          ]
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 7,
+          "role_label": "поселение/герой-1",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 16,
+          "enemies": [
+            4
+          ]
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 8,
+          "role_label": "поселение/герой-2",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 16,
+          "enemies": [
+            4
+          ]
+        },
+        {
+          "slot": 3,
+          "name": "Петр",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 106,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 52,
+              "y": 78
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 296,
+          "has_army02": true,
+          "has_camp": true,
+          "castles": [],
+          "war_mask": 7,
+          "enemies": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "slot": 5,
+          "name": "Антон",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Злой Колдун",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 7,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 40,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 52,
+                "y": 78
+              }
+            ]
+          }
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 52,
+                "y": 78
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 52,
+                "y": 78
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "map": 4,
+      "file": "SCENA_04.SCN",
+      "sha256": "f514d2de1cc68b0d490f0818e79a19d4f108d26da7bfef8d2e1e7b6e6306155e",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [
+        3
+      ],
+      "castles": {
+        "3": [
+          {
+            "x": 48,
+            "y": 42
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 7,
+          "role_label": "поселение/герой-1",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 8,
+          "role_label": "поселение/герой-2",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 3,
+          "name": "Кирилл",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 60,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 48,
+              "y": 42
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role_label": "орда",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 4,
+          "has_army02": false,
+          "has_camp": true,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Федор",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Мирон",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 33,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 34,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 48,
+                "y": 42
+              }
+            ]
+          }
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 48,
+                "y": 42
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 48,
+                "y": 42
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "map": 5,
+      "file": "SCENA_05.SCN",
+      "sha256": "1e2b4c4168ef33f1d2c776f9609a0c39ec8e81af09ebff0ec66744534c2f0a3b",
+      "slot_count": 9,
+      "beast_slots": [
+        8
+      ],
+      "mage_slots": [
+        6,
+        7
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [
+        3,
+        5
+      ],
+      "castles": {
+        "3": [
+          {
+            "x": 101,
+            "y": 97
+          }
+        ],
+        "5": [
+          {
+            "x": 20,
+            "y": 73
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 7,
+          "role_label": "поселение/герой-1",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 8,
+          "role_label": "поселение/герой-2",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 3,
+          "name": "Дмитрий",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 169,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 101,
+              "y": 97
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role_label": "орда",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 8,
+          "has_army02": false,
+          "has_camp": true,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Михаил",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 34,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 20,
+              "y": 73
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Магус",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 41,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 7,
+          "name": "Кевин",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 2,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 8,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 28,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6,
+            7
+          ],
+          "beast_slots": [
+            8
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 101,
+                "y": 97
+              }
+            ],
+            "5": [
+              {
+                "x": 20,
+                "y": 73
+              }
+            ]
+          }
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6,
+            7
+          ],
+          "beast_slots": [
+            8
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 101,
+                "y": 97
+              }
+            ],
+            "5": [
+              {
+                "x": 20,
+                "y": 73
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6,
+            7
+          ],
+          "beast_slots": [
+            8
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 101,
+                "y": 97
+              }
+            ],
+            "5": [
+              {
+                "x": 20,
+                "y": 73
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "map": 6,
+      "file": "SCENA_06.SCN",
+      "sha256": "a54fbde66242e0001778332d88772f0aec0f5c0a3418a43adf40d185623f6652",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [
+        3
+      ],
+      "castles": {
+        "3": [
+          {
+            "x": 86,
+            "y": 90
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 7,
+          "role_label": "поселение/герой-1",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 8,
+          "role_label": "поселение/герой-2",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 3,
+          "name": "Николай",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 154,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 86,
+              "y": 90
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role_label": "орда",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 4,
+          "has_army02": false,
+          "has_camp": true,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Константин",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Гарик",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 37,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 48,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 86,
+                "y": 90
+              }
+            ]
+          }
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 86,
+                "y": 90
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 86,
+                "y": 90
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "map": 7,
+      "file": "SCENA_07.SCN",
+      "sha256": "3988005f74ac979ac5346dee965ba1c38ec28fb89a905693cb7000f3aa9f1836",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [
+        3
+      ],
+      "castles": {
+        "1": [
+          {
+            "x": 23,
+            "y": 88
+          }
+        ],
+        "3": [
+          {
+            "x": 78,
+            "y": 35
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 7,
+          "role_label": "поселение/герой-1",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 8,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 23,
+              "y": 88
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 8,
+          "role_label": "поселение/герой-2",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 3,
+          "name": "Иван",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 13,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 78,
+              "y": 35
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 3,
+          "has_army02": false,
+          "has_camp": true,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Борис",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Ирвил",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 16,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 36,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            1,
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "1": [
+              {
+                "x": 23,
+                "y": 88
+              }
+            ],
+            "3": [
+              {
+                "x": 78,
+                "y": 35
+              }
+            ]
+          }
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": true,
+          "castles": {
+            "3": [
+              {
+                "x": 78,
+                "y": 35
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            1,
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "1": [
+              {
+                "x": 23,
+                "y": 88
+              }
+            ],
+            "3": [
+              {
+                "x": 78,
+                "y": 35
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "map": 8,
+      "file": "SCENA_08.SCN",
+      "sha256": "bf9549f255fbb5e93542b0d6431ef9be24db44dfaf8212f3630406ea7c0383c3",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [
+        3,
+        5
+      ],
+      "castles": {
+        "3": [
+          {
+            "x": 101,
+            "y": 91
+          }
+        ],
+        "5": [
+          {
+            "x": 36,
+            "y": 32
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 7,
+          "role_label": "поселение/герой-1",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 8,
+          "role_label": "поселение/герой-2",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 3,
+          "name": "Степан",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 187,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 101,
+              "y": 91
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 5,
+          "has_army02": false,
+          "has_camp": true,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Игнатий",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 46,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 36,
+              "y": 32
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Эфил",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 42,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 34,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 101,
+                "y": 91
+              }
+            ],
+            "5": [
+              {
+                "x": 36,
+                "y": 32
+              }
+            ]
+          }
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 101,
+                "y": 91
+              }
+            ],
+            "5": [
+              {
+                "x": 36,
+                "y": 32
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 101,
+                "y": 91
+              }
+            ],
+            "5": [
+              {
+                "x": 36,
+                "y": 32
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "map": 9,
+      "file": "SCENA_09.SCN",
+      "sha256": "8a129af26d3c67e2ab7600d072e011aa4f0486fe67fbc7e5c462920aa32edb1e",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [
+        3
+      ],
+      "castles": {
+        "2": [
+          {
+            "x": 95,
+            "y": 38
+          }
+        ],
+        "3": [
+          {
+            "x": 24,
+            "y": 82
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 7,
+          "role_label": "поселение/герой-1",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 8,
+          "role_label": "поселение/герой-2",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 5,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 95,
+              "y": 38
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 3,
+          "name": "Васил",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 15,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 24,
+              "y": 82
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 3,
+          "has_army02": false,
+          "has_camp": true,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Богдан",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Онис",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 22,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 37,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            2,
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "2": [
+              {
+                "x": 95,
+                "y": 38
+              }
+            ],
+            "3": [
+              {
+                "x": 24,
+                "y": 82
+              }
+            ]
+          }
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            2,
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "2": [
+              {
+                "x": 95,
+                "y": 38
+              }
+            ],
+            "3": [
+              {
+                "x": 24,
+                "y": 82
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": true,
+          "castles": {
+            "3": [
+              {
+                "x": 24,
+                "y": 82
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "map": 10,
+      "file": "SCENA_10.SCN",
+      "sha256": "badce1de60f8c3670e37c69647ae3a23ad186036d33e47cd55c4b9333eb23c7f",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [],
+      "castles": {},
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 64,
+          "enemies": [
+            6
+          ]
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 7,
+          "role_label": "поселение/герой-1",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 64,
+          "enemies": [
+            6
+          ]
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 8,
+          "role_label": "поселение/герой-2",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 64,
+          "enemies": [
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "name": "Владимир",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Антон",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Дракон",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 36,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 7,
+          "enemies": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {}
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {}
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {}
+        }
+      }
+    },
+    {
+      "map": 21,
+      "file": "SCENA_21.SCN",
+      "sha256": "6bf1adda9f6b3c7a28e18820cefe371d3fc1d6fce78d2aedc69b179529ce3335",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [],
+      "castles": {
+        "0": [
+          {
+            "x": 72,
+            "y": 41
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Илья",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 9,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 72,
+              "y": 41
+            }
+          ],
+          "war_mask": 64,
+          "enemies": [
+            6
+          ]
+        },
+        {
+          "slot": 1,
+          "name": "Александр",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 2,
+          "name": "Эрик",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 3,
+          "name": "Владимир",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Марат",
+          "scn_character": 4,
+          "role_label": "орда",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Михаил",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Руфин",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 3,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 7,
+          "enemies": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": true,
+          "castles": {}
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            0
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "0": [
+              {
+                "x": 72,
+                "y": 41
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            0
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "0": [
+              {
+                "x": 72,
+                "y": 41
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "map": 22,
+      "file": "SCENA_22.SCN",
+      "sha256": "87845d0bd92567a9230e9eb96844fe4c2525bc7a2ed10e36aa0887c2ef561c48",
+      "slot_count": 8,
+      "beast_slots": [
+        7
+      ],
+      "mage_slots": [
+        6
+      ],
+      "horde_slots": [
+        4
+      ],
+      "ai_settlement_slots_base": [
+        3,
+        5
+      ],
+      "castles": {
+        "3": [
+          {
+            "x": 33,
+            "y": 98
+          }
+        ],
+        "5": [
+          {
+            "x": 42,
+            "y": 26
+          }
+        ]
+      },
+      "slots": [
+        {
+          "slot": 0,
+          "name": "Олег",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 1,
+          "name": "Игорь",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 2,
+          "name": "Эйрик",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 0,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 3,
+          "name": "Михаил",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 20,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 33,
+              "y": 98
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 4,
+          "name": "Теймур",
+          "scn_character": 4,
+          "role_label": "орда",
+          "kind": "орда",
+          "dat": "ARMY__01.DAT",
+          "object_count": 6,
+          "has_army02": false,
+          "has_camp": true,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 5,
+          "name": "Антон",
+          "scn_character": 1,
+          "role_label": "поселение",
+          "kind": "поселение",
+          "dat": "ARMY__02.DAT",
+          "object_count": 16,
+          "has_army02": true,
+          "has_camp": false,
+          "castles": [
+            {
+              "x": 42,
+              "y": 26
+            }
+          ],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 6,
+          "name": "Кочет",
+          "scn_character": 2,
+          "role_label": "маг",
+          "kind": "маг",
+          "dat": "ARMY__03.DAT",
+          "object_count": 4,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        },
+        {
+          "slot": 7,
+          "name": "",
+          "scn_character": 6,
+          "role_label": "звери",
+          "kind": "звери",
+          "dat": "ARMY__05.DAT",
+          "object_count": 5,
+          "has_army02": false,
+          "has_camp": false,
+          "castles": [],
+          "war_mask": 0,
+          "enemies": []
+        }
+      ],
+      "by_hero": {
+        "0": {
+          "hero": "Олег",
+          "player_slot_1972": 0,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 33,
+                "y": 98
+              }
+            ],
+            "5": [
+              {
+                "x": 42,
+                "y": 26
+              }
+            ]
+          }
+        },
+        "1": {
+          "hero": "Игорь",
+          "player_slot_1972": 1,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 33,
+                "y": 98
+              }
+            ],
+            "5": [
+              {
+                "x": 42,
+                "y": 26
+              }
+            ]
+          }
+        },
+        "2": {
+          "hero": "Эйрик",
+          "player_slot_1972": 2,
+          "player_effective_character": 0,
+          "ai_settlement_slots": [
+            3,
+            5
+          ],
+          "horde_slots": [
+            4
+          ],
+          "mage_slots": [
+            6
+          ],
+          "beast_slots": [
+            7
+          ],
+          "player_has_start_objects": false,
+          "castles": {
+            "3": [
+              {
+                "x": 33,
+                "y": 98
+              }
+            ],
+            "5": [
+              {
+                "x": 42,
+                "y": 26
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
