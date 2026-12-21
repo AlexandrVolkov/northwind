@@ -125,6 +125,10 @@ def render():
              'Проверка измеряет чувствительность набора в целом. Она не утверждает, что каждый сценарий зависит от этого бита.', '',
              'После сборки и импорта проекта выполнить `python tools/replay_mutations.py --godot /путь/к/godot`.', '',
              'Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.', '',
+             'Дополнительный сценарный генератор C112 вне инвентаря `verify_*.py`: '
+             '[make_player_group_oracle](../tools/make_player_group_oracle.py), '
+             '[PlayerGroupOracleChecks](../tests/PlayerGroupOracleChecks.cs), '
+             '[три валидные поломки / 144 снимка](../tests/test_player_group_oracle.py).', '',
              '| Генератор | Связанный тест C# | Проверка |', '|---|---|---|']
     for path, cases, state in rows:
         links = ', '.join(f'[{p.stem}](../{p.as_posix()})' for p in cases)

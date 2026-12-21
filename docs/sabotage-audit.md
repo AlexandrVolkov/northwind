@@ -14,6 +14,8 @@
 
 Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.
 
+Дополнительный сценарный генератор C112 вне инвентаря `verify_*.py`: [make_player_group_oracle](../tools/make_player_group_oracle.py), [PlayerGroupOracleChecks](../tests/PlayerGroupOracleChecks.cs), [три валидные поломки / 144 снимка](../tests/test_player_group_oracle.py).
+
 | Генератор | Связанный тест C# | Проверка |
 |---|---|---|
 | [verify_ai_census](../tools/verify_ai_census.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# previous_gold XOR 1 |
