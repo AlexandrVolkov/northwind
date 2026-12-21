@@ -18,6 +18,8 @@
 
 Дополнительный генератор C121 вне инвентаря `verify_*.py`: [campaign_start_oracle](../tools/campaign_start_oracle.py), [CampaignStartChecks](../tests/CampaignStartChecks.cs), [две валидные поломки](../tests/test_campaign_start.py).
 
+Дополнительный сценарный генератор C115 вне инвентаря `verify_*.py`: [make_container_world_oracle](../tools/make_container_world_oracle.py), [ContainerWorldChecks](../tests/ContainerWorldChecks.cs), [три валидные поломки / 900 кадров](../tests/test_container_world.py).
+
 | Генератор | Связанный тест C# | Проверка |
 |---|---|---|
 | [verify_ai_census](../tools/verify_ai_census.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# previous_gold XOR 1 |
