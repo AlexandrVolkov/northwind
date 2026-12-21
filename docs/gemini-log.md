@@ -764,3 +764,10 @@
 Поломка: `test_sabotage_detects_unknown_documented_key` проверяет, что несуществующая в коде клавиша `F12` не попадает в памятку; `test_documented_hotkeys_exist_in_code` сверяет все 18 документированных горячих клавиш, WASD и клавиши меню с исходным кодом.
 Не подтверждено / допущения: горячие клавиши панели команд `Hud.Hotkey` зависят от выбранного объекта/шаблона (`OriginalHud.cs`) и не перечислялись поимённо.
 Проверки: `python3 -m unittest tests/test_player_guide.py -v` — 3/3 OK.
+
+## G67: Реестр блокеров после исправлений 21.12 — 2026-12-21
+Коммиты: см. следующий коммит `G67:` в `gemini-work`.
+Сделано: обновлён генератор `tools/campaign_blockers_audit.py` (`--write`/`--check`), пересобран `docs/campaign-blockers.md`, обновлён `tests/test_campaign_blockers.py`.
+Доказательства: живые проверки кода подтверждают закрытие **B03** (`LocalVictory = false`, `#968`), **B10** (`IsFaunaSlot` в `SkirmishPits`/`SkirmishRockfall`, `#968`), **B19** (`CurrentPlace()` и `CampaignPlace` в `0x22`, `#968`), **B20** (`SmokeCircle`, `#969`). Из `docs/campaign-walk.md` добавлен **B18** (6 исключений `F9` после прибытия на карту 1: `InvalidOperationException` из-за двух живых предводителей, следствие B02).
+Поломка: `test_sabotage_detects_changed_report_and_reopened_fix` проверяет, что откат флага `local_victory_disabled_in_campaign` возвращает `B03` в тяжесть `не пройти` и статус `актуален`, а изменение `s0` ломает совпадение с отчётом.
+Проверки: `python3 tools/campaign_blockers_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_blockers.py -v` — 6/6 OK (`0.168s`).
