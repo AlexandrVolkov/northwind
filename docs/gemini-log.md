@@ -635,4 +635,14 @@
 Проверки: `le2_references.py --verify --check` — OK (`53 regions, 11729 bytes`); `test_le2_references.py` + `test_audit_annotations.py` — 5/5 OK; `docs_link_audit.py --check` — 0 битых ссылок по 222 документам.
 Для Claude: см. раздел «Что сделать Claude» в `docs/c78-le2.md` (пересобрать `assembly-coverage.json` и `annotation-audit.md`).
 
+## G53: `LE:3` и строки — остаток G21/G22 — 2026-12-21
+Коммиты: 6f1e7dcf
+Сделано: создан инструмент `tools/le3_strings_remaining_audit.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/le3-strings-remaining.json`, отчёт `docs/le3-strings-remaining.md`, тест `tests/test_le3_strings_remaining.py`, и добавлены **39** новых непересекающихся проверенных пометок `gm-le3-…` (`classification: data`, `status: verified`, **+6 101 Б**) в `data/reverse_engineering/annotations.json`. Существующие пометки `cx-*` и прежние `gm-le3-*` не изменялись.
+Доказательства:
+- Из 46 прежних `unreviewed`-промежутков `LE:3` (`10 685 Б`) закрыты **39** участков (**+6 101 Б**: 1 177 Б строк, уже входящих в `data/strings.json`; 2 550 Б — 10 хвостов `0xFF`-заполнения слотов финала `E26B..EC8D`; 2 374+ Б — таблицы/глобалы с поправками `LE:1`, включая 256-Б таблицу переключения регистра `ASCII + CP866` `0x0ACBC..0x0ADBC` и 1445-Б блок настройки сетевой/hotseat игры `0x0AF69..0x0B50E` с двумя 27-Б массивами виджетов `B1C4`/`B3C9`). Покрытие `LE:3` выросло с `51 148` (82,7 %) до **`57 249 / 61 833 Б` (92,6 %)**; оставшиеся **7** промежутков (**4 584 Б**) без прямых поправок `LE:1` задокументированы без догадок.
+- Аудит полноты строк вне 518 известных адресов `data/strings.json`: **0** длинных (≥ 4 Б, NUL/FF-терминированных) строк с поправками `LE:1`; найдена **1** короткая 4-Б ASCII-таблица без терминатора — `LE:3 0x0B756..0x0B75A` (`" _ +"`, `LE:1 1BEC9`).
+Проверки: `le3_strings_remaining_audit.py --check` — OK (`39 new LE:3 regions, +6101 B, 0 unindexed long strings`); `test_le3_strings_remaining.py` + `test_audit_annotations.py` — 8/8 OK (включая 3 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 223 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/le3-strings-remaining.md`.
+
+
 
