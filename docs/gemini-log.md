@@ -520,3 +520,13 @@
 Проверки: `player_group_selection_audit.py --check` — OK; `test_player_group_selection.py` — 3/3 OK; `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. «Что сделать Claude» в `docs/player-group-selection.md` (заведение `_aiBlocks[player]`, тик `1ED26`/`1F078` и замена 6 адаптеров приказов в `SkirmishMain`/`Skirmish`).
 
+## G41: Адрес шаблона `6Ah` `+6/+7` — разбор `0x3396` и план снимка — 2026-12-21
+Коммиты: 2855e749
+Сделано: создан `tools/template_6a_snapshot_plan.py` (непатченный прогон `LE:1 0x3396..0x36A1` в Unicorn на настоящих `GAME.EPI` и `ARMY__00..05.*` для `[0x9090] ∈ {0, 1}` и двух баз DPMI `0x01000000`/`0x02345000`, плюс утилита `--from-snapshot`), фикстура `tests/fixtures/template-6a-snapshot-plan.json`, отчёт `docs/template-6a-snapshot-plan.md` и тест `tests/test_template_6a_snapshot_plan.py`.
+Доказательства:
+- Все 5 баз `DS:[0x6CE + k*0x56]` (`GAME.EPI`: `N_regions=12`, армии `[0, 1, 2, 3, 5]`) заполняются **один раз** при старте кампании в `0x3396..0x36A1` внутри одного DPMI `0501h`-блока (`0x34D4`, база `B` в `DS:[0x6A2]`/`DS:[0x3E87]`) и не меняются между миссиями.
+- Относительные смещения `DAT_base[k] - B` доказаны инвариантными к `B` в Unicorn: `ARMY__00` `+0x630E`, `ARMY__01` `+0xA3A95`/`+0x127AB6`, `ARMY__02` `+0x3BD3DF`/`+0x50F081`, `ARMY__03` `+0x8B8211`/`+0xB0B5F3`, `ARMY__05` `+0xADC08D`/`+0xDD2EC7` (для `[0x9090]=0`/`1`). При 4-КиБ выравнивании `B` младший байт `+6` (`DL`) и младшая тетрада `+7` уже известны; для полной базы `B` и `[0x9090]` нужен один короткий `reference_run.py peek` / `snapshot` сразу после `reference_run.py mission`.
+Проверки: `template_6a_snapshot_plan.py --check` — OK; `test_template_6a_snapshot_plan.py` — 2/2 OK (включая синтетический снимок и саботаж `+4 B` в `DS:0x77A`); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. точные команды `reference_run.py` и замену в `SkirmishAi.TurnOf` в разделе «Что сделать Claude» в `docs/template-6a-snapshot-plan.md`.
+
+
