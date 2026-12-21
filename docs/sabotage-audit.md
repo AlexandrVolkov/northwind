@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 228 проверок. Для 211 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 233 проверок. Для 216 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -95,8 +95,10 @@
 | [verify_campaign_widgets](../tools/verify_campaign_widgets.py) | [OriginalCampaignWidgetChecks](../tests/OriginalCampaignWidgetChecks.cs) | C# flag XOR 1 |
 | [verify_campaign_window_assets](../tools/verify_campaign_window_assets.py) | — | Unicorn 19481, шаг 639 вместо 640 |
 | [verify_campaign_windows](../tools/verify_campaign_windows.py) | [OriginalCampaignWindowsChecks](../tests/OriginalCampaignWindowsChecks.cs) | Unicorn 1A8D7, 02 → 03 |
+| [verify_capture_cursor](../tools/verify_capture_cursor.py) | [CaptureCursorChecks](../tests/CaptureCursorChecks.cs) | Unicorn: 8 поломок диапазонов, привязок и классификации цели; [test_capture_cursor](../tests/test_capture_cursor.py) |
 | [verify_carrier_986](../tools/verify_carrier_986.py) | [OriginalCarrierChecks](../tests/OriginalCarrierChecks.cs) | C# f14 XOR 1 |
 | [verify_carrier_bd1](../tools/verify_carrier_bd1.py) | [OriginalHordeCarrierChecks](../tests/OriginalHordeCarrierChecks.cs) | C# f14 XOR 1 |
+| [verify_carrier_prologue](../tools/verify_carrier_prologue.py) | [CarrierPrologueChecks](../tests/CarrierPrologueChecks.cs) | Unicorn: 16 поломок четырёх WRK-прологов/возвратов; [test_carrier_prologue](../tests/test_carrier_prologue.py) |
 | [verify_catapult](../tools/verify_catapult.py) | [OriginalCatapultChecks](../tests/OriginalCatapultChecks.cs) | Unicorn D70B, 08 → 09 |
 | [verify_cfac_calls](../tools/verify_cfac_calls.py) | [CfacCallsChecks](../tests/CfacCallsChecks.cs) | Unicorn ARMY__00.WRK+8C5 03 → 00 (AX=0) |
 | [verify_clipped_rows](../tools/verify_clipped_rows.py) | [OriginalClippedRowsChecks](../tests/OriginalClippedRowsChecks.cs) | Unicorn 1E051, 80 → 7F |
@@ -145,6 +147,7 @@
 | [verify_lab](../tools/verify_lab.py) | [OriginalLabResearchChecks](../tests/OriginalLabResearchChecks.cs) | C# remaining XOR 1 |
 | [verify_lab_screen](../tools/verify_lab_screen.py) | [OriginalLabScreenChecks](../tests/OriginalLabScreenChecks.cs) | Unicorn BF58, 01 → 02 |
 | [verify_le_data](../tools/verify_le_data.py) | — | LE:1 XOR 1 в каждом байте девяти диапазонов данных |
+| [verify_leader_buildcheck](../tools/verify_leader_buildcheck.py) | [BuildCheckOracleChecks](../tests/BuildCheckOracleChecks.cs) | Unicorn: 10 поломок AF07 и DAT замка; [test_leader_buildcheck](../tests/test_leader_buildcheck.py) |
 | [verify_load_dialog](../tools/verify_load_dialog.py) | [OriginalLoadDialogChecks](../tests/OriginalLoadDialogChecks.cs) | Unicorn 12E6D, 60 → 61 |
 | [verify_lumbermill](../tools/verify_lumbermill.py) | [OriginalLumbermillChecks](../tests/OriginalLumbermillChecks.cs) | Unicorn ARMY__02.WRK+40A, 0A → 0B |
 | [verify_mage_cloak](../tools/verify_mage_cloak.py) | [OriginalMageCloakChecks](../tests/OriginalMageCloakChecks.cs) | C# charge XOR 1 |
@@ -172,12 +175,14 @@
 | [verify_object_transfer](../tools/verify_object_transfer.py) | [OriginalObjectTransferChecks](../tests/OriginalObjectTransferChecks.cs) | C# seed XOR 1 |
 | [verify_occupancy](../tools/verify_occupancy.py) | [OriginalOccupancyChecks](../tests/OriginalOccupancyChecks.cs) | Unicorn 43D9, 04 → 00 |
 | [verify_occupancy_claim](../tools/verify_occupancy_claim.py) | [OccupancyClaimChecks](../tests/OccupancyClaimChecks.cs) | Unicorn 4439, 03 → 02 |
+| [verify_order_capture](../tools/verify_order_capture.py) | [OrderCaptureChecks](../tests/OrderCaptureChecks.cs) | Unicorn: 8 поломок 1FB9C/20232 и одиночного приказа; [test_order_capture](../tests/test_order_capture.py) |
 | [verify_order_dispatch](../tools/verify_order_dispatch.py) | [OriginalOrderDispatchChecks](../tests/OriginalOrderDispatchChecks.cs) | Unicorn 61C6, 01 → 02 |
 | [verify_ore_extraction](../tools/verify_ore_extraction.py) | [OriginalOreChecks](../tests/OriginalOreChecks.cs) | Unicorn CCAD, BF → FF |
 | [verify_palette_cycles](../tools/verify_palette_cycles.py) | [OriginalPaletteCyclesChecks](../tests/OriginalPaletteCyclesChecks.cs) | Unicorn 1951E, 3F → 3E |
 | [verify_participant_capacity](../tools/verify_participant_capacity.py) | — | Unicorn 2E4C, FAE8, FDBE (участники, сохранение, загрузка) |
 | [verify_participant_stats](../tools/verify_participant_stats.py) | [OriginalParticipantStatsChecks](../tests/OriginalParticipantStatsChecks.cs) | C# tick XOR 1 |
 | [verify_phantom](../tools/verify_phantom.py) | [OriginalPhantomChecks](../tests/OriginalPhantomChecks.cs) | C# seed XOR 1 |
+| [verify_phantom_appearance](../tools/verify_phantom_appearance.py) | [PhantomAppearanceChecks](../tests/PhantomAppearanceChecks.cs) | Unicorn: 6 поломок AE3A на двух настоящих шаблонах; [test_phantom_appearance](../tests/test_phantom_appearance.py) |
 | [verify_pit](../tools/verify_pit.py) | [OriginalPitChecks](../tests/OriginalPitChecks.cs) | C# frame XOR 1 |
 | [verify_pixel_shuffles](../tools/verify_pixel_shuffles.py) | [PixelShuffleChecks](../tests/PixelShuffleChecks.cs) | Unicorn 16A91, DL → DH, меняется только 16A8E |
 | [verify_placement](../tools/verify_placement.py) | [OriginalPlacementChecks](../tests/OriginalPlacementChecks.cs) | C# seed XOR 1 |
