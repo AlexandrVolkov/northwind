@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 239 проверок. Для 222 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 240 проверок. Для 223 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -83,6 +83,7 @@
 | [verify_campaign_arrive](../tools/verify_campaign_arrive.py) | [OriginalCampaignArriveChecks](../tests/OriginalCampaignArriveChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_audio](../tools/verify_campaign_audio.py) | — | Unicorn 1CC0C, EBX=2 при вызове микшера |
 | [verify_campaign_catchup](../tools/verify_campaign_catchup.py) | [OriginalCampaignCatchupChecks](../tests/OriginalCampaignCatchupChecks.cs) | C# seed XOR 1 |
+| [verify_campaign_endings](../tools/verify_campaign_endings.py) | [CampaignEndingChecks](../tests/CampaignEndingChecks.cs) | Unicorn: 6 поломок условий кампании, 135 региональных / 216 лидерских / 144 выходных случаев; [test_campaign_endings](../tests/test_campaign_endings.py) |
 | [verify_campaign_flagfit](../tools/verify_campaign_flagfit.py) | [OriginalCampaignFlagFitChecks](../tests/OriginalCampaignFlagFitChecks.cs) | C# recs[].x XOR 1 |
 | [verify_campaign_leaders](../tools/verify_campaign_leaders.py) | [OriginalCampaignLeaderFramesChecks](../tests/OriginalCampaignLeaderFramesChecks.cs) | Unicorn 1A67B, 10 → 11 |
 | [verify_campaign_losses](../tools/verify_campaign_losses.py) | [OriginalCampaignLossChecks](../tests/OriginalCampaignLossChecks.cs) | C# population XOR 1 |
