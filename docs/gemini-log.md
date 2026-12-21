@@ -472,6 +472,15 @@
 Проверки: `sprite_anchor_audit.py --check` — OK; `test_sprite_anchor_audit.py` — 4/4 OK (0.15s); `docs_link_audit.py --check` — 0 битых ссылок по 205 документам.
 Для Claude: см. пошаговый план перевода эффектов на `OriginalEffectAnchor` в разделе «Что сделать Claude» в `docs/sprite-anchor-audit.md`.
 
+## G36: Фикстура G34 — выходы `Unlock` по концу дерева (`0xFF`) — 2026-12-21
+Коммиты: 1adde62e
+Сделано: расширен `tools/ai_research_registers_audit.py` (добавлена секция `tree_end_cases` из 24 непатченных случаев Unicorn с явными `tree_nodes`), пересобраны `tests/fixtures/ai-research-registers.json` и `docs/ai-research-registers.md`, добавлены оффлайн- и живые саботаж-тесты в `tests/test_ai_research_registers.py`. Исходный массив `cases` (520 случаев) оставлен неизменным, чтобы не сломать `AiResearchRegistersChecks.cs` до подключения.
+Доказательства:
+- 12 случаев `pass1_ff_dl` (`id 0..11`): запрос `(2, 99)` отсутствует в дереве, хвостовой узел перед `0xFF` имеет `1..6` детей; следующий слот `+83B[1]` (`mode=1`) наследует `DL = tail_children_count != 0` — саботаж `23D26..23D34` пойман на **12/12** случаях.
+- 12 случаев `pass2_ff_dl` (`id 12..23`): цель `(2, 13)` найдена с `unmet > 0`, поиск родителя `23D53` исчерпывает дерево (нет родителя либо `unmet=3` и 1 родитель до хвоста при `pick >= 1`), проходит хвостовой узел с `1..7` детьми и выходит по `0xFF` с `DL = tail_children_count` из `23D67`; следующий слот `+83B[1]` (`mode=1`) наследует этот `DL` — саботаж `23D67` пойман на **12/12** случаях.
+Проверки: `ai_research_registers_audit.py --check` — OK (`520/520 main + 24/24 tree-end cases`); `test_ai_research_registers.py` — 4/4 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: добавить цикл по `tree_end_cases` в `tests/AiResearchRegistersChecks.cs` (см. «Что сделать Claude» в `docs/ai-research-registers.md`).
+
 
 
 
