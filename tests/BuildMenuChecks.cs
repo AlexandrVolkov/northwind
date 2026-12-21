@@ -115,6 +115,36 @@ public partial class TestRunner
 
     /// <summary>The leader's «Построить» (ARMY__02 template 20, slot 4, mode 5): the panel shows it with +0F bit 10h (89F1), 61C7 → 51AC previews the castle
     /// of its script, and 520B's click on a valid place gives the order the state 4 (1197) carries out.</summary>
+    /// <summary>The militia's slot 3 «Захватить» (mode 6): the button arms the mode and the click on an empty enemy machine goes to 52A6 (<see cref="Skirmish.OrderCapture"/>).</summary>
+    private async Task CaptureSceneChecks()
+    {
+        GetTree().Root.Size = new Vector2I(1280, 800);
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var battle = scene.Battle; battle.AiEnabled = false;
+        Vector2I? at = null;
+        for (int r = 5; r <= 12 && at == null; r++)
+            for (int dx = -r; dx <= r && at == null; dx++) { var c = battle.PlayerCastle.Cell + new Vector2I(dx, r); if (battle.Inside(c) && battle.Inside(c + new Vector2I(3, 0)) && battle.CanStand(battle.Hero, c) && battle.CanStand(battle.Hero, c + new Vector2I(3, 0))) at = c; }
+        var engine = battle.SpawnForTest(16, at!.Value, 1); engine.Record[0x31] = 0xff;
+        var militia = battle.SpawnForTest(0, at.Value + new Vector2I(3, 0), 0);
+        battle.Diplomacy.Hostile[battle.Rules.PlayerSlot] |= 1u << engine.Record[3];
+        scene.Selection.Clear(); scene.Selection.Add(militia.Id);
+        var slot = scene.Hud.Commands()[3];
+        Check(slot is { Mode: 6, Label: "Захватить" }, $"The militia's slot 3 is «Захватить», mode 6 ({slot?.Label}, {slot?.Mode})");
+        if (slot == null) { scene.QueueFree(); return; }
+        scene.OrderSlot(militia, slot);
+        Check(scene.PendingOrder == 6, $"The button arms the mode 6 ({scene.PendingOrder})");
+        scene.FocusWorld(engine.Position);
+        for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var screen = scene.GetViewport().GetCanvasTransform() * engine.Position;
+        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = screen });
+        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = screen });
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(scene.PendingOrder == 0 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(militia.Record.AsSpan(0x1c)) == engine.Id && (militia.Record[0x14] & 0xf8) == 0x58,
+            $"52A6: the click on the machine writes +1C = the machine and +14 = 58h (+1C = {System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(militia.Record.AsSpan(0x1c))}, machine {engine.Id}, +14 = {militia.Record[0x14]:X}, mode {scene.PendingOrder})");
+        scene.QueueFree();
+    }
+
     private async Task LeaderBuildSceneChecks()
     {
         GetTree().Root.Size = new Vector2I(1280, 800);

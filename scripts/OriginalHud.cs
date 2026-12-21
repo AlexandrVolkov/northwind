@@ -337,7 +337,7 @@ public partial class OriginalHud : Node2D
             if (commands[k] is { Present: true, Button: { } button } command)
             {
                 DrawTextureRectRegion(_buttons, Slot(k), Army.Buttons.Region(button));
-                if ((Game.PendingOrder, command.Mode, command.RawGroup) is (2, 1, 2) or (3, 2, 3) or (4, 4, 4) or (8, 8, 7))
+                if ((Game.PendingOrder, command.Mode, command.RawGroup) is (2, 1, 2) or (3, 2, 3) or (4, 4, 4) or (6, 6, 6) or (8, 8, 7))
                     DrawRect(Slot(k).Grow(-1), new Color("d5b85c"), false, 1);
             }
         var hover = CommandAt(ToClassic(GetLocalMousePosition()));

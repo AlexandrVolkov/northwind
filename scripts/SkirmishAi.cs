@@ -488,6 +488,23 @@ public sealed partial class Skirmish
         return true;
     }
 
+    /// <summary>[0D] of MapHover (4633..464F) for an object the player points at: <see cref="OriginalOrderCursor.ObjectClass"/> of its DAT[40], owner +3, the player and [1971] (the last slot).</summary>
+    public byte PlayerObjectClass(SkirmishActor obj) => OriginalOrderCursor.ObjectClass(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(obj.Parameters.AsSpan(0x40)), obj.Record[3],
+        (byte)Rules.PlayerSlot, (byte)_lastSlot, obj.Record[3] != Rules.PlayerSlot && Diplomacy.AtWar(Rules.PlayerSlot, obj.Record[3]));
+    /// <summary>LE:1 52A6, the click of mode 6 («Захватить», slot 3) on an object (<see cref="OriginalPointerCommands.ObjectOrder(byte[])"/>): valid when [0D] has bit 10h and (& 3) != 2
+    /// (the player's own or an enemy at war, not a peaceful neighbour). The single object [1969] gets +1C = the target and +14 = (+14 &amp; 7) | [19C0]; [19C0] = 58h is 61C7's request of slot 3
+    /// (40h | 3 &lt;&lt; 3), so the next update runs the state 3 = 843E, the visit (a siege machine takes the visitor in 8917).</summary>
+    public bool OrderCapture(SkirmishActor unit, uint targetId)
+    {
+        LogOrder("OrderCapture", [unit.Id], (int)targetId);
+        if (Paused || Outcome != "" || !unit.Alive || Find(targetId) is not { Alive: true } target || IsHidden(target)) return false;
+        byte cl = PlayerObjectClass(target);
+        if ((cl & 0x10) == 0 || (cl & 3) == 2) return false;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(0x1c), target.Id);
+        unit.Record[0x14] = (byte)((unit.Record[0x14] & 7) | OriginalBuildingLifecycle.QueueDirectCommand(0, 3));
+        return true;
+    }
+
     /// <summary>ARMY__02.WRK 1197, the state 4 of the leader: FS:51 = AFDB with EDX = 6. A builder without DAT[40] bit 8 takes the WRK branch AFED..B02E: the template is the WRK byte <see cref="LeaderBuildTemplate"/>
     /// of the builder's army, the place the cell +32/+33 (×32, +16 for an odd footprint side), and B069 goes on with the ported builder engine (<see cref="OriginalBuilder.RunAt"/>; the three copies of EAX
     /// the branch pushes under X, Y are the line end, which a castle does not read). With the bit 8 AFDB jumps to B030, the builder's +22 (<see cref="EnemyBuild"/>).</summary>

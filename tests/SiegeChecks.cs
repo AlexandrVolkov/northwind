@@ -101,9 +101,15 @@ public partial class TestRunner
         battle.Advance(1 / 18.2);
         var militia = battle.SpawnForTest(0, at.Value + new Vector2I(3, 0), 0);
         Check(engine.Record[0x31] == 0xff && militia.Alive, $"The enemy's machine is empty (+31 = {engine.Record[0x31]:X})");
-        // «Захватить» (the militia's slot 3, mode 6 → 52A6 on the machine): +1C = the machine, +14 = (+14 & 7) | [19C0] = 58h (the state 3 = 843E, the visit); the port's panel has no mode 6 yet.
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(militia.Record.AsSpan(0x1c), engine.Id); militia.Record[0x14] = (byte)((militia.Record[0x14] & 7) | 0x58);
-        bool ordered = true;
+        // «Захватить» (the militia's slot 3, mode 6 → 52A6 on the machine): [0D] needs bit 10h (DAT[40] 10000h) and (& 3) != 2.
+        byte me = (byte)battle.Rules.PlayerSlot, them = engine.Record[3];
+        battle.Diplomacy.Hostile[me] &= ~(1u << them);
+        byte before = militia.Record[0x14];
+        Check(!battle.OrderCapture(militia, engine.Id) && militia.Record[0x14] == before, $"52A6 refuses a peaceful neighbour's machine ([0D] = {battle.PlayerObjectClass(engine):X})");
+        Check(!battle.OrderCapture(militia, battle.Hero.Id) && militia.Record[0x14] == before, $"52A6 refuses an object without class bit 10h ([0D] = {battle.PlayerObjectClass(battle.Hero):X})");
+        battle.Diplomacy.Hostile[me] |= 1u << them;
+        bool ordered = battle.OrderCapture(militia, engine.Id) && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(militia.Record.AsSpan(0x1c)) == engine.Id && (militia.Record[0x14] & 0xf8) == 0x58;
+        Check(ordered, $"52A6 at war: +1C = the machine, +14 = 58h ({militia.Record[0x14]:X})");
         int t = 0;
         for (; t < 30 * 18 && engine.Team != 0 && militia.Alive; t++) battle.Advance(1 / 18.2);
         for (int k = 0; k < 4; k++) battle.Advance(1 / 18.2);
