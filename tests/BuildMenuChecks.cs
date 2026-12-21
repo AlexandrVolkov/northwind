@@ -113,6 +113,49 @@ public partial class TestRunner
         scene.QueueFree();
     }
 
+    /// <summary>The leader's «Построить» (ARMY__02 template 20, slot 4, mode 5): the panel shows it with +0F bit 10h (89F1), 61C7 → 51AC previews the castle
+    /// of its script, and 520B's click on a valid place gives the order the state 4 (1197) carries out.</summary>
+    private async Task LeaderBuildSceneChecks()
+    {
+        GetTree().Root.Size = new Vector2I(1280, 800);
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var hero = scene.Battle.Hero; scene.Selection.Clear(); scene.Selection.Add(hero.Id);
+        hero.Record[0x0f] &= 0xef; var hidden = scene.Hud.Commands()[4];
+        hero.Record[0x0f] |= 0x10; var shown = scene.Hud.Commands()[4];
+        Check(hidden == null && shown is { Mode: 5 }, $"The leader's slot 4 «Построить» (mode 5) shows only with +0F bit 10h: without {hidden?.Label ?? "none"}, with {shown?.Label ?? "none"} mode {shown?.Mode}");
+        if (shown == null) { scene.QueueFree(); return; }
+        scene.OrderSlot(hero, shown);
+        Check(scene.PlacingLeader && scene.PlacingTemplate == scene.Battle.LeaderBuildEntry(hero) && scene.PlacingTemplate?.Name == "Замок", $"51AC previews the castle of the leader's script ({scene.PlacingTemplate?.Name})");
+        Vector2I site = default; bool found = false;
+        for (int r = 4; r < 14 && !found; r++)
+            foreach (var d in new Vector2I[] { new(r, 0), new(-r, 0), new(0, r), new(0, -r), new(r, r), new(-r, -r), new(r, -r), new(-r, r) })
+                if (scene.Battle.ProbeLeaderBuild(hero, hero.Cell + d).Status == ConstructionPlacementStatus.Clear) { site = hero.Cell + d; found = true; break; }
+        scene.Camera.Zoom = Vector2.One * 2; scene.FocusWorld((Vector2)(site * 32));
+        for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var screen = scene.GetViewport().GetCanvasTransform() * ((Vector2)(site * 32) + Vector2.One * 16);
+        if (DisplayServer.GetName() != "headless")
+        {
+            Input.WarpMouse(screen);
+            for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build"));
+            GetViewport().GetTexture().GetImage().SavePng("res://build/leader-build.png");
+        }
+        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = screen });
+        Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = screen });
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        bool ordered = !scene.PlacingLeader && hero.Record[0x32] == site.X && hero.Record[0x33] == site.Y;
+        SkirmishActor? castle = null;
+        for (int t = 0; t < 8 && castle == null; t++)
+        {
+            scene.Battle.Advance(1 / 18.2);
+            castle = scene.Battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && a.Source.TemplateFile == "ARMY__02.DAT" && a.Source.TemplateIndex == Skirmish.LeaderBuildTemplate && a.Cell == site);
+        }
+        Check(found && ordered && castle != null, $"520B: the click on the valid place {site} ends the mode, writes +32/+33 ({hero.Record[0x32]},{hero.Record[0x33]}) and the state 4 founds the castle there ({castle?.Cell})");
+        scene.QueueFree();
+    }
+
     /// <summary>The leader at the edge of the first map goes to the second one (docs/campaign-transition.md): the world is the second map, the leader of the player stands on it, the frames go on.</summary>
     private async Task BorderCrossingSceneChecks()
     {
