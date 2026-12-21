@@ -722,3 +722,14 @@
 Проверки: `python3 tools/campaign_blockers_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_blockers.py -v` — 5/5 OK (`0.139s`).
 Находки для Claude:
 - Критические (`не пройти`): **B01** (старт всегда с карты 1 и слота 0, хотя Игорь `(0,2)→7/s1`, Эйрик `(2,2)→9/s2`), **B02** (возврат на посещённую карту делает `Restart()` из `scenario.json`), **B03** (локальная победа останавливает мир и блокирует `CheckBorderCrossing`), **B04** (жёсткие `PlayerSlot=0`/`EnemySlot=3`/`HordeSlot=4`/один `RivalSlot`, пустой слот 0 на 10 картах, пустой слот 3 на картах 10 и 21), **B05** (`Objective` = первый замок команды 1), **B06** (`_militiaSeed` fallback на чужие объекты, на карте 10 нет `ARMY__02`), **B07** (незагруженные сюжетные объекты G1).
+
+## G63: Маршрут кампании по картам — 2026-12-21
+Коммиты: см. следующий коммит `G63:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_route_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-route.md` (сетка `4×3`, граф переходов Mermaid, BFS-пути от Олега/Игоря/Эйрика до карты 10, проходимость краёв `D12C` по всем 12 `map.json`, сравнение `GAME/DEMO/DEMO2.EPI` с `data/original_episodes.json`), добавлен тест `tests/test_campaign_route.py`.
+Доказательства: сверка `assets/imported/campaign/{game,demo,demo2}_epi.json` с `data/original_episodes.json` (3/3 совпадают), формулы `scripts/OriginalCampaignExit.cs` (`DS:19C7`, `LE:1 9302..932C`, `10799..107D7`) и `scripts/OriginalCampaignTopology.cs`, проверка `(desc & 7) != 1` на границах всех 12 карт.
+Поломка: в `test_sabotage_detects_tampered_grid` подмена клетки `(3,0)` сетки `GAME.EPI` на `99` ломает совпадение с `docs/campaign-route.md`.
+Не подтверждено / допущения: статический подсчёт `D12C` не учитывает препятствия из объектов сценария (стены, леса, здания) рядом с кромкой карты.
+Проверки: `python3 tools/campaign_route_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_route.py -v` — 5/5 OK (`0.102s`).
+Находки для Claude:
+- **`CampaignEpisode.PlaceOf(10)` всегда возвращает `(3, 0)`**, хотя карта 10 занимает весь столбец `x=3`: `(3,0)`, `(3,1)`, `(3,2)`. В `SkirmishMain.CheckBorderCrossing` нужно использовать фактическое `(Campaign.PlaceX, Campaign.PlaceY)`, иначе возврат на запад с `(3,1)` или `(3,2)` уводит в карту 3 вместо карт 6 и 9.
+- Старт героев: Олег `(0,0)→1` (3 перехода до к.10), Игорь `(0,2)→7` (3 перехода), Эйрик `(2,2)→9` (1 переход).
