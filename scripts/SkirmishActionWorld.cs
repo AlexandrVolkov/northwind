@@ -74,8 +74,11 @@ public sealed partial class Skirmish
     /// the table 7F5 / 9ED runs the state 4 = 86B6 (<see cref="OriginalOreRules.CarrierStep"/>), no job of the port (<see cref="SkirmishActor.MineJob"/>) is set (20.12; docs/mine-path-audit.md, G10).</summary>
     public bool IsAiMinerLed(SkirmishActor actor) => AiMinerLed(actor);
     internal bool AiMinerLed(SkirmishActor actor) => OreBrain && WorkerBrain && OriginalBrain && !ImprovedAi && actor.Worker && actor.Alive && !actor.MineJob && actor.GatherTree == null && actor.PreferredMill == 0
-        && actor.Team != 0 && AiSlots.Contains(actor.Record[3]) && ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) is 0x7f5 or 0x9ed
+        && actor.Team != 0 && AiSlots.Contains(actor.Record[3]) && OreScript(actor)
         && ((actor.Record[0x14] & 0x78) == 0x60 || (actor.Record[0x14] & 0x47) == 4);
+    /// <summary>The empty worker and the ore carrier of both worker scripts, whose state 4 is 86B6: ARMY__02 7F5 / 9ED, ARMY__01 A77 / C1C (21.12: the horde's empty worker keeps the state 4 that BE9 leaves after a delivery,
+    /// +15 of 8659 included; 86B6 then backs off by 8B0F, as 8A7F answers BL = 2 for +1C = 0).</summary>
+    private bool OreScript(SkirmishActor actor) => WorkerScript(actor) is (false, 0x7f5 or 0x9ed) or (true, 0xa77 or 0xc1c);
     public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") != "0";
     private bool CarrierLed(SkirmishActor actor) => CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.Record[0x31] == 3
         && TimberCarrierScript(actor) && (Find(BitConverter.ToUInt32(actor.Record, 0x1c)) is not { } mill || mill.Team == actor.Team);   // no receiver yet (+15 = 0): 8659 looks for one itself (C439)
