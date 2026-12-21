@@ -32,6 +32,9 @@ class WrkWiringCandidatesTests(unittest.TestCase):
         data = json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
         summary = data["summary"]
         self.assertEqual(summary["primary_candidates"], 10)
+        self.assertEqual(summary["wired_since_2112"], 4)
+        self.assertEqual(summary["partial_remaining"], 4)
+        self.assertEqual(summary["unwired_remaining"], 2)
         self.assertEqual(summary["generic_unit_wrappers_bonus"], 8)
         self.assertEqual(summary["g11_on_map_non_wired_total"], 18)
         self.assertEqual(summary["unported_fs_service_refs"], 0)
@@ -39,7 +42,34 @@ class WrkWiringCandidatesTests(unittest.TestCase):
         self.assertTrue(summary["all_fs_and_subcalls_ported"])
         self.assertTrue(summary["all_cs_anchors_resolved"])
         self.assertTrue(summary["all_test_runner_modes_exist"])
-        self.assertGreaterEqual(summary["ready_now_count"], 4)
+        self.assertEqual(summary["ready_now_count"], 3)
+        self.assertTrue(summary["army01_wood_wired"])
+        self.assertFalse(summary["army01_ore_wired"])
+        self.assertTrue(summary["army01_g29_g33_consistent"])
+
+        # G40: verify SkirmishActionWorld 0xf000xxxx pseudo-addresses match live C#
+        live_pseudo, _ = audit_mod.parse_skirmish_action_world(ROOT)
+        self.assertEqual(live_pseudo, data["skirmish_pseudo_addresses"])
+        self.assertEqual(live_pseudo.get("HordeCarrierZero"), "0xf0000bd1")
+        self.assertEqual(live_pseudo.get("OreHandler"), "0xf00086b6")
+        self.assertEqual(live_pseudo.get("Phantom32Handler"), "0xf0002c1d")
+        self.assertEqual(live_pseudo.get("LeaderBuildHandler"), "0xf0001197")
+
+        # Verify expected 21.12 statuses for candidates 1-10
+        by_rank = {c["rank"]: c for c in data["candidates"]}
+        self.assertEqual(by_rank[1]["status_2112"], "частично")
+        self.assertEqual(by_rank[1]["wrk_analysis"]["handler_table_offset"], "0x0AE6")
+        self.assertEqual({p["address"] for p in by_rank[1]["pseudo_addresses"]}, {"0xf0000bd1", "0xf00086b6"})
+        self.assertEqual(by_rank[2]["status_2112"], "нет")
+        self.assertEqual(by_rank[3]["status_2112"], "нет")
+        self.assertEqual(by_rank[4]["status_2112"], "частично")
+        self.assertEqual(by_rank[5]["status_2112"], "частично")
+        self.assertEqual(by_rank[6]["status_2112"], "частично")
+        self.assertEqual(by_rank[6]["wrk_analysis"]["handler_table_offset"], "0x06ED")
+        for wired_rank in (7, 8, 9, 10):
+            self.assertEqual(by_rank[wired_rank]["status_2112"], "подключён")
+        self.assertEqual({p["address"] for p in by_rank[7]["pseudo_addresses"]}, {"0xf0002c1d"})
+        self.assertEqual({p["address"] for p in by_rank[8]["pseudo_addresses"]}, {"0xf0001197"})
 
         # Verify every C# anchor and TestRunner mode resolves dynamically against live repo
         runner_modes = audit_mod.load_test_runner_modes(ROOT)
@@ -61,6 +91,8 @@ class WrkWiringCandidatesTests(unittest.TestCase):
                 self.assertIn(m, runner_modes, f"TestRunner mode missing: {m}")
 
         doc_text = DOC_PATH.read_text(encoding="utf-8")
+        self.assertIn("### 3.1. Кандидаты 1–6", doc_text)
+        self.assertIn("### 3.2. Кандидаты 7–10", doc_text)
         self.assertIn("## 6. Готовые к подключению", doc_text)
         self.assertIn("## Что сделать Claude", doc_text)
         for cand in data["candidates"]:

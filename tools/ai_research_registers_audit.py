@@ -210,6 +210,8 @@ def model_23c11(
     ecx_in: int,
     edx_in: int,
     ebp_in: int,
+    sabotage_skip_pass1_dl: bool = False,
+    sabotage_skip_pass2_dl_inc: bool = False,
 ) -> dict[str, Any]:
     """Exact closed-form model of LE:1 23C11..23DC1 register flow and 1EB05 inserts."""
     ecx, edx, ebp = ecx_in & 0xFFFFFFFF, edx_in & 0xFFFFFFFF, ebp_in & 0xFFFFFFFF
@@ -335,7 +337,8 @@ def model_23c11(
                         found_node = True
                         break
                     dl = tree[at + 15]
-                    edx = (edx & 0xFFFFFF00) | dl
+                    if not sabotage_skip_pass1_dl:
+                        edx = (edx & 0xFFFFFF00) | dl
                     at += 16 + 2 * dl
                 if not found_node or tree[at + 2] == 0:
                     break
@@ -349,15 +352,19 @@ def model_23c11(
                     edx = 0
                     n_ch = tree[at2 + 15]
                     matched = False
-                    while (edx & 0xFF) != n_ch:
-                        dl = edx & 0xFF
-                        if tree[at2 + 16 + 2 * dl] == want_kind and tree[at2 + 17 + 2 * dl] == want_id:
+                    c_idx = 0
+                    while c_idx != n_ch:
+                        if not sabotage_skip_pass2_dl_inc:
+                            edx = (edx & 0xFFFFFF00) | c_idx
+                        if tree[at2 + 16 + 2 * c_idx] == want_kind and tree[at2 + 17 + 2 * c_idx] == want_id:
                             cl_new = ((ecx & 0xFF) - 1) & 0xFF
                             ecx = (ecx & 0xFFFFFF00) | cl_new
                             if cl_new >= 0x80:  # SF=1 (js 23D74)
                                 matched = True
                                 break
-                        edx = (edx & 0xFFFFFF00) | ((dl + 1) & 0xFF)
+                        c_idx = (c_idx + 1) & 0xFF
+                        if not sabotage_skip_pass2_dl_inc:
+                            edx = (edx & 0xFFFFFF00) | c_idx
                     if matched:
                         if tree[at2 + 2] == 0:
                             req["b8"] = tree[at2]
@@ -365,7 +372,7 @@ def model_23c11(
                             req["mode"] = 1
                             unlocked = True
                         break
-                    at2 += 16 + 2 * (edx & 0xFF)
+                    at2 += 16 + 2 * n_ch
                 if unlocked:
                     continue
                 break
@@ -764,14 +771,225 @@ def run_520_cases(game: Path, rng: bytes) -> dict[str, Any]:
     }
 
 
+def run_tree_end_cases(game: Path, rng: bytes) -> dict[str, Any]:
+    """G36: 24 unpatched Unicorn cases where Unlock exits pass 1 (23D26..23D34) or pass 2 (23D53..23D67)
+    at 0xFF after scanning a tail node with nonzero child count, followed by direct mode=1 inheriting DL."""
+    dat2 = (game / "ARMY__02.DAT").read_bytes()
+    sz = struct.unpack_from("<H", dat2, 0)[0]
+    n_tmpl = sz // 171
+    templates = [dat2[2 + i * 171 : 2 + (i + 1) * 171] for i in range(n_tmpl)]
+
+    cpu = machine(game)
+    w = cpu.mem_write
+    put = lambda p, *vals: w(p, struct.pack(f"<{len(vals)}I", *vals))
+    w(0x297E, rng)
+    put(0x6AA, POOL_ADDR)
+    put(0x6BA, AI_ADDR)
+    put(0x6CE + 2 * 86, DAT_ADDR)
+    w(DAT_ADDR, dat2[2 : 2 + sz])
+    w(0x71F + 2 * 86, bytes([n_tmpl]))
+
+    out_cases: list[dict[str, Any]] = []
+    cases_hash = hashlib.sha256()
+    sabotage_counts = {"pass1_ff_dl": 0, "pass2_ff_dl": 0}
+
+    for idx in range(24):
+        owner = idx % 4
+        army = 2
+        part_addr = 0x97A + 0xF5 * owner
+        is_pass2 = idx >= 12
+        sabotage_target = "pass2_ff_dl" if is_pass2 else "pass1_ff_dl"
+        tail_children_n = [1, 2, 3, 4, 5, 6][idx % 6] if not is_pass2 else [1, 2, 3, 4, 5, 7][idx % 6]
+        # Keep lab branch inactive (turn + 0x85 != 0 mod 256) so register flow comes cleanly from Unlock -> mode=1
+        turn = 10 + idx * 3
+        if (turn + 0x85) & 0xFF == 0:
+            turn += 1
+        ai53 = 0
+
+        # Minimal 1-object chain
+        w(part_addr, bytes([army]))
+        put(part_addr + 14, 64)
+        chain_end_off = 128
+        put(part_addr + 9, chain_end_off)
+        p = POOL_ADDR + 64
+        w(p, bytes([army, 0, 0, owner]))
+        w(p + 14, bytes([2, 0]))
+        put(p + 16, 64)
+        w(p + 25, bytes([60]))
+
+        if not is_pass2:
+            # Pass 1 scans a node with nonzero children and ends on a tail node with tail_children_n > 0 before 0xFF.
+            # Request (2, 99) is NOT present -> exits pass 1 via 0xFF with DL = tail_children_n!
+            tree_nodes = [
+                {"kind": 0x80, "id": 12, "unmet": 1, "children": [[1, 1]] * (1 + (idx % 2))},
+                {"kind": 1, "id": 7, "unmet": 0, "children": [[9, 40 + c] for c in range(tail_children_n)]},
+            ]
+            reqs_spec = [
+                {"slot": 0, "mode": 2, "b8": 2, "b9": 99, "ba": army},
+                {"slot": 1, "mode": 1, "b8": 1, "b9": 7, "ba": army},
+            ]
+        else:
+            # Pass 1 finds target (2, 13) with unmet > 0.
+            # For idx 12..17: (2, 13) has NO parent in the tree at all -> pass 2 scans all nodes and ends at 0xFF
+            # after the tail node with tail_children_n > 0 (leaving DL = tail_children_n via 23D67!).
+            # For idx 18..23: (2, 13) has unmet=3 and only 1 parent edge (before the tail), with rng chosen so pick >= 1 ->
+            # pass 2 decrements CL once on node 0, then still exhausts the tail node and exits via 0xFF with DL = tail_children_n!
+            has_insufficient_parent = idx >= 18
+            tree_nodes = [
+                {
+                    "kind": 1,
+                    "id": 4,
+                    "unmet": 0,
+                    "children": [[2, 13], [9, 50]] if has_insufficient_parent else [[9, 50]],
+                },
+                {"kind": 2, "id": 13, "unmet": 3 if has_insufficient_parent else 1, "children": []},
+                {"kind": 1, "id": 5, "unmet": 0, "children": [[9, 60 + c] for c in range(tail_children_n)]},
+            ]
+            reqs_spec = [
+                {"slot": 0, "mode": 2, "b8": 2, "b9": 13, "ba": army},
+                {"slot": 1, "mode": 1, "b8": 1, "b9": 5, "ba": army},
+            ]
+
+        tree = _build_synthetic_tree(tree_nodes)
+        w(TREE_ADDR, tree)
+        put(0x6DF + army * 86 + owner * 4, TREE_ADDR)
+
+        w(AI_ADDR, bytes(0x1A35))
+        w(AI_ADDR, bytes([owner]))
+        put(AI_ADDR + 1, turn)
+        w(AI_ADDR + 0x53, bytes([ai53]))
+        w(AI_ADDR + 0x1A34, bytes([1]))
+        put(0xED20, AI_ADDR)
+        put(0xED2D, part_addr)
+        for j in range(20):
+            w(AI_ADDR + 0x34F + 21 * j, bytes([0xFF]))
+            w(AI_ADDR + 0x83B + 21 * j, bytes([0xFF]))
+
+        reqs_model = [{"mode": 0xFF, "first": 0, "b8": 0, "b9": 0, "ba": 0} for _ in range(20)]
+        for r in reqs_spec:
+            sl = r["slot"]
+            w(AI_ADDR + 0x83B + 21 * sl, bytes([r["mode"]]))
+            w(AI_ADDR + 0x83B + 21 * sl + 8, bytes([r["b8"], r["b9"], r["ba"]]))
+            reqs_model[sl] = {"mode": r["mode"], "first": 0, "b8": r["b8"], "b9": r["b9"], "ba": r["ba"]}
+
+        # For idx 18..23 (unmet=3, 1 parent edge), choose rng_start so (rng[rng_start] * 3) >> 8 >= 1
+        rng_start = (idx * 29 + 5) & 0xFF
+        if is_pass2 and idx >= 18:
+            while ((rng[rng_start] * 3) >> 8) < 1:
+                rng_start = (rng_start + 1) & 0xFF
+        w(0x19EB, bytes([rng_start]))
+
+        ecx_in = 0x00001234 + idx * 0x101
+        edx_in = 0x0000AA00 | (0x70 + idx)  # intentionally different from tail_children_n
+        ebp_in = 0x00050000 + idx * 0x11
+
+        _call(cpu, 0x23C11, esi=AI_ADDR, ecx=ecx_in, edx=edx_in, ebp=ebp_in)
+
+        pred = model_23c11(
+            owner=owner,
+            army=army,
+            turn=turn,
+            ai53=ai53,
+            has_lab=False,
+            chain_end_addr=POOL_ADDR + chain_end_off,
+            dat_base=DAT_ADDR,
+            tree_base=TREE_ADDR,
+            templates=templates,
+            tree=tree,
+            rng=rng,
+            rng_idx=rng_start,
+            requests_83b=reqs_model,
+            existing_34f=[],
+            ecx_in=ecx_in,
+            edx_in=edx_in,
+            ebp_in=ebp_in,
+        )
+
+        actual_34f = []
+        for j in range(20):
+            rec = bytes(cpu.mem_read(AI_ADDR + 0x34F + 21 * j, 21))
+            if rec[0] != 0xFF:
+                actual_34f.append(
+                    {
+                        "slot": j,
+                        "mode": rec[0],
+                        "first": rec[1],
+                        "third": rec[3],
+                        "bytes_4_to_b": rec[4:12].hex(),
+                    }
+                )
+        pred_34f_cmp = [
+            {k: e[k] for k in ("slot", "mode", "first", "third", "bytes_4_to_b")}
+            for e in pred["inserted_34f"]
+        ]
+        assert actual_34f == pred_34f_cmp, f"Tree-end case {idx} mismatch!\n  actual={actual_34f}\n  pred={pred_34f_cmp}"
+        assert len(actual_34f) == 1
+        got_dl = bytes.fromhex(actual_34f[0]["bytes_4_to_b"])[2]
+        assert got_dl == tail_children_n, f"Case {idx}: expected inherited DL={tail_children_n}, got {got_dl}"
+
+        # Confirm sabotage genuinely diverges on this case!
+        sab = model_23c11(
+            owner=owner,
+            army=army,
+            turn=turn,
+            ai53=ai53,
+            has_lab=False,
+            chain_end_addr=POOL_ADDR + chain_end_off,
+            dat_base=DAT_ADDR,
+            tree_base=TREE_ADDR,
+            templates=templates,
+            tree=tree,
+            rng=rng,
+            rng_idx=rng_start,
+            requests_83b=reqs_model,
+            existing_34f=[],
+            ecx_in=ecx_in,
+            edx_in=edx_in,
+            ebp_in=ebp_in,
+            sabotage_skip_pass1_dl=not is_pass2,
+            sabotage_skip_pass2_dl_inc=is_pass2,
+        )
+        sab_dl = bytes.fromhex(sab["inserted_34f"][0]["bytes_4_to_b"])[2]
+        assert sab_dl != got_dl, f"Sabotage {sabotage_target} was NOT caught on case {idx}!"
+        sabotage_counts[sabotage_target] += 1
+
+        row = {
+            "id": idx,
+            "sabotage_target": sabotage_target,
+            "owner": owner,
+            "army": army,
+            "turn": turn,
+            "ai53": ai53,
+            "rng_start": rng_start,
+            "ecx_in": f"0x{ecx_in:08X}",
+            "edx_in": f"0x{edx_in:08X}",
+            "ebp_in": f"0x{ebp_in:08X}",
+            "tail_children_count": tail_children_n,
+            "tree_nodes": tree_nodes,
+            "requests_83b": reqs_spec,
+            "out_34f": actual_34f,
+        }
+        out_cases.append(row)
+        cases_hash.update(json.dumps(row, sort_keys=True).encode("utf-8"))
+
+    return {
+        "total_cases": len(out_cases),
+        "exact_matches": len(out_cases),
+        "sabotage_caught": sabotage_counts,
+        "cases_sha256": cases_hash.hexdigest(),
+        "cases": out_cases,
+    }
+
+
 def collect(game: Path) -> dict[str, Any]:
     rng = bytes(source_constants(game)["random_values"])
     helpers = verify_helpers_in_unicorn(game, rng)
     entry_traces = trace_23c11_entry_from_1e7ea(game, rng)
     matrix = run_520_cases(game, rng)
+    tree_end = run_tree_end_cases(game, rng)
     return {
         "format_version": 1,
-        "task": "G34",
+        "task": "G34+G36",
         "source_exe_sha256": hashlib.sha256((game / "NORWIND.EXE").read_bytes()).hexdigest(),
         "source_army02_dat_sha256": hashlib.sha256((game / "ARMY__02.DAT").read_bytes()).hexdigest(),
         "addresses": {
@@ -788,18 +1006,26 @@ def collect(game: Path) -> dict[str, Any]:
             "site_counts": matrix["site_counts"],
             "cases_sha256": matrix["cases_sha256"],
         },
+        "tree_end_summary": {
+            "total_cases": tree_end["total_cases"],
+            "exact_matches": tree_end["exact_matches"],
+            "sabotage_caught": tree_end["sabotage_caught"],
+            "cases_sha256": tree_end["cases_sha256"],
+        },
         "cases": matrix["cases"],
+        "tree_end_cases": tree_end["cases"],
     }
 
 
 def render_doc(data: dict[str, Any]) -> str:
     hv = data["helper_verification"]
     ms = data["matrix_summary"]
+    ts = data["tree_end_summary"]
     lines = [
-        "# G34. Регистры `ECX`, `EDX`, `EBP` на выходе процедур ИИ для вставки `1EB05` (`23C11..23DC1`)",
+        "# G34 / G36. Регистры `ECX`, `EDX`, `EBP` на выходе процедур ИИ для вставки `1EB05` (`23C11..23DC1`)",
         "",
         "Инструмент: [`tools/ai_research_registers_audit.py`](../tools/ai_research_registers_audit.py), "
-        "фикстура: [`tests/fixtures/ai-research-registers.json`](../tests/fixtures/ai-research-registers.json) (**520** случаев без заглушек), "
+        f"фикстура: [`tests/fixtures/ai-research-registers.json`](../tests/fixtures/ai-research-registers.json) (**{ms['total_cases']}** основных случаев G34 + **{ts['total_cases']}** случаев выхода `Unlock` по `0xFF` из G36, без заглушек), "
         "тест: [`tests/test_ai_research_registers.py`](../tests/test_ai_research_registers.py).",
         "",
         "## 1. Выходные регистры вспомогательных процедур (проверено в Unicorn)",
@@ -846,7 +1072,7 @@ def render_doc(data: dict[str, Any]) -> str:
             "     - `EBP (+8..+B)` = `(tree_base & 0xFFFF0000) | (req[+10] << 8) | req[+9]` (старшие 16 бит из адреса дерева `23D24`, младшие 16 бит перезаписаны `23CF2 mov bp, [edi+9]`).",
             "   - **Ветвь 3B (прямой `mode == 1` на слоте `k`, без `Unlock` на текущем `k`):**",
             "     - `EBP[15:0]` = `(req[+10] << 8) | req[+9]`; **все остальные байты (`CL, CH, DL, DH, EBP[31:16]`) наследуются от последнего события**:",
-            "       1. Если на предыдущем слоте `j < k` выполнялся `mode == 2` (даже если `Unlock` **провалился**!): `EBP[31:16] = tree_base[31:16]`, `DH = 0`, `DL` = число детей последнего просмотренного узла (при `not found` / `unmet == 0`) или индекс ребра, на котором завершился цикл `23D5C..23D6C`; `CL` = остаток `pick` (если дошло до `23D4B`).",
+            "       1. Если на предыдущем слоте `j < k` выполнялся `mode == 2` (даже если `Unlock` **провалился**!): `EBP[31:16] = tree_base[31:16]`, `DH = 0`, `DL` = число детей последнего просмотренного узла (при `not found` / `unmet == 0`) или индекс ребра, на котором завершился цикл `23D5C..23D6C` (`tail_children_count` при выходе по `0xFF`); `CL` = остаток `pick` (если дошло до `23D4B`).",
             "       2. Иначе, если на этом ходе работала ветвь лаборатории (`((turn+0x85)&0xFF)==0 && ai[0x53]!=0`): берутся выходные `(CX, DX, EBP)` соответствующей подветви L1 (`1ECA0`: `0x0F08 / 0x0808 / chain_end`), L2 (`23C7B`), L3 (`223B4(0)` пуст: `last_fl&0xF08 / (army<<8)|8 / chain_end`) или L4 (`23CBF`).",
             "       3. Иначе: входные `(CX_in, DX_in, EBP_in)` процедуры `23C11`.",
             "",
@@ -856,19 +1082,29 @@ def render_doc(data: dict[str, Any]) -> str:
             f"- Покрытие вызовов `1EB5C`: `23C7B` = **{ms['site_counts']['23C7B']}**, `23CBF` = **{ms['site_counts']['23CBF']}**, `23D03` = **{ms['site_counts']['23D03']}**.",
             f"- SHA-256 матрицы 520 случаев: `{ms['cases_sha256'][:16]}…`.",
             "",
+            "## 5. G36: выходы `Unlock` по концу дерева (`0xFF`) с ненулевым числом детей у хвостового узла",
+            "",
+            "В исходной матрице из 520 случаев последний узел дерева `(2, 12)` имел 0 детей, поэтому выход `Unlock` по `0xFF` оставлял `DL = 0` и не ловил саботаж `23D26..23D34` и `23D67`. "
+            f"В секцию `tree_end_cases` фикстуры добавлены **{ts['total_cases']}** непатченных случаев Unicorn с явными `tree_nodes` (существующий массив `cases` из 520 случаев не изменён, чтобы `AiResearchRegistersChecks` не сломался до подключения):",
+            "",
+            f"- **Проход 1 (`pass1_ff_dl`, 12 случаев, id 0..11):** запрос `(2, 99)` отсутствует в дереве, хвостовой узел перед `0xFF` имеет `tail_children_count ∈ {{1, 2, 3, 4, 5, 6}}`; следующий слот `+83B[1]` (прямой `mode = 1`) наследует `DL = tail_children_count ≠ 0`. Саботаж «DL не обновляется в `23D26..23D34`» пойман на **{ts['sabotage_caught']['pass1_ff_dl']}/12** случаях.",
+            f"- **Проход 2 (`pass2_ff_dl`, 12 случаев, id 12..23):** цель `(2, 13)` найдена с `unmet > 0`, но поиск родителя `23D53` исчерпывает дерево (id 12..17: ни одного родителя; id 18..23: `unmet = 3`, 1 родитель до хвоста и `pick ≥ 1`), проходит хвостовой узел с `tail_children_count ∈ {{1, 2, 3, 4, 5, 7}}` и выходит по `0xFF` с `DL = tail_children_count ≠ 0` из `23D67`; следующий слот `+83B[1]` (`mode = 1`) наследует этот `DL`. Саботаж «DL не растёт в `23D67` при выходе по `0xFF`» пойман на **{ts['sabotage_caught']['pass2_ff_dl']}/12** случаях.",
+            f"- Все **{ts['exact_matches']} / {ts['total_cases']} (100 %)** случаев `tree_end_cases` совпадают с Unicorn побайтно (`SHA-256: {ts['cases_sha256'][:16]}…`).",
+            "",
             "## Что сделать Claude",
             "",
-            "1. **Файл и методы — [`scripts/OriginalAiRules.cs`](../scripts/OriginalAiRules.cs), класс `OriginalAiResearch` (`Add`, `Step`, `Unlock`):**",
-            "   - Расширить `OriginalAiResearch.Add` параметрами `(byte cl, byte ch, byte dl, byte dh, ushort ebpHi = 0)` (записывает `record[4]=cl; record[5]=ch; record[6]=dl; record[7]=dh; W32(record, 8, (parameter & 0xFFFF) | ((uint)ebpHi << 16))` для `mode 5`, либо полный `parameter` для `mode 2`).",
-            "   - В `OriginalAiResearch.Step` протянуть локальное состояние регистров `(uint ecx, uint edx, uint ebp)` по формулам раздела 3 (с опциональными входными параметрами `uint ecxIn = 0, uint edxIn = 0, uint ebpIn = 0, uint datBase = 0, uint treeBase = 0, uint chainEnd = 0` со значениями по умолчанию `0` для обычного C# и точными значениями для оракула):",
-            "     - ветвь лаборатории (`23C25..23CBF`): обновлять `ecx`/`edx`/`ebp` для L1/L2/L3/L4 (включая `dl = 0x08, dh = army` на L3/L4, что закрывает сценарии `direct_mode1` из G26!);",
-            "     - `Unlock` (`23D12..23D88`): обновлять `ref uint ecx, ref uint edx, ref uint ebp` даже при возврате `false` (при успехе `cl = 0xFF, dl = (byte)c, dh = 0`, что закрывает сценарии `child_index > 0` из G26!).",
-            "2. **C#-тест-повтор:**",
-            "   - Добавить прогон всех 520 случаев из `tests/fixtures/ai-research-registers.json` в [`tests/AiScenarioOracleChecks.cs`](../tests/AiScenarioOracleChecks.cs) (передавая `datBase = 0x52000`, `treeBase = 0x40000`, `ecxIn/edxIn/ebpIn` из каждого случая) и сверять все 8 байт `+4..+B` (`out_34f[i].bytes_4_to_b`) побайтно — все 520 случаев должны дать 0 расхождений.",
-            "   - Одновременно проверить 4 сценария G26 (`tests/fixtures/ai-plus67-oracle.json`) — расхождения в решениях и `+2Dh/+2Fh` исчезнут.",
-            "3. **Чем проверить:**",
-            "   - Python-оракул и поломка: `NORTHWIND_GAME=\"$NORTHWIND_GAME\" python3 tools/ai_research_registers_audit.py --game \"$NORTHWIND_GAME\" --check && NORTHWIND_GAME=\"$NORTHWIND_GAME\" python3 -m unittest tests/test_ai_research_registers.py`.",
-            "   - C#-прогон после правки: `godot --headless --path . tests/TestRunner.tscn -- ai-scenario-oracle`.",
+            "Перенос `OriginalAiResearch.Step` / `Unlock` уже выполнен в PR #942; для закрытия саботажей G36 осталось расширить C#-повтор:",
+            "",
+            "| Файл | Метод | Точное изменение | Чем проверить |",
+            "|---|---|---|---|",
+            "| [`tests/AiResearchRegistersChecks.cs`](../tests/AiResearchRegistersChecks.cs) | `AiResearchRegistersChecks` | После цикла по `root.GetProperty(\"cases\")` добавить второй цикл по `root.GetProperty(\"tree_end_cases\")`: собирать `treeBytes` из явного массива `tree_nodes` (`kind`, `id`, `unmet`, `children`), заполнять `+83B` из `requests_83b`, прогонять `OriginalAiResearch.Step` с `at23c11 = new ResearchAddresses(datAt, treeAt, poolAt + 128)` и сравнивать `out_34f` побайтно (`cases == 544 && mismatches == 0`). | `dotnet run --project tests/Northwind.Tests.csproj -- simulation` (блок `AiResearchRegistersChecks`) и намеренный саботаж строк `r.Edx = (r.Edx & 0xffffff00) \\| tree[at + 0xf]` (`OriginalAiRules.cs`) и `r.Edx = (uint)(c + 1)` (оба саботажа должны дать по 12 расхождений). |",
+            "",
+            "### Команды воспроизведения (Python)",
+            "",
+            "```sh",
+            "NORTHWIND_GAME=\"$NORTHWIND_GAME\" python3 tools/ai_research_registers_audit.py --game \"$NORTHWIND_GAME\" --check",
+            "NORTHWIND_GAME=\"$NORTHWIND_GAME\" python3 -m unittest tests/test_ai_research_registers.py -v",
+            "```",
             "",
         ]
     )
@@ -885,7 +1121,7 @@ def main() -> int:
     args = parser.parse_args()
 
     data = collect(args.game)
-    # Compact JSON for the 520-case matrix so the fixture stays small and readable
+    # Compact JSON for the 520+24 case matrix so the fixture stays small and readable
     fixture_text = json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n"
     doc_text = render_doc(data)
 
@@ -904,7 +1140,11 @@ def main() -> int:
             ok = False
         if ok:
             ms = data["matrix_summary"]
-            print(f"OK: {args.fixture.relative_to(ROOT)} and {args.doc.relative_to(ROOT)} are up to date ({ms['exact_matches']}/{ms['total_cases']} cases)")
+            ts = data["tree_end_summary"]
+            print(
+                f"OK: {args.fixture.relative_to(ROOT)} and {args.doc.relative_to(ROOT)} are up to date "
+                f"({ms['exact_matches']}/{ms['total_cases']} main + {ts['exact_matches']}/{ts['total_cases']} tree-end cases)"
+            )
         return 0 if ok else 1
     print(doc_text, end="")
     return 0

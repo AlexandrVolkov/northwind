@@ -1,0 +1,814 @@
+{
+  "format_version": 1,
+  "task": "G39",
+  "source_exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "source_dat2_sha256": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+  "summary": {
+    "scenarios": 4,
+    "single_click_creates_group": false,
+    "single_box_creates_group": false,
+    "multi_box_squad_id": 255,
+    "multi_box_member_count": 3,
+    "multi_box_building_skipped": true,
+    "move_order_squad_state": 1,
+    "move_order_squad_priority": 128,
+    "move_order_target": [
+      12,
+      14
+    ],
+    "move_order_members_receiving_48h": 3,
+    "all_order_modes_match_json": true,
+    "all_cs_anchors_resolved": true
+  },
+  "selection_paths": [
+    {
+      "phase": "Инициализация / сброс уровня",
+      "le1_addr": "0x253A / 0x9DF6 / 0x11177",
+      "annotation": "le1-menu-buttons-11150",
+      "writes": "`[0x1C87] = 0`, `[0x1969] = 0`, `[0x1A1B] = 0`",
+      "order_detail": "Обнуляет выделение при старте карты и выходе в меню."
+    },
+    {
+      "phase": "Щелчок по одному объекту (без рамки)",
+      "le1_addr": "0x4965 → 0x4AE9..0x4AFD → 0x6A73",
+      "annotation": "le1-play-hover-4965 / le1-select-clear-6a73",
+      "writes": "`[0x1969] = [5]`, `[0x1C89] = 0`, `[0x1A1B] = 1`",
+      "order_detail": "Вызывает `6A73` (сбрасывает `[1C89]=0`, проигрывает голос `AH=2` через `D182`), `[1C87]` и `+0x9DF` не трогает."
+    },
+    {
+      "phase": "Начало перетаскивания рамки",
+      "le1_addr": "0x4965 → 0x4A88..0x4AC7 → 0x4B03",
+      "annotation": "le1-play-hover-4965 / le1-box-select-4b03",
+      "writes": "`[0x1C7E] = X0`, `[0x1C82] = Y0`, `[0x1C86] = 1 → 2`",
+      "order_detail": "При зажатой ЛКМ (`[4] == 3`) запоминает угол `(X0, Y0)`; при первом сдвиге мыши ставит `[0]=0x28` и `[1C86]=2`."
+    },
+    {
+      "phase": "Завершение рамки (или Enter `0x4A2C`)",
+      "le1_addr": "0x4B12 → 0x200B5 → 0xB616",
+      "annotation": "le1-box-select-4b03 / ai-squad-registry / le1-unit-actions-b616",
+      "writes": "`ai[+7B+id]=1`, `ai[+9DF]++`, `squad[0..1]=(owner,id)`, `[0x1C88]=id`, `obj[+1B]=id`",
+      "order_detail": "`200B5` выделяет старший свободный `id` (`0xFF..1`, при `count==50` вытесняет отряд с мин. `+4`). `B616` помечает все объекты владельца в прямоугольнике (плоскости 2, 1, 0), пропуская здания (`DAT[+40] & 0xC != 0`) и объекты без кнопок (`+0F == 0`)."
+    },
+    {
+      "phase": "Рамка: 0 объектов",
+      "le1_addr": "0x4B79 → 0x4BAB..0x4BD2",
+      "annotation": "le1-box-select-4b03",
+      "writes": "`20143` + `200AB` удаляют временный слот `+9DF` и бит в `+7B+id`",
+      "order_detail": "Прежнее выделение (`[1969]`, `[1C87]`, `[1C89]`) сохраняется."
+    },
+    {
+      "phase": "Рамка: ровно 1 объект (`EAX == 1`)",
+      "le1_addr": "0x4B7D → 0x4B82..0x4BD2",
+      "annotation": "le1-box-select-4b03 / le1-select-clear-6a73",
+      "writes": "`obj[+1B]=0`, `[0x1969]=obj`, `[0x1C89]=0`, затем `20143`+`200AB` удаляют временный отряд",
+      "order_detail": "Одиночный юнит в рамке **никогда** не создаёт группу: `BA2E` находит его, чистит `+1B=0`, зовёт `6A73`, а `4BAB` удаляет временную запись из `+9DF`."
+    },
+    {
+      "phase": "Рамка: ≥ 2 объектов (`EAX >= 2`)",
+      "le1_addr": "0x4BD3 → 0x6ACD → 0x205FB → 0x1F3E9",
+      "annotation": "le1-box-select-4b03 / le1-select-group-6acd / ai-squad-census",
+      "writes": "`[0x1C87]=[0x1C88]`, `[0x1969]=0`, `[0x1C89]=1`, `205FB` (перепись 0x52 B), `1F3E9(BL=0)` (`+2=0,+4=0,+5=0`), баннер `0x2BE` (`[0x4C]++`)",
+      "order_detail": "Группа закреплена в блоке ИИ игрока `[0xED20]+0x9DF`. Флаг-виджет `0x2BE` хранит `id` в `+2`, владельца в `+1D` и смещение первого бойца (`BA2E`) в `+18`."
+    },
+    {
+      "phase": "Повторный выбор по флажку группы",
+      "le1_addr": "0x65DF → 0x6671..0x667E → 0x6ACD",
+      "annotation": "le1-widget-follow-65df / le1-select-group-6acd",
+      "writes": "`[0x1C87] = widget[+2]`, `[0x1969] = 0`, `[0x1C89] = 1`",
+      "order_detail": "Клик по флажку группы восстанавливает активную группу без пересоздания записи `+9DF`."
+    },
+    {
+      "phase": "Сжатие панели группы и распад при 1 бойце",
+      "le1_addr": "0x5787 → 0xB6F1 → 0xB9EB → 0x57AF..0x57CD",
+      "annotation": "le1-object-panel-5787 / le1-unit-actions-b6f1 / group-command-panel-filter",
+      "writes": "Пересекает 6 слотов кнопок в `[0x1978]` (шаг `0x0C`); если живых `EAX == 1` → `[0x1969]=BA2E`, `[0x1C89]=0`",
+      "order_detail": "Правый клик (`4C46`) и панель слотов (`616F`) читают только пересечённые кнопки из `[0x1978]`."
+    }
+  ],
+  "order_modes": [
+    {
+      "mode": 0,
+      "label": "Стоять",
+      "arm_addr": "0x622F",
+      "exec_addr": "0x622F",
+      "single_path": "`[1969][+14] = (+14 & 7) | [19C0]` (обычно `0x40`)",
+      "group_path": "`0xB8A2(AL=[1972], AH=[19C0], BL=[1C87])` — прямая рассылка `+14` всем членам с `+1B==[1C87]` (без `+9DF`)",
+      "skirmish_adapter": "`Skirmish.Stop(Selection)` (очищает `Goal`/`Target`/`MineJob`/`GatherTree`)",
+      "order_buttons_target_hex": "0x622F",
+      "matches_order_buttons_json": true
+    },
+    {
+      "mode": 1,
+      "label": "Идти",
+      "arm_addr": "0x4D41",
+      "exec_addr": "0x4D50",
+      "single_path": "`[1969][+22]=cx, [+23]=cy, [+14]=(+14 & 7) | [19C0]` (`0x48`)",
+      "group_path": "`20232` → **`1F464(BL=0x80, CL=cx, CH=cy)`** (`squad[+2]=1, +4=0x80, +5=0, +0D=cx, +0E=cy`) → тики `1ED26`/`1F078` ведут отряд строем",
+      "skirmish_adapter": "`Skirmish.Move(Selection, cell)` (кольцевой подбор клеток вокруг цели)",
+      "order_buttons_target_hex": "0x4D41",
+      "matches_order_buttons_json": true
+    },
+    {
+      "mode": 2,
+      "label": "Атаковать",
+      "arm_addr": "0x4E27",
+      "exec_addr": "0x4E40",
+      "single_path": "`[1969][+1C]=target_rel, [+14]=(+14 & 7) | [19C0]` (`0x50`)",
+      "group_path": "`20232` → `219C3(cx, cy, 10, 10)` + **`1F306(BL=0x80)`** (переводит отряд в боевой режим атаки зоны вокруг цели)",
+      "skirmish_adapter": "`Skirmish.Attack(Selection, targetId)` (ставит `actor.Target` каждому бойцу)",
+      "order_buttons_target_hex": "0x4E27",
+      "matches_order_buttons_json": true
+    },
+    {
+      "mode": 4,
+      "label": "Рубить (лес)",
+      "arm_addr": "0x50E5",
+      "exec_addr": "0x50F4",
+      "single_path": "`[1969][+32]=cx, [+33]=cy, [+14]=(+14 & 7) | [19C0]` (`0x58`)",
+      "group_path": "`20232` → **`1F62B`** (G28: `squad[+2]=9, +0D=cx, +0E=cy` → `1F476` раздаёт деревья и `0x58`)",
+      "skirmish_adapter": "`Skirmish.GatherTimber(Selection, cell)` (цикл по `GatherTree`)",
+      "order_buttons_target_hex": "0x50E5",
+      "matches_order_buttons_json": true
+    },
+    {
+      "mode": 6,
+      "label": "Захватить / посадка",
+      "arm_addr": "0x5297",
+      "exec_addr": "0x52A6",
+      "single_path": "`[1969][+1C]=target_rel, [+14]=(+14 & 7) | [19C0]` (`0x58`)",
+      "group_path": "`20232` → **`1FB9C(BL=0x96, EDX=target)`** (захват здания отрядом с приоритетом `0x96`)",
+      "skirmish_adapter": "`SkirmishMain.ApplyPanelOrder` (только одиночный `_orderUnit` → `Battle.OrderCapture`)",
+      "order_buttons_target_hex": "0x5297",
+      "matches_order_buttons_json": true
+    },
+    {
+      "mode": 8,
+      "label": "Обслуживать шахту",
+      "arm_addr": "0x53C4",
+      "exec_addr": "0x53D3",
+      "single_path": "`[1969][+1C]=mine_rel, [+14]=(+14 & 7) | [19C0]` (`0x60`)",
+      "group_path": "`20232` → **`1F71A`** (G28: `squad[+2]=10, +0F=mine_rel` → `1F65E` раздаёт `0x60` и шахту)",
+      "skirmish_adapter": "`Skirmish.WorkMine(Selection, mineId)` (пишет `+1C`/`+14|=0x60` и `MineJob` каждому рабочему)",
+      "order_buttons_target_hex": "0x53C4",
+      "matches_order_buttons_json": true
+    }
+  ],
+  "cs_anchors": [
+    {
+      "file": "scripts/OriginalUnitActions.cs",
+      "symbol": "F4B03",
+      "resolved": true
+    },
+    {
+      "file": "scripts/OriginalUnitActions.cs",
+      "symbol": "F4C46",
+      "resolved": true
+    },
+    {
+      "file": "scripts/OriginalUnitActions.cs",
+      "symbol": "F4D50",
+      "resolved": true
+    },
+    {
+      "file": "scripts/OriginalUnitActions.cs",
+      "symbol": "F4E40",
+      "resolved": true
+    },
+    {
+      "file": "scripts/OriginalUnitActions.cs",
+      "symbol": "FB616",
+      "resolved": true
+    },
+    {
+      "file": "scripts/OriginalUnitActions.cs",
+      "symbol": "F6A73",
+      "resolved": true
+    },
+    {
+      "file": "scripts/OriginalUnitActions.cs",
+      "symbol": "F6ACD",
+      "resolved": true
+    },
+    {
+      "file": "scripts/OriginalAiSquads.cs",
+      "symbol": "OriginalAiSquads",
+      "resolved": true
+    },
+    {
+      "file": "scripts/OriginalPointerCommands.cs",
+      "symbol": "OriginalPointerCommands",
+      "resolved": true
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "IssueOrder",
+      "resolved": true
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "OrderSlot",
+      "resolved": true
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "symbol": "ApplyPanelOrder",
+      "resolved": true
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "symbol": "Move",
+      "resolved": true
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "symbol": "Attack",
+      "resolved": true
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "symbol": "Stop",
+      "resolved": true
+    },
+    {
+      "file": "scripts/SkirmishMining.cs",
+      "symbol": "WorkMine",
+      "resolved": true
+    }
+  ],
+  "scenarios": {
+    "single_unit_click": {
+      "after": {
+        "g1969_rel": 64,
+        "g1c87_squad_id": 0,
+        "g1c88_temp_id": 0,
+        "g1c89_is_group": 0,
+        "g1a1b_panel_dirty": 1,
+        "g004c_banner_count": 0,
+        "banner_widget": {
+          "squad_id_02": 0,
+          "first_member_rel_18": 0,
+          "owner_1d": 0
+        },
+        "ai_9df_squad_count": 0,
+        "ai_7b_allocated_ids": [],
+        "squads": [],
+        "units": [
+          {
+            "index": 0,
+            "pool_rel": 64,
+            "template": 0,
+            "workflags_0f": 15,
+            "action_14": 0,
+            "squad_1b": 0,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          }
+        ]
+      },
+      "ui_sinks": [
+        {
+          "le1_off": "0xDF2A",
+          "name": "ui_drop_queue_df2a",
+          "al": 41,
+          "ah": 0,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0xDF2A",
+          "name": "ui_drop_queue_df2a",
+          "al": 50,
+          "ah": 0,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0xDF2A",
+          "name": "ui_drop_queue_df2a",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0x670F",
+          "name": "ui_clear_widgets_670f",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0x6EB2",
+          "name": "ui_clear_command_slots_6eb2",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0xDEE4",
+          "name": "ui_spawn_panel_dee4",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x4E"
+        },
+        {
+          "le1_off": "0xD182",
+          "name": "wrk_dispatch_d182",
+          "al": 0,
+          "ah": 2,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0xDEE4",
+          "name": "ui_spawn_panel_dee4",
+          "al": 0,
+          "ah": 2,
+          "esi": "0x147"
+        },
+        {
+          "le1_off": "0xA4A9",
+          "name": "sfx_play_a4a9",
+          "al": 4,
+          "ah": 0,
+          "esi": "0x147"
+        }
+      ]
+    },
+    "single_unit_box": {
+      "after": {
+        "g1969_rel": 64,
+        "g1c87_squad_id": 0,
+        "g1c88_temp_id": 255,
+        "g1c89_is_group": 0,
+        "g1a1b_panel_dirty": 1,
+        "g004c_banner_count": 0,
+        "banner_widget": {
+          "squad_id_02": 0,
+          "first_member_rel_18": 0,
+          "owner_1d": 0
+        },
+        "ai_9df_squad_count": 0,
+        "ai_7b_allocated_ids": [],
+        "squads": [],
+        "units": [
+          {
+            "index": 0,
+            "pool_rel": 64,
+            "template": 0,
+            "workflags_0f": 15,
+            "action_14": 0,
+            "squad_1b": 0,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          }
+        ]
+      },
+      "ui_sinks": [
+        {
+          "le1_off": "0xDF2A",
+          "name": "ui_drop_queue_df2a",
+          "al": 41,
+          "ah": 0,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0xDF2A",
+          "name": "ui_drop_queue_df2a",
+          "al": 50,
+          "ah": 0,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0xDF2A",
+          "name": "ui_drop_queue_df2a",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0x670F",
+          "name": "ui_clear_widgets_670f",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0x6EB2",
+          "name": "ui_clear_command_slots_6eb2",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0xDEE4",
+          "name": "ui_spawn_panel_dee4",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x4E"
+        },
+        {
+          "le1_off": "0xD182",
+          "name": "wrk_dispatch_d182",
+          "al": 0,
+          "ah": 2,
+          "esi": "0x60040"
+        },
+        {
+          "le1_off": "0xDEE4",
+          "name": "ui_spawn_panel_dee4",
+          "al": 0,
+          "ah": 2,
+          "esi": "0x147"
+        },
+        {
+          "le1_off": "0xA4A9",
+          "name": "sfx_play_a4a9",
+          "al": 4,
+          "ah": 0,
+          "esi": "0x147"
+        }
+      ]
+    },
+    "multi_unit_box_select": {
+      "after": {
+        "g1969_rel": 0,
+        "g1c87_squad_id": 255,
+        "g1c88_temp_id": 255,
+        "g1c89_is_group": 1,
+        "g1a1b_panel_dirty": 1,
+        "g004c_banner_count": 1,
+        "banner_widget": {
+          "squad_id_02": 255,
+          "first_member_rel_18": 64,
+          "owner_1d": 0
+        },
+        "ai_9df_squad_count": 1,
+        "ai_7b_allocated_ids": [
+          255
+        ],
+        "squads": [
+          {
+            "slot": 0,
+            "owner": 0,
+            "squad_id": 255,
+            "state": 0,
+            "priority": 0,
+            "phase": 0,
+            "target_x": 0,
+            "target_y": 0,
+            "member_count_22": 3,
+            "role_counts_26_36": [
+              0,
+              0,
+              258,
+              0,
+              60
+            ],
+            "plane_mask_3a": 6,
+            "flags_41": 0,
+            "bbox_4d_50": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "raw_hex": "00ff000000000000000000000000000000000000000000000000000000000000040403000000000000000000000002010000000000003c000000060000000000000003000000000000000000000000000000"
+          }
+        ],
+        "units": [
+          {
+            "index": 0,
+            "pool_rel": 64,
+            "template": 0,
+            "workflags_0f": 15,
+            "action_14": 0,
+            "squad_1b": 255,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          },
+          {
+            "index": 1,
+            "pool_rel": 128,
+            "template": 0,
+            "workflags_0f": 15,
+            "action_14": 0,
+            "squad_1b": 255,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          },
+          {
+            "index": 2,
+            "pool_rel": 192,
+            "template": 1,
+            "workflags_0f": 15,
+            "action_14": 0,
+            "squad_1b": 255,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          },
+          {
+            "index": 3,
+            "pool_rel": 256,
+            "template": 2,
+            "workflags_0f": 31,
+            "action_14": 0,
+            "squad_1b": 0,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          }
+        ]
+      },
+      "ui_sinks": [
+        {
+          "le1_off": "0xDF2A",
+          "name": "ui_drop_queue_df2a",
+          "al": 41,
+          "ah": 0,
+          "esi": "0x3438C"
+        },
+        {
+          "le1_off": "0xDF2A",
+          "name": "ui_drop_queue_df2a",
+          "al": 50,
+          "ah": 0,
+          "esi": "0x3438C"
+        },
+        {
+          "le1_off": "0xDF2A",
+          "name": "ui_drop_queue_df2a",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x3438C"
+        },
+        {
+          "le1_off": "0x670F",
+          "name": "ui_clear_widgets_670f",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x3438C"
+        },
+        {
+          "le1_off": "0xDEE4",
+          "name": "ui_spawn_panel_dee4",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x147"
+        },
+        {
+          "le1_off": "0xDEE4",
+          "name": "ui_spawn_panel_dee4",
+          "al": 43,
+          "ah": 0,
+          "esi": "0x37B"
+        },
+        {
+          "le1_off": "0xDF7E",
+          "name": "ui_alloc_banner_df7e",
+          "al": 0,
+          "ah": 0,
+          "esi": "0x2BE"
+        },
+        {
+          "le1_off": "0x65DF",
+          "name": "ui_banner_tick_65df",
+          "al": 255,
+          "ah": 0,
+          "esi": "0x76000"
+        },
+        {
+          "le1_off": "0xA4A9",
+          "name": "sfx_play_a4a9",
+          "al": 5,
+          "ah": 0,
+          "esi": "0x76000"
+        }
+      ]
+    },
+    "group_move_order": {
+      "after_4d50": {
+        "g1969_rel": 0,
+        "g1c87_squad_id": 255,
+        "g1c88_temp_id": 255,
+        "g1c89_is_group": 1,
+        "g1a1b_panel_dirty": 0,
+        "g004c_banner_count": 1,
+        "banner_widget": {
+          "squad_id_02": 255,
+          "first_member_rel_18": 64,
+          "owner_1d": 0
+        },
+        "ai_9df_squad_count": 1,
+        "ai_7b_allocated_ids": [
+          255
+        ],
+        "squads": [
+          {
+            "slot": 0,
+            "owner": 0,
+            "squad_id": 255,
+            "state": 1,
+            "priority": 128,
+            "phase": 0,
+            "target_x": 12,
+            "target_y": 14,
+            "member_count_22": 3,
+            "role_counts_26_36": [
+              0,
+              0,
+              258,
+              0,
+              60
+            ],
+            "plane_mask_3a": 6,
+            "flags_41": 0,
+            "bbox_4d_50": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "raw_hex": "00ff01008000000000000000000c0e0000000000000000000000000000000000040403000000000000000000000002010000000000003c000000060000000000000003000000000000000000000000000000"
+          }
+        ],
+        "units": [
+          {
+            "index": 0,
+            "pool_rel": 64,
+            "template": 0,
+            "workflags_0f": 15,
+            "action_14": 0,
+            "squad_1b": 255,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          },
+          {
+            "index": 1,
+            "pool_rel": 128,
+            "template": 0,
+            "workflags_0f": 15,
+            "action_14": 0,
+            "squad_1b": 255,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          },
+          {
+            "index": 2,
+            "pool_rel": 192,
+            "template": 1,
+            "workflags_0f": 15,
+            "action_14": 0,
+            "squad_1b": 255,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          },
+          {
+            "index": 3,
+            "pool_rel": 256,
+            "template": 2,
+            "workflags_0f": 31,
+            "action_14": 0,
+            "squad_1b": 0,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          }
+        ]
+      },
+      "after_40_squad_ticks": {
+        "g1969_rel": 0,
+        "g1c87_squad_id": 255,
+        "g1c88_temp_id": 255,
+        "g1c89_is_group": 1,
+        "g1a1b_panel_dirty": 0,
+        "g004c_banner_count": 1,
+        "banner_widget": {
+          "squad_id_02": 255,
+          "first_member_rel_18": 64,
+          "owner_1d": 0
+        },
+        "ai_9df_squad_count": 1,
+        "ai_7b_allocated_ids": [
+          255
+        ],
+        "squads": [
+          {
+            "slot": 0,
+            "owner": 0,
+            "squad_id": 255,
+            "state": 1,
+            "priority": 128,
+            "phase": 1,
+            "target_x": 12,
+            "target_y": 14,
+            "member_count_22": 3,
+            "role_counts_26_36": [
+              0,
+              0,
+              258,
+              0,
+              60
+            ],
+            "plane_mask_3a": 6,
+            "flags_41": 0,
+            "bbox_4d_50": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "raw_hex": "00ff010080010200040c0e0d0e0c0e0000000000000000000000002600000000040403000000000000000000000002010000000000003c0000000600000000000000000300000000000004ff010000000000"
+          }
+        ],
+        "units": [
+          {
+            "index": 0,
+            "pool_rel": 64,
+            "template": 0,
+            "workflags_0f": 15,
+            "action_14": 72,
+            "squad_1b": 255,
+            "goal_22_23": [
+              12,
+              14
+            ],
+            "target_1c": 0
+          },
+          {
+            "index": 1,
+            "pool_rel": 128,
+            "template": 0,
+            "workflags_0f": 15,
+            "action_14": 72,
+            "squad_1b": 255,
+            "goal_22_23": [
+              13,
+              13
+            ],
+            "target_1c": 0
+          },
+          {
+            "index": 2,
+            "pool_rel": 192,
+            "template": 1,
+            "workflags_0f": 15,
+            "action_14": 72,
+            "squad_1b": 255,
+            "goal_22_23": [
+              12,
+              14
+            ],
+            "target_1c": 0
+          },
+          {
+            "index": 3,
+            "pool_rel": 256,
+            "template": 2,
+            "workflags_0f": 31,
+            "action_14": 0,
+            "squad_1b": 0,
+            "goal_22_23": [
+              0,
+              0
+            ],
+            "target_1c": 0
+          }
+        ]
+      },
+      "ui_sinks_during_4d50": [
+        {
+          "le1_off": "0xA4A9",
+          "name": "sfx_play_a4a9",
+          "al": 4,
+          "ah": 0,
+          "esi": "0x76000"
+        }
+      ]
+    }
+  }
+}

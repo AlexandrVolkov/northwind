@@ -1,4 +1,4 @@
-# Реестр адаптеров, заглушек и исключений пользователя (G2)
+# Реестр адаптеров, заглушек и исключений пользователя (G2, G44)
 
 Отчёт сгенерирован автоматически командой `python3 tools/adapter_registry.py --write`.
 
@@ -9,12 +9,14 @@
   - `исключение пользователя`: 14
 - Не описано в `docs/continuation.md` (`не описан`): **21**
 - Без пометки `partial` в `data/reverse_engineering/annotations.json` (`нет`): **81**
+- Псевдоадресов обработчиков `0xf000xxxx` в `SkirmishActionWorld` (G44): **7** (неклассифицированных: **0**)
 
 ### Правила отбора (`tools/adapter_registry.py`)
 
 - В комментариях `scripts/*.cs` ищутся маркеры: `ADAPTER`/`adapter`, `адаптер`, `user-requested` / `user request` / `user decision` / `exception the user` / `(user,` / «по просьбе пользователя» / «решение пользователя», `stub`, «заглушка».
 - Дополнительно регистрируются объявления `FlowAdapters`, `WorkerRetryTick`, `StubActionWorld`, `StubObjectScriptWorld`.
 - Исключаются комментарии о записанных заглушках Unicorn-сверки (`recorded stub`, `tools/verify_*.py`), пустых слотах WRK (`empty stub`) и исторические пометки об уже удалённых адаптерах (`adapter is gone`, `former adapter ... was removed`, `no adapter delivery is left`, `Replaces the adapters of`).
+- Для раздела G44 автоматически сканируются все константы `const uint <Name> = 0xf000xxxx`, таблицы `uint[] *Handlers` и ветки `case <Name>:` в `scripts/*.cs`.
 
 ## Полный реестр
 
@@ -225,3 +227,31 @@
 - `scripts/SkirmishWalkWorld.cs:26` (`OriginalStep`, временный адаптер): The route step of the original (7FA7 over the skirmish, `Skirmish`): answers (heading, code) for the next cell once the admission is not FF…
 - `scripts/StubActionWorld.cs:6` (`StubActionWorld`, временный адаптер): объявление `StubActionWorld`
 - `scripts/StubObjectScriptWorld.cs:7` (`StubObjectScriptWorld`, временный адаптер): объявление `StubObjectScriptWorld`
+
+## Псевдоадреса обработчиков `SkirmishActionWorld` (G44)
+
+В `scripts/SkirmishActionWorld.cs` таблицы состояний для `OriginalUnitActions.F8227` хранят адреса функций `LE:1` (`0x82c3`, `0x8273`, `0x839f`, `0x843e`, `0x84aa`, `0x8659`, `0x877f`, `0x12ae1`, `0x12b29`, `0x12ba3`), пустой слот `0xffff0000` (`xor al, al; ret`) и синтетические псевдоадреса `0xf000xxxx` для обработчиков из `ARMY__0n.WRK` или служб, требующих моста мира.
+
+| Псевдоадрес | Константа (`файл:строка`) | Таблицы | Заменяемый адрес оригинала | Статус (порт / обёртка / адаптер) | Пометки `annotations.json` | Сверка | Диспетчер `case` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `0xf0001197` | `LeaderBuildHandler` (`scripts/SkirmishActionWorld.cs:39`) | `LeaderHandlers` | ARMY__02.WRK `0x1197` (таблица `1156`, сост. 4: `FS:51 = AFDB`, `+0F &= EFh`, `ZF=1`) | обёртка над побайтным портом (`battle.LeaderBuild` → `OriginalBuilder.RunAt`, хвост инлайном) | `army__02-leader-10f1 (ported)` | `tools/verify_object_scripts.py` → `tests/fixtures/obj-leader.json` (`OriginalObjectScriptChecks`); `AFDB` (`OriginalBuilder`) | `battle.LeaderBuild(actor); record[0x0f] &= 0xef; g.Al = 0; g.Zf = true; return;` |
+| `0xf000013f` | `HuntHandler` (`scripts/SkirmishActionWorld.cs:43`) | `WolfHandlers` | ARMY__05.WRK `0x013F` (волк `EA`) и `0x0239` (медведь `1A8`), сост. 0 | побайтный порт (`OriginalFauna.Hunt(..., true)` через `FaunaView`) | `army05-wolf-ea (ported)`, `army05-bear-1a8 (ported)` | `tools/verify_fauna.py` → `tests/fixtures/fauna.json` (`OriginalFaunaChecks`) | `OriginalFauna.Hunt(new FaunaView(this, g), record, true); return;` |
+| `0xf00002f7` | `WoundOnlyHandler` (`scripts/SkirmishActionWorld.cs:43`) | `SecondWolfHandlers` | ARMY__05.WRK `0x02F7` (второй волк `2A2`, только рана), сост. 0 | побайтный порт (`OriginalFauna.Hunt(..., false)` через `FaunaView`) | `army05-wolf-2a2 (ported)` | `tools/verify_fauna.py` → `tests/fixtures/fauna.json` (`OriginalFaunaChecks`) | `OriginalFauna.Hunt(new FaunaView(this, g), record, false); return;` |
+| `0xf0002c1d` | `Phantom32Handler` (`scripts/SkirmishActionWorld.cs:47`) | `Phantom32Handlers` | ARMY__03.WRK `0x2C1D` (скрытый фантом 32 `2BA7`, таблица `2BFC`), сост. 0 | побайтный порт (`OriginalObjectScripts.Phantom32Idle` через `Phantom32View`) | `army03-phantom32idle-2c1d (ported)` | `tools/verify_object_scripts.py` → `tests/fixtures/obj-phantom32idle.json` (`OriginalObjectScriptChecks`) | `OriginalObjectScripts.Phantom32Idle(new Phantom32View(this, g), record); return;` |
+| `0xf0000986` | `CarrierZero` (`scripts/SkirmishActionWorld.cs:55`) | `CarrierHandlers`, `OreCarrierHandlers` | ARMY__02.WRK `0x0986` (дерево `8FE`) и `0x0A75` (руда `9ED`), сост. 0 | побайтный порт (`OriginalCarrierRules.Step`/`Return` + `OriginalUnitScript.Worker2`) | `army__02-worker-8fe (ported)`, `ore-worker-dispatch (ported)`, `army__02-worker-9ed (ported)` | `tools/verify_unit_scripts.py` → `tests/fixtures/unit-scripts.json`; `tools/verify_wrk_worker.py` → `tests/fixtures/wrk-worker.json` | `Carrier(g); return;` |
+| `0xf00086b6` | `OreHandler` (`scripts/SkirmishActionWorld.cs:61`) | `WorkerHandlers`, `OreCarrierHandlers`, `HordeWorkerHandlers`, `HordeOreCarrierHandlers` | LE:1 `0x86B6` (`FS:11D`, контроллер рудокопа/носильщика руды), сост. 4 | побайтный порт (`OriginalOreRules.CarrierStep` через `MiningWorld`; ветка руды орды ещё ограничена `ARMY__02` в `OreLed`) | `ore-carrier-controller (ported)` | `tests/fixtures/ore-extraction.json` (`docs/ore-extraction.md`, `simulation`) | `g.Zf = OriginalOreRules.CarrierStep(record, g.Bl != 0, new MiningWorld(battle, actor, this)); return;` |
+| `0xf0000bd1` | `HordeCarrierZero` (`scripts/SkirmishActionWorld.cs:65`) | `HordeCarrierHandlers`, `HordeOreCarrierHandlers` | ARMY__01.WRK `0x0BD1` (дерево `B4F`) и `0x0C9E` (руда `C1C`), сост. 0 | побайтный порт (`OriginalCarrierRules.Step`/`Return(..., horde: true)` + `OriginalUnitScript.Worker`) | `army__01-worker-b4f (ported)`, `army__01-worker-c1c (ported)` | `tools/verify_carrier_bd1.py` → `tests/fixtures/carrier-bd1.json` (`OriginalHordeCarrierChecks`); `tests/fixtures/unit-scripts.json` | `Carrier(g, horde: true); return;` |
+
+### Что сделать Claude
+
+1. **Заменить инлайн-хвост `LeaderBuildHandler` (`0xf0001197`) прямым вызовом перенесённого WRK-скрипта (опционально для единообразия):**
+   - Файл: `scripts/SkirmishActionWorld.cs`, ветка `case LeaderBuildHandler:` и `scripts/SkirmishAi.cs` (`LeaderBuild`).
+   - Точное изменение: сейчас `0xf0001197` вызывает `battle.LeaderBuild(actor)` (`OriginalBuilder.RunAt`) и инлайнит `record[0x0f] &= 0xef; g.Al = 0; g.Zf = true;` вместо `OriginalObjectScripts.Leader10f1` — при унификации убедиться, что ветка `1197` проходит через единый мир предводителя.
+   - Чем проверить: `dotnet run --project tests/Northwind.Tests.csproj -- simulation` и `python3 tools/adapter_registry.py --check`.
+2. **Открыть `OreLed` и `SkirmishMining.WorkerVariant` для рабочих орды (`HordeWorkerHandlers`/`HordeOreCarrierHandlers` → `OreHandler` `0xf00086b6`):**
+   - Файлы: `scripts/SkirmishActionWorld.cs` (`OreLed`), `scripts/SkirmishMining.cs` (`WorkerVariant`), `scripts/Skirmish.cs` (ветка возврата `A9B`/`CB0`).
+   - Точное изменение: `OreHandler` (`0xf00086b6`) уже стоит в `HordeWorkerHandlers` и `HordeOreCarrierHandlers`, но `OreLed` всё ещё ограничен `ARMY__02.DAT` (см. G38 / `docs/army01-worker-audit.md`).
+   - Чем проверить: `dotnet run --project tests/Northwind.Tests.csproj -- simulation`, `python3 -m unittest tests/test_adapter_registry.py tests/test_army01_worker_audit.py`.
+3. **При добавлении любого нового `0xf000xxxx`-обработчика в `scripts/SkirmishActionWorld.cs`:**
+   - Файл: `tools/adapter_registry.py` (`PSEUDO_HANDLER_SPECS`), затем пересборка `python3 tools/adapter_registry.py --write`.
+   - Чем проверить: `python3 -m unittest tests/test_adapter_registry.py` (упадёт, если новый псевдоадрес не классифицирован или не отражён в `docs/adapter-registry.md`).
