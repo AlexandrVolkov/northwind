@@ -596,3 +596,12 @@
 - Все 29 типов разбиты на 3 пакета подключения: A (10 типов `ARMY__00` без новых таблиц), B (15 трупов/эффектов `ARMY__01`/`ARMY__03`), C (4 типа `ARMY__04`/`ARMY__05`).
 Проверки: `missing_pool_effects_evidence.py --check` — OK; `test_missing_pool_effects.py` — 3/3 OK (кросс-сверка с G43, живой прогон и 2 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 219 документам.
 Для Claude: см. раздел «Что сделать Claude» в `docs/missing-pool-effects.md` (пакеты A → B → C).
+
+## G49: Реестр адаптеров — план замены — 2026-12-21
+Коммиты: d5baf871, d6690a89
+Сделано: создан генератор `tools/adapter_replacement_plan.py` (`--write`/`--check`), автоматически сгенерирован отчёт `docs/adapter-replacement-plan.md` и добавлен тест свежести G25 + саботажа `tests/test_adapter_replacement_plan.py`.
+Доказательства:
+- По живому выводу `tools/adapter_registry.py` и `data/reverse_engineering/annotations.json` разобраны все **97** записей адаптеров/заглушек/исключений (14 исключений пользователя, 71 `ported`, 10 `partial`/`partial+ported`, 16 без прямой пометки, 81 с фикстурой/тестом `tests/`) и все **7** псевдообработчиков `0xf000xxxx` из G44.
+- Для каждой строки автоматически выводятся адрес оригинала, статус переноса, наличие сверки, блокер и один конкретный следующий шаг (0 общих заглушек `требуется сопоставление`).
+Проверки: `adapter_replacement_plan.py --check` — OK (`97 adapters, 7 pseudo-handlers`); `test_adapter_replacement_plan.py` — 2/2 OK (включая саботаж удаления строки и добавления `0xf000beef`); `docs_link_audit.py --check` — 0 битых ссылок по 220 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/adapter-replacement-plan.md`.
