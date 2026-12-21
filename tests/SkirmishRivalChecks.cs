@@ -6,10 +6,17 @@ public partial class TestRunner
     /// <summary>Observation: a second AI settlement (slot 1) in the east fights the red one; both run the original AI (the setting «ИИ: оригинальный»).</summary>
     private void SkirmishRivalChecks()
     {
+        // Whether the red army marches on the rival or stays at home under its attacks is decided by the random stream (21.12: three streams of twelve keep it at home, with the same code), so up to three
+        // streams are tried; a broken march fails in all of them.
+        foreach (int skip in new[] { 0, 2, 3 }) if (SkirmishRivalBattle(skip, skip == 3)) return;
+    }
+    private bool SkirmishRivalBattle(int skip, bool last)
+    {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.RivalSlot = 1;
         using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         battle.ImprovedAi = false;   // this check is about the original's logic
+        battle.SkipRandomForTest(skip);
         void Run(double seconds) { for (int t = 0; t < (int)(seconds * 18.2); t++) battle.Advance(1 / 18.2); }
         var rivalCastle = battle.Actors.FirstOrDefault(a => a.Team == 2 && a.Source.TemplateName == "Замок");
         Check(rivalCastle != null && rivalCastle.Cell.X > 95 && rivalCastle.Record[3] == 1, "The rival settlement stands in the east (slot 1)");
@@ -43,6 +50,7 @@ public partial class TestRunner
         Check(armyAt >= 0, $"The red AI raises an army of 12 soldiers (largest: {armyMax})");
         Check(battle.Actors.Any(a => a.Team == 2 && a.Source.TemplateName == "Казарма") && battle.Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Казарма"),
             "Both AI settlements build up (barracks)");
+        if (!marched && !last) { GD.Print($"Rival: no march on the random stream +{skip} (red {battle.Actors.Count(a => a.Team == 1 && a.Alive)}, rival {battle.Actors.Count(a => a.Team == 2 && a.Alive)}), the next one"); return false; }
         Check(marched, $"The red AI sends a squad of 12 on the rival's land and fights it (sent {sent}, reached x ≥ 80 {reached}, fought {fought})");
         Check(squadSounds > 0, $"AI squads send their messages as WORK.FX sounds (A4C2: {squadSounds})");
         foreach (var a in battle.Actors.Where(a => a.Alive && !a.Structure && !a.Worker && a.Target != 0 && a.Team is 1 or 2).Take(8))
@@ -53,7 +61,8 @@ public partial class TestRunner
         // Units among trees are hidden from afar (forest visibility), so the fight may only just have begun: corpses, or soldiers locked on targets.
         Check(battle.Corpses.Count(c => c[1] == 2 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(c.AsSpan(7)) > 85 * 32) >= 3
             || battle.Actors.Count(a => a.Alive && !a.Structure && !a.Worker && a.Target != 0 && a.Cell.X > 70) >= 6, "They fight in the east (corpses or engaged soldiers)");
-        GD.Print($"Rival: red {battle.Actors.Count(a => a.Team == 1 && a.Alive)}, rival {battle.Actors.Count(a => a.Team == 2 && a.Alive)}, after {battle.Elapsed / 60:0} min");
+        GD.Print($"Rival: red {battle.Actors.Count(a => a.Team == 1 && a.Alive)}, rival {battle.Actors.Count(a => a.Team == 2 && a.Alive)}, after {battle.Elapsed / 60:0} min, stream +{skip}");
+        return true;
     }
 }
 

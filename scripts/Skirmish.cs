@@ -608,14 +608,18 @@ public sealed partial class Skirmish : IDisposable
         var guide = entry.Grid.GetIdPath(actor.Cell, goal);
         // The goal of an attack is the cell of the target (a building, a unit): the cells around it are closed (the footprint, the walls), so the guidance leads to the nearest cell
         // from which the grid has a way (the original's search also ends at the nearest point).
+        // A search that fails visits everything the unit can reach; after a few failures the reachable cells are found once and the others are skipped, with the same result: a walled-in unit
+        // tried up to 288 cells in every update (21.12: 80 ms each time).
+        HashSet<Vector2I>? reachable = null; int failed = 0;
         for (int radius = 1; guide.Count == 0 && radius <= 8; radius++)
             for (int dy = -radius; dy <= radius && guide.Count == 0; dy++)
                 for (int dx = -radius; dx <= radius && guide.Count == 0; dx++)
                 {
                     if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius) continue;
                     var near = goal + new Vector2I(dx, dy);
-                    if (!Inside(near) || entry.Grid.IsPointSolid(near)) continue;
+                    if (!Inside(near) || entry.Grid.IsPointSolid(near) || reachable?.Contains(near) == false) continue;
                     guide = entry.Grid.GetIdPath(actor.Cell, near);
+                    if (guide.Count == 0 && ++failed == 4) reachable = GuidanceReach(entry.Grid, actor.Cell);
                 }
         for (int i = Math.Min(16, guide.Count - 1); i > 0; i--)
         {
@@ -623,6 +627,19 @@ public sealed partial class Skirmish : IDisposable
             if (native.Count > 1 && native[^1] == guide[i]) return native;
         }
         return [actor.Cell];
+    }
+    /// <summary>The cells the guidance grid connects with the cell (the diagonals are always open, <see cref="NewGuidanceGrid"/>).</summary>
+    private static HashSet<Vector2I> GuidanceReach(AStarGrid2D grid, Vector2I from)
+    {
+        var seen = new HashSet<Vector2I> { from }; var queue = new Queue<Vector2I>(); queue.Enqueue(from);
+        while (queue.TryDequeue(out var at))
+            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
+            {
+                var next = at + new Vector2I(dx, dy);
+                if (seen.Contains(next) || !grid.IsInBoundsv(next) || grid.IsPointSolid(next)) continue;
+                seen.Add(next); queue.Enqueue(next);
+            }
+        return seen;
     }
     private bool Plan(SkirmishActor actor, Vector2I goal)
     {
