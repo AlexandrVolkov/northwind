@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 234 проверок. Для 217 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 235 проверок. Для 218 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -249,4 +249,5 @@
 | [verify_worker_delivery](../tools/verify_worker_delivery.py) | [OriginalWorkerDeliveryChecks](../tests/OriginalWorkerDeliveryChecks.cs) | Unicorn 900A, F3 → E3 |
 | [verify_worker_motion](../tools/verify_worker_motion.py) | [WorkerMotionChecks](../tests/WorkerMotionChecks.cs) | Unicorn 93C2, 05 → 04 |
 | [verify_worker_receivers](../tools/verify_worker_receivers.py) | [WorkerCycleChecks](../tests/WorkerCycleChecks.cs) | Unicorn 8FA3, 91 → 90 |
+| [verify_wrk_tail_calls](../tools/verify_wrk_tail_calls.py) | [WrkTailCallChecks](../tests/WrkTailCallChecks.cs) | Unicorn: FS→DS и E9→F1 в трёх WRK-хвостах, 384 входа; [test_wrk_tail_calls](../tests/test_wrk_tail_calls.py) |
 | [verify_wrk_worker](../tools/verify_wrk_worker.py) | [WrkWorkerChecks](../tests/WrkWorkerChecks.cs) | Unicorn ARMY__02.WRK+764 80 → 40, Unicorn ARMY__02.WRK+98A 01 → 02, Unicorn ARMY__02.WRK+A79 01 → 02 |
