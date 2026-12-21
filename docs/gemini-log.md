@@ -529,4 +529,14 @@
 Проверки: `template_6a_snapshot_plan.py --check` — OK; `test_template_6a_snapshot_plan.py` — 2/2 OK (включая синтетический снимок и саботаж `+4 B` в `DS:0x77A`); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. точные команды `reference_run.py` и замену в `SkirmishAi.TurnOf` в разделе «Что сделать Claude» в `docs/template-6a-snapshot-plan.md`.
 
+## G42: Загрузчик кампании — сводный остаток G15/G27 — 2026-12-21
+Коммиты: 2b7dbeb9
+Сделано: создан генератор `tools/campaign_loader_audit.py` (`--write`/`--check`), сводный документ `docs/campaign-loader.md` и тест `tests/test_campaign_loader_audit.py`.
+Доказательства:
+- В единую таблицу (§2, Tier 1 → Tier 4) сведены **26** пунктов остатка: **4** механизма G15 (`DPMI 0000/0007/0008` + синхронизация `Seg[4]→SegBase[4]`, 107 статических слотов `F285E`, 7 динамических слотов `FS`, диспетчеризация `WRK→FS→LE:1` и раздельный `DS`/`LE:3` в `OriginalStateWriter`) + все **22** области G27 (**15** несовпадающих и **7** частичных).
+- Отдельно (§3) классифицированы **21/26** областей, получаемых без запуска оригинала (8 из экспортов `data/original_ai.json` и `rng-sequence.json`, 8 статических констант/нулей `LE:2`/`LE:3` + таблица `285E`, 5 из файлов миссии `SCENA_XX.SCN` + детерминированного `2481`/`9E7D`), и **5** пунктов, зависящих от аллокатора хоста/флагов/тиков (включая отсылку к G41 по `DS:[0x6A2]`).
+Проверки: `campaign_loader_audit.py --check` — OK; `test_campaign_loader_audit.py` — 2/2 OK; `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. пошаговый 4-уровневый план Tier 1–4 в разделе «Что сделать Claude» в `docs/campaign-loader.md`.
+
+
 
