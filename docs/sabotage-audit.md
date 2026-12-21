@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 244 проверок. Для 225 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 245 проверок. Для 226 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -234,6 +234,7 @@
 | [verify_status_bars](../tools/verify_status_bars.py) | [StatusBarChecks](../tests/StatusBarChecks.cs) | Unicorn 63EC, 22 → 23 |
 | [verify_stereo_mixer](../tools/verify_stereo_mixer.py) | [OriginalStereoMixerChecks](../tests/OriginalStereoMixerChecks.cs) | Unicorn 13F57, 80 → 81 |
 | [verify_tech](../tools/verify_tech.py) | [OriginalTechChecks](../tests/OriginalTechChecks.cs) | Unicorn A6D0, 80 → 40 |
+| [verify_template_pointer](../tools/verify_template_pointer.py) | [TemplatePointerChecks](../tests/TemplatePointerChecks.cs) | Unicorn: 3 поломки шага DAT и полей DL/DH, 96 загрузок / 11712 приказов; [test_template_pointer](../tests/test_template_pointer.py) |
 | [verify_texts](../tools/verify_texts.py) | [TextsChecks](../tests/TextsChecks.cs) | Unicorn 692A, 1F → 1E |
 | [verify_tower](../tools/verify_tower.py) | [OriginalTowerChecks](../tests/OriginalTowerChecks.cs) | C# condition XOR 1 |
 | [verify_tower_tail](../tools/verify_tower_tail.py) | [TowerTailChecks](../tests/TowerTailChecks.cs) | Unicorn ARMY__01.WRK+781 40 → 20, Unicorn ARMY__02.WRK+D66 40 → 20 |
