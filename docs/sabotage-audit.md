@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 238 проверок. Для 221 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 239 проверок. Для 222 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -159,6 +159,7 @@
 | [verify_mage_dispatch](../tools/verify_mage_dispatch.py) | [MageDispatchChecks](../tests/MageDispatchChecks.cs) | Unicorn 8248, 40 → 41 |
 | [verify_mage_spell](../tools/verify_mage_spell.py) | [OriginalMageSpellChecks](../tests/OriginalMageSpellChecks.cs) | C# seed XOR 1 |
 | [verify_manuscript_window](../tools/verify_manuscript_window.py) | [ManuscriptWindowChecks](../tests/ManuscriptWindowChecks.cs) | Unicorn 11F06, 03 → 04 |
+| [verify_map_events](../tools/verify_map_events.py) | [MapEventOracleChecks](../tests/MapEventOracleChecks.cs) | Unicorn: 6 поломок трёх сценарных объектов, 48 случаев / 1536 снимков; [test_map_events_oracle](../tests/test_map_events_oracle.py) |
 | [verify_menu_animation](../tools/verify_menu_animation.py) | [OriginalMenuAnimationChecks](../tests/OriginalMenuAnimationChecks.cs) | Unicorn 18EDE, 13 → 12 |
 | [verify_menu_button_hover](../tools/verify_menu_button_hover.py) | [OriginalMenuPlaqueHoverChecks](../tests/OriginalMenuPlaqueHoverChecks.cs) | Unicorn 18EE8, 28 → 24 |
 | [verify_menu_button_press](../tools/verify_menu_button_press.py) | [OriginalMenuPlaqueChecks](../tests/OriginalMenuPlaqueChecks.cs) | Unicorn 18EDE, 13 → 12 |

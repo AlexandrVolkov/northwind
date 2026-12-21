@@ -16,6 +16,7 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 OTHER_CHECKS = {
+    "map_events": "Unicorn: 6 поломок трёх сценарных объектов, 48 случаев / 1536 снимков; [test_map_events_oracle](../tests/test_map_events_oracle.py)",
     "contact_queue": "Unicorn: 4 поломки очереди контактов/истечения, 384 последовательности; [test_contact_queue](../tests/test_contact_queue.py)",
     "horde_ore_depletion": "Unicorn: 6 поломок 8F70/истощения, 6×300 тактов; [test_horde_ore_depletion](../tests/test_horde_ore_depletion.py)",
     "wrk_dispatch_tails": "Unicorn: FS→DS и E9→F1 в десяти WRK-хвостах, 1280 входов; [test_wrk_dispatch_tails](../tests/test_wrk_dispatch_tails.py)",
@@ -67,7 +68,7 @@ def inventory():
                         mapped[filename].update(tests[Path(item).name])
     for path in sorted((ROOT/'tools').glob('verify_*.py')):
         name = path.stem[7:]
-        fixture_name = {'block16': 'block16-pixel-dispatch', 'fog_minimap': 'fog-minimap-native',
+        fixture_name = {'map_events': 'map-events-oracle', 'block16': 'block16-pixel-dispatch', 'fog_minimap': 'fog-minimap-native',
                         'hermit': 'onis', 'object_scripts': 'obj-rockfall'}.get(name, name.replace('_', '-'))
         direct = tests[fixture_name+'.json']
         found = direct or mapped[path.relative_to(ROOT).as_posix()]
