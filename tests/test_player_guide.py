@@ -1,4 +1,4 @@
-"""G66 tests: verify docs/player-guide.md hotkeys match SkirmishMain.cs and required sections exist."""
+"""G66/G72 tests: verify docs/player-guide.md hotkeys, #968/#969 updates, links, and required sections."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ class PlayerGuideTest(unittest.TestCase):
         text = GUIDE.read_text(encoding="utf-8")
         for heading in (
             "## Как начать кампанию",
+            "## Что уже работает в обычном режиме",
             "## Клавиши и мышь в бою",
             "## Чем тестовый режим отличается от обычного",
             "## Известные упрощения и блокеры",
@@ -24,9 +25,26 @@ class PlayerGuideTest(unittest.TestCase):
             "## Что сделать Claude",
         ):
             self.assertIn(heading, text)
-        for target in ("campaign-blockers.md", "test-mode.md", "campaign-route.md"):
+        for target in (
+            "campaign-blockers.md",
+            "test-mode.md",
+            "campaign-route.md",
+            "campaign-exit.md",
+            "campaign-map-roles.md",
+            "recruits-no-militia.md",
+            "b07-story-packs.md",
+        ):
             self.assertIn(f"({target})", text)
             self.assertTrue((ROOT / "docs" / target).exists())
+
+    def test_reflects_968_969_status(self) -> None:
+        text = GUIDE.read_text(encoding="utf-8")
+        main_cs = SKIRMISH_MAIN.read_text(encoding="utf-8")
+        self.assertIn("LocalVictory = false", main_cs)
+        self.assertIn("SmokeCircle", main_cs)
+        self.assertIn("#968", text)
+        self.assertIn("#969", text)
+        self.assertIn("B18", text)
 
     def test_documented_hotkeys_exist_in_code(self) -> None:
         guide = GUIDE.read_text(encoding="utf-8")
