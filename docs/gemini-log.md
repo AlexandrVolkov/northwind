@@ -481,6 +481,16 @@
 Проверки: `ai_research_registers_audit.py --check` — OK (`520/520 main + 24/24 tree-end cases`); `test_ai_research_registers.py` — 4/4 OK; `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: добавить цикл по `tree_end_cases` в `tests/AiResearchRegistersChecks.cs` (см. «Что сделать Claude» в `docs/ai-research-registers.md`).
 
+## G37: Аудит якорей — разбор `OriginalEffectAnchor` — 2026-12-21
+Коммиты: 9d827342
+Сделано: исправлен парсер `tools/sprite_anchor_audit.py` (изолированный срез каждого цикла `DrawBody`, разбор `OriginalEffectAnchor` в т. ч. с литеральными `16×16`/`32×32`/`72×72` и 2-аргументного `DrawEffectSprite(type, fx)`), пересобран `docs/sprite-anchor-audit.md` и обновлён `tests/test_sprite_anchor_audit.py`.
+Доказательства:
+- Все **70/70** видимых объектов (`OriginalAnchor`) и все **43/43** спрайта эффектов пула и ям (`OriginalEffectAnchor` / `OriginalFootsteps.Anchor`) показывают **`ΔX = 0, ΔY = 0`** (включая ранее ложные `ARMY__03.EFF:0x07` кувшин, `ARMY__03.EFF:0x00` вспышка мага, `ARMY__03.EFF:0x12` осколки дракона и `ARMY__02.EFF:0x07` пыль ворот).
+- Адаптерные `Battle.Effects` (`-16 px`) и запасные примитивы (`Battle.Arrows` `DrawLine` `-16 px`, `Battle.Stones` `DrawCircle` `-16/-12/-20 px`) вынесены отдельной таблицей §3.2.
+Поломки: `test_sabotage_reverting_arrows_or_objects_restores_nonzero_delta` проверяет: (1) возврат `DrawEffectSprite(2, arrow, at - new Vector2(0, 16))` → `ΔY = -16`; (2) порчу литерала `OriginalEffectAnchor(flash, 32, 32)` → `Δ = (+20, +20)`; (3) возврат `DrawActor` «от ног» → `ΔY = -15`.
+Проверки: `sprite_anchor_audit.py --check` — OK; `test_sprite_anchor_audit.py` — 4/4 OK (0.16s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/sprite-anchor-audit.md` (необязательная подчистка запасных кругов/линий §3.2).
+
 
 
 
