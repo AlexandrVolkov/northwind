@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "59d5900352841802948c96842172d53159821a4e5d359acd8bfd1dad1e3bff28",
+  "annotation_sha256": "09d514a12aa6cd43aeadb7ae69772140f3f9d17668137291e3974b112e7e02f5",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10599,8 +10599,8 @@
       "byte_status": {
         "partial": 20198,
         "ported": 4826,
-        "unreviewed": 4584,
-        "verified": 32225
+        "unreviewed": 4331,
+        "verified": 32478
       },
       "linear_rows": 29343,
       "flow_candidate_instructions": 0,
@@ -12519,9 +12519,11 @@
         {
           "start": 6590,
           "end": 6742,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-019be-dip-types-145-152"
+          ]
         },
         {
           "start": 6742,
@@ -15168,6 +15170,15 @@
         },
         {
           "start": 47334,
+          "end": 47435,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le3-0b8e6-campaign-screen-widgets"
+          ]
+        },
+        {
+          "start": 47435,
           "end": 51535,
           "status": "unreviewed",
           "classification": "unknown",

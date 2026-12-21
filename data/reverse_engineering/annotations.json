@@ -36521,6 +36521,40 @@
       ],
       "implementation": [],
       "limitations": "13-byte block immediately before gm-le3-f0f8-ai-fortifications: byte F0EB, dword F0EC, and 2-dword pointer table [0xF0F8, 0] at F0F0."
+    },
+    {
+      "id": "gm-le3-019be-dip-types-145-152",
+      "module": "LE:3",
+      "start": 6590,
+      "end": 6742,
+      "name": "Diplomacy event response records 145..152 (8 x 19 B, LE:3 texts + LE:1 E65A/F5AF)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-remaining-7gaps.md",
+        "tests/fixtures/le3-remaining-7gaps.json",
+        "tools/le3_remaining_7gaps_audit.py",
+        "tests/test_le3_remaining_7gaps.py"
+      ],
+      "implementation": [],
+      "limitations": "Eight consecutive 19-byte records matching cx-c77-dip-19ab (type 144); every text pointer resolves into data/strings.json (2EC5, 396D..3AF1) and every callback is LE:1 E65A or F5AF."
+    },
+    {
+      "id": "gm-le3-0b8e6-campaign-screen-widgets",
+      "module": "LE:3",
+      "start": 47334,
+      "end": 47435,
+      "name": "Campaign screen widget records (2 x 49 B + FFFFFF terminator after 0xB8E5)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-remaining-7gaps.md",
+        "tests/fixtures/le3-remaining-7gaps.json",
+        "tools/le3_remaining_7gaps_audit.py",
+        "tests/test_le3_remaining_7gaps.py"
+      ],
+      "implementation": [],
+      "limitations": "Entered at 0xB8E5 via LE:1 1A0CC (mov edi, 0xB8E5; call 0x18EC5); two 49-byte widget records referencing LE:1 18F16, 1A242, 1A236 plus 3-byte FFFFFF terminator."
     }
   ]
 }

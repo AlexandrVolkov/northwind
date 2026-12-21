@@ -5,10 +5,10 @@
 
 ## Итог
 
-- Всего пометок в `annotations.json`: **2002**
+- Всего пометок в `annotations.json`: **2004**
 - **Правило 1** (несуществующие пути в `evidence` / `implementation`): **0**
 - **Правило 2** (`ported`-код без `implementation` или без теста/фикстуры в `evidence`): **0**
-- **Правило 3** (фикстуры `tests/fixtures/*.json` из `evidence`, не используемые ни одним тестом): **7** из 425
+- **Правило 3** (фикстуры `tests/fixtures/*.json` из `evidence`, не используемые ни одним тестом): **8** из 426
 - **Правило 4** (пересечения пометок с разными статусами): **171 пар**
   - Потери `ported` из-за перекрытия `partial` (уникальные байты объединения): **4154 Б** (`ARMY__01.WRK`: 24 Б, `ARMY__02.WRK`: 36 Б, `ARMY__03.WRK`: 6 Б, `ARMY__05.WRK`: 12 Б, `LE:1`: 4076 Б)
   - Потери `ported` из-за перекрытия `verified` (уникальные байты объединения): **320 Б** (`LE:1`: 320 Б)
@@ -27,6 +27,7 @@
 | Фикстура | Пометки в `annotations.json` |
 | --- | --- |
 | `tests/fixtures/c81-partial-audit.json` | `gm-c81-063cb-health-gauge`, `gm-c81-06ec1-single-panel`, `gm-c81-08227-action-dispatch`, `gm-c81-0878d-vanish-action`, `gm-c81-0b72d-group-panel-filter` |
+| `tests/fixtures/le3-remaining-7gaps.json` | `gm-le3-019be-dip-types-145-152`, `gm-le3-0b8e6-campaign-screen-widgets` |
 | `tests/fixtures/le3-strings-remaining.json` | `gm-le3-00000-ui-flag-word`, `gm-le3-00004-ui-flag-byte`, `gm-le3-0000e-ui-state-dword`, `gm-le3-0004c-sound-ui-bytes`, `gm-le3-00438-strings-count-squad`, `gm-le3-004b7-string-turn-transition`, `gm-le3-0079a-army03-obe-and-globals`, `gm-le3-01ffd-strings-alliance`, `gm-le3-0312a-string-peace-forest`, `gm-le3-03237-string-peace-kalach`, `gm-le3-0396d-strings-campaign-events`, `gm-le3-03b4e-string-choose-nation`, `gm-le3-03b84-string-their-offers`, `gm-le3-03bbb-string-our-offers`, `gm-le3-03bf3-string-send-reply`, `gm-le3-03cd1-runtime-globals`, `gm-le3-03d20-runtime-globals`, `gm-le3-04515-strings-item-names`, `gm-le3-09086-audio-runtime-bytes`, `gm-le3-0992e-intro-smk`, `gm-le3-09a80-video-handle`, `gm-le3-09a98-video-runtime-state`, `gm-le3-09b22-video-viewport-state`, `gm-le3-09b36-video-loop-state`, `gm-le3-09b41-video-word-fields`, `gm-le3-0acbc-case-swap-lut`, `gm-le3-0af69-hotseat-setup-state`, `gm-le3-0b528-setup-strings-and-ff-pad`, `gm-le3-0e26b-victory-pad-10`, `gm-le3-0e36b-victory-pad-11`, `gm-le3-0e46b-victory-pad-12`, `gm-le3-0e577-victory-pad-13`, `gm-le3-0e677-victory-pad-14`, `gm-le3-0e78e-victory-pad-15`, `gm-le3-0e88e-victory-pad-16`, `gm-le3-0e98e-victory-pad-17`, `gm-le3-0ea8e-victory-pad-18`, `gm-le3-0eb8e-victory-pad-19`, `gm-le3-0f0eb-ai-fort-ptrs` |
 | `tests/fixtures/le3-tables-audit.json` | `gm-le3-04f0-pointer-work-fields`, `gm-le3-07d4-widget-queue-aux`, `gm-le3-07f2-widget-queue-slots`, `gm-le3-0dce-widget-queue-end`, `gm-le3-0dd4-diplomacy-reaction-table`, `gm-le3-3cfc-save-stream-state`, `gm-le3-3d45-ai-formations`, `gm-le3-3e83-region-snapshot-ptrs`, `gm-le3-4168-demo-playback-state`, `gm-le3-4790-heading-step-table`, `gm-le3-47d0-ail3dig-driver-0`, `gm-le3-52e4-ail3dig-driver-1`, `gm-le3-5daf-ail3dig-driver-2`, `gm-le3-69e4-audio-dispatch-table`, `gm-le3-6ba7-mapfx-and-sfx-config`, `gm-le3-6bf9-mixer-channel-state`, `gm-le3-70a6-sfx-voice-slots`, `gm-le3-908d-game-and-audio-settings`, `gm-le3-993c-palette-scale-table`, `gm-le3-9f75-smacker-and-ui-globals`, `gm-le3-a0ac-save-slot-directory`, `gm-le3-b50e-hotseat-player-roster`, `gm-le3-b8ba-turn-banner-and-startup-spr`, `gm-le3-c94f-region-stat-labels`, `gm-le3-d949-victory-screen-entries`, `gm-le3-da75-stats-screen-widgets`, `gm-le3-ecfc-ai-pre-participant-vars`, `gm-le3-ed24-ai-squad-cursor`, `gm-le3-ed31-ai-coord-scratch`, `gm-le3-f02e-ai-squad-messages`, `gm-le3-f06a-ai-squad-jump-tables`, `gm-le3-f0e6-ai-army-classes`, `gm-le3-f0f8-ai-fortifications`, `gm-le3-f149-ai-build-scratch` |
 | `tests/fixtures/world-step-forest.json` | `gm-c81-08585-forestry-work`, `gm-c81-09210-motion-dispatch` |

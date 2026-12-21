@@ -95,7 +95,7 @@ UNREVIEWED_EXPLANATIONS = {
     (0x019BE, 0x01A56): "152 B between cx-c77-dip-19ab and cx-c77-dip-1a56; no direct LE:1 fixup (diplomacy table metadata/continuation).",
     (0x03E2D, 0x03E83): "86 B between gm-le3-3d45-ai-formations and gm-le3-3e83-region-snapshot-ptrs; no direct LE:1 fixup or internal LE:3 ptr.",
     (0x04782, 0x04790): "14 B zero-fill padding without direct LE:1 fixup.",
-    (0x0B8E6, 0x0C94F): "4201 B after gm-le3-b8ba-turn-banner-and-startup-spr: 101 B two campaign screen widget records (B8E6..B94A) + 4100 B zero buffer; no direct LE:1 fixup.",
+    (0x0B94B, 0x0C94F): "4100 B zero-fill buffer after gm-le3-0b8e6-campaign-screen-widgets (G55) and before C94F stat labels; no direct LE:1 fixup.",
     (0x0D03E, 0x0D04E): "16 B zero-fill padding without direct LE:1 fixup.",
     (0x0D052, 0x0D062): "16 B zero-fill padding without direct LE:1 fixup.",
 }

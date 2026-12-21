@@ -28,9 +28,9 @@
       "bytes": 2550
     }
   },
-  "total_covered_bytes": 57249,
-  "remaining_unreviewed_bytes": 4584,
-  "remaining_gaps_count": 7,
+  "total_covered_bytes": 57502,
+  "remaining_unreviewed_bytes": 4331,
+  "remaining_gaps_count": 6,
   "remaining_gaps": [
     {
       "start": 732,
@@ -39,14 +39,6 @@
       "start_hex": "0x002DC",
       "end_hex": "0x0033F",
       "explanation": "99 B between cx-c77-fixed-2be and cx-c77-order-33f; no direct LE:1 fixup (likely inline widget/dialog payload)."
-    },
-    {
-      "start": 6590,
-      "end": 6742,
-      "size": 152,
-      "start_hex": "0x019BE",
-      "end_hex": "0x01A56",
-      "explanation": "152 B between cx-c77-dip-19ab and cx-c77-dip-1a56; no direct LE:1 fixup (diplomacy table metadata/continuation)."
     },
     {
       "start": 15917,
@@ -65,12 +57,12 @@
       "explanation": "14 B zero-fill padding without direct LE:1 fixup."
     },
     {
-      "start": 47334,
+      "start": 47435,
       "end": 51535,
-      "size": 4201,
-      "start_hex": "0x0B8E6",
+      "size": 4100,
+      "start_hex": "0x0B94B",
       "end_hex": "0x0C94F",
-      "explanation": "4201 B after gm-le3-b8ba-turn-banner-and-startup-spr: 101 B two campaign screen widget records (B8E6..B94A) + 4100 B zero buffer; no direct LE:1 fixup."
+      "explanation": "4100 B zero-fill buffer after gm-le3-0b8e6-campaign-screen-widgets (G55) and before C94F stat labels; no direct LE:1 fixup."
     },
     {
       "start": 53310,

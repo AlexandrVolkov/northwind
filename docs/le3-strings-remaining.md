@@ -9,7 +9,7 @@
   - Таблицы и глобалы с прямыми поправками `LE:1`: **18** (2488 Б).
   - Блоки строк, уже входящих в `data/strings.json`: **11** (1063 Б).
   - Хвосты `0xFF`-заполнения 10 фиксированных слотов финала (`E26B..EC8D`): **10** (2550 Б).
-- Итоговое покрытие `LE:3`: **57249 / 61833 Б (92.6 %)**; остаток без прямых поправок `LE:1`: **4584 Б** (7 промежутков).
+- Итоговое покрытие `LE:3`: **57502 / 61833 Б (93.0 %)**; остаток без прямых поправок `LE:1`: **4331 Б** (6 промежутков).
 - Полнота строк (`data/strings.json`): всего **518** адресов (**346** в `LE:3`). Длинных (≥ 4 Б, NUL/FF-терминированных) строк с поправками `LE:1` **вне** 518 известных адресов: **0**.
 - Единственная короткая ASCII-таблица вне `data/strings.json`: **`0x0B756..0x0B75A`** (` _ +`, 4 Б, `LE:1 0x1BEC9`, `in_strings_json=False`).
 
@@ -57,15 +57,14 @@
 | `gm-le3-0eb8e-victory-pad-19` | `0x0EB8E..0x0EC8D` | 255 | `victory_pad` | — | `ff` | Victory initial text slot 19 FF-fill padding (255 B) |
 | `gm-le3-0f0eb-ai-fort-ptrs` | `0x0F0EB..0x0F0F8` | 13 | `le1_fixup` | 0x0F0EB, 0x0F0EC, 0x0F0F0 | `2ab5b68c3a…` | AI fortification runtime fields (F0EB..F0EF) and pointer table F0F0 -> F0F8 (LE:1 22853..22B77) |
 
-## Оставшиеся `unreviewed`-промежутки (4584 Б, без догадок)
+## Оставшиеся `unreviewed`-промежутки (4331 Б, без догадок)
 
 | Диапазон | Б | Причина / наблюдение |
 |---|---:|---|
 | `0x002DC..0x0033F` | 99 | 99 B between cx-c77-fixed-2be and cx-c77-order-33f; no direct LE:1 fixup (likely inline widget/dialog payload). |
-| `0x019BE..0x01A56` | 152 | 152 B between cx-c77-dip-19ab and cx-c77-dip-1a56; no direct LE:1 fixup (diplomacy table metadata/continuation). |
 | `0x03E2D..0x03E83` | 86 | 86 B between gm-le3-3d45-ai-formations and gm-le3-3e83-region-snapshot-ptrs; no direct LE:1 fixup or internal LE:3 ptr. |
 | `0x04782..0x04790` | 14 | 14 B zero-fill padding without direct LE:1 fixup. |
-| `0x0B8E6..0x0C94F` | 4201 | 4201 B after gm-le3-b8ba-turn-banner-and-startup-spr: 101 B two campaign screen widget records (B8E6..B94A) + 4100 B zero buffer; no direct LE:1 fixup. |
+| `0x0B94B..0x0C94F` | 4100 | 4100 B zero-fill buffer after gm-le3-0b8e6-campaign-screen-widgets (G55) and before C94F stat labels; no direct LE:1 fixup. |
 | `0x0D03E..0x0D04E` | 16 | 16 B zero-fill padding without direct LE:1 fixup. |
 | `0x0D052..0x0D062` | 16 | 16 B zero-fill padding without direct LE:1 fixup. |
 
@@ -73,7 +72,7 @@
 
 1. **Пересобрать сводки покрытия после принятия `annotations.json` из G53:**
    - **Файлы:** [`docs/assembly-coverage.json`](assembly-coverage.json) и [`docs/annotation-audit.md`](annotation-audit.md).
-   - **Точное изменение:** после принятия `data/reverse_engineering/annotations.json` пересобрать базу покрытия (`tools/assembly_database.py`) и прогнать `python3 tools/audit_annotations.py --write`, чтобы зафиксировать рост `LE:3` до **`57249 / 61833 Б (92.6 %)`**.
+   - **Точное изменение:** после принятия `data/reverse_engineering/annotations.json` пересобрать базу покрытия (`tools/assembly_database.py`) и прогнать `python3 tools/audit_annotations.py --write`, чтобы зафиксировать рост `LE:3` до **`57502 / 61833 Б (93.0 %)`**.
    - **Чем проверить:** `NORTHWIND_GAME="$GAME" python3 tools/le3_strings_remaining_audit.py --game "$GAME" --check`, `NORTHWIND_GAME="$GAME" python3 -m unittest tests/test_le3_strings_remaining.py tests/test_audit_annotations.py`.
 2. **При желании добавить `0x0B756` (`" _ +"`, 4 Б) в индекс строк/символов:**
    - **Файл:** [`tools/game_strings.py`](../tools/game_strings.py) / [`data/strings.json`](../data/strings.json).
