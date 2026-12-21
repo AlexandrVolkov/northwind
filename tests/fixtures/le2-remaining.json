@@ -1,0 +1,89 @@
+{
+  "format_version": 1,
+  "exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "le2_size": 15872,
+  "le2_file_backed_bytes": 12288,
+  "g56_newly_proven_bytes": 2,
+  "g56_newly_proven_id": "gm-le2-2ac0-crt-stack-seg",
+  "covered_bytes": 11768,
+  "coverage_percent": 74.14,
+  "unreviewed_bytes": 4104,
+  "class_totals": {
+    "unreferenced_padding_or_header": 12,
+    "dynamic_argv_stack_file_backed": 512,
+    "dynamic_stack_zero_tail": 3580
+  },
+  "all_fixup_targets_covered_below_2e00": true,
+  "remaining_rows": [
+    {
+      "range": "0x0000..0x0004",
+      "bytes": 4,
+      "class": "unreferenced_padding_or_header",
+      "all_zero": false,
+      "fixups": [],
+      "can_annotate_static": false,
+      "sha256": "f896c3a5f9841b6e1f0a22bd35a6a1bc5efb28aaa23b66301ec8098ce57cf99a",
+      "reason": "Watcom null/header guard before printf formats (0x0004); 0 LE:1 fixups."
+    },
+    {
+      "range": "0x00F6..0x00F8",
+      "bytes": 2,
+      "class": "unreferenced_padding_or_header",
+      "all_zero": true,
+      "fixups": [],
+      "can_annotate_static": false,
+      "sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+      "reason": "2 zero alignment bytes between error strings (0x00F6) and Watcom errors (0x00F8); 0 LE:1 fixups."
+    },
+    {
+      "range": "0x0317..0x0318",
+      "bytes": 1,
+      "class": "unreferenced_padding_or_header",
+      "all_zero": true,
+      "fixups": [],
+      "can_annotate_static": false,
+      "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+      "reason": "1 zero padding byte between asset filenames (0x0317) and error pointer table (0x0318); 0 LE:1 fixups."
+    },
+    {
+      "range": "0x1973..0x1974",
+      "bytes": 1,
+      "class": "unreferenced_padding_or_header",
+      "all_zero": false,
+      "fixups": [],
+      "can_annotate_static": false,
+      "sha256": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+      "reason": "1 byte (0x01) between local player slot (0x1972) and leader pointer (0x1974); 0 LE:1 fixups."
+    },
+    {
+      "range": "0x1C8A..0x1C8E",
+      "bytes": 4,
+      "class": "unreferenced_padding_or_header",
+      "all_zero": true,
+      "fixups": [],
+      "can_annotate_static": false,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "reason": "4 zero bytes between selection group (0x1C89) and wind state (0x1C8E); 0 LE:1 fixups."
+    },
+    {
+      "range": "0x2E00..0x3000",
+      "bytes": 512,
+      "class": "dynamic_argv_stack_file_backed",
+      "all_zero": true,
+      "fixups": [
+        "0x2E00"
+      ],
+      "can_annotate_static": false,
+      "reason": "File-backed zero buffer holding runtime argv/_LpCmdLine/_LpPgmName (grows upward from 0x2E00 to [2AF0]). Exact split depends on launch command line."
+    },
+    {
+      "range": "0x3000..0x3DFC",
+      "bytes": 3580,
+      "class": "dynamic_stack_zero_tail",
+      "all_zero": true,
+      "fixups": [],
+      "can_annotate_static": false,
+      "reason": "LE virtual zero-fill tail (no bytes in EXE) used as stack growing downward from 0x3E00 (top 4 B already in cx-c78-3dfc)."
+    }
+  ]
+}

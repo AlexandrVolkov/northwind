@@ -1,0 +1,137 @@
+{
+  "format_version": 1,
+  "task": "G58",
+  "exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "missions_total": 12,
+  "exact_matches": 12,
+  "mismatches": 0,
+  "wind_unicorn_hex": "0000000000000000",
+  "wind_g50_matches": true,
+  "rng_indices_after": [
+    1,
+    1,
+    0
+  ],
+  "missions": [
+    {
+      "scn_file": "SCENA_01.SCN",
+      "slots": 8,
+      "g50_sha256": "de61179fd966efbdb75e135e7465f8a7eaa6abfe11c82dc7423852d4f6fa4c73",
+      "unicorn_sha256": "de61179fd966efbdb75e135e7465f8a7eaa6abfe11c82dc7423852d4f6fa4c73",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_02.SCN",
+      "slots": 8,
+      "g50_sha256": "4b59254579c4e23db19bfb404ab22e7416ebb7a510bcf2302632901f40c6bf7a",
+      "unicorn_sha256": "4b59254579c4e23db19bfb404ab22e7416ebb7a510bcf2302632901f40c6bf7a",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_03.SCN",
+      "slots": 8,
+      "g50_sha256": "bcd6cb90ace460a795a7c501830e351de17f5d62e6a45fccb3d2069bdb383a60",
+      "unicorn_sha256": "bcd6cb90ace460a795a7c501830e351de17f5d62e6a45fccb3d2069bdb383a60",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_04.SCN",
+      "slots": 8,
+      "g50_sha256": "8f21492faf53dc0caffb3d9bf7560cd41314a909bc6e8d5b14fb1109d1da8f44",
+      "unicorn_sha256": "8f21492faf53dc0caffb3d9bf7560cd41314a909bc6e8d5b14fb1109d1da8f44",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_05.SCN",
+      "slots": 9,
+      "g50_sha256": "2319c0162d734f7b85b046cd19d202c67c21514d1dd9d6a0173409d29544ae59",
+      "unicorn_sha256": "2319c0162d734f7b85b046cd19d202c67c21514d1dd9d6a0173409d29544ae59",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 81,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_06.SCN",
+      "slots": 8,
+      "g50_sha256": "369f600e53c1a0d1d0753d33afa6765722e5ac1860392c3137426edcf18f9305",
+      "unicorn_sha256": "369f600e53c1a0d1d0753d33afa6765722e5ac1860392c3137426edcf18f9305",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_07.SCN",
+      "slots": 8,
+      "g50_sha256": "39776d0554857765463d4ed005112e9586640d4811091a0b8bea13808914851a",
+      "unicorn_sha256": "39776d0554857765463d4ed005112e9586640d4811091a0b8bea13808914851a",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_08.SCN",
+      "slots": 8,
+      "g50_sha256": "6f896936688fe1c7d8e3c2d86874fe42b532e50e12b1dfe7afff26bf8aa9cb7b",
+      "unicorn_sha256": "6f896936688fe1c7d8e3c2d86874fe42b532e50e12b1dfe7afff26bf8aa9cb7b",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_09.SCN",
+      "slots": 8,
+      "g50_sha256": "d4e5917f16be46d1c7ac4b4bd02671b46c6b7660219eac87044bdf8794796174",
+      "unicorn_sha256": "d4e5917f16be46d1c7ac4b4bd02671b46c6b7660219eac87044bdf8794796174",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_10.SCN",
+      "slots": 8,
+      "g50_sha256": "895b0ed292149e92d2a77264836c4b359cc13fb5e9e7a6c3a4b409f3f2e7000c",
+      "unicorn_sha256": "895b0ed292149e92d2a77264836c4b359cc13fb5e9e7a6c3a4b409f3f2e7000c",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_21.SCN",
+      "slots": 8,
+      "g50_sha256": "f074ac4bfeb841585adf6887e83322a8f4984c55475e00c669614e5a34af81b3",
+      "unicorn_sha256": "f074ac4bfeb841585adf6887e83322a8f4984c55475e00c669614e5a34af81b3",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    },
+    {
+      "scn_file": "SCENA_22.SCN",
+      "slots": 8,
+      "g50_sha256": "84199770e46ebc205bd9f3e666e7a6e6d00a61228ad19fefe2a434dc254eb3ac",
+      "unicorn_sha256": "84199770e46ebc205bd9f3e666e7a6e6d00a61228ad19fefe2a434dc254eb3ac",
+      "unicorn_matches_g50": true,
+      "diff_count_with_26c6": 0,
+      "diff_count_without_26c6": 72,
+      "diff_fields_summary": []
+    }
+  ]
+}

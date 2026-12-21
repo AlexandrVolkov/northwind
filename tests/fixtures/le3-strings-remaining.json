@@ -1,0 +1,861 @@
+{
+  "format_version": 1,
+  "exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "le3_size": 61833,
+  "strings_json_total": 518,
+  "strings_json_le3": 346,
+  "unindexed_code_referenced_long_strings": [],
+  "short_unindexed_glyph_lut": {
+    "address": "0x0B756..0x0B75A",
+    "size": 4,
+    "text": " _ +",
+    "le1_site": "0x1BEC9",
+    "in_strings_json": false
+  },
+  "new_regions_count": 39,
+  "new_regions_bytes": 6101,
+  "by_category": {
+    "le1_fixup": {
+      "count": 18,
+      "bytes": 2488
+    },
+    "strings_json": {
+      "count": 11,
+      "bytes": 1063
+    },
+    "victory_pad": {
+      "count": 10,
+      "bytes": 2550
+    }
+  },
+  "total_covered_bytes": 57502,
+  "remaining_unreviewed_bytes": 4331,
+  "remaining_gaps_count": 6,
+  "remaining_gaps": [
+    {
+      "start": 732,
+      "end": 831,
+      "size": 99,
+      "start_hex": "0x002DC",
+      "end_hex": "0x0033F",
+      "explanation": "99 B between cx-c77-fixed-2be and cx-c77-order-33f; no direct LE:1 fixup (likely inline widget/dialog payload)."
+    },
+    {
+      "start": 15917,
+      "end": 16003,
+      "size": 86,
+      "start_hex": "0x03E2D",
+      "end_hex": "0x03E83",
+      "explanation": "86 B between gm-le3-3d45-ai-formations and gm-le3-3e83-region-snapshot-ptrs; no direct LE:1 fixup or internal LE:3 ptr."
+    },
+    {
+      "start": 18306,
+      "end": 18320,
+      "size": 14,
+      "start_hex": "0x04782",
+      "end_hex": "0x04790",
+      "explanation": "14 B zero-fill padding without direct LE:1 fixup."
+    },
+    {
+      "start": 47435,
+      "end": 51535,
+      "size": 4100,
+      "start_hex": "0x0B94B",
+      "end_hex": "0x0C94F",
+      "explanation": "4100 B zero-fill buffer after gm-le3-0b8e6-campaign-screen-widgets (G55) and before C94F stat labels; no direct LE:1 fixup."
+    },
+    {
+      "start": 53310,
+      "end": 53326,
+      "size": 16,
+      "start_hex": "0x0D03E",
+      "end_hex": "0x0D04E",
+      "explanation": "16 B zero-fill padding without direct LE:1 fixup."
+    },
+    {
+      "start": 53330,
+      "end": 53346,
+      "size": 16,
+      "start_hex": "0x0D052",
+      "end_hex": "0x0D062",
+      "explanation": "16 B zero-fill padding without direct LE:1 fixup."
+    }
+  ],
+  "new_regions": [
+    {
+      "id": "gm-le3-00000-ui-flag-word",
+      "start": 0,
+      "end": 2,
+      "size": 2,
+      "start_hex": "0x00000",
+      "end_hex": "0x00002",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x00000"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init global word 0000..0001 (LE:1 02541)",
+      "notes": "2-byte zero-initialized global word referenced by 32 LE:1 fixups (e.g. 02541)."
+    },
+    {
+      "id": "gm-le3-00004-ui-flag-byte",
+      "start": 4,
+      "end": 5,
+      "size": 1,
+      "start_hex": "0x00004",
+      "end_hex": "0x00005",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x00004"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init global byte 0004 (LE:1 04875)",
+      "notes": "1-byte zero-initialized global flag referenced by 39 LE:1 fixups (e.g. 04875)."
+    },
+    {
+      "id": "gm-le3-0000e-ui-state-dword",
+      "start": 14,
+      "end": 18,
+      "size": 4,
+      "start_hex": "0x0000E",
+      "end_hex": "0x00012",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x0000E"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init global dword 000E..0011 (LE:1 04E37)",
+      "notes": "4-byte zero-initialized global dword cleared at LE:1 04E37."
+    },
+    {
+      "id": "gm-le3-0004c-sound-ui-bytes",
+      "start": 76,
+      "end": 78,
+      "size": 2,
+      "start_hex": "0x0004C",
+      "end_hex": "0x0004E",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x0004C",
+        "0x0004D"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init global bytes 004C..004D (LE:1 02555, 068DB)",
+      "notes": "2-byte zero-initialized flags referenced at LE:1 02555 and 068DB."
+    },
+    {
+      "id": "gm-le3-00438-strings-count-squad",
+      "start": 1080,
+      "end": 1099,
+      "size": 19,
+      "start_hex": "0x00438",
+      "end_hex": "0x0044B",
+      "fill_kind": "sha256",
+      "sha256": "9f827b6c3aac322582bc5c2fc5f7b6b5b23035d1dfc8f770dba5d42bd7c42113",
+      "category": "strings_json",
+      "required_le1_targets": [],
+      "strings_json_offsets": [
+        1080,
+        1093
+      ],
+      "in_annotations": true,
+      "name": "CP866 labels 'Численность ' and 'Отряд' (data/strings.json)",
+      "notes": "Two FF-terminated CP866 UI labels already indexed in data/strings.json (1080, 1093)."
+    },
+    {
+      "id": "gm-le3-004b7-string-turn-transition",
+      "start": 1207,
+      "end": 1264,
+      "size": 57,
+      "start_hex": "0x004B7",
+      "end_hex": "0x004F0",
+      "fill_kind": "sha256",
+      "sha256": "6bd9394f00b17ad13952dfe865d08da86c85b6f27e205e43e3590dffbe86d7a8",
+      "category": "strings_json",
+      "required_le1_targets": [
+        "0x004C4"
+      ],
+      "strings_json_offsets": [
+        1207
+      ],
+      "in_annotations": true,
+      "name": "CP866 label 'Переход хода ...' (data/strings.json, LE:1 fixup 04C4)",
+      "notes": "57-byte FF-terminated CP866 turn-transition string indexed in data/strings.json (1207); internal fixup at 04C4."
+    },
+    {
+      "id": "gm-le3-0079a-army03-obe-and-globals",
+      "start": 1946,
+      "end": 2004,
+      "size": 58,
+      "start_hex": "0x0079A",
+      "end_hex": "0x007D4",
+      "fill_kind": "sha256",
+      "sha256": "516b890ea39b904a14b7dd81d82ca75810276fbca455080a0e563239b5c8e9b8",
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x0079A",
+        "0x007A3",
+        "0x007B8",
+        "0x007BC",
+        "0x007C0"
+      ],
+      "strings_json_offsets": [
+        1955
+      ],
+      "in_annotations": true,
+      "name": "Filename 'army__03.obe' (data/strings.json) and adjacent runtime fields (7 LE:1 fixups)",
+      "notes": "58-byte block holding ASCII 'army__03.obe\\0' (strings.json 1955) plus adjacent globals referenced by 7 LE:1 fixups (0C617..0CDC2)."
+    },
+    {
+      "id": "gm-le3-01ffd-strings-alliance",
+      "start": 8189,
+      "end": 8260,
+      "size": 71,
+      "start_hex": "0x01FFD",
+      "end_hex": "0x02044",
+      "fill_kind": "sha256",
+      "sha256": "d0809de13bf59f18a9d02b7c82d5c14a3e28c0f5e62f6643ac9f750b58f5585b",
+      "category": "strings_json",
+      "required_le1_targets": [],
+      "strings_json_offsets": [
+        8190,
+        8223
+      ],
+      "in_annotations": true,
+      "name": "Diplomacy alliance CP866 dialog strings (data/strings.json 8190, 8223)",
+      "notes": "71-byte diplomacy response block (variant count byte + two FF-terminated CP866 strings in data/strings.json)."
+    },
+    {
+      "id": "gm-le3-0312a-string-peace-forest",
+      "start": 12586,
+      "end": 12619,
+      "size": 33,
+      "start_hex": "0x0312A",
+      "end_hex": "0x0314B",
+      "fill_kind": "sha256",
+      "sha256": "fc7632cc4fd17147be6f1c85d8b38245c37fe209c74a712bbd4d2adc8de929ee",
+      "category": "strings_json",
+      "required_le1_targets": [],
+      "strings_json_offsets": [
+        12586
+      ],
+      "in_annotations": true,
+      "name": "Diplomacy CP866 string fragment (data/strings.json 12586)",
+      "notes": "33-byte FF-terminated CP866 fragment indexed in data/strings.json (12586)."
+    },
+    {
+      "id": "gm-le3-03237-string-peace-kalach",
+      "start": 12855,
+      "end": 12889,
+      "size": 34,
+      "start_hex": "0x03237",
+      "end_hex": "0x03259",
+      "fill_kind": "sha256",
+      "sha256": "9e10fa62086ed20b1b69a77c9bc7f8645052a9e18381033f48fb9935e3158ec6",
+      "category": "strings_json",
+      "required_le1_targets": [],
+      "strings_json_offsets": [
+        12855
+      ],
+      "in_annotations": true,
+      "name": "Diplomacy CP866 string fragment (data/strings.json 12855)",
+      "notes": "34-byte FF-terminated CP866 fragment indexed in data/strings.json (12855)."
+    },
+    {
+      "id": "gm-le3-0396d-strings-campaign-events",
+      "start": 14701,
+      "end": 15143,
+      "size": 442,
+      "start_hex": "0x0396D",
+      "end_hex": "0x03B27",
+      "fill_kind": "sha256",
+      "sha256": "b3288a9dcc76bd4345eda3400d4d1c5c91f4af75aae0df7a2ccc73e3fffd3127",
+      "category": "strings_json",
+      "required_le1_targets": [],
+      "strings_json_offsets": [
+        14702,
+        14748,
+        14785,
+        14960,
+        14983,
+        15037,
+        15090
+      ],
+      "in_annotations": true,
+      "name": "Campaign event CP866 dialog block (7 entries in data/strings.json)",
+      "notes": "442-byte block of 7 variant-counted FF-terminated CP866 event messages indexed in data/strings.json (14702..15090)."
+    },
+    {
+      "id": "gm-le3-03b4e-string-choose-nation",
+      "start": 15182,
+      "end": 15197,
+      "size": 15,
+      "start_hex": "0x03B4E",
+      "end_hex": "0x03B5D",
+      "fill_kind": "sha256",
+      "sha256": "f8319365e1a51fe17ff0a4b86cc0a11ff2e2881a45a53f7315181349ca99ad04",
+      "category": "strings_json",
+      "required_le1_targets": [],
+      "strings_json_offsets": [
+        15182
+      ],
+      "in_annotations": true,
+      "name": "CP866 diplomacy UI label 'Выберите народ' (data/strings.json 15182)",
+      "notes": "15-byte FF-terminated CP866 label indexed in data/strings.json (15182)."
+    },
+    {
+      "id": "gm-le3-03b84-string-their-offers",
+      "start": 15236,
+      "end": 15252,
+      "size": 16,
+      "start_hex": "0x03B84",
+      "end_hex": "0x03B94",
+      "fill_kind": "sha256",
+      "sha256": "5d3dcb8f841d6baa7854ed2b2b89f003ea9d72baa6b2e4300e89be17e9a6c1fe",
+      "category": "strings_json",
+      "required_le1_targets": [],
+      "strings_json_offsets": [
+        15236
+      ],
+      "in_annotations": true,
+      "name": "CP866 diplomacy UI label 'Их предложения:' (data/strings.json 15236)",
+      "notes": "16-byte FF-terminated CP866 label indexed in data/strings.json (15236)."
+    },
+    {
+      "id": "gm-le3-03bbb-string-our-offers",
+      "start": 15291,
+      "end": 15308,
+      "size": 17,
+      "start_hex": "0x03BBB",
+      "end_hex": "0x03BCC",
+      "fill_kind": "sha256",
+      "sha256": "e5d0fd257ccc4d9d094fd2f5ba913fdd08d7439fb502f9f26f49d8231a60262b",
+      "category": "strings_json",
+      "required_le1_targets": [],
+      "strings_json_offsets": [
+        15291
+      ],
+      "in_annotations": true,
+      "name": "CP866 diplomacy UI label 'Наши предложения' (data/strings.json 15291)",
+      "notes": "17-byte FF-terminated CP866 label indexed in data/strings.json (15291)."
+    },
+    {
+      "id": "gm-le3-03bf3-string-send-reply",
+      "start": 15347,
+      "end": 15361,
+      "size": 14,
+      "start_hex": "0x03BF3",
+      "end_hex": "0x03C01",
+      "fill_kind": "sha256",
+      "sha256": "12f7b217d11190a32d40dec0115003c93c0d903a5c0436cb48cf7a8d88e4efdc",
+      "category": "strings_json",
+      "required_le1_targets": [],
+      "strings_json_offsets": [
+        15347
+      ],
+      "in_annotations": true,
+      "name": "CP866 diplomacy UI label 'Послать ответ' (data/strings.json 15347)",
+      "notes": "14-byte FF-terminated CP866 label indexed in data/strings.json (15347)."
+    },
+    {
+      "id": "gm-le3-03cd1-runtime-globals",
+      "start": 15569,
+      "end": 15582,
+      "size": 13,
+      "start_hex": "0x03CD1",
+      "end_hex": "0x03CDE",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x03CD1",
+        "0x03CD9",
+        "0x03CDA"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init globals 3CD1..3CDD (LE:1 0F622, 0F614, 02573)",
+      "notes": "13-byte zero-initialized runtime block (3CDA..3CDD zeroed on campaign load, G50)."
+    },
+    {
+      "id": "gm-le3-03d20-runtime-globals",
+      "start": 15648,
+      "end": 15685,
+      "size": 37,
+      "start_hex": "0x03D20",
+      "end_hex": "0x03D45",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x03D20",
+        "0x03D21",
+        "0x03D25",
+        "0x03D29",
+        "0x03D35"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init globals 3D20..3D44 (10 LE:1 fixups, 10076..10136)",
+      "notes": "37-byte zero-initialized runtime block referenced by 10 LE:1 fixups in 10076..10136."
+    },
+    {
+      "id": "gm-le3-04515-strings-item-names",
+      "start": 17685,
+      "end": 18030,
+      "size": 345,
+      "start_hex": "0x04515",
+      "end_hex": "0x0466E",
+      "fill_kind": "sha256",
+      "sha256": "077c9676bbf8128a674f87664426db18db161300195771742b6b4b7f17c01636",
+      "category": "strings_json",
+      "required_le1_targets": [],
+      "strings_json_offsets": [
+        17685,
+        17694,
+        17711,
+        17728,
+        17741,
+        17754,
+        17767,
+        17780,
+        17792,
+        17807,
+        17819,
+        17835,
+        17852,
+        17866,
+        17882,
+        17899,
+        17916,
+        17929,
+        17942,
+        17955,
+        17968,
+        17983,
+        17998,
+        18012
+      ],
+      "in_annotations": true,
+      "name": "24 CP866 item/artifact names (data/strings.json 17685..18012)",
+      "notes": "345-byte table of 24 FF-terminated CP866 artifact names ('Рукопись' ..) indexed in data/strings.json."
+    },
+    {
+      "id": "gm-le3-09086-audio-runtime-bytes",
+      "start": 36998,
+      "end": 37005,
+      "size": 7,
+      "start_hex": "0x09086",
+      "end_hex": "0x0908D",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x09086",
+        "0x09087",
+        "0x09088",
+        "0x0908C"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init audio/driver globals 9086..908C (7 LE:1 fixups)",
+      "notes": "7-byte zero-initialized audio runtime flags referenced at LE:1 12E42, 13760..137FA."
+    },
+    {
+      "id": "gm-le3-0992e-intro-smk",
+      "start": 39214,
+      "end": 39228,
+      "size": 14,
+      "start_hex": "0x0992E",
+      "end_hex": "0x0993C",
+      "fill_kind": "sha256",
+      "sha256": "6cb5abc4c9b9e1b04b6dca90acd2a851ebf40808cfcfbc74dbbe617559ae475a",
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x09932"
+      ],
+      "strings_json_offsets": [
+        39218
+      ],
+      "in_annotations": true,
+      "name": "Padding + 'intro.smk\\0' filename (data/strings.json 39218, LE:1 15714)",
+      "notes": "14-byte block (4 zero bytes + 'intro.smk\\0') passed to intro player at LE:1 15714."
+    },
+    {
+      "id": "gm-le3-09a80-video-handle",
+      "start": 39552,
+      "end": 39556,
+      "size": 4,
+      "start_hex": "0x09A80",
+      "end_hex": "0x09A84",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x09A80"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init dword 9A80..9A83 (LE:1 15719)",
+      "notes": "4-byte zero-initialized video handle/pointer written at LE:1 15719."
+    },
+    {
+      "id": "gm-le3-09a98-video-runtime-state",
+      "start": 39576,
+      "end": 39614,
+      "size": 38,
+      "start_hex": "0x09A98",
+      "end_hex": "0x09ABE",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x09A98",
+        "0x09A9C",
+        "0x09A9D",
+        "0x09AA2",
+        "0x09AAA",
+        "0x09ABA"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init video/UI globals 9A98..9ABD (10 LE:1 fixups)",
+      "notes": "38-byte zero-initialized block referenced by 10 LE:1 fixups in 15751..16596."
+    },
+    {
+      "id": "gm-le3-09b22-video-viewport-state",
+      "start": 39714,
+      "end": 39730,
+      "size": 16,
+      "start_hex": "0x09B22",
+      "end_hex": "0x09B32",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x09B22",
+        "0x09B2A",
+        "0x09B2E"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init globals 9B22..9B31 (LE:1 16393..1647E)",
+      "notes": "16-byte zero-initialized block referenced at LE:1 16393, 163CD, 1647E."
+    },
+    {
+      "id": "gm-le3-09b36-video-loop-state",
+      "start": 39734,
+      "end": 39742,
+      "size": 8,
+      "start_hex": "0x09B36",
+      "end_hex": "0x09B3E",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x09B36",
+        "0x09B3A"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init globals 9B36..9B3D (LE:1 16485, 16491)",
+      "notes": "8-byte zero-initialized state referenced at LE:1 16485 and 16491."
+    },
+    {
+      "id": "gm-le3-09b41-video-word-fields",
+      "start": 39745,
+      "end": 39753,
+      "size": 8,
+      "start_hex": "0x09B41",
+      "end_hex": "0x09B49",
+      "fill_kind": "zero",
+      "sha256": null,
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x09B43",
+        "0x09B45",
+        "0x09B47"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "LE:3 zero-init word fields 9B43..9B48 (LE:1 16225, 162AD, 16335)",
+      "notes": "8-byte zero-initialized block containing three word fields written at LE:1 16225, 162AD, 16335."
+    },
+    {
+      "id": "gm-le3-0acbc-case-swap-lut",
+      "start": 44220,
+      "end": 44476,
+      "size": 256,
+      "start_hex": "0x0ACBC",
+      "end_hex": "0x0ADBC",
+      "fill_kind": "sha256",
+      "sha256": "a2aac8ee7c3b27a04378493bea394cd500056b12a9a5f22a2b9c4ddf09193855",
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x0ACBC"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "256-byte ASCII + CP866 toggle-case lookup table (LE:1 13CEA)",
+      "notes": "256-byte involution table swapping ASCII A-Z <-> a-z and CP866 Cyrillic uppercase <-> lowercase (including Ё/ё, Є/є, Ї/ї, Ў/ў); indexed at LE:1 13CEA."
+    },
+    {
+      "id": "gm-le3-0af69-hotseat-setup-state",
+      "start": 44905,
+      "end": 46350,
+      "size": 1445,
+      "start_hex": "0x0AF69",
+      "end_hex": "0x0B50E",
+      "fill_kind": "sha256",
+      "sha256": "b53a85142fd4ff36d5596d076b1d106cfe4e2fc3b4c9200a07b0853c7b29d584",
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x0AFB7",
+        "0x0AFB8",
+        "0x0AFBC",
+        "0x0AFC2",
+        "0x0B1BC",
+        "0x0B1C4",
+        "0x0B2ED",
+        "0x0B3C9",
+        "0x0B4F6"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Hotseat/network setup metadata, 27-byte UI widget tables, and timer label pointer table B4F6 (12 LE:1 fixups)",
+      "notes": "1445-byte block: setup metadata (AF69..AFC1), 506-byte zero buffer (AFC2..B1BB), two 27-byte widget arrays (B1C4, B3C9), and 6-dword pointer table B4F6 -> '5..30 минут'."
+    },
+    {
+      "id": "gm-le3-0b528-setup-strings-and-ff-pad",
+      "start": 46376,
+      "end": 46938,
+      "size": 562,
+      "start_hex": "0x0B528",
+      "end_hex": "0x0B75A",
+      "fill_kind": "sha256",
+      "sha256": "a9cf34334cf83ad9f127cc7c187b6a99cf184809178a8c210dedb5a460a68669",
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x0B667",
+        "0x0B70B",
+        "0x0B70F",
+        "0x0B711",
+        "0x0B72F",
+        "0x0B751",
+        "0x0B752",
+        "0x0B756"
+      ],
+      "strings_json_offsets": [
+        46707,
+        46714,
+        46725,
+        46741,
+        46754,
+        46767,
+        46780,
+        46791,
+        46805,
+        46814,
+        46823,
+        46832,
+        46841,
+        46850
+      ],
+      "in_annotations": true,
+      "name": "319 B FF-fill buffer, player/timer pointer table B667, CP866 setup strings, and UI glyph LUT B756 (' _ +')",
+      "notes": "562-byte block: 319 B 0xFF pad (B528..B666), pointer table B667 -> player labels, 9 CP866 labels in data/strings.json (B673..B70A), runtime state (B70B..B755), and 4-byte ASCII LUT ' _ +' at B756 (outside strings.json)."
+    },
+    {
+      "id": "gm-le3-0e26b-victory-pad-10",
+      "start": 57963,
+      "end": 58218,
+      "size": 255,
+      "start_hex": "0x0E26B",
+      "end_hex": "0x0E36A",
+      "fill_kind": "ff",
+      "sha256": null,
+      "category": "victory_pad",
+      "required_le1_targets": [],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Victory initial text slot 10 FF-fill padding (255 B)",
+      "notes": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 10."
+    },
+    {
+      "id": "gm-le3-0e36b-victory-pad-11",
+      "start": 58219,
+      "end": 58474,
+      "size": 255,
+      "start_hex": "0x0E36B",
+      "end_hex": "0x0E46A",
+      "fill_kind": "ff",
+      "sha256": null,
+      "category": "victory_pad",
+      "required_le1_targets": [],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Victory initial text slot 11 FF-fill padding (255 B)",
+      "notes": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 11."
+    },
+    {
+      "id": "gm-le3-0e46b-victory-pad-12",
+      "start": 58475,
+      "end": 58730,
+      "size": 255,
+      "start_hex": "0x0E46B",
+      "end_hex": "0x0E56A",
+      "fill_kind": "ff",
+      "sha256": null,
+      "category": "victory_pad",
+      "required_le1_targets": [],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Victory initial text slot 12 FF-fill padding (255 B)",
+      "notes": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 12."
+    },
+    {
+      "id": "gm-le3-0e577-victory-pad-13",
+      "start": 58743,
+      "end": 58998,
+      "size": 255,
+      "start_hex": "0x0E577",
+      "end_hex": "0x0E676",
+      "fill_kind": "ff",
+      "sha256": null,
+      "category": "victory_pad",
+      "required_le1_targets": [],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Victory initial text slot 13 FF-fill padding (255 B)",
+      "notes": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 13."
+    },
+    {
+      "id": "gm-le3-0e677-victory-pad-14",
+      "start": 58999,
+      "end": 59254,
+      "size": 255,
+      "start_hex": "0x0E677",
+      "end_hex": "0x0E776",
+      "fill_kind": "ff",
+      "sha256": null,
+      "category": "victory_pad",
+      "required_le1_targets": [],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Victory initial text slot 14 FF-fill padding (255 B)",
+      "notes": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 14."
+    },
+    {
+      "id": "gm-le3-0e78e-victory-pad-15",
+      "start": 59278,
+      "end": 59533,
+      "size": 255,
+      "start_hex": "0x0E78E",
+      "end_hex": "0x0E88D",
+      "fill_kind": "ff",
+      "sha256": null,
+      "category": "victory_pad",
+      "required_le1_targets": [],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Victory initial text slot 15 FF-fill padding (255 B)",
+      "notes": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 15."
+    },
+    {
+      "id": "gm-le3-0e88e-victory-pad-16",
+      "start": 59534,
+      "end": 59789,
+      "size": 255,
+      "start_hex": "0x0E88E",
+      "end_hex": "0x0E98D",
+      "fill_kind": "ff",
+      "sha256": null,
+      "category": "victory_pad",
+      "required_le1_targets": [],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Victory initial text slot 16 FF-fill padding (255 B)",
+      "notes": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 16."
+    },
+    {
+      "id": "gm-le3-0e98e-victory-pad-17",
+      "start": 59790,
+      "end": 60045,
+      "size": 255,
+      "start_hex": "0x0E98E",
+      "end_hex": "0x0EA8D",
+      "fill_kind": "ff",
+      "sha256": null,
+      "category": "victory_pad",
+      "required_le1_targets": [],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Victory initial text slot 17 FF-fill padding (255 B)",
+      "notes": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 17."
+    },
+    {
+      "id": "gm-le3-0ea8e-victory-pad-18",
+      "start": 60046,
+      "end": 60301,
+      "size": 255,
+      "start_hex": "0x0EA8E",
+      "end_hex": "0x0EB8D",
+      "fill_kind": "ff",
+      "sha256": null,
+      "category": "victory_pad",
+      "required_le1_targets": [],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Victory initial text slot 18 FF-fill padding (255 B)",
+      "notes": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 18."
+    },
+    {
+      "id": "gm-le3-0eb8e-victory-pad-19",
+      "start": 60302,
+      "end": 60557,
+      "size": 255,
+      "start_hex": "0x0EB8E",
+      "end_hex": "0x0EC8D",
+      "fill_kind": "ff",
+      "sha256": null,
+      "category": "victory_pad",
+      "required_le1_targets": [],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "Victory initial text slot 19 FF-fill padding (255 B)",
+      "notes": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 19."
+    },
+    {
+      "id": "gm-le3-0f0eb-ai-fort-ptrs",
+      "start": 61675,
+      "end": 61688,
+      "size": 13,
+      "start_hex": "0x0F0EB",
+      "end_hex": "0x0F0F8",
+      "fill_kind": "sha256",
+      "sha256": "2ab5b68c3a2654cacdb7de5fa45318db667e390a5bb18b3857023cc1f7cea7ea",
+      "category": "le1_fixup",
+      "required_le1_targets": [
+        "0x0F0EB",
+        "0x0F0EC",
+        "0x0F0F0"
+      ],
+      "strings_json_offsets": [],
+      "in_annotations": true,
+      "name": "AI fortification runtime fields (F0EB..F0EF) and pointer table F0F0 -> F0F8 (LE:1 22853..22B77)",
+      "notes": "13-byte block immediately before gm-le3-f0f8-ai-fortifications: byte F0EB, dword F0EC, and 2-dword pointer table [0xF0F8, 0] at F0F0."
+    }
+  ]
+}

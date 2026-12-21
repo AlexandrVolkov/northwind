@@ -16,6 +16,12 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 OTHER_CHECKS = {
+    "campaign_mission_areas": "Unicorn: пропуск 26C6 ломает все 12 миссий; [test_campaign_mission_areas_unicorn](../tests/test_campaign_mission_areas_unicorn.py)",
+    "missing_pool_effects": "Unicorn: испорченный WRK и отключённое порождение потомка; [test_missing_pool_effects_oracles](../tests/test_missing_pool_effects_oracles.py)",
+    "map_events": "Unicorn: 6 поломок трёх сценарных объектов, 48 случаев / 1536 снимков; [test_map_events_oracle](../tests/test_map_events_oracle.py)",
+    "contact_queue": "Unicorn: 4 поломки очереди контактов/истечения, 384 последовательности; [test_contact_queue](../tests/test_contact_queue.py)",
+    "horde_ore_depletion": "Unicorn: 6 поломок 8F70/истощения, 6×300 тактов; [test_horde_ore_depletion](../tests/test_horde_ore_depletion.py)",
+    "wrk_dispatch_tails": "Unicorn: FS→DS и E9→F1 в десяти WRK-хвостах, 1280 входов; [test_wrk_dispatch_tails](../tests/test_wrk_dispatch_tails.py)",
     "wrk_tail_calls": "Unicorn: FS→DS и E9→F1 в трёх WRK-хвостах, 384 входа; [test_wrk_tail_calls](../tests/test_wrk_tail_calls.py)",
     "horde_ore_cycle": "Unicorn: 6 поломок рудного цикла C1C/86B6, 12×240 тактов; [test_horde_ore_cycle](../tests/test_horde_ore_cycle.py)",
     "capture_cursor": "Unicorn: 8 поломок диапазонов, привязок и классификации цели; [test_capture_cursor](../tests/test_capture_cursor.py)",
@@ -64,7 +70,7 @@ def inventory():
                         mapped[filename].update(tests[Path(item).name])
     for path in sorted((ROOT/'tools').glob('verify_*.py')):
         name = path.stem[7:]
-        fixture_name = {'block16': 'block16-pixel-dispatch', 'fog_minimap': 'fog-minimap-native',
+        fixture_name = {'map_events': 'map-events-oracle', 'block16': 'block16-pixel-dispatch', 'fog_minimap': 'fog-minimap-native',
                         'hermit': 'onis', 'object_scripts': 'obj-rockfall'}.get(name, name.replace('_', '-'))
         direct = tests[fixture_name+'.json']
         found = direct or mapped[path.relative_to(ROOT).as_posix()]
@@ -123,6 +129,10 @@ def render():
              'Проверка измеряет чувствительность набора в целом. Она не утверждает, что каждый сценарий зависит от этого бита.', '',
              'После сборки и импорта проекта выполнить `python tools/replay_mutations.py --godot /путь/к/godot`.', '',
              'Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.', '',
+             'Дополнительный сценарный генератор C112 вне инвентаря `verify_*.py`: '
+             '[make_player_group_oracle](../tools/make_player_group_oracle.py), '
+             '[PlayerGroupOracleChecks](../tests/PlayerGroupOracleChecks.cs), '
+             '[три валидные поломки / 144 снимка](../tests/test_player_group_oracle.py).', '',
              '| Генератор | Связанный тест C# | Проверка |', '|---|---|---|']
     for path, cases, state in rows:
         links = ', '.join(f'[{p.stem}](../{p.as_posix()})' for p in cases)

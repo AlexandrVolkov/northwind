@@ -1,0 +1,140 @@
+{
+  "format_version": 1,
+  "exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "le3_size": 61833,
+  "g53_remaining_bytes": 4584,
+  "proven_bytes": 253,
+  "unproved_bytes": 4331,
+  "proven_annotations": [
+    {
+      "id": "gm-le3-019be-dip-types-145-152",
+      "range": "0x019BE..0x01A56",
+      "bytes": 152,
+      "sha256": "0f68e98b7c32253649c859fe771990c99e037bc8098e78f47c8b43f5b0046bb4",
+      "in_annotations": true
+    },
+    {
+      "id": "gm-le3-0b8e6-campaign-screen-widgets",
+      "range": "0x0B8E6..0x0B94B",
+      "bytes": 101,
+      "sha256": "c608e0600494aa47ad23f4fe1fb40cd2e808a16a37ca4a921e1d7b7f1e59e1dd",
+      "in_annotations": true
+    }
+  ],
+  "dip_records": [
+    {
+      "index": 0,
+      "offset": "0x019BE",
+      "le3_text_ptr": "0x396D",
+      "le1_callback": "0x0E65A",
+      "flags": "0x00000400"
+    },
+    {
+      "index": 1,
+      "offset": "0x019D1",
+      "le3_text_ptr": "0x2EC5",
+      "le1_callback": "0x0E65A",
+      "flags": "0x00000800"
+    },
+    {
+      "index": 2,
+      "offset": "0x019E4",
+      "le3_text_ptr": "0x399B",
+      "le1_callback": "0x0E65A",
+      "flags": "0x00000200"
+    },
+    {
+      "index": 3,
+      "offset": "0x019F7",
+      "le3_text_ptr": "0x39C0",
+      "le1_callback": "0x0F5AF",
+      "flags": "0xFFFFFFFF"
+    },
+    {
+      "index": 4,
+      "offset": "0x01A0A",
+      "le3_text_ptr": "0x3A6F",
+      "le1_callback": "0x0E65A",
+      "flags": "0x00000400"
+    },
+    {
+      "index": 5,
+      "offset": "0x01A1D",
+      "le3_text_ptr": "0x3A86",
+      "le1_callback": "0x0E65A",
+      "flags": "0x00000800"
+    },
+    {
+      "index": 6,
+      "offset": "0x01A30",
+      "le3_text_ptr": "0x3ABC",
+      "le1_callback": "0x0E65A",
+      "flags": "0x00000800"
+    },
+    {
+      "index": 7,
+      "offset": "0x01A43",
+      "le3_text_ptr": "0x3AF1",
+      "le1_callback": "0x0E65A",
+      "flags": "0x00000800"
+    }
+  ],
+  "campaign_widgets": [
+    {
+      "index": 0,
+      "offset": "0x0B8E6",
+      "cb1_le1": "0x18F16",
+      "cb2_le1": "0x1A242"
+    },
+    {
+      "index": 1,
+      "offset": "0x0B917",
+      "cb1_le1": "0x18F16",
+      "cb2_le1": "0x1A236"
+    }
+  ],
+  "unproved_regions": [
+    {
+      "range": "0x002DC..0x0033F",
+      "bytes": 99,
+      "kind": "structured_unreferenced",
+      "sha256": "6348c7e005c68cdd3de21751b956a2c6d01051893978d58a053203601258c7db",
+      "reason": "No direct LE:1 fixup; resembles tail of widget 0x2BE (39 B) plus two 30-byte records referencing LE:1 645B."
+    },
+    {
+      "range": "0x03E2D..0x03E83",
+      "bytes": 86,
+      "kind": "structured_unreferenced",
+      "sha256": "866589f3b484aca84a27146b8c396617e20c86d667632a9081601df6d99f3403",
+      "reason": "Immediately follows gm-le3-3d45-ai-formations (whose pointer table lists only 3D55/3DAB/3DEC); no LE:1 fixup or internal LE:3 ptr."
+    },
+    {
+      "range": "0x04782..0x04790",
+      "bytes": 14,
+      "kind": "zero_pad",
+      "sha256": null,
+      "reason": "14 zero bytes before 4790 heading-step table; no LE:1 fixup."
+    },
+    {
+      "range": "0x0B94B..0x0C94F",
+      "bytes": 4100,
+      "kind": "zero_buffer",
+      "sha256": null,
+      "reason": "4100 zero bytes after campaign screen widget terminator FFFFFF and before C94F stat labels; no direct LE:1 fixup."
+    },
+    {
+      "range": "0x0D03E..0x0D04E",
+      "bytes": 16,
+      "kind": "zero_pad",
+      "sha256": null,
+      "reason": "16 zero bytes between intro line 43 and intro end pointer; no LE:1 fixup."
+    },
+    {
+      "range": "0x0D052..0x0D062",
+      "bytes": 16,
+      "kind": "zero_pad",
+      "sha256": null,
+      "reason": "16 zero bytes between intro end pointer and intro text 0; no LE:1 fixup."
+    }
+  ]
+}
