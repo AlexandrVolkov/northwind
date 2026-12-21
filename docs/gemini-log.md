@@ -692,6 +692,17 @@
 Доказательства: выполнены **500** реальных Unicorn-случаев (**100** на адаптер, непатченный `LE:1`) для 5 ключевых адаптеров из G49: `pack1_route_cursor_8120` (`LE:1 0x8120..0x813D`, `OriginalRoutePool.Release`), `pack2_population_step_d40c` (`LE:1 0xD40C..0xD452`, `OriginalParticipantStats.Step`), `pack3_selection_switch_6a73` (`LE:1 0x6A73`/`0x6ACD`, `F6A73`/`F6ACD`), `pack4_template_lookup_6885` (`LE:1 0x6885..0x689F`, `TemplateOffset`), `pack5_step_admission_7c63` (`LE:1 0x7C63..0x7CE0`, `OriginalPathfinder`).
 Проверки: `test_adapter_transfer_packs.py` — **2/2 OK** (`0.398s`, включая саботаж курсора `0 → 0x80` в `pack1`); `docs_link_audit.py --check` — 0 битых ссылок по 229 документам.
 
+## G61: Время Python-проверок — 2026-12-21
+Коммиты: 06a1344a
+Сделано: замерены все **160** модулей `tests/test_*.py` (таймаут `25s` на модуль), создан контентно-адресованный кэш метаданных `tools/game_parse_cache.py` (`build/game_parse_cache/`, только JSON, без сырых `.bin`), ускорен `tests/test_fixture_audit.py` и подключён кэш к `tools/verify_missing_pool_effects.py`; добавлены `tests/fixtures/python-test-timing.json`, `docs/python-test-timing.md` и `tests/test_python_test_timing.py`.
+Доказательства:
+- `analyze(GAME_DIR)` занимает всего `0.012s` — реальный тормоз полного прогона `unittest discover` (12–16 мин) в повторной компиляции Unicorn TCG и тяжёлых подпроцессных пересборках (один `all-maps.json` = `21.575s`).
+- `tests/test_fixture_audit.py`: **`>25.0s` (`TIMEOUT`) → `2.747s` (×9.1 быстрее)** за счёт `setUpClass`-кэша `discover_catalog()` и замены `all-maps.json` в fast-subset на `efil.json` + `block16-row-step-direct.json`.
+- `tests/test_missing_pool_effects_oracles.py`: **`1.098s` (cold) → `0.908s` (warm)** через `game_parse_cache.py`.
+- Топ-10 самых медленных модулей (включая 8 чужих) с рекомендациями перечислен в `docs/python-test-timing.md`.
+Проверки: `test_fixture_audit.py` + `test_missing_pool_effects_oracles.py` + `test_python_test_timing.py` — **10/10 OK** (`3.539s`, включая саботаж инвалидации кэша при изменении `ARMY__00.WRK`); `docs_link_audit.py --check` — 0 битых ссылок по 230 документам.
+
+
 
 
 
