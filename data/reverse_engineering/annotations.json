@@ -7404,8 +7404,27 @@
       "id": "army__02-building-fe",
       "module": "ARMY__02.WRK",
       "start": 254,
-      "end": 611,
+      "end": 545,
       "name": "Building P: init, step, voice, visitor test, table AH=6, six state handlers",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/object-scripts.md",
+        "tests/fixtures/building-scripts.json",
+        "tools/verify_building_scripts.py",
+        "tests/OriginalBuildingScriptChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildingScripts.cs"
+      ],
+      "limitations": "FS:41 (C88C) is emulated only as far as its front half; the services are recorded stubs (FS:79, FS:1B7, FS:6D and FS:71 with fixed buffers)"
+    },
+    {
+      "id": "army__02-building-fe-tail",
+      "module": "ARMY__02.WRK",
+      "start": 593,
+      "end": 611,
+      "name": "Building P tail after castle production table (0x0251..0x0263: FS:49 call and FS:12D jump)",
       "classification": "code",
       "status": "ported",
       "evidence": [
@@ -7423,8 +7442,27 @@
       "id": "army__02-building-263",
       "module": "ARMY__02.WRK",
       "start": 611,
-      "end": 852,
+      "end": 822,
       "name": "Building Q: init, step, voice, table AH=6, six state handlers",
+      "classification": "code",
+      "status": "ported",
+      "evidence": [
+        "docs/object-scripts.md",
+        "tests/fixtures/building-scripts.json",
+        "tools/verify_building_scripts.py",
+        "tests/OriginalBuildingScriptChecks.cs"
+      ],
+      "implementation": [
+        "scripts/OriginalBuildingScripts.cs"
+      ],
+      "limitations": "FS:41 (C88C) is emulated only as far as its front half; the services are recorded stubs (FS:79, FS:1B7, FS:6D and FS:71 with fixed buffers)"
+    },
+    {
+      "id": "army__02-building-263-tail",
+      "module": "ARMY__02.WRK",
+      "start": 846,
+      "end": 852,
+      "name": "Building Q tail after barracks production table (0x034E..0x0354: FS:12D jump)",
       "classification": "code",
       "status": "ported",
       "evidence": [
@@ -35632,6 +35670,959 @@
       ],
       "implementation": [],
       "limitations": "14-byte zero-initialized building placement target state written in 4FD9..4FE9 and read by AEBC..AEEF."
+    },
+    {
+      "id": "gm-le2-2ad4-crt-startup-scalars",
+      "module": "LE:2",
+      "start": 10964,
+      "end": 10976,
+      "name": "Watcom CRT startup scalars and saved initial ESP (2AD4..2ADF)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "12-byte Watcom CRT startup state: 2AD4 (002D0), 2AD8=0x20 (0031B), 2ADC saved ESP (003FC)."
+    },
+    {
+      "id": "gm-le2-2ae4-crt-argv-stacklow",
+      "module": "LE:2",
+      "start": 10980,
+      "end": 10996,
+      "name": "Watcom CRT _LpCmdLine (2AE4), _LpPgmName (2AE8), _psp selector (2AEC), and __STACKLOW (2AF0)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "16-byte zero-initialized Watcom startup pointers filled in cstart (LE:1 0025C..00446); 2AF0 is checked by __CHK (00167)."
+    },
+    {
+      "id": "gm-le2-2af8-crt-env-os-flags",
+      "module": "LE:2",
+      "start": 11000,
+      "end": 11040,
+      "name": "Watcom CRT startup/DOS/extender flags, _osmajor/_osminor (2B17..2B18), and callback ptr (2B19)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "40-byte Watcom CRT block: stack-probe/exit flags (2AF8..2B0B), no87 flag (2B0C), extender flags (2B0E..2B10), env ptr/seg (2B11..2B16), DOS version (2B17..2B18), callback dword (2B19=0x04C3)."
+    },
+    {
+      "id": "gm-le2-2b20-crt-iob-table",
+      "module": "LE:2",
+      "start": 11040,
+      "end": 11560,
+      "name": "Watcom CRT __iob stdio stream table (20 × 26 bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "520-byte Watcom FILE array (20 entries of 0x1A bytes starting at 2B20, loop bound cmp ecx, 0x2D28 at LE:1 016EA)."
+    },
+    {
+      "id": "gm-le2-2d28-crt-stdio-tail",
+      "module": "LE:2",
+      "start": 11560,
+      "end": 11576,
+      "name": "Watcom CRT stdio tail marker / atexit metadata (2D28..2D37)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "16-byte CRT block immediately after __iob: sentinel/pointer to 2DE4 and runtime pointer slot 2D34 (LE:1 00646)."
+    },
+    {
+      "id": "gm-le2-2d38-crt-hook-ptrs",
+      "module": "LE:2",
+      "start": 11576,
+      "end": 11588,
+      "name": "Watcom CRT indirect hook pointers (3 × dword = LE:1 0x1252)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "Three 32-bit function pointers initialized to LE:1 1252 (ret), invoked indirectly in LE:1 01256..01274."
+    },
+    {
+      "id": "gm-le2-2d44-crt-atexit-heap",
+      "module": "LE:2",
+      "start": 11588,
+      "end": 11600,
+      "name": "Watcom CRT heap/allocator list pointers (2D44..2D4F)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "12-byte zero-initialized Watcom allocator/list head pointers updated by LE:1 013E9..01458 and 01ABD..01ADD."
+    },
+    {
+      "id": "gm-le2-2d50-crt-signal-ptrs",
+      "module": "LE:2",
+      "start": 11600,
+      "end": 11608,
+      "name": "Watcom CRT runtime handler pointers (2 × dword = LE:1 0x1535)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "Two 32-bit pointers initialized to LE:1 1535; referenced at LE:1 00D19."
+    },
+    {
+      "id": "gm-le2-2d58-crt-nfile-limits",
+      "module": "LE:2",
+      "start": 11608,
+      "end": 11616,
+      "name": "Watcom CRT heap granularity (2D58) and open-file handle limit _nfile (2D5C=20)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "8-byte block: 2D58 (initial 0x10, set to 0x8000 at LE:1 01249) and 2D5C=0x14 (20 open-file slots checked at LE:1 02047)."
+    },
+    {
+      "id": "gm-le2-2d60-crt-handle-flags",
+      "module": "LE:2",
+      "start": 11616,
+      "end": 11696,
+      "name": "Watcom CRT low-level file handle attribute table (20 × 4 bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "80-byte table addressed indirectly through pointer [2DB0]=0x2D60 in LE:1 0205C..020A7 (stdin/stdout/stderr/stdaux/stdprn flags in entries 0..4)."
+    },
+    {
+      "id": "gm-le2-2db0-crt-handle-table-ptr",
+      "module": "LE:2",
+      "start": 11696,
+      "end": 11700,
+      "name": "Watcom CRT pointer to file handle attribute table (0x2D60)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "32-bit pointer initialized to LE:2 0x2D60, read at LE:1 0205C/02081/0208B/0209F."
+    },
+    {
+      "id": "gm-le2-2db4-crt-dos-errno-map",
+      "module": "LE:2",
+      "start": 11700,
+      "end": 11720,
+      "name": "Watcom CRT DOS-to-errno translation table (20 signed bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "20-byte signed error-map read via mov eax, [edx+0x2DB1]; sar eax, 24 at LE:1 020FC..02102 (effective base 0x2DB4)."
+    },
+    {
+      "id": "gm-le2-2dc8-crt-mode-flag",
+      "module": "LE:2",
+      "start": 11720,
+      "end": 11724,
+      "name": "Watcom CRT runtime mode flag dword (initial 1)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "4-byte runtime flag initialized to 1, tested/updated in LE:1 01DDD/01EB4/02207/0220D."
+    },
+    {
+      "id": "gm-le2-2dcc-crt-init-fini-table",
+      "module": "LE:2",
+      "start": 11724,
+      "end": 11744,
+      "name": "Watcom CRT __xi/__yi init-fini tables (2 init + 1 fini 6-byte entries + 2 pad bytes)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-references.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py"
+      ],
+      "implementation": [],
+      "limitations": "20-byte table: __xi 2DCC..2DD8 (LE:1 0144, 1281), __yi 2DD8..2DDE (LE:1 12F9), 2 trailing zero bytes; walked by LE:1 005B1..00608."
+    },
+    {
+      "id": "gm-le3-00000-ui-flag-word",
+      "module": "LE:3",
+      "start": 0,
+      "end": 2,
+      "name": "LE:3 zero-init global word 0000..0001 (LE:1 02541)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "2-byte zero-initialized global word referenced by 32 LE:1 fixups (e.g. 02541)."
+    },
+    {
+      "id": "gm-le3-00004-ui-flag-byte",
+      "module": "LE:3",
+      "start": 4,
+      "end": 5,
+      "name": "LE:3 zero-init global byte 0004 (LE:1 04875)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "1-byte zero-initialized global flag referenced by 39 LE:1 fixups (e.g. 04875)."
+    },
+    {
+      "id": "gm-le3-0000e-ui-state-dword",
+      "module": "LE:3",
+      "start": 14,
+      "end": 18,
+      "name": "LE:3 zero-init global dword 000E..0011 (LE:1 04E37)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "4-byte zero-initialized global dword cleared at LE:1 04E37."
+    },
+    {
+      "id": "gm-le3-0004c-sound-ui-bytes",
+      "module": "LE:3",
+      "start": 76,
+      "end": 78,
+      "name": "LE:3 zero-init global bytes 004C..004D (LE:1 02555, 068DB)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "2-byte zero-initialized flags referenced at LE:1 02555 and 068DB."
+    },
+    {
+      "id": "gm-le3-00438-strings-count-squad",
+      "module": "LE:3",
+      "start": 1080,
+      "end": 1099,
+      "name": "CP866 labels 'Численность ' and 'Отряд' (data/strings.json)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "Two FF-terminated CP866 UI labels already indexed in data/strings.json (1080, 1093)."
+    },
+    {
+      "id": "gm-le3-004b7-string-turn-transition",
+      "module": "LE:3",
+      "start": 1207,
+      "end": 1264,
+      "name": "CP866 label 'Переход хода ...' (data/strings.json, LE:1 fixup 04C4)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "57-byte FF-terminated CP866 turn-transition string indexed in data/strings.json (1207); internal fixup at 04C4."
+    },
+    {
+      "id": "gm-le3-0079a-army03-obe-and-globals",
+      "module": "LE:3",
+      "start": 1946,
+      "end": 2004,
+      "name": "Filename 'army__03.obe' (data/strings.json) and adjacent runtime fields (7 LE:1 fixups)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "58-byte block holding ASCII 'army__03.obe\\0' (strings.json 1955) plus adjacent globals referenced by 7 LE:1 fixups (0C617..0CDC2)."
+    },
+    {
+      "id": "gm-le3-01ffd-strings-alliance",
+      "module": "LE:3",
+      "start": 8189,
+      "end": 8260,
+      "name": "Diplomacy alliance CP866 dialog strings (data/strings.json 8190, 8223)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "71-byte diplomacy response block (variant count byte + two FF-terminated CP866 strings in data/strings.json)."
+    },
+    {
+      "id": "gm-le3-0312a-string-peace-forest",
+      "module": "LE:3",
+      "start": 12586,
+      "end": 12619,
+      "name": "Diplomacy CP866 string fragment (data/strings.json 12586)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "33-byte FF-terminated CP866 fragment indexed in data/strings.json (12586)."
+    },
+    {
+      "id": "gm-le3-03237-string-peace-kalach",
+      "module": "LE:3",
+      "start": 12855,
+      "end": 12889,
+      "name": "Diplomacy CP866 string fragment (data/strings.json 12855)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "34-byte FF-terminated CP866 fragment indexed in data/strings.json (12855)."
+    },
+    {
+      "id": "gm-le3-0396d-strings-campaign-events",
+      "module": "LE:3",
+      "start": 14701,
+      "end": 15143,
+      "name": "Campaign event CP866 dialog block (7 entries in data/strings.json)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "442-byte block of 7 variant-counted FF-terminated CP866 event messages indexed in data/strings.json (14702..15090)."
+    },
+    {
+      "id": "gm-le3-03b4e-string-choose-nation",
+      "module": "LE:3",
+      "start": 15182,
+      "end": 15197,
+      "name": "CP866 diplomacy UI label 'Выберите народ' (data/strings.json 15182)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "15-byte FF-terminated CP866 label indexed in data/strings.json (15182)."
+    },
+    {
+      "id": "gm-le3-03b84-string-their-offers",
+      "module": "LE:3",
+      "start": 15236,
+      "end": 15252,
+      "name": "CP866 diplomacy UI label 'Их предложения:' (data/strings.json 15236)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "16-byte FF-terminated CP866 label indexed in data/strings.json (15236)."
+    },
+    {
+      "id": "gm-le3-03bbb-string-our-offers",
+      "module": "LE:3",
+      "start": 15291,
+      "end": 15308,
+      "name": "CP866 diplomacy UI label 'Наши предложения' (data/strings.json 15291)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "17-byte FF-terminated CP866 label indexed in data/strings.json (15291)."
+    },
+    {
+      "id": "gm-le3-03bf3-string-send-reply",
+      "module": "LE:3",
+      "start": 15347,
+      "end": 15361,
+      "name": "CP866 diplomacy UI label 'Послать ответ' (data/strings.json 15347)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "14-byte FF-terminated CP866 label indexed in data/strings.json (15347)."
+    },
+    {
+      "id": "gm-le3-03cd1-runtime-globals",
+      "module": "LE:3",
+      "start": 15569,
+      "end": 15582,
+      "name": "LE:3 zero-init globals 3CD1..3CDD (LE:1 0F622, 0F614, 02573)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "13-byte zero-initialized runtime block (3CDA..3CDD zeroed on campaign load, G50)."
+    },
+    {
+      "id": "gm-le3-03d20-runtime-globals",
+      "module": "LE:3",
+      "start": 15648,
+      "end": 15685,
+      "name": "LE:3 zero-init globals 3D20..3D44 (10 LE:1 fixups, 10076..10136)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "37-byte zero-initialized runtime block referenced by 10 LE:1 fixups in 10076..10136."
+    },
+    {
+      "id": "gm-le3-04515-strings-item-names",
+      "module": "LE:3",
+      "start": 17685,
+      "end": 18030,
+      "name": "24 CP866 item/artifact names (data/strings.json 17685..18012)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "345-byte table of 24 FF-terminated CP866 artifact names ('Рукопись' ..) indexed in data/strings.json."
+    },
+    {
+      "id": "gm-le3-09086-audio-runtime-bytes",
+      "module": "LE:3",
+      "start": 36998,
+      "end": 37005,
+      "name": "LE:3 zero-init audio/driver globals 9086..908C (7 LE:1 fixups)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "7-byte zero-initialized audio runtime flags referenced at LE:1 12E42, 13760..137FA."
+    },
+    {
+      "id": "gm-le3-0992e-intro-smk",
+      "module": "LE:3",
+      "start": 39214,
+      "end": 39228,
+      "name": "Padding + 'intro.smk\\0' filename (data/strings.json 39218, LE:1 15714)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "14-byte block (4 zero bytes + 'intro.smk\\0') passed to intro player at LE:1 15714."
+    },
+    {
+      "id": "gm-le3-09a80-video-handle",
+      "module": "LE:3",
+      "start": 39552,
+      "end": 39556,
+      "name": "LE:3 zero-init dword 9A80..9A83 (LE:1 15719)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "4-byte zero-initialized video handle/pointer written at LE:1 15719."
+    },
+    {
+      "id": "gm-le3-09a98-video-runtime-state",
+      "module": "LE:3",
+      "start": 39576,
+      "end": 39614,
+      "name": "LE:3 zero-init video/UI globals 9A98..9ABD (10 LE:1 fixups)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "38-byte zero-initialized block referenced by 10 LE:1 fixups in 15751..16596."
+    },
+    {
+      "id": "gm-le3-09b22-video-viewport-state",
+      "module": "LE:3",
+      "start": 39714,
+      "end": 39730,
+      "name": "LE:3 zero-init globals 9B22..9B31 (LE:1 16393..1647E)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "16-byte zero-initialized block referenced at LE:1 16393, 163CD, 1647E."
+    },
+    {
+      "id": "gm-le3-09b36-video-loop-state",
+      "module": "LE:3",
+      "start": 39734,
+      "end": 39742,
+      "name": "LE:3 zero-init globals 9B36..9B3D (LE:1 16485, 16491)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "8-byte zero-initialized state referenced at LE:1 16485 and 16491."
+    },
+    {
+      "id": "gm-le3-09b41-video-word-fields",
+      "module": "LE:3",
+      "start": 39745,
+      "end": 39753,
+      "name": "LE:3 zero-init word fields 9B43..9B48 (LE:1 16225, 162AD, 16335)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "8-byte zero-initialized block containing three word fields written at LE:1 16225, 162AD, 16335."
+    },
+    {
+      "id": "gm-le3-0acbc-case-swap-lut",
+      "module": "LE:3",
+      "start": 44220,
+      "end": 44476,
+      "name": "256-byte ASCII + CP866 toggle-case lookup table (LE:1 13CEA)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "256-byte involution table swapping ASCII A-Z <-> a-z and CP866 Cyrillic uppercase <-> lowercase (including Ё/ё, Є/є, Ї/ї, Ў/ў); indexed at LE:1 13CEA."
+    },
+    {
+      "id": "gm-le3-0af69-hotseat-setup-state",
+      "module": "LE:3",
+      "start": 44905,
+      "end": 46350,
+      "name": "Hotseat/network setup metadata, 27-byte UI widget tables, and timer label pointer table B4F6 (12 LE:1 fixups)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "1445-byte block: setup metadata (AF69..AFC1), 506-byte zero buffer (AFC2..B1BB), two 27-byte widget arrays (B1C4, B3C9), and 6-dword pointer table B4F6 -> '5..30 минут'."
+    },
+    {
+      "id": "gm-le3-0b528-setup-strings-and-ff-pad",
+      "module": "LE:3",
+      "start": 46376,
+      "end": 46938,
+      "name": "319 B FF-fill buffer, player/timer pointer table B667, CP866 setup strings, and UI glyph LUT B756 (' _ +')",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "562-byte block: 319 B 0xFF pad (B528..B666), pointer table B667 -> player labels, 9 CP866 labels in data/strings.json (B673..B70A), runtime state (B70B..B755), and 4-byte ASCII LUT ' _ +' at B756 (outside strings.json)."
+    },
+    {
+      "id": "gm-le3-0e26b-victory-pad-10",
+      "module": "LE:3",
+      "start": 57963,
+      "end": 58218,
+      "name": "Victory initial text slot 10 FF-fill padding (255 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 10."
+    },
+    {
+      "id": "gm-le3-0e36b-victory-pad-11",
+      "module": "LE:3",
+      "start": 58219,
+      "end": 58474,
+      "name": "Victory initial text slot 11 FF-fill padding (255 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 11."
+    },
+    {
+      "id": "gm-le3-0e46b-victory-pad-12",
+      "module": "LE:3",
+      "start": 58475,
+      "end": 58730,
+      "name": "Victory initial text slot 12 FF-fill padding (255 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 12."
+    },
+    {
+      "id": "gm-le3-0e577-victory-pad-13",
+      "module": "LE:3",
+      "start": 58743,
+      "end": 58998,
+      "name": "Victory initial text slot 13 FF-fill padding (255 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 13."
+    },
+    {
+      "id": "gm-le3-0e677-victory-pad-14",
+      "module": "LE:3",
+      "start": 58999,
+      "end": 59254,
+      "name": "Victory initial text slot 14 FF-fill padding (255 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 14."
+    },
+    {
+      "id": "gm-le3-0e78e-victory-pad-15",
+      "module": "LE:3",
+      "start": 59278,
+      "end": 59533,
+      "name": "Victory initial text slot 15 FF-fill padding (255 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 15."
+    },
+    {
+      "id": "gm-le3-0e88e-victory-pad-16",
+      "module": "LE:3",
+      "start": 59534,
+      "end": 59789,
+      "name": "Victory initial text slot 16 FF-fill padding (255 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 16."
+    },
+    {
+      "id": "gm-le3-0e98e-victory-pad-17",
+      "module": "LE:3",
+      "start": 59790,
+      "end": 60045,
+      "name": "Victory initial text slot 17 FF-fill padding (255 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 17."
+    },
+    {
+      "id": "gm-le3-0ea8e-victory-pad-18",
+      "module": "LE:3",
+      "start": 60046,
+      "end": 60301,
+      "name": "Victory initial text slot 18 FF-fill padding (255 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 18."
+    },
+    {
+      "id": "gm-le3-0eb8e-victory-pad-19",
+      "module": "LE:3",
+      "start": 60302,
+      "end": 60557,
+      "name": "Victory initial text slot 19 FF-fill padding (255 B)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "255-byte 0xFF-filled tail of fixed 256-byte victory text slot 19."
+    },
+    {
+      "id": "gm-le3-0f0eb-ai-fort-ptrs",
+      "module": "LE:3",
+      "start": 61675,
+      "end": 61688,
+      "name": "AI fortification runtime fields (F0EB..F0EF) and pointer table F0F0 -> F0F8 (LE:1 22853..22B77)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-strings-remaining.md",
+        "tests/fixtures/le3-strings-remaining.json",
+        "tools/le3_strings_remaining_audit.py",
+        "tests/test_le3_strings_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "13-byte block immediately before gm-le3-f0f8-ai-fortifications: byte F0EB, dword F0EC, and 2-dword pointer table [0xF0F8, 0] at F0F0."
+    },
+    {
+      "id": "gm-le3-019be-dip-types-145-152",
+      "module": "LE:3",
+      "start": 6590,
+      "end": 6742,
+      "name": "Diplomacy event response records 145..152 (8 x 19 B, LE:3 texts + LE:1 E65A/F5AF)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-remaining-7gaps.md",
+        "tests/fixtures/le3-remaining-7gaps.json",
+        "tools/le3_remaining_7gaps_audit.py",
+        "tests/test_le3_remaining_7gaps.py"
+      ],
+      "implementation": [],
+      "limitations": "Eight consecutive 19-byte records matching cx-c77-dip-19ab (type 144); every text pointer resolves into data/strings.json (2EC5, 396D..3AF1) and every callback is LE:1 E65A or F5AF."
+    },
+    {
+      "id": "gm-le3-0b8e6-campaign-screen-widgets",
+      "module": "LE:3",
+      "start": 47334,
+      "end": 47435,
+      "name": "Campaign screen widget records (2 x 49 B + FFFFFF terminator after 0xB8E5)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/le3-remaining-7gaps.md",
+        "tests/fixtures/le3-remaining-7gaps.json",
+        "tools/le3_remaining_7gaps_audit.py",
+        "tests/test_le3_remaining_7gaps.py"
+      ],
+      "implementation": [],
+      "limitations": "Entered at 0xB8E5 via LE:1 1A0CC (mov edi, 0xB8E5; call 0x18EC5); two 49-byte widget records referencing LE:1 18F16, 1A242, 1A236 plus 3-byte FFFFFF terminator."
+    },
+    {
+      "id": "gm-le2-2ac0-crt-stack-seg",
+      "module": "LE:2",
+      "start": 10944,
+      "end": 10946,
+      "name": "Watcom CRT saved stack segment selector (mov [2AC0], ss in __xi 0144; checked by __CHK 0173)",
+      "classification": "data",
+      "status": "verified",
+      "evidence": [
+        "docs/c78-le2.md",
+        "docs/le2-remaining.md",
+        "tools/le2_references.py",
+        "tests/test_le2_references.py",
+        "tests/test_le2_remaining.py"
+      ],
+      "implementation": [],
+      "limitations": "2-byte zero-initialized selector saved by LE:1 0144 (__xi entry 0) and compared with SS in __CHK (0173)."
     }
   ]
 }

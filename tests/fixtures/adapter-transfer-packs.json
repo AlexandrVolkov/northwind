@@ -1,0 +1,297 @@
+{
+  "format_version": 1,
+  "task": "G60",
+  "exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "pack_count": 5,
+  "total_cases": 500,
+  "packs": [
+    {
+      "id": "pack1_route_cursor_8120",
+      "adapter": "scripts/Skirmish.cs (RebuildRoute / OriginalWalkEnd) & scripts/SkirmishRoute.cs (Clear)",
+      "le1_addr": "LE:1 0x8120..0x813D",
+      "ported_target": "OriginalRoutePool.Release (scripts/OriginalRoutePool.cs)",
+      "inputs": "ESI=record ptr, record[+28]=cursor u32, [0x6B6]=route pool base",
+      "outputs": "if cursor!=FFFFFFFFh: pool[(cursor>>1)&~3Fh]=FFh, record[+28]=FFFFFFFFh",
+      "case_count": 100,
+      "sha256": "ece2263e545d7ef85ad0554b6d6453db2835dccaf3e78d9fde108cc73aad2b56",
+      "samples": [
+        {
+          "case": 0,
+          "cursor_in": "0xFFFFFFFF",
+          "cursor_out": "0xFFFFFFFF",
+          "cleared_block_offset": null
+        },
+        {
+          "case": 1,
+          "cursor_in": "0x00000000",
+          "cursor_out": "0xFFFFFFFF",
+          "cleared_block_offset": 0
+        },
+        {
+          "case": 2,
+          "cursor_in": "0x000002EE",
+          "cursor_out": "0xFFFFFFFF",
+          "cleared_block_offset": 320
+        },
+        {
+          "case": 3,
+          "cursor_in": "0x000002FE",
+          "cursor_out": "0xFFFFFFFF",
+          "cleared_block_offset": 320
+        }
+      ]
+    },
+    {
+      "id": "pack2_population_step_d40c",
+      "adapter": "scripts/SkirmishPopulation.cs (PopulationStep)",
+      "le1_addr": "LE:1 0xD40C..0xD452",
+      "ported_target": "OriginalParticipantStats.Step (scripts/OriginalParticipantStats.cs)",
+      "inputs": "[0x6C6]=count, [0x1CA9]=clock, participant[+24]=idle, [+28]=busy, [+2C]=support, [+30]=cap",
+      "outputs": "mask = (0x3FF >> (min(support,100) >> 5)) | 1; if (clock & mask)==0 and idle+busy<cap: idle++",
+      "case_count": 100,
+      "sha256": "a72d0077f56be6318236553346afe545dc9f69f4ce5b0d6af2dce68acaf390f0",
+      "samples": [
+        {
+          "case": 0,
+          "clock": 1306,
+          "participants": 2,
+          "p0_in_24_30": [
+            75,
+            21,
+            90,
+            77
+          ],
+          "p0_out_24": 75
+        },
+        {
+          "case": 1,
+          "clock": 940,
+          "participants": 4,
+          "p0_in_24_30": [
+            113,
+            113,
+            101,
+            152
+          ],
+          "p0_out_24": 113
+        },
+        {
+          "case": 2,
+          "clock": 1347,
+          "participants": 3,
+          "p0_in_24_30": [
+            70,
+            6,
+            91,
+            185
+          ],
+          "p0_out_24": 70
+        },
+        {
+          "case": 3,
+          "clock": 535,
+          "participants": 4,
+          "p0_in_24_30": [
+            91,
+            8,
+            64,
+            38
+          ],
+          "p0_out_24": 91
+        }
+      ]
+    },
+    {
+      "id": "pack3_selection_switch_6a73",
+      "adapter": "scripts/SkirmishMain.cs (IssueOrder / selection switch)",
+      "le1_addr": "LE:1 0x6A73 / 0x6ACD",
+      "ported_target": "OriginalUnitActions.F6A73 / F6ACD (scripts/OriginalUnitActions.cs)",
+      "inputs": "[0x1C87], [0x1C89], [0x1A1B], [0x1969]",
+      "outputs": "6A73: [1C89]=0,[1A1B]=1; 6ACD: [1C89]=1,[1969]=0,[1A1B]=1 (preserves [1C87])",
+      "case_count": 100,
+      "sha256": "266239dab8fc7154d2557f520afc09231599ed928c18791a8999717f6fbe9dd0",
+      "samples": [
+        {
+          "case": 0,
+          "mode": "single_6a73",
+          "in_1c87_1c89": [
+            6,
+            0
+          ],
+          "out_1c87_1c89_1a1b": [
+            6,
+            0,
+            1
+          ],
+          "out_1969_is_zero": false
+        },
+        {
+          "case": 1,
+          "mode": "group_6acd",
+          "in_1c87_1c89": [
+            171,
+            1
+          ],
+          "out_1c87_1c89_1a1b": [
+            171,
+            1,
+            1
+          ],
+          "out_1969_is_zero": true
+        },
+        {
+          "case": 2,
+          "mode": "single_6a73",
+          "in_1c87_1c89": [
+            186,
+            1
+          ],
+          "out_1c87_1c89_1a1b": [
+            186,
+            0,
+            1
+          ],
+          "out_1969_is_zero": false
+        },
+        {
+          "case": 3,
+          "mode": "group_6acd",
+          "in_1c87_1c89": [
+            110,
+            1
+          ],
+          "out_1c87_1c89_1a1b": [
+            110,
+            1,
+            1
+          ],
+          "out_1969_is_zero": true
+        }
+      ]
+    },
+    {
+      "id": "pack4_template_lookup_6885",
+      "adapter": "scripts/SkirmishActionWorld.cs / scripts/OriginalUnitActions.cs",
+      "le1_addr": "LE:1 0x6885..0x689F",
+      "ported_target": "OriginalUnitActions.TemplateOffset (scripts/OriginalUnitActions.cs)",
+      "inputs": "ESI=record ptr, record[+00]=army (0..5), record[+0E]=template, [0x6CE+army*56h]=DAT base",
+      "outputs": "EDI = DAT_base + template * 171",
+      "case_count": 100,
+      "sha256": "6b50534af2ac53ea81f4f2d08d2c244eb98ef512bb50bfab0ea3671b8e00b93a",
+      "samples": [
+        {
+          "case": 0,
+          "army": 5,
+          "template": 12,
+          "dat_offset": 2052
+        },
+        {
+          "case": 1,
+          "army": 5,
+          "template": 0,
+          "dat_offset": 0
+        },
+        {
+          "case": 2,
+          "army": 4,
+          "template": 4,
+          "dat_offset": 684
+        },
+        {
+          "case": 3,
+          "army": 1,
+          "template": 8,
+          "dat_offset": 1368
+        }
+      ]
+    },
+    {
+      "id": "pack5_step_admission_7c63",
+      "adapter": "scripts/Skirmish.cs (StepAdmission)",
+      "le1_addr": "LE:1 0x7C63..0x7CE0 (prefix)",
+      "ported_target": "OriginalMovementAdmission / OriginalPathfinder (scripts/OriginalPathfinder.cs)",
+      "inputs": "AL=flag, ESI=record ptr, [0x6CE+army*56h], [0x98C+owner*F5h], [0x18CE..18E5]",
+      "outputs": "[2753]=AL, [1C49]=DAT_rec, [2798]=hostiles, [2741]=DAT[+3F], [2750]=layer, [273F..2740]=W/H, [2748..2749]=maxY/maxX",
+      "case_count": 100,
+      "sha256": "071292d991a23e9e25e016f92564c40490ce70e79b9bc430adc66da47dcdb01d",
+      "samples": [
+        {
+          "case": 0,
+          "army": 3,
+          "owner": 2,
+          "template": 7,
+          "layer": 2,
+          "map": [
+            48,
+            32
+          ],
+          "out_w_h_273f_2740": [
+            2,
+            2
+          ],
+          "out_bounds_2748_2749": [
+            30,
+            46
+          ]
+        },
+        {
+          "case": 1,
+          "army": 3,
+          "owner": 0,
+          "template": 10,
+          "layer": 2,
+          "map": [
+            48,
+            48
+          ],
+          "out_w_h_273f_2740": [
+            1,
+            1
+          ],
+          "out_bounds_2748_2749": [
+            47,
+            47
+          ]
+        },
+        {
+          "case": 2,
+          "army": 4,
+          "owner": 2,
+          "template": 6,
+          "layer": 2,
+          "map": [
+            32,
+            24
+          ],
+          "out_w_h_273f_2740": [
+            3,
+            2
+          ],
+          "out_bounds_2748_2749": [
+            22,
+            29
+          ]
+        },
+        {
+          "case": 3,
+          "army": 5,
+          "owner": 0,
+          "template": 13,
+          "layer": 1,
+          "map": [
+            24,
+            24
+          ],
+          "out_w_h_273f_2740": [
+            2,
+            2
+          ],
+          "out_bounds_2748_2749": [
+            22,
+            22
+          ]
+        }
+      ]
+    }
+  ]
+}
