@@ -916,6 +916,20 @@ def cases(names):
         if c['fn'] == 'fb319': c['px'] = n % 40; c['py'] = (n // 3) % 40
         if c['fn'] == 'fcb77': c['f22'] = [0x31, 0x31, 0x3b, 0, 0x40, 0x31][n % 6]; c['f19'] = rng.choice([1, 5, 0x80])
         if c['fn'] == 'fc0f6': c['f15'] = [2, 2, 3, 3, 3, 1, 0, 0xa][n % 8]; c['sel'] = (n // 8) % 4
+    if 'f8917' in names:   # 8917 boarding (89A0): an empty machine (+31=FF, +2D&F=0, +17 bit 6) whose ring search found a visitor; its own template and the visitor's (+40 bit 1000h) differ
+        base = out[names.index('f8917')]; extra = random.Random(0x8917)
+        def seed(test):
+            while True:
+                v = extra.randrange(1 << 32)
+                if test(v): return v
+        for k in range(16):
+            c = json.loads(json.dumps(base)); bit = bool(k & 1); own = bool(k & 2)
+            c['r'] = seed(lambda v: prng(v, 0x50)[0x2d] & 0xf == 0)
+            c['o1'] = seed(lambda v: bool(struct.unpack_from('<I', constrain(prng(v, 0x50)), 0x40)[0] & 0x1000) == bit)
+            c['tm'] = seed(lambda v: bool(struct.unpack_from('<I', prng(v, 0x100), 0x40)[0] & 0x1000) == own)
+            c['f31'] = 0xff; c['f19'] = extra.choice([1, 5, 0x40, 0x7f]); c['f17'] = extra.randrange(1 << 16) | 0x40
+            c['calls'][0][0] = 0; c['calls'][0][5] = 0x400900; c['calls'][1][0] = k >> 2 & 1; c['calls'][1][5] = 0x400900
+            out.append(c)
     return out
 
 
@@ -937,7 +951,7 @@ def generate(game, names):
             if addr in (0x9e41, 0x9e55, 0x9e69):   # the random byte: only EAX (and ZF) change
                 o.cpu.reg_write(UC_X86_REG_EAX, ax); o.cpu.reg_write(UC_X86_REG_EFLAGS, (reg(UC_X86_REG_EFLAGS) & ~0x40) | (0x40 if zf else 0)); o.ret(); return
             o.cpu.reg_write(UC_X86_REG_EAX, ax); o.cpu.reg_write(UC_X86_REG_EBX, bx); (o.cpu.reg_write(UC_X86_REG_ECX, cx) if state['fn'] not in ('fe9f0', 'fe81a') else None)
-            (o.cpu.reg_write(UC_X86_REG_EDX, o.POOL + TMPL if addr in (0xc4cd, 0x982b, 0x22e46) else dx) if state['fn'] not in ('fe717', 'fe9f0', 'fe81a') else None)
+            (o.cpu.reg_write(UC_X86_REG_EDX, o.POOL + (OBJ1 if addr == 0xc4cd and state['fn'] == 'f8917' else TMPL) if addr in (0xc4cd, 0x982b, 0x22e46) else dx) if state['fn'] not in ('fe717', 'fe9f0', 'fe81a') else None)
             if addr == 0x1ead8: o.cpu.reg_write(UC_X86_REG_EDX, o.POOL + 0xa000 + 0x1a35 * owner_in)
             if addr != 0x43b0 and state['fn'] not in ('fe08b', 'f5787', 'fe717', 'fe9f0', 'f125ce', 'fe81a', 'fc680'): o.cpu.reg_write(UC_X86_REG_EDI, di)   # 43B0 keeps EDI (the animal action relies on it)
             if addr == 0xa758 or addr == 0xac63 or (addr == 0xc4cd and state['fn'] in ('fcb77', 'fcc7b')): o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + (OBJ1 if di & 1 else OBJ2))
