@@ -61,7 +61,6 @@ public sealed partial class Skirmish
     public TemplateEntry MineTemplate => _templates.Armies["ARMY__02.DAT"].Templates[6];
     public TemplateEntry MillTemplate => _templates.Armies["ARMY__02.DAT"].Templates[4];
     private TemplatesData _templates = null!;
-    private ObjectRecord _workerSeed = null!;
     // Experimental runtime allocation, deliberately outside first-map source references.
     private uint _nextEconomyId = 0x100000;
 
@@ -72,9 +71,6 @@ public sealed partial class Skirmish
         var start = Rules.Economy.StartingResources ?? OriginalResourceRules.ReadScenario(Convert.FromHexString(slot.RawRecordHex));
         SetResources(new ResourceQuad(start.First * Rules.PlayerStartBoost, start.Second * Rules.PlayerStartBoost, start.Third * Rules.PlayerStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.PlayerStartBoost
         _terrainCatalog = new OriginalTerrainCatalog(_properties, GameData.Read<OriginalTerrainData>("res://data/original_terrain.json"));
-        // The record of a new worker is copied from a worker of the scenario; a map without one (the map 2) takes it from the first map (the record of a worker is the same: the template 10 of ARMY__02).
-        _workerSeed = scenario.Slots.SelectMany(s => s.Objects).FirstOrDefault(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 10)
-            ?? GameData.Read<ScenarioData>(MapAssets.Dir(1) + "/scenario.json").Slots.SelectMany(s => s.Objects).First(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 10);
     }
     /// <summary>The unit stands among trees (a timber cell): hidden from the others, visible to its owner only as a marker.</summary>
     public bool InForestCell(Vector2I cell) => Inside(cell) && (_properties[(int)(Map.Cells[cell.Y * Map.Width + cell.X] & 0xffff) * 8] & 7) == 1;
@@ -101,22 +97,33 @@ public sealed partial class Skirmish
         Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)), a.Id);
         return a;
     }
-    /// <summary>The seed cut or padded with zeros to the record size of the template (a soldier of another army can have a longer record than the militia's seed).</summary>
-    private static byte[] Seeded(byte[] seed, int size) { var raw = new byte[size]; seed.AsSpan(0, Math.Min(size, seed.Length)).CopyTo(raw); return raw; }
+    /// <summary>AH = 0 of the unit scripts of ARMY__01.WRK and ARMY__02.WRK, which A758 runs over the new record: the first frame state +0F and the random counter +2E (<see cref="OriginalUnitScript.Run"/>), +32 of the
+    /// siege machines and of the bewitched warrior. The workers have theirs in <see cref="OriginalWorkerDelivery.InitializeEmpty"/>, the phantoms in <see cref="OriginalPhantom"/>. FS:4D (AE3A) is not run: the
+    /// recruit faces north, as before (the port does not carry BL of the caller).</summary>
+    private void InitializeSoldier(byte[] record, byte[] parameters)
+    {
+        switch (record[0], BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)))
+        {
+            case (1 or 2, 0 or 0x7f): record[0x0f] = 0x0f; break;                          // the swordsman, the archer and their kin
+            case (1, 0x4f0) or (2, 0x11b4 or 0x10f1 or 0x154e): record[0x0f] = 7; break;   // the horseman, the leader, the invincible
+            case (2, 0xf86 or 0x1462): record[0x0f] = 7; record[0x32] = record[0]; break;  // the siege machines: the crew is the template +31 = 0 (the militia) of their own army
+            case (1, 0xdef): record[0x0f] = 7; record[0x32] = 1; break;                     // the bewitched warrior
+            default: return;
+        }
+        record[0x2e] = _terrainCatalog.NextRandomByte();
+    }
     private SkirmishActor NewEconomyActor(int templateIndex, Vector2I cell, bool worker, bool soldier = false, int team = 0, string file = "ARMY__02.DAT", byte? owner = null)
     {
         var template = _templates.Armies[file].Templates[templateIndex];
         var parameters = Convert.FromHexString(template.RawRecordHex);
-        var raw = worker ? Convert.FromHexString(_workerSeed.RawRecordHex) : soldier ? Seeded(Convert.FromHexString(((file == "ARMY__02.DAT" ? _soldierSeeds.GetValueOrDefault(templateIndex) : null) ?? _militiaSeed).RawRecordHex), template.RuntimeRecordBytes) : new byte[template.RuntimeRecordBytes];
+        var raw = new byte[template.RuntimeRecordBytes];   // A758 clears the block of DAT[0] bytes; it copies no object of the map
         byte army = (byte)(_armyFiles.IndexOf(file) is var armyIndex and >= 0 ? armyIndex : file[7] - '0');
         uint x = worker ? (uint)(cell.X * 32 + 16) : OriginalWorkerDelivery.BuildingAnchor((byte)cell.X, parameters[3]), y = worker ? (uint)(cell.Y * 32 + 16) : OriginalWorkerDelivery.BuildingAnchor((byte)cell.Y, parameters[4]);
-        OriginalObjectAllocator.Fill(raw, army, owner ?? (byte)SlotOfTeam(team), (byte)templateIndex, 1, x, y, template.InitialCondition, template.InitialFrame);   // the fields A758 writes (the record keeps the rest of its seed)
+        OriginalObjectAllocator.Fill(raw, army, owner ?? (byte)SlotOfTeam(team), (byte)templateIndex, 1, x, y, template.InitialCondition, template.InitialFrame);   // the fields A758 writes 
         BinaryPrimitives.WriteUInt16LittleEndian(raw.AsSpan(0x17), 0);
         int poolRecord = ObjectPool.Place(owner ?? SlotOfTeam(team), army, (byte)templateIndex, x, y, 1, template.InitialCondition, template.InitialFrame);   // the address of the new object in the pool of the original
         BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(0x10), (uint)raw.Length);
-        if (worker || soldier) { raw[0x24] = 0; raw[0x25] = 0; raw[0x26] = 0; raw[0x2c] = 0; raw[0x2d] = 0; raw[0x30] = 0; if (worker) raw[0x31] = 0; }
-        // A758 clears the record and the siege machine's AH = 0 (ARMY__02.WRK FD3 / 14AE) writes +32 = its army: the crew is the template +31 = 0 (the militia) of its own army.
-        if (soldier && file == "ARMY__02.DAT" && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) is 0xf86 or 0x1462 && raw.Length > 0x32) { raw[0x31] = 0; raw[0x32] = army; }
+        if (soldier) InitializeSoldier(raw, parameters);
         return new SkirmishActor { Source = new ObjectRecord { RuntimeReference = _nextEconomyId++, TemplateName = template.Name,
                 TemplateFile = file, TemplateIndex = templateIndex, RecordBytes = raw.Length,
                 RawX = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(4)), RawY = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(8)), RawLayer = 1 },

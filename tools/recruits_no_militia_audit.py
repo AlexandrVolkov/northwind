@@ -183,9 +183,9 @@ def render_doc(payload: dict[str, Any]) -> str:
         "затем запускает `AH=0` скрипта `WRK[DAT+3B]`. Поэтому отсутствие ополченца (карты 3, 6) и даже",
         "полное отсутствие `ARMY__02.DAT` (карта 10) **не влияют** на создание новобранцев.",
         "",
-        "## Что происходит в порте сейчас (причина B06)",
+        "## Что происходило в порте до 21.12 (причина B06)",
         "",
-        "| Карта | Всего объектов | `ARMY__02` | Ополченец (0) | Запасной шаблон порта (`SkirmishPopulation.cs`) |",
+        "| Карта | Всего объектов | `ARMY__02` | Ополченец (0) | Прежний запасной шаблон порта |",
         "| ---: | ---: | ---: | ---: | --- |",
     ]
     for s in payload["scenarios"]:
@@ -236,10 +236,9 @@ def render_doc(payload: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## Что сделать Claude",
+            "## Состояние",
             "",
-            "1. **Убрать `_militiaSeed` / `all.First()` (B06)** — `scripts/SkirmishPopulation.cs` (`InitializePopulation`) и `scripts/SkirmishEconomy.cs` (`NewEconomyActor`): создавать новую запись нулями нужного размера `template.RuntimeRecordBytes`, заполнять через `OriginalObjectAllocator.Fill(...)` (уже перенесён!) и прогонять `AH=0` вместо копирования чужого объекта карты. Проверить: найм/спавн на картах 3, 6 и 10 по фикстуре `tests/fixtures/recruits-no-militia.json`.",
-            "2. **Закрыть B06 в G67** после замены `_militiaSeed` и прогнать `python3 tools/campaign_blockers_audit.py --check`.",
+            "Сделано 21.12: `NewEconomyActor` (`scripts/SkirmishEconomy.cs`) берёт чистый блок `DAT[0]` байт, `OriginalObjectAllocator.Fill` и `AH=0` скрипта. Проверка — режим `campaign-settlements`.",
             "",
         ]
     )
