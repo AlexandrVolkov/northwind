@@ -1416,7 +1416,7 @@ public sealed partial class Skirmish : IDisposable
         }
         if (hurt > 0 && building.Team == 0) Log($"Обломки {building.Source.TemplateName.ToLowerInvariant()} задели бойцов: {hurt}.");
     }
-    private void Kill(SkirmishActor target) => Remove(target, true);
+    private void Kill(SkirmishActor target) { LeaderContinuation(target); Remove(target, true); }
     /// <summary>The removal at the end of the frame tail's countdown (C8E0..CA3B: at +19 = FAh the tail has just made the ruin DAT[50] and calls 98CC). The port's debris falls on the beaten-down
     /// and the demolished buildings, not on the worn and decayed ones (with it there the red AI loses the soldiers of its march, SkirmishRivalChecks — debt, docs/continuation.md).</summary>
     private void KillAfterTail(SkirmishActor target) => Remove(target, target.Demolished || target.Struck, ruin: false, now: true);
@@ -1492,6 +1492,17 @@ public sealed partial class Skirmish : IDisposable
         return false;
     }
     private VitalsWorld? _vitalsWorld;
+    /// <summary>The participants whose leader entry [1CCB + 16h · participant] 8A54 erased (FFh: the character is lost for the campaign).</summary>
+    public HashSet<byte> LostLeaderEntries { get; } = [];
+    internal void LeaderEntryLost(byte participant) => LostLeaderEntries.Add(participant);
+    /// <summary>ARMY__02.WRK 116E, the continuation of the leader's step after FS:E1: a dead leader (+19 ≤ 0) whose +17 bit 80h is clear asks FS:1AF = 8A54 (the ported F8A54: 12588 drops every item
+    /// of the owner on his cell, [1CCB] of the owner gets FFh, 4473). The skirmish removes a dead unit when it dies (Kill, from every source of damage), so the continuation runs there, once, before the removal.</summary>
+    private void LeaderContinuation(SkirmishActor actor)
+    {
+        if (ArmyFileName(actor.Record[0]) != "ARMY__02.DAT" || BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) != 0x10f1) return;
+        if (actor.Dying || (sbyte)actor.Record[0x19] > 0 || (BinaryPrimitives.ReadUInt16LittleEndian(actor.Record.AsSpan(0x17)) & 0x80) != 0) return;
+        OriginalUnitActions.F8A54(new SkirmishActionWorld(this, actor, actor.Record), new ActionRegs { Esi = actor.Id }, actor.Record);
+    }
     /// <summary>World inputs of D895 for one searching settlement: war mask and relations from the diplomacy state.</summary>
     private sealed class SearchWorld(Skirmish battle, byte owner) : IEnemySearchWorld
     {
