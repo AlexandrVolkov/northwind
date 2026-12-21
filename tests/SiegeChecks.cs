@@ -43,6 +43,47 @@ public partial class TestRunner
 
 public partial class TestRunner
 {
+    /// <summary>ARMY__02.WRK F86 / 1462 around 8227: FS:115 = 8917 lets the crew of a machine below half of its condition out (it dies at once) and leaves the machine empty (no 8227);
+    /// the hit kind 2 at the death throws the debris (FS:19).</summary>
+    private void SiegeCrewChecks()
+    {
+        foreach (int template in new[] { 16, 26 })
+        {
+            var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+            using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+                GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+            battle.AiEnabled = false;
+            Vector2I? at = null;
+            for (int r = 5; r <= 12 && at == null; r++)
+                for (int dx = -r; dx <= r && at == null; dx++) { var c = battle.PlayerCastle.Cell + new Vector2I(dx, r); if (battle.Inside(c) && battle.CanStand(battle.Hero, c)) at = c; }
+            Check(at != null, $"A place for the siege machine {template}");
+            var engine = battle.SpawnForTest(template, at!.Value, 0);
+            Check(engine.Record[0x31] == 0 && engine.Record[0x32] == engine.Record[0], $"The new machine {template} has its crew: +31 = {engine.Record[0x31]:X} (the militia), +32 = {engine.Record[0x32]} = its army {engine.Record[0]} (AH = 0, FD3)");
+            for (int t = 0; t < 4; t++) battle.Advance(1 / 18.2);
+            Check(engine.Alive && engine.Record[0x31] == 0 && engine.Record[0x0f] == 7, $"A whole machine keeps its crew and runs 8227 (+31 = {engine.Record[0x31]:X}, +0F = {engine.Record[0x0f]:X})");
+            byte full = engine.Parameters[0x45], half = (byte)(full >> 1);
+            engine.Record[0x19] = (byte)(half - 1);
+            int crewBefore = battle.Actors.Count(a => a.Source.TemplateFile == "ARMY__02.DAT" && a.Source.TemplateIndex == 0);
+            battle.Advance(1 / 18.2);
+            var crew = battle.Actors.Where(a => a.Source.TemplateFile == "ARMY__02.DAT" && a.Source.TemplateIndex == 0).Skip(crewBefore).ToList();
+            Check(engine.Record[0x31] == 0xff && engine.Record[0x19] == half - 1 + half && engine.Record[0x0f] == 0 && crew.Count == 1 && !crew[0].Alive && crew[0].Dying && crew[0].Removed && crew[0].Record[3] == engine.Record[3]
+                && (crew[0].Cell - engine.Cell).Length() < 4,
+                $"8917: below half ({half - 1} < {half}) the machine gains {half} ({engine.Record[0x19]}), +31 = {engine.Record[0x31]:X}, +0F = {engine.Record[0x0f]}, and its crew gets out beside it and dies at once ({crew.Count} made, alive {crew.FirstOrDefault()?.Alive}, dying {crew.FirstOrDefault()?.Dying}, at {crew.FirstOrDefault()?.Cell} by {engine.Cell})");
+            var foe = battle.Actors.First(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker);
+            battle.Attack([battle.Hero.Id], foe.Id); battle.Attack([battle.Hero.Id], foe.Id);   // the repeated order declares the war
+            bool ordered = battle.Attack([engine.Id], foe.Id); var cell = engine.Cell;
+            for (int t = 0; t < 40; t++) battle.Advance(1 / 18.2);
+            Check(ordered && engine.Cell == cell && engine.Record[0x14] == 0 && engine.Target == 0 && engine.Record[0x31] == 0xff,
+                $"An empty machine does not act on an order (accepted {ordered}; 8917: +14 = 0 (+1C, which the order wrote, is kept), no 8227; at {engine.Cell} from {cell}, +14 = {engine.Record[0x14]:X}, +1C = {System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(engine.Record.AsSpan(0x1c))}, target {engine.Target})");
+            int requests = battle.EffectRequests.Count;
+            engine.Record[0x19] = 0; engine.Record[0x17] = (byte)((2 << 3) | 1);
+            typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [engine]);
+            var thrown = battle.EffectRequests.Skip(requests).Select(e => e.Type).ToArray();
+            var expected = template == 16 ? new byte[] { 0x16, 0x17, 0x18 } : [0x16, 0x18];
+            Check(thrown.SequenceEqual(expected) && battle.Fx.Records(engine.Record[0], 0x16).Count > 0, $"FD9: the machine {template} killed by the hit kind 2 throws the debris {string.Join(",", thrown.Select(k => k.ToString("X")))} (the pool runs 16h: {battle.Fx.Records(engine.Record[0], 0x16).Count})");
+        }
+    }
+
     /// <summary>The bewitched warrior (ARMY__01 19, the table of the horsemen) of the player attacks a soldier of the enemy that is brought near.</summary>
     private void BewitchedChecks()
     {

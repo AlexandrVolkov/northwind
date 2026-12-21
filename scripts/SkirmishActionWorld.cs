@@ -136,6 +136,46 @@ public sealed partial class Skirmish
     public bool MageBrain { get; set; } = System.Environment.GetEnvironmentVariable("MAGE_BRAIN") != "0";
     public static long OriginalBrainSteps;
 
+    /// <summary>The scripts of the siege machines: ARMY__02.WRK F86 (the catapult, template 16) and 1462 (the ballista, 26). Their AH = 1 is <see cref="OriginalObjectScripts.Siege"/>: the debris at the death
+    /// (<see cref="SiegeDebris"/>), FS:1D, FS:DD, FS:115 = 8917 (<see cref="SiegeCrew"/>), then +0F = 7 and FS:E1 = 8227 unless the machine has no crew (+31 = FFh).</summary>
+    internal bool SiegeScript(SkirmishActor actor) => ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) is 0xf86 or 0x1462;
+    /// <summary>FS:115 = 8917 (the ported <see cref="OriginalUnitActions.F8917"/>) of a siege machine. With a crew and the condition below half of DAT[45] it gains that half, the crew (+31 the template, +32 the army)
+    /// gets out beside it (9064 = <see cref="OriginalSpotFinder"/>, A758 creates it) and 8963 sets its +19 = 0 at once: it dies there (the skirmish's <see cref="Kill"/>); the machine is left empty (+31 = FFh).
+    /// An empty machine sets +14 = 0, clears a pending request (8C98) and takes a waiting visitor (+17 bit 40h: C4CD, CAEE, D1BA — not driven yet, docs/continuation.md). Returns whether 8227 runs (+0F = 7).</summary>
+    private bool SiegeCrew(SkirmishActor actor)
+    {
+        var world = new SkirmishActionWorld(this, actor, actor.Record) { Siege = true };
+        BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(actor.Record[0]) + (uint)actor.Source.TemplateIndex * 0xab);
+        try { OriginalUnitActions.F8917(world, new ActionRegs { Esi = actor.Id }, actor.Record); }
+        catch (ActionNotDriven e) { throw new InvalidOperationException($"The siege machine's 8917 needs: {e.Message}"); }
+        if (world.Created is { Alive: false } crew) Kill(crew);
+        if (actor.Record[0x31] == 0xff) { actor.Target = 0; actor.Goal = actor.ResumeGoal = null; return false; }   // 103B: no crew, no step (the orders of the port do not drive it either)
+        actor.Record[0x0f] = 7; return true;
+    }
+    /// <summary>ARMY__02.WRK FD9..101F (F86) / 14B5..14F5 (1462), the start of the machine's AH = 1: at +19 = 0 with the hit kind 2 in +17 (bits 18h = 10h) FS:19 = 9727 makes the debris of the army's types
+    /// 16h, 17h, 18h at its point (the ballista's 17h is loaded but not called). The skirmish removes a dead machine in <see cref="Kill"/>, so this runs there, once. The pool runs the type 16h (1775);
+    /// 17h (1795) and 18h (1828) are refused like the other types it does not run (docs/continuation.md).</summary>
+    private void SiegeDebris(SkirmishActor actor)
+    {
+        if (!SiegeScript(actor) || actor.Dying || actor.Record[0x19] != 0 || (actor.Record[0x17] & 0x18) != 0x10) return;
+        uint x = BitConverter.ToUInt32(actor.Record, 4), y = BitConverter.ToUInt32(actor.Record, 8);
+        foreach (byte kind in BitConverter.ToUInt32(actor.Parameters, 0x3b) == 0x1462 ? new byte[] { 0x16, 0x18 } : [0x16, 0x17, 0x18])
+            RequestEffect(actor.Record[0], kind, x, y, actor.Record, EffectParent(actor), 1);
+    }
+    /// <summary>A758 of 8917: the crew of a siege machine (the template <paramref name="template"/> of the army <paramref name="army"/>) for the owner slot <paramref name="owner"/> at the point 9064 found.</summary>
+    internal SkirmishActor? CreateCrew(byte army, byte owner, byte template, byte layer, uint x, uint y)
+    {
+        string file = ArmyFileName(army);
+        if (x >= Map.Width * 32 || y >= Map.Height * 32 || owner >= SkirmishObjectPool.Owners || !_templates.Armies.TryGetValue(file, out var list) || template >= list.Templates.Count()) return null;
+        var crew = NewEconomyActor(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), false, true, TeamOfSlot(owner), file, owner);
+        crew.Record[0x0d] = layer;
+        BitConverter.TryWriteBytes(crew.Record.AsSpan(4), x); BitConverter.TryWriteBytes(crew.Record.AsSpan(8), y);
+        crew.Source.RawX = x; crew.Source.RawY = y; crew.Source.RawLayer = layer;
+        crew.Route.Attach(_routes, crew.Record); Actors.Add(crew);
+        Occupancy.WriteFootprint(crew.Parameters[3], crew.Parameters[4], layer, x, y, crew.Id);
+        return crew;
+    }
+
     private void OriginalBrainUpdate(SkirmishActor actor)
     {
         OriginalBrainSteps++;
@@ -162,6 +202,7 @@ public sealed partial class Skirmish
         var world = new SkirmishActionWorld(this, actor, actor.Record);
         BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(actor.Record[0]) + (uint)actor.Source.TemplateIndex * 0xab);   // [1C49]: the pointer to the template of the acting unit (12CB1 reads its +74 for the layers a target may stand on)
         if (BrainHandlers(actor) == LeaderHandlers) world.Leader89F1();   // ARMY__02.WRK 1144..1150: FS:DD (the vitals, TickVitals), FS:13E = 89F1, then FS:E1 = 8227
+        if (SiegeScript(actor) && !SiegeCrew(actor)) return;   // ARMY__02.WRK 1035..1045 (catapult F86) / 150B..151B (ballista 1462): FS:115 = 8917, an empty machine (+31 = FFh) skips 8227
         try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, BrainHandlers(actor) ?? StandardUnitHandlers); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
         uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c);
@@ -231,6 +272,19 @@ public sealed partial class Skirmish
                     return;
                 }
                 case 0x8c7c: record[0x22] = 0xff; record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x30); g.Zf = false; return;   // request 3: the swing
+                case 0x9064 when Siege:   // 9064 (8917: the crew AL of the army AH gets out): the ported spot finder with AC63; found: ZF = 0, BL the layer, BH the direction, ECX, EDX the point (90DF..90E8), EAX kept
+                {
+                    var crew = battle.ArmyTemplate(g.Ah, g.Al);
+                    var spot = OriginalSpotFinder.Find(record, crew, actor.Parameters, battle._terrainCatalog.NextRandomByte, (layer, x, y) => battle.ExitPlace(crew, layer, x, y, out _) == 0);
+                    if (!spot.Found) { g.Zf = true; return; }
+                    g.Ecx = spot.X; g.Edx = spot.Y; g.Bl = spot.Layer; g.Bh = spot.Direction; g.Zf = false; return;
+                }
+                case 0xa758 when Siege:   // A758 (8917): the object BL of the army AL for the owner AH on the plane BH at (ECX, EDX); ZF = 1 and EDI = it when made
+                {
+                    var crew = battle.CreateCrew(g.Al, g.Ah, g.Bl, g.Bh, g.Ecx, g.Edx);
+                    if (crew == null) { g.Zf = false; return; }
+                    Created = crew; g.Edi = crew.Id; g.Zf = true; return;
+                }
                 case 0x9e41: g.Eax = battle._terrainCatalog.NextRandomByte(); return;   // random stream [19EB]
                 case 0x9727 when Effect9727 != null: Effect9727(g); return;
                 case 0x9e55: g.Eax = battle._terrainCatalog.NextSecondaryByte(); return;   // random stream [19EC]
@@ -534,6 +588,9 @@ public sealed partial class Skirmish
         public byte[] Template => actor.Parameters;
         /// <summary>CB77 may hand the building over (D1BA), count the capture in the statistics [6BA] and file the request 9 (1EAED): only the world of FS:BD drives these.</summary>
         public bool Capture { get; init; }
+        /// <summary>8917 of a siege machine: the world drives its 9064 and A758 (the crew that gets out, <see cref="Created"/>).</summary>
+        public bool Siege { get; init; }
+        public SkirmishActor? Created { get; private set; }
         /// <summary>The record of the building after D1BA (the copy in the new owner's chain), put into the actor by <see cref="CommitCapture"/>.</summary>
         public byte[]? Handed { get; private set; }
         private byte[]? _stats;
