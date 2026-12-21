@@ -660,6 +660,13 @@
 - Честно оставлены «не доказано» (**4 331 Б**): `0x002DC..0x0033F` (99 Б), `0x03E2D..0x03E83` (86 Б — неадресуемый блок после `3D45`), `0x04782..0x04790` (14 Б нули), `0x0B94B..0x0C94F` (4 100 Б нули), `0x0D03E..0x0D04E` (16 Б нули), `0x0D052..0x0D062` (16 Б нули). Итог `LE:3`: **`57 502 / 61 833 Б` (93,0 %)**.
 Проверки: `le3_remaining_7gaps_audit.py --check` — OK; `test_le3_remaining_7gaps.py` + `test_le3_strings_remaining.py` + `test_audit_annotations.py` — **11/11 OK** (включая саботажи); `docs_link_audit.py --check` — 0 битых ссылок по 224 документам.
 
+## G56: `LE:2` — что осталось вне 74,1 % — 2026-12-21
+Коммиты: 114b9a83
+Сделано: создан инструмент `tools/le2_remaining_audit.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/le2-remaining.json`, отчёт `docs/le2-remaining.md`, тест `tests/test_le2_remaining.py`. Добавлена последняя адресуемая поправкой `LE:1` ячейка ниже `0x2E00` — `gm-le2-2ac0-crt-stack-seg` (`0x2AC0..0x2AC2`, **+2 Б**, селектор `SS`: `mov [2AC0], ss` в `LE:1 0144` и `cmp ax, [2AC0]` в `__CHK 0173`), синхронизированы `assembly_database.py sync && report`, `audit_annotations.py --write` и `docs/c78-le2.md`.
+Доказательства: покрытие `LE:2` выросло до **`11 768 / 15 872 Б` (74,14 %)**; **100 %** адресов с поправками `LE:1` ниже `0x2E00` покрыты. Оставшиеся **4 104 Б** классифицированы без догадок: `dynamic_argv_stack_file_backed` (`0x2E00..0x3000`, 512 Б), `dynamic_stack_zero_tail` (`0x3000..0x3DFC`, 3 580 Б), `unreferenced_padding_or_header` (12 Б в 5 промежутках с 0 поправок `LE:1`).
+Проверки: `le2_remaining_audit.py --check` — OK; `test_le2_remaining.py` + `test_le2_references.py` + `test_audit_annotations.py` — **7/7 OK** (включая саботаж удаления `gm-le2-2ac0-crt-stack-seg`); `docs_link_audit.py --check` — 0 битых ссылок по 225 документам.
+
+
 
 
 
