@@ -141,7 +141,8 @@ public sealed partial class Skirmish
     internal bool SiegeScript(SkirmishActor actor) => ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && BitConverter.ToUInt32(actor.Parameters, 0x3b) is 0xf86 or 0x1462;
     /// <summary>FS:115 = 8917 (the ported <see cref="OriginalUnitActions.F8917"/>) of a siege machine. With a crew and the condition below half of DAT[45] it gains that half, the crew (+31 the template, +32 the army)
     /// gets out beside it (9064 = <see cref="OriginalSpotFinder"/>, A758 creates it) and 8963 sets its +19 = 0 at once: it dies there (the skirmish's <see cref="Kill"/>); the machine is left empty (+31 = FFh).
-    /// An empty machine sets +14 = 0, clears a pending request (8C98) and takes a waiting visitor (+17 bit 40h: C4CD, CAEE, D1BA — not driven yet, docs/continuation.md). Returns whether 8227 runs (+0F = 7).</summary>
+    /// An empty machine sets +14 = 0, clears a pending request (8C98) and takes a visitor waiting at it (+17 bit 40h: C4CD finds it, DAT[40] bit 1000h, CAEE): the visitor's +19 = 0 (it leaves the world,
+    /// <see cref="SkirmishActionWorld.Boarded"/>), the machine's +31/+32/+16 are its template, army and experience, +19 = DAT[45], and D1BA passes the machine to its participant. Returns whether 8227 runs (+0F = 7).</summary>
     private bool SiegeCrew(SkirmishActor actor)
     {
         var world = new SkirmishActionWorld(this, actor, actor.Record) { Siege = true };
@@ -149,6 +150,10 @@ public sealed partial class Skirmish
         try { OriginalUnitActions.F8917(world, new ActionRegs { Esi = actor.Id }, actor.Record); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The siege machine's 8917 needs: {e.Message}"); }
         if (world.Created is { Alive: false } crew) Kill(crew);
+        if (world.Boarded is { Alive: false, Removed: false } visitor)
+        {   // 89BD: the visitor is now the crew (+17 bit 80h from CAEE, its footprint gone with 43E5): no death, it leaves the world
+            visitor.Removed = true; Occupancy.ClearReference(visitor.Id); ReleaseStep(visitor.Id); visitor.Route.Clear(); visitor.Stepping = false; visitor.Target = 0; visitor.Goal = visitor.ResumeGoal = null;
+        }
         if (actor.Record[0x31] == 0xff) { actor.Target = 0; actor.Goal = actor.ResumeGoal = null; return false; }   // 103B: no crew, no step (the orders of the port do not drive it either)
         actor.Record[0x0f] = 7; return true;
     }
@@ -378,6 +383,7 @@ public sealed partial class Skirmish
                 case 0x43e5:   // the footprint of the object ESI (its template's DAT[03] × DAT[04]) at its place: EAX = the reference, 0 = removed (CAEE: a building takes the soldier at its entry)
                 {
                     var o = battle.Find(g.Esi) ?? No<SkirmishActor>($"43E5 object {g.Esi:X}");
+                    if (Siege && o != actor) Boarded = o;   // CAEE of 8917: the visitor the machine takes
                     battle.Occupancy.WriteFootprint(o.Parameters[3], o.Parameters[4], o.Record[0x0d], BitConverter.ToUInt32(o.Record, 4), BitConverter.ToUInt32(o.Record, 8), g.Eax);
                     g.Ecx = g.Eax; g.Edx = g.Eax; return;
                 }
@@ -390,6 +396,11 @@ public sealed partial class Skirmish
                 {
                     var o = battle.Find(g.Esi) ?? No<SkirmishActor>($"AE3A object {g.Esi:X}");
                     OriginalUnitActions.FAE3A(this, g, o.Record); return;
+                }
+                case 0xd1ba when Siege:   // D1BA (8917, 89EA): the machine ESI passes to the participant AL of the crew it took (Skirmish.HandOver); the script goes on with its record (103B: +0F = 7, 8227)
+                {
+                    if (g.Esi != actor.Id) No<int>($"D1BA object {g.Esi:X}");
+                    g.Zf = battle.HandOver(actor, g.Al); return;
                 }
                 case 0xd1ba when Capture:   // D1BA: the building ESI passes to the participant AL (CC00, the soldier inside has held it 32h updates; Skirmish.HandOver)
                 {
@@ -591,6 +602,8 @@ public sealed partial class Skirmish
         /// <summary>8917 of a siege machine: the world drives its 9064 and A758 (the crew that gets out, <see cref="Created"/>).</summary>
         public bool Siege { get; init; }
         public SkirmishActor? Created { get; private set; }
+        /// <summary>The visitor an empty machine took (CAEE; 89BD then sets its +19 = 0).</summary>
+        public SkirmishActor? Boarded { get; private set; }
         /// <summary>The record of the building after D1BA (the copy in the new owner's chain), put into the actor by <see cref="CommitCapture"/>.</summary>
         public byte[]? Handed { get; private set; }
         private byte[]? _stats;

@@ -84,6 +84,34 @@ public partial class TestRunner
         }
     }
 
+    /// <summary>8917's empty machine (897E..89F0): a militiaman of the player ordered at an empty machine of the enemy visits it (839F → 8A7F, its AH = 5 lets a template with DAT[40] bit 1000h in),
+    /// waits at it (+17 bit 40h), and the machine takes him (C4CD, CAEE): he is gone, the machine is the player's with his template as the crew and its full condition (D1BA).</summary>
+    private void SiegeBoardingChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        battle.AiEnabled = false;
+        Vector2I? at = null;
+        for (int r = 5; r <= 12 && at == null; r++)
+            for (int dx = -r; dx <= r && at == null; dx++) { var c = battle.PlayerCastle.Cell + new Vector2I(dx, r); if (battle.Inside(c) && battle.Inside(c + new Vector2I(3, 0)) && battle.CanStand(battle.Hero, c) && battle.CanStand(battle.Hero, c + new Vector2I(3, 0))) at = c; }
+        Check(at != null, "A place for an empty machine and a militiaman");
+        var engine = battle.SpawnForTest(16, at!.Value, 1);
+        engine.Record[0x19] = (byte)((engine.Parameters[0x45] >> 1) - 1);
+        battle.Advance(1 / 18.2);
+        var militia = battle.SpawnForTest(0, at.Value + new Vector2I(3, 0), 0);
+        Check(engine.Record[0x31] == 0xff && militia.Alive, $"The enemy's machine is empty (+31 = {engine.Record[0x31]:X})");
+        // «Захватить» (the militia's slot 3, mode 6 → 52A6 on the machine): +1C = the machine, +14 = (+14 & 7) | [19C0] = 58h (the state 3 = 843E, the visit); the port's panel has no mode 6 yet.
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(militia.Record.AsSpan(0x1c), engine.Id); militia.Record[0x14] = (byte)((militia.Record[0x14] & 7) | 0x58);
+        bool ordered = true;
+        int t = 0;
+        for (; t < 30 * 18 && engine.Team != 0 && militia.Alive; t++) battle.Advance(1 / 18.2);
+        for (int k = 0; k < 4; k++) battle.Advance(1 / 18.2);
+        Check(ordered && engine.Team == 0 && engine.Record[3] == battle.Rules.PlayerSlot && engine.Record[0x31] == 0 && engine.Record[0x32] == militia.Record[0] && engine.Record[0x19] == engine.Parameters[0x45]
+            && (militia.Removed || !battle.Actors.Contains(militia)),
+            $"The militiaman boards the empty machine (after {t} updates): team {engine.Team}, +3 = {engine.Record[3]}, +31 = {engine.Record[0x31]:X}, +32 = {engine.Record[0x32]}, +19 = {engine.Record[0x19]}/{engine.Parameters[0x45]}; the militiaman alive {militia.Alive}, removed {militia.Removed}, +17 = {militia.Record[0x17]:X}, +30 = {militia.Record[0x30]:X}, state {militia.Record[0x14] & 7}, at {militia.Cell} by {engine.Cell}");
+    }
+
     /// <summary>The bewitched warrior (ARMY__01 19, the table of the horsemen) of the player attacks a soldier of the enemy that is brought near.</summary>
     private void BewitchedChecks()
     {

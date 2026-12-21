@@ -549,7 +549,7 @@ public static class OriginalUnitActions
             if (!g.Cf) return;
             w.Call(0xc4cd, g);
             if (g.Zf) return;
-            g.Test(U32(w.Template, 0x40), 0x1000, 32);
+            g.Test(U32(w.ObjectAt(g.Edx), 0x40), 0x1000, 32);   // 89A0: [EDX+40], the template of the visitor C4CD found (68BD), not the machine's own
             if (g.Zf) return;
             uint saved = g.Edi; g.Edi -= w.PoolBase; Put(r, 0x1c, g.Edi); w.Call(0xcaee, g); g.Edi = saved;
             if (!g.Zf) return;
