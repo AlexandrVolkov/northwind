@@ -514,6 +514,167 @@ def scan_scripts(
     return entries
 
 
+PSEUDO_CONST_LINE_RE = re.compile(r"\bconst\s+uint\s+([^;]+);")
+PSEUDO_ITEM_RE = re.compile(r"\b([A-Za-z_]\w*)\s*=\s*(0x[fF]000[0-9A-Fa-f]{4})\b")
+HANDLER_TABLE_RE = re.compile(r"\buint\[\]\s+([A-Za-z_]\w*)\s*=\s*\[([^\]]+)\]")
+UNKNOWN_PSEUDO_KIND = "неизвестный псевдоадрес (требует классификации)"
+
+
+@dataclass(frozen=True)
+class PseudoHandlerEntry:
+    name: str
+    pseudo_hex: str
+    file_path: str
+    line: int
+    tables: tuple[str, ...]
+    dispatch_expr: str
+    original_targets: tuple[str, ...]
+    classification: str
+    annotations: tuple[str, ...]
+    verification: str
+
+
+# Curated mapping from SkirmishActionWorld 0xf000xxxx pseudo-addresses to original WRK/LE:1 routines.
+# Every constant in scripts/SkirmishActionWorld.cs is scanned dynamically; any new 0xf000xxxx not listed
+# here is flagged as UNKNOWN_PSEUDO_KIND so tests fail immediately.
+PSEUDO_HANDLER_SPECS: dict[str, dict[str, object]] = {
+    "LeaderBuildHandler": {
+        "targets": (("ARMY__02.WRK", 0x1197),),
+        "target_note": "ARMY__02.WRK `0x1197` (таблица `1156`, сост. 4: `FS:51 = AFDB`, `+0F &= EFh`, `ZF=1`)",
+        "classification": "обёртка над побайтным портом (`battle.LeaderBuild` → `OriginalBuilder.RunAt`, хвост инлайном)",
+        "verification": "`tools/verify_object_scripts.py` → `tests/fixtures/obj-leader.json` (`OriginalObjectScriptChecks`); `AFDB` (`OriginalBuilder`)",
+    },
+    "HuntHandler": {
+        "targets": (("ARMY__05.WRK", 0x013F), ("ARMY__05.WRK", 0x0239)),
+        "target_note": "ARMY__05.WRK `0x013F` (волк `EA`) и `0x0239` (медведь `1A8`), сост. 0",
+        "classification": "побайтный порт (`OriginalFauna.Hunt(..., true)` через `FaunaView`)",
+        "verification": "`tools/verify_fauna.py` → `tests/fixtures/fauna.json` (`OriginalFaunaChecks`)",
+    },
+    "WoundOnlyHandler": {
+        "targets": (("ARMY__05.WRK", 0x02F7),),
+        "target_note": "ARMY__05.WRK `0x02F7` (второй волк `2A2`, только рана), сост. 0",
+        "classification": "побайтный порт (`OriginalFauna.Hunt(..., false)` через `FaunaView`)",
+        "verification": "`tools/verify_fauna.py` → `tests/fixtures/fauna.json` (`OriginalFaunaChecks`)",
+    },
+    "Phantom32Handler": {
+        "targets": (("ARMY__03.WRK", 0x2C1D),),
+        "target_note": "ARMY__03.WRK `0x2C1D` (скрытый фантом 32 `2BA7`, таблица `2BFC`), сост. 0",
+        "classification": "побайтный порт (`OriginalObjectScripts.Phantom32Idle` через `Phantom32View`)",
+        "verification": "`tools/verify_object_scripts.py` → `tests/fixtures/obj-phantom32idle.json` (`OriginalObjectScriptChecks`)",
+    },
+    "CarrierZero": {
+        "targets": (("ARMY__02.WRK", 0x0986), ("ARMY__02.WRK", 0x0A75)),
+        "target_note": "ARMY__02.WRK `0x0986` (дерево `8FE`) и `0x0A75` (руда `9ED`), сост. 0",
+        "classification": "побайтный порт (`OriginalCarrierRules.Step`/`Return` + `OriginalUnitScript.Worker2`)",
+        "verification": "`tools/verify_unit_scripts.py` → `tests/fixtures/unit-scripts.json`; `tools/verify_wrk_worker.py` → `tests/fixtures/wrk-worker.json`",
+    },
+    "OreHandler": {
+        "targets": (("LE:1", 0x86B6),),
+        "target_note": "LE:1 `0x86B6` (`FS:11D`, контроллер рудокопа/носильщика руды), сост. 4",
+        "classification": "побайтный порт (`OriginalOreRules.CarrierStep` через `MiningWorld`; ветка руды орды ещё ограничена `ARMY__02` в `OreLed`)",
+        "verification": "`tests/fixtures/ore-extraction.json` (`docs/ore-extraction.md`, `simulation`)",
+    },
+    "HordeCarrierZero": {
+        "targets": (("ARMY__01.WRK", 0x0BD1), ("ARMY__01.WRK", 0x0C9E)),
+        "target_note": "ARMY__01.WRK `0x0BD1` (дерево `B4F`) и `0x0C9E` (руда `C1C`), сост. 0",
+        "classification": "побайтный порт (`OriginalCarrierRules.Step`/`Return(..., horde: true)` + `OriginalUnitScript.Worker`)",
+        "verification": "`tools/verify_carrier_bd1.py` → `tests/fixtures/carrier-bd1.json` (`OriginalHordeCarrierChecks`); `tests/fixtures/unit-scripts.json`",
+    },
+}
+
+
+def _load_all_annotations(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return json.loads(path.read_text(encoding="utf-8")).get("regions", [])
+
+
+def _lookup_annotations(regions: list[dict], targets: tuple[tuple[str, int], ...]) -> tuple[str, ...]:
+    found: list[str] = []
+    for mod, addr in targets:
+        for r in regions:
+            if r.get("module") == mod and int(r.get("start", -1)) <= addr < int(r.get("end", -1)):
+                label = f"{r['id']} ({r.get('status', '?')})"
+                if label not in found:
+                    found.append(label)
+    return tuple(found)
+
+
+def scan_pseudo_handlers(
+    scripts_dir: Path = SCRIPTS_DIR,
+    root: Path = ROOT,
+    annotations_path: Path = ANNOTATIONS_PATH,
+) -> list[PseudoHandlerEntry]:
+    """Scan scripts/SkirmishActionWorld.cs (and any scripts/*.cs) for 0xf000xxxx handler pseudo-addresses."""
+    regions = _load_all_annotations(annotations_path)
+    out: list[PseudoHandlerEntry] = []
+
+    for path in sorted(scripts_dir.glob("*.cs")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if "0xf000" not in text.lower():
+            continue
+        rel = path.relative_to(root).as_posix()
+        lines = text.splitlines()
+
+        # Collect handler tables in this file
+        tables_by_sym: dict[str, list[str]] = {}
+        for tm in HANDLER_TABLE_RE.finditer(text):
+            tname, tbody = tm.group(1), tm.group(2)
+            for tok in re.findall(r"\b[A-Za-z_]\w*\b", tbody):
+                tables_by_sym.setdefault(tok, []).append(tname)
+
+        # Collect `case <Name>:` dispatch lines
+        dispatch_by_sym: dict[str, str] = {}
+        for line in lines:
+            cm = re.match(r"^\s*case\s+([A-Za-z_]\w*)\s*:\s*(.+)$", line)
+            if cm:
+                expr = cm.group(2).strip()
+                comm = _extract_comment(expr)
+                if comm:
+                    expr = expr[: expr.index(comm)].strip()
+                dispatch_by_sym[cm.group(1)] = expr
+
+        for idx, line in enumerate(lines, 1):
+            code = line
+            comm = _extract_comment(code)
+            if comm:
+                code = code[: code.index(comm)]
+            m_const = PSEUDO_CONST_LINE_RE.search(code)
+            if not m_const:
+                continue
+            for im in PSEUDO_ITEM_RE.finditer(m_const.group(1)):
+                name = im.group(1)
+                pseudo_hex = im.group(2).lower()
+                spec = PSEUDO_HANDLER_SPECS.get(name)
+                if spec is not None:
+                    targets = spec["targets"]  # type: ignore[assignment]
+                    orig_desc = (str(spec["target_note"]),)
+                    cls = str(spec["classification"])
+                    anns = _lookup_annotations(regions, targets)  # type: ignore[arg-type]
+                    ver = str(spec["verification"])
+                else:
+                    orig_desc = (f"не сопоставлен (младшие 16 бит `0x{pseudo_hex[-4:].upper()}`)",)
+                    cls = UNKNOWN_PSEUDO_KIND
+                    anns = ()
+                    ver = "нет"
+                out.append(
+                    PseudoHandlerEntry(
+                        name=name,
+                        pseudo_hex=pseudo_hex,
+                        file_path=rel,
+                        line=idx,
+                        tables=tuple(tables_by_sym.get(name, ())),
+                        dispatch_expr=dispatch_by_sym.get(name, "нет `case`"),
+                        original_targets=orig_desc,
+                        classification=cls,
+                        annotations=anns,
+                        verification=ver,
+                    )
+                )
+
+    return out
+
+
 def _escape_md(text: str, limit: int = 160) -> str:
     clean = re.sub(r"\s+", " ", text).strip().replace("|", "\\|")
     if len(clean) > limit:
@@ -521,14 +682,17 @@ def _escape_md(text: str, limit: int = 160) -> str:
     return clean
 
 
-def render_markdown(entries: list[AdapterEntry]) -> str:
+def render_markdown(
+    entries: list[AdapterEntry],
+    pseudo_handlers: list[PseudoHandlerEntry] | None = None,
+) -> str:
     temp_count = sum(1 for e in entries if e.kind == KIND_TEMPORARY)
     user_count = sum(1 for e in entries if e.kind == KIND_USER)
     undescribed = [e for e in entries if e.continuation_section == NOT_DESCRIBED]
     no_ann = [e for e in entries if not e.partial_annotations]
 
     lines: list[str] = [
-        "# Реестр адаптеров, заглушек и исключений пользователя (G2)",
+        "# Реестр адаптеров, заглушек и исключений пользователя (G2, G44)",
         "",
         "Отчёт сгенерирован автоматически командой `python3 tools/adapter_registry.py --write`.",
         "",
@@ -539,18 +703,27 @@ def render_markdown(entries: list[AdapterEntry]) -> str:
         f"  - `{KIND_USER}`: {user_count}",
         f"- Не описано в `docs/continuation.md` (`{NOT_DESCRIBED}`): **{len(undescribed)}**",
         f"- Без пометки `partial` в `data/reverse_engineering/annotations.json` (`{NO_ANNOTATION}`): **{len(no_ann)}**",
+    ]
+    if pseudo_handlers is not None:
+        unknown_cnt = sum(1 for p in pseudo_handlers if p.classification == UNKNOWN_PSEUDO_KIND)
+        lines.append(
+            f"- Псевдоадресов обработчиков `0xf000xxxx` в `SkirmishActionWorld` (G44): **{len(pseudo_handlers)}** "
+            f"(неклассифицированных: **{unknown_cnt}**)"
+        )
+    lines.extend([
         "",
         "### Правила отбора (`tools/adapter_registry.py`)",
         "",
         "- В комментариях `scripts/*.cs` ищутся маркеры: `ADAPTER`/`adapter`, `адаптер`, `user-requested` / `user request` / `user decision` / `exception the user` / `(user,` / «по просьбе пользователя» / «решение пользователя», `stub`, «заглушка».",
         "- Дополнительно регистрируются объявления `FlowAdapters`, `WorkerRetryTick`, `StubActionWorld`, `StubObjectScriptWorld`.",
         "- Исключаются комментарии о записанных заглушках Unicorn-сверки (`recorded stub`, `tools/verify_*.py`), пустых слотах WRK (`empty stub`) и исторические пометки об уже удалённых адаптерах (`adapter is gone`, `former adapter ... was removed`, `no adapter delivery is left`, `Replaces the adapters of`).",
+        "- Для раздела G44 автоматически сканируются все константы `const uint <Name> = 0xf000xxxx`, таблицы `uint[] *Handlers` и ветки `case <Name>:` в `scripts/*.cs`.",
         "",
         "## Полный реестр",
         "",
         "| Файл:строка | Метод / символ | Суть (комментарий) | Раздел `docs/continuation.md` | Пометка `partial` в `annotations.json` | Вид |",
         "| --- | --- | --- | --- | --- | --- |",
-    ]
+    ])
 
     for e in entries:
         ann_str = ", ".join(f"`{a}`" for a in e.partial_annotations) if e.partial_annotations else NO_ANNOTATION
@@ -573,6 +746,43 @@ def render_markdown(entries: list[AdapterEntry]) -> str:
     else:
         lines.append("Нет записей.")
 
+    if pseudo_handlers is not None:
+        lines.extend([
+            "",
+            "## Псевдоадреса обработчиков `SkirmishActionWorld` (G44)",
+            "",
+            "В `scripts/SkirmishActionWorld.cs` таблицы состояний для `OriginalUnitActions.F8227` хранят адреса функций `LE:1` (`0x82c3`, `0x8273`, `0x839f`, `0x843e`, `0x84aa`, `0x8659`, `0x877f`, `0x12ae1`, `0x12b29`, `0x12ba3`), пустой слот `0xffff0000` (`xor al, al; ret`) и синтетические псевдоадреса `0xf000xxxx` для обработчиков из `ARMY__0n.WRK` или служб, требующих моста мира.",
+            "",
+            "| Псевдоадрес | Константа (`файл:строка`) | Таблицы | Заменяемый адрес оригинала | Статус (порт / обёртка / адаптер) | Пометки `annotations.json` | Сверка | Диспетчер `case` |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        ])
+        for p in pseudo_handlers:
+            tables_str = ", ".join(f"`{t}`" for t in p.tables) if p.tables else "—"
+            orig_str = "; ".join(p.original_targets)
+            anns_str = ", ".join(f"`{a}`" for a in p.annotations) if p.annotations else NO_ANNOTATION
+            lines.append(
+                f"| `{p.pseudo_hex}` | `{p.name}` (`{p.file_path}:{p.line}`) | {tables_str} | "
+                f"{_escape_md(orig_str, 240)} | {_escape_md(p.classification, 240)} | "
+                f"{anns_str} | {_escape_md(p.verification, 240)} | `{_escape_md(p.dispatch_expr, 240)}` |"
+            )
+
+        lines.extend([
+            "",
+            "### Что сделать Claude",
+            "",
+            "1. **Заменить инлайн-хвост `LeaderBuildHandler` (`0xf0001197`) прямым вызовом перенесённого WRK-скрипта (опционально для единообразия):**",
+            "   - Файл: `scripts/SkirmishActionWorld.cs`, ветка `case LeaderBuildHandler:` и `scripts/SkirmishAi.cs` (`LeaderBuild`).",
+            "   - Точное изменение: сейчас `0xf0001197` вызывает `battle.LeaderBuild(actor)` (`OriginalBuilder.RunAt`) и инлайнит `record[0x0f] &= 0xef; g.Al = 0; g.Zf = true;` вместо `OriginalObjectScripts.Leader10f1` — при унификации убедиться, что ветка `1197` проходит через единый мир предводителя.",
+            "   - Чем проверить: `dotnet run --project tests/Northwind.Tests.csproj -- simulation` и `python3 tools/adapter_registry.py --check`.",
+            "2. **Открыть `OreLed` и `SkirmishMining.WorkerVariant` для рабочих орды (`HordeWorkerHandlers`/`HordeOreCarrierHandlers` → `OreHandler` `0xf00086b6`):**",
+            "   - Файлы: `scripts/SkirmishActionWorld.cs` (`OreLed`), `scripts/SkirmishMining.cs` (`WorkerVariant`), `scripts/Skirmish.cs` (ветка возврата `A9B`/`CB0`).",
+            "   - Точное изменение: `OreHandler` (`0xf00086b6`) уже стоит в `HordeWorkerHandlers` и `HordeOreCarrierHandlers`, но `OreLed` всё ещё ограничен `ARMY__02.DAT` (см. G38 / `docs/army01-worker-audit.md`).",
+            "   - Чем проверить: `dotnet run --project tests/Northwind.Tests.csproj -- simulation`, `python3 -m unittest tests/test_adapter_registry.py tests/test_army01_worker_audit.py`.",
+            "3. **При добавлении любого нового `0xf000xxxx`-обработчика в `scripts/SkirmishActionWorld.cs`:**",
+            "   - Файл: `tools/adapter_registry.py` (`PSEUDO_HANDLER_SPECS`), затем пересборка `python3 tools/adapter_registry.py --write`.",
+            "   - Чем проверить: `python3 -m unittest tests/test_adapter_registry.py` (упадёт, если новый псевдоадрес не классифицирован или не отражён в `docs/adapter-registry.md`).",
+        ])
+
     lines.append("")
     return "\n".join(lines)
 
@@ -584,17 +794,24 @@ def main() -> int:
     args = parser.parse_args()
 
     entries = scan_scripts(SCRIPTS_DIR, ROOT, CONTINUATION_PATH, ANNOTATIONS_PATH)
-    report = render_markdown(entries)
+    pseudo_handlers = scan_pseudo_handlers(SCRIPTS_DIR, ROOT, ANNOTATIONS_PATH)
+    report = render_markdown(entries, pseudo_handlers)
     if args.check:
         actual = REPORT_PATH.read_text(encoding="utf-8") if REPORT_PATH.is_file() else ""
         if actual != report:
             print(f"OUT OF DATE: {REPORT_PATH.relative_to(ROOT)} (re-run with --write)", file=sys.stderr)
             return 1
-        print(f"OK: {REPORT_PATH.relative_to(ROOT)} is up to date ({len(entries)} entries)")
+        print(
+            f"OK: {REPORT_PATH.relative_to(ROOT)} is up to date "
+            f"({len(entries)} entries, {len(pseudo_handlers)} pseudo-handlers)"
+        )
         return 0
     if args.write:
         REPORT_PATH.write_text(report, encoding="utf-8")
-        print(f"Wrote {REPORT_PATH.relative_to(ROOT)} ({len(entries)} entries)")
+        print(
+            f"Wrote {REPORT_PATH.relative_to(ROOT)} "
+            f"({len(entries)} entries, {len(pseudo_handlers)} pseudo-handlers)"
+        )
     else:
         print(report, end="")
     return 0

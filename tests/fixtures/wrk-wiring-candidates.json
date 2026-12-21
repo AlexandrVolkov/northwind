@@ -1,6 +1,6 @@
 {
-  "format_version": 1,
-  "task": "G33",
+  "format_version": 2,
+  "task": "G33/G38/G40",
   "source_sha256": {
     "ARMY__00.WRK": "0bd52ad3622f86939facd203138676d4c7613c9005717ac46a4b66a09dc8ff33",
     "ARMY__01.WRK": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
@@ -9,15 +9,31 @@
   },
   "summary": {
     "primary_candidates": 10,
+    "wired_since_2112": 4,
+    "partial_remaining": 4,
+    "unwired_remaining": 2,
     "generic_unit_wrappers_bonus": 8,
     "g11_on_map_non_wired_total": 18,
-    "ready_now_count": 4,
+    "ready_now_count": 3,
     "total_direct_fs_service_refs": 75,
     "unported_fs_service_refs": 0,
     "all_fs_and_subcalls_ported": true,
     "all_cs_anchors_resolved": true,
     "all_test_runner_modes_exist": true,
-    "new_x86_translations_required": 0
+    "new_x86_translations_required": 0,
+    "army01_wood_wired": true,
+    "army01_ore_wired": false,
+    "army01_g29_g33_consistent": true,
+    "skirmish_pseudo_address_count": 7
+  },
+  "skirmish_pseudo_addresses": {
+    "LeaderBuildHandler": "0xf0001197",
+    "HuntHandler": "0xf000013f",
+    "WoundOnlyHandler": "0xf00002f7",
+    "Phantom32Handler": "0xf0002c1d",
+    "CarrierZero": "0xf0000986",
+    "OreHandler": "0xf00086b6",
+    "HordeCarrierZero": "0xf0000bd1"
   },
   "wrk_event_launchers": [
     {
@@ -76,8 +92,9 @@
       "army_dat": "ARMY__01.DAT",
       "template_index": 15,
       "name": "Рабочий",
-      "g11_section": "2.1 (полностью не подключён)",
-      "g11_wiring_status": "не подключён",
+      "g11_section": "2.2 (частично подключён — дерево 21.12, руда открыта)",
+      "g11_wiring_status": "частично",
+      "status_2112": "частично",
       "annotation_id": "army__01-worker-a77",
       "annotation_status": "ported",
       "map_objects": 5,
@@ -99,6 +116,8 @@
         "wrk_start": "0x0A77",
         "wrk_end": "0x0B4F",
         "size_bytes": 216,
+        "handler_table_offset": "0x0AE6",
+        "handler_table_kind": "FS:E1 (8227)",
         "ah_events": [
           0,
           1,
@@ -222,6 +241,23 @@
         ],
         "fs_data_reads": []
       },
+      "skirmish_handler_tables": [
+        "HordeWorkerHandlers",
+        "HordeCarrierHandlers",
+        "HordeOreCarrierHandlers"
+      ],
+      "pseudo_addresses": [
+        {
+          "name": "OreHandler",
+          "address": "0xf00086b6",
+          "table": "HordeWorkerHandlers"
+        },
+        {
+          "name": "HordeCarrierZero",
+          "address": "0xf0000bd1",
+          "table": "HordeCarrierHandlers"
+        }
+      ],
       "extra_le1_subcalls": [
         {
           "addr": "0x82C3",
@@ -287,10 +323,11 @@
         {
           "army_dat": "ARMY__01.DAT",
           "template_index": 16,
-          "name": "Носильщик леса орды (0x0B4F)",
+          "name": "Носильщик леса орды (0x0B4F, таблица 0x0BB0 — подключён 21.12)",
           "wrk_file": "ARMY__01.WRK",
           "wrk_start": "0x0B4F",
           "wrk_end": "0x0C1C",
+          "handler_table_offset": "0x0BB0",
           "ah_events": [
             0,
             1,
@@ -405,10 +442,11 @@
         {
           "army_dat": "ARMY__01.DAT",
           "template_index": 17,
-          "name": "Носильщик руды орды (0x0C1C)",
+          "name": "Носильщик руды орды (0x0C1C, таблица 0x0C7D — руда C1C/86B6 открыта)",
           "wrk_file": "ARMY__01.WRK",
           "wrk_start": "0x0C1C",
           "wrk_end": "0x0CE3",
+          "handler_table_offset": "0x0C7D",
           "ah_events": [
             0,
             1,
@@ -522,12 +560,17 @@
       "skirmish_hooks": [
         {
           "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "HordeWorkerHandlers / HordeCarrierHandlers / HordeOreCarrierHandlers",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
           "symbol": "BrainHandlers",
           "anchor_resolved": true
         },
         {
           "file": "scripts/SkirmishActionWorld.cs",
-          "symbol": "AiFellerLed / AiMinerLed / WorkerLed / CarrierLed / OreLed / IdleLed",
+          "symbol": "OreLed / AiMinerLed / OreScript / EmptyWorkerScript",
           "anchor_resolved": true
         },
         {
@@ -537,13 +580,18 @@
         },
         {
           "file": "scripts/SkirmishMining.cs",
-          "symbol": "ApplyWorkerTemplate",
+          "symbol": "WorkerVariant / MineExtract",
+          "anchor_resolved": true
+        },
+        {
+          "file": "scripts/Skirmish.cs",
+          "symbol": "OreLed || aiMiner (A9B / CB0)",
           "anchor_resolved": true
         }
       ],
-      "readiness": "ready_with_param",
-      "readiness_label": "Готов по переводу (параметризация 3 файлов схватки под ARMY__01)",
-      "missing_for_call": "Переводить x86 не нужно (все 11 FS-служб и оба парных носильщика 0x0B4F/0x0C1C уже ported). Нужна параметризация в Skirmish*: (1) снять жёсткий фильтр `ARMY__02.DAT` в предикатах `OreLed`/`AiMinerLed`/`CarrierLed`/`IdleLed`/`WorkerLed`/`AiFellerLed` в `SkirmishActionWorld.cs` и добавить `HordeWorkerHandlers` (`[82C3, 8273, 839F, 84AA, OreHandler]` без 877F) + ветки `0x0B4F`/`0x0C1C` в `BrainHandlers`; (2) при `AH=7` (`123D3`) и возврате носильщика (`ReturnToWorker`, `Skirmish.cs`, `SkirmishMining.cs`) переключать шаблоны `15↔16/17` через `OriginalUnitScript.Worker` (с учётом отличий G29: `+0F=0x1F`, эффекты `0x1B`/`0x1C`, отсутствие `+14=58h/+15=0` при возврате из `0x0B4F`). Для отрисовки также добавить шаблоны 15..17 `ARMY__01` в `tools/prepare_skirmish_frames.py` (G4).",
+      "readiness": "wired_wood_ore_open",
+      "readiness_label": "Частично: дерево подключено (21.12), руда C1C/86B6 открыта",
+      "missing_for_call": "**Подключено (21.12, G29 — дерево):** таблицы `HordeWorkerHandlers`/`HordeCarrierHandlers`/`HordeOreCarrierHandlers`, состояние 0 `HordeCarrierZero = 0xf0000bd1` (`0x0BD1`/`0x0C9E`), возврат `BE9`/`CB0` в `OriginalCarrierRules`, `123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` (`k=6`) в `BuildingKinds`, предикаты `EmptyWorkerScript`/`TimberCarrierScript`/`AiFellerLed`/`WorkerLed`/`CarrierLed`/`IdleLed` и `AiMinerLed` (`OreScript`). **Осталось открытым (руда орды `C1C`/`86B6`):** (1) `SkirmishActionWorld.OreLed` всё ещё ограничен `ARMY__02.DAT` (нужно перевести на `OreScript(actor)`); (2) `SkirmishMining.WorkerVariant` и `MineExtract` жёстко индексируют `_templates.Armies[\"ARMY__02.DAT\"]` (шаблоны `10`/`11`/`8` вместо `15`/`16`/`17` для `ARMY__01`); (3) ветка `A9B` в `Skirmish.cs` (`OriginalOreRules.ReturnEmpty`) завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`). Также в `tools/prepare_skirmish_frames.py` (G4) проверить кадры шаблонов `ARMY__01:15..17`.",
       "verify_modes": [
         {
           "mode": "wrk-worker",
@@ -559,12 +607,13 @@
         }
       ],
       "verify_python": [
-        "python3 tools/army01_worker_audit.py --check"
+        "python3 tools/army01_worker_audit.py --check",
+        "python3 tools/wrk_wiring_audit.py --check"
       ],
       "claude_action": {
         "files": "scripts/SkirmishActionWorld.cs, scripts/SkirmishMining.cs, scripts/Skirmish.cs",
-        "methods": "BrainHandlers, AiFellerLed, AiMinerLed, WorkerLed, CarrierLed, OreLed, IdleLed, ReturnToWorker, ApplyWorkerTemplate",
-        "change": "Разрешить ARMY__01.DAT (0x0A77/0x0B4F/0x0C1C) в предикатах и BrainHandlers (таблица без 877F), в ReturnToWorker и 123D3 вызывать OriginalUnitScript.Worker для ARMY__01 (шаблоны 15/16/17, эффекты 0x1B/0x1C; детали в docs/army01-worker-audit.md)."
+        "methods": "OreLed, WorkerVariant, MineExtract, UpdateUnit (ветка A9B/CB0)",
+        "change": "Дерево уже подключено (21.12). Для руды орды (C1C/86B6): перевести OreLed на OreScript(actor), параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в Skirmish.cs по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md)."
       }
     },
     {
@@ -574,6 +623,7 @@
       "name": "Закованный воин",
       "g11_section": "2.1 (полностью не подключён)",
       "g11_wiring_status": "не подключён",
+      "status_2112": "нет",
       "annotation_id": "army__01-shackled-f64",
       "annotation_status": "ported",
       "map_objects": 2,
@@ -596,6 +646,8 @@
         "wrk_start": "0x0F64",
         "wrk_end": "0x0FD1",
         "size_bytes": 109,
+        "handler_table_offset": null,
+        "handler_table_kind": "inline",
         "ah_events": [
           0,
           1
@@ -641,6 +693,8 @@
           }
         ]
       },
+      "skirmish_handler_tables": [],
+      "pseudo_addresses": [],
       "extra_le1_subcalls": [],
       "spawned_scripts": [
         {
@@ -650,6 +704,7 @@
           "wrk_file": "ARMY__01.WRK",
           "wrk_start": "0x0DEF",
           "wrk_end": "0x0F64",
+          "handler_table_offset": "0x0F31",
           "ah_events": [
             0,
             1
@@ -820,8 +875,8 @@
         }
       ],
       "readiness": "ready_with_loader",
-      "readiness_label": "Готов по переводу (нужна загрузка G1 в SceneryTemplates + замена ручной анимации)",
-      "missing_for_call": "Переводить x86 не нужно (все 3 FS-службы 81D9/98CC/A758 и порождаемый скрипт ARMY__01:19 0x0DEF полностью ported). Не хватает: (1) добавить `(\"ARMY__01.DAT\", 20)` в `SkirmishScenery.SceneryTemplates` (сейчас 2 объекта в слоте 6 карт 2 и 22 не загружаются по G1); (2) заменить ручной блок анимации `0x907..0x911` в `Skirmish.cs` (строка с `== 0xf64`, который не делает спавн при `+19 <= 0`) на вызов `OriginalObjectScripts.Shackled(world, actor.Record, 1)`; (3) поддержать в `IObjectScriptWorld.Create` создание `ARMY__01:19` (владелец 4, `freed[0x31]=8`). Примечание G4: кадры `0x907..0x911` отсутствуют в атласе (`prepare_skirmish_frames.py` пропустил индекс 20).",
+      "readiness_label": "Нет — готов по переводу (нужна загрузка G1 в SceneryTemplates + замена ручной анимации)",
+      "missing_for_call": "Переводить x86 не нужно (все 3 FS-службы 81D9/98CC/A758 и порождаемый скрипт ARMY__01:19 0x0DEF полностью ported). Не хватает: (1) добавить `(\"ARMY__01.DAT\", 20)` в `SkirmishScenery.SceneryTemplates` (сейчас 2 объекта в слоте 6 карт 2 и 22 не загружаются по G1); (2) заменить ручной блок анимации `0x907..0x911` в `Skirmish.cs` (ветка `== 0xf64`, которая не делает спавн при `+19 <= 0`) на вызов `OriginalObjectScripts.Shackled(world, actor.Record, 1)`; (3) поддержать в `IObjectScriptWorld.Create` создание `ARMY__01:19` (владелец 4, `freed[0x31]=8`). Примечание G4: кадры `0x907..0x911` отсутствуют в атласе (`prepare_skirmish_frames.py` пропустил индекс 20).",
       "verify_modes": [
         {
           "mode": "scenery-shot",
@@ -849,6 +904,7 @@
       "name": "Тюрьма",
       "g11_section": "2.1 (полностью не подключён)",
       "g11_wiring_status": "не подключён",
+      "status_2112": "нет",
       "annotation_id": "army__01-spawner-def",
       "annotation_status": "ported",
       "map_objects": 1,
@@ -870,6 +926,8 @@
         "wrk_start": "0x0FD1",
         "wrk_end": "0x102D",
         "size_bytes": 92,
+        "handler_table_offset": null,
+        "handler_table_kind": "inline",
         "ah_events": [
           0,
           1
@@ -920,6 +978,8 @@
         ],
         "fs_data_reads": []
       },
+      "skirmish_handler_tables": [],
+      "pseudo_addresses": [],
       "extra_le1_subcalls": [],
       "spawned_scripts": [
         {
@@ -929,6 +989,7 @@
           "wrk_file": "ARMY__01.WRK",
           "wrk_start": "0x0DEF",
           "wrk_end": "0x0F64",
+          "handler_table_offset": "0x0F31",
           "ah_events": [
             0,
             1
@@ -1099,7 +1160,7 @@
         }
       ],
       "readiness": "ready_with_loader",
-      "readiness_label": "Готов по переводу (загрузка G1 + разрешить k=28 и FS:45 в ScriptWorld)",
+      "readiness_label": "Нет — готов по переводу (загрузка G1 + разрешить k=28 и FS:45 в ScriptWorld)",
       "missing_for_call": "Переводить x86 не нужно (все 4 FS-службы 81D9/CA49/98CC/A758 и порождаемый скрипт ARMY__01:19 0x0DEF полностью ported; кадры Тюрьмы уже есть в атласе). Не хватает: (1) добавить `(\"ARMY__01.DAT\", 21)` в `SkirmishScenery.SceneryTemplates` (1 объект в слоте 6 карты 6 не грузится по G1); (2) разрешить `k == 28` в `SkirmishBuildingScripts.ConstructionScriptKind` (сейчас `k >= 20 and < 29` отсекает `k=28`); (3) добавить `case 0x45:` и свойство `Created` в `SkirmishBuildingScripts.ScriptWorld` (общий спавнер `ARMY__01:19` с `Shackled`).",
       "verify_modes": [
         {
@@ -1128,6 +1189,7 @@
       "name": "Лагерь",
       "g11_section": "2.2 (частично подключён)",
       "g11_wiring_status": "частично",
+      "status_2112": "частично",
       "annotation_id": "army00-camp-0",
       "annotation_status": "ported",
       "map_objects": 44,
@@ -1158,6 +1220,8 @@
         "wrk_start": "0x0000",
         "wrk_end": "0x0052",
         "size_bytes": 82,
+        "handler_table_offset": null,
+        "handler_table_kind": "inline",
         "ah_events": [
           0,
           1
@@ -1187,6 +1251,8 @@
         ],
         "fs_data_reads": []
       },
+      "skirmish_handler_tables": [],
+      "pseudo_addresses": [],
       "extra_le1_subcalls": [],
       "spawned_scripts": [],
       "all_fs_and_subcalls_ported": true,
@@ -1209,7 +1275,7 @@
         }
       ],
       "readiness": "ready_now",
-      "readiness_label": "Готов к подключению сразу (тривиальная обёртка ~5 строк)",
+      "readiness_label": "Частично — готов к доподключению сразу (тривиальная обёртка ~5 строк)",
       "missing_for_call": "Ничего переводить не нужно — логика `AH=0` (`CampInit`) и `AH=1` (`OriginalCamp.Step` = `LE:1 11943`) уже работает в `SkirmishHorde.cs`! Единственное расхождение с G11: `TickCamps()` зовёт `OriginalCamp.Step(_campWorld, camp)` напрямую вместо единого входа `OriginalObjectScripts.Camp(w, camp, 1)`. Достаточно добавить 4-строчный `CampScriptWorld : StubObjectScriptWorld` с `Jump131() => OriginalCamp.Step(_campWorld!, camp)` и `Random()`.",
       "verify_modes": [
         {
@@ -1237,6 +1303,7 @@
       "name": "Ворота",
       "g11_section": "2.2 (частично подключён)",
       "g11_wiring_status": "частично",
+      "status_2112": "частично",
       "annotation_id": "wrk2-gate-d85",
       "annotation_status": "ported",
       "map_objects": 12,
@@ -1261,6 +1328,8 @@
         "wrk_start": "0x0D85",
         "wrk_end": "0x0E7B",
         "size_bytes": 246,
+        "handler_table_offset": null,
+        "handler_table_kind": "inline",
         "ah_events": [
           0,
           1
@@ -1342,6 +1411,8 @@
         ],
         "fs_data_reads": []
       },
+      "skirmish_handler_tables": [],
+      "pseudo_addresses": [],
       "extra_le1_subcalls": [],
       "spawned_scripts": [],
       "all_fs_and_subcalls_ported": true,
@@ -1374,7 +1445,7 @@
         }
       ],
       "readiness": "ready_now",
-      "readiness_label": "Готов к подключению сразу (2 точечные правки: AH=0 и Collapsing)",
+      "readiness_label": "Частично — готов к доподключению сразу (2 точечные правки: AH=0 и Collapsing)",
       "missing_for_call": "Переводить x86 не нужно — `TickGate` уже вызывает `OriginalBuildingScripts.Run(..., 1, 0, kind, ...)` для живых ворот! Остались два реальных пробела: (1) `SkirmishEconomy.TickGates` фильтрует `a.Alive` без `|| a.Collapsing`, поэтому при `+19 <= 0` разрушенные ворота не доходят до ветки `0xE53..0xE62` (отсчёт `FF..FA → FS:15` удаление) и `TailLed` исключает `k is 5 or 15`; (2) `SkirmishEconomy.BuildIndex` для `index == 14` зовёт `MarkConstruction` (`+14=0x81`), а не `OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...)` (`+0F=4, +0C=0x0A, +14=0x84`).",
       "verify_modes": [
         {
@@ -1402,6 +1473,7 @@
       "name": "Ворон",
       "g11_section": "2.2 (частично подключён)",
       "g11_wiring_status": "частично",
+      "status_2112": "частично",
       "annotation_id": "army03-raven-6ba",
       "annotation_status": "ported",
       "map_objects": 11,
@@ -1426,6 +1498,8 @@
         "wrk_start": "0x06BA",
         "wrk_end": "0x071A",
         "size_bytes": 96,
+        "handler_table_offset": "0x06ED",
+        "handler_table_kind": "FS:E1 (8227)",
         "ah_events": [
           0,
           1
@@ -1495,6 +1569,10 @@
         ],
         "fs_data_reads": []
       },
+      "skirmish_handler_tables": [
+        "BirdHandlers"
+      ],
+      "pseudo_addresses": [],
       "extra_le1_subcalls": [
         {
           "addr": "0x12B29",
@@ -1542,8 +1620,8 @@
         }
       ],
       "readiness": "ready_now",
-      "readiness_label": "Готов к подключению сразу (чистая обёртка над BirdHandlers)",
-      "missing_for_call": "Переводить x86 не нужно — все 6 FS-служб (`81D9, 90E9, 8227, 12B29, 12AE1, 12BA3`) уже работают через `BirdHandlers`. Не хватает только замены дублирующих строк на вызов обёртки: в `SkirmishBirds.AddBird` заменить ручное `record[0x0f]=7; record[0x2d]|=0x60` на `OriginalObjectScripts.Raven(world, record, 0)`, а в `OriginalBrainUpdate` для `IsRaven(actor)` прогонять `Redraw`/`Vitals`/`Actions` через `OriginalObjectScripts.Raven(..., 1)`.",
+      "readiness_label": "Частично — готов к доподключению сразу (чистая обёртка над BirdHandlers)",
+      "missing_for_call": "Переводить x86 не нужно — все 6 FS-служб (`81D9, 90E9, 8227, 12B29, 12AE1, 12BA3`) уже работают через `BirdHandlers` (таблица `0x06ED`, псевдоадресов `0xf000…` нет). Не хватает только замены дублирующих строк на вызов обёртки: в `SkirmishBirds.AddBird` заменить ручное `record[0x0f]=7; record[0x2d]|=0x60` на `OriginalObjectScripts.Raven(world, record, 0)`, а в `OriginalBrainUpdate` для `IsRaven(actor)` прогонять `Redraw`/`Vitals`/`Actions` через `OriginalObjectScripts.Raven(..., 1)`.",
       "verify_modes": [
         {
           "mode": "bird-shot",
@@ -1564,8 +1642,9 @@
       "army_dat": "ARMY__03.DAT",
       "template_index": 33,
       "name": "Кувшин+фантом",
-      "g11_section": "2.2 (частично подключён)",
+      "g11_section": "подключён (21.12)",
       "g11_wiring_status": "подключён",
+      "status_2112": "подключён",
       "annotation_id": "army03-jugphantom-2c6d",
       "annotation_status": "ported",
       "map_objects": 6,
@@ -1592,6 +1671,8 @@
         "wrk_start": "0x2C6D",
         "wrk_end": "0x2D08",
         "size_bytes": 155,
+        "handler_table_offset": null,
+        "handler_table_kind": "inline",
         "ah_events": [
           0,
           1
@@ -1668,15 +1749,26 @@
           }
         ]
       },
+      "skirmish_handler_tables": [
+        "Phantom32Handlers"
+      ],
+      "pseudo_addresses": [
+        {
+          "name": "Phantom32Handler",
+          "address": "0xf0002c1d",
+          "table": "Phantom32Handlers"
+        }
+      ],
       "extra_le1_subcalls": [],
       "spawned_scripts": [
         {
           "army_dat": "ARMY__03.DAT",
           "template_index": 32,
-          "name": "Скрытый фантом (0x2BA7, OriginalObjectScripts.Phantom32 / Phantom32Idle)",
+          "name": "Скрытый фантом (0x2BA7, таблица 0x2BFC — подключён 21.12 через Phantom32Handlers)",
           "wrk_file": "ARMY__03.WRK",
           "wrk_start": "0x2BA7",
           "wrk_end": "0x2C6D",
+          "handler_table_offset": "0x2BFC",
           "ah_events": [
             0,
             1
@@ -1804,28 +1896,28 @@
         "file": "scripts/OriginalObjectScripts.cs",
         "symbol": "OriginalObjectScripts.JugPhantom (+ Phantom32 / Phantom32Idle)",
         "anchor_resolved": true,
-        "notes": "Разбитый кувшин 33 не выдаёт предмет (AH=8 → AL=1), а освобождает скрытого фантома ARMY__03:32 (WRK 0x2BA7) последнего участника и кидает эффект пыли 7."
+        "notes": "Разбитый кувшин 33 не выдаёт предмет (AH=8 → AL=1, ZF=0), а освобождает скрытого фантома ARMY__03:32 (WRK 0x2BA7, таблица 0x2BFC) последнего участника и кидает эффект пыли 7."
       },
       "skirmish_hooks": [
         {
           "file": "scripts/SkirmishContainers.cs",
-          "symbol": "IsContainer / TickContainers / VisitWorld",
+          "symbol": "IsPhantomJug / TickContainers / PhantomJugWorld",
           "anchor_resolved": true
         },
         {
           "file": "scripts/SkirmishRufin.cs",
-          "symbol": "SpawnPhantom",
+          "symbol": "IsHiddenPhantom / SpawnPhantom",
           "anchor_resolved": true
         },
         {
           "file": "scripts/SkirmishActionWorld.cs",
-          "symbol": "BrainHandlers / 12406",
+          "symbol": "Phantom32Handlers / Phantom32Handler (0xf0002c1d)",
           "anchor_resolved": true
         }
       ],
-      "readiness": "ready_now",
-      "readiness_label": "Готов к подключению сразу (реальный баг логики: спавн фантома 32 вместо предмета)",
-      "missing_for_call": "Переводить x86 не нужно — и `JugPhantom`, и порождаемый `Phantom32`/`Phantom32Idle`, и все их FS-службы (`81D9, 43E5, 10AD2, A758, 9727, 98CC, AE3A, 9E41, 90E9, 8227, 8273, 6877, D895, 82C3, 839F, 878D`) уже `ported`! Сейчас в `SkirmishContainers.cs` кувшин 33 ошибочно включён в `OriginalContainer.Step`, из-за чего он ведёт себя как обычный кувшин и никогда не выпускает фантома. Нужно: (1) в `TickContainers` для `TemplateIndex == 33` вызывать `OriginalObjectScripts.JugPhantom(new JugPhantomWorld(...), container.Record, 1)` (в `VisitWorld`/`12406` возвращать `(1, false)`); (2) в `SpawnPhantom` поддержать `template == 32` (вызов `OriginalObjectScripts.Phantom32(..., 0)`); (3) в `BrainHandlers` добавить таблицу `[Phantom32Idle, 8273, 839F, 878D]` для `ARMY__03:32`.",
+      "readiness": "wired",
+      "readiness_label": "Подключён (21.12): JugPhantom (2C6D) + Phantom32 (2BA7, таблица 2BFC)",
+      "missing_for_call": "**Подключено (21.12):** `SkirmishContainers.TickContainers` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` (43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitWorld` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`.",
       "verify_modes": [
         {
           "mode": "scenery-shot",
@@ -1836,9 +1928,9 @@
         "python3 tools/wrk_wiring_audit.py --check"
       ],
       "claude_action": {
-        "files": "scripts/SkirmishContainers.cs, scripts/SkirmishRufin.cs, scripts/SkirmishActionWorld.cs",
-        "methods": "TickContainers, VisitWorld.Service, SpawnPhantom, BrainHandlers",
-        "change": "Вывести ARMY__03:33 из OriginalContainer.Step на OriginalObjectScripts.JugPhantom(world, r, 1) (в AH=8 возвращать AL=1, ZF=0); поддержать спавн ARMY__03:32 через OriginalObjectScripts.Phantom32(..., 0) и добавить Phantom32Idle в BrainHandlers."
+        "files": "scripts/SkirmishContainers.cs, scripts/SkirmishActionWorld.cs",
+        "methods": "TickContainers, Phantom32Handlers",
+        "change": "Уже подключён 21.12 (JugPhantom 2C6D + Phantom32 2BA7 / Phantom32Handler 0xf0002c1d); новых действий не требуется."
       }
     },
     {
@@ -1846,8 +1938,9 @@
       "army_dat": "ARMY__02.DAT",
       "template_index": 20,
       "name": "Предводитель",
-      "g11_section": "2.2 (частично подключён)",
-      "g11_wiring_status": "частично",
+      "g11_section": "подключён (21.12)",
+      "g11_wiring_status": "подключён",
+      "status_2112": "подключён",
       "annotation_id": "army__02-leader-10f1",
       "annotation_status": "ported",
       "map_objects": 4,
@@ -1872,6 +1965,8 @@
         "wrk_start": "0x10F1",
         "wrk_end": "0x11B4",
         "size_bytes": 195,
+        "handler_table_offset": "0x1156",
+        "handler_table_kind": "FS:E1 (8227)",
         "ah_events": [
           0,
           1,
@@ -2004,6 +2099,16 @@
         ],
         "fs_data_reads": []
       },
+      "skirmish_handler_tables": [
+        "LeaderHandlers"
+      ],
+      "pseudo_addresses": [
+        {
+          "name": "LeaderBuildHandler",
+          "address": "0xf0001197",
+          "table": "LeaderHandlers"
+        }
+      ],
       "extra_le1_subcalls": [
         {
           "addr": "0x89F1",
@@ -2092,28 +2197,28 @@
         "file": "scripts/OriginalObjectScripts.cs",
         "symbol": "OriginalObjectScripts.Leader / LeaderContinuation",
         "anchor_resolved": true,
-        "notes": "Перед 8227 зовёт FS:13E (89F1); своя таблица состояний [LeaderContinuation(116E → FS:1AF=8A54), 8273, 839F, empty, 1197(FS:51=AFDB, EDX=6)]; AH=6 → 0x11A8."
+        "notes": "Перед 8227 зовёт FS:13E (89F1); таблица состояний 0x1156 [82C3, 8273, 839F, empty, 1197(FS:51=AFDB, EDX=6)]; продолжение 116E → FS:1AF=8A54."
       },
       "skirmish_hooks": [
         {
           "file": "scripts/SkirmishActionWorld.cs",
-          "symbol": "BrainHandlers (сейчас 0x10f1 → StandardUnitHandlers)",
+          "symbol": "LeaderHandlers / LeaderBuildHandler (0xf0001197)",
           "anchor_resolved": true
         },
         {
           "file": "scripts/SkirmishActionWorld.cs",
-          "symbol": "OriginalBrainUpdate",
+          "symbol": "Leader89F1 / SetG1CCB",
           "anchor_resolved": true
         },
         {
-          "file": "scripts/SkirmishActionWorld.cs",
-          "symbol": "SkirmishActionWorld.Call / PartOf / SetG1CCB",
+          "file": "scripts/Skirmish.cs",
+          "symbol": "LeaderContinuation (F8A54)",
           "anchor_resolved": true
         }
       ],
-      "readiness": "ready_with_callbacks",
-      "readiness_label": "Готов по переводу (подключить 6 готовых коллбэков в SkirmishActionWorld)",
-      "missing_for_call": "Переводить x86 не нужно — `Leader`, `LeaderContinuation`, `F89F1`, `F8A54`, `FBE2E`, `F4473`, `1ECA0`, `22E46`, `12588`, `AFDB` уже `ported`! Сейчас `SkirmishActionWorld.cs` гоняет `0x10F1` через `StandardUnitHandlers`, минуя `F89F1` (флаги кнопок замка/инвентаря `+0F`), `LeaderContinuation` → `F8A54` (сброс инвентаря `12588`, обнуление `[1CCB]` и проверка миссии `4473` при гибели предводителя) и состояние 4 (`AFDB(6)` постройка замка). В `SkirmishActionWorld` нужно подключить 6 готовых коллбэков: `PartOf(owner)` (вернуть `_participants[owner]`), `SetG1CCB`, и `case` для `0x1eca0`, `0x22e46`, `0x12588` (`battle.DropItems`), `0xafdb`.",
+      "readiness": "wired",
+      "readiness_label": "Подключён (21.12): LeaderHandlers (таблица 1156) + 89F1 + 8A54 + 1197",
+      "missing_for_call": "**Подключено (21.12):** `LeaderHandlers` (таблица `0x1156`, `LeaderBuildHandler = 0xf0001197` → `LeaderBuild` + `+0F &= 0xEF`), `world.Leader89F1()` перед `F8227` (`1ECA0`, `22E46`, `BE2E`), продолжение `LeaderContinuation` → `OriginalUnitActions.F8A54` (`12588`, `4473`, `SetG1CCB`), кнопка основания замка (`51AC`/`520B`). Остатков нет.",
       "verify_modes": [
         {
           "mode": "campaign-leaders",
@@ -2128,9 +2233,9 @@
         "python3 tools/wrk_wiring_audit.py --check"
       ],
       "claude_action": {
-        "files": "scripts/SkirmishActionWorld.cs",
-        "methods": "BrainHandlers, OriginalBrainUpdate, SkirmishActionWorld.Call, PartOf, SetG1CCB",
-        "change": "Выделить LeaderHandlers ([LeaderZero→LeaderContinuation, 8273, 839F, empty, LeaderBuild→AFDB(6)]), прогонять 0x10F1 через OriginalObjectScripts.Leader(..., 1) (вызывая F89F1), подключить PartOf, SetG1CCB и case 0x1eca0/0x22e46/0x12588/0xafdb в Call."
+        "files": "scripts/SkirmishActionWorld.cs, scripts/Skirmish.cs",
+        "methods": "LeaderHandlers, Leader89F1, LeaderContinuation",
+        "change": "Уже подключён 21.12 (LeaderHandlers, LeaderBuildHandler=0xf0001197, Leader89F1, F8A54); новых действий не требуется."
       }
     },
     {
@@ -2138,8 +2243,9 @@
       "army_dat": "ARMY__02.DAT",
       "template_index": 16,
       "name": "Катапульта",
-      "g11_section": "2.2 (частично подключён)",
-      "g11_wiring_status": "частично",
+      "g11_section": "подключён (21.12)",
+      "g11_wiring_status": "подключён",
+      "status_2112": "подключён",
       "annotation_id": "army__02-unit-f86",
       "annotation_status": "ported",
       "map_objects": 17,
@@ -2163,6 +2269,8 @@
         "wrk_start": "0x0F86",
         "wrk_end": "0x1078",
         "size_bytes": 242,
+        "handler_table_offset": "0x104B",
+        "handler_table_kind": "FS:E1 (8227)",
         "ah_events": [
           0,
           1,
@@ -2295,6 +2403,10 @@
         ],
         "fs_data_reads": []
       },
+      "skirmish_handler_tables": [
+        "CavalryUnitHandlers"
+      ],
+      "pseudo_addresses": [],
       "extra_le1_subcalls": [
         {
           "addr": "0x8917",
@@ -2386,9 +2498,14 @@
         "file": "scripts/OriginalObjectScripts.cs",
         "symbol": "OriginalObjectScripts.Siege (ballista: false)",
         "anchor_resolved": true,
-        "notes": "Также продублирован в OriginalBuildingScripts.Unit20 (k=20), через который AH=5 уже подключён в SkirmishActionWorld.ScriptCall."
+        "notes": "Также продублирован в OriginalBuildingScripts.Unit20 (k=20), через который AH=5 подключён в SkirmishActionWorld.ScriptCall."
       },
       "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "SiegeScript / SiegeCrew / SiegeDebris",
+          "anchor_resolved": true
+        },
         {
           "file": "scripts/SkirmishActionWorld.cs",
           "symbol": "BrainHandlers (0xf86 → CavalryUnitHandlers)",
@@ -2396,18 +2513,13 @@
         },
         {
           "file": "scripts/SkirmishActionWorld.cs",
-          "symbol": "OriginalBrainUpdate",
-          "anchor_resolved": true
-        },
-        {
-          "file": "scripts/SkirmishActionWorld.cs",
-          "symbol": "ScriptCall (AH=5 уже подключён)",
+          "symbol": "ScriptCall (AH=5, BuildingKinds)",
           "anchor_resolved": true
         }
       ],
-      "readiness": "ready_with_callbacks",
-      "readiness_label": "Готов по переводу (подключить 9064 и A758 в SkirmishActionWorld; общий срез с Балистой)",
-      "missing_for_call": "Переводить x86 не нужно — `Siege`, `F8917` (посадка/высадка экипажа), `FC4CD`, `FCAEE`, `D1BA`, `OriginalSpotFinder` (`9064`), `A758` и `AH=5` уже `ported` (а `AH=5` уже подключён в `ScriptCall`)! Сейчас `OriginalBrainUpdate` минует `Siege(..., 1)`: не бросаются обломки `0x16/0x17/0x18` при гибели, не вызывается `F8917` и не блокируется `8227` при `+31 == 0xFF` (пустая осадная машина). В `SkirmishActionWorld.Call` уже есть `8C98`, `D1BA` и делегаты `F8917`/`FC4CD`/`FCAEE`; нужно добавить только `case 0x9064:` (`OriginalSpotFinder.Find`) и `case 0xa758:` (создание высаженного экипажа) и вызывать `OriginalObjectScripts.Siege`.",
+      "readiness": "wired",
+      "readiness_label": "Подключён (21.12): SiegeScript + SiegeCrew (8917) + SiegeDebris + AH=5",
+      "missing_for_call": "**Подключено (21.12):** `SiegeScript`, `SiegeCrew` (`OriginalUnitActions.F8917` с `case 0x9064`, `case 0xa758`, `case 0xd1ba`, `C4CD`, `CAEE`, пропуск `8227` при `+31 == 0xFF`), `SiegeDebris` (`16h/17h/18h` в `Kill`), `AH=5` в `BuildingKinds` и `CavalryUnitHandlers` (таблица `0x104B`). Замечание (G43): обломки `17h`/`18h` передаются в `RequestEffect`, но их полная отрисовка зависит от `SkirmishEffects.Pure`.",
       "verify_modes": [
         {
           "mode": "script-kinds",
@@ -2423,8 +2535,8 @@
       ],
       "claude_action": {
         "files": "scripts/SkirmishActionWorld.cs",
-        "methods": "OriginalBrainUpdate, SkirmishActionWorld.Call",
-        "change": "Для ARMY__02 0x0F86 и 0x1462 прогонять тик через OriginalObjectScripts.Siege(world, actor.Record, 1, 0, ballista) (бросая эффекты 0x16..0x18 через RequestEffect, вызывая F8917 и не вызывая F8227 при +31==0xFF); добавить case 0x9064 и case 0xa758 в Call."
+        "methods": "SiegeScript, SiegeCrew, SiegeDebris",
+        "change": "Уже подключён 21.12 (F8917, 9064, A758, D1BA, SiegeDebris, AH=5); новых действий по подключению WRK не требуется."
       }
     },
     {
@@ -2432,8 +2544,9 @@
       "army_dat": "ARMY__02.DAT",
       "template_index": 26,
       "name": "Балиста",
-      "g11_section": "2.2 (частично подключён)",
-      "g11_wiring_status": "частично",
+      "g11_section": "подключён (21.12)",
+      "g11_wiring_status": "подключён",
+      "status_2112": "подключён",
       "annotation_id": "army02-ballista-1462",
       "annotation_status": "ported",
       "map_objects": 4,
@@ -2455,6 +2568,8 @@
         "wrk_start": "0x1462",
         "wrk_end": "0x154E",
         "size_bytes": 236,
+        "handler_table_offset": "0x1521",
+        "handler_table_kind": "FS:E1 (8227)",
         "ah_events": [
           0,
           1,
@@ -2587,6 +2702,10 @@
         ],
         "fs_data_reads": []
       },
+      "skirmish_handler_tables": [
+        "CavalryUnitHandlers"
+      ],
+      "pseudo_addresses": [],
       "extra_le1_subcalls": [
         {
           "addr": "0x8917",
@@ -2678,9 +2797,14 @@
         "file": "scripts/OriginalObjectScripts.cs",
         "symbol": "OriginalObjectScripts.Siege (ballista: true)",
         "anchor_resolved": true,
-        "notes": "Также продублирован в OriginalBuildingScripts.Unit20 (k=21, noMiddle: true). Воспроизводит баг оригинала 14D7..14E0 (пропущен call fs:[0x19] для эффекта 0x17). AH=5 уже подключён в ScriptCall."
+        "notes": "Также продублирован в OriginalBuildingScripts.Unit20 (k=21, noMiddle: true). Воспроизводит баг оригинала 14D7..14E0 (пропущен call fs:[0x19] для эффекта 0x17). AH=5 подключён в ScriptCall."
       },
       "skirmish_hooks": [
+        {
+          "file": "scripts/SkirmishActionWorld.cs",
+          "symbol": "SiegeScript / SiegeCrew / SiegeDebris",
+          "anchor_resolved": true
+        },
         {
           "file": "scripts/SkirmishActionWorld.cs",
           "symbol": "BrainHandlers (0x1462 → CavalryUnitHandlers)",
@@ -2688,18 +2812,13 @@
         },
         {
           "file": "scripts/SkirmishActionWorld.cs",
-          "symbol": "OriginalBrainUpdate",
-          "anchor_resolved": true
-        },
-        {
-          "file": "scripts/SkirmishActionWorld.cs",
-          "symbol": "ScriptCall (AH=5 уже подключён)",
+          "symbol": "ScriptCall (AH=5, BuildingKinds)",
           "anchor_resolved": true
         }
       ],
-      "readiness": "ready_with_callbacks",
-      "readiness_label": "Готов по переводу (общий срез с Катапультой, ballista: true)",
-      "missing_for_call": "Идентична Катапульте (`0x0F86`), подключается тем же срезом с флагом `ballista: true` (все FS-службы `ported`, `AH=5` уже подключён в `ScriptCall`, нужны `case 0x9064:` и `case 0xa758:` в `SkirmishActionWorld.Call`).",
+      "readiness": "wired",
+      "readiness_label": "Подключён (21.12): SiegeScript + SiegeCrew (8917) + SiegeDebris + AH=5",
+      "missing_for_call": "**Подключено (21.12):** вместе с Катапультой через `SiegeScript` (`0x1462`), `SiegeCrew` (`F8917`), `SiegeDebris` (`16h`, `18h` — воспроизведён пропуск `17h`), `AH=5` в `BuildingKinds` и `CavalryUnitHandlers` (таблица `0x1521`).",
       "verify_modes": [
         {
           "mode": "script-kinds",
@@ -2715,8 +2834,8 @@
       ],
       "claude_action": {
         "files": "scripts/SkirmishActionWorld.cs",
-        "methods": "OriginalBrainUpdate, SkirmishActionWorld.Call",
-        "change": "Подключается одним срезом с Катапультой (0x0F86): вызов OriginalObjectScripts.Siege(..., ballista: true) при offset == 0x1462."
+        "methods": "SiegeScript, SiegeCrew, SiegeDebris",
+        "change": "Уже подключён 21.12 вместе с Катапультой (0x0F86); новых действий по подключению WRK не требуется."
       }
     }
   ],
@@ -2732,6 +2851,7 @@
         "name": "Лучник",
         "wrk_file": "ARMY__01.WRK",
         "wrk_start": "0x007F",
+        "handler_table_offset": "0x00CB",
         "annotation_id": "army__01-unit-script-7f",
         "map_objects": 27,
         "maps": [
@@ -2752,6 +2872,7 @@
         "name": "Мавр",
         "wrk_file": "ARMY__01.WRK",
         "wrk_start": "0x0000",
+        "handler_table_offset": "0x004C",
         "annotation_id": "army__01-unit-script-0",
         "map_objects": 10,
         "maps": [
@@ -2772,6 +2893,7 @@
         "name": "Всадник",
         "wrk_file": "ARMY__01.WRK",
         "wrk_start": "0x04F0",
+        "handler_table_offset": "0x053C",
         "annotation_id": "army__01-unit-script-4f0",
         "map_objects": 6,
         "maps": [
@@ -2792,6 +2914,7 @@
         "name": "Поджигатель",
         "wrk_file": "ARMY__01.WRK",
         "wrk_start": "0x007F",
+        "handler_table_offset": "0x00CB",
         "annotation_id": "army__01-unit-script-7f",
         "map_objects": 12,
         "maps": [
@@ -2812,6 +2935,7 @@
         "name": "Ополченец",
         "wrk_file": "ARMY__02.WRK",
         "wrk_start": "0x0000",
+        "handler_table_offset": "0x004C",
         "annotation_id": "army__02-unit-script-0",
         "map_objects": 128,
         "maps": [
@@ -2840,6 +2964,7 @@
         "name": "Лучник",
         "wrk_file": "ARMY__02.WRK",
         "wrk_start": "0x007F",
+        "handler_table_offset": "0x00CB",
         "annotation_id": "army__02-unit-script-7f",
         "map_objects": 125,
         "maps": [
@@ -2867,6 +2992,7 @@
         "name": "Рыцарь",
         "wrk_file": "ARMY__02.WRK",
         "wrk_start": "0x0000",
+        "handler_table_offset": "0x004C",
         "annotation_id": "army__02-unit-script-0",
         "map_objects": 46,
         "maps": [
@@ -2890,6 +3016,7 @@
         "name": "Всадник",
         "wrk_file": "ARMY__02.WRK",
         "wrk_start": "0x11B4",
+        "handler_table_offset": "0x1200",
         "annotation_id": "army__02-unit-script-11b4",
         "map_objects": 13,
         "maps": [

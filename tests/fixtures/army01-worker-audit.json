@@ -1,6 +1,6 @@
 {
-  "format_version": 1,
-  "task": "G29",
+  "format_version": 2,
+  "task": "G29/G38",
   "source_army01_wrk_sha256": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
   "source_army02_wrk_sha256": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
   "summary": {
@@ -12,7 +12,38 @@
     "army01_sawmill_entry": "0x0896 (t=13)",
     "all_army01_scripts_ported": true,
     "all_army01_fs_handlers_ported": true,
-    "total_army01_fs_callsites": 39
+    "total_army01_fs_callsites": 39,
+    "wood_wired_in_skirmish": true,
+    "ore_wired_in_skirmish": false,
+    "skirmish_wiring_status": "частично"
+  },
+  "skirmish_wiring": {
+    "wood_wired": true,
+    "ore_wired": false,
+    "overall_status": "частично",
+    "wood_checks": {
+      "horde_worker_handlers": true,
+      "horde_carrier_handlers": true,
+      "horde_carrier_zero_bd1": true,
+      "grant_timber_123d3_worker": true,
+      "return_be9_cb0_carrier_rules": true,
+      "sawmill_896_building_kinds": true,
+      "empty_worker_script_predicates": true,
+      "timber_carrier_script_predicate": true
+    },
+    "ore_checks": {
+      "horde_ore_carrier_handlers": true,
+      "ai_miner_led_accepts_army01": true,
+      "skirmish_cb0_return_present": true,
+      "ore_led_accepts_army01": false,
+      "mining_worker_variant_supports_army01": false,
+      "skirmish_a9b_branch_parameterized": false
+    },
+    "open_ore_items": [
+      "`SkirmishActionWorld.OreLed`: жёсткий фильтр `ARMY__02.DAT` (в отличие от `AiMinerLed`, который уже принимает `OreScript(actor)`)",
+      "`SkirmishMining.WorkerVariant` / `MineExtract`: жёсткая индексация `_templates.Armies[\"ARMY__02.DAT\"]` вместо армии рабочего (`ARMY__01` шаблоны `15`/`16`/`17`)",
+      "`Skirmish.cs` ветка `A9B` (`OriginalOreRules.ReturnEmpty`): завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`); парный `CB0` уже стоит отдельной строкой, но шахтная добыча орды (`C1C`/`86B6`) целиком ещё не сведена"
+    ]
   },
   "differences_army01_vs_army02": [
     {
@@ -52,8 +83,8 @@
     },
     {
       "aspect": "Лесопилка (`ARMY__01:13 0x0896` vs `ARMY__02:1 0x0354`)",
-      "army01": "`0x0896` (`army__01-building-896`, `ported`): принимает `DAT[40]&0x20000`, `+31==3` (`ARMY__01:16`), `+10` дерева через `FS:[0x6D]`",
-      "army02": "`0x0354` (в `BuildingKinds` подключена только `ARMY__02.DAT:0x354`, `ARMY__01.DAT:0x896` не добавлена)"
+      "army01": "`0x0896` (`army__01-building-896`, `ported`): принимает `DAT[40]&0x20000`, `+31==3` (`ARMY__01:16`), `+10` дерева через `FS:[0x6D]` — **подключена в `BuildingKinds` (21.12)**",
+      "army02": "`0x0354` (подключена в `BuildingKinds` как `k=11`)"
     }
   ],
   "scripts": [
@@ -314,7 +345,8 @@
       "wrk_annotation_id": "army__01-worker-b4f",
       "wrk_status": "ported",
       "wrk_implementation": [
-        "scripts/OriginalObjectScripts.cs"
+        "scripts/OriginalObjectScripts.cs",
+        "scripts/OriginalCarrierRules.cs"
       ],
       "states": [
         {
@@ -533,7 +565,8 @@
       "wrk_annotation_id": "army__01-worker-c1c",
       "wrk_status": "ported",
       "wrk_implementation": [
-        "scripts/OriginalObjectScripts.cs"
+        "scripts/OriginalObjectScripts.cs",
+        "scripts/OriginalCarrierRules.cs"
       ],
       "states": [
         {

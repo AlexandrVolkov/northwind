@@ -1,0 +1,381 @@
+{
+  "tool": "tools/contact_f250_oracle.py",
+  "task": "G45",
+  "meta": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+    "msg3_handler": "0xF250",
+    "msg3_ttl": 512
+  },
+  "scenarios": [
+    {
+      "id": "d895_first_contact_skips_and_sets_mutual",
+      "title": "D895 без контакта: пропускает врага, но EDD5 → F250 → EDD5 ставит взаимный контакт",
+      "clock": 1000,
+      "result": {
+        "edi": 0,
+        "target_rel": 0,
+        "enemies": 0,
+        "others": 0,
+        "zf": true
+      },
+      "relations": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "queues": {
+        "0": [
+          {
+            "slot": 0,
+            "type": 3,
+            "other": 0,
+            "time": 1000,
+            "deadline": 1512,
+            "param": 66823,
+            "param_hex": "0x00010507"
+          }
+        ],
+        "1": [
+          {
+            "slot": 0,
+            "type": 3,
+            "other": 1,
+            "time": 1000,
+            "deadline": 1512,
+            "param": 1287,
+            "param_hex": "0x00000507"
+          }
+        ],
+        "2": [],
+        "3": []
+      }
+    },
+    {
+      "id": "d895_after_contact_finds_enemy",
+      "title": "Повторный D895 после контакта: находит врага (0x80) и не добавляет сообщений",
+      "clock": 1000,
+      "result": {
+        "edi": 262272,
+        "target_rel": 128,
+        "enemies": 1,
+        "others": 0,
+        "zf": false
+      },
+      "relations": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "queues": {
+        "0": [
+          {
+            "slot": 0,
+            "type": 3,
+            "other": 0,
+            "time": 1000,
+            "deadline": 1512,
+            "param": 66823,
+            "param_hex": "0x00010507"
+          }
+        ],
+        "1": [
+          {
+            "slot": 0,
+            "type": 3,
+            "other": 1,
+            "time": 1000,
+            "deadline": 1512,
+            "param": 1287,
+            "param_hex": "0x00000507"
+          }
+        ],
+        "2": [],
+        "3": []
+      }
+    },
+    {
+      "id": "edd5_rejects_second_msg3_blocks_third_party",
+      "title": "EDD5/EE69 с незакрытым msg 3 (Other=0): отклоняет контакт с участником 2 (Relations[0,2] остаётся 0)",
+      "clock": 1000,
+      "result": {
+        "edi": 0,
+        "target_rel": 0,
+        "enemies": 0,
+        "others": 0,
+        "zf": true
+      },
+      "relations": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "queues": {
+        "0": [
+          {
+            "slot": 0,
+            "type": 3,
+            "other": 0,
+            "time": 1000,
+            "deadline": 1512,
+            "param": 66823,
+            "param_hex": "0x00010507"
+          }
+        ],
+        "1": [
+          {
+            "slot": 0,
+            "type": 3,
+            "other": 1,
+            "time": 1000,
+            "deadline": 1512,
+            "param": 1287,
+            "param_hex": "0x00000507"
+          }
+        ],
+        "2": [],
+        "3": []
+      }
+    },
+    {
+      "id": "eebb_expires_msg3_then_third_party_succeeds",
+      "title": "EEBB (tick=0x11, clock=1512) очищает истёкший msg 3 → D895 устанавливает контакт с участником 2 и затем находит 0xC0",
+      "clock": 1512,
+      "queues_after_eebb": {
+        "0": [],
+        "1": [],
+        "2": [],
+        "3": []
+      },
+      "contact_call": {
+        "edi": 0,
+        "target_rel": 0,
+        "enemies": 0,
+        "others": 0,
+        "zf": true
+      },
+      "followup_call": {
+        "edi": 262336,
+        "target_rel": 192,
+        "enemies": 1,
+        "others": 0,
+        "zf": false
+      },
+      "relations": [
+        [
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "queues": {
+        "0": [
+          {
+            "slot": 0,
+            "type": 3,
+            "other": 0,
+            "time": 1512,
+            "deadline": 2024,
+            "param": 132358,
+            "param_hex": "0x00020506"
+          }
+        ],
+        "1": [],
+        "2": [
+          {
+            "slot": 0,
+            "type": 3,
+            "other": 2,
+            "time": 1512,
+            "deadline": 2024,
+            "param": 1286,
+            "param_hex": "0x00000506"
+          }
+        ],
+        "3": []
+      }
+    },
+    {
+      "id": "f250_recursive_edd5_blocked_gives_one_way_contact",
+      "title": "Односторонний контакт: в очереди получателя 1 уже лежит msg 3 (Other=1) → Relations[0,1]=1, Relations[1,0]=0",
+      "clock": 2000,
+      "result": {
+        "edi": 0,
+        "target_rel": 0,
+        "enemies": 0,
+        "others": 0,
+        "zf": true
+      },
+      "relations": [
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "queues": {
+        "0": [
+          {
+            "slot": 0,
+            "type": 3,
+            "other": 0,
+            "time": 2000,
+            "deadline": 2512,
+            "param": 66823,
+            "param_hex": "0x00010507"
+          }
+        ],
+        "1": [
+          {
+            "slot": 0,
+            "type": 3,
+            "other": 1,
+            "time": 1900,
+            "deadline": 2412,
+            "param": 132357,
+            "param_hex": "0x00020505"
+          }
+        ],
+        "2": [],
+        "3": []
+      }
+    }
+  ],
+  "cs_scan": {
+    "manual_test_overrides": [
+      {
+        "file": "tests/ContainerChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "battle.Diplomacy.Relations[last, player] = 1; battle.Diplomacy.Hostile[last] &= ~(1u << player);"
+      },
+      {
+        "file": "tests/DialogChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "battle.Diplomacy.Relations[mage, player] = 1; battle.Diplomacy.Relations[player, mage] = 1;   // they have met"
+      },
+      {
+        "file": "tests/OriginalAiChecks.cs",
+        "kind": "mock_contact_true",
+        "snippet": "public bool Contact(byte owner) => true;"
+      },
+      {
+        "file": "tests/OriginalAiChecks.cs",
+        "kind": "mock_contact_true",
+        "snippet": "public bool Contact(byte owner) => true;"
+      },
+      {
+        "file": "tests/ShotTest.cs",
+        "kind": "manual_relations_1",
+        "snippet": "b.Diplomacy.Relations[6, 0] = 1; b.Diplomacy.Relations[0, 6] = 1; b.PickUp(b.Hero, 6);"
+      },
+      {
+        "file": "tests/SiegeChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "first.Diplomacy.Relations[mage, player] = 1; first.Diplomacy.Relations[player, mage] = 1;"
+      }
+    ],
+    "skirmish_neutral_init_26dd": true,
+    "skirmish_expires_queue_eebb": false
+  }
+}

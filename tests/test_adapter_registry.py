@@ -95,6 +95,66 @@ class AdapterRegistryTests(unittest.TestCase):
             )
             self.assertNotEqual(registered_report, current_report)
 
+    def test_pseudo_handlers_section_is_up_to_date(self) -> None:
+        import re
+
+        pseudo = ar.scan_pseudo_handlers(ar.SCRIPTS_DIR, ROOT, ar.ANNOTATIONS_PATH)
+        self.assertGreaterEqual(len(pseudo), 7)
+        actual = ar.REPORT_PATH.read_text(encoding="utf-8")
+        self.assertIn("## Псевдоадреса обработчиков `SkirmishActionWorld` (G44)", actual)
+        self.assertIn("### Что сделать Claude", actual)
+
+        # G25 substantive freshness: every live 0xf000xxxx constant is classified and present in report without checking :LINE
+        registered = set(
+            re.findall(r"\|\s*`(0xf000[0-9a-f]{4})`\s*\|\s*`([A-Za-z_]\w*)`\s*\(`scripts/[^`:]+\.cs:\d+`\)", actual)
+        )
+        self.assertGreaterEqual(len(registered), 7)
+        for p in pseudo:
+            self.assertNotEqual(
+                p.classification,
+                ar.UNKNOWN_PSEUDO_KIND,
+                f"Pseudo-handler {p.name} ({p.pseudo_hex}) is unclassified in tools/adapter_registry.py",
+            )
+            self.assertNotEqual(p.dispatch_expr, "нет `case`", f"Pseudo-handler {p.name} has no case dispatch")
+            self.assertGreater(len(p.annotations), 0, f"Pseudo-handler {p.name} matched no annotation")
+            self.assertIn(
+                (p.pseudo_hex, p.name),
+                registered,
+                f"Pseudo-handler {p.name} ({p.pseudo_hex}) missing from docs/adapter-registry.md; "
+                "re-run: python3 tools/adapter_registry.py --write",
+            )
+
+    def test_sabotage_unregistered_pseudo_handler_is_detected(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            scripts = tmp_root / "scripts"
+            scripts.mkdir()
+            (scripts / "SkirmishActionWorld.cs").write_text(
+                "\n".join(
+                    [
+                        "public class SkirmishActionWorld {",
+                        "    private const uint HuntHandler = 0xf000013f, SneakyHandler = 0xf000beef;",
+                        "    public static readonly uint[] TestHandlers = [HuntHandler, SneakyHandler];",
+                        "    void Dispatch(uint h) {",
+                        "        switch (h) {",
+                        "            case HuntHandler: OriginalFauna.Hunt(); return;",
+                        "            case SneakyHandler: CustomBypass(); return;",
+                        "        }",
+                        "    }",
+                        "}",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            pseudo = ar.scan_pseudo_handlers(scripts, tmp_root, ar.ANNOTATIONS_PATH)
+            by_name = {p.name: p for p in pseudo}
+            self.assertIn("HuntHandler", by_name)
+            self.assertIn("SneakyHandler", by_name)
+            self.assertEqual(by_name["SneakyHandler"].pseudo_hex, "0xf000beef")
+            self.assertEqual(by_name["SneakyHandler"].classification, ar.UNKNOWN_PSEUDO_KIND)
+            self.assertEqual(by_name["SneakyHandler"].tables, ("TestHandlers",))
+            self.assertIn("CustomBypass()", by_name["SneakyHandler"].dispatch_expr)
+
 
 if __name__ == "__main__":
     unittest.main()
