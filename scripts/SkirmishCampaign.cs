@@ -229,6 +229,7 @@ public sealed partial class Skirmish
     public int ArrivalsWithoutInit { get; private set; }
     /// <summary>The index of the random stream 9E41 ([19EB]), for the checks.</summary>
     internal byte RandomIndex => _terrainCatalog.RandomIndex;
+    internal byte SecondaryIndex => _terrainCatalog.SecondaryIndex;
     /// <summary>AH = 0 of the script of an arriving object, as A758 runs it in the arrival (10802..): what it writes into the record is overwritten by the copy that follows, so only what it spends
     /// elsewhere stays — the bytes of 9E41. The camp (ARMY__00.WRK 0, <see cref="OriginalObjectScripts.CampInit"/>) runs its own AH = 0; the other scripts spend the bytes of
     /// data/original_wrk_init.json (tools/wrk_init_random.py: an AH = 0 branch with only FS:4D = AE3A, which writes the record, and FS:109 — the units, the leader, the mages, the beasts: one byte;
