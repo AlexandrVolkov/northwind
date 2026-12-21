@@ -686,6 +686,13 @@
 Доказательства: выполнены **9** сценариев на непатченном `LE:1` (`0x4965`, `0x4B12`, `0x200B5`, `0xB616`, `0x6A73`, `0x6ACD`, `0x205FB`, `0x1F3E9`) в Unicorn: щелчок и рамка по зданию (`template 2`, `DAT[+40]&0xC=8`), смешанная рамка (2 ополченца + лучник + замок + казарма → ровно 3 члена, здания пропущены), герой (`template 20`, `DAT[+40]=0x200F00`, `&0xC=0` → входит в группу наравне с ополченцами), пустая рамка и пустой клик (сохраняют группу), клик по одиночному юниту/зданию (`[1C89]=0`, `[1969]=obj`, но `+9DF=1` и `[1C87]=0xFF` сохраняются).
 Проверки: `test_player_group_extended.py` — **2/2 OK** (`0.502s`, включая саботаж сброса битов здания `DAT[+40]&0xC` → в группу попадают все 5 объектов); `docs_link_audit.py --check` — 0 битых ссылок по 228 документам.
 
+## G60: Пакеты переноса для пяти главных адаптеров — 2026-12-21
+Коммиты: 404a8e86
+Сделано: создан генератор `tools/adapter_transfer_packs.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/adapter-transfer-packs.json`, отчёт `docs/adapter-transfer-packs.md` и тест `tests/test_adapter_transfer_packs.py`.
+Доказательства: выполнены **500** реальных Unicorn-случаев (**100** на адаптер, непатченный `LE:1`) для 5 ключевых адаптеров из G49: `pack1_route_cursor_8120` (`LE:1 0x8120..0x813D`, `OriginalRoutePool.Release`), `pack2_population_step_d40c` (`LE:1 0xD40C..0xD452`, `OriginalParticipantStats.Step`), `pack3_selection_switch_6a73` (`LE:1 0x6A73`/`0x6ACD`, `F6A73`/`F6ACD`), `pack4_template_lookup_6885` (`LE:1 0x6885..0x689F`, `TemplateOffset`), `pack5_step_admission_7c63` (`LE:1 0x7C63..0x7CE0`, `OriginalPathfinder`).
+Проверки: `test_adapter_transfer_packs.py` — **2/2 OK** (`0.398s`, включая саботаж курсора `0 → 0x80` в `pack1`); `docs_link_audit.py --check` — 0 битых ссылок по 229 документам.
+
+
 
 
 
