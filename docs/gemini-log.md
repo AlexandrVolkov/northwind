@@ -559,3 +559,13 @@
 - Все 7 сопоставлены с пометками `annotations.json` (все `ported`) и фикстурами/тестами сверки (`obj-leader.json`, `fauna.json`, `obj-phantom32idle.json`, `unit-scripts.json`, `wrk-worker.json`, `ore-extraction.json`, `carrier-bd1.json`).
 Проверки: `adapter_registry.py --check` — OK (`97 entries, 7 pseudo-handlers`); `test_adapter_registry.py` — 5/5 OK (включая саботаж с фиктивным `SneakyHandler = 0xf000beef`); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/adapter-registry.md`.
+
+## G45: `D895` и контакт `F250` — сценарии Unicorn и ручные контакты — 2026-12-21
+Коммиты: 5dd39241
+Сделано: создан непатченный Unicorn-оракул `tools/contact_f250_oracle.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/contact-f250-oracle.json`, отчёт `docs/contact.md` и тест `tests/test_contact_f250_oracle.py`.
+Доказательства:
+- `F250` вызывается не напрямую, а через слот типа `3` таблицы сообщений `DS:0x0EFB` (`0x0F34`: обработчик `+8 = 0xF250`, срок жизни `+0x0C = 512` тактов) из двух мест: `LE:1 0xD997` (внутри `D895`, с `AL=3`, `AH=owner`, `BL=owner`, `BH=their`, после чего `D99D: jmp 0xDA21` пропускает цель на текущем вызове) и `LE:1 0xF285` (рекурсивно из `F250` для обратного контакта `Relations[their, owner] = 1`).
+- В Unicorn на непатченном `NORWIND.EXE` (`LE:1` + `LE:3`) и реальном `ARMY__02.DAT` проверены **5 сценариев**: (1) `D895` без контакта пропускает врага и ставит взаимный контакт + `msg 3` обоим; (2) повторный `D895` находит врага `0x80`; (3) пока `msg 3` (`Other=0`) висит в `Queue[0]`, `EE69` отклоняет повторное `EDD5` и контакт с участником 2 не ставится (`Relations[0,2] = 0`); (4) `EEBB` (`tick=0x11, clock=1512`) очищает истёкший `msg 3`, после чего `D895` устанавливает контакт с участником 2 и затем находит `0xC0`; (5) занятая очередь `msg 3` у получателя даёт односторонний контакт (`Relations[0,1]=1, Relations[1,0]=0`).
+- Выявлен пробел в порте: `OriginalUnitActions.FEEBB` перенесён, но в `scripts/Skirmish*.cs` очистка истёкших сообщений по `Deadline` не вызывается; перечислены все 6 мест ручной установки `Relations[...] = 1` / `Contact => true` в `tests/*.cs`.
+Проверки: `contact_f250_oracle.py --check` — OK; `test_contact_f250_oracle.py` — 3/3 OK (включая живой прогон Unicorn и саботаж); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/contact.md` (подключение `EEBB` в тик `Skirmish.cs` + перевод ручных тестов).
