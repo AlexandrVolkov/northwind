@@ -54,7 +54,16 @@ def probe(read, player):
     )
 
 
-def generate(game, mutation=None, players=(0, 1, 2), route=(1, 2, 3, 1, 2, 3), observe=None):
+def generate(
+    game,
+    mutation=None,
+    players=(0, 1, 2),
+    route=(1, 2, 3, 1, 2, 3),
+    observe=None,
+    module_base=0x400000,
+    episode_for_map=None,
+    observe_episode=None,
+):
     original = {
         p.name.lower(): p.read_bytes()
         for p in game.iterdir()
@@ -70,7 +79,13 @@ def generate(game, mutation=None, players=(0, 1, 2), route=(1, 2, 3, 1, 2, 3), o
         seen = set()
         for phase, mission in enumerate(route(player) if callable(route) else route):
             case = dict(
-                map=mission, sound=player & 1, seed=player + 1, last=0, fail=0, missing="", episode="game.epi"
+                map=mission,
+                sound=player & 1,
+                seed=player + 1,
+                last=0,
+                fail=0,
+                missing="",
+                episode=episode_for_map(mission) if episode_for_map else "game.epi",
             )
             cpu = machine(game)
             cpu.mem_map(0x160000, 0x3EA0000)
@@ -86,7 +101,7 @@ def generate(game, mutation=None, players=(0, 1, 2), route=(1, 2, 3, 1, 2, 3), o
             cpu.mem_write(0x200000, b"\xa5" * 0xE0000)
             cpu.mem_write(0x6CA, bytes((i * 37 + 11) & 255 for i in range(0x6CA, 0x6CA + 6 * 86)))
             for at, name in [
-                (0x180, "game.epi"),
+                (0x180, case["episode"]),
                 (0x1A0, "army__00.spr"),
                 (0x1B0, "army__00.dat"),
                 (0x1C0, "army__00.wrk"),
@@ -108,7 +123,7 @@ def generate(game, mutation=None, players=(0, 1, 2), route=(1, 2, 3, 1, 2, 3), o
                 calls=[],
                 open={},
                 next=5,
-                cursor=0x400000,
+                cursor=module_base,
                 ordinal=0,
                 writable=True,
             )
@@ -156,9 +171,11 @@ def generate(game, mutation=None, players=(0, 1, 2), route=(1, 2, 3, 1, 2, 3), o
                     raise ValueError(("Return", entry, case))
 
             run(0x3396)
+            if observe_episode is not None and observe_episode(cpu, state, case) is False:
+                continue
             cpu.mem_write(0x1972, bytes([player]))
             cpu.mem_write(0x2B8, b"save\0")
-            epi = original["game.epi"]
+            epi = original[case["episode"]]
             cell = list(epi[0x166 : 0x166 + epi[0] * epi[1]]).index(mission)
             place = [cell % epi[0], cell // epi[0]]
             cpu.mem_write(0x1CC7, bytes(place))
@@ -168,7 +185,8 @@ def generate(game, mutation=None, players=(0, 1, 2), route=(1, 2, 3, 1, 2, 3), o
             read = lambda a, n: bytes(cpu.mem_read(a, n))
             u = lambda at: struct.unpack("<I", read(at, 4))[0]
             if observe is not None:
-                observe(cpu, state, case, player, place)
+                if observe(cpu, state, case, player, place) is False:
+                    continue
             before = probe(read, player)
             if not revisited:
                 cpu.mem_write(0x97A + player * 245 + 0x18, struct.pack("<I", 1000 + 100 * mission + player))

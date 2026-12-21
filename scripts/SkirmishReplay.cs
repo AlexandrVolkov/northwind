@@ -38,7 +38,7 @@ public sealed partial class Skirmish
             {
                 switch (e.Op)
                 {
-                    case "Ticks": for (int n = e.Ints[0]; n > 0 && Outcome == ""; n--) { _inTick = true; try { Tick(step); } finally { _inTick = false; } } break;
+                    case "Ticks": for (int n = e.Ints[0]; n > 0 && Outcome == ""; n--) { _inTick = true; try { Tick(step); UpdatesRun++; } finally { _inTick = false; } } break;
                     case "Move": Move(e.Ids, new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "Attack": Attack(e.Ids, (uint)e.Ints[0]); break;
                     case "Stop": Stop(e.Ids); break;
@@ -62,6 +62,8 @@ public sealed partial class Skirmish
                     case "Visit": Visit(e.Ids, (uint)e.Ints[0]); break;
                     case "WorkMine": WorkMine(e.Ids, (uint)e.Ints[0]); break;
                     case "Answer": AnswerDialog(new DialogLine(e.Ints[0], (byte)e.Ints[1], "", [], 0), (byte)e.Ints[2]); break;
+                    case "Depart": ReplayDepart(e); break;
+                    case "Return": ReplayReturn(e); break;
                     case "Pause": Paused = e.Ints[0] != 0; break;
                     default: throw new InvalidOperationException($"Unknown event of the journal: {e.Op}");
                 }
@@ -109,7 +111,7 @@ public sealed class FileSaveDos(string path) : ISaveDos
 /// switches and the journal, docs/port-saves.md). The version is inside the record: 1.</summary>
 public static class SkirmishSave
 {
-    public const int Version = 4, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    public const int Version = 5, TypeSkirmish = 0x7001, TypeSlot = 0x99;
     private const int Buffer = 0x4000, Chunk = 0x2000;
     private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "WorkerBrain", "CarrierBrain", "OreBrain", "BirdBrain",
         "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
@@ -117,14 +119,16 @@ public static class SkirmishSave
     /// <summary>The save of the port. Version 4 adds <paramref name="Arrival"/> — the file of the campaign as the arrival on this map read it (the record (place, 0x22) of the leader who came from
     /// another map, <see cref="Skirmish.ReceiveFromMap"/>), with the place <paramref name="ArrivalX"/>/<paramref name="ArrivalY"/> — <paramref name="Campaign"/>, the file of the campaign at the save, and the leader's name and GAME.EPI record (<see cref="GameSession"/>).</summary>
     public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber,
-        byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0);
+        byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false);
+    /// <summary>A map the leader has left (version 5): its place, the counter of the campaign at the leaving and its own save (<see cref="Encode"/>), deflated.</summary>
+    public sealed record LeftMap(int X, int Y, uint Counter, byte[] Saved);
 
-    public static Data Capture(Skirmish battle, string title)
+    public static Data Capture(Skirmish battle, string title, int map = 0)
     {
         var flags = new Dictionary<string, bool>();
         foreach (var name in Switches) flags[name] = (bool)typeof(Skirmish).GetProperty(name)!.GetValue(battle)!;
-        return new Data(System.Text.Json.JsonSerializer.Serialize(battle.Rules), flags, battle.TreeKillPercent, [.. battle.Journal], title, [.. battle.SearchCuts], MapAssets.Current,
-            battle.ArrivalFile, battle.ArrivalPlace.X, battle.ArrivalPlace.Y);
+        return new Data(System.Text.Json.JsonSerializer.Serialize(battle.Rules), flags, battle.TreeKillPercent, [.. battle.Journal], title, [.. battle.SearchCuts], map > 0 ? map : MapAssets.Current,
+            battle.ArrivalFile, battle.ArrivalPlace.X, battle.ArrivalPlace.Y, OldArrival: battle.OldArrival);
     }
 
     /// <summary>Builds the skirmish of the save: the same rules and switches, <paramref name="setup"/> (what the game does to a new skirmish before the first update) and the journal; the journal goes on being written.</summary>
@@ -134,19 +138,37 @@ public static class SkirmishSave
         var battle = new Skirmish(map, scenario, templates, rules) { TreeKillPercent = data.TreeKillPercent };
         foreach (var (name, value) in data.Switches) typeof(Skirmish).GetProperty(name)!.SetValue(battle, value);
         setup?.Invoke(battle);
+        battle.OldArrival = data.OldArrival;
+        battle.CampaignPlace = data.Arrival is { Length: > 0 } ? ((byte)data.ArrivalX, (byte)data.ArrivalY) : CampaignEpisode.Load().PlaceOf(data.MapNumber) is { } place ? ((byte)place.X, (byte)place.Y) : null;
         if (data.Arrival is { Length: > 0 } arrival)
         {   // the leader came from another map: the arrival reads the same file of the campaign before the first update, as in SkirmishMain.CheckBorderCrossing
-            string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"northwind-arrival-{System.Environment.ProcessId}.sav");
+            string path = Skirmish.TempFile(); battle.CampaignFile = path;
             System.IO.File.WriteAllBytes(path, arrival);
-            var dos = new FileSaveDos(path); battle.ReceiveFromMap((byte)data.ArrivalX, (byte)data.ArrivalY, dos); dos.Close();
+            var dos = new FileSaveDos(path); battle.FirstArrival((byte)data.ArrivalX, (byte)data.ArrivalY, dos); dos.Close();
             System.IO.File.Delete(path);
             battle.ArrivalFile = arrival; battle.ArrivalPlace = ((byte)data.ArrivalX, (byte)data.ArrivalY);
         }
-        battle.Replay(data.Journal, data.SearchCuts);
+        // the scripts of the world send objects into the file of the campaign (FS:18F): the replay gives them a file of its own, the real one is put back by the game
+        string scratch = Skirmish.TempFile(); battle.CampaignFile = scratch;
+        try { battle.Replay(data.Journal, data.SearchCuts); }
+        finally { battle.CampaignFile = null; System.IO.File.Delete(scratch); }
         battle.Journal.AddRange(data.Journal); battle.Recording = true;
         return battle;
     }
 
+    /// <summary>The save of a left map inside the save of the game.</summary>
+    public static byte[] Pack(Data data) => Deflate(Encode(data));
+    public static Data Unpack(byte[] bytes) => Decode(Inflate(bytes));
+    internal static byte[] Deflate(byte[] bytes)
+    {
+        using var stream = new System.IO.MemoryStream(); using (var z = new System.IO.Compression.DeflateStream(stream, System.IO.Compression.CompressionLevel.Optimal, true)) z.Write(bytes);
+        return stream.ToArray();
+    }
+    internal static byte[] Inflate(byte[] bytes)
+    {
+        using var stream = new System.IO.MemoryStream(); using (var z = new System.IO.Compression.DeflateStream(new System.IO.MemoryStream(bytes), System.IO.Compression.CompressionMode.Decompress)) z.CopyTo(stream);
+        return stream.ToArray();
+    }
     private static byte[] Encode(Data data)
     {
         using var stream = new System.IO.MemoryStream(); using var w = new System.IO.BinaryWriter(stream, System.Text.Encoding.UTF8);
@@ -157,6 +179,7 @@ public static class SkirmishSave
         w.Write(data.SearchCuts.Count); foreach (var cut in data.SearchCuts) w.Write(cut);
         w.Write(data.MapNumber);
         WriteBytes(w, data.Arrival); w.Write(data.ArrivalX); w.Write(data.ArrivalY); WriteBytes(w, data.Campaign); w.Write(data.Hero); w.Write(data.HeroRecord);
+        w.Write(data.OldArrival); w.Write(data.Left?.Count ?? 0); foreach (var left in data.Left ?? []) { w.Write(left.X); w.Write(left.Y); w.Write(left.Counter); WriteBytes(w, left.Saved); }
         return stream.ToArray();
     }
     private static void WriteBytes(System.IO.BinaryWriter w, byte[]? bytes) { w.Write(bytes?.Length ?? -1); if (bytes != null) w.Write(bytes); }
@@ -167,7 +190,7 @@ public static class SkirmishSave
     {
         using var stream = new System.IO.MemoryStream(bytes); using var r = new System.IO.BinaryReader(stream, System.Text.Encoding.UTF8);
         int version = r.ReadInt32();
-        if (version is not (3 or Version)) throw new System.IO.InvalidDataException($"The version {version} of the save is not supported");
+        if (version is not (3 or 4 or Version)) throw new System.IO.InvalidDataException($"The version {version} of the save is not supported");
         string rules = r.ReadString(); int kill = r.ReadInt32(); string title = r.ReadString(); var flags = new Dictionary<string, bool>();
         for (int n = r.ReadInt32(); n > 0; n--) flags[r.ReadString()] = r.ReadBoolean();
         var journal = new List<ReplayEvent>();
@@ -182,7 +205,10 @@ public static class SkirmishSave
         if (version == 3) return new Data(rules, flags, kill, journal, title, cuts, map);
         var arrivalFile = ReadBytes(r); int ax = r.ReadInt32(), ay = r.ReadInt32();
         var campaign = ReadBytes(r);
-        return new Data(rules, flags, kill, journal, title, cuts, map, arrivalFile, ax, ay, campaign, r.ReadString(), r.ReadInt32());
+        string hero = r.ReadString(); int heroRecord = r.ReadInt32(); var left = new List<LeftMap>();
+        bool old = version < 5 || r.ReadBoolean();
+        if (version >= 5) for (int n = r.ReadInt32(); n > 0; n--) left.Add(new LeftMap(r.ReadInt32(), r.ReadInt32(), r.ReadUInt32(), ReadBytes(r)!));
+        return new Data(rules, flags, kill, journal, title, cuts, map, arrivalFile, ax, ay, campaign, hero, heroRecord, left, old);
     }
 
     /// <summary>Writes the file: the header of the slot (record 0x99: 19h bytes, 200h of text, no trees) and the record of the skirmish.</summary>

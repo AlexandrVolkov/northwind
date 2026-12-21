@@ -220,7 +220,7 @@ public sealed partial class Skirmish
     private void TickAi()
     {
         if (!AiEnabled || _aiStates == null || _aiMilitary == null) return;
-        Diplomacy.Time = (uint)(Elapsed * 72.8165);
+        Diplomacy.Time = WorldTime;
         SyncParticipants();
         byte player = (byte)Rules.PlayerSlot;
         var mine = _aiBlocks[player];

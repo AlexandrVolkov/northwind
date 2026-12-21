@@ -267,7 +267,7 @@ public sealed partial class Skirmish
             if (battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, unit)) is not { } actor || unit[3] == newOwner) return;
             if (battle.HandOver(actor, newOwner)) battle.Log("Кочет переманивает бойца.");
         }
-        public uint Time => (uint)(battle.Elapsed * 72.8165);
+        public uint Time => battle.WorldTime;
         public uint Dim4 => (uint)battle.Map.Width * 32; public uint Dim0 => (uint)battle.Map.Height * 32;   // FS:4 = [18E6] = the map width << 5 and FS:0 = [18EA] = the height << 5 (LE:1 3822..383D, 2613..2622)
         public byte Random2() => battle._terrainCatalog.NextSecondaryByte();
         public (bool Found, uint X, uint Y) FreeSpot(byte radius, byte army, byte flag, uint x, uint y)
@@ -291,7 +291,7 @@ public sealed partial class Skirmish
         {
             return battle.FindChainObject((byte)owner, army, template, (byte)skip);   // FS:14F = 11BE0 over the chain of the owner in the pool
         }
-        public void Say(byte message, byte participant, byte speakerOwner) { battle.Diplomacy.Time = (uint)(battle.Elapsed * 72.8165); battle._diplomacyRules.Send(battle.Diplomacy, message, participant, speakerOwner, participant, 0); }
+        public void Say(byte message, byte participant, byte speakerOwner) { battle.Diplomacy.Time = battle.WorldTime; battle._diplomacyRules.Send(battle.Diplomacy, message, participant, speakerOwner, participant, 0); }
         public void Reveal(uint x, uint y, uint size)   // 11C3D: 219C3 clips the area (size = DL width, DH height) round the cell, 8197 clears the bit of the player in it
         {
             var area = OriginalTargetRules.Clip((byte)(x >> 5), (byte)(y >> 5), (byte)size, (byte)(size >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height);
