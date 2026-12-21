@@ -8,7 +8,7 @@ public interface IContainerServices
     void Remove();                                                       // FS:15 (98CC)
 }
 
-/// <summary>The scripts of jugs and chests of ARMY__03.WRK (docs/campaign-items.md): jug 0xE4 (and 0x2B63 / 0x2C6D, which differ only in the item), chest 0x71A (0x7CE / 0x7DF).
+/// <summary>The scripts of jugs and chests of ARMY__03.WRK (docs/campaign-items.md): jug 0xE4 (and 0x2B63, which differs only in the item; the jug with the phantom 0x2C6D has a script of its own, <see cref="OriginalObjectScripts.JugPhantom"/>), chest 0x71A (0x7CE / 0x7DF).
 /// A whole object (condition 100) is broken by damage (condition below 100): the picture opens frame by frame (state 1), stays open (state 2) until a visitor takes the
 /// item (AH = 8, state 2 only); a jug then falls apart, a chest stays open and empty (state 3) and loses a condition point every 50 updates. Verified against the original x86
 /// by tests/fixtures/container.json (tools/verify_container.py; the FS services are recorded stubs).</summary>

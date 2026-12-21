@@ -17,7 +17,9 @@ public sealed partial class Skirmish
     public static bool IsHermit(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is >= 13 and <= 21;
 
     /// <summary>A mage at war with the player (the player attacked him or his friends): he fights back like any unit (DAT of ARMY__03 13: reach 10, strike 7).</summary>
-    public bool MageFights(SkirmishActor mage) => IsMageUnit(mage) && Diplomacy.AtWar(mage.Record[3], Rules.PlayerSlot);
+    /// <summary>A mage or a phantom at war with the player is led as a unit. The hidden phantom 32 (2BA7) always is: its AH = 1 runs FS:E1 every update and its idle handler 2C1D picks any participant but its own.</summary>
+    public bool MageFights(SkirmishActor mage) => IsMageUnit(mage) && (IsHiddenPhantom(mage) || Diplomacy.AtWar(mage.Record[3], Rules.PlayerSlot));
+    public static bool IsHiddenPhantom(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex == 32;
 
     /// <summary>The flashes of the mages' strikes (ARMY__03 effect type 0, 22h-byte records): 72×72, F0h + 4·heading + stage.</summary>
     public List<byte[]> MageFlashes { get; } = [];
@@ -106,7 +108,7 @@ public sealed partial class Skirmish
             if (done) { r[0x14] = (byte)((r[0x14] >> 3) & 7); r[0x30] = 0; r[0x15] = 0; }
         }
         if (!MageFights(mage) || IsVanishing(mage)) SwingStep(mage, null);   // the brain steps the motion machine of a mage at war (OriginalBrainUpdate) except while he vanishes (UpdateUnit leaves him alone); a second step would eat the impact frame of his swing
-        if (IsPhantom(mage)) { OriginalPhantom.Continuation(r); return; }
+        if (IsPhantom(mage)) { if (mage.Source.TemplateIndex == 3) OriginalPhantom.Continuation(r); return; }   // the hidden phantom 32 (2BA7): AH = 1 ends with FS:E1, no continuation
         _mageDrop ??= new MageDrop(this);
         // the continuation after the FS:E1 table is the hermit's own (verified for all nine, tests/fixtures/mage-cloak.json)
         switch (mage.Source.TemplateIndex)

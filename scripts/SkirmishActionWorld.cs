@@ -42,6 +42,10 @@ public sealed partial class Skirmish
     /// <summary>The pseudo addresses of the state 0 handlers of the beasts (ARMY__05.WRK 13F and 239 hunt, 2F7 only draws the wound), driven by <see cref="OriginalFauna.Hunt"/>.</summary>
     private const uint HuntHandler = 0xf000013f, WoundOnlyHandler = 0xf00002f7;
     public static readonly uint[] MageHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
+    /// <summary>The table of the hidden phantom 32 (ARMY__03.WRK 2BFC, relative to it: 21h → 2C1D, 1Bh → 2C17 = FS:E9, 65h → 2C61 = FS:F1, 6Bh → 2C67 = FS:105, 18h → 2C14 empty):
+    /// state 0 = 2C1D (<see cref="OriginalObjectScripts.Phantom32Idle"/>, every 8 updates D895 with the war mask of all but its own participant), then 8273, 839F; state 3 (FS:105) is done by MageStandardStep as for the mages.</summary>
+    private const uint Phantom32Handler = 0xf0002c1d;
+    public static readonly uint[] Phantom32Handlers = [Phantom32Handler, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     public static readonly uint[] WolfHandlers = [HuntHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     public static readonly uint[] SecondWolfHandlers = [WoundOnlyHandler, 0x8273, 0x839f, 0x843e, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The table of the worker 7F5 of ARMY__02.WRK (after FS:E1): [82C3, 8273, 839F, state 3 = FS:F9 = 84AA the timber, state 4 = FS:11D = 86B6 the ore (TickOreWorker leads it: not driven), state 5 = FS:101 = 877F].</summary>
@@ -116,7 +120,7 @@ public sealed partial class Skirmish
             (_, 0x8fe) => CarrierHandlers, (_, 0x9ed) => OreCarrierHandlers, _ => WorkerHandlers,
         };
         string file = ArmyFileName(actor.Record[0]);
-        if (file == "ARMY__03.DAT") return MageBrain && IsMageUnit(actor) ? MageHandlers : null;   // state 3 (the vanishing, FS:105) is done by MageStandardStep
+        if (file == "ARMY__03.DAT") return MageBrain && IsMageUnit(actor) ? (IsHiddenPhantom(actor) ? Phantom32Handlers : MageHandlers) : null;   // state 3 (the vanishing, FS:105) is done by MageStandardStep
         if (file == FaunaFile) return !FaunaBrain ? null : BitConverter.ToUInt32(actor.Parameters, 0x3b) switch { 0xea or 0x1a8 => WolfHandlers, 0x2a2 => SecondWolfHandlers, _ => null };   // the wolf and the bear hunt, the second wolf only draws the wound; the birds and the generators are not driven
         if (file is not ("ARMY__01.DAT" or "ARMY__02.DAT")) return null;
         uint offset = BitConverter.ToUInt32(actor.Parameters, 0x3b);
@@ -369,6 +373,7 @@ public sealed partial class Skirmish
                     battle.ApplyWorkerTemplate(actor); Skirmish.ClearDelivery(actor); g.Zf = true; return;
                 }
                 case HuntHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, true); return;
+                case Phantom32Handler: OriginalObjectScripts.Phantom32Idle(new Phantom32View(this, g), record); return;
                 case WoundOnlyHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, false); return;
                 case 0xd895:   // the enemy search of the unit: AL != 0 takes the radius of a unit that moves; EDI the best target, EAX the count of enemies, EBX of the others, ZF = no target
                 {
@@ -523,6 +528,19 @@ public sealed partial class Skirmish
             var (free, pointer) = battle.ProbeNeighbour(actor, direction);
             if (free) { g.Zf = true; return; }
             g.Zf = false; g.Ecx = pointer == 0 ? 0 : PlaneBase + pointer;   // 7C58: OR AL,FFh sets the flags, then POP EAX restores AL: the direction stays (A38A steps it)
+        }
+        /// <summary>The services of 2C1D: FS:6D/17B — the participant's war mask +12 is set for the search D895 (AL = 0) and given back; the tail FS:ED = 82C3.</summary>
+        private sealed class Phantom32View(SkirmishActionWorld world, ActionRegs g) : StubObjectScriptWorld("phantom 2C1D")
+        {
+            public override (bool Found, uint Reference) ScanMasked(byte mode, uint mask)
+            {
+                byte owner = world.Rec[3]; var hostile = world.Battle.Diplomacy.Hostile;
+                if (owner >= hostile.Length) return (false, 0);
+                uint saved = hostile[owner]; hostile[owner] = mask;
+                try { var found = OriginalTargetRules.FindEnemy(world.Actor.Id, world.Rec, world.Actor.Parameters, mode != 0, new Skirmish.SearchWorld(world.Battle, owner)); return (found.Target != 0, found.Target); }
+                finally { hostile[owner] = saved; }
+            }
+            public override void Handler(byte slot) { if (slot != 0xed) No<int>("Handler"); OriginalUnitActions.F82C3(world, g, world.Rec); }
         }
         /// <summary>The services of the beast scripts (OriginalFauna.Hunt) over the skirmish: the participant's war mask is the diplomacy's, the search is D895, the tails jump to the standard handlers.</summary>
         private sealed class FaunaView(SkirmishActionWorld world, ActionRegs g) : IFaunaWorld

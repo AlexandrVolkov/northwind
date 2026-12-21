@@ -4,6 +4,41 @@ using Northwind;
 public partial class TestRunner
 {
     /// <summary>The scripts of jugs and chests (ARMY__03.WRK E4 / 71A), the item table of LE:3 and the pickup (docs/campaign-items.md).</summary>
+    /// <summary>The jug with the phantom (ARMY__03 33, WRK 2C6D) of the first map: broken, it releases the hidden phantom 32 (2BA7) of the last participant, which hunts any other participant (2C1D).</summary>
+    private void PhantomJugChecks()
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Fauna = true; rules.Pits = true;
+        using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
+            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
+        battle.AiEnabled = false;
+        var jug = battle.SceneryObjects.FirstOrDefault(Skirmish.IsPhantomJug);
+        Check(jug != null, "The first map has the jug with the phantom (ARMY__03 33)");
+        if (jug == null) return;
+        jug.Record[0x19] = 1;
+        for (int t = 0; t < 5; t++) battle.Advance(1 / 18.2);
+        Check(battle.SceneryObjects.Contains(jug) && battle.Phantoms.Count == 0, "A whole phantom jug stays");
+        jug.Record[0x19] = 0;   // the blow that breaks it
+        int ticks = 0;
+        while (battle.SceneryObjects.Contains(jug) && ticks++ < 20) battle.Advance(1 / 18.2);
+        var phantom = battle.Phantoms.FirstOrDefault(Skirmish.IsHiddenPhantom);
+        Check(!battle.SceneryObjects.Contains(jug) && ticks == 6 && phantom != null && phantom.Record[3] == battle.ParticipantCount - 1 && battle.Occupancy.Cells.IndexOf(jug.Id) < 0,
+            $"2C6D: six updates after the blow (took {ticks}) the jug goes and its footprint with it; the phantom 32 of the last participant ({phantom?.Record[3]}, {battle.ParticipantCount} participants) stands up");
+        if (phantom == null) return;
+        Check(battle.IsBrainLed(phantom) && battle.BrainTable(phantom) == Skirmish.Phantom32Handlers, "The hidden phantom is led by the brain with the table 2BFC (state 0 = 2C1D)");
+        var hero = battle.Hero;
+        // D895 skips a participant its owner has not met (F250 marks the contact; the queue of the last participant may hold an earlier first contact): the test gives the contact and takes the war away,
+        // so only the mask of 2C1D (all participants but its own) makes the player's leader an enemy.
+        byte last = phantom.Record[3], player = (byte)battle.Rules.PlayerSlot;
+        battle.Diplomacy.Relations[last, player] = 1; battle.Diplomacy.Hostile[last] &= ~(1u << player);
+        Teleport(battle, hero, (uint)phantom.Position.X + 64, (uint)phantom.Position.Y);
+        int at = 0; uint target = 0;
+        for (; at < 400 && (target = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(phantom.Record.AsSpan(0x1c))) == 0; at++) battle.Advance(1 / 18.2);
+        var victim = battle.Find(target);
+        Check(victim != null && victim.Record[3] != last && (phantom.Record[0x14] & 0x38) is 0x10 or 0 && (phantom.Record[0x14] & 7) is 2 or 0,
+            $"2C1D: the phantom of the last participant takes an object of another participant as its target without a war (+1C = {target}: owner {victim?.Record[3]}, after {at} updates; +14 = {phantom.Record[0x14]:X})");
+        Check(phantom.Record[0x31] == 0x7f, $"The phantom 32 has no life countdown (+31 = {phantom.Record[0x31]:X})");
+    }
+
     private void ContainerChecks()
     {
         // the automaton: a whole jug stays; damaged, it opens frame by frame; a visitor takes the item once and the jug falls apart
