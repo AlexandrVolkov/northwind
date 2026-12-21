@@ -32,6 +32,7 @@ FIELDS = {
     'campaign-losses': 'population',
     'campaign-widgets': 'flag',
     'carrier-986': 'f14',
+    'carrier-bd1': 'f14',
     'container': 'timer',
     'diplomacy': 'time',
     'effect-pool': 'cx',

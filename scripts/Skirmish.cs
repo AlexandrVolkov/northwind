@@ -897,6 +897,15 @@ public sealed partial class Skirmish : IDisposable
                 };
                 return;
             }
+            // ARMY__01.WRK B93..BA4 / C60..C71, the AH = 1 of the horde's carriers B4F / C1C before the unit step: one without cargo (or not living) returns to the empty worker A77 (BE9 / CB0); the carriers of
+            // ARMY__02 do the same in TickWorker and in the miner's branch above
+            if (actor.Worker && WorkerScript(actor) is (true, 0xb4f or 0xc1c) && ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0))
+            {
+                new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(true);
+                // The flow adapter of the improved AI (docs/flow.md «Рабочие орды»): BE9 keeps +14 / +15 (the empty worker goes on in the state 4 = 86B6, the ore controller); a worker with a job of the port
+                // starts its felling again from the state 0 with the request 58h, as the carrier of ARMY__02 does in 9B2
+                if (ImprovedAi && actor.GatherTree != null) { actor.Record[0x14] = 0x58; actor.Record[0x15] = 0; actor.BrainTree = null; }
+            }
             if (CarrierLed(actor))   // the carrier of timber walks to the sawmill by the table 8FE (state 4 = 8659)
             {
                 actor.BrainTree = null;   // back at the worker the felling order is written again

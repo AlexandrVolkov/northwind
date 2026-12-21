@@ -355,7 +355,7 @@ public sealed partial class Skirmish
     private void ApplyWorkerTemplate(SkirmishActor worker)
     {
         int index = worker.Record[0x0e]; worker.Source.TemplateIndex = index;
-        worker.Template = _templates.Armies["ARMY__02.DAT"].Templates[index]; worker.Parameters = Convert.FromHexString(worker.Template.RawRecordHex);
+        worker.Template = _templates.Armies[worker.Source.TemplateFile].Templates[index]; worker.Parameters = Convert.FromHexString(worker.Template.RawRecordHex);
     }
     private static DeliveryCandidate ReceiverCandidate(SkirmishActor actor) => new(actor.Id, (uint)actor.Position.X, (uint)actor.Position.Y,
         BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)), actor.Alive ? actor.Record[0x19] : (byte)0, actor.Parameters[0x46]);

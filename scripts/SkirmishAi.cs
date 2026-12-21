@@ -323,6 +323,9 @@ public sealed partial class Skirmish
     private void EnemyWorkerCommand(SkirmishActor worker)
     {
         if (AiFellerLed(worker) || AiMinerLed(worker)) return;   // under the original AI the record leads: 58h, 48h and 60h of an empty worker stay in +14 for 8227 (the next state 3 = 84AA, 1 = 8273, 4 = 86B6)
+        // A loaded timber carrier of the original AI without a job of the port: its record leads too (the state 4 = 8659 that 123D3's 60h started). Before (21.12) the lines below wrote its state back to 0 and
+        // only the carrier 8FE recovered, by the request 60h of its state 0 (986); the horde's carrier B4F (state 0 = BD1, no such request) stayed loaded for ever (G29).
+        if (CarrierLed(worker)) return;
         byte value = worker.Record[0x14];
         var job = (worker.GatherTree, worker.PreferredMill, worker.MineJob); bool brainWalk = false;
         if ((value & 0x40) != 0)
