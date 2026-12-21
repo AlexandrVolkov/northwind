@@ -469,13 +469,16 @@ public sealed partial class Skirmish
     /// <summary>LE:1 51AC: the template the button of mode 5 previews, [2849] = the byte of the leader's script (the castle, <see cref="LeaderBuildTemplate"/>) of its army.</summary>
     public TemplateEntry? LeaderBuildEntry(SkirmishActor leader) =>
         _templates.Armies.TryGetValue(ArmyFileName(leader.Record[0]), out var army) && LeaderBuildTemplate < army.Templates.Count() ? army.Templates.ElementAt(LeaderBuildTemplate) : null;
-    /// <summary>[27F4] of the placement preview of 51AC: every tile of the template's footprint passes the placement probe (1D718 Place).</summary>
+    /// <summary>[27F4] of the placement preview of 51AC: 1D685 sets it, then AEA8 runs AF07 (<see cref="OriginalBuildCheck.Allowed"/>) and clears it when the build is refused. AF07 gets AL = [284D] (the WRK byte,
+    /// <see cref="LeaderBuildTemplate"/>), AH = [284E] (the leader's army), BL = the owner +3 of [1969] and the point [2841]/[2845]: the cell ×32 plus [27EC]/[27F0] = (DAT[3] / DAT[4] &lt;&lt; 4) &amp; 10h (AE57).
+    /// Clear when allowed, otherwise Rejected (AF07 answers only ZF).</summary>
     public ConstructionPlacement ProbeLeaderBuild(SkirmishActor leader, Vector2I cell)
     {
         if (!Inside(cell) || LeaderBuildEntry(leader) is not { } entry) return new(ConstructionPlacementStatus.Rejected);
-        var parameters = entry.Construction;
-        return OriginalConstructionRules.ProbePlacement(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells,
-            parameters.FootprintWidth, parameters.FootprintHeight, parameters.TerrainMask.ToArray(), (uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16));
+        var template = Convert.FromHexString(entry.RawRecordHex);
+        uint x = (uint)(cell.X << 5) + (uint)((template[3] << 4) & 0x10), y = (uint)(cell.Y << 5) + (uint)((template[4] << 4) & 0x10);
+        bool allowed = OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(this, leader.Record[3]), template, LeaderBuildTemplate, leader.Record[0], leader.Record[3], x, y);
+        return new(allowed ? ConstructionPlacementStatus.Clear : ConstructionPlacementStatus.Rejected);
     }
     /// <summary>LE:1 520B, the click of mode 5 with a valid place ([27F4] != 0, [4] &amp; 8): +32/+33 = the cell of [4F8]/[4FC], +14 = (+14 &amp; 7) | [19C0];
     /// [19C0] = 60h is 61C7's request of slot 4 (40h | 4 &lt;&lt; 3), so the next update runs the leader's state 4 (ARMY__02.WRK 1197, <see cref="LeaderBuild"/>).</summary>
