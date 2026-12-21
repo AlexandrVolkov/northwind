@@ -56,6 +56,8 @@ BIRD_TEMPLATES: frozenset[int] = frozenset({0, 1})
 RAVEN_TEMPLATES: frozenset[int] = frozenset({8, 28})
 PIT_TEMPLATES: frozenset[int] = frozenset({12, 31})
 ROCKFALL_TEMPLATES: frozenset[int] = frozenset({2, 4, 5, 7, 27, 29, 34, 36})
+PHANTOM_TEMPLATES: frozenset[int] = frozenset({3, 32})
+EXIT_TEMPLATE = 24
 
 # Defaults applied in SkirmishMain.Restart (scripts/SkirmishMain.cs:215-225)
 DEFAULT_HORDE_SLOT = 4
@@ -121,6 +123,16 @@ LOADER_RULES: tuple[LoaderRule, ...] = (
         rule_id="rockfalls",
         source="scripts/SkirmishRockfall.cs:17-29 (InitializeRockfalls)",
         summary="Только слоты 6 и 7 (без _lastSlot > 7 и без HordeSlot): ARMY__03.DAT шаблоны 2, 4, 5, 7, 27, 29, 34, 36 → _rockfalls.",
+    ),
+    LoaderRule(
+        rule_id="phantoms",
+        source="scripts/SkirmishRufin.cs (InitializePhantoms)",
+        summary="Любой слот: ARMY__03.DAT шаблоны 3 и 32 → Actors/_phantoms (карта 1, фантом Олега).",
+    ),
+    LoaderRule(
+        rule_id="exits",
+        source="scripts/SkirmishRockfall.cs (InitializeRockfalls)",
+        summary="Слоты IsFaunaSlot: ARMY__00.DAT шаблон 24 (выход карты 10) → _rockfalls.",
     ),
 )
 
@@ -246,6 +258,10 @@ def template_known_in_any_slot(
         possible.append("pits (slots 6,7,HordeSlot)")
     if template_file == "ARMY__03.DAT" and template_index in ROCKFALL_TEMPLATES:
         possible.append("rockfalls (slots 6,7)")
+    if template_file == "ARMY__03.DAT" and template_index in PHANTOM_TEMPLATES:
+        possible.append("phantoms (any slot)")
+    if template_file == "ARMY__00.DAT" and template_index == EXIT_TEMPLATE:
+        possible.append("exits (IsFaunaSlot)")
     return possible
 
 
@@ -345,6 +361,14 @@ def audit_scenario(
             # 8. InitializeRockfalls (scripts/SkirmishRockfall.cs:17-29)
             if pits_enabled and si in (6, 7) and tf == "ARMY__03.DAT" and ti in ROCKFALL_TEMPLATES:
                 loaders.append("rockfalls")
+
+            # 9. InitializePhantoms (scripts/SkirmishRufin.cs)
+            if tf == "ARMY__03.DAT" and ti in PHANTOM_TEMPLATES:
+                loaders.append("phantoms")
+
+            # 10. The exits of the map 10 (scripts/SkirmishRockfall.cs, InitializeRockfalls)
+            if pits_enabled and is_fauna_slot(si) and tf == "ARMY__00.DAT" and ti == EXIT_TEMPLATE:
+                loaders.append("exits")
 
             if loaders:
                 reason = None

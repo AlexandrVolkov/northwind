@@ -6,10 +6,10 @@
 ## Итог
 
 - Проверено карт: 12 (карта 01 в `assets/imported/scenario.json` и карты в `assets/imported/maps/*/scenario.json`).
-- Всего объектов в сценариях: 2002 (загружено: 1994).
-- **не загружено: 8 объектов, 6 шаблонов**.
+- Всего объектов в сценариях: 2002 (загружено: 1997).
+- **не загружено: 5 объектов, 4 шаблонов**.
   - `слот не грузится`: 3 объектов, 2 шаблонов.
-  - `шаблон не известен схватке`: 5 объектов, 4 шаблонов.
+  - `шаблон не известен схватке`: 2 объектов, 2 шаблонов.
 
 > Примечание: `Skirmish.BuildObjectPool` (`scripts/Skirmish.cs:353-380`) помещает все записи сценария в пассивный пул адресов `ObjectPool`, а `OriginalOccupancySnapshot.Build` (`scripts/Skirmish.cs:388`) строит начальную занятость клеток. Данный аудит проверяет **игровые загрузчики**, создающие активные сущности (`Actors`, `_camps`, `_fauna`, `_birds`, `_generators`, `_ravenGenerators`, `_scenery`, `_pits`, `_rockfalls`).
 
@@ -36,12 +36,14 @@
 | `scenery-and-mages` | `scripts/SkirmishScenery.cs:9-14,26-42 (SceneryTemplates, InitializeScenery); scripts/SkirmishFauna.cs:14 (IsFaunaSlot)` | Слоты IsFaunaSlot: шаблоны SceneryTemplates (ARMY__03: 1,4,5,7,9..11,13..21,24..27,29,30,33; ARMY__00: 29). Слот HordeSlot: ARMY__03 шаблоны 0, 22, 23 (маги орды). |
 | `pits` | `scripts/SkirmishPits.cs:16-28 (InitializePits)` | Слоты 6, 7 и HordeSlot (4) (без _lastSlot > 7): ARMY__03.DAT шаблоны 12 и 31 → _pits. |
 | `rockfalls` | `scripts/SkirmishRockfall.cs:17-29 (InitializeRockfalls)` | Только слоты 6 и 7 (без _lastSlot > 7 и без HordeSlot): ARMY__03.DAT шаблоны 2, 4, 5, 7, 27, 29, 34, 36 → _rockfalls. |
+| `phantoms` | `scripts/SkirmishRufin.cs (InitializePhantoms)` | Любой слот: ARMY__03.DAT шаблоны 3 и 32 → Actors/_phantoms (карта 1, фантом Олега). |
+| `exits` | `scripts/SkirmishRockfall.cs (InitializeRockfalls)` | Слоты IsFaunaSlot: ARMY__00.DAT шаблон 24 (выход карты 10) → _rockfalls. |
 
 ## Таблица по картам
 
 | Карта | Файл | Слотов | `RivalSlot` (`ScenarioRival`) | `_lastSlot` | Всего | Загружено | Не загружено |
 | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| 01 | `assets/imported/scenario.json` | 8 | 1 (нет) | 7 | 80 | 79 | 1 |
+| 01 | `assets/imported/scenario.json` | 8 | 1 (нет) | 7 | 80 | 80 | 0 |
 | 02 | `assets/imported/maps/02/scenario.json` | 8 | 5 (да) | 7 | 246 | 245 | 1 |
 | 03 | `assets/imported/maps/03/scenario.json` | 8 | — | 7 | 449 | 449 | 0 |
 | 04 | `assets/imported/maps/04/scenario.json` | 8 | — | 7 | 131 | 130 | 1 |
@@ -50,7 +52,7 @@
 | 07 | `assets/imported/maps/07/scenario.json` | 8 | 1 (да) | 7 | 76 | 76 | 0 |
 | 08 | `assets/imported/maps/08/scenario.json` | 8 | 5 (да) | 7 | 314 | 314 | 0 |
 | 09 | `assets/imported/maps/09/scenario.json` | 8 | 2 (да) | 7 | 82 | 82 | 0 |
-| 10 | `assets/imported/maps/10/scenario.json` | 8 | — | 7 | 36 | 34 | 2 |
+| 10 | `assets/imported/maps/10/scenario.json` | 8 | — | 7 | 36 | 36 | 0 |
 | 21 | `assets/imported/maps/21/scenario.json` | 8 | — | 7 | 12 | 12 | 0 |
 | 22 | `assets/imported/maps/22/scenario.json` | 8 | 5 (да) | 7 | 51 | 50 | 1 |
 
@@ -64,15 +66,12 @@
 | 06 | 6 (Гарик) | `ARMY__01.DAT` | `21` (Тюрьма) | 6 | (2064, 944) | шаблон поддерживается только в settlement-actors (HordeSlot); в слоте 6 не грузится |
 | 22 | 6 (Кочет) | `ARMY__01.DAT` | `20` (Закованный воин) | 6 | (3056, 1680) | шаблон поддерживается только в settlement-actors (HordeSlot); в слоте 6 не грузится |
 
-### шаблон не известен схватке (5 объектов, 4 шаблонов)
+### шаблон не известен схватке (2 объектов, 2 шаблонов)
 
 | Карта | Слот (лидер) | Файл армии | Шаблон | Владелец (+3) | Координаты (x, y) | Пояснение |
 | ---: | --- | --- | --- | ---: | --- | --- |
-| 01 | 0 (Олег) | `ARMY__03.DAT` | `3` (Фантом) | 0 | (432, 944) | ни один загрузчик Skirmish не обрабатывает эту пару (файл армии, шаблон) |
 | 04 | 6 (Мирон) | `ARMY__00.DAT` | `15` (Болезнь) | 6 | (4016, 3792) | ни один загрузчик Skirmish не обрабатывает эту пару (файл армии, шаблон) |
 | 05 | 6 (Магус) | `ARMY__00.DAT` | `28` (Шар прозрения) | 6 | (2224, 2832) | ни один загрузчик Skirmish не обрабатывает эту пару (файл армии, шаблон) |
-| 10 | 6 (Дракон) | `ARMY__00.DAT` | `24` (Выход) | 6 | (1040, 1232) | ни один загрузчик Skirmish не обрабатывает эту пару (файл армии, шаблон) |
-| 10 | 6 (Дракон) | `ARMY__00.DAT` | `24` (Выход) | 6 | (592, 592) | ни один загрузчик Skirmish не обрабатывает эту пару (файл армии, шаблон) |
 
 ## Сводка по картам и слотам
 
@@ -82,7 +81,7 @@
 | 01 | 0 (Олег) | `ARMY__02.DAT` | `1` (Лучник) | 1 | 0 | да | `settlement-actors` |
 | 01 | 0 (Олег) | `ARMY__02.DAT` | `2` (Замок) | 1 | 0 | да | `settlement-actors` |
 | 01 | 0 (Олег) | `ARMY__02.DAT` | `20` (Предводитель) | 1 | 0 | да | `settlement-actors` |
-| 01 | 0 (Олег) | `ARMY__03.DAT` | `3` (Фантом) | 1 | 0 | **нет** | шаблон не известен схватке |
+| 01 | 0 (Олег) | `ARMY__03.DAT` | `3` (Фантом) | 1 | 0 | да | `phantoms` |
 | 01 | 3 (Илья) | `ARMY__02.DAT` | `0` (Ополченец) | 3 | 3 | да | `settlement-actors` |
 | 01 | 3 (Илья) | `ARMY__02.DAT` | `2` (Замок) | 1 | 3 | да | `settlement-actors` |
 | 01 | 3 (Илья) | `ARMY__02.DAT` | `9` (Ферма) | 1 | 3 | да | `settlement-actors` |
@@ -337,7 +336,7 @@
 | 09 | 7 | `ARMY__05.DAT` | `1` (Генерат. птиц) | 8 | 7 | да | `fauna-birds` |
 | 09 | 7 | `ARMY__05.DAT` | `2` (Волк) | 23 | 7 | да | `fauna-animals` |
 | 09 | 7 | `ARMY__05.DAT` | `3` (Медведь) | 6 | 7 | да | `fauna-animals` |
-| 10 | 6 (Дракон) | `ARMY__00.DAT` | `24` (Выход) | 2 | 6 | **нет** | шаблон не известен схватке |
+| 10 | 6 (Дракон) | `ARMY__00.DAT` | `24` (Выход) | 2 | 6 | да | `exits` |
 | 10 | 6 (Дракон) | `ARMY__03.DAT` | `7` (Живая елка) | 11 | 6 | да | `scenery-and-mages`, `rockfalls` |
 | 10 | 6 (Дракон) | `ARMY__03.DAT` | `12` (Яма-Ловушка) | 21 | 6 | да | `pits` |
 | 10 | 6 (Дракон) | `ARMY__03.DAT` | `27` (Дракон) | 1 | 6 | да | `scenery-and-mages`, `rockfalls` |

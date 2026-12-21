@@ -425,6 +425,7 @@ public sealed partial class Skirmish : IDisposable
         InitializeFauna(scenario, templates);
         InitializeBirds(scenario, templates);
         InitializeScenery(scenario, templates);
+        InitializePhantoms(scenario, templates);
         InitializePits(scenario);
         InitializeRockfalls(scenario);
         InitializeOtherAiBlocks();   // 1E53A for the participants outside the AI and the player, once their objects are loaded
@@ -855,7 +856,8 @@ public sealed partial class Skirmish : IDisposable
     private bool _enemyKnown;
     private void UpdateUnit(SkirmishActor actor, double dt)
     {
-            if (!actor.Alive || (actor.Scenery && !MageFights(actor)) || IsVanishing(actor)) return;   // decorations do nothing; a mage at war acts like a unit
+            if (!actor.Alive || (actor.Scenery && !MageFights(actor))) return;
+            if (IsVanishing(actor)) { actor.Record[0x2e]++; return; }   // the action is MageStandardStep's; 8227 counts the update all the same   // decorations do nothing; a mage at war acts like a unit
             actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
             // OBE[20] is the mask of the owners that can see the object (FFh: all): a unit among trees is seen by its owner only.
             // Seen by whom (OBE[20], checked every fourth update): a unit among trees sees every unit; a unit outside sees a unit among

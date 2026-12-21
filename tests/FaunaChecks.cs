@@ -367,17 +367,18 @@ public partial class TestRunner
             $"The wrapper 2B74 gives each multi-pit the war mask of its owner as +22 while the owner's AI strength is above 7CFh, else 0 ({battle.AiStrength(4):X}, {expected:X})");
     }
 
-    /// <summary>The census 1E87A runs for every participant (1E7F7): the multi-pits of slot 6 of map 4 read the strength 7D0h of their owner and take its war mask (8 after a minute) as +22.</summary>
+    /// <summary>The census 1E87A runs for every participant (1E7F7): the multi-pits of slot 6 of map 4 read the strength 7D0h of their owner and take its war mask as +22 (8 once a phantom of Miron has met the participant 3, after about a minute).</summary>
     private void MultiPitCensusChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
         using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(4) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(4) + "/scenario.json"),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
-        for (int t = 0; t < 60 * 18; t++) battle.Advance(1 / 18.2);
+        int met = 0; while (battle.Diplomacy.Hostile[6] == 0 && met < 180 * 18) { battle.Advance(1 / 18.2); met++; }
+        for (int t = 0; t < 32; t++) battle.Advance(1 / 18.2);
         var pits = battle.Pits.Where(p => p[3] == 6 && p[0x0e] == 31).ToList();
         Check(pits.Count == 6 && battle.AiStrength(6) == 0x7d0 && battle.Diplomacy.Hostile[6] == 8
             && pits.All(p => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(p.AsSpan(0x22)) == 8),
-            $"The census of participant 6 gives it the strength 7D0h, and its six multi-pits of map 4 take its war mask 8 as +22 ({pits.Count}, {battle.AiStrength(6):X}, {battle.Diplomacy.Hostile[6]:X})");
+            $"The census of participant 6 gives it the strength 7D0h, and its six multi-pits of map 4 take its war mask 8 as +22 ({pits.Count}, {battle.AiStrength(6):X}, {battle.Diplomacy.Hostile[6]:X}; at war after {met} updates)");
     }
 
     /// <summary>The dragon's fire (ARMY__03 effect 10h, 324C) in the pool: on its frame 330h it throws ten fragments (effect 12h, 336E) and asks 9727 for small fires (army 0 type 13h, CE3) over a 6×6 field; it ends on 33Fh.</summary>
