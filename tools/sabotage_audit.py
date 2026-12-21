@@ -16,6 +16,8 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 OTHER_CHECKS = {
+    "campaign_mission_areas": "Unicorn: пропуск 26C6 ломает все 12 миссий; [test_campaign_mission_areas_unicorn](../tests/test_campaign_mission_areas_unicorn.py)",
+    "missing_pool_effects": "Unicorn: испорченный WRK и отключённое порождение потомка; [test_missing_pool_effects_oracles](../tests/test_missing_pool_effects_oracles.py)",
     "map_events": "Unicorn: 6 поломок трёх сценарных объектов, 48 случаев / 1536 снимков; [test_map_events_oracle](../tests/test_map_events_oracle.py)",
     "contact_queue": "Unicorn: 4 поломки очереди контактов/истечения, 384 последовательности; [test_contact_queue](../tests/test_contact_queue.py)",
     "horde_ore_depletion": "Unicorn: 6 поломок 8F70/истощения, 6×300 тактов; [test_horde_ore_depletion](../tests/test_horde_ore_depletion.py)",
