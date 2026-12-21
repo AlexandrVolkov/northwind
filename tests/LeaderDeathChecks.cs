@@ -37,6 +37,15 @@ public partial class TestRunner
             SkirmishActor? founded = null; Godot.Vector2I place = default; bool ordered = false;
             byte state = hero.Record[0x14];
             Check(!battle.OrderLeaderBuild(hero, new Godot.Vector2I(-1, -1)) && hero.Record[0x14] == state, "520B ignores the click on a place the preview refuses ([27F4] = 0)");
+            // [27F4] is AF07's answer (AEA8), not the bare placement probe: a free place the player has not explored ([18DA] bit of the owner) is refused.
+            {
+                var free = new[] { new Godot.Vector2I(6, 0), new(-6, 0), new(0, 6), new(0, -6) }.Select(o => hero.Cell + o).FirstOrDefault(c => battle.ProbeLeaderBuild(hero, c).Status == ConstructionPlacementStatus.Clear, new(-1, -1));
+                int at = free.Y * battle.Map.Width + free.X; byte fog = free.X >= 0 ? battle.FogMap[at] : (byte)0;
+                if (free.X >= 0) battle.FogMap[at] |= (byte)(1 << hero.Record[3]);
+                Check(free.X >= 0 && battle.ProbeLeaderBuild(hero, free).Status != ConstructionPlacementStatus.Clear && !battle.OrderLeaderBuild(hero, free) && hero.Record[0x14] == state,
+                    $"AF07 refuses the leader's castle on an unexplored free place {free}");
+                if (free.X >= 0) battle.FogMap[at] = fog;
+            }
             foreach (var offset in new Godot.Vector2I[] { new(6, 0), new(-6, 0), new(0, 6), new(0, -6), new(6, 6), new(-6, -6), new(8, -4), new(-8, 4) })
             {
                 place = hero.Cell + offset;
