@@ -779,3 +779,13 @@
 Поломка: `test_sabotage_mutating_wrk_changes_digest` инвертирует байт кадра `0x907 → 0x908` по смещению `0xF71` в `ARMY__01.WRK` и подтверждает изменение SHA-256 пакета.
 Не подтверждено / допущения: встроенная таблица `0x267..0x27E` после `FS:0E1` в `Фантоме` пропускается стабом `8227` (`ret_addr + 0x18`), как в оригинале; сами тела служб `FS` заменены перехватами для изоляции логики WRK-скриптов.
 Проверки: `python3 tools/b07_story_packs.py --write && --check`, `python3 -m unittest tests/test_b07_story_packs.py -v` — 4/4 OK (`1.643s`).
+
+## G69: Роли участников по картам: данные для порта (B04/B05) — 2026-12-21
+Коммиты: см. следующий коммит `G69:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_map_roles.py` (`--write`/`--check`), расширенные данные `data/campaign_map_roles.json`, отчёт `docs/campaign-map-roles.md` и тест `tests/test_campaign_map_roles.py`.
+Доказательства: исходный `data/campaign_roles.json` Codex (`test_campaign_roles.py`) уже существует — оставлен нетронутым и использован только на чтение. Новый JSON добавляет разрез по 3 героям (`by_hero[0/1/2]`), эффективный характер `[1972]` (по `OriginalCampaignRoles.Character`), классификацию `поселение/маг/орда/звери/человек`, списки ИИ-поселений и координаты `(x, y)` всех замков на 12 картах.
+Поломка: `test_sabotage_detects_changed_slot_data` подставляет замок в слот 3 карты 10 и подтверждает расхождение с `data/campaign_map_roles.json`.
+Проверки: `python3 tools/campaign_map_roles.py --write && --check`, `python3 -m unittest tests/test_campaign_map_roles.py tests/test_campaign_roles.py -v` — 5/5 OK (`0.057s`).
+Находки для Claude:
+- Слот 4 (`Теймур`, `ARMY__01.DAT`) имеет `character = 1` (не `4`) на картах `3, 7, 8, 9, 10`.
+- Карта 5 имеет 9 слотов (`s6 Магус`, `s7 Кевин`, звери в `s8`); карта 10 не имеет ни одного поселения `ARMY__02` и ни одного замка.
