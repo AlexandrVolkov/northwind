@@ -712,3 +712,13 @@
 
 
 
+
+## G62: Реестр блокеров прохождения кампании — 2026-12-21
+Коммиты: см. следующий коммит `G62:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_blockers_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-blockers.md`, добавлен тест `tests/test_campaign_blockers.py`.
+Доказательства: аудит живых проверок в `scripts/Skirmish.cs`, `scripts/SkirmishMain.cs`, `scripts/SkirmishRival.cs`, `scripts/SkirmishPopulation.cs`, `scripts/SkirmishCampaign.cs`, `scripts/SkirmishPits.cs`, `scripts/SkirmishRockfall.cs`, `scripts/SkirmishContainers.cs`, `scripts/OriginalMenus.cs`, всех 12 `assets/imported/**/scenario.json`, `assets/imported/campaign/game_epi.json`, `docs/scenario-load-audit.md` и `docs/adapter-registry.md`. Итог: 17 блокеров (`не пройти`: 7, `неудобно`: 7, `мелочь`: 3), упорядоченных по тяжести.
+Поломка: в `test_sabotage_detects_changed_report_and_changed_flag` подмена `s0` в данных сценария ломает совпадение с отчётом, а отключение `hardcoded_map1` переводит `B01` в статус `снят (проверить)`.
+Не подтверждено / допущения: проверка статусов по `scripts/*.cs` использует регулярные выражения по ключевым местам; `ARMY__00 24` («Выход», карта 10) уже подхватывается в `SkirmishRockfall.cs`, хотя отсутствует в правилах более раннего отчёта G1.
+Проверки: `python3 tools/campaign_blockers_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_blockers.py -v` — 5/5 OK (`0.139s`).
+Находки для Claude:
+- Критические (`не пройти`): **B01** (старт всегда с карты 1 и слота 0, хотя Игорь `(0,2)→7/s1`, Эйрик `(2,2)→9/s2`), **B02** (возврат на посещённую карту делает `Restart()` из `scenario.json`), **B03** (локальная победа останавливает мир и блокирует `CheckBorderCrossing`), **B04** (жёсткие `PlayerSlot=0`/`EnemySlot=3`/`HordeSlot=4`/один `RivalSlot`, пустой слот 0 на 10 картах, пустой слот 3 на картах 10 и 21), **B05** (`Objective` = первый замок команды 1), **B06** (`_militiaSeed` fallback на чужие объекты, на карте 10 нет `ARMY__02`), **B07** (незагруженные сюжетные объекты G1).
