@@ -1,4 +1,5 @@
 import sys
+import re
 import unittest
 from pathlib import Path
 
@@ -130,7 +131,7 @@ class ScenarioLoadAuditTests(unittest.TestCase):
 
     def test_sabotage_stale_report_detected(self) -> None:
         fresh = sla.render_markdown(sla.audit_all_maps(ROOT))
-        stale = fresh.replace("не загружено: 8 объектов", "не загружено: 999 объектов", 1)
+        stale = re.sub(r"не загружено: \d+ объектов", "не загружено: 999 объектов", fresh, count=1)
         self.assertNotEqual(fresh, stale)
 
 
