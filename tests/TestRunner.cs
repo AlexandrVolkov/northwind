@@ -56,6 +56,7 @@ public partial class TestRunner : Node
                 case "help": await HelpChecks(); break;
                 case "original-texts": OriginalTextsChecks(); break;
                 case "building-effect-services": BuildingEffectServiceChecks(); BuildingFlagChecks(); break;
+                case "campaign-walk": await CampaignWalkChecks(); break;
                 case "contact-queue": ContactQueueChecks(); break;
                 case "player-group-oracle": PlayerGroupOracleChecks(); break;
                 case "horde-ore-depletion": HordeOreDepletionChecks(); break;
