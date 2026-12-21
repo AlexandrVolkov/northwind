@@ -35,8 +35,7 @@ public sealed partial class Skirmish
     /// <summary>The same for the scripts of the horsemen (ARMY__01 4F0, ARMY__02 11B4): the state 3 has no handler.</summary>
     public static readonly uint[] CavalryUnitHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The table of the leader (ARMY__02.WRK 10F1, template 20; after FS:E1 at 1156: [118B = FS:ED 82C3, 1185 = FS:E9 8273, 1191 = FS:F1 839F, 1182 empty, 1197 = FS:51 AFDB with EDX = 6, 1182 empty]):
-    /// the state 3 has no handler (the port ran 843E there until 21.12); the state 4 (1197) founds the castle (<see cref="Skirmish.LeaderBuild"/>). DEBT: FS:13E = 89F1 before the step (+0F bits 10h/20h,
-    /// read by nothing in the port) is not called — docs/continuation.md.</summary>
+    /// the state 3 has no handler (the port ran 843E there until 21.12); the state 4 (1197) founds the castle (<see cref="Skirmish.LeaderBuild"/>); FS:13E = 89F1 runs before the step (OriginalBrainUpdate).</summary>
     private const uint LeaderBuildHandler = 0xf0001197;
     public static readonly uint[] LeaderHandlers = [0x82c3, 0x8273, 0x839f, 0xffff0000, LeaderBuildHandler, 0xffff0000, 0xffff0000, 0xffff0000];
     /// <summary>The handler table of the script of the unit (read from ARMY__01/02.WRK after the call of FS:E1: tools in docs/unit-motion.md), null when the unit has another script (the hero, the animals, the mages): it keeps the adapters.</summary>
@@ -162,6 +161,7 @@ public sealed partial class Skirmish
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
         var world = new SkirmishActionWorld(this, actor, actor.Record);
         BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(actor.Record[0]) + (uint)actor.Source.TemplateIndex * 0xab);   // [1C49]: the pointer to the template of the acting unit (12CB1 reads its +74 for the layers a target may stand on)
+        if (BrainHandlers(actor) == LeaderHandlers) world.Leader89F1();   // ARMY__02.WRK 1144..1150: FS:DD (the vitals, TickVitals), FS:13E = 89F1, then FS:E1 = 8227
         try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, BrainHandlers(actor) ?? StandardUnitHandlers); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
         uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c);
@@ -256,6 +256,9 @@ public sealed partial class Skirmish
                 case 0x7a36: Probe(g); return;
                 case CarrierZero: Carrier(g); return;
                 case HordeCarrierZero: Carrier(g, horde: true); return;
+                case 0x1eca0: g.Zf = OriginalAiResearch.FirstObject(battle.AiChain(g.Al), g.Ecx, g.Edx) == null; if (!g.Zf) g.Al = 0xff; return;   // 1ECA0 (89F1): a living object of the class ECX/EDX in the chain of AL
+                case 0x22e46: battle.Ai22E46(g, at => ArmyTable((byte)(at >> 8)) + (at & 0xff) * 0xab); return;
+                case 0xbe2e: OriginalUnitActions.FBE2E(this, g, record); return;
                 case LeaderBuildHandler: battle.LeaderBuild(actor); record[0x0f] &= 0xef; g.Al = 0; g.Zf = true; return;   // 1197: FS:51 = AFDB (EDX = 6), then +0F &= EFh and 1182 xor al, al (ZF = 1: the action ends)
                 case OreHandler: g.Zf = OriginalOreRules.CarrierStep(record, g.Bl != 0, new MiningWorld(battle, actor, this)); return;   // 86B6 over the skirmish (the services of MiningWorld)
                 case 0xc439:   // the ported C439 (OriginalUnitActions.FC439) over the pool of the objects of the owner (SkirmishObjectPool, the chain in the order of the original: pointer = ChainBase + the offset in the pool, the stride is +10h of the record)
@@ -579,6 +582,8 @@ public sealed partial class Skirmish
         public byte[] L3 => No<byte[]>("L3");
         public void CallHandler(uint mode, ActionRegs g) => No<int>("CallHandler");
         public byte Peek(uint address) => No<byte>("Peek"); public void Poke(uint address, byte value) => No<int>("Poke");
+        /// <summary>FS:13E = 89F1 with the participant's record as LE:1 has it (<see cref="Skirmish.ParticipantView"/>) in place of PartOf.</summary>
+        public void Leader89F1() { var saved = _part; _part = battle.ParticipantView(record[3]); try { OriginalUnitActions.F89F1(this, new ActionRegs { Esi = actor.Id }, record); } finally { _part = saved; } }
         public void SetG1CCB(int index, byte value) { if (value == 0xff) battle.LeaderEntryLost((byte)(index / 0x16)); }   // 8A54: [1CCB + 16h · owner] = FFh, the participant's entry is lost for the campaign
     }
 }
