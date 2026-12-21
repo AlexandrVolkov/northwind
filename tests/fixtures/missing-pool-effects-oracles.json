@@ -1,0 +1,1750 @@
+{
+  "format_version": 1,
+  "task": "G57",
+  "ticks_per_effect": 60,
+  "total_effects": 29,
+  "clean_ok_count": 29,
+  "error_count": 0,
+  "real_fs_slots": [
+    "FS:19",
+    "FS:109",
+    "FS:10D"
+  ],
+  "stub_fs_slots": [
+    "FS:11",
+    "FS:35",
+    "FS:A1",
+    "FS:A5",
+    "FS:A9",
+    "FS:AD",
+    "FS:119",
+    "FS:143",
+    "FS:14F",
+    "FS:17B"
+  ],
+  "results": [
+    {
+      "army": 0,
+      "type": 7,
+      "type_hex": "0x07",
+      "script_hex": "0x07FE",
+      "ticks_simulated": 60,
+      "ticks_alive": 0,
+      "first_dead_tick": 1,
+      "max_live_children": 0,
+      "fs_calls_count": 2,
+      "fs_slots_called": [
+        "FS:A5",
+        "FS:AD"
+      ],
+      "init_record_sha256_prefix": "301f2f7626d9e3fb",
+      "final_record_sha256_prefix": "ce87c55514368d68",
+      "trace_sha256": "187d16e113d4409ac8015cf0db88ad054f94390ffc27adad1afdfc9118f5543d",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": false,
+          "type": 255,
+          "frame": 72,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 72,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 72,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 72,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 0,
+      "type": 15,
+      "type_hex": "0x0F",
+      "script_hex": "0x0AEB",
+      "ticks_simulated": 60,
+      "ticks_alive": 60,
+      "first_dead_tick": null,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:A1"
+      ],
+      "init_record_sha256_prefix": "72162f4f62b965fc",
+      "final_record_sha256_prefix": "5af6e1cd3b970111",
+      "trace_sha256": "dd83e91915b0e6eaef353f996c68872e8c5e0493e17f2240319d3c48bef4f7b0",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 15,
+          "frame": 57,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 15,
+          "frame": 57,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": true,
+          "type": 15,
+          "frame": 57,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 60,
+          "alive": true,
+          "type": 15,
+          "frame": 57,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 0,
+      "type": 25,
+      "type_hex": "0x19",
+      "script_hex": "0x10B3",
+      "ticks_simulated": 60,
+      "ticks_alive": 0,
+      "first_dead_tick": 1,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:119"
+      ],
+      "init_record_sha256_prefix": "8b014a523deea454",
+      "final_record_sha256_prefix": "8b014a523deea454",
+      "trace_sha256": "c0342cc169522af0311681d9d9013257304467c636cd3836a1497fe162cf7fc1",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 0,
+      "type": 26,
+      "type_hex": "0x1A",
+      "script_hex": "0x1105",
+      "ticks_simulated": 60,
+      "ticks_alive": 60,
+      "first_dead_tick": null,
+      "max_live_children": 0,
+      "fs_calls_count": 0,
+      "fs_slots_called": [],
+      "init_record_sha256_prefix": "5a99eb0d6b22d15c",
+      "final_record_sha256_prefix": "ced2c0eea6afee3f",
+      "trace_sha256": "da5f75ed4b5bf329f1ee8a2a8738fbe3b669fae25ef5895b6a8e3f973653181f",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 26,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 26,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": true,
+          "type": 26,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 60,
+          "alive": true,
+          "type": 26,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 0,
+      "type": 28,
+      "type_hex": "0x1C",
+      "script_hex": "0x129D",
+      "ticks_simulated": 60,
+      "ticks_alive": 0,
+      "first_dead_tick": 1,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:A1"
+      ],
+      "init_record_sha256_prefix": "8b014a523deea454",
+      "final_record_sha256_prefix": "8b014a523deea454",
+      "trace_sha256": "c0342cc169522af0311681d9d9013257304467c636cd3836a1497fe162cf7fc1",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 0,
+      "type": 30,
+      "type_hex": "0x1E",
+      "script_hex": "0x13A3",
+      "ticks_simulated": 60,
+      "ticks_alive": 7,
+      "first_dead_tick": 8,
+      "max_live_children": 0,
+      "fs_calls_count": 2,
+      "fs_slots_called": [
+        "FS:35",
+        "FS:A1"
+      ],
+      "init_record_sha256_prefix": "a2aa85776d989034",
+      "final_record_sha256_prefix": "ec9742244ba82b7f",
+      "trace_sha256": "b4eacd8e5d9de4f25f4f86d117504a709eb84259b396ff4a04fc4cb8cbddf73c",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 30,
+          "frame": 454,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 458,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 458,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 458,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 0,
+      "type": 31,
+      "type_hex": "0x1F",
+      "script_hex": "0x13F9",
+      "ticks_simulated": 60,
+      "ticks_alive": 7,
+      "first_dead_tick": 8,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:35"
+      ],
+      "init_record_sha256_prefix": "ebf5760d2bd23699",
+      "final_record_sha256_prefix": "5827de0859836e5b",
+      "trace_sha256": "010513c8c4928b5bd7d30019d2ed8a0833fc0614e5404c47fb4dbe6c4056a325",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 31,
+          "frame": 486,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 490,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 490,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 490,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 0,
+      "type": 32,
+      "type_hex": "0x20",
+      "script_hex": "0x143D",
+      "ticks_simulated": 60,
+      "ticks_alive": 7,
+      "first_dead_tick": 8,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:35"
+      ],
+      "init_record_sha256_prefix": "6ae58493dff9c4e9",
+      "final_record_sha256_prefix": "56b833aa5fbf6c70",
+      "trace_sha256": "eb2ba006e1f481dfa7f23c641cbab9caaa5cd0bf4f889bff3b0b1de6b02f5565",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 32,
+          "frame": 518,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 522,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 522,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 522,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 0,
+      "type": 33,
+      "type_hex": "0x21",
+      "script_hex": "0x1481",
+      "ticks_simulated": 60,
+      "ticks_alive": 0,
+      "first_dead_tick": 1,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:A1"
+      ],
+      "init_record_sha256_prefix": "8b014a523deea454",
+      "final_record_sha256_prefix": "8b014a523deea454",
+      "trace_sha256": "c0342cc169522af0311681d9d9013257304467c636cd3836a1497fe162cf7fc1",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 0,
+      "type": 34,
+      "type_hex": "0x22",
+      "script_hex": "0x14CE",
+      "ticks_simulated": 60,
+      "ticks_alive": 0,
+      "first_dead_tick": 1,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:A1"
+      ],
+      "init_record_sha256_prefix": "8b014a523deea454",
+      "final_record_sha256_prefix": "8b014a523deea454",
+      "trace_sha256": "c0342cc169522af0311681d9d9013257304467c636cd3836a1497fe162cf7fc1",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 1,
+      "type": 1,
+      "type_hex": "0x01",
+      "script_hex": "0x102D",
+      "ticks_simulated": 60,
+      "ticks_alive": 60,
+      "first_dead_tick": null,
+      "max_live_children": 1,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:A1"
+      ],
+      "init_record_sha256_prefix": "c89b853a36e91da6",
+      "final_record_sha256_prefix": "37a6ea5a21f2ef6a",
+      "trace_sha256": "fe14f26e9c1650a885a5cbf5e7c72c87ea3c2fccd4c8897838f22931a2bf1d38",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 1,
+          "frame": 9472,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 2
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 1,
+          "frame": 9472,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 2
+        },
+        {
+          "tick": 30,
+          "alive": true,
+          "type": 1,
+          "frame": 9472,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 2
+        },
+        {
+          "tick": 60,
+          "alive": true,
+          "type": 1,
+          "frame": 9472,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 2
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 1,
+      "type_hex": "0x01",
+      "script_hex": "0x2F4E",
+      "ticks_simulated": 60,
+      "ticks_alive": 60,
+      "first_dead_tick": null,
+      "max_live_children": 0,
+      "fs_calls_count": 0,
+      "fs_slots_called": [],
+      "init_record_sha256_prefix": "07258c5851bb62a4",
+      "final_record_sha256_prefix": "911de6fe27ffe1b9",
+      "trace_sha256": "b8297adf8e806af811489f0c49d9663fa67d4cfcbb542daf12d51683de74f553",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 1,
+          "frame": 9472,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 1,
+          "frame": 9472,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": true,
+          "type": 1,
+          "frame": 9472,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 60,
+          "alive": true,
+          "type": 1,
+          "frame": 9472,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 2,
+      "type_hex": "0x02",
+      "script_hex": "0x2F75",
+      "ticks_simulated": 60,
+      "ticks_alive": 0,
+      "first_dead_tick": 1,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:17B"
+      ],
+      "init_record_sha256_prefix": "e0f60795403513d8",
+      "final_record_sha256_prefix": "e0f60795403513d8",
+      "trace_sha256": "89b943c08643ce4158fbf35726ae79ecf57a63455a20809bf117f43feac7ce7a",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 3,
+      "type_hex": "0x03",
+      "script_hex": "0x2FA7",
+      "ticks_simulated": 60,
+      "ticks_alive": 0,
+      "first_dead_tick": 1,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:17B"
+      ],
+      "init_record_sha256_prefix": "e0f60795403513d8",
+      "final_record_sha256_prefix": "e0f60795403513d8",
+      "trace_sha256": "89b943c08643ce4158fbf35726ae79ecf57a63455a20809bf117f43feac7ce7a",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 4,
+      "type_hex": "0x04",
+      "script_hex": "0x2FD9",
+      "ticks_simulated": 60,
+      "ticks_alive": 0,
+      "first_dead_tick": 1,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:17B"
+      ],
+      "init_record_sha256_prefix": "e0f60795403513d8",
+      "final_record_sha256_prefix": "e0f60795403513d8",
+      "trace_sha256": "89b943c08643ce4158fbf35726ae79ecf57a63455a20809bf117f43feac7ce7a",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 5,
+      "type_hex": "0x05",
+      "script_hex": "0x300B",
+      "ticks_simulated": 60,
+      "ticks_alive": 18,
+      "first_dead_tick": 19,
+      "max_live_children": 0,
+      "fs_calls_count": 0,
+      "fs_slots_called": [],
+      "init_record_sha256_prefix": "3789ebd9f4d95917",
+      "final_record_sha256_prefix": "ddfb48014997ad6c",
+      "trace_sha256": "321aa1932d482a29669434b8a58df4f232b186fd491f134e5a1322dbb5d464b6",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 6,
+      "type_hex": "0x06",
+      "script_hex": "0x307F",
+      "ticks_simulated": 60,
+      "ticks_alive": 18,
+      "first_dead_tick": 19,
+      "max_live_children": 0,
+      "fs_calls_count": 0,
+      "fs_slots_called": [],
+      "init_record_sha256_prefix": "3789ebd9f4d95917",
+      "final_record_sha256_prefix": "ddfb48014997ad6c",
+      "trace_sha256": "321aa1932d482a29669434b8a58df4f232b186fd491f134e5a1322dbb5d464b6",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 9,
+      "type_hex": "0x09",
+      "script_hex": "0x3118",
+      "ticks_simulated": 60,
+      "ticks_alive": 18,
+      "first_dead_tick": 19,
+      "max_live_children": 0,
+      "fs_calls_count": 0,
+      "fs_slots_called": [],
+      "init_record_sha256_prefix": "3789ebd9f4d95917",
+      "final_record_sha256_prefix": "ddfb48014997ad6c",
+      "trace_sha256": "321aa1932d482a29669434b8a58df4f232b186fd491f134e5a1322dbb5d464b6",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 10,
+      "type_hex": "0x0A",
+      "script_hex": "0x3139",
+      "ticks_simulated": 60,
+      "ticks_alive": 18,
+      "first_dead_tick": 19,
+      "max_live_children": 0,
+      "fs_calls_count": 0,
+      "fs_slots_called": [],
+      "init_record_sha256_prefix": "3789ebd9f4d95917",
+      "final_record_sha256_prefix": "ddfb48014997ad6c",
+      "trace_sha256": "321aa1932d482a29669434b8a58df4f232b186fd491f134e5a1322dbb5d464b6",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 11,
+      "type_hex": "0x0B",
+      "script_hex": "0x315A",
+      "ticks_simulated": 60,
+      "ticks_alive": 18,
+      "first_dead_tick": 19,
+      "max_live_children": 0,
+      "fs_calls_count": 0,
+      "fs_slots_called": [],
+      "init_record_sha256_prefix": "3789ebd9f4d95917",
+      "final_record_sha256_prefix": "ddfb48014997ad6c",
+      "trace_sha256": "321aa1932d482a29669434b8a58df4f232b186fd491f134e5a1322dbb5d464b6",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 12,
+      "type_hex": "0x0C",
+      "script_hex": "0x317B",
+      "ticks_simulated": 60,
+      "ticks_alive": 18,
+      "first_dead_tick": 19,
+      "max_live_children": 0,
+      "fs_calls_count": 0,
+      "fs_slots_called": [],
+      "init_record_sha256_prefix": "3789ebd9f4d95917",
+      "final_record_sha256_prefix": "ddfb48014997ad6c",
+      "trace_sha256": "321aa1932d482a29669434b8a58df4f232b186fd491f134e5a1322dbb5d464b6",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 5,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 1818838528,
+          "y": 1769414757,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 13,
+      "type_hex": "0x0D",
+      "script_hex": "0x319C",
+      "ticks_simulated": 60,
+      "ticks_alive": 0,
+      "first_dead_tick": 1,
+      "max_live_children": 0,
+      "fs_calls_count": 5,
+      "fs_slots_called": [
+        "FS:14F"
+      ],
+      "init_record_sha256_prefix": "e0f60795403513d8",
+      "final_record_sha256_prefix": "e0f60795403513d8",
+      "trace_sha256": "89b943c08643ce4158fbf35726ae79ecf57a63455a20809bf117f43feac7ce7a",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 14,
+      "type_hex": "0x0E",
+      "script_hex": "0x31D0",
+      "ticks_simulated": 60,
+      "ticks_alive": 0,
+      "first_dead_tick": 1,
+      "max_live_children": 0,
+      "fs_calls_count": 5,
+      "fs_slots_called": [
+        "FS:14F"
+      ],
+      "init_record_sha256_prefix": "e0f60795403513d8",
+      "final_record_sha256_prefix": "e0f60795403513d8",
+      "trace_sha256": "89b943c08643ce4158fbf35726ae79ecf57a63455a20809bf117f43feac7ce7a",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 65535,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 15,
+      "type_hex": "0x0F",
+      "script_hex": "0x31E7",
+      "ticks_simulated": 60,
+      "ticks_alive": 60,
+      "first_dead_tick": null,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:A1"
+      ],
+      "init_record_sha256_prefix": "7a087cf0d29f5c83",
+      "final_record_sha256_prefix": "3be0324eb71cd59b",
+      "trace_sha256": "9d83d17cefc44d9082f5ad37b93cd73c6b31b75ff7a02d5c8d4af2883e005204",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 15,
+          "frame": 673,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 15,
+          "frame": 673,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": true,
+          "type": 15,
+          "frame": 673,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 60,
+          "alive": true,
+          "type": 15,
+          "frame": 673,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 3,
+      "type": 20,
+      "type_hex": "0x14",
+      "script_hex": "0x340F",
+      "ticks_simulated": 60,
+      "ticks_alive": 7,
+      "first_dead_tick": 8,
+      "max_live_children": 1,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:35"
+      ],
+      "init_record_sha256_prefix": "f768be9630b31596",
+      "final_record_sha256_prefix": "ac83d05327ecbc48",
+      "trace_sha256": "cedadec62590a254876401c1142bedd26bfb6f7dc1a54582205eec1865a56713",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 20,
+          "frame": 240,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 2
+        },
+        {
+          "tick": 10,
+          "alive": false,
+          "type": 255,
+          "frame": 244,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": false,
+          "type": 255,
+          "frame": 244,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 60,
+          "alive": false,
+          "type": 255,
+          "frame": 244,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 4,
+      "type": 0,
+      "type_hex": "0x00",
+      "script_hex": "0x00A0",
+      "ticks_simulated": 60,
+      "ticks_alive": 60,
+      "first_dead_tick": null,
+      "max_live_children": 0,
+      "fs_calls_count": 0,
+      "fs_slots_called": [],
+      "init_record_sha256_prefix": "4cedd12adcddf7dd",
+      "final_record_sha256_prefix": "3339b31ac8c87f94",
+      "trace_sha256": "d671bad018c4db011c131611ef11450e027e04b087812677ca0b485f6d21c656",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 0,
+          "frame": 1,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 0,
+          "frame": 6,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": true,
+          "type": 0,
+          "frame": 16,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 60,
+          "alive": true,
+          "type": 0,
+          "frame": 31,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 4,
+      "type": 1,
+      "type_hex": "0x01",
+      "script_hex": "0x00D3",
+      "ticks_simulated": 60,
+      "ticks_alive": 60,
+      "first_dead_tick": null,
+      "max_live_children": 0,
+      "fs_calls_count": 0,
+      "fs_slots_called": [],
+      "init_record_sha256_prefix": "a033c49a9c1fc122",
+      "final_record_sha256_prefix": "47d7f55f5f877680",
+      "trace_sha256": "7fd7729ad3b81c0f71478cf95a915f63f3ed6547c5b80bb87c91b3e9aa0c288b",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 1,
+          "frame": 36,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 1,
+          "frame": 39,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": true,
+          "type": 1,
+          "frame": 46,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 60,
+          "alive": true,
+          "type": 1,
+          "frame": 52,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 4,
+      "type": 2,
+      "type_hex": "0x02",
+      "script_hex": "0x010A",
+      "ticks_simulated": 60,
+      "ticks_alive": 60,
+      "first_dead_tick": null,
+      "max_live_children": 0,
+      "fs_calls_count": 61,
+      "fs_slots_called": [
+        "FS:A5",
+        "FS:AD"
+      ],
+      "init_record_sha256_prefix": "8cd46522d5460d4c",
+      "final_record_sha256_prefix": "8cd46522d5460d4c",
+      "trace_sha256": "229224ea39b9a8d82f8288bc454abdc5b679279f63215ab3e03c6d0a5b342604",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 2,
+          "frame": 57,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 2,
+          "frame": 60,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": true,
+          "type": 2,
+          "frame": 56,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 60,
+          "alive": true,
+          "type": 2,
+          "frame": 56,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        }
+      ],
+      "error": null
+    },
+    {
+      "army": 5,
+      "type": 0,
+      "type_hex": "0x00",
+      "script_hex": "0x0313",
+      "ticks_simulated": 60,
+      "ticks_alive": 60,
+      "first_dead_tick": null,
+      "max_live_children": 0,
+      "fs_calls_count": 1,
+      "fs_slots_called": [
+        "FS:A1"
+      ],
+      "init_record_sha256_prefix": "0750a80e7a92f7d8",
+      "final_record_sha256_prefix": "17a6ef64fb427033",
+      "trace_sha256": "d3f07504ddda80dcee3722e49973227d8c73ae16bf4da478daede00e7e9c04e4",
+      "sample_ticks": [
+        {
+          "tick": 1,
+          "alive": true,
+          "type": 0,
+          "frame": 216,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 10,
+          "alive": true,
+          "type": 0,
+          "frame": 216,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 30,
+          "alive": true,
+          "type": 0,
+          "frame": 216,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        },
+        {
+          "tick": 60,
+          "alive": true,
+          "type": 0,
+          "frame": 216,
+          "x": 512,
+          "y": 512,
+          "z_byte": 0,
+          "live_in_pool": 1
+        }
+      ],
+      "error": null
+    }
+  ]
+}
