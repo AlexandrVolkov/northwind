@@ -651,6 +651,16 @@
 Проверки: `test_assembly_database.py`, `test_audit_annotations.py`, `test_partial_after21_audit.py`, `test_partial_unknown_72b.py`, `test_wrk_wiring_audit.py` — **27/27 OK**; `docs_link_audit.py --check` — 0 битых ссылок по 223 документам.
 Примечание: исторический снимок Codex `docs/partial-after21.md` (C109) не переписывался (`partial_after21_audit.py --check` ожидаемо сообщает `C109 report is stale` до следующего запуска владельцем C109).
 
+## G55: `LE:3` — оставшиеся 7 промежутков после G53 — 2026-12-21
+Коммиты: 45e61922
+Сделано: создан инструмент `tools/le3_remaining_7gaps_audit.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/le3-remaining-7gaps.json`, отчёт `docs/le3-remaining-7gaps.md`, тест `tests/test_le3_remaining_7gaps.py`. Добавлены **2** новые доказанные пометки `gm-le3-*` (`+253 Б`) в `data/reverse_engineering/annotations.json`, синхронизированы `assembly_database.py sync && report`, `audit_annotations.py --write` и снимок G53.
+Доказательства:
+- `gm-le3-019be-dip-types-145-152` (`0x019BE..0x01A56`, **152 Б**): 8 × 19-Б записей дипломатии (продолжение `cx-c77-dip-19ab`), каждый указатель текста указывает в `data/strings.json` (с учётом байта числа вариантов), каждый колбэк — `LE:1 E65A` или `F5AF`.
+- `gm-le3-0b8e6-campaign-screen-widgets` (`0x0B8E6..0x0B94B`, **101 Б**): 2 × 49-Б виджета экрана кампании (`18F16`, `1A242`/`1A236`) + терминатор `FFFFFF`, вход с `LE:1 1A0CC: mov edi, 0xB8E5; call 0x18EC5`.
+- Честно оставлены «не доказано» (**4 331 Б**): `0x002DC..0x0033F` (99 Б), `0x03E2D..0x03E83` (86 Б — неадресуемый блок после `3D45`), `0x04782..0x04790` (14 Б нули), `0x0B94B..0x0C94F` (4 100 Б нули), `0x0D03E..0x0D04E` (16 Б нули), `0x0D052..0x0D062` (16 Б нули). Итог `LE:3`: **`57 502 / 61 833 Б` (93,0 %)**.
+Проверки: `le3_remaining_7gaps_audit.py --check` — OK; `test_le3_remaining_7gaps.py` + `test_le3_strings_remaining.py` + `test_audit_annotations.py` — **11/11 OK** (включая саботажи); `docs_link_audit.py --check` — 0 битых ссылок по 224 документам.
+
+
 
 
 
