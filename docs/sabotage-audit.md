@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 242 проверок. Для 223 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 243 проверок. Для 224 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -91,6 +91,7 @@
 | [verify_campaign_marks](../tools/verify_campaign_marks.py) | [OriginalCampaignMarksChecks](../tests/OriginalCampaignMarksChecks.cs) | Unicorn 1A566, 80 → 81 |
 | [verify_campaign_mission_areas](../tools/verify_campaign_mission_areas.py) | — | Unicorn: пропуск 26C6 ломает все 12 миссий; [test_campaign_mission_areas_unicorn](../tests/test_campaign_mission_areas_unicorn.py) |
 | [verify_campaign_regions](../tools/verify_campaign_regions.py) | [OriginalCampaignRegionChecks](../tests/OriginalCampaignRegionChecks.cs) | C# seed XOR 1 |
+| [verify_campaign_revisit](../tools/verify_campaign_revisit.py) | [CampaignRevisitChecks](../tests/CampaignRevisitChecks.cs) | Unicorn: 3 поломки записи/чтения трёх карт и снимка региона; [test_campaign_revisit](../tests/test_campaign_revisit.py) |
 | [verify_campaign_roles](../tools/verify_campaign_roles.py) | [CampaignRolesChecks](../tests/CampaignRolesChecks.cs) | Unicorn 110DA, 01 → 00 |
 | [verify_campaign_slot](../tools/verify_campaign_slot.py) | [OriginalCampaignSlotChecks](../tests/OriginalCampaignSlotChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_totals](../tools/verify_campaign_totals.py) | [OriginalCampaignTotalsChecks](../tests/OriginalCampaignTotalsChecks.cs) | Unicorn 1A3F4, 01 → 00 |
