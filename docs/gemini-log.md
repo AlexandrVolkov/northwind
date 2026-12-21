@@ -587,3 +587,12 @@
 - Для каждого пункта указаны файл/метод схватки, исчезающий адаптер/долг, фикстура/тест и оценка размера (S/M/L).
 Проверки: `test_claude_wiring_queue.py` — 2/2 OK (включая саботаж пропущенного источника и битой ссылки); `docs_link_audit.py --check` — 0 битых ссылок по 218 документам.
 Для Claude: см. раздел «Что сделать Claude» в `docs/claude-wiring-queue.md` (рекомендованный порядок быстрых срезов размера S: п. 3 `EEBB` → п. 8+10 `Pure[0]`/`7FE`/`AEB` → п. 12–15 `WRK`-обёртки).
+
+## G48: Недостающие типы эффектов пула — доказательства — 2026-12-21
+Коммиты: 2a99a758
+Сделано: создан инструмент `tools/missing_pool_effects_evidence.py` (`--game`, `--write`, `--check`), фикстура `tests/fixtures/missing-pool-effects.json`, отчёт `docs/missing-pool-effects.md` и тест `tests/test_missing_pool_effects.py`.
+Доказательства:
+- Для всех **29** запрашиваемых, но отсутствующих в `Pure`/`Skirmish*` типов из G43 извлечены: точное смещение и сырые 7 байт `ARMY__0n.DAT`, W×H, режим, диапазон и размер скрипта `WRK`, литеральные кадры `+3`, вызываемые службы `FS`, адреса/аргументы вызова, карты `assets/imported/maps/*/scenario.json` (где встречаются шаблоны-триггеры) и целевые методы C# (`OriginalArmy00Effects`, `OriginalObjectScripts`, `OriginalBuildingScripts`, `OriginalVolcanoScript`, `OriginalFauna`).
+- Все 29 типов разбиты на 3 пакета подключения: A (10 типов `ARMY__00` без новых таблиц), B (15 трупов/эффектов `ARMY__01`/`ARMY__03`), C (4 типа `ARMY__04`/`ARMY__05`).
+Проверки: `missing_pool_effects_evidence.py --check` — OK; `test_missing_pool_effects.py` — 3/3 OK (кросс-сверка с G43, живой прогон и 2 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 219 документам.
+Для Claude: см. раздел «Что сделать Claude» в `docs/missing-pool-effects.md` (пакеты A → B → C).
