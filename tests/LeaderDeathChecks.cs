@@ -15,6 +15,22 @@ public partial class TestRunner
         Check(hero.Alive && hero.Source.TemplateFile == "ARMY__02.DAT" && System.BitConverter.ToUInt32(hero.Parameters, 0x3b) == 0x10f1, $"The player's leader runs the script 10F1 ({hero.Source.TemplateFile}:{hero.Source.TemplateIndex})");
         var table = battle.BrainTable(hero);
         Check(table != null && table[3] == 0xffff0000 && table[2] == 0x839f, "The leader's table has no state 3 handler (1182: xor al, al), the state 2 is 839F");
+        // FS:13E = 89F1 every 32 updates of +2E: +0F bit 20h when a slot +CD of the participant holds an item, bit 10h when the participant has no castle (1ECA0, F08h/508h) and can pay for an open one (22E46, BE2E).
+        {
+            System.Array.Clear(battle.Inventory);
+            for (int t = 0; t < 40; t++) battle.Advance(1 / 18.2);
+            byte plain = hero.Record[0x0f];
+            battle.Inventory[0] = 6;
+            for (int t = 0; t < 40; t++) battle.Advance(1 / 18.2);
+            byte holding = hero.Record[0x0f];
+            battle.Inventory[0] = 0;
+            var kill = typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            foreach (var castle in battle.Actors.Where(a => a.Team == 0 && a.Source.TemplateFile == "ARMY__02.DAT" && a.Source.TemplateIndex == Skirmish.LeaderBuildTemplate).ToList()) { castle.Record[0x19] = 0; kill.Invoke(battle, [castle]); }
+            for (int t = 0; t < 40; t++) battle.Advance(1 / 18.2);
+            byte homeless = hero.Record[0x0f];
+            Check((plain & 0x30) == 0 && (holding & 0x30) == 0x20 && (homeless & 0x30) == 0x10,
+                $"89F1 marks +0F: none {plain & 0x30:X}h, an item 20h = {holding & 0x30:X}h, no castle and the stores for one 10h = {homeless & 0x30:X}h");
+        }
         // The state 4 = 1197: the order 60h with the place +32/+33 founds a castle (template 2) there through AFDB's WRK branch; +0F bit 10h is cleared and the action ends.
         {
             int castles = battle.Actors.Count(a => a.Team == 0 && a.Source.TemplateIndex == Skirmish.LeaderBuildTemplate && a.Source.TemplateFile == "ARMY__02.DAT");

@@ -440,6 +440,30 @@ public sealed partial class Skirmish
         builder.Record[0x22] = 0xff;
     }
 
+    /// <summary>The record of the participant as LE:1 reads it at DS:97A + F5h·owner: the port keeps the player's stores in <see cref="Resources"/> and every inventory in the item world, so
+    /// +18..+24 and the 20 slots +CD come from there (a copy: the readers 89F1 and BE2E only read it).</summary>
+    internal byte[] ParticipantView(byte owner)
+    {
+        var view = (byte[])_participants[owner].Clone();
+        var wallet = Wallet(TeamOfSlot(owner)); W32(view, 0x18, wallet.First); W32(view, 0x1c, wallet.Second); W32(view, 0x20, wallet.Third); W32(view, 0x24, wallet.Fourth);
+        ItemWorld.Inventory(owner).AsSpan(0, InventorySlots).CopyTo(view.AsSpan(0xcd));
+        return view;
+    }
+    /// <summary>22E46 for the participant <paramref name="owner"/> (AL): 223B4 with AL = 1 lists the open templates of the class (ECX mask, EDX value) in the tree of the participant's army
+    /// (AH = participant +0); none: ZF = 1 and EDX = the pushed EAX; otherwise 9E41 picks one (AH of rand · count), EAX = DH:template, EDX = EDI = its template (68A0), ZF = 0.</summary>
+    internal void Ai22E46(ActionRegs g, Func<uint, uint> templatePointer)
+    {
+        byte owner = g.Al, army = _participants[owner][0];
+        uint saved = (uint)(army << 8) | (byte)(0xf5 * owner);   // 22E4A mov eax, 0F5h; mul bl; mov ah, [eax+97A]: the upper word of EAX is 0
+        var templates = Enumerable.Range(0, _templates.Armies[_armyFiles[army]].Templates.Count()).Select(i => ArmyTemplate(army, i)).ToArray();
+        uint ecx = g.Ecx, edx = g.Edx;
+        var open = OriginalTechRules.Buildable(templates, TreeOf(owner), (uint)(army << 8) | 1, g.Ecx, g.Edx, ref ecx, ref edx);
+        g.Ecx = ecx; g.Edx = saved;
+        if (open.Count == 0) { g.Eax = (g.Eax & 0xffffff00); g.Zf = true; return; }
+        byte template = open[(_terrainCatalog.NextRandomByte() * open.Count) >> 8];   // 22E66 9E41; mul bl; movzx eax, ah
+        g.Eax = (uint)(army << 8) | template; g.Edx = g.Edi = templatePointer((uint)(army << 8) | template); g.Zf = false;
+    }
+
     /// <summary>The template the leader founds (ARMY__02.WRK 1197: FS:51 = AFDB with EDX = 6 reads the byte at 1197's return address 11A2 + 6 + 7 = 11AF; tests/test_leader_build.py checks it in the WRK).</summary>
     public const byte LeaderBuildTemplate = 2;
     /// <summary>ARMY__02.WRK 1197, the state 4 of the leader: FS:51 = AFDB with EDX = 6. A builder without DAT[40] bit 8 takes the WRK branch AFED..B02E: the template is the WRK byte <see cref="LeaderBuildTemplate"/>
