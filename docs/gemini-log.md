@@ -550,3 +550,12 @@
 - Выявлена оговорка: `ARMY__01:0x09`, `ARMY__02:0x09` и `ARMY__02:0x20` уже в `Pure`, но `DeathWorld.Corpse` в `scripts/Skirmish.cs` пропускает всё кроме `ARMY__02:0x01`.
 Проверки: `effect_pool_pure_audit.py --check` — OK; `test_effect_pool_pure.py` — 5/5 OK (свежесть G25 + 3 саботажа); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. 5 конкретных шагов подключения в разделе «Что сделать Claude» в `docs/effect-pool-pure.md`.
+
+## G44: Псевдоадреса обработчиков `SkirmishActionWorld` — 2026-12-21
+Коммиты: a2a124ac
+Сделано: расширен генератор `tools/adapter_registry.py` (`scan_pseudo_handlers`, `PSEUDO_HANDLER_SPECS`), автоматически пересобран `docs/adapter-registry.md` (отдельный раздел «Псевдоадреса обработчиков `SkirmishActionWorld` (G44)» + «Что сделать Claude») и добавлены тесты свежести G25 и саботажа в `tests/test_adapter_registry.py`.
+Доказательства:
+- Из `scripts/SkirmishActionWorld.cs` динамически извлечены все **7** синтетических псевдоадресов `0xf000xxxx`, их таблицы `uint[] *Handlers` и ветки `case`: `LeaderBuildHandler` (`0xf0001197` → `ARMY__02.WRK 0x1197`, обёртка над `OriginalBuilder.RunAt` с инлайн-хвостом `+0F &= EFh; ZF=1`), `HuntHandler` (`0xf000013f` → `ARMY__05.WRK 0x013F/0x0239`), `WoundOnlyHandler` (`0xf00002f7` → `ARMY__05.WRK 0x02F7`), `Phantom32Handler` (`0xf0002c1d` → `ARMY__03.WRK 0x2C1D`), `CarrierZero` (`0xf0000986` → `ARMY__02.WRK 0x0986/0x0A75`), `OreHandler` (`0xf00086b6` → `LE:1 0x86B6`), `HordeCarrierZero` (`0xf0000bd1` → `ARMY__01.WRK 0x0BD1/0x0C9E`).
+- Все 7 сопоставлены с пометками `annotations.json` (все `ported`) и фикстурами/тестами сверки (`obj-leader.json`, `fauna.json`, `obj-phantom32idle.json`, `unit-scripts.json`, `wrk-worker.json`, `ore-extraction.json`, `carrier-bd1.json`).
+Проверки: `adapter_registry.py --check` — OK (`97 entries, 7 pseudo-handlers`); `test_adapter_registry.py` — 5/5 OK (включая саботаж с фиктивным `SneakyHandler = 0xf000beef`); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/adapter-registry.md`.
