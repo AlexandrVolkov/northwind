@@ -644,5 +644,13 @@
 Проверки: `le3_strings_remaining_audit.py --check` — OK (`39 new LE:3 regions, +6101 B, 0 unindexed long strings`); `test_le3_strings_remaining.py` + `test_audit_annotations.py` — 8/8 OK (включая 3 саботажа); `docs_link_audit.py --check` — 0 битых ссылок по 223 документам.
 Для Claude: см. раздел «Что сделать Claude» в `docs/le3-strings-remaining.md`.
 
+## G54: Разбить `army__02-building-fe`/`-263` вокруг таблиц (по G51) — 2026-12-21
+Коммиты: d1c8904d
+Сделано: по разрешению Claude в `data/reverse_engineering/annotations.json` разбиты `army__02-building-fe` (`254..545` + `army__02-building-fe-tail` `593..611`) и `army__02-building-263` (`611..822` + `army__02-building-263-tail` `846..852`) вокруг `castle-production-table` (`545..593`) и `barracks-production-table` (`822..846`) с полным сохранением `evidence`/`implementation`/`limitations` и статуса `ported`. Синхронизированы `docs/assembly-coverage.json`, `docs/assembly-progress.md` и `docs/annotation-audit.md`; обновлены `tools/partial_unknown_72b_audit.py`, фикстура, отчёт и тест `tests/test_partial_unknown_72b.py` под состояние `0 Б unknown`. Чужие пометки не тронуты.
+Доказательства: `assembly_database.py sync` (`2002` пометки) + `report` → `ARMY__02.WRK`: `unknown_regions=0 (0 B)`, `ported=6822`, `partial=108`; `LE:2`: `verified=11729`, `partial=37`, `unreviewed=4106`; `LE:3`: `verified=32225`, `ported=4826`, `partial=20198`, `unreviewed=4584`.
+Проверки: `test_assembly_database.py`, `test_audit_annotations.py`, `test_partial_after21_audit.py`, `test_partial_unknown_72b.py`, `test_wrk_wiring_audit.py` — **27/27 OK**; `docs_link_audit.py --check` — 0 битых ссылок по 223 документам.
+Примечание: исторический снимок Codex `docs/partial-after21.md` (C109) не переписывался (`partial_after21_audit.py --check` ожидаемо сообщает `C109 report is stale` до следующего запуска владельцем C109).
+
+
 
 
