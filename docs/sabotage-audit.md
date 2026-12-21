@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 237 проверок. Для 220 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 238 проверок. Для 221 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -108,6 +108,7 @@
 | [verify_command_panel](../tools/verify_command_panel.py) | [HudChecks](../tests/HudChecks.cs) | Unicorn 6EDA, 06 → 05 |
 | [verify_complete_save](../tools/verify_complete_save.py) | [CompleteSaveChecks](../tests/CompleteSaveChecks.cs) | C# seed XOR 1 |
 | [verify_construction](../tools/verify_construction.py) | [OriginalConstructionChecks](../tests/OriginalConstructionChecks.cs) | Unicorn B09A, 18 → 1C |
+| [verify_contact_queue](../tools/verify_contact_queue.py) | [ContactQueueChecks](../tests/ContactQueueChecks.cs) | Unicorn: 4 поломки очереди контактов/истечения, 384 последовательности; [test_contact_queue](../tests/test_contact_queue.py) |
 | [verify_container](../tools/verify_container.py) | [OriginalContainerChecks](../tests/OriginalContainerChecks.cs) | C# timer XOR 1 |
 | [verify_corpse](../tools/verify_corpse.py) | [OriginalCorpseChecks](../tests/OriginalCorpseChecks.cs) | Unicorn 9858, 07 → 00 |
 | [verify_credits](../tools/verify_credits.py) | [OriginalCreditsChecks](../tests/OriginalCreditsChecks.cs) | Unicorn 19481, 80 → 7F |
