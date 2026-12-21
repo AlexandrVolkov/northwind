@@ -264,21 +264,27 @@ public partial class SkirmishMain : Node2D
     {
         if (Battle != null) Battle.Dispose();
         _leaderRecorded = false;
-        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
-        rules.PlayerSlot = PlayerSlot;
-        rules.PlayerStartBoost = 20; rules.AiStartBoost = 10;   // user decision (2.12): the increased starting stores (20× and 10×) stay for the skirmish (docs/continuation.md)
-        rules.Pits = true;   // pit traps of the first map (docs/campaign-items.md)
-        rules.Fauna = true;   // wolves and bears of slots 6 and 7 (docs/fauna.md)
-        rules.HordeSlot = 4;   // the horde of Teymur (docs/horde.md): camps found a tent at random
         var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
-        // The second AI settlement: on the campaign maps the one of the scenario (map 2 Alexander, 5 Mikhail, 7 Igor, 8 Ignaty, 9 Eirik, 22 Anton), on the first map the observation copy of slot 1
-        // (adapter, only for the player of the slot 0: for Игорь and Эйрик the slot 0 of the first map is Oleg's settlement of the scenario).
-        rules.RivalSlot = MapAssets.Current == 1 && rules.PlayerSlot == 0 ? 1 : Skirmish.ScenarioRivalSlot(scenario, rules.PlayerSlot, rules.EnemySlot, rules.HordeSlot);
+        var rules = CampaignRules(scenario, PlayerSlot);
         rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)
         Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         StartTweaks(Battle); Battle.Recording = true;   // the journal of the orders is the save (docs/port-saves.md)
         BeginBattle();
+    }
+    /// <summary>The rules of the game on a map for the participant [1972] = <paramref name="player"/>.</summary>
+    internal static SkirmishRules CampaignRules(ScenarioData scenario, int player)
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        rules.PlayerSlot = player;
+        rules.PlayerStartBoost = 20; rules.AiStartBoost = 10;   // user decision (2.12): the increased starting stores (20× and 10×) stay for the skirmish (docs/continuation.md)
+        rules.Pits = true;   // pit traps of the first map (docs/campaign-items.md)
+        rules.Fauna = true;   // wolves and bears of slots 6 and 7 (docs/fauna.md)
+        rules.HordeSlot = 4;   // the horde of Teymur (docs/horde.md): camps found a tent at random
+        // The second AI settlement of the scenario (map 2 Alexander, 5 Mikhail, 7 Igor, 8 Ignaty, 9 Eirik; for Игорь and Эйрик also Oleg's on the map 1), none where the scenario has none: together with the slots 3 and 4
+        // these are the roles of data/campaign_map_roles.json on every map for every hero (CampaignSettlementsChecks). The observation copy of the slot 1 on the map 1 is only in the checks (rules.RivalSlot = 1).
+        rules.RivalSlot = Skirmish.ScenarioRivalSlot(scenario, rules.PlayerSlot, rules.EnemySlot, rules.HordeSlot);
+        return rules;
     }
     /// <summary>What the game does to a new skirmish before the first update (the same for a loaded one).</summary>
     internal static void StartTweaks(Skirmish battle)
@@ -534,7 +540,7 @@ public partial class SkirmishMain : Node2D
     public void FocusObjective()
     {
         var target = Battle.Objective.Standing ? Battle.Objective : Battle.Actors.FirstOrDefault(a => a.Team == 1 && a.Alive && !a.Structure);
-        Focus(target?.Position ?? Battle.Objective.Position);
+        if (target != null) Focus(target.Position);
     }
     private void Focus(Vector2 point) => FocusWorld(point);
     /// <summary>Scale and origin of the 640×480 interface in the window.</summary>
@@ -1370,7 +1376,7 @@ public partial class SkirmishMain : Node2D
     {
         if (Battle == null) return;
         _status.Text = Battle.Outcome != "" ? Battle.Outcome + "\nR — повторить" : Battle.Paused ? "ПАУЗА · Esc — продолжить" :
-            !Battle.Objective.Standing ? $"Замок разрушен\nОсталось защитников: {Battle.Actors.Count(a => a.Team == 1 && !a.Structure && a.Alive)} · T — найти" :
+            Battle.HasObjective && !Battle.Objective.Standing ? $"Замок разрушен\nОсталось защитников: {Battle.Actors.Count(a => a.Team == 1 && !a.Structure && a.Alive)} · T — найти" :
             $"Время {TimeSpan.FromSeconds(Battle.Elapsed):mm\\:ss} · ×{Speed}";
         var units = Selection.Select(Battle.Find).OfType<SkirmishActor>().ToArray();
         _selection.Text = units.Length == 1 ? $"{units[0].Source.TemplateName}{(units[0].Team != 0 ? " (чужой)" : "")}\nЗдоровье {units[0].Health}/{units[0].MaxHealth}"

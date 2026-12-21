@@ -126,15 +126,16 @@ def _campaign_walk_summary() -> dict[str, int]:
 
 def _check_live_flags() -> dict[str, bool]:
     return {
-        "hardcoded_map1": not (_has_pattern("scripts/SkirmishMain.cs", r"void StartCampaign\(int hero\)") and _has_pattern("scripts/SkirmishMain.cs", r"rules\.PlayerSlot\s*=\s*PlayerSlot;")),
+        "hardcoded_map1": not (_has_pattern("scripts/SkirmishMain.cs", r"void StartCampaign\(int hero\)") and _has_pattern("scripts/SkirmishMain.cs", r"CampaignRules\(scenario, PlayerSlot\);")),
         "default_player_slot_0": _has_pattern("scripts/Skirmish.cs", r"public int PlayerSlot \{ get; set; \}"),
         "default_enemy_slot_3": _has_pattern("scripts/Skirmish.cs", r"public int EnemySlot \{ get; set; \} = 3;"),
         "hardcoded_horde_4": _has_pattern("scripts/SkirmishMain.cs", r"rules\.HordeSlot\s*=\s*4;"),
+        "settlement_roles_wrong": not (_has_pattern("scripts/SkirmishMain.cs", r"rules\.RivalSlot\s*=\s*Skirmish\.ScenarioRivalSlot\(") and (ROOT / "tests/CampaignSettlementsChecks.cs").exists()),
         "rival_map1_copy": _has_pattern("scripts/SkirmishMain.cs", r"rules\.RivalSlot\s*=\s*MapAssets\.Current\s*==\s*1\b[^?;]*\?\s*1"),
         "travel_calls_restart": not (_has_pattern("scripts/SkirmishMain.cs", r"_left\.Remove\(\(nx, ny\), out var known\)\) \{ ComeBack\(known, nx, ny\); return; \}") and _has_pattern("scripts/SkirmishRevisit.cs", r"OriginalCampaignCatchup\.Away")),
         "local_victory_disabled_in_campaign": _has_pattern("scripts/SkirmishMain.cs", r"LocalVictory\s*=\s*false") and _has_pattern("scripts/Skirmish.cs", r"LocalVictory"),
-        "objective_castle_hardcoded": _has_pattern("scripts/Skirmish.cs", r'TemplateName\s*==\s*"Замок"\)\s*\?\?\s*SkirmishActor\.Nobody'),
-        "militia_seed_fallback": _has_pattern("scripts/SkirmishPopulation.cs", r"_militiaSeed\s*=\s*all\.FirstOrDefault"),
+        "objective_castle_hardcoded": not _has_pattern("scripts/SkirmishMain.cs", r"Battle\.HasObjective && !Battle\.Objective\.Standing"),
+        "militia_seed_fallback": _has_pattern("scripts/SkirmishPopulation.cs", r"_militiaSeed\s*=") or not _has_pattern("scripts/SkirmishEconomy.cs", r"var raw = new byte\[template\.RuntimeRecordBytes\];"),
         "synthetic_empty_bin": _has_pattern("scripts/SkirmishCampaign.cs", r"data\\\\empty\.bin"),
         "story_objects_unloaded": not (_has_pattern("scripts/Skirmish.cs", r"InitializeStoryObjects\(scenario, templates\);") and _has_pattern("scripts/SkirmishCaptives.cs", r"_captives\.Add\(actor\)")),
         "send_adapter_9a8e": _has_pattern("scripts/SkirmishCampaign.cs", r"9A8E/43B0"),
@@ -204,37 +205,37 @@ def build_blockers(
             "state": "актуален" if walk["exceptions"] > 0 else "закрыт (campaign-walk)",
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["settlement_roles_wrong"] else "закрыт",
             "id": "B04",
             "maps": "2, 5, 7, 8, 9, 22 (несколько ИИ-поселений); 10 (пустые слоты 0 и 3)",
             "title": "Допущения первой карты: `PlayerSlot=0`, `EnemySlot=3`, `HordeSlot=4`, `RivalSlot` (только один соперник)",
             "location": "`scripts/Skirmish.cs` (`SkirmishRules`), `scripts/SkirmishMain.cs` (`Restart`), `scripts/SkirmishRival.cs` (`ScenarioRivalSlot`)",
             "origin": "`LE:1 2EEC..2F74` (`SCENA_NN.SCN`)",
             "proposal": (
-                f"Заменить жёсткие слоты на данные `data/campaign_roles.json` (G69). "
+                f"Поселения ИИ и замки каждой карты для каждого героя совпадают с `data/campaign_map_roles.json` (G69; проверка `campaign-settlements`); копия поселения на карте 1 убрана. "
                 f"Слот 0 пуст на картах: {', '.join(no_s0_maps)}; слот 3 пуст на картах: {', '.join(no_s3_maps)}."
             ),
-            "state": active_or_closed(flags["default_enemy_slot_3"] and flags["hardcoded_horde_4"] and flags["rival_map1_copy"], "проверить")[0],
+            "state": active_or_closed(flags["settlement_roles_wrong"], "21.12")[0],
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["objective_castle_hardcoded"] else "закрыт",
             "id": "B05",
             "maps": "10 (нет врага и замка), 21 (нет слота 3), 2–9 (цель кампании ≠ 1 замок)",
             "title": "`Objective` жёстко ищет первый замок команды 1 (`Nobody` при отсутствии)",
             "location": "`scripts/Skirmish.cs` (`Objective`)",
             "origin": "`LE:1 110C8..11148`",
-            "proposal": f"Вражеского замка в слоте 3 нет на картах: {', '.join(no_castle_maps)}. Брать цели и замки по `data/campaign_roles.json` (G69) и выходу карты 10 (`ARMY__00 24`, G71).",
-            "state": active_or_closed(flags["objective_castle_hardcoded"], "проверить")[0],
+            "proposal": f"Вражеского замка в слоте 3 нет на картах: {', '.join(no_castle_maps)}. `Objective` — только подсказка порта (клавиша T), на исход кампании не влияет; без замка она молчит (`HasObjective`).",
+            "state": active_or_closed(flags["objective_castle_hardcoded"], "21.12")[0],
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["militia_seed_fallback"] else "закрыт",
             "id": "B06",
             "maps": f"{', '.join(no_militia_maps)} (нет ополченца); {', '.join(no_army02_maps)} (нет ARMY__02 вообще)",
             "title": "Запасной шаблон рекрута `_militiaSeed` подбирается из чужих объектов карты",
             "location": "`scripts/SkirmishPopulation.cs` (`InitializePopulation`), `scripts/SkirmishEconomy.cs` (`NewEconomyActor`)",
             "origin": "`LE:1 A758`, `D453`",
-            "proposal": "Инициализировать новобранцев по `A758` и таблицам DAT без копирования `all.First()` (см. G70).",
-            "state": active_or_closed(flags["militia_seed_fallback"], "проверить")[0],
+            "proposal": "Сделано: новая запись — чистый блок `A758` и `AH=0` скрипта (`InitializeSoldier`), сверена с G70 на картах 3, 6 и 10.",
+            "state": active_or_closed(flags["militia_seed_fallback"], "21.12")[0],
         },
         {
             "severity": "не пройти" if flags["story_objects_unloaded"] else "закрыт",
@@ -458,7 +459,7 @@ def render_report() -> str:
             "",
             "## Что сделать Claude",
             "",
-            "1. **B04–B06** — подключить `data/campaign_roles.json` (G69) и шаблон новобранца (G70) вместо жёстких слотов `EnemySlot=3`/`HordeSlot=4`/`RivalSlot` и `_militiaSeed`. Проверить: загрузка всех 12 карт (вкл. карту 10 без `ARMY__02`).",
+            "1. **B08, B11, B13–B17** — по таблице выше; блокеров «не пройти» не осталось.",
             "",
         ]
     )

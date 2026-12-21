@@ -327,6 +327,8 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The leader of the player ([1974]): the last one, because a leader who left the map and came back is a new object beside his dead record (<see cref="Depart"/>).</summary>
     public SkirmishActor Hero => Actors.LastOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
     /// <summary>The enemy's first castle (the AI may found more later).</summary>
+    /// <summary>The scenario has a castle of the enemy (the maps 10 and 21 have none): the hint of the port about its fall makes sense.</summary>
+    public bool HasObjective { get; private set; }
     public SkirmishActor Objective => Actors.FirstOrDefault(a => a.Team == 1 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;   // a map without the enemy castle: nobody (adapter)
 
     /// <summary>The fog map [18DA]: one byte per cell, bit n set while participant n has not seen the cell (all set at the start).</summary>
@@ -425,6 +427,7 @@ public sealed partial class Skirmish : IDisposable
         InitializeFauna(scenario, templates);
         InitializeBirds(scenario, templates);
         InitializeScenery(scenario, templates);
+        HasObjective = Objective != SkirmishActor.Nobody;
         InitializePhantoms(scenario, templates);
         InitializeStoryObjects(scenario, templates);
         InitializePits(scenario);

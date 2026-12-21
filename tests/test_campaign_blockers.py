@@ -48,7 +48,7 @@ class CampaignBlockersAuditTest(unittest.TestCase):
         self.assertEqual(blockers["B20"]["state"], "закрыт (#969)")
         self.assertEqual(walk["total"], 90)
         self.assertEqual((walk["loaded"], walk["exceptions"]), (90, 0))
-        for closed in ("B01", "B02", "B18"):
+        for closed in ("B01", "B02", "B04", "B05", "B06", "B07", "B18"):
             self.assertEqual(blockers[closed]["severity"], "закрыт")
 
     def test_sabotage_detects_changed_report_and_reopened_fix(self) -> None:

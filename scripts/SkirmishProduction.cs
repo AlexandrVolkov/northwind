@@ -132,7 +132,7 @@ public sealed partial class Skirmish
         foreach (var barracks in Actors.Where(a => IsPlayerProducer(a) && !ScriptQueue(a)).ToArray()) TickProduction(barracks);
         foreach (var producer in Actors.Where(a => a.Alive && a.Team != 0 && IsEnemyProducer(a) && !ScriptQueue(a)).ToArray()) TickProduction(producer);
     }
-    /// <summary>Adapter: the skirmish fields an AI's template only when it has rules for it (a worker; a fighter with damage; a ranged unit of ARMY__02 with a seed record, or the siege engines 16 and 26).
+    /// <summary>Adapter: the skirmish fields an AI's template only when it has rules for it (a worker; a fighter with damage).
     /// The others are dropped from the AI's queue by <see cref="TickProduction"/> before they are paid (the original makes every line of the table).</summary>
     private bool EnemyFields(SkirmishActor producer, byte index)
     {
@@ -141,8 +141,7 @@ public sealed partial class Skirmish
         var template = templates[index];
         var unitRules = file == "ARMY__02.DAT" ? (Rules.Units.TryGetValue(template.Name, out var known) ? known : null) : SpecOf(file, template, Convert.FromHexString(template.RawRecordHex));
         if (file == "ARMY__02.DAT" ? template.TemplateIndex == 10 : unitRules is { Worker: true }) return true;
-        return unitRules != null && unitRules.Damage != 0
-            && !(file == "ARMY__02.DAT" && !_soldierSeeds.ContainsKey(template.TemplateIndex) && unitRules.Range > 48 && template.TemplateIndex is not (16 or 26));
+        return unitRules != null && unitRules.Damage != 0;
     }
     private ResourceQuad Wallet(int team) => team == 0 ? Resources : AiResources(SlotOfTeam(team));
     private void SetWallet(int team, ResourceQuad value) { if (team == 0) SetResources(value); else SetAiResources(SlotOfTeam(team), value); }
