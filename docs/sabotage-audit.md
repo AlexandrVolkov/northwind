@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 227 проверок. Для 210 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 228 проверок. Для 211 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -96,6 +96,7 @@
 | [verify_campaign_window_assets](../tools/verify_campaign_window_assets.py) | — | Unicorn 19481, шаг 639 вместо 640 |
 | [verify_campaign_windows](../tools/verify_campaign_windows.py) | [OriginalCampaignWindowsChecks](../tests/OriginalCampaignWindowsChecks.cs) | Unicorn 1A8D7, 02 → 03 |
 | [verify_carrier_986](../tools/verify_carrier_986.py) | [OriginalCarrierChecks](../tests/OriginalCarrierChecks.cs) | C# f14 XOR 1 |
+| [verify_carrier_bd1](../tools/verify_carrier_bd1.py) | [OriginalHordeCarrierChecks](../tests/OriginalHordeCarrierChecks.cs) | C# f14 XOR 1 |
 | [verify_catapult](../tools/verify_catapult.py) | [OriginalCatapultChecks](../tests/OriginalCatapultChecks.cs) | Unicorn D70B, 08 → 09 |
 | [verify_cfac_calls](../tools/verify_cfac_calls.py) | [CfacCallsChecks](../tests/CfacCallsChecks.cs) | Unicorn ARMY__00.WRK+8C5 03 → 00 (AX=0) |
 | [verify_clipped_rows](../tools/verify_clipped_rows.py) | [OriginalClippedRowsChecks](../tests/OriginalClippedRowsChecks.cs) | Unicorn 1E051, 80 → 7F |

@@ -26,6 +26,7 @@ public partial class TestRunner
             ("campaign-losses", OriginalCampaignLossChecks),
             ("campaign-widgets", OriginalCampaignWidgetChecks),
             ("carrier-986", OriginalCarrierChecks),
+            ("carrier-bd1", OriginalHordeCarrierChecks),
             ("container", OriginalContainerChecks),
             ("diplomacy", OriginalDiplomacyChecks),
             ("effect-pool", OriginalEffectPoolChecks),

@@ -5553,8 +5553,8 @@
       "name": "Worker carrying cargo 3: init, step, effect 1Bh",
       "classification": "code",
       "status": "ported",
-      "evidence": ["docs/object-scripts.md", "tests/fixtures/unit-scripts.json", "tools/verify_unit_scripts.py", "tests/OriginalUnitScriptChecks.cs"],
-      "implementation": ["scripts/OriginalObjectScripts.cs"],
+      "evidence": ["docs/object-scripts.md", "tests/fixtures/unit-scripts.json", "tools/verify_unit_scripts.py", "tests/OriginalUnitScriptChecks.cs", "tests/fixtures/carrier-bd1.json", "tools/verify_carrier_bd1.py", "tests/OriginalHordeCarrierChecks.cs"],
+      "implementation": ["scripts/OriginalObjectScripts.cs", "scripts/OriginalCarrierRules.cs"],
       "limitations": "FS:4D, FS:D1, FS:1D, FS:DD, FS:E1 (unit step with its inline table) and FS:19 are recorded stubs in the check"
     },
     {
@@ -5565,8 +5565,8 @@
       "name": "Worker carrying cargo 1/2: init, step, effect 1Ch",
       "classification": "code",
       "status": "ported",
-      "evidence": ["docs/object-scripts.md", "tests/fixtures/unit-scripts.json", "tools/verify_unit_scripts.py", "tests/OriginalUnitScriptChecks.cs"],
-      "implementation": ["scripts/OriginalObjectScripts.cs"],
+      "evidence": ["docs/object-scripts.md", "tests/fixtures/unit-scripts.json", "tools/verify_unit_scripts.py", "tests/OriginalUnitScriptChecks.cs", "tests/fixtures/carrier-bd1.json", "tools/verify_carrier_bd1.py", "tests/OriginalHordeCarrierChecks.cs"],
+      "implementation": ["scripts/OriginalObjectScripts.cs", "scripts/OriginalCarrierRules.cs"],
       "limitations": "FS:4D, FS:D1, FS:1D, FS:DD, FS:E1 (unit step with its inline table) and FS:19 are recorded stubs in the check"
     },
     {

@@ -120,7 +120,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "skirmish_hooks": [
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "BrainHandlers", "anchor_regex": r"private uint\[\]\? BrainHandlers\("},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "AiFellerLed / AiMinerLed / WorkerLed / CarrierLed / OreLed / IdleLed", "anchor_regex": r"internal bool AiFellerLed\("},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "ReturnToWorker", "anchor_regex": r"private void ReturnToWorker\("},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "ReturnToWorker", "anchor_regex": r"void ReturnToWorker\("},
             {"file": "scripts/SkirmishMining.cs", "symbol": "ApplyWorkerTemplate", "anchor_regex": r"ApplyWorkerTemplate\("},
         ],
         "extra_subcalls": [0x82C3, 0x8273, 0x839F, 0x84AA, 0x86B6, 0x8659, 0x123D3],
