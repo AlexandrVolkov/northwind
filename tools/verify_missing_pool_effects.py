@@ -37,7 +37,7 @@ from unicorn.x86_const import (
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from analyze_executable import INNER_MZ, analyze, read_le_objects  # noqa: E402
+from game_parse_cache import cached_analyze, cached_read_le_objects  # noqa: E402
 
 DEFAULT_GAME = os.environ.get("NORTHWIND_GAME", "")
 G48_FIXTURE = ROOT / "tests/fixtures/missing-pool-effects.json"
@@ -70,8 +70,8 @@ class MissingEffectsOracle:
     def __init__(self, game_dir: Path, force_disable_child_spawn: bool = False) -> None:
         self.game_dir = game_dir
         exe = (game_dir / "NORWIND.EXE").read_bytes()
-        report, _ = analyze(game_dir)
-        _, objects = read_le_objects(exe, INNER_MZ)
+        report, _ = cached_analyze(game_dir)
+        _, objects = cached_read_le_objects(exe)
         self.le1 = bytearray(next(o["payload"] for o in objects if o["index"] == 1))
         self.le2 = bytearray(next(o["payload"] for o in objects if o["index"] == 2))
         self.fs_map = {r["fs_slot"]: r["target_offset"] for r in report["fs_assignments"]}

@@ -128,8 +128,13 @@ class FixtureAuditSyntheticTests(unittest.TestCase):
 
 
 class FixtureAuditRepoTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.entries = fa.discover_catalog()
+        cls.entries_by_name = {e.name: e for e in cls.entries}
+
     def test_all_repo_fixtures_cataloged_and_doc_in_sync(self) -> None:
-        entries = fa.discover_catalog()
+        entries = self.entries
         fixtures_on_disk = sorted(p.name for p in fa.FIXTURES_DIR.glob("*.json"))
         self.assertEqual([e.name for e in entries], fixtures_on_disk)
         rendered = fa.render_markdown(entries)
@@ -145,8 +150,10 @@ class FixtureAuditRepoTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("NORTHWIND_GAME"), "Requires NORTHWIND_GAME for live temp rebuild")
     def test_live_fast_subset_rebuilds_exact_without_mutating_tracked(self) -> None:
         game = Path(os.environ["NORTHWIND_GAME"])
-        entries = {e.name: e for e in fa.discover_catalog()}
-        subset = ["all-maps.json", "efil.json", "block16-row-step-direct.json"]
+        entries = self.entries_by_name
+        # G61: all-maps.json takes ~21.6s (already tested by its dedicated test);
+        # keep two fast live rebuilds (<2s total) to verify rebuild_one end-to-end.
+        subset = ["efil.json", "block16-row-step-direct.json"]
         before = {name: (fa.FIXTURES_DIR / name).read_bytes() for name in subset}
         for name in subset:
             res = fa.rebuild_one(entries[name], game, fa.FIXTURES_DIR, timeout_s=30)
