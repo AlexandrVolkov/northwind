@@ -54,7 +54,7 @@ def probe(read, player):
     )
 
 
-def generate(game, mutation=None, players=(0, 1, 2)):
+def generate(game, mutation=None, players=(0, 1, 2), route=(1, 2, 3, 1, 2, 3), observe=None):
     original = {
         p.name.lower(): p.read_bytes()
         for p in game.iterdir()
@@ -68,7 +68,7 @@ def generate(game, mutation=None, players=(0, 1, 2)):
     for player in players:
         files = dict(original)
         seen = set()
-        for phase, mission in enumerate([1, 2, 3, 1, 2, 3]):
+        for phase, mission in enumerate(route(player) if callable(route) else route):
             case = dict(
                 map=mission, sound=player & 1, seed=player + 1, last=0, fail=0, missing="", episode="game.epi"
             )
@@ -167,6 +167,8 @@ def generate(game, mutation=None, players=(0, 1, 2)):
             run(0xFC63 if revisited else 0x2D9E)
             read = lambda a, n: bytes(cpu.mem_read(a, n))
             u = lambda at: struct.unpack("<I", read(at, 4))[0]
+            if observe is not None:
+                observe(cpu, state, case, player, place)
             before = probe(read, player)
             if not revisited:
                 cpu.mem_write(0x97A + player * 245 + 0x18, struct.pack("<I", 1000 + 100 * mission + player))

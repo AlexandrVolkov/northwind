@@ -135,6 +135,10 @@ def render():
              '[make_player_group_oracle](../tools/make_player_group_oracle.py), '
              '[PlayerGroupOracleChecks](../tests/PlayerGroupOracleChecks.cs), '
              '[три валидные поломки / 144 снимка](../tests/test_player_group_oracle.py).', '',
+             'Дополнительный генератор C121 вне инвентаря `verify_*.py`: '
+             '[campaign_start_oracle](../tools/campaign_start_oracle.py), '
+             '[CampaignStartChecks](../tests/CampaignStartChecks.cs), '
+             '[две валидные поломки](../tests/test_campaign_start.py).', '',
              '| Генератор | Связанный тест C# | Проверка |', '|---|---|---|']
     for path, cases, state in rows:
         links = ', '.join(f'[{p.stem}](../{p.as_posix()})' for p in cases)
