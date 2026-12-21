@@ -374,12 +374,6 @@ public sealed partial class Skirmish
             { worker.JobText = (worker.Record[0x2d] & 15) == 1 ? "Поворачивается к лесопилке" : "Рубит дерево"; return; }
         }
         if (worker.MineJob || worker.Index02 == OriginalOreRules.OreWorker) { TickOreWorker(worker); return; }
-        if (worker.Index02 == 11 && worker.Record[0x31] == 0)
-        {
-            var empty = Convert.FromHexString(_templates.Armies["ARMY__02.DAT"].Templates[10].RawRecordHex);
-            OriginalWorkerDelivery.ReturnEmpty(worker.Record, empty, _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(worker);
-            ClearDelivery(worker); worker.PreferredMill = 0; worker.Route.Clear(); worker.HarvestPrepared = false;
-        }
         if (worker.Stepping && worker.Record[0x31] != 3) { MoveTick(worker); return; }
         if (worker.GatherTree == null && worker.PreferredMill == 0)
         {

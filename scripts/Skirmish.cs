@@ -898,14 +898,16 @@ public sealed partial class Skirmish : IDisposable
                 };
                 return;
             }
-            // ARMY__01.WRK B93..BA4 / C60..C71, the AH = 1 of the horde's carriers B4F / C1C before the unit step: one without cargo (or not living) returns to the empty worker A77 (BE9 / CB0); the carriers of
-            // ARMY__02 do the same in TickWorker and in the miner's branch above
-            if (actor.Worker && WorkerScript(actor) is (true, 0xb4f or 0xc1c) && ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0))
+            // ARMY__01.WRK B93..BA4 / C60..C71 and ARMY__02.WRK 948..954, the AH = 1 of the carriers of timber B4F / 8FE and of the horde's ore C1C before the unit step: one without cargo (or not living) returns
+            // to the empty worker (BE9 / CB0 to A77, 9B2 to 7F5: +0E = 0Ah, +14 = 58h, +15 = 0); the ore carrier 9ED of ARMY__02 does it in the miner's branch above
+            if (actor.Worker && WorkerScript(actor) is (true, 0xb4f or 0xc1c) or (false, 0x8fe) && ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0))
             {
-                new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(true);
+                bool horde = WorkerScript(actor).Horde;
+                new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(horde);
+                if (!horde) { actor.PreferredMill = 0; actor.Route.Clear(); actor.HarvestPrepared = false; }   // the port's bookkeeping of the delivery and of the felling ends with the cargo
                 // The flow adapter of the improved AI (docs/flow.md «Рабочие орды»): BE9 keeps +14 / +15 (the empty worker goes on in the state 4 = 86B6, the ore controller); a worker with a job of the port
                 // starts its felling again from the state 0 with the request 58h, as the carrier of ARMY__02 does in 9B2
-                if (ImprovedAi && actor.GatherTree != null) { actor.Record[0x14] = 0x58; actor.Record[0x15] = 0; actor.BrainTree = null; }
+                if (horde && ImprovedAi && actor.GatherTree != null) { actor.Record[0x14] = 0x58; actor.Record[0x15] = 0; actor.BrainTree = null; }
             }
             if (CarrierLed(actor))   // the carrier of timber walks to the sawmill by the table 8FE (state 4 = 8659)
             {
