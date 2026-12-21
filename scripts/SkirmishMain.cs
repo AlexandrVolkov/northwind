@@ -155,6 +155,13 @@ public partial class SkirmishMain : Node2D
         var dos = new FileSaveDos(CampaignSavePath); Campaign.Write(dos); dos.Close();
         Battle.Log("Предводитель потерян: запись участника в файле стёрта (FFh).");
     }
+    /// <summary>8A54 writes [1CCB + 16h · owner] = FFh in the episode block when a leader dies (<see cref="Skirmish.LostLeaderEntries"/>): the entries go into the campaign at once, as the DS image of
+    /// the original holds them (written into the file with the next record of the campaign). The test mode keeps the player's own entry (the user's exception, docs/test-mode.md).</summary>
+    public void ApplyLostLeaders()
+    {
+        foreach (byte owner in Battle.LostLeaderEntries)
+            if (!(Battle.Rules.TestMode && owner == Battle.Rules.PlayerSlot) && !Campaign.IsLost(owner)) Campaign.LeaderLost(owner);
+    }
     /// <summary>[1EC6] = 2 (319F loop): the mission leaves for the menu (3C61 fade not ported), which shows the defeat screen 19C6E. Only when the skirmish runs as the
     /// game's scene: a skirmish placed inside another scene (the tests) keeps it.</summary>
     private void LeaveForDefeat()
@@ -727,6 +734,7 @@ public partial class SkirmishMain : Node2D
         Layout();
         if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
         long before = Battle.UpdatesRun; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
+        ApplyLostLeaders();
         if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
         else if (Battle.LoopState == 3 && Campaign.State != 3) { Campaign.State = 3; CampaignWon(); }   // the exit of map 10 (ARMY__00 24): FS:1A3 has set [1EC6] = 3, the loop writes the record 66h (FA79) and leaves
         if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение"))
