@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "annotation_sha256": "463b99aea36a372ab8f4c704b91e7ccc8c1dd90265dde00182e178862b783cf1",
+  "annotation_sha256": "0ddbfad8373c556b321dc0743153a82cf073a3ba0494856567de9ff99de04f9c",
   "source_sha256": {
     "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
     "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
@@ -10004,8 +10004,8 @@
       "sha256": "b069cc2141a745d7a00bf66b3cc2bbc7b2ab46356fd271847045985714521d3e",
       "byte_status": {
         "partial": 37,
-        "unreviewed": 5630,
-        "verified": 10205
+        "unreviewed": 4878,
+        "verified": 10957
       },
       "linear_rows": 7821,
       "flow_candidate_instructions": 0,
@@ -10092,10 +10092,21 @@
         },
         {
           "start": 1612,
+          "end": 1666,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-064c-dpmi-rmcs"
+          ]
+        },
+        {
+          "start": 1666,
           "end": 1738,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-0682-pool-pointers"
+          ]
         },
         {
           "start": 1738,
@@ -10117,10 +10128,46 @@
         },
         {
           "start": 6346,
-          "end": 6599,
+          "end": 6450,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-18ca-map-camera-state"
+          ]
+        },
+        {
+          "start": 6450,
+          "end": 6515,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1932-input-player-slots"
+          ]
+        },
+        {
+          "start": 6515,
+          "end": 6516,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 6516,
+          "end": 6592,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1974-leader-order-slots"
+          ]
+        },
+        {
+          "start": 6592,
+          "end": 6599,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-19c0-command-wrk-target"
+          ]
         },
         {
           "start": 6599,
@@ -10143,9 +10190,11 @@
         {
           "start": 6624,
           "end": 6654,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-19e0-ticks-rng-sound"
+          ]
         },
         {
           "start": 6654,
@@ -10159,9 +10208,11 @@
         {
           "start": 6682,
           "end": 6688,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1a1a-outline-anim"
+          ]
         },
         {
           "start": 6688,
@@ -10183,10 +10234,46 @@
         },
         {
           "start": 7220,
-          "end": 7365,
+          "end": 7248,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1c34-isr-active-template"
+          ]
+        },
+        {
+          "start": 7248,
+          "end": 7256,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1c50-minimap-colors"
+          ]
+        },
+        {
+          "start": 7256,
+          "end": 7306,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1c58-selection-group"
+          ]
+        },
+        {
+          "start": 7306,
+          "end": 7310,
           "status": "unreviewed",
           "classification": "unknown",
           "claims": []
+        },
+        {
+          "start": 7310,
+          "end": 7365,
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1c8e-wind-d895-clock"
+          ]
         },
         {
           "start": 7365,
@@ -10200,9 +10287,11 @@
         {
           "start": 7877,
           "end": 7879,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1ec5-mission-outcome"
+          ]
         },
         {
           "start": 7879,
@@ -10216,9 +10305,11 @@
         {
           "start": 7944,
           "end": 8005,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-1f08-search-num-scratch"
+          ]
         },
         {
           "start": 8005,
@@ -10232,9 +10323,11 @@
         {
           "start": 10029,
           "end": 10140,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-272d-pathfinder-state"
+          ]
         },
         {
           "start": 10140,
@@ -10248,9 +10341,11 @@
         {
           "start": 10220,
           "end": 10229,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-27ec-placement-offset"
+          ]
         },
         {
           "start": 10229,
@@ -10264,9 +10359,11 @@
         {
           "start": 10305,
           "end": 10319,
-          "status": "unreviewed",
-          "classification": "unknown",
-          "claims": []
+          "status": "verified",
+          "classification": "data",
+          "claims": [
+            "gm-le2-2841-placement-target"
+          ]
         },
         {
           "start": 10319,
