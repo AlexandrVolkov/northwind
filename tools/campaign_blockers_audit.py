@@ -136,6 +136,7 @@ def _check_live_flags() -> dict[str, bool]:
         "objective_castle_hardcoded": _has_pattern("scripts/Skirmish.cs", r'TemplateName\s*==\s*"Замок"\)\s*\?\?\s*SkirmishActor\.Nobody'),
         "militia_seed_fallback": _has_pattern("scripts/SkirmishPopulation.cs", r"_militiaSeed\s*=\s*all\.FirstOrDefault"),
         "synthetic_empty_bin": _has_pattern("scripts/SkirmishCampaign.cs", r"data\\\\empty\.bin"),
+        "story_objects_unloaded": not (_has_pattern("scripts/Skirmish.cs", r"InitializeStoryObjects\(scenario, templates\);") and _has_pattern("scripts/SkirmishCaptives.cs", r"_captives\.Add\(actor\)")),
         "send_adapter_9a8e": _has_pattern("scripts/SkirmishCampaign.cs", r"9A8E/43B0"),
         "arrive_adapter_a758": _has_pattern("scripts/SkirmishCampaign.cs", r"A758"),
         "pits_use_fauna_slot": _has_pattern("scripts/SkirmishPits.cs", r"IsFaunaSlot\(s\.SlotIndex\)"),
@@ -236,14 +237,14 @@ def build_blockers(
             "state": active_or_closed(flags["militia_seed_fallback"], "проверить")[0],
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["story_objects_unloaded"] else "закрыт",
             "id": "B07",
             "maps": "2, 4, 5, 6, 22 (сюжетные объекты вне загрузчиков G1)",
-            "title": "Сюжетные объекты сценариев не загружаются: «Закованный воин», «Тюрьма», «Шар прозрения», «Болезнь»",
-            "location": "`scripts/Skirmish.cs`, `scripts/SkirmishHorde.cs`, `scripts/SkirmishScenery.cs` ([scenario-load-audit.md](scenario-load-audit.md))",
+            "title": "Сюжетные объекты сценариев: «Закованный воин», «Тюрьма», «Шар прозрения», «Болезнь», «Фантом», «Выход»",
+            "location": "`scripts/SkirmishCaptives.cs` (`InitializeStoryObjects`), `scripts/SkirmishRufin.cs`, `scripts/SkirmishRockfall.cs` ([scenario-load-audit.md](scenario-load-audit.md))",
             "origin": "`LE:1 2EA0`, `ARMY__00.WRK`, `ARMY__01.WRK`, `ARMY__03.WRK`",
-            "proposal": "Подключить загрузку по пакетам G68 (`ARMY__01 20/21` в слоте 6, `ARMY__00 15/28`). `ARMY__00 24` («Выход», к.10) и «Фантом» Олега (`ARMY__03 3`, к.1) уже грузятся.",
-            "state": "актуален",
+            "proposal": "Сделано 21.12: все объекты сценариев загружаются и ведутся своими скриптами WRK.",
+            "state": active_or_closed(flags["story_objects_unloaded"], "21.12")[0],
         },
         # --- НЕУДОБНО ---
         {
@@ -458,7 +459,6 @@ def render_report() -> str:
             "## Что сделать Claude",
             "",
             "1. **B04–B06** — подключить `data/campaign_roles.json` (G69) и шаблон новобранца (G70) вместо жёстких слотов `EnemySlot=3`/`HordeSlot=4`/`RivalSlot` и `_militiaSeed`. Проверить: загрузка всех 12 карт (вкл. карту 10 без `ARMY__02`).",
-            "2. **B07** — подключить сюжетные объекты из пакетов G68. Фантом Олега (карта 1) сделан 21.12. Остались `ARMY__01 20/21` в слоте 6 и `ARMY__00 15/28`. Проверить: `python3 tools/scenario_load_audit.py --check`.",
             "",
         ]
     )

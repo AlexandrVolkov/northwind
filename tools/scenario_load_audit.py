@@ -58,6 +58,8 @@ PIT_TEMPLATES: frozenset[int] = frozenset({12, 31})
 ROCKFALL_TEMPLATES: frozenset[int] = frozenset({2, 4, 5, 7, 27, 29, 34, 36})
 PHANTOM_TEMPLATES: frozenset[int] = frozenset({3, 32})
 EXIT_TEMPLATE = 24
+# Skirmish.InitializeStoryObjects: the captives of ARMY__01 and the items of ARMY__00 that lie on the maps from the start
+STORY_TEMPLATES = frozenset({("ARMY__01.DAT", 20), ("ARMY__01.DAT", 21), ("ARMY__00.DAT", 15), ("ARMY__00.DAT", 28), ("ARMY__00.DAT", 29)})
 
 # Defaults applied in SkirmishMain.Restart (scripts/SkirmishMain.cs:215-225)
 DEFAULT_HORDE_SLOT = 4
@@ -133,6 +135,11 @@ LOADER_RULES: tuple[LoaderRule, ...] = (
         rule_id="exits",
         source="scripts/SkirmishRockfall.cs (InitializeRockfalls)",
         summary="Слоты IsFaunaSlot: ARMY__00.DAT шаблон 24 (выход карты 10) → _rockfalls.",
+    ),
+    LoaderRule(
+        rule_id="story-objects",
+        source="scripts/SkirmishCaptives.cs (InitializeStoryObjects)",
+        summary="Слоты IsFaunaSlot: ARMY__01.DAT шаблоны 20 и 21 → _captives; ARMY__00.DAT шаблоны 15, 28 и 29 (предметы на земле) → _groundItems.",
     ),
 )
 
@@ -369,6 +376,10 @@ def audit_scenario(
             # 10. The exits of the map 10 (scripts/SkirmishRockfall.cs, InitializeRockfalls)
             if pits_enabled and is_fauna_slot(si) and tf == "ARMY__00.DAT" and ti == EXIT_TEMPLATE:
                 loaders.append("exits")
+
+            # 11. InitializeStoryObjects (scripts/SkirmishCaptives.cs)
+            if fauna_enabled and is_fauna_slot(si) and (tf, ti) in STORY_TEMPLATES:
+                loaders.append("story-objects")
 
             if loaders:
                 reason = None

@@ -812,7 +812,7 @@ public partial class SkirmishMain : Node2D
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
         if (target != null && Skirmish.IsGroundItem(target)) Battle.Visit(Selection, target.Id);
         else if (target != null && Skirmish.IsContainer(target)) { if (target.Record[0x14] == 2) Battle.Visit(Selection, target.Id); else Battle.Attack(Selection, target.Id); }
-        else if (target != null && (target.Team == 1 || Skirmish.IsMage(target) || Skirmish.IsDragon(target))) Battle.Attack(Selection, target.Id);
+        else if (target != null && Battle.Attackable(target)) Battle.Attack(Selection, target.Id);
         else if (target?.Source.TemplateName == "Лесопилка" && Battle.DeliverTimber(Selection, target.Id)) { }
         else if (target?.Source.TemplateName == "Шахта" && Battle.WorkMine(Selection, target.Id)) { }
         else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) Battle.GatherTimber(Selection, cell);

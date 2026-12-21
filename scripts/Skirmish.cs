@@ -426,6 +426,7 @@ public sealed partial class Skirmish : IDisposable
         InitializeBirds(scenario, templates);
         InitializeScenery(scenario, templates);
         InitializePhantoms(scenario, templates);
+        InitializeStoryObjects(scenario, templates);
         InitializePits(scenario);
         InitializeRockfalls(scenario);
         InitializeOtherAiBlocks();   // 1E53A for the participants outside the AI and the player, once their objects are loaded
@@ -670,7 +671,7 @@ public sealed partial class Skirmish : IDisposable
     public bool Attack(IEnumerable<uint> ids, uint targetId)
     {
         LogOrder("Attack", ids, (int)targetId);
-        if (Paused || Outcome != "" || Find(targetId) is not { } foe || IsHidden(foe) || HiddenDragon(foe) || !(foe.Team == 1 || IsMage(foe) || IsContainer(foe) || IsDragon(foe))) return false;
+        if (Paused || Outcome != "" || Find(targetId) is not { } foe || IsHidden(foe) || HiddenDragon(foe) || !Attackable(foe)) return false;
         if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => a.Team == 0 && !a.Structure && !a.Worker) && !IsContainer(foe) && !DeclareWarByOrder(foe)) return false;
         bool accepted = false;
         foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && !a.Worker))
@@ -707,6 +708,9 @@ public sealed partial class Skirmish : IDisposable
             return OriginalQuestRules.Run(ItemWorldForQuest, handler, bl, bh, record.Other, record.Parameter, record.Type);
         };
     }
+    /// <summary>4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the peaceful ones (class 2) ask for the war first (4F04).
+    /// ADAPTER: the player's own objects are left out (the original strikes them too).</summary>
+    public bool Attackable(SkirmishActor foe) => foe.Team != 0 && (PlayerObjectClass(foe) & 8) == 0 && !IsGroundItem(foe);
     /// <summary>4F04..4F3B: an attack order on another settlement that is not at war first warns, a repeated order on the same
     /// object sends message 5 «Объявляю тебе войну» (F000 sets war both ways and lets third parties react).</summary>
     private bool DeclareWarByOrder(SkirmishActor foe)
@@ -802,9 +806,11 @@ public sealed partial class Skirmish : IDisposable
         // 42BB visits the settlements in order and each settlement's objects in pool order (the chain from +0E by the strides +10; an actor not placed in the pool yet comes last).
         Prof("units", () =>
         {
+        ReviveBewitched();
         foreach (var actor in Actors.Where(a => a.Alive && !a.Structure).OrderBy(a => a.Record[3]).ThenBy(PoolOrder).ToArray())
         {
             if (!actor.Alive) continue;
+            if (IsBewitched(actor)) StepBewitched(actor);
             UpdateUnit(actor, dt);
             if (!actor.Alive) continue;
             long ta = P0(); var engaged = Find(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(0x1c)));
@@ -812,7 +818,7 @@ public sealed partial class Skirmish : IDisposable
             OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
         }
         });
-        TickFauna(); TickPits(); TickContainers(); TickGroundItems(); TickSwitches(); TickMages(); TickRockfalls(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickFauna(); TickPits(); TickContainers(); TickGroundItems(); TickCaptives(); TickSwitches(); TickMages(); TickRockfalls(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
         // The two world steps of an update in the order of the frame 319F (31A4..321C, docs/continuation.md 8.12): 96CD (the pool, with the stones), D3E5 (population), 11B4E (craters), 12383 (items),
         // 1E7EA (the AI; the second step is the original's turn only), 9BF9 (the counters and the wind). The AI, the craters and the wind draw from the same streams 9E41/9E55, so the order is part of the result.
@@ -1436,7 +1442,7 @@ public sealed partial class Skirmish : IDisposable
     /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
     private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
     {
-        if (IsContainer(target) || IsDragon(target)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
+        if (IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
         target.Collapsing = false; target.Removed = true;
         Occupancy.ClearReference(target.Id);

@@ -36,6 +36,7 @@ public partial class TestRunner : Node
                 case "fence-shot": await FenceShot(); break;
                 case "list-shot": await ListShot(); break;
                 case "rock-shot": await RockShot(); break;
+                case "story-shot": await StoryShot(); break;
                 case "scenery-shot": await SceneryShot(); break;
                 case "bird-shot": await BirdShot(); break;
                 case "research-chain": ResearchChainChecks(); break;
@@ -68,6 +69,7 @@ public partial class TestRunner : Node
                 case "campaign-revisit": CampaignRevisitChecks(); break;
                 case "campaign-endings": CampaignEndingChecks(); break;
                 case "map-event-oracle": MapEventOracleChecks(); break;
+                case "story-objects": StoryObjectChecks(); break;
                 case "campaign-walk": await CampaignWalkChecks(); break;
                 case "contact-queue": ContactQueueChecks(); break;
                 case "player-group-oracle": PlayerGroupOracleChecks(); break;

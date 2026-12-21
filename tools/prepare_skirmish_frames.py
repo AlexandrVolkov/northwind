@@ -69,13 +69,14 @@ def prepare(source, output):
             wanted[key].update(range(base + 8*raw[0x4a], base + 8*raw[0x4a] + 8*raw[0x4b]))
         if index in [8,10,11]:
             wanted[key].update(death_frames(raw, base))
-    # The horde of Teymur (slot 4, ARMY__01): its soldiers (0 swordsman, 1 archer, 5 moor, 7 rider, 12 arsonist, 19 charmed, 20 shackled) and the tent (18).
+    # The horde of Teymur (slot 4, ARMY__01): its soldiers (0 swordsman, 1 archer, 5 moor, 7 rider, 12 arsonist, 19 charmed) and the tent (18).
     for index in [0,1,5,7,12,19,18]:
         key=('ARMY__01.DAT',index);raw=bytes.fromhex(tables[key[0]]['templates'][index]['raw_record_hex']);base=struct.unpack_from('<H',raw,0x48)[0]
         if index==18:
             wanted.setdefault(key,set()).update(range(base,base+raw[0x4a]+1))
             continue
         wanted.setdefault(key,set()).update(range(base,base+8*raw[0x4a]));wanted[key].update(action_frames(raw,base))
+    wanted[('ARMY__01.DAT',20)]=set(range(0x907,0x912))   # the shackled warrior of the maps 2 and 22 (WRK F64 turns these frames)
     # The buildings of the horde (ARMY__01: the settlement of Teymur on map 3, docs/horde.md): every frame from the template's base up to the next template's base (the construction and
     # destruction stages, the working animation, the shapes of the fence, the bridge and the gate) that has the template's size, the prison (21) its 2·DAT[4A] + DAT[4B] frames.
     sized=set()
@@ -145,7 +146,8 @@ def prepare(source, output):
     def effect_size(name,index):   # the effect type table of an ARMY DAT: 2 + WORD[0] + 7·type holds width, height, u32 script, mode
         dat=files[name].read_bytes();row=2+struct.unpack_from('<H',dat,0)[0]+7*index;return {'width':dat[row],'height':dat[row+1]}
     entries=[];images=[];team_pixels=[];horde_images=[]
-    for (filename,index),frames in sorted(wanted.items()):
+    last=('ARMY__01.DAT',20)   # added after the atlas was laid out: at the end, so the places of the other frames stay
+    for (filename,index),frames in sorted(wanted.items(),key=lambda item:(item[0]==last,item[0])):
         if filename=='ARMY__00.EFF':entry={'width':eff[t0+7*index],'height':eff[t0+7*index+1]};sprite_name='ARMY__00.SPR'
         elif filename in ('ARMY__01.EFF','ARMY__02.EFF'):entry=effect_size(filename.replace('.EFF','.DAT'),index);sprite_name=filename.replace('.EFF','.SPR')
         elif filename=='ARMY__03.EFF':entry=effect_size('ARMY__03.DAT',index) if index>=0x10 else {'width':{7:32}.get(index,72),'height':{7:32}.get(index,72)};sprite_name='ARMY__03.SPR'
