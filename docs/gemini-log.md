@@ -803,3 +803,10 @@
 Доказательства: сверено по `assets/imported/maps/10/scenario.json`, `scripts/SkirmishRockfall.cs`, `scripts/SkirmishMain.cs`, `scripts/OriginalCampaignRegions.cs` (`int third = 2 * Region` → индекс 2 = `(2,0)` = карта 3!), `tests/FaunaChecks.cs` (`LevelExitChecks`).
 Поломка: `test_sabotage_detects_missing_exit_or_changed_flag` подменяет маску `+0x22` выхода на `1` и подтверждает расхождение с отчётом.
 Проверки: `python3 tools/campaign_exit_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_exit.py -v` — 3/3 OK (`0.008s`).
+
+## G72: Памятка игроку: обновление — 2026-12-21
+Коммиты: см. следующий коммит `G72:` в `gemini-work`.
+Сделано: обновлена русская памятка `docs/player-guide.md` и тест `tests/test_player_guide.py` по итогам `#968`, `#969` и `G67–G71`.
+Доказательства: добавлен раздел «Что уже работает в обычном режиме» (`B03`/`#968`, выход с карты 10 и `0x22`, `B10` слот 8 карты 5, выходы `ARMY__00:24`, следы `#969`, `campaign-walk` 84/90); обновлён список оставшихся блокеров (`B01`, `B02`/`B18`, `B04–B07`, `B11–B15`) со ссылками на `campaign-blockers.md`, `campaign-exit.md`, `campaign-map-roles.md`, `recruits-no-militia.md`, `b07-story-packs.md`.
+Поломка: `test_reflects_968_969_status` проверяет наличие `LocalVictory = false` и `SmokeCircle` в `SkirmishMain.cs` и отражение `#968`/`#969`/`B18` в памятке; `test_sabotage_detects_unknown_documented_key` — отсутствие `F12`.
+Проверки: `python3 -m unittest tests/test_player_guide.py -v` — 4/4 OK.
