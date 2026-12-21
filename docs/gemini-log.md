@@ -789,3 +789,10 @@
 Находки для Claude:
 - Слот 4 (`Теймур`, `ARMY__01.DAT`) имеет `character = 1` (не `4`) на картах `3, 7, 8, 9, 10`.
 - Карта 5 имеет 9 слотов (`s6 Магус`, `s7 Кевин`, звери в `s8`); карта 10 не имеет ни одного поселения `ARMY__02` и ни одного замка.
+
+## G70: Новобранцы на картах без ополченца (B06) — 2026-12-21
+Коммиты: см. следующий коммит `G70:` в `gemini-work`.
+Сделано: создан инструмент `tools/recruits_no_militia_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/recruits-no-militia.json` (**60** реальных Unicorn-случаев `LE:1 A758..A870` с реальными записями `ARMY__02.DAT` из `templates.json` для карт 3, 6, 10), отчёт `docs/recruits-no-militia.md` и тест `tests/test_recruits_no_militia.py`.
+Доказательства: повторное использование `AllocOracle` из `tools/verify_object_alloc.py` подтверждает, что `A758` выделяет очищенный нулями блок размера `DAT[0]`, заполняет поля напрямую из `DS:6CA` и аргументов вызова (`+14=80h`, `+20=FFh`) и **никогда не копирует объекты сценария** (`_militiaSeed`). `D453` только пересчитывает население по существующим объектам.
+Поломка: `test_sabotage_mutating_dat_hp_changes_sha256` инвертирует `DAT[0x45]` ополченца и подтверждает изменение SHA-256 фикстуры.
+Проверки: `python3 tools/recruits_no_militia_audit.py --write && --check`, `python3 -m unittest tests/test_recruits_no_militia.py -v` — 3/3 OK (`0.154s`).
