@@ -466,6 +466,28 @@ public sealed partial class Skirmish
 
     /// <summary>The template the leader founds (ARMY__02.WRK 1197: FS:51 = AFDB with EDX = 6 reads the byte at 1197's return address 11A2 + 6 + 7 = 11AF; tests/test_leader_build.py checks it in the WRK).</summary>
     public const byte LeaderBuildTemplate = 2;
+    /// <summary>LE:1 51AC: the template the button of mode 5 previews, [2849] = the byte of the leader's script (the castle, <see cref="LeaderBuildTemplate"/>) of its army.</summary>
+    public TemplateEntry? LeaderBuildEntry(SkirmishActor leader) =>
+        _templates.Armies.TryGetValue(ArmyFileName(leader.Record[0]), out var army) && LeaderBuildTemplate < army.Templates.Count() ? army.Templates.ElementAt(LeaderBuildTemplate) : null;
+    /// <summary>[27F4] of the placement preview of 51AC: every tile of the template's footprint passes the placement probe (1D718 Place).</summary>
+    public ConstructionPlacement ProbeLeaderBuild(SkirmishActor leader, Vector2I cell)
+    {
+        if (!Inside(cell) || LeaderBuildEntry(leader) is not { } entry) return new(ConstructionPlacementStatus.Rejected);
+        var parameters = entry.Construction;
+        return OriginalConstructionRules.ProbePlacement(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells,
+            parameters.FootprintWidth, parameters.FootprintHeight, parameters.TerrainMask.ToArray(), (uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16));
+    }
+    /// <summary>LE:1 520B, the click of mode 5 with a valid place ([27F4] != 0, [4] &amp; 8): +32/+33 = the cell of [4F8]/[4FC], +14 = (+14 &amp; 7) | [19C0];
+    /// [19C0] = 60h is 61C7's request of slot 4 (40h | 4 &lt;&lt; 3), so the next update runs the leader's state 4 (ARMY__02.WRK 1197, <see cref="LeaderBuild"/>).</summary>
+    public bool OrderLeaderBuild(SkirmishActor leader, Vector2I cell)
+    {
+        LogOrder("OrderLeaderBuild", [leader.Id], cell.X, cell.Y);
+        if (Paused || Outcome != "" || !leader.Alive || ProbeLeaderBuild(leader, cell).Status != ConstructionPlacementStatus.Clear) return false;
+        leader.Record[0x32] = (byte)cell.X; leader.Record[0x33] = (byte)cell.Y;
+        leader.Record[0x14] = (byte)((leader.Record[0x14] & 7) | OriginalBuildingLifecycle.QueueDirectCommand(0, 4));
+        return true;
+    }
+
     /// <summary>ARMY__02.WRK 1197, the state 4 of the leader: FS:51 = AFDB with EDX = 6. A builder without DAT[40] bit 8 takes the WRK branch AFED..B02E: the template is the WRK byte <see cref="LeaderBuildTemplate"/>
     /// of the builder's army, the place the cell +32/+33 (×32, +16 for an odd footprint side), and B069 goes on with the ported builder engine (<see cref="OriginalBuilder.RunAt"/>; the three copies of EAX
     /// the branch pushes under X, Y are the line end, which a castle does not read). With the bit 8 AFDB jumps to B030, the builder's +22 (<see cref="EnemyBuild"/>).</summary>

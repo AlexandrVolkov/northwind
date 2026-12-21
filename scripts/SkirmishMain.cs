@@ -56,7 +56,10 @@ public partial class SkirmishMain : Node2D
     private Vector2I? _bridgeStart;
     public bool PlacingMill { get; private set; }
     public bool PlacingFarm { get; private set; }
-    public bool PlacingBuilding => PlacingMill || PlacingFarm || PlacingBarracks || PlacingMine || PlacingFactory;
+    /// <summary>LE:1 51AC: the mode 5 of the leader («Построить», slot 4) previews the castle of its script at the pointer until 520B takes a valid place.</summary>
+    public bool PlacingLeader { get; private set; }
+    private uint _placingLeader;
+    public bool PlacingBuilding => PlacingMill || PlacingFarm || PlacingBarracks || PlacingMine || PlacingFactory || PlacingLeader;
     private Button _pause = null!, _speed = null!;
     private TextureRect _minimap = null!;
     private Image _minimapImage = null!;
@@ -316,7 +319,7 @@ public partial class SkirmishMain : Node2D
         Battle.CampaignPlace = CampaignEpisode.Load().PlaceOf(MapAssets.Current) is { } place ? ((byte)place.X, (byte)place.Y) : null;   // [1CC7]/[1CC8] for the beacons of the horde
         _lastAutoSave = Battle.Elapsed;
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
-        Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingBridge = false; _bridgeStart = null;
+        Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
         PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested += OpenInventory;
         _terrainRevision = -1; RefreshTerrain(); FocusHero(); RefreshUi(); QueueRedraw();
     }
@@ -329,7 +332,7 @@ public partial class SkirmishMain : Node2D
     public void SelectCastle()
     {
         if (!Battle.PlayerCastle.Alive) return;
-        Selection.Clear(); Selection.Add(Battle.PlayerCastle.Id); PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = false;
+        Selection.Clear(); Selection.Add(Battle.PlayerCastle.Id); PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false;
         Focus(Battle.PlayerCastle.Position); RefreshUi();
     }
     /// <summary>Castle build list opened by the «eye» button (WORK sprite 874) as on DOSBox screenshots: barracks, sawmill, mine,
@@ -393,7 +396,7 @@ public partial class SkirmishMain : Node2D
     public void BeginCastlePlacement(int index)
     {
         if (Battle.Paused || Battle.Outcome != "" || !Selection.Contains(Battle.PlayerCastle.Id) || !Battle.PlayerCastle.Alive) return;
-        _placingIndex = index; PlacingFactory = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
+        _placingIndex = index; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
     }
     /// <summary>A finished barracks, stable or factory of the player is selected: its list hires the units of its production row.</summary>
     public SkirmishActor? SelectedProducer => Selection.Count == 1 && Battle.Find(Selection.Single()) is { } p && Skirmish.IsPlayerProducer(p) ? p : null;
@@ -412,7 +415,7 @@ public partial class SkirmishMain : Node2D
     public void StartLabResearch(Skirmish.ResearchRow row) { if (SelectedLab is { } lab) { Battle.StartResearch(lab, row); RefreshUi(); } }
     public BuildItem[] BuildItems() => SelectedProducer is { } p ? ProducerItems(p) : CastleBuildItems();
     public bool BuildMenuVisible => (BuildMenuOpen && Selection.Count == 1 && Selection.Contains(Battle.PlayerCastle.Id) && Battle.PlayerCastle.Alive) || SelectedProducer != null;
-    public TemplateEntry? PlacingTemplate => PlacingFactory ? Battle.TemplateOf(_placingIndex) : PlacingBarracks ? Battle.BarracksTemplate : PlacingMill ? Battle.MillTemplate : PlacingMine ? Battle.MineTemplate : PlacingFarm ? Battle.FarmTemplate : null;
+    public TemplateEntry? PlacingTemplate => PlacingLeader ? (Battle.Find(_placingLeader) is { } leader ? Battle.LeaderBuildEntry(leader) : null) : PlacingFactory ? Battle.TemplateOf(_placingIndex) : PlacingBarracks ? Battle.BarracksTemplate : PlacingMill ? Battle.MillTemplate : PlacingMine ? Battle.MineTemplate : PlacingFarm ? Battle.FarmTemplate : null;
     public void HireWorker()
     {
         if (!Selection.Contains(Battle.PlayerCastle.Id)) return;
@@ -434,44 +437,44 @@ public partial class SkirmishMain : Node2D
     public void BeginBarracksPlacement()
     {
         if (Battle.Paused || Battle.Outcome != "" || !Selection.Contains(Battle.PlayerCastle.Id) || !Battle.PlayerCastle.Alive) return;
-        PlacingBarracks = true; PlacingMill = PlacingFarm = PlacingMine = PlacingFactory = false; RefreshUi();
+        PlacingBarracks = true; PlacingMill = PlacingFarm = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi();
     }
     public void BeginBridgePlacement() => BeginLinePlacement(7);
     public void BeginFencePlacement() => BeginLinePlacement(5);
     private void BeginLinePlacement(int index)
     {
         if (Battle.Paused || Battle.Outcome != "" || SelectedFactory == null) return;
-        Battle.LineIndex = index; PlacingBridge = true; _bridgeStart = null; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = false; RefreshUi();
+        Battle.LineIndex = index; PlacingBridge = true; _bridgeStart = null; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi();
     }
     public void BeginFactoryPlacement()
     {
         if (Battle.Paused || Battle.Outcome != "" || !Selection.Contains(Battle.PlayerCastle.Id) || !Battle.PlayerCastle.Alive) return;
-        _placingIndex = 15; PlacingFactory = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = false; RefreshUi();
+        _placingIndex = 15; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = false; RefreshUi();
     }
     public void BeginTowerPlacement()
     {
         if (Battle.Paused || Battle.Outcome != "" || SelectedFactory == null) return;
-        _placingIndex = 13; PlacingFactory = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
+        _placingIndex = 13; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
     }
     public void BeginCastlePlacementFactory(int index)
     {
         if (Battle.Paused || Battle.Outcome != "" || SelectedFactory == null) return;
-        _placingIndex = index; PlacingFactory = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
+        _placingIndex = index; PlacingFactory = true; PlacingLeader = false; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingBridge = false; RefreshUi();
     }
     public void BeginMinePlacement()
     {
         if (Battle.Paused || Battle.Outcome != "" || !Selection.Contains(Battle.PlayerCastle.Id) || !Battle.PlayerCastle.Alive) return;
-        PlacingMine = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingFactory = false; RefreshUi();
+        PlacingMine = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingFactory = PlacingLeader = false; RefreshUi();
     }
     public void BeginFarmPlacement()
     {
         if (Battle.Paused || Battle.Outcome != "" || !Selection.Contains(Battle.PlayerCastle.Id) || !Battle.PlayerCastle.Alive) return;
-        PlacingFarm = true; PlacingMill = PlacingBarracks = PlacingMine = PlacingFactory = false; RefreshUi();
+        PlacingFarm = true; PlacingMill = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi();
     }
     public void BeginMillPlacement()
     {
         if (Battle.Paused || Battle.Outcome != "" || !Selection.Contains(Battle.PlayerCastle.Id) || !Battle.PlayerCastle.Alive) return;
-        PlacingMill = true; PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = false; RefreshUi();
+        PlacingMill = true; PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi();
     }
     private Vector2 _pausePointer;
     public void TogglePause()
@@ -589,6 +592,7 @@ public partial class SkirmishMain : Node2D
             case (8, 7) when unit.Worker: PendingOrder = 8; break;
             case var _ when slot.Sprite == 874 && unit.Id == Battle.PlayerCastle.Id: BuildMenuOpen = !BuildMenuOpen; break;
             case (9, _) when Skirmish.IsPlayerLab(unit): OpenLabDialog(unit); break;
+            case (5, _) when unit.Hero: _placingLeader = unit.Id; PlacingLeader = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingBridge = false; PendingOrder = 0; RefreshUi(); break;   // 61C7 → 51AC: [2849] = the castle, [2] = 5
             case (11, _) when unit.Hero: OpenInventory(); break;   // «Выбор» of the leader (ARMY__02 template 20): 61C7 dispatches the mode 0Bh to 5593   // «Вход»: 54B4 opens the screen of the block of the AH = 6 table
             case var _ when slot.Label == "Ремонт" && unit.Structure: Battle.StartRepair(unit); break;
             case (0, _) when slot.Label == "Построить" && Skirmish.ScriptProducer(unit): Battle.StartProduction(unit); break;   // slot 4: the next action 4, the script produces (FS:49)
@@ -748,7 +752,7 @@ public partial class SkirmishMain : Node2D
         Selection.RemoveWhere(id => Battle.Find(id) == null);
         ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.
-        if (Battle.PlayerCastle.Alive) Battle.PlayerCastle.Record[0x0f] = (byte)(PlacingBuilding ? Battle.PlayerCastle.Record[0x0f] | 0x10 : Battle.PlayerCastle.Record[0x0f] & ~0x10);
+        if (Battle.PlayerCastle.Alive) Battle.PlayerCastle.Record[0x0f] = (byte)(PlacingBuilding && !PlacingLeader ? Battle.PlayerCastle.Record[0x0f] | 0x10 : Battle.PlayerCastle.Record[0x0f] & ~0x10);
         _hover = (int)(Battle.At(GetGlobalMousePosition())?.Id ?? 0);
         RefreshTestLine(); RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw();
     }
@@ -838,7 +842,7 @@ public partial class SkirmishMain : Node2D
                 case Key.Escape:
                     if (PendingOrder != 0) PendingOrder = 0;
                     else if (PlacingBridge) { PlacingBridge = false; _bridgeStart = null; RefreshUi(); }
-                    else if (PlacingBuilding) { PlacingMill = false; PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = false; }
+                    else if (PlacingBuilding) { PlacingMill = false; PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; }
                     else if (Hud.MenuOpen) Hud.MenuOpen = false;
                     else Selection.Clear();
                     break;
@@ -863,14 +867,21 @@ public partial class SkirmishMain : Node2D
                 else if (Battle.BuildBridge(first, at) > 0) { PlacingBridge = false; _bridgeStart = null; }
                 RefreshUi(); return;
             }
-            if (PlacingBuilding && button.ButtonIndex == MouseButton.Right) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = false; RefreshUi(); return; }
+            if (PlacingBuilding && button.ButtonIndex == MouseButton.Right) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi(); return; }
             if (PlacingBuilding && button.ButtonIndex == MouseButton.Left)
             {
                 var point = GetViewport().GetCanvasTransform().AffineInverse() * button.Position;
                 var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
+                if (PlacingLeader)
+                {
+                    // 520B: a valid place ([27F4]) and the click write the leader's +32/+33 and the request of slot 4; 4938 ends the mode.
+                    if (Battle.Find(_placingLeader) is not { Alive: true } leader) PlacingLeader = false;
+                    else if (Battle.OrderLeaderBuild(leader, cell)) { PlacingLeader = false; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
+                    RefreshUi(); return;
+                }
                 var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingFactory ? Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
                 // The original keeps the castle selected and its build list open after placing (DOSBox screenshots).
-                if (mill != null) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = false; if (!BuildMenuVisible) { Selection.Clear(); Selection.Add(mill.Id); } }
+                if (mill != null) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; if (!BuildMenuVisible) { Selection.Clear(); Selection.Add(mill.Id); } }
                 RefreshUi(); return;
             }
             if (button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
@@ -986,7 +997,7 @@ public partial class SkirmishMain : Node2D
             var point = GetGlobalMousePosition(); var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
             var parameters = (PlacingTemplate ?? Battle.MillTemplate).Construction;
             var rect = new Rect2((Vector2)((cell - new Vector2I(parameters.FootprintWidth / 2, parameters.FootprintHeight / 2)) * 32), new Vector2(parameters.FootprintWidth * 32, parameters.FootprintHeight * 32));
-            bool clear = !Battle.Paused && Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate) && (PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
+            bool clear = !Battle.Paused && Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbeLeaderBuild(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
             if (_ui.Visible) { var color = clear ? new Color("8de5b8") : new Color("ef8272"); DrawRect(rect, new Color(color, .2f)); DrawRect(rect, color, false, 2); }
             else
             {

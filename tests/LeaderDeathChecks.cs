@@ -34,12 +34,15 @@ public partial class TestRunner
         // The state 4 = 1197: the order 60h with the place +32/+33 founds a castle (template 2) there through AFDB's WRK branch; +0F bit 10h is cleared and the action ends.
         {
             int castles = battle.Actors.Count(a => a.Team == 0 && a.Source.TemplateIndex == Skirmish.LeaderBuildTemplate && a.Source.TemplateFile == "ARMY__02.DAT");
-            SkirmishActor? founded = null; Godot.Vector2I place = default;
+            SkirmishActor? founded = null; Godot.Vector2I place = default; bool ordered = false;
+            byte state = hero.Record[0x14];
+            Check(!battle.OrderLeaderBuild(hero, new Godot.Vector2I(-1, -1)) && hero.Record[0x14] == state, "520B ignores the click on a place the preview refuses ([27F4] = 0)");
             foreach (var offset in new Godot.Vector2I[] { new(6, 0), new(-6, 0), new(0, 6), new(0, -6), new(6, 6), new(-6, -6), new(8, -4), new(-8, 4) })
             {
                 place = hero.Cell + offset;
-                hero.Record[0x32] = (byte)place.X; hero.Record[0x33] = (byte)place.Y; hero.Record[0x0f] |= 0x10;
-                hero.Record[0x14] = (byte)((hero.Record[0x14] & 7) | 0x60);
+                hero.Record[0x0f] |= 0x10;
+                if (!battle.OrderLeaderBuild(hero, place)) continue;   // 520B takes only a place the preview marks valid ([27F4])
+                ordered = hero.Record[0x32] == place.X && hero.Record[0x33] == place.Y && (hero.Record[0x14] & 0xf8) == 0x60;
                 for (int t = 0; t < 4 && founded == null; t++)
                 {
                     battle.Advance(1 / 18.2);
@@ -48,8 +51,8 @@ public partial class TestRunner
                 if (founded != null) break;
             }
             int after = battle.Actors.Count(a => a.Team == 0 && a.Source.TemplateIndex == Skirmish.LeaderBuildTemplate && a.Source.TemplateFile == "ARMY__02.DAT");
-            Check(founded != null && founded.Cell == place && after == castles + 1 && (hero.Record[0x14] & 7) == 0 && (hero.Record[0x0f] & 0x10) == 0,
-                $"The leader's state 4 (1197, AFDB with EDX = 6) founds the castle on +32/+33 {place}: {founded?.Cell} ({castles} → {after}), the state {hero.Record[0x14] & 7}, +0F = {hero.Record[0x0f]:X}h");
+            Check(ordered && founded != null && founded.Cell == place && after == castles + 1 && (hero.Record[0x14] & 7) == 0 && (hero.Record[0x0f] & 0x10) == 0,
+                $"520B's order (+32/+33, +14 = 60h) and the leader's state 4 (1197, AFDB with EDX = 6) found the castle on +32/+33 {place}: {founded?.Cell} ({castles} → {after}), the state {hero.Record[0x14] & 7}, +0F = {hero.Record[0x0f]:X}h");
         }
         System.Array.Clear(battle.Inventory); battle.Inventory[0] = 6; battle.Inventory[1] = 7;   // two items of a class ≠ 0 (the class-0 ones lie in no ground object)
         int before = battle.GroundItems.Count; var cell = hero.Cell;

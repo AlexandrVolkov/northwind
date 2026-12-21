@@ -50,8 +50,9 @@ public sealed partial class Skirmish
     public int TerrainRevision { get; private set; }
     public HashSet<Vector2I> ClearedGroves { get; } = [];
     private OriginalTerrainCatalog _terrainCatalog = null!;
-    /// <summary>The castle of the player; a map whose slot of the player is empty (the map 2: the player comes from the campaign) has none (<see cref="SkirmishActor.Nobody"/>: dead; the callers of the world step check <see cref="HasPlayer"/>).</summary>
-    public SkirmishActor PlayerCastle => Actors.SingleOrDefault(a => a.Team == 0 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;
+    /// <summary>The castle of the player; a map whose slot of the player is empty (the map 2: the player comes from the campaign) has none (<see cref="SkirmishActor.Nobody"/>: dead; the callers of the world step check <see cref="HasPlayer"/>).
+    /// The leader founds more (ARMY__02.WRK 1197): the first living one in the object order, then the first one.</summary>
+    public SkirmishActor PlayerCastle => Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок") ?? Actors.FirstOrDefault(a => a.Team == 0 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;
     /// <summary>The player has objects on the map.</summary>
     public bool HasPlayer => Actors.Any(a => a.Team == 0);
     public TemplateEntry BarracksTemplate => _templates.Armies["ARMY__02.DAT"].Templates[3];
