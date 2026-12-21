@@ -85,6 +85,7 @@ public partial class SkirmishMain : Node2D
         AddChild(_hudLayer); Hud.Game = this; _hudLayer.AddChild(Hud); Layout(); Camera.Zoom = Vector2.One * HudScale;
         try
         {
+            if (GameSession.NewGame) StartCampaign(GameSession.HeroRecord);
             LoadMapTextures();
             _sprites = GD.Load<Texture2D>("res://assets/imported/battle_frames.png");
             _spritesHorde = GD.Load<Texture2D>("res://assets/imported/battle_frames_horde.png");
@@ -92,13 +93,22 @@ public partial class SkirmishMain : Node2D
             var framesData = GameData.Read<BattleFramesData>("res://assets/imported/battle_frames.json");
             foreach (var frame in framesData.Frames) _frames[(frame.TemplateFile, frame.TemplateIndex, frame.Frame)] = frame;
             foreach (int table in framesData.TeamTables) _teamSheets[table] = GD.Load<Texture2D>($"res://assets/imported/battle_frames_team_{table:00}.png");
-            if (GameSession.NewGame) { MapAssets.Current = 1; foreach (var file in new[] { CampaignPath, AutoSavePath }) if (System.IO.File.Exists(file)) System.IO.File.Delete(file); }
             Restart(); _ready = true;
             if (GameSession.LoadPath is { } load) LoadGame(load);
-            else if (GameSession.NewGame && GameSession.TestMode) { if (GameSession.StartMap == 1 || !TravelTo(GameSession.StartMap)) AutoSave(); }
+            else if (GameSession.NewGame && GameSession.TestMode) { if (GameSession.StartMap == MapAssets.Current || !TravelTo(GameSession.StartMap)) AutoSave(); }
             GameSession.NewGame = false; GameSession.LoadPath = null;
         }
         catch (Exception error) { GD.PushError(error.ToString()); _status.Text = "Не удалось загрузить схватку.\nСкачайте проект целиком."; }
+    }
+    /// <summary>[1972]: the participant of the player, the number of the hero's record of GAME.EPI (18863). A new game takes it from the chosen hero, a save from its own rules (the saves made
+    /// before 21.12 play the slot 0 for every hero), and it stays the same on every map of the campaign.</summary>
+    public int PlayerSlot { get; private set; }
+    /// <summary>A new campaign: the hero's own participant, place of the grid and map (docs/campaign-start.md: Олег 0 on the map 1, Игорь 1 on the map 7, Эйрик 2 on the map 9); the files of the slot are cleared.</summary>
+    private void StartCampaign(int hero)
+    {
+        var episode = CampaignEpisode.Load(); var (x, y) = episode.HeroPlace(hero);
+        PlayerSlot = hero; Campaign.PlaceX = (byte)x; Campaign.PlaceY = (byte)y; MapAssets.Current = episode.MapAt(x, y);
+        foreach (var file in new[] { CampaignPath, AutoSavePath }) if (System.IO.File.Exists(file)) System.IO.File.Delete(file);
     }
     /// <summary>The textures that belong to the map (docs/campaign-plan.md): the terrain tiles, their colours and the minimap.</summary>
     private void LoadMapTextures()
@@ -230,13 +240,15 @@ public partial class SkirmishMain : Node2D
         if (Battle != null) Battle.Dispose();
         _leaderRecorded = false;
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        rules.PlayerSlot = PlayerSlot;
         rules.PlayerStartBoost = 20; rules.AiStartBoost = 10;   // user decision (2.12): the increased starting stores (20× and 10×) stay for the skirmish (docs/continuation.md)
         rules.Pits = true;   // pit traps of the first map (docs/campaign-items.md)
         rules.Fauna = true;   // wolves and bears of slots 6 and 7 (docs/fauna.md)
         rules.HordeSlot = 4;   // the horde of Teymur (docs/horde.md): camps found a tent at random
         var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
-        // The second AI settlement: on the campaign maps the one of the scenario (map 2 Alexander, 5 Mikhail, 7 Igor, 8 Ignaty, 9 Eirik, 22 Anton), on the first map the observation copy of slot 1.
-        rules.RivalSlot = MapAssets.Current == 1 ? 1 : Skirmish.ScenarioRivalSlot(scenario, rules.PlayerSlot, rules.EnemySlot, rules.HordeSlot);
+        // The second AI settlement: on the campaign maps the one of the scenario (map 2 Alexander, 5 Mikhail, 7 Igor, 8 Ignaty, 9 Eirik, 22 Anton), on the first map the observation copy of slot 1
+        // (adapter, only for the player of the slot 0: for Игорь and Эйрик the slot 0 of the first map is Oleg's settlement of the scenario).
+        rules.RivalSlot = MapAssets.Current == 1 && rules.PlayerSlot == 0 ? 1 : Skirmish.ScenarioRivalSlot(scenario, rules.PlayerSlot, rules.EnemySlot, rules.HordeSlot);
         rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)
         Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
@@ -314,7 +326,7 @@ public partial class SkirmishMain : Node2D
         if (data.MapNumber != MapAssets.Current) { MapAssets.Current = data.MapNumber; LoadMapTextures(); }
         var loaded = SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
-        GameSession.TestMode = loaded.Rules.TestMode;
+        GameSession.TestMode = loaded.Rules.TestMode; PlayerSlot = loaded.Rules.PlayerSlot;
         var differ = SkirmishSave.VerifyState(path, loaded, (Campaign.PlaceX, Campaign.PlaceY));
         Battle.Dispose(); Battle = loaded; _leaderRecorded = false; _lastAutoSave = Battle.Elapsed; BeginBattle(); Battle.Log(path == AutoSavePath ? "Автосохранение загружено (F8)." : "Игра загружена (F9).");
         Battle.Log(differ == null ? "Запись состояния 0x11 в файле не найдена или не сошлись размеры." : differ.Length == 0 ? "Состояние 0x11 сошлось с сохранённым побайтно." : $"Состояние 0x11 расходится в областях: {string.Join(", ", differ)}.");

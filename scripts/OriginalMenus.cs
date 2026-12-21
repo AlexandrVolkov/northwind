@@ -360,7 +360,7 @@ public partial class OriginalMenus : Node2D
                     PlayClick(); var maps = TestMaps; int at = Array.IndexOf(maps, GameSession.StartMap);
                     GameSession.StartMap = maps.Length == 0 ? 1 : maps[(at + 1) % maps.Length];
                 }
-                else if (CampaignStart.HasPoint(p)) { GameSession.NewGame = true; GameSession.LoadPath = null; if (!GameSession.TestMode) GameSession.StartMap = 1; Show(Screen.Loading); }
+                else if (CampaignStart.HasPoint(p)) { GameSession.NewGame = true; GameSession.LoadPath = null; if (!GameSession.TestMode) GameSession.StartMap = StartMapOf(GameSession.HeroRecord); Show(Screen.Loading); }
                 else if (CampaignExit.HasPoint(p)) Show(Screen.Slots);
                 break;
         }
@@ -398,8 +398,11 @@ public partial class OriginalMenus : Node2D
         if (TypedName.Length == 0) return;
         int record = HeroRecord(TypedName, CampaignEpisode.Load().Raw);
         if (record < 0) { Message = "Такого персонажа в игре нет, смотри от авторов"; return; }
-        GameSession.HeroName = RecordName(CampaignEpisode.Load().Raw, record); GameSession.HeroRecord = record; GameSession.Slot = EditingSlot; Show(Screen.Campaign);
+        GameSession.HeroName = RecordName(CampaignEpisode.Load().Raw, record); GameSession.HeroRecord = record; GameSession.StartMap = StartMapOf(record); GameSession.Slot = EditingSlot; Show(Screen.Campaign);
     }
+
+    /// <summary>The map the hero starts the campaign on (his place in GAME.EPI).</summary>
+    private static int StartMapOf(int hero) { var episode = CampaignEpisode.Load(); var (x, y) = episode.HeroPlace(hero); return episode.MapAt(x, y); }
 
     private const int PageAt = 0xb000, NameAt = 0xc000;
     private static System.Text.Encoding Cp866 { get { System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance); return System.Text.Encoding.GetEncoding(866); } }
