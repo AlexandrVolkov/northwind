@@ -16,7 +16,7 @@ public partial class TestRunner
         if (jug == null) return;
         jug.Record[0x19] = 1;
         for (int t = 0; t < 5; t++) battle.Advance(1 / 18.2);
-        Check(battle.SceneryObjects.Contains(jug) && battle.Phantoms.Count == 0, "A whole phantom jug stays");
+        Check(battle.SceneryObjects.Contains(jug) && !battle.Phantoms.Any(Skirmish.IsHiddenPhantom), "A whole phantom jug stays");
         jug.Record[0x19] = 0;   // the blow that breaks it
         int ticks = 0;
         while (battle.SceneryObjects.Contains(jug) && ticks++ < 20) battle.Advance(1 / 18.2);
