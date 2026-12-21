@@ -1,0 +1,295 @@
+{
+  "format_version": 1,
+  "task": "G31",
+  "source_exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "verified_le1_bytes": {
+    "FAB4_FBB2_FBB7_mul_w_by_w": "a1de180000f625de180000",
+    "FC63_FE08_FE0D_mul_w_by_w": "a1de180000f625de180000",
+    "1045D_10491_10495_mul_w_by_h": "0fb64722f66723",
+    "10A32_10A51_10A55_mul_w_by_h": "0fb64622f66623"
+  },
+  "map_inventory": {
+    "original_maps": [
+      {
+        "file": "MAP_1.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_10.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_2.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_21.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_22.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_3.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_4.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_5.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_6.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_7.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_8.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "MAP_9.MAP",
+        "magic": "MAP2",
+        "size": 65561,
+        "width": 128,
+        "height": 128,
+        "square": true
+      }
+    ],
+    "imported_maps": [
+      {
+        "file": "assets/imported/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/02/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/03/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/04/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/05/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/06/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/07/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/08/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/09/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/10/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/21/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      },
+      {
+        "file": "assets/imported/maps/22/map.json",
+        "width": 128,
+        "height": 128,
+        "square": true
+      }
+    ],
+    "episodes": [
+      {
+        "file": "DEMO.EPI",
+        "size": 365,
+        "sha256": "eedf408d5f9d23b994fd93e16dcc4415da7f61cd716457a29e5e7d49c0fa35a0"
+      },
+      {
+        "file": "DEMO2.EPI",
+        "size": 364,
+        "sha256": "7c99ffe487f8c07d773609075bfbcaf081c75fc708ed8ef529f5c1eafd6883a3"
+      },
+      {
+        "file": "GAME.EPI",
+        "size": 375,
+        "sha256": "274bc2243285061422152759d0f36718aeda196699c486bc07eaa5f14358a5e6"
+      }
+    ],
+    "any_non_square_shipped": false
+  },
+  "unicorn_roundtrips": [
+    {
+      "id": "map_16x16",
+      "width": 16,
+      "height": 16,
+      "w_times_w": 256,
+      "w_times_h": 256,
+      "fab4_record11_bytes": 121554,
+      "fab4_map_plane_bytes_written": 4352,
+      "expected_rect_plane_bytes": 4352,
+      "actual_pool_offset_in_rec11": 8349,
+      "seek_1045d_pool_offset": 8349,
+      "seek_1045d_error_bytes": 0,
+      "actual_ai_offset_in_rec11": 114845,
+      "seek_10a32_ai_offset": 114845,
+      "seek_10a32_error_bytes": 0,
+      "fc63_pool_restored_ok": true,
+      "fc63_ai_restored_ok": true,
+      "fc63_heap_canary_overwritten_bytes": {
+        "fog": 0,
+        "tiles": 0,
+        "occupancy": 0,
+        "total": 0
+      },
+      "fc63_map_bytes_lost_truncation": {
+        "fog": 0,
+        "tiles": 0,
+        "occupancy": 0,
+        "total": 0
+      }
+    },
+    {
+      "id": "map_32x16",
+      "width": 32,
+      "height": 16,
+      "w_times_w": 1024,
+      "w_times_h": 512,
+      "fab4_record11_bytes": 134610,
+      "fab4_map_plane_bytes_written": 17408,
+      "expected_rect_plane_bytes": 8704,
+      "actual_pool_offset_in_rec11": 21405,
+      "seek_1045d_pool_offset": 12701,
+      "seek_1045d_error_bytes": -8704,
+      "actual_ai_offset_in_rec11": 127901,
+      "seek_10a32_ai_offset": 119197,
+      "seek_10a32_error_bytes": -8704,
+      "fc63_pool_restored_ok": true,
+      "fc63_ai_restored_ok": true,
+      "fc63_heap_canary_overwritten_bytes": {
+        "fog": 512,
+        "tiles": 2048,
+        "occupancy": 6144,
+        "total": 8704
+      },
+      "fc63_map_bytes_lost_truncation": {
+        "fog": 0,
+        "tiles": 0,
+        "occupancy": 0,
+        "total": 0
+      }
+    },
+    {
+      "id": "map_16x32",
+      "width": 16,
+      "height": 32,
+      "w_times_w": 256,
+      "w_times_h": 512,
+      "fab4_record11_bytes": 121554,
+      "fab4_map_plane_bytes_written": 4352,
+      "expected_rect_plane_bytes": 8704,
+      "actual_pool_offset_in_rec11": 8349,
+      "seek_1045d_pool_offset": 12701,
+      "seek_1045d_error_bytes": 4352,
+      "actual_ai_offset_in_rec11": 114845,
+      "seek_10a32_ai_offset": 119197,
+      "seek_10a32_error_bytes": 4352,
+      "fc63_pool_restored_ok": true,
+      "fc63_ai_restored_ok": true,
+      "fc63_heap_canary_overwritten_bytes": {
+        "fog": 0,
+        "tiles": 0,
+        "occupancy": 0,
+        "total": 0
+      },
+      "fc63_map_bytes_lost_truncation": {
+        "fog": 256,
+        "tiles": 1024,
+        "occupancy": 3072,
+        "total": 4352
+      }
+    }
+  ]
+}

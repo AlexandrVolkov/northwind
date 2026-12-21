@@ -382,6 +382,101 @@
 Проверки: `ai_research_registers_audit.py --check` — OK; `test_ai_research_registers.py` — 3/3 OK (0.33s); `docs_link_audit.py --check` — 0 битых ссылок.
 Для Claude: см. раздел «Что сделать Claude» в `docs/ai-research-registers.md`.
 
+## G28: Приказ группе рабочих — отряд `20232 → 1F62B / 1F71A → 1ED26 / 1F078` — 2026-12-20
+Коммиты: 491f9b0b
+Сделано: создан инструмент `tools/worker_group_order_oracle.py`, фикстура `tests/fixtures/worker-group-order-oracle.json`, отчёт `docs/worker-group-order-audit.md` и тест `tests/test_worker_group_order_oracle.py`.
+Доказательства:
+- Все 5 процедур цепочки (`20232`, `1F62B`, `1F71A`, `1ED26`, `1F078/1F476/1F653`) уже перенесены в `OriginalAiSquads.cs` и `OriginalBlockG1F62B.cs`.
+- В непатченном Unicorn (с подлинными `LE:3` таблицами `F06A`/`F083`) прогнаны 6 сценариев для групп из **2, 4 и 6** рабочих (`ARMY__02:10`):
+  - `1F62B` («рубить») и `1F71A` («в шахту») **не трогают записи членов группы напрямую** (пишут только в запись отряда `0x52` Б в блоке `[ED20]+9DF`).
+  - Для рубки: такт 1 `1ED26 → 1ED87` рассылает сбор `0x49`, после остановки (`+14=0`) `1F476` переключает `s[5]=2` и **каждые 32 такта** выдаёт одному случайному свободному рабочему (`206D5`) `0x58` + `(treeX, treeY)` в `+32/+33`.
+  - Для шахты: `1F653` **каждые 32 такта** выдаёт одному случайному свободному рабочему `+1C = mineRef` и `+14 = 0x61`.
+Поломки: `test_sabotage_empty_mine_disbands_squad_instead_of_dispatching_60h` (пустая шахта `+24 = 0` приводит к роспуску отряда вместо выдачи `0x61`).
+Проверки: `worker_group_order_oracle.py --check` — OK; `test_worker_group_order_oracle.py` — 3/3 OK (0.21s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/worker-group-order-audit.md`.
+
+## G29: Рабочие орды `ARMY__01.WRK` — таблицы состояний и отличия от `ARMY__02.WRK` — 2026-12-20
+Коммиты: 6b71df78
+Сделано: создан инструмент `tools/army01_worker_audit.py`, фикстура `tests/fixtures/army01-worker-audit.json`, отчёт `docs/army01-worker-audit.md` и тест `tests/test_army01_worker_audit.py`.
+Доказательства:
+- Декодированы таблицы состояний всех 3 рабочих орды (`ARMY__01:15 0x0A77` пустой, `16 0x0B4F` с деревом, `17 0x0C1C` с рудой) + лесопилки (`13 0x0896`) в сравнении с `ARMY__02` (`7F5 / 8FE / 9ED`):
+  - Состояния 0..4 пустого рабочего `0x0A77` вызывают ровно те же FS-службы/LE:1 (`82C3, 8273, 839F, 84AA, 86B6`), что и `7F5`; отличие одно — состояние 5 (стройка) пустое (`xor al,al; ret`), `+0F = 0x1F` и нет `AH=6`.
+  - Носильщики `0x0B4F`/`0x0C1C`: состояние 0 (`0xBD1`/`0xC9E`) проверяет только удар `+17 & 1` и `cmp bl, 0x40` (без авто-запроса `0x60`), возврат ставит `+0E = 0x0F`, эффекты сброса `0x1B`/`0x1C` (вместо `0x1A`/`0x26`), без принудительного `+14 = 0x58` и без `FS:1BB` в голосе.
+  - Все 4 скрипта `ARMY__01.WRK` и все 35 вызовов FS-служб уже `ported` (`OriginalObjectScripts.cs`, `OriginalUnitActions.cs`, `OriginalBuildingScripts.cs`).
+Поломки: `test_sabotage_corrupted_state5_entry_detected` подтверждает обнаружение подмены смещения состояния 5.
+Проверки: `army01_worker_audit.py --check` — OK; `test_army01_worker_audit.py` — 3/3 OK (0.08s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/army01-worker-audit.md`.
+
+## G30: Взмах по пропавшей цели — что читает `93DF` после `98DB` и `A758` — 2026-12-20
+Коммиты: 0c2e193f
+Сделано: создан инструмент `tools/dead_target_swing_oracle.py`, фикстура `tests/fixtures/dead-target-swing-oracle.json`, отчёт `docs/dead-target-swing-audit.md` и тест `tests/test_dead_target_swing_oracle.py`.
+Доказательства:
+- `98DB` (удаление/вырезание объекта из списка участника) **не изменяет ни одного байта самой записи `[ESI]` (`0/64` Б)**: все поля `+4` (`X`), `+8` (`Y`), `+0D` (`layer`) остаются нетронутыми в плоском пуле `[0x6AA] + ref` до тех пор, пока `A758` не выделит в этом же окне новый объект **того же владельца** (`A81C rep stosb` + `A830..A836`).
+- В непатченном Unicorn (`98DB → [A758] → 93AD/93DF`) проверены 4 случая: до переиспользования слота (слой `1` и `2`) и при спавне у другого владельца `93DF` кладёт в `+28/+2A/+27` реальные последние `(X, Y, layer & 3)` погибшей цели (`(448, 608, 1)`, `(736, 288, 2)`, `(512, 416, 3)`); после переиспользования тем же владельцем (`A758` на `0x2000`) — координаты нового объекта `(800, 352, 2)`. Текущий C# (`OriginalUnitMotion.cs:118`, `?? new byte[0x40]`) всегда выдаёт `(0, 0, 0)`.
+Поломки: `test_sabotage_zeroing_freed_slot_produces_csharp_zero_bug` подтверждает, что искусственное обнуление освобождённого слота воспроизводит баг `(0, 0, 0)`.
+Проверки: `dead_target_swing_oracle.py --check` — OK; `test_dead_target_swing_oracle.py` — 3/3 OK (0.03s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/dead-target-swing-audit.md`.
+
+## G31: Конфликт `w×w` (`FAB4`/`FC63`) и `w×h` (`1045D`/`10A32`) в сохранении — 2026-12-20
+Коммиты: fa45d5f0
+Сделано: создан инструмент `tools/save_rect_conflict_oracle.py`, фикстура `tests/fixtures/save-rect-conflict-oracle.json`, отчёт `docs/save-rect-conflict-audit.md` и тест `tests/test_save_rect_conflict_oracle.py`.
+Доказательства:
+- Проверены все 12 оригинальных `MAP_*.MAP` и 12 импортированных `assets/imported/**/map.json` + 3 эпизода `.EPI`: **неквадратных карт в игре нет** (все 12 строго `128×128`).
+- Подтверждено, что это **одна и та же запись `0x11`** и реальная опечатка оригинала (`FBB7`/`FE0D` дважды читают ширину `[0x18DE]` вместо высоты `[0x18E2]`, тогда как `10495`/`10A55` умножают `W×H`).
+- В непатченном Unicorn (`FAB9..FC3F` и `FE02..FE9E` с виртуальным DOS `INT 21h`) проверены 3 карты:
+  - `16×16`: 0 затёртых канареек, 0 потерянных байт, ошибка `1045D`/`10A32` = `0` Б.
+  - `32×16` (`W>H`): `FC63` затирает **+8704 Б** памяти за буферами плоскостей, `1045D`/`10A32` промахиваются на `-8704` Б.
+  - `16×32` (`W<H`): `FAB4`/`FC63` обрезают и теряют нижнюю половину карты (**4352 Б**), `1045D`/`10A32` промахиваются на `+4352` Б.
+Поломки/контрфакт: `test_sabotage_patching_fbb7_to_height_fixes_wide_seek_error` подтверждает операнд `0x18DE` в `FBB9`.
+Проверки: `save_rect_conflict_oracle.py --check` — OK; `test_save_rect_conflict_oracle.py` — 3/3 OK (0.09s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude/Codex: сохранять `W×W` побайтно (`AGENTS.md`), но зафиксировать инвариант `width == height` на границе `.sav` (см. «Что сделать Claude» в `docs/save-rect-conflict-audit.md`).
+
+## G32: Реестр оставшегося кода `LE:1` и `*.WRK` — 2026-12-20
+Коммиты: 50b08928
+Сделано: создан инструмент `tools/remaining_code_audit.py`, фикстура `tests/fixtures/remaining-code.json`, отчёт `docs/remaining-code.md` и нехрупкий тест `tests/test_remaining_code_audit.py` (по G25 — без хрупкой сверки номеров строк и плавающих счётчиков).
+Доказательства:
+- По `docs/assembly-coverage.json`, `annotations.json` и графу вызовов `tools/call_graph.py` по всему `LE:1` (корни схватки + 107 служб FS + корни кампании) проиндексированы все **100** `code`-участков (`4172` Б) без статуса `ported`/`verified` (`unreviewed = 0` Б):
+  - **Приоритет 1 (`genuine_remaining_code` без `ported`-пометки): 0 участков, 0 Б** — весь исполняемый код `LE:1` и `ARMY__00..05.WRK` уже имеет `ported`-перевод.
+  - **Приоритет 2 (`partial_over_ported_overlay`): 19 участков, 3747 Б (90 % остатка!)** — устаревшие `partial`-пометки поверх уже `ported`-блоков (крупнейшие: `07497..079C0` 1321 Б, `0FC63..0FEC6` 611 Б, `02481..02646` 453 Б, `09210..092FC` 236 Б, `08F70..0902F` 191 Б, `073F5..07497` 162 Б).
+  - **Приоритет 3 (`cx-c75-*`/`cx-c76-*` 2–7 Б): 81 участок, 425 Б**.
+Поломки: `test_sabotage_classification_distinguishes_genuine_vs_overlay` проверяет разделение категорий.
+Проверки: `remaining_code_audit.py --check` — OK; `test_remaining_code_audit.py` — 3/3 OK (0.04s); `docs_link_audit.py --check` — 0 битых ссылок.
+Для Claude: см. раздел «Что сделать Claude» в `docs/remaining-code.md`.
+
+## G33: Подключение перенесённых скриптов WRK (продолжение G11) — 2026-12-20
+Коммиты: 9c9a056c
+Сделано: создан инструмент `tools/wrk_wiring_candidates_audit.py`, фикстура `tests/fixtures/wrk-wiring-candidates.json`, отчёт `docs/wrk-wiring-candidates.md` и нехрупкий тест `tests/test_wrk_wiring_candidates.py` (по G25 — без хрупкой сверки номеров строк, с живой проверкой якорей C# и режимов `TestRunner.cs`).
+Доказательства:
+- По бинарным `ARMY__00..03.WRK` (Capstone), `templates.json`, `fs-initialization-audit.json` (G8), `annotations.json` и данным G1/G11 разобраны все **10 основных кандидатов** (3 полностью не подключённых из §2.1: `ARMY__01:15/20/21` + 7 специализированных частично подключённых из §2.2: `ARMY__00:0`, `ARMY__02:14/16/20/26`, `ARMY__03:8/33`) + бонусом сведены оставшиеся **8 общих боевых обёрток** `OriginalUnitScript.Run` (итого все 18 шаблонов §2.1–2.2).
+- **Новых переводов x86 → C# не требуется (`0`):** все 10 WRK-скриптов, все **75** прямых вызовов служб `FS` (0 неперенесённых), все ключевые подвызовы `LE:1` (`8917`, `89F1`, `8A54`, `4473`, `12588`, `AFDB`, `1ECA0`, `22E46`, `BE2E`, `9064`, `A758` и др.) и все транзитивно порождаемые скрипты (`ARMY__01:16/17`, `ARMY__01:19`, `ARMY__03:32`) уже имеют статус `ported`.
+- **Готовы к подключению прямо сейчас (4 из 10, нулевые зависимости):** `ARMY__00:0` Лагерь (`TickCamps` уже вызывает `OriginalCamp.Step` = `FS:131`, нужна 4-строчная обёртка `Camp`), `ARMY__02:14` Ворота (`TickGate` уже зовёт `Script7A0`, не хватает `AH=0` в `BuildIndex` и `a.Collapsing` в `TickGates`), `ARMY__03:8` Ворон (`AddBird`/`OriginalBrainUpdate` обернуть в `Raven`), `ARMY__03:33` Кувшин+фантом (настоящий баг логики: сейчас идёт через `OriginalContainer.Step` как обычный кувшин вместо `JugPhantom` + спавн `Phantom32`).
+- Остальные 6 готовы по переводу и требуют только обвязки в `Skirmish*.cs` (загрузка G1 в `SceneryTemplates` + `FS:45` для `ARMY__01:20/21`; `case 0x9064`/`0xa758` для `Siege` `0x0F86`/`0x1462`; 6 коллбэков в `SkirmishActionWorld` для `Leader` `0x10F1`; параметризация рабочего орды `ARMY__01:15` по G29).
+Поломки: `test_sabotage_checks_detect_drift` проверяет детектирование сломанного якоря C#, неразмеченной службы FS и подменённого отчёта (`--check`).
+Проверки: `wrk_wiring_candidates_audit.py --check` — OK; `test_wrk_wiring_candidates.py` — 3/3 OK (0.69s); `docs_link_audit.py --check` — 0 битых ссылок по 205 документам.
+Для Claude: см. отдельный список «Готовые к подключению» (§6) и раздел «Что сделать Claude» в `docs/wrk-wiring-candidates.md`.
+
+## G35: Аудит якорей после перевода объектов на `1D3A4` (PR #940) — 2026-12-20
+Коммиты: 82d047e6
+Сделано: обновлён `tools/sprite_anchor_audit.py` (динамический разбор формул напрямую из `scripts/SkirmishMain.cs`: `OriginalAnchor`, `DrawActor`, `DrawBody`, `DrawFlag`, `DrawEffectSprite` и `scripts/OriginalFootsteps.cs`), пересобран `docs/sprite-anchor-audit.md` и обновлён G25-тест `tests/test_sprite_anchor_audit.py`.
+Доказательства:
+- **Объекты (`DrawActor` → `OriginalAnchor`):** после PR #940 все **70/70** видимых шаблонов на 12 картах показывают **`ΔX = 0, ΔY = 0`** (включая ворота `ARMY__02:14`/`ARMY__01:11`, птиц/воронов с `OBE[+0C]`, здания, декорации `ARMY__03` и дракона).
+- **Эффекты в `DrawBody` и `DrawFlag` (44 строки с `W×H` и `mode` из 7-байтовых таблиц `data/original_effect_types.json` и реальными `FX[+11]` из `ARMY__00..03.WRK` / `Original*Rules`):** **26** строк всё ещё имеют расхождение с `1D3A4`:
+  - стрелы (`0x02`), камень катапульты (`0x08`), взрыв катапульты (`0x0A`, `FX[+11] = 0x20 = 32`), столб дыма (`0x0B`), взрывы `0x0C..0x0E`, огн. снаряд (`0x11`), шлейф (`0x12`), болт (`0x1D`): лишний сдвиг **`-16 px`** поверх `u16(+10)/256f`;
+  - пламя (`0x13` 26×32, `0x14` 48×70, `0x15` 68×100): лишние **`-8 / -19 / -34 px`** поверх уже хранящейся в `FX[+11]` высоты (`5 / 15 / 25 + rise`);
+  - пыль постройки ворот (`ARMY__02:0x07`, 7×70): `WRK 16F4` ставит **`FX[+11] = 0x18 (24 px)`**, но порт игнорирует `FX[+11]` и рисует по `H - 16 = 54` → реальная ошибка **`ΔX = -0.5 px, ΔY = +5 px`** (не `-19 px`!);
+  - пыль груза (`ARMY__02:0x1A`, 62×62) и трупы (`ARMY__02:0x01`, 62×62): **`-15 px`** (`H - 16` против `H >> 1`);
+  - вспышка мага (`ARMY__03:0x00`, 72×72): **`-16 px`** (`Y - 52` против `Y - 36`);
+  - руины (`Battle.Ruins` / `Battle.PoolRuins`): остались на `StructureBottom`, из-за чего заборы (`+1`), конюшни/церкви (`+1`), мельницы (`+4`) и орда `0x17` (`+9`) прыгают при разрушении;
+  - флаги `49×49` (`DrawFlag`) и эффекты дракона `171×157`, `115×165`: `-0.5 px` (float `/2f` против `>> 1`).
+Поломки: `test_sabotage_parser_reacts_to_skirmish_main_changes` подаёт в парсер синтетический старый `DrawActor` («от ног») и проверяет возврат `ΔY = -15` для ополченца 62×62 и `arrow_y_shift = 0` при удалении `- new Vector2(0, 16)`.
+Проверки: `sprite_anchor_audit.py --check` — OK; `test_sprite_anchor_audit.py` — 4/4 OK (0.15s); `docs_link_audit.py --check` — 0 битых ссылок по 205 документам.
+Для Claude: см. пошаговый план перевода эффектов на `OriginalEffectAnchor` в разделе «Что сделать Claude» в `docs/sprite-anchor-audit.md`.
+
+
+
+
+
+
 
 
 

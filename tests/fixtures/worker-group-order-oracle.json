@@ -1,0 +1,937 @@
+{
+  "format_version": 1,
+  "task": "G28",
+  "source_exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+  "ported_components": [
+    {
+      "le1": "0x20232",
+      "name": "Find squad by id",
+      "csharp": "scripts/OriginalAiSquads.cs (OriginalAiSquads.Find)",
+      "status": "ported"
+    },
+    {
+      "le1": "0x1F62B",
+      "name": "Set player worker squad chop (state 9, sub 1, step 2)",
+      "csharp": "scripts/OriginalBlockG1F62B.cs (F1F62B) + scripts/OriginalPointerCommands.cs:747",
+      "status": "ported"
+    },
+    {
+      "le1": "0x1F71A",
+      "name": "Set worker squad mine (state 10, sub 0, +0F=mine)",
+      "csharp": "scripts/OriginalAiSquads.cs:2066 + scripts/OriginalPointerCommands.cs:761",
+      "status": "ported"
+    },
+    {
+      "le1": "0x1ED26",
+      "name": "Squad census & step 2 gather (1ED87)",
+      "csharp": "scripts/OriginalAiSquads.cs (OriginalAiSquadSteps.Run)",
+      "status": "ported"
+    },
+    {
+      "le1": "0x1F078",
+      "name": "Squad state dispatcher (9 -> 1F476, 10 -> 1F653)",
+      "csharp": "scripts/OriginalAiSquads.cs (OriginalAiWorkers.Run)",
+      "status": "ported"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "chop_2_workers",
+      "order_kind": "chop",
+      "n_workers": 2,
+      "squad_id": 3,
+      "mine_ref": "0xC0",
+      "squad_after_order": {
+        "state_02": 9,
+        "sub_05": 1,
+        "mine_0f": "0x0",
+        "search_1f": 0,
+        "step_4b": 2,
+        "step_area_4d_50": [
+          10,
+          10,
+          19,
+          19
+        ]
+      },
+      "immediate_member_cmds_unchanged": true,
+      "timeline": [
+        {
+          "tick": 1,
+          "sq_state": 9,
+          "sq_sub": 1,
+          "sq_step4a": 2,
+          "cmds": [
+            "0x49",
+            "0x49"
+          ]
+        },
+        {
+          "tick": 33,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x00",
+            "0x58"
+          ]
+        },
+        {
+          "tick": 65,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x58",
+            "0x58"
+          ]
+        }
+      ],
+      "squad_final": {
+        "state_02": 9,
+        "sub_05": 2,
+        "count_22": 2,
+        "area_13_16": [
+          9,
+          9,
+          18,
+          18
+        ],
+        "step_4a": 0
+      },
+      "members_final": [
+        {
+          "worker": 0,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            14,
+            14
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 1,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            15,
+            14
+          ],
+          "squad_1b": 3
+        }
+      ]
+    },
+    {
+      "id": "mine_2_workers",
+      "order_kind": "mine",
+      "n_workers": 2,
+      "squad_id": 3,
+      "mine_ref": "0xC0",
+      "squad_after_order": {
+        "state_02": 10,
+        "sub_05": 0,
+        "mine_0f": "0xC0",
+        "search_1f": 0,
+        "step_4b": 255,
+        "step_area_4d_50": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "immediate_member_cmds_unchanged": true,
+      "timeline": [
+        {
+          "tick": 32,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x01",
+            "0x61"
+          ]
+        },
+        {
+          "tick": 64,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x61",
+            "0x61"
+          ]
+        }
+      ],
+      "squad_final": {
+        "state_02": 10,
+        "sub_05": 0,
+        "count_22": 2,
+        "area_13_16": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "step_4a": 0
+      },
+      "members_final": [
+        {
+          "worker": 0,
+          "cmd_14": "0x61",
+          "target_1c": "0xC0",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 1,
+          "cmd_14": "0x61",
+          "target_1c": "0xC0",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        }
+      ]
+    },
+    {
+      "id": "chop_4_workers",
+      "order_kind": "chop",
+      "n_workers": 4,
+      "squad_id": 3,
+      "mine_ref": "0x140",
+      "squad_after_order": {
+        "state_02": 9,
+        "sub_05": 1,
+        "mine_0f": "0x0",
+        "search_1f": 0,
+        "step_4b": 2,
+        "step_area_4d_50": [
+          10,
+          10,
+          19,
+          19
+        ]
+      },
+      "immediate_member_cmds_unchanged": true,
+      "timeline": [
+        {
+          "tick": 1,
+          "sq_state": 9,
+          "sq_sub": 1,
+          "sq_step4a": 2,
+          "cmds": [
+            "0x49",
+            "0x49",
+            "0x49",
+            "0x49"
+          ]
+        },
+        {
+          "tick": 33,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x00",
+            "0x00",
+            "0x00",
+            "0x58"
+          ]
+        },
+        {
+          "tick": 65,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x00",
+            "0x00",
+            "0x58",
+            "0x58"
+          ]
+        },
+        {
+          "tick": 97,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x00",
+            "0x58",
+            "0x58",
+            "0x58"
+          ]
+        },
+        {
+          "tick": 129,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x58",
+            "0x58",
+            "0x58",
+            "0x58"
+          ]
+        }
+      ],
+      "squad_final": {
+        "state_02": 9,
+        "sub_05": 2,
+        "count_22": 4,
+        "area_13_16": [
+          9,
+          9,
+          18,
+          18
+        ],
+        "step_4a": 0
+      },
+      "members_final": [
+        {
+          "worker": 0,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            14,
+            14
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 1,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            15,
+            14
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 2,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            16,
+            14
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 3,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            14,
+            15
+          ],
+          "squad_1b": 3
+        }
+      ]
+    },
+    {
+      "id": "mine_4_workers",
+      "order_kind": "mine",
+      "n_workers": 4,
+      "squad_id": 3,
+      "mine_ref": "0x140",
+      "squad_after_order": {
+        "state_02": 10,
+        "sub_05": 0,
+        "mine_0f": "0x140",
+        "search_1f": 0,
+        "step_4b": 255,
+        "step_area_4d_50": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "immediate_member_cmds_unchanged": true,
+      "timeline": [
+        {
+          "tick": 32,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x01",
+            "0x01",
+            "0x01",
+            "0x61"
+          ]
+        },
+        {
+          "tick": 64,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x01",
+            "0x01",
+            "0x61",
+            "0x61"
+          ]
+        },
+        {
+          "tick": 96,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x01",
+            "0x61",
+            "0x61",
+            "0x61"
+          ]
+        },
+        {
+          "tick": 128,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x61",
+            "0x61",
+            "0x61",
+            "0x61"
+          ]
+        }
+      ],
+      "squad_final": {
+        "state_02": 10,
+        "sub_05": 0,
+        "count_22": 4,
+        "area_13_16": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "step_4a": 0
+      },
+      "members_final": [
+        {
+          "worker": 0,
+          "cmd_14": "0x61",
+          "target_1c": "0x140",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 1,
+          "cmd_14": "0x61",
+          "target_1c": "0x140",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 2,
+          "cmd_14": "0x61",
+          "target_1c": "0x140",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 3,
+          "cmd_14": "0x61",
+          "target_1c": "0x140",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        }
+      ]
+    },
+    {
+      "id": "chop_6_workers",
+      "order_kind": "chop",
+      "n_workers": 6,
+      "squad_id": 3,
+      "mine_ref": "0x1C0",
+      "squad_after_order": {
+        "state_02": 9,
+        "sub_05": 1,
+        "mine_0f": "0x0",
+        "search_1f": 0,
+        "step_4b": 2,
+        "step_area_4d_50": [
+          10,
+          10,
+          19,
+          19
+        ]
+      },
+      "immediate_member_cmds_unchanged": true,
+      "timeline": [
+        {
+          "tick": 1,
+          "sq_state": 9,
+          "sq_sub": 1,
+          "sq_step4a": 2,
+          "cmds": [
+            "0x49",
+            "0x49",
+            "0x49",
+            "0x49",
+            "0x49",
+            "0x49"
+          ]
+        },
+        {
+          "tick": 33,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x00",
+            "0x00",
+            "0x00",
+            "0x00",
+            "0x00",
+            "0x58"
+          ]
+        },
+        {
+          "tick": 65,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x00",
+            "0x00",
+            "0x00",
+            "0x58",
+            "0x00",
+            "0x58"
+          ]
+        },
+        {
+          "tick": 97,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x00",
+            "0x00",
+            "0x58",
+            "0x58",
+            "0x00",
+            "0x58"
+          ]
+        },
+        {
+          "tick": 129,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x00",
+            "0x58",
+            "0x58",
+            "0x58",
+            "0x00",
+            "0x58"
+          ]
+        },
+        {
+          "tick": 161,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x00",
+            "0x58",
+            "0x58",
+            "0x58",
+            "0x58",
+            "0x58"
+          ]
+        },
+        {
+          "tick": 193,
+          "sq_state": 9,
+          "sq_sub": 2,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x58",
+            "0x58",
+            "0x58",
+            "0x58",
+            "0x58",
+            "0x58"
+          ]
+        }
+      ],
+      "squad_final": {
+        "state_02": 9,
+        "sub_05": 2,
+        "count_22": 6,
+        "area_13_16": [
+          10,
+          9,
+          19,
+          18
+        ],
+        "step_4a": 0
+      },
+      "members_final": [
+        {
+          "worker": 0,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            14,
+            14
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 1,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            15,
+            14
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 2,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            16,
+            14
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 3,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            14,
+            15
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 4,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            15,
+            15
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 5,
+          "cmd_14": "0x58",
+          "target_1c": "0x0",
+          "goal_22_23": [
+            14,
+            14
+          ],
+          "tree_32_33": [
+            16,
+            15
+          ],
+          "squad_1b": 3
+        }
+      ]
+    },
+    {
+      "id": "mine_6_workers",
+      "order_kind": "mine",
+      "n_workers": 6,
+      "squad_id": 3,
+      "mine_ref": "0x1C0",
+      "squad_after_order": {
+        "state_02": 10,
+        "sub_05": 0,
+        "mine_0f": "0x1C0",
+        "search_1f": 0,
+        "step_4b": 255,
+        "step_area_4d_50": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "immediate_member_cmds_unchanged": true,
+      "timeline": [
+        {
+          "tick": 32,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x01",
+            "0x01",
+            "0x01",
+            "0x01",
+            "0x01",
+            "0x61"
+          ]
+        },
+        {
+          "tick": 64,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x01",
+            "0x01",
+            "0x01",
+            "0x61",
+            "0x01",
+            "0x61"
+          ]
+        },
+        {
+          "tick": 96,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x01",
+            "0x01",
+            "0x61",
+            "0x61",
+            "0x01",
+            "0x61"
+          ]
+        },
+        {
+          "tick": 128,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x01",
+            "0x61",
+            "0x61",
+            "0x61",
+            "0x01",
+            "0x61"
+          ]
+        },
+        {
+          "tick": 160,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x01",
+            "0x61",
+            "0x61",
+            "0x61",
+            "0x61",
+            "0x61"
+          ]
+        },
+        {
+          "tick": 192,
+          "sq_state": 10,
+          "sq_sub": 0,
+          "sq_step4a": 0,
+          "cmds": [
+            "0x61",
+            "0x61",
+            "0x61",
+            "0x61",
+            "0x61",
+            "0x61"
+          ]
+        }
+      ],
+      "squad_final": {
+        "state_02": 10,
+        "sub_05": 0,
+        "count_22": 6,
+        "area_13_16": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "step_4a": 0
+      },
+      "members_final": [
+        {
+          "worker": 0,
+          "cmd_14": "0x61",
+          "target_1c": "0x1C0",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 1,
+          "cmd_14": "0x61",
+          "target_1c": "0x1C0",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 2,
+          "cmd_14": "0x61",
+          "target_1c": "0x1C0",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 3,
+          "cmd_14": "0x61",
+          "target_1c": "0x1C0",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 4,
+          "cmd_14": "0x61",
+          "target_1c": "0x1C0",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        },
+        {
+          "worker": 5,
+          "cmd_14": "0x61",
+          "target_1c": "0x1C0",
+          "goal_22_23": [
+            0,
+            0
+          ],
+          "tree_32_33": [
+            0,
+            0
+          ],
+          "squad_1b": 3
+        }
+      ]
+    }
+  ]
+}
