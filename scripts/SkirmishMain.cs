@@ -1108,7 +1108,7 @@ public partial class SkirmishMain : Node2D
                 DrawCircle(at - new Vector2(0, 12), 5 + 4 * (stone[0] - OriginalBurnRules.Small), new Color(1f, .45f, .1f, .75f));
             else if (stone[0] == OriginalBurnRules.Embers) DrawCircle(at - new Vector2(0, 16), 2, new Color("ffcf5a"));
             else if (stone[0] == OriginalBurnRules.Column) DrawCircle(at - new Vector2(0, 20), 7, new Color(.35f, .35f, .35f, stone[0x17] / 28f));
-            else DrawCircle(at - new Vector2(0, 16), 6 + (0x12 - stone[0x17]), new Color(.55f, .5f, .45f, stone[0x17] / 36f));
+            else if (SmokeCircle(stone) is { } smoke) DrawCircle(at - new Vector2(0, 16), smoke.Radius, smoke.Color);
         }
         foreach (var fragment in Battle.Fragments)   // the fragment 8DA (ARMY__00 type 9, 32×32, flying planks): the frame of the record, raised by the height +10 (8.8 px)
         {
@@ -1166,6 +1166,10 @@ public partial class SkirmishMain : Node2D
         DrawTextureRectRegion(texture, new Rect2(at, size), region);
     }
     /// <summary>An ARMY__00 effect (arrow, stone, explosions, smoke, flames) from its original frame at 1D3A4's anchor; false when the frame is not in the atlas.</summary>
+    /// <summary>The stand-in circle of the catapult's smoke (type 0Ah) whose frame is not in the atlas; null for every other effect: the footprints (types 1, 10h, 17h) lie in the same pool,
+    /// are drawn as sprites with the objects, and their +17 stays FFh (a circle of 231 px otherwise).</summary>
+    public static (float Radius, Color Color)? SmokeCircle(ReadOnlySpan<byte> effect)
+        => effect[0] == OriginalCatapultRules.Explosion ? (Math.Clamp(6 + (0x12 - effect[0x17]), 0, 24), new Color(.55f, .5f, .45f, Math.Min(1f, effect[0x17] / 36f))) : null;
     private bool DrawEffectSprite(byte type, ReadOnlySpan<byte> effect)
     {
         if (!_frames.TryGetValue(("ARMY__00.EFF", type, BinaryPrimitives.ReadUInt16LittleEndian(effect[3..])), out var f)) return false;
