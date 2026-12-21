@@ -444,6 +444,14 @@ public sealed partial class Skirmish : IDisposable
         for (; _actorsIndexed < Actors.Count; _actorsIndexed++) _actorIndex.TryAdd(Actors[_actorsIndexed].Id, Actors[_actorsIndexed]);   // the first of equal ids, as before
         return _actorIndex.TryGetValue(id, out var actor) && actor.Alive ? actor : null;
     }
+    /// <summary>The record behind a reference whether its object lives or not: 98DB only unlinks a dead object from its participant's chain and
+    /// leaves its 64 bytes in the pool, so 93AD/93DF read the last X, Y and +0D of a target that is gone (docs/dead-target-swing-audit.md, G30).
+    /// The references of the port are not reused, so A758's reuse of the slot by a new object of the same owner does not arise.</summary>
+    internal byte[]? RecordOf(uint id)
+    {
+        for (; _actorsIndexed < Actors.Count; _actorsIndexed++) _actorIndex.TryAdd(Actors[_actorsIndexed].Id, Actors[_actorsIndexed]);
+        return _actorIndex.TryGetValue(id, out var actor) ? actor.Record : null;
+    }
     public bool Inside(Vector2I cell) => cell.X >= 0 && cell.Y >= 0 && cell.X < Map.Width && cell.Y < Map.Height;
     public void Log(string text) { Events.Add(text); if (Events.Count > 5) Events.RemoveAt(0); }
     public Rect2 Bounds(SkirmishActor a)
@@ -957,13 +965,13 @@ public sealed partial class Skirmish : IDisposable
     public bool MotionSwing { get; set; } = true;
     /// <summary>The number of updates of engaged units that went through the motion machine.</summary>
     public long SwingSteps { get; private set; }
-    private WorkerImpact? SwingStep(SkirmishActor actor, SkirmishActor? target)
+    internal WorkerImpact? SwingStep(SkirmishActor actor, SkirmishActor? target)
     {
         if (!MotionSwing) return target == null ? OriginalWorkerAnimation.Step(actor.Record, actor.Parameters) : OriginalWorkerAnimation.Step(actor.Record, actor.Parameters, target.Record);
         EnsureMotion();
         _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.MoveStepOf = bl => MoveStepOf(actor, bl); _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = 0xff; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
-        _motionWorld.Resolver = id => target != null && id == target.Id ? target.Record : Find(id)?.Record;
+        _motionWorld.Resolver = id => target != null && id == target.Id ? target.Record : RecordOf(id);
         _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++; SwingSteps++;
         return _motionWorld.Impact;
     }
