@@ -4,14 +4,14 @@ using Northwind;
 
 public partial class TestRunner
 {
-    private sealed class HordeOreReplay : IUnitActionWorld, IUnitScriptWorld, IOreCarrierWorld
+    private class HordeOreReplay : IUnitActionWorld, IUnitScriptWorld, IOreCarrierWorld
     {
         public readonly byte[] Worker = new byte[80], Mine = new byte[40], Castle = new byte[49];
         public byte Index; public uint Effects, Metal, Gold, MetalStats, GoldStats;
         public readonly Dictionary<(byte Army, byte Index), byte[]> Templates;
         private readonly byte[] _random;
         private readonly uint[] _workerHandlers, _carrierHandlers;
-        private bool _carrierEntry;
+        protected bool _carrierEntry;
         public HordeOreReplay(JsonElement c, Dictionary<(byte, byte), byte[]> templates, byte[] random, uint[] workerHandlers, uint[] carrierHandlers)
         {
             Templates = templates; _random = random; _workerHandlers = workerHandlers; _carrierHandlers = carrierHandlers;
@@ -51,7 +51,7 @@ public partial class TestRunner
             g.Zf = OriginalOreRules.CarrierStep(Worker, g.Bl == 0x40, this);
         }
         public ReadOnlySpan<byte> Record(uint reference) => reference switch { 0x100 => Worker, 0x200 => Mine, 0x300 => Castle, _ => ReadOnlySpan<byte>.Empty };
-        public OreApproach Approach()
+        public virtual OreApproach Approach()
         {
             uint target = Read(Worker, 0x1c);
             return (target == 0x200 && Worker[0x31] != 0) || (target == 0x300 && Worker[0x31] == 0) ? OreApproach.Completed : OreApproach.Pending;
@@ -59,7 +59,7 @@ public partial class TestRunner
         public uint FindReceiver() => OriginalWorkerDelivery.FindReceiver(Read(Worker, 4), Read(Worker, 8),
             new[] { (Worker, 0x100u), (Mine, 0x200u), (Castle, 0x300u) }.Select(p =>
                 new DeliveryCandidate(p.Item2, Read(p.Item1, 4), Read(p.Item1, 8), Read(Dat(p.Item1), 0x40), p.Item1[0x19], Dat(p.Item1)[0x46])), 0x508, 0xf08);
-        public void StepAside() => throw Unexpected();
+        public virtual void StepAside() => throw Unexpected();
         public byte[] Tick(int tick)
         {
             // A CB0 return changes +0E inside C1C. This update still continues in
