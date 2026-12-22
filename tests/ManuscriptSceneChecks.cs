@@ -52,16 +52,20 @@ public partial class TestRunner
         // the scroll: 10 pixels every second pass at the edge, down to −480 · (parts − 1) − 10, back to the top
         Read(30); long updates = b.UpdatesRun; var camera = scene.Camera.Position;
         scene.ScrollMap(1); Check(scene.MessagesShown == false && scene.Hud.Click(new Vector2(200, 200), MouseButton.Left) && scene.Hud.Click(new Vector2(200, 200), MouseButton.Right), "The messages are hidden and the map does not get the clicks");
+        void Arrow(bool pressed) { Input.ParseInputEvent(new InputEventKey { Keycode = Key.Left, PhysicalKeycode = Key.Left, Pressed = pressed }); Input.FlushBufferedEvents(); }
+        scene.Camera.Position = camera + new Vector2(320, 0); scene.Camera.ForceUpdateScroll(); var held = scene.Camera.Position; Arrow(true);
+        for (int i = 0; i < 5; i++) scene.ScrollMap(1); Check(scene.Camera.Position == held, "The arrow keys do not move the map behind it (3FA1 with [19C2] = 0)");
         Mouse(0, 300, 409, 40); Check(Tops()[0] == 0, "At 409 it stands still");
         Mouse(0, 300, 410, 40); int part = Tops()[0]; Check(part < 0 && part % 10 == 0, $"At 410 it goes down ({part})");
         await Shot("30-middle");
         Mouse(0, 300, 470, 600); Check(Tops()[0] == -970 && Tops()[4] == 383 - 970 && Tops()[8] == 383 + 421 - 970, $"It ends 10 below −480 · 2 ({string.Join(",", Tops())})");
         await Shot("30-end");
         Mouse(0, 300, 71, 40); Check(Tops()[0] == -970, "At 71 it stands still"); Mouse(0, 300, 70, 600); Check(Tops()[0] == 0, "At 70 it goes back to the top");
-        Check(b.UpdatesRun > updates && scene.Camera.Position == camera, "The world goes on behind it and the view stands");
+        Check(b.UpdatesRun > updates && scene.Camera.Position == held, "The world goes on behind it and the view stands");
         scene._UnhandledInput(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true }); Run(1);
         scene._UnhandledInput(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = false }); Run(1);
         Check(!scene.ManuscriptOpen && scene.MessagesShown && scene.Selection.Count > 0, "Esc closes it, brings the messages back and keeps the selection");
+        held = scene.Camera.Position; for (int i = 0; i < 5; i++) scene.ScrollMap(1); Arrow(false); Check(scene.Camera.Position.X < held.X, $"After it the held arrow moves the map again ({held} -> {scene.Camera.Position})");
         Read(24); Check(scene.ManuscriptOpen, "It opens again"); Mouse(2, 300, 240, 3); Mouse(0, 300, 240, 2);
 
         // a manuscript is not an order of the world: the replay of the battle reads it without a window and gives the same battle
