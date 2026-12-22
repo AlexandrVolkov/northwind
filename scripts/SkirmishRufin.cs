@@ -249,7 +249,7 @@ public sealed partial class Skirmish
     /// journal keeps every change, so a loaded battle hears the same answers of the mages.</summary>
     private byte[] _freeRegions = new byte[0x15];
     public void TakeFreeRegions(byte[] regions) =>
-        SetFreeRegions(Enumerable.Range(0, _freeRegions.Length).Select(army => OriginalFreeRegions.Count(regions, CampaignState.Columns * CampaignState.Rows, CampaignState.Armies, (byte)army)).ToArray());
+        SetFreeRegions(Enumerable.Range(0, _freeRegions.Length).Select(army => OriginalFreeRegions.Count(regions, CampaignState.Columns * CampaignState.Rows, _participantCount, (byte)army)).ToArray());
     internal void SetFreeRegions(byte[] counts)
     {
         if (counts.AsSpan().SequenceEqual(_freeRegions)) return;

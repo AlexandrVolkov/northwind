@@ -229,8 +229,8 @@ public partial class SkirmishMain : Node2D
         Battle.Log("Кампания выиграна ([1EC6] = 3): запись 66h в файле."); QueueRedraw();
         // 1CE9A rebuilds the list of the marks (1A0DD) with [1972] = [90CB]; 1CCCD reads the totals of its summary record ([B1C0] + 22h).
         byte player = (byte)Battle.Rules.PlayerSlot;
-        var marks = CampaignMapFlags.Build(Campaign.Regions, CampaignState.Armies, player).ToArray();
-        GameSession.VictoryTotals = marks.Length > 0 ? CampaignMapWindow.SummaryMark(Campaign.Regions, marks[0], player)[0x22..0x44] : null;
+        var marks = CampaignMapFlags.Build(Campaign.Regions, Campaign.EpisodeArmies, player).ToArray();
+        GameSession.VictoryTotals = marks.Length > 0 ? CampaignMapWindow.SummaryMark(Campaign.Regions, marks[0], player, Campaign.EpisodeArmies)[0x22..0x44] : null;
         GameSession.Ending = 3;
         if (GetTree().CurrentScene == this)
         {
@@ -359,7 +359,7 @@ public partial class SkirmishMain : Node2D
     }
     private void BeginBattle()
     {
-        Campaign.Player = (byte)Battle.Rules.PlayerSlot;
+        Campaign.Player = (byte)Battle.Rules.PlayerSlot; Campaign.Participants = Battle.ParticipantCount;
         Battle.CampaignFile = CampaignSavePath;   // FS:18F (103EC) of the object scripts writes the sent objects (the switches of the hermits) into the file of the campaign
         Battle.CampaignPlace = CurrentPlace() is { } place ? ((byte)place.X, (byte)place.Y) : null;   // [1CC7]/[1CC8]: the beacons of the horde, the place left in the record 0x22
         Battle.TakeFreeRegions(Campaign.Regions);   // no snapshot here: a new mission has made the five steps 11087(5) (3384) before the first 9D39

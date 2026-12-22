@@ -60,7 +60,7 @@ public sealed partial class Skirmish
     {
         if (away == 0) return;
         const int P = OriginalCampaignRegions.Participant, S = OriginalCampaignRegions.State;
-        int count = Math.Min((int)_participantCount, 8);   // the table of the campaign layer holds eight armies in the port (CampaignState.Armies)
+        int count = _participantCount;   // [6C6] of this map
         SyncParticipants();
         var participants = new byte[P * count]; var states = new byte[S * count];
         for (int i = 0; i < count; i++)

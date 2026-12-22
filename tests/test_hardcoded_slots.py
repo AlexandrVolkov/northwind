@@ -19,11 +19,14 @@ class HardcodedSlotsAuditTest(unittest.TestCase):
 
     def test_finds_expected_high_priority_sites(self) -> None:
         found = {f["id"]: f for f in audit.scan_findings()}
-        self.assertIn("S01", found)
-        self.assertIn("S02", found)
-        self.assertIn("S03", found)
-        self.assertIn("S04", found)
-        self.assertEqual(len(found), 12)
+        self.assertEqual(sorted(found), [f"S{n:02}" for n in range(5, 13)])
+
+    def test_closed_sites_are_still_watched(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "scripts" / "SkirmishContainers.cs"
+            p.parent.mkdir(parents=True)
+            p.write_text("bool Other(int owner) => owner >= 0 && owner < 8;\n", encoding="utf-8")
+            self.assertEqual([f["id"] for f in audit.scan_findings(Path(td))], ["S04"])
 
     def test_sabotage_detects_fixed_site_change(self) -> None:
         with tempfile.TemporaryDirectory() as td:
