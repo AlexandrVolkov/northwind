@@ -13,11 +13,11 @@ public sealed class SkirmishRules
     public int HordeSlot { get; set; } = -1;
     /// <summary>The wolves and bears of slots 6 and 7 (docs/fauna.md); off by default.</summary>
     public bool Fauna { get; set; }
-    /// <summary>TEMPORARY (user request, 22.11): multipliers of the starting metal, wood and gold of the player and of every AI settlement, to try the late game
-    /// sooner. The original starts with the scenario's own stores: set both to 1 to restore it (the scene sets 20 and 10, see SkirmishMain.Restart).</summary>
     /// <summary>The test mode of the campaign (an exception the user asked for, 20.12; docs/test-mode.md, not the original): the player's stores and free people stay at
     /// <see cref="Skirmish.TestStores"/>/<see cref="Skirmish.TestPeople"/>, the leader gets his full condition back every update, and the port's own skirmish victory does not stop the world.</summary>
     public bool TestMode { get; set; }
+    /// <summary>Multipliers of the starting metal, wood and gold of the player and of the AI settlements. The game leaves them at 1, the stores of the scenario (2F03..2F1B; user decision 22.12); 20 and 10 come only from
+    /// the rules kept in a save made before that, so that its journal is played on the stores it was made with, and from the checks that need rich sides.</summary>
     public uint PlayerStartBoost { get; set; } = 1;
     public uint AiStartBoost { get; set; } = 1;
     /// <summary>The pit traps of slot 6 (docs/campaign-items.md); off by default.</summary>

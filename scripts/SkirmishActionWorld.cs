@@ -487,9 +487,11 @@ public sealed partial class Skirmish
                 uint al = OriginalBuildingScripts.Run(script, target.Record, 5, 0, kind, visitor, out bool zf);
                 g.Al = (byte)al; g.Zf = zf; return;
             }
+            // AH = 5 of every other script of the six WRK files (read from the bytes, 22.12): the chests ARMY__03 29 and 33 answer AL = 1, the rest falls through its «cmp ah» to ret; ZF = 0 of the last comparison, nobody is let in.
+            if (g.Ah == 5) { if (file == "ARMY__03.DAT" && offset is (0x2a6b or 0x2c6d)) g.Al = 1; g.Zf = false; return; }
             throw new ActionNotDriven($"script {file}:{offset:X} AH={g.Ah}");
         }
-        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__02.DAT", 0x354)] = 11, [("ARMY__01.DAT", 0x896)] = 6, [("ARMY__02.DAT", 0x524)] = 13, [("ARMY__02.DAT", 0xf86)] = 20, [("ARMY__02.DAT", 0x1462)] = 21, [("ARMY__02.DAT", 0x154e)] = 23 };
+        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__01.DAT", 0xfe)] = 0, [("ARMY__02.DAT", 0xfe)] = 9, [("ARMY__01.DAT", 0x6d4)] = 4, [("ARMY__02.DAT", 0xcb9)] = 14, [("ARMY__02.DAT", 0x354)] = 11, [("ARMY__01.DAT", 0x896)] = 6, [("ARMY__02.DAT", 0x524)] = 13, [("ARMY__02.DAT", 0xf86)] = 20, [("ARMY__02.DAT", 0x1462)] = 21, [("ARMY__02.DAT", 0x154e)] = 23 };
         /// <summary>The services a building script uses for the visitor test (AH = 5): the flags of the template of the visitor; the others are named when asked.</summary>
         private sealed class BuildingScriptWorld(SkirmishActor visitor) : IBuildingScriptWorld
         {

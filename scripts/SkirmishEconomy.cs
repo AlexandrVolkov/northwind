@@ -69,7 +69,7 @@ public sealed partial class Skirmish
         _templates = templates;
         var slot = scenario.Slots.Single(s => s.SlotIndex == Rules.PlayerSlot);
         var start = Rules.Economy.StartingResources ?? OriginalResourceRules.ReadScenario(Convert.FromHexString(slot.RawRecordHex));
-        SetResources(new ResourceQuad(start.First * Rules.PlayerStartBoost, start.Second * Rules.PlayerStartBoost, start.Third * Rules.PlayerStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.PlayerStartBoost
+        SetResources(new ResourceQuad(start.First * Rules.PlayerStartBoost, start.Second * Rules.PlayerStartBoost, start.Third * Rules.PlayerStartBoost, start.Fourth));   // the multiplier is 1 in a new game (SkirmishRules.PlayerStartBoost)
         _terrainCatalog = new OriginalTerrainCatalog(_properties, GameData.Read<OriginalTerrainData>("res://data/original_terrain.json"));
     }
     /// <summary>The cell has the terrain class 1 (D12C): an object there is not drawn (<see cref="HiddenFrom"/>).</summary>
