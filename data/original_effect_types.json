@@ -1,5 +1,5 @@
 {
- "source": "Extract the effect tables of ARMY__00..03.DAT into tests/fixtures/effect-types.json.",
+ "source": "Extract the effect tables of ARMY__00..05.DAT into data/original_effect_types.json.",
  "armies": {
   "0": [
    [
@@ -788,12 +788,42 @@
     13327,
     4
    ]
+  ],
+  "4": [
+   [
+    128,
+    128,
+    160,
+    0
+   ],
+   [
+    75,
+    75,
+    211,
+    4
+   ],
+   [
+    32,
+    32,
+    266,
+    0
+   ]
+  ],
+  "5": [
+   [
+    32,
+    32,
+    787,
+    6
+   ]
   ]
  },
  "sha256": {
   "ARMY__00.DAT": "440f343f73ca406f4abc5e986a8b5e7dd2cfbc3e7e04bbad4250eaeb112aa385",
   "ARMY__01.DAT": "a8c5aa398ff63219eefcd58e56f89653b1135cd1443fed9d7cedd2cb03c61d6e",
   "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
-  "ARMY__03.DAT": "d6110b1bbdd2365dfd50df089f48a96b9ee2220ce2a6a4b66d5f1881c3437b1a"
+  "ARMY__03.DAT": "d6110b1bbdd2365dfd50df089f48a96b9ee2220ce2a6a4b66d5f1881c3437b1a",
+  "ARMY__04.DAT": "ca28d553d813348c3b93f2ff4b8ca8d5b64609cd9700f613c2473789610155c7",
+  "ARMY__05.DAT": "2ec96a210a3cca53c1c50cb5fbd52686e40e8878098010a9905891471660d013"
  }
 }

@@ -137,6 +137,7 @@ public partial class TestRunner : Node
                 case "original-forestry": OriginalForestryChecks(); OriginalForestryMapChecks(); break;
                 case "production": Skirmish.FlowDefault = false; await ProductionChecks(); break;
                 case "mine": await MineChecks(); break;
+                case "death-effects": DeathEffectChecks(); break;
                 case "population": Skirmish.FlowDefault = false; await PopulationChecks(); break;
                 case "economy": Skirmish.FlowDefault = false; await EconomyChecks(); break;
                 case "campaign-c32": OriginalCampaignMarksChecks(); OriginalCampaignWindowsChecks(); break;

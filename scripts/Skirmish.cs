@@ -159,7 +159,8 @@ public sealed partial class Skirmish : IDisposable
             if (_fx != null) return _fx;
             using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
             return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, r => new RockfallWorld(this, r) { Rock = r }, CreateStone,
-                (r, aimX, aimY) => new RockfallWorld(this, r) { Rock = r, Step = _poolStep }.Aim(aimX, aimY));
+                (r, aimX, aimY) => new RockfallWorld(this, r) { Rock = r, Step = _poolStep }.Aim(aimX, aimY),
+                new SkirmishEffects.DeathServices { File = FileNumber, World = DeathWorldOf, Corpse = RunCorpse });
         }
     }
     /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
@@ -182,10 +183,17 @@ public sealed partial class Skirmish : IDisposable
                 int plane = battle.Occupancy.Width * battle.Occupancy.Height;
                 var found = OriginalCombatRules.FindStruck(BinaryPrimitives.ReadUInt32LittleEndian(Current.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(Current.AsSpan(0xc)), Current[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
                     (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
-                g.Zf = found.Reference == 0; g.Eax = (g.Eax & 0xffffff00) | found.TerrainClass; _found = battle.Find(found.Reference)?.Record ?? _found; return;
+                g.Zf = found.Reference == 0; g.Eax = (g.Eax & 0xffffff00) | found.TerrainClass; _under = battle.Find(found.Reference); _found = _under?.Record ?? _found; return;
+            }
+            if (slot == 0x119)   // BFC9 on the object 982B has found (EDI): AL the attack, AH the kind; EDX its template
+            {
+                g.Zf = _under == null || !OriginalCombatRules.Hit(_under.Record, _under.Parameters, (byte)g.Eax, (byte)(g.Eax >> 8), Random);
+                if (_under is { Alive: false }) battle._blowVictim = _under.Id;
+                return;
             }
             Fly(slot, g);
         }
+        private SkirmishActor? _under;
         private void Fly(int slot, BuildingRegs g) => OriginalBuildingEffectServices.Service(slot, Current, g, (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32,
             () => battle._terrainCatalog.NextRandomByte(), () => battle._terrainCatalog.NextSecondaryByte(), Strike);
         /// <summary>FS:A9 = D740 (<see cref="OriginalBuildingEffectServices.Strike"/>): the blow of the strength AL and the kind AH on the object 982B finds under the record; AL = the terrain class. A victim killed by it dies
@@ -211,7 +219,7 @@ public sealed partial class Skirmish : IDisposable
         /// <summary>EDI after FS:19 = 9727: the record it made (<see cref="Effect19"/>).</summary>
         public byte[] Found => _found ?? Current;   // a refused 9727 leaves EDI as it was (324C reads it before it looks at ZF)
         private byte[]? _found, _freed;
-        public byte[] TemplateRaw => No<byte[]>();
+        public byte[] TemplateRaw => _under?.Parameters ?? No<byte[]>();
         public uint Limit0 => (uint)battle.Map.Width * 32;
         public uint Limit4 => (uint)battle.Map.Height * 32;
         /// <summary>FS:19 = 9727 (<see cref="OriginalEffectPool.Create"/>): the effect of the type BL (bit 80h: the army 0) of the army AL, the layer BH, at (ECX, EDX); the three stack dwords go to its AH = 0 as EBX, ECX, EDX.
@@ -233,7 +241,12 @@ public sealed partial class Skirmish : IDisposable
         public (byte[] Part, uint Ptr) Part6D() => No<(byte[], uint)>();
         public byte[] Service1B7(byte al) => No<byte[]>();
         public byte Tick => battle.Tick19E9(battle._poolStep);   // [19E9] rises in every world step (9BF9); a step of the pool is one of the two of an update
-        public void Jump(uint target, uint eax, uint ebx) => No<int>();
+        /// <summary>The jump of a blow into 6FE or 735 with AH = 0: its record becomes the spark.</summary>
+        public void Jump(uint target, uint eax, uint ebx)
+        {
+            if (target is not (0x6fe or 0x735)) No<int>();
+            OriginalObjectScripts.Spark(Random, Current, 0, target == 0x735);
+        }
     }
     public OriginalOccupancyMap Occupancy { get; }
     public List<string> Events { get; } = [];
@@ -1155,7 +1168,7 @@ public sealed partial class Skirmish : IDisposable
     internal void EffectSound(ReadOnlySpan<byte> effect, int? id)
     {
         if (id is not { } sound || Sounds.Count >= 64) return;
-        Sounds.Add(new($"ARMY__{effect[1]:00}.FX", sound, SoundRandom(),
+        Sounds.Add(new(ArmyBank(effect[1]), sound, SoundRandom(),
             new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(effect[7..]), BinaryPrimitives.ReadUInt32LittleEndian(effect[0xc..]))));
     }
     /// <summary>Live arrow effect records (22h bytes, ARMY__00.WRK type 2).</summary>
@@ -1170,12 +1183,13 @@ public sealed partial class Skirmish : IDisposable
             var found = OriginalCombatRules.FindStruck(x, y, arrow[5], (byte)Map.Width, Map.Cells, _properties,
                 (p, cell) => Occupancy.Cells[p * plane + cell], r => Find(r) is { } a ? (a.Record, a.Parameters) : null);
             var victim = Find(found.Reference);
-            var (state, arrowSound, _) = OriginalArrowRules.Step(arrow, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : new byte[171],
+            var (state, arrowSound, argument) = OriginalArrowRules.Step(arrow, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : new byte[171],
                 victim != null, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
             EffectSound(arrow, arrowSound);
             if (state == ArrowState.Flying) return;
-            Stones.Remove(arrow);
-            if (state is ArrowState.Spark or ArrowState.HardSpark) Effects.Add(new BattleEffect { From = new Vector2(x, y) - new Vector2(8, 8), To = new Vector2(x, y), Team = 0, Remaining = .15 });
+            // The arrow's record goes on in its slot: as a spark (6FE, 735: the pool steps it), as a fallen arrow (7FE) or one that sticks in the object (AEB).
+            if (state is ArrowState.Dropped or ArrowState.Stuck) { if (!Fx.SpendArrow(arrow, state == ArrowState.Stuck, argument)) Stones.Remove(arrow); }
+            else if (state == ArrowState.Freed) Stones.Remove(arrow);
             if (victim is { Alive: false }) Kill(victim);
         }
     }
@@ -1414,9 +1428,12 @@ public sealed partial class Skirmish : IDisposable
                 _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
             Stones.Add(bolt); return;
         }
-        // Other missile types are not ported: the hit lands on the engaged target with the same attack.
-        OriginalCombatRules.Hit(target.Record, target.Parameters, OriginalCombatRules.StrikeAttack(actor.Record[0x16]), (byte)(actor.Record[0x14] & 7), _terrainCatalog.NextRandomByte);
-        if (!target.Alive) Kill(target);
+        // 99h (10B3), 9Ch (129D), A1h (1481), A2h (14CE): the blow of a raven, of the bewitched warrior, of a wolf, of a bear; its AH = 0 strikes and turns into a spark. Any other type is only asked for.
+        EffectRequests.Add((impact.Army, impact.Code, impact.X, impact.Y)); if (EffectRequests.Count > 256) EffectRequests.RemoveAt(0);
+        _blowTarget = target; Fx.Request(impact.Army, impact.Code, impact.Layer, impact.X, impact.Y, actor.Record, EffectParent(actor), 0, 0, 0); _blowTarget = null;
+        if (target is { Alive: false, Removed: false }) Kill(target);
+        if (_blowVictim != 0 && Actors.FirstOrDefault(a => a.Id == _blowVictim) is { Alive: false, Removed: false } struck) Kill(struck);
+        _blowVictim = 0;
     }
     /// <summary>The debris of a collapsing building falls on the units standing in its footprint and one cell around it: each takes a hit of
     /// <see cref="DebrisAttack"/> (the combat formula BFC9, kind 3), weak ones die. An addition of the port (asked for; the original code of the
@@ -1476,48 +1493,22 @@ public sealed partial class Skirmish : IDisposable
         if (IsAnimal(target)) AnimalDied(target);
         Log($"{target.Source.TemplateName} {(target.Team == 0 ? "потерян" : "уничтожен")}.");
     }
-    /// <summary>Corpses (ARMY__02 type 1, army +01 = 2) and blood splashes (ARMY__00 type 3), 22h-byte effect records.</summary>
-    public List<byte[]> Corpses { get; } = [];
-    private void TickCorpses()
-    {
-        foreach (var e in Corpses)
-            if (e[1] == 2) OriginalCorpseRules.Step(e); else OriginalCorpseRules.StepBlood(e);
-        Corpses.RemoveAll(e => e[0] == 0xff);
-    }
     /// <summary>95D3/A4DF for dead units: death frames by hit kind, then removal. Occupancy was already cleared by Kill.</summary>
     private void TickDeaths()
     {
-        TickCorpses();
-        foreach (var actor in Actors.Where(a => a.Dying))
+        foreach (var actor in Actors.Where(a => a.Dying).ToArray())
         {
             var (special, voice) = OriginalDeathRules.Dispatch(actor.Record, actor.Parameters);
+            if (special) { FallingDeath(actor); continue; }
             if (voice is { } deathSound) ObjectSound(actor, deathSound);   // DAT[A7]
-            if (special) { actor.Dying = false; continue; } // 12D08 is not ported
             OriginalDeathRules.Step(actor.Record, actor.Parameters, new DeathWorld(this, actor));
         }
     }
     private sealed class DeathWorld(Skirmish battle, SkirmishActor actor) : IDeathWorld
     {
         public void ClearOccupancy() { }
-        /// <summary>9727 of the corpse: ARMY__02 type 1 (161D) with the dead unit; other corpse codes are not ported.</summary>
-        public void Corpse(byte army, byte code, uint x, uint y)
-        {
-            if (army != 2 || code != OriginalCorpseRules.Corpse || x >= battle.Map.Width * 32 || y >= battle.Map.Height * 32) return;
-            var corpse = new byte[0x22]; corpse[1] = army; corpse[0x0e] = (byte)actor.Source.TemplateIndex;   // +0E is unused by the corpse rules: the template of the unit's frames for drawing
-            BinaryPrimitives.WriteUInt32LittleEndian(corpse.AsSpan(7), x); BinaryPrimitives.WriteUInt32LittleEndian(corpse.AsSpan(0xc), y);
-            int plane = battle.Occupancy.Width * battle.Occupancy.Height;
-            var found = OriginalCombatRules.FindStruck(x, y, 0, (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
-                (p, cell) => battle.Occupancy.Cells[p * plane + cell], r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
-            bool support = battle.Find(found.Reference) is { } under && (BinaryPrimitives.ReadUInt32LittleEndian(under.Parameters.AsSpan(0x40)) & 2) != 0;
-            if (OriginalCorpseRules.Create(corpse, actor.Record, support, found.TerrainClass, battle._terrainCatalog.NextRandomByte) is var (bx, by)
-                && bx < battle.Map.Width * 32 && by < battle.Map.Height * 32)
-            {
-                var blood = new byte[0x22];
-                BinaryPrimitives.WriteUInt32LittleEndian(blood.AsSpan(7), bx); BinaryPrimitives.WriteUInt32LittleEndian(blood.AsSpan(0xc), by);
-                OriginalCorpseRules.CreateBlood(blood); battle.Corpses.Add(blood);
-            }
-            if (corpse[0] != 0xff) battle.Corpses.Add(corpse);
-        }
+        /// <summary>9727 of the corpse: the type DAT[53 + kind] of the army of the dead unit (SkirmishDeathEffects).</summary>
+        public void Corpse(byte army, byte code, uint x, uint y) => battle.DeathEffect(actor, army, code, x, y);
         public void Remove() { actor.Dying = false; battle.DetachFromPool(actor); }
         public byte TerrainClass() => (byte)(battle._properties[(int)(battle.Map.Cells[actor.Cell.Y * battle.Map.Width + actor.Cell.X] & 0xffff) * 8] & 7);
     }

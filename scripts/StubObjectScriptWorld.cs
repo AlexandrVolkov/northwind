@@ -28,6 +28,7 @@ public class StubObjectScriptWorld : IObjectScriptWorld
     public virtual byte TemplateByte3 => No<byte>("TemplateByte3");
     public virtual ushort TemplateBase => No<ushort>("TemplateBase");
     public virtual void EffectAt(byte army, byte type, byte layer, uint x, uint y) => No<int>("EffectAt");
+    public virtual void EffectPushed(byte army, byte type, byte layer, uint x, uint y, uint pushed) => EffectAt(army, type, layer, x, y);
     public virtual byte[]? FindObject(byte owner, byte army, byte template, byte skip) => No<byte[]?>("FindObject");
     public virtual void ClearQuestField(byte[] record) => No<int>("ClearQuestField");
     public virtual (bool Zf, byte Al, byte[] Object, uint Reference) ServiceA1() => No<(bool Zf, byte Al, byte[] Object, uint Reference)>("ServiceA1");
