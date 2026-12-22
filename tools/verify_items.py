@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Verify the item machinery of LE:1 with Unicorn: the per-update loop 12383 over the participants' inventories (+CD, 20 slots), the pickup 1243A, the search 124D8 and the
 handlers of the item table (LE:3 +4191, 25-byte entries): 11EB0 / 11ECB (cargo kinds 1, 2), 11EE6 (gold), 11EFF (manuscripts), 11F5B (staffs, stones), 11F64 (curse of Rufin),
-11FC8 (of Onis), 12022 (of Irvil), 1217E / 121E5 (stones 6, 14). The object address service 6885, the sounds and the message are recorded stubs; the random streams (9E41, 9E55,
+11FC8 (of Onis), 12022 (of Irvil), 1217E / 121E5 (stones 6, 14), 12198 (the pink stone 12: the fog map), 121FF (the staff of Kochet 8: the switch sent to the place
+(2, 0)), 120E2 (the blue stone 20: ten invincible warriors). A758, 103EC, 98CC, EDD5, 1ECA0, 10AD2 and 43E5 are recorded stubs. The object address service 6885, the sounds and the message are recorded stubs; the random streams (9E41, 9E55,
 9E69), the flight request 8E0E and the statistics address 1EAD8 run as original code."""
 import argparse
 import hashlib
@@ -14,12 +15,12 @@ from analyze_executable import analyze, read_le_objects, INNER_MZ
 from verify_combat import CombatOracle
 from forestry_source import source_constants
 
-HANDLED = [1, 2, 4, 5, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 34]
+HANDLED = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 34]
 STUBBED = {0x5593: 'M', 0xa4a9: 'S'}
 
 
 class ItemOracle(CombatOracle):
-    RANGES = {'items': ([(0x12383, 0x123d3), (0x1243a, 0x124a5), (0x124d8, 0x124fd), (0x11eb0, 0x1205c), (0x1217e, 0x12198), (0x121e5, 0x121ff),
+    RANGES = {'items': ([(0x12383, 0x123d3), (0x1243a, 0x124a5), (0x124d8, 0x124fd), (0x11eb0, 0x1205c), (0x120e2, 0x12256),
                          (0x1ead8, 0x1eaed), (0x8e0e, 0x8e3c), (0x9e41, 0x9e7d)], [])}
 
     def run(self, address):
@@ -44,6 +45,8 @@ def cases():
         case['objects'] = [{'army': rng.choice([0, 1, 2]), 'flags': rng.choice([0, 8, 8, 0x20, 0, 0x2008]), 'level': rng.randrange(256), 'state': rng.randrange(256), 'extra': rng.randrange(256)}
                            for _ in range(rng.choice([0, 1, 3, 6]))]
         case['updates'] = rng.choice([1, 1, 2])
+        case['flag17'] = rng.choice([0, 1, 1]); case['create_zf'] = [rng.choice([0, 1, 1]) for _ in range(6)]; case['spot_zf'] = [rng.choice([0, 1, 1]) for _ in range(6)]; case['leader'] = rng.choice([0, 1, 1, 1])
+        if kind == 'loop' and rng.random() < 0.5: case['inventory'][rng.randrange(20)] = rng.choice([8, 12, 20]); case['inventory'][rng.randrange(20)] = rng.choice([6, 7, 8, 13, 21])
         out.append(case)
     return out
 
@@ -69,11 +72,35 @@ def generate(game):
         log.append(b'M'); o.ret()
     def sound():
         log.append(b'S' + struct.pack('<B', o.cpu.reg_read(UC_X86_REG_EAX) & 255)); o.ret()
-    o.stubs = {0x6885: stub_flags, 0x5593: message, 0xa4a9: sound}
+    FOG = o.MAP
+    def reg(x): return o.cpu.reg_read(x)
+    def zf(value): o.cpu.reg_write(UC_X86_REG_EFLAGS, (reg(UC_X86_REG_EFLAGS) & ~0x40) | (0x40 if value else 0))
+    def abcd(): return struct.pack('<BBBB', reg(UC_X86_REG_EAX) & 255, (reg(UC_X86_REG_EAX) >> 8) & 255, reg(UC_X86_REG_EBX) & 255, (reg(UC_X86_REG_EBX) >> 8) & 255)
+    def point(): return struct.pack('<II', reg(UC_X86_REG_ECX), reg(UC_X86_REG_EDX))
+    def create():      # A758: ZF = made, EDI the object
+        log.append(b'C' + abcd() + point()); o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + 0x800); zf(state['create'].pop(0) if state['create'] else 1); o.ret()
+    def spot():        # 10AD2: ZF = found, ECX/EDX the place
+        log.append(b'P' + abcd()[:3] + point()); found = state['spot'].pop(0) if state['spot'] else 1
+        if found: o.cpu.reg_write(UC_X86_REG_ECX, reg(UC_X86_REG_ECX) + 32); o.cpu.reg_write(UC_X86_REG_EDX, reg(UC_X86_REG_EDX) + 64)
+        zf(found); o.ret()
+    def first():       # 1ECA0: the leader of the participant AL
+        log.append(b'L' + struct.pack('<B', reg(UC_X86_REG_EAX) & 255) + point()); o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + 0x700); zf(not state['leader']); o.ret()
+    def dialog():      # EDD5
+        log.append(b'D' + abcd() + struct.pack('<I', reg(UC_X86_REG_EBP))); o.ret()
+    def send():        # 103EC
+        log.append(b'X' + struct.pack('<IBBII', reg(UC_X86_REG_ESI) - o.POOL, reg(UC_X86_REG_ECX) & 255, (reg(UC_X86_REG_ECX) >> 8) & 255, reg(UC_X86_REG_EAX), reg(UC_X86_REG_EBX))); o.ret()
+    def leave():       # 98CC
+        log.append(b'R' + struct.pack('<I', reg(UC_X86_REG_ESI) - o.POOL)); o.ret()
+    def setup():       # 43E5
+        log.append(b'I' + struct.pack('<I', reg(UC_X86_REG_EAX))); o.ret()
+    o.stubs = {0x6885: stub_flags, 0x5593: message, 0xa4a9: sound, 0xa758: create, 0x10ad2: spot, 0x1eca0: first, 0xedd5: dialog, 0x103ec: send, 0x98cc: leave, 0x43e5: setup}
     digest = hashlib.sha256(); all_cases = cases()
     for case in all_cases:
         log.clear(); o.prepare(*case['map']); o.mode = 'items'
-        o.cpu.mem_write(o.POOL, bytes(0x1000))
+        o.cpu.mem_write(o.POOL, bytes(0x1000)); state.update(create=list(case['create_zf']), spot=list(case['spot_zf']), leader=case['leader'])
+        leader = bytearray(0x40); leader[3] = case['owner'] ^ 1; struct.pack_into('<II', leader, 4, 0x410, 0x530); o.cpu.mem_write(o.POOL + 0x700, bytes(leader))
+        o.cpu.mem_write(FOG, b'\xff' * (case['map'][0] * case['map'][1] + 1))
+        o.cpu.mem_write(0x18da, struct.pack('<I', FOG))
         o.cpu.mem_write(0x4191, table)
         o.cpu.mem_write(0x1c4e, bytes([case['flag']])); o.cpu.mem_write(0x6c6, bytes([case['count']])); o.cpu.mem_write(0x1972, bytes([case['player']]))
         o.cpu.mem_write(0x19e9, bytes([case['tick']])); o.cpu.mem_write(0x19ea, bytes([case['tick'] ^ 0x5a])); o.cpu.mem_write(0x1ec5, bytes([case['global_1ec5']]))
@@ -96,6 +123,7 @@ def generate(game):
             for off in (0x1a08, 0x1a0c): o.cpu.mem_write(o.PARTICIPANTS + 0x1a35 * k + off, struct.pack('<I', case['stats']))
         entry = struct.pack('<I', case['timer'])
         for code_ in range(36): o.cpu.mem_write(0x4191 + 0x19 * code_ + 0x15, entry)
+        for code_ in range(36): o.cpu.mem_write(0x4191 + 0x19 * code_ + 0x17, bytes([case['flag17']]))
         regs = {}
         for _ in range(case['updates']):
             if case['kind'] == 'loop':
@@ -107,7 +135,7 @@ def generate(game):
         out = b''.join(bytes(o.cpu.mem_read(0x97a + 0xf5 * k, 0xf5)) for k in range(3)) + b''.join(bytes(o.cpu.mem_read(0x4191 + 0x19 * k + 0x15, 4)) for k in range(36)) \
             + bytes(o.cpu.mem_read(o.POOL + 0x100, 0x40 * len(case['objects']))) \
             + b''.join(bytes(o.cpu.mem_read(o.PARTICIPANTS + 0x1a35 * k + off, 4)) for k in range(3) for off in (0x1a08, 0x1a0c)) \
-            + bytes(o.cpu.mem_read(0x19eb, 3)) + json.dumps(regs, sort_keys=True).encode() + b''.join(log)
+            + bytes(o.cpu.mem_read(0x19eb, 3)) + json.dumps(regs, sort_keys=True).encode() + bytes(o.cpu.mem_read(FOG, 1)) + bytes(o.cpu.mem_read(FOG + case['map'][0] * case['map'][1] - 1, 2)) + b''.join(log)
         if __import__('os').environ.get('DEBUG_CASE') == str(all_cases.index(case)): print(out.hex())
         digest.update(out); case['sha256_prefix'] = hashlib.sha256(out).hexdigest()[:10]
     return {'format_version': 1, 'source_sha256': {k: report['source_sha256'][k] for k in ['NORWIND.EXE']}, 'random_values': constants['random_values'], 'cases': all_cases,

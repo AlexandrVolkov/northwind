@@ -150,16 +150,16 @@ public partial class SkirmishMain : Node2D
         bool sent = Battle.Depart((byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
         Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
-        int map = MapAssets.Current;
+        int map = MapAssets.Current; var items = Battle.ItemState();   // the item table is one for all maps
         void Arrive()
         {
             _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map)))); Battle = null!;   // the record (place, 0x11) of FAB4
             MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures();
-            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny); return; }   // 3353: the record 0x11 of the place is found
+            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items); return; }   // 3353: the record 0x11 of the place is found
             Restart();
             var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
             Battle.ArrivalFile = System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(CampaignSavePath)); Battle.ArrivalPlace = ((byte)nx, (byte)ny);   // a save of this map repeats the arrival
-            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving); receiving.Close();
+            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving); receiving.Close(); Battle.TakeItemState(items);
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
             if (Battle.Rules.TestMode) AutoSave();
@@ -175,11 +175,12 @@ public partial class SkirmishMain : Node2D
     public IReadOnlyCollection<(int X, int Y)> LeftPlaces => _left.Keys;
     private void ForgetLeft() { foreach (var left in _left.Values) left.World?.Dispose(); _left.Clear(); }
     /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
-    private void ComeBack(LeftWorld left, int nx, int ny)
+    private void ComeBack(LeftWorld left, int nx, int ny, byte[] items)
     {
         Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false;
         Battle.CampaignRegions = Campaign.Regions; Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
+        Battle.TakeItemState(items);
         uint away = 2 * unchecked(Campaign.Counter - left.Save.Counter);   // the campaign counts the updates of the world, two world steps each
         int region = (ny * CampaignState.Columns + nx) * OriginalCampaignRegions.Region;
         var arrived = Battle.Return((byte)nx, (byte)ny, away, Campaign.Regions.AsSpan(region, OriginalCampaignRegions.Region).ToArray(), ProjectSettings.GlobalizePath(CampaignSavePath));
@@ -1171,6 +1172,7 @@ public partial class SkirmishMain : Node2D
                 var size = new Vector2(dragonFrame.Width, dragonFrame.Height);
                 DrawTextureRectRegion(dragonFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(dragonFx, dragonFrame.Width, dragonFrame.Height), size), new Rect2(dragonFrame.X, dragonFrame.Y, dragonFrame.Width, dragonFrame.Height));
             }
+        foreach (var lightning in Battle.PoolEffects(0, 0x1e, 0x1f, 0x20) ?? []) DrawEffectSprite(lightning[0], lightning);   // the red, green and yellow lightning of the inventory (13A3, 13F9, 143D): 72×72, four frames
         foreach (var flash in Battle.MageFlashes)   // the mage's discharge: ARMY__03 effect 0, 72×72, frame F0h + 4·heading + stage
             if (_frames.TryGetValue(("ARMY__03.EFF", 0, BinaryPrimitives.ReadUInt16LittleEndian(flash.AsSpan(3))), out var flashFrame))
                 DrawTextureRectRegion(flashFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(flash, 72, 72), new Vector2(72, 72)), new Rect2(flashFrame.X, flashFrame.Y, 72, 72));

@@ -44,6 +44,10 @@ public sealed class SkirmishEffects
     private readonly Func<byte[], IObjectScriptWorld>? _footWorld;
     /// <summary>The kind of the army 0 fragment (type 9, ARMY__00.WRK 8DA, <see cref="OriginalObjectScripts.Fx8da"/>; its frames 17Ah/183h are flying planks): the explosions A6C/AB4 throw it; it flies by FS:AD/FS:A5, strikes by FS:A9 and stays on the ground for a while.</summary>
     public const int FragmentKind = 104;
+    /// <summary>The kind of the disease (type 1Ah, ARMY__00.WRK 1105, <see cref="OriginalObjectScripts.Fx1105"/>): it follows its victim, spreads and has no picture (0×0 in the type table).</summary>
+    public const int DiseaseKind = 105;
+    /// <summary>The kind of the lightnings (types 1Eh, 1Fh, 20h: 13A3, 13F9, 143D, <see cref="OriginalArmy00Effects"/> k = 3..5); the red one lowers the health of what it strikes to 0Ah.</summary>
+    public const int LightningKind = 106;
 
     private readonly OriginalEffectTypes _types;
     /// <summary>The 7-byte DAT records of the effect types (width, height, script, mode).</summary>
@@ -77,6 +81,8 @@ public sealed class SkirmishEffects
         if (army == 0 && _stoneStep != null && StoneTypes.Contains((byte)type)) return StoneKind;
         if (army == 0 && _footWorld != null && type is 1 or 0x10 or 0x17) return FootKind;
         if (army == 0 && _footWorld != null && type == 9) return FragmentKind;
+        if (army == 0 && _footWorld != null && type == 0x1a) return DiseaseKind;
+        if (army == 0 && type is 0x1e or 0x1f or 0x20) return LightningKind;
         if (army == 0) return _types.Script(0, type) switch { 0x6fe => SparkKind, 0x735 => HardSparkKind, _ => -1 };   // ARMY__00 types 4 and 5
         uint script = _types.Script(army, type);
         int k = Array.IndexOf(Scripts[army], script);
@@ -165,6 +171,8 @@ public sealed class SkirmishEffects
                     if (r[0] == 1) OriginalObjectScripts.Fx54a(world, r, ah, parent); else if (r[0] == 0x10) OriginalObjectScripts.Fx54aKind16(world, r, ah, parent); else OriginalObjectScripts.FxKind17(world, r, ah, parent);
                     break;
                 }
+            case 0 when k == DiseaseKind: OriginalObjectScripts.Fx1105(_footWorld!(r), r, ah, ebx, 0); break;
+            case 0 when k == LightningKind: OriginalArmy00Effects.Run(_world, r, ah, r[0] - 0x1b, parent, parentRel, ebx); break;
             case 0 when k == FragmentKind: OriginalObjectScripts.Fx8da(_footWorld!(r), r, ah); break;
             case 0: OriginalObjectScripts.Spark(_world.Random, r, ah, k == HardSparkKind); break;
             case 1: OriginalArmy01Effects.Run(_world, r, ah, k, parent, parentRel); break;

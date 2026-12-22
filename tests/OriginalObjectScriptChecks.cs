@@ -78,6 +78,8 @@ public partial class TestRunner
         public void Service29(byte bl) { log.Add((byte)'b'); log.Add(bl); }
         public void Sound35(uint id) { log.Add((byte)'S'); log.AddRange(BitConverter.GetBytes(id)); }
         public (bool Zf, byte Al) Service11(uint eax) { log.Add((byte)'Q'); log.AddRange(BitConverter.GetBytes(eax)); return _s11.Count > 0 ? _s11.Dequeue() : (true, (byte)0); }
+        public (byte[] Object, uint Reference) Found11 { get { uint at = (uint)c.GetProperty("found11").GetInt32(); return (at == 0x140 ? Obj1 : Obj2, at); } }
+        public void EffectWith(byte army, byte type, byte layer, uint x, uint y, uint pushed) { EffectAt(army, type, layer, x, y); log.AddRange(BitConverter.GetBytes(pushed - 0x400000)); }
         public bool ServiceA5() { log.Add((byte)'W'); return _a5.Count > 0 ? _a5.Dequeue() : true; }
         public void ServiceAD(byte al, byte bl) { log.Add((byte)'M'); log.Add(al); log.Add(bl); }
         public void LevelExit(byte mode) { log.Add((byte)'X'); log.Add(mode); }

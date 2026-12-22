@@ -175,7 +175,18 @@ public sealed partial class Skirmish : IDisposable
         private static T No<T>() => throw new InvalidOperationException("This effect script needs a service the skirmish pool does not give yet");
         /// <summary>The record the pool is running (ESI/EDI of the services).</summary>
         public byte[] Current { get; set; } = [];
-        public void Service(int slot, BuildingRegs g) => OriginalBuildingEffectServices.Service(slot, Current, g, (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32,
+        public void Service(int slot, BuildingRegs g)
+        {
+            if (slot == 0xa1)   // 982B: EDI = the object under the effect, AL the terrain class
+            {
+                int plane = battle.Occupancy.Width * battle.Occupancy.Height;
+                var found = OriginalCombatRules.FindStruck(BinaryPrimitives.ReadUInt32LittleEndian(Current.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(Current.AsSpan(0xc)), Current[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
+                    (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
+                g.Zf = found.Reference == 0; g.Eax = (g.Eax & 0xffffff00) | found.TerrainClass; _found = battle.Find(found.Reference)?.Record ?? _found; return;
+            }
+            Fly(slot, g);
+        }
+        private void Fly(int slot, BuildingRegs g) => OriginalBuildingEffectServices.Service(slot, Current, g, (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32,
             () => battle._terrainCatalog.NextRandomByte(), () => battle._terrainCatalog.NextSecondaryByte(), Strike);
         /// <summary>FS:A9 = D740 (<see cref="OriginalBuildingEffectServices.Strike"/>): the blow of the strength AL and the kind AH on the object 982B finds under the record; AL = the terrain class. A victim killed by it dies
         /// in the skirmish (Kill); the decorations and birds are not struck (as in the rockfall, adapter).</summary>
@@ -831,6 +842,7 @@ public sealed partial class Skirmish : IDisposable
         {
             if (!actor.Alive) continue;
             if (IsBewitched(actor)) StepBewitched(actor);
+            else if (IsInvincible(actor)) { StepInvincible(actor); if (!actor.Alive) continue; }
             UpdateUnit(actor, dt);
             if (!actor.Alive) continue;
             long ta = P0(); var engaged = Find(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(0x1c)));

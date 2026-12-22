@@ -46,8 +46,11 @@ public partial class Skirmish
 
     /// <summary>124FD with the request of the window (<see cref="OriginalInventory.Apply"/>): the handler AH = 3 of the item, the sight ball over the fog, the manuscript.
     /// The manuscript window 475B is not ported: its number is only written to the log.</summary>
-    public void ApplyItem(OriginalInventory.UseRequest use) =>
+    public void ApplyItem(OriginalInventory.UseRequest use)
+    {
+        LogOrder("UseItem", null, use.Code, use.Owner, use.Slot, use.X, use.Y, (int)use.Reference);
         OriginalInventory.Apply(ItemRules, ItemWorld, use, FogMap, (byte)Map.Width, (byte)Map.Height, page => Log($"{ItemName(use.Code)}: окно рукописи {page} ещё не перенесено."));
+    }
 
     private InventoryMapView? _inventoryMap;
     public OriginalInventoryWindow.IMap InventoryMap => _inventoryMap ??= new InventoryMapView(this);

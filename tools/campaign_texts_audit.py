@@ -154,7 +154,7 @@ def _window_rows(rows: list[dict[str, Any]], victory: dict[str, Any], flags: dic
             "count": str(items_count),
             "caller": "`LE:1` таблица предметов (`DAT[77]`, G55)",
             "port": "`SkirmishContainers.cs` (адаптер `Give` без режима прицеливания)" if not flags["item_use_wired"] else "`SkirmishContainers.cs`",
-            "status": "частично (см. B11)",
+            "status": "подключено (B11 закрыт 22.12)" if flags["item_use_wired"] else "частично (см. B11)",
         },
         {
             "window": "Переходы и события `MESSAGES.TXT`",
@@ -280,7 +280,7 @@ def render_report() -> str:
             "1. **Окно дипломатии** — `scripts/OriginalHud.cs` / `scripts/SkirmishMain.cs`: подключить **176** реплик `LE:3 0x1A56..0x3B27` и 4 заголовка `0x3B4E..0x3BF3` из `data/strings.json` при переговорах ИИ/игрока. Проверить: тест выбора варианта ответа и подстановки `%n`/`%n1`.",
             "2. **Строки окна карты кампании** — `scripts/CampaignMapWindow.cs` (`Strings`): заменить встроенный hex-литерал строк `0xC953..0xCA08` на чтение из `data/strings.json` (единый источник истины). Проверить: визуальный тест окна карты кампании.",
             "3. **Реплики/уведомления `MESSAGES.TXT`** — `scripts/SkirmishMain.cs` (`CampaignLeaderLost`, `FadeOut`): подключить вывод `EDD5(0Eh)` при гибели предводителя и сверить `15501(0x4B)` при переходе между картами. Проверить: тест `BorderCrossingSceneChecks`.",
-            "4. **Сюжетные объекты на картах 1–10** — подключить тексты и активацию «Закованного воина» (2, 22), «Тюрьмы» (6), «Болезни» (4), «Шара прозрения» (5) и «Говорящего объекта» (см. G1 и G62 **B07**, **B11**). Проверить: `python3 tools/campaign_texts_audit.py --check`.",
+            "4. **Сюжетные объекты на картах 1–10** — подключить тексты и активацию «Закованного воина» (2, 22), «Тюрьмы» (6), «Болезни» (4), «Шара прозрения» (5) и «Говорящего объекта» (см. G1 и G62 **B07**). Проверить: `python3 tools/campaign_texts_audit.py --check`.",
             "",
         ]
     )

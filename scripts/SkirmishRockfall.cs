@@ -220,9 +220,15 @@ public sealed partial class Skirmish
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
             return (found.Reference == 0, found.TerrainClass, battle.Find(found.Reference)?.Record ?? new byte[0x40], found.Reference);
         }
-        public byte[]? ObjectAt(uint reference) => No<byte[]>();
+        /// <summary>The object behind the reference (its id); one that is gone is a dead record, as the freed block of the pool.</summary>
+        public byte[]? ObjectAt(uint reference) => battle.Find(reference)?.Record ?? new byte[0x40];
+        public void Died(uint reference) { if (battle.Actors.FirstOrDefault(a => a.Id == reference) is { Alive: false, Removed: false } victim) battle.Kill(victim); }   // Find passes the dead over
         public (bool Zf, uint Flags) Service119(ushort ax) => No<(bool, uint)>();
-        public uint MapWidthPx => No<uint>(); public uint MapHeightPx => No<uint>(); public uint FoundFlags => No<uint>();
+        public uint MapWidthPx => (uint)battle.Map.Width * 32; public uint MapHeightPx => (uint)battle.Map.Height * 32;
+        private uint _found11;
+        public uint FoundFlags => battle.Find(_found11) is { } a ? BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) : 0x18;   // an object the skirmish has no actor for (a pit) is left alone
+        public (byte[] Object, uint Reference) Found11 => (battle.Find(_found11)!.Record, _found11);
+        public void EffectWith(byte army, byte type, byte layer, uint x, uint y, uint pushed) => battle.Fx.Request(army, type, layer, x, y, [], pushed, pushed, 0, 0);
         public (bool Found, byte[]? Object) Scan17B(uint eax, uint ebx, uint ecx, uint edx, uint esi) => No<(bool, byte[]?)>();
         public void Say143(byte message, byte participant, byte speakerOwner) => No<int>(); public void Jump131() => No<int>(); public void Voice() => No<int>();
         public void Service115() => No<int>(); public uint TemplateFlagsOf71() => No<uint>(); public void Service13E() => No<int>(); public void Service1AF() => No<int>();
@@ -234,7 +240,7 @@ public sealed partial class Skirmish
         {
             var r = Rock ?? No<byte[]>(); int plane = battle.Occupancy.Width * battle.Occupancy.Height;
             var found = OriginalCombatRules.CellObject(U32(r, 7), U32(r, 0xc), r[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties, (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0);
-            return (found.Reference == 0, found.TerrainClass);
+            _found11 = found.Reference; return (found.Reference == 0, found.TerrainClass);
         }
         /// <summary>FS:1A3 = 11D2E: [1EC6] = AL (the exit passes 3: the main loop then writes the record 66h and leaves, docs/campaign-loop.md).</summary>
         public void LevelExit(byte mode) { battle.LoopState = mode; if (mode == 3 && battle.Outcome == "") battle.Outcome = "Победа — выход достигнут"; }
