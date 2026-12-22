@@ -82,6 +82,12 @@ public partial class TestRunner
                     Check(scene.LoadGame(file) && WorldFingerprint(scene.Battle) == now && scene.LeftPlaces.Count == kept, $"B02: {name}: F5/F9 after the return");
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 }
+                void SlotHeader(byte player)
+                {   // FEC6: [1972], [1CAD] = −1 (one hero: 1C335), then [1CB1] and [1CB5].. as they lie in the image of the program
+                    var ds = new byte[0x20000]; "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(OriginalSaveContainer.Name)); var dos = new FileSaveDos(scene.CampaignSavePath);
+                    var box = new OriginalSaveContainer(ds, dos); box.Find(OriginalCampaignSlot.Key); bool found = !box.Cf; box.Read(0x19, 0x8000); box.Finish(); dos.Close();
+                    Check(found && ds[0x8000] == player && BitConverter.ToInt32(ds, 0x8001) == -1 && ds.AsSpan(0x8005, 0x14).IndexOfAnyExcept((byte)0) < 0, $"The slot record 0x99 names the participant {player} and no turn timer ({Convert.ToHexString(ds, 0x8000, 0x19)})");
+                }
                 async Task Frames(string name)
                 {   // the frame path of the game itself after a return: the clock, the campaign, the drawing
                     long was = scene.Battle.UpdatesRun; uint count = scene.Campaign.Counter; scene.ProcessMode = ProcessModeEnum.Inherit; scene.Show();
@@ -94,7 +100,7 @@ public partial class TestRunner
                     scene.ProcessMode = ProcessModeEnum.Disabled;
                     Check(scene.Battle.UpdatesRun > was && scene.Campaign.Counter - count == scene.Battle.UpdatesRun - was, $"B02: {name}: the frames run the world and count its time once ({scene.Battle.UpdatesRun - was}, {scene.Campaign.Counter - count})");
                 }
-                if (record == 1) { Check(Cross(4) && scene.Battle.Hero.Alive, "B02: Игорь leaves his map 7 by its corner, where the point of arrival is closed: 10AD2 finds a cell near it"); await Return(7); await Frames("igor"); continue; }   // the participant 1
+                if (record == 1) { Check(Cross(4) && scene.Battle.Hero.Alive, "B02: Игорь leaves his map 7 by its corner, where the point of arrival is closed: 10AD2 finds a cell near it"); SlotHeader(1); await Return(7); await Frames("igor"); continue; }   // the participant 1
                 var home = scene.Battle; Check(home.QueueWorker(), "B02: a worker is ordered on the map 1"); var farm = home.BuildFarm(FarmSite(home))!;
                 uint farmId = farm.Id; int own = home.Actors.Count(a => a.Team == 0 && a.Alive); int hidden = home.FogMap.Count(f => (f & 1) != 0); var leader = home.Hero; uint gold = home.Gold; bool left = Cross(4); uint timeLeft = home.MessageTime; long updates = home.UpdatesRun; uint counter = scene.Campaign.Counter;
                 using (var again = Again(home, 1)) Check(WorldFingerprint(again) == WorldFingerprint(home) && again.LeaderAway, "B02: the map 1 left behind is the same world after a replay of its journal");

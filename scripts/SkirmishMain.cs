@@ -366,13 +366,14 @@ public partial class SkirmishMain : Node2D
     }
     private void BeginBattle()
     {
+        Campaign.Player = (byte)Battle.Rules.PlayerSlot;
         Battle.CampaignRegions = Campaign.Regions;   // FS:18B (11CC9) of the hermits counts the free areas of the campaign table
         Battle.CampaignFile = CampaignSavePath;   // FS:18F (103EC) of the object scripts writes the sent objects (the switches of the hermits) into the file of the campaign
         Battle.CampaignPlace = CurrentPlace() is { } place ? ((byte)place.X, (byte)place.Y) : null;   // [1CC7]/[1CC8]: the beacons of the horde, the place left in the record 0x22
         _lastAutoSave = Battle.Elapsed;
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
-        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory; ResetMessages(); ResetSquads();   // once, also for a map come back to
+        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Manuscript = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory; Battle.ManuscriptRequested -= OpenManuscript; Battle.ManuscriptRequested += OpenManuscript; ResetMessages(); ResetSquads();   // once, also for a map come back to
         _terrainRevision = -1; RefreshTerrain(); FocusHero(); RefreshUi(); QueueRedraw();
     }
     public void SelectArmy()
@@ -677,6 +678,7 @@ public partial class SkirmishMain : Node2D
     public void ScrollMap(double delta)
     {
         _scrollTicks += Math.Max(0, delta) * OriginalCursorRules.TimerHz;
+        if (ManuscriptOpen) { CursorFamily = OriginalScrollRules.Arrow; CursorHotSpot = 0; return; }   // 3FA1 returns at once while [19C2] = 0 (1286A)
         bool keys = !Input.IsKeyPressed(Key.Ctrl);
         var mouse = ToHud(GetViewport().GetMousePosition());
         bool pointer = EdgeScrolling && DisplayServer.GetName() != "headless" && DisplayServer.WindowIsFocused();
@@ -868,7 +870,7 @@ public partial class SkirmishMain : Node2D
     public override void _UnhandledInput(InputEvent e)
     {
         if (!_ready) return;
-        if (e is InputEventKey { Echo: false } held && (held.PhysicalKeycode is Key.KpSubtract or Key.KpAdd || (held.PhysicalKeycode == Key.Escape && (LabDialog != null || InventoryActive || Messages is { Open: true } || HeldKey == 1))))
+        if (e is InputEventKey { Echo: false } held && (held.PhysicalKeycode is Key.KpSubtract or Key.KpAdd || (held.PhysicalKeycode == Key.Escape && (LabDialog != null || InventoryActive || ManuscriptOpen || Messages is { Open: true } || HeldKey == 1))))
         {
             ushort scan = held.PhysicalKeycode switch { Key.KpAdd => 0x4e, Key.KpSubtract => 0x4a, _ => 1 };   // 40EE: a press puts the scan code into [1C35], its release clears it
             if (held.Pressed) HeldKey = scan; else if (HeldKey == scan) HeldKey = 0;
@@ -885,6 +887,7 @@ public partial class SkirmishMain : Node2D
             if (key.CtrlPressed && key.PhysicalKeycode == Key.A) SelectArmy();
             else switch (key.PhysicalKeycode)
             {
+                case Key.Enter or Key.End or Key.Home or Key.F or Key.T or Key.C when ManuscriptOpen: break;   // 49EC: the keys of the map (39h, 1Ch) are read only while L3[0] = 0
                 case Key.Space: TogglePause(); break;
                 case Key.Enter: { var view = VisibleWorld(); SelectBox(view.Position, view.End - Vector2.One); break; }   // 4A2C: Enter boxes the whole view
                 case Key.F: FocusHero(); break;

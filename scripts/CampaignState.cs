@@ -16,6 +16,8 @@ public sealed class CampaignState
     public int LastRegion { get; private set; } = -1;
     public byte PlaceY { get; set; }
     public uint Counter;
+    /// <summary>[1972]: the participant of the player, the first byte of the slot record 0x99 (FEDA).</summary>
+    public byte Player { get; set; }
     private byte[]? _episode;
     /// <summary>The episode block as it lies at DS:1CC5 (GAME.EPI, 375 bytes: the grid, the participants' entries 16h bytes each from +6, the table of the maps); the slot record writes it as it is.</summary>
     public byte[] Episode => _episode ??= (byte[])CampaignEpisode.Load().Raw.Clone();
@@ -58,7 +60,8 @@ public sealed class CampaignState
     public void Write(ISaveDos dos)
     {
         var ds = NewMemory();
-        Episode.CopyTo(ds, 0x1cc5); ds[0x1cc7] = PlaceX; ds[0x1cc8] = PlaceY; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1cad), 0xffffffff);
+        Episode.CopyTo(ds, 0x1cc5); ds[0x1cc7] = PlaceX; ds[0x1cc8] = PlaceY; ds[0x1972] = Player;
+        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x1cad), 0xffffffff);   // one hero: 1C335 of the name entry; [1CB1] and [1CB5].. keep the zeros of the image of the program
         ds[0x6c9] = Columns * Rows; BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(0x3e87), RegionsAt); Regions.CopyTo(ds, (int)RegionsAt);
         new OriginalCampaignSlot(ds, dos, new SlotWorld()).Write();
         const uint Buffer = 0x8000;

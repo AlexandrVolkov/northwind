@@ -43,6 +43,7 @@ public partial class TestRunner : Node
                 case "lab-shot": await LabShot(); break;
                 case "group-shot": await GroupShot(); break;
                 case "inventory-shot": await InventoryShot(); break;
+                case "manuscript-scene": await ManuscriptSceneChecks(); break;
                 case "dialog-shot": await DialogShot(); break;
                 case "mage-shot": await MageShot(); break;
                 case "collapse-shot": await CollapseShot(); break;

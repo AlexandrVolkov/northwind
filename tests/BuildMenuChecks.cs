@@ -246,7 +246,9 @@ public partial class TestRunner
         for (int i = 0; i < 200; i++) scene.Battle.Advance(1 / 18.2);   // the AI takes its census (strength and population) before the leader leaves
         { var ds = new byte[0x1000]; "data\\scena_01.scn\0"u8.CopyTo(ds.AsSpan(0x100)); var rd = new CampaignDos(new FileSaveDos(System.IO.Path.GetTempFileName())); var q = new DosRegs { Eax = 0x3d00, Edx = 0x100 }; rd.Int21(q, ds);
           var f = new DosRegs { Eax = 0x3f00, Ebx = q.Eax, Ecx = 0x400, Edx = 0x200 }; rd.Int21(f, ds);
-          Check(!q.Cf && f.Eax == 932 && System.Text.Encoding.ASCII.GetString(ds, 0x200 + 0x16, 12) == "map_1_01.obe", $"The transfer reads the original scenario SCENA_01.SCN (932 bytes, objects file name inside), got {f.Eax}"); }
+          Check(!q.Cf && f.Eax == 932 && System.Text.Encoding.ASCII.GetString(ds, 0x200 + 0x16, 12) == "map_1_01.obe", $"The transfer reads the original scenario SCENA_01.SCN (932 bytes, objects file name inside), got {f.Eax}");
+          "data\\scena_99.scn\0"u8.CopyTo(ds.AsSpan(0x100)); var none = new DosRegs { Eax = 0x3d00, Edx = 0x100 }; rd.Int21(none, ds);
+          Check(none.Cf && (none.Eax & 0xffff) == 2, $"A file that is not there is the error 2 of DOS, not made-up bytes (CF {none.Cf}, AX {none.Eax & 0xffff})"); }
         Check(!scene.CheckBorderCrossing() && MapAssets.Current == 1, "The leader at the west edge of the first place has no neighbour there and stays");
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)(scene.Battle.Map.Width * 32 - 20));
         { // D12C: on a cell of terrain class 1 the leader at the edge does not leave

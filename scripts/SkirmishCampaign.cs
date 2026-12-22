@@ -5,12 +5,12 @@ using System.Linq;
 using Godot;
 namespace Northwind;
 
-/// <summary>The DOS services of the transfer between the maps over the real save file: the name <c>save\game_00 .sav</c> is the file of the port, any other name (the objects file of
-/// the place, the file the size of which the send asks for) is a synthetic file of the adapter: the objects file has the name of the second file at the place the original looks for it,
-/// that one is empty, so the room of the record of the participant is the whole segment. The scenario files (SCENA_NN.SCN) and the objects files named in them (MAP_n_NN.OBE) are the original ones (assets/imported/campaign); the synthetic file is only the fallback for a name that is not among them.</summary>
+/// <summary>The DOS services of the transfer between the maps over the real save file: the name <c>save\game_00 .sav</c> is the file of the port; the scenario file of the place (SCENA_NN.SCN, 10527) and the
+/// objects file named in it (MAP_n_NN.OBE, 36F0) are the original ones (assets/imported/campaign). Any other name is a file that is not there: the open returns CF = 1 and AX = 2 as DOS does, and the
+/// send ends with AL = FFh (1052E, 10795).</summary>
 public sealed class CampaignDos(ISaveDos real) : ISaveDos
 {
-    private byte[]? _synthetic; private long _position; private bool _open;
+    private byte[]? _data; private long _position; private bool _open;
     private const string Save = "save\\game_00 .sav";
     /// <summary>The scenario file of the place (SCENA_NN.SCN) or the objects file named in it (MAP_n_NN.OBE), the original bytes from assets/imported/campaign; null for any other name.</summary>
     private static byte[]? Original(string name)
@@ -29,8 +29,8 @@ public sealed class CampaignDos(ISaveDos real) : ISaveDos
             if (System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx) != Save)
             {
                 var real_file = Original(System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx));
-                if (real_file != null) { _synthetic = real_file; _position = 0; _open = true; r.Cf = false; r.Eax = 6; return; }
-                _synthetic = new byte[0x400]; "data\\empty.bin\0"u8.CopyTo(_synthetic.AsSpan(0x10 + 0x72 * 0 + 2)); _position = 0; _open = true; r.Cf = false; r.Eax = 6; return;
+                if (real_file == null) { string name = System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx); _open = false; r.Cf = true; r.Eax = r.Eax & 0xffff0000 | 2; GD.PushWarning($"DOS: the file «{name}» is not there"); return; }
+                _data = real_file; _position = 0; _open = true; r.Cf = false; r.Eax = 6; return;
             }
             _open = false;
         }
@@ -39,8 +39,8 @@ public sealed class CampaignDos(ISaveDos real) : ISaveDos
             switch (ah)
             {
                 case 0x3e: _open = false; r.Cf = false; return;
-                case 0x3f: { int n = (int)Math.Max(0, Math.Min((long)r.Ecx, _synthetic!.Length - _position)); Array.Copy(_synthetic!, _position, ds, (int)r.Edx, n); _position += n; r.Cf = false; r.Eax = (uint)n; return; }
-                default: { long offset = ((r.Ecx & 0xffff) << 16) | (r.Edx & 0xffff); long size = _synthetic!.Length; _position = al == 0 ? offset : al == 1 ? _position + offset : size + offset; uint pos = (uint)_position; r.Cf = false; r.Eax = (r.Eax & ~0xffffu) | (pos & 0xffff); r.Edx = (r.Edx & ~0xffffu) | (pos >> 16); return; }
+                case 0x3f: { int n = (int)Math.Max(0, Math.Min((long)r.Ecx, _data!.Length - _position)); Array.Copy(_data!, _position, ds, (int)r.Edx, n); _position += n; r.Cf = false; r.Eax = (uint)n; return; }
+                default: { long offset = ((r.Ecx & 0xffff) << 16) | (r.Edx & 0xffff); long size = _data!.Length; _position = al == 0 ? offset : al == 1 ? _position + offset : size + offset; uint pos = (uint)_position; r.Cf = false; r.Eax = (r.Eax & ~0xffffu) | (pos & 0xffff); r.Edx = (r.Edx & ~0xffffu) | (pos >> 16); return; }
             }
         }
         real.Int21(r, ds);
@@ -58,7 +58,7 @@ public sealed partial class Skirmish
         var ds = new byte[CampaignMemorySize];
         void W32(uint at, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan((int)at), v);
         CampaignEpisode.Load().CopyTo(ds); ds[0x6c6] = _participantCount; ds[0x6c7] = (byte)_armyFiles.Count; ds[0x1972] = (byte)Rules.PlayerSlot;
-        "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(0x2b8));
+        "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(0x2b8)); "scena_01.scn\0"u8.CopyTo(ds.AsSpan(0x190));   // the names of LE:2; 10523 writes the number of the map into the second one
         W32(0x696, CampaignBuffer); W32(0x6aa, CampaignPool); W32(0x18e6, (uint)Map.Width * 32); W32(0x18ea, (uint)Map.Height * 32);
         for (int army = 0; army < _armyFiles.Count; army++)
         {
