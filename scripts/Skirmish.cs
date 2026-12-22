@@ -267,7 +267,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The unit is led by the original brain (<see cref="OriginalBrain"/>): orders become requests of the record, the route is found by 7FA7.</summary>
     private static readonly bool BrainTrace = System.Environment.GetEnvironmentVariable("BRAIN_TRACE") == "1";
     public bool IsBrainLed(SkirmishActor actor) => BrainLed(actor);
-    internal bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) || OreLed(actor) || AiMinerLed(actor) || AiFellerLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
+    internal bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) || OreLed(actor) || AiMinerLed(actor) || AiFellerLed(actor) || RecordLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
     /// <summary>A hermit or a phantom at war is led by the brain too (<see cref="MageBrain"/>): the idle search, the walk and the strike of the standard unit step; the vanishing (state 3) and the continuation stay with MageStandardStep.</summary>
     private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor) && MageFights(actor) && BrainHandlers(actor) != null;
     private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);   // the hermits and phantoms fight by their own scripts (TickMages)
@@ -959,6 +959,7 @@ public sealed partial class Skirmish : IDisposable
                 }
                 return;
             }
+            if (RecordLed(actor)) { RecordWorkerStep(actor); return; }
             bool aiMiner = !OreLed(actor) && AiMinerLed(actor);   // the AI's 60h: the record leads, no job of the port
             if (OreLed(actor) || aiMiner)   // the miner: the carrier 9ED / the worker 7F5 with the state 4 = 86B6 (OriginalOreRules.CarrierStep)
             {

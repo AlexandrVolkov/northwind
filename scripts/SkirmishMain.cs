@@ -652,8 +652,9 @@ public partial class SkirmishMain : Node2D
         {
             2 => OrderMove(cell),
             3 => target is { Team: 1 } && OrderAttack(target),
-            4 => Each(() => Battle.GatherTimber(Selection, cell) > 0),
-            8 => target?.Source.TemplateName == "Шахта" && Each(() => Battle.WorkMine(Selection, target.Id)),
+            4 => OrderTimber(cell),
+            8 => target?.Source.TemplateName == "Шахта" && OrderMine(target),
+            6 when SelectedSquad is not 0 and var squad => target != null && Battle.SquadCapture(squad, target.Id),   // 52A6 for a group: 1FB9C
             6 => target != null && Battle.Find(_orderUnit) is { } unit && Battle.OrderCapture(unit, target.Id),
             _ => false,
         };
@@ -806,7 +807,13 @@ public partial class SkirmishMain : Node2D
     }
     private bool OrderMove(Vector2I cell) => SelectedSquad is not 0 and var squad ? Battle.SquadMove(squad, cell) : Battle.Move(Selection, cell) > 0;
     private bool OrderAttack(SkirmishActor target) => SelectedSquad is not 0 and var squad ? Battle.SquadAttack(squad, target.Id) : Battle.Attack(Selection, target.Id);
-    /// <summary>ADAPTER: an order the port gives to every selected unit by itself (timber, mine, items; the original writes the states 5, 9 and 10 of the squad).</summary>
+    /// <summary>50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself (the original has no such button for it: B72D leaves the buttons all have).</summary>
+    private bool OrderTimber(Vector2I cell) => WorkerSquad is not 0 and var squad ? Battle.SquadTimber(squad, cell) : Each(() => Battle.GatherTimber(Selection, cell) > 0);
+    private bool OrderMine(SkirmishActor mine) => WorkerSquad is not 0 and var squad ? Battle.SquadMine(squad, mine.Id) : Each(() => Battle.WorkMine(Selection, mine.Id));
+    /// <summary>ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the trees; the click gives it «Стоять» (B8A2) before the mine. The button of the panel (53D3) gives the bare order, as the original.</summary>
+    private bool StopAndMine(SkirmishActor mine) { if (WorkerSquad != 0) Battle.Stop(Selection); return OrderMine(mine); }
+    private byte WorkerSquad => SelectedSquad is not 0 and var squad && Battle.SquadMembers(squad).All(a => a.Worker) ? squad : (byte)0;
+    /// <summary>ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>
     private bool Each(Func<bool> order) { if (SelectedSquad is not 0 and var squad) Battle.SquadIdle(squad); return order(); }
     public void IssueOrder(Vector2 point)
     {
@@ -818,8 +825,8 @@ public partial class SkirmishMain : Node2D
         else if (target != null && Skirmish.IsContainer(target)) Each(() => target.Record[0x14] == 2 ? Battle.Visit(Selection, target.Id) : Battle.Attack(Selection, target.Id));
         else if (target != null && Battle.Attackable(target)) OrderAttack(target);
         else if (target?.Source.TemplateName == "Лесопилка" && Battle.DeliverTimber(Selection, target.Id)) { }
-        else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && Each(() => Battle.WorkMine(Selection, target.Id))) { }
-        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) Each(() => Battle.GatherTimber(Selection, cell) > 0);
+        else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && StopAndMine(target)) { }
+        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) OrderTimber(cell);
         else OrderMove(cell);
         _orderMark = point; _markUntil = Battle.Elapsed + 2;
     }

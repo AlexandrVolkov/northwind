@@ -47,6 +47,9 @@ public sealed partial class Skirmish
                     case "SquadLeave": LeaveSquad(e.Ids); break;
                     case "SquadMove": SquadMove((byte)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2])); break;
                     case "SquadAttack": SquadAttack((byte)e.Ints[0], (uint)e.Ints[1]); break;
+                    case "SquadTimber": SquadTimber((byte)e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2])); break;
+                    case "SquadMine": SquadMine((byte)e.Ints[0], (uint)e.Ints[1]); break;
+                    case "SquadCapture": SquadCapture((byte)e.Ints[0], (uint)e.Ints[1]); break;
                     case "SquadIdle": SquadIdle((byte)e.Ints[0]); break;
                     case "GatherTimber": GatherTimber(e.Ids, new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "DeliverTimber": DeliverTimber(e.Ids, (uint)e.Ints[0]); break;
