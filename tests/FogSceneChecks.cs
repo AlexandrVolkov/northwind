@@ -56,6 +56,10 @@ public partial class TestRunner
                 Check(wrong == 0 && dark > 1000 && objects > 3 && ground > 20, $"{when}: the small map is that of A24E (dark {dark}, objects {objects}, ground {ground}, wrong {wrong})");
             }
             SmallMap("At the start"); for (int i = 0; i < 60; i++) scene._Process(0.1); SmallMap("Later");
+            {   // a cell with objects of two owners: the plane 2 first (A273), then the plane 1 (A27E)
+                int spotAt = b.Hero.Cell.Y * b.Map.Width + b.Hero.Cell.X, high = 2 * b.Map.Width * b.Map.Height + spotAt; uint kept = b.Occupancy.Cells[high]; b.Occupancy.SetCell(high, foe.Id);
+                Check(b.Occupancy.Cells[high - b.Map.Width * b.Map.Height] == b.Hero.Id && foe.Record[3] != player, "Two objects over one cell"); Key_(Key.F4); Key_(Key.F4); SmallMap("Two planes"); b.Occupancy.SetCell(high, kept);
+            }
             // AFA6: the castle does not build where the player has not been
             int gold = (int)b.Gold, count = b.Actors.Count;
             scene.Selection.Clear(); if (b.PlayerCastle.Alive) scene.Selection.Add(b.PlayerCastle.Id); scene.BeginFarmPlacement();
