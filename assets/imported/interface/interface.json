@@ -6831,8 +6831,19 @@
   "first_sprite": 195,
   "source": "WORK.SPR",
   "known": {
-   "Олег": 196
+   "Игорь": 195,
+   "Олег": 196,
+   "Эйрик": 197
   }
+ },
+ "squad_flags": {
+  "atlas": "squad_flags.png",
+  "cell": [
+   49,
+   49
+  ],
+  "first_sprite": 231,
+  "source": "WORK.SPR"
  },
  "armies": [
   {
@@ -8617,6 +8628,3696 @@
      ]
     }
    ]
+  },
+  {
+   "army": 1,
+   "portraits": {
+    "atlas": "army01_portraits.png",
+    "cell": [
+     80,
+     50
+    ],
+    "sprites": [
+     0,
+     570,
+     851,
+     873,
+     900,
+     285,
+     918,
+     945,
+     1346,
+     1417,
+     1523,
+     1539,
+     1551,
+     1578,
+     1596,
+     1601,
+     2293
+    ]
+   },
+   "faded_portraits": {
+    "atlas": "army01_portraits_fade.png",
+    "cell": [
+     80,
+     50
+    ],
+    "sprites": [
+     0,
+     570,
+     851,
+     873,
+     900,
+     285,
+     918,
+     945,
+     1346,
+     1417,
+     1523,
+     1539,
+     1551,
+     1578,
+     1596,
+     1601,
+     2293
+    ],
+    "first_table": 4,
+    "tables": 9,
+    "band_height": 150,
+    "source": "FADE_COL.TAB"
+   },
+   "buttons": {
+    "atlas": "army01_buttons.png",
+    "cell": [
+     69,
+     35
+    ],
+    "sprites": [
+     1,
+     2,
+     3,
+     4,
+     852,
+     853,
+     855,
+     854,
+     1542,
+     1543,
+     1540,
+     1597,
+     1598,
+     1599,
+     1602
+    ]
+   },
+   "templates": [
+    {
+     "template": 0,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 4,
+       "button": 3,
+       "present": true,
+       "mode": 6,
+       "raw_group": 6,
+       "label": "Захватить",
+       "hotkey_scan_code": 46
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 1,
+     "portrait": 1,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 4,
+       "button": 3,
+       "present": true,
+       "mode": 6,
+       "raw_group": 6,
+       "label": "Захватить",
+       "hotkey_scan_code": 46
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 2,
+     "portrait": 2,
+     "slots": [
+      {
+       "sprite": 852,
+       "button": 4,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "ESC - отмена",
+       "hotkey_scan_code": 1
+      },
+      {
+       "sprite": 853,
+       "button": 5,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Ремонт",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 855,
+       "button": 6,
+       "present": true,
+       "mode": 7,
+       "raw_group": 0,
+       "label": "Выбор",
+       "hotkey_scan_code": 31
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 3,
+       "raw_group": 0,
+       "label": "Построить",
+       "hotkey_scan_code": 48
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Построить",
+       "hotkey_scan_code": 48
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Разрушить",
+       "hotkey_scan_code": 19
+      }
+     ]
+    },
+    {
+     "template": 3,
+     "portrait": 3,
+     "slots": [
+      {
+       "sprite": 852,
+       "button": 4,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "ESC - отмена",
+       "hotkey_scan_code": 1
+      },
+      {
+       "sprite": 853,
+       "button": 5,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Ремонт",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 855,
+       "button": 6,
+       "present": true,
+       "mode": 7,
+       "raw_group": 0,
+       "label": "Выбор",
+       "hotkey_scan_code": 31
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Построить",
+       "hotkey_scan_code": 48
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Разрушить",
+       "hotkey_scan_code": 19
+      }
+     ]
+    },
+    {
+     "template": 4,
+     "portrait": 4,
+     "slots": [
+      {
+       "sprite": 852,
+       "button": 4,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "ESC - отмена",
+       "hotkey_scan_code": 1
+      },
+      {
+       "sprite": 853,
+       "button": 5,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Ремонт",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Разрушить",
+       "hotkey_scan_code": 19
+      }
+     ]
+    },
+    {
+     "template": 5,
+     "portrait": 5,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 4,
+       "button": 3,
+       "present": true,
+       "mode": 6,
+       "raw_group": 6,
+       "label": "Захватить",
+       "hotkey_scan_code": 46
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 6,
+     "portrait": 6,
+     "slots": [
+      {
+       "sprite": 852,
+       "button": 4,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "ESC - отмена",
+       "hotkey_scan_code": 1
+      },
+      {
+       "sprite": 853,
+       "button": 5,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Ремонт",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 855,
+       "button": 6,
+       "present": true,
+       "mode": 7,
+       "raw_group": 0,
+       "label": "Выбор",
+       "hotkey_scan_code": 31
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Построить",
+       "hotkey_scan_code": 48
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Разрушить",
+       "hotkey_scan_code": 19
+      }
+     ]
+    },
+    {
+     "template": 7,
+     "portrait": 7,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 8,
+     "portrait": 8,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 9,
+     "portrait": 9,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 10,
+     "portrait": 10,
+     "slots": [
+      {
+       "sprite": 852,
+       "button": 4,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "ESC - отмена",
+       "hotkey_scan_code": 1
+      },
+      {
+       "sprite": 853,
+       "button": 5,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Ремонт",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Разрушить",
+       "hotkey_scan_code": 19
+      }
+     ]
+    },
+    {
+     "template": 11,
+     "portrait": 11,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 1542,
+       "button": 8,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Открыть",
+       "hotkey_scan_code": 24
+      },
+      {
+       "sprite": 1543,
+       "button": 9,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Закрыть",
+       "hotkey_scan_code": 46
+      },
+      {
+       "sprite": 1540,
+       "button": 10,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Автомат",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 12,
+     "portrait": 1,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 4,
+       "button": 3,
+       "present": true,
+       "mode": 6,
+       "raw_group": 6,
+       "label": "Захватить",
+       "hotkey_scan_code": 46
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 13,
+     "portrait": 12,
+     "slots": [
+      {
+       "sprite": 852,
+       "button": 4,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "ESC - отмена",
+       "hotkey_scan_code": 1
+      },
+      {
+       "sprite": 853,
+       "button": 5,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Ремонт",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Разрушить",
+       "hotkey_scan_code": 19
+      }
+     ]
+    },
+    {
+     "template": 14,
+     "portrait": 13,
+     "slots": [
+      {
+       "sprite": 852,
+       "button": 4,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "ESC - отмена",
+       "hotkey_scan_code": 1
+      },
+      {
+       "sprite": 853,
+       "button": 5,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Ремонт",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 855,
+       "button": 6,
+       "present": true,
+       "mode": 7,
+       "raw_group": 0,
+       "label": "Выбор",
+       "hotkey_scan_code": 31
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Построить",
+       "hotkey_scan_code": 48
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Разрушить",
+       "hotkey_scan_code": 19
+      }
+     ]
+    },
+    {
+     "template": 15,
+     "portrait": 14,
+     "slots": [
+      {
+       "sprite": 1597,
+       "button": 11,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Стоять",
+       "hotkey_scan_code": 31
+      },
+      {
+       "sprite": 1598,
+       "button": 12,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1599,
+       "button": 13,
+       "present": true,
+       "mode": 4,
+       "raw_group": 4,
+       "label": "Рубить лес",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1602,
+       "button": 14,
+       "present": true,
+       "mode": 8,
+       "raw_group": 7,
+       "label": "Отнести бревно",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 16,
+     "portrait": 15,
+     "slots": [
+      {
+       "sprite": 1597,
+       "button": 11,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 1598,
+       "button": 12,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 1602,
+       "button": 14,
+       "present": true,
+       "mode": 0,
+       "raw_group": 5,
+       "label": "Отнести бревно",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 17,
+     "portrait": 14,
+     "slots": [
+      {
+       "sprite": 1597,
+       "button": 11,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 1598,
+       "button": 12,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 1602,
+       "button": 14,
+       "present": true,
+       "mode": 0,
+       "raw_group": 5,
+       "label": "Отнести бревно",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 18,
+     "portrait": 16,
+     "slots": [
+      {
+       "sprite": 852,
+       "button": 4,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "ESC - отмена",
+       "hotkey_scan_code": 1
+      },
+      {
+       "sprite": 853,
+       "button": 5,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Ремонт",
+       "hotkey_scan_code": 19
+      },
+      {
+       "sprite": 855,
+       "button": 6,
+       "present": true,
+       "mode": 7,
+       "raw_group": 0,
+       "label": "Выбор",
+       "hotkey_scan_code": 31
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Построить",
+       "hotkey_scan_code": 48
+      },
+      {
+       "sprite": 854,
+       "button": 7,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Разрушить",
+       "hotkey_scan_code": 19
+      }
+     ]
+    },
+    {
+     "template": 19,
+     "portrait": 5,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 20,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 21,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "army": 3,
+   "portraits": {
+    "atlas": "army03_portraits.png",
+    "cell": [
+     80,
+     50
+    ],
+    "sprites": [
+     0,
+     980,
+     967,
+     963,
+     957,
+     964,
+     962,
+     961,
+     959,
+     965,
+     958,
+     960,
+     700
+    ]
+   },
+   "faded_portraits": {
+    "atlas": "army03_portraits_fade.png",
+    "cell": [
+     80,
+     50
+    ],
+    "sprites": [
+     0,
+     980,
+     967,
+     963,
+     957,
+     964,
+     962,
+     961,
+     959,
+     965,
+     958,
+     960,
+     700
+    ],
+    "first_table": 4,
+    "tables": 9,
+    "band_height": 100,
+    "source": "FADE_COL.TAB"
+   },
+   "buttons": {
+    "atlas": "army03_buttons.png",
+    "cell": [
+     69,
+     35
+    ],
+    "sprites": [
+     1,
+     2,
+     3
+    ]
+   },
+   "templates": [
+    {
+     "template": 0,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Исчезнуть/Появиться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 1,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 2,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 3,
+     "portrait": 1,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 4,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 5,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 6,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 7,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 8,
+     "portrait": 2,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 9,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 10,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 11,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 12,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 13,
+     "portrait": 3,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Исчезнуть/Появиться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 14,
+     "portrait": 4,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Исчезнуть/Появиться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 15,
+     "portrait": 5,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Исчезнуть/Появиться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 16,
+     "portrait": 6,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Телепортироваться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 17,
+     "portrait": 7,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Исчезнуть/Появиться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 18,
+     "portrait": 8,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Телепортироваться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 19,
+     "portrait": 9,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Исчезнуть/Появиться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 20,
+     "portrait": 10,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Телепортироваться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 21,
+     "portrait": 11,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Исчезнуть/Появиться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 22,
+     "portrait": 4,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Исчезнуть/Появиться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 23,
+     "portrait": 4,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "Исчезнуть/Появиться",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 24,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 25,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 26,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 27,
+     "portrait": 12,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 28,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 29,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 30,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 31,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 32,
+     "portrait": 1,
+     "slots": [
+      {
+       "sprite": 1,
+       "button": 0,
+       "present": true,
+       "mode": 0,
+       "raw_group": 1,
+       "label": "Оборона",
+       "hotkey_scan_code": 34
+      },
+      {
+       "sprite": 2,
+       "button": 1,
+       "present": true,
+       "mode": 1,
+       "raw_group": 2,
+       "label": "Идти",
+       "hotkey_scan_code": 50
+      },
+      {
+       "sprite": 3,
+       "button": 2,
+       "present": true,
+       "mode": 2,
+       "raw_group": 3,
+       "label": "Атаковать",
+       "hotkey_scan_code": 30
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 33,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 34,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 35,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    },
+    {
+     "template": 36,
+     "portrait": 0,
+     "slots": [
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      },
+      {
+       "sprite": 0,
+       "button": null,
+       "present": false,
+       "mode": 0,
+       "raw_group": 0,
+       "label": "",
+       "hotkey_scan_code": null
+      }
+     ]
+    }
+   ]
   }
  ],
  "lab_screen": {
@@ -9182,9 +12883,13 @@
  "source_sha256": {
   "SCREENS.SCR": "1625a8088cb61a51bea2d7f449b7026625813e950fad38e2b396b406a3f6e1fc",
   "WORK.SPR": "27d8d82fb49a41e6ec8786af996ba1fe24e15090202a1588dea117b538e22e0d",
+  "ARMY__01.SPR": "fdd9ad3ae3d4b0eee3560bc25f543d34c0632d8f6e822bf9061700df41f4228c",
+  "ARMY__01.DAT": "a8c5aa398ff63219eefcd58e56f89653b1135cd1443fed9d7cedd2cb03c61d6e",
   "ARMY__02.SPR": "a684ad0474ad9272ab08b0997753305f9a1297103ba83e054e736542dc00302f",
   "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
   "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
+  "ARMY__03.SPR": "5c26a245dd64ac2c9c969394b4bc3187d727ad58691562ec42d5b92426b52d81",
+  "ARMY__03.DAT": "d6110b1bbdd2365dfd50df089f48a96b9ee2220ce2a6a4b66d5f1881c3437b1a",
   "ARMY__02.PIC": "a079154d0c49bfc6c6d101142a5a6865cf357f3c864c8084194db7164ae1a822",
   "MENU.SPR": "d112bb0527dcd8837ad033d0d3188e2f06ffb64dfcbdf3e192f866f0ea317766",
   "HISTORY.SPR": "51d646c7c4ef0c39673fa4e96313b32ec1c1ec0d56f15f0936241e93b1cfe46a",

@@ -161,7 +161,8 @@ public partial class TestRunner
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             if (click == 0) Check(scene.Selection.All(id => scene.Battle.Find(id)?.Target == 0), "First right-click on a settlement not at war only warns");
         }
-        Check(scene.Selection.All(id => scene.Battle.Find(id)?.Target == scene.Battle.Objective.Id), "World right-click targets the enemy castle for the selected army");
+        var goal = scene.Battle.Objective.Cell; var record = scene.Battle.PlayerSquad(scene.SelectedSquad).ToArray();   // the army is a squad: 1F306 gives it the area around the target
+        Check(record.Length > 0 && record[2] == 2 && record[0x13] <= goal.X && goal.X <= record[0x15] && record[0x14] <= goal.Y && goal.Y <= record[0x16], "World right-click sends the selected squad to the enemy castle");
         scene.TogglePause(); double elapsed = scene.Battle.Elapsed; scene._Process(1);
         Check(scene.Battle.Paused && scene.Battle.Elapsed == elapsed, "Scene pause button stops the realtime loop");
         scene.Restart();

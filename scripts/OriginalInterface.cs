@@ -51,6 +51,7 @@ public sealed class InterfaceSlot
     public byte Mode { get; set; }
     public byte RawGroup { get; set; }
     public string Label { get; set; } = "";
+    [System.Text.Json.Serialization.JsonIgnore] public int Army { get; set; } = 2;
     public int? HotkeyScanCode { get; set; }
 }
 
@@ -101,6 +102,7 @@ public static class OriginalCommandKeys
 }
 public sealed class InterfaceTemplate
 {
+    [System.Text.Json.Serialization.JsonIgnore] public int Army { get; set; } = 2;
     public int Template { get; set; }
     public int Portrait { get; set; }
     public List<InterfaceSlot> Slots { get; set; } = [];
@@ -140,6 +142,8 @@ public sealed class InterfaceData
 {
     public int FormatVersion { get; set; }
     public InterfaceAtlas HeroPortraits { get; set; } = new();
+    /// <summary>WORK.SPR E7h..136h, 49 × 49: the flag of a squad, ten phases for each of the eight directions of the wind (65DF).</summary>
+    public InterfaceAtlas SquadFlags { get; set; } = new();
     public InterfaceAtlas? ArrowCursor { get; set; }
     public InterfaceAtlas? WorkCursors { get; set; }
     public Dictionary<int, int[]> UiColors { get; set; } = [];

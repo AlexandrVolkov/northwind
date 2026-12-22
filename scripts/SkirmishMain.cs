@@ -372,14 +372,12 @@ public partial class SkirmishMain : Node2D
         _lastAutoSave = Battle.Elapsed;
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
-        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory; ResetMessages();   // once, also for a map come back to
+        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory; ResetMessages(); ResetSquads();   // once, also for a map come back to
         _terrainRevision = -1; RefreshTerrain(); FocusHero(); RefreshUi(); QueueRedraw();
     }
     public void SelectArmy()
     {
-        Selection.Clear();
-        foreach (var actor in Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker)) Selection.Add(actor.Id);
-        RefreshUi();
+        Take(Battle.FormSquad(Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker).Select(a => a.Id)));
     }
     public void SelectCastle()
     {
@@ -432,7 +430,11 @@ public partial class SkirmishMain : Node2D
         var mouse = live ? ToHud(GetViewport().GetMousePosition()) - new Vector2(Hud.Shift, 0) : Vector2.Zero;   // the rows lie at the right edge of the map window, which a wide screen moves by Shift
         uint buttons = live ? (uint)((Input.IsMouseButtonPressed(MouseButton.Left) ? 1 : 0) | (Input.IsMouseButtonPressed(MouseButton.Right) ? 2 : 0)) : 0;
         var removed = GroupPanel.Pass(group, _clock[0x19e7], buttons, (ushort)Math.Clamp(mouse.X, 0, 639), (ushort)Math.Clamp(mouse.Y, 0, 479));
-        if (removed.Count > 0) { Selection.ExceptWith(removed); RefreshUi(); }
+        if (removed.Count > 0)
+        {
+            byte squad = SelectedSquad; if (squad != 0) Battle.LeaveSquad(removed);
+            Selection.ExceptWith(removed); if (squad != 0) SelectSquad(squad); RefreshUi();
+        }
     }
     /// <summary><paramref name="Enabled"/> false: the player's development tree does not allow it yet (greyed, a click does nothing).</summary>
     public sealed record BuildItem(TemplateEntry Template, int TemplateIndex, Action Start, bool Enabled = true);
@@ -622,7 +624,7 @@ public partial class SkirmishMain : Node2D
         {
             _timerTicks -= 1; _clock[0x19e4]++;
             if (OriginalUnitActions.SpeedGate(_clock, _clockRegs) is byte fs13d) _fs13d = fs13d;
-            LabDialogPass(); GroupPanelPass(); InventoryPass(); MessagePass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
+            LabDialogPass(); SquadPass(); GroupPanelPass(); InventoryPass(); MessagePass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
             if (_clock[0x1c4e] != 0 && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
         }
         return updates;
@@ -662,10 +664,10 @@ public partial class SkirmishMain : Node2D
         var target = Battle.At(point);
         bool accepted = PendingOrder switch
         {
-            2 => Battle.Move(Selection, cell) > 0,
-            3 => target is { Team: 1 } && Battle.Attack(Selection, target.Id),
-            4 => Battle.GatherTimber(Selection, cell) > 0,
-            8 => target?.Source.TemplateName == "Шахта" && Battle.WorkMine(Selection, target.Id),
+            2 => OrderMove(cell),
+            3 => target is { Team: 1 } && OrderAttack(target),
+            4 => Each(() => Battle.GatherTimber(Selection, cell) > 0),
+            8 => target?.Source.TemplateName == "Шахта" && Each(() => Battle.WorkMine(Selection, target.Id)),
             6 => target != null && Battle.Find(_orderUnit) is { } unit && Battle.OrderCapture(unit, target.Id),
             _ => false,
         };
@@ -812,19 +814,23 @@ public partial class SkirmishMain : Node2D
         _hover = (int)(Battle.At(GetGlobalMousePosition())?.Id ?? 0);
         RefreshTestLine(); RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw();
     }
+    private bool OrderMove(Vector2I cell) => SelectedSquad is not 0 and var squad ? Battle.SquadMove(squad, cell) : Battle.Move(Selection, cell) > 0;
+    private bool OrderAttack(SkirmishActor target) => SelectedSquad is not 0 and var squad ? Battle.SquadAttack(squad, target.Id) : Battle.Attack(Selection, target.Id);
+    /// <summary>ADAPTER: an order the port gives to every selected unit by itself (timber, mine, items; the original writes the states 5, 9 and 10 of the squad).</summary>
+    private bool Each(Func<bool> order) { if (SelectedSquad is not 0 and var squad) Battle.SquadIdle(squad); return order(); }
     public void IssueOrder(Vector2 point)
     {
         if (Battle.Paused || Battle.Outcome != "") return;
         if (Selection.Count == 0) { Battle.Log("Сначала выделите отряды: рамкой или Ctrl+A."); return; }
         var target = Battle.At(point);
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
-        if (target != null && Skirmish.IsGroundItem(target)) Battle.Visit(Selection, target.Id);
-        else if (target != null && Skirmish.IsContainer(target)) { if (target.Record[0x14] == 2) Battle.Visit(Selection, target.Id); else Battle.Attack(Selection, target.Id); }
-        else if (target != null && Battle.Attackable(target)) Battle.Attack(Selection, target.Id);
+        if (target != null && Skirmish.IsGroundItem(target)) Each(() => Battle.Visit(Selection, target.Id));
+        else if (target != null && Skirmish.IsContainer(target)) Each(() => target.Record[0x14] == 2 ? Battle.Visit(Selection, target.Id) : Battle.Attack(Selection, target.Id));
+        else if (target != null && Battle.Attackable(target)) OrderAttack(target);
         else if (target?.Source.TemplateName == "Лесопилка" && Battle.DeliverTimber(Selection, target.Id)) { }
-        else if (target?.Source.TemplateName == "Шахта" && Battle.WorkMine(Selection, target.Id)) { }
-        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) Battle.GatherTimber(Selection, cell);
-        else Battle.Move(Selection, cell);
+        else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && Each(() => Battle.WorkMine(Selection, target.Id))) { }
+        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) Each(() => Battle.GatherTimber(Selection, cell) > 0);
+        else OrderMove(cell);
         _orderMark = point; _markUntil = Battle.Elapsed + 2;
     }
     public override void _Input(InputEvent e)
@@ -841,24 +847,19 @@ public partial class SkirmishMain : Node2D
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Middle, Pressed: false }) _pan = false;
         if (_drag && e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } button)
         {
-            _dragEnd = ClampToMap(button.Position);
-            if (!Input.IsKeyPressed(Key.Shift)) Selection.Clear();
-            if (_dragStart.DistanceTo(_dragEnd) < 6)
+            _dragEnd = WorldAt(ClampToMap(button.Position)); bool also = Input.IsKeyPressed(Key.Shift);
+            if (_dragStart.DistanceTo(_dragEnd) * Camera.Zoom.X < 6)
             {
-                var point = GetViewport().GetCanvasTransform().AffineInverse() * button.Position;
-                if (Battle.At(point) is { } actor && (actor.Team == 0 || !_showFog || Seen(actor.Cell)))
-                {
-                    // An enemy or foreign object can be selected alone, to look at it; orders ignore it.
-                    if (actor.Team != 0) { Selection.Clear(); Selection.Add(actor.Id); }
-                    else if (!Selection.Add(actor.Id)) Selection.Remove(actor.Id);
-                }
+                // A click on an empty place keeps the selection (4AC8). An enemy or foreign object can be selected alone, to look at it; orders ignore it.
+                if (Battle.At(_dragEnd) is { } actor && (actor.Team == 0 || !_showFog || Seen(actor.Cell)))
+                { if (also && actor.Team == 0 && !actor.Structure) SelectAlso([actor.Id], true); else SelectOne(actor.Id); }
             }
-            else
+            else if (also)
             {
                 var box = new Rect2(_dragStart, _dragEnd - _dragStart).Abs();
-                foreach (var actor in Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure))
-                    if (box.HasPoint(GetViewport().GetCanvasTransform() * actor.Position)) Selection.Add(actor.Id);
+                SelectAlso(Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && box.HasPoint(a.Position)).Select(a => a.Id), false);
             }
+            else SelectBox(_dragStart, _dragEnd);
             _drag = false; RefreshUi();
         }
     }
@@ -883,6 +884,7 @@ public partial class SkirmishMain : Node2D
             else switch (key.PhysicalKeycode)
             {
                 case Key.Space: TogglePause(); break;
+                case Key.Enter: { var view = VisibleWorld(); SelectBox(view.Position, view.End - Vector2.One); break; }   // 4A2C: Enter boxes the whole view
                 case Key.F: FocusHero(); break;
                 case Key.End: FocusHero(); break;
                 case Key.T: FocusObjective(); break;
@@ -951,16 +953,16 @@ public partial class SkirmishMain : Node2D
             if (button.ButtonIndex == MouseButton.Left && PendingOrder != 0)
                 ApplyPanelOrder(GetViewport().GetCanvasTransform().AffineInverse() * button.Position);
             else if (button.ButtonIndex == MouseButton.Left && !Battle.Paused && Battle.Outcome == "")
-            { _drag = true; _dragStart = _dragEnd = button.Position; }
+            { if (!ClickFlag(WorldAt(button.Position))) { _drag = true; _dragStart = _dragEnd = WorldAt(button.Position); } }
             else if (button.ButtonIndex == MouseButton.Right) IssueOrder(GetViewport().GetCanvasTransform().AffineInverse() * button.Position);
         }
         else if (e is InputEventMouseMotion motion)
         {
-            if (_drag) _dragEnd = ClampToMap(motion.Position);
             if (_pan) { Camera.Position -= motion.Relative / Camera.Zoom; ClampCamera(); }
         }
     }
     private bool Seen(Vector2I cell) { int i = cell.Y * Battle.Map.Width + cell.X; return i < 0 || i >= Battle.FogMap.Length || (Battle.FogMap[i] & (1 << Battle.Rules.PlayerSlot)) == 0; }
+    private Vector2 WorldAt(Vector2 screen) => GetViewport().GetCanvasTransform().AffineInverse() * screen;
     private Vector2 ClampToMap(Vector2 point) { var r = MapScreenRect; return point.Clamp(r.Position, r.End); }
     private bool _showFog;   // adapter: a plain dark overlay of the cells the player has not seen ([18DA]); the original's edge drawing 9F38 is not ported
     public override void _Draw()
@@ -1017,6 +1019,7 @@ public partial class SkirmishMain : Node2D
             for (int y = Math.Max(0, first.Y); y < Math.Min(Battle.Map.Height, last.Y); y++)
             for (int x = Math.Max(0, first.X); x < Math.Min(Battle.Map.Width, last.X); x++)
                 if (!Seen(new Vector2I(x, y))) DrawRect(new Rect2(x * 32, y * 32, 32, 32), new Color(0, 0, 0, 0.85f));
+        DrawSquadFlags();
         var producer = Selection.Count == 1 && Battle.Find(Selection.Single()) is { } barracks && Skirmish.IsBarracks(barracks) && barracks.Team == 0
             ? barracks : Selection.Contains(Battle.PlayerCastle.Id) ? Battle.PlayerCastle : null;
         if (_ui.Visible && !PlacingBuilding && producer is { Alive: true })
@@ -1177,8 +1180,7 @@ public partial class SkirmishMain : Node2D
         { DrawArc(mark, 15, 0, Mathf.Tau, 32, new Color("f7d67e"), 2); DrawCircle(mark, 3, Colors.White); }
         if (_drag)
         {
-            var inverse = GetViewport().GetCanvasTransform().AffineInverse();
-            var rect = new Rect2(inverse * _dragStart, inverse * _dragEnd - inverse * _dragStart).Abs();
+            var rect = new Rect2(_dragStart, WorldAt(ClampToMap(GetViewport().GetMousePosition())) - _dragStart).Abs();   // the first corner stays on the map ([1C7E], [1C82]) while the view scrolls
             DrawRect(rect, new Color(.3f, .9f, .7f, .12f)); DrawRect(rect, new Color("88e7bf"), false, 1);
         }
     }

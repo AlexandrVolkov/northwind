@@ -308,6 +308,7 @@ public sealed partial class Skirmish
                 case 0x12588: battle.DropItems((byte)(g.Eax >> 8), (byte)g.Ecx, (byte)(g.Ecx >> 8)); return;   // 8A54: every item of the owner AH falls on the cell CL, CH (the ported 12546/12588 of the ground items)
                 case 0x4473: return;   // 8A54's 4473 returns at once for [1CAD] = -1: the skirmish has no rotation of the participants' turns (the same assumption as its 44C0, Skirmish.Update)
                 case 0x8b5e: Reach(g); return;
+                case 0x8120: actor.Route.Clear(); return;   // the route is given back: 12BD8 of a flying raven that gets a new point
                 case 0x8db0:   // the entry point of a visitor into the object EDI (OriginalWorkerDelivery): ECX, EDX the point in pixels, AL = 1 at the centre, BL = 0 inside the map (else AL = FFh)
                 {
                     var other = battle.ResolveMovementObject(g.Edi - PoolBase);

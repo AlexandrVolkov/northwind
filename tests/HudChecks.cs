@@ -76,11 +76,11 @@ public partial class TestRunner
         LeftClick(OriginalHud.Slot(1).GetCenter());
         Check(scene.PendingOrder == 2, "Group movement can be armed from the original panel");
         LeftClick(OriginalHud.Slot(0).GetCenter());
-        Check(scene.PendingOrder == 0 && scene.Selection.Count == 5, "Group stop preserves the whole selection");
+        Check(scene.PendingOrder == 0 && scene.Selection.Count == 6 /* the phantom too */, "Group stop preserves the whole selection");
         Press(Key.B);
         Check(scene.PendingOrder == 2, "Physical B uses the original DAT hotkey even with a Cyrillic logical key");
         Press(Key.C);
-        Check(scene.PendingOrder == 0 && scene.Selection.Count == 5, "Original C stop takes precedence over the legacy castle shortcut");
+        Check(scene.PendingOrder == 0 && scene.Selection.Count == 6, "Original C stop takes precedence over the legacy castle shortcut");
         var beforeAttackKey = scene.Camera.Position;
         Press(Key.F);
         Check(scene.PendingOrder == 3 && scene.Camera.Position == beforeAttackKey, "Original F attack takes precedence over the legacy focus shortcut");
