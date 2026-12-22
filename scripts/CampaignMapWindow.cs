@@ -56,14 +56,17 @@ public partial class CampaignMapWindow : Control
     /// <summary>1AA12 mode 2 / 1AA71: the window of the selected flag is 250x150 (50), the one of the own army 250x200 (51), placed from the flag minus 8 (1AB2A, 1AC2C).</summary>
     public Rect2I WindowRect() => Selected is { } f ? Place(f.X - 8, f.Y - 8, 250, f.Own || f.Kind == CampaignMapFlags.Kind.Leader ? 200 : 150) : default;
 
+    /// <summary>1A8A4: the records it calls (numbers from 1): all in the order of the list, or only the open one.</summary>
+    public System.Collections.Generic.IEnumerable<uint> Turn() { int all = Marks().Length; return _selected != 0 ? [_selected] : Enumerable.Range(1, all).Select(k => (uint)k); }
+
     /// <summary>One turn of the loop with the mouse at the point and the buttons held (bit 0 left, bit 1 right). 11531: [193A] = the buttons, [194B] = the ones held before when they have changed, else 0; so a mark opens
     /// while the left button is down over it and its window closes when the right one is let go, or as soon as the pointer is outside it. 1A8A4 with AL = 1: every record hears the mouse, or only the open one.</summary>
     public void Pass(Vector2 point, byte buttons)
     {
-        byte changed = buttons == _buttons ? (byte)0 : _buttons; _buttons = buttons; Marks();
+        byte changed = buttons == _buttons ? (byte)0 : _buttons; _buttons = buttons;
         var mouse = new OriginalCampaignWindows.Input((uint)System.Math.Clamp((int)point.X, 0, 639), (uint)System.Math.Clamp((int)point.Y, 0, 479), (buttons & 1) != 0, (changed & 2) != 0);
-        uint open = _selected, last = open != 0 ? open : (uint)_records.Length; byte color = 0;
-        for (uint k = open != 0 ? open : 1; k <= last; k++) OriginalCampaignWindows.Handle(_records[k - 1], k, 1, mouse, ref _selected, ref color, NoDisplay.Instance);
+        byte color = 0;
+        foreach (uint k in Turn().ToArray()) OriginalCampaignWindows.Handle(_records[k - 1], k, 1, mouse, ref _selected, ref color, NoDisplay.Instance);
         QueueRedraw();
     }
     /// <summary>A click: the button goes down, stays for a turn of the loop and goes up (tests).</summary>
@@ -191,9 +194,9 @@ public partial class CampaignMapWindow : Control
         if (ShowFree && _free != null)
             foreach (int square in FreeSquares(State.Regions, CampaignState.Armies, Player))
                 DrawTextureRectRegion(_free, new Rect2(square % 3 * 150 + 70, square / 3 * 150, 182, 182), new Rect2(square % 3 * 182, square / 3 * 182, 182, 182));
-        _font ??= CampaignWindowFont.Load(); Marks();
+        _font ??= CampaignWindowFont.Load();
         var display = new SummaryDisplay(this, _font, State.Regions);
-        for (uint k = _selected != 0 ? _selected : 1, last = _selected != 0 ? _selected : (uint)_records.Length; k <= last; k++)
+        foreach (uint k in Turn())
         {
             uint selected = _selected; byte color = 0;
             OriginalCampaignWindows.Handle(_records[k - 1], k, 2, default, ref selected, ref color, new MarkDisplay(display, _records[k - 1]));

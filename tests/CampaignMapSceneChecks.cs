@@ -99,7 +99,7 @@ public partial class TestRunner
                     // the mouse: the window opens under the held left button, only its mark is drawn, it closes when the pointer leaves it or the right button is let go
                     var at = new Vector2(marks[0].X, marks[0].Y);
                     window.Pass(at, 2); window.Pass(at, 0); Check(window.Selected == null, $"{hero}: the right button does not open a mark");
-                    window.Pass(at, 1); Check(window.Selected == marks[0], $"{hero}: the left button opens it"); window.Pass(at, 0); await Shot("summary"); Check(window.Selected != null, $"{hero}: it stays open");
+                    window.Pass(at, 1); Check(window.Selected == marks[0], $"{hero}: the left button opens it"); Check(window.Turn().SequenceEqual([1u]) && marks.Length > 1, $"{hero}: only the open mark is drawn and hears the mouse (1A8A4)"); window.Pass(at, 0); await Shot("summary"); Check(window.Selected != null, $"{hero}: it stays open");
                     window.Pass(at, 2); Check(window.Selected != null, $"{hero}: the pressed right button keeps it"); window.Pass(at, 0); Check(window.Selected == null, $"{hero}: the released one closes it (194B)");
                     window.Pass(at, 1); window.Pass(at, 0); var r = window.WindowRect(); window.Pass(new Vector2(r.Position.X > 0 ? r.Position.X : r.End.X, r.Position.Y + 20), 0); Check(window.Selected == null, $"{hero}: leaving the window closes it");
                     var flag = marks.First(m => m.Own && m.Kind == CampaignMapFlags.Kind.Flag); window.Click(new Vector2(flag.X, flag.Y), false); await Shot("settlement"); Check(window.Selected == flag, $"{hero}: a click opens the settlement");
