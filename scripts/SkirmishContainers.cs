@@ -165,6 +165,8 @@ public sealed partial class Skirmish
         public void Send(byte type, byte other, byte receiver, byte bh, uint parameter) => battle._diplomacyRules.Send(battle.Diplomacy, type, other, receiver, bh, parameter);
         public void React(byte bl, byte bh, uint table) => battle._diplomacyRules.React(battle.Diplomacy, bl, bh, table);
         public void Give(byte item, byte owner) => battle.ItemRules.Pickup(this, item, owner);
+        public void StartTribute(byte vassal) => battle.StartTribute(vassal);
+        public void Surrender(byte giver, byte taker) => battle.Surrender(giver, taker);
         /// <summary>FS:71 = 68BD of the object under the cursor; the class [6CA + 56h · army + 8] is the number of the army's file (3531, 1EFC4).</summary>
         public ItemTarget Target(uint reference) => battle.Find(reference) is { } a ? new(a.Record[0], a.Record[0x0e], a.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)),
             (byte)(battle.ArmyFileName(a.Record[0])[7] - '0')) : default;

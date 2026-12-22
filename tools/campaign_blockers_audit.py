@@ -149,7 +149,7 @@ def _check_live_flags() -> dict[str, bool]:
         "item_use_stub": not (_has_pattern("scripts/SkirmishContainers.cs", r"public void MaskFog\(") and _has_pattern("scripts/SkirmishReplay.cs", r'case "UseItem"') and _has_pattern("scripts/SkirmishCampaign.cs", r"TakeItemState\(")),
         "fog_plain_overlay": _has_pattern("scripts/SkirmishMain.cs", r"private bool _showFog;"),
         "leader_rotation_disabled": _has_pattern("scripts/Skirmish.cs", r"no rotation of the participants in the port"),
-        "defeat_audio_missing": _has_pattern("docs/campaign-loop.md", r"EDD5\(0Eh\).*не воспроизводится"),
+        "death_effects_missing": _has_pattern("scripts/Skirmish.cs", r"other corpse codes are not ported"),
         "footprint_circles_fixed": _has_pattern("scripts/SkirmishMain.cs", r"SmokeCircle"),
     }
 
@@ -301,12 +301,12 @@ def build_blockers(
         {
             "severity": "неудобно",
             "id": "B14",
-            "maps": "1–10 (эффекты и события поражения/победы)",
-            "title": "Нет 29 типов эффектов пула и нет звука/сообщения `EDD5(0Eh)` при гибели предводителя",
-            "location": "`scripts/Skirmish.cs` (`EffectRequests`), `scripts/SkirmishMain.cs` (`CampaignLeaderLost`, `CampaignWon`)",
-            "origin": "`LE:1 9727`, `EDD5(0Eh)`, `3C61`",
-            "proposal": "Подключить эффекты по оракулам G57 и звук по G65.",
-            "state": active_or_closed(flags["defeat_audio_missing"], "проверить")[0],
+            "maps": "1–10 (эффекты гибели)",
+            "title": "Нет 29 типов эффектов пула (обломки, пыль и вспышки при гибели); сообщения игроку и `EDD5(0Eh)` подключены 22.12",
+            "location": "`scripts/Skirmish.cs` (`DeathWorld.Corpse`, `EffectRequests`)",
+            "origin": "`LE:1 9727`",
+            "proposal": "Подключить эффекты по оракулам G57.",
+            "state": active_or_closed(flags["death_effects_missing"], "проверить")[0],
         },
         # --- МЕЛОЧЬ ---
         {

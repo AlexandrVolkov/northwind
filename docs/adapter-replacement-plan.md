@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **98** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **71**
+- Записей адаптеров/заглушек/исключений: **102** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **74**
   - статус `partial` / `partial + ported`: **11**
-  - без прямой пометки: **16**
-  - с существующей фикстурой/тестом `tests/`: **82**
+  - без прямой пометки: **17**
+  - с существующей фикстурой/тестом `tests/`: **85**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -91,6 +91,10 @@
 | `scripts/SkirmishMain.cs` | `CampaignRules` | исключение пользователя | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishMain.cs` | `PendingOrder` | временный адаптер | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `_showFog` | временный адаптер | `LE:1 0x1853`, `LE:1 0x1853` | ported | да: `block-extra.json`, `BlockPortChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
+| `scripts/SkirmishMessages.cs` | `SendMessage` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
+| `scripts/SkirmishMessages.cs` | `PlayerPurse` | временный адаптер | `LE:1 0x1E87A` | ported | да: `ai-census.json` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
+| `scripts/SkirmishMessages.cs` | `StartTribute` | временный адаптер | `LE:1 0xF09C`, `LE:1 0x19A9` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
+| `scripts/SkirmishMessages.cs` | `Surrender` | временный адаптер | `LE:1 0xF154`, `LE:1 0xEEFA` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMining.cs` | `FindReceiver` | временный адаптер | `LE:1 0xB47F`, `LE:1 0x86B6` | ported | да: `ore-extraction.json` | `WorkerVariant`/`MineExtract` ограничены `ARMY__02` (C108/G38) | параметризовать `WorkerVariant`/`MineExtract` для `ARMY__01` (`15/16/17`, C108) |
 | `scripts/SkirmishObjectPool.cs` | `Transfer` | временный адаптер | `LE:1 0xD1BA`, `LE:1 0xDE0C` | ported | да: `object-transfer.json`, `verify_object_transfer.py` | зеркало пула объектов между `Actors` и байтовым массивом | завершить перевод `9A8E` при подключении загрузчика `2481` (G42) |
 | `scripts/SkirmishPopulation.cs` | `PopulationStep` | временный адаптер | `LE:1 0xD3E5` | ported | да: `participant-stats.json`, `verify_participant_stats.py` | обёртка над таблицами участников `0x97A` | сверить инициализацию `PopulationStep` с загрузчиком кампании (G42) |

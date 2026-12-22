@@ -26,5 +26,73 @@
       "record_bytes": 1052,
       "rgba_sha256": "f1e3281815d171b133d9313b0efa8c09d4b09730dd61623949ad86cbed0d3b36"
     }
-  ]
+  ],
+  "faded_icons": {
+    "atlas": "icons_fade.png",
+    "cell": [
+      32,
+      32
+    ],
+    "sprites": [
+      359,
+      360
+    ],
+    "first_table": 4,
+    "tables": 11,
+    "band_height": 32
+  },
+  "portraits": {
+    "atlas": "portraits.png",
+    "cell": [
+      64,
+      70
+    ],
+    "sprites": [
+      195,
+      196,
+      197,
+      198,
+      199,
+      200,
+      201,
+      202,
+      203,
+      204,
+      205,
+      206,
+      207,
+      208,
+      209,
+      210,
+      211,
+      212,
+      213,
+      214,
+      215,
+      216,
+      217,
+      218,
+      219,
+      220,
+      221,
+      222,
+      223,
+      224,
+      225,
+      226
+    ],
+    "first_table": 8,
+    "tables": 1,
+    "band_height": 280
+  },
+  "faded_font": {
+    "atlas": "font_fade.png",
+    "cell": [
+      15,
+      16
+    ],
+    "first_table": 2,
+    "tables": 13,
+    "band_height": 256
+  }
 }

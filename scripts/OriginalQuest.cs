@@ -12,12 +12,14 @@ public interface IQuestWorld : IItemWorld
     byte PoolOwnerAt(uint reference);            // the owner byte (+3) of the pool object at the reference (23BEE reads it for a target of 0, too)
     void Send(byte type, byte other, byte receiver, byte bh, uint parameter);   // EDD5
     void React(byte bl, byte bh, uint parameter);                               // EF3F
+    void StartTribute(byte vassal) => throw new NotSupportedException();        // F0B6: the words +1A28..+1A30 of the vassal's block
+    void Surrender(byte giver, byte taker) => throw new NotSupportedException();   // F15C..F24F
     void Give(byte item, byte owner);                                           // 1243A
 }
 
 /// <summary>The handlers of the message types that are dialogs (LE:1 F072..F5CE): peace, alliance, the trades of the hermits' staffs and crystals, the gifts. Each is called as the
 /// message kernel EDD5 does: BL the participant that gets the message, [record + 9] the other one. Verified against the original x86 by tests/fixtures/quest.json
-/// (tools/verify_quest.py; EDD5, 1243A and EF3F are recorded stubs). Not ported: F09C and F154 (vassalage: they read the stack's leftovers or call D1BA), F250 is in
+/// (tools/verify_quest.py; EDD5, 1243A and EF3F are recorded stubs). F09C and F154 (vassalage) are checked function by function as <see cref="OriginalUnitActions.FF09C"/> and <see cref="OriginalUnitActions.F154"/>; F250 is in
 /// <see cref="OriginalDiplomacyRules"/>.</summary>
 public static class OriginalQuestRules
 {
@@ -27,6 +29,8 @@ public static class OriginalQuestRules
         switch (handler)
         {
             case 0xf072: Settle(w, bl, other, 3); w.React(bl, other, 0xe23); break;   // alliance joined: relation 3
+            case 0xf09c: w.StartTribute(other); Settle(w, bl, other, 5, 4); w.React(bl, other, 0xe6b); break;   // the capitulation is accepted: BL is the lord (5), the other one pays (4); EEFA of Settle comes first in the original, the tribute words do not depend on it
+            case 0xf154: ClearQueues(w.Diplomacy, bl, other); w.Surrender(bl, other); break;   // the capitulation is offered
             case 0xf0f3:   // F0F3: peace, relation 1 (a dead participant gets the plain peace of F12B)
                 if (w.Stat5(other)) { Peace(w, bl, other); break; }
                 Settle(w, bl, other, 1); w.React(bl, other, 0xeb3); break;
@@ -82,11 +86,12 @@ public static class OriginalQuestRules
 
     /// <summary>F12B: the war ends, the relations become 1 (peace) and the units of the two sides stop attacking each other.</summary>
     public static void Peace(IQuestWorld w, byte bl, byte other) => Settle(w, bl, other, 1);
-    private static void Settle(IQuestWorld w, byte bl, byte other, byte relation)
+    private static void Settle(IQuestWorld w, byte bl, byte other, byte relation) => Settle(w, bl, other, relation, relation);
+    private static void Settle(IQuestWorld w, byte bl, byte other, byte mine, byte theirs)
     {
         ClearQueues(w.Diplomacy, bl, other);                                                                       // EEFA
         w.Diplomacy.Hostile[bl] &= ~(1u << (other & 31)); w.Diplomacy.Hostile[other] &= ~(1u << (bl & 31));       // 21490
-        w.Diplomacy.Relations[bl, other] = relation; w.Diplomacy.Relations[other, bl] = relation;                  // 23A6E
+        w.Diplomacy.Relations[bl, other] = mine; w.Diplomacy.Relations[other, bl] = theirs;                  // 23A6E
         for (int pass = 0; pass < 2; pass++)                                                                       // 23B8E (twice over the same participant)
             foreach (var o in w.QuestObjects(bl))
             {

@@ -268,7 +268,7 @@ public static class OriginalAiTurn
     private static bool Finish(Span<byte> ai) { W32(ai, 1, U32(ai, 1) - 0x42); return false; }
 
     /// <summary>23244: half of each resource gain since the last turn (gold +20, metal +18, wood +1C) goes to every overlord (relation 4).</summary>
-    private static void Tribute(IAiTurnWorld world, byte me)
+    internal static void Tribute(IAiTurnWorld world, byte me)
     {
         var ai = world.Block(me);
         for (int lord = world.Count - 1; lord >= 0; lord--)

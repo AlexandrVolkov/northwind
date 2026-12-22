@@ -62,6 +62,8 @@ public sealed partial class Skirmish
                     case "Visit": Visit(e.Ids, (uint)e.Ints[0]); break;
                     case "WorkMine": WorkMine(e.Ids, (uint)e.Ints[0]); break;
                     case "Answer": AnswerDialog(new DialogLine(e.Ints[0], (byte)e.Ints[1], "", [], 0), (byte)e.Ints[2]); break;
+                    case "Message": SendMessage((byte)e.Ints[0], (byte)e.Ints[1], (byte)e.Ints[2]); break;
+                    case "MessageClear": ClearMessage((byte)e.Ints[0], e.Ints[1], (byte)e.Ints[2]); break;
                     case "Depart": ReplayDepart(e); break;
                     case "Return": ReplayReturn(e); break;
                     case "UseItem": ApplyItem(new((byte)e.Ints[0], (byte)e.Ints[1], (byte)e.Ints[2], (byte)e.Ints[3], (byte)e.Ints[4], (uint)e.Ints[5])); break;
