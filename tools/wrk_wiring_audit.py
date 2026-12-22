@@ -36,7 +36,7 @@ WIRING_RULES: dict[tuple[str, int], tuple[str, str | None, str]] = {
     # ARMY__00
     ("ARMY__00.DAT", 0x0000): (r"OriginalObjectScripts\.Camp\(", r"OriginalObjectScripts\.CampInit\(", "CampInit (AH=0) вызван, но шаг Camp (AH=1) не подключён"),
     ("ARMY__00.DAT", 0x0052): (r"OriginalObjectScripts\.RunSwitch\(", None, "SkirmishCampaign.TickSwitches → RunSwitch"),
-    ("ARMY__00.DAT", 0x0371): (r"OriginalObjectScripts\.Switch2\(", None, "Switch2 не вызывается в Skirmish*.cs"),
+    ("ARMY__00.DAT", 0x0371): (r"OriginalObjectScripts\.Switch2\(", None, "SkirmishCampaign.TickSwitches → Switch2 (посох Кочета, B11)"),
     ("ARMY__00.DAT", 0x03A9): (r"OriginalObjectScripts\.Exit\(", None, "SkirmishRockfall → Exit (#927)"),
     # ARMY__01 units / workers / special
     ("ARMY__01.DAT", 0x0000): (r"OriginalObjectScripts\.Run\(", r"StandardUnitHandlers", "Через BrainHandlers (StandardUnitHandlers); WRK-обёртка OriginalObjectScripts.Run не вызывается"),
@@ -64,7 +64,7 @@ WIRING_RULES: dict[tuple[str, int], tuple[str, str | None, str]] = {
     ("ARMY__02.DAT", 0x10F1): (r"LeaderHandlers", r"0x10f1.*StandardUnitHandlers", "SkirmishActionWorld (21.12: LeaderHandlers, LeaderBuildHandler=0xf0001197, Leader89F1, F8A54)"),
     ("ARMY__02.DAT", 0x11B4): (r"OriginalObjectScripts\.Run\(", r"CavalryUnitHandlers", "Через BrainHandlers (CavalryUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается"),
     ("ARMY__02.DAT", 0x1462): (r"SiegeCrew\(", r"0x1462.*CavalryUnitHandlers|CavalryUnitHandlers", "SkirmishActionWorld (21.12: SiegeScript + SiegeCrew 8917 + SiegeDebris + AH=5 + CavalryUnitHandlers)"),
-    ("ARMY__02.DAT", 0x154E): (r"OriginalBuildingScripts\.Run\([^)]*23", r"0x154e.*CavalryUnitHandlers|CavalryUnitHandlers", "Через BrainHandlers (CavalryUnitHandlers); Unit154E (k=23) не вызывается"),
+    ("ARMY__02.DAT", 0x154E): (r"OriginalBuildingScripts\.Run\(new StoryWorld\(this, actor\), actor\.Record, 1, 0, 23", r"0x154e.*CavalryUnitHandlers|CavalryUnitHandlers", "Скрипт 154E (k=23) шагает SkirmishCaptives.StepInvincible, бой ведёт мозг (CavalryUnitHandlers)"),
     # ARMY__03
     ("ARMY__03.DAT", 0x0000): (r"OriginalMage0\.Step\(", None, "SkirmishRufin / SkirmishScenery → OriginalMage0.Step"),
     ("ARMY__03.DAT", 0x00E4): (r"OriginalContainer\.Step\(", None, "SkirmishContainers → OriginalContainer.Step"),
