@@ -696,6 +696,7 @@ public partial class SkirmishMain : Node2D
                 hovered.Record[3], (byte)Battle.Rules.PlayerSlot, 0xff, hovered.Record[3] != Battle.Rules.PlayerSlot && Battle.Diplomacy.AtWar(Battle.Rules.PlayerSlot, hovered.Record[3]));
             CursorFamily = OriginalOrderCursor.For(PendingOrder == 2 ? 1 : 2, cls); CursorHotSpot = OriginalOrderCursor.HotSpot;
         }
+        if (_flagCursor && CursorFamily == OriginalScrollRules.Arrow) CursorFamily = OriginalOrderCursor.Select;
         if (MessagesShown && Messages!.Cursor != 0) { CursorFamily = ((ushort)Messages.Cursor, (ushort)(Messages.Cursor >> 16)); CursorHotSpot = 0; }   // E5AB over a line: [1946], [1965] = 0
         if (InventoryWindow is { } inventory && inventory.Cursor != 0)   // E5AB over a row, 55E0 / 5679 over the map: [1946] = the frames, [1965] = the hot spot
         {
@@ -806,7 +807,7 @@ public partial class SkirmishMain : Node2D
             else { CampaignLeaderLost(); LeaveForDefeat(); }
         }
         if (Battle.Rules.TestMode && Battle.Outcome == "" && Battle.Hero.Alive && Battle.Elapsed - _lastAutoSave >= AutoSaveSeconds) AutoSave();
-        CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
+        Selection.RemoveWhere(id => Battle.Find(id) == null); _squadUnits.RemoveWhere(id => Battle.Find(id) == null);
         Selection.RemoveWhere(id => Battle.Find(id) == null);
         ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.
@@ -845,6 +846,7 @@ public partial class SkirmishMain : Node2D
         }
         // Release a drag even when the pointer finishes over a UI control.
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Middle, Pressed: false }) _pan = false;
+        if (_flagDown != null && e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } up) { _flagDown = null; ClickFlag(WorldAt(up.Position)); }
         if (_drag && e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } button)
         {
             _dragEnd = WorldAt(ClampToMap(button.Position)); bool also = Input.IsKeyPressed(Key.Shift);
@@ -953,7 +955,7 @@ public partial class SkirmishMain : Node2D
             if (button.ButtonIndex == MouseButton.Left && PendingOrder != 0)
                 ApplyPanelOrder(GetViewport().GetCanvasTransform().AffineInverse() * button.Position);
             else if (button.ButtonIndex == MouseButton.Left && !Battle.Paused && Battle.Outcome == "")
-            { if (!ClickFlag(WorldAt(button.Position))) { _drag = true; _dragStart = _dragEnd = WorldAt(button.Position); } }
+            { if (!PressFlag(WorldAt(button.Position))) { _drag = true; _dragStart = _dragEnd = WorldAt(button.Position); } }
             else if (button.ButtonIndex == MouseButton.Right) IssueOrder(GetViewport().GetCanvasTransform().AffineInverse() * button.Position);
         }
         else if (e is InputEventMouseMotion motion)

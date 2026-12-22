@@ -9,8 +9,8 @@ public sealed partial class SkirmishMain
     public const int FlagLimit = 15;
     private static readonly byte[] FlagWidget = Convert.FromHexString("052D00000000000000000000DF65000008083131FFF10000000000000000");   // LE:3 2BE (NORWIND.EXE), 1Eh bytes
     private byte _squad; private readonly HashSet<uint> _squadUnits = [];
-    private InterfaceAtlas? _flagAtlas; private Texture2D? _flagTexture;
-    /// <summary>The flags in the order of the widget queue (a new one stands first, DF7E with AL = 0). +2 the squad, +4/+8 the place on the map (65DF with a view at 0, 0), +15 the frame of WORK.SPR, +18 the bearer, +1C the phase, +1D the owner.</summary>
+    private InterfaceFadedAtlas? _flagAtlas; private byte[]? _flagDown; private Texture2D? _flagTexture;
+    /// <summary>The flags in the order of the widget queue (a new one stands first, DF7E with AL = 0). +2 the squad, +4/+8 the place on the map (65DF with a view at 0, 0), +3 the mouse (1 over it, 3 pressed, 9 released), +10 the table of FADE_COL.TAB, +15 the frame of WORK.SPR, +18 the bearer, +1C the phase, +1D the owner.</summary>
     public List<byte[]> SquadFlags { get; } = [];
     /// <summary>[1C87] while a squad is selected ([1C89] = 1); 0 when the selection is something else.</summary>
     public byte SelectedSquad => _squad != 0 && Selection.Count > 0 && Selection.SetEquals(_squadUnits) ? _squad : (byte)0;
@@ -22,7 +22,7 @@ public sealed partial class SkirmishMain
         Selection.Clear(); Selection.UnionWith(_squadUnits); if (Selection.Count < 2) _squad = 0;   // 57AA..57C7: one member is selected as a single object
         RefreshUi();
     }
-    private void SelectOne(uint id) { _squad = 0; Selection.Clear(); Selection.Add(id); RefreshUi(); }   // 6A73: the flag of the old squad stays
+    public void SelectOne(uint id) { _squad = 0; Selection.Clear(); Selection.Add(id); RefreshUi(); }   // 6A73: the flag of the old squad stays
     /// <summary>4B79..4C45 after the box: nothing found keeps the old selection.</summary>
     private void Take(Skirmish.Picked picked)
     {
@@ -34,7 +34,7 @@ public sealed partial class SkirmishMain
     {
         if (SquadFlags.Count >= FlagLimit || Battle.SquadMembers(squad) is not [var bearer, ..]) return;
         var flag = (byte[])FlagWidget.Clone(); flag[2] = squad; flag[0x1d] = (byte)Battle.Rules.PlayerSlot;
-        BinaryPrimitives.WriteUInt32LittleEndian(flag.AsSpan(0x18), bearer.Id); SquadFlags.Insert(0, flag); FollowFlag(flag, false);
+        BinaryPrimitives.WriteUInt32LittleEndian(flag.AsSpan(0x18), bearer.Id); SquadFlags.Insert(0, flag); FollowFlag(flag);
     }
     /// <summary>The box between two points of the map (pixels).</summary>
     public void SelectBox(Vector2 from, Vector2 to) => Take(Battle.SelectBox(CellAt(from), CellAt(to)));
@@ -55,33 +55,41 @@ public sealed partial class SkirmishMain
     /// <summary>The callbacks of the flags and the check 5787 of the panel, once per timer tick like the other widgets (E559).</summary>
     private void SquadPass()
     {
-        foreach (var flag in SquadFlags.ToArray()) FollowFlag(flag, false);
+        bool live = DisplayServer.GetName() != "headless"; var mouse = live ? GetViewport().GetMousePosition() : Vector2.Zero; bool over = live && MapScreenRect.HasPoint(mouse);
+        var point = over ? WorldAt(mouse) : Vector2.Zero; byte pressed = live && Input.IsMouseButtonPressed(MouseButton.Left) ? (byte)2 : (byte)0; _flagCursor = false;
+        foreach (var flag in SquadFlags.ToArray())
+        {
+            // E08B: +3 of every widget is the state of the buttons and the bit 1 when the pointer is over it.
+            flag[3] = (byte)(pressed | (over && FlagRect(flag).HasPoint(point) ? 1 : 0)); _flagCursor |= (flag[3] & 1) != 0 && PendingOrder == 0; FollowFlag(flag);
+        }
         if (SelectedSquad == 0) return;
         var now = Battle.SquadMembers(_squad); if (now.Count != _squadUnits.Count || now.Any(a => !_squadUnits.Contains(a.Id))) SelectSquad(_squad);
     }
-    /// <summary>65DF on one flag; <paramref name="clicked"/>: E5AB answers ZF = 1 (the pointer is on the flag and the button is pressed).</summary>
-    private void FollowFlag(byte[] flag, bool clicked) => OriginalUnitActions.F65DF(new FlagWorld(this, flag, clicked), new ActionRegs(), flag);
+    private void FollowFlag(byte[] flag) => OriginalUnitActions.F65DF(new FlagWorld(this, flag), new ActionRegs(), flag);
+    private bool _flagCursor;   // E5AB over a widget: [1946] = A5009Ch
     public static Rect2 FlagRect(byte[] flag) => new(BinaryPrimitives.ReadInt32LittleEndian(flag.AsSpan(4)), BinaryPrimitives.ReadInt32LittleEndian(flag.AsSpan(8)), flag[0x12], flag[0x13]);
-    /// <summary>A click on the flags (a point of the map): every flag under the pointer answers in the order of the queue, so the last one, drawn on top, wins.</summary>
+    /// <summary>The button goes down over a flag: the press belongs to the flag, no box begins.</summary>
+    private bool PressFlag(Vector2 point) => (_flagDown = SquadFlags.LastOrDefault(f => FlagRect(f).HasPoint(point))) != null;
+    /// <summary>The release over the flags (+3 = 9 in E5AB; a point of the map): every flag under the pointer answers in the order of the queue, so the last one, drawn on top, wins.</summary>
     public bool ClickFlag(Vector2 point)
     {
         bool hit = false;
-        foreach (var flag in SquadFlags.ToArray()) if (FlagRect(flag).HasPoint(point)) { FollowFlag(flag, true); hit = true; }
+        foreach (var flag in SquadFlags.ToArray()) if (FlagRect(flag).HasPoint(point)) { flag[3] = 9; FollowFlag(flag); flag[3] = 0; hit = true; }
         return hit;
     }
     private void DrawSquadFlags()
     {
         if (_flagTexture == null) { _flagAtlas = InterfaceData.Load().SquadFlags; _flagTexture = GD.Load<Texture2D>(InterfaceData.Root + _flagAtlas.Atlas); }
         foreach (var flag in SquadFlags)
-            DrawTextureRectRegion(_flagTexture, FlagRect(flag), _flagAtlas!.Region(BinaryPrimitives.ReadUInt16LittleEndian(flag.AsSpan(0x15)) - _flagAtlas.FirstSprite));
+            DrawTextureRectRegion(_flagTexture, FlagRect(flag), _flagAtlas!.Region(BinaryPrimitives.ReadUInt16LittleEndian(flag.AsSpan(0x15)) - _flagAtlas.Sprites[0], flag[0x10])!.Value);
     }
 
-    private sealed class FlagWorld(SkirmishMain game, byte[] flag, bool clicked) : StubActionWorld("65DF")
+    private sealed class FlagWorld(SkirmishMain game, byte[] flag) : StubActionWorld("65DF")
     {
         private readonly byte[] _ds = Data(game);
         private static byte[] Data(SkirmishMain game)
         {
-            var ds = new byte[0x1cb0]; ds[0x19e7] = game._clock[0x19e7]; ds[0x1c96] = game.Battle.Wind.Direction; ds[0x1972] = (byte)game.Battle.Rules.PlayerSlot; ds[0x4c] = (byte)game.SquadFlags.Count;
+            var ds = new byte[0x2000]; ds[0x19e7] = game._clock[0x19e7]; ds[0x1c96] = game.Battle.Wind.Direction; ds[0x1972] = (byte)game.Battle.Rules.PlayerSlot; ds[0x4c] = (byte)game.SquadFlags.Count;
             return ds;
         }
         public override uint PoolBase => 0;
@@ -99,11 +107,11 @@ public sealed partial class SkirmishMain
             switch (address)
             {
                 case 0xe5f6: break;   // the mode word of the widget under the pointer
-                case 0xe5ab: g.Zf = clicked; break;
+                case 0xe5ab: OriginalUnitActions.FE5AB(this, g, flag); break;
                 case 0x6acd: game.SelectSquad(_ds[0x1c87]); break;
-                case 0xba60:   // the member nearest to the place of the fallen bearer: EDI; EAX = how many are left
-                    var left = game.Battle.SquadMembers(g.Bl); long x = g.Ecx, y = g.Edx; g.Eax = (uint)left.Count;
-                    if (left.Count > 0) g.Edi = Enumerable.Reverse(left).MinBy(a => Math.Max(Math.Abs((long)a.Position.X - x), Math.Abs((long)a.Position.Y - y)))!.Id;   // of equal ones the last of the chain (JA)
+                case 0xba60:   // the living member nearest to the place of the fallen bearer
+                    var (count, next) = OriginalAiSquadStates.NearestMember(game.Battle.SquadMembers(g.Bl).Select(a => a.Record), g.Bl, g.Ecx, g.Edx); g.Eax = (uint)count;
+                    if (next != null) g.Edi = game.Battle.ActorOfRecord(next)!.Id;
                     break;
                 case 0xdfe5: game.SquadFlags.Remove(flag); break;
                 default: base.Call(address, g); break;

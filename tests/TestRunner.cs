@@ -139,6 +139,7 @@ public partial class TestRunner : Node
                 case "mine": await MineChecks(); break;
                 case "player-orders": PlayerOrderChecks(); break;
                 case "player-squads": PlayerSquadBattleChecks(); PlayerSquadWorkerChecks(); break;
+                case "player-squad-soak": PlayerSquadSoak(); break;
                 case "squad-shot": await PlayerSquadShots(); break;
                 case "player-squad-scene": SquadFlagLimit(); await PlayerSquadSceneChecks(); break;
                 case "death-effects": DeathEffectChecks(); break;

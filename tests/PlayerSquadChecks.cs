@@ -67,7 +67,7 @@ public partial class TestRunner
     /// <summary>The workers in a squad: the order of the squad walks them through the orders of the port.</summary>
     private void PlayerSquadWorkerChecks()
     {
-        using var battle = CreateFundedSkirmish(); battle.AiEnabled = false; battle.QueueWorker(); battle.QueueWorker();
+        using var battle = CreateFundedSkirmish(); battle.Recording = true; battle.AiEnabled = false; battle.QueueWorker(); battle.QueueWorker();
         for (int i = 0; i < 1500 && battle.Actors.Count(a => a.Team == 0 && a.Worker) < 2; i++) battle.Advance(SquadStep);
         var workers = battle.Actors.Where(a => a.Team == 0 && a.Worker && a.Alive).Take(2).ToArray(); Check(workers.Length == 2, "Two workers for the squad");
         byte id = battle.FormSquad(workers.Select(w => w.Id)).Squad; var from = workers[0].Cell; Vector2I? goal = null;
@@ -75,6 +75,31 @@ public partial class TestRunner
             if (Math.Max(Math.Abs(dx), Math.Abs(dy)) == r && battle.Inside(from + new Vector2I(dx, dy)) && battle.CanStand(workers[0], from + new Vector2I(dx, dy))) goal = from + new Vector2I(dx, dy);
         Check(id != 0 && battle.SquadMove(id, goal!.Value), "A squad of workers takes the order"); for (int i = 0; i < 900; i++) battle.Advance(SquadStep);
         Check(workers.All(w => Math.Max(Math.Abs(w.Cell.X - goal!.Value.X), Math.Abs(w.Cell.Y - goal.Value.Y)) <= 6), $"The workers come to {goal} from {from} ({SquadText(battle, id)})");
+        using var again = CreateFundedSkirmish(); again.AiEnabled = false; again.Replay([.. battle.Journal], [.. battle.SearchCuts]);
+        Check(WorldFingerprint(again) == WorldFingerprint(battle) && battle.Journal.All(e => e.Op is not ("Move" or "Stop" or "Attack")), "The commands the squad gives its workers are not orders of the journal, the replay gives them again");
+    }
+    /// <summary>The squads with the whole game around them: the settlements play, the squad is sent at every enemy in turn (gathering, the fight, the retreat, the call for help: 1F1DF, 1F72C, the requests of 209B0) for the three heroes.</summary>
+    private void PlayerSquadSoak()
+    {
+        foreach (int hero in new[] { 0, 1, 2 })
+        {
+            var seen = new SortedSet<string>(); int orders = 0;
+            using var battle = DeathBattle(new[] { 1, 7, 9 }[hero], r => { r.PlayerSlot = hero; r.TestMode = true; r.HordeSlot = 4; }); battle.AiEnabled = true; battle.Recording = true; var all = WholeMap(battle);
+            for (int i = 0; i < 9000 && battle.Outcome == ""; i++)
+            {
+                if (i % 1500 == 1)
+                {
+                    byte id = battle.SelectBox(all[0], all[1]).Squad; if (id == 0) break;
+                    var foes = battle.Actors.Where(a => a.Alive && a.Record[3] != hero && battle.Attackable(a)).OrderBy(a => a.Position.DistanceTo(battle.Hero.Position)).ToArray();
+                    if (foes.Length > 0) { var foe = foes[i / 1500 * 7 % foes.Length]; if (battle.SquadAttack(id, foe.Id) || battle.SquadAttack(id, foe.Id)) orders++; }
+                }
+                foreach (var unit in OwnUnits(battle)) unit.Health = unit.MaxHealth;   // the long life lets the squad see every state
+                battle.Advance(SquadStep);
+                foreach (byte id in battle.PlayerSquads()) { var q = battle.PlayerSquad(id); seen.Add($"{q[2]}.{Math.Min(q[5], (byte)5)}"); }
+            }
+            GD.Print($"Soak {battle.Rules.PlayerSlot}: orders {orders}, states {string.Join(' ', seen)}, alive {OwnUnits(battle).Length}, {battle.Elapsed:0} s, {battle.Outcome}");
+            Check(orders > 0 && seen.Count > 3, $"The squads of the participant {hero} go through their states in a live game ({string.Join(' ', seen)})");
+        }
     }
 
     /// <summary>The squads on the screen for each of the three heroes (the participants 0, 1 and 2): the picture and the name of the leader, the box dragged over a scrolled map, the flag, the click on it, the loss of the bearer, a load.</summary>
@@ -122,6 +147,20 @@ public partial class TestRunner
         Check(bearer == battle.SquadMembers(squad)[0] && SkirmishMain.FlagRect(flag) == new Rect2(bearer.Position - new Vector2(0x17, 0x3c), 0x31, 0x31), $"BA2E, 65E8: the first unit of the chain ({bearer.Source.TemplateName}) bears the flag, 17h left of him and 3Ch above");
         var phases = new HashSet<ushort>(); for (int i = 0; i < 80; i++) { scene.RunClock(1 / SkirmishMain.TimerHz); phases.Add(Phase()); }
         int wind = 0xe7 + 5 * ((battle.Wind.Direction + 8) & 14); Check(phases.Count >= 10 && phases.All(p => p is >= 0xe7 and <= 0x136) && phases.Contains((ushort)wind), $"6622: the flag flutters through ten frames in the direction of the wind {battle.Wind.Direction} ({string.Join(' ', phases)})");
+
+        if (player == 0)
+        {
+            // The game itself runs: the button is held in the upper left corner, the arrow keys scroll the map to the other end, the button is let go there. Every frame goes through _Process.
+            scene.SelectOne(battle.Hero.Id); scene.FocusWorld(Vector2.Zero); scene.ProcessMode = ProcessModeEnum.Inherit; await Frame();
+            void Send(InputEvent e) { if (e is InputEventKey) Input.ParseInputEvent(e); else GetTree().Root.PushInput(e, true); /* the coordinates of the view: the headless window is 64 x 64 */ } void Keys(bool down) { foreach (var key in new[] { Key.Right, Key.Down }) Send(new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = down }); }
+            Send(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = window.Position + Vector2.One * 2 }); await Frame(); Keys(true);
+            ulong began = Time.GetTicksMsec(); while (scene.VisibleWorld().End.DistanceTo(map) > 40 && Time.GetTicksMsec() - began < 30000) await Frame();
+            var end = scene.VisibleWorld().End; Keys(false);
+            Send(new InputEventMouseMotion { Position = window.End - Vector2.One * 2 }); Send(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = window.End - Vector2.One * 2 });
+            await Frame(); await Frame(); scene.ProcessMode = ProcessModeEnum.Disabled; var alive = OwnUnits(battle); squad = scene.SelectedSquad;
+            Check(end.DistanceTo(map) <= 40 && squad == 0xfe && scene.Selection.SetEquals(alive.Select(u => u.Id)), $"In the running game the box is drawn while the map scrolls to {end} and takes all {alive.Length} units (squad {squad}, selected {scene.Selection.Count})");
+            units = alive; flag = scene.SquadFlags.First(f => f[2] == squad); bearer = battle.Find(BitConverter.ToUInt32(flag, 0x18))!; scene.RunClock(2 / SkirmishMain.TimerHz);
+        }
 
         // Something else is selected, then a click on the flag brings the whole squad back.
         scene.FocusWorld(bearer.Position); await Frame(); Vector2 Screen(Vector2 p) => scene.GetViewport().GetCanvasTransform() * p;
@@ -171,6 +210,17 @@ public partial class TestRunner
             async Task Shot(string file) { for (int i = 0; i < 40; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GetViewport().GetTexture().GetImage().SavePng($"res://build/{file}.png"); }
             scene.FocusHero(); scene.Selection.Clear(); scene.Selection.Add(scene.Battle.Hero.Id); await Shot($"squad-{hero}-leader");
             scene.SelectBox(Vector2.Zero, map - Vector2.One); scene.FocusWorld(scene.SquadFlags.Count > 0 ? SkirmishMain.FlagRect(scene.SquadFlags[0]).GetCenter() : Vector2.Zero); await Shot($"squad-{hero}");
+            if (hero == 0)
+            {
+                // E5AB / E571 with the real mouse: +10 goes from 8 to 2 under the pointer and to 0Ch when the button is held, and back.
+                var flag = scene.SquadFlags[0]; byte rest = flag[0x10]; Vector2 Center() => scene.GetViewport().GetCanvasTransform() * SkirmishMain.FlagRect(flag).GetCenter();
+                scene.EdgeScrolling = false;
+                async Task Follow(string file) { for (int i = 0; i < 40; i++) { GetViewport().WarpMouse(Center()); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); } await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GetViewport().GetTexture().GetImage().SavePng($"res://build/{file}.png"); }   // the bearer walks
+                await Follow("squad-hover"); byte hover = flag[0x10];
+                Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = Center() }); await Follow("squad-press"); byte press = flag[0x10];
+                Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = Center() }); GetViewport().WarpMouse(scene.MapScreenRect.Position + Vector2.One * 5); await Shot("squad-rest");
+                Check((rest, hover, press, flag[0x10]) == (8, 2, 12, 8), $"E5AB: the flag fades under the pointer and when pressed ({rest}, {hover}, {press}, {flag[0x10]})");
+            }
             RemoveChild(scene); scene.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         (GameSession.Slot, GameSession.HeroName, GameSession.HeroRecord, GameSession.NewGame, GameSession.StartMap, MapAssets.Current) = before; System.IO.Directory.Delete(root, true);

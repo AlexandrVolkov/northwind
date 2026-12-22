@@ -142,8 +142,8 @@ public sealed class InterfaceData
 {
     public int FormatVersion { get; set; }
     public InterfaceAtlas HeroPortraits { get; set; } = new();
-    /// <summary>WORK.SPR E7h..136h, 49 × 49: the flag of a squad, ten phases for each of the eight directions of the wind (65DF).</summary>
-    public InterfaceAtlas SquadFlags { get; set; } = new();
+    /// <summary>WORK.SPR E7h..136h, 49 × 49: the flag of a squad, ten phases for each of the eight directions of the wind (65DF), through the tables 2..0Ch of FADE_COL.TAB.</summary>
+    public InterfaceFadedAtlas SquadFlags { get; set; } = new();
     public InterfaceAtlas? ArrowCursor { get; set; }
     public InterfaceAtlas? WorkCursors { get; set; }
     public Dictionary<int, int[]> UiColors { get; set; } = [];
