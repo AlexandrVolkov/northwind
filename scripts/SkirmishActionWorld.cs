@@ -225,6 +225,7 @@ public sealed partial class Skirmish
             var goal = new Vector2I(actor.Record[0x22], actor.Record[0x23]);
             if (actor.Goal != goal) { actor.Goal = goal; actor.Route.Clear(); }
         }
+        else if (actor.Team == 0 && !actor.Worker && (actor.Record[0x14] & 0x47) == 0) actor.Goal = null;   // idle, no request: the order was called off («Стоять»)
     }
 
     /// <summary>Runs the unit step 8227 for the actor on a copy of its record; returns what was missing (null = the step ran through).</summary>

@@ -681,6 +681,13 @@ public sealed partial class Skirmish : IDisposable
         var route = SearchPath(actor, goal);
         return actor.Route.Set(route);
     }
+    /// <summary>The order of a button (46F7: 4755..4759, 6234: 6243..624C): +14 = (+14 &amp; 7) | 40h | 8 · the next state; the handler that runs now ends by the bit 40h at a point it may, and 8227 goes over to the state.
+    /// +1C stays, as in the original: only the attack order writes it.</summary>
+    private static void WriteOrder(SkirmishActor actor, byte order)
+    {
+        actor.Record[0x14] = (byte)(actor.Record[0x14] & 7 | order);
+        actor.Target = BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(0x1c));   // the mirror of +1C
+    }
     public int Move(IEnumerable<uint> ids, Vector2I destination)
     {
         LogOrder("Move", ids, destination.X, destination.Y);
@@ -698,11 +705,13 @@ public sealed partial class Skirmish : IDisposable
                 var goal = destination + new Vector2I(x, y);
                 if (pass == 0 && IsServiceCell(goal, actor.Team)) continue;
                 if (FootprintCells(actor, goal).Any(c => used.Contains((c, actor.Record[0x0d] & 3))) || !CanStand(actor, goal)) continue;
-                if (!actor.Stepping && !Plan(actor, goal)) continue;
+                bool led = BrainLed(actor) && !actor.Worker;
+                if (!led && !actor.Stepping && !Plan(actor, goal)) continue;
                 actor.Target = 0; actor.Goal = goal; actor.ResumeGoal = null; actor.ReplanTimer = 0;
                 actor.GatherTree = null; actor.PreferredMill = 0; actor.HarvestPrepared = false; actor.LastJob = null;
                 if (actor.Worker) { actor.Record[0x2d] &= 15; ClearDelivery(actor); }
-                if (actor.Stepping) actor.Route.Clear();
+                if (led) { actor.Record[0x22] = (byte)goal.X; actor.Record[0x23] = (byte)goal.Y; WriteOrder(actor, 0x48); }
+                else if (actor.Stepping) actor.Route.Clear();
                 foreach (var cell in FootprintCells(actor, goal)) used.Add((cell, actor.Record[0x0d] & 3));
                 assigned = true; accepted++;
             }
@@ -717,7 +726,11 @@ public sealed partial class Skirmish : IDisposable
         if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => a.Team == 0 && !a.Structure && !a.Worker) && !IsContainer(foe) && !DeclareWarByOrder(foe)) return false;
         bool accepted = false;
         foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && !a.Worker))
-        { actor.Target = targetId; actor.Goal = null; actor.ResumeGoal = null; actor.Route.Clear(); actor.ReplanTimer = 0; accepted = true; }
+        {
+            actor.Target = targetId; actor.Goal = null; actor.ResumeGoal = null; actor.ReplanTimer = 0; accepted = true;
+            if (BrainLed(actor)) { BinaryPrimitives.WriteUInt32LittleEndian(actor.Record.AsSpan(0x1c), targetId); WriteOrder(actor, 0x50); }   // 485D..4864
+            else actor.Route.Clear();
+        }
         if (accepted) Log($"Атаковать: {Find(targetId)!.Source.TemplateName}. Отряды сами сблизятся.");
         return accepted;
     }
@@ -776,7 +789,7 @@ public sealed partial class Skirmish : IDisposable
         LogOrder("Stop", ids);
         if (Paused || Outcome != "") return;
         foreach (var actor in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0))
-        { actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.LastJob = null; actor.Route.Clear(); actor.GatherTree = null; actor.PreferredMill = 0; actor.HarvestPrepared = false; actor.MineJob = false; if (actor.Worker) { actor.Record[0x2d] &= 15; ClearDelivery(actor); } actor.JobText = "Без задания"; }
+        { actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.LastJob = null; actor.Route.Clear(); actor.GatherTree = null; actor.PreferredMill = 0; actor.HarvestPrepared = false; actor.MineJob = false; if (actor.Worker) { actor.Record[0x2d] &= 15; ClearDelivery(actor); } else if (BrainLed(actor)) WriteOrder(actor, 0x40); actor.JobText = "Без задания"; }
     }
     public void Advance(double delta)
     {

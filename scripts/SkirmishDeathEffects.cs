@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 namespace Northwind;
 
-/// <summary>The effects a death leaves (B14, docs/missing-pool-effects.md): A4DF and 12D08 ask 9727 for the type DAT[53 + kind of the hit] of the army of the dead object, with the object as EBX of the script's AH = 0.
+/// <summary>The effects a death leaves (B14, docs/death-effects.md): A4DF and 12D08 ask 9727 for the type DAT[53 + kind of the hit] of the army of the dead object, with the object as EBX of the script's AH = 0.
 /// The corpses (161D, 102D) and the blood, the raven's and the bird's remains, the hermits' lightning storm (300B, 340F), their messages (2F75, 2FA7, 2FD9) and the stone walls that Фарих and Закир hold (319C, 31D0).</summary>
 public sealed partial class Skirmish
 {

@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Northwind;
 
 /// <summary>The effect pool of the skirmish (LE:1 9727 and 96CD over <see cref="OriginalEffectPool"/>): the records of 22h bytes live in <see cref="EffectMemory"/>, the script of a type is the one the effect table of its army
-/// names (<see cref="OriginalEffectTypes"/>), run by <c>OriginalArmy0nEffects.Run</c>. ADAPTER: only the scripts that need no service of the world (the frame animations and the fragments, which keep to their own record and the creator's) are
-/// run; a request for another type is refused and stays in <see cref="Skirmish.EffectRequests"/> only. The records are not drawn yet.</summary>
+/// names (<see cref="OriginalEffectTypes"/>), run by <c>OriginalArmy0nEffects.Run</c>. The services of the world come from the
+/// skirmish. ADAPTER: a request for a type that is not run here (the volcano of ARMY__04, some stones the skirmish makes itself) is refused and stays in <see cref="Skirmish.EffectRequests"/> only.</summary>
 /// <summary>A world of the effect scripts that is told which record the pool runs (the services FS:AD, A5, A9 and 35 work on it).</summary>
 public interface IEffectCursor
 {

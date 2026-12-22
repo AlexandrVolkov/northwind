@@ -7,7 +7,7 @@ using Northwind;
 
 public partial class TestRunner
 {
-    /// <summary>B14: the effects of blows and deaths in the pool (9727, 96CD), docs/missing-pool-effects.md.</summary>
+    /// <summary>B14: the effects of blows and deaths in the pool (9727, 96CD), docs/death-effects.md.</summary>
     private void DeathEffectChecks()
     {
         DeathEffectOracleChecks(); WallGuardChecks(); HermitMessageChecks(); BeastBlowChecks(); FallingBirdChecks(); HordeCorpseChecks(); SpentArrowChecks();
@@ -124,6 +124,21 @@ public partial class TestRunner
         for (int t = 0; t < 60 && !said; t++) { battle.Advance(1 / 18.2); said = Enumerable.Range(0, 8).Any(s => battle.Diplomacy.Queue[owner, s] is { Type: 0x5e, Other: 0 }); }
         Check(said, "The dead Руфин sends the message 5Eh to the player whose soldier stands near");
 
+        // 3001 (Онис, map 9): D895 looks as far as DAT[47] = 6 (AL = 0), not as far as DAT[72] = 10: men 8 cells away get no message 62h, men 5 cells away do.
+        foreach (int far in new[] { 8, 5 })
+        {
+            using var north = DeathBattle(9);
+            var onis = north.Actors.First(a => a.Source.TemplateFile == "ARMY__03.DAT" && a.Source.TemplateIndex == 14); byte speaker = onis.Record[3];
+            Check(onis.Parameters[0x47] == 6 && onis.Parameters[0x72] == 10, $"Онис sees 6 cells and looks for enemies in 10 ({onis.Parameters[0x47]}, {onis.Parameters[0x72]})");
+            War(north, speaker, 0);
+            var places = Enumerable.Range(0, 441).Select(k => onis.Cell + new Vector2I(k % 21 - 10, k / 21 - 10)).Where(c => Math.Max(Math.Abs(c.X - onis.Cell.X), Math.Abs(c.Y - onis.Cell.Y)) == far && Free(north, c)).Take(2).ToArray();
+            Check(places.Length == 2, $"There are two places {far} cells from Онис"); if (places.Length < 2) continue;
+            foreach (var c in places) { var guest = north.SpawnForTest(1, c, 0); guest.Record[0x19] = 120; guest.Record[0x20] |= (byte)(1 << speaker); }
+            north.Stop(north.Actors.Where(a => a.Team == 0).Select(a => a.Id)); Slay(north, onis); bool heard = false;
+            for (int t = 0; t < 60 && !heard; t++) { north.Advance(1 / 18.2); heard = Enumerable.Range(0, 8).Any(s => north.Diplomacy.Queue[speaker, s] is { Type: 0x62, Other: 0 }); }
+            Check(heard == far < 6, $"The dead Онис sends the message 62h to a man {far} cells away: {heard}");
+        }
+
         using var other = DeathBattle(4);
         var miron = other.Actors.FirstOrDefault(a => a.Source.TemplateFile == "ARMY__03.DAT" && a.Source.TemplateIndex == 16);
         Check(miron != null, "Map 4: Мирон is there"); if (miron == null) return;
@@ -211,5 +226,35 @@ public partial class TestRunner
         GD.Print($"arrows {arrows}, fallen {fallen}, stuck {stuck}, sparks {sparks}");
         Check(arrows > 0 && fallen + stuck > 0 && sparks > 0, $"The spent arrows stay in their slots as 7 or 0Fh or become sparks ({arrows}, {fallen}, {stuck}, {sparks})");
         Check(battle.Stones.Count < 60, $"The spent arrows end ({battle.Stones.Count} records left)");
+    }
+
+    /// <summary>The pictures of the effects of the deaths side by side (build/death-effects.png), for the eye.</summary>
+    private async System.Threading.Tasks.Task DeathEffectShot()
+    {
+        var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
+        for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        GetTree().Root.Size = new Vector2I(1280, 720); var battle = scene.Battle; battle.AiEnabled = false; var at = battle.Hero.Position + new Vector2(-160, 120); int missing = 0;
+        // army byte, type, the steps after which the picture is taken
+        var list = new (byte Army, byte Type, int Steps)[] { (2, 1, 700), (2, 1, 1300), (1, 1, 700), (1, 1, 1300), (3, 0x0f, 10), (3, 0x0f, 700), (4, 0, 10), (4, 0, 700), (3, 1, 10), (0, 3, 40) };
+        for (int k = 0; k < list.Length; k++)
+        {
+            var dead = new byte[0x40]; dead[0] = list[k].Army; dead[3] = (byte)(k % 2 == 0 ? 0 : 3); dead[0x25] = 2; BitConverter.TryWriteBytes(dead.AsSpan(1), (ushort)1);
+            uint x = (uint)at.X + (uint)(k % 5 * 80), y = (uint)at.Y + (uint)(k / 5 * 80); dead[0x17] = 0x18; BitConverter.TryWriteBytes(dead.AsSpan(4), x); BitConverter.TryWriteBytes(dead.AsSpan(8), y);
+            var r = battle.Fx.Request(list[k].Army, list[k].Type, 0, x, y, dead, 0, 0, 0, 0);
+            if (r == null || r[0] == 0xff) { GD.Print($"no record {list[k]}"); missing++; continue; }
+            byte ah = 1; for (int t = 0; t < list[k].Steps; t++) typeof(SkirmishEffects).GetMethod("Run", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(battle.Fx, [(int)ah, r, Array.Empty<byte>(), 0u, 0u, 0u, 0u]);
+            GD.Print($"{list[k]} frame {BitConverter.ToUInt16(r, 3):X} type {r[0]:X}");
+        }
+        var bolt = battle.Fx.Request(3, 0x14, 1, (uint)at.X + 420, (uint)at.Y, [], 0, 3, 0, 0); if (bolt == null) missing++;
+        foreach (byte type in new byte[] { 7, 0x0f })
+        {
+            var arrow = new byte[0x22]; arrow[0] = 2; arrow[2] = 0xff; arrow[0x25 - 0x20] = 0; BitConverter.TryWriteBytes(arrow.AsSpan(7), (uint)at.X + 420); BitConverter.TryWriteBytes(arrow.AsSpan(0xc), (uint)at.Y + (type == 7 ? 60u : 100u));
+            battle.Stones.Add(arrow); battle.Fx.SpendArrow(arrow, type == 0x0f, 3); GD.Print($"arrow {type:X} frame {BitConverter.ToUInt16(arrow, 3):X} type {arrow[0]:X}");
+        }
+        battle.Paused = true; scene.FocusWorld(at + new Vector2(200, 40));
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build")); GetViewport().GetTexture().GetImage().SavePng("res://build/death-effects.png");
+        Check(missing == 0, $"Every effect is made ({missing} refused)");
     }
 }

@@ -149,7 +149,7 @@ def _check_live_flags() -> dict[str, bool]:
         "item_use_stub": not (_has_pattern("scripts/SkirmishContainers.cs", r"public void MaskFog\(") and _has_pattern("scripts/SkirmishReplay.cs", r'case "UseItem"') and _has_pattern("scripts/SkirmishCampaign.cs", r"TakeItemState\(")),
         "fog_plain_overlay": _has_pattern("scripts/SkirmishMain.cs", r"private bool _showFog;"),
         "leader_rotation_disabled": _has_pattern("scripts/Skirmish.cs", r"no rotation of the participants in the port"),
-        "death_effects_missing": _has_pattern("scripts/Skirmish.cs", r"other corpse codes are not ported"),
+        "death_effects_missing": _has_pattern("scripts/Skirmish.cs", r"other corpse codes are not ported|// 12D08 is not ported"),
         "footprint_circles_fixed": _has_pattern("scripts/SkirmishMain.cs", r"SmokeCircle"),
     }
 
@@ -306,7 +306,7 @@ def build_blockers(
             "location": "`scripts/Skirmish.cs` (`DeathWorld.Corpse`, `EffectRequests`)",
             "origin": "`LE:1 9727`",
             "proposal": "Подключить эффекты по оракулам G57.",
-            "state": active_or_closed(flags["death_effects_missing"], "проверить")[0],
+            "state": active_or_closed(flags["death_effects_missing"], "22.12, эффекты гибели и ударов в пуле 9727, режим `death-effects`; остался вулкан ARMY__04, которого нет на картах")[0],
         },
         # --- МЕЛОЧЬ ---
         {

@@ -11,7 +11,7 @@ public partial class TestRunner
         var mage = battle.SceneryObjects.First(Skirmish.IsMage); var hero = battle.Hero;
         battle.Attack([hero.Id], mage.Id); battle.Attack([hero.Id], mage.Id);
         for (int t = 0; t < 20; t++) battle.Advance(1 / 18.2);
-        hero.Target = 0; hero.Goal = null; hero.Route.Clear();
+        battle.Stop([hero.Id]);   // the order would lead him to Rufin: a wolf strikes the point where the hero stands (1481, 982B), a walking hero is missed
     }
     private void FaunaChecks()
     {

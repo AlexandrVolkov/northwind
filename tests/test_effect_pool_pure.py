@@ -78,22 +78,23 @@ class EffectPoolPureAuditTests(unittest.TestCase):
             self.fixture["summary"]["totals"]["missing_requested"] + 1,
         )
 
-    def test_sabotage_wiring_army00_pure_updates_counts(self) -> None:
-        """Sabotage: enabling Pure[0] and falling through Kind(0, ...) reduces ARMY__00 missing count."""
-        sabotaged_cs = self.cs_text.replace("Pure = [[],", "Pure = [[1, 3, 4, 5, 6, 7],")
-        sabotaged_cs = sabotaged_cs.replace(
-            "if (army == 0) return _types.Script(0, type) switch { 0x6fe => SparkKind, 0x735 => HardSparkKind, _ => -1 };",
-            "if (army == 0 && _types.Script(0, type) is 0x6fe or 0x735) return _types.Script(0, type) switch { 0x6fe => SparkKind, 0x735 => HardSparkKind, _ => -1 };",
-        )
-        self.assertNotEqual(sabotaged_cs, self.cs_text)
-        res = audit.rebuild_from_fixture_and_live_cs(self.fixture, cs_text=sabotaged_cs)
-        by_key = {(r["army"], r["type"]): r for r in res["effects"]}
-        for etype in (0x1C, 0x1E, 0x1F, 0x20, 0x21, 0x22):
-            self.assertEqual(by_key[(0, etype)]["status"], "в Pure")
-        self.assertEqual(
-            res["summary"]["totals"]["missing_requested"],
-            self.fixture["summary"]["totals"]["missing_requested"] - 6,
-        )
+    def test_sabotage_removing_the_kinds_of_the_death_effects_is_detected(self) -> None:
+        """Sabotage: without the line of a kind of the death effects its types are missing again."""
+        base = self.fixture["summary"]["totals"]["missing_requested"]
+        for text, keys in (
+            ("return BlowKind", [(0, 0x19), (0, 0x1C), (0, 0x21), (0, 0x22)]),
+            ("return SpentArrowKind", [(0, 0x07), (0, 0x0F)]),
+            ("return CorpseKind", [(0, 0x03), (1, 0x01), (2, 0x01)]),
+            ("return LightningKind", [(0, 0x1E), (0, 0x1F), (0, 0x20)]),
+            ("return DiseaseKind", [(0, 0x1A)]),
+        ):
+            sabotaged_cs = self.cs_text.replace(text, "return -1")
+            self.assertNotEqual(sabotaged_cs, self.cs_text)
+            res = audit.rebuild_from_fixture_and_live_cs(self.fixture, cs_text=sabotaged_cs)
+            by_key = {(r["army"], r["type"]): r for r in res["effects"]}
+            for key in keys:
+                self.assertEqual(by_key[key]["status"], "не в пуле (запрашивается)", key)
+            self.assertEqual(res["summary"]["totals"]["missing_requested"], base + len(keys))
 
 
 if __name__ == "__main__":
