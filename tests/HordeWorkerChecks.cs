@@ -23,12 +23,12 @@ public partial class TestRunner
         void Order(SkirmishActor w, Vector2I tree) { w.Record[0x32] = (byte)tree.X; w.Record[0x33] = (byte)tree.Y; w.Record[0x14] = 0x58; }
         bool Run(Skirmish b, int ticks, Func<bool> until) { for (int t = 0; t < ticks; t++) { b.Advance(1 / 18.2); if (until()) return true; } return false; }
 
-        // The original AI. The castle of the horde (k 0, FS:19F = B319) hands its lumbermill, farther than 25 cells, to the last participant at the start: the carrier has no receiver.
+        // The original AI. The castle of the horde (ARMY__01.WRK 0FE, k 0) has no FS:19F (B319 is called by ARMY__02.WRK 16D only): its lumbermill stays its own. Taken away here, it leaves the carrier without a receiver.
         {
             var (battle, workers, mill, tree) = Create(false);
             using var _ = battle;
             Check(workers.Count == 5 && workers.All(w => w.Source.TemplateFile == "ARMY__01.DAT" && w.Source.TemplateIndex == 15), $"Map 3: five empty workers ARMY__01 15 of the horde ({workers.Count})");
-            Check(mill.Record[3] == 7, $"The lumbermill of the horde passes at the start to the participant 7 (B319 of its castle; +3 = {mill.Record[3]})");
+            Check(mill.Record[3] == 4, $"The lumbermill of the horde, farther than 25 cells from its castle, stays with it (+3 = {mill.Record[3]})"); battle.HandOver(mill, 7);
             battle.Advance(1 / 18.2);
             Check(workers.All(w => battle.IsIdleLed(w) || battle.IsBrainLed(w)), "The horde's workers are led by their records (the table of A77)");
             var w = workers[0]; Order(w, tree);
@@ -47,11 +47,10 @@ public partial class TestRunner
                 && dropped.Any(e => e.Army == 1 && e.Type == 0x1b),
                 $"A hit returns it to the worker by BE9: +0E = {w.Record[0x0e]:X}h, +0F = {w.Record[0x0f]:X}h, the cargo dropped with the effect 1Bh ({string.Join(",", dropped.Select(e => $"{e.Army}:{e.Type:X}"))}), +14 kept");
         }
-        // The lumbermill given back to the horde: the carrier walks to it (8659), the lumbermill 896 takes it (D182 AH = 5) and credits the timber; the carrier without cargo returns to A77.
+        // The lumbermill of the horde: the carrier walks to it (8659), the lumbermill 896 takes it (D182 AH = 5) and credits the timber; the carrier without cargo returns to A77.
         {
             var (battle, workers, mill, tree) = Create(false);
             using var _ = battle;
-            battle.HandOver(mill, 4);
             var w = workers[0]; Order(w, tree);
             Run(battle, 1500, () => w.Record[0x31] == 3);
             // the timber of participant 4 only grows by a delivery (the AI only spends it; the other workers of the horde stand)
@@ -79,7 +78,6 @@ public partial class TestRunner
         {
             var (battle, workers, mill, tree) = Create(true);
             using var _ = battle;
-            battle.HandOver(mill, 4);
             var w = workers[0]; Order(w, tree);
             int loads = 0, deliveries = 0; bool zero = false; byte cargo = 0;
             for (int t = 0; t < 18 * 240; t++)

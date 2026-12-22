@@ -122,7 +122,7 @@ public sealed partial class Skirmish
         foreach (int slot in AiSlots)
         {
             var start = OriginalResourceRules.ReadScenario(Horde && slot == Rules.HordeSlot || ScenarioRival && slot == Rules.RivalSlot ? Convert.FromHexString(scenario.Slots.Single(x => x.SlotIndex == slot).RawRecordHex) : enemyRaw);
-            SetAiResources(slot, new ResourceQuad(start.First * Rules.AiStartBoost, start.Second * Rules.AiStartBoost, start.Third * Rules.AiStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.AiStartBoost
+            SetAiResources(slot, new ResourceQuad(start.First * Rules.AiStartBoost, start.Second * Rules.AiStartBoost, start.Third * Rules.AiStartBoost, start.Fourth));   // the multiplier is 1 in a new game (SkirmishRules.AiStartBoost)
         }
         using (var producers = GameData.Read<System.Text.Json.JsonDocument>("res://data/original_producers.json"))
             foreach (var item in producers.RootElement.GetProperty("producers").EnumerateObject())

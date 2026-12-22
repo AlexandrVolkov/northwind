@@ -24,6 +24,7 @@ public partial class TestRunner : Node
             switch (mode)
             {
                 case "footprint-scene": await FootprintSceneChecks(); break;
+                case "teymur-roles": TeymurRoleChecks(); break;
                 case "forest-sight": ForestSightChecks(); ForestTalkerChecks(); await ForestSightScene(); break;
                 case "map5-slots": Map5SlotChecks(); await Map5SceneChecks(); break;
                 case "fade-scene": await FadeSceneChecks(); break;

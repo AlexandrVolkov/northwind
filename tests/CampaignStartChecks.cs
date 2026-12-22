@@ -106,7 +106,7 @@ public partial class TestRunner
                     var expected = own.GetProperty("objects").EnumerateArray().Select(o => Key(o.GetProperty("army").GetInt32(), o.GetProperty("template").GetInt32(), o.GetProperty("x").GetInt64(), o.GetProperty("y").GetInt64())).Order().ToList();
                     var actual = battle.Actors.Where(a => a.Record[3] == player).Select(a => Key(a.Record[0], a.Record[14], RevisitU(a.Record, 4), RevisitU(a.Record, 8))).Order().ToList();
                     Check(expected.SequenceEqual(actual), $"C121 {name} has the objects of the original at their places ({string.Join(' ', actual)}; expected {string.Join(' ', expected)})");
-                    Check(own.GetProperty("stores").EnumerateArray().Select(x => x.GetUInt32() * 20).SequenceEqual(WalkStores(battle).Select(x => (uint)x)), $"C121 {name} has the stores of the scenario ×20 (the decision of the user)");
+                    Check(own.GetProperty("stores").EnumerateArray().Select(x => x.GetUInt32()).SequenceEqual(WalkStores(battle).Select(x => (uint)x)), $"C121 {name} has the stores of the scenario");
                     await PlayStart(scene, name, player);
                     if (hero == 0) PhantomOfOleg();
                 }
