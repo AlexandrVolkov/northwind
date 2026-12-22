@@ -539,6 +539,7 @@ public partial class SkirmishMain : Node2D
         var target = Battle.Objective.Standing ? Battle.Objective : Battle.Actors.FirstOrDefault(a => a.Team == 1 && a.Alive && !a.Structure);
         if (target != null) Focus(target.Position);
     }
+    internal void FocusForTest(Vector2 at) => Focus(at);
     private void Focus(Vector2 point) => FocusWorld(point);
     /// <summary>Scale and origin of the 640×480 interface in the window.</summary>
     public float HudScale { get; private set; } = 1;
@@ -608,6 +609,13 @@ public partial class SkirmishMain : Node2D
         if (next is >= 0xf0 and <= 0xfe) _clock[0x908e] = (byte)next;
         RefreshUi();
     }
+    private readonly OriginalPaletteFades _paletteFades = new();
+    /// <summary>A colour of the screen palette: FDh..FFh as C06E has set them last, the others as in the file.</summary>
+    public Color PaletteColour(int index)
+    {
+        if (_paletteFades.Colour(index) is { } c) return Color.Color8((byte)(c.R << 2 | c.R >> 4), (byte)(c.G << 2 | c.G >> 4), (byte)(c.B << 2 | c.B >> 4));
+        var palette = FogLayer.Graphics.Palette; return Color.Color8(palette[3 * index], palette[3 * index + 1], palette[3 * index + 2]);
+    }
     /// <summary>Runs the timer for <paramref name="seconds"/>: each tick raises [19E4] and runs the speed gate A10B (<see cref="OriginalUnitActions.SpeedGate"/>); a permitted
     /// world step ([1C4E]) counts down [1C4F] of 42BB, and every second one is an update of the objects. Returns the number of object updates.</summary>
     public int RunClock(double seconds)
@@ -618,6 +626,7 @@ public partial class SkirmishMain : Node2D
         {
             _timerTicks -= 1; _clock[0x19e4]++;
             if (OriginalUnitActions.SpeedGate(_clock, _clockRegs) is byte fs13d) _fs13d = fs13d;
+            _paletteFades.Pass(_clock[0x19e4]);   // 9C33: C06E
             LabDialogPass(); SquadPass(); GroupPanelPass(); InventoryPass(); MessagePass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
             if (_clock[0x1c4e] != 0 && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
         }
@@ -1242,14 +1251,15 @@ public partial class SkirmishMain : Node2D
             DrawArc(Vector2.Zero, Selection.Contains(actor.Id) ? 19 : 14, 0, Mathf.Tau, 32, color, Selection.Contains(actor.Id) ? 3 : 1);
             DrawSetTransform(Vector2.Zero);
         }
-        // A unit among the trees is hidden: its owner sees only a hollow green triangle, the others see nothing.
-        if (!actor.Structure && !actor.Dying && Battle.InForest(actor) && (actor.Team == 0 || (actor.VisibleTo & (1 << (Battle.Rules.PlayerSlot & 7))) == 0))
+        // 1D4BD..1D4E8: under the air layer an object on a tile of the class 1 (the forest), or without the bit of the player in +20, is not drawn; the player's own living one leaves the mark 1DD88 there.
+        if (Battle.HiddenFrom(actor, Battle.Rules.PlayerSlot))
         {
-            if (actor.Team == 0)
-            {
-                var t = point + new Vector2(0, -10);
-                DrawPolyline([t + new Vector2(0, -7), t + new Vector2(6, 5), t + new Vector2(-6, 5), t + new Vector2(0, -7)], new Color("5ee06a"), 1.5f);
-                if (Selection.Contains(actor.Id)) DrawCorners(new Rect2(point - Vector2.One * 16, Vector2.One * 32));
+            if (Selection.Contains(actor.Id)) DrawCorners(new Rect2(point - Vector2.One * 16, Vector2.One * 32));   // 1D455: the mark of the selection comes before the test
+            if (actor.Record[3] == Battle.Rules.PlayerSlot && (sbyte)actor.Record[0x19] > 0)
+            {   // the contour 1C22 around the point of the object; the colour goes by its health
+                int health = actor.Record[0x19], full = actor.Parameters[0x45]; int c = health > full / 2 ? 0xb0 : health > full / 4 ? 0x31 : 0xfe;
+                var colour = PaletteColour(c); var t = point + Vector2.One * .5f;
+                DrawPolyline([t + new Vector2(-5, -5), t + new Vector2(5, -5), t + new Vector2(0, 5), t + new Vector2(-5, -5)], colour, 1);
             }
             return;
         }
