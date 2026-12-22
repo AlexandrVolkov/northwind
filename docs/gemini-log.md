@@ -810,3 +810,23 @@
 Доказательства: добавлен раздел «Что уже работает в обычном режиме» (`B03`/`#968`, выход с карты 10 и `0x22`, `B10` слот 8 карты 5, выходы `ARMY__00:24`, следы `#969`, `campaign-walk` 84/90); обновлён список оставшихся блокеров (`B01`, `B02`/`B18`, `B04–B07`, `B11–B15`) со ссылками на `campaign-blockers.md`, `campaign-exit.md`, `campaign-map-roles.md`, `recruits-no-militia.md`, `b07-story-packs.md`.
 Поломка: `test_reflects_968_969_status` проверяет наличие `LocalVictory = false` и `SmokeCircle` в `SkirmishMain.cs` и отражение `#968`/`#969`/`B18` в памятке; `test_sabotage_detects_unknown_documented_key` — отсутствие `F12`.
 Проверки: `python3 -m unittest tests/test_player_guide.py -v` — 4/4 OK.
+
+## G73: Невидимые преграды: объекты в плане занятости без юнита — 2026-12-22
+Коммиты: см. следующий коммит `G73:` в `gemini-work`.
+Сделано: создан инструмент `tools/occupancy_barriers_audit.py` (`--write`/`--check`), отчёт `docs/occupancy-barriers.md`, тест `tests/test_occupancy_barriers.py`.
+Доказательства: пересчитан 3-плоскостной план занятости (`OriginalOccupancySnapshot.Build`) на всех 12 картах — **12/12 совпадений SHA-256** с `scenario.json["initial_occupancy"]["expected_sha256"]`. После PR `#972` невидимых преград без юнита и без загрузчика — **0** (включая `plane = 1`). Подтверждено, что `ARMY__03:3` Фантом на карте 1 `(13, 29)`, `plane = 1` — единственный объект во всех 12 сценариях с флагом `+0x14 & 0x40` (теперь создаётся в `InitializePhantoms`). Объекты отдельных загрузчиков в плане (`ARMY__03:12,31` ямы) лежат на `plane = 0`.
+Поломка: `test_sabotage_detects_unloaded_phantom_barrier` отключает загрузчик фантома и подтверждает обнаружение преграды `(1, 13, 29)` с изменением отчёта.
+Проверки: `python3 tools/occupancy_barriers_audit.py --write && --check`, `python3 -m unittest tests/test_occupancy_barriers.py -v` — 3/3 OK (`0.316s`).
+
+## G74: Жёсткие слоты в коде порта (B04) — 2026-12-22
+Коммиты: см. следующий коммит `G74:` в `gemini-work`.
+Сделано: создан сканер `tools/hardcoded_slots_audit.py` (`--write`/`--check`), отчёт `docs/hardcoded-slots.md` и тест `tests/test_hardcoded_slots.py`.
+Доказательства: с учётом уточнения 22.12 (B04 закрыт в `#973`) перечислены 12 **оставшихся** жёстких сравнений с номерами `0, 3, 4, 6, 7`, границей `< 8` и `Team == 1/4` в `scripts/*.cs` (`высокая`: 5, `средняя`: 4, `низкая`: 3). Самые опасные для 9-слотовой карты 5: **S01** (`SkirmishAi.cs`: `SlotOfTeam(4) ? 7`), **S02** (`SkirmishCampaign.cs`: `slot < 8`), **S04** (`SkirmishContainers.cs`: `owner < 8`), плюс **S03** (`ReceiveFromMap`: `Team = owner == PlayerSlot ? 0 : 1` вместо `TeamOfSlot(owner)`).
+Поломка: `test_sabotage_detects_fixed_site_change` проверяет на временном файле, что замена `slot < 8` на `slot < _participantCount` снимает находку `S02`.
+Проверки: `python3 tools/hardcoded_slots_audit.py --write && --check`, `python3 -m unittest tests/test_hardcoded_slots.py -v` — 3/3 OK (`0.017s`).
+
+## G75: Сообщения и паузы при переходе между картами — 2026-12-22
+Коммиты: см. следующий коммит `G75:` в `gemini-work`.
+Сделано: в `docs/campaign-transition.md` добавлен раздел «Сообщения и паузы при переходе между картами: `4Bh` и `4Dh`» с таблицей сравнения, механикой `LE:1 15501/1553E`, звуком (`14201`), курсором, длительностью паузы, расхождениями порта и пунктом «Что сделать Claude».
+Доказательства: сверено по `NORWIND.LE1.asm` (`3271..3291`, `3353..338E`, `10E19..10E6C`, `14201..14222`, `15501..15599`, `3C61..3C82`) и `MESSAGES.TXT` (CP866): `[4B] Переход на новую карту...`, `[4D] Имитация изменений на карте...`, `[4C] Восстановление сценария...`.
+Проверки: `python3 tools/docs_link_audit.py --check`.
