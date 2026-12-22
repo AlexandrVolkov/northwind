@@ -178,7 +178,7 @@ public partial class SkirmishMain : Node2D
     private void ComeBack(LeftWorld left, int nx, int ny, byte[] items)
     {
         Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false;
-        Battle.CampaignRegions = Campaign.Regions; Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
+        Battle.TakeFreeRegions(Campaign.Regions); Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
         Battle.TakeItemState(items);
         uint away = 2 * unchecked(Campaign.Counter - left.Save.Counter);   // the campaign counts the updates of the world, two world steps each
@@ -352,9 +352,9 @@ public partial class SkirmishMain : Node2D
     private void BeginBattle()
     {
         Campaign.Player = (byte)Battle.Rules.PlayerSlot;
-        Battle.CampaignRegions = Campaign.Regions;   // FS:18B (11CC9) of the hermits counts the free areas of the campaign table
         Battle.CampaignFile = CampaignSavePath;   // FS:18F (103EC) of the object scripts writes the sent objects (the switches of the hermits) into the file of the campaign
         Battle.CampaignPlace = CurrentPlace() is { } place ? ((byte)place.X, (byte)place.Y) : null;   // [1CC7]/[1CC8]: the beacons of the horde, the place left in the record 0x22
+        if ((Battle.MessageTime & 0xfff) == 0) RecordMission(); else Battle.TakeFreeRegions(Campaign.Regions);   // 9D39 in the first pass
         _lastAutoSave = Battle.Elapsed;
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
@@ -784,10 +784,11 @@ public partial class SkirmishMain : Node2D
         Layout();
         if (CampaignMapOpen) return;   // 199B9 is a loop of its own: 319F, the step of the world, does not run while the map is shown
         if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
-        long before = Battle.UpdatesRun; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
+        long before = Battle.UpdatesRun; uint time = Battle.MessageTime; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
         ApplyLostLeaders(); ApplyViewRequest();
         if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
         else if (Battle.LoopState == 3 && Campaign.State != 3) { Campaign.State = 3; CampaignWon(); }   // the exit of map 10 (ARMY__00 24): FS:1A3 has set [1EC6] = 3, the loop writes the record 66h (FA79) and leaves
+        if (Battle.MessageTime >> 12 != time >> 12) RecordMission();   // 9D39, the end of the loop
         if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение"))
         {
             // The test mode keeps the leader in the campaign file and stays on the map: the autosave (F8) or a save (F9) goes on from there.

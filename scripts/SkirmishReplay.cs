@@ -73,6 +73,7 @@ public sealed partial class Skirmish
                     case "Depart": ReplayDepart(e); break;
                     case "Return": ReplayReturn(e); break;
                     case "UseItem": ApplyItem(new((byte)e.Ints[0], (byte)e.Ints[1], (byte)e.Ints[2], (byte)e.Ints[3], (byte)e.Ints[4], (uint)e.Ints[5])); break;
+                    case "FreeRegions": SetFreeRegions(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Items": TakeItemState(e.Ints.Select(v => (byte)v).ToArray()); break;
                     case "Pause": Paused = e.Ints[0] != 0; break;
                     default: throw new InvalidOperationException($"Unknown event of the journal: {e.Op}");

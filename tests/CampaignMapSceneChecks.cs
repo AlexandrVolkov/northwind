@@ -66,6 +66,15 @@ public partial class TestRunner
                         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                         GetViewport().GetTexture().GetImage().SavePng($"res://build/shot-campaign-map-{map}-{name}.png");
                     }
+                    if (record == 0)
+                    {   // 9D39: every 1000h steps the mission writes itself into its region without the map
+                        uint Strength(int army) => BinaryPrimitives.ReadUInt32LittleEndian(scene.Campaign.Regions.AsSpan(region + 1 + army * OriginalCampaignRegions.Record + 0x17));
+                        Check((scene.Campaign.Regions[region] & 1) != 0 && Strength(player) == 0, $"The first pass writes the region before the first census ({Strength(player)})");
+                        int guard = 0; while (b.MessageTime < 0xfff && guard++ < 5000) { b.FrameBudgetMs = 0; scene._Process(0.05); if (b.MessageTime < 0xf00) Check(Strength(player) == 0, "Nothing is written between"); }
+                        for (int i = 0; i < 20; i++) scene._Process(0.05);
+                        Check(Strength(player) > 0x7cf && b.MessageTime is >= 0x1000 and < 0x1400, $"At the step 1000h the census of the settlement is there ({Strength(player)}, {b.MessageTime:x})");
+                        int answers = b.Journal.Count(e => e.Op == "FreeRegions"); Check(answers >= 1, $"The counts of the free regions are in the journal ({answers})");
+                    }
                     scene.Selection.Clear(); scene.Selection.Add(b.Hero.Id);
                     Key_(Key.Tab); Check(scene.CampaignMapOpen, $"{hero}: Tab opens the map of the campaign (9D4A)"); if (!scene.CampaignMapOpen) continue;
                     var window = scene.CampaignMapView!;

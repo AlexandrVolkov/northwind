@@ -18,9 +18,8 @@ public sealed partial class SkirmishMain
             _campaignMap = new CampaignMapWindow { Visible = false }; layer.AddChild(_campaignMap);
         }
         if (CampaignMapOpen) { CloseCampaignMap(); return _campaignMap; }
-        if (Battle.CampaignPlace is { } here)
-        {   // 9D94: the running mission goes into its region (10CA0), the table of the regions into the slot record 0x99 (9D99..9DCA; FEC6 when the file has none)
-            Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), here.X, here.Y, Battle.CampaignObjects);
+        if (RecordMission())   // 9D94
+        {   // the table of the regions goes into the slot record 0x99 (9D99..9DCA; FEC6 when the file has none)
             var dos = new FileSaveDos(CampaignSavePath); if (!Campaign.WriteRegions(dos)) Campaign.Write(dos); dos.Close();
         }
         _drag = _pan = false; _flagDown = null;
@@ -28,6 +27,14 @@ public sealed partial class SkirmishMain
         _campaignMap.Scale = Vector2.One * HudScale; _campaignMap.Position = ((GetViewport().GetVisibleRect().Size - CampaignMapWindow.Screen * HudScale) / 2).Floor();
         _campaignMap.Visible = true;
         return _campaignMap;
+    }
+
+    /// <summary>10CA0: the running mission is written into its region of the campaign. The original does it when the map opens and, through the autosave 9D39 → FEC6 → FAB4, whenever [1CA9] is a multiple of 1000h,
+    /// also at the start of the mission; the end of the campaign (110C8) and the mages (FS:18B) read the table. ADAPTER: of the autosave only this part is made, the file is not written.</summary>
+    private bool RecordMission()
+    {
+        if (Battle.CampaignPlace is not { } here) return false;
+        Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), here.X, here.Y, Battle.CampaignObjects); Battle.TakeFreeRegions(Campaign.Regions); return true;
     }
 
     /// <summary>9DE5..9DFB after the loop: 4938 ends the order and the placing, [1969] = [1C87] = 0 drop the selection.</summary>
