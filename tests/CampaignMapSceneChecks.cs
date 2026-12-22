@@ -78,7 +78,7 @@ public partial class TestRunner
                         b.TakeFreeRegions(emptied); b.TakeFreeRegions(emptied); byte free = OriginalFreeRegions.Count(emptied, CampaignState.Columns * CampaignState.Rows, CampaignState.Armies, player);
                         Check(free >= 5 && Answers() == answers + 1 && b.Journal.Last(e => e.Op == "FreeRegions").Ints[player] == free, $"A change of the free regions goes into the journal once ({free}, {Answers() - answers})"); b.TakeFreeRegions(scene.Campaign.Regions);
                     }
-                    if (record == 0) b.AddStatistics(player, 0x1a08, 77);
+                    if (record == 0) b.AddStatistics(player, 0x1a08, 77); b.GrantPeople(5);   // not the numbers the scenario starts with
                     scene.Selection.Clear(); scene.Selection.Add(b.Hero.Id);
                     Key_(Key.Tab); Check(scene.CampaignMapOpen, $"{hero}: Tab opens the map of the campaign (9D4A)"); if (!scene.CampaignMapOpen) continue;
                     var window = scene.CampaignMapView!;
@@ -86,7 +86,7 @@ public partial class TestRunner
                     var mine = Record(player); var cell = b.Hero.Cell;
                     Check((scene.Campaign.Regions[region] & 1) != 0 && mine[0x20] == cell.X && mine[0x21] == cell.Y, $"{hero}: 10CA0 writes the cell of the leader ({mine[0x20]},{mine[0x21]}; {cell})");
                     uint population = BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x17)), gold = BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x4f));
-                    Check(population > 0x7cf && mine[0x1b] > 0 && gold == b.Gold && BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x1c)) == b.FreePeople && (record != 0 || b.FreePeople > 0), $"{hero}: and the census of his settlement ({population}, buildings {mine[0x1b]}, gold {gold}, free people {b.FreePeople})");
+                    Check(population > 0x7cf && mine[0x1b] > 0 && gold == b.Gold && BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x1c)) == b.FreePeople && b.FreePeople >= 5, $"{hero}: and the census of his settlement ({population}, buildings {mine[0x1b]}, gold {gold}, free people {b.FreePeople})");
                     Check(BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x64)) == b.ProducedGold && BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x68)) == b.ProducedMetal && BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x6c)) == b.ProducedWood && (record != 0 || b.ProducedGold == 77), $"{hero}: what he has mined");
                     var marks = window.Marks();
                     int sx = place.X * 0x80, sy = place.Y * 0x80; int MapX(int x) => (x + sx) * 0x1c0 / 0x180 + 0x56; int MapY(int y) => (y + sy) * 0x1c0 / 0x180 + 0x0c;
