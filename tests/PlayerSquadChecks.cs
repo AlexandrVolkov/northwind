@@ -56,6 +56,7 @@ public partial class TestRunner
             // The journal: the boxes, the orders of the squads and a unit let go play again to the same world.
             battle.Recording = true; var all = WholeMap(battle); battle.Advance(SquadStep); byte id = battle.SelectBox(all[0], all[1]).Squad; battle.SquadMove(id, battle.Hero.Cell + new Vector2I(-6, -4)); for (int i = 0; i < 120; i++) battle.Advance(SquadStep);
             battle.LeaveSquad([battle.Hero.Id]); battle.SelectBox(battle.Hero.Cell - Vector2I.One * 3, battle.Hero.Cell + Vector2I.One * 3); for (int i = 0; i < 60; i++) battle.Advance(SquadStep);
+            battle.LeaveSquad([battle.SquadMembers(battle.PlayerSquads()[0])[0].Id]); for (int i = 0; i < 20; i++) battle.Advance(SquadStep);
             string played = WorldFingerprint(battle); var squads = battle.PlayerSquads();
             using var again = DeathBattle(1); again.Replay([.. battle.Journal], [.. battle.SearchCuts]);
             Check(WorldFingerprint(again) == played && again.PlayerSquads().SequenceEqual(squads) && squads.All(q => again.PlayerSquad(q).SequenceEqual(battle.PlayerSquad(q)) && again.SquadMembers(q).Select(a => a.Id).SequenceEqual(battle.SquadMembers(q).Select(a => a.Id))),
@@ -111,8 +112,9 @@ public partial class TestRunner
         // The box from the upper left corner of the map to the lower right one, with the view moved between the press and the release.
         void Mouse(MouseButton button, bool pressed, Vector2 at) { var e = new InputEventMouseButton { ButtonIndex = button, Pressed = pressed, Position = at }; if (pressed) scene._UnhandledInput(e); else scene._Input(e); }   // the release is taken in _Input: also over the panel
         var window = scene.MapScreenRect; var map = new Vector2(battle.Map.Width, battle.Map.Height) * 32;
-        scene.FocusWorld(Vector2.Zero); await Frame(); Mouse(MouseButton.Left, true, window.Position + Vector2.One);
-        scene.FocusWorld(map); await Frame(); Mouse(MouseButton.Left, false, window.End - Vector2.One); await Frame();
+        bool back = player == 1;   // Игорь: from the lower right corner to the upper left one
+        async Task Corner(bool pressed, bool low) { scene.FocusWorld(low ? map : Vector2.Zero); await Frame(); Mouse(MouseButton.Left, pressed, low ? window.End - Vector2.One : window.Position + Vector2.One); }
+        await Corner(true, back); await Corner(false, !back); await Frame();
         var units = OwnUnits(battle); byte squad = scene.SelectedSquad;
         Check(units.Length >= 2 && squad == 0xff && scene.Selection.SetEquals(units.Select(u => u.Id)) && scene.SquadFlags.Count == 1, $"{who}: the box dragged over the scrolled map selects all {units.Length} units as one squad with a flag (squad {squad}, selected {scene.Selection.Count}, flags {scene.SquadFlags.Count})");
         if (scene.SquadFlags.Count == 0) return;
