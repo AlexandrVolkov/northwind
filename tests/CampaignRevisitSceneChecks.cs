@@ -50,7 +50,8 @@ public partial class TestRunner
                     await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                     Check(scene.ReadyToPlay && !scene.Battle.Rules.TestMode, $"C120 ordinary scene starts for {names[hero]}");
                     var markers = new Dictionary<int, RevisitMarker>();
-                    foreach (int target in new[] { 2, 3, 2, 3, 2, 1 })
+                    // the hero's own first map, then the two next ones along its row (since 21.12 every hero starts on his own map)
+                    foreach (int target in hero == 0 ? new[] { 2, 3, 2, 3, 2, 1 } : hero == 1 ? [8, 9, 8, 9, 8, 7] : [8, 7, 8, 7, 8, 9])
                     {
                         int from = MapAssets.Current; bool visited = markers.ContainsKey(target); string error = ""; bool crossed = false;
                         (int? Health, uint Cell)? actual = null;

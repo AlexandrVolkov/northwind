@@ -96,11 +96,11 @@
     },
     {
       "hero": "\u0418\u0433\u043E\u0440\u044C",
-      "player": 0,
-      "map": 1,
+      "player": 1,
+      "map": 7,
       "place": [
         0,
-        0
+        2
       ],
       "stores": [
         20000,
@@ -115,85 +115,109 @@
       "objects": [
         {
           "army": 2,
-          "template": 2,
-          "owner": 0,
-          "x": 608,
-          "y": 720,
-          "layer": 1,
-          "health": 127,
-          "flags": 2098456,
-          "bytes": 49,
-          "sha256": "9bf6624952f10b252bceb7b10312f50f333c5696e6540e6fdbd63076d2c84941"
-        },
-        {
-          "army": 2,
-          "template": 1,
-          "owner": 0,
-          "x": 464,
-          "y": 1072,
-          "layer": 1,
-          "health": 10,
-          "flags": 6400,
-          "bytes": 49,
-          "sha256": "ad64ffe1fb180db09c288a18416728c1f764fc5bcb2e8054fd78447f058c7b56"
-        },
-        {
-          "army": 2,
           "template": 20,
-          "owner": 0,
-          "x": 560,
-          "y": 1008,
+          "owner": 1,
+          "x": 688,
+          "y": 3056,
           "layer": 1,
           "health": 50,
           "flags": 2100992,
           "bytes": 54,
-          "sha256": "db1c80cbc76ad850159d68a0aac6cba08779d074a3e417c97fed7dfb82cd39be"
+          "sha256": "816f87f9aeb6c8a1337f8948c125fa834f862904a062fa44bb26cd12cd34860a"
+        },
+        {
+          "army": 2,
+          "template": 2,
+          "owner": 1,
+          "x": 736,
+          "y": 2832,
+          "layer": 1,
+          "health": 127,
+          "flags": 2098456,
+          "bytes": 49,
+          "sha256": "43161c458ebcb93860b9423affc36f03fded2a303b913d0564085e87af56ef1e"
         },
         {
           "army": 2,
           "template": 0,
-          "owner": 0,
-          "x": 304,
-          "y": 912,
+          "owner": 1,
+          "x": 656,
+          "y": 3024,
           "layer": 1,
           "health": 10,
           "flags": 6144,
           "bytes": 49,
-          "sha256": "157079e51f0982808143c64156505beeae781a01c8e7369e583525f173f1c028"
+          "sha256": "80fc9de19c3bb88fde65a1390b3599e06df5bb6c110f030997d3992f1eca1cf3"
         },
         {
           "army": 2,
           "template": 0,
-          "owner": 0,
-          "x": 368,
-          "y": 1008,
+          "owner": 1,
+          "x": 720,
+          "y": 3024,
           "layer": 1,
           "health": 10,
           "flags": 6144,
           "bytes": 49,
-          "sha256": "b9d5f75ceefb8dc04da75e12b6cd93efeab8c1ba70d7ca80fc5adceca10b3e63"
+          "sha256": "b01989f1e9176e61279cc764817cadaeeba3b4d6c7764a34e07a4631d1129b5b"
         },
         {
           "army": 2,
           "template": 0,
-          "owner": 0,
-          "x": 400,
-          "y": 1104,
+          "owner": 1,
+          "x": 720,
+          "y": 3088,
           "layer": 1,
           "health": 10,
           "flags": 6144,
           "bytes": 49,
-          "sha256": "e22fdff484ad54579211ada6cbcf0d50c36d9a7045f20990212db2257e54b830"
+          "sha256": "f773dd88ece737224b16d54623613faa6299fb183d05ec5b46f50bbf9cb6570d"
+        },
+        {
+          "army": 2,
+          "template": 0,
+          "owner": 1,
+          "x": 656,
+          "y": 3088,
+          "layer": 1,
+          "health": 10,
+          "flags": 6144,
+          "bytes": 49,
+          "sha256": "1a6597ebb66702ae203f22a6e5d4af04fdb31d1d79d3851a3466e4a47f194a37"
+        },
+        {
+          "army": 2,
+          "template": 9,
+          "owner": 1,
+          "x": 544,
+          "y": 2624,
+          "layer": 1,
+          "health": 70,
+          "flags": 344,
+          "bytes": 34,
+          "sha256": "1eabe8f024f5ee1a88c9046477c3bc4cf311adba73c28ba8bbb4ad5f32a62925"
+        },
+        {
+          "army": 2,
+          "template": 9,
+          "owner": 1,
+          "x": 608,
+          "y": 2560,
+          "layer": 1,
+          "health": 70,
+          "flags": 344,
+          "bytes": 34,
+          "sha256": "d2194d2c90416856b3a6baabb96c05907ccb93472ac047762b4e332d9afa7e13"
         }
       ]
     },
     {
       "hero": "\u042D\u0439\u0440\u0438\u043A",
-      "player": 0,
-      "map": 1,
+      "player": 2,
+      "map": 9,
       "place": [
-        0,
-        0
+        2,
+        2
       ],
       "stores": [
         20000,
@@ -209,74 +233,62 @@
         {
           "army": 2,
           "template": 2,
-          "owner": 0,
-          "x": 608,
-          "y": 720,
+          "owner": 2,
+          "x": 3040,
+          "y": 1232,
           "layer": 1,
           "health": 127,
           "flags": 2098456,
           "bytes": 49,
-          "sha256": "9bf6624952f10b252bceb7b10312f50f333c5696e6540e6fdbd63076d2c84941"
-        },
-        {
-          "army": 2,
-          "template": 1,
-          "owner": 0,
-          "x": 464,
-          "y": 1072,
-          "layer": 1,
-          "health": 10,
-          "flags": 6400,
-          "bytes": 49,
-          "sha256": "ad64ffe1fb180db09c288a18416728c1f764fc5bcb2e8054fd78447f058c7b56"
+          "sha256": "e0b484a3433059e5b01a8c51a164e18d4b4b9f5390d61e619c5a5072eb628f51"
         },
         {
           "army": 2,
           "template": 20,
-          "owner": 0,
-          "x": 560,
-          "y": 1008,
+          "owner": 2,
+          "x": 3152,
+          "y": 1392,
           "layer": 1,
           "health": 50,
           "flags": 2100992,
           "bytes": 54,
-          "sha256": "db1c80cbc76ad850159d68a0aac6cba08779d074a3e417c97fed7dfb82cd39be"
+          "sha256": "e938e8fd0e8c70cdadc31726710cecc06f87f595190f3b1413068b2ca1679d03"
         },
         {
           "army": 2,
           "template": 0,
-          "owner": 0,
-          "x": 304,
-          "y": 912,
+          "owner": 2,
+          "x": 3056,
+          "y": 1392,
           "layer": 1,
           "health": 10,
           "flags": 6144,
           "bytes": 49,
-          "sha256": "157079e51f0982808143c64156505beeae781a01c8e7369e583525f173f1c028"
+          "sha256": "7bb92b416aebfd991138cf7747a43fee8200264835e00de91084bec961729c4f"
         },
         {
           "army": 2,
           "template": 0,
-          "owner": 0,
-          "x": 368,
-          "y": 1008,
+          "owner": 2,
+          "x": 3184,
+          "y": 1456,
           "layer": 1,
           "health": 10,
           "flags": 6144,
           "bytes": 49,
-          "sha256": "b9d5f75ceefb8dc04da75e12b6cd93efeab8c1ba70d7ca80fc5adceca10b3e63"
+          "sha256": "c9556ca77174a8e402c3e8d17016503432de208809a9675422feab18f2ee377e"
         },
         {
-          "army": 2,
-          "template": 0,
-          "owner": 0,
-          "x": 400,
-          "y": 1104,
-          "layer": 1,
-          "health": 10,
-          "flags": 6144,
-          "bytes": 49,
-          "sha256": "e22fdff484ad54579211ada6cbcf0d50c36d9a7045f20990212db2257e54b830"
+          "army": 3,
+          "template": 8,
+          "owner": 2,
+          "x": 3184,
+          "y": 1136,
+          "layer": 2,
+          "health": 7,
+          "flags": 1048576,
+          "bytes": 50,
+          "sha256": "a20d86ff6e1fdaafd7da236be68282095553131feab6f189ffb35866b3faf97c"
         }
       ]
     }
