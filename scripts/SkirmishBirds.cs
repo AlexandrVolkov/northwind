@@ -44,7 +44,8 @@ public sealed partial class Skirmish
         var template = _templates.Armies[file].Templates[index];
         var parameters = Convert.FromHexString(template.RawRecordHex);
         if (BirdBrain && OriginalBrain) { record[0x0f] = 7; record[0x2d] = (byte)((record[0x2d] & 0x0f) | 0x60); }   // the script of the bird (and of the raven), AH = 0 (OriginalFauna.Bird, OriginalObjectScripts.Raven): hovers at rest (+F = 7, request 6)
-        var bird = new SkirmishActor { Source = source, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(file, template, parameters), Team = 4 };
+        var bird = new SkirmishActor { Source = source, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(file, template, parameters),
+            Team = record[3] == Rules.PlayerSlot ? 0 : 4 };   // the raven Эйрик starts with is a unit of the player: the box takes it, the orders lead it
         bird.Route.Attach(_routes, bird.Record);
         Actors.Add(bird); _birds.Add(bird);
         Occupancy.WriteFootprint(parameters[3], parameters[4], record[0x0d], (uint)BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(8)), bird.Id);

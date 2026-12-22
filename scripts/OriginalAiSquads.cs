@@ -720,16 +720,21 @@ public sealed class OriginalAiSquadStates(IAiSquadStateWorld world, byte[] arcta
             if (d <= best) { best = d; loot = o; }
         }
         if (loot == null) return;
-        uint lx = U32(loot, 4), ly = U32(loot, 8); best = uint.MaxValue;
-        byte[]? member = null;
-        foreach (var (o, _) in world.Chain(s[0]))
+        uint lx = U32(loot, 4), ly = U32(loot, 8);
+        if (NearestMember(world.Chain(s[0]).Select(o => o.Record), s[1], lx, ly).Record is not { } member) return;
+        member[0x22] = (byte)(lx >> 5); member[0x23] = (byte)(ly >> 5); member[0x14] = (byte)(member[0x14] & 7 | 0x48);
+    }
+    /// <summary>BA60: the living objects of the chain with the group +1B: how many (EAX) and the nearest one to the point (EDI; of equal ones the last).</summary>
+    public static (int Count, byte[]? Record) NearestMember(IEnumerable<byte[]> chain, byte group, uint x, uint y)
+    {
+        int count = 0; uint best = uint.MaxValue; byte[]? member = null;
+        foreach (var o in chain)
         {
-            if (o[0x1b] != s[1] || (sbyte)o[0x19] <= 0) continue;
-            uint d = Chebyshev(lx, ly, U32(o, 4), U32(o, 8));
+            if (o[0x1b] != group || (sbyte)o[0x19] <= 0) continue;
+            count++; uint d = Chebyshev(x, y, U32(o, 4), U32(o, 8));
             if (d <= best) { best = d; member = o; }
         }
-        if (member == null) return;
-        member[0x22] = (byte)(lx >> 5); member[0x23] = (byte)(ly >> 5); member[0x14] = (byte)(member[0x14] & 7 | 0x48);
+        return (count, member);
     }
     private static uint Chebyshev(uint x1, uint y1, uint x2, uint y2)
     {
