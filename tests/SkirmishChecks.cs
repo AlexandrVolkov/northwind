@@ -65,9 +65,9 @@ public partial class TestRunner
         GetTree().Root.Size = new Vector2I(1280, 800);
         using (var battle = CreateSkirmish())
         {
-            var friends = battle.Actors.Where(a => a.Team == 0 && !a.Structure).ToArray();
-            Check(friends.Length == 5 && battle.Hero.Id == 99 && battle.Objective.Id == 196609,
-                "Playable mission uses five original Oleg combatants and Ilya's source castle");
+            var friends = battle.Actors.Where(a => a.Team == 0 && !a.Structure && !Skirmish.IsPhantom(a)).ToArray();
+            Check(friends.Length == 5 && battle.Phantoms.Count == 1 && battle.Phantoms[0].Team == 0 && battle.Hero.Id == 99 && battle.Objective.Id == 196609,
+                "Playable mission uses five original Oleg combatants, his phantom and Ilya's source castle");
             var hero = battle.Hero; var before = hero.Position;
             var next = new[] { Vector2I.Right, Vector2I.Down, Vector2I.Left, Vector2I.Up }.Select(d => hero.Cell + d).First(c => battle.CanStand(hero, c));
             Check(battle.Move([hero.Id], next) == 1, "Move order accepts a reachable cell");
@@ -132,7 +132,7 @@ public partial class TestRunner
         var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);
         for (int i = 0; i < 5; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Check(scene.ReadyToPlay, "Default realtime scene loads bundled textures and scenario");
-        scene.SelectArmy(); Check(scene.Selection.Count == 5, "Select-army UI command selects all five live combatants");
+        scene.SelectArmy(); Check(scene.Selection.Count == 6, "Select-army UI command selects all five live combatants and the phantom");
         scene.Selection.Clear();
         var army = scene.Battle.Actors.Where(a => a.Team == 0 && !a.Structure).ToArray();
         scene.FocusWorld(army.Aggregate(Vector2.Zero, (sum, a) => sum + a.Position) / army.Length);
@@ -153,6 +153,10 @@ public partial class TestRunner
         for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         var castlePreview = scene.Battle.Objective.Template.Preview;   // the centre of the castle's frame as 1D3A4 places it (#940: X − W/2, Y − H/2 − +0C)
         var targetPoint = scene.GetViewport().GetCanvasTransform() * (SkirmishMain.OriginalAnchor(scene.Battle.Objective, castlePreview.Width, castlePreview.Height) + new Vector2(castlePreview.Width, castlePreview.Height) / 2);
+        // 67BD: the castle lies in the dark, the pointer finds it only when the player has been there
+        var target = scene.Battle.Objective; var under = (scene.GetViewport().GetCanvasTransform().AffineInverse() * targetPoint / 32).Floor(); int seenAt = (int)under.Y * scene.Battle.Map.Width + (int)under.X;
+        Check(scene.Pick(under * 32 + Vector2.One * 16) == null, "The castle of the enemy is in the dark"); scene.Battle.FogMap[seenAt] &= (byte)~(1 << scene.Battle.Rules.PlayerSlot);
+        Check(scene.Pick(scene.GetViewport().GetCanvasTransform().AffineInverse() * targetPoint) == target, "and is found in an open cell");
         // Without war the first right-click only warns (4F04); the repeated order declares war.
         for (int click = 0; click < 2; click++)
         {
@@ -161,7 +165,8 @@ public partial class TestRunner
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             if (click == 0) Check(scene.Selection.All(id => scene.Battle.Find(id)?.Target == 0), "First right-click on a settlement not at war only warns");
         }
-        Check(scene.Selection.All(id => scene.Battle.Find(id)?.Target == scene.Battle.Objective.Id), "World right-click targets the enemy castle for the selected army");
+        var goal = scene.Battle.Objective.Cell; var record = scene.Battle.PlayerSquad(scene.SelectedSquad).ToArray();   // the army is a squad: 1F306 gives it the area around the target
+        Check(record.Length > 0 && record[2] == 2 && record[0x13] <= goal.X && goal.X <= record[0x15] && record[0x14] <= goal.Y && goal.Y <= record[0x16], "World right-click sends the selected squad to the enemy castle");
         scene.TogglePause(); double elapsed = scene.Battle.Elapsed; scene._Process(1);
         Check(scene.Battle.Paused && scene.Battle.Elapsed == elapsed, "Scene pause button stops the realtime loop");
         scene.Restart();

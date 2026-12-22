@@ -69,13 +69,14 @@ def prepare(source, output):
             wanted[key].update(range(base + 8*raw[0x4a], base + 8*raw[0x4a] + 8*raw[0x4b]))
         if index in [8,10,11]:
             wanted[key].update(death_frames(raw, base))
-    # The horde of Teymur (slot 4, ARMY__01): its soldiers (0 swordsman, 1 archer, 5 moor, 7 rider, 12 arsonist, 19 charmed, 20 shackled) and the tent (18).
+    # The horde of Teymur (slot 4, ARMY__01): its soldiers (0 swordsman, 1 archer, 5 moor, 7 rider, 12 arsonist, 19 charmed) and the tent (18).
     for index in [0,1,5,7,12,19,18]:
         key=('ARMY__01.DAT',index);raw=bytes.fromhex(tables[key[0]]['templates'][index]['raw_record_hex']);base=struct.unpack_from('<H',raw,0x48)[0]
         if index==18:
             wanted.setdefault(key,set()).update(range(base,base+raw[0x4a]+1))
             continue
         wanted.setdefault(key,set()).update(range(base,base+8*raw[0x4a]));wanted[key].update(action_frames(raw,base))
+    wanted[('ARMY__01.DAT',20)]=set(range(0x907,0x912))   # the shackled warrior of the maps 2 and 22 (WRK F64 turns these frames)
     # The buildings of the horde (ARMY__01: the settlement of Teymur on map 3, docs/horde.md): every frame from the template's base up to the next template's base (the construction and
     # destruction stages, the working animation, the shapes of the fence, the bridge and the gate) that has the template's size, the prison (21) its 2·DAT[4A] + DAT[4B] frames.
     sized=set()
@@ -115,6 +116,11 @@ def prepare(source, output):
     wanted[('ARMY__03.EFF',0)]=set(range(0xf0,0x110))
     # ARMY__03 effect 7 (30A0), the remains of a broken jug: 32x32, frame 11Bh.
     wanted[('ARMY__03.EFF',7)]={0x11b}
+    # The remains of a raven (ARMY__03 effect 0Fh, 31E7): 50x48, 29Dh + 4 per heading / 2, four stages; of a bird (ARMY__05 effect 0, 313): 32x32, D4h.. alike.
+    wanted[('ARMY__03.EFF',0x0f)]=set(range(0x29d,0x2ad));wanted[('ARMY__05.EFF',0)]=set(range(0xd4,0xe4))
+    # The spent arrows (ARMY__00 effects 7 and 0Fh, 7FE and AEB): 32x32, 39h..48h.
+    # The corpse of the horde (ARMY__01 effect 1, 102D): 62x62, 221h + 3 per variant + stage.
+    wanted[('ARMY__01.EFF',1)]=set(range(0x221,0x221+25))
     # The dragon (ARMY__03 27, OriginalObjectScripts.Dragon, 200x230): it hides on 2BDh, rises up to 2E5h, breathes 2E5h..32Ah and lies dying on 32Ah; frames of its size only.
     wanted.setdefault(('ARMY__03.DAT',27),set()).update(range(0x2bd,0x32b));sized.add(('ARMY__03.DAT',27))
     # The dragon's effects (ARMY__03 types 10h..13h, sizes from the effect table of ARMY__03.DAT): the fire 324C (32Bh..33Eh), the fall 333A (3A3h..3BCh), the fragments 336E (2ADh..2BBh; it ends on 2BCh) and the animation 33E0 (33Fh + BL, up to the fall's frames).
@@ -131,7 +137,7 @@ def prepare(source, output):
     # Effects of ARMY__00 (WRK effect types; sizes from the type table of ARMY__00.DAT, the record w,h,u32 handler,flag starts at the 2,2 / 4F3 type 0):
     # the sparks of a strike or of a chopped tree, types 4 and 5 (frames 62h..71h and 7Dh..84h of ARMY__00.SPR).
     eff=files['ARMY__00.DAT'].read_bytes();t0=eff.find(bytes([2,2])+struct.pack('<I',0x4f3))
-    for kind,frames in {2:range(0x19,0x39),3:range(0x72,0x7d),4:range(0x62,0x72),5:range(0x7d,0x85),8:range(0xbb,0xbc),10:range(0xbc,0xce),11:range(0x54,0x62),12:range(0x85,0x97),13:range(0x97,0xa9),14:range(0xa9,0xbb),0x11:range(0x19,0x39),0x12:range(0x49,0x54),0x13:range(0xce,0x104),0x14:range(0x104,0x13a),0x15:range(0x13a,0x170),0x1d:range(0x226,0x236),0x1e:range(0x1c6,0x1e6),0x18:range(0x18c,0x1a5),0x16:range(0x170,0x17a),9:range(0x17a,0x18c),1:range(9,0x11),0x10:range(1,9),0x17:range(0x11,0x19)}.items():wanted[('ARMY__00.EFF',kind)]=set(frames)   # 3: the blood splash (6C7, 11 frames); 9: the fragment 8DA of the explosions A6C/AB4 (planks, two sets of 9 frames from 17Ah and 183h)
+    for kind,frames in {2:range(0x19,0x39),7:range(0x39,0x49),3:range(0x72,0x7d),4:range(0x62,0x72),5:range(0x7d,0x85),8:range(0xbb,0xbc),10:range(0xbc,0xce),11:range(0x54,0x62),12:range(0x85,0x97),13:range(0x97,0xa9),14:range(0xa9,0xbb),0x11:range(0x19,0x39),0x12:range(0x49,0x54),0x13:range(0xce,0x104),0x14:range(0x104,0x13a),0x15:range(0x13a,0x170),0x1d:range(0x226,0x236),0x1e:range(0x1c6,0x1e6),0x1f:range(0x1e6,0x206),0x20:range(0x206,0x226),0x18:range(0x18c,0x1a5),0x16:range(0x170,0x17a),9:range(0x17a,0x18c),1:range(9,0x11),0x10:range(1,9),0x17:range(0x11,0x19)}.items():wanted[('ARMY__00.EFF',kind)]=set(frames)   # 3: the blood splash (6C7, 11 frames); 9: the fragment 8DA of the explosions A6C/AB4 (planks, two sets of 9 frames from 17Ah and 183h)
     # ARMY__02 effect type 1, the corpse (161D): 62x62; after the first stage its frames are 235h + 3·variant + stage.
     wanted[('ARMY__02.EFF',1)]=set(range(0x235,0x235+25))
     # ARMY__02 effect type 1Ah, the dust of a dropped cargo (18B8): 62x62, 8 frames from 608h + 8 per colour of the creator.
@@ -145,10 +151,12 @@ def prepare(source, output):
     def effect_size(name,index):   # the effect type table of an ARMY DAT: 2 + WORD[0] + 7·type holds width, height, u32 script, mode
         dat=files[name].read_bytes();row=2+struct.unpack_from('<H',dat,0)[0]+7*index;return {'width':dat[row],'height':dat[row+1]}
     entries=[];images=[];team_pixels=[];horde_images=[]
-    for (filename,index),frames in sorted(wanted.items()):
+    last=('ARMY__01.DAT',20)   # added after the atlas was laid out: at the end, so the places of the other frames stay
+    for (filename,index),frames in sorted(wanted.items(),key=lambda item:(item[0]==last,item[0])):
         if filename=='ARMY__00.EFF':entry={'width':eff[t0+7*index],'height':eff[t0+7*index+1]};sprite_name='ARMY__00.SPR'
         elif filename in ('ARMY__01.EFF','ARMY__02.EFF'):entry=effect_size(filename.replace('.EFF','.DAT'),index);sprite_name=filename.replace('.EFF','.SPR')
-        elif filename=='ARMY__03.EFF':entry=effect_size('ARMY__03.DAT',index) if index>=0x10 else {'width':{7:32}.get(index,72),'height':{7:32}.get(index,72)};sprite_name='ARMY__03.SPR'
+        elif filename=='ARMY__03.EFF':entry=effect_size('ARMY__03.DAT',index) if index>=0x0f else {'width':{7:32}.get(index,72),'height':{7:32}.get(index,72)};sprite_name='ARMY__03.SPR'
+        elif filename=='ARMY__05.EFF':entry=effect_size('ARMY__05.DAT',index);sprite_name='ARMY__05.SPR'
         else:entry=tables[filename]['templates'][index];sprite_name=filename.replace('.DAT','.SPR')
         data=files[sprite_name].read_bytes();hashes[sprite_name]=hashlib.sha256(data).hexdigest()
         for frame in sorted(frames):
@@ -161,7 +169,7 @@ def prepare(source, output):
             image=Image.new('RGBA',(entry['width'],entry['height']))
             image.putdata([tuple((c&252)|(c>>6) for c in palette[table[v]*3:table[v]*3+3])+(255,) if v>=0 else (0,0,0,0) for v in pixels])
             # The frames of ARMY__01 (the horde) and ARMY__03 (the map's objects) fill a second page: one page of 128 cells cannot hold them under the 16384 px texture limit.
-            page=1 if filename in ('ARMY__01.DAT','ARMY__01.EFF','ARMY__03.DAT','ARMY__03.EFF','ARMY__05.DAT') else 0;target=horde_images if page else images
+            page=1 if filename in ('ARMY__01.DAT','ARMY__01.EFF','ARMY__03.DAT','ARMY__03.EFF','ARMY__05.DAT','ARMY__05.EFF') else 0;target=horde_images if page else images
             slot=len(target);target.append(image);team_pixels.append(pixels if any(v>=240 for v in pixels) else None)
             entries.append({'template_file':filename,'template_index':index,'frame':frame,'page':page,
                             'x':slot%32*128,'y':slot//32*128,'width':image.width,'height':image.height})

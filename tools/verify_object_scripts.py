@@ -86,7 +86,8 @@ def cases():
                     'area': [[rng.choice([0, 0, 1, 5]), rng.choice([0, 0, 3]), rng.choice([0, 0, 1, 2]), rng.randrange(1 << 30), rng.randrange(1 << 30)] for _ in range(3)], 'claim': [rng.choice([0, 1]) for _ in range(3)], 'zf': [rng.choice([0, 1, 1]) for _ in range(2)], 'spot': [[rng.choice([0, 1]), rng.randrange(4000), rng.randrange(4000)] for _ in range(10)], 'beside': [[rng.choice([0, 1]), rng.randrange(256), rng.randrange(256), rng.randrange(256)] for _ in range(2)], 'create': [rng.choice([0, 1]) for _ in range(10)], 'units': [rng.choice([8, 0x1c, 3, 8, 5]) for _ in range(rng.randrange(0, 14))], 'finds': [rng.choice([0, 1, 2]) for _ in range(12)], 'objbytes': bytes(rng.randrange(256) for _ in range(0x80)).hex(), 'part12': rng.randrange(1 << 32), 'dat3': rng.randrange(256), 'dat48': rng.randrange(65536), 'k': rng.randrange(20 if NAME == 'itemobj' else (6 if NAME == 'mspray' else (2 if NAME in ('mclear', 'siege', 'fenceA') else 3))), 'bl': rng.randrange(256), 'vowner': rng.randrange(8), 'mask28': rng.randrange(256), 'svc11': [[rng.choice([0, 1]), rng.choice([0, 4, 4, 1, 7])] for _ in range(2)], 'svca5': [rng.choice([0, 1]) for _ in range(3)], 'parent25': rng.randrange(256), 'e0': rng.randrange(256), 'e12': rng.choice([0, 1, 2, rng.randrange(1 << 32)]), 'a1': [[rng.choice([0, 1]), rng.choice([0, 1, 2, 5]), rng.choice([0, 1, 2])] for _ in range(2)], 'a9': [rng.choice([0, 1, 2, 3, 4]) for _ in range(2)], 'ef1': rng.randrange(256), 'ef5': rng.choice([0, 0, 1, 2]), 'ef7': rng.randrange(1 << 20), 'efc': rng.randrange(1 << 20), 'ef16': rng.choice([0, 1, 2, 9, rng.randrange(256)]), 'ef17': rng.randrange(256), 'ef18': rng.choice([0, 0x100, 0x140, 0x180]), 'ef1c': rng.randrange(1 << 20), 'dim4': rng.choice([1024, 2048, 3000]), 'dim0': rng.choice([1024, 1536, 2048]), 'tflags': rng.choice([0, 0x1000, 0x1000, rng.randrange(1 << 16)]), 'f31': rng.choice([0xff, 0xff, 0, rng.randrange(256)]), 'strength': rng.choice([0, 0x7cf, 0x7d0, rng.randrange(1 << 20)]), 'count': rng.randrange(2, 8), 'datsound': rng.randrange(1 << 20), 'dist': [rng.randrange(256) for _ in range(3)]})
     if NAME == 'fx1105':
         for c in out:
-            c['e12'] = rng.choice([0x140, 0x180]); c['ef7'] = rng.randrange(0, 3500); c['efc'] = rng.randrange(0, 3500); c['ah'] = rng.choice([0, 1, 1, 1, 1]); c['tick'] = rng.choice([0, 8, 0x20, 0x40, 1, 7, rng.randrange(256)])
+            c['e12'] = rng.choice([0x140, 0x180]); c['ef7'] = rng.randrange(0, 3500); c['efc'] = rng.randrange(0, 3500); c['ah'] = rng.choice([0, 1, 1, 1, 1]); c['tick'] = rng.choice([0, 8, 0x20, 0x40, 1, 7, rng.randrange(256)]); c['found11'] = rng.choice([0x140, 0x180])
+            if rng.random() < 0.5: c.update(tick=rng.choice([0, 8]), svc11=[[0, rng.randrange(8)]], strength=0)
     if NAME == 'switch':
         for c in out:
             c['f22'] = rng.randrange(16) | (rng.randrange(4) << 8) | (rng.randrange(8) << 16) | (rng.randrange(9) << 24); c['f26'] = rng.randrange(32); c['ah'] = rng.choice([1, 1, 1, 0])
@@ -115,6 +116,8 @@ def generate(game):
         o.ret()
     def effect_regs():   # FS:19 called with registers only (the dragon)
         log.append(b'E' + struct.pack('<BBBII', reg(UC_X86_REG_EAX) & 255, reg(UC_X86_REG_EBX) & 255, (reg(UC_X86_REG_EBX) >> 8) & 255, reg(UC_X86_REG_ECX), reg(UC_X86_REG_EDX))); o.ret()
+    def effect_pushed():   # FS:19 with one dword on the stack (1105)
+        log.append(b'E' + struct.pack('<BBBIII', reg(UC_X86_REG_EAX) & 255, reg(UC_X86_REG_EBX) & 255, (reg(UC_X86_REG_EBX) >> 8) & 255, reg(UC_X86_REG_ECX), reg(UC_X86_REG_EDX), struct.unpack('<I', bytes(o.cpu.mem_read(reg(UC_X86_REG_ESP) + 4, 4)))[0] - o.POOL)); o.ret()
     def find():   # FS:14F = 11BE0
         log.append(b'F' + struct.pack('<BBBB', reg(UC_X86_REG_EAX) & 255, (reg(UC_X86_REG_EAX) >> 8) & 255, reg(UC_X86_REG_EBX) & 255, (reg(UC_X86_REG_EBX) >> 8) & 255))
         k = state['finds'].pop(0) if state['finds'] else 0
@@ -174,6 +177,7 @@ def generate(game):
     def svc11():   # FS:11
         log.append(b'Q' + struct.pack('<I', reg(UC_X86_REG_EAX)))
         zf, al = state['svc11'].pop(0) if state['svc11'] else (1, 0)
+        if state.get('found11'): o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + state['found11'])   # 97C6 leaves the found object in EDI (its template in EBX)
         o.cpu.reg_write(UC_X86_REG_EAX, (reg(UC_X86_REG_EAX) & ~0xff) | al); o.cpu.reg_write(UC_X86_REG_EBX, o.POOL + 0xb00)
         o.cpu.reg_write(UC_X86_REG_EFLAGS, (reg(UC_X86_REG_EFLAGS) & ~0x40) | (0x40 if zf else 0)); o.ret()
     def svca5():   # FS:A5
@@ -225,7 +229,7 @@ def generate(game):
         log.append(b'S' + struct.pack('<I', reg(UC_X86_REG_EAX))); o.ret()
     o.stubs = {}
     slots = {x['fs_slot']: x['target_offset'] for x in report['fs_assignments']}
-    o.stubs[slots[0x14b]] = area; o.stubs[slots[0x19]] = effect_regs if PRESET.get('regs_effect') else effect; o.stubs[slots[0x14f]] = find; o.stubs[slots[0x31]] = sound; o.stubs[slots[0x157]] = claim; o.stubs[slots[0x15b]] = distance; o.stubs[slots[0x69]] = spawn
+    o.stubs[slots[0x14b]] = area; o.stubs[slots[0x19]] = effect_pushed if NAME == 'fx1105' else effect_regs if PRESET.get('regs_effect') else effect; o.stubs[slots[0x14f]] = find; o.stubs[slots[0x31]] = sound; o.stubs[slots[0x157]] = claim; o.stubs[slots[0x15b]] = distance; o.stubs[slots[0x69]] = spawn
     o.stubs[slots[0x1bf]] = zf_service(b'Z', 'zf'); o.stubs[slots[0x187]] = spot; o.stubs[slots[0x16b]] = beside; o.stubs[slots[0x45]] = create; o.stubs[slots[0x19b]] = occupy; o.stubs[slots[0x6d]] = participant
     o.stubs[slots[0x1a3]] = level_exit; o.stubs[slots[0x119]] = svc119; o.stubs[slots[0x131]] = jump131; o.stubs[slots[0xd1]] = (lambda: (log.append(b'Y'), o.ret())); o.stubs[slots[0x71]] = svc71; o.stubs[slots[0x115]] = svc115; o.stubs[slots[0x13e]] = svc13e; o.stubs[slots[0x1af]] = svc1af; o.stubs[slots[0x55]] = svc55; o.stubs[slots[0x41]] = svc41; o.stubs[slots[0x25]] = svc25; o.stubs[slots[0x143]] = say143; o.stubs[slots[0x29]] = svc29; o.stubs[slots[0x11]] = svc11; o.stubs[slots[0xa1]] = svca1; o.stubs[slots[0xa9]] = svca9; o.stubs[slots[0xa5]] = svca5; o.stubs[slots[0xad]] = svcad; o.stubs[slots[0x35]] = sound35; o.stubs[slots[0x1d]] = redraw; o.stubs[slots[0x4d]] = appearance; o.stubs[slots[0x17b]] = scan_masked; o.stubs[slots[0x1b7]] = strength
     if PRESET.get('stop_jumps'): o.stubs[slots[0xed]] = stopper(b'H')
@@ -233,7 +237,7 @@ def generate(game):
     o.stubs[slots[0x1d]] = redraw; o.stubs[slots[0x15]] = remove; o.stubs[slots[0xdd]] = vitals; o.stubs[slots[0xe1]] = actions
     digest = hashlib.sha256(); all_cases = cases()
     for case in all_cases:
-        log.clear(); state['area'] = [list(a) for a in case['area']]; state['claim'] = list(case['claim']); state['svc11'] = [list(x) for x in case['svc11']]; state['svca5'] = list(case['svca5']); state['a1'] = [list(x) for x in case['a1']]; state['a9'] = list(case['a9']); state['finds'] = list(case['finds']); state['zf'] = list(case['zf']); state['spot'] = [list(x) for x in case['spot']]; state['beside'] = [list(x) for x in case['beside']]; state['create'] = list(case['create']); state['dist'] = list(case['dist']); o.prepare(32, 32); o.mode = 'object'
+        log.clear(); state['found11'] = case.get('found11'); state['area'] = [list(a) for a in case['area']]; state['claim'] = list(case['claim']); state['svc11'] = [list(x) for x in case['svc11']]; state['svca5'] = list(case['svca5']); state['a1'] = [list(x) for x in case['a1']]; state['a9'] = list(case['a9']); state['finds'] = list(case['finds']); state['zf'] = list(case['zf']); state['spot'] = [list(x) for x in case['spot']]; state['beside'] = [list(x) for x in case['beside']]; state['create'] = list(case['create']); state['dist'] = list(case['dist']); o.prepare(32, 32); o.mode = 'object'
         o.cpu.mem_write(o.POOL, bytes(0x2000)); o.cpu.mem_write(0x6aa, struct.pack('<I', o.POOL)); o.cpu.mem_write(0x19eb, bytes([case['seed']])); o.cpu.mem_write(o.FS + 0x10, bytes([case['tick']])); o.cpu.mem_write(o.FS + 8, struct.pack('<I', o.POOL)); o.cpu.mem_write(o.FS + 4, struct.pack('<I', case['dim4'])); o.cpu.mem_write(o.FS + 0, struct.pack('<I', case['dim0'])); o.cpu.mem_write(0x19ec, bytes([case['seed'] ^ 0x5a]))
         r = bytearray(0x50); struct.pack_into('<II', r, 4, case['x'], case['y']); r[0x15] = case['f15']; struct.pack_into('<I', r, 0x26, case['f26']); r[0x2a] = case['f2a']; r[0x14] = case['f14']; r[0x0d] = case['f0d']; r[0x19] = case['f19']; r[0x27] = case['f27']; r[0x28] = case['f28']; r[0x2d] = case['f2d']; struct.pack_into('<H', r, 1, case['w1']); struct.pack_into('<I', r, 0x22, case['f22'])
         r[0] = case['e0']; struct.pack_into('<I', r, 0x12, case['e12'])

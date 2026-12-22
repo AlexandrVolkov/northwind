@@ -225,6 +225,7 @@ public sealed partial class Skirmish
             var goal = new Vector2I(actor.Record[0x22], actor.Record[0x23]);
             if (actor.Goal != goal) { actor.Goal = goal; actor.Route.Clear(); }
         }
+        else if (actor.Team == 0 && (!actor.Worker || actor.GatherTree == null && !actor.MineJob) && (actor.Record[0x14] & 0x47) == 0) actor.Goal = null;   // ADAPTER: Goal is a mirror of the port (the mark on the map, BlocksPassage); idle without a request = no order («Стоять»)
     }
 
     /// <summary>Runs the unit step 8227 for the actor on a copy of its record; returns what was missing (null = the step ran through).</summary>
@@ -240,6 +241,9 @@ public sealed partial class Skirmish
         private static T No<T>(string what) => throw new ActionNotDriven(what);
         /// <summary>9727 (an effect at ECX, EDX: BL the type, AL the army, BH the layer) for the callers that make one; without it the call is not driven.</summary>
         public Action<ActionRegs>? Effect9727 { get; init; }
+        /// <summary>98DB (the object leaves its chain) and 1416B (the sound EAX of the object) for 12D08; without them the calls are not driven.</summary>
+        public Action? Detach { get; init; }
+        public Action<uint>? ObjectVoice { get; init; }
         public void Call(uint address, ActionRegs g)
         {
             if (address == 0xffff0000) { g.Al = 0; g.Zf = true; return; }
@@ -296,12 +300,15 @@ public sealed partial class Skirmish
                 }
                 case 0x9e41: g.Eax = battle._terrainCatalog.NextRandomByte(); return;   // random stream [19EB]
                 case 0x9727 when Effect9727 != null: Effect9727(g); return;
+                case 0x98db when Detach != null: Detach(); return;
+                case 0x1416b when ObjectVoice != null: ObjectVoice(g.Eax); return;
                 case 0x9e55: g.Eax = battle._terrainCatalog.NextSecondaryByte(); return;   // random stream [19EC]
                 case 0x68bd: g.Edx = TemplateBase + g.Edi; return;
                 case 0xd182: ScriptCall(g); return;
                 case 0x12588: battle.DropItems((byte)(g.Eax >> 8), (byte)g.Ecx, (byte)(g.Ecx >> 8)); return;   // 8A54: every item of the owner AH falls on the cell CL, CH (the ported 12546/12588 of the ground items)
                 case 0x4473: return;   // 8A54's 4473 returns at once for [1CAD] = -1: the skirmish has no rotation of the participants' turns (the same assumption as its 44C0, Skirmish.Update)
                 case 0x8b5e: Reach(g); return;
+                case 0x8120: actor.Route.Clear(); return;   // the route is given back: 12BD8 of a flying raven that gets a new point
                 case 0x8db0:   // the entry point of a visitor into the object EDI (OriginalWorkerDelivery): ECX, EDX the point in pixels, AL = 1 at the centre, BL = 0 inside the map (else AL = FFh)
                 {
                     var other = battle.ResolveMovementObject(g.Edi - PoolBase);

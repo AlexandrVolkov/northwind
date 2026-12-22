@@ -1,0 +1,59 @@
+{
+  "formatVersion": 1,
+  "rows": [
+    {
+      "action": "left opens summary",
+      "expected": "True",
+      "actual": "True",
+      "match": true
+    },
+    {
+      "action": "right closes open summary",
+      "expected": "False",
+      "actual": "False",
+      "match": true
+    },
+    {
+      "action": "right on closed summary",
+      "expected": "False",
+      "actual": "False",
+      "match": true
+    },
+    {
+      "action": "hover outside closes summary",
+      "expected": "False",
+      "actual": "False",
+      "match": true
+    },
+    {
+      "action": "Escape closes map",
+      "expected": "False",
+      "actual": "False",
+      "match": true
+    },
+    {
+      "action": "Tab closes map",
+      "expected": "False",
+      "actual": "False",
+      "match": true
+    },
+    {
+      "action": "Space keeps world pause state while showing overlay",
+      "expected": "False",
+      "actual": "False",
+      "match": true
+    },
+    {
+      "action": "M toggles map (port shortcut)",
+      "expected": "False",
+      "actual": "False",
+      "match": true
+    },
+    {
+      "action": "world updates during map view",
+      "expected": "0",
+      "actual": "0",
+      "match": true
+    }
+  ]
+}

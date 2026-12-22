@@ -657,7 +657,8 @@ public sealed class OriginalPointerCommands
         Func<int,int,int,uint> occupant, Func<uint,byte[]> record, Func<byte,byte,uint> flags) =>
         SelectRectangle(left, top, left+13, top+13, settlement, chain, occupant, record, flags);
 
-    private int? SelectRectangle(int left, int top, int right, int bottom, byte[] settlement,
+    /// <summary>4B2F..4B74: a new squad (200B5) and B616 over the cells of the box; <see cref="PendingGroup"/> is its number.</summary>
+    public int? SelectRectangle(int left, int top, int right, int bottom, byte[] settlement,
         IEnumerable<byte[]> chain, Func<int,int,int,uint> occupant, Func<uint,byte[]> record,
         Func<byte,byte,uint> flags)
     {

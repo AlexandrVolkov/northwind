@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 241 проверок. Для 222 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 245 проверок. Для 226 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -15,6 +15,10 @@
 Повторить инвентаризацию через `python tools/sabotage_audit.py > docs/sabotage-audit.md`.
 
 Дополнительный сценарный генератор C112 вне инвентаря `verify_*.py`: [make_player_group_oracle](../tools/make_player_group_oracle.py), [PlayerGroupOracleChecks](../tests/PlayerGroupOracleChecks.cs), [три валидные поломки / 144 снимка](../tests/test_player_group_oracle.py).
+
+Дополнительный генератор C121 вне инвентаря `verify_*.py`: [campaign_start_oracle](../tools/campaign_start_oracle.py), [CampaignStartChecks](../tests/CampaignStartChecks.cs), [две валидные поломки](../tests/test_campaign_start.py).
+
+Дополнительный сценарный генератор C115 вне инвентаря `verify_*.py`: [make_container_world_oracle](../tools/make_container_world_oracle.py), [ContainerWorldChecks](../tests/ContainerWorldChecks.cs), [три валидные поломки / 900 кадров](../tests/test_container_world.py).
 
 | Генератор | Связанный тест C# | Проверка |
 |---|---|---|
@@ -83,13 +87,16 @@
 | [verify_campaign_arrive](../tools/verify_campaign_arrive.py) | [OriginalCampaignArriveChecks](../tests/OriginalCampaignArriveChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_audio](../tools/verify_campaign_audio.py) | — | Unicorn 1CC0C, EBX=2 при вызове микшера |
 | [verify_campaign_catchup](../tools/verify_campaign_catchup.py) | [OriginalCampaignCatchupChecks](../tests/OriginalCampaignCatchupChecks.cs) | C# seed XOR 1 |
+| [verify_campaign_endings](../tools/verify_campaign_endings.py) | [CampaignEndingChecks](../tests/CampaignEndingChecks.cs) | Unicorn: 6 поломок условий кампании, 135 региональных / 216 лидерских / 144 выходных случаев; [test_campaign_endings](../tests/test_campaign_endings.py) |
 | [verify_campaign_flagfit](../tools/verify_campaign_flagfit.py) | [OriginalCampaignFlagFitChecks](../tests/OriginalCampaignFlagFitChecks.cs) | C# recs[].x XOR 1 |
 | [verify_campaign_leaders](../tools/verify_campaign_leaders.py) | [OriginalCampaignLeaderFramesChecks](../tests/OriginalCampaignLeaderFramesChecks.cs) | Unicorn 1A67B, 10 → 11 |
 | [verify_campaign_losses](../tools/verify_campaign_losses.py) | [OriginalCampaignLossChecks](../tests/OriginalCampaignLossChecks.cs) | C# population XOR 1 |
+| [verify_campaign_map_input](../tools/verify_campaign_map_input.py) | [CampaignMapInputChecks](../tests/CampaignMapInputChecks.cs) | Unicorn: 3 поломки кнопок/закрытия, реальные косвенные вызовы и 96 кадров; [test_campaign_map_input](../tests/test_campaign_map_input.py) |
 | [verify_campaign_mapinit](../tools/verify_campaign_mapinit.py) | [OriginalCampaignMapInitChecks](../tests/OriginalCampaignMapInitChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_marks](../tools/verify_campaign_marks.py) | [OriginalCampaignMarksChecks](../tests/OriginalCampaignMarksChecks.cs) | Unicorn 1A566, 80 → 81 |
 | [verify_campaign_mission_areas](../tools/verify_campaign_mission_areas.py) | — | Unicorn: пропуск 26C6 ломает все 12 миссий; [test_campaign_mission_areas_unicorn](../tests/test_campaign_mission_areas_unicorn.py) |
 | [verify_campaign_regions](../tools/verify_campaign_regions.py) | [OriginalCampaignRegionChecks](../tests/OriginalCampaignRegionChecks.cs) | C# seed XOR 1 |
+| [verify_campaign_revisit](../tools/verify_campaign_revisit.py) | [CampaignRevisitChecks](../tests/CampaignRevisitChecks.cs) | Unicorn: 3 поломки записи/чтения трёх карт и снимка региона; [test_campaign_revisit](../tests/test_campaign_revisit.py) |
 | [verify_campaign_roles](../tools/verify_campaign_roles.py) | [CampaignRolesChecks](../tests/CampaignRolesChecks.cs) | Unicorn 110DA, 01 → 00 |
 | [verify_campaign_slot](../tools/verify_campaign_slot.py) | [OriginalCampaignSlotChecks](../tests/OriginalCampaignSlotChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_totals](../tools/verify_campaign_totals.py) | [OriginalCampaignTotalsChecks](../tests/OriginalCampaignTotalsChecks.cs) | Unicorn 1A3F4, 01 → 00 |
@@ -229,6 +236,7 @@
 | [verify_status_bars](../tools/verify_status_bars.py) | [StatusBarChecks](../tests/StatusBarChecks.cs) | Unicorn 63EC, 22 → 23 |
 | [verify_stereo_mixer](../tools/verify_stereo_mixer.py) | [OriginalStereoMixerChecks](../tests/OriginalStereoMixerChecks.cs) | Unicorn 13F57, 80 → 81 |
 | [verify_tech](../tools/verify_tech.py) | [OriginalTechChecks](../tests/OriginalTechChecks.cs) | Unicorn A6D0, 80 → 40 |
+| [verify_template_pointer](../tools/verify_template_pointer.py) | [TemplatePointerChecks](../tests/TemplatePointerChecks.cs) | Unicorn: 3 поломки шага DAT и полей DL/DH, 96 загрузок / 11712 приказов; [test_template_pointer](../tests/test_template_pointer.py) |
 | [verify_texts](../tools/verify_texts.py) | [TextsChecks](../tests/TextsChecks.cs) | Unicorn 692A, 1F → 1E |
 | [verify_tower](../tools/verify_tower.py) | [OriginalTowerChecks](../tests/OriginalTowerChecks.cs) | C# condition XOR 1 |
 | [verify_tower_tail](../tools/verify_tower_tail.py) | [TowerTailChecks](../tests/TowerTailChecks.cs) | Unicorn ARMY__01.WRK+781 40 → 20, Unicorn ARMY__02.WRK+D66 40 → 20 |

@@ -80,7 +80,7 @@ STORY_OBJECTS: list[dict[str, Any]] = [
         "fs_slots": [0x015, 0x01D, 0x045],
         "fs_data": [0x10],
         "player_sees": "Анимированный пленник (кадры 0x907..0x911). При гибели (+19 ≤ 0 → FA) удаляется и спавнит освобождённого воина (шаблон 0x113, +31 = 8).",
-        "port_status": "не загружается (слот 6 вне `settlement-actors`)",
+        "port_status": "сделано 21.12: `scripts/SkirmishCaptives.cs`",
     },
     {
         "id": "exit",
@@ -112,7 +112,7 @@ STORY_OBJECTS: list[dict[str, Any]] = [
         "fs_slots": [0x015, 0x01D, 0x045, 0x08D],
         "fs_data": [],
         "player_sees": "Клетка/тюрьма (кадр 0x912, HP = 20). При разрушении (+19 ≤ 0 → FA) удаляется и спавнит объект `0x113` с `+31 = 0x14`.",
-        "port_status": "не загружается (слот 6 вне `settlement-actors`)",
+        "port_status": "сделано 21.12: `scripts/SkirmishCaptives.cs`",
     },
     {
         "id": "orb-of-sight",
@@ -128,7 +128,7 @@ STORY_OBJECTS: list[dict[str, Any]] = [
         "fs_slots": [0x015, 0x157],
         "fs_data": [0x08, 0x10],
         "player_sees": "Предмет на земле (`+31 = 0x10`, HP = 100), кадры 0x1BB..0x1BF (общий хвост `0x218`). Поднимается по `AH=8` (обнуляет `+31` и `+19`), при `HP ≤ 0 → FA` удаляется.",
-        "port_status": "не загружается (нет загрузчика `ARMY__00 28`)",
+        "port_status": "сделано 21.12: `scripts/SkirmishCaptives.cs`",
     },
     {
         "id": "disease",
@@ -144,7 +144,7 @@ STORY_OBJECTS: list[dict[str, Any]] = [
         "fs_slots": [0x157],
         "fs_data": [0x08, 0x10],
         "player_sees": "Предмет на земле (`+31 = 0x13`, HP = 100), кадры 0x1C0..0x1C4. Поднимается по `AH=8` (обнуляет `+31` и `+19`).",
-        "port_status": "не загружается (нет загрузчика `ARMY__00 15`)",
+        "port_status": "сделано 21.12: `scripts/SkirmishCaptives.cs`",
     },
     {
         "id": "phantom",
@@ -160,7 +160,7 @@ STORY_OBJECTS: list[dict[str, Any]] = [
         "fs_slots": [0x01D, 0x04D, 0x0DD, 0x0E1, 0x0E9, 0x0ED, 0x0F1, 0x105, 0x109],
         "fs_data": [],
         "player_sees": "Призванный дух (`+20=FF`, `+31=7F` таймер жизни, `+32=FF`, `+0F=7`, `+14=D8`). Живёт, пока `+31 > 0`, теряя заряд по случайному биту `+2E & 7 == 0`, затем обнуляет HP.",
-        "port_status": "не загружается в стартовом сценарии (`ARMY__03 3` отсутствует в загрузчиках)",
+        "port_status": "сделано 21.12: `InitializePhantoms`, `scripts/SkirmishRufin.cs`",
     },
 ]
 
@@ -438,12 +438,12 @@ def render_doc(payload: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
-            "## Что сделать Claude",
+            "## Состояние подключения",
             "",
-            "1. **Закованный воин (`ARMY__01:20`, карты 2 и 22) и Тюрьма (`ARMY__01:21`, карта 6)** — добавить загрузчик/обработчик в `scripts/SkirmishHorde.cs` (или `SkirmishScenery.cs`) для слота 6 с проверкой по фикстуре `tests/fixtures/b07-story-packs.json`. Проверить: `scenario_load_audit.py --check`.",
-            "2. **Шар прозрения (`ARMY__00:28`, карта 5) и Болезнь (`ARMY__00:15`, карта 4)** — подключить как поднимаемые предметы (`AH=0/1/8`, `FS:157` и `FS:015`). Проверить: тест подбора и обновления по фикстуре G68.",
-            "3. **Фантом (`ARMY__03:3`, карта 1)** — загружать начального фантома слота 0 (привязка к `SpawnPhantom` / встроенной таблице `0x267..0x27E` после `FS:0E1`). Проверить: тест на карте 1.",
-            "4. **Выход (`ARMY__00:24`, карта 10)** — уже грузится в `SkirmishRockfall.cs:30`; при необходимости отметить его в `tools/scenario_load_audit.py`, чтобы G1 показывал актуальные 6 → 5 незагруженных записей.",
+            "1. **Закованный воин (`ARMY__01:20`, карты 2 и 22) и Тюрьма (`ARMY__01:21`, карта 6)** — сделано 21.12 (`InitializeStoryObjects`, `scripts/SkirmishCaptives.cs`).",
+            "2. **Шар прозрения (`ARMY__00:28`, карта 5) и Болезнь (`ARMY__00:15`, карта 4)** — сделано 21.12: предметы на земле (`InitializeStoryObjects`).",
+            "3. **Фантом (`ARMY__03:3`, карта 1)** — сделано 21.12 (`InitializePhantoms`, `scripts/SkirmishRufin.cs`).",
+            "4. **Выход (`ARMY__00:24`, карта 10)** — уже грузится в `SkirmishRockfall.cs:30`; в G1 отмечен загрузчиком `exits`.",
             "",
         ]
     )

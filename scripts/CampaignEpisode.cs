@@ -39,6 +39,8 @@ public sealed class CampaignEpisode
 
     /// <summary>The number of the map of the place (the table at +166h), 0 when the place is outside the grid.</summary>
     public int MapAt(int x, int y) => x < 0 || y < 0 || x >= Columns || y >= Rows ? 0 : Raw[0x166 + y * Columns + x];
+    /// <summary>The place where the hero of the record starts the campaign: the last two bytes of his record at +6 + 16h · hero (20 bytes of the name, then column and row; docs/campaign-start.md).</summary>
+    public (int X, int Y) HeroPlace(int hero) => (Raw[6 + 0x16 * hero + 0x14], Raw[6 + 0x16 * hero + 0x15]);
     /// <summary>The first place (row by row) of the map, or null.</summary>
     public (int X, int Y)? PlaceOf(int map)
     {

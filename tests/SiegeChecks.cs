@@ -318,8 +318,9 @@ public partial class TestRunner
         using var second = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json"), templates, rules2);
         var wrongPlace = second.ReceiveFromMap(2, 0, new FileSaveDos(path));
         Check(wrongPlace.Count == 0 && !second.HasPlayer, "Another place of the campaign gets nobody");
-        var baseline = second.Resources; byte randomBefore = second.RandomIndex; var dos2 = new FileSaveDos(path); var arrived = second.ReceiveFromMap(1, 0, dos2); dos2.Close();
-        Check((byte)(second.RandomIndex - randomBefore) == 2 && second.ArrivalsWithoutInit == 0, $"A758 of the arrival runs AH = 0 of the leader (WRK 10F1) and of the soldier (data/original_wrk_init.json): one byte of 9E41 each ({(byte)(second.RandomIndex - randomBefore)})");
+        var baseline = second.Resources; byte randomBefore = second.RandomIndex, secondaryBefore = second.SecondaryIndex; var dos2 = new FileSaveDos(path); var arrived = second.ReceiveFromMap(1, 0, dos2); dos2.Close();
+        byte tries = (byte)(second.SecondaryIndex - secondaryBefore);   // 10AD2 draws Y from 9E41 and X from 9E55 for every cell it tries
+        Check((byte)(second.RandomIndex - randomBefore) == 2 + tries && tries >= 2 && second.ArrivalsWithoutInit == 0, $"A758 of the arrival runs AH = 0 of the leader (WRK 10F1) and of the soldier (data/original_wrk_init.json): one byte of 9E41 each, over the {tries} cells tried ({(byte)(second.RandomIndex - randomBefore)})");
         arrived = arrived.Where(a => a.Hero).ToList();
         Check(arrived.Count == 1 && arrived[0].Hero && arrived[0].Alive && second.HasPlayer && arrived[0].Team == 0, $"The hero arrives on the second map ({arrived.Count} objects)");
         Check(first.Resources.First == before.First / 2 && first.Resources.Second == before.Second / 2 && first.Resources.Third == before.Third / 2, $"The leader leaves with half of the stores ({before.First}/{before.Second}/{before.Third} -> {first.Resources.First}/{first.Resources.Second}/{first.Resources.Third})");
@@ -436,15 +437,15 @@ public partial class TestRunner
                 Check(sprite && window0, $"The {f.Kind} mark of the army {f.Army} draws its sprite, label and open window through the ported handler ({string.Join(" ", calls.Select(c => c.Service.ToString("x")))})");
             }
             var window = new CampaignMapWindow { State = cs };
-            Godot.InputEventMouseButton Mouse(float x, float y, Godot.MouseButton button) => new() { Pressed = true, ButtonIndex = button, Position = new Godot.Vector2(x, y) };
-            window._GuiInput(Mouse(400, 400, Godot.MouseButton.Left)); Check(window.Selected == null, "A click away from every flag opens nothing (_GuiInput)");
-            window._GuiInput(Mouse(flags[0].X, flags[0].Y, Godot.MouseButton.Left)); Check(window.Selected is { Own: true }, "A left click on a flag opens its window (_GuiInput -> Click)");
-            var inside = window.WindowRect().GetCenter(); window._GuiInput(Mouse(inside.X, inside.Y, Godot.MouseButton.Left)); Check(window.Selected != null, "A click inside the open window keeps it");
-            window._GuiInput(Mouse(400, 400, Godot.MouseButton.Left)); Check(window.Selected == null, "A click outside the open window closes it");
-            window._GuiInput(Mouse(flags[0].X, flags[0].Y, Godot.MouseButton.Left)); window._GuiInput(Mouse(inside.X, inside.Y, Godot.MouseButton.Right)); Check(window.Selected == null, "A right click closes the open window even inside it");
-            window._GuiInput(Mouse(0x72, 0x26, Godot.MouseButton.Left));
+            void Press(float x, float y, Godot.MouseButton button) { foreach (bool down in new[] { true, false }) window._GuiInput(new Godot.InputEventMouseButton { Pressed = down, ButtonIndex = button, Position = new Godot.Vector2(x, y) }); }
+            Press(400, 400, Godot.MouseButton.Left); Check(window.Selected == null, "A click away from every flag opens nothing (_GuiInput)");
+            Press(flags[0].X, flags[0].Y, Godot.MouseButton.Left); Check(window.Selected is { Own: true }, "A left click on a flag opens its window (_GuiInput -> Click)");
+            var inside = window.WindowRect().GetCenter(); Press(inside.X, inside.Y, Godot.MouseButton.Left); Check(window.Selected != null, "A click inside the open window keeps it");
+            Press(400, 400, Godot.MouseButton.Left); Check(window.Selected == null, "A click outside the open window closes it");
+            Press(flags[0].X, flags[0].Y, Godot.MouseButton.Left); Press(inside.X, inside.Y, Godot.MouseButton.Right); Check(window.Selected == null, "A right click closes the open window even inside it");
+            Press(0x72, 0x26, Godot.MouseButton.Left);
             Check(window.Selected is { Kind: CampaignMapFlags.Kind.Leader, Own: true, Region: -1 } && window.WindowRect() == CampaignMapWindow.Place(0x72 - 8, 0x26 - 8, 250, 200), $"A click on the player's summary mark opens its window 250x200 (1A901): {window.WindowRect()}");
-            window._GuiInput(Mouse(0x72, 0x26, Godot.MouseButton.Right)); Check(window.Selected == null, "A right click closes the summary window (1A9D2)");
+            Press(0x72, 0x26, Godot.MouseButton.Right); Check(window.Selected == null, "A right click closes the summary window (1A9D2)");
             {   // the contents of the summary: the sums of the nine squares (OriginalCampaignTotals, C39) in the mark drawn by 1AE0C
                 var own = window.Marks()[0]; var mark = CampaignMapWindow.SummaryMark(cs.Regions, own, 0);
                 var expect = new byte[0x58]; OriginalCampaignTotals.Populate(expect, cs.Regions, CampaignState.Armies, 0);
@@ -456,8 +457,8 @@ public partial class TestRunner
                 Check(om.AsSpan(0x20, 0x24).IndexOfAnyExcept((byte)0) < 0 && BitConverter.ToUInt32(om, 0x1c) == 0x80000000u + (uint)(other.Region * R + 1 + other.Army * Rec + 0x23), "Another leader's mark is a new cleared record with the note of its region (1A60A)");
             }
             var lead = window.Marks().First(m => m.Kind == CampaignMapFlags.Kind.Leader && !m.Own);
-            window._GuiInput(Mouse(lead.X, lead.Y, Godot.MouseButton.Left)); Check(window.Selected is { Kind: CampaignMapFlags.Kind.Leader } && window.WindowRect().Size == new Godot.Vector2I(250, 200), "A click on the leader mark of another army opens a window 250x200 (1A9BC)");
-            window._GuiInput(Mouse(5, 470, Godot.MouseButton.Left)); Check(window.Selected == null, "A click outside closes it");
+            Press(lead.X, lead.Y, Godot.MouseButton.Left); Check(window.Selected is { Kind: CampaignMapFlags.Kind.Leader } && window.WindowRect().Size == new Godot.Vector2I(250, 200), "A click on the leader mark of another army opens a window 250x200 (1A9BC)");
+            Press(5, 470, Godot.MouseButton.Left); Check(window.Selected == null, "A click outside closes it");
             window.Free();
             cs.Regions[2 * R + 1 + 0 * Rec + 0x17] = 0xcf; cs.Regions[2 * R + 1 + 0 * Rec + 0x18] = 0x07; cs.Regions[2 * R + 1 + 0 * Rec + 0x19] = 0; cs.Regions[2 * R + 1 + 0 * Rec + 0x1a] = 0;
             Check(CampaignMapFlags.Build(cs.Regions, CampaignState.Armies, 0).Count == 1, "Without the army of the player above 7CFh no square draws a mark (1A41F): only the summary record stays");

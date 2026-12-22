@@ -25,7 +25,6 @@ public partial class SkirmishMain : Node2D
     public string HeroName { get; set; } = GameSession.HeroName;
     public OriginalHud Hud { get; } = new();
     private readonly CanvasLayer _hudLayer = new() { Layer = 2 };
-    public Texture2D? MinimapTexture => _minimapTexture;
     /// <summary>«Панорама» [908F] (1..16).</summary>
     public byte Pan { get; private set; } = OriginalScrollRules.DefaultPan;
     public (ushort First, ushort Last) CursorFamily { get; private set; } = OriginalScrollRules.Arrow;
@@ -82,9 +81,11 @@ public partial class SkirmishMain : Node2D
         _testLayer.AddChild(_testLabel); AddChild(_testLayer);
         _testLabel.Position = new Vector2(8, 4); _testLabel.AddThemeColorOverride("font_color", new Color(1, .9f, .5f)); _testLabel.AddThemeColorOverride("font_outline_color", Colors.Black);
         _testLabel.AddThemeConstantOverride("outline_size", 4); _testLabel.AddThemeFontSizeOverride("font_size", 14);
+        BuildFog();
         AddChild(_hudLayer); Hud.Game = this; _hudLayer.AddChild(Hud); Layout(); Camera.Zoom = Vector2.One * HudScale;
         try
         {
+            if (GameSession.NewGame) StartCampaign(GameSession.HeroRecord);
             LoadMapTextures();
             _sprites = GD.Load<Texture2D>("res://assets/imported/battle_frames.png");
             _spritesHorde = GD.Load<Texture2D>("res://assets/imported/battle_frames_horde.png");
@@ -92,13 +93,22 @@ public partial class SkirmishMain : Node2D
             var framesData = GameData.Read<BattleFramesData>("res://assets/imported/battle_frames.json");
             foreach (var frame in framesData.Frames) _frames[(frame.TemplateFile, frame.TemplateIndex, frame.Frame)] = frame;
             foreach (int table in framesData.TeamTables) _teamSheets[table] = GD.Load<Texture2D>($"res://assets/imported/battle_frames_team_{table:00}.png");
-            if (GameSession.NewGame) { MapAssets.Current = 1; foreach (var file in new[] { CampaignPath, AutoSavePath }) if (System.IO.File.Exists(file)) System.IO.File.Delete(file); }
             Restart(); _ready = true;
             if (GameSession.LoadPath is { } load) LoadGame(load);
-            else if (GameSession.NewGame && GameSession.TestMode) { if (GameSession.StartMap == 1 || !TravelTo(GameSession.StartMap)) AutoSave(); }
+            else if (GameSession.NewGame && GameSession.TestMode) { if (GameSession.StartMap == MapAssets.Current || !TravelTo(GameSession.StartMap)) AutoSave(); }
             GameSession.NewGame = false; GameSession.LoadPath = null;
         }
         catch (Exception error) { GD.PushError(error.ToString()); _status.Text = "Не удалось загрузить схватку.\nСкачайте проект целиком."; }
+    }
+    /// <summary>[1972]: the participant of the player, the number of the hero's record of GAME.EPI (18863). A new game takes it from the chosen hero, a save from its own rules (the saves made
+    /// before 21.12 play the slot 0 for every hero), and it stays the same on every map of the campaign.</summary>
+    public int PlayerSlot { get; private set; }
+    /// <summary>A new campaign: the hero's own participant, place of the grid and map (docs/campaign-start.md: Олег 0 on the map 1, Игорь 1 on the map 7, Эйрик 2 on the map 9); the files of the slot are cleared.</summary>
+    private void StartCampaign(int hero)
+    {
+        var episode = CampaignEpisode.Load(); var (x, y) = episode.HeroPlace(hero);
+        ForgetLeft(); PlayerSlot = hero; Campaign.PlaceX = (byte)x; Campaign.PlaceY = (byte)y; MapAssets.Current = episode.MapAt(x, y);
+        foreach (var file in new[] { CampaignPath, AutoSavePath }) if (System.IO.File.Exists(file)) System.IO.File.Delete(file);
     }
     /// <summary>The textures that belong to the map (docs/campaign-plan.md): the terrain tiles, their colours and the minimap.</summary>
     private void LoadMapTextures()
@@ -130,23 +140,26 @@ public partial class SkirmishMain : Node2D
         if ((Battle.TerrainByte(new Vector2I((int)(at.X / 32), (int)(at.Y / 32))) & 7) == 1) return false;   // D12C: the terrain class 1 under the leader forbids the exit (932C..9335)
         var arrival = OriginalCampaignExit.Arrival(direction, here.Value.X, here.Value.Y, (uint)at.X, (uint)at.Y);        // 10799..107D7
         int nx = arrival.PlaceX, ny = arrival.PlaceY, next = episode.MapAt(nx, ny);
-        if (next == 0 || next == MapAssets.Current || !MapAssets.Exists(next)) return false;   // outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter
+        if (next == 0 || !MapAssets.Exists(next)) return false;   // outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter
         return Travel(next, nx, ny, arrival.X, arrival.Y, (here.Value.X, here.Value.Y));
     }
     /// <summary>The leader leaves this map for the place (nx, ny) of the map <paramref name="next"/> at (px, py) (103EC with the record 0x22, then the next mission receives him, 10802).</summary>
     private bool Travel(int next, int nx, int ny, uint px, uint py, (int X, int Y) here)
     {
         var dos = new FileSaveDos(CampaignSavePath);
-        var leaving = Battle.CampaignParticipants(); var armies = Battle.CampaignArmyStates();
-        bool sent = Battle.SendToMap(Battle.Hero, (byte)nx, (byte)ny, px, py, dos); dos.Close();
+        bool sent = Battle.Depart((byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
-        Campaign.Snapshot(leaving, armies, (byte)here.X, (byte)here.Y); Campaign.State = 1;   // 10CA0 and the state "the leader has left" ([1EC6] = 1)
+        Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y, Battle.CampaignObjects); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
+        int map = MapAssets.Current; var items = Battle.ItemState();   // the item table is one for all maps
         void Arrive()
         {
-            MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures(); Restart();
+            _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map)))); Battle = null!;   // the record (place, 0x11) of FAB4
+            MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures();
+            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items); return; }   // 3353: the record 0x11 of the place is found
+            Restart();
             var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
             Battle.ArrivalFile = System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(CampaignSavePath)); Battle.ArrivalPlace = ((byte)nx, (byte)ny);   // a save of this map repeats the arrival
-            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.ReceiveFromMap((byte)nx, (byte)ny, receiving); receiving.Close();
+            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving); receiving.Close(); Battle.TakeItemState(items);
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
             if (Battle.Rules.TestMode) AutoSave();
@@ -155,6 +168,29 @@ public partial class SkirmishMain : Node2D
         if (GetTree().CurrentScene == this) FadeOut(Arrive, 0x4b); else Arrive();   // 15501(4Bh): « Переход на новую карту...»
         return true;
     }
+    /// <summary>The maps the leader has left, by their places: the world itself and its save (null world: known only from a loaded save, replayed on the return).</summary>
+    private readonly Dictionary<(int X, int Y), LeftWorld> _left = [];
+    private sealed record LeftWorld(Skirmish? World, SkirmishSave.LeftMap Save);
+    /// <summary>The places whose worlds are kept.</summary>
+    public IReadOnlyCollection<(int X, int Y)> LeftPlaces => _left.Keys;
+    private void ForgetLeft() { foreach (var left in _left.Values) left.World?.Dispose(); _left.Clear(); }
+    /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
+    private void ComeBack(LeftWorld left, int nx, int ny, byte[] items)
+    {
+        Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false;
+        Battle.TakeFreeRegions(Campaign.Regions); Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
+        var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
+        Battle.TakeItemState(items);
+        uint away = 2 * unchecked(Campaign.Counter - left.Save.Counter);   // the campaign counts the updates of the world, two world steps each
+        int region = (ny * CampaignState.Columns + nx) * OriginalCampaignRegions.Region;
+        var arrived = Battle.Return((byte)nx, (byte)ny, away, Campaign.Regions.AsSpan(region, OriginalCampaignRegions.Region).ToArray(), ProjectSettings.GlobalizePath(CampaignSavePath));
+        BeginBattle();
+        Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
+        if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {MapAssets.Current}: предводитель вернулся.");
+        if (Battle.Rules.TestMode) AutoSave();
+    }
+    private static Skirmish RestoreSkirmish(SkirmishSave.Data data) => SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
+        GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
     /// <summary>F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player.</summary>
     /// <summary>The state 3 of the campaign ([1EC6], 32AA): the record 66h is written into the file of the campaign and the victory is announced; the original then leaves the game to its menu (adapter: the port goes on).</summary>
     private bool _leaderRecorded;
@@ -196,21 +232,6 @@ public partial class SkirmishMain : Node2D
         }
     }
 
-    private CampaignMapWindow? _campaignMap;
-    /// <summary>The window of the campaign map (docs/campaign-map.md): flags of the armies of the regions the leader has passed through.</summary>
-    public bool CampaignMapOpen => _campaignMap?.Visible == true;
-    public CampaignMapWindow ToggleCampaignMap()
-    {
-        if (_campaignMap == null)
-        {
-            var layer = new CanvasLayer { Layer = 5 }; AddChild(layer);
-            _campaignMap = new CampaignMapWindow { Visible = false }; layer.AddChild(_campaignMap);
-            _campaignMap.Position = ((GetViewport().GetVisibleRect().Size - new Vector2(640, 480)) / 2).Floor();
-        }
-        _campaignMap.State = Campaign; _campaignMap.Player = (byte)Battle.Rules.PlayerSlot; _campaignMap.Visible = !_campaignMap.Visible; _campaignMap.QueueRedraw();
-        return _campaignMap;
-    }
-
     /// <summary>F2 in the test mode: the leader goes to the next map of the campaign that is on its grid.</summary>
     private void TestNextMap()
     {
@@ -224,27 +245,35 @@ public partial class SkirmishMain : Node2D
         MapAssets.Current = maps[(maps.IndexOf(MapAssets.Current) + 1) % maps.Count];
         LoadMapTextures(); Restart(); Battle.Log($"Карта {MapAssets.Current}.");
     }
-    public override void _ExitTree() { StopAmbient(); if (Battle != null) Battle.Dispose(); }
+    public override void _ExitTree() { StopAmbient(); if (Battle != null) Battle.Dispose(); ForgetLeft(); }
     public void Restart()
     {
         if (Battle != null) Battle.Dispose();
         _leaderRecorded = false;
-        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
-        rules.PlayerStartBoost = 20; rules.AiStartBoost = 10;   // user decision (2.12): the increased starting stores (20× and 10×) stay for the skirmish (docs/continuation.md)
-        rules.Pits = true;   // pit traps of the first map (docs/campaign-items.md)
-        rules.Fauna = true;   // wolves and bears of slots 6 and 7 (docs/fauna.md)
-        rules.HordeSlot = 4;   // the horde of Teymur (docs/horde.md): camps found a tent at random
         var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
-        // The second AI settlement: on the campaign maps the one of the scenario (map 2 Alexander, 5 Mikhail, 7 Igor, 8 Ignaty, 9 Eirik, 22 Anton), on the first map the observation copy of slot 1.
-        rules.RivalSlot = MapAssets.Current == 1 ? 1 : Skirmish.ScenarioRivalSlot(scenario, rules.PlayerSlot, rules.EnemySlot, rules.HordeSlot);
+        var rules = CampaignRules(scenario, PlayerSlot);
         rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)
         Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         StartTweaks(Battle); Battle.Recording = true;   // the journal of the orders is the save (docs/port-saves.md)
         BeginBattle();
     }
+    /// <summary>The rules of the game on a map for the participant [1972] = <paramref name="player"/>.</summary>
+    internal static SkirmishRules CampaignRules(ScenarioData scenario, int player)
+    {
+        var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
+        rules.PlayerSlot = player;
+        rules.PlayerStartBoost = 20; rules.AiStartBoost = 10;   // user decision (2.12): the increased starting stores (20× and 10×) stay for the skirmish (docs/continuation.md)
+        rules.Pits = true;   // pit traps of the first map (docs/campaign-items.md)
+        rules.Fauna = true;   // wolves and bears of slots 6 and 7 (docs/fauna.md)
+        rules.HordeSlot = 4;   // the horde of Teymur (docs/horde.md): camps found a tent at random
+        // The second AI settlement of the scenario (map 2 Alexander, 5 Mikhail, 7 Igor, 8 Ignaty, 9 Eirik; for Игорь and Эйрик also Oleg's on the map 1), none where the scenario has none: together with the slots 3 and 4
+        // these are the roles of data/campaign_map_roles.json on every map for every hero (CampaignSettlementsChecks). The observation copy of the slot 1 on the map 1 is only in the checks (rules.RivalSlot = 1).
+        rules.RivalSlot = Skirmish.ScenarioRivalSlot(scenario, rules.PlayerSlot, rules.EnemySlot, rules.HordeSlot);
+        return rules;
+    }
     /// <summary>What the game does to a new skirmish before the first update (the same for a loaded one).</summary>
-    private static void StartTweaks(Skirmish battle)
+    internal static void StartTweaks(Skirmish battle)
     {
         // The idle castle shows «Выбор» and «Разрушить» (WorkFlags 24h) although its scenario record holds 0: the ported castle script sets them (Skirmish.TickBuildingScripts).
         battle.LocalVictory = false;   // the game is the campaign: no local victory of the test skirmish (docs/campaign-blockers.md B03)
@@ -289,8 +318,9 @@ public partial class SkirmishMain : Node2D
         {
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
             string campaignFile = ProjectSettings.GlobalizePath(CampaignSavePath);
+            var table = new FileSaveDos(CampaignSavePath); Campaign.Write(table); table.Close();   // FEC6 writes the table of the regions and the time as they are now, not as they were at the arrival
             var data = SkirmishSave.Capture(Battle, $"{GameSession.HeroName} к.{MapAssets.Current} {(int)Battle.Elapsed / 60}:{(int)Battle.Elapsed % 60:00}{(kind == "Игра" ? "" : " авто")}") with
-                { Campaign = System.IO.File.Exists(campaignFile) ? System.IO.File.ReadAllBytes(campaignFile) : null, Hero = GameSession.HeroName, HeroRecord = GameSession.HeroRecord };
+                { Campaign = System.IO.File.Exists(campaignFile) ? System.IO.File.ReadAllBytes(campaignFile) : null, Hero = GameSession.HeroName, HeroRecord = GameSession.HeroRecord, Left = [.. _left.Values.Select(l => l.Save)] };
             SkirmishSave.Write(path, data, Battle, ViewCorner(), (Campaign.PlaceX, Campaign.PlaceY)); Battle.Log(kind == "Игра" ? "Игра сохранена (F5)." : $"{kind}: игра сохранена.");
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { Battle.Log($"Сохранить не удалось: {e.Message}"); }
@@ -312,9 +342,8 @@ public partial class SkirmishMain : Node2D
         }
         if (data.Hero != "") { GameSession.HeroName = data.Hero; GameSession.HeroRecord = data.HeroRecord; HeroName = data.Hero; }
         if (data.MapNumber != MapAssets.Current) { MapAssets.Current = data.MapNumber; LoadMapTextures(); }
-        var loaded = SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
-            GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
-        GameSession.TestMode = loaded.Rules.TestMode;
+        var loaded = RestoreSkirmish(data); ForgetLeft(); foreach (var left in data.Left ?? []) _left[(left.X, left.Y)] = new LeftWorld(null, left);
+        GameSession.TestMode = loaded.Rules.TestMode; PlayerSlot = loaded.Rules.PlayerSlot;
         var differ = SkirmishSave.VerifyState(path, loaded, (Campaign.PlaceX, Campaign.PlaceY));
         Battle.Dispose(); Battle = loaded; _leaderRecorded = false; _lastAutoSave = Battle.Elapsed; BeginBattle(); Battle.Log(path == AutoSavePath ? "Автосохранение загружено (F8)." : "Игра загружена (F9).");
         Battle.Log(differ == null ? "Запись состояния 0x11 в файле не найдена или не сошлись размеры." : differ.Length == 0 ? "Состояние 0x11 сошлось с сохранённым побайтно." : $"Состояние 0x11 расходится в областях: {string.Join(", ", differ)}.");
@@ -322,20 +351,19 @@ public partial class SkirmishMain : Node2D
     }
     private void BeginBattle()
     {
-        Battle.CampaignRegions = Campaign.Regions;   // FS:18B (11CC9) of the hermits counts the free areas of the campaign table
+        Campaign.Player = (byte)Battle.Rules.PlayerSlot;
         Battle.CampaignFile = CampaignSavePath;   // FS:18F (103EC) of the object scripts writes the sent objects (the switches of the hermits) into the file of the campaign
         Battle.CampaignPlace = CurrentPlace() is { } place ? ((byte)place.X, (byte)place.Y) : null;   // [1CC7]/[1CC8]: the beacons of the horde, the place left in the record 0x22
+        Battle.TakeFreeRegions(Campaign.Regions);   // no snapshot here: a new mission has made the five steps 11087(5) (3384) before the first 9D39
         _lastAutoSave = Battle.Elapsed;
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
-        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested += OpenInventory;
-        _terrainRevision = -1; RefreshTerrain(); FocusHero(); RefreshUi(); QueueRedraw();
+        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Manuscript = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory; Battle.ManuscriptRequested -= OpenManuscript; Battle.ManuscriptRequested += OpenManuscript; ResetMessages(); ResetSquads();   // once, also for a map come back to
+        _terrainRevision = -1; _smallMapUpdate = -1; RefreshTerrain(); FocusHero(); RefreshUi(); RedrawWorld();
     }
     public void SelectArmy()
     {
-        Selection.Clear();
-        foreach (var actor in Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker)) Selection.Add(actor.Id);
-        RefreshUi();
+        Take(Battle.FormSquad(Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker).Select(a => a.Id)));
     }
     public void SelectCastle()
     {
@@ -388,7 +416,11 @@ public partial class SkirmishMain : Node2D
         var mouse = live ? ToHud(GetViewport().GetMousePosition()) - new Vector2(Hud.Shift, 0) : Vector2.Zero;   // the rows lie at the right edge of the map window, which a wide screen moves by Shift
         uint buttons = live ? (uint)((Input.IsMouseButtonPressed(MouseButton.Left) ? 1 : 0) | (Input.IsMouseButtonPressed(MouseButton.Right) ? 2 : 0)) : 0;
         var removed = GroupPanel.Pass(group, _clock[0x19e7], buttons, (ushort)Math.Clamp(mouse.X, 0, 639), (ushort)Math.Clamp(mouse.Y, 0, 479));
-        if (removed.Count > 0) { Selection.ExceptWith(removed); RefreshUi(); }
+        if (removed.Count > 0)
+        {
+            byte squad = SelectedSquad; if (squad != 0) Battle.LeaveSquad(removed);
+            Selection.ExceptWith(removed); if (squad != 0) SelectSquad(squad); RefreshUi();
+        }
     }
     /// <summary><paramref name="Enabled"/> false: the player's development tree does not allow it yet (greyed, a click does nothing).</summary>
     public sealed record BuildItem(TemplateEntry Template, int TemplateIndex, Action Start, bool Enabled = true);
@@ -497,7 +529,7 @@ public partial class SkirmishMain : Node2D
     public void FocusObjective()
     {
         var target = Battle.Objective.Standing ? Battle.Objective : Battle.Actors.FirstOrDefault(a => a.Team == 1 && a.Alive && !a.Structure);
-        Focus(target?.Position ?? Battle.Objective.Position);
+        if (target != null) Focus(target.Position);
     }
     private void Focus(Vector2 point) => FocusWorld(point);
     /// <summary>Scale and origin of the 640×480 interface in the window.</summary>
@@ -578,7 +610,7 @@ public partial class SkirmishMain : Node2D
         {
             _timerTicks -= 1; _clock[0x19e4]++;
             if (OriginalUnitActions.SpeedGate(_clock, _clockRegs) is byte fs13d) _fs13d = fs13d;
-            LabDialogPass(); GroupPanelPass(); InventoryPass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
+            LabDialogPass(); SquadPass(); GroupPanelPass(); InventoryPass(); MessagePass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
             if (_clock[0x1c4e] != 0 && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
         }
         return updates;
@@ -615,13 +647,13 @@ public partial class SkirmishMain : Node2D
     {
         if (Battle.Paused || Battle.Outcome != "") return;
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
-        var target = Battle.At(point);
+        var target = Pick(point);
         bool accepted = PendingOrder switch
         {
-            2 => Battle.Move(Selection, cell) > 0,
-            3 => target is { Team: 1 } && Battle.Attack(Selection, target.Id),
-            4 => Battle.GatherTimber(Selection, cell) > 0,
-            8 => target?.Source.TemplateName == "Шахта" && Battle.WorkMine(Selection, target.Id),
+            2 => OrderMove(cell),
+            3 => target is { Team: 1 } && OrderAttack(target),
+            4 => Each(() => Battle.GatherTimber(Selection, cell) > 0),
+            8 => target?.Source.TemplateName == "Шахта" && Each(() => Battle.WorkMine(Selection, target.Id)),
             6 => target != null && Battle.Find(_orderUnit) is { } unit && Battle.OrderCapture(unit, target.Id),
             _ => false,
         };
@@ -631,6 +663,7 @@ public partial class SkirmishMain : Node2D
     public void ScrollMap(double delta)
     {
         _scrollTicks += Math.Max(0, delta) * OriginalCursorRules.TimerHz;
+        if (ManuscriptOpen) { CursorFamily = OriginalScrollRules.Arrow; CursorHotSpot = 0; return; }   // 3FA1 returns at once while [19C2] = 0 (1286A)
         bool keys = !Input.IsKeyPressed(Key.Ctrl);
         var mouse = ToHud(GetViewport().GetMousePosition());
         bool pointer = EdgeScrolling && DisplayServer.GetName() != "headless" && DisplayServer.WindowIsFocused();
@@ -645,11 +678,13 @@ public partial class SkirmishMain : Node2D
         else if (CursorFamily == OriginalScrollRules.Arrow && PendingOrder is 2 or 3 && MapScreenRect.HasPoint(GetViewport().GetMousePosition()))
         {
             // Port pending orders 2 (move) and 3 (attack) correspond to the original modes 1 and 2; gather/mine cursors are not confirmed.
-            var hovered = Battle.At(GetGlobalMousePosition());
+            var hovered = Pick(GetGlobalMousePosition());
             byte? cls = hovered == null ? null : OriginalOrderCursor.ObjectClass(BinaryPrimitives.ReadUInt32LittleEndian(hovered.Parameters.AsSpan(0x40)),
                 hovered.Record[3], (byte)Battle.Rules.PlayerSlot, 0xff, hovered.Record[3] != Battle.Rules.PlayerSlot && Battle.Diplomacy.AtWar(Battle.Rules.PlayerSlot, hovered.Record[3]));
             CursorFamily = OriginalOrderCursor.For(PendingOrder == 2 ? 1 : 2, cls); CursorHotSpot = OriginalOrderCursor.HotSpot;
         }
+        if (_flagCursor && CursorFamily == OriginalScrollRules.Arrow) CursorFamily = OriginalOrderCursor.Select;
+        if (MessagesShown && Messages!.Cursor != 0) { CursorFamily = ((ushort)Messages.Cursor, (ushort)(Messages.Cursor >> 16)); CursorHotSpot = 0; }   // E5AB over a line: [1946], [1965] = 0
         if (InventoryWindow is { } inventory && inventory.Cursor != 0)   // E5AB over a row, 55E0 / 5679 over the map: [1946] = the frames, [1965] = the hot spot
         {
             CursorFamily = ((ushort)inventory.Cursor, (ushort)(inventory.Cursor >> 16));
@@ -747,11 +782,13 @@ public partial class SkirmishMain : Node2D
     {
         if (!_ready) return;
         Layout();
-        if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
-        long before = Battle.UpdatesRun; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
-        ApplyLostLeaders();
+        if (CampaignMapOpen) return;   // 199B9 is a loop of its own: 319F, the step of the world, does not run while the map is shown
+        if (Battle.Paused) { RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
+        long before = Battle.UpdatesRun; uint time = Battle.MessageTime; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
+        ApplyLostLeaders(); ApplyViewRequest();
         if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
         else if (Battle.LoopState == 3 && Campaign.State != 3) { Campaign.State = 3; CampaignWon(); }   // the exit of map 10 (ARMY__00 24): FS:1A3 has set [1EC6] = 3, the loop writes the record 66h (FA79) and leaves
+        if (Battle.MessageTime >> 12 != time >> 12) RecordMission();   // 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
         if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение"))
         {
             // The test mode keeps the leader in the campaign file and stays on the map: the autosave (F8) or a save (F9) goes on from there.
@@ -759,32 +796,36 @@ public partial class SkirmishMain : Node2D
             else { CampaignLeaderLost(); LeaveForDefeat(); }
         }
         if (Battle.Rules.TestMode && Battle.Outcome == "" && Battle.Hero.Alive && Battle.Elapsed - _lastAutoSave >= AutoSaveSeconds) AutoSave();
-        CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
-        Selection.RemoveWhere(id => Battle.Find(id) == null);
-        ScrollMap(delta);
+        if (Battle.TakeLeaderExit()) CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
+        Selection.RemoveWhere(id => Battle.Find(id) == null); _squadUnits.RemoveWhere(id => Battle.Find(id) == null);
+        DropHiddenSelection(); ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.
         if (Battle.PlayerCastle.Alive) Battle.PlayerCastle.Record[0x0f] = (byte)(PlacingBuilding && !PlacingLeader ? Battle.PlayerCastle.Record[0x0f] | 0x10 : Battle.PlayerCastle.Record[0x0f] & ~0x10);
-        _hover = (int)(Battle.At(GetGlobalMousePosition())?.Id ?? 0);
-        RefreshTestLine(); RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw();
+        _hover = (int)(Pick(GetGlobalMousePosition())?.Id ?? 0);
+        RefreshTestLine(); RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw();
     }
+    private bool OrderMove(Vector2I cell) => SelectedSquad is not 0 and var squad ? Battle.SquadMove(squad, cell) : Battle.Move(Selection, cell) > 0;
+    private bool OrderAttack(SkirmishActor target) => SelectedSquad is not 0 and var squad ? Battle.SquadAttack(squad, target.Id) : Battle.Attack(Selection, target.Id);
+    /// <summary>ADAPTER: an order the port gives to every selected unit by itself (timber, mine, items; the original writes the states 5, 9 and 10 of the squad).</summary>
+    private bool Each(Func<bool> order) { if (SelectedSquad is not 0 and var squad) Battle.SquadIdle(squad); return order(); }
     public void IssueOrder(Vector2 point)
     {
         if (Battle.Paused || Battle.Outcome != "") return;
         if (Selection.Count == 0) { Battle.Log("Сначала выделите отряды: рамкой или Ctrl+A."); return; }
-        var target = Battle.At(point);
+        var target = Pick(point);
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
-        if (target != null && Skirmish.IsGroundItem(target)) Battle.Visit(Selection, target.Id);
-        else if (target != null && Skirmish.IsContainer(target)) { if (target.Record[0x14] == 2) Battle.Visit(Selection, target.Id); else Battle.Attack(Selection, target.Id); }
-        else if (target != null && (target.Team == 1 || Skirmish.IsMage(target) || Skirmish.IsDragon(target))) Battle.Attack(Selection, target.Id);
+        if (target != null && Skirmish.IsGroundItem(target)) Each(() => Battle.Visit(Selection, target.Id));
+        else if (target != null && Skirmish.IsContainer(target)) Each(() => target.Record[0x14] == 2 ? Battle.Visit(Selection, target.Id) : Battle.Attack(Selection, target.Id));
+        else if (target != null && Battle.Attackable(target)) OrderAttack(target);
         else if (target?.Source.TemplateName == "Лесопилка" && Battle.DeliverTimber(Selection, target.Id)) { }
-        else if (target?.Source.TemplateName == "Шахта" && Battle.WorkMine(Selection, target.Id)) { }
-        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) Battle.GatherTimber(Selection, cell);
-        else Battle.Move(Selection, cell);
+        else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && Each(() => Battle.WorkMine(Selection, target.Id))) { }
+        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) Each(() => Battle.GatherTimber(Selection, cell) > 0);
+        else OrderMove(cell);
         _orderMark = point; _markUntil = Battle.Elapsed + 2;
     }
     public override void _Input(InputEvent e)
     {
-        if (!_ready) return;
+        if (!_ready || CampaignMapOpen) return;
         if (Battle.Paused)
         {
             if (e is InputEventMouseMotion motion && DisplayServer.GetName() != "headless"
@@ -794,33 +835,30 @@ public partial class SkirmishMain : Node2D
         }
         // Release a drag even when the pointer finishes over a UI control.
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Middle, Pressed: false }) _pan = false;
+        if (_flagDown != null && e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } up) { _flagDown = null; ClickFlag(WorldAt(up.Position)); }
         if (_drag && e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } button)
         {
-            _dragEnd = ClampToMap(button.Position);
-            if (!Input.IsKeyPressed(Key.Shift)) Selection.Clear();
-            if (_dragStart.DistanceTo(_dragEnd) < 6)
+            _dragEnd = WorldAt(ClampToMap(button.Position)); bool also = Input.IsKeyPressed(Key.Shift);
+            if (_dragStart.DistanceTo(_dragEnd) * Camera.Zoom.X < 6)
             {
-                var point = GetViewport().GetCanvasTransform().AffineInverse() * button.Position;
-                if (Battle.At(point) is { } actor && (actor.Team == 0 || !_showFog || Seen(actor.Cell)))
-                {
-                    // An enemy or foreign object can be selected alone, to look at it; orders ignore it.
-                    if (actor.Team != 0) { Selection.Clear(); Selection.Add(actor.Id); }
-                    else if (!Selection.Add(actor.Id)) Selection.Remove(actor.Id);
-                }
+                // A click on an empty place keeps the selection (4AC8). An enemy or foreign object can be selected alone, to look at it; orders ignore it.
+                if (Pick(_dragEnd) is { } actor)
+                { if (also && actor.Team == 0 && !actor.Structure) SelectAlso([actor.Id], true); else SelectOne(actor.Id); }
             }
-            else
+            else if (also)
             {
                 var box = new Rect2(_dragStart, _dragEnd - _dragStart).Abs();
-                foreach (var actor in Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure))
-                    if (box.HasPoint(GetViewport().GetCanvasTransform() * actor.Position)) Selection.Add(actor.Id);
+                SelectAlso(Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && box.HasPoint(a.Position)).Select(a => a.Id), false);
             }
+            else SelectBox(_dragStart, _dragEnd);
             _drag = false; RefreshUi();
         }
     }
     public override void _UnhandledInput(InputEvent e)
     {
         if (!_ready) return;
-        if (e is InputEventKey { Echo: false } held && (held.PhysicalKeycode is Key.KpSubtract or Key.KpAdd || (held.PhysicalKeycode == Key.Escape && (LabDialog != null || InventoryActive || HeldKey == 1))))
+        if (CampaignMapOpen) { CampaignMapInput(e); return; }
+        if (e is InputEventKey { Echo: false } held && (held.PhysicalKeycode is Key.KpSubtract or Key.KpAdd || (held.PhysicalKeycode == Key.Escape && (LabDialog != null || InventoryActive || ManuscriptOpen || Messages is { Open: true } || HeldKey == 1))))
         {
             ushort scan = held.PhysicalKeycode switch { Key.KpAdd => 0x4e, Key.KpSubtract => 0x4a, _ => 1 };   // 40EE: a press puts the scan code into [1C35], its release clears it
             if (held.Pressed) HeldKey = scan; else if (HeldKey == scan) HeldKey = 0;
@@ -837,7 +875,9 @@ public partial class SkirmishMain : Node2D
             if (key.CtrlPressed && key.PhysicalKeycode == Key.A) SelectArmy();
             else switch (key.PhysicalKeycode)
             {
+                case Key.Enter or Key.End or Key.Home or Key.F or Key.T or Key.C when ManuscriptOpen: break;   // 49EC: the keys of the map (39h, 1Ch) are read only while L3[0] = 0
                 case Key.Space: TogglePause(); break;
+                case Key.Enter: { var view = VisibleWorld(); SelectBox(view.Position, view.End - Vector2.One); break; }   // 4A2C: Enter boxes the whole view
                 case Key.F: FocusHero(); break;
                 case Key.End: FocusHero(); break;
                 case Key.T: FocusObjective(); break;
@@ -848,7 +888,7 @@ public partial class SkirmishMain : Node2D
                 case Key.F9: LoadGame(); break;
                 case Key.F2: if (Battle.Rules.TestMode) TestNextMap(); else NextMap(); break;
                 case Key.F8: if (Battle.Rules.TestMode) LoadGame(AutoSavePath); break;
-                case Key.M: ToggleCampaignMap(); break;
+                case Key.Tab or Key.M: if (!WindowOverMap) ToggleCampaignMap(); break;   // 9D4A: Tab; M is the key of the port
                 case Key.X: Battle.Stop(Selection); break;
                 case Key.Escape:
                     if (PendingOrder != 0) PendingOrder = 0;
@@ -859,7 +899,7 @@ public partial class SkirmishMain : Node2D
                     break;
                 case Key.F10: GetTree().ChangeSceneToFile("res://scenes/main.tscn"); break;
                 case Key.F1: _ui.Visible = !_ui.Visible; break;
-                case Key.F4: _showFog = !_showFog; QueueRedraw(); break;
+                case Key.F4: ShowFog = !ShowFog; _smallMapUpdate = -1; RedrawWorld(); Hud.QueueRedraw(); break;
             }
         }
         if (e is InputEventMouseButton button)
@@ -875,7 +915,7 @@ public partial class SkirmishMain : Node2D
                 var spot = GetViewport().GetCanvasTransform().AffineInverse() * button.Position;
                 var at = new Vector2I((int)MathF.Floor(spot.X / 32), (int)MathF.Floor(spot.Y / 32));
                 if (_bridgeStart is not { } first) _bridgeStart = at;
-                else if (Battle.BuildBridge(first, at) > 0) { PlacingBridge = false; _bridgeStart = null; }
+                else if (Battle.BridgeCells(first, at).All(Explored) && Battle.BuildBridge(first, at) > 0)   // AEE0: one refused place refuses the line { PlacingBridge = false; _bridgeStart = null; }
                 RefreshUi(); return;
             }
             if (PlacingBuilding && button.ButtonIndex == MouseButton.Right) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi(); return; }
@@ -890,6 +930,7 @@ public partial class SkirmishMain : Node2D
                     else if (Battle.OrderLeaderBuild(leader, cell)) { PlacingLeader = false; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
                     RefreshUi(); return;
                 }
+                if (!Explored(cell)) return;   // AFA6: nothing is built where the player has not been
                 var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingFactory ? Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
                 // The original keeps the castle selected and its build list open after placing (DOSBox screenshots).
                 if (mill != null) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; if (!BuildMenuVisible) { Selection.Clear(); Selection.Add(mill.Id); } }
@@ -906,18 +947,16 @@ public partial class SkirmishMain : Node2D
             if (button.ButtonIndex == MouseButton.Left && PendingOrder != 0)
                 ApplyPanelOrder(GetViewport().GetCanvasTransform().AffineInverse() * button.Position);
             else if (button.ButtonIndex == MouseButton.Left && !Battle.Paused && Battle.Outcome == "")
-            { _drag = true; _dragStart = _dragEnd = button.Position; }
+            { if (!PressFlag(WorldAt(button.Position))) { _drag = true; _dragStart = _dragEnd = WorldAt(button.Position); } }
             else if (button.ButtonIndex == MouseButton.Right) IssueOrder(GetViewport().GetCanvasTransform().AffineInverse() * button.Position);
         }
         else if (e is InputEventMouseMotion motion)
         {
-            if (_drag) _dragEnd = ClampToMap(motion.Position);
             if (_pan) { Camera.Position -= motion.Relative / Camera.Zoom; ClampCamera(); }
         }
     }
-    private bool Seen(Vector2I cell) { int i = cell.Y * Battle.Map.Width + cell.X; return i < 0 || i >= Battle.FogMap.Length || (Battle.FogMap[i] & (1 << Battle.Rules.PlayerSlot)) == 0; }
+    private Vector2 WorldAt(Vector2 screen) => GetViewport().GetCanvasTransform().AffineInverse() * screen;
     private Vector2 ClampToMap(Vector2 point) { var r = MapScreenRect; return point.Clamp(r.Position, r.End); }
-    private bool _showFog;   // adapter: a plain dark overlay of the cells the player has not seen ([18DA]); the original's edge drawing 9F38 is not ported
     public override void _Draw()
     {
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -947,29 +986,26 @@ public partial class SkirmishMain : Node2D
         foreach (var pit in Battle.Pits)
         {
             var spot = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(8)));
-            if (_showFog && !Seen(new Vector2I((int)spot.X >> 5, (int)spot.Y >> 5))) continue;
             if (_frames.TryGetValue(("ARMY__03.DAT", 12, BinaryPrimitives.ReadUInt16LittleEndian(pit.AsSpan(1))), out var pitFrame))
                 DrawTextureRectRegion(_spritesHorde, new Rect2(spot - new Vector2(pitFrame.Width >> 1, (pitFrame.Height >> 1) + pit[0x0c]), new Vector2(pitFrame.Width, pitFrame.Height)), new Rect2(pitFrame.X, pitFrame.Y, pitFrame.Width, pitFrame.Height));
         }
-        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) DrawActor(actor);   // bridges lie under everything that walks
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7)) DrawActor(actor);   // bridges lie under everything that walks
         // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
         // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
         // 1D227 skips the templates with 80000h in DAT+40 (docs/sprite-renderer.md): the wolves and the bear, the talking object, the generators, the switches, the rockfalls.
-        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a))) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a))) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
+        foreach (var picture in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) == 0)) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(picture.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(picture.AsSpan(7)), null, picture));
         foreach (var print in Battle.PoolEffects(0, 1, 0x10, 0x17) ?? []) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), null, print));
         foreach (var (_, _, actor, print) in layer.OrderBy(e => e.Y).ThenBy(e => e.X))
         {
             if (actor != null) { DrawActor(actor); continue; }
+            if (print![0] is not (1 or 0x10 or 0x17) || print[1] != 0) { DrawDeathPicture(print); continue; }
             if (OriginalFootsteps.Anchor(print, Battle.Fx.Types) is { } at && _frames.TryGetValue(("ARMY__00.EFF", print![0], BinaryPrimitives.ReadUInt16LittleEndian(print.AsSpan(3))), out var footFrame))
                 DrawTextureRectRegion(_sprites, new Rect2(at.X, at.Y, footFrame.Width, footFrame.Height), new Rect2(footFrame.X, footFrame.Y, footFrame.Width, footFrame.Height));
         }
         // 1D53F: after the sorted list, the effects whose type has the mode bit 4 are drawn over it (C55: the flags of finished buildings and their sparks, ARMY__02 types 1Ch/1Dh and ARMY__01 types 1Dh/1Eh, mode 6).
         foreach (var flag in (Battle.PoolEffects(2, 0x1c, 0x1d) ?? []).Concat(Battle.PoolEffects(1, 0x1d, 0x1e) ?? [])) DrawFlag(flag);
-        if (_showFog)
-            for (int y = Math.Max(0, first.Y); y < Math.Min(Battle.Map.Height, last.Y); y++)
-            for (int x = Math.Max(0, first.X); x < Math.Min(Battle.Map.Width, last.X); x++)
-                if (!Seen(new Vector2I(x, y))) DrawRect(new Rect2(x * 32, y * 32, 32, 32), new Color(0, 0, 0, 0.85f));
         var producer = Selection.Count == 1 && Battle.Find(Selection.Single()) is { } barracks && Skirmish.IsBarracks(barracks) && barracks.Team == 0
             ? barracks : Selection.Contains(Battle.PlayerCastle.Id) ? Battle.PlayerCastle : null;
         if (_ui.Visible && !PlacingBuilding && producer is { Alive: true })
@@ -998,7 +1034,7 @@ public partial class SkirmishMain : Node2D
             var segment = Battle.LineTemplate.Construction; var halfFoot = new Vector2I(segment.FootprintWidth / 2, segment.FootprintHeight / 2);
             foreach (var cell in line)
             {
-                var cc = Battle.Inside(cell) && Battle.BridgeCellFree(cell) ? c : new Color(200 / 255f, 30 / 255f, 30 / 255f);
+                var cc = Battle.Inside(cell) && Explored(cell) && Battle.BridgeCellFree(cell) ? c : new Color(200 / 255f, 30 / 255f, 30 / 255f);
                 var r = new Rect2((Vector2)((cell - halfFoot) * 32), new Vector2(segment.FootprintWidth * 32, segment.FootprintHeight * 32)); DrawRect(r, new Color(cc, .25f)); DrawRect(r.Grow(-1), cc, false, 1);
             }
             if (_bridgeStart != null) DrawString(ThemeDB.FallbackFont, (Vector2)((line[^1] - halfFoot) * 32) + new Vector2(0, -5), $"Секций: {line.Count}", HorizontalAlignment.Left, -1, 12, c.Lightened(.5f));
@@ -1008,7 +1044,7 @@ public partial class SkirmishMain : Node2D
             var point = GetGlobalMousePosition(); var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
             var parameters = (PlacingTemplate ?? Battle.MillTemplate).Construction;
             var rect = new Rect2((Vector2)((cell - new Vector2I(parameters.FootprintWidth / 2, parameters.FootprintHeight / 2)) * 32), new Vector2(parameters.FootprintWidth * 32, parameters.FootprintHeight * 32));
-            bool clear = !Battle.Paused && Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbeLeaderBuild(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
+            bool clear = !Battle.Paused && Explored(cell) && Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbeLeaderBuild(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
             if (_ui.Visible) { var color = clear ? new Color("8de5b8") : new Color("ef8272"); DrawRect(rect, new Color(color, .2f)); DrawRect(rect, color, false, 2); }
             else
             {
@@ -1067,25 +1103,7 @@ public partial class SkirmishMain : Node2D
                 DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
             else DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
         }
-        foreach (var corpse in Battle.Corpses)
-        {
-            var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(corpse.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(corpse.AsSpan(0xc)));
-            ushort frameNumber = BinaryPrimitives.ReadUInt16LittleEndian(corpse.AsSpan(3));
-            BattleFrame? sprite = null;
-            if (corpse[1] == 2)
-            {
-                // The unit's own last death frame first, then the corpse frames of ARMY__02 effect type 1.
-                _frames.TryGetValue(("ARMY__02.DAT", corpse[0x0e], frameNumber), out sprite);
-                if (sprite == null) _frames.TryGetValue(("ARMY__02.EFF", 1, frameNumber), out sprite);
-                if (sprite == null) { DrawRect(new Rect2(at - new Vector2(9, 4), new Vector2(18, 8)), new Color(.25f, .18f, .12f, .35f + corpse[0x17] * .1f)); continue; }
-            }
-            else if (!_frames.TryGetValue(("ARMY__00.EFF", 3, frameNumber), out sprite)) { DrawCircle(at, 3, new Color(.5f, .05f, .05f, .5f)); continue; }
-            var spriteSize = new Vector2(sprite.Width, sprite.Height);
-            var spriteAt = OriginalEffectAnchor(corpse, sprite.Width, sprite.Height);
-            if (corpse[1] == 2 && sprite.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(corpse[2]), out var corpseSheet))
-                DrawTextureRectRegion(corpseSheet, new Rect2(spriteAt, spriteSize), new Rect2(sprite.TeamSlot % 64 * 64, sprite.TeamSlot / 64 * 64, sprite.Width, sprite.Height));
-            else DrawTextureRectRegion(_sprites, new Rect2(spriteAt, spriteSize), new Rect2(sprite.X, sprite.Y, sprite.Width, sprite.Height));
-        }
+        foreach (var remains in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) != 0 || r[0] == 1 && r[1] is 1 or 2)) DrawDeathPicture(remains);
         foreach (var arrow in Battle.Arrows)
         {
             // Effect record: position +7/+0C, 24.8 velocity +18/+1C, height above ground +10 (8.8).
@@ -1128,9 +1146,11 @@ public partial class SkirmishMain : Node2D
                 var size = new Vector2(dragonFrame.Width, dragonFrame.Height);
                 DrawTextureRectRegion(dragonFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(dragonFx, dragonFrame.Width, dragonFrame.Height), size), new Rect2(dragonFrame.X, dragonFrame.Y, dragonFrame.Width, dragonFrame.Height));
             }
+        foreach (var lightning in Battle.PoolEffects(0, 0x1e, 0x1f, 0x20) ?? []) DrawEffectSprite(lightning[0], lightning);   // the red, green and yellow lightning of the inventory (13A3, 13F9, 143D): 72×72, four frames
         foreach (var flash in Battle.MageFlashes)   // the mage's discharge: ARMY__03 effect 0, 72×72, frame F0h + 4·heading + stage
             if (_frames.TryGetValue(("ARMY__03.EFF", 0, BinaryPrimitives.ReadUInt16LittleEndian(flash.AsSpan(3))), out var flashFrame))
                 DrawTextureRectRegion(flashFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(flash, 72, 72), new Vector2(72, 72)), new Rect2(flashFrame.X, flashFrame.Y, 72, 72));
+        if (_ui.Visible)   // the line of a blow is a mark of the port for the debug panel F1: the original shows the sparks, chips and blood of its pool (9727) and nothing else
         foreach (var effect in Battle.Effects)
         {
             DrawLine(effect.From - new Vector2(0, 16), effect.To - new Vector2(0, 16), new Color(effect.Team == 0 ? "f0d88a" : "f57862"), 2);
@@ -1142,14 +1162,6 @@ public partial class SkirmishMain : Node2D
             var point = actor.Position;
             foreach (var cell in actor.Route)
             { var next = new Vector2(cell.X * 32 + 16, cell.Y * 32 + 16); DrawLine(point, next, new Color(.4f, 1, .7f, .45f), 1); point = next; }
-        }
-        if (_ui.Visible && _orderMark is { } mark && Battle.Elapsed < _markUntil)
-        { DrawArc(mark, 15, 0, Mathf.Tau, 32, new Color("f7d67e"), 2); DrawCircle(mark, 3, Colors.White); }
-        if (_drag)
-        {
-            var inverse = GetViewport().GetCanvasTransform().AffineInverse();
-            var rect = new Rect2(inverse * _dragStart, inverse * _dragEnd - inverse * _dragStart).Abs();
-            DrawRect(rect, new Color(.3f, .9f, .7f, .12f)); DrawRect(rect, new Color("88e7bf"), false, 1);
         }
     }
     /// <summary>A flag of a finished building or its spark (C55), as 1D53F draws an effect of mode 6: the frame +3 of ARMY__01/02.EFF (49×49 and 32×32 by the type table of the DAT)
@@ -1170,6 +1182,16 @@ public partial class SkirmishMain : Node2D
     /// are drawn as sprites with the objects, and their +17 stays FFh (a circle of 231 px otherwise).</summary>
     public static (float Radius, Color Color)? SmokeCircle(ReadOnlySpan<byte> effect)
         => effect[0] == OriginalCatapultRules.Explosion ? (Math.Clamp(6 + (0x12 - effect[0x17]), 0, 24), new Color(.55f, .5f, .45f, Math.Min(1f, effect[0x17] / 36f))) : null;
+    /// <summary>A corpse, blood, the remains of a bird, the storm of a dead hermit or a spent arrow: the frame +3 of the sprite of its army in the colours of the owner +2.</summary>
+    private void DrawDeathPicture(byte[] effect)
+    {
+        string file = Battle.ArmyFileName(effect[1]); int number = BinaryPrimitives.ReadUInt16LittleEndian(effect.AsSpan(3));
+        if (!FrameOfArmy(file.Replace(".DAT", ".EFF"), number, out var f) && !FrameOfArmy(file, number, out f)) return;
+        var place = OriginalEffectAnchor(effect, f.Width, f.Height); var size = new Vector2(f.Width, f.Height);
+        if (f.TeamSlot >= 0 && effect[2] != 0xff && _teamSheets.TryGetValue(Battle.ColorTable(effect[2]), out var sheet))
+            DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(f.TeamSlot % 64 * 64, f.TeamSlot / 64 * 64, f.Width, f.Height));
+        else DrawTextureRectRegion(f.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(f.X, f.Y, f.Width, f.Height));
+    }
     private bool DrawEffectSprite(byte type, ReadOnlySpan<byte> effect)
     {
         if (!_frames.TryGetValue(("ARMY__00.EFF", type, BinaryPrimitives.ReadUInt16LittleEndian(effect[3..])), out var f)) return false;
@@ -1333,7 +1355,7 @@ public partial class SkirmishMain : Node2D
     {
         if (Battle == null) return;
         _status.Text = Battle.Outcome != "" ? Battle.Outcome + "\nR — повторить" : Battle.Paused ? "ПАУЗА · Esc — продолжить" :
-            !Battle.Objective.Standing ? $"Замок разрушен\nОсталось защитников: {Battle.Actors.Count(a => a.Team == 1 && !a.Structure && a.Alive)} · T — найти" :
+            Battle.HasObjective && !Battle.Objective.Standing ? $"Замок разрушен\nОсталось защитников: {Battle.Actors.Count(a => a.Team == 1 && !a.Structure && a.Alive)} · T — найти" :
             $"Время {TimeSpan.FromSeconds(Battle.Elapsed):mm\\:ss} · ×{Speed}";
         var units = Selection.Select(Battle.Find).OfType<SkirmishActor>().ToArray();
         _selection.Text = units.Length == 1 ? $"{units[0].Source.TemplateName}{(units[0].Team != 0 ? " (чужой)" : "")}\nЗдоровье {units[0].Health}/{units[0].MaxHealth}"

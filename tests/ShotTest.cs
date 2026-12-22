@@ -278,9 +278,21 @@ public partial class TestRunner
         b.Diplomacy.Relations[6, 0] = 1; b.Diplomacy.Relations[0, 6] = 1; b.PickUp(b.Hero, 6);
         for (int t = 0; t < 120 && b.CurrentDialog() is not { Type: 34 }; t++) b.Advance(1 / 18.2);
         scene.FocusWorld(rufin.Position);
-        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-        GetViewport().GetTexture().GetImage().SavePng("res://build/shot-dialog.png");
+        async System.Threading.Tasks.Task Shot(string name, int frames)
+        {
+            for (int i = 0; i < frames; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw); GetViewport().GetTexture().GetImage().SavePng($"res://build/shot-dialog{name}.png");
+        }
+        async System.Threading.Tasks.Task ClickAt(int x, int y)
+        {
+            foreach (uint buttons in new uint[] { 0, 1, 0 }) { scene.MessageMouse = (buttons, x, y); for (int i = 0; i < 12; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        }
+        await Shot("", 90);
+        await ClickAt(500, 455); await Shot("-peoples", 30);
+        var first = scene.Messages!.Widgets().First(w => (w[0] & 0x3f) == 5 && w[1] == 1);
+        await ClickAt(first[4] + 256 * first[5] + 30, first[8] + 30); await Shot("-messages", 30);
+        first = scene.Messages!.Widgets().First(w => (w[0] & 0x3f) == 5 && w[1] == 2);
+        await ClickAt(first[4] + 256 * first[5] + 30, first[8] + 30); await Shot("-ours", 30);
         GetTree().Quit();
     }
     private async System.Threading.Tasks.Task InventoryShot()

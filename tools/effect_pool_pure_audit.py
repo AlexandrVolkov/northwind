@@ -48,12 +48,6 @@ SEPARATE_CS_RULES: dict[tuple[int, int], dict[str, str]] = {
         "pattern": r"OriginalCombatRules\.StrikeEffect\(",
         "note": "ближний удар 4F3; результат 4/5 передаётся в Fx.Adopt",
     },
-    (0, 0x03): {
-        "file": "scripts/Skirmish.cs",
-        "symbol": "Corpses / OriginalCorpseRules.CreateBlood",
-        "pattern": r"OriginalCorpseRules\.CreateBlood\(",
-        "note": "брызги крови 6C7 создаются в DeathWorld.Corpse (только для трупов ARMY__02:0x01)",
-    },
     (0, 0x06): {
         "file": "scripts/Skirmish.cs",
         "symbol": "OriginalCombatRules.CellHitEffect",
@@ -65,12 +59,6 @@ SEPARATE_CS_RULES: dict[tuple[int, int], dict[str, str]] = {
         "symbol": "OriginalObjectScripts.Fx1012",
         "pattern": r"OriginalObjectScripts\.Fx1012\(",
         "note": "камни камнепада 1012 добавляются напрямую в Stones и шагаются в SkirmishRockfall",
-    },
-    (2, 0x01): {
-        "file": "scripts/Skirmish.cs",
-        "symbol": "Corpses / OriginalCorpseRules",
-        "pattern": r"OriginalCorpseRules\.Create\(",
-        "note": "трупы юнитов ARMY__02 (161D) ведутся в отдельном списке Corpses",
     },
     (3, 0x00): {
         "file": "scripts/SkirmishRufin.cs",
@@ -417,7 +405,7 @@ def parse_skirmish_effects_cs(cs_text: str) -> dict[str, Any]:
     made_stones = _parse_set("MadeStones")
 
     # 4. Kind(...) body
-    m_kind = re.search(r"public int Kind\(int army, int type\)\s*\{(.*?)\n\s*\}", cs_text, re.S)
+    m_kind = re.search(r"public int Kind\(int army, int type\)\s*\{(.*?)\n    \}", cs_text, re.S)
     if not m_kind:
         raise ValueError("Could not parse Kind() in SkirmishEffects.cs")
     kind_body = m_kind.group(1)
@@ -437,6 +425,22 @@ def parse_skirmish_effects_cs(cs_text: str) -> dict[str, Any]:
         for sm in re.finditer(r"(0x[0-9a-fA-F]+|\d+)\s*=>\s*(SparkKind|HardSparkKind)", m_spark.group(1)):
             spark_scripts.append(int(sm.group(1), 0))
 
+    # The kinds of the death effects and of the single flights: {"army": {"type": "Kind"}} from the lines `file == N && type is A or B) return XKind`.
+    other: dict[str, dict[str, str]] = {}
+    def _put(army: int, types: list[int], kind: str) -> None:
+        for t in types:
+            other.setdefault(str(army), {})[f"0x{t:02X}"] = kind
+    nums = lambda text: [int(x, 0) for x in re.findall(r"0x[0-9a-fA-F]+|\d+", text)]
+    for m in re.finditer(r"(?:file|army)\s*==\s*(\d+)\s*&&\s*(?:_footWorld != null && )?type\s+(?:is|==)\s+([^\n;)]+?)\)\s*return\s+(BlowKind|SpentArrowKind|DiseaseKind|LightningKind)", kind_body):
+        _put(int(m.group(1)), nums(m.group(2)), m.group(3))
+    if re.search(r"file\s*==\s*0\s*&&\s*type\s*==\s*OriginalCorpseRules\.Blood\s*\|\|\s*file\s+is\s+1\s+or\s+2\s*&&\s*type\s*==\s*OriginalCorpseRules\.Corpse\)\s*return\s+CorpseKind", kind_body):
+        _put(0, [3], "CorpseKind"); _put(1, [1], "CorpseKind"); _put(2, [1], "CorpseKind")
+    m_mage = re.search(r"MageDeaths\s*=\s*\[([^\[\]]*)\];", cs_text)
+    if m_mage and re.search(r"file\s*==\s*3\s*&&\s*MageDeaths\.Contains\(type\)\)\s*return\s+MageDeathKind", kind_body):
+        _put(3, nums(m_mage.group(1)), "MageDeathKind")
+    if re.search(r"file\s*==\s*5\)\s*return\s+type\s*==\s*0\s*\?\s*BirdRemainsKind", kind_body):
+        _put(5, [0], "BirdRemainsKind")
+
     # Does Kind(0, ...) fall through to Scripts[0]/Pure[0]?
     army0_uses_pure = not bool(
         re.search(r"if\s*\(army\s*==\s*0\)\s*return\s+_types\.Script\(0,\s*type\)\s+switch\s*\{[^}]*_\s*=>\s*-1", kind_body)
@@ -452,6 +456,7 @@ def parse_skirmish_effects_cs(cs_text: str) -> dict[str, Any]:
         "fragment_types": frag_types,
         "spark_scripts": sorted(spark_scripts),
         "army0_uses_pure": army0_uses_pure,
+        "other_kinds": other,
     }
 
 
@@ -473,6 +478,7 @@ def scan_separate_cs_paths(repo: Path) -> dict[str, Any]:
     )
     step_arrow_drops_7fe_aeb = bool(
         re.search(r"var\s*\(state,\s*arrowSound,\s*_\)\s*=\s*OriginalArrowRules\.Step\(", skirmish_cs)
+        and not re.search(r"SpendArrow\(", skirmish_cs)
     )
     return {
         "separate_paths": active_separate,
@@ -533,7 +539,10 @@ def classify_effects(
             if in_scripts:
                 pure_k = scripts_row.index(sc)
 
-            if army <= cs_info["max_army"]:
+            other_kind = cs_info["other_kinds"].get(str(army), {}).get(f"0x{etype:02X}")
+            if other_kind is not None:
+                pool_bucket = other_kind
+            elif army <= cs_info["max_army"]:
                 if army == 0:
                     if etype in cs_info["stone_types"]:
                         made = etype in cs_info["made_stones"]
@@ -727,8 +736,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "Ключевые наблюдения по текущему [`scripts/SkirmishEffects.cs`](../scripts/SkirmishEffects.cs):",
         "",
         f"- `Pure[1]` покрывает все {len(cs['pure'][1])} скриптов `Scripts[1]` (`0x10ED..0x12E5`), `Pure[2]` — все {len(cs['pure'][2])} скриптов `Scripts[2]` (включая `k=3, 4` — пламя/обломки `0x1795`/`0x1828`, добавленные 21.12), `Pure[3]` — все {len(cs['pure'][3])} драконьих скрипта `Scripts[3]` (`0x324C..0x33E0`).",
-        f"- `Scripts[0]` содержит 8 скриптов `OriginalArmy00Effects` (`0x1267..0x14CE`), но `Pure[0]` пуст (`[]`), а `Kind(0, type)` возвращает `-1` для всех типов вне `StoneTypes`, `FootKind`, `FragmentKind` и `SparkKind`/`HardSparkKind` — поэтому `OriginalArmy00Effects.Run` вообще не вызывается из `SkirmishEffects`.",
-        f"- `Kind(army, type)` отсекает `army > {cs['max_army']}`, поэтому эффекты `ARMY__04` (вулкан, 3 типа) и `ARMY__05` (останки фауны `0x0313`, 1 тип) пул не принимает (и `OriginalEffectTypes.Load` загружает только армии 0..3).",
+        "- `Pure[0]` пуст: типы `ARMY__00` идут своими видами (`StoneKind`, `FootKind`, `FragmentKind`, `DiseaseKind`, `LightningKind`, `BlowKind`, `SpentArrowKind`, `CorpseKind`, `SparkKind`/`HardSparkKind`).",
+        "- Эффекты смерти (трупы, кровь, гибель магов, останки птиц и зверей) ведёт пул с 22.12: [docs/death-effects.md](death-effects.md).",
         "- Все 90 ненулевых скриптов эффектов `ARMY__00..05.WRK` уже имеют пометку `ported` в `annotations.json` — отсутствуют именно подключения к пулу/вызывающим местам.",
         "",
         "## 2. Запрашиваемые типы, которых ещё нет в `Pure` и нет в `Skirmish*`",
@@ -810,26 +819,8 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "",
         "## Что сделать Claude",
         "",
-        "1. **Подключить уже перенесённые `OriginalArmy00Effects` (типы `0x1C`, `0x1E`, `0x1F`, `0x20`, `0x21`, `0x22`) в пул:**",
-        "   - Файл: [`scripts/SkirmishEffects.cs`](../scripts/SkirmishEffects.cs), методы `Kind` и `RunScript` (`Pure[0]`).",
-        "   - Точное изменение: убрать ранний `return _types.Script(0, type) switch { ..., _ => -1 }` для типов из `Scripts[0]`, заполнить `Pure[0]` нужными индексами `k` (`1, 3, 4, 5, 6, 7`; `k=2` `0x12EC` уже в `StoneTypes`, `k=0` `0x1267` не имеет вызовов в бинаре) и в `RunScript` (`case 0`) вызвать `OriginalArmy00Effects.Run(_world, r, ah, k, parent, parentRel, ebx)`.",
-        "   - Чем проверить: `dotnet run --project tests/Northwind.Tests.csproj -- simulation` и новый unit-тест в `tests/` на создание/шаг `ARMY__00` типов `0x1C/0x1E..0x22` через `Fx.Request`/`Fx.Update`.",
-        "2. **Починить проброс трупов в `DeathWorld.Corpse` (`ARMY__01:0x01/0x09`, `ARMY__02:0x09/0x20`, `ARMY__03:0x01..0x06/0x09..0x0F`, `ARMY__05:0x00`):**",
-        "   - Файл: [`scripts/Skirmish.cs`](../scripts/Skirmish.cs), метод `DeathWorld.Corpse`, и [`scripts/SkirmishEffects.cs`](../scripts/SkirmishEffects.cs) (`Scripts[1]`, `Scripts[3]`, `Pure`).",
-        "   - Точное изменение: в `DeathWorld.Corpse` не отбрасывать `army != 2 || code != OriginalCorpseRules.Corpse` — для типов, которые уже есть в `Pure` (`ARMY__01:0x09`, `ARMY__02:0x09`, `ARMY__02:0x20`), сразу вызывать `battle.Fx.Create(army, code, 0, x, y, actor.Record, actor.Id)`; добавить `ARMY__01:0x01` (`0x102D`, `OriginalBuildingScripts`) и `ARMY__03:0x01..0x06, 0x09..0x0F, 0x14` (`OriginalObjectScripts`) в `Scripts`/`Pure` (или единый путь через пул).",
-        "   - Чем проверить: `dotnet run --project tests/Northwind.Tests.csproj -- simulation` + проверка гибели всадника орды (`ARMY__01:7`), осадной машины/всадника (`ARMY__02:16/21/26`) и магов (`ARMY__03:0/13..23`).",
-        "3. **Отскок и застревание стрелы (`ARMY__00:0x07` `0x07FE` и `0x0F` `0x0AEB`):**",
-        "   - Файл: [`scripts/Skirmish.cs`](../scripts/Skirmish.cs), метод `StepArrow`, и [`scripts/SkirmishEffects.cs`](../scripts/SkirmishEffects.cs).",
-        "   - Точное изменение: не отбрасывать третий элемент кортежа `OriginalArrowRules.Step(...)`, а при переходе в `7FE`/`AEB` оставлять запись в пуле и шагать `OriginalObjectScripts.Fx7fe`/`FxAeb` (и при `Spark`/`HardSpark` передавать запись в `AddSpark` вместо адаптерного `BattleEffect`).",
-        "   - Чем проверить: `dotnet run --project tests/Northwind.Tests.csproj -- simulation` + промах/отскок стрелы лучника.",
-        "4. **Расширить `OriginalEffectTypes` и `SkirmishEffects.Kind` на армии 4 и 5 (`ARMY__04:0x00..0x02`, `ARMY__05:0x00`):**",
-        "   - Файлы: [`tools/extract_effect_types.py`](../tools/extract_effect_types.py), [`scripts/OriginalEffectTypes.cs`](../scripts/OriginalEffectTypes.cs), [`scripts/SkirmishEffects.cs`](../scripts/SkirmishEffects.cs).",
-        "   - Точное изменение: извлечь таблицы эффектов `ARMY__04.DAT` (вулкан: `0x00A0/0x00D3/0x010A`, `OriginalVolcanoScript`) и `ARMY__05.DAT` (останки фауны: `0x0313`, `OriginalFauna`), поднять предел армий с `3` до `5` и подключить их в `Scripts`/`Pure`.",
-        "   - Чем проверить: `python3 tools/effect_pool_pure_audit.py --check`, `python3 -m unittest tests/test_effect_pool_pure.py` и `dotnet run --project tests/Northwind.Tests.csproj -- simulation`.",
-        "5. **Очарование/блуждание (`ARMY__00:0x1A` `0x1105`) и `ARMY__03:0x14` (`0x340F`):**",
-        "   - Файл: [`scripts/SkirmishEffects.cs`](../scripts/SkirmishEffects.cs).",
-        "   - Точное изменение: подключить `OriginalObjectScripts.Fx1105` (вызывается из обработчика предмета `LE:1 120D8` и `ARMY__00.WRK 1185`) и `OriginalObjectScripts.MageFx340f` (вызывается из `ARMY__03.WRK 306F` при смерти мага `300B`).",
-        "   - Чем проверить: `python3 tools/effect_pool_pure_audit.py --check` и `dotnet run --project tests/Northwind.Tests.csproj -- simulation`.",
+        "1. Пункты прежнего списка (`ARMY__00:0x19/0x1C..0x22`, трупы `DeathWorld.Corpse`, застрявшая и отскочившая стрела, `ARMY__05:0x00`, `ARMY__03:0x14`, болезнь `0x1A`) сделаны: [docs/death-effects.md](death-effects.md), [docs/combat.md](combat.md).",
+        "2. Остаются только типы раздела 2; вулкан `ARMY__04` не стоит ни на одной карте игры (долг в [docs/continuation.md](continuation.md)).",
         "",
     ])
     return "\n".join(lines)

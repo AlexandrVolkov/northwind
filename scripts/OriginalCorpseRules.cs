@@ -6,6 +6,8 @@ namespace Northwind;
 public static class OriginalCorpseRules
 {
     public const byte Corpse = 1, Blood = 3;
+    /// <summary>The corpse frames of 161D (ARMY__02.WRK) and of 102D (ARMY__01.WRK, the same script with 221h).</summary>
+    public const ushort Frames = 0x235, HordeFrames = 0x221;
     private static ushort U16(ReadOnlySpan<byte> raw, int offset) => BinaryPrimitives.ReadUInt16LittleEndian(raw[offset..]);
     private static void W16(Span<byte> raw, int offset, ushort value) => BinaryPrimitives.WriteUInt16LittleEndian(raw[offset..], value);
     private static uint U32(ReadOnlySpan<byte> raw, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(raw[offset..]);
@@ -30,14 +32,24 @@ public static class OriginalCorpseRules
 
     /// <summary>WRK:02 16AA: every 600 ticks the next decay frame (the first stage switches to the corpse frames
     /// 235h + 3 · variant); after the fourth stage the corpse is freed.</summary>
-    public static void Step(Span<byte> effect)
+    public static void Step(Span<byte> effect, ushort frames = Frames)
     {
         uint timer = U32(effect, 0x18) - 1; W32(effect, 0x18, timer);
         if (timer != 0) return;
         W32(effect, 0x18, 0x258);
-        if (effect[0x17] == 4) W16(effect, 3, (ushort)(effect[6] * 3 + 0x235));
+        if (effect[0x17] == 4) W16(effect, 3, (ushort)(effect[6] * 3 + frames));
         W16(effect, 3, unchecked((ushort)(U16(effect, 3) + 1)));
         if (--effect[0x17] == 0) effect[0] = 0xff;
+    }
+
+    /// <summary>AH = 0 and 1 of the types 1 of ARMY__01 and ARMY__02 and 3 of the army 0 on a record of the pool: <paramref name="unit"/> the dead object of AH = 0, <paramref name="under"/> FS:A1 (the object found carries
+    /// DAT[40] bit 2, the terrain class), <paramref name="blood"/> FS:19 of the splash.</summary>
+    public static void Run(byte[] r, int ah, byte[] unit, Func<byte[], (bool Support, byte Terrain)> under, Func<byte> random, Action<byte, uint, uint> blood)
+    {
+        if (r[0] == Blood) { if (ah == 1) StepBlood(r); else CreateBlood(r); return; }
+        if (ah == 1) { Step(r, r[1] == 1 ? HordeFrames : Frames); return; }
+        var (support, terrain) = under(r);
+        if (Create(r, unit, support, terrain, random) is var (x, y)) blood(unit[0], x, y);
     }
 
     /// <summary>WRK:00 6C7 AH=0: blood splash, frame 72h, 11 frames.</summary>

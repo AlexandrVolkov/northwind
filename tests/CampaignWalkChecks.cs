@@ -75,7 +75,7 @@ public partial class TestRunner
 
     private static string WalkTransfer(SkirmishMain scene, CampaignWalkRow row, byte[] before, byte[] template, string scratch)
     {
-        var raw = scene.Battle.ArrivalFile;
+        var raw = scene.Battle.ReturnFile ?? scene.Battle.ArrivalFile;
         if (raw == null) return "нет ArrivalFile";
         System.IO.File.WriteAllBytes(scratch, raw);
         byte[] ds = new byte[0x30000]; "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(0x2b8));
@@ -226,6 +226,9 @@ public partial class TestRunner
             var sent = rows.Where(r => r.TransferPlace.Length > 0 && r.TransferSource.Length > 0).ToList();
             Check(sent.Count > 0 && sent.All(r => r.TransferPlace.SequenceEqual(r.To) && r.TransferSource.SequenceEqual(r.From)),
                 $"C117: every record 0x22 holds the place of destination and the place left ({sent.Count(r => !(r.TransferPlace.SequenceEqual(r.To) && r.TransferSource.SequenceEqual(r.From)))} of {sent.Count} wrong)");
+            // Strict since B02 (Claude, 21.12): the leader crosses every border, also back to a map he has left, and the save made after the arrival loads.
+            Check(rows.All(r => r.Result == "карта загружена" && r.Reload == "совпало" && r.State11 == "побайтно совпало" && r.Transfer.StartsWith("совпало")),
+                $"C117: every border is crossed, the record 0x22, the save after the arrival and the state 0x11 agree ({rows.Count(r => r.Result != "карта загружена" || r.Reload != "совпало" || r.State11 != "побайтно совпало" || !r.Transfer.StartsWith("совпало"))} rows differ)");
             GD.Print($"C117 report: {report}; loaded {rows.Count(r => r.Result == "карта загружена")}/{rows.Count}, exceptions {rows.Count(r => r.Result == "исключение")}, unreachable {rows.Count(r => r.Result == "не достигнута исходная карта")}. Diagnostic PASS does not mean campaign completion.");
         }
         finally

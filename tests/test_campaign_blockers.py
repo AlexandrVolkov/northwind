@@ -47,8 +47,9 @@ class CampaignBlockersAuditTest(unittest.TestCase):
         self.assertEqual(blockers["B19"]["state"], "закрыт (#968)")
         self.assertEqual(blockers["B20"]["state"], "закрыт (#969)")
         self.assertEqual(walk["total"], 90)
-        self.assertEqual(walk["exceptions"], 6)
-        self.assertEqual(blockers["B18"]["severity"], "не пройти")
+        self.assertEqual((walk["loaded"], walk["exceptions"]), (90, 0))
+        for closed in ("B01", "B02", "B04", "B05", "B06", "B07", "B18"):
+            self.assertEqual(blockers[closed]["severity"], "закрыт")
 
     def test_sabotage_detects_changed_report_and_reopened_fix(self) -> None:
         fake_stats = audit._scenario_stats()
@@ -59,9 +60,11 @@ class CampaignBlockersAuditTest(unittest.TestCase):
 
         fake_flags = audit._check_live_flags()
         fake_flags["local_victory_disabled_in_campaign"] = False
+        fake_flags["travel_calls_restart"] = True
         blockers = {b["id"]: b for b in audit.build_blockers(audit._scenario_stats(), audit._episode_heroes(), fake_flags, audit._campaign_walk_summary())}
         self.assertEqual(blockers["B03"]["severity"], "не пройти")
         self.assertEqual(blockers["B03"]["state"], "актуален")
+        self.assertEqual((blockers["B02"]["severity"], blockers["B02"]["state"]), ("не пройти", "актуален"))
 
     def test_severity_order_and_required_sections(self) -> None:
         blockers = audit.build_blockers(audit._scenario_stats(), audit._episode_heroes(), audit._check_live_flags(), audit._campaign_walk_summary())

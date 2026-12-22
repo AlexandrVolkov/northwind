@@ -37,7 +37,7 @@
         "0x10"
       ],
       "player_sees": "Анимированный пленник (кадры 0x907..0x911). При гибели (+19 ≤ 0 → FA) удаляется и спавнит освобождённого воина (шаблон 0x113, +31 = 8).",
-      "port_status": "не загружается (слот 6 вне `settlement-actors`)",
+      "port_status": "сделано 21.12: `scripts/SkirmishCaptives.cs`",
       "case_count": 50,
       "cases_sha256": "0e3be07f733297ffdb363e5b225bd010e94def944557cf12251d06fdeca13553",
       "cases": [
@@ -1327,7 +1327,7 @@
       ],
       "fs_data": [],
       "player_sees": "Клетка/тюрьма (кадр 0x912, HP = 20). При разрушении (+19 ≤ 0 → FA) удаляется и спавнит объект `0x113` с `+31 = 0x14`.",
-      "port_status": "не загружается (слот 6 вне `settlement-actors`)",
+      "port_status": "сделано 21.12: `scripts/SkirmishCaptives.cs`",
       "case_count": 50,
       "cases_sha256": "40bc7448b6006b08248782489ebca6c3e7179cdd5b6d8be85706e3291bcee2e4",
       "cases": [
@@ -2358,7 +2358,7 @@
         "0x10"
       ],
       "player_sees": "Предмет на земле (`+31 = 0x10`, HP = 100), кадры 0x1BB..0x1BF (общий хвост `0x218`). Поднимается по `AH=8` (обнуляет `+31` и `+19`), при `HP ≤ 0 → FA` удаляется.",
-      "port_status": "не загружается (нет загрузчика `ARMY__00 28`)",
+      "port_status": "сделано 21.12: `scripts/SkirmishCaptives.cs`",
       "case_count": 50,
       "cases_sha256": "0041e6088cb4f170c0bf8e39513bc09c27bd7a26c6dfdc7a2240970b16fce83f",
       "cases": [
@@ -2909,7 +2909,7 @@
         "0x10"
       ],
       "player_sees": "Предмет на земле (`+31 = 0x13`, HP = 100), кадры 0x1C0..0x1C4. Поднимается по `AH=8` (обнуляет `+31` и `+19`).",
-      "port_status": "не загружается (нет загрузчика `ARMY__00 15`)",
+      "port_status": "сделано 21.12: `scripts/SkirmishCaptives.cs`",
       "case_count": 50,
       "cases_sha256": "89b1eafde92f5125f9f4f7c042a893a97da6f4c03bd72507d5213f2e4b9768ff",
       "cases": [
@@ -3512,7 +3512,7 @@
       ],
       "fs_data": [],
       "player_sees": "Призванный дух (`+20=FF`, `+31=7F` таймер жизни, `+32=FF`, `+0F=7`, `+14=D8`). Живёт, пока `+31 > 0`, теряя заряд по случайному биту `+2E & 7 == 0`, затем обнуляет HP.",
-      "port_status": "не загружается в стартовом сценарии (`ARMY__03 3` отсутствует в загрузчиках)",
+      "port_status": "сделано 21.12: `InitializePhantoms`, `scripts/SkirmishRufin.cs`",
       "case_count": 50,
       "cases_sha256": "21a35e96518fbead7748222eb522abbfdb44034a68e5fee33604e6e040429ba5",
       "cases": [

@@ -45,6 +45,7 @@ class PlayerGuideTest(unittest.TestCase):
         self.assertIn("#968", text)
         self.assertIn("#969", text)
         self.assertIn("B18", text)
+        self.assertIn("#970", text)
 
     def test_documented_hotkeys_exist_in_code(self) -> None:
         guide = GUIDE.read_text(encoding="utf-8")

@@ -90,6 +90,27 @@ public sealed class OriginalFogGraphics
         return mask;
     }
 
+    /// <summary>The index of the palette for every colour of 6 bits a channel (r + 64 g + 4096 b): the lowest one of the equal colours, the nearest one for a colour the palette does not have.</summary>
+    public byte[] IndexOfColour()
+    {
+        var table = new byte[64 * 64 * 64]; var palette = Palette;
+        System.Threading.Tasks.Parallel.For(0, 64, b =>
+        {
+            for (int g = 0; g < 64; g++)
+            for (int r = 0; r < 64; r++)
+            {
+                int best = int.MaxValue, index = 0;
+                for (int i = 0; i < 256 && best != 0; i++)
+                {
+                    int dr = (palette[i * 3] >> 2) - r, dg = (palette[i * 3 + 1] >> 2) - g, db = (palette[i * 3 + 2] >> 2) - b, d = dr * dr + dg * dg + db * db;
+                    if (d < best) { best = d; index = i; }
+                }
+                table[b * 4096 + g * 64 + r] = (byte)index;
+            }
+        });
+        return table;
+    }
+
     public byte[] ToRgb(ReadOnlySpan<byte> indices)
     {
         byte[] rgb = new byte[indices.Length * 3];
