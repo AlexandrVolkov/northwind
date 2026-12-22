@@ -72,7 +72,7 @@ def _port_wiring_flags() -> dict[str, bool]:
     return {
         "victory_scroll_wired": "data/original_victory_scroll.json" in menus,
         "campaign_summary_hex": "8da0e1a5aba5ada8a5203a20ff" in cmap,
-        "messages_15501_wired": "FadeOut(Arrive, 0x4b)" in skirmish_main,
+        "messages_15501_wired": "FadeOut(Arrive, CrossingMessages)" in skirmish_main and "[0x4b, 0x4d] : [0x4b]" in skirmish_main,
         "hero_lookup_wired": "GAME.EPI" in menus and "SubmitName" in menus,
         "diplomacy_ui_wired": any(
             tok in _read_text(p)
@@ -161,8 +161,8 @@ def _window_rows(rows: list[dict[str, Any]], victory: dict[str, Any], flags: dic
             "source": "внешний `MESSAGES.TXT` (не в `strings.json`)",
             "count": "индексы `AL` (напр. `0x4B`, `0x0E`)",
             "caller": "`LE:1 15501(AL)`, `EDD5(0Eh)`",
-            "port": "`SkirmishMain.cs` (`FadeOut(Arrive, 0x4b)`)" if flags["messages_15501_wired"] else "нет",
-            "status": "частично (`0x4B` есть, `EDD5(0Eh)` нет)",
+            "port": "`SkirmishMain.cs` (`FadeOut(Arrive, CrossingMessages)`)" if flags["messages_15501_wired"] else "нет",
+            "status": "частично (`0x4B` и `0x4D` есть, `EDD5(0Eh)` нет)",
         },
         {
             "window": "Имена и подсказки шаблонов армий",

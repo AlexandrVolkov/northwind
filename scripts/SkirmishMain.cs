@@ -151,23 +151,30 @@ public partial class SkirmishMain : Node2D
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
         Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y, Battle.CampaignObjects); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
         int map = MapAssets.Current; var items = Battle.ItemState();   // the item table is one for all maps
+        var clock = Battle.Clock; bool simulated = _left.TryGetValue((nx, ny), out var parked) && (parked.World == null || clock.Time > parked.World.Clock.Time);   // 3361: time has passed there
         void Arrive()
         {
+            StopAmbient();   // 14201 (327D)
+            bool newClock = Battle.ArrivalClock != null || Battle.ArrivalFile == null;   // false: a save of the version 5, the map he leaves began its time anew
             _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map)))); Battle = null!;   // the record (place, 0x11) of FAB4
             MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures();
-            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items); return; }   // 3353: the record 0x11 of the place is found
+            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items, newClock ? clock.Time : null); return; }   // 3353: the record 0x11 of the place is found
             Restart();
             var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
             Battle.ArrivalFile = System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(CampaignSavePath)); Battle.ArrivalPlace = ((byte)nx, (byte)ny);   // a save of this map repeats the arrival
-            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving); receiving.Close(); Battle.TakeItemState(items);
+            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); Battle.TakeItemState(items);
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
             if (Battle.Rules.TestMode) AutoSave();
         }
         // The loop of [1EC6] = 1 (3180..): 3C61 darkens the screen before the next mission is loaded (3321). Only as the game's scene: a nested skirmish (the tests) loads at once.
-        if (GetTree().CurrentScene == this) FadeOut(Arrive, 0x4b); else Arrive();   // 15501(4Bh): « Переход на новую карту...»
+        CrossingMessages = simulated ? [0x4b, 0x4d] : [0x4b];
+        // 15501(4Bh): « Переход на новую карту...», and 336A, when the map has to catch up (10E19): 4Dh, « Имитация изменений на карте...».
+        if (GetTree().CurrentScene == this) FadeOut(Arrive, CrossingMessages); else Arrive();
         return true;
     }
+    /// <summary>The messages of the last way to another map.</summary>
+    public byte[] CrossingMessages { get; private set; } = [];
     /// <summary>The maps the leader has left, by their places: the world itself and its save (null world: known only from a loaded save, replayed on the return).</summary>
     private readonly Dictionary<(int X, int Y), LeftWorld> _left = [];
     private sealed record LeftWorld(Skirmish? World, SkirmishSave.LeftMap Save);
@@ -175,13 +182,14 @@ public partial class SkirmishMain : Node2D
     public IReadOnlyCollection<(int X, int Y)> LeftPlaces => _left.Keys;
     private void ForgetLeft() { foreach (var left in _left.Values) left.World?.Dispose(); _left.Clear(); }
     /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
-    private void ComeBack(LeftWorld left, int nx, int ny, byte[] items)
+    private void ComeBack(LeftWorld left, int nx, int ny, byte[] items, uint? now)
     {
         Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false;
         Battle.TakeFreeRegions(Campaign.Regions); Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
         Battle.TakeItemState(items);
-        uint away = 2 * unchecked(Campaign.Counter - left.Save.Counter);   // the campaign counts the updates of the world, two world steps each
+        // 335B..3361: [1CA9] kept over the loading less the one of the map; nothing when it is not above it. A save of the version 5 has no common clock: there the campaign counts the updates, two world steps each.
+        uint saved = Battle.Clock.Time, away = now is { } time ? time > saved ? time - saved : 0 : 2 * unchecked(Campaign.Counter - left.Save.Counter);
         int region = (ny * CampaignState.Columns + nx) * OriginalCampaignRegions.Region;
         var arrived = Battle.Return((byte)nx, (byte)ny, away, Campaign.Regions.AsSpan(region, OriginalCampaignRegions.Region).ToArray(), ProjectSettings.GlobalizePath(CampaignSavePath));
         BeginBattle();
@@ -715,11 +723,11 @@ public partial class SkirmishMain : Node2D
     /// <summary>The steps of 3C61 done so far (0..64).</summary>
     public int FadeStep => _fade == null ? 0 : System.Math.Min(64, (int)(_fadeTime * RetraceHz));
     /// <summary>3C61 (<see cref="OriginalScreenExit.Fade"/>): 64 steps, one per vertical retrace, each lowering every six-bit DAC component by 1 (not below 0); the game loop waits meanwhile.
-    /// The port subtracts step/63 from every channel over the frame (subtractive blending), which is the same on the six-bit values. Then <paramref name="then"/> runs (14CFA clears the screen).</summary>
-    public void FadeOut(System.Action then, byte? message = null)
+    /// The port subtracts step/63 from every channel over the frame (subtractive blending), which is the same on the six-bit values. Then 15501 writes the <paramref name="messages"/> one under the other on the screen 14CFA has cleared, and <paramref name="then"/> runs.</summary>
+    public void FadeOut(System.Action then, params byte[] messages)
     {
         if (_fade != null) return;
-        _fadeMessage = message is { } code ? LoadingMessage(code) : null; _messageFrames = 0;
+        _fadeLines.Clear(); foreach (byte code in messages) if (LoadingMessage(code) is { } line) _fadeLines.Enqueue(line); _messageFrames = 0;
         _fadeLayer = new CanvasLayer { Layer = 100 }; AddChild(_fadeLayer);
         _fade = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore, Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Sub } };
         _fade.SetAnchorsPreset(Control.LayoutPreset.FullRect); _fadeLayer.AddChild(_fade);
@@ -730,23 +738,24 @@ public partial class SkirmishMain : Node2D
         if (_fade == null) return false;
         _fadeTime += delta;
         if (FadeStep < 64) { float v = FadeStep / 63f; _fade.Color = new Color(v, v, v, 1); return true; }
-        if (_fadeMessage != null && _messageFrames == 0)
+        if (_fadeLines.Count > 0 && _messageFrames is 0 or 3)
         {
             // 15501: on the screen cleared by 14CFA (the palette back), 1553E moves the rows 272..479 up by 16 and 6C66 writes the message at (0, 1D0h) in the font [19EE] (FONT_01.FNT).
-            _fade.Material = null; _fade.Color = Colors.Black;
-            var text = new Node2D { Position = HudOrigin, Scale = Vector2.One * HudScale }; _fadeLayer!.AddChild(text);
-            var font = OriginalFont.Load(InterfaceData.Load(), "FONT_01.FNT"); string message = _fadeMessage;
+            if (_messageFrames == 0) { _fade.Material = null; _fade.Color = Colors.Black; MessageShown = ""; StopAmbient(); }   // 14201 after the first message (327D)
+            foreach (var above in _fadeLayer!.GetChildren().OfType<Node2D>()) above.Position -= new Vector2(0, 16) * HudScale;
+            var text = new Node2D { Position = HudOrigin, Scale = Vector2.One * HudScale }; _fadeLayer.AddChild(text);
+            var font = OriginalFont.Load(InterfaceData.Load(), "FONT_01.FNT"); string message = _fadeLines.Dequeue();
             text.Draw += () => font.Draw(text, new Vector2(0, 0x1d0), message);
-            text.QueueRedraw(); MessageShown = message; _messageFrames = 1; return true;
+            text.QueueRedraw(); MessageShown += (MessageShown == "" ? "" : "\n") + message; _messageFrames = 1; return true;
         }
         if (_messageFrames is > 0 and < 3) { _messageFrames++; return true; }   // let the message reach the screen before the next map loads
-        var after = _afterFade; _afterFade = null; _fadeMessage = null; _messageFrames = 0;
+        var after = _afterFade; _afterFade = null; _messageFrames = 0;
         _fadeLayer!.QueueFree(); _fadeLayer = null; _fade = null;   // 3C61 ends by restoring the palette ([686]) over the cleared screen (14CFA)
         after?.Invoke();
         return true;
     }
-    private string? _fadeMessage; private int _messageFrames;
-    /// <summary>The last message written by 15501 after a fade (tests).</summary>
+    private readonly Queue<string> _fadeLines = []; private int _messageFrames;
+    /// <summary>The messages written by 15501 after the last fade, a line each (tests).</summary>
     public string MessageShown { get; private set; } = "";
     /// <summary>15501(AL): when [908D] ≠ 0 (1 in the data of the EXE; 0 only without MESSAGES.TXT or for the slot of a hot seat, FF43) the message AL of MESSAGES.TXT.</summary>
     public static string? LoadingMessage(byte code) => OriginalMessageCatalog.Load().Find(code)?.Text;

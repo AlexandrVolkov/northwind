@@ -50,7 +50,8 @@ public partial class TestRunner
                 {
                     var alive = units.Where(u => u.Alive).ToList();
                     if (at < way.Count - 1 && alive.Any(u => ((Vector2)(u.Cell - way[at])).Length() < 5)) { at++; last = -1000; }
-                    if (spent - last >= 60) { last = spent; scene.Battle.Move(alive.Select(u => u.Id), way[at]); }
+                    if (spent - last >= 60) { last = spent; if (!untilEdge && spent > 0) { way = Way(alive[0], direction, 9); at = 0; }   // the beasts walk about: a new way past them
+                        scene.Battle.Move(alive.Select(u => u.Id), way[at]); }
                     Play(1);
                 }
                 return spent;
@@ -62,7 +63,7 @@ public partial class TestRunner
                 {
                     if (at < way.Count - 1 && ((Vector2)(hero.Cell - way[at])).Length() < 4) { at++; last = -1000; }
                     if (spent - last >= 400) { last = spent; scene.Battle.Move([hero.Id], way[at]); }
-                    Play(1); if (scene.Battle.TakeLeaderExit() && scene.CheckBorderCrossing()) return MapAssets.Current == map;
+                    var was = scene.Battle; Play(1); if (!was.TakeLeaderExit()) continue; Check(was.HalfStep, "The loop 319F ends with the step in which the leader left"); if (scene.CheckBorderCrossing()) return MapAssets.Current == map;
                 }
                 return false;
             }

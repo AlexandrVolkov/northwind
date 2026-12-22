@@ -18,7 +18,7 @@
 | Финальная прокрутка победы | `LE:3` (`data/original_victory_scroll.json`) | 22 | `LE:1 1CE9A`, `1CFEF(0)` | `OriginalMenus.cs` (`Screen.Victory`) | подключено |
 | Дипломатия (фразы + заголовки) | `LE:3 0x1A56..0x3B27` и `0x3B4E..0x3BF3` | 176 + 4 | `LE:1 1A0CC` (`0xB8E5`), обработчик дипломатии (см. G55) | нет окна дипломатии | **не подключено** |
 | Названия предметов (инвентарь / находки) | `LE:3 0x4515..0x465C` | 24 | `LE:1` таблица предметов (`DAT[77]`, G55) | `SkirmishContainers.cs` | подключено (B11 закрыт 22.12) |
-| Переходы и события `MESSAGES.TXT` | внешний `MESSAGES.TXT` (не в `strings.json`) | индексы `AL` (напр. `0x4B`, `0x0E`) | `LE:1 15501(AL)`, `EDD5(0Eh)` | `SkirmishMain.cs` (`FadeOut(Arrive, 0x4b)`) | частично (`0x4B` есть, `EDD5(0Eh)` нет) |
+| Переходы и события `MESSAGES.TXT` | внешний `MESSAGES.TXT` (не в `strings.json`) | индексы `AL` (напр. `0x4B`, `0x0E`) | `LE:1 15501(AL)`, `EDD5(0Eh)` | `SkirmishMain.cs` (`FadeOut(Arrive, CrossingMessages)`) | частично (`0x4B` и `0x4D` есть, `EDD5(0Eh)` нет) |
 | Имена и подсказки шаблонов армий | `ARMY__00..05.DAT` (через `data/strings.json`) | 159 | `LE:1 3593`, `7028` (команды HUD) | `assets/imported/templates.json` → `OriginalHud.cs` | подключено |
 | Диагностика звука (настройка) | `LE:3 0x6A49..0x6A69` | 4 | `LE:1 12F30..12F6F → 13AFA → 1553E` | не нужно (DOS Sound Blaster) | вне области порта |
 

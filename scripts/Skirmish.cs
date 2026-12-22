@@ -147,7 +147,8 @@ public sealed partial class Skirmish : IDisposable
     public static uint EffectParent(SkirmishActor actor) => actor.PoolRecord >= 0 ? (uint)actor.PoolRecord : OffPoolBase + (uint)actor.Id;
     /// <summary>[19E9] as the effect scripts and the item handlers of world step <paramref name="step"/> (0 or 1) of the object update see it: 9BF9 raises it at the end of every world step and 42BB updates the objects (and raises
     /// [19EA] with fs:[10], here <c>_globalTick</c>, before the update) on every second step, so during the update number k (<c>_globalTick</c> = k + 1) it is 2k + step.</summary>
-    internal byte Tick19E9(int step) => (byte)(2 * (_globalTick - 1) + step);
+    internal byte Tick19E9(int step) => (byte)(2 * (_globalTick - 1) + step - _runningShift);
+    private int _runningShift;   // [19E9] and [19EA] go on over the maps (2D9E does not clear them), and an odd number of steps moves them against each other
     private SkirmishEffects? _fx;
     /// <summary>The effect pool (9727/96CD) with the scripts of the armies; made when the first effect is asked for.</summary>
     /// <summary>The footprint effects asked for by the walkers (9727 at the end of a stride, DAT[A2] of the template): most end at once off the terrain class 4.</summary>
@@ -854,7 +855,29 @@ public sealed partial class Skirmish : IDisposable
         _windTimer++; _worldSteps++; Diplomacy.Time = WorldTime;   // [19E8], [1CA9]
         OriginalWindRules.Step(ref Wind, _windTimer, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
     }
+    /// <summary>[1C4F] = 2: 42BB has walked the objects in the last world step, so the next one has no walk. An update of the port is two world steps, the first of them with the walk; after an odd number of steps (11087(5) of an arrival,
+    /// the end of the mission loop 319F in the step in which the leader left) it is the second step of the last walk, the walk and its first step instead, for the rest of the map (docs/campaign-time.md).</summary>
+    public bool HalfStep { get; private set; }
     private void Tick(double dt)
+    {
+        UpdateStart(dt); LeaderExit = false;
+        bool second = HalfStep; if (second) WorldStep(1);
+        if (!second || Outcome == "") { ObjectPass(dt); WorldStep(0); }
+        HalfStep = second || LeaderExit;   // the loop 319F ends with the step in which the leader left: its second step belongs to the next mission
+        if (!HalfStep && Outcome == "") WorldStep(1);
+        TestModeStep();
+        if (!LeaderAway && !(HasPlayer && !Hero.Alive) && !_enemyKnown && Actors.Any(a => a.Team == 1)) _enemyKnown = true;
+        // The local victory is a rule of the port's test skirmish, not of the original (docs/campaign-blockers.md B03): the campaign (the game's scene, LocalVictory = false)
+        // goes on after an enemy settlement falls, the leader may leave the map, and only 110C8/11148 or the exit of map 10 end it ([1EC6] = 3).
+        if (LocalVictory && !Rules.TestMode && !(HasPlayer && !Hero.Alive) && _enemyKnown && !Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
+    }
+    /// <summary>One world step alone (the odd step of 11087): the second step of the last walk, or a walk with its first step.</summary>
+    private void SingleStep(double dt)
+    {
+        if (HalfStep) { HalfStep = false; WorldStep(1); return; }
+        UpdateStart(dt); ObjectPass(dt); HalfStep = true; WorldStep(0); UpdatesRun++;
+    }
+    private void UpdateStart(double dt)
     {
         _rebuildBudget = 5;   // 9C23: [1C61] = 5 at every update of the counters
         Elapsed += dt; _tickStartStamp = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -867,7 +890,12 @@ public sealed partial class Skirmish : IDisposable
             Ruins[i] = ru with { Left = ru.Left - 1 };
             if ((ru.Left & 3) == 0) CollapseDust(ru);   // dust rises while the walls fall
         }
-        TestModeStep(); DetachDeparted(); Diplomacy.Time = WorldTime;
+        TestModeStep();
+    }
+    /// <summary>42BB when [1C4F] lets it: the walk of the objects (the first world step of every two).</summary>
+    private void ObjectPass(double dt)
+    {
+        DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("gates", TickGates); Prof("production", TickProduction);
         // 42BB visits the settlements in order and each settlement's objects in pool order (the chain from +0E by the strides +10; an actor not placed in the pool yet comes last).
@@ -888,25 +916,21 @@ public sealed partial class Skirmish : IDisposable
         });
         TickFauna(); TickPits(); TickContainers(); TickGroundItems(); TickCaptives(); TickSwitches(); TickMages(); TickRockfalls(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
-        // The two world steps of an update in the order of the frame 319F (31A4..321C, docs/continuation.md 8.12): 96CD (the pool, with the stones), D3E5 (population), 11B4E (craters), 12383 (items),
-        // 1E7EA (the AI; the second step is the original's turn only), 9BF9 (the counters and the wind). The AI, the craters and the wind draw from the same streams 9E41/9E55, so the order is part of the result.
-        for (_poolStep = 0; _poolStep < 2; _poolStep++)
-        {
-            Fx.Update(); FinishStones();
-            Prof("population", () => PopulationStep(_poolStep));
-            HealStep();
-            ItemStep(_poolStep);
-            CheckLeader(); if (!LeaderAway) MessageScan?.Invoke();   // 44C0 (its widget callbacks are the scene's), F5CE
-            _aiSecondPass = _poolStep == 1; Prof("ai", TickAi);
-            WindStep();
-            if (Outcome != "") break;
-        }
+    }
+    /// <summary>The rest of a world step in the order of the frame 319F (31A4..321C, docs/continuation.md 8.12): 96CD (the pool, with the stones), D3E5 (population), 11B4E (craters), 12383 (items),
+    /// 1E7EA (the AI; the second step is the original's turn only), 9BF9 (the counters and the wind). The AI, the craters and the wind draw from the same streams 9E41/9E55, so the order is part of the result.
+    /// <paramref name="step"/> is 0 for the step with the walk of the objects, 1 for the other.</summary>
+    private void WorldStep(int step)
+    {
+        _poolStep = step;
+        Fx.Update(); FinishStones();
+        Prof("population", () => PopulationStep(step));
+        HealStep();
+        ItemStep(step);
+        CheckLeader(); if (!LeaderAway) MessageScan?.Invoke();   // 44C0 (its widget callbacks are the scene's), F5CE
+        _aiSecondPass = step == 1; Prof("ai", TickAi);
+        WindStep();
         _poolStep = 0; _aiSecondPass = false;
-        TestModeStep();
-        if (!LeaderAway && !(HasPlayer && !Hero.Alive) && !_enemyKnown && Actors.Any(a => a.Team == 1)) _enemyKnown = true;
-        // The local victory is a rule of the port's test skirmish, not of the original (docs/campaign-blockers.md B03): the campaign (the game's scene, LocalVictory = false)
-        // goes on after an enemy settlement falls, the leader may leave the map, and only 110C8/11148 or the exit of map 10 end it ([1EC6] = 3).
-        if (LocalVictory && !Rules.TestMode && !(HasPlayer && !Hero.Alive) && _enemyKnown && !Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";
     }
     /// <summary>The port's test skirmish ends with «Победа» when the enemy settlement falls (not the original: docs/campaign-blockers.md B03); the game's campaign turns it off.</summary>
     public bool LocalVictory { get; set; } = true;

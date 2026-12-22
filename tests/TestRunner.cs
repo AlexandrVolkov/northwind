@@ -24,6 +24,7 @@ public partial class TestRunner : Node
             switch (mode)
             {
                 case "footprint-scene": await FootprintSceneChecks(); break;
+                case "fade-scene": await FadeSceneChecks(); break;
                 case "scene": AtlasChecks(); await SceneChecks(); await SaveLoadSceneChecks(); await Map2SceneChecks(); await LeaderBuildSceneChecks(); await CaptureSceneChecks(); await FootprintSceneChecks(); await BorderCrossingSceneChecks(); await TestModeSceneChecks(); await FadeSceneChecks(); break;
                 case "hud": await HudChecks(); break;
                 case "pause": await PauseChecks(); break;
@@ -59,7 +60,7 @@ public partial class TestRunner : Node
                 case "help": await HelpChecks(); break;
                 case "original-texts": OriginalTextsChecks(); break;
                 case "building-effect-services": BuildingEffectServiceChecks(); BuildingFlagChecks(); break;
-                case "campaign-time": CampaignTimeChecks(); break;
+                case "campaign-time": CampaignTimeChecks(); ClockStepChecks(); break;
                 case "campaign-time-scene": await CampaignTimeSceneChecks(); break;
                 case "container-world": ContainerWorldChecks(); break;
                 case "template-pointer": TemplatePointerChecks(); break;

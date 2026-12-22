@@ -75,8 +75,11 @@ public partial class TestRunner
             var stocks=battle.Resources; int Own()=>battle.Actors.Count(a=>a.Team==battle.PlayerCastle.Team); int actors=Own();   // wildlife may appear on the shared random stream
             for (int i=0;i<5;i++) Check(battle.QueueWorker(),"Units can queue before enough free people exist");
             Check(!battle.QueueMilitia() && battle.RecruitmentCount==5 && battle.Resources==stocks && Own()==actors,"Five native queue slots reject a sixth order without spending or spawning");
+            // D432 with [1CA9] = 0: the first step of a new game brings the first free person at once, he pays for the head; the next one has nobody until the period is over.
+            double tick=1.0/battle.Rules.TicksPerSecond; battle.Advance(tick); Check(!battle.RecruitmentPaid && battle.FreePeople==1,"The first person comes with the first step"); battle.Advance(tick); Check(battle.RecruitmentPaid && battle.FreePeople==0 && battle.Resources!=stocks,"The head of the queue takes the person");
+            for(int i=0;i<500 && battle.RecruitmentCount==5;i++)battle.Advance(tick); stocks=battle.Resources; actors=Own();
             battle.Advance(2);
-            Check(!battle.RecruitmentPaid && battle.Resources==stocks && Own()==actors,"An unpaid head waits without partial debits");
+            Check(battle.RecruitmentCount==4 && !battle.RecruitmentPaid && battle.Resources==stocks && Own()==actors,"An unpaid head waits without partial debits");
             Check(battle.CancelRecruitment() && battle.RecruitmentCount==0 && battle.Resources==stocks,"Clearing an unpaid queue does not grant a refund");
         }
         using (var battle=CreateFundedSkirmish())

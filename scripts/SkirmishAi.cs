@@ -387,7 +387,7 @@ public sealed partial class Skirmish
                 W32(record, 0x28, population.Used); W32(record, 0x2c, population.FarmSupport);
             }
             var r = AiResources(slot);
-            uint people = OriginalPopulationRules.Grow(_populationTick, r.Fourth, population.Used, population.FarmSupport, population.Limit);
+            uint people = OriginalPopulationRules.Grow(WorldTime, r.Fourth, population.Used, population.FarmSupport, population.Limit);
             if (people != r.Fourth) SetAiResources(slot, r with { Fourth = people });
         }
     }

@@ -132,7 +132,7 @@ def _check_live_flags() -> dict[str, bool]:
         "hardcoded_horde_4": _has_pattern("scripts/SkirmishMain.cs", r"rules\.HordeSlot\s*=\s*4;"),
         "settlement_roles_wrong": not (_has_pattern("scripts/SkirmishMain.cs", r"rules\.RivalSlot\s*=\s*Skirmish\.ScenarioRivalSlot\(") and (ROOT / "tests/CampaignSettlementsChecks.cs").exists()),
         "rival_map1_copy": _has_pattern("scripts/SkirmishMain.cs", r"rules\.RivalSlot\s*=\s*MapAssets\.Current\s*==\s*1\b[^?;]*\?\s*1"),
-        "travel_calls_restart": not (_has_pattern("scripts/SkirmishMain.cs", r"_left\.Remove\(\(nx, ny\), out var known\)\) \{ ComeBack\(known, nx, ny, items\); return; \}") and _has_pattern("scripts/SkirmishRevisit.cs", r"OriginalCampaignCatchup\.Away")),
+        "travel_calls_restart": not (_has_pattern("scripts/SkirmishMain.cs", r"_left\.Remove\(\(nx, ny\), out var known\)\) \{ ComeBack\(known, nx, ny, items, newClock \? clock\.Time : null\); return; \}") and _has_pattern("scripts/SkirmishRevisit.cs", r"OriginalCampaignCatchup\.Away")),
         "local_victory_disabled_in_campaign": _has_pattern("scripts/SkirmishMain.cs", r"LocalVictory\s*=\s*false") and _has_pattern("scripts/Skirmish.cs", r"LocalVictory"),
         "objective_castle_hardcoded": not _has_pattern("scripts/SkirmishMain.cs", r"Battle\.HasObjective && !Battle\.Objective\.Standing"),
         "militia_seed_fallback": _has_pattern("scripts/SkirmishPopulation.cs", r"_militiaSeed\s*=") or not _has_pattern("scripts/SkirmishEconomy.cs", r"var raw = new byte\[template\.RuntimeRecordBytes\];"),
