@@ -8,6 +8,7 @@ public sealed partial class SkirmishMain
     /// <summary>The key F4 of the port; the original always draws the fog.</summary>
     public bool ShowFog { get; set; } = true;
     private FogLayer _fog = null!;
+    public FogLayer Fog => _fog;
     private Node2D _overFog = null!;
     private void BuildFog()
     {
@@ -19,9 +20,14 @@ public sealed partial class SkirmishMain
     private bool Seen(Vector2I cell) { int i = cell.Y * Battle.Map.Width + cell.X; return !Battle.Inside(cell) || i >= Battle.FogMap.Length || !OriginalFogReaders.Hidden(Battle.FogMap[i], (byte)Battle.Rules.PlayerSlot); }
     /// <summary>The bit of the player in [18DA] is clear, or the fog is off.</summary>
     public bool Explored(Vector2I cell) => !ShowFog || Seen(cell);
-    /// <summary>67BD..6824: over a cell the player has not seen the pointer finds nothing.</summary>
-    public SkirmishActor? Pick(Vector2 point) => Explored(CellAt(point)) ? Battle.At(point) : null;
-    /// <summary>5B04..5B38: the selected object of somebody else that has gone into the dark is not selected any more (672F).</summary>
+    /// <summary>67BD..6867: over a cell the player has not seen the pointer finds nothing; an object of somebody else is not found on a tile of the class 1 (the forest, 6859) or while its +20 has no bit of the player (685E).
+    /// ADAPTER: the object is the one of the port's hit test (<see cref="Skirmish.At"/>), not of the planes.</summary>
+    public SkirmishActor? Pick(Vector2 point)
+    {
+        var cell = CellAt(point); if (!Explored(cell) || Battle.At(point) is not { } found) return null;
+        return found.Record[3] != Battle.Rules.PlayerSlot && (Battle.Inside(cell) && (Battle.TerrainByte(cell) & 7) == 1 || (found.VisibleTo & (1 << (Battle.Rules.PlayerSlot & 7))) == 0) ? null : found;
+    }
+    /// <summary>5B04..5B38, the first widget of the panel 4E, which 5716 opens for every single selected object: the selected object of somebody else that has gone into the dark is not selected any more (672F).</summary>
     private void DropHiddenSelection()
     {
         if (Selection.Count == 1 && Battle.Find(Selection.Single()) is { } other && other.Team != 0 && !Explored(other.Cell)) { Selection.Clear(); RefreshUi(); }
@@ -39,8 +45,12 @@ public sealed partial class SkirmishMain
         _overFog.DrawRect(rect, new Color(.3f, .9f, .7f, .12f)); _overFog.DrawRect(rect, new Color("88e7bf"), false, 1);
     }
 
-    /// <summary>LE:2 1C50: the colours of the participants on the small map (indices of COLOR1.PAL). ADAPTER: the original reads the bytes 8..15 out of the coordinates [1C58]/[1C5C] of the map; here they are 0.</summary>
-    private static readonly byte[] SmallMapColors = [0x26, 0x87, 0x95, 0xc0, 0x04, 0x53, 0x42, 0x60, 0, 0, 0, 0, 0, 0, 0, 0];
+    /// <summary>LE:2 1C50: the colours of the participants on the small map (indices of COLOR1.PAL); the bytes 8..15 are the place of the map [1C58]/[1C5C] = 228h - W / 2, 60h - H / 2 (2588..25AB).</summary>
+    public static byte[] SmallMapColors(int width, int height)
+    {
+        byte[] colors = [0x26, 0x87, 0x95, 0xc0, 0x04, 0x53, 0x42, 0x60, 0, 0, 0, 0, 0, 0, 0, 0];
+        BinaryPrimitives.WriteInt32LittleEndian(colors.AsSpan(8), 0x228 - (width >> 1)); BinaryPrimitives.WriteInt32LittleEndian(colors.AsSpan(12), 0x60 - (height >> 1)); return colors;
+    }
     public Image? SmallMapImage { get; private set; } private ImageTexture? _smallMap; private byte[] _smallMapRgb = []; private long _smallMapUpdate = -1;
     internal int[] TileColour(int cell) => _terrainColors[Battle.Map.Cells[cell] & 65535];
     /// <summary>A24E..A31B: a cell the player has not seen is black, else the owner of the object of the plane 2 or 1, else the colour of the tile. The original draws it after every world step ([1C4E]).</summary>
@@ -49,14 +59,14 @@ public sealed partial class SkirmishMain
         int w = Battle.Map.Width, h = Battle.Map.Height, plane = w * h;
         if (_smallMap != null && SmallMapImage!.GetWidth() == w && SmallMapImage.GetHeight() == h && _smallMapUpdate == Battle.UpdatesRun) return _smallMap;
         if (_smallMapRgb.Length != plane * 3) { _smallMapRgb = new byte[plane * 3]; _smallMap = null; }
-        var graphics = FogLayer.Graphics; var cells = Battle.Occupancy.Cells; var fog = Battle.FogMap; byte player = (byte)Battle.Rules.PlayerSlot, last = (byte)(Battle.ParticipantCount - 1);
+        var graphics = FogLayer.Graphics; var cells = Battle.Occupancy.Cells; var fog = Battle.FogMap; byte player = (byte)Battle.Rules.PlayerSlot, last = (byte)(Battle.ParticipantCount - 1); var colors = SmallMapColors(w, h);
         for (int i = 0; i < plane; i++)
         {
             uint reference = cells[2 * plane + i] != 0 ? cells[2 * plane + i] : cells[plane + i];
             int owner = reference != 0 && Battle.Find(reference) is { } actor ? actor.Record[3] : -1;
             int source = OriginalFogReaders.MinimapSource(ShowFog && i < fog.Length ? fog[i] : (byte)0, player, owner, last);
             if (source == OriginalFogReaders.Dark) graphics.Palette.AsSpan(0, 3).CopyTo(_smallMapRgb.AsSpan(i * 3));
-            else if (source >= 0) graphics.Palette.AsSpan(SmallMapColors[source] * 3, 3).CopyTo(_smallMapRgb.AsSpan(i * 3));
+            else if (source >= 0) graphics.Palette.AsSpan(colors[source] * 3, 3).CopyTo(_smallMapRgb.AsSpan(i * 3));
             else { var rgb = TileColour(i); for (int k = 0; k < 3; k++) _smallMapRgb[i * 3 + k] = (byte)rgb[k]; }
         }
         _smallMapUpdate = Battle.UpdatesRun;
