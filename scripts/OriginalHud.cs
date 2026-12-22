@@ -292,11 +292,8 @@ public partial class OriginalHud : Node2D
 
     private void DrawMinimap()
     {
-        if (Game.MinimapTexture != null) DrawTextureRect(Game.MinimapTexture, Minimap, false);
+        DrawTextureRect(Game.SmallMap(), Minimap, false);
         var world = new Vector2(Game.Battle.Map.Width, Game.Battle.Map.Height) * 32;
-        foreach (var actor in Game.Battle.Actors.Where(a => a.Alive))
-            DrawRect(new Rect2(Minimap.Position + (actor.Position / world * Minimap.Size).Floor(), Vector2.One),
-                SkirmishMain.TeamColor(actor.Team));
         var view = Game.VisibleWorld();
         DrawRect(new Rect2(Minimap.Position + view.Position / world * Minimap.Size, view.Size / world * Minimap.Size), Colors.White, false, 1);
     }

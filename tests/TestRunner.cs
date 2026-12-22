@@ -63,6 +63,7 @@ public partial class TestRunner : Node
                 case "template-pointer": TemplatePointerChecks(); break;
                 case "campaign-map-ui": await CampaignMapUiChecks(); break;
                 case "campaign-map-scene": await CampaignMapSceneChecks(); break;
+                case "fog-scene": await FogSceneChecks(); break;
                 case "campaign-map-input": CampaignMapInputChecks(); break;
                 case "campaign-start": CampaignStartChecks(); break;
                 case "campaign-start-scene": await CampaignStartSceneChecks(); break;

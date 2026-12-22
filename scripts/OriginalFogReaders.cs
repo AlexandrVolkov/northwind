@@ -27,6 +27,10 @@ public static class OriginalFogReaders
         for (int i = 0; i < fog.Length; i++) fog[i] &= mask;
     }
 
+    public const int Dark = -2, Terrain = -1;
+    /// <summary>A266..A2A5, A2FD..A31B: what a cell of the small map shows: <see cref="Dark"/>, the tile (<see cref="Terrain"/>: no object or one of the last participant) or the colour of a participant.</summary>
+    public static int MinimapSource(byte fog, byte player, int owner, byte lastSlot) => Hidden(fog, player) ? Dark : owner < 0 || owner == lastSlot ? Terrain : owner & 15;
+
     /// <summary>A1D1 after the two enable flags and dirty rectangle. Plane values are
     /// resolved object indices, with zero for an empty cell. Tile IDs are words at +0
     /// of each four-byte map entry. Supply a 640-wide indexed framebuffer.</summary>
@@ -40,14 +44,9 @@ public static class OriginalFogReaders
         for (int y = 0, i = 0; y < height; y++)
             for (int x = 0; x < width; x++, i++)
             {
-                byte pixel = 0;
-                if (!Hidden(fog[i], player))
-                {
-                    int obj = upper[i] != 0 ? upper[i] : middle[i];
-                    pixel = obj == 0 || owners[obj] == lastSlot
-                        ? terrain[tiles[i]] : colors[owners[obj] & 15];
-                }
-                frame[origin + y * stride + x] = pixel;
+                int obj = upper[i] != 0 ? upper[i] : middle[i];
+                int source = MinimapSource(fog[i], player, obj == 0 ? -1 : owners[obj], lastSlot);
+                frame[origin + y * stride + x] = source switch { Dark => 0, Terrain => terrain[tiles[i]], _ => colors[source] };
             }
         int start = origin + cameraY * stride + cameraX;
         frame.Slice(start, 14).Fill(1);

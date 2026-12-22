@@ -81,7 +81,7 @@ public sealed partial class SkirmishMain
     {
         if (_flagTexture == null) { _flagAtlas = InterfaceData.Load().SquadFlags; _flagTexture = GD.Load<Texture2D>(InterfaceData.Root + _flagAtlas.Atlas); }
         foreach (var flag in SquadFlags)
-            DrawTextureRectRegion(_flagTexture, FlagRect(flag), _flagAtlas!.Region(BinaryPrimitives.ReadUInt16LittleEndian(flag.AsSpan(0x15)) - _flagAtlas.Sprites[0], flag[0x10])!.Value);
+            _overFog.DrawTextureRectRegion(_flagTexture, FlagRect(flag), _flagAtlas!.Region(BinaryPrimitives.ReadUInt16LittleEndian(flag.AsSpan(0x15)) - _flagAtlas.Sprites[0], flag[0x10])!.Value);
     }
 
     private sealed class FlagWorld(SkirmishMain game, byte[] flag) : StubActionWorld("65DF")
