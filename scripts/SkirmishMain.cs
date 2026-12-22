@@ -807,8 +807,8 @@ public partial class SkirmishMain : Node2D
             else { CampaignLeaderLost(); LeaveForDefeat(); }
         }
         if (Battle.Rules.TestMode && Battle.Outcome == "" && Battle.Hero.Alive && Battle.Elapsed - _lastAutoSave >= AutoSaveSeconds) AutoSave();
+        CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
         Selection.RemoveWhere(id => Battle.Find(id) == null); _squadUnits.RemoveWhere(id => Battle.Find(id) == null);
-        Selection.RemoveWhere(id => Battle.Find(id) == null);
         ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.
         if (Battle.PlayerCastle.Alive) Battle.PlayerCastle.Record[0x0f] = (byte)(PlacingBuilding && !PlacingLeader ? Battle.PlayerCastle.Record[0x0f] | 0x10 : Battle.PlayerCastle.Record[0x0f] & ~0x10);

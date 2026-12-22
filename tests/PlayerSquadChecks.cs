@@ -237,6 +237,9 @@ public partial class TestRunner
             for (int k = 0; k < 4; k++) scene.RunClock(1 / SkirmishMain.TimerHz);
             Check(scene.SquadFlags.Count == 0, $"65DF: the flags of the squads whose units have gone over to another one are taken away ({scene.SquadFlags.Count})");
             scene.SelectBox(Vector2.Zero, size - Vector2.One); Check(scene.SquadFlags.Count == 1 && scene.SelectedSquad != 0, "The next squad has a flag again");
+            // A member dies between two passes of the widgets: the frame drops him from the selection, and the rest is still the squad, not a heap of units.
+            byte squad = scene.SelectedSquad; int count = scene.Selection.Count; scene.Battle.Find(scene.Selection.Last(id => id != scene.Battle.Hero.Id))!.Health = 0; scene._Process(0.0001);
+            Check(count > 2 && scene.SelectedSquad == squad && scene.Selection.Count == count - 1, $"The squad stays selected when one of its units is gone (squad {scene.SelectedSquad} of {squad}, selected {scene.Selection.Count} of {count})");
         }
         finally { RemoveChild(scene); scene.QueueFree(); }
     }
