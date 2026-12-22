@@ -99,8 +99,9 @@ public sealed class SkirmishActor
     /// <summary>The last work order (felling or mining) and when the worker became idle (−1: not idle); see Skirmish.WorkerRetryTick.</summary>
     public WorkerJob? LastJob { get; set; }
     public double IdleSince { get; set; } = -1;
-    /// <summary>The owners that can see this unit (kept in OBE[20]): all, unless it stands among trees.</summary>
-    public byte VisibleTo { get; set; } = 0xff;
+    /// <summary>OBE[20], the mask of the owners that can see the object: FFh from its creation (A855); only the scripts change it (the trap DC91, the vanished mages, the ravens). The trees do not: there the drawing hides
+    /// the object (1D4C6, <see cref="Skirmish.HiddenFrom"/>) and the searches take a foreign one only nearer than 30h (D9E8, 8B94, 11E63, 12CD8).</summary>
+    public byte VisibleTo => Record.Length > 0x20 ? Record[0x20] : (byte)0xff;
     public bool Stepping { get; set; }
     public bool Turning { get; set; }
     public Vector2I StepGoal { get; set; }
@@ -951,25 +952,6 @@ public sealed partial class Skirmish : IDisposable
             if (!actor.Alive || (actor.Scenery && !MageFights(actor))) return;
             if (IsVanishing(actor)) { actor.Record[0x2e]++; return; }   // the action is MageStandardStep's; 8227 counts the update all the same   // decorations do nothing; a mage at war acts like a unit
             actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
-            // OBE[20] is the mask of the owners that can see the object (FFh: all): a unit among trees is seen by its owner only.
-            // Seen by whom (OBE[20], checked every fourth update): a unit among trees sees every unit; a unit outside sees a unit among
-            // trees only when that one stands at the edge of the forest and is within three cells.
-            if (!InForest(actor)) actor.VisibleTo = 0xff;
-            else if ((actor.Record[0x2e] & 3) == 0)
-            {
-                byte mask = (byte)(1 << (actor.Record[3] & 7));
-                bool edge = false;
-                for (int dy = -1; dy <= 1 && !edge; dy++) for (int dx = -1; dx <= 1; dx++)
-                    if ((dx != 0 || dy != 0) && Inside(actor.Cell + new Vector2I(dx, dy)) && !Harvestable(actor.Cell + new Vector2I(dx, dy))) { edge = true; break; }
-                foreach (var other in Actors)
-                {
-                    if (!other.Alive || other.Structure || other.Record[3] == actor.Record[3]) continue;
-                    int near = Math.Max(Math.Abs(other.Cell.X - actor.Cell.X), Math.Abs(other.Cell.Y - actor.Cell.Y));
-                    if (near <= 12 && (InForest(other) || (edge && near <= 3))) mask |= (byte)(1 << (other.Record[3] & 7));
-                }
-                actor.VisibleTo = mask;
-            }
-            actor.Record[0x20] = actor.VisibleTo;
             long t0 = P0(); bool vitals = TickVitals(actor); P1("u.vitals", t0); if (vitals) return;
             if (actor.Source.TemplateFile == "ARMY__01.DAT" && BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) == 0xf64)
             {
@@ -1587,6 +1569,7 @@ public sealed partial class Skirmish : IDisposable
         OriginalUnitActions.F8A54(new SkirmishActionWorld(this, actor, actor.Record), new ActionRegs { Esi = actor.Id }, actor.Record);
     }
     /// <summary>World inputs of D895 for one searching settlement: war mask and relations from the diplomacy state.</summary>
+    internal IEnemySearchWorld SearchWorldForTest(byte owner) => new SearchWorld(this, owner);
     private sealed class SearchWorld(Skirmish battle, byte owner) : IEnemySearchWorld
     {
         public byte MapWidth => (byte)battle.Map.Width;

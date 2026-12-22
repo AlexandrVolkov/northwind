@@ -2901,7 +2901,7 @@
       "implementation": [
         "scripts/OriginalAiSquads.cs"
       ],
-      "limitations": "object visibility OBE[20] is not maintained by the skirmish yet"
+      "limitations": "the game reads OBE[20] of the record; it stays FFh unless a script of the original changes it (docs/building-animation.md)"
     },
     {
       "id": "ai-squad-hold-area",
