@@ -88,10 +88,12 @@ public partial class TestRunner
                     var own = CampaignMapFlags.Select(scene.Campaign.Regions, region / OriginalCampaignRegions.Region, CampaignState.Armies, player, sx, sy).Single(m => m.Own && m.Kind == CampaignMapFlags.Kind.Leader);
                     Check(marks[0].Own && marks[0].Kind == CampaignMapFlags.Kind.Leader && marks[0].Region == own.Region && (own.X, own.Y) == (MapX(cell.X), MapY(cell.Y)) && new Vector2(marks[0].X - own.X, marks[0].Y - own.Y).Length() < 48, $"{hero}: his mark stands at his place, pushed off the flags ({marks[0]}, {own})");
                     Check(marks.Count(m => m.Own && m.Kind == CampaignMapFlags.Kind.Flag) == 1, $"{hero}: his settlement has one flag ({string.Join("; ", marks)})");
+                    void Stored(string when)
                     {   // 9D99..9DCA: the table in the file
                         var dos = new FileSaveDos(scene.CampaignSavePath); var read = new CampaignState(); bool ok = read.Read(dos); dos.Close();
-                        Check(ok && read.Regions.AsSpan().SequenceEqual(scene.Campaign.Regions) && (read.PlaceX, read.PlaceY) == place, $"{hero}: the slot record 0x99 of the file has the table");
+                        Check(ok && read.Regions.AsSpan().SequenceEqual(scene.Campaign.Regions) && (read.PlaceX, read.PlaceY) == place, $"{hero}: the slot record 0x99 of the file has the table ({when})");
                     }
+                    Stored("the first opening writes the record, FEC6");
                     long updates = b.UpdatesRun; uint counter = scene.Campaign.Counter; double clock = b.Elapsed; for (int i = 0; i < 20; i++) scene._Process(0.1);
                     Check(b.UpdatesRun == updates && scene.Campaign.Counter == counter && b.Elapsed == clock, $"{hero}: the world stands while the map is open");
                     await Shot("open");
@@ -106,7 +108,7 @@ public partial class TestRunner
                     Key_(Key.F5); Key_(Key.X); Key_(Key.R); Check(scene.CampaignMapOpen && scene.Battle == b, $"{hero}: the keys of the mission are not heard");
                     Key_(Key.Escape); Check(!scene.CampaignMapOpen && scene.Selection.Count == 0, $"{hero}: Escape leaves the map and the selection is gone (9DF1, 9DF6)");
                     scene._Process(0.2); Check(b.UpdatesRun > updates, $"{hero}: the world goes on");
-                    Key_(Key.Tab); Check(scene.CampaignMapOpen && window.Selected == null, $"{hero}: it opens again without a window"); Key_(Key.Tab); Check(!scene.CampaignMapOpen, $"{hero}: Tab leaves it too");
+                    Key_(Key.Tab); Check(scene.CampaignMapOpen && window.Selected == null, $"{hero}: it opens again without a window"); Stored("the next one only the table at 219h"); Key_(Key.Tab); Check(!scene.CampaignMapOpen, $"{hero}: Tab leaves it too");
                 }
                 finally { RemoveChild(scene); scene.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); foreach (var kind in new[] { "game", "campaign", "auto" }) if (System.IO.File.Exists(SkirmishMain.SlotFile(kind, slot))) System.IO.File.Delete(SkirmishMain.SlotFile(kind, slot)); }
             }
