@@ -22,6 +22,13 @@ public interface IItemWorld
     void Setup(uint reference);                  // 43E5
     void Effect(byte al, byte type, byte layer, uint x, uint y, uint argument);   // 9727
     byte TemplateLayer(byte army, byte template);   // DAT[77] of a template
+    // the world of the handlers of the pink and the blue stone and of the staff of Kochet (AH = 1)
+    void MaskFog(byte mask) => throw new NotSupportedException();   // 121C6..121DF: every byte of the fog map [18DA] keeps the bits of the mask
+    void SendDiplomacy(byte type, byte other, byte receiver, byte bh, uint parameter) => throw new NotSupportedException();   // EDD5
+    (bool Found, uint X, uint Y, byte Owner) FirstLiving(byte owner, uint mask, uint value) => throw new NotSupportedException();   // 1ECA0
+    (bool Found, uint X, uint Y) FreeSpot(byte al, byte ah, byte bl, uint x, uint y) => throw new NotSupportedException();   // 10AD2 (ZF = found)
+    void SendToPlace(uint reference, byte placeX, byte placeY, uint x, uint y) => throw new NotSupportedException();   // 103EC
+    void RemoveObject(uint reference) => throw new NotSupportedException();   // 98CC
 }
 public readonly record struct ItemTarget(byte Army, byte Template, byte Layer, uint X, uint Y, byte ArmyClass);
 public sealed record ItemObject(byte[] Record, bool Structure);
@@ -163,6 +170,34 @@ public sealed class OriginalItemRules
                 return (0, true);
             }
             case "12316" when ah == 2: return (0xff, false);
+            case "12198" or "121FF" or "120E2" when ah == 2: return (0xff, false);
+            case "12198" when ah == 1:   // the pink stone: with the lilac one (6) it opens the whole map to the owner, in every step
+                entry[0x15] = world.Global1EC5; entry[0x16] = (byte)owner;   // the «test [19EA], 3Fh» of 121AE has no jump after it
+                if (Find(world, 6, owner) >= 0) world.MaskFog((byte)(0xfe << owner));   // «shl dl, cl», not a turn: the bits of the lower owners go too
+                return (0, true);
+            case "121FF" when ah == 1:   // the staff of Kochet: once, with the staff of Miron (7) or of Efil (0Dh), the switch 17h is sent to the place (2, 0)
+            {
+                if (entry[0x17] == 0 || Find(world, 7, owner) < 0 && Find(world, 0x0d, owner) < 0) return (0, true);
+                entry[0x17] = 0;
+                var (made, sent) = world.Create(0, 4, 0x17, 0, 0, 0);
+                if (made) { world.SendToPlace(sent, 2, 0, 0, 0); world.RemoveObject(sent); }
+                return (0, true);
+            }
+            case "120E2" when ah == 1:   // the blue stone: once, with the staff of Magus (15h) or of Kochet (8), ten invincible warriors come to the leader
+            {
+                entry[0x15] = world.Global1EC5; entry[0x16] = (byte)owner;
+                if (entry[0x17] == 0 || Find(world, 0x15, owner) < 0 && Find(world, 8, owner) < 0) return (0, true);
+                entry[0x17] = 0;
+                world.SendDiplomacy(0x91, (byte)owner, (byte)owner, 0xff, 0x97a + 0xf5 * (uint)owner);   // BH = FFh and EBP = the participant, as 124D8 leaves them
+                var leader = world.FirstLiving((byte)owner, 0xf08, 0xf00);
+                for (int n = 0; n < 10 && leader.Found; n++)
+                {
+                    var spot = world.FreeSpot(0x1b, 2, 1, leader.X, leader.Y); if (!spot.Found) continue;
+                    var (made, reference) = world.Create(2, leader.Owner, 0x1b, 1, spot.X, spot.Y);
+                    if (made) world.Setup(reference);
+                }
+                return (0, true);
+            }
             case "1217E" or "121E5":   // stones 6 and 14: the table remembers the update counter and the owner
                 if (ah == 1) { entry[0x15] = world.Global1EC5; entry[0x16] = (byte)owner; }
                 else if (ah == 2) return (0xff, false);

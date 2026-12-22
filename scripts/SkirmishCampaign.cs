@@ -74,13 +74,26 @@ public sealed partial class Skirmish
     {
         var quad = Resources; var at = 0x97a + 0xf5 * Rules.PlayerSlot;
         BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x18), quad.First); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x1c), quad.Second); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x20), quad.Third);
+        Inventory.CopyTo(ds, at + 0xcd);   // the 20 slots go with the record of the participant (106A1..), 103EC clears them here and 10802 merges them there
     }
 
-    /// <summary>The stores of the player from the record of his participant in the transfer memory (DS:97A + 0xF5 · slot, +0x18/+0x1C/+0x20: metal, wood, gold).</summary>
+    /// <summary>The item table LE:3 4191h as the leader carries it: the uses +0E, the curse timers and the marks of the stones +15..+18 (the flag +17 of the staff of Kochet and of the blue stone). The table of
+    /// the original is one for the whole process: no map loads it anew (only 123AE, 12458, 12529, 1254F and 12643 refer to it), so the next map goes on with it. Written into the journal, which carries it into a save.</summary>
+    public byte[] ItemState() => ItemRules.Entries.SelectMany(e => new[] { e[0x0e], e[0x15], e[0x16], e[0x17], e[0x18] }).ToArray();
+    public void TakeItemState(byte[] state)
+    {
+        LogOrder("Items", null, state.Select(b => (int)b).ToArray());
+        for (int i = 0; i < OriginalItemRules.TableEntries && 5 * i + 5 <= state.Length; i++)
+        {
+            var e = ItemRules.Entries[i]; e[0x0e] = state[5 * i]; state.AsSpan(5 * i + 1, 4).CopyTo(e.AsSpan(0x15));
+        }
+    }
+    /// <summary>The stores of the player from the record of his participant in the transfer memory (DS:97A + 0xF5 · slot, +0x18/+0x1C/+0x20: metal, wood, gold) and his items (+0xCD, 20 slots).</summary>
     private void TakePlayerStores(byte[] ds)
     {
         int at = 0x97a + 0xf5 * Rules.PlayerSlot; uint R(int o) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at + o));
         SetResources(Resources with { First = R(0x18), Second = R(0x1c), Third = R(0x20) });
+        ds.AsSpan(at + 0xcd, InventorySlots).CopyTo(Inventory);
     }
 
     /// <summary>The participants of the battle in the layout of the original (0xF5 bytes each, DS:97A), with the stores of the player.</summary>
@@ -145,6 +158,10 @@ public sealed partial class Skirmish
     private readonly List<byte[]> _arrivedSwitches = [];
     /// <summary>The script of the switch of ARMY__00 (DAT+3B of template 1).</summary>
     private const uint SwitchScript = 0x52;
+    /// <summary>The script of the second switch (template 23, WRK 371, <see cref="OriginalObjectScripts.Switch2"/>): sent to the map 3 by the staff of Kochet, it stays there and every 32 updates takes +31 from Farikh and Zakir.</summary>
+    private const uint StandingSwitchScript = 0x371;
+    private readonly List<byte[]> _standingSwitches = [];
+    public IReadOnlyList<byte[]> StandingSwitches => _standingSwitches;
     /// <summary>The script of the camp of ARMY__00 (DAT+3B of template 0: WRK 0, AH = 1 jumps to FS:131 = 11943).</summary>
     private const uint CampScript = 0;
 
@@ -217,6 +234,7 @@ public sealed partial class Skirmish
     /// bit of the participant) and FS:15. Adapter of the order: they run after the items on the ground, not at their place in the object pass of the original.</summary>
     private void TickSwitches()
     {
+        foreach (var record in _standingSwitches) OriginalObjectScripts.Switch2(new RockfallWorld(this, record), record, 1);
         if (_arrivedSwitches.Count == 0) return;
         foreach (var record in _arrivedSwitches.ToArray())
         {
@@ -285,10 +303,10 @@ public sealed partial class Skirmish
             byte army = ds[at], index = ds[at + 0xe], owner = ds[at + 3];
             if (army >= _armyFiles.Count) continue;
             var file = _armyFiles[army]; var template = _templates.Armies[file].Templates[index]; var parameters = Convert.FromHexString(template.RawRecordHex);
-            if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) == SwitchScript)
+            if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) is var switchScript && (switchScript is SwitchScript or StandingSwitchScript))
             {   // the switch of a hermit: an object of the pool without an actor that runs its script on the next update
                 var record = new byte[ObjectPool.TemplateRow(army, index).Size]; ds.AsSpan((int)at, record.Length).CopyTo(record);
-                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; _arrivedSwitches.Add(record); continue;
+                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; (switchScript == SwitchScript ? _arrivedSwitches : _standingSwitches).Add(record); continue;
             }
             if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) == CampScript)
             {   // a camp of the horde (the beacon of an alert, state 2): it is updated with the camps of the map (FS:131 = 11943)

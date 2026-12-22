@@ -71,6 +71,8 @@ public partial class TestRunner : Node
                 case "map-event-oracle": MapEventOracleChecks(); break;
                 case "campaign-settlements": CampaignSettlementsChecks(); break;
                 case "story-objects": StoryObjectChecks(); break;
+                case "story-items": await StoryItemChecks(); break;
+                case "story-items-shot": await StoryItemShot(); break;
                 case "campaign-walk": await CampaignWalkChecks(); break;
                 case "contact-queue": ContactQueueChecks(); break;
                 case "player-group-oracle": PlayerGroupOracleChecks(); break;

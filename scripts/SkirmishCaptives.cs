@@ -50,6 +50,15 @@ public sealed partial class Skirmish
 
     /// <summary>AH = 1 of DEF before the vitals and the unit step (<see cref="UpdateUnit"/>).</summary>
     private void StepBewitched(SkirmishActor actor) => OriginalBuildingScripts.Run(new StoryWorld(this, actor), actor.Record, 1, 0, 26, null, out _);
+    /// <summary>The invincible warrior (ARMY__02 27, WRK 154E) of the blue stone.</summary>
+    private const int InvincibleIndex = 0x1b;
+    public static bool IsInvincible(SkirmishActor actor) => actor.Source.TemplateIndex == InvincibleIndex && actor.Source.TemplateFile == "ARMY__02.DAT";
+    /// <summary>AH = 1 of 154E before the vitals: the health is full again every update while it is above zero; a message 5, 0Ah, 0Bh or 10h in the queue of his participant ends him.</summary>
+    private void StepInvincible(SkirmishActor actor)
+    {
+        OriginalBuildingScripts.Run(new StoryWorld(this, actor), actor.Record, 1, 0, 23, null, out _);
+        if (actor.Record[0x19] == 0) Kill(actor);   // the vitals FS:DD of the original find him dead in the same update
+    }
     /// <summary>E69: struck down while +32 is set, the bewitched one stands up anew near the place, the old body falls. ADAPTER: the blow of the port has already cleared the cells of the old body.</summary>
     private void ReviveBewitched()
     {
@@ -73,7 +82,7 @@ public sealed partial class Skirmish
                 case 0x45:   // A758: AL the army, AH the owner, BL the template, BH the layer, ECX/EDX the point
                 {
                     byte owner = (byte)(g.Eax >> 8);
-                    _created = battle.CreateBewitched((byte)g.Eax, owner, (byte)g.Ebx, (byte)(g.Ebx >> 8), g.Ecx, g.Edx); g.Zf = _created != null; return;
+                    _created = battle.CreateWarrior((byte)g.Eax, owner, (byte)g.Ebx, (byte)(g.Ebx >> 8), g.Ecx, g.Edx); g.Zf = _created != null; return;
                 }
                 case 0x147: g.Zf = !battle.HasItem((byte)g.Edx, (byte)g.Eax); return;   // 124D8: ZF = 0 when the participant DL holds the item AL
                 case 0x187:   // 10AD2: a free place near the point for the template AL of the army AH
@@ -81,7 +90,8 @@ public sealed partial class Skirmish
                     var spot = battle.FreeSpotFor((byte)g.Eax, (byte)(g.Eax >> 8), (byte)g.Ebx, g.Ecx, g.Edx);
                     g.Zf = spot.Found; if (spot.Found) { g.Ecx = spot.X; g.Edx = spot.Y; } return;
                 }
-                case 0x19b: return;   // 43E5: CreateBewitched has written the cells
+                case 0x19: battle.Fx.Create((byte)g.Eax, (byte)g.Ebx, (byte)(g.Ebx >> 8), g.Ecx, g.Edx, actor.Record, 0); return;   // 9727: the smoke 8Bh of 154E
+                case 0x19b: return;   // 43E5: CreateWarrior has written the cells
                 case 0x75:   // C439: the nearest object of the participant in +3 whose DAT[40] & EBX = EAX
                 {
                     var record = _created?.Record ?? actor.Record;   // after E97 the step goes on with the new object
@@ -93,7 +103,13 @@ public sealed partial class Skirmish
         public byte[] Created => _created!.Record; public uint CreatedRel => _created!.Id; public uint Edi75Rel => _target;
         public byte Tick => battle._globalTick; public byte ParticipantCount => battle._participantCount;
         public void Vitals() { } public void Actions() { }   // FS:DD and FS:E1 are UpdateUnit's
-        public (byte[] Participant, byte[] Template, uint Pointer) Participant6D() => No<(byte[], byte[], uint)>("FS:6D");
+        /// <summary>FS:6D: the participant of the owner; 154E reads only the kinds of the messages (+34h, eight entries of 0Eh bytes).</summary>
+        public (byte[] Participant, byte[] Template, uint Pointer) Participant6D()
+        {
+            byte owner = actor.Record[3]; var part = (byte[])battle._participants[owner].Clone();
+            for (int i = 0; i < 8; i++) part[0x34 + 14 * i] = owner < battle.Diplomacy.Count ? battle.Diplomacy.Queue[owner, i].Type : (byte)0xff;
+            return (part, actor.Parameters, 0x97a + 0xf5 * (uint)owner);
+        }
         public byte[] DispatchTemplate() => No<byte[]>("dispatch template"); public uint TemplateFlags71() => No<uint>("FS:71");
         public (bool Zf, byte[] Object, uint Flags) Service79() => No<(bool, byte[], uint)>("FS:79"); public byte[] Service1B7(byte al) => No<byte[]>("FS:1B7");
         public byte Random() => No<byte>("FS:109"); public void Appearance(byte army) => No<int>("FS:4D"); public void Voice() => No<int>("FS:D1"); public void Service115() => No<int>("FS:115");
@@ -116,8 +132,8 @@ public sealed partial class Skirmish
         return found;
     }
 
-    /// <summary>A758 for the bewitched warrior: the object at the point, then AH = 0 of DEF (+32 = 1, +0F = 7, +2E random).</summary>
-    private SkirmishActor? CreateBewitched(byte army, byte owner, byte template, byte layer, uint x, uint y)
+    /// <summary>A758 for the bewitched and the invincible warrior: the object at the point, then AH = 0 of DEF (+32 = 1, +0F = 7, +2E random) or of 154E (+0F = 7, +2E random).</summary>
+    private SkirmishActor? CreateWarrior(byte army, byte owner, byte template, byte layer, uint x, uint y)
     {
         if (army >= _armyFiles.Count || x >= Map.Width * 32 || y >= Map.Height * 32) return null;
         var warrior = NewEconomyActor(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), false, true, TeamOfSlot(owner), _armyFiles[army], owner);
