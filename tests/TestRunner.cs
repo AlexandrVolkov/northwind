@@ -74,6 +74,7 @@ public partial class TestRunner : Node
                 case "story-items": await StoryItemChecks(); break;
                 case "story-items-shot": await StoryItemShot(); break;
                 case "campaign-walk": await CampaignWalkChecks(); break;
+                case "campaign-army": await CampaignArmyChecks(); break;
                 case "contact-queue": ContactQueueChecks(); break;
                 case "player-group-oracle": PlayerGroupOracleChecks(); break;
                 case "horde-ore-depletion": HordeOreDepletionChecks(); break;

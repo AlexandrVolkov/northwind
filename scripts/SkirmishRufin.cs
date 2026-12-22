@@ -106,7 +106,7 @@ public sealed partial class Skirmish
             else if ((r[0x14] & 0x40) != 0) done = true;
             if (done) { r[0x14] = (byte)((r[0x14] >> 3) & 7); r[0x30] = 0; r[0x15] = 0; }
         }
-        if (!MageFights(mage) || IsVanishing(mage)) SwingStep(mage, null);   // the brain steps the motion machine of a mage at war (OriginalBrainUpdate) except while he vanishes (UpdateUnit leaves him alone); a second step would eat the impact frame of his swing
+        if (!MageFights(mage) || IsVanishing(mage)) { SwingStep(mage, null); if (!mage.Alive) return; }   // the brain steps the motion machine of a mage at war (OriginalBrainUpdate) except while he vanishes (UpdateUnit leaves him alone); a second step would eat the impact frame of his swing
         if (IsPhantom(mage)) { if (mage.Source.TemplateIndex == 3) OriginalPhantom.Continuation(r); return; }   // the hidden phantom 32 (2BA7): AH = 1 ends with FS:E1, no continuation
         _mageDrop ??= new MageDrop(this);
         // the continuation after the FS:E1 table is the hermit's own (verified for all nine, tests/fixtures/mage-cloak.json)
