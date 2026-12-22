@@ -16,6 +16,7 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 OTHER_CHECKS = {
+    "campaign_time": "Unicorn: 3 валидные поломки фазы/разрядности/первых шагов; 30 случаев настоящей загрузки и 11087; [test_campaign_time](../tests/test_campaign_time.py)",
     "template_pointer": "Unicorn: 3 поломки шага DAT и полей DL/DH, 96 загрузок / 11712 приказов; [test_template_pointer](../tests/test_template_pointer.py)",
     "campaign_map_input": "Unicorn: 3 поломки кнопок/закрытия, реальные косвенные вызовы и 96 кадров; [test_campaign_map_input](../tests/test_campaign_map_input.py)",
     "campaign_revisit": "Unicorn: 3 поломки записи/чтения трёх карт и снимка региона; [test_campaign_revisit](../tests/test_campaign_revisit.py)",
