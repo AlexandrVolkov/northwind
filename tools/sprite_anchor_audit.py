@@ -223,8 +223,9 @@ def parse_skirmish_anchors(
     pool_ruins_fp_bottom = bool(re.search(r"StructureFootprintHeight\([^)]+\)\s*\*\s*16\s*\+\s*16", pool_ruins_blk))
 
     # 7. Corpses & Blood
-    corpse_blk = _extract_loop_slice(draw_body, r"foreach\s*\(var corpse in Battle\.Corpses\)")
-    corpse_orig = bool(re.search(r"OriginalEffectAnchor\(\s*corpse\s*,\s*sprite\.Width\s*,\s*sprite\.Height\s*\)", corpse_blk))
+    # since 22.12 the corpses, the blood and the remains are records of the pool drawn by DrawDeathPicture
+    corpse_blk = _extract_loop_slice(skirmish_main_src, r"private void DrawDeathPicture\(byte\[\] effect\)")
+    corpse_orig = bool(re.search(r"OriginalEffectAnchor\(\s*effect\s*,\s*f\.Width\s*,\s*f\.Height\s*\)", corpse_blk))
     m_corpse = re.search(r"spriteSize\.Y\s*-\s*(\d+)", corpse_blk)
     corpse_army2_feet = int(m_corpse.group(1)) if m_corpse else None
     corpse_blood_centered = bool(re.search(r"at\s*-\s*spriteSize\s*/\s*2", corpse_blk))

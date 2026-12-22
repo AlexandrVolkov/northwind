@@ -1,4 +1,4 @@
-"""G62 tests: campaign blockers audit freshness, live facts, and sabotage detection."""
+"""G62/G67 tests: campaign blockers audit freshness, #968/#969 closures, campaign-walk sync, and sabotage detection."""
 
 from __future__ import annotations
 
@@ -38,7 +38,20 @@ class CampaignBlockersAuditTest(unittest.TestCase):
         self.assertEqual(heroes["Игорь"], (1, 0, 2, 7))
         self.assertEqual(heroes["Эйрик"], (2, 2, 2, 9))
 
-    def test_sabotage_detects_changed_report_and_changed_flag(self) -> None:
+    def test_closed_fixes_from_968_969_and_walk_exceptions(self) -> None:
+        flags = audit._check_live_flags()
+        walk = audit._campaign_walk_summary()
+        blockers = {b["id"]: b for b in audit.build_blockers(audit._scenario_stats(), audit._episode_heroes(), flags, walk)}
+        self.assertEqual(blockers["B03"]["state"], "закрыт (#968)")
+        self.assertEqual(blockers["B10"]["state"], "закрыт (#968)")
+        self.assertEqual(blockers["B19"]["state"], "закрыт (#968)")
+        self.assertEqual(blockers["B20"]["state"], "закрыт (#969)")
+        self.assertEqual(walk["total"], 90)
+        self.assertEqual((walk["loaded"], walk["exceptions"]), (90, 0))
+        for closed in ("B01", "B02", "B04", "B05", "B06", "B07", "B18"):
+            self.assertEqual(blockers[closed]["severity"], "закрыт")
+
+    def test_sabotage_detects_changed_report_and_reopened_fix(self) -> None:
         fake_stats = audit._scenario_stats()
         fake_stats[0] = dict(fake_stats[0], s0=999)
         with mock.patch.object(audit, "_scenario_stats", return_value=fake_stats):
@@ -46,20 +59,20 @@ class CampaignBlockersAuditTest(unittest.TestCase):
         self.assertNotEqual(tampered, audit.OUT_DOC.read_text(encoding="utf-8"))
 
         fake_flags = audit._check_live_flags()
-        fake_flags["hardcoded_map1"] = False
-        blockers = audit.build_blockers(audit._scenario_stats(), audit._episode_heroes(), fake_flags)
-        b01 = next(b for b in blockers if b["id"] == "B01")
-        self.assertEqual(b01["state"], "снят (проверить)")
+        fake_flags["local_victory_disabled_in_campaign"] = False
+        fake_flags["travel_calls_restart"] = True
+        blockers = {b["id"]: b for b in audit.build_blockers(audit._scenario_stats(), audit._episode_heroes(), fake_flags, audit._campaign_walk_summary())}
+        self.assertEqual(blockers["B03"]["severity"], "не пройти")
+        self.assertEqual(blockers["B03"]["state"], "актуален")
+        self.assertEqual((blockers["B02"]["severity"], blockers["B02"]["state"]), ("не пройти", "актуален"))
 
     def test_severity_order_and_required_sections(self) -> None:
-        blockers = audit.build_blockers(audit._scenario_stats(), audit._episode_heroes(), audit._check_live_flags())
+        blockers = audit.build_blockers(audit._scenario_stats(), audit._episode_heroes(), audit._check_live_flags(), audit._campaign_walk_summary())
         order = [audit.SEVERITY_ORDER[b["severity"]] for b in blockers]
         self.assertEqual(order, sorted(order))
         text = audit.OUT_DOC.read_text(encoding="utf-8")
         self.assertIn("## Что сделать Claude", text)
-        self.assertIn("не пройти", text)
-        self.assertIn("неудобно", text)
-        self.assertIn("мелочь", text)
+        self.assertIn("закрыт", text)
 
 
 if __name__ == "__main__":

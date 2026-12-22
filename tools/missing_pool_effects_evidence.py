@@ -29,6 +29,15 @@ ANNOTATIONS_JSON = REPO / "data/reverse_engineering/annotations.json"
 FIXTURE_PATH = REPO / "tests/fixtures/missing-pool-effects.json"
 DOC_PATH = REPO / "docs/missing-pool-effects.md"
 
+# The 29 types G43 found missing on 19.12. The list is fixed: most of them run in the pool since 22.12 (docs/death-effects.md) and G43 no longer reports them.
+G48_TYPES = {
+    0: (0x07, 0x0F, 0x19, 0x1A, 0x1C, 0x1E, 0x1F, 0x20, 0x21, 0x22,),
+    1: (0x01,),
+    3: (0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x14,),
+    4: (0x00, 0x01, 0x02,),
+    5: (0x00,),
+}
+
 # Calling-argument notes derived from NORWIND.LE1.asm / ARMY__0n.WRK.asm callsites
 CALL_ARG_NOTES: dict[tuple[int, int], str] = {
     (0, 0x07): "внутри `ARMY__00.WRK 0x67E` (`je 0x07FE`): продолжение полёта стрелы `593` при отскоке (без нового `9727`)",
@@ -188,7 +197,7 @@ def _maps_for_effect(row: dict[str, Any], tpl_maps: dict[tuple[int, int], list[i
 
 def build_payload(game_dir: Path) -> dict[str, Any]:
     g43 = json.loads(G43_FIXTURE.read_text(encoding="utf-8"))
-    missing_rows = [r for r in g43["effects"] if r["status"] == "не в пуле (запрашивается)"]
+    missing_rows = [r for r in g43["effects"] if r["type"] in G48_TYPES.get(r["army"], ())]
     tpl_maps = _scan_imported_maps()
 
     dat_raw: dict[int, bytes] = {}

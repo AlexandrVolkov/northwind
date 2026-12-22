@@ -764,3 +764,49 @@
 Поломка: `test_sabotage_detects_unknown_documented_key` проверяет, что несуществующая в коде клавиша `F12` не попадает в памятку; `test_documented_hotkeys_exist_in_code` сверяет все 18 документированных горячих клавиш, WASD и клавиши меню с исходным кодом.
 Не подтверждено / допущения: горячие клавиши панели команд `Hud.Hotkey` зависят от выбранного объекта/шаблона (`OriginalHud.cs`) и не перечислялись поимённо.
 Проверки: `python3 -m unittest tests/test_player_guide.py -v` — 3/3 OK.
+
+## G67: Реестр блокеров после исправлений 21.12 — 2026-12-21
+Коммиты: см. следующий коммит `G67:` в `gemini-work`.
+Сделано: обновлён генератор `tools/campaign_blockers_audit.py` (`--write`/`--check`), пересобран `docs/campaign-blockers.md`, обновлён `tests/test_campaign_blockers.py`.
+Доказательства: живые проверки кода подтверждают закрытие **B03** (`LocalVictory = false`, `#968`), **B10** (`IsFaunaSlot` в `SkirmishPits`/`SkirmishRockfall`, `#968`), **B19** (`CurrentPlace()` и `CampaignPlace` в `0x22`, `#968`), **B20** (`SmokeCircle`, `#969`). Из `docs/campaign-walk.md` добавлен **B18** (6 исключений `F9` после прибытия на карту 1: `InvalidOperationException` из-за двух живых предводителей, следствие B02).
+Поломка: `test_sabotage_detects_changed_report_and_reopened_fix` проверяет, что откат флага `local_victory_disabled_in_campaign` возвращает `B03` в тяжесть `не пройти` и статус `актуален`, а изменение `s0` ломает совпадение с отчётом.
+Проверки: `python3 tools/campaign_blockers_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_blockers.py -v` — 6/6 OK (`0.168s`).
+
+## G68: Сюжетные объекты B07: пакеты подключения — 2026-12-21
+Коммиты: см. следующий коммит `G68:` в `gemini-work`.
+Сделано: создан инструмент `tools/b07_story_packs.py` (`--write`/`--check`), фикстура `tests/fixtures/b07-story-packs.json` (**300** реальных Unicorn-случаев: 6 × 50 с настоящим GDT-сегментом `FS`), отчёт `docs/b07-story-packs.md` (по числу карт: Закованный воин, Выход, Тюрьма, Шар прозрения, Болезнь, Фантом) и тест `tests/test_b07_story_packs.py`.
+Доказательства: прогон реальных WRK-скриптов `ARMY__01.WRK` (`0xF64..0xFD1`, `0xFD1..0x102D`), `ARMY__00.WRK` (`0x3A9..0x3F0`, `0x488..0x499`, `0x29B..0x311`) и `ARMY__03.WRK` (`0x212..0x2B9`) с перехватом всех 15 вызываемых служб `FS` (`0x015..0x1A3`) и сверкой их статусов в `data/reverse_engineering/annotations.json`.
+Поломка: `test_sabotage_mutating_wrk_changes_digest` инвертирует байт кадра `0x907 → 0x908` по смещению `0xF71` в `ARMY__01.WRK` и подтверждает изменение SHA-256 пакета.
+Не подтверждено / допущения: встроенная таблица `0x267..0x27E` после `FS:0E1` в `Фантоме` пропускается стабом `8227` (`ret_addr + 0x18`), как в оригинале; сами тела служб `FS` заменены перехватами для изоляции логики WRK-скриптов.
+Проверки: `python3 tools/b07_story_packs.py --write && --check`, `python3 -m unittest tests/test_b07_story_packs.py -v` — 4/4 OK (`1.643s`).
+
+## G69: Роли участников по картам: данные для порта (B04/B05) — 2026-12-21
+Коммиты: см. следующий коммит `G69:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_map_roles.py` (`--write`/`--check`), расширенные данные `data/campaign_map_roles.json`, отчёт `docs/campaign-map-roles.md` и тест `tests/test_campaign_map_roles.py`.
+Доказательства: исходный `data/campaign_roles.json` Codex (`test_campaign_roles.py`) уже существует — оставлен нетронутым и использован только на чтение. Новый JSON добавляет разрез по 3 героям (`by_hero[0/1/2]`), эффективный характер `[1972]` (по `OriginalCampaignRoles.Character`), классификацию `поселение/маг/орда/звери/человек`, списки ИИ-поселений и координаты `(x, y)` всех замков на 12 картах.
+Поломка: `test_sabotage_detects_changed_slot_data` подставляет замок в слот 3 карты 10 и подтверждает расхождение с `data/campaign_map_roles.json`.
+Проверки: `python3 tools/campaign_map_roles.py --write && --check`, `python3 -m unittest tests/test_campaign_map_roles.py tests/test_campaign_roles.py -v` — 5/5 OK (`0.057s`).
+Находки для Claude:
+- Слот 4 (`Теймур`, `ARMY__01.DAT`) имеет `character = 1` (не `4`) на картах `3, 7, 8, 9, 10`.
+- Карта 5 имеет 9 слотов (`s6 Магус`, `s7 Кевин`, звери в `s8`); карта 10 не имеет ни одного поселения `ARMY__02` и ни одного замка.
+
+## G70: Новобранцы на картах без ополченца (B06) — 2026-12-21
+Коммиты: см. следующий коммит `G70:` в `gemini-work`.
+Сделано: создан инструмент `tools/recruits_no_militia_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/recruits-no-militia.json` (**60** реальных Unicorn-случаев `LE:1 A758..A870` с реальными записями `ARMY__02.DAT` из `templates.json` для карт 3, 6, 10), отчёт `docs/recruits-no-militia.md` и тест `tests/test_recruits_no_militia.py`.
+Доказательства: повторное использование `AllocOracle` из `tools/verify_object_alloc.py` подтверждает, что `A758` выделяет очищенный нулями блок размера `DAT[0]`, заполняет поля напрямую из `DS:6CA` и аргументов вызова (`+14=80h`, `+20=FFh`) и **никогда не копирует объекты сценария** (`_militiaSeed`). `D453` только пересчитывает население по существующим объектам.
+Поломка: `test_sabotage_mutating_dat_hp_changes_sha256` инвертирует `DAT[0x45]` ополченца и подтверждает изменение SHA-256 фикстуры.
+Проверки: `python3 tools/recruits_no_militia_audit.py --write && --check`, `python3 -m unittest tests/test_recruits_no_militia.py -v` — 3/3 OK (`0.154s`).
+
+## G71: Выход кампании и карта 10 — 2026-12-21
+Коммиты: см. следующий коммит `G71:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_exit_audit.py` (`--write`/`--check`), отчёт `docs/campaign-exit.md` (таблица «путь победы → что сделано → что осталось», 2 объекта `ARMY__00:24`, условия по 3 героям, роль регионов `110C8/11148`) и тест `tests/test_campaign_exit.py`.
+Доказательства: сверено по `assets/imported/maps/10/scenario.json`, `scripts/SkirmishRockfall.cs`, `scripts/SkirmishMain.cs`, `scripts/OriginalCampaignRegions.cs` (`int third = 2 * Region` → индекс 2 = `(2,0)` = карта 3!), `tests/FaunaChecks.cs` (`LevelExitChecks`).
+Поломка: `test_sabotage_detects_missing_exit_or_changed_flag` подменяет маску `+0x22` выхода на `1` и подтверждает расхождение с отчётом.
+Проверки: `python3 tools/campaign_exit_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_exit.py -v` — 3/3 OK (`0.008s`).
+
+## G72: Памятка игроку: обновление — 2026-12-21
+Коммиты: см. следующий коммит `G72:` в `gemini-work`.
+Сделано: обновлена русская памятка `docs/player-guide.md` и тест `tests/test_player_guide.py` по итогам `#968`, `#969` и `G67–G71`.
+Доказательства: добавлен раздел «Что уже работает в обычном режиме» (`B03`/`#968`, выход с карты 10 и `0x22`, `B10` слот 8 карты 5, выходы `ARMY__00:24`, следы `#969`, `campaign-walk` 84/90); обновлён список оставшихся блокеров (`B01`, `B02`/`B18`, `B04–B07`, `B11–B15`) со ссылками на `campaign-blockers.md`, `campaign-exit.md`, `campaign-map-roles.md`, `recruits-no-militia.md`, `b07-story-packs.md`.
+Поломка: `test_reflects_968_969_status` проверяет наличие `LocalVictory = false` и `SmokeCircle` в `SkirmishMain.cs` и отражение `#968`/`#969`/`B18` в памятке; `test_sabotage_detects_unknown_documented_key` — отсутствие `F12`.
+Проверки: `python3 -m unittest tests/test_player_guide.py -v` — 4/4 OK.

@@ -99,12 +99,12 @@ public partial class TestRunner
     private sealed class PoolWorld : IArmy01EffectWorld
     {
         private static T No<T>() => throw new InvalidOperationException("no service");
-        public void Service(int slot, BuildingRegs g) { if (slot != 0xad) No<int>(); }   // AD: the sparks of the flags (C55) set their frame counters
+        public void Service(int slot, BuildingRegs g) { if (slot == 0xa1) g.Zf = true; else if (slot != 0xad) No<int>(); }   // A1: nothing under the red lightning 1Eh;   // AD: the sparks of the flags (C55) set their frame counters
         public static byte[] Creator = new byte[0x50];
         public byte[] ObjectAt(uint rel) => Creator;
         public byte[] Template71(uint rel) => new byte[0x80];
         public byte StateByte() => 0;   // the wind of the flags 1Ch (C55), which are pure scripts since 14.12
-        public void Sound35(uint eax) => No<int>();
+        public void Sound35(uint eax) { }   // the lightnings 1Eh..20h ask for the sound 14h
         public static byte Rand = 0;
         public byte Random() => Rand;
         public byte Random10D() => No<byte>();

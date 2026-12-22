@@ -16,32 +16,32 @@
     {
       "action": "right on closed summary",
       "expected": "False",
-      "actual": "True",
-      "match": false
+      "actual": "False",
+      "match": true
     },
     {
       "action": "hover outside closes summary",
       "expected": "False",
-      "actual": "True",
-      "match": false
+      "actual": "False",
+      "match": true
     },
     {
       "action": "Escape closes map",
       "expected": "False",
-      "actual": "True",
-      "match": false
+      "actual": "False",
+      "match": true
     },
     {
       "action": "Tab closes map",
       "expected": "False",
-      "actual": "True",
-      "match": false
+      "actual": "False",
+      "match": true
     },
     {
       "action": "Space keeps world pause state while showing overlay",
       "expected": "False",
-      "actual": "True",
-      "match": false
+      "actual": "False",
+      "match": true
     },
     {
       "action": "M toggles map (port shortcut)",
@@ -52,8 +52,8 @@
     {
       "action": "world updates during map view",
       "expected": "0",
-      "actual": "1",
-      "match": false
+      "actual": "0",
+      "match": true
     }
   ]
 }

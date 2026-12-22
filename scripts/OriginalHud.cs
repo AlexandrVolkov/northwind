@@ -39,8 +39,11 @@ public partial class OriginalHud : Node2D
     public static readonly Vector2 PortraitAt = new(482, 176);
     public InterfaceArmy Army { get; private set; } = null!;
     private InterfaceAtlas _heroes = null!;
-    private Texture2D? _fadedPortraits;
-    private Texture2D _portraits = null!, _buttons = null!, _heroAtlas = null!;
+    /// <summary>The panels of the armies 1..3: a unit shows the picture and the buttons of its own army file (type 5: the frame +15 of the army +14).</summary>
+    private readonly Dictionary<int, InterfaceArmy> _armies = [];
+    private readonly Dictionary<string, Texture2D> _armyAtlases = [];
+    private Texture2D Atlas(string file) => _armyAtlases.TryGetValue(file, out var known) ? known : _armyAtlases[file] = GD.Load<Texture2D>(InterfaceData.Root + file);
+    private Texture2D _portraits = null!, _heroAtlas = null!;
     private Texture2D _frame = null!, _menuPanel = null!, _blankButton = null!;
     private OriginalFont _font = null!, _red = null!;
     private InterfaceAtlas? _cursor;
@@ -63,8 +66,9 @@ public partial class OriginalHud : Node2D
             { _previousMouseMode = Input.MouseMode; Input.MouseMode = Input.MouseModeEnum.Hidden; }
         }
         _frame = InterfaceData.Screen("game_frame"); _menuPanel = InterfaceData.Screen("panel_menu"); _blankButton = InterfaceData.Screen("button_blank");
-        Army = data.Armies.Single(a => a.Army == 2); _heroes = data.HeroPortraits; _pictures = data.ItemPictures;
-        _portraits = GD.Load<Texture2D>(InterfaceData.Root + Army.Portraits.Atlas); _buttons = GD.Load<Texture2D>(InterfaceData.Root + Army.Buttons.Atlas);
+        foreach (var army in data.Armies) { _armies[army.Army] = army; foreach (var template in army.Templates) { template.Army = army.Army; foreach (var slot in template.Slots) slot.Army = army.Army; } }
+        Army = _armies[2]; _heroes = data.HeroPortraits; _pictures = data.ItemPictures;
+        _portraits = Atlas(Army.Portraits.Atlas);
         _heroAtlas = GD.Load<Texture2D>(InterfaceData.Root + _heroes.Atlas);
         _font = OriginalFont.Load(data, "FONT_01.FNT"); _red = OriginalFont.Load(data, "FONT_01.FNT", "font_font_01_red.png");
     }
@@ -178,9 +182,10 @@ public partial class OriginalHud : Node2D
         {
             if (OriginalGroupPanel.Visible(panel.Rows[k]) is not { } r || Template(Game.GroupPanelActors[k]) is not { } template) continue;
             // E28F: the row is drawn through the table [19F6] + 100h * +10 (FADE_COL.TAB); +10 walks 4..0Ch by E571/E5AB.
-            var faded = Army.FadedPortraits.Region(template.Portrait, panel.Rows[k][0x10]);
-            var cell = faded ?? Army.Portraits.Region(template.Portrait);
-            var atlas = faded != null ? _fadedPortraits ??= GD.Load<Texture2D>(InterfaceData.Root + Army.FadedPortraits.Atlas) : _portraits;
+            var army = _armies[template.Army];
+            var faded = army.FadedPortraits.Region(template.Portrait, panel.Rows[k][0x10]);
+            var cell = faded ?? army.Portraits.Region(template.Portrait);
+            var atlas = Atlas(faded != null ? army.FadedPortraits.Atlas : army.Portraits.Atlas);
             DrawTextureRectRegion(atlas, new Rect2(r.X, r.Y, r.Width, r.Height), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
         }
         // 5CD9 of the record 2A0 (queued by 59DE): the name of the hovered kind on the line under the map (6C66 at 14h, 1D0h; 674F clears it when the pointer leaves).
@@ -253,28 +258,13 @@ public partial class OriginalHud : Node2D
         return false;
     }
 
-    /// <summary>The dialog window of the mages (the messages of the forest settlement to the player, docs/diplomacy.md): the speech over the map and a button per answer.</summary>
-    private Rect2 DialogRect(Skirmish.DialogLine line) => new(24 + Shift, 28, 420, 18 + 16 * (line.Text.Split('\n').Length) + (line.Answers.Count > 0 ? 8 + 20 * line.Answers.Count : 0));
-    public Rect2 DialogAnswerRect(Skirmish.DialogLine line, int k) => new(32 + Shift, 28 + 14 + 16 * line.Text.Split('\n').Length + 8 + 20 * k, 404, 18);
-    private void DrawDialog()
-    {
-        if (MenuOpen || Game?.Battle == null || Game.Battle.CurrentDialog() is not { } line) return;
-        var rect = DialogRect(line); DrawRect(rect, new Color(.1f, .06f, .03f, .94f)); DrawRect(new Rect2(rect.Position, new Vector2(rect.Size.X, 1)), new Color("c09a52"));
-        var lines = line.Text.Split('\n');
-        for (int k = 0; k < lines.Length; k++) _font.Draw(this, rect.Position + new Vector2(8, 6 + 16 * k), lines[k].Trim());
-        for (int k = 0; k < line.Answers.Count; k++)
-        {
-            var button = DialogAnswerRect(line, k); DrawRect(button, new Color(.25f, .15f, .07f, .95f));
-            _font.Draw(this, button.Position + new Vector2(6, 3), line.Answers[k].Text.Split('\n')[0].Trim());
-        }
-    }
-
     private void DrawBuildList()
     {
         if (Game.LabDialog != null) DrawLabScreen();   // under the dialogs and the inventory, like the map it replaces
-        DrawDialog();
-        DrawInventory();
-        if (Game.LabDialog != null) return;
+        DrawMessages();
+        if (Game.ManuscriptOpen) DrawManuscript();   // its parts come after the rows of the inventory in the queue
+        else DrawInventory();
+        if (Game.LabDialog != null || Game.ManuscriptOpen) return;
         if (Game.SelectedLab is { } lab && !MenuOpen) { DrawLabList(lab); return; }
         if (!Game.BuildMenuVisible || MenuOpen) return;
         var items = Game.BuildItems();
@@ -302,11 +292,8 @@ public partial class OriginalHud : Node2D
 
     private void DrawMinimap()
     {
-        if (Game.MinimapTexture != null) DrawTextureRect(Game.MinimapTexture, Minimap, false);
+        DrawTextureRect(Game.SmallMap(), Minimap, false);
         var world = new Vector2(Game.Battle.Map.Width, Game.Battle.Map.Height) * 32;
-        foreach (var actor in Game.Battle.Actors.Where(a => a.Alive))
-            DrawRect(new Rect2(Minimap.Position + (actor.Position / world * Minimap.Size).Floor(), Vector2.One),
-                SkirmishMain.TeamColor(actor.Team));
         var view = Game.VisibleWorld();
         DrawRect(new Rect2(Minimap.Position + view.Position / world * Minimap.Size, view.Size / world * Minimap.Size), Colors.White, false, 1);
     }
@@ -317,15 +304,26 @@ public partial class OriginalHud : Node2D
         return units.Length == 1 ? units[0] : null;
     }
 
+    /// <summary>5744..576F: a template with DAT[41] &amp; 0Fh = 0Fh is a leader: the panel shows the name +A4 of its participant and its own picture, 64 × 70, WORK.SPR C3h + [+B8]
+    /// (Игорь 195, Олег 196, Эйрик 197, then the other rulers); null for every other object.</summary>
+    public (string Name, int Sprite)? Leader(SkirmishActor unit)
+    {
+        if ((unit.Parameters[0x41] & 15) != 15 || unit.Record[3] >= Skirmish.ParticipantCapacity) return null;
+        var part = Game.Battle.ParticipantRecord(unit.Record[3]); int sprite = 0xc3 + part[0xb8];
+        if (part[0xb8] > 31) return null;   // the atlas holds C3h..E2h
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+        string name = System.Text.Encoding.GetEncoding(866).GetString(part.Slice(0xa4, 20)).Trim('\0', '\u00a0', ' ');
+        return (name.Length > 0 ? name : unit.Source.TemplateName, sprite);
+    }
     private void DrawSelection()
     {
         if (SingleUnit() is { } unit)
         {
-            _font.Draw(this, new Vector2(482, 160), unit.Hero ? Game.HeroName : unit.Source.TemplateName);
-            if (unit.Hero && _heroes.Known.TryGetValue(Game.HeroName, out int hero))
-                DrawTextureRectRegion(_heroAtlas, new Rect2(PortraitAt, 64, 70), _heroes.Region(hero - _heroes.FirstSprite));
+            var leader = Leader(unit);
+            _font.Draw(this, new Vector2(482, 160), leader?.Name ?? unit.Source.TemplateName);
+            if (leader is { } face) DrawTextureRectRegion(_heroAtlas, new Rect2(PortraitAt, 64, 70), _heroes.Region(face.Sprite - _heroes.FirstSprite));
             else if (Template(unit) is { } template)
-                DrawTextureRectRegion(_portraits, new Rect2(PortraitAt, 80, 50), Army.Portraits.Region(template.Portrait));
+                DrawTextureRectRegion(Atlas(_armies[template.Army].Portraits.Atlas), new Rect2(PortraitAt, 80, 50), _armies[template.Army].Portraits.Region(template.Portrait));
             byte maximum = unit.Parameters[0x45], condition = (byte)Math.Clamp(unit.Health, 0, maximum);
             DrawBar(HealthBar, condition, maximum, OriginalStatusBarRules.HealthColor(condition, maximum));
             // +16 is experience for living units; buildings use it as a maintenance counter.
@@ -336,7 +334,7 @@ public partial class OriginalHud : Node2D
         for (int k = 0; k < commands.Length; k++)
             if (commands[k] is { Present: true, Button: { } button } command)
             {
-                DrawTextureRectRegion(_buttons, Slot(k), Army.Buttons.Region(button));
+                DrawTextureRectRegion(Atlas(_armies[command.Army].Buttons.Atlas), Slot(k), _armies[command.Army].Buttons.Region(button));
                 if ((Game.PendingOrder, command.Mode, command.RawGroup) is (2, 1, 2) or (3, 2, 3) or (4, 4, 4) or (6, 6, 6) or (8, 8, 7))
                     DrawRect(Slot(k).Grow(-1), new Color("d5b85c"), false, 1);
             }
@@ -402,9 +400,10 @@ public partial class OriginalHud : Node2D
         return OriginalCommandPanel.Compose(members);
     }
 
-    /// <summary>Order slots of the unit's DAT template (ARMY__02 only for now).</summary>
+    /// <summary>The picture and the order slots of the unit's DAT template (the armies 1..3).</summary>
     public InterfaceTemplate? Template(SkirmishActor unit) =>
-        unit.Source.TemplateFile == "ARMY__02.DAT" && unit.Source.TemplateIndex < Army.Templates.Count ? Army.Templates[unit.Source.TemplateIndex] : null;
+        unit.Source.TemplateFile is ['A', 'R', 'M', 'Y', '_', '_', '0', var digit, '.', ..] && _armies.TryGetValue(digit - '0', out var army) && unit.Source.TemplateIndex < army.Templates.Count
+            ? army.Templates[unit.Source.TemplateIndex] : null;
 
     private void DrawBar(Rect2 rect, byte current, byte maximum, byte color)
     {
@@ -431,8 +430,8 @@ public partial class OriginalHud : Node2D
     public bool Click(Vector2 point, MouseButton button)
     {
         if (Game.Battle.Paused) return true;
-        if (button == MouseButton.Left && !MenuOpen && Game.Battle.CurrentDialog() is { } dialog)
-            for (int k = 0; k < dialog.Answers.Count; k++) if (DialogAnswerRect(dialog, k).HasPoint(point)) { Game.Battle.AnswerDialog(dialog, dialog.Answers[k].Type); QueueRedraw(); return true; }
+        if (Game.ManuscriptOpen && MapRect.HasPoint(point)) return true;   // 486D: L3[0] = 31h, the map does not hear the mouse
+        if (Game.MessageTakesClick(point)) return true;   // the windows read the mouse themselves on every pass
         if (Game.InventoryActive && MapRect.HasPoint(point) || InventoryRowAt(point)) return true;   // the window reads the mouse itself on every pass (12729 / 486D / E08B)
         if (Game.LabDialog != null && LabScreenRect.HasPoint(point)) return true;   // the screen reads the mouse itself on every pass (114E8 / E08B)
         if (GroupRowAt(point) != null) return true;   // the group panel reads the mouse itself on every pass (608E / E08B)

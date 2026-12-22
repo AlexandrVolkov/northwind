@@ -48,11 +48,7 @@ public sealed partial class Skirmish
         public override byte ParticipantCount => battle._participantCount;
         public override (bool Found, uint X, uint Y) FreeSpot(byte al, byte ah, byte bl, uint x, uint y)
         {
-            var template = Convert.FromHexString(battle._templates.Armies[battle.ArmyFileName(ah)].Templates[al].RawRecordHex);
-            byte plane = (byte)Math.Min(bl & 3, 2);
-            BuilderProbe Probe(uint px, uint py) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
-                battle.Occupancy.Cells, plane, template, px, py, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
-            return OriginalCreationPlacement.Search(() => battle._terrainCatalog.NextRandomByte(), () => battle._terrainCatalog.NextSecondaryByte(), (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32, template, x, y, Probe);
+            return battle.FreeSpotFor(al, ah, bl, x, y);
         }
         public override (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
         {
@@ -123,7 +119,7 @@ public sealed partial class Skirmish
     /// <summary>12383 of the world step <paramref name="step"/> (0 or 1; it runs in every world step, gated by [1C4E] only, so twice per object update): the timers of the held items run down twice and [19E9] differs by the step.</summary>
     private void ItemStep(int step)
     {
-        if (!Inventory.Any(i => i != 0)) return;
+        if (!Enumerable.Range(0, _participantCount).Any(owner => ItemWorld.Inventory(owner).Any(i => i != 0))) return;
         _itemStep = step; ItemRules.Update(ItemWorld); _itemStep = 0;
     }
 
@@ -169,8 +165,11 @@ public sealed partial class Skirmish
         public void Send(byte type, byte other, byte receiver, byte bh, uint parameter) => battle._diplomacyRules.Send(battle.Diplomacy, type, other, receiver, bh, parameter);
         public void React(byte bl, byte bh, uint table) => battle._diplomacyRules.React(battle.Diplomacy, bl, bh, table);
         public void Give(byte item, byte owner) => battle.ItemRules.Pickup(this, item, owner);
-        // ADAPTER: the use of items needs the inventory window and a targeting mode, neither is ported (the placement AC63 and the layer DAT[77] are the original ones); Effect stays inert, Create makes only the phantom of the jug
-        public ItemTarget Target(uint reference) => battle.Find(reference) is { } a ? new((byte)a.Record[0], (byte)a.Record[0x0e], a.Record[0x0d], (uint)a.Position.X, (uint)a.Position.Y, 0) : default;
+        public void StartTribute(byte vassal) => battle.StartTribute(vassal);
+        public void Surrender(byte giver, byte taker) => battle.Surrender(giver, taker);
+        /// <summary>FS:71 = 68BD of the object under the cursor; the class [6CA + 56h · army + 8] is the number of the army's file (3531, 1EFC4).</summary>
+        public ItemTarget Target(uint reference) => battle.Find(reference) is { } a ? new(a.Record[0], a.Record[0x0e], a.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)),
+            (byte)(battle.ArmyFileName(a.Record[0])[7] - '0')) : default;
         private byte[] TemplateBytes(byte army, byte template) => Convert.FromHexString(battle._templates.Armies[$"ARMY__{army:00}.DAT"].Templates[template].RawRecordHex);
         public bool PlacementFree(byte al, byte ah, byte bl, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells,   // AC63 for the template (army AL, template AH) on the plane BL
             Math.Min((byte)(bl & 3), (byte)2), TemplateBytes(al, ah), x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status == BuilderProbe.Clear;
@@ -178,11 +177,23 @@ public sealed partial class Skirmish
         /// ground) the ported A758 with the item's script (<see cref="Skirmish.SpawnGroundItem"/>). Other objects are not made (ADAPTER).</summary>
         public (bool Created, uint Reference) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
         {
+            if (army == 0 && template == 0x17)   // 12228: the switch of the staff of Kochet, which only leaves for another map
+            { _switch = battle.PlaceLoose(owner, army, template, layer, x, y); return (_switch != null, SwitchReference); }
+            if (army == 2 && template == InvincibleIndex) { var unit = battle.CreateWarrior(army, owner, template, layer, x, y); return unit == null ? (false, 0) : (true, unit.Id); }
             if (army == 0) { var item = battle.SpawnGroundItem(owner, template, layer, x, y); return item == null ? (false, 0) : (true, item.Id); }
             if (army != 3 || template != 3) return (false, 0); var phantom = battle.SpawnPhantom(owner, template, layer, x, y); return phantom == null ? (false, 0) : (true, phantom.Id);
         }
         public void Setup(uint reference) { }   // 43E5 is part of SpawnPhantom
-        public void Effect(byte al, byte type, byte layer, uint x, uint y, uint argument) { }
+        /// <summary>9727: the lightnings and the disease; the pushed dword is EBX of the script's AH = 0 (for the disease the pointer of the target: here its id).</summary>
+        public void Effect(byte al, byte type, byte layer, uint x, uint y, uint argument) => battle.Fx.Request(al, type, layer, x, y, [], argument, argument, 0, 0);
+        private const uint SwitchReference = 0xfffffffe; private byte[]? _switch;
+        public void SendToPlace(uint reference, byte placeX, byte placeY, uint x, uint y) { if (_switch != null) battle.SendLoose(_switch, placeX, placeY, x, y); }
+        public void RemoveObject(uint reference) { if (_switch != null) battle.RemoveLoose(_switch); _switch = null; }
+        public void MaskFog(byte mask) { var fog = battle.FogMap; for (int i = 0; i < fog.Length; i++) fog[i] &= mask; }
+        public void SendDiplomacy(byte type, byte other, byte receiver, byte bh, uint parameter) => Send(type, other, receiver, bh, parameter);
+        public (bool Found, uint X, uint Y, byte Owner) FirstLiving(byte owner, uint mask, uint value) => OriginalAiResearch.FirstObject(battle.AiChain(owner), mask, value) is { } r
+            ? (true, BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8)), r[3]) : default;
+        public (bool Found, uint X, uint Y) FreeSpot(byte al, byte ah, byte bl, uint x, uint y) => battle.FreeSpotFor(al, ah, bl, x, y);
         public byte TemplateLayer(byte army, byte template) => TemplateBytes(army, template)[0x77];   // DAT[77] of the template
     }
 }

@@ -21,7 +21,7 @@ public sealed partial class Skirmish
     /// flag 8 of +40 is a building (no damage), 300h a worker, a ranged soldier has the range of the archer (adapter value).</summary>
     private SkirmishUnitRules SpecOf(string file, TemplateEntry template, byte[] parameters)
     {
-        if (file == "ARMY__02.DAT") return Rules.Units[template.Name];
+        if (file == "ARMY__02.DAT" && Rules.Units.TryGetValue(template.Name, out var known)) return known;   // «Непобедимый» (27) is not in the table: the DAT decides
         uint flags = BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x40));
         bool building = (flags & 8) != 0, worker = !building && (flags & 0x20300) == 0x20300;   // the workers of every army (ARMY__01 15..17, ARMY__02 8, 10, 11) carry 20300h; the riders (B00h) and the gates (778h) have only 300h
         return new SkirmishUnitRules { Health = template.InitialCondition, Damage = building || worker ? 0 : 1, Worker = worker, Range = Math.Max(48, parameters[0x72] * 32) };   // DAT[72]: the reach in cells (8B5E: cells > DAT[72] → too far)

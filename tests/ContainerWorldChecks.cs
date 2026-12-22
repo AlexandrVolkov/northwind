@@ -137,13 +137,14 @@ public partial class TestRunner
     }
     private void ContainerWorldChecks()
     {
-        string? game=System.Environment.GetEnvironmentVariable("NORTHWIND_GAME");if(string.IsNullOrEmpty(game))return;
+        // the templates of the bundled ARMY__03.DAT (the size 18B7h of the table, then the records of ABh bytes): the check runs without the files of the original
+        byte[] dat=[0xb7,0x18,..GameData.Read<TemplatesData>("res://assets/imported/templates.json").Armies["ARMY__03.DAT"].Templates.SelectMany(t=>Convert.FromHexString(t.RawRecordHex))];
         foreach(string path in new[]{"container-world","container-world-wrap","container-world-delayed"})
-        { using var fixture=GameData.Read<JsonDocument>($"res://tests/fixtures/{path}.json"); ContainerWorldCase(fixture.RootElement,game); }
+        { using var fixture=GameData.Read<JsonDocument>($"res://tests/fixtures/{path}.json"); ContainerWorldCase(fixture.RootElement,dat); }
     }
-    private void ContainerWorldCase(JsonElement f,string game)
+    private void ContainerWorldCase(JsonElement f,byte[] dat)
     {
-        var clock=new ContainerClockWorld();var d=clock.Data;var pool=new byte[0x20000];var owners=new[]{new byte[245],new byte[245]};byte[] dat=File.ReadAllBytes(Path.Combine(game,"ARMY__03.DAT"));
+        var clock=new ContainerClockWorld();var d=clock.Data;var pool=new byte[0x20000];var owners=new[]{new byte[245],new byte[245]};
         var world=new ContainerScriptWorld(clock,owners,pool,dat,f.GetProperty("seed").GetByte());
         int size=dat[2+33*171];var jug=pool.AsSpan(64,size);jug[0]=3;jug[3]=0;jug[13]=1;jug[14]=33;jug[25]=jug[26]=100;jug[20]=0x80;Put32(pool,80,(uint)size);Put32(pool,68,240);Put32(pool,72,240);
         for(int owner=0;owner<2;owner++){int start=owner==0?64:0x10000;Put32(owners[owner],5,(uint)(0x60000+start));Put32(owners[owner],9,(uint)(owner==0?64+size:0x10000));Put32(owners[owner],14,(uint)start);foreach(var(o,v)in new[]{(36,2u),(40,3u),(44,98u),(48,40u)})Put32(owners[owner],o,v);owners[owner][0xb9]=owners[owner][0xba]=4;}

@@ -174,9 +174,9 @@ def _window_audio_rows(tracks: dict[str, int], scenes: dict[str, Any]) -> list[d
         },
         {
             "event": "Событие гибели предводителя (`EDD5(0Eh)`)",
-            "orig": "уведомление/звук `EDD5(0Eh)` (`44C0`)",
-            "port": "не воспроизводится",
-            "diff": "**расхождение**",
+            "orig": "всплывающее сообщение и общий звук WORK.FX 1 (`44C0`, `F629` → `A4A9`)",
+            "port": "`Skirmish.CheckLeader`, `SkirmishMain.PlayMessageSounds` (22.12)",
+            "diff": "совпадает",
         },
         {
             "event": "Переключатели `[9091]` / `[9092]` и микшер",
@@ -251,7 +251,7 @@ def render_report() -> str:
             "1. **Обновить устаревшую строку в `docs/campaign-audio.md`** (строка 53): `OriginalMenuMusic.Track` уже подключает `Defeat → 3` и `Victory → 4`, но абзац 12.12 по-прежнему пишет «концовки состояния 2/3 не подключены». Проверить: тест `menus`.",
             "2. **Остановка музыки `14201` при переходе между картами** — `scripts/SkirmishMain.cs` (`Travel`): вызывать сброс/перезапуск каналов `StopAmbient()` и меню-музыки перед затуханием, как `14201` на `327D/3296/32C0/32E5`. Проверить: `BorderCrossingSceneChecks`.",
             "3. **Переключатели `[9091]` / `[9092]`** — `scripts/SkirmishAmbient.cs` (`UpdateAmbient`): заменить жёсткие `true, true` на флаги настроек звука/фона игрока. Проверить: тест выключения звука окружения.",
-            "4. **Сигнал гибели предводителя `EDD5(0Eh)`** — `scripts/SkirmishMain.cs` (`CampaignLeaderLost`): подключить реплику/звук при потере героя (см. G62 **B14** и G64).",
+            "4. **Сигнал гибели предводителя `EDD5(0Eh)`** — сделано 22.12 ([diplomacy-ui.md](diplomacy-ui.md)).",
             "",
         ]
     )

@@ -1,5 +1,6 @@
 using Godot;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 namespace Northwind;
 
 public partial class SkirmishMain
@@ -26,15 +27,66 @@ public partial class SkirmishMain
     private void InventoryPass()
     {
         if (InventoryWindow == null || Battle == null) return;
-        if (!InventoryActive && !InventoryShown) return;
+        if (!InventoryActive && !InventoryShown && !ManuscriptOpen) return;
         bool live = DisplayServer.GetName() != "headless";
-        var mouse = live ? ToHud(GetViewport().GetMousePosition()) - new Vector2(Hud.Shift, 0) : new Vector2(639, 479);
+        var mouse = live ? ToHud(GetViewport().GetMousePosition()) - new Vector2(Hud.Shift, 0) : new Vector2(639, 240);
         uint buttons = live ? (uint)((Input.IsMouseButtonPressed(MouseButton.Left) ? 1 : 0) | (Input.IsMouseButtonPressed(MouseButton.Right) ? 2 : 0)) : 0;
+        if (InventoryMouse is { } given) (buttons, mouse) = (given.Buttons, new Vector2(given.X, given.Y));
         var use = InventoryWindow.Pass((byte)Battle.Rules.PlayerSlot, Battle.Inventory, Battle.ItemRules.Entries, _clock[0x19e7], buttons,
             (ushort)Math.Clamp(mouse.X, 0, 639), (ushort)Math.Clamp(mouse.Y, 0, 479), ViewCorner(),
             ((uint)Battle.Map.Width * 32, (uint)Battle.Map.Height * 32), HeldKey, Battle.InventoryMap);
         if (use is { } request) Battle.ApplyItem(request);
+        ManuscriptPass();
         Hud.QueueRedraw();
+    }
+
+    /// <summary>The scroll of a manuscript (11EFF with AH = 3, the controller 475B, the state L3[2] = 9, <see cref="OriginalManuscriptWindow"/>). It lives in the widget queue of the inventory window, so the
+    /// inventory goes by itself on the next pass (12676 sees another state than 0Bh). The world goes on behind it: 390E only stops drawing the map.</summary>
+    public OriginalManuscriptWindow? Manuscript { get; private set; }
+    public bool ManuscriptOpen => Manuscript is { Active: true };
+    /// <summary>Tests: the mouse of the original's screen (buttons, x, y) in place of the real one, for the inventory and the manuscript.</summary>
+    public (uint Buttons, int X, int Y)? InventoryMouse { get; set; }
+    /// <summary>The parts of the scroll in the queue: the widgets of the key 31h and the type 5 (E28F).</summary>
+    public IEnumerable<byte[]> ManuscriptTiles()
+    {
+        if (InventoryWindow is not { } window || !ManuscriptOpen) yield break;
+        int end = BinaryPrimitives.ReadInt32LittleEndian(window.Ds.AsSpan(OriginalInventoryWindow.QueueEnd));
+        for (int at = OriginalInventoryWindow.Queue; at < end; at += 0x1e)
+            if (window.Ds[at + 1] == 0x31 && (window.Ds[at] & 0x7f) == 5) yield return window.Ds.AsSpan(at, 0x1e).ToArray();
+    }
+    private void OpenManuscript(byte code)
+    {
+        if (Battle == null) return;
+        InventoryWindow ??= new OriginalInventoryWindow();
+        Manuscript ??= new OriginalManuscriptWindow(InventoryWindow.Ds, () => Hud.QueueRedraw());
+        PendingOrder = 0; Manuscript.Open(code); Hud.QueueRedraw();
+    }
+    /// <summary>12880 of E559 with the words the poll of this pass left in the segment. It stands after 486D and E08B of <see cref="OriginalInventoryWindow.Pass"/>: with L3[0] = 31h 486D does not read the
+    /// mouse and calls 5572 (ret), so only the pass that closes the window differs, and there the click belongs to the window.</summary>
+    private void ManuscriptPass()
+    {
+        if (!ManuscriptOpen) return;
+        var ds = InventoryWindow!.Ds;
+        Manuscript!.Pass(HeldKey, ds[0x194b], ds[0x19e7], BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(0x1951)));
+    }
+}
+
+public partial class OriginalHud
+{
+    private readonly Dictionary<int, Texture2D> _manuscript = [];
+    /// <summary>677F and E28F: the black field of the map window and the parts of the scroll clipped to it (WORK.SPR 388..399, the table +10 = 8 changes no colour). ADAPTER: the 448 pixels of the original
+    /// stand in the middle of a wider map window, like the messages.</summary>
+    private void DrawManuscript()
+    {
+        DrawRect(MapRect, Colors.Black);
+        float middle = MathF.Floor(Shift / 2);
+        foreach (var w in Game.ManuscriptTiles())
+        {
+            if (OriginalGroupPanel.Visible(w) is not { } r) continue;
+            int frame = BinaryPrimitives.ReadUInt16LittleEndian(w.AsSpan(0x15));
+            if (!_manuscript.TryGetValue(frame, out var picture)) _manuscript[frame] = picture = GD.Load<Texture2D>($"res://assets/imported/work_large/{frame}.png");
+            DrawTextureRectRegion(picture, new Rect2(r.X + middle, r.Y, r.Width, r.Height), new Rect2(r.SourceX, r.SourceY, r.Width, r.Height));
+        }
     }
 }
 
@@ -45,9 +97,14 @@ public partial class Skirmish
     internal void RequestItemWindow() => ItemWindowRequested?.Invoke();
 
     /// <summary>124FD with the request of the window (<see cref="OriginalInventory.Apply"/>): the handler AH = 3 of the item, the sight ball over the fog, the manuscript.
-    /// The manuscript window 475B is not ported: its number is only written to the log.</summary>
-    public void ApplyItem(OriginalInventory.UseRequest use) =>
-        OriginalInventory.Apply(ItemRules, ItemWorld, use, FogMap, (byte)Map.Width, (byte)Map.Height, page => Log($"{ItemName(use.Code)}: окно рукописи {page} ещё не перенесено."));
+    /// The manuscript is only a window of the scene (<see cref="ManuscriptRequested"/>).</summary>
+    public void ApplyItem(OriginalInventory.UseRequest use)
+    {
+        LogOrder("UseItem", null, use.Code, use.Owner, use.Slot, use.X, use.Y, (int)use.Reference);
+        OriginalInventory.Apply(ItemRules, ItemWorld, use, FogMap, (byte)Map.Width, (byte)Map.Height, _ => ManuscriptRequested?.Invoke(use.Code));
+    }
+    /// <summary>11EFF with AH = 3: the player reads the manuscript of this code (4, 18h..1Eh).</summary>
+    public event Action<byte>? ManuscriptRequested;
 
     private InventoryMapView? _inventoryMap;
     public OriginalInventoryWindow.IMap InventoryMap => _inventoryMap ??= new InventoryMapView(this);

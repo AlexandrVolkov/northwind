@@ -14,9 +14,11 @@ public sealed class SkirmishMotionWorld(OriginalUnitWalk walk) : IMotionWorld
     public Func<byte, byte>? MoveStepOf;
     public byte MoveStep(uint request22) => MoveStepOf != null ? MoveStepOf(Motion!.Bl) : (byte)0x40;
     public bool TurnStep(byte target) => OriginalMotionPreparation.TurnToward(Record, target, Template);
-    public byte BorderEvents() => 1;
-    public bool DeathCheck() => false;
+    /// <summary>The unit of this update at the border (<c>Skirmish.BorderClass</c>, <c>Skirmish.CrossBorder</c>).</summary>
+    public Func<byte>? Border; public Func<bool>? Cross;
+    public byte BorderEvents() => Border?.Invoke() ?? 1;
+    public bool DeathCheck() => Cross?.Invoke() ?? false;
     public void Effect(byte army, byte type, byte layer, uint x, uint y, uint selfReference, uint targetX, uint targetY) => Impact = new WorkerImpact(x, y, (ushort)targetX, (ushort)targetY, army, type, layer);
-    public void Die() { }
+    public void Die() { }   // 95D3 of a unit that has crossed: +17 has 80h, so A4DF does nothing
     public byte[]? Resolve(uint reference) => Resolver?.Invoke(reference);
 }

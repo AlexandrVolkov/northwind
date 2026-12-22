@@ -16,9 +16,8 @@ public sealed partial class Skirmish
     public static bool IsFirstMage(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is 0 or 22 or 23;
     public static bool IsHermit(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is >= 13 and <= 21;
 
-    /// <summary>A mage at war with the player (the player attacked him or his friends): he fights back like any unit (DAT of ARMY__03 13: reach 10, strike 7).</summary>
-    /// <summary>A mage or a phantom at war with the player is led as a unit. The hidden phantom 32 (2BA7) always is: its AH = 1 runs FS:E1 every update and its idle handler 2C1D picks any participant but its own.</summary>
-    public bool MageFights(SkirmishActor mage) => IsMageUnit(mage) && (IsHiddenPhantom(mage) || Diplomacy.AtWar(mage.Record[3], Rules.PlayerSlot));
+    /// <summary>A mage at war with the player is led as a unit (DAT of ARMY__03 13: reach 10, strike 7). A phantom always is, whoever owns him: the AH = 1 of the phantoms 3 (246) and 32 (2BA7) runs FS:E1 every update.</summary>
+    public bool MageFights(SkirmishActor mage) => IsMageUnit(mage) && (IsPhantom(mage) || Diplomacy.AtWar(mage.Record[3], Rules.PlayerSlot));
     public static bool IsHiddenPhantom(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex == 32;
 
     /// <summary>The flashes of the mages' strikes (ARMY__03 effect type 0, 22h-byte records): 72×72, F0h + 4·heading + stage.</summary>
@@ -107,7 +106,7 @@ public sealed partial class Skirmish
             else if ((r[0x14] & 0x40) != 0) done = true;
             if (done) { r[0x14] = (byte)((r[0x14] >> 3) & 7); r[0x30] = 0; r[0x15] = 0; }
         }
-        if (!MageFights(mage) || IsVanishing(mage)) SwingStep(mage, null);   // the brain steps the motion machine of a mage at war (OriginalBrainUpdate) except while he vanishes (UpdateUnit leaves him alone); a second step would eat the impact frame of his swing
+        if (!MageFights(mage) || IsVanishing(mage)) { SwingStep(mage, null); if (!mage.Alive) return; }   // the brain steps the motion machine of a mage at war (OriginalBrainUpdate) except while he vanishes (UpdateUnit leaves him alone); a second step would eat the impact frame of his swing
         if (IsPhantom(mage)) { if (mage.Source.TemplateIndex == 3) OriginalPhantom.Continuation(r); return; }   // the hidden phantom 32 (2BA7): AH = 1 ends with FS:E1, no continuation
         _mageDrop ??= new MageDrop(this);
         // the continuation after the FS:E1 table is the hermit's own (verified for all nine, tests/fixtures/mage-cloak.json)
@@ -137,7 +136,7 @@ public sealed partial class Skirmish
     private void TickMages()
     {
         TickMageFlashes();
-        if (!Rules.Fauna || _scenery.Count == 0) return;
+        if (_phantoms.Count == 0 && (!Rules.Fauna || _scenery.Count == 0)) return;
         foreach (var mage in _scenery.Where(a => IsHermit(a) || IsFirstMage(a)).ToArray())
         {
             _rufinWorld ??= new SkirmishRufinWorld(this);
@@ -165,8 +164,8 @@ public sealed partial class Skirmish
         }
         foreach (var phantom in _phantoms.ToArray())
         {
-            if (!phantom.Alive) { _phantoms.Remove(phantom); continue; }
-            MageStandardStep(phantom);
+            if (phantom.Alive) MageStandardStep(phantom);
+            if (!phantom.Alive) { if (!phantom.Removed) Kill(phantom); _phantoms.Remove(phantom); continue; }   // his life has run out (28B): he dies as any unit (90EF → 95D3)
             if ((phantom.Record[0x14] & 7) == 3) { phantom.Route.Clear(); phantom.Goal = null; continue; }   // still appearing
         }
     }
@@ -189,6 +188,20 @@ public sealed partial class Skirmish
         public byte Random() => battle._terrainCatalog.NextRandomByte();
     }
     private PhantomWorld? _phantomWorld;
+
+    /// <summary>The phantoms the scenario itself places (map 1, participant 0: the phantom of Oleg). The loader 2EA0 takes the record as it is and calls no script: the record already holds what AH = 0 writes
+    /// (+14 = D8, +20 = FF, +31 = 7F, +32 = FF), so he appears and lives his 7Fh × 8 updates (212..29A).</summary>
+    private void InitializePhantoms(ScenarioData scenario, TemplatesData templates)
+    {
+        foreach (var slot in scenario.Slots) foreach (var obj in slot.Objects)
+        {
+            if (obj.TemplateFile != "ARMY__03.DAT" || obj.TemplateIndex is not (3 or 32)) continue;
+            var template = templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex]; var parameters = Convert.FromHexString(template.RawRecordHex);
+            var phantom = new SkirmishActor { Source = obj, Template = template, Parameters = parameters, Record = Convert.FromHexString(obj.RawRecordHex), Rules = SpecOf(obj.TemplateFile, template, parameters), Team = TeamOfSlot(slot.SlotIndex) };
+            phantom.Route.Attach(_routes, phantom.Record);
+            Actors.Add(phantom); _phantoms.Add(phantom);
+        }
+    }
 
     /// <summary>FS:45 (A758) for the phantom: a new unit of the mage's settlement at the point, then AH = 0 of its script (<see cref="OriginalPhantom"/>).</summary>
     private SkirmishActor? SpawnPhantom(byte owner, byte template, byte layer, uint x, uint y)
@@ -232,8 +245,16 @@ public sealed partial class Skirmish
     }
     private OriginalDiplomacyData? _diplomacyData;
     public string PlayerName { get; set; } = "Олег";
-    /// <summary>The region table of the running campaign (<see cref="CampaignState.Regions"/>, DS:3E87), null outside the campaign.</summary>
-    public byte[]? CampaignRegions { get; set; }
+    /// <summary>FS:18B (11CC9) for the armies 0..14h, counted when the table of the campaign changes: only the snapshot 10CA0 changes what it counts (the growth 10BD4 touches the armies above 7CFh alone). The
+    /// journal keeps every change, so a loaded battle hears the same answers of the mages.</summary>
+    private byte[] _freeRegions = new byte[0x15];
+    public void TakeFreeRegions(byte[] regions) =>
+        SetFreeRegions(Enumerable.Range(0, _freeRegions.Length).Select(army => OriginalFreeRegions.Count(regions, CampaignState.Columns * CampaignState.Rows, CampaignState.Armies, (byte)army)).ToArray());
+    internal void SetFreeRegions(byte[] counts)
+    {
+        if (counts.AsSpan().SequenceEqual(_freeRegions)) return;
+        LogOrder("FreeRegions", null, counts.Select(c => (int)c).ToArray()); _freeRegions = counts;
+    }
 
     /// <summary>The first group of the text of a type: [count] variant · variant … (variants end with A0h); the variant by the seed.</summary>
     private static string Variant(string text, int seed)
@@ -255,7 +276,7 @@ public sealed partial class Skirmish
     private sealed class SkirmishRufinWorld(Skirmish battle) : IMironWorld, IMagusWorld, IKochetWorld
     {
         // FS:18B = 11CC9 (ported, OriginalFreeRegions over the campaign table [3E87] of CampaignState: [6C9] = 12 regions, [6C6] = 8 armies); a skirmish outside the campaign has no table: 0
-        public byte CountFreeRegions(byte army) => battle.CampaignRegions is { } regions ? OriginalFreeRegions.Count(regions, CampaignState.Columns * CampaignState.Rows, CampaignState.Armies, army) : (byte)0;
+        public byte CountFreeRegions(byte army) => army < battle._freeRegions.Length ? battle._freeRegions[army] : (byte)0;
         public byte[]? NearestUnit(byte[] hermit, uint mask, uint value)   // C439: the nearest living object of the participant in +3 whose template flags & mask = value
         {
             var self = battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, hermit)); if (self == null) return null;
@@ -267,7 +288,7 @@ public sealed partial class Skirmish
             if (battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, unit)) is not { } actor || unit[3] == newOwner) return;
             if (battle.HandOver(actor, newOwner)) battle.Log("Кочет переманивает бойца.");
         }
-        public uint Time => (uint)(battle.Elapsed * 72.8165);
+        public uint Time => battle.WorldTime;
         public uint Dim4 => (uint)battle.Map.Width * 32; public uint Dim0 => (uint)battle.Map.Height * 32;   // FS:4 = [18E6] = the map width << 5 and FS:0 = [18EA] = the height << 5 (LE:1 3822..383D, 2613..2622)
         public byte Random2() => battle._terrainCatalog.NextSecondaryByte();
         public (bool Found, uint X, uint Y) FreeSpot(byte radius, byte army, byte flag, uint x, uint y)
@@ -291,7 +312,7 @@ public sealed partial class Skirmish
         {
             return battle.FindChainObject((byte)owner, army, template, (byte)skip);   // FS:14F = 11BE0 over the chain of the owner in the pool
         }
-        public void Say(byte message, byte participant, byte speakerOwner) { battle.Diplomacy.Time = (uint)(battle.Elapsed * 72.8165); battle._diplomacyRules.Send(battle.Diplomacy, message, participant, speakerOwner, participant, 0); }
+        public void Say(byte message, byte participant, byte speakerOwner) { battle.Diplomacy.Time = battle.WorldTime; battle._diplomacyRules.Send(battle.Diplomacy, message, participant, speakerOwner, participant, 0); }
         public void Reveal(uint x, uint y, uint size)   // 11C3D: 219C3 clips the area (size = DL width, DH height) round the cell, 8197 clears the bit of the player in it
         {
             var area = OriginalTargetRules.Clip((byte)(x >> 5), (byte)(y >> 5), (byte)size, (byte)(size >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height);
@@ -313,7 +334,7 @@ public sealed partial class Skirmish
         }
         public (bool Found, byte[]? Object) ScanAttacker(byte mode)
         {
-            var found = OriginalTargetRules.FindEnemy(_mage.Id, _mage.Record, _mage.Parameters, true, new SearchWorld(battle, _mage.Record[3]));
+            var found = OriginalTargetRules.FindEnemy(_mage.Id, _mage.Record, _mage.Parameters, mode != 0, new SearchWorld(battle, _mage.Record[3]));
             var target = battle.Find(found.Target); return (target != null, target?.Record);
         }
         public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)

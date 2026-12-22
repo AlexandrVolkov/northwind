@@ -94,6 +94,7 @@ public sealed partial class Skirmish
         var data = GameData.Read<OriginalAiData>("res://data/original_ai.json");
         // Adapter: the enemy of the first map is the team 1; a map without team 1 objects takes the first object that is not the player's (then any), the AI templates are of its army.
         _participantCount = (byte)Math.Min(ParticipantCapacity, scenario.SlotCount);   // 2E46: [6C6] = the first byte of SCN (also on a map without movable objects)
+        InitializeParticipantNames(scenario);
         if (Actors.Count == 0) return;   // adapter: a place without movable objects has no AI to start
         var enemy = Actors.FirstOrDefault(a => a.Team == 1) ?? Actors.FirstOrDefault(a => a.Team != 0) ?? Actors.First();
         var file = enemy.Source.TemplateFile;
@@ -219,14 +220,16 @@ public sealed partial class Skirmish
     private bool _aiSecondPass;
     private void TickAi()
     {
-        if (!AiEnabled || _aiStates == null || _aiMilitary == null) return;
-        Diplomacy.Time = (uint)(Elapsed * 72.8165);
-        SyncParticipants();
+        if (_aiStates == null || _aiMilitary == null) return;
+        if (!AiEnabled) { TickPlayerSquads((byte)Rules.PlayerSlot); return; }   // a switch of the tests: the squads of the player still obey him
+        Diplomacy.Time = WorldTime;
+        SyncParticipants(); PlayerPurse(false);
         byte player = (byte)Rules.PlayerSlot;
         var mine = _aiBlocks[player];
         BinaryPrimitives.WriteUInt32LittleEndian(mine.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(1)) + 1);
         if ((BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(1)) & 0x1f) == 0)
             OriginalAiRules.Census(mine, _participants[player], AiChain(player), (byte)Map.Width, (byte)Map.Height);
+        TickPlayerSquads(player);   // 1ED26, 1F078; the rest of the turn (209B0..23C11) is closed for the player by the flags +19E4..+1A34 of the character 0
         // 1E7F7 walks all [6C8] = [6C6] blocks (docs/ai.md «Какие участники получают ИИ»): the counter +1 and the census 1E87A every 32 steps run for every participant, also the mages', the animals'
         // and the neutral ones (their strength +19F1 gates the multi-pit wrapper 2B74 and FS:1B7 readers). The rest of their turn (1ED26..23C11) is still not run for them (debt, docs/continuation.md).
         var led = AiSlots;
@@ -236,11 +239,13 @@ public sealed partial class Skirmish
             BinaryPrimitives.WriteUInt32LittleEndian(other.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(other.AsSpan(1)) + 1);
             if ((BinaryPrimitives.ReadUInt32LittleEndian(other.AsSpan(1)) & 0x1f) == 0)
                 OriginalAiRules.Census(other, _participants[p], AiChain(p), (byte)Map.Width, (byte)Map.Height);
+            OriginalAiTurn.Tribute(_aiTurnWorld!, p);
         }
+        OriginalAiTurn.Tribute(_aiTurnWorld!, player);   // 23244 stands before the test of the character: a player who has capitulated pays too
 
         if (!_aiSecondPass) TickCamps();
         foreach (int slot in AiSlots) { _aiSlot = slot; TurnOf((byte)slot); }
-        _aiSlot = Rules.EnemySlot;
+        _aiSlot = Rules.EnemySlot; PlayerPurse(true);
         if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
     }
 
@@ -368,13 +373,13 @@ public sealed partial class Skirmish
     private readonly Dictionary<int, PopulationTotals> _enemyPopulation = [];
     /// <summary>D3E5 for the AI settlements, in the same world step as the player's (<see cref="TickPopulation"/>): the recount D453 when [19E9] &amp; 1Fh is zero (and once at the start), then
     /// the growth D40C of the free people (participant +24) by the step counter.</summary>
-    private void TickEnemyPopulation(bool recount)
+    private void TickEnemyPopulation()
     {
         if (!AiEnabled) return;
         foreach (int slot in AiSlots)
         {
             if (_aiBlocks[slot] == null) continue;
-            if (recount || !_enemyPopulation.TryGetValue(slot, out var population))
+            if (!_enemyPopulation.TryGetValue(slot, out var population))
             {
                 _enemyPopulation[slot] = population = PopulationOf((byte)slot);
                 // D453 keeps participant +28 (load) and +2C (farm support); the AI's census and 21E99 read them.

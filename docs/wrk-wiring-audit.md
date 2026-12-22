@@ -5,13 +5,13 @@
 ## 1. Сводка
 
 - Всего шаблонов в `ARMY__00..05.DAT`: **123** (все 123 имеют пометку `ported` в `annotations.json`).
-  - `подключён` (прямой вызов WRK-перевода в `scripts/Skirmish*.cs`): **97**
-  - `частично` (ведётся через `BrainHandlers` / обёртку / иной скрипт без полного WRK): **19**
-  - `не подключён` (перевод есть в `Original*.cs`, но в `scripts/Skirmish*.cs` не вызывается): **7**
+  - `подключён` (прямой вызов WRK-перевода в `scripts/Skirmish*.cs`): **102**
+  - `частично` (ведётся через `BrainHandlers` / обёртку / иной скрипт без полного WRK): **17**
+  - `не подключён` (перевод есть в `Original*.cs`, но в `scripts/Skirmish*.cs` не вызывается): **4**
 - **Кандидаты на ближайшие срезы (встречаются на 12 импортированных картах):**
-  - Полностью не подключены на картах: **2** шаблонов.
+  - Полностью не подключены на картах: **0** шаблонов.
   - Подключены частично (без WRK-обёртки или с подменой скрипта) на картах: **12** шаблонов.
-  - Не подключены и отсутствуют на 12 картах: **5** шаблонов.
+  - Не подключены и отсутствуют на 12 картах: **4** шаблонов.
 
 ## 2. Кандидаты на ближайшие срезы (встречаются на импортированных картах)
 
@@ -19,8 +19,6 @@
 
 | Армия:шаблон | Имя | Вход WRK | Пометка `annotations.json` | Объектов на картах (загр. G1) | Карты | Пояснение |
 |---|---|---|---|---:|---|---|
-| `ARMY__01.DAT:20` | Закованный воин | `0x0F64` | `army__01-shackled-f64` (`ported`) | 2 (0) | 2, 22 | Закованный воин (F64): Shackled не вызывается (и не загружается в G1) |
-| `ARMY__01.DAT:21` | Тюрьма | `0x0FD1` | `army__01-spawner-def` (`ported`) | 1 (0) | 6 | Тюрьма (FD1, k=28): k>=20 не шагается в SkirmishBuildingScripts (и не загружается в G1) |
 
 ### 2.2. Частично подключённые шаблоны на картах (подмена скрипта / без WRK-обёртки)
 
@@ -43,7 +41,6 @@
 
 | Армия:шаблон | Имя | Вход WRK | Пометка `annotations.json` | Пояснение |
 |---|---|---|---|---|
-| `ARMY__00.DAT:23` | Выключатель2 | `0x0371` | `army00-switch2-371` (`ported`) | Switch2 не вызывается в Skirmish*.cs |
 | `ARMY__02.DAT:19` | Яма-Ловушка | `0x1078` | `army__02-unit-1078` (`ported`) | Шаблон ARMY__02 1078 (k=22): не подключён |
 | `ARMY__03.DAT:6` | Голова рыцаря | `0x0522` | `army03-head-522` (`ported`) | Голова рыцаря (522): OriginalObjectScripts.Head не вызывается |
 | `ARMY__03.DAT:35` | Говорящ. лицо | `0x2D52` | `army03-faceb-2d52` (`ported`) | Говорящее лицо (2D52): FaceB не вызывается |
@@ -76,7 +73,7 @@
 | `ARMY__00.DAT:20` | Рукопись 101 | `0x0311` | `army00-staffs-stones-ball-disease-manuscripts-86` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
 | `ARMY__00.DAT:21` | Рукопись 110 | `0x0311` | `army00-staffs-stones-ball-disease-manuscripts-86` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
 | `ARMY__00.DAT:22` | Рукопись 111 | `0x0311` | `army00-staffs-stones-ball-disease-manuscripts-86` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
-| `ARMY__00.DAT:23` | Выключатель2 | `0x0371` | `army00-switch2-371` (`ported`) | **не подключён** | 0 | Switch2 не вызывается в Skirmish*.cs |
+| `ARMY__00.DAT:23` | Выключатель2 | `0x0371` | `army00-switch2-371` (`ported`) | **подключён** | 0 | SkirmishCampaign.TickSwitches → Switch2 (посох Кочета, B11) |
 | `ARMY__00.DAT:24` | Выход | `0x03A9` | `army00-exit-3a9` (`ported`) | **подключён** | 2 | SkirmishRockfall → Exit (#927) |
 | `ARMY__00.DAT:25` | Красная молния | `0x03F0` | `army00-lightnings-vision-ball-jug-3f0` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
 | `ARMY__00.DAT:26` | Зеленая молния | `0x046A` | `army00-lightnings-vision-ball-jug-3f0` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
@@ -102,9 +99,9 @@
 | `ARMY__01.DAT:16` | Рабочий | `0x0B4F` | `army__01-worker-b4f` (`ported`) | **подключён** | 0 | SkirmishActionWorld (21.12: HordeCarrierHandlers, HordeCarrierZero=0xf0000bd1 → OriginalCarrierRules, 123D3 → OriginalUnitScript.Worker) |
 | `ARMY__01.DAT:17` | Рабочий | `0x0C1C` | `army__01-worker-c1c` (`ported`) | **частично** | 0 | Таблица HordeOreCarrierHandlers + HordeCarrierZero (0x0C9E/0xCB0) и AiMinerLed (OreScript) подключены; руда игрока/шахты (OreLed, SkirmishMining.WorkerVariant, Skirmish.cs A9B) — только ARMY__02 |
 | `ARMY__01.DAT:18` | Шатер | `0x0CE3` | `army__01-building-ce3` (`ported`) | **подключён** | 1 | SkirmishBuildingScripts → OriginalBuildingScripts.Run (по KindOf) |
-| `ARMY__01.DAT:19` | Заговоренный | `0x0DEF` | `army__01-spawner-def` (`ported`) | **частично** | 0 | Через BrainHandlers (CavalryUnitHandlers); скрипт спавнера DEF (k=26) не шагается |
-| `ARMY__01.DAT:20` | Закованный воин | `0x0F64` | `army__01-shackled-f64` (`ported`) | **не подключён** | 2 | Закованный воин (F64): Shackled не вызывается (и не загружается в G1) |
-| `ARMY__01.DAT:21` | Тюрьма | `0x0FD1` | `army__01-spawner-def` (`ported`) | **не подключён** | 1 | Тюрьма (FD1, k=28): k>=20 не шагается в SkirmishBuildingScripts (и не загружается в G1) |
+| `ARMY__01.DAT:19` | Заговоренный | `0x0DEF` | `army__01-spawner-def` (`ported`) | **подключён** | 0 | Скрипт DEF (k=26) шагает SkirmishCaptives.StepBewitched, действия — BrainHandlers (CavalryUnitHandlers) |
+| `ARMY__01.DAT:20` | Закованный воин | `0x0F64` | `army__01-shackled-f64` (`ported`) | **подключён** | 2 | Закованный воин (F64, k=27): SkirmishCaptives.TickCaptives |
+| `ARMY__01.DAT:21` | Тюрьма | `0x0FD1` | `army__01-spawner-def` (`ported`) | **подключён** | 1 | Тюрьма (FD1, k=28): SkirmishCaptives.TickCaptives |
 | `ARMY__02.DAT:0` | Ополченец | `0x0000` | `army__02-unit-script-0` (`ported`) | **частично** | 128 | Через BrainHandlers (StandardUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается |
 | `ARMY__02.DAT:1` | Лучник | `0x007F` | `army__02-unit-script-7f` (`ported`) | **частично** | 125 | Через BrainHandlers (StandardUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается |
 | `ARMY__02.DAT:2` | Замок | `0x00FE` | `army__02-building-fe` (`ported`) | **подключён** | 18 | SkirmishBuildingScripts → OriginalBuildingScripts.Run (по KindOf) |
@@ -132,7 +129,7 @@
 | `ARMY__02.DAT:24` | Церковь | `0x137A` | `army__02-building-131e` (`ported`) | **подключён** | 1 | SkirmishBuildingScripts → OriginalBuildingScripts.Run (по KindOf) |
 | `ARMY__02.DAT:25` | Забор | `0x13D6` | `army__02-fenceB3-13d6` (`ported`) | **подключён** | 0 | SkirmishBuildingScripts.LineScripts → Fence |
 | `ARMY__02.DAT:26` | Балиста | `0x1462` | `army02-ballista-1462` (`ported`) | **подключён** | 4 | SkirmishActionWorld (21.12: SiegeScript + SiegeCrew 8917 + SiegeDebris + AH=5 + CavalryUnitHandlers) |
-| `ARMY__02.DAT:27` | Непобедимый | `0x154E` | `army__02-script-154e` (`ported`) | **частично** | 0 | Через BrainHandlers (CavalryUnitHandlers); Unit154E (k=23) не вызывается |
+| `ARMY__02.DAT:27` | Непобедимый | `0x154E` | `army__02-script-154e` (`ported`) | **подключён** | 0 | Скрипт 154E (k=23) шагает SkirmishCaptives.StepInvincible, бой ведёт мозг (CavalryUnitHandlers) |
 | `ARMY__03.DAT:0` | Маг | `0x0000` | `army03-mage0-0` (`ported`) | **подключён** | 0 | SkirmishRufin / SkirmishScenery → OriginalMage0.Step |
 | `ARMY__03.DAT:1` | Кувшин | `0x00E4` | `wrk3-jug-e4` (`ported`) | **подключён** | 0 | SkirmishContainers → OriginalContainer.Step |
 | `ARMY__03.DAT:2` | Камнепад | `0x0189` | `army03-rockfall-189` (`ported`) | **подключён** | 14 | SkirmishRockfall → Rockfall |

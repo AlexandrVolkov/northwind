@@ -50,9 +50,11 @@
 | Файл | Вид | Код в текущем дереве |
 |---|---|---|
 | `tests/ContainerChecks.cs` | `manual_relations_1` | `battle.Diplomacy.Relations[last, player] = 1; battle.Diplomacy.Hostile[last] &= ~(1u << player);` |
+| `tests/DeathEffectChecks.cs` | `manual_relations_1` | `private static void War(Skirmish battle, byte a, byte b) { battle.Diplomacy.Hostile[a] \|= 1u << b; battle.Diplomacy.Hostile[b] \|= 1u << a; b` |
 | `tests/DialogChecks.cs` | `manual_relations_1` | `battle.Diplomacy.Relations[mage, player] = 1; battle.Diplomacy.Relations[player, mage] = 1;   // they have met` |
 | `tests/OriginalAiChecks.cs` | `mock_contact_true` | `public bool Contact(byte owner) => true;` |
 | `tests/OriginalAiChecks.cs` | `mock_contact_true` | `public bool Contact(byte owner) => true;` |
+| `tests/PlayerMessageChecks.cs` | `manual_relations_1` | `b.Diplomacy.Relations[me, enemy] = b.Diplomacy.Relations[enemy, me] = 1; b.Diplomacy.Hostile[me] = b.Diplomacy.Hostile[enemy] = 0;` |
 | `tests/ShotTest.cs` | `manual_relations_1` | `b.Diplomacy.Relations[6, 0] = 1; b.Diplomacy.Relations[0, 6] = 1; b.PickUp(b.Hero, 6);` |
 | `tests/SiegeChecks.cs` | `manual_relations_1` | `first.Diplomacy.Relations[mage, player] = 1; first.Diplomacy.Relations[player, mage] = 1;` |
 

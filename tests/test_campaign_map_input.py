@@ -33,6 +33,7 @@ class CampaignMapInputTests(unittest.TestCase):
         self.assertEqual(len(ui['rows']),9)
         for row in ui['rows']:
             self.assertEqual(row['match'],row['expected']==row['actual'])
+            self.assertTrue(row['match'],row['action'])
         self.assertEqual(report.render(native,ui),(ROOT/'docs/campaign-map-actions.md').read_text())
 
     @unittest.skipUnless(os.environ.get("NORTHWIND_GAME"), "needs original game files")

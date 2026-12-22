@@ -5,13 +5,15 @@ using System.Linq;
 using Godot;
 namespace Northwind;
 
-/// <summary>The DOS services of the transfer between the maps over the real save file: the name <c>save\game_00 .sav</c> is the file of the port, any other name (the objects file of
-/// the place, the file the size of which the send asks for) is a synthetic file of the adapter: the objects file has the name of the second file at the place the original looks for it,
-/// that one is empty, so the room of the record of the participant is the whole segment. The scenario files (SCENA_NN.SCN) and the objects files named in them (MAP_n_NN.OBE) are the original ones (assets/imported/campaign); the synthetic file is only the fallback for a name that is not among them.</summary>
+/// <summary>The DOS services of the transfer between the maps over the real save file: the name <c>save\game_00 .sav</c> is the file of the port; the scenario file of the place (SCENA_NN.SCN, 10527) and the
+/// objects file named in it (MAP_n_NN.OBE, 36F0) are the original ones (assets/imported/campaign). Any other name is a file that is not there: the open returns CF = 1 and AX = 2 as DOS does, and the
+/// send ends with AL = FFh (1052E, 10795).</summary>
 public sealed class CampaignDos(ISaveDos real) : ISaveDos
 {
-    private byte[]? _synthetic; private long _position; private bool _open;
+    private byte[]? _data; private long _position; private bool _open;
     private const string Save = "save\\game_00 .sav";
+    /// <summary>Every file of the game the transfer has asked for (tests).</summary>
+    public static event Action<string>? Opened;
     /// <summary>The scenario file of the place (SCENA_NN.SCN) or the objects file named in it (MAP_n_NN.OBE), the original bytes from assets/imported/campaign; null for any other name.</summary>
     private static byte[]? Original(string name)
     {
@@ -28,9 +30,9 @@ public sealed class CampaignDos(ISaveDos real) : ISaveDos
             int end = (int)r.Edx; while (ds[end] != 0) end++;
             if (System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx) != Save)
             {
-                var real_file = Original(System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx));
-                if (real_file != null) { _synthetic = real_file; _position = 0; _open = true; r.Cf = false; r.Eax = 6; return; }
-                _synthetic = new byte[0x400]; "data\\empty.bin\0"u8.CopyTo(_synthetic.AsSpan(0x10 + 0x72 * 0 + 2)); _position = 0; _open = true; r.Cf = false; r.Eax = 6; return;
+                string name = System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx); var file = Original(name); Opened?.Invoke(name);
+                if (file == null) { _open = false; r.Cf = true; r.Eax = r.Eax & 0xffff0000 | 2; GD.PushWarning($"DOS: the file «{name}» is not there"); return; }   // 1052E, 10795: the send fails (AL = FFh)
+                _data = file; _position = 0; _open = true; r.Cf = false; r.Eax = 6; return;
             }
             _open = false;
         }
@@ -39,8 +41,8 @@ public sealed class CampaignDos(ISaveDos real) : ISaveDos
             switch (ah)
             {
                 case 0x3e: _open = false; r.Cf = false; return;
-                case 0x3f: { int n = (int)Math.Max(0, Math.Min((long)r.Ecx, _synthetic!.Length - _position)); Array.Copy(_synthetic!, _position, ds, (int)r.Edx, n); _position += n; r.Cf = false; r.Eax = (uint)n; return; }
-                default: { long offset = ((r.Ecx & 0xffff) << 16) | (r.Edx & 0xffff); long size = _synthetic!.Length; _position = al == 0 ? offset : al == 1 ? _position + offset : size + offset; uint pos = (uint)_position; r.Cf = false; r.Eax = (r.Eax & ~0xffffu) | (pos & 0xffff); r.Edx = (r.Edx & ~0xffffu) | (pos >> 16); return; }
+                case 0x3f: { int n = (int)Math.Max(0, Math.Min((long)r.Ecx, _data!.Length - _position)); Array.Copy(_data!, _position, ds, (int)r.Edx, n); _position += n; r.Cf = false; r.Eax = (uint)n; return; }
+                default: { long offset = ((r.Ecx & 0xffff) << 16) | (r.Edx & 0xffff); long size = _data!.Length; _position = al == 0 ? offset : al == 1 ? _position + offset : size + offset; uint pos = (uint)_position; r.Cf = false; r.Eax = (r.Eax & ~0xffffu) | (pos & 0xffff); r.Edx = (r.Edx & ~0xffffu) | (pos >> 16); return; }
             }
         }
         real.Int21(r, ds);
@@ -58,7 +60,7 @@ public sealed partial class Skirmish
         var ds = new byte[CampaignMemorySize];
         void W32(uint at, uint v) => BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan((int)at), v);
         CampaignEpisode.Load().CopyTo(ds); ds[0x6c6] = _participantCount; ds[0x6c7] = (byte)_armyFiles.Count; ds[0x1972] = (byte)Rules.PlayerSlot;
-        "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(0x2b8));
+        "save\\game_00 .sav\0"u8.CopyTo(ds.AsSpan(0x2b8)); "scena_01.scn\0"u8.CopyTo(ds.AsSpan(0x190));   // the names of LE:2; 10523 writes the number of the map into the second one
         W32(0x696, CampaignBuffer); W32(0x6aa, CampaignPool); W32(0x18e6, (uint)Map.Width * 32); W32(0x18ea, (uint)Map.Height * 32);
         for (int army = 0; army < _armyFiles.Count; army++)
         {
@@ -73,21 +75,34 @@ public sealed partial class Skirmish
     private void CampaignPlayerToMemory(byte[] ds)
     {
         var quad = Resources; var at = 0x97a + 0xf5 * Rules.PlayerSlot;
-        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x18), quad.First); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x1c), quad.Second); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x20), quad.Third);
+        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x18), quad.First); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x1c), quad.Second); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x20), quad.Third); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x24), quad.Fourth);
+        Inventory.CopyTo(ds, at + 0xcd);   // the 20 slots go with the record of the participant (106A1..), 103EC clears them here and 10802 merges them there
     }
 
-    /// <summary>The stores of the player from the record of his participant in the transfer memory (DS:97A + 0xF5 · slot, +0x18/+0x1C/+0x20: metal, wood, gold).</summary>
+    /// <summary>The item table LE:3 4191h as the leader carries it: the uses +0E, the curse timers and the marks of the stones +15..+18 (the flag +17 of the staff of Kochet and of the blue stone). The table of
+    /// the original is one for the whole process: no map loads it anew (only 123AE, 12458, 12529, 1254F and 12643 refer to it), so the next map goes on with it. Written into the journal, which carries it into a save.</summary>
+    public byte[] ItemState() => ItemRules.Entries.SelectMany(e => new[] { e[0x0e], e[0x15], e[0x16], e[0x17], e[0x18] }).ToArray();
+    public void TakeItemState(byte[] state)
+    {
+        LogOrder("Items", null, state.Select(b => (int)b).ToArray());
+        for (int i = 0; i < OriginalItemRules.TableEntries && 5 * i + 5 <= state.Length; i++)
+        {
+            var e = ItemRules.Entries[i]; e[0x0e] = state[5 * i]; state.AsSpan(5 * i + 1, 4).CopyTo(e.AsSpan(0x15));
+        }
+    }
+    /// <summary>The stores of the player from the record of his participant in the transfer memory (DS:97A + 0xF5 · slot, +0x18/+0x1C/+0x20: metal, wood, gold) and his items (+0xCD, 20 slots).</summary>
     private void TakePlayerStores(byte[] ds)
     {
         int at = 0x97a + 0xf5 * Rules.PlayerSlot; uint R(int o) => BinaryPrimitives.ReadUInt32LittleEndian(ds.AsSpan(at + o));
         SetResources(Resources with { First = R(0x18), Second = R(0x1c), Third = R(0x20) });
+        ds.AsSpan(at + 0xcd, InventorySlots).CopyTo(Inventory);
     }
 
     /// <summary>The participants of the battle in the layout of the original (0xF5 bytes each, DS:97A), with the stores of the player.</summary>
     public byte[] CampaignParticipants() { var ds = CampaignMemory(); CampaignPlayerToMemory(ds); return ds.AsSpan(0x97a, 0xf5 * 8).ToArray(); }
 
-    /// <summary>The states of the armies in the layout of the original (stride 1A35): the blocks of the ported AI (they carry +61/+62, the cell of the settlement, +19E9 the value, +19F1 the population, 1E53A);
-    /// the armies without a block (the player, the animals) stay zero but for the army number.</summary>
+    /// <summary>The states of the armies in the layout of the original (stride 1A35): the blocks of the ported AI (they carry +61/+62, the cell of the settlement, 1E53A, and +19E9, +19F1, +5C
+    /// of the census 1E87A, which runs for every participant).</summary>
     public byte[] CampaignArmyStates()
     {
         var states = new byte[8 * OriginalCampaignRegions.State];
@@ -96,27 +111,43 @@ public sealed partial class Skirmish
             var block = _aiBlocks[slot]; if (block == null) continue;
             block.AsSpan(0, Math.Min(block.Length, OriginalCampaignRegions.State)).CopyTo(states.AsSpan(slot * OriginalCampaignRegions.State));
             states[slot * OriginalCampaignRegions.State] = (byte)slot;
+            if (slot != Rules.PlayerSlot) continue;   // the gold and the metal the player has mined are counted outside his block (AddStatistics)
+            BinaryPrimitives.WriteUInt32LittleEndian(states.AsSpan(slot * OriginalCampaignRegions.State + 0x1a08), ProducedGold); BinaryPrimitives.WriteUInt32LittleEndian(states.AsSpan(slot * OriginalCampaignRegions.State + 0x1a0c), ProducedMetal);
         }
         return states;
     }
 
-    private sealed class SendWorld : ITransferWorld { public bool Left; public void LeaveWorld(uint esi, uint eax) => Left = true; public void ClearOccupancy(uint esi, uint eax) { } }
+    /// <summary>1ECA0 for the snapshot 10CA0: the first living object of the army with the class of a leader.</summary>
+    public ICampaignRegionWorld CampaignObjects => new RegionObjects(this);
+    private sealed class RegionObjects(Skirmish battle) : ICampaignRegionWorld
+    {
+        public (uint X, uint Y)? FindObject(byte army, uint mask, uint value) => OriginalAiResearch.FirstObject(battle.AiChain(army), mask, value) is { } r
+            ? (BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8))) : null;
+    }
+
+    /// <summary>The end of 103EC on the map left. 9A8E ends the walk step of an object in the state 2; at the border 92E8 has already put the unit at rest, so it returns at once, and the step cell the port holds goes with
+    /// <see cref="LeaveWorld"/>. 43B0 with EAX = 0 frees the cells. The objects without an actor (the switches, the camps) have the flag 40000h and do not come here.</summary>
+    private sealed class SendWorld(Skirmish battle, SkirmishActor? actor) : ITransferWorld
+    {
+        public void LeaveWorld(uint esi, uint eax) { }
+        public void ClearOccupancy(uint esi, uint eax) { if (actor != null) battle.Occupancy.ClearReference(actor.Id); }
+    }
 
     /// <summary>The object leaves for the place (x, y) of the campaign at the position (px, py) of that map: <see cref="OriginalCampaignTransfer.Send"/> writes it into the record (place, 0x22) of the save
-    /// file; the record of the actor takes what the function does to it (it is dead on this map, 9A8E/43B0 are the adapter: the world loses the object by its condition byte).</summary>
+    /// file; the record of the actor takes what the function does to it (it is dead on this map: <see cref="LeaveWorld"/>).</summary>
     public bool SendToMap(SkirmishActor actor, byte placeX, byte placeY, uint px, uint py, ISaveDos dos)
     {
-        var ds = SendRecord(actor.Record, placeX, placeY, px, py, dos); if (ds == null) return false;
+        var ds = SendRecord(actor.Record, placeX, placeY, px, py, dos, actor); if (ds == null) return false;
         if (actor.Team == 0 && actor.Hero) TakePlayerStores(ds);   // the leader leaves with half of the stores (the record of the participant, 106F4..)
         return true;
     }
     /// <summary>103EC over a record: the record and the participants take what the function does to them; null when the send fails (AL = FFh).</summary>
-    private byte[]? SendRecord(byte[] record, byte placeX, byte placeY, uint px, uint py, ISaveDos dos)
+    private byte[]? SendRecord(byte[] record, byte placeX, byte placeY, uint px, uint py, ISaveDos dos, SkirmishActor? actor = null)
     {
         var ds = CampaignMemory(); CampaignPlayerToMemory(ds);
         const uint Object = CampaignPool + 0x100;
         record.AsSpan(0, Math.Min(record.Length, 0x100)).CopyTo(ds.AsSpan((int)Object));
-        var world = new SendWorld(); var send = new OriginalCampaignTransfer(ds, new CampaignDos(dos), world);
+        var world = new SendWorld(this, actor); var send = new OriginalCampaignTransfer(ds, new CampaignDos(dos), world);
         send.Send(Object, placeX, placeY, px, py);
         if ((send.Eax & 0xff) != 0) return null;
         ds.AsSpan((int)Object, Math.Min(record.Length, 0x100)).CopyTo(record);
@@ -145,6 +176,10 @@ public sealed partial class Skirmish
     private readonly List<byte[]> _arrivedSwitches = [];
     /// <summary>The script of the switch of ARMY__00 (DAT+3B of template 1).</summary>
     private const uint SwitchScript = 0x52;
+    /// <summary>The script of the second switch (template 23, WRK 371, <see cref="OriginalObjectScripts.Switch2"/>): sent to the map 3 by the staff of Kochet, it stays there and every 32 updates takes +31 from Farikh and Zakir.</summary>
+    private const uint StandingSwitchScript = 0x371;
+    private readonly List<byte[]> _standingSwitches = [];
+    public IReadOnlyList<byte[]> StandingSwitches => _standingSwitches;
     /// <summary>The script of the camp of ARMY__00 (DAT+3B of template 0: WRK 0, AH = 1 jumps to FS:131 = 11943).</summary>
     private const uint CampScript = 0;
 
@@ -217,6 +252,7 @@ public sealed partial class Skirmish
     /// bit of the participant) and FS:15. Adapter of the order: they run after the items on the ground, not at their place in the object pass of the original.</summary>
     private void TickSwitches()
     {
+        foreach (var record in _standingSwitches) OriginalObjectScripts.Switch2(new RockfallWorld(this, record), record, 1);
         if (_arrivedSwitches.Count == 0) return;
         foreach (var record in _arrivedSwitches.ToArray())
         {
@@ -229,6 +265,7 @@ public sealed partial class Skirmish
     public int ArrivalsWithoutInit { get; private set; }
     /// <summary>The index of the random stream 9E41 ([19EB]), for the checks.</summary>
     internal byte RandomIndex => _terrainCatalog.RandomIndex;
+    internal byte SecondaryIndex => _terrainCatalog.SecondaryIndex;
     /// <summary>AH = 0 of the script of an arriving object, as A758 runs it in the arrival (10802..): what it writes into the record is overwritten by the copy that follows, so only what it spends
     /// elsewhere stays — the bytes of 9E41. The camp (ARMY__00.WRK 0, <see cref="OriginalObjectScripts.CampInit"/>) runs its own AH = 0; the other scripts spend the bytes of
     /// data/original_wrk_init.json (tools/wrk_init_random.py: an AH = 0 branch with only FS:4D = AE3A, which writes the record, and FS:109 — the units, the leader, the mages, the beasts: one byte;
@@ -244,7 +281,7 @@ public sealed partial class Skirmish
     }
     private static WrkInitData? _wrkInit;
 
-    private sealed class ArriveWorld(Skirmish battle, List<(uint At, int Offset)> created) : IArriveWorld
+    private sealed class ArriveWorld(Skirmish battle, byte[]? ds, List<(uint At, int Offset)> created) : IArriveWorld
     {
         public bool Allocate(uint eax, uint ebx, out uint edi)   // A758 in the chain of the participant AH (SkirmishObjectPool.Place); the record is copied into the data memory and stored into the pool after
         {
@@ -253,7 +290,8 @@ public sealed partial class Skirmish
             var row = battle.ObjectPool.TemplateRow(army, template);
             int offset = battle.ObjectPool.Place(owner, army, template, 0, 0, layer, row.Health, row.Frame);
             if (offset < 0) return false;   // the chain of the owner is full: AL = FFh
-            battle.ArrivalInit(army, template);
+            if (ds != null) battle._terrainCatalog.RandomIndex = ds[0x19eb];
+            battle.ArrivalInit(army, template); if (ds != null) ds[0x19eb] = battle._terrainCatalog.RandomIndex;   // one stream: the search 10AD2 reads it in the data memory
             edi = CampaignPool + 0x1000u + 0x100u * (uint)created.Count; created.Add((edi, offset)); return true;
         }
         public bool Probe(uint eax, uint ebx, uint ecx, uint edx)
@@ -270,21 +308,23 @@ public sealed partial class Skirmish
     /// <summary>The file of the campaign the arrival on this map read and its place (a save of the port keeps them to repeat the arrival before the journal; null: the map was started, not arrived at).</summary>
     public byte[]? ArrivalFile { get; set; }
     public (byte X, byte Y) ArrivalPlace { get; set; }
-    public List<SkirmishActor> ReceiveFromMap(byte placeX, byte placeY, ISaveDos dos)
+    public List<SkirmishActor> ReceiveFromMap(byte placeX, byte placeY, ISaveDos dos, bool oldRandom = false)
     {
         var ds = CampaignMemory(); CampaignPlayerToMemory(ds); ds[0x1cc7] = placeX; ds[0x1cc8] = placeY;
-        var created = new List<(uint At, int Offset)>(); var arrive = new OriginalCampaignArrive(ds, new CampaignDos(dos), new ArriveWorld(this, created));
-        arrive.Arrive();
+        var created = new List<(uint At, int Offset)>(); var arrive = new OriginalCampaignArrive(ds, new CampaignDos(dos), new ArriveWorld(this, oldRandom ? null : ds, created));
+        // 10AD2 looks for a free cell around the point of arrival with the random streams 9E41/9E55: the table DS:297E and the indices [19EB]/[19EC] are those of the world
+        if (!oldRandom) { _terrainCatalog.RandomValues.CopyTo(ds.AsSpan(0x297e)); ds[0x19eb] = _terrainCatalog.RandomIndex; ds[0x19ec] = _terrainCatalog.SecondaryIndex; }
+        arrive.Arrive(); if (!oldRandom) { _terrainCatalog.RandomIndex = ds[0x19eb]; _terrainCatalog.SecondaryIndex = ds[0x19ec]; }
         var result = new List<SkirmishActor>();
         foreach (var (at, offset) in created)
         {
             byte army = ds[at], index = ds[at + 0xe], owner = ds[at + 3];
             if (army >= _armyFiles.Count) continue;
             var file = _armyFiles[army]; var template = _templates.Armies[file].Templates[index]; var parameters = Convert.FromHexString(template.RawRecordHex);
-            if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) == SwitchScript)
+            if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) is var switchScript && (switchScript is SwitchScript or StandingSwitchScript))
             {   // the switch of a hermit: an object of the pool without an actor that runs its script on the next update
                 var record = new byte[ObjectPool.TemplateRow(army, index).Size]; ds.AsSpan((int)at, record.Length).CopyTo(record);
-                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; _arrivedSwitches.Add(record); continue;
+                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; (switchScript == SwitchScript ? _arrivedSwitches : _standingSwitches).Add(record); continue;
             }
             if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) == CampScript)
             {   // a camp of the horde (the beacon of an alert, state 2): it is updated with the camps of the map (FS:131 = 11943)
@@ -303,6 +343,7 @@ public sealed partial class Skirmish
             result.Add(actor);
         }
         TakePlayerStores(ds);   // the stores of the record of the transfer are added to those of the player (10852..)
+        if (arrive.TreeKey != 0) TakeTree(dos);
         return result;
     }
 }

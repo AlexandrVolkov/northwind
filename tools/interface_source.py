@@ -83,6 +83,7 @@ def make_atlas(images, columns):
 
 
 FADE_FIRST, FADE_LAST = 4, 0xc
+FLAG_FADE_FIRST = 2
 
 
 def army_panel(game, army, palette, output):
@@ -273,8 +274,18 @@ def convert(game, output):
     heroes, cell = make_atlas([spr_image(work[i], 64, 70, colour) for i in range(195, 227)], 8)
     heroes.save(output / 'hero_portraits.png')
     manifest['hero_portraits'] = {'atlas': 'hero_portraits.png', 'cell': cell, 'first_sprite': 195, 'source': 'WORK.SPR',
-                                  'known': {'Олег': 196}}
-    manifest['armies'] = [army_panel(game, 2, colour, output)]
+                                  'known': {'Игорь': 195, 'Олег': 196, 'Эйрик': 197}}
+    # 65DF: the flag over a squad of the player, frame E7h + 10 * (((wind + 8) & 14) / 2) + phase 0..9, 31h x 31h (widget 2BE +12/+13).
+    # E571/E5AB (0C02h) walk +10 from 8 at rest to 2 under the pointer and to 0Ch when pressed: one band per table of FADE_COL.TAB, as for the portraits.
+    fade = (game / 'FADE_COL.TAB').read_bytes(); bands = []
+    for t in range(FLAG_FADE_FIRST, FADE_LAST + 1):
+        sheet, cell = make_atlas([spr_image(work[i], 49, 49, colour, fade[256 * t:256 * (t + 1)]) for i in range(231, 311)], 8); bands.append(sheet)
+    flags = Image.new('RGBA', (bands[0].width, bands[0].height * len(bands)), (0, 0, 0, 0))
+    for k, band in enumerate(bands): flags.paste(band, (0, k * band.height))
+    flags.save(output / 'squad_flags.png')
+    manifest['squad_flags'] = {'atlas': 'squad_flags.png', 'cell': cell, 'sprites': list(range(231, 311)), 'first_table': FLAG_FADE_FIRST, 'tables': len(bands),
+                               'band_height': bands[0].height, 'source': 'WORK.SPR, FADE_COL.TAB'}
+    manifest['armies'] = [army_panel(game, army, colour, output) for army in (2, 1, 3)]   # the people of the player, the horde, the mages (Олег's phantom is one of them)
     manifest['lab_screen'] = lab_screen(game, colour, output)
     manifest['item_pictures'] = item_pictures(game, colour, output)
     manifest['menu_sprites'] = sprite_groups(spr_records((game / 'MENU.SPR').read_bytes()), MENU_GROUPS, output, lambda p: pal(p))
@@ -293,7 +304,7 @@ def convert(game, output):
     small = spr_records((game / 'HISTORY.SPR').read_bytes())[50]
     spr_image(small, 250, 150, colour).save(output / 'window_settlement.png')
     manifest['window_settlement'] = {'atlas': 'window_settlement.png', 'size': [250, 150], 'source': 'HISTORY.SPR 50 (window of a settlement of an army: 1AA12 draws 50, the own one 51)'}
-    manifest['source_sha256'] = {n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ['SCREENS.SCR', 'WORK.SPR', 'ARMY__02.SPR', 'ARMY__02.DAT', 'ARMY__02.WRK', 'ARMY__02.PIC', 'MENU.SPR', 'HISTORY.SPR', 'NORWIND.EXE', 'COLOR1.PAL', 'FADE_COL.TAB', *FONTS]}
+    manifest['source_sha256'] = {n: hashlib.sha256((game / n).read_bytes()).hexdigest() for n in ['SCREENS.SCR', 'WORK.SPR', 'ARMY__01.SPR', 'ARMY__01.DAT', 'ARMY__02.SPR', 'ARMY__02.DAT', 'ARMY__02.WRK', 'ARMY__03.SPR', 'ARMY__03.DAT', 'ARMY__02.PIC', 'MENU.SPR', 'HISTORY.SPR', 'NORWIND.EXE', 'COLOR1.PAL', 'FADE_COL.TAB', *FONTS]}
     (output / 'interface.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 

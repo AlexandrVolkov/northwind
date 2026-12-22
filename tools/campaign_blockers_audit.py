@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""G62: audit campaign playability blockers across port code, scenarios, and docs."""
+"""G62/G67: audit campaign playability blockers across port code, scenarios, GAME.EPI, and campaign-walk.md."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ SCENARIO_FILES: list[tuple[int, Path]] = [
     *[(n, ROOT / "assets" / "imported" / "maps" / f"{n:02d}" / "scenario.json") for n in (2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22)],
 ]
 
-SEVERITY_ORDER = {"не пройти": 0, "неудобно": 1, "мелочь": 2}
+SEVERITY_ORDER = {"не пройти": 0, "неудобно": 1, "мелочь": 2, "закрыт": 3}
 
 
 def _load_json(path: Path) -> Any:
@@ -109,29 +109,48 @@ def _scenario_load_summary() -> tuple[int, int]:
     return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
 
 
+def _campaign_walk_summary() -> dict[str, int]:
+    p = ROOT / "docs" / "campaign-walk.md"
+    if not p.exists():
+        return {"total": 0, "loaded": 0, "exceptions": 0, "obj_ok": 0}
+    text = p.read_text(encoding="utf-8")
+    m_main = re.search(r"всего\s+(\d+)\s+строк\.\s+Нужная карта загружена в\s+(\d+)\s+строках;\s+исключений\s+(\d+)", text)
+    m_obj = re.search(r"объект совпал в\s+(\d+)\s+из\s+(\d+)", text)
+    return {
+        "total": int(m_main.group(1)) if m_main else 0,
+        "loaded": int(m_main.group(2)) if m_main else 0,
+        "exceptions": int(m_main.group(3)) if m_main else 0,
+        "obj_ok": int(m_obj.group(1)) if m_obj else 0,
+    }
+
+
 def _check_live_flags() -> dict[str, bool]:
     return {
-        "hardcoded_map1": _has_pattern("scripts/SkirmishMain.cs", r"GameSession\.NewGame\)\s*\{\s*MapAssets\.Current\s*=\s*1;"),
+        "hardcoded_map1": not (_has_pattern("scripts/SkirmishMain.cs", r"void StartCampaign\(int hero\)") and _has_pattern("scripts/SkirmishMain.cs", r"CampaignRules\(scenario, PlayerSlot\);")),
         "default_player_slot_0": _has_pattern("scripts/Skirmish.cs", r"public int PlayerSlot \{ get; set; \}"),
         "default_enemy_slot_3": _has_pattern("scripts/Skirmish.cs", r"public int EnemySlot \{ get; set; \} = 3;"),
         "hardcoded_horde_4": _has_pattern("scripts/SkirmishMain.cs", r"rules\.HordeSlot\s*=\s*4;"),
+        "settlement_roles_wrong": not (_has_pattern("scripts/SkirmishMain.cs", r"rules\.RivalSlot\s*=\s*Skirmish\.ScenarioRivalSlot\(") and (ROOT / "tests/CampaignSettlementsChecks.cs").exists()),
         "rival_map1_copy": _has_pattern("scripts/SkirmishMain.cs", r"rules\.RivalSlot\s*=\s*MapAssets\.Current\s*==\s*1\b[^?;]*\?\s*1"),
-        "travel_calls_restart": _has_pattern("scripts/SkirmishMain.cs", r"MapAssets\.Current\s*=\s*next;.*Restart\(\);"),
-        "skirmish_victory_blocks_exit": _has_pattern("scripts/Skirmish.cs", r'Outcome\s*=\s*"Победа — вражеское поселение разбито"'),
-        "border_blocked_on_outcome": _has_pattern("scripts/SkirmishMain.cs", r'Battle\.Outcome\s*!=\s*""\)\s*return false;'),
-        "objective_castle_hardcoded": _has_pattern("scripts/Skirmish.cs", r'TemplateName\s*==\s*"Замок"\)\s*\?\?\s*SkirmishActor\.Nobody'),
-        "militia_seed_fallback": _has_pattern("scripts/SkirmishPopulation.cs", r"_militiaSeed\s*=\s*all\.FirstOrDefault"),
-        "synthetic_empty_bin": _has_pattern("scripts/SkirmishCampaign.cs", r"data\\\\empty\.bin"),
-        "send_adapter_9a8e": _has_pattern("scripts/SkirmishCampaign.cs", r"9A8E/43B0"),
-        "arrive_adapter_a758": _has_pattern("scripts/SkirmishCampaign.cs", r"A758"),
-        "pits_ignore_slot8": _has_pattern("scripts/SkirmishPits.cs", r"s\.SlotIndex is 6 or 7"),
-        "rockfall_ignores_slot8": _has_pattern("scripts/SkirmishRockfall.cs", r"s\.SlotIndex is 6 or 7"),
+        "travel_calls_restart": not (_has_pattern("scripts/SkirmishMain.cs", r"_left\.Remove\(\(nx, ny\), out var known\)\) \{ ComeBack\(known, nx, ny, items\); return; \}") and _has_pattern("scripts/SkirmishRevisit.cs", r"OriginalCampaignCatchup\.Away")),
+        "local_victory_disabled_in_campaign": _has_pattern("scripts/SkirmishMain.cs", r"LocalVictory\s*=\s*false") and _has_pattern("scripts/Skirmish.cs", r"LocalVictory"),
+        "objective_castle_hardcoded": not _has_pattern("scripts/SkirmishMain.cs", r"Battle\.HasObjective && !Battle\.Objective\.Standing"),
+        "militia_seed_fallback": _has_pattern("scripts/SkirmishPopulation.cs", r"_militiaSeed\s*=") or not _has_pattern("scripts/SkirmishEconomy.cs", r"var raw = new byte\[template\.RuntimeRecordBytes\];"),
+        "synthetic_empty_bin": not (_has_pattern("scripts/SkirmishCampaign.cs", r"r\.Cf = true; r\.Eax = r\.Eax & 0xffff0000 \| 2;") and _has_pattern("scripts/SkirmishCampaign.cs", r"scena_01\.scn\\0\"u8\.CopyTo\(ds\.AsSpan\(0x190\)\)")),
+        "story_objects_unloaded": not (_has_pattern("scripts/Skirmish.cs", r"InitializeStoryObjects\(scenario, templates\);") and _has_pattern("scripts/SkirmishCaptives.cs", r"_captives\.Add\(actor\)")),
+        "border_only_leader": not (_has_pattern("scripts/SkirmishBorder.cs", r"private bool CrossBorder\(") and _has_pattern("scripts/Skirmish.cs", r"_motionWorld\.Cross = \(\) => CrossBorder\(actor\)")),
+        "pits_use_fauna_slot": _has_pattern("scripts/SkirmishPits.cs", r"IsFaunaSlot\(s\.SlotIndex\)"),
+        "rockfall_uses_fauna_slot": _has_pattern("scripts/SkirmishRockfall.cs", r"IsFaunaSlot\(s\.SlotIndex\)"),
+        "current_place_fixed": _has_pattern("scripts/SkirmishMain.cs", r"CurrentPlace\(\)"),
+        "transfer_prev_place_fixed": _has_pattern("scripts/SkirmishCampaign.cs", r"CampaignPlace"),
         "boost_20_10": _has_pattern("scripts/SkirmishMain.cs", r"rules\.PlayerStartBoost\s*=\s*20;\s*rules\.AiStartBoost\s*=\s*10;"),
         "exit_loaded_in_rockfall": _has_pattern("scripts/SkirmishRockfall.cs", r"ExitTemplate"),
-        "item_use_stub": _has_pattern("scripts/SkirmishContainers.cs", r"ADAPTER: the use of items"),
-        "fog_plain_overlay": _has_pattern("scripts/SkirmishMain.cs", r"private bool _showFog;"),
-        "leader_rotation_disabled": _has_pattern("scripts/Skirmish.cs", r"no rotation of the participants in the port"),
-        "defeat_audio_missing": _has_pattern("docs/campaign-loop.md", r"EDD5\(0Eh\).*не воспроизводится"),
+        "item_use_stub": not (_has_pattern("scripts/SkirmishContainers.cs", r"public void MaskFog\(") and _has_pattern("scripts/SkirmishReplay.cs", r'case "UseItem"') and _has_pattern("scripts/SkirmishCampaign.cs", r"TakeItemState\(")),
+        "fog_plain_overlay": not (_has_pattern("scripts/SkirmishFog.cs", r"class FogLayer") and _has_pattern("scripts/SkirmishMain.cs", r"BuildFog\(\);")),
+        "leader_rotation_disabled": not (_has_pattern("scripts/CampaignState.cs", r"0x1cad\), 0xffffffff\)") and _has_pattern("docs/campaign-loop.md", r"## Один герой: очереди участников нет")),
+        "death_effects_missing": _has_pattern("scripts/Skirmish.cs", r"other corpse codes are not ported|// 12D08 is not ported"),
+        "campaign_map_stub": not (_has_pattern("scripts/SkirmishCampaignMap.cs", r"Campaign\.Snapshot\(") and _has_pattern("scripts/SkirmishMain.cs", r"if \(CampaignMapOpen\) return;")),
+        "footprint_circles_fixed": _has_pattern("scripts/SkirmishMain.cs", r"SmokeCircle"),
     }
 
 
@@ -139,6 +158,7 @@ def build_blockers(
     stats: list[dict[str, Any]],
     heroes: list[dict[str, Any]],
     flags: dict[str, bool],
+    walk: dict[str, int],
 ) -> list[dict[str, str]]:
     no_militia_maps = [str(s["map"]) for s in stats if not s["has_militia"]]
     no_army02_maps = [str(s["map"]) for s in stats if not s["has_army02"]]
@@ -149,95 +169,94 @@ def build_blockers(
 
     hero_desc = ", ".join(f"{h['name']} (слот {h['slot']}, ({h['x']},{h['y']}) → карта {h['map']})" for h in heroes)
 
-    def status(flag: bool) -> str:
-        return "актуален" if flag else "снят (проверить)"
+    def active_or_closed(is_active: bool, closed_note: str) -> tuple[str, str]:
+        return ("актуален", "") if is_active else (f"закрыт ({closed_note})", closed_note)
 
     rows: list[dict[str, str]] = [
         # --- НЕ ПРОЙТИ ---
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["hardcoded_map1"] else "закрыт",
             "id": "B01",
             "maps": "1, 7, 9 (старт кампании за Игоря и Эйрика)",
             "title": "Выбор героя меняет только имя: старт всегда с карты 1 и слота 0",
             "location": "`scripts/OriginalMenus.cs` (`SubmitName`), `scripts/SkirmishMain.cs` (`_Ready`, `Restart`), `scripts/Skirmish.cs` (`PlayerSlot`)",
             "origin": "`LE:1 3321..334D`, `DS:1972`, `GAME.EPI` (`DS:1CC5`)",
-            "proposal": f"Передавать выбранного героя ({hero_desc}) в стартовую карту `MapAssets.Current` и `Rules.PlayerSlot` = номер записи участника (`[1972]`); перенести начальную память кампании (см. `#965`/C121).",
-            "state": status(flags["hardcoded_map1"] and flags["default_player_slot_0"]),
+            "proposal": f"Передавать выбранного героя ({hero_desc}) в стартовую карту `MapAssets.Current` и `Rules.PlayerSlot` = номер записи участника (`[1972]`); см. C121.",
+            "state": active_or_closed(flags["hardcoded_map1"], "#970")[0],
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["travel_calls_restart"] else "закрыт",
             "id": "B02",
             "maps": "1–10 (все переходы и возврат на посещённую карту)",
             "title": "Возврат на посещённую карту строит её заново из `scenario.json`",
             "location": "`scripts/SkirmishMain.cs` (`Travel` → `Arrive` → `Restart`)",
             "origin": "`LE:1 10CA0`, `10802`, запись `(место, 0x11)`",
-            "proposal": "Сохранять и восстанавливать снимок состояния покинутой карты `(place, 0x11)` вместо повторного `Restart()` из чистого `scenario.json` (см. `#965`/C120).",
-            "state": status(flags["travel_calls_restart"]),
+            "proposal": "Сохранять и восстанавливать снимок состояния покинутой карты `(place, 0x11)` вместо повторного `Restart()` (см. C120).",
+            "state": active_or_closed(flags["travel_calls_restart"], "21.12")[0],
         },
         {
-            "severity": "не пройти",
-            "id": "B03",
-            "maps": "1–9 (обычный режим, после уничтожения врага)",
-            "title": "Локальная победа в схватке останавливает мир и блокирует переход через край карты",
-            "location": "`scripts/Skirmish.cs` (`Tick`, `Outcome`), `scripts/SkirmishMain.cs` (`CheckBorderCrossing`)",
-            "origin": "`LE:1 3180..3217`, `9302..9335`, `110C8`/`11148`",
-            "proposal": "В оригинале уничтожение одного вражеского поселения не ставит `[1EC6]=3` и не останавливает цикл: выход с карты должен оставаться открытым, а победа кампании наступать только по `110C8`/`11148` (≥7 регионов без врагов и пустой 3-й) или выходу карты 10 (`ARMY__00 24`).",
-            "state": status(flags["skirmish_victory_blocks_exit"] and flags["border_blocked_on_outcome"]),
+            "severity": "не пройти" if walk["exceptions"] > 0 else "закрыт",
+            "id": "B18",
+            "maps": "1 (возврат `2→1` и `4→1` для всех 3 героев)",
+            "title": f"Исключение `F9` после прибытия на карту 1: два живых предводителя (`SingleOrDefault`, {walk['exceptions']} строк `campaign-walk`)",
+            "location": "`scripts/Skirmish.cs` (`Hero => Actors.SingleOrDefault`), `scripts/SkirmishMain.cs` (`Arrive` → `Restart`)",
+            "origin": "`LE:1 10CA0`, запись `(место, 0x11)`",
+            "proposal": "Следствие B02: `Restart()` на карте 1 заново создаёт исходного предводителя, а `ReceiveFromMap` добавляет вернувшегося. Закрывается вместе с C120 (восстановление покинутой карты вместо `Restart`).",
+            "state": "актуален" if walk["exceptions"] > 0 else "закрыт (campaign-walk)",
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["settlement_roles_wrong"] else "закрыт",
             "id": "B04",
             "maps": "2, 5, 7, 8, 9, 22 (несколько ИИ-поселений); 10 (пустые слоты 0 и 3)",
             "title": "Допущения первой карты: `PlayerSlot=0`, `EnemySlot=3`, `HordeSlot=4`, `RivalSlot` (только один соперник)",
             "location": "`scripts/Skirmish.cs` (`SkirmishRules`), `scripts/SkirmishMain.cs` (`Restart`), `scripts/SkirmishRival.cs` (`ScenarioRivalSlot`)",
             "origin": "`LE:1 2EEC..2F74` (`SCENA_NN.SCN`)",
             "proposal": (
-                f"Убрать жёсткие значения `PlayerSlot=0`/`EnemySlot=3`/`HordeSlot=4` и копию слота 1 на карте 1. "
-                f"Слот 0 пуст на картах: {', '.join(no_s0_maps)}; слот 3 пуст на картах: {', '.join(no_s3_maps)}. "
-                f"Создавать все поселения сценария по записям участников `SCENA_NN.SCN` (G50/G58), не ограничиваясь одним `RivalSlot`."
+                f"Поселения ИИ и замки каждой карты для каждого героя совпадают с `data/campaign_map_roles.json` (G69; проверка `campaign-settlements`); копия поселения на карте 1 убрана. "
+                f"Слот 0 пуст на картах: {', '.join(no_s0_maps)}; слот 3 пуст на картах: {', '.join(no_s3_maps)}."
             ),
-            "state": status(flags["default_enemy_slot_3"] and flags["hardcoded_horde_4"] and flags["rival_map1_copy"]),
+            "state": active_or_closed(flags["settlement_roles_wrong"], "21.12")[0],
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["objective_castle_hardcoded"] else "закрыт",
             "id": "B05",
             "maps": "10 (нет врага и замка), 21 (нет слота 3), 2–9 (цель кампании ≠ 1 замок)",
             "title": "`Objective` жёстко ищет первый замок команды 1 (`Nobody` при отсутствии)",
             "location": "`scripts/Skirmish.cs` (`Objective`)",
             "origin": "`LE:1 110C8..11148`",
-            "proposal": f"Вражеского замка в слоте 3 нет на картах: {', '.join(no_castle_maps)}. Определять цель по состоянию регионов кампании и событиям карт (например, `ARMY__00 24` «Выход» на карте 10), а не по `Team == 1 && TemplateName == \"Замок\"`.",
-            "state": status(flags["objective_castle_hardcoded"]),
+            "proposal": f"Вражеского замка в слоте 3 нет на картах: {', '.join(no_castle_maps)}. `Objective` — только подсказка порта (клавиша T), на исход кампании не влияет; без замка она молчит (`HasObjective`).",
+            "state": active_or_closed(flags["objective_castle_hardcoded"], "21.12")[0],
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["militia_seed_fallback"] else "закрыт",
             "id": "B06",
             "maps": f"{', '.join(no_militia_maps)} (нет ополченца); {', '.join(no_army02_maps)} (нет ARMY__02 вообще)",
             "title": "Запасной шаблон рекрута `_militiaSeed` подбирается из чужих объектов карты",
             "location": "`scripts/SkirmishPopulation.cs` (`InitializePopulation`), `scripts/SkirmishEconomy.cs` (`NewEconomyActor`)",
             "origin": "`LE:1 A758`, `D453`",
-            "proposal": "На картах без ополченца (`ARMY__02 0`) и особенно без `ARMY__02` (карта 10) инициализировать новые записи из `templates.json` и `A758`, а не копированием случайного объекта сценария `all.First()`.",
-            "state": status(flags["militia_seed_fallback"]),
+            "proposal": "Сделано: новая запись — чистый блок `A758` и `AH=0` скрипта (`InitializeSoldier`), сверена с G70 на картах 3, 6 и 10.",
+            "state": active_or_closed(flags["militia_seed_fallback"], "21.12")[0],
         },
         {
-            "severity": "не пройти",
+            "severity": "не пройти" if flags["story_objects_unloaded"] else "закрыт",
             "id": "B07",
-            "maps": "1–10 (сюжетные объекты вне списка загрузчиков G1)",
-            "title": "Сюжетные объекты сценариев не загружаются: «Закованный воин», «Тюрьма», «Шар прозрения», «Болезнь», «Фантом»",
-            "location": "`scripts/Skirmish.cs`, `scripts/SkirmishHorde.cs`, `scripts/SkirmishScenery.cs` (отчёт [scenario-load-audit.md](scenario-load-audit.md))",
+            "maps": "2, 4, 5, 6, 22 (сюжетные объекты вне загрузчиков G1)",
+            "title": "Сюжетные объекты сценариев: «Закованный воин», «Тюрьма», «Шар прозрения», «Болезнь», «Фантом», «Выход»",
+            "location": "`scripts/SkirmishCaptives.cs` (`InitializeStoryObjects`), `scripts/SkirmishRufin.cs`, `scripts/SkirmishRockfall.cs` ([scenario-load-audit.md](scenario-load-audit.md))",
             "origin": "`LE:1 2EA0`, `ARMY__00.WRK`, `ARMY__01.WRK`, `ARMY__03.WRK`",
-            "proposal": "Подключить загрузку `ARMY__01 20/21` в слоте 6 (карты 2, 6, 22), `ARMY__00 15` (карта 4), `ARMY__00 28` (карта 5) и `ARMY__03 3` (карта 1). Примечание: `ARMY__00 24` («Выход», карта 10) уже подхватывается отдельно в `SkirmishRockfall.cs`, но отсутствует в правилах G1.",
-            "state": status(flags["exit_loaded_in_rockfall"]),
+            "proposal": "Сделано 21.12: все объекты сценариев загружаются и ведутся своими скриптами WRK.",
+            "state": active_or_closed(flags["story_objects_unloaded"], "21.12")[0],
         },
         # --- НЕУДОБНО ---
         {
-            "severity": "неудобно",
+            "severity": "неудобно" if flags["border_only_leader"] else "закрыт",
             "id": "B08",
-            "maps": "1–10, 21–22 (все переходы и события переноса)",
-            "title": "Заглушки переноса `9A8E/43B0` (`SendWorld`) и `A758` (`ArriveWorld`), неполный `ArrivalInit`",
-            "location": "`scripts/SkirmishCampaign.cs` (`SendToMap`, `ReceiveFromMap`, `ArriveWorld.Allocate`, `ArrivalInit`)",
-            "origin": "`LE:1 9A8E`, `43B0`, `A758`, `103EC`, `10802`",
-            "proposal": "Подключить реальные снятие/постановку отпечатка `43B0`, `9A8E` и инициацию `AH=0` для заборов/мостов (`FS:1D`, `FS:55`), сейчас увеличивающих `ArrivalsWithoutInit`.",
-            "state": status(flags["send_adapter_9a8e"] and flags["arrive_adapter_a758"]),
+            "maps": "1–10 (все переходы)",
+            "title": "Через край карты уходил только предводитель: ветка `92F1..9342` для остальных юнитов была заглушена, дерево изобретений не переходило",
+            "location": "`scripts/SkirmishBorder.cs`, `scripts/SkirmishCampaign.cs` (`SendWorld`, `ReceiveFromMap`), `scripts/SkirmishMotionWorld.cs`",
+            "origin": "`LE:1 92CA..9344`, `95D3`, `10799`, `103EC`, `9A8E`, `43B0`, `10802`, `10A1E..10AD0`",
+            "proposal": "Сделано 22.12: любой юнит игрока, остановившийся на краю карты, уходит на соседнее место и ждёт там предводителя ([campaign-transition.md](campaign-transition.md)); проверка `campaign-army`. `AH=0` заборов и мостов (`FS:1D`, `FS:55`) не нужна: такие объекты не ходят, а `103EC` вызывают только край карты, лагерь и выключатель.",
+            "state": active_or_closed(flags["border_only_leader"], "22.12")[0],
         },
         {
             "severity": "неудобно",
@@ -246,28 +265,18 @@ def build_blockers(
             "title": "Синтетический файл `data\\empty.bin` в `CampaignDos.Int21`",
             "location": "`scripts/SkirmishCampaign.cs` (`CampaignDos.Int21`)",
             "origin": "`INT 21h AH=3Dh/3Fh/42h`",
-            "proposal": "Все 12 `SCENA_XX.SCN` и `MAP_*.OBE` уже лежат в `assets/imported/campaign/`; для прочих имён (например, пустых или неописанных файлов) возвращать реальные байты или явную ошибку DOS вместо тихой подстановки 1 КБ `data\\empty.bin`.",
-            "state": status(flags["synthetic_empty_bin"]),
+            "proposal": "Сделано 22.12: имя `scena_01.scn` (DS:0190) заполнено, поэтому 103EC читает настоящие `SCENA_NN.SCN` и `MAP_n_NN.OBE`; отсутствующий файл — ошибка DOS 2 и отказ отправки ([campaign-transition.md](campaign-transition.md)).",
+            "state": active_or_closed(flags["synthetic_empty_bin"], "22.12")[0],
         },
         {
-            "severity": "неудобно",
-            "id": "B10",
-            "maps": f"9-слотовые карты: {', '.join(nine_slot_maps)}",
-            "title": "Ямы и камнепады игнорируют 9-й слот (`slot 8`) на карте 5",
-            "location": "`scripts/SkirmishPits.cs` (`InitializePits`), `scripts/SkirmishRockfall.cs` (`InitializeRockfalls`)",
-            "origin": "`LE:1 2EEC` (`slot_count = 9` на `SCENA_05.SCN`)",
-            "proposal": "Заменить жёсткое условие `s.SlotIndex is 6 or 7` на `IsFaunaSlot(s.SlotIndex)` (включая `_lastSlot` при `slot_count > 8`), чтобы ловушки и камнепады последнего участника тоже загружались.",
-            "state": status(flags["pits_ignore_slot8"] and flags["rockfall_ignores_slot8"]),
-        },
-        {
-            "severity": "неудобно",
+            "severity": "неудобно" if flags["item_use_stub"] else "закрыт",
             "id": "B11",
             "maps": "1–10 (использование найденных предметов)",
-            "title": "Использование предметов из кувшинов/сундуков не имеет режима прицеливания",
-            "location": "`scripts/SkirmishContainers.cs` (`Give`)",
-            "origin": "`LE:1 AC63`, `DAT[77]`",
-            "proposal": "Реализовать режим выбора цели при использовании предметов из окна инвентаря (сейчас адаптер выдаёт предмет без полноценного прицеливания).",
-            "state": status(flags["item_use_stub"]),
+            "title": "Предметы сюжета: розовый и синий камень, посох Кочета, молнии и болезнь не действовали, предметы не переходили с предводителем на другую карту",
+            "location": "`scripts/SkirmishContainers.cs` (`SkirmishItemWorld`), `scripts/SkirmishInventory.cs`, `scripts/SkirmishCampaign.cs` (`ItemState`)",
+            "origin": "`LE:1 12198`, `121FF`, `120E2`, `12256`; `ARMY__00.WRK 371, 1105, 13A3, 13F9, 143D`; `ARMY__02.WRK 154E`",
+            "proposal": "Подключены обработчики 12, 8 и 20, выбор цели, молнии, болезнь и перенос +CD (проверка `story-items`).",
+            "state": active_or_closed(flags["item_use_stub"], "22.12")[0],
         },
         {
             "severity": "неудобно",
@@ -276,8 +285,8 @@ def build_blockers(
             "title": "Увеличенные стартовые ресурсы `×20` / `×10` (решение пользователя 2.12)",
             "location": "`scripts/SkirmishMain.cs` (`Restart`), `scripts/Skirmish.cs` (`PlayerStartBoost`, `AiStartBoost`)",
             "origin": "ресурсы сценария `SCENA_NN.SCN` (1×)",
-            "proposal": "Для честного прохождения кампании добавить переключатель/режим `1×` (или вернуть `1×` по умолчанию в обычном режиме, оставив ускорение только как опцию).",
-            "state": status(flags["boost_20_10"]),
+            "proposal": "Добавить переключатель `1×` для честного прохождения кампании.",
+            "state": active_or_closed(flags["boost_20_10"], "проверить")[0],
         },
         {
             "severity": "неудобно",
@@ -286,39 +295,39 @@ def build_blockers(
             "title": "Нет ротации участников `[1CAD]` и выхода состояния `[1EC6]=4`",
             "location": "`scripts/Skirmish.cs` (`Tick`, `[1CAD]=-1`)",
             "origin": "`LE:1 44C0`, `9C57`, `9CDF`, `1BD90`",
-            "proposal": "При прохождении за одного героя ротация не нужна; для полной совместимости с оригиналом (см. [campaign-loop.md](campaign-loop.md)) подключить `F44C0` и смену участника при нескольких живых героях.",
-            "state": status(flags["leader_rotation_disabled"]),
+            "proposal": "Для одного героя недостижимо: `1C335` ставит `[1CAD]` = −1, `4473` повторяет это при `[1CB6]` = FFh, поэтому `9C75` и `451C` не срабатывают; −1 пишется и в запись 99h. Игра нескольких героев по очереди на одном компьютере остаётся долгом ([campaign-loop.md](campaign-loop.md)).",
+            "state": active_or_closed(flags["leader_rotation_disabled"], "один герой; игра по очереди — долг")[0],
         },
         {
             "severity": "неудобно",
             "id": "B14",
-            "maps": "1–10 (окна и события поражения/победы)",
-            "title": "Нет 29 типов эффектов пула и нет звука/сообщения `EDD5(0Eh)` при гибели предводителя",
-            "location": "`scripts/Skirmish.cs` (`EffectRequests`), `scripts/SkirmishMain.cs` (`CampaignLeaderLost`, `CampaignWon`)",
-            "origin": "`LE:1 9727`, `EDD5(0Eh)`, `3C61`",
-            "proposal": "Подключить 29 недостающих типов эффектов по оракулам G57 ([missing-pool-effects-oracles.md](missing-pool-effects-oracles.md)) и реплики/звуки по [campaign-audio.md](campaign-audio.md).",
-            "state": status(flags["defeat_audio_missing"]),
+            "maps": "1–10 (эффекты гибели)",
+            "title": "Нет 29 типов эффектов пула (обломки, пыль и вспышки при гибели); сообщения игроку и `EDD5(0Eh)` подключены 22.12",
+            "location": "`scripts/Skirmish.cs` (`DeathWorld.Corpse`, `EffectRequests`)",
+            "origin": "`LE:1 9727`",
+            "proposal": "Подключить эффекты по оракулам G57.",
+            "state": active_or_closed(flags["death_effects_missing"], "22.12, эффекты гибели и ударов в пуле 9727, режим `death-effects`; остался вулкан ARMY__04, которого нет на картах")[0],
         },
         # --- МЕЛОЧЬ ---
         {
             "severity": "мелочь",
             "id": "B15",
             "maps": "1–10 (туман войны)",
-            "title": "Туман войны рисуется простым тёмным прямоугольником вместо краёв `9F38`",
-            "location": "`scripts/SkirmishMain.cs` (`_showFog`, `DrawBody`)",
-            "origin": "`LE:1 9F38`, `[18DA]`",
-            "proposal": "Подключить сглаженные края тумана `9F38` и проверить начальное открытие карты в обычном режиме.",
-            "state": status(flags["fog_plain_overlay"]),
+            "title": "Туман войны был выключен и рисовался простым тёмным прямоугольником вместо краёв `9F38`; миникарта и указатель видели всё",
+            "location": "`scripts/SkirmishFog.cs`",
+            "origin": "`LE:1 9F38`, `A24E`, `67BD`, `5B04`, `AFA6`, `[18DA]`",
+            "proposal": "Сделано 22.12: шейдер совпал с `9F38` попиксельно, туман включён с начала ([fog-of-war.md](fog-of-war.md)).",
+            "state": active_or_closed(flags["fog_plain_overlay"], "22.12")[0],
         },
         {
             "severity": "мелочь",
             "id": "B16",
             "maps": "окно карты кампании",
-            "title": "Большие портретные метки лидеров `HISTORY 35..` рисуются жёлтой точкой",
-            "location": "`scripts/CampaignMapWindow.cs` (`Sprite`)",
-            "origin": "`LE:1 186C6`",
-            "proposal": "Импортировать недостающие спрайты `HISTORY 35..` и заменить временную жёлтую точку.",
-            "state": "актуален",
+            "title": "Карта кампании: не было данных игрока и меток предводителей, мир шёл дальше, `HISTORY 35..` считались портретами",
+            "location": "`scripts/SkirmishCampaignMap.cs`, `scripts/CampaignMapWindow.cs`",
+            "origin": "`LE:1 9D87`, `10CA0`, `199B9`, `1A10E`, `1A8A4`, `186C6`",
+            "proposal": "Сделано 22.12: Tab, снимок миссии, предводители, остановка мира. `HISTORY 35..43` — картинки свободных областей (Space). Метка предводителя армий 3..7 в оригинале — мусор: `19465` читает картинку 182×182 как 16×16; порт рисует точку ([campaign-map.md](campaign-map.md)).",
+            "state": active_or_closed(flags["campaign_map_stub"], "22.12")[0],
         },
         {
             "severity": "мелочь",
@@ -327,8 +336,49 @@ def build_blockers(
             "title": "21 адаптер не описан в `docs/continuation.md`, 81 без пометки `partial`",
             "location": "`docs/adapter-registry.md` (G2/G44)",
             "origin": "правило AGENTS.md",
-            "proposal": "Постепенно закрывать или документировать оставшиеся записи реестра адаптеров (приоритет — после прохождения кампании).",
+            "proposal": "Закрывать или документировать после прохождения кампании.",
             "state": "актуален",
+        },
+        # --- ЗАКРЫТЫЕ (21.12) ---
+        {
+            "severity": "закрыт" if flags["local_victory_disabled_in_campaign"] else "не пройти",
+            "id": "B03",
+            "maps": "1–9 (обычный режим, после уничтожения врага)",
+            "title": "Локальная победа в схватке больше не останавливает мир и не блокирует переход через край",
+            "location": "`scripts/Skirmish.cs` (`LocalVictory`), `scripts/SkirmishMain.cs` (`StartTweaks`)",
+            "origin": "`LE:1 3180..3217`, `9302..9335`, `110C8`/`11148`",
+            "proposal": "Выключено `LocalVictory = false` в `SkirmishMain.StartTweaks`.",
+            "state": "закрыт (#968)" if flags["local_victory_disabled_in_campaign"] else "актуален",
+        },
+        {
+            "severity": "закрыт" if (flags["pits_use_fauna_slot"] and flags["rockfall_uses_fauna_slot"]) else "неудобно",
+            "id": "B10",
+            "maps": f"9-слотовые карты: {', '.join(nine_slot_maps)}",
+            "title": "Ямы и камнепады используют `IsFaunaSlot(s.SlotIndex)` (включая слот 8 карты 5)",
+            "location": "`scripts/SkirmishPits.cs` (`InitializePits`), `scripts/SkirmishRockfall.cs` (`InitializeRockfalls`)",
+            "origin": "`LE:1 2EEC` (`slot_count = 9` на `SCENA_05.SCN`)",
+            "proposal": "Заменено жёсткое условие `6 or 7` на `IsFaunaSlot`.",
+            "state": "закрыт (#968)" if (flags["pits_use_fauna_slot"] and flags["rockfall_uses_fauna_slot"]) else "актуален",
+        },
+        {
+            "severity": "закрыт" if (flags["current_place_fixed"] and flags["transfer_prev_place_fixed"]) else "не пройти",
+            "id": "B19",
+            "maps": "10 (`(3,0)`, `(3,1)`, `(3,2)`) и запись переноса `0x22`",
+            "title": "Выход с карты 10 из фактической клетки (`CurrentPlace()`) и запись прежнего места в `0x22`",
+            "location": "`scripts/SkirmishMain.cs` (`CurrentPlace`, `CheckBorderCrossing`, `BeginBattle`), `scripts/SkirmishCampaign.cs`",
+            "origin": "`LE:1 103EC`, `10799..107D7`, `GAME.EPI`",
+            "proposal": "Устранён возврат на карту 3 при выходе на запад с `(3,1)`/`(3,2)`; подтверждено `campaign-walk`.",
+            "state": "закрыт (#968)" if (flags["current_place_fixed"] and flags["transfer_prev_place_fixed"]) else "актуален",
+        },
+        {
+            "severity": "закрыт" if flags["footprint_circles_fixed"] else "мелочь",
+            "id": "B20",
+            "maps": "все карты со следами на земле",
+            "title": "Следы (`ARMY__00` типы `1`, `10h`, `17h`) больше не рисуются огромными светлыми кругами",
+            "location": "`scripts/SkirmishMain.cs` (`SmokeCircle`)",
+            "origin": "`LE:1 1D3A4`, `9727`",
+            "proposal": "Запасной круг оставлен только для дыма (тип `0Ah`) с ограничением 24 точки; проверено `FootprintSceneChecks`.",
+            "state": "закрыт (#969)" if flags["footprint_circles_fixed"] else "актуален",
         },
     ]
     rows.sort(key=lambda r: (SEVERITY_ORDER[r["severity"]], r["id"]))
@@ -341,30 +391,32 @@ def render_report() -> str:
     flags = _check_live_flags()
     adapters = _adapter_summary()
     unloaded_objs, unloaded_tpls = _scenario_load_summary()
-    blockers = build_blockers(stats, heroes, flags)
+    walk = _campaign_walk_summary()
+    blockers = build_blockers(stats, heroes, flags, walk)
 
     by_sev = {k: sum(1 for b in blockers if b["severity"] == k) for k in SEVERITY_ORDER}
 
     lines = [
-        "# Реестр блокеров прохождения кампании (G62)",
+        "# Реестр блокеров прохождения кампании (G62, G67)",
         "",
         "Отчёт сгенерирован автоматически командой `python3 tools/campaign_blockers_audit.py --write`.",
         "",
         "Сводка по коду порта (`scripts/*.cs`), всем 12 сценариям (`assets/imported/**/scenario.json`),",
-        "`assets/imported/campaign/game_epi.json` и отчётам [continuation.md](continuation.md),",
-        "[scenario-load-audit.md](scenario-load-audit.md), [adapter-registry.md](adapter-registry.md),",
-        "[campaign-loop.md](campaign-loop.md), [campaign-transition.md](campaign-transition.md).",
+        "`assets/imported/campaign/game_epi.json`, прогону [campaign-walk.md](campaign-walk.md) и отчётам",
+        "[continuation.md](continuation.md), [scenario-load-audit.md](scenario-load-audit.md),",
+        "[adapter-registry.md](adapter-registry.md), [campaign-loop.md](campaign-loop.md), [campaign-transition.md](campaign-transition.md).",
         "",
         "## Итог",
         "",
-        f"- Всего блокеров: **{len(blockers)}** (`не пройти`: **{by_sev['не пройти']}**, `неудобно`: **{by_sev['неудобно']}**, `мелочь`: **{by_sev['мелочь']}**).",
+        f"- Всего записей: **{len(blockers)}** (`не пройти`: **{by_sev['не пройти']}**, `неудобно`: **{by_sev['неудобно']}**, `мелочь`: **{by_sev['мелочь']}**, `закрыт`: **{by_sev['закрыт']}**).",
+        f"- Прогон [campaign-walk.md](campaign-walk.md): **{walk['loaded']}/{walk['total']}** переходов загрузили нужную карту, исключений: **{walk['exceptions']}**, объект `0x22` совпал в **{walk['obj_ok']}/{walk['total']}**.",
         f"- Проверено сценариев: **{len(stats)}** (карты 1–10, 21, 22).",
         f"- Незагруженные объекты по G1 ([scenario-load-audit.md](scenario-load-audit.md)): **{unloaded_objs}** объектов, **{unloaded_tpls}** шаблонов.",
         f"- Записей в реестре адаптеров ([adapter-registry.md](adapter-registry.md)): **{adapters['total']}** (временных: {adapters['temp']}, исключений пользователя: {adapters['user_exc']}, не описано в `continuation.md`: {adapters['undocumented']}).",
         "",
         "## Блокеры по тяжести",
         "",
-        "| ID | Тяжесть | Статус | Карты | Проблема | Файл / метод | Адрес оригинала | Предложение |",
+        "| ID | Тяжесть | Статус | Карты | Проблема | Файл / метод | Адрес оригинала | Предложение / итог |",
         "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for b in blockers:
@@ -407,11 +459,7 @@ def render_report() -> str:
             "",
             "## Что сделать Claude",
             "",
-            "1. **B01** — `scripts/SkirmishMain.cs` (`_Ready`, `Restart`) и `scripts/OriginalMenus.cs` (`SubmitName`): при новой игре брать стартовую карту и `PlayerSlot` из `GameSession.HeroRecord` и `GAME.EPI` (Олег → 1/0, Игорь → 7/1, Эйрик → 9/2). Проверить: тест нового старта за каждого из трёх героев.",
-            "2. **B02** — `scripts/SkirmishMain.cs` (`Travel`, `Arrive`): сохранять состояние покидаемой карты `(place, 0x11)` и восстанавливать при возврате вместо `Restart()`. Проверить: переход `1 → 2 → 1` сохраняет изменения карты 1.",
-            "3. **B03** — `scripts/Skirmish.cs` (`Tick`) и `scripts/SkirmishMain.cs` (`CheckBorderCrossing`): не останавливать цикл миссии и не блокировать выход через край карты при уничтожении одного вражеского замка; победу кампании ставить только по `110C8`/`11148` или выходу карты 10 (`ARMY__00 24`). Проверить: сквозной тест `campaign-walk`.",
-            "4. **B04–B06** — `scripts/Skirmish.cs` (`SkirmishRules`, `Objective`), `scripts/SkirmishRival.cs` (`ScenarioRivalSlot`), `scripts/SkirmishPopulation.cs` (`InitializePopulation`): убрать жёсткие допущения карты 1 (`EnemySlot=3`, `HordeSlot=4`, `RivalSlot`, `Objective` = замок, `_militiaSeed`). Проверить: загрузка всех 12 карт включая 9-слотовую карту 5 и карту 10 без `ARMY__02`.",
-            "5. **B07, B10** — `scripts/SkirmishPits.cs` (`InitializePits`), `scripts/SkirmishRockfall.cs` (`InitializeRockfalls`), `scripts/SkirmishHorde.cs`/`SkirmishScenery.cs`: включить `slot 8` на карте 5 через `IsFaunaSlot` и подключить недостающие сюжетные объекты из G1 (`ARMY__01 20/21`, `ARMY__00 15/28`, `ARMY__03 3`). Проверить: `python3 tools/scenario_load_audit.py --check` после обновления правил.",
+            "1. **B17** — по таблице выше; блокеров «не пройти» не осталось.",
             "",
         ]
     )
@@ -419,7 +467,7 @@ def render_report() -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Audit campaign blockers (G62).")
+    parser = argparse.ArgumentParser(description="Audit campaign blockers (G62/G67).")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--write", action="store_true", help="Write docs/campaign-blockers.md")
     group.add_argument("--check", action="store_true", help="Verify docs/campaign-blockers.md is fresh")

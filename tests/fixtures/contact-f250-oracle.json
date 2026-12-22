@@ -350,6 +350,11 @@
         "snippet": "battle.Diplomacy.Relations[last, player] = 1; battle.Diplomacy.Hostile[last] &= ~(1u << player);"
       },
       {
+        "file": "tests/DeathEffectChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "private static void War(Skirmish battle, byte a, byte b) { battle.Diplomacy.Hostile[a] |= 1u << b; battle.Diplomacy.Hostile[b] |= 1u << a; b"
+      },
+      {
         "file": "tests/DialogChecks.cs",
         "kind": "manual_relations_1",
         "snippet": "battle.Diplomacy.Relations[mage, player] = 1; battle.Diplomacy.Relations[player, mage] = 1;   // they have met"
@@ -363,6 +368,11 @@
         "file": "tests/OriginalAiChecks.cs",
         "kind": "mock_contact_true",
         "snippet": "public bool Contact(byte owner) => true;"
+      },
+      {
+        "file": "tests/PlayerMessageChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "b.Diplomacy.Relations[me, enemy] = b.Diplomacy.Relations[enemy, me] = 1; b.Diplomacy.Hostile[me] = b.Diplomacy.Hostile[enemy] = 0;"
       },
       {
         "file": "tests/ShotTest.cs",

@@ -9,19 +9,11 @@ public sealed partial class Skirmish
     public void GrantPeople(uint count) { LogOrder("GrantPeople", null, (int)count); FreePeople += count; }
     public PopulationTotals Population { get; private set; }
     private uint _populationTick;
-    private ObjectRecord _militiaSeed = null!;
-    private readonly Dictionary<int, ObjectRecord> _soldierSeeds = [];
     public TemplateEntry FarmTemplate => _templates.Armies["ARMY__02.DAT"].Templates[9];
     public double? PopulationGrowthSeconds => unchecked(FreePeople + Population.Used) < Population.Limit
         ? (OriginalPopulationRules.GrowthPeriod(Population.FarmSupport) - _populationTick % OriginalPopulationRules.GrowthPeriod(Population.FarmSupport)) / (2.0 * Rules.TicksPerSecond) : null;
     private void InitializePopulation(ScenarioData scenario)
     {
-        // Adapter: the recruit record template. Maps 3, 6 and 10 of the campaign have no militia object: any object of the army ARMY__02, then any object, is the fallback.
-        var all = scenario.Slots.SelectMany(s => s.Objects).ToList();
-        _militiaSeed = all.FirstOrDefault(o => o.TemplateFile == "ARMY__02.DAT" && o.TemplateIndex == 0) ?? all.FirstOrDefault(o => o.TemplateFile == "ARMY__02.DAT") ?? all.First();
-        // A recruit copies a scenario object of its own template (militia, archer…); the militia record is the fallback.
-        foreach (var o in scenario.Slots.SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__02.DAT"))
-            _soldierSeeds.TryAdd(o.TemplateIndex, o);
         RecountPopulation();
     }
     private void RecountPopulation() => Population = PopulationOf((byte)Rules.PlayerSlot);
@@ -50,9 +42,10 @@ public sealed partial class Skirmish
         {
             _populationTick = unchecked(_populationTick + 1);   // the phase of the port: the first growth comes a whole period in (the start value of [1CA9] is not established: with 0 the first step would add a person at once)
             bool recount = (Tick19E9(_populationStep) & 31) == 0;
-            if (recount) RecountPopulation();
+            if (recount) { RecountPopulation(); StoreCensus(); }
             FreePeople = OriginalPopulationRules.Grow(_populationTick, FreePeople, Population.Used, Population.FarmSupport, Population.Limit);
-            TickEnemyPopulation(recount);   // the same D3E5 for every AI participant in the same world step (19.12; before: once per update by a counter of its own, adapter)
+            TickEnemyPopulation();   // the same D3E5 for every AI participant in the same world step (19.12; before: once per update by a counter of its own, adapter)
+            ExpireMessages(step);   // D401: EEBB
         }
         _populationStep = 0;
     }

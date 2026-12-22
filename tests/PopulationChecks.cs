@@ -68,6 +68,8 @@ public partial class TestRunner
             for (int i = 0; i < 1200 && battle.FreePeople == 0; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
             Check(battle.FreePeople > 0, "Ordinary simulation ticks replenish available people after farm construction");
             for (int i = 0; i < 2400 && battle.FreePeople < 2; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
+            for (int i = 0; i < 1200 && battle.Phantoms.Count > 0; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);   // the phantom of Oleg counts among his people while he lives
+            battle.Advance(32.0 / battle.Rules.TicksPerSecond);
             uint initialLoad = battle.Population.Used; var beforeHire = battle.Resources;
             var worker = Recruit(battle, true); var recruit = Recruit(battle, false);
             Check(worker != null && recruit is { Worker: false, Structure: false } && recruit.Record.Length == 49,

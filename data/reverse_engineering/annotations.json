@@ -2039,7 +2039,7 @@
         "scripts/OriginalDeathRules.cs",
         "scripts/Skirmish.cs"
       ],
-      "limitations": "12D08 не перенесена."
+      "limitations": "Особая ветвь 12D08 — SkirmishDeathEffects.FallingDeath (OriginalUnitActions.F12D08)."
     },
     {
       "id": "death-animation",

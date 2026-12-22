@@ -20,6 +20,8 @@ public interface IObjectScriptWorld : IFootstepWorld
     byte TemplateByte3 { get; }                       // DAT[3] of the object (EDI in AH = 1)
     ushort TemplateBase { get; }                      // DAT[48], the base frame
     void EffectAt(byte army, byte type, byte layer, uint x, uint y);   // FS:19 called with registers only
+    /// <summary>FS:19 called with registers and one dword on the stack (EBX of the effect's AH = 0).</summary>
+    void EffectPushed(byte army, byte type, byte layer, uint x, uint y, uint pushed) => EffectAt(army, type, layer, x, y);
     byte[]? FindObject(byte owner, byte army, byte template, byte skip);   // FS:14F = 11BE0
     void ClearQuestField(byte[] record);              // [participant of the owner + 12h] = 0 (FS:6D)
     (bool Zf, byte Al, byte[] Object, uint Reference) ServiceA1();   // FS:A1 (ZF = nothing found)
@@ -28,6 +30,10 @@ public interface IObjectScriptWorld : IFootstepWorld
     (bool Zf, uint Flags) Service119(ushort ax);       // FS:119: the template of the target (EDX): ZF = none
     uint MapWidthPx { get; } uint MapHeightPx { get; }   // FS:4 and FS:0
     uint FoundFlags { get; }                          // the template flags (+40h) of the object FS:11 found (EBX)
+    /// <summary>A script has set the health +19 of the object to 0: the original finds it in the vitals (90E9) of its next update, the skirmish lets it die at once.</summary>
+    void Died(uint reference) { }
+    (byte[] Object, uint Reference) Found11 => throw new NotSupportedException();   // EDI of FS:11 = 97C6: the found object and its pointer less FS:8
+    void EffectWith(byte army, byte type, byte layer, uint x, uint y, uint pushed) => throw new NotSupportedException();   // FS:19 with one dword on the stack (EBX of the effect's AH = 0)
     (bool Found, byte[]? Object) Scan17B(uint eax, uint ebx, uint ecx, uint edx, uint esi);   // FS:17B (D895) with the registers set by the script
     void Say143(byte message, byte participant, byte speakerOwner);   // FS:143
     void Jump131();                                   // the tail jump to FS:131
@@ -487,7 +493,7 @@ public static partial class OriginalObjectScripts
     private static readonly int[] Around = [0, -32, 32, -32, 32, 0, 32, 32, 0, 32, -32, 32, -32, 0, -32, -32];
 
     /// <summary>The wandering charm (1105): +12 the referenced target (EBX − pool in AH = 0), +18 its life (1388h updates). Every 8 updates the effect moves one cell around (the table of eight steps of
-    /// 32 px at 1227) and, when FS:11 finds something there that is no building and the target is not already marked, throws effect 9Ah at the target; always it follows the target, marks it
+    /// 32 px at 1227) and, when FS:11 finds an object there that is no building and is not already marked, that one gets the effect 9Ah too; always it follows the target, marks it
     /// (+17 bit 100h) and, every 32 updates, one time in 4 by FS:10D and one in 4 by FS:109 makes the target wander: it forgets its state (clears the request +2D), turns by half a circle or is sent to
     /// a random cell (+22, +23, state 48h). The effect ends when its life is over (the target's health set to 0) or the target is dead.</summary>
     public static void Fx1105(IObjectScriptWorld w, byte[] r, int ah, uint parentPointer, uint poolBase)
@@ -502,8 +508,8 @@ public static partial class OriginalObjectScripts
             {
                 Put(r, 7, x); Put(r, 0xc, y);
                 var (zf, al) = w.Service11(x);   // EAX still holds the new x
-                if (!zf && (w.FoundFlags & 0x18) == 0 && (Word(r, 0x17) & 0x100) == 0)   // EDI: the effect record itself
-                    w.EffectAt(al, 0x9a, (byte)(r[0x0d] & 3), U32(r, 4), U32(r, 8));
+                if (!zf && (w.FoundFlags & 0x18) == 0 && w.Found11 is var (found, reference) && (Word(found, 0x17) & 0x100) == 0)   // EDI and EBX of 97C6: the found object and its template
+                    w.EffectWith(al, 0x9a, (byte)(found[0x0d] & 3), U32(found, 4), U32(found, 8), reference + poolBase);
             }
         }
         var t = w.ObjectAt(U32(r, 0x12))!;
@@ -517,7 +523,7 @@ public static partial class OriginalObjectScripts
         }
         Put(r, 0x18, U32(r, 0x18) - 1);
         if (U32(r, 0x18) != 0) return;
-        t[0x19] = 0; r[0] = 0xff;
+        t[0x19] = 0; r[0] = 0xff; w.Died(U32(r, 0x12));
     }
 
     // The effects of the mages (ARMY__03.WRK 2F4E..3464): small scripts of the flashes and clouds that the mages' spells leave.
@@ -604,7 +610,7 @@ public static partial class OriginalObjectScripts
         if (x < w.MapWidthPx)
         {
             uint y = U32(r, 0xc) + (uint)((sbyte)w.Random2() * 2);
-            if (y < w.MapHeightPx) { w.Random2(); w.EffectAt(r[1], 0x14, 1, x, y); }
+            if (y < w.MapHeightPx) w.EffectPushed(r[1], 0x14, 1, x, y, (uint)(w.Random2() & 7));
         }
         r[0x16]--; if (r[0x16] == 0) r[0] = 0xff;
     }
