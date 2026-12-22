@@ -25,7 +25,6 @@ public partial class SkirmishMain : Node2D
     public string HeroName { get; set; } = GameSession.HeroName;
     public OriginalHud Hud { get; } = new();
     private readonly CanvasLayer _hudLayer = new() { Layer = 2 };
-    public Texture2D? MinimapTexture => _minimapTexture;
     /// <summary>«Панорама» [908F] (1..16).</summary>
     public byte Pan { get; private set; } = OriginalScrollRules.DefaultPan;
     public (ushort First, ushort Last) CursorFamily { get; private set; } = OriginalScrollRules.Arrow;
@@ -82,6 +81,7 @@ public partial class SkirmishMain : Node2D
         _testLayer.AddChild(_testLabel); AddChild(_testLayer);
         _testLabel.Position = new Vector2(8, 4); _testLabel.AddThemeColorOverride("font_color", new Color(1, .9f, .5f)); _testLabel.AddThemeColorOverride("font_outline_color", Colors.Black);
         _testLabel.AddThemeConstantOverride("outline_size", 4); _testLabel.AddThemeFontSizeOverride("font_size", 14);
+        BuildFog();
         AddChild(_hudLayer); Hud.Game = this; _hudLayer.AddChild(Hud); Layout(); Camera.Zoom = Vector2.One * HudScale;
         try
         {
@@ -359,7 +359,7 @@ public partial class SkirmishMain : Node2D
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
         PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Manuscript = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory; Battle.ManuscriptRequested -= OpenManuscript; Battle.ManuscriptRequested += OpenManuscript; ResetMessages(); ResetSquads();   // once, also for a map come back to
-        _terrainRevision = -1; RefreshTerrain(); FocusHero(); RefreshUi(); QueueRedraw();
+        _terrainRevision = -1; _smallMapUpdate = -1; RefreshTerrain(); FocusHero(); RefreshUi(); RedrawWorld();
     }
     public void SelectArmy()
     {
@@ -647,7 +647,7 @@ public partial class SkirmishMain : Node2D
     {
         if (Battle.Paused || Battle.Outcome != "") return;
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
-        var target = Battle.At(point);
+        var target = Pick(point);
         bool accepted = PendingOrder switch
         {
             2 => OrderMove(cell),
@@ -678,7 +678,7 @@ public partial class SkirmishMain : Node2D
         else if (CursorFamily == OriginalScrollRules.Arrow && PendingOrder is 2 or 3 && MapScreenRect.HasPoint(GetViewport().GetMousePosition()))
         {
             // Port pending orders 2 (move) and 3 (attack) correspond to the original modes 1 and 2; gather/mine cursors are not confirmed.
-            var hovered = Battle.At(GetGlobalMousePosition());
+            var hovered = Pick(GetGlobalMousePosition());
             byte? cls = hovered == null ? null : OriginalOrderCursor.ObjectClass(BinaryPrimitives.ReadUInt32LittleEndian(hovered.Parameters.AsSpan(0x40)),
                 hovered.Record[3], (byte)Battle.Rules.PlayerSlot, 0xff, hovered.Record[3] != Battle.Rules.PlayerSlot && Battle.Diplomacy.AtWar(Battle.Rules.PlayerSlot, hovered.Record[3]));
             CursorFamily = OriginalOrderCursor.For(PendingOrder == 2 ? 1 : 2, cls); CursorHotSpot = OriginalOrderCursor.HotSpot;
@@ -783,7 +783,7 @@ public partial class SkirmishMain : Node2D
         if (!_ready) return;
         Layout();
         if (CampaignMapOpen) return;   // 199B9 is a loop of its own: 319F, the step of the world, does not run while the map is shown
-        if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
+        if (Battle.Paused) { RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
         long before = Battle.UpdatesRun; uint time = Battle.MessageTime; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
         ApplyLostLeaders(); ApplyViewRequest();
         if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
@@ -798,11 +798,11 @@ public partial class SkirmishMain : Node2D
         if (Battle.Rules.TestMode && Battle.Outcome == "" && Battle.Hero.Alive && Battle.Elapsed - _lastAutoSave >= AutoSaveSeconds) AutoSave();
         if (Battle.TakeLeaderExit()) CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
         Selection.RemoveWhere(id => Battle.Find(id) == null); _squadUnits.RemoveWhere(id => Battle.Find(id) == null);
-        ScrollMap(delta);
+        DropHiddenSelection(); ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.
         if (Battle.PlayerCastle.Alive) Battle.PlayerCastle.Record[0x0f] = (byte)(PlacingBuilding && !PlacingLeader ? Battle.PlayerCastle.Record[0x0f] | 0x10 : Battle.PlayerCastle.Record[0x0f] & ~0x10);
-        _hover = (int)(Battle.At(GetGlobalMousePosition())?.Id ?? 0);
-        RefreshTestLine(); RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw();
+        _hover = (int)(Pick(GetGlobalMousePosition())?.Id ?? 0);
+        RefreshTestLine(); RefreshUi(); RedrawWorld(); _markers.QueueRedraw(); Hud.QueueRedraw();
     }
     private bool OrderMove(Vector2I cell) => SelectedSquad is not 0 and var squad ? Battle.SquadMove(squad, cell) : Battle.Move(Selection, cell) > 0;
     private bool OrderAttack(SkirmishActor target) => SelectedSquad is not 0 and var squad ? Battle.SquadAttack(squad, target.Id) : Battle.Attack(Selection, target.Id);
@@ -812,14 +812,14 @@ public partial class SkirmishMain : Node2D
     {
         if (Battle.Paused || Battle.Outcome != "") return;
         if (Selection.Count == 0) { Battle.Log("Сначала выделите отряды: рамкой или Ctrl+A."); return; }
-        var target = Battle.At(point);
+        var target = Pick(point);
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
         if (target != null && Skirmish.IsGroundItem(target)) Each(() => Battle.Visit(Selection, target.Id));
         else if (target != null && Skirmish.IsContainer(target)) Each(() => target.Record[0x14] == 2 ? Battle.Visit(Selection, target.Id) : Battle.Attack(Selection, target.Id));
         else if (target != null && Battle.Attackable(target)) OrderAttack(target);
         else if (target?.Source.TemplateName == "Лесопилка" && Battle.DeliverTimber(Selection, target.Id)) { }
         else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && Each(() => Battle.WorkMine(Selection, target.Id))) { }
-        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) Each(() => Battle.GatherTimber(Selection, cell) > 0);
+        else if (Explored(cell) && Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) Each(() => Battle.GatherTimber(Selection, cell) > 0);
         else OrderMove(cell);
         _orderMark = point; _markUntil = Battle.Elapsed + 2;
     }
@@ -842,7 +842,7 @@ public partial class SkirmishMain : Node2D
             if (_dragStart.DistanceTo(_dragEnd) * Camera.Zoom.X < 6)
             {
                 // A click on an empty place keeps the selection (4AC8). An enemy or foreign object can be selected alone, to look at it; orders ignore it.
-                if (Battle.At(_dragEnd) is { } actor && (actor.Team == 0 || !_showFog || Seen(actor.Cell)))
+                if (Pick(_dragEnd) is { } actor)
                 { if (also && actor.Team == 0 && !actor.Structure) SelectAlso([actor.Id], true); else SelectOne(actor.Id); }
             }
             else if (also)
@@ -899,7 +899,7 @@ public partial class SkirmishMain : Node2D
                     break;
                 case Key.F10: GetTree().ChangeSceneToFile("res://scenes/main.tscn"); break;
                 case Key.F1: _ui.Visible = !_ui.Visible; break;
-                case Key.F4: _showFog = !_showFog; QueueRedraw(); break;
+                case Key.F4: ShowFog = !ShowFog; _smallMapUpdate = -1; RedrawWorld(); Hud.QueueRedraw(); break;
             }
         }
         if (e is InputEventMouseButton button)
@@ -915,7 +915,7 @@ public partial class SkirmishMain : Node2D
                 var spot = GetViewport().GetCanvasTransform().AffineInverse() * button.Position;
                 var at = new Vector2I((int)MathF.Floor(spot.X / 32), (int)MathF.Floor(spot.Y / 32));
                 if (_bridgeStart is not { } first) _bridgeStart = at;
-                else if (Battle.BuildBridge(first, at) > 0) { PlacingBridge = false; _bridgeStart = null; }
+                else if (Battle.BridgeCells(first, at).All(Explored) && Battle.BuildBridge(first, at) > 0)   // AEE0: one refused place refuses the line { PlacingBridge = false; _bridgeStart = null; }
                 RefreshUi(); return;
             }
             if (PlacingBuilding && button.ButtonIndex == MouseButton.Right) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi(); return; }
@@ -930,6 +930,7 @@ public partial class SkirmishMain : Node2D
                     else if (Battle.OrderLeaderBuild(leader, cell)) { PlacingLeader = false; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
                     RefreshUi(); return;
                 }
+                if (!Explored(cell)) return;   // AFA6: nothing is built where the player has not been
                 var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingFactory ? Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
                 // The original keeps the castle selected and its build list open after placing (DOSBox screenshots).
                 if (mill != null) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; if (!BuildMenuVisible) { Selection.Clear(); Selection.Add(mill.Id); } }
@@ -954,10 +955,8 @@ public partial class SkirmishMain : Node2D
             if (_pan) { Camera.Position -= motion.Relative / Camera.Zoom; ClampCamera(); }
         }
     }
-    private bool Seen(Vector2I cell) { int i = cell.Y * Battle.Map.Width + cell.X; return i < 0 || i >= Battle.FogMap.Length || (Battle.FogMap[i] & (1 << Battle.Rules.PlayerSlot)) == 0; }
     private Vector2 WorldAt(Vector2 screen) => GetViewport().GetCanvasTransform().AffineInverse() * screen;
     private Vector2 ClampToMap(Vector2 point) { var r = MapScreenRect; return point.Clamp(r.Position, r.End); }
-    private bool _showFog;   // adapter: a plain dark overlay of the cells the player has not seen ([18DA]); the original's edge drawing 9F38 is not ported
     public override void _Draw()
     {
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -987,16 +986,15 @@ public partial class SkirmishMain : Node2D
         foreach (var pit in Battle.Pits)
         {
             var spot = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(8)));
-            if (_showFog && !Seen(new Vector2I((int)spot.X >> 5, (int)spot.Y >> 5))) continue;
             if (_frames.TryGetValue(("ARMY__03.DAT", 12, BinaryPrimitives.ReadUInt16LittleEndian(pit.AsSpan(1))), out var pitFrame))
                 DrawTextureRectRegion(_spritesHorde, new Rect2(spot - new Vector2(pitFrame.Width >> 1, (pitFrame.Height >> 1) + pit[0x0c]), new Vector2(pitFrame.Width, pitFrame.Height)), new Rect2(pitFrame.X, pitFrame.Y, pitFrame.Width, pitFrame.Height));
         }
-        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7)) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) DrawActor(actor);   // bridges lie under everything that walks
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7)) DrawActor(actor);   // bridges lie under everything that walks
         // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
         // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
         // 1D227 skips the templates with 80000h in DAT+40 (docs/sprite-renderer.md): the wolves and the bear, the talking object, the generators, the switches, the rockfalls.
-        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a))) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a))) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
         foreach (var picture in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) == 0)) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(picture.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(picture.AsSpan(7)), null, picture));
         foreach (var print in Battle.PoolEffects(0, 1, 0x10, 0x17) ?? []) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), null, print));
         foreach (var (_, _, actor, print) in layer.OrderBy(e => e.Y).ThenBy(e => e.X))
@@ -1008,11 +1006,6 @@ public partial class SkirmishMain : Node2D
         }
         // 1D53F: after the sorted list, the effects whose type has the mode bit 4 are drawn over it (C55: the flags of finished buildings and their sparks, ARMY__02 types 1Ch/1Dh and ARMY__01 types 1Dh/1Eh, mode 6).
         foreach (var flag in (Battle.PoolEffects(2, 0x1c, 0x1d) ?? []).Concat(Battle.PoolEffects(1, 0x1d, 0x1e) ?? [])) DrawFlag(flag);
-        if (_showFog)
-            for (int y = Math.Max(0, first.Y); y < Math.Min(Battle.Map.Height, last.Y); y++)
-            for (int x = Math.Max(0, first.X); x < Math.Min(Battle.Map.Width, last.X); x++)
-                if (!Seen(new Vector2I(x, y))) DrawRect(new Rect2(x * 32, y * 32, 32, 32), new Color(0, 0, 0, 0.85f));
-        DrawSquadFlags();
         var producer = Selection.Count == 1 && Battle.Find(Selection.Single()) is { } barracks && Skirmish.IsBarracks(barracks) && barracks.Team == 0
             ? barracks : Selection.Contains(Battle.PlayerCastle.Id) ? Battle.PlayerCastle : null;
         if (_ui.Visible && !PlacingBuilding && producer is { Alive: true })
@@ -1041,7 +1034,7 @@ public partial class SkirmishMain : Node2D
             var segment = Battle.LineTemplate.Construction; var halfFoot = new Vector2I(segment.FootprintWidth / 2, segment.FootprintHeight / 2);
             foreach (var cell in line)
             {
-                var cc = Battle.Inside(cell) && Battle.BridgeCellFree(cell) ? c : new Color(200 / 255f, 30 / 255f, 30 / 255f);
+                var cc = Battle.Inside(cell) && Explored(cell) && Battle.BridgeCellFree(cell) ? c : new Color(200 / 255f, 30 / 255f, 30 / 255f);
                 var r = new Rect2((Vector2)((cell - halfFoot) * 32), new Vector2(segment.FootprintWidth * 32, segment.FootprintHeight * 32)); DrawRect(r, new Color(cc, .25f)); DrawRect(r.Grow(-1), cc, false, 1);
             }
             if (_bridgeStart != null) DrawString(ThemeDB.FallbackFont, (Vector2)((line[^1] - halfFoot) * 32) + new Vector2(0, -5), $"Секций: {line.Count}", HorizontalAlignment.Left, -1, 12, c.Lightened(.5f));
@@ -1051,7 +1044,7 @@ public partial class SkirmishMain : Node2D
             var point = GetGlobalMousePosition(); var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
             var parameters = (PlacingTemplate ?? Battle.MillTemplate).Construction;
             var rect = new Rect2((Vector2)((cell - new Vector2I(parameters.FootprintWidth / 2, parameters.FootprintHeight / 2)) * 32), new Vector2(parameters.FootprintWidth * 32, parameters.FootprintHeight * 32));
-            bool clear = !Battle.Paused && Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbeLeaderBuild(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
+            bool clear = !Battle.Paused && Explored(cell) && Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbeLeaderBuild(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
             if (_ui.Visible) { var color = clear ? new Color("8de5b8") : new Color("ef8272"); DrawRect(rect, new Color(color, .2f)); DrawRect(rect, color, false, 2); }
             else
             {
@@ -1169,13 +1162,6 @@ public partial class SkirmishMain : Node2D
             foreach (var cell in actor.Route)
             { var next = new Vector2(cell.X * 32 + 16, cell.Y * 32 + 16); DrawLine(point, next, new Color(.4f, 1, .7f, .45f), 1); point = next; }
         }
-        if (_ui.Visible && _orderMark is { } mark && Battle.Elapsed < _markUntil)
-        { DrawArc(mark, 15, 0, Mathf.Tau, 32, new Color("f7d67e"), 2); DrawCircle(mark, 3, Colors.White); }
-        if (_drag)
-        {
-            var rect = new Rect2(_dragStart, WorldAt(ClampToMap(GetViewport().GetMousePosition())) - _dragStart).Abs();   // the first corner stays on the map ([1C7E], [1C82]) while the view scrolls
-            DrawRect(rect, new Color(.3f, .9f, .7f, .12f)); DrawRect(rect, new Color("88e7bf"), false, 1);
-        }
     }
     /// <summary>A flag of a finished building or its spark (C55), as 1D53F draws an effect of mode 6: the frame +3 of ARMY__01/02.EFF (49×49 and 32×32 by the type table of the DAT)
     /// at x − width / 2, y − height / 2 − the lift +11h; the mode bit 2 recolours it by the owner +2 (1E153 with the table 97B + F5h · owner, COLOR_NN.TAB like the units).
@@ -1201,7 +1187,6 @@ public partial class SkirmishMain : Node2D
         string file = Battle.ArmyFileName(effect[1]); int number = BinaryPrimitives.ReadUInt16LittleEndian(effect.AsSpan(3));
         if (!FrameOfArmy(file.Replace(".DAT", ".EFF"), number, out var f) && !FrameOfArmy(file, number, out f)) return;
         var place = OriginalEffectAnchor(effect, f.Width, f.Height); var size = new Vector2(f.Width, f.Height);
-        if (_showFog && !Seen(new Vector2I(BinaryPrimitives.ReadInt32LittleEndian(effect.AsSpan(7)) >> 5, BinaryPrimitives.ReadInt32LittleEndian(effect.AsSpan(0xc)) >> 5))) return;
         if (f.TeamSlot >= 0 && effect[2] != 0xff && _teamSheets.TryGetValue(Battle.ColorTable(effect[2]), out var sheet))
             DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(f.TeamSlot % 64 * 64, f.TeamSlot / 64 * 64, f.Width, f.Height));
         else DrawTextureRectRegion(f.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(f.X, f.Y, f.Width, f.Height));
