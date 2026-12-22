@@ -69,12 +69,16 @@ public partial class TestRunner
                     if (record == 0)
                     {   // 9D39: every 1000h steps the mission writes itself into its region without the map
                         uint Strength(int army) => BinaryPrimitives.ReadUInt32LittleEndian(scene.Campaign.Regions.AsSpan(region + 1 + army * OriginalCampaignRegions.Record + 0x17));
-                        Check((scene.Campaign.Regions[region] & 1) != 0 && Strength(player) == 0, $"The first pass writes the region before the first census ({Strength(player)})");
+                        scene._Process(0.05); Check((scene.Campaign.Regions[region] & 1) == 0 && Strength(player) == 0, $"The first passes write nothing: 11087(5) comes before them ({Strength(player)})");
                         int guard = 0; while (b.MessageTime < 0xfff && guard++ < 5000) { b.FrameBudgetMs = 0; scene._Process(0.05); if (b.MessageTime < 0xf00) Check(Strength(player) == 0, "Nothing is written between"); }
                         for (int i = 0; i < 20; i++) scene._Process(0.05);
                         Check(Strength(player) > 0x7cf && b.MessageTime is >= 0x1000 and < 0x1400, $"At the step 1000h the census of the settlement is there ({Strength(player)}, {b.MessageTime:x})");
-                        int answers = b.Journal.Count(e => e.Op == "FreeRegions"); Check(answers >= 1, $"The counts of the free regions are in the journal ({answers})");
+                        int Answers() => b.Journal.Count(e => e.Op == "FreeRegions"); int answers = Answers();
+                        var emptied = (byte[])scene.Campaign.Regions.Clone(); for (int q = 0; q < 6; q++) { Array.Clear(emptied, q * OriginalCampaignRegions.Region, OriginalCampaignRegions.Region); emptied[q * OriginalCampaignRegions.Region] = 1; }
+                        b.TakeFreeRegions(emptied); b.TakeFreeRegions(emptied); byte free = OriginalFreeRegions.Count(emptied, CampaignState.Columns * CampaignState.Rows, CampaignState.Armies, player);
+                        Check(free >= 5 && Answers() == answers + 1 && b.Journal.Last(e => e.Op == "FreeRegions").Ints[player] == free, $"A change of the free regions goes into the journal once ({free}, {Answers() - answers})"); b.TakeFreeRegions(scene.Campaign.Regions);
                     }
+                    if (record == 0) b.AddStatistics(player, 0x1a08, 77);
                     scene.Selection.Clear(); scene.Selection.Add(b.Hero.Id);
                     Key_(Key.Tab); Check(scene.CampaignMapOpen, $"{hero}: Tab opens the map of the campaign (9D4A)"); if (!scene.CampaignMapOpen) continue;
                     var window = scene.CampaignMapView!;
@@ -82,7 +86,8 @@ public partial class TestRunner
                     var mine = Record(player); var cell = b.Hero.Cell;
                     Check((scene.Campaign.Regions[region] & 1) != 0 && mine[0x20] == cell.X && mine[0x21] == cell.Y, $"{hero}: 10CA0 writes the cell of the leader ({mine[0x20]},{mine[0x21]}; {cell})");
                     uint population = BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x17)), gold = BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x4f));
-                    Check(population > 0x7cf && mine[0x1b] > 0 && gold == b.Gold, $"{hero}: and the census of his settlement ({population}, buildings {mine[0x1b]}, gold {gold})");
+                    Check(population > 0x7cf && mine[0x1b] > 0 && gold == b.Gold && BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x1c)) == b.FreePeople && (record != 0 || b.FreePeople > 0), $"{hero}: and the census of his settlement ({population}, buildings {mine[0x1b]}, gold {gold}, free people {b.FreePeople})");
+                    Check(BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x64)) == b.ProducedGold && BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x68)) == b.ProducedMetal && BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x6c)) == b.ProducedWood && (record != 0 || b.ProducedGold == 77), $"{hero}: what he has mined");
                     var marks = window.Marks();
                     int sx = place.X * 0x80, sy = place.Y * 0x80; int MapX(int x) => (x + sx) * 0x1c0 / 0x180 + 0x56; int MapY(int y) => (y + sy) * 0x1c0 / 0x180 + 0x0c;
                     var own = CampaignMapFlags.Select(scene.Campaign.Regions, region / OriginalCampaignRegions.Region, CampaignState.Armies, player, sx, sy).Single(m => m.Own && m.Kind == CampaignMapFlags.Kind.Leader);
@@ -97,7 +102,13 @@ public partial class TestRunner
                     long updates = b.UpdatesRun; uint counter = scene.Campaign.Counter; double clock = b.Elapsed; for (int i = 0; i < 20; i++) scene._Process(0.1);
                     Check(b.UpdatesRun == updates && scene.Campaign.Counter == counter && b.Elapsed == clock, $"{hero}: the world stands while the map is open");
                     await Shot("open");
-                    Key_(Key.Space); Check(window.ShowFree && !b.Paused, $"{hero}: Space shows the free squares and does not pause"); await Shot("space"); Key_(Key.Space, false); Check(!window.ShowFree, $"{hero}: only while it is held");
+                    Key_(Key.Space); Check(window.ShowFree && !b.Paused, $"{hero}: Space shows the free squares and does not pause"); await Shot("space");
+                    if (shots)
+                    {   // the look of the overlays: every other square is free
+                        var kept = (byte[])scene.Campaign.Regions.Clone(); for (int q = 0; q < 9; q++) { int at0 = (q / 3 * 4 + q % 3) * OriginalCampaignRegions.Region; Array.Clear(scene.Campaign.Regions, at0, OriginalCampaignRegions.Region); scene.Campaign.Regions[at0] = (byte)(1 - q % 2); }
+                        window.QueueRedraw(); await Shot("free"); kept.CopyTo(scene.Campaign.Regions, 0); window.QueueRedraw();
+                    }
+                    Key_(Key.Space, false); Check(!window.ShowFree, $"{hero}: only while it is held");
                     // the mouse: the window opens under the held left button, only its mark is drawn, it closes when the pointer leaves it or the right button is let go
                     var at = new Vector2(marks[0].X, marks[0].Y);
                     window.Pass(at, 2); window.Pass(at, 0); Check(window.Selected == null, $"{hero}: the right button does not open a mark");
@@ -109,6 +120,14 @@ public partial class TestRunner
                     Key_(Key.Escape); Check(!scene.CampaignMapOpen && scene.Selection.Count == 0, $"{hero}: Escape leaves the map and the selection is gone (9DF1, 9DF6)");
                     scene._Process(0.2); Check(b.UpdatesRun > updates, $"{hero}: the world goes on");
                     Key_(Key.Tab); Check(scene.CampaignMapOpen && window.Selected == null, $"{hero}: it opens again without a window"); Stored("the next one only the table at 219h"); Key_(Key.Tab); Check(!scene.CampaignMapOpen, $"{hero}: Tab leaves it too");
+                    // the real way of the key through the viewport: the buttons of the scene must not take Tab as « the next one »
+                    async System.Threading.Tasks.Task Pushed(Key key, bool open)
+                    {
+                        scene.ProcessMode = ProcessModeEnum.Always;
+                        foreach (bool pressed in new[] { true, false }) { GetTree().Root.PushInput(new InputEventKey { PhysicalKeycode = key, Keycode = key, Pressed = pressed }, true); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+                        scene.ProcessMode = ProcessModeEnum.Disabled; Check(scene.CampaignMapOpen == open, $"{hero}: {key} through the viewport, the map is {(open ? "open" : "closed")}");
+                    }
+                    await Pushed(Key.Tab, true); await Pushed(Key.Tab, false); await Pushed(Key.Tab, true); await Pushed(Key.Escape, false);
                 }
                 finally { RemoveChild(scene); scene.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); foreach (var kind in new[] { "game", "campaign", "auto" }) if (System.IO.File.Exists(SkirmishMain.SlotFile(kind, slot))) System.IO.File.Delete(SkirmishMain.SlotFile(kind, slot)); }
             }

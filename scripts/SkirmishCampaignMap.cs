@@ -29,8 +29,8 @@ public sealed partial class SkirmishMain
         return _campaignMap;
     }
 
-    /// <summary>10CA0: the running mission is written into its region of the campaign. The original does it when the map opens and, through the autosave 9D39 → FEC6 → FAB4, whenever [1CA9] is a multiple of 1000h,
-    /// also at the start of the mission; the end of the campaign (110C8) and the mages (FS:18B) read the table. ADAPTER: of the autosave only this part is made, the file is not written.</summary>
+    /// <summary>10CA0: the running mission is written into its region of the campaign. The original does it when the map opens and, through the autosave 9D39 → FEC6 → FAB4, whenever [1CA9] is a multiple of 1000h;
+    /// the end of the campaign (110C8) and the mages (FS:18B) read the table. ADAPTER: of the autosave only this part is made, the file is not written.</summary>
     private bool RecordMission()
     {
         if (Battle.CampaignPlace is not { } here) return false;

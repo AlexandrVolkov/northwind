@@ -75,7 +75,7 @@ public sealed partial class Skirmish
     private void CampaignPlayerToMemory(byte[] ds)
     {
         var quad = Resources; var at = 0x97a + 0xf5 * Rules.PlayerSlot;
-        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x18), quad.First); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x1c), quad.Second); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x20), quad.Third);
+        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x18), quad.First); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x1c), quad.Second); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x20), quad.Third); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x24), quad.Fourth);
         Inventory.CopyTo(ds, at + 0xcd);   // the 20 slots go with the record of the participant (106A1..), 103EC clears them here and 10802 merges them there
     }
 
@@ -111,6 +111,8 @@ public sealed partial class Skirmish
             var block = _aiBlocks[slot]; if (block == null) continue;
             block.AsSpan(0, Math.Min(block.Length, OriginalCampaignRegions.State)).CopyTo(states.AsSpan(slot * OriginalCampaignRegions.State));
             states[slot * OriginalCampaignRegions.State] = (byte)slot;
+            if (slot != Rules.PlayerSlot) continue;   // the gold and the metal the player has mined are counted outside his block (AddStatistics)
+            BinaryPrimitives.WriteUInt32LittleEndian(states.AsSpan(slot * OriginalCampaignRegions.State + 0x1a08), ProducedGold); BinaryPrimitives.WriteUInt32LittleEndian(states.AsSpan(slot * OriginalCampaignRegions.State + 0x1a0c), ProducedMetal);
         }
         return states;
     }

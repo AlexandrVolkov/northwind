@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **114** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **84**
+- Записей адаптеров/заглушек/исключений: **115** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **85**
   - статус `partial` / `partial + ported`: **11**
   - без прямой пометки: **19**
-  - с существующей фикстурой/тестом `tests/`: **95**
+  - с существующей фикстурой/тестом `tests/`: **96**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -96,6 +96,7 @@
 | `scripts/SkirmishMain.cs` | `_leaderRecorded` | временный адаптер | `LE:1 0x1D02`, `LE:1 0x1D02` | ported | да: `block-g1d02.json`, `BlockPortChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `CampaignRules` | исключение пользователя | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishMain.cs` | `PendingOrder` | временный адаптер | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
+| `scripts/SkirmishMain.cs` | `ProcessBody` | временный адаптер | `LE:1 0x9C57`, `LE:1 0x1C40` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `Each` | временный адаптер | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `_showFog` | временный адаптер | `LE:1 0x1853`, `LE:1 0x1853` | ported | да: `block-extra.json`, `BlockPortChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMainSquads.cs` | `SelectAlso` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
