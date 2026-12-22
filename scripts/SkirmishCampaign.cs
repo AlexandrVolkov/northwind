@@ -12,6 +12,8 @@ public sealed class CampaignDos(ISaveDos real) : ISaveDos
 {
     private byte[]? _data; private long _position; private bool _open;
     private const string Save = "save\\game_00 .sav";
+    /// <summary>Every file of the game the transfer has asked for (tests).</summary>
+    public static event Action<string>? Opened;
     /// <summary>The scenario file of the place (SCENA_NN.SCN) or the objects file named in it (MAP_n_NN.OBE), the original bytes from assets/imported/campaign; null for any other name.</summary>
     private static byte[]? Original(string name)
     {
@@ -28,9 +30,9 @@ public sealed class CampaignDos(ISaveDos real) : ISaveDos
             int end = (int)r.Edx; while (ds[end] != 0) end++;
             if (System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx) != Save)
             {
-                var real_file = Original(System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx));
-                if (real_file == null) { string name = System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx); _open = false; r.Cf = true; r.Eax = r.Eax & 0xffff0000 | 2; GD.PushWarning($"DOS: the file «{name}» is not there"); return; }
-                _data = real_file; _position = 0; _open = true; r.Cf = false; r.Eax = 6; return;
+                string name = System.Text.Encoding.ASCII.GetString(ds, (int)r.Edx, end - (int)r.Edx); var file = Original(name); Opened?.Invoke(name);
+                if (file == null) { _open = false; r.Cf = true; r.Eax = r.Eax & 0xffff0000 | 2; GD.PushWarning($"DOS: the file «{name}» is not there"); return; }   // 1052E, 10795: the send fails (AL = FFh)
+                _data = file; _position = 0; _open = true; r.Cf = false; r.Eax = 6; return;
             }
             _open = false;
         }

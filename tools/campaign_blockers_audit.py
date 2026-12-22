@@ -147,7 +147,7 @@ def _check_live_flags() -> dict[str, bool]:
         "exit_loaded_in_rockfall": _has_pattern("scripts/SkirmishRockfall.cs", r"ExitTemplate"),
         "item_use_stub": not (_has_pattern("scripts/SkirmishContainers.cs", r"public void MaskFog\(") and _has_pattern("scripts/SkirmishReplay.cs", r'case "UseItem"') and _has_pattern("scripts/SkirmishCampaign.cs", r"TakeItemState\(")),
         "fog_plain_overlay": _has_pattern("scripts/SkirmishMain.cs", r"private bool _showFog;"),
-        "leader_rotation_disabled": _has_pattern("scripts/Skirmish.cs", r"no rotation of the participants in the port"),
+        "leader_rotation_disabled": not (_has_pattern("scripts/CampaignState.cs", r"0x1cad\), 0xffffffff\)") and _has_pattern("docs/campaign-loop.md", r"## Один герой: очереди участников нет")),
         "death_effects_missing": _has_pattern("scripts/Skirmish.cs", r"other corpse codes are not ported|// 12D08 is not ported"),
         "footprint_circles_fixed": _has_pattern("scripts/SkirmishMain.cs", r"SmokeCircle"),
     }
@@ -295,7 +295,7 @@ def build_blockers(
             "location": "`scripts/Skirmish.cs` (`Tick`, `[1CAD]=-1`)",
             "origin": "`LE:1 44C0`, `9C57`, `9CDF`, `1BD90`",
             "proposal": "Для одного героя недостижимо: `1C335` ставит `[1CAD]` = −1, `4473` повторяет это при `[1CB6]` = FFh, поэтому `9C75` и `451C` не срабатывают; −1 пишется и в запись 99h. Игра нескольких героев по очереди на одном компьютере остаётся долгом ([campaign-loop.md](campaign-loop.md)).",
-            "state": "закрыт (один герой; игра по очереди — долг)",
+            "state": active_or_closed(flags["leader_rotation_disabled"], "один герой; игра по очереди — долг")[0],
         },
         {
             "severity": "неудобно",

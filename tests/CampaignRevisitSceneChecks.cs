@@ -55,6 +55,17 @@ public partial class TestRunner
                 void Play(int updates) { for (int i = 0; i < updates; i++) { long was = scene.Battle.UpdatesRun; scene.Battle.Advance(1 / scene.Battle.Rules.TicksPerSecond); scene.Campaign.Advance((int)(scene.Battle.UpdatesRun - was), 0); } }
                 bool Cross(int map)
                 {
+                    var names = new List<string>(); void Note(string name) => names.Add(name.ToLowerInvariant()); CampaignDos.Opened += Note;
+                    try { return Walk(map); }
+                    finally
+                    {   // 1050E..1056B: the scenario of the map he goes to (the number written into DS:0190), then the file of objects it names for the participant
+                        CampaignDos.Opened -= Note; var pairs = names.Chunk(2).Select(p => string.Join(" ", p)).ToList();   // later pairs are the sends of the replayed journal of a map loaded from a save
+                        static bool Own(string pair, int m) => pair.StartsWith($"scena_{m:00}.scn map_{(m < 10 ? $"{m}_" : m)}") && pair.EndsWith(".obe");
+                        Check(pairs.Count > 0 && Own(pairs[0], map) && pairs.All(p => Own(p, int.Parse(p[6..8]))), $"B09: the send to the map {map} reads its scenario and its objects ({string.Join(", ", pairs)})");
+                    }
+                }
+                bool Walk(int map)
+                {
                     var here = scene.Battle.CampaignPlace!.Value; var there = CampaignEpisode.Load().PlaceOf(map)!.Value;
                     int direction = new[] { 0, 2, 4, 6 }.First(d => (here.X + OriginalCampaignExit.Steps[d].Dx, here.Y + OriginalCampaignExit.Steps[d].Dy) == (there.X, there.Y));
 // he walks there by an order (the journal of the save repeats it): the nearest cell of the edge he can reach
