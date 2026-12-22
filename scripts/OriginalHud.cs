@@ -262,8 +262,9 @@ public partial class OriginalHud : Node2D
     {
         if (Game.LabDialog != null) DrawLabScreen();   // under the dialogs and the inventory, like the map it replaces
         DrawMessages();
-        DrawInventory();
-        if (Game.LabDialog != null) return;
+        if (Game.ManuscriptOpen) DrawManuscript();   // its parts come after the rows of the inventory in the queue
+        else DrawInventory();
+        if (Game.LabDialog != null || Game.ManuscriptOpen) return;
         if (Game.SelectedLab is { } lab && !MenuOpen) { DrawLabList(lab); return; }
         if (!Game.BuildMenuVisible || MenuOpen) return;
         var items = Game.BuildItems();
@@ -432,6 +433,7 @@ public partial class OriginalHud : Node2D
     public bool Click(Vector2 point, MouseButton button)
     {
         if (Game.Battle.Paused) return true;
+        if (Game.ManuscriptOpen && MapRect.HasPoint(point)) return true;   // 486D: L3[0] = 31h, the map does not hear the mouse
         if (Game.MessageTakesClick(point)) return true;   // the windows read the mouse themselves on every pass
         if (Game.InventoryActive && MapRect.HasPoint(point) || InventoryRowAt(point)) return true;   // the window reads the mouse itself on every pass (12729 / 486D / E08B)
         if (Game.LabDialog != null && LabScreenRect.HasPoint(point)) return true;   // the screen reads the mouse itself on every pass (114E8 / E08B)

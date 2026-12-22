@@ -11,7 +11,7 @@ public partial class SkirmishMain
     /// so F5CE looks after the E08B of the pass, not before it: a new popup prints its first letters one pass later.</summary>
     public OriginalMessageWindow? Messages { get; private set; }
     /// <summary>L3[0] = 31h / 32h: the menu and the screen «Вход» keep the messages back (F5CE) and hide the popups (F781); they come when it closes (F791).</summary>
-    public bool MessagesShown => Messages != null && !Hud.MenuOpen && LabDialog == null;
+    public bool MessagesShown => Messages != null && !Hud.MenuOpen && LabDialog == null && !ManuscriptOpen;   // 12857: F781, back by F791 (1290F)
     /// <summary>Tests: the mouse of the original's screen (buttons, x, y) in place of the real one.</summary>
     public (uint Buttons, int X, int Y)? MessageMouse { get; set; }
 

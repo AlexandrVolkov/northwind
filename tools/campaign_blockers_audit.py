@@ -136,7 +136,7 @@ def _check_live_flags() -> dict[str, bool]:
         "local_victory_disabled_in_campaign": _has_pattern("scripts/SkirmishMain.cs", r"LocalVictory\s*=\s*false") and _has_pattern("scripts/Skirmish.cs", r"LocalVictory"),
         "objective_castle_hardcoded": not _has_pattern("scripts/SkirmishMain.cs", r"Battle\.HasObjective && !Battle\.Objective\.Standing"),
         "militia_seed_fallback": _has_pattern("scripts/SkirmishPopulation.cs", r"_militiaSeed\s*=") or not _has_pattern("scripts/SkirmishEconomy.cs", r"var raw = new byte\[template\.RuntimeRecordBytes\];"),
-        "synthetic_empty_bin": _has_pattern("scripts/SkirmishCampaign.cs", r"data\\\\empty\.bin"),
+        "synthetic_empty_bin": not (_has_pattern("scripts/SkirmishCampaign.cs", r"r\.Cf = true; r\.Eax = r\.Eax & 0xffff0000 \| 2;") and _has_pattern("scripts/SkirmishCampaign.cs", r"scena_01\.scn\\0\"u8\.CopyTo\(ds\.AsSpan\(0x190\)\)")),
         "story_objects_unloaded": not (_has_pattern("scripts/Skirmish.cs", r"InitializeStoryObjects\(scenario, templates\);") and _has_pattern("scripts/SkirmishCaptives.cs", r"_captives\.Add\(actor\)")),
         "border_only_leader": not (_has_pattern("scripts/SkirmishBorder.cs", r"private bool CrossBorder\(") and _has_pattern("scripts/Skirmish.cs", r"_motionWorld\.Cross = \(\) => CrossBorder\(actor\)")),
         "pits_use_fauna_slot": _has_pattern("scripts/SkirmishPits.cs", r"IsFaunaSlot\(s\.SlotIndex\)"),
@@ -147,7 +147,7 @@ def _check_live_flags() -> dict[str, bool]:
         "exit_loaded_in_rockfall": _has_pattern("scripts/SkirmishRockfall.cs", r"ExitTemplate"),
         "item_use_stub": not (_has_pattern("scripts/SkirmishContainers.cs", r"public void MaskFog\(") and _has_pattern("scripts/SkirmishReplay.cs", r'case "UseItem"') and _has_pattern("scripts/SkirmishCampaign.cs", r"TakeItemState\(")),
         "fog_plain_overlay": _has_pattern("scripts/SkirmishMain.cs", r"private bool _showFog;"),
-        "leader_rotation_disabled": _has_pattern("scripts/Skirmish.cs", r"no rotation of the participants in the port"),
+        "leader_rotation_disabled": not (_has_pattern("scripts/CampaignState.cs", r"0x1cad\), 0xffffffff\)") and _has_pattern("docs/campaign-loop.md", r"## Один герой: очереди участников нет")),
         "death_effects_missing": _has_pattern("scripts/Skirmish.cs", r"other corpse codes are not ported|// 12D08 is not ported"),
         "footprint_circles_fixed": _has_pattern("scripts/SkirmishMain.cs", r"SmokeCircle"),
     }
@@ -264,8 +264,8 @@ def build_blockers(
             "title": "Синтетический файл `data\\empty.bin` в `CampaignDos.Int21`",
             "location": "`scripts/SkirmishCampaign.cs` (`CampaignDos.Int21`)",
             "origin": "`INT 21h AH=3Dh/3Fh/42h`",
-            "proposal": "Возвращать реальные байты или явную ошибку DOS вместо тихой подстановки 1 КБ `data\\empty.bin`.",
-            "state": active_or_closed(flags["synthetic_empty_bin"], "проверить")[0],
+            "proposal": "Сделано 22.12: имя `scena_01.scn` (DS:0190) заполнено, поэтому 103EC читает настоящие `SCENA_NN.SCN` и `MAP_n_NN.OBE`; отсутствующий файл — ошибка DOS 2 и отказ отправки ([campaign-transition.md](campaign-transition.md)).",
+            "state": active_or_closed(flags["synthetic_empty_bin"], "22.12")[0],
         },
         {
             "severity": "неудобно" if flags["item_use_stub"] else "закрыт",
@@ -294,8 +294,8 @@ def build_blockers(
             "title": "Нет ротации участников `[1CAD]` и выхода состояния `[1EC6]=4`",
             "location": "`scripts/Skirmish.cs` (`Tick`, `[1CAD]=-1`)",
             "origin": "`LE:1 44C0`, `9C57`, `9CDF`, `1BD90`",
-            "proposal": "При прохождении за одного героя не мешает; для полной совместимости подключить `F44C0` и ротацию.",
-            "state": active_or_closed(flags["leader_rotation_disabled"], "проверить")[0],
+            "proposal": "Для одного героя недостижимо: `1C335` ставит `[1CAD]` = −1, `4473` повторяет это при `[1CB6]` = FFh, поэтому `9C75` и `451C` не срабатывают; −1 пишется и в запись 99h. Игра нескольких героев по очереди на одном компьютере остаётся долгом ([campaign-loop.md](campaign-loop.md)).",
+            "state": active_or_closed(flags["leader_rotation_disabled"], "один герой; игра по очереди — долг")[0],
         },
         {
             "severity": "неудобно",
@@ -458,7 +458,7 @@ def render_report() -> str:
             "",
             "## Что сделать Claude",
             "",
-            "1. **B09, B13–B17** — по таблице выше; блокеров «не пройти» не осталось.",
+            "1. **B15–B17** — по таблице выше; блокеров «не пройти» не осталось.",
             "",
         ]
     )

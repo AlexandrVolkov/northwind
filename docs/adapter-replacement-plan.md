@@ -7,10 +7,10 @@
 ## 1. Сводка
 
 - Записей адаптеров/заглушек/исключений: **112** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **81**
+  - статус `ported` по привязанной пометке: **82**
   - статус `partial` / `partial + ported`: **11**
-  - без прямой пометки: **20**
-  - с существующей фикстурой/тестом `tests/`: **92**
+  - без прямой пометки: **19**
+  - с существующей фикстурой/тестом `tests/`: **93**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -69,7 +69,6 @@
 | `scripts/SkirmishBuildingScripts.cs` | `Skirmish` | временный адаптер | `LE:1 0xC80D`, `LE:1 0xC8C9` | ported | да: `building-kernel.json`, `building-lifecycle.json` | в `ConstructionScriptKind` закрыт `k=28` (тюрьма), нет `case 0x45` (G40) | открыть `k=28` и добавить `case 0x45` в `ScriptWorld.Service` |
 | `scripts/SkirmishBuildingScripts.cs` | `StartBuildingScripts` | временный адаптер | `ARMY__02.WRK 0xACE`, `ARMY__02.WRK 0xD85` | ported | да: `building-scripts.json`, `verify_building_scripts.py` | в `ConstructionScriptKind` закрыт `k=28` (тюрьма), нет `case 0x45` (G40) | открыть `k=28` и добавить `case 0x45` в `ScriptWorld.Service` |
 | `scripts/SkirmishBuildingScripts.cs` | `ConstructionScriptKind` | временный адаптер | `ARMY__02.WRK 0xACE`, `ARMY__02.WRK 0xD85` | ported | да: `building-scripts.json`, `verify_building_scripts.py` | в `ConstructionScriptKind` закрыт `k=28` (тюрьма), нет `case 0x45` (G40) | открыть `k=28` и добавить `case 0x45` в `ScriptWorld.Service` |
-| `scripts/SkirmishCampaign.cs` | `CampaignDos` | временный адаптер | `LE:1 2D9E`/`3396`/`FC63` | не привязано к пометке | нет прямой фикстуры | неподключённый `F26F8→F285E` и реальная база `LE:2`/`LE:3` (G42) | перевести на `OriginalCampaignMemory` и DPMI `0000`/`0007`/`0008` (Tier 1–2 `docs/campaign-loader.md`) |
 | `scripts/SkirmishCampaign.cs` | `TickSwitches` | временный адаптер | `LE:1 2D9E`/`3396`/`FC63` | не привязано к пометке | нет прямой фикстуры | неподключённый `F26F8→F285E` и реальная база `LE:2`/`LE:3` (G42) | перевести на `OriginalCampaignMemory` и DPMI `0000`/`0007`/`0008` (Tier 1–2 `docs/campaign-loader.md`) |
 | `scripts/SkirmishCampaign.cs` | `ArrivalFile` | временный адаптер | `LE:1 2D9E`/`3396`/`FC63` | не привязано к пометке | нет прямой фикстуры | неподключённый `F26F8→F285E` и реальная база `LE:2`/`LE:3` (G42) | перевести на `OriginalCampaignMemory` и DPMI `0000`/`0007`/`0008` (Tier 1–2 `docs/campaign-loader.md`) |
 | `scripts/SkirmishCaptives.cs` | `ReviveBewitched` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
@@ -90,6 +89,7 @@
 | `scripts/SkirmishFlow.cs` | `WorkerRetryTick` | исключение пользователя | исключение пользователя (`docs/flow.md`) | не привязано к пометке | нет прямой фикстуры | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishHorde.cs` | `SpecOf` | временный адаптер | `ARMY__00.WRK 0000` / `LE:1 11943` | не привязано к пометке | нет прямой фикстуры | прямой вызов `OriginalCamp.Step` в обход `OriginalObjectScripts.Camp` (G40) | обернуть `TickCamps` через `CampScriptWorld` → `OriginalObjectScripts.Camp(w, camp, 1)` |
 | `scripts/SkirmishHorde.cs` | `InitializeHorde` | временный адаптер | `ARMY__00.WRK 0000` / `LE:1 11943` | не привязано к пометке | нет прямой фикстуры | прямой вызов `OriginalCamp.Step` в обход `OriginalObjectScripts.Camp` (G40) | обернуть `TickCamps` через `CampScriptWorld` → `OriginalObjectScripts.Camp(w, camp, 1)` |
+| `scripts/SkirmishInventory.cs` | `DrawManuscript` | временный адаптер | `LE:1 0x677F`, `LE:1 0xE08B` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMain.cs` | `CheckBorderCrossing` | временный адаптер | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `_leaderRecorded` | временный адаптер | `LE:1 0x1D02`, `LE:1 0x1D02` | ported | да: `block-g1d02.json`, `BlockPortChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `CampaignRules` | исключение пользователя | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
