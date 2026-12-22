@@ -243,8 +243,6 @@ public sealed partial class Skirmish : IDisposable
     public double Elapsed { get; private set; }
     /// <summary>How many world updates have run (the campaign layer counts them, docs/campaign-layer.md).</summary>
     public long UpdatesRun { get; private set; }
-    /// <summary>[1CA9] in the unit of the port's diplomacy (two per world step), with the time that passed on the other maps (<see cref="AwaySteps"/>).</summary>
-    internal uint WorldTime => (uint)(Elapsed * 72.8165) + 2 * AwaySteps;
     private readonly OriginalRouteSearch _search = new();
     private readonly AStarGrid2D _guidance = new();
     private readonly Dictionary<(int, int, int), (AStarGrid2D Grid, double At)> _guidanceGrids = [];
@@ -815,7 +813,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>9BF9 at the end of a world step: [19E8] rises and 9E7D moves the wind (twice per object update, once after each step of the pool).</summary>
     private void WindStep()
     {
-        _windTimer++;
+        _windTimer++; _worldSteps++; Diplomacy.Time = WorldTime;   // [19E8], [1CA9]
         OriginalWindRules.Step(ref Wind, _windTimer, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
     }
     private void Tick(double dt)
@@ -831,7 +829,7 @@ public sealed partial class Skirmish : IDisposable
             Ruins[i] = ru with { Left = ru.Left - 1 };
             if ((ru.Left & 3) == 0) CollapseDust(ru);   // dust rises while the walls fall
         }
-        TestModeStep(); DetachDeparted();
+        TestModeStep(); DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("gates", TickGates); Prof("production", TickProduction);
         // 42BB visits the settlements in order and each settlement's objects in pool order (the chain from +0E by the strides +10; an actor not placed in the pool yet comes last).
@@ -860,20 +858,14 @@ public sealed partial class Skirmish : IDisposable
             Prof("population", () => PopulationStep(_poolStep));
             HealStep();
             ItemStep(_poolStep);
+            CheckLeader(); if (!LeaderAway) MessageScan?.Invoke();   // 44C0 (its widget callbacks are the scene's), F5CE
             _aiSecondPass = _poolStep == 1; Prof("ai", TickAi);
             WindStep();
+            if (Outcome != "") break;
         }
         _poolStep = 0; _aiSecondPass = false;
         TestModeStep();
-        if (LeaderAway) { }   // 11087 runs the world without 44C0 (Skirmish.CatchUp)
-        else if (HasPlayer && !Hero.Alive)
-        {
-            // 44C0: the first frame after the death of the leader only clears [1974] (EDD5(0Eh), the entry of the participant gets FFh); the defeat ([1EC6] = 2) comes on a later frame
-            // when [1CAD] = -1 (no rotation of the participants in the port) and the low byte of the update counter [19EA] is 0: up to 256 updates later.
-            if (!_leaderGone) _leaderGone = true;
-            else if (_globalTick == 0) Outcome = "Поражение — предводитель погиб";
-        }
-        else if (!_enemyKnown && Actors.Any(a => a.Team == 1)) _enemyKnown = true;
+        if (!LeaderAway && !(HasPlayer && !Hero.Alive) && !_enemyKnown && Actors.Any(a => a.Team == 1)) _enemyKnown = true;
         // The local victory is a rule of the port's test skirmish, not of the original (docs/campaign-blockers.md B03): the campaign (the game's scene, LocalVictory = false)
         // goes on after an enemy settlement falls, the leader may leave the map, and only 110C8/11148 or the exit of map 10 end it ([1EC6] = 3).
         if (LocalVictory && !Rules.TestMode && !(HasPlayer && !Hero.Alive) && _enemyKnown && !Actors.Any(a => a.Team == 1 && a.Source.TemplateName == "Замок" && a.Standing) && !Actors.Any(a => a.Team == 1 && !a.Structure && a.Alive)) Outcome = "Победа — вражеское поселение разбито";

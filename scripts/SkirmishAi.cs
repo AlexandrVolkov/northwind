@@ -94,6 +94,7 @@ public sealed partial class Skirmish
         var data = GameData.Read<OriginalAiData>("res://data/original_ai.json");
         // Adapter: the enemy of the first map is the team 1; a map without team 1 objects takes the first object that is not the player's (then any), the AI templates are of its army.
         _participantCount = (byte)Math.Min(ParticipantCapacity, scenario.SlotCount);   // 2E46: [6C6] = the first byte of SCN (also on a map without movable objects)
+        InitializeParticipantNames(scenario);
         if (Actors.Count == 0) return;   // adapter: a place without movable objects has no AI to start
         var enemy = Actors.FirstOrDefault(a => a.Team == 1) ?? Actors.FirstOrDefault(a => a.Team != 0) ?? Actors.First();
         var file = enemy.Source.TemplateFile;
@@ -221,7 +222,7 @@ public sealed partial class Skirmish
     {
         if (!AiEnabled || _aiStates == null || _aiMilitary == null) return;
         Diplomacy.Time = WorldTime;
-        SyncParticipants();
+        SyncParticipants(); PlayerPurse(false);
         byte player = (byte)Rules.PlayerSlot;
         var mine = _aiBlocks[player];
         BinaryPrimitives.WriteUInt32LittleEndian(mine.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(1)) + 1);
@@ -236,11 +237,13 @@ public sealed partial class Skirmish
             BinaryPrimitives.WriteUInt32LittleEndian(other.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(other.AsSpan(1)) + 1);
             if ((BinaryPrimitives.ReadUInt32LittleEndian(other.AsSpan(1)) & 0x1f) == 0)
                 OriginalAiRules.Census(other, _participants[p], AiChain(p), (byte)Map.Width, (byte)Map.Height);
+            OriginalAiTurn.Tribute(_aiTurnWorld!, p);
         }
+        OriginalAiTurn.Tribute(_aiTurnWorld!, player);   // 23244 stands before the test of the character: a player who has capitulated pays too
 
         if (!_aiSecondPass) TickCamps();
         foreach (int slot in AiSlots) { _aiSlot = slot; TurnOf((byte)slot); }
-        _aiSlot = Rules.EnemySlot;
+        _aiSlot = Rules.EnemySlot; PlayerPurse(true);
         if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
     }
 
@@ -368,13 +371,13 @@ public sealed partial class Skirmish
     private readonly Dictionary<int, PopulationTotals> _enemyPopulation = [];
     /// <summary>D3E5 for the AI settlements, in the same world step as the player's (<see cref="TickPopulation"/>): the recount D453 when [19E9] &amp; 1Fh is zero (and once at the start), then
     /// the growth D40C of the free people (participant +24) by the step counter.</summary>
-    private void TickEnemyPopulation(bool recount)
+    private void TickEnemyPopulation()
     {
         if (!AiEnabled) return;
         foreach (int slot in AiSlots)
         {
             if (_aiBlocks[slot] == null) continue;
-            if (recount || !_enemyPopulation.TryGetValue(slot, out var population))
+            if (!_enemyPopulation.TryGetValue(slot, out var population))
             {
                 _enemyPopulation[slot] = population = PopulationOf((byte)slot);
                 // D453 keeps participant +28 (load) and +2C (farm support); the AI's census and 21E99 read them.

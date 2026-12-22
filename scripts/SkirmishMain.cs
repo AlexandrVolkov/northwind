@@ -372,7 +372,7 @@ public partial class SkirmishMain : Node2D
         _lastAutoSave = Battle.Elapsed;
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
-        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory;   // once, also for a map come back to
+        PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory; ResetMessages();   // once, also for a map come back to
         _terrainRevision = -1; RefreshTerrain(); FocusHero(); RefreshUi(); QueueRedraw();
     }
     public void SelectArmy()
@@ -622,7 +622,7 @@ public partial class SkirmishMain : Node2D
         {
             _timerTicks -= 1; _clock[0x19e4]++;
             if (OriginalUnitActions.SpeedGate(_clock, _clockRegs) is byte fs13d) _fs13d = fs13d;
-            LabDialogPass(); GroupPanelPass(); InventoryPass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
+            LabDialogPass(); GroupPanelPass(); InventoryPass(); MessagePass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
             if (_clock[0x1c4e] != 0 && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
         }
         return updates;
@@ -694,6 +694,7 @@ public partial class SkirmishMain : Node2D
                 hovered.Record[3], (byte)Battle.Rules.PlayerSlot, 0xff, hovered.Record[3] != Battle.Rules.PlayerSlot && Battle.Diplomacy.AtWar(Battle.Rules.PlayerSlot, hovered.Record[3]));
             CursorFamily = OriginalOrderCursor.For(PendingOrder == 2 ? 1 : 2, cls); CursorHotSpot = OriginalOrderCursor.HotSpot;
         }
+        if (MessagesShown && Messages!.Cursor != 0) { CursorFamily = ((ushort)Messages.Cursor, (ushort)(Messages.Cursor >> 16)); CursorHotSpot = 0; }   // E5AB over a line: [1946], [1965] = 0
         if (InventoryWindow is { } inventory && inventory.Cursor != 0)   // E5AB over a row, 55E0 / 5679 over the map: [1946] = the frames, [1965] = the hot spot
         {
             CursorFamily = ((ushort)inventory.Cursor, (ushort)(inventory.Cursor >> 16));
@@ -793,7 +794,7 @@ public partial class SkirmishMain : Node2D
         Layout();
         if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
         long before = Battle.UpdatesRun; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
-        ApplyLostLeaders();
+        ApplyLostLeaders(); ApplyViewRequest();
         if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
         else if (Battle.LoopState == 3 && Campaign.State != 3) { Campaign.State = 3; CampaignWon(); }   // the exit of map 10 (ARMY__00 24): FS:1A3 has set [1EC6] = 3, the loop writes the record 66h (FA79) and leaves
         if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение"))
@@ -864,7 +865,7 @@ public partial class SkirmishMain : Node2D
     public override void _UnhandledInput(InputEvent e)
     {
         if (!_ready) return;
-        if (e is InputEventKey { Echo: false } held && (held.PhysicalKeycode is Key.KpSubtract or Key.KpAdd || (held.PhysicalKeycode == Key.Escape && (LabDialog != null || InventoryActive || HeldKey == 1))))
+        if (e is InputEventKey { Echo: false } held && (held.PhysicalKeycode is Key.KpSubtract or Key.KpAdd || (held.PhysicalKeycode == Key.Escape && (LabDialog != null || InventoryActive || Messages is { Open: true } || HeldKey == 1))))
         {
             ushort scan = held.PhysicalKeycode switch { Key.KpAdd => 0x4e, Key.KpSubtract => 0x4a, _ => 1 };   // 40EE: a press puts the scan code into [1C35], its release clears it
             if (held.Pressed) HeldKey = scan; else if (HeldKey == scan) HeldKey = 0;

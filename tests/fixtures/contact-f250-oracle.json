@@ -365,6 +365,11 @@
         "snippet": "public bool Contact(byte owner) => true;"
       },
       {
+        "file": "tests/PlayerMessageChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "b.Diplomacy.Relations[me, enemy] = b.Diplomacy.Relations[enemy, me] = 1; b.Diplomacy.Hostile[me] = b.Diplomacy.Hostile[enemy] = 0;"
+      },
+      {
         "file": "tests/ShotTest.cs",
         "kind": "manual_relations_1",
         "snippet": "b.Diplomacy.Relations[6, 0] = 1; b.Diplomacy.Relations[0, 6] = 1; b.PickUp(b.Hero, 6);"

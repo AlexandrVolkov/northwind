@@ -96,7 +96,7 @@ public partial class TestRunner
                 }
                 if (record == 1) { Check(Cross(4) && scene.Battle.Hero.Alive, "B02: Игорь leaves his map 7 by its corner, where the point of arrival is closed: 10AD2 finds a cell near it"); await Return(7); await Frames("igor"); continue; }   // the participant 1
                 var home = scene.Battle; Check(home.QueueWorker(), "B02: a worker is ordered on the map 1"); var farm = home.BuildFarm(FarmSite(home))!;
-                uint farmId = farm.Id; int own = home.Actors.Count(a => a.Team == 0 && a.Alive); int hidden = home.FogMap.Count(f => (f & 1) != 0); var leader = home.Hero; uint gold = home.Gold; bool left = Cross(4); long updates = home.UpdatesRun; uint counter = scene.Campaign.Counter;
+                uint farmId = farm.Id; int own = home.Actors.Count(a => a.Team == 0 && a.Alive); int hidden = home.FogMap.Count(f => (f & 1) != 0); var leader = home.Hero; uint gold = home.Gold; bool left = Cross(4); uint timeLeft = home.MessageTime; long updates = home.UpdatesRun; uint counter = scene.Campaign.Counter;
                 using (var again = Again(home, 1)) Check(WorldFingerprint(again) == WorldFingerprint(home) && again.LeaderAway, "B02: the map 1 left behind is the same world after a replay of its journal");
                 Check(left && scene.LeftPlaces.Contains((0, 0)) && !leader.Alive && home.LeaderAway && home.Gold > 0 && home.Gold < gold, $"B02: the leader leaves with half of the stores and the map 1 is kept ({home.Gold} of {gold})");
                 Check(scene.Battle != home && scene.Battle.Actors.Count(a => a.Team == 0 && a.Hero && a.Alive) == 1, "B02: he arrives on the map 4");
@@ -107,6 +107,7 @@ public partial class TestRunner
                 using (var again = Again(home, 1)) Check(WorldFingerprint(again) == WorldFingerprint(home), "B02: the return is replayed by the journal");
                 Check(home.UpdatesRun == updates + 0x400, $"B02: 800h world steps passed before the arrival (11087; {home.UpdatesRun - updates} updates)");
                 Check(home.AwaySteps == 2 * (scene.Campaign.Counter - counter) - 0x800, $"B02: the rest of the time away is added to the time of the world (10E2E; {home.AwaySteps})");
+                Check(home.MessageTime - timeLeft == 2 * (scene.Campaign.Counter - counter), $"B14: [1CA9] has grown by the time away once: 800h steps run and the rest added ({home.MessageTime - timeLeft})");
                 Check(home.Actors.Count(a => a.Team == 0 && a.Hero && a.Alive) == 1 && home.Hero != leader && home.Hero.Alive && !home.LeaderAway && home.Outcome == "", $"B02: one living leader ({home.Outcome})");
                 Check(home.Find(farmId) is { } kept && kept.ConstructionRemaining <= 0 && home.Actors.Count(a => a.Team == 0 && a.Alive) >= own - 1 && home.FogMap.Count(f => (f & 1) != 0) <= hidden, "B02: the farm, the people and the explored land of the map 1 are there");
                 string live = WorldFingerprint(home); Play(600); string later = WorldFingerprint(home);

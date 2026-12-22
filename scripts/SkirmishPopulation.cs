@@ -42,9 +42,10 @@ public sealed partial class Skirmish
         {
             _populationTick = unchecked(_populationTick + 1);   // the phase of the port: the first growth comes a whole period in (the start value of [1CA9] is not established: with 0 the first step would add a person at once)
             bool recount = (Tick19E9(_populationStep) & 31) == 0;
-            if (recount) RecountPopulation();
+            if (recount) { RecountPopulation(); StoreCensus(); }
             FreePeople = OriginalPopulationRules.Grow(_populationTick, FreePeople, Population.Used, Population.FarmSupport, Population.Limit);
-            TickEnemyPopulation(recount);   // the same D3E5 for every AI participant in the same world step (19.12; before: once per update by a counter of its own, adapter)
+            TickEnemyPopulation();   // the same D3E5 for every AI participant in the same world step (19.12; before: once per update by a counter of its own, adapter)
+            ExpireMessages(step);   // D401: EEBB
         }
         _populationStep = 0;
     }
