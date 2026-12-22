@@ -691,12 +691,12 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The unit obeys the order bytes of <see cref="WriteOrder"/>: the soldiers under the brain and the worker without a load; the carriers keep the adapter (Plan, ClearDelivery).</summary>
     private bool TakesOrders(SkirmishActor actor) => actor.Worker
         ? OriginalBrain && WorkerBrain && actor.Alive && !actor.MineJob && actor.Record[0x31] == 0 && actor.Parameters[3] == 1 && actor.Parameters[4] == 1 && EmptyWorkerScript(actor) : BrainLed(actor);
-    /// <summary>40h for the worker without a load. ADAPTER: the table leads him only while the port's Goal stands (WorkerLed), so the point he walks to stays the goal until 82C3 has ended the walk.</summary>
+    /// <summary>40h for the worker without a load. ADAPTER for a worker his record does not lead: the table leads him only while the port's Goal stands (WorkerLed), so the point he walks to stays the goal until 82C3 has ended the walk.</summary>
     private void StopWorker(SkirmishActor actor)
     {
         ClearDelivery(actor); var point = new Vector2I(actor.Record[0x22], actor.Record[0x23]);
         if (!actor.Stepping && (actor.Record[0x2d] & 15) != 2) { actor.Route.Clear(); actor.Record[0x14] = actor.Record[0x15] = actor.Record[0x2d] = 0; return; }
-        actor.Goal = point; WriteOrder(actor, 0x40);
+        if (!RecordLed(actor)) actor.Goal = point; WriteOrder(actor, 0x40);
     }
     public int Move(IEnumerable<uint> ids, Vector2I destination)
     {

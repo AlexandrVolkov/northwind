@@ -96,14 +96,16 @@ public partial class TestRunner
         Check(q[2] == 9 && q[5] == 1 && q[0x4b] == 2 && q[0x1f] == 0 && BitConverter.ToUInt32(q, 0x0f) == 0 && q[0x4d] == Math.Max(0, tree.X - 5) && q[0x4e] == Math.Max(0, tree.Y - 5) && q[0x4f] == Math.Min(w0, tree.X + 5) - 1 && q[0x50] == Math.Min(h0, tree.Y + 5) - 1,
             $"1F62B: the state 9, the step 1, the gathering in the cells around the tree {tree} ({Convert.ToHexString(q)})");
         battle.Advance(SquadStep); Check(workers.All(w => w.GatherTree == null && w.LastJob == null && battle.IsRecordLed(w)), $"1ED87 calls all to the place: the job of the port is over ({SquadText(battle, id)})");
-        uint wood = battle.ProducedWood; var first = new Dictionary<uint, uint>(); bool carried = false; int most = 0;
+        uint wood = battle.ProducedWood; var first = new Dictionary<uint, uint>(); bool carried = false; int most = 0, felling = 0, swept = 0;
+        var idle = typeof(Skirmish).GetMethod("IdleForFlow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
         for (int i = 0; i < 12000 && (first.Count < 4 || battle.ProducedWood < wood + 200); i++)
         {
             battle.Advance(SquadStep); uint step = BitConverter.ToUInt32(battle.PlayerSquad(id)[0x1b..]);
-            int now = 0; foreach (var w in workers) { if (!first.ContainsKey(w.Id) && Sent(w, 0x58)) { first[w.Id] = step; now++; } carried |= w.Record[0x31] == 3 && w.Record[0x14] is 4; }
+            int now = 0; foreach (var w in workers) { if (!first.ContainsKey(w.Id) && Sent(w, 0x58)) { first[w.Id] = step; now++; } carried |= w.Record[0x31] == 3 && w.Record[0x14] is 4; if ((w.Record[0x14] & 0x47) == 3 && w.Record[0x31] == 0) { felling++; if ((bool)idle.Invoke(null, [w])!) swept++; } }
             most = Math.Max(most, now);
         }
         Check(first.Count == 4 && most == 1 && first.Values.Distinct().Count() == 4, $"1F476: one idle worker is sent to a tree at a time, at least 32 steps apart (steps {string.Join(' ', first.Values)}, together {most}; {SquadText(battle, id)})");
+        Check(felling > 0 && swept == 0, $"The flow adapter does not take a worker who fells for an idle one ({swept} of {felling})");
         Check(carried && battle.ProducedWood > wood, $"The timber is felled and brought to the sawmill ({wood} → {battle.ProducedWood})");
         var given = battle.Journal.SkipWhile(e => e.Op != "SquadTimber").Where(e => e.Op is "Move" or "Stop" or "Attack" or "GatherTimber" or "WorkMine").ToArray(); Check(workers.All(w => battle.IsRecordLed(w)) && given.Length == 0, $"The records lead the workers, no order of the port is given for them ({string.Join(' ', workers.Select(w => $"{battle.IsRecordLed(w)}:{w.GatherTree}:{w.MineJob}:{w.PreferredMill}:{w.LastJob}"))}; {string.Join(' ', given.Select(e => e.Op))})");
 
@@ -120,15 +122,28 @@ public partial class TestRunner
         string played = WorldFingerprint(battle); using var again = CreateFundedSkirmish(); again.AiEnabled = false; again.Replay([.. battle.Journal], [.. battle.SearchCuts]);
         Check(WorldFingerprint(again) == played && again.PlayerSquad(id).SequenceEqual(battle.PlayerSquad(id)), "The journal gives the orders of the squad again");
 
-        using var war = DeathBattle(1); war.Advance(SquadStep); var all = WholeMap(war); byte me = (byte)war.Rules.PlayerSlot; var home = war.Hero.Cell; Vector2I? at = null;
+        using var war = DeathBattle(1); using var twin = DeathBattle(1); war.Advance(SquadStep); twin.Advance(SquadStep); var all = WholeMap(war); byte me = (byte)war.Rules.PlayerSlot; var home = war.Hero.Cell; Vector2I? at = null;
         for (int r = 9; r <= 14 && at == null; r++) for (int dx = -r; dx <= r && at == null; dx++) { var c = home + new Vector2I(dx, r); if (war.Inside(c) && war.CanStand(war.Hero, c)) at = c; }
-        var engine = war.SpawnForTest(16, at!.Value, 1); engine.Record[0x19] = (byte)((engine.Parameters[0x45] >> 1) - 1); byte army = war.SelectBox(all[0], all[1]).Squad;
+        var engine = war.SpawnForTest(16, at!.Value, 1); engine.Record[0x19] = (byte)((engine.Parameters[0x45] >> 1) - 1); twin.SpawnForTest(16, at!.Value, 1).Record[0x19] = engine.Record[0x19]; twin.Diplomacy.Hostile[me] |= 1u << engine.Record[3]; war.Recording = true; byte army = war.SelectBox(all[0], all[1]).Squad;
         war.Diplomacy.Hostile[me] &= ~(1u << engine.Record[3]); Check(!war.SquadCapture(army, engine.Id) && !war.SquadCapture(army, war.Hero.Id) && !war.SquadCapture(army, 1u << 30) && war.PlayerSquad(army)[2] == 0, "52A6 for a group refuses the machine of a peaceful neighbour, a unit and nothing");
         war.Diplomacy.Hostile[me] |= 1u << engine.Record[3]; var before = war.SquadMembers(army).Select(a => a.Record[0x14]).ToArray(); Check(war.SquadCapture(army, engine.Id), "and takes that of an enemy"); q = war.PlayerSquad(army).ToArray();
         Check(q[2] == 5 && q[4] == 0x96 && q[5] == 0 && BitConverter.ToUInt32(q, 0x0f) == engine.Id && war.SquadMembers(army).Select(a => a.Record[0x14]).SequenceEqual(before), $"1FB9C: the state 5 with the priority 96h, no member is written ({Convert.ToHexString(q)})");
-        war.Advance(SquadStep); war.Advance(SquadStep); Check(war.PlayerSquad(army)[2] == 5 && war.PlayerSquad(army)[5] == 1 && war.PlayerSquad(army)[0x13] <= at.Value.X && at.Value.X <= war.PlayerSquad(army)[0x15] && war.PlayerSquad(army)[0x14] <= at.Value.Y && at.Value.Y <= war.PlayerSquad(army)[0x16], $"1FAD9 leads the squad to the machine at {at} ({SquadText(war, army)})");
-        for (int i = 0; i < 1500 && war.PlayerSquad(army)[2] == 5; i++) war.Advance(SquadStep); GD.Print($"Capture ends: {SquadText(war, army)}, the machine: owner {engine.Record[3]}, alive {engine.Alive}");
+        war.Advance(SquadStep); war.Advance(SquadStep); Check(war.PlayerSquad(army)[2] == 5 && war.PlayerSquad(army)[5] == 1 && war.PlayerSquad(army)[0x0d] == at.Value.X && war.PlayerSquad(army)[0x0e] == at.Value.Y, $"1FAD9 leads the squad to the machine at {at} ({SquadText(war, army)})");
+        var crew = war.SquadMembers(army).ToArray(); var orders = crew.ToDictionary(a => a, _ => (byte)0); bool fought = false;
+        for (int i = 0; i < 1500 && war.PlayerSquad(army)[2] == 5; i++)
+        {
+            war.Advance(SquadStep); fought |= war.PlayerSquad(army)[5] == 2;
+            foreach (var a in crew) if (BitConverter.ToUInt32(a.Record, 0x1c) == engine.Id && orders[a] == 0 && (a.Record[0x14] & 0x78) is 0x50 or 0x58) orders[a] = (byte)(a.Record[0x14] & 0x78);
+        }
+        Check(fought && crew.All(a => orders[a] == ((BitConverter.ToUInt32(a.Parameters, 0x40) & 0x1000) != 0 && (a.Record[0x0f] & 8) != 0 ? 0x58 : 0x50)) && orders.Values.Distinct().Count() == 2, $"1EE02: at the machine those who can enter it get 58h, the others attack it ({string.Join(' ', crew.Select(a => $"{a.Source.TemplateName}:{orders[a]:X}"))})");
+        Check(!engine.Alive && engine.Team == 1, $"The leader breaks the machine before the militia is in it (alive {engine.Alive}, team {engine.Team})");
         Check(war.SquadMembers(army).Count(a => (a.Cell - at.Value).Abs() is var d && Math.Max(d.X, d.Y) <= 8) >= war.SquadMembers(army).Count - 1, "The squad has come to the machine");
+        twin.Replay([.. war.Journal], [.. war.SearchCuts]); Check(WorldFingerprint(twin) == WorldFingerprint(war), "The journal gives the capture of a squad again");
+
+        using var peace = DeathBattle(1); peace.Advance(SquadStep); var empty = peace.SpawnForTest(16, at!.Value, 1); empty.Record[0x19] = (byte)((empty.Parameters[0x45] >> 1) - 1); peace.Diplomacy.Hostile[me] |= 1u << empty.Record[3];
+        byte guard = peace.FormSquad(peace.Actors.Where(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Ополченец").Select(a => a.Id)).Squad; int men = peace.SquadMembers(guard).Count; Check(men > 1 && peace.SquadCapture(guard, empty.Id), $"A squad of the militia alone ({men})");
+        int taken = 0; for (; taken < 1500 && empty.Team == 1 && empty.Alive; taken++) peace.Advance(SquadStep); for (int i = 0; i < 8; i++) peace.Advance(SquadStep);
+        Check(empty.Alive && empty.Team == 0 && empty.Record[0x31] == 0 && peace.SquadMembers(guard).Count == men - 1, $"One of them takes the machine (after {taken} steps, alive {empty.Alive}, team {empty.Team}, +31 {empty.Record[0x31]:X}, the squad {men} → {peace.SquadMembers(guard).Count})");
     }
     /// <summary>The squads with the whole game around them: the settlements play, the squad is sent at every enemy in turn (gathering, the fight, the retreat, the call for help: 1F1DF, 1F72C, the requests of 209B0) for the three heroes.</summary>
     private void PlayerSquadSoak()
