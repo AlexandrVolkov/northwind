@@ -112,6 +112,7 @@ public sealed partial class Skirmish
 
     private OriginalItemRules? _itemRules; private SkirmishItemWorld? _itemWorld;
     public OriginalItemRules ItemRules => _itemRules ??= new OriginalItemRules(code => ItemTable[code].Handler, code => code < ItemTable.Count && ItemTable[code].StaticHex.Length == 26 ? Convert.FromHexString(ItemTable[code].StaticHex) : null);
+    internal IQuestWorld QuestWorldForTest => ItemWorld;
     private SkirmishItemWorld ItemWorld => _itemWorld ??= new SkirmishItemWorld(this);
     /// <summary>The inventory of a settlement (20 slots, participant +CD) for the checks of the discharge of the mages.</summary>
     public byte[] SettlementItems(byte owner) => ItemWorld.Inventory(owner);
@@ -138,10 +139,10 @@ public sealed partial class Skirmish
     /// <summary>The participants as the item handlers see them: the player's wallet and inventory, the objects of an owner, the streams of random numbers.</summary>
     private sealed class SkirmishItemWorld(Skirmish battle) : IQuestWorld
     {
-        private readonly byte[][] _inventories = Enumerable.Range(0, 8).Select(_ => new byte[InventorySlots]).ToArray();
-        public byte[] Inventory(int owner) => owner == battle.Rules.PlayerSlot ? battle.Inventory : _inventories[owner & 7];
+        private readonly byte[][] _inventories = Enumerable.Range(0, ParticipantCapacity).Select(_ => new byte[InventorySlots]).ToArray();
+        public byte[] Inventory(int owner) => owner == battle.Rules.PlayerSlot ? battle.Inventory : _inventories[owner & (ParticipantCapacity - 1)];
         // Every participant has its purse in its record (+18 metal, +1C wood, +20 gold): the player's is the port's Metal/Gold, the others' are read and written in the record (the original credits any owner).
-        private bool Other(int owner) => owner != battle.Rules.PlayerSlot && owner >= 0 && owner < 8 && battle._participants[owner] is { Length: > 0x24 };
+        private bool Other(int owner) => owner != battle.Rules.PlayerSlot && owner >= 0 && owner < battle._participantCount && battle._participants[owner] is { Length: > 0x24 };
         public uint Gold(int owner) => owner == battle.Rules.PlayerSlot ? battle.Gold : Other(owner) ? battle.AiResources(owner).Third : 0;
         public void SetGold(int owner, uint value) { if (owner == battle.Rules.PlayerSlot) battle.Gold = value; else if (Other(owner)) battle.SetAiResources(owner, battle.AiResources(owner) with { Third = value }); }
         // The item handler 11ECB credits participant +18 and the statistics +1A0C: the metal of the port (Wallet.First), not its wood (+1C).

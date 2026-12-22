@@ -99,14 +99,14 @@ public sealed partial class Skirmish
     }
 
     /// <summary>The participants of the battle in the layout of the original (0xF5 bytes each, DS:97A), with the stores of the player.</summary>
-    public byte[] CampaignParticipants() { var ds = CampaignMemory(); CampaignPlayerToMemory(ds); return ds.AsSpan(0x97a, 0xf5 * 8).ToArray(); }
+    public byte[] CampaignParticipants() { var ds = CampaignMemory(); CampaignPlayerToMemory(ds); return ds.AsSpan(0x97a, 0xf5 * _participantCount).ToArray(); }
 
     /// <summary>The states of the armies in the layout of the original (stride 1A35): the blocks of the ported AI (they carry +61/+62, the cell of the settlement, 1E53A, and +19E9, +19F1, +5C
     /// of the census 1E87A, which runs for every participant).</summary>
     public byte[] CampaignArmyStates()
     {
-        var states = new byte[8 * OriginalCampaignRegions.State];
-        for (int slot = 0; slot < 8; slot++)
+        var states = new byte[_participantCount * OriginalCampaignRegions.State];
+        for (int slot = 0; slot < _participantCount; slot++)
         {
             var block = _aiBlocks[slot]; if (block == null) continue;
             block.AsSpan(0, Math.Min(block.Length, OriginalCampaignRegions.State)).CopyTo(states.AsSpan(slot * OriginalCampaignRegions.State));
@@ -335,7 +335,7 @@ public sealed partial class Skirmish
             var raw = new byte[size]; ds.AsSpan((int)at, Math.Min(size, 0x100)).CopyTo(raw);
             var actor = new SkirmishActor { Source = new ObjectRecord { RuntimeReference = _nextEconomyId++, TemplateName = template.Name, TemplateFile = file, TemplateIndex = index, RecordBytes = size,
                     RawX = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(4)), RawY = BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(8)), RawLayer = raw[0x0d] },
-                Template = template, Parameters = parameters, Record = raw, Rules = SpecOf(file, template, parameters), Team = owner == Rules.PlayerSlot ? 0 : 1, PoolRecord = offset };
+                Template = template, Parameters = parameters, Record = raw, Rules = SpecOf(file, template, parameters), Team = TeamOfSlot(owner), PoolRecord = offset };
             ObjectPool.Store(offset, raw, army, index);
             if (!actor.Structure) actor.Route.Attach(_routes, actor.Record);
             Actors.Add(actor);

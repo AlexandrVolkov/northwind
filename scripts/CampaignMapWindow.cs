@@ -23,8 +23,8 @@ public partial class CampaignMapWindow : Control
     public CampaignMapFlags.Flag[] Marks()
     {
         if (_marks != null || State == null) return _marks ?? [];
-        _marks = CampaignMapFlags.Build(State.Regions, CampaignState.Armies, Player).ToArray();
-        _records = _marks.Select(m => MarkRecord(State.Regions, m, Player, false)).ToArray();
+        _marks = CampaignMapFlags.Build(State.Regions, State.EpisodeArmies, Player).ToArray();
+        _records = _marks.Select(m => MarkRecord(State.Regions, m, Player, false, State.EpisodeArmies)).ToArray();
         return _marks;
     }
     public CampaignMapFlags.Flag[] Flags() => Marks().Where(f => f.Kind == CampaignMapFlags.Kind.Flag).ToArray();
@@ -126,7 +126,7 @@ public partial class CampaignMapWindow : Control
 
     /// <summary>The record 58h of the mark as the original holds it: x, y (+0, +4), the name pointer (+1Ch) and the portrait (+20h). The summary of the player (1A2FF: C9E5/C9F1) gets the sums of
     /// the nine squares (OriginalCampaignTotals, 1A40B, Codex C39); the mark of another leader (1A60A: a new cleared record) has the note of its region record (+23h) and zero sums.</summary>
-    public static byte[] SummaryMark(byte[] regions, CampaignMapFlags.Flag mark, byte player)
+    public static byte[] SummaryMark(byte[] regions, CampaignMapFlags.Flag mark, byte player, int participants = CampaignState.Armies)
     {
         var m = new byte[0x58];
         System.BitConverter.GetBytes(mark.X).CopyTo(m, 0); System.BitConverter.GetBytes(mark.Y).CopyTo(m, 4);
@@ -134,7 +134,7 @@ public partial class CampaignMapWindow : Control
         if (mark.Own)
         {
             System.BitConverter.GetBytes(CampaignMapFlags.SummaryWord(0x18 + player * 4)).CopyTo(m, 0x1c); m[0x20] = (byte)CampaignMapFlags.SummaryWord(0x24 + player * 4);
-            OriginalCampaignTotals.Populate(m, regions, CampaignState.Armies, player);
+            OriginalCampaignTotals.Populate(m, regions, participants, player);
             if (mark.Region >= 0) System.BitConverter.GetBytes(RegionText + (uint)(mark.Region * OriginalCampaignRegions.Region + 1 + player * OriginalCampaignRegions.Record + 0x23)).CopyTo(m, 0x1c);   // 1A60A writes the note of the region over the name
         }
         else System.BitConverter.GetBytes(RegionText + (uint)(mark.Region * OriginalCampaignRegions.Region + 1 + mark.Army * OriginalCampaignRegions.Record + 0x23)).CopyTo(m, 0x1c);
@@ -166,10 +166,10 @@ public partial class CampaignMapWindow : Control
 
     /// <summary>The record 58h of a mark of the list as the original makes it (OriginalCampaignMarks, Codex): a flag by 1A553 (AddFlag: the name +18h and the note +1Ch of the region record, the values
     /// +22h.. of the settlement), a line by 1A69B, a leader mark or the summary by <see cref="SummaryMark"/>; the place is the one after the push-apart; bit 0 of +21h is the open window.</summary>
-    public static byte[] MarkRecord(byte[] regions, CampaignMapFlags.Flag f, byte player, bool open)
+    public static byte[] MarkRecord(byte[] regions, CampaignMapFlags.Flag f, byte player, bool open, int participants = CampaignState.Armies)
     {
         byte[] m;
-        if (f.Kind == CampaignMapFlags.Kind.Leader) m = SummaryMark(regions, f, player);
+        if (f.Kind == CampaignMapFlags.Kind.Leader) m = SummaryMark(regions, f, player, participants);
         else
         {
             var list = new byte[1 + OriginalCampaignMarks.Size];
@@ -192,7 +192,7 @@ public partial class CampaignMapWindow : Control
         if (_map != null) DrawTexture(_map, Vector2.Zero);
         if (State == null) return;
         if (ShowFree && _free != null)
-            foreach (int square in FreeSquares(State.Regions, CampaignState.Armies, Player))
+            foreach (int square in FreeSquares(State.Regions, State.EpisodeArmies, Player))
                 DrawTextureRectRegion(_free, new Rect2(square % 3 * 150 + 70, square / 3 * 150, 182, 182), new Rect2(square % 3 * 182, square / 3 * 182, 182, 182));
         _font ??= CampaignWindowFont.Load();
         var display = new SummaryDisplay(this, _font, State.Regions);
