@@ -1,8 +1,11 @@
 using System.Buffers.Binary;
 namespace Northwind;
 
+/// <summary>What the remains 313 ask: the object under them.</summary>
+public interface IFaunaRemainsWorld { (bool Zf, uint Flags) Lookup(byte[] r); }   // FS:A1 (982B): ZF, the template flags +40
+
 /// <summary>The services of the scripts of ARMY__05.WRK (bird, bird generator, wolf, bear, remains).</summary>
-public interface IFaunaWorld
+public interface IFaunaWorld : IFaunaRemainsWorld
 {
     uint RandomA();                                         // FS:109 (9E41)
     void Redraw();                                          // FS:1D (81D9)
@@ -21,7 +24,6 @@ public interface IFaunaWorld
     uint Create(byte al, byte ah, byte bl, byte bh, uint ecx, uint edx);   // FS:45 (A758): the new object's reference
     void Occupy(uint reference);                            // FS:19B (43E5)
     IReadOnlyList<byte> Children(byte owner);               // the template (+0E) of every object of the participant's chain
-    (bool Zf, uint Flags) Lookup(byte[] r);                 // FS:A1 (982B): ZF, the template flags +40
 }
 
 /// <summary>The scripts of ARMY__05 (docs/fauna.md): bird 0..5E, generator 70..E9, wolf EA..13A (state 0 handler 13F), bear 1A8 (handler 239), wolf 2A2 (handler 2F7) and the remains 313..371. Verified
@@ -90,7 +92,7 @@ public static class OriginalFauna
 
     /// <summary>The remains (313..371): AH ≠ 1 sets them up from the creature (+3 the owner → +2, +25 the heading → the frame D4h + 2 · (heading &amp; 6), the time 258h, the stages 4) unless the template
     /// is not a corpse-leaving one and AL = 2; AH = 1 counts the time, shows the next frame and after the last stage the object ends (+0 = FFh).</summary>
-    public static void Remains(IFaunaWorld w, byte al, byte ah, byte[] r, byte[] source)
+    public static void Remains(IFaunaRemainsWorld w, byte al, byte ah, byte[] r, byte[] source)
     {
         if (ah != 1)
         {

@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Northwind;
 
 /// <summary>The effect pool of the skirmish (LE:1 9727 and 96CD over <see cref="OriginalEffectPool"/>): the records of 22h bytes live in <see cref="EffectMemory"/>, the script of a type is the one the effect table of its army
-/// names (<see cref="OriginalEffectTypes"/>), run by <c>OriginalArmy0nEffects.Run</c>. ADAPTER: only the scripts that need no service of the world (the frame animations and the fragments, which keep to their own record and the creator's) are
-/// run; a request for another type is refused and stays in <see cref="Skirmish.EffectRequests"/> only. The records are not drawn yet.</summary>
+/// names (<see cref="OriginalEffectTypes"/>), run by <c>OriginalArmy0nEffects.Run</c>. The services of the world come from the
+/// skirmish. ADAPTER: a request for a type that is not run here (the volcano of ARMY__04, some stones the skirmish makes itself) is refused and stays in <see cref="Skirmish.EffectRequests"/> only.</summary>
 /// <summary>A world of the effect scripts that is told which record the pool runs (the services FS:AD, A5, A9 and 35 work on it).</summary>
 public interface IEffectCursor
 {
@@ -49,6 +49,28 @@ public sealed class SkirmishEffects
     /// <summary>The kind of the lightnings (types 1Eh, 1Fh, 20h: 13A3, 13F9, 143D, <see cref="OriginalArmy00Effects"/> k = 3..5); the red one lowers the health of what it strikes to 0Ah.</summary>
     public const int LightningKind = 106;
 
+    /// <summary>The blows whose AH = 0 strikes and turns into a spark or ends: 19h (10B3, the raven and the bird), 1Ch (129D, the bewitched warrior), 21h (1481, the wolves), 22h (14CE, the bear).</summary>
+    public const int BlowKind = 107;
+    /// <summary>What an arrow becomes (types 7 and 0Fh: 7FE, AEB): it falls at the obstacle or sticks in the object.</summary>
+    public const int SpentArrowKind = 108;
+    /// <summary>The corpses (type 1 of ARMY__01 and ARMY__02: 102D, 161D) and the blood (type 3 of the army 0: 6C7).</summary>
+    public const int CorpseKind = 109;
+    /// <summary>The effects of the deaths of ARMY__03 (types 1..6, 9..0Fh, 14h): this plus the type; the remains of a bird (ARMY__05 type 0: 313).</summary>
+    public const int MageDeathKind = 200, BirdRemainsKind = 300;
+    private static readonly HashSet<int> MageDeaths = [1, 2, 3, 4, 5, 6, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x14];
+    /// <summary>What the skirmish gives to the effects of blows and deaths; without it they are refused.</summary>
+    public sealed class DeathServices
+    {
+        /// <summary>The number of the ARMY__0n files behind an army byte (the scenarios list ARMY__05 as the army 4).</summary>
+        public required Func<byte, int> File { get; init; }
+        /// <summary>The world of a script for the record and its creator.</summary>
+        public required Func<byte[], byte[], IObjectScriptWorld> World { get; init; }
+        /// <summary>The corpse or blood record, AH and the dead unit.</summary>
+        public required Action<byte[], int, byte[]> Corpse { get; init; }
+    }
+    private readonly DeathServices? _deaths;
+    private int FileOf(int army) => _deaths == null ? army : _deaths.File((byte)army);
+
     private readonly OriginalEffectTypes _types;
     /// <summary>The 7-byte DAT records of the effect types (width, height, script, mode).</summary>
     public OriginalEffectTypes Types => _types;
@@ -58,9 +80,9 @@ public sealed class SkirmishEffects
 
     /// <summary>The effects of the army scripts live in <paramref name="store"/>, the pool of the skirmish (<c>Skirmish.Stones</c>): they share its 963 slots with the effects the skirmish drives itself.</summary>
     public SkirmishEffects(OriginalEffectTypes types, uint limitX, uint limitY, IArmy01EffectWorld world, EffectRecords? store = null, Action<byte[]>? stoneStep = null, Func<byte[], IObjectScriptWorld>? footWorld = null, Action<byte[], byte>? stoneCreate = null,
-        Func<byte[], uint, uint, IObjectScriptWorld>? army3World = null)
+        Func<byte[], uint, uint, IObjectScriptWorld>? army3World = null, DeathServices? deaths = null)
     {
-        _army3World = army3World; _footWorld = footWorld; _stoneStep = stoneStep; _stoneCreate = stoneCreate; _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
+        _deaths = deaths; _army3World = army3World; _footWorld = footWorld; _stoneStep = stoneStep; _stoneCreate = stoneCreate; _types = types; _world = world; _limitX = limitX; _limitY = limitY; _store = store ?? new EffectRecords();
     }
 
     /// <summary>True for a record that the scripts of the armies drive (not the effects of the skirmish itself).</summary>
@@ -77,6 +99,15 @@ public sealed class SkirmishEffects
     /// <summary>The kind of script (the k of Run) of an effect of the type, or -1 when the army has no script of it among those the skirmish runs.</summary>
     public int Kind(int army, int type)
     {
+        if (_deaths != null && army >= 0)
+        {
+            int file = FileOf(army);
+            if (file == 0 && type is 0x19 or 0x1c or 0x21 or 0x22) return BlowKind;
+            if (file == 0 && type is 7 or 0x0f) return SpentArrowKind;
+            if (file == 0 && type == OriginalCorpseRules.Blood || file is 1 or 2 && type == OriginalCorpseRules.Corpse) return CorpseKind;
+            if (file == 3 && MageDeaths.Contains(type)) return MageDeathKind + type;
+            if (file == 5) return type == 0 ? BirdRemainsKind : -1;
+        }
         if (army is < 0 or > 3 || army == 3 && _army3World == null) return -1;
         if (army == 0 && _stoneStep != null && StoneTypes.Contains((byte)type)) return StoneKind;
         if (army == 0 && _footWorld != null && type is 1 or 0x10 or 0x17) return FootKind;
@@ -140,9 +171,10 @@ public sealed class SkirmishEffects
     /// <summary>96CD: one update of every live effect of this dispatcher, slot by slot (a finished one frees its slot).</summary>
     public void Update()
     {
-        foreach (var r in _store.ToArray())
+        // 96E0..9726 walks the slots themselves: an effect that a script makes in a slot further on gets its first step in the same pass, one in a slot already passed in the next.
+        for (int slot = 0; slot < EffectRecords.Slots; slot++)
         {
-            if (!Driven(r)) continue;
+            if (_store[slot] is not { } r || !Driven(r)) continue;
             Run(1, r, [], 0);
             if (r[0] == 0xff) _store.Remove(r);
         }
@@ -162,6 +194,7 @@ public sealed class SkirmishEffects
 
     private void RunScript(int ah, byte[] r, int k, byte[] parent, uint parentRel, uint ebx, uint ecx, uint edx)
     {
+        if (k >= BlowKind) { RunDeath(ah, r, k, parent, parentRel, ebx); return; }
         switch (r[1])
         {
             case 0 when k == StoneKind: if (ah == 1) _stoneStep!(r); break;
@@ -187,5 +220,32 @@ public sealed class SkirmishEffects
                 }
                 break;
         }
+    }
+
+    private void RunDeath(int ah, byte[] r, int k, byte[] parent, uint parentRel, uint ebx)
+    {
+        if (k == CorpseKind) { _deaths!.Corpse(r, ah, parent); return; }
+        if (k == BlowKind && r[0] != 0x19) { OriginalArmy00Effects.Run(_world, r, ah, r[0] switch { 0x1c => 1, 0x21 => 6, _ => 7 }, parent, parentRel, ebx); return; }
+        var w = _deaths!.World(r, parent);
+        switch (k)
+        {
+            case BlowKind: OriginalObjectScripts.FxHit(w, r, parent); break;
+            case SpentArrowKind when r[0] == 7: OriginalObjectScripts.Fx7fe(w, r, ah, (byte)ebx); break;
+            case SpentArrowKind: OriginalObjectScripts.Fxaeb(w, r, ah, (byte)ebx); break;
+            case BirdRemainsKind: OriginalFauna.Remains((IFaunaRemainsWorld)w, ah == 1 ? (byte)0 : w.ServiceA1().Al, (byte)ah, r, parent); break;
+            case MageDeathKind + 1: OriginalObjectScripts.MageFx2f4e(w, r, ah, parent); break;
+            case MageDeathKind + 2 or MageDeathKind + 3 or MageDeathKind + 4: OriginalObjectScripts.MageBlast(w, r, parent, 0x400000, k - MageDeathKind - 2); break;
+            case MageDeathKind + 5: OriginalObjectScripts.MageSpray(w, r, ah, parent, 0); break;
+            case MageDeathKind + 6 or MageDeathKind + 9 or MageDeathKind + 0xa or MageDeathKind + 0xb or MageDeathKind + 0xc: OriginalObjectScripts.MageSpray(w, r, ah, parent, 1); break;
+            case MageDeathKind + 0xd or MageDeathKind + 0xe: OriginalObjectScripts.MageClear(w, r, parent, k - MageDeathKind - 0xd); break;
+            case MageDeathKind + 0xf: OriginalObjectScripts.MageFx31e7(w, r, ah, parent); break;
+            case MageDeathKind + 0x14: OriginalObjectScripts.MageFx340f(w, r, ah, (byte)ebx); break;
+        }
+    }
+
+    /// <summary>The jump of an arrow's step (593) into 7FE or AEB with AH = 0: the record goes on in its slot as the type 7 or 0Fh; false when it ended at once.</summary>
+    public bool SpendArrow(byte[] r, bool stuck, byte bl)
+    {
+        r[0] = stuck ? (byte)0x0f : (byte)7; Run(0, r, [], 0, bl); return r[0] != 0xff;
     }
 }

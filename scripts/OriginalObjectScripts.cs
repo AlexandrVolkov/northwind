@@ -20,6 +20,8 @@ public interface IObjectScriptWorld : IFootstepWorld
     byte TemplateByte3 { get; }                       // DAT[3] of the object (EDI in AH = 1)
     ushort TemplateBase { get; }                      // DAT[48], the base frame
     void EffectAt(byte army, byte type, byte layer, uint x, uint y);   // FS:19 called with registers only
+    /// <summary>FS:19 called with registers and one dword on the stack (EBX of the effect's AH = 0).</summary>
+    void EffectPushed(byte army, byte type, byte layer, uint x, uint y, uint pushed) => EffectAt(army, type, layer, x, y);
     byte[]? FindObject(byte owner, byte army, byte template, byte skip);   // FS:14F = 11BE0
     void ClearQuestField(byte[] record);              // [participant of the owner + 12h] = 0 (FS:6D)
     (bool Zf, byte Al, byte[] Object, uint Reference) ServiceA1();   // FS:A1 (ZF = nothing found)
@@ -608,7 +610,7 @@ public static partial class OriginalObjectScripts
         if (x < w.MapWidthPx)
         {
             uint y = U32(r, 0xc) + (uint)((sbyte)w.Random2() * 2);
-            if (y < w.MapHeightPx) { w.Random2(); w.EffectAt(r[1], 0x14, 1, x, y); }
+            if (y < w.MapHeightPx) w.EffectPushed(r[1], 0x14, 1, x, y, (uint)(w.Random2() & 7));
         }
         r[0x16]--; if (r[0x16] == 0) r[0] = 0xff;
     }

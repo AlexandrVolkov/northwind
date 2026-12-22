@@ -1002,10 +1002,12 @@ public partial class SkirmishMain : Node2D
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
         // 1D227 skips the templates with 80000h in DAT+40 (docs/sprite-renderer.md): the wolves and the bear, the talking object, the generators, the switches, the rockfalls.
         foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a))) if (!_showFog || actor.Team == 0 || Seen(actor.Cell)) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
+        foreach (var picture in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) == 0)) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(picture.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(picture.AsSpan(7)), null, picture));
         foreach (var print in Battle.PoolEffects(0, 1, 0x10, 0x17) ?? []) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), null, print));
         foreach (var (_, _, actor, print) in layer.OrderBy(e => e.Y).ThenBy(e => e.X))
         {
             if (actor != null) { DrawActor(actor); continue; }
+            if (print![0] is not (1 or 0x10 or 0x17) || print[1] != 0) { DrawDeathPicture(print); continue; }
             if (OriginalFootsteps.Anchor(print, Battle.Fx.Types) is { } at && _frames.TryGetValue(("ARMY__00.EFF", print![0], BinaryPrimitives.ReadUInt16LittleEndian(print.AsSpan(3))), out var footFrame))
                 DrawTextureRectRegion(_sprites, new Rect2(at.X, at.Y, footFrame.Width, footFrame.Height), new Rect2(footFrame.X, footFrame.Y, footFrame.Width, footFrame.Height));
         }
@@ -1112,25 +1114,7 @@ public partial class SkirmishMain : Node2D
                 DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(frame.TeamSlot % 64 * 64, frame.TeamSlot / 64 * 64, frame.Width, frame.Height));
             else DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(frame.X, frame.Y, frame.Width, frame.Height));
         }
-        foreach (var corpse in Battle.Corpses)
-        {
-            var at = new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(corpse.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(corpse.AsSpan(0xc)));
-            ushort frameNumber = BinaryPrimitives.ReadUInt16LittleEndian(corpse.AsSpan(3));
-            BattleFrame? sprite = null;
-            if (corpse[1] == 2)
-            {
-                // The unit's own last death frame first, then the corpse frames of ARMY__02 effect type 1.
-                _frames.TryGetValue(("ARMY__02.DAT", corpse[0x0e], frameNumber), out sprite);
-                if (sprite == null) _frames.TryGetValue(("ARMY__02.EFF", 1, frameNumber), out sprite);
-                if (sprite == null) { DrawRect(new Rect2(at - new Vector2(9, 4), new Vector2(18, 8)), new Color(.25f, .18f, .12f, .35f + corpse[0x17] * .1f)); continue; }
-            }
-            else if (!_frames.TryGetValue(("ARMY__00.EFF", 3, frameNumber), out sprite)) { DrawCircle(at, 3, new Color(.5f, .05f, .05f, .5f)); continue; }
-            var spriteSize = new Vector2(sprite.Width, sprite.Height);
-            var spriteAt = OriginalEffectAnchor(corpse, sprite.Width, sprite.Height);
-            if (corpse[1] == 2 && sprite.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(corpse[2]), out var corpseSheet))
-                DrawTextureRectRegion(corpseSheet, new Rect2(spriteAt, spriteSize), new Rect2(sprite.TeamSlot % 64 * 64, sprite.TeamSlot / 64 * 64, sprite.Width, sprite.Height));
-            else DrawTextureRectRegion(_sprites, new Rect2(spriteAt, spriteSize), new Rect2(sprite.X, sprite.Y, sprite.Width, sprite.Height));
-        }
+        foreach (var remains in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) != 0 || r[0] == 1 && r[1] is 1 or 2)) DrawDeathPicture(remains);
         foreach (var arrow in Battle.Arrows)
         {
             // Effect record: position +7/+0C, 24.8 velocity +18/+1C, height above ground +10 (8.8).
@@ -1216,6 +1200,17 @@ public partial class SkirmishMain : Node2D
     /// are drawn as sprites with the objects, and their +17 stays FFh (a circle of 231 px otherwise).</summary>
     public static (float Radius, Color Color)? SmokeCircle(ReadOnlySpan<byte> effect)
         => effect[0] == OriginalCatapultRules.Explosion ? (Math.Clamp(6 + (0x12 - effect[0x17]), 0, 24), new Color(.55f, .5f, .45f, Math.Min(1f, effect[0x17] / 36f))) : null;
+    /// <summary>A corpse, blood, the remains of a bird, the storm of a dead hermit or a spent arrow: the frame +3 of the sprite of its army in the colours of the owner +2.</summary>
+    private void DrawDeathPicture(byte[] effect)
+    {
+        string file = Battle.ArmyFileName(effect[1]); int number = BinaryPrimitives.ReadUInt16LittleEndian(effect.AsSpan(3));
+        if (!FrameOfArmy(file.Replace(".DAT", ".EFF"), number, out var f) && !FrameOfArmy(file, number, out f)) return;
+        var place = OriginalEffectAnchor(effect, f.Width, f.Height); var size = new Vector2(f.Width, f.Height);
+        if (_showFog && !Seen(new Vector2I(BinaryPrimitives.ReadInt32LittleEndian(effect.AsSpan(7)) >> 5, BinaryPrimitives.ReadInt32LittleEndian(effect.AsSpan(0xc)) >> 5))) return;
+        if (f.TeamSlot >= 0 && effect[2] != 0xff && _teamSheets.TryGetValue(Battle.ColorTable(effect[2]), out var sheet))
+            DrawTextureRectRegion(sheet, new Rect2(place, size), new Rect2(f.TeamSlot % 64 * 64, f.TeamSlot / 64 * 64, f.Width, f.Height));
+        else DrawTextureRectRegion(f.Page == 1 ? _spritesHorde : _sprites, new Rect2(place, size), new Rect2(f.X, f.Y, f.Width, f.Height));
+    }
     private bool DrawEffectSprite(byte type, ReadOnlySpan<byte> effect)
     {
         if (!_frames.TryGetValue(("ARMY__00.EFF", type, BinaryPrimitives.ReadUInt16LittleEndian(effect[3..])), out var f)) return false;

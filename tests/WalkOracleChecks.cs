@@ -21,7 +21,7 @@ public partial class TestRunner
             battle.Objective.Health = 100;
             BinaryPrimitives.WriteUInt32LittleEndian(u.Record.AsSpan(4), 50 * 32 + 16); BinaryPrimitives.WriteUInt32LittleEndian(u.Record.AsSpan(8), 50 * 32 + 16);
             u.Record[0x25] = (byte)c.GetProperty("heading").GetInt32();
-            var goal = c.GetProperty("goal"); battle.Move([u.Id], new Vector2I(goal[0].GetInt32(), goal[1].GetInt32()));
+            var goal = c.GetProperty("goal"); battle.Move([u.Id], new Vector2I(goal[0].GetInt32(), goal[1].GetInt32())); u.Record[0x14] = 1; u.Record[0x2d] = 0x20;   // the oracle starts with the walk already asked for (8CA1), not with the order
             bool same = true; int index = 0;
             foreach (var p in c.GetProperty("positions").EnumerateArray())
             {
@@ -50,7 +50,7 @@ public partial class TestRunner
             var start = c.GetProperty("start");
             BinaryPrimitives.WriteUInt32LittleEndian(u.Record.AsSpan(4), (uint)(start[0].GetInt32() * 32 + 16)); BinaryPrimitives.WriteUInt32LittleEndian(u.Record.AsSpan(8), (uint)(start[1].GetInt32() * 32 + 16));
             u.Record[0x25] = (byte)c.GetProperty("heading").GetInt32();
-            var goal = c.GetProperty("goal"); battle.Move([u.Id], new Vector2I(goal[0].GetInt32(), goal[1].GetInt32()));
+            var goal = c.GetProperty("goal"); battle.Move([u.Id], new Vector2I(goal[0].GetInt32(), goal[1].GetInt32())); u.Record[0x14] = 1; u.Record[0x2d] = 0x20;   // the oracle starts with the walk already asked for (8CA1), not with the order
             int index = 0, firstDiff = -1; string detail = "";
             foreach (var p in c.GetProperty("positions").EnumerateArray())
             {

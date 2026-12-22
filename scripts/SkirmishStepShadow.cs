@@ -68,7 +68,8 @@ public sealed partial class Skirmish
         public byte[] Route => route;
         public uint PoolBase => 0;
         public byte G525 => actor.Goal is { } g ? (byte)g.X : (byte)0xff; public byte G526 => actor.Goal is { } g ? (byte)g.Y : (byte)0xff;
-        public byte G1C61 { get => Live ? (byte)battle._rebuildBudget : (byte)0; set { if (Live) battle._rebuildBudget = value; } } public uint G2730 => Live ? _g2730 : 0xffffffff;
+        public byte G1C61 { get { if (Live) return (byte)battle._rebuildBudget; Unsupported = true; return 0; }   // only the rebuild reads it: the route ended short of the goal (a new order), not shadowed
+            set { if (Live) battle._rebuildBudget = value; } } public uint G2730 => Live ? _g2730 : 0xffffffff;
         public void Call(uint address, ActionRegs g)
         {
             switch (address)

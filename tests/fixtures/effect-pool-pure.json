@@ -2434,7 +2434,47 @@
       1790,
       1845
     ],
-    "army0_uses_pure": false
+    "army0_uses_pure": false,
+    "other_kinds": {
+      "0": {
+        "0x19": "BlowKind",
+        "0x1C": "BlowKind",
+        "0x21": "BlowKind",
+        "0x22": "BlowKind",
+        "0x07": "SpentArrowKind",
+        "0x0F": "SpentArrowKind",
+        "0x1A": "DiseaseKind",
+        "0x1E": "LightningKind",
+        "0x1F": "LightningKind",
+        "0x20": "LightningKind",
+        "0x03": "CorpseKind"
+      },
+      "1": {
+        "0x01": "CorpseKind"
+      },
+      "2": {
+        "0x01": "CorpseKind"
+      },
+      "3": {
+        "0x01": "MageDeathKind",
+        "0x02": "MageDeathKind",
+        "0x03": "MageDeathKind",
+        "0x04": "MageDeathKind",
+        "0x05": "MageDeathKind",
+        "0x06": "MageDeathKind",
+        "0x09": "MageDeathKind",
+        "0x0A": "MageDeathKind",
+        "0x0B": "MageDeathKind",
+        "0x0C": "MageDeathKind",
+        "0x0D": "MageDeathKind",
+        "0x0E": "MageDeathKind",
+        "0x0F": "MageDeathKind",
+        "0x14": "MageDeathKind"
+      },
+      "5": {
+        "0x00": "BirdRemainsKind"
+      }
+    }
   },
   "separate_cs_check": {
     "separate_paths": {
@@ -2442,11 +2482,6 @@
         "file": "scripts/Skirmish.cs",
         "symbol": "OriginalCombatRules.StrikeEffect",
         "note": "ближний удар 4F3; результат 4/5 передаётся в Fx.Adopt"
-      },
-      "0:0x03": {
-        "file": "scripts/Skirmish.cs",
-        "symbol": "Corpses / OriginalCorpseRules.CreateBlood",
-        "note": "брызги крови 6C7 создаются в DeathWorld.Corpse (только для трупов ARMY__02:0x01)"
       },
       "0:0x06": {
         "file": "scripts/Skirmish.cs",
@@ -2457,11 +2492,6 @@
         "file": "scripts/SkirmishRockfall.cs",
         "symbol": "OriginalObjectScripts.Fx1012",
         "note": "камни камнепада 1012 добавляются напрямую в Stones и шагаются в SkirmishRockfall"
-      },
-      "2:0x01": {
-        "file": "scripts/Skirmish.cs",
-        "symbol": "Corpses / OriginalCorpseRules",
-        "note": "трупы юнитов ARMY__02 (161D) ведутся в отдельном списке Corpses"
       },
       "3:0x00": {
         "file": "scripts/SkirmishRufin.cs",
@@ -2479,28 +2509,28 @@
         "note": "взрыв мага 30D1 вызывается напрямую из SkirmishRufin.SpellWorld"
       }
     },
-    "death_corpse_only_army2_type1": true,
-    "step_arrow_drops_7fe_aeb": true
+    "death_corpse_only_army2_type1": false,
+    "step_arrow_drops_7fe_aeb": false
   },
   "summary": {
     "totals": {
       "total_nonzero": 90,
       "requested": 88,
       "in_pure": 32,
-      "in_pool_other_kind": 20,
-      "separate_path": 8,
-      "missing_requested": 29,
+      "in_pool_other_kind": 48,
+      "separate_path": 6,
+      "missing_requested": 3,
       "unused_not_in_pool": 1,
-      "pure_with_caveat": 4
+      "pure_with_caveat": 1
     },
     "by_army": {
       "0": {
         "total_nonzero": 35,
         "requested": 34,
         "in_pure": 0,
-        "in_pool_other_kind": 20,
-        "separate_path": 4,
-        "missing_requested": 10,
+        "in_pool_other_kind": 31,
+        "separate_path": 3,
+        "missing_requested": 0,
         "unused_not_in_pool": 1,
         "pure_with_caveat": 0
       },
@@ -2508,29 +2538,29 @@
         "total_nonzero": 12,
         "requested": 11,
         "in_pure": 11,
-        "in_pool_other_kind": 0,
+        "in_pool_other_kind": 1,
         "separate_path": 0,
-        "missing_requested": 1,
+        "missing_requested": 0,
         "unused_not_in_pool": 0,
-        "pure_with_caveat": 2
+        "pure_with_caveat": 1
       },
       "2": {
         "total_nonzero": 18,
         "requested": 18,
         "in_pure": 17,
-        "in_pool_other_kind": 0,
-        "separate_path": 1,
+        "in_pool_other_kind": 1,
+        "separate_path": 0,
         "missing_requested": 0,
         "unused_not_in_pool": 0,
-        "pure_with_caveat": 2
+        "pure_with_caveat": 0
       },
       "3": {
         "total_nonzero": 21,
         "requested": 21,
         "in_pure": 4,
-        "in_pool_other_kind": 0,
+        "in_pool_other_kind": 14,
         "separate_path": 3,
-        "missing_requested": 14,
+        "missing_requested": 0,
         "unused_not_in_pool": 0,
         "pure_with_caveat": 0
       },
@@ -2548,9 +2578,9 @@
         "total_nonzero": 1,
         "requested": 1,
         "in_pure": 0,
-        "in_pool_other_kind": 0,
+        "in_pool_other_kind": 1,
         "separate_path": 0,
-        "missing_requested": 1,
+        "missing_requested": 0,
         "unused_not_in_pool": 0,
         "pure_with_caveat": 0
       }
@@ -2738,13 +2768,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
-      "separate_path": {
-        "file": "scripts/Skirmish.cs",
-        "symbol": "Corpses / OriginalCorpseRules.CreateBlood",
-        "note": "брызги крови 6C7 создаются в DeathWorld.Corpse (только для трупов ARMY__02:0x01)"
-      },
-      "status": "отдельный путь Skirmish*",
+      "pool_bucket": "CorpseKind",
+      "separate_path": null,
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "blood-splash",
@@ -2946,10 +2972,10 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "SpentArrowKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
-      "caveat": "OriginalArrowRules возвращает 7FE/AEB, но StepArrow отбрасывает результат",
+      "status": "в пуле (отдельный Kind)",
+      "caveat": "",
       "annotation": {
         "id": "army00-fx7fe-7fe",
         "status": "ported",
@@ -3337,10 +3363,10 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "SpentArrowKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
-      "caveat": "OriginalArrowRules возвращает 7FE/AEB, но StepArrow отбрасывает результат",
+      "status": "в пуле (отдельный Kind)",
+      "caveat": "",
       "annotation": {
         "id": "army00-fxaeb-aeb",
         "status": "ported",
@@ -3816,9 +3842,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "BlowKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army00-fx10b3-10b3",
@@ -3853,9 +3879,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "DiseaseKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army00-fx1105-1105",
@@ -3911,9 +3937,9 @@
       "in_scripts": true,
       "pure_k": 1,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "BlowKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army__00-effects-1267",
@@ -3975,9 +4001,9 @@
       "in_scripts": true,
       "pure_k": 3,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "LightningKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army__00-effects-1267",
@@ -4007,9 +4033,9 @@
       "in_scripts": true,
       "pure_k": 4,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "LightningKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army__00-effects-1267",
@@ -4039,9 +4065,9 @@
       "in_scripts": true,
       "pure_k": 5,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "LightningKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army__00-effects-1267",
@@ -4076,9 +4102,9 @@
       "in_scripts": true,
       "pure_k": 6,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "BlowKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army__00-effects-1267",
@@ -4108,9 +4134,9 @@
       "in_scripts": true,
       "pure_k": 7,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "BlowKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army__00-effects-1267",
@@ -4165,9 +4191,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "CorpseKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army__01-script-102d",
@@ -4200,7 +4226,7 @@
       "pool_bucket": "Pure[1] (k=0)",
       "separate_path": null,
       "status": "в Pure",
-      "caveat": "в Pure, но DeathWorld.Corpse пропускает всё кроме A2:0x01",
+      "caveat": "",
       "annotation": {
         "id": "army__01-effects-10ed",
         "status": "ported",
@@ -4623,13 +4649,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
-      "separate_path": {
-        "file": "scripts/Skirmish.cs",
-        "symbol": "Corpses / OriginalCorpseRules",
-        "note": "трупы юнитов ARMY__02 (161D) ведутся в отдельном списке Corpses"
-      },
-      "status": "отдельный путь Skirmish*",
+      "pool_bucket": "CorpseKind",
+      "separate_path": null,
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "unit-corpse",
@@ -4704,7 +4726,7 @@
       "pool_bucket": "Pure[2] (k=1)",
       "separate_path": null,
       "status": "в Pure",
-      "caveat": "в Pure, но DeathWorld.Corpse пропускает всё кроме A2:0x01",
+      "caveat": "",
       "annotation": {
         "id": "army__02-effects-16dd",
         "status": "ported",
@@ -4958,7 +4980,7 @@
       "pool_bucket": "Pure[2] (k=8)",
       "separate_path": null,
       "status": "в Pure",
-      "caveat": "в Pure, но DeathWorld.Corpse пропускает всё кроме A2:0x01",
+      "caveat": "",
       "annotation": {
         "id": "army__02-effects-16dd",
         "status": "ported",
@@ -5395,9 +5417,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-m2f4e-2f4e",
@@ -5427,9 +5449,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mblast-2f75",
@@ -5459,9 +5481,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mblast-2f75",
@@ -5491,9 +5513,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mblast-2f75",
@@ -5548,9 +5570,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mspray-300b",
@@ -5580,9 +5602,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mspray-300b",
@@ -5690,9 +5712,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mspray2-3118",
@@ -5722,9 +5744,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mspray2-3118",
@@ -5754,9 +5776,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mspray2-3118",
@@ -5786,9 +5808,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mspray2-3118",
@@ -5818,9 +5840,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mclear-319c",
@@ -5850,9 +5872,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-mclear-319c",
@@ -5882,9 +5904,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-m31e7-31e7",
@@ -6042,9 +6064,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "MageDeathKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army03-m340f-340f",
@@ -6170,9 +6192,9 @@
       "in_scripts": false,
       "pure_k": null,
       "in_pure": false,
-      "pool_bucket": "не в пуле",
+      "pool_bucket": "BirdRemainsKind",
       "separate_path": null,
-      "status": "не в пуле (запрашивается)",
+      "status": "в пуле (отдельный Kind)",
       "caveat": "",
       "annotation": {
         "id": "army05-remains-313",

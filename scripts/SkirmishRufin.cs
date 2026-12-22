@@ -326,7 +326,7 @@ public sealed partial class Skirmish
         }
         public (bool Found, byte[]? Object) ScanAttacker(byte mode)
         {
-            var found = OriginalTargetRules.FindEnemy(_mage.Id, _mage.Record, _mage.Parameters, true, new SearchWorld(battle, _mage.Record[3]));
+            var found = OriginalTargetRules.FindEnemy(_mage.Id, _mage.Record, _mage.Parameters, mode != 0, new SearchWorld(battle, _mage.Record[3]));
             var target = battle.Find(found.Target); return (target != null, target?.Record);
         }
         public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
