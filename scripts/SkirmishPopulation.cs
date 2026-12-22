@@ -8,10 +8,9 @@ public sealed partial class Skirmish
     /// <summary>Test and observation hook: free people the farms would supply later.</summary>
     public void GrantPeople(uint count) { LogOrder("GrantPeople", null, (int)count); FreePeople += count; }
     public PopulationTotals Population { get; private set; }
-    private uint _populationTick;
     public TemplateEntry FarmTemplate => _templates.Armies["ARMY__02.DAT"].Templates[9];
     public double? PopulationGrowthSeconds => unchecked(FreePeople + Population.Used) < Population.Limit
-        ? (OriginalPopulationRules.GrowthPeriod(Population.FarmSupport) - _populationTick % OriginalPopulationRules.GrowthPeriod(Population.FarmSupport)) / (2.0 * Rules.TicksPerSecond) : null;
+        ? (uint.MaxValue - WorldTime + 1) % OriginalPopulationRules.GrowthPeriod(Population.FarmSupport) / (2.0 * Rules.TicksPerSecond) : null;
     private void InitializePopulation(ScenarioData scenario)
     {
         RecountPopulation();
@@ -40,10 +39,9 @@ public sealed partial class Skirmish
     {
         _populationStep = step;
         {
-            _populationTick = unchecked(_populationTick + 1);   // the phase of the port: the first growth comes a whole period in (the start value of [1CA9] is not established: with 0 the first step would add a person at once)
             bool recount = (Tick19E9(_populationStep) & 31) == 0;
             if (recount) { RecountPopulation(); StoreCensus(); }
-            FreePeople = OriginalPopulationRules.Grow(_populationTick, FreePeople, Population.Used, Population.FarmSupport, Population.Limit);
+            FreePeople = OriginalPopulationRules.Grow(WorldTime, FreePeople, Population.Used, Population.FarmSupport, Population.Limit);
             TickEnemyPopulation();   // the same D3E5 for every AI participant in the same world step (19.12; before: once per update by a counter of its own, adapter)
             ExpireMessages(step);   // D401: EEBB
         }

@@ -14,11 +14,11 @@
       ],
       "campaignBefore": 0,
       "campaignAfterAdvance5": 5,
-      "arrivalUpdates": 2,
-      "arrivalTime": 4,
+      "arrivalUpdates": 3,
+      "arrivalTime": 19,
       "rngAfterArrival": [
-        20,
-        41
+        147,
+        51
       ]
     },
     {
@@ -35,11 +35,11 @@
       ],
       "campaignBefore": 0,
       "campaignAfterAdvance5": 5,
-      "arrivalUpdates": 2,
-      "arrivalTime": 4,
+      "arrivalUpdates": 3,
+      "arrivalTime": 19,
       "rngAfterArrival": [
-        33,
-        41
+        165,
+        51
       ]
     },
     {
@@ -56,11 +56,11 @@
       ],
       "campaignBefore": 0,
       "campaignAfterAdvance5": 5,
-      "arrivalUpdates": 2,
-      "arrivalTime": 4,
+      "arrivalUpdates": 3,
+      "arrivalTime": 19,
       "rngAfterArrival": [
-        33,
-        41
+        165,
+        51
       ]
     }
   ]
