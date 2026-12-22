@@ -1150,6 +1150,7 @@ public partial class SkirmishMain : Node2D
         foreach (var flash in Battle.MageFlashes)   // the mage's discharge: ARMY__03 effect 0, 72×72, frame F0h + 4·heading + stage
             if (_frames.TryGetValue(("ARMY__03.EFF", 0, BinaryPrimitives.ReadUInt16LittleEndian(flash.AsSpan(3))), out var flashFrame))
                 DrawTextureRectRegion(flashFrame.Page == 1 ? _spritesHorde : _sprites, new Rect2(OriginalEffectAnchor(flash, 72, 72), new Vector2(72, 72)), new Rect2(flashFrame.X, flashFrame.Y, 72, 72));
+        if (_ui.Visible)   // the line of a blow is a mark of the port for the debug panel F1: the original shows the sparks, chips and blood of its pool (9727) and nothing else
         foreach (var effect in Battle.Effects)
         {
             DrawLine(effect.From - new Vector2(0, 16), effect.To - new Vector2(0, 16), new Color(effect.Team == 0 ? "f0d88a" : "f57862"), 2);
