@@ -88,14 +88,14 @@ public partial class TestRunner
         bool Sent(SkirmishActor w, byte order) => (w.Record[0x14] & 0x78) == order || (w.Record[0x14] & 0x47) == (order >> 3 & 7);
         var tree = EconomyTree(battle, workers[0]); var mill = battle.BuildMill(EconomyMillCell(battle, tree)) ?? throw new InvalidOperationException("No sawmill");
         for (int i = 0; i < 3000 && mill.ConstructionRemaining > 0; i++) battle.Advance(SquadStep); Check(mill.ConstructionRemaining == 0, "The sawmill is ready");
-        battle.GatherTimber([workers[0].Id], tree); battle.Advance(SquadStep * 4); Check(workers[0].GatherTree != null, "One of them has a job of its own");
+        battle.GatherTimber([workers[0].Id], tree); for (int i = 0; i < 4000 && workers[0].Record[0x31] != 3; i++) battle.Advance(SquadStep); Check(workers[0].GatherTree != null && workers[0].Record[0x31] == 3, "One of them has a job of its own and carries a load");
         byte id = battle.FormSquad(workers.Select(w => w.Id)).Squad; var rest = States();
         Check(!battle.SquadTimber(id, battle.PlayerCastle.Cell) && battle.PlayerSquad(id)[2] == 0, "No order without a tree");
         Check(battle.SquadTimber(id, tree) && States().SequenceEqual(rest), "50F4 for a group writes no member");
         var q = battle.PlayerSquad(id).ToArray(); int w0 = battle.Map.Width, h0 = battle.Map.Height;
         Check(q[2] == 9 && q[5] == 1 && q[0x4b] == 2 && q[0x1f] == 0 && BitConverter.ToUInt32(q, 0x0f) == 0 && q[0x4d] == Math.Max(0, tree.X - 5) && q[0x4e] == Math.Max(0, tree.Y - 5) && q[0x4f] == Math.Min(w0, tree.X + 5) - 1 && q[0x50] == Math.Min(h0, tree.Y + 5) - 1,
             $"1F62B: the state 9, the step 1, the gathering in the cells around the tree {tree} ({Convert.ToHexString(q)})");
-        battle.Advance(SquadStep); Check(workers.All(w => w.GatherTree == null && w.LastJob == null && battle.IsRecordLed(w)), $"1ED87 calls all to the place: the job of the port is over ({SquadText(battle, id)})");
+        battle.Advance(SquadStep); Check(workers.All(w => w.GatherTree == null && w.LastJob == null && battle.IsRecordLed(w)), $"1ED87 calls all to the place: the job of the port is over ({SquadText(battle, id)})"); Check((workers[0].Record[0x14] & 0x78) == 0x48 || (workers[0].Record[0x14] & 7) == 1, $"The one with a load is called too (+14 {workers[0].Record[0x14]:X}, +31 {workers[0].Record[0x31]})");
         uint wood = battle.ProducedWood; var first = new Dictionary<uint, uint>(); bool carried = false; int most = 0, felling = 0, swept = 0;
         var idle = typeof(Skirmish).GetMethod("IdleForFlow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
         for (int i = 0; i < 12000 && (first.Count < 4 || battle.ProducedWood < wood + 200); i++)
@@ -121,6 +121,8 @@ public partial class TestRunner
         battle.LeaveSquad([workers[1].Id]); battle.Move([workers[1].Id], workers[1].Cell + new Vector2I(3, 0)); for (int i = 0; i < 200; i++) battle.Advance(SquadStep);
         string played = WorldFingerprint(battle); using var again = CreateFundedSkirmish(); again.AiEnabled = false; again.Replay([.. battle.Journal], [.. battle.SearchCuts]);
         Check(WorldFingerprint(again) == played && again.PlayerSquad(id).SequenceEqual(battle.PlayerSquad(id)), "The journal gives the orders of the squad again");
+        var busy = workers.FirstOrDefault(w => w.Target != 0); for (int i = 0; i < 3000 && busy == null; i++) { battle.Advance(SquadStep); busy = workers.FirstOrDefault(w => w.Target != 0); }
+        Array.Clear(busy!.Record, 0x1c, 4); battle.Advance(SquadStep); Check((busy.Record[0x14] & 7) != 2 && (busy.Record[0x14] & 0x78) != 0x50, $"The world may take the mine from +1C (the castle has the load): the worker does not get an attack for it (+14 {busy.Record[0x14]:X})");
 
         using var war = DeathBattle(1); using var twin = DeathBattle(1); war.Advance(SquadStep); twin.Advance(SquadStep); var all = WholeMap(war); byte me = (byte)war.Rules.PlayerSlot; var home = war.Hero.Cell; Vector2I? at = null;
         for (int r = 9; r <= 14 && at == null; r++) for (int dx = -r; dx <= r && at == null; dx++) { var c = home + new Vector2I(dx, r); if (war.Inside(c) && war.CanStand(war.Hero, c)) at = c; }
