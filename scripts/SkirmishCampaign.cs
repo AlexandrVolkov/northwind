@@ -331,7 +331,7 @@ public sealed partial class Skirmish
             result.Add(actor);
         }
         TakePlayerStores(ds);   // the stores of the record of the transfer are added to those of the player (10852..)
-        if (result.Any(a => a.Hero && a.Record[3] == Rules.PlayerSlot)) TakeTree(dos);
+        if (arrive.TreeKey != 0) TakeTree(dos);
         return result;
     }
 }

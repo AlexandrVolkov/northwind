@@ -32,6 +32,7 @@ public sealed partial class Skirmish
     {
         Occupancy.ClearReference(actor.Id); ReleaseStep(actor.Id); actor.Route.Clear();
         actor.Record[0x19] = 0; actor.Stepping = false; actor.Dying = false; actor.Removed = true; actor.Target = 0; actor.Goal = actor.ResumeGoal = null;
+        actor.GatherTree = actor.BrainTree = null; actor.MineJob = false;   // the jobs of the port
         _departed.Add(actor);
     }
 
@@ -41,7 +42,7 @@ public sealed partial class Skirmish
     public void WriteTree(ISaveDos dos)
     {
         var tree = TreeOf(Rules.PlayerSlot); if (tree.Length == 0) return;
-        var ds = new byte[0x8000]; var box = new OriginalSaveContainer(ds, dos); box.Create(TypeTree);
+        var ds = new byte[0x8000]; var box = new OriginalSaveContainer(ds, dos); box.FindOrCreate(TypeTree);
         const uint At = 0x3000; BinaryPrimitives.WriteInt32LittleEndian(ds.AsSpan((int)At), tree.Length); tree.CopyTo(ds, (int)At + 4); box.Write((uint)tree.Length + 4, At); box.Finish();
     }
     /// <summary>10A1E..10AD0: after the arrival of the leader the tree of the player [1972] is that of the map he has left: what he has researched stays with him. Nothing without a record (a save of an older version).</summary>
