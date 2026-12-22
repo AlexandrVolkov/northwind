@@ -39,7 +39,7 @@ public sealed partial class Skirmish
     /// <summary>A unit that is doing nothing: it may be moved out of the way. Workers busy with a job (felling, mining, carrying) are not idle.</summary>
     private static bool IdleForFlow(SkirmishActor a) =>
         a.Alive && !a.Structure && !a.Stepping && a.Goal == null && a.Target == 0 && a.Route.Count == 0
-        && (!a.Worker || (a.GatherTree == null && !a.MineJob && a.Record[0x31] == 0 && a.PreferredMill == 0));
+        && (!a.Worker || (a.GatherTree == null && !a.MineJob && a.Record[0x31] == 0 && a.PreferredMill == 0 && (a.Team != 0 || (a.Record[0x14] & 0x47) == 0)));   // +14: a worker of the player led by its record
 
     /// <summary>The nearest cell to <paramref name="from"/> (at least <paramref name="minDistance"/> away from <paramref name="avoid"/>) where the unit can stand outside every service ring.</summary>
     private Vector2I? ParkingCell(SkirmishActor actor, Vector2I from, int radius, Vector2I? avoid = null, int minDistance = 0)
