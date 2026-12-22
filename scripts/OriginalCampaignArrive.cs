@@ -32,6 +32,8 @@ public sealed class OriginalCampaignArrive(byte[] ds, ISaveDos dos, IArriveWorld
         Eax = (ds[Esi] * 0x56u) & 0xffff; Ebx = Eax + 0x6ca; Eax = Lo(Eax, ds[Esi + 0xe]); Eax = (Eax & ~0xffffu) | ((ds[Esi + 0xe] * 0xabu) & 0xffff); Edi = G(Ebx + 4) + Eax;
     }
 
+    /// <summary>10A1E..10A32: the key (place left, 0x11) of the record whose trees the player takes over; 0 when the leader did not come (the word +3 of the participant in the record 0x22 is 0).</summary>
+    public uint TreeKey { get; private set; }
     public void Arrive()
     {
         var stack = new System.Collections.Generic.Stack<uint>();
@@ -104,7 +106,7 @@ public sealed class OriginalCampaignArrive(byte[] ds, ISaveDos dos, IArriveWorld
         Call(b => b.Finish());
         Edx = stack.Pop();
         Zf = (Edx & 0xffff0000u) == 0; if (Zf) return;
-        Edx <<= 16; Edx = (Edx & ~0xffffu) | 0x11; Call(b => b.Find(Edx));
+        Edx <<= 16; Edx = (Edx & ~0xffffu) | 0x11; TreeKey = Edx; Call(b => b.Find(Edx));
         if (Cf) return;
         Edx = 0; Ecx = 0xf9d; Edx = G(0x696); Esi = Edx; Call(b => b.Read(Ecx, Edx));
         Eax = ds[Esi + 0x22]; MulByte(ds[Esi + 0x23]); Ebx = Eax; Ebx <<= 4; Ebx += Eax;

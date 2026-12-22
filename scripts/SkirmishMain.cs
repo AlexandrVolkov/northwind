@@ -140,7 +140,7 @@ public partial class SkirmishMain : Node2D
         if ((Battle.TerrainByte(new Vector2I((int)(at.X / 32), (int)(at.Y / 32))) & 7) == 1) return false;   // D12C: the terrain class 1 under the leader forbids the exit (932C..9335)
         var arrival = OriginalCampaignExit.Arrival(direction, here.Value.X, here.Value.Y, (uint)at.X, (uint)at.Y);        // 10799..107D7
         int nx = arrival.PlaceX, ny = arrival.PlaceY, next = episode.MapAt(nx, ny);
-        if (next == 0 || next == MapAssets.Current || !MapAssets.Exists(next)) return false;   // outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter
+        if (next == 0 || !MapAssets.Exists(next)) return false;   // outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter
         return Travel(next, nx, ny, arrival.X, arrival.Y, (here.Value.X, here.Value.Y));
     }
     /// <summary>The leader leaves this map for the place (nx, ny) of the map <paramref name="next"/> at (px, py) (103EC with the record 0x22, then the next mission receives him, 10802).</summary>
@@ -807,7 +807,7 @@ public partial class SkirmishMain : Node2D
             else { CampaignLeaderLost(); LeaveForDefeat(); }
         }
         if (Battle.Rules.TestMode && Battle.Outcome == "" && Battle.Hero.Alive && Battle.Elapsed - _lastAutoSave >= AutoSaveSeconds) AutoSave();
-        CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
+        if (Battle.TakeLeaderExit()) CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
         Selection.RemoveWhere(id => Battle.Find(id) == null); _squadUnits.RemoveWhere(id => Battle.Find(id) == null);
         ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.

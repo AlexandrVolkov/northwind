@@ -113,23 +113,29 @@ public sealed partial class Skirmish
         return states;
     }
 
-    private sealed class SendWorld : ITransferWorld { public bool Left; public void LeaveWorld(uint esi, uint eax) => Left = true; public void ClearOccupancy(uint esi, uint eax) { } }
+    /// <summary>The end of 103EC on the map left. 9A8E ends the walk step of an object in the state 2; at the border 92E8 has already put the unit at rest, so it returns at once, and the step cell the port holds goes with
+    /// <see cref="LeaveWorld"/>. 43B0 with EAX = 0 frees the cells. The objects without an actor (the switches, the camps) have the flag 40000h and do not come here.</summary>
+    private sealed class SendWorld(Skirmish battle, SkirmishActor? actor) : ITransferWorld
+    {
+        public void LeaveWorld(uint esi, uint eax) { }
+        public void ClearOccupancy(uint esi, uint eax) { if (actor != null) battle.Occupancy.ClearReference(actor.Id); }
+    }
 
     /// <summary>The object leaves for the place (x, y) of the campaign at the position (px, py) of that map: <see cref="OriginalCampaignTransfer.Send"/> writes it into the record (place, 0x22) of the save
-    /// file; the record of the actor takes what the function does to it (it is dead on this map, 9A8E/43B0 are the adapter: the world loses the object by its condition byte).</summary>
+    /// file; the record of the actor takes what the function does to it (it is dead on this map: <see cref="LeaveWorld"/>).</summary>
     public bool SendToMap(SkirmishActor actor, byte placeX, byte placeY, uint px, uint py, ISaveDos dos)
     {
-        var ds = SendRecord(actor.Record, placeX, placeY, px, py, dos); if (ds == null) return false;
+        var ds = SendRecord(actor.Record, placeX, placeY, px, py, dos, actor); if (ds == null) return false;
         if (actor.Team == 0 && actor.Hero) TakePlayerStores(ds);   // the leader leaves with half of the stores (the record of the participant, 106F4..)
         return true;
     }
     /// <summary>103EC over a record: the record and the participants take what the function does to them; null when the send fails (AL = FFh).</summary>
-    private byte[]? SendRecord(byte[] record, byte placeX, byte placeY, uint px, uint py, ISaveDos dos)
+    private byte[]? SendRecord(byte[] record, byte placeX, byte placeY, uint px, uint py, ISaveDos dos, SkirmishActor? actor = null)
     {
         var ds = CampaignMemory(); CampaignPlayerToMemory(ds);
         const uint Object = CampaignPool + 0x100;
         record.AsSpan(0, Math.Min(record.Length, 0x100)).CopyTo(ds.AsSpan((int)Object));
-        var world = new SendWorld(); var send = new OriginalCampaignTransfer(ds, new CampaignDos(dos), world);
+        var world = new SendWorld(this, actor); var send = new OriginalCampaignTransfer(ds, new CampaignDos(dos), world);
         send.Send(Object, placeX, placeY, px, py);
         if ((send.Eax & 0xff) != 0) return null;
         ds.AsSpan((int)Object, Math.Min(record.Length, 0x100)).CopyTo(record);
@@ -325,6 +331,7 @@ public sealed partial class Skirmish
             result.Add(actor);
         }
         TakePlayerStores(ds);   // the stores of the record of the transfer are added to those of the player (10852..)
+        if (arrive.TreeKey != 0) TakeTree(dos);
         return result;
     }
 }

@@ -18,9 +18,7 @@ public sealed partial class Skirmish
     {
         var hero = Hero; if (!hero.Alive || !SendToMap(hero, placeX, placeY, px, py, dos)) return false;
         LogOrder("Depart", [hero.Id], placeX, placeY, (int)px, (int)py);
-        Occupancy.ClearReference(hero.Id); ReleaseStep(hero.Id); hero.Route.Clear();
-        hero.Record[0x19] = 0; hero.Stepping = false; hero.Dying = false; hero.Removed = true; hero.Target = 0; hero.Goal = null;
-        _departed.Add(hero); LeaderAway = true; return true;
+        WriteTree(dos); LeaveWorld(hero); LeaderExit = false; LeaderAway = true; return true;
     }
 
     /// <summary>The first arrival on this map repeats a save of the versions 3 and 4: without the five steps and with the search 10AD2 on a zero table, as the port did before 21.12.</summary>
@@ -104,8 +102,8 @@ public sealed partial class Skirmish
     }
     private void ReplayReturn(ReplayEvent e)
     {
-        ViewCorner = new Vector2I(e.Ints[3], e.Ints[4]); int area = e.Ints[5]; string path = TempFile();
-        System.IO.File.WriteAllBytes(path, Unpack(e.Ints.AsSpan(6 + area))); Return((byte)e.Ints[0], (byte)e.Ints[1], (uint)e.Ints[2], Unpack(e.Ints.AsSpan(6, area)), path); System.IO.File.Delete(path);
+        ViewCorner = new Vector2I(e.Ints[3], e.Ints[4]); int area = e.Ints[5]; string path = CampaignFile ?? TempFile();   // the units that cross the border later go into the same file, as in the game
+        System.IO.File.WriteAllBytes(path, Unpack(e.Ints.AsSpan(6 + area))); Return((byte)e.Ints[0], (byte)e.Ints[1], (uint)e.Ints[2], Unpack(e.Ints.AsSpan(6, area)), path); if (CampaignFile == null) System.IO.File.Delete(path);
     }
     internal static string TempFile() => System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"northwind-{Guid.NewGuid():N}.sav");
 

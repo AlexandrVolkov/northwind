@@ -155,13 +155,13 @@ public static class SkirmishSave
             string path = Skirmish.TempFile(); battle.CampaignFile = path;
             System.IO.File.WriteAllBytes(path, arrival);
             var dos = new FileSaveDos(path); battle.FirstArrival((byte)data.ArrivalX, (byte)data.ArrivalY, dos); dos.Close();
-            System.IO.File.Delete(path);
             battle.ArrivalFile = arrival; battle.ArrivalPlace = ((byte)data.ArrivalX, (byte)data.ArrivalY);
         }
         // the scripts of the world send objects into the file of the campaign (FS:18F): the replay gives them a file of its own, the real one is put back by the game
-        string scratch = Skirmish.TempFile(); battle.CampaignFile = scratch;
+        string scratch = battle.CampaignFile ??= Skirmish.TempFile();   // after an arrival: the file it has read, as in the game
         try { battle.Replay(data.Journal, data.SearchCuts); }
         finally { battle.CampaignFile = null; System.IO.File.Delete(scratch); }
+        battle.TakeLeaderExit();   // an exit the game did not take (or has taken: the order Depart) is not repeated after the load
         battle.Journal.AddRange(data.Journal); battle.Recording = true;
         return battle;
     }

@@ -138,8 +138,7 @@ def _check_live_flags() -> dict[str, bool]:
         "militia_seed_fallback": _has_pattern("scripts/SkirmishPopulation.cs", r"_militiaSeed\s*=") or not _has_pattern("scripts/SkirmishEconomy.cs", r"var raw = new byte\[template\.RuntimeRecordBytes\];"),
         "synthetic_empty_bin": _has_pattern("scripts/SkirmishCampaign.cs", r"data\\\\empty\.bin"),
         "story_objects_unloaded": not (_has_pattern("scripts/Skirmish.cs", r"InitializeStoryObjects\(scenario, templates\);") and _has_pattern("scripts/SkirmishCaptives.cs", r"_captives\.Add\(actor\)")),
-        "send_adapter_9a8e": _has_pattern("scripts/SkirmishCampaign.cs", r"9A8E/43B0"),
-        "arrive_adapter_a758": _has_pattern("scripts/SkirmishCampaign.cs", r"A758"),
+        "border_only_leader": not (_has_pattern("scripts/SkirmishBorder.cs", r"private bool CrossBorder\(") and _has_pattern("scripts/Skirmish.cs", r"_motionWorld\.Cross = \(\) => CrossBorder\(actor\)")),
         "pits_use_fauna_slot": _has_pattern("scripts/SkirmishPits.cs", r"IsFaunaSlot\(s\.SlotIndex\)"),
         "rockfall_uses_fauna_slot": _has_pattern("scripts/SkirmishRockfall.cs", r"IsFaunaSlot\(s\.SlotIndex\)"),
         "current_place_fixed": _has_pattern("scripts/SkirmishMain.cs", r"CurrentPlace\(\)"),
@@ -249,14 +248,14 @@ def build_blockers(
         },
         # --- НЕУДОБНО ---
         {
-            "severity": "неудобно",
+            "severity": "неудобно" if flags["border_only_leader"] else "закрыт",
             "id": "B08",
-            "maps": "1–10, 21–22 (все переходы и события переноса)",
-            "title": "Заглушки переноса `9A8E/43B0` (`SendWorld`) и `A758` (`ArriveWorld`), неполный `ArrivalInit`",
-            "location": "`scripts/SkirmishCampaign.cs` (`SendToMap`, `ReceiveFromMap`, `ArriveWorld.Allocate`, `ArrivalInit`)",
-            "origin": "`LE:1 9A8E`, `43B0`, `A758`, `103EC`, `10802`",
-            "proposal": "Подключить реальные `43B0`/`9A8E` и инициацию `AH=0` для заборов/мостов (`FS:1D`, `FS:55`).",
-            "state": active_or_closed(flags["send_adapter_9a8e"] and flags["arrive_adapter_a758"], "проверить")[0],
+            "maps": "1–10 (все переходы)",
+            "title": "Через край карты уходил только предводитель: ветка `92F1..9342` для остальных юнитов была заглушена, дерево изобретений не переходило",
+            "location": "`scripts/SkirmishBorder.cs`, `scripts/SkirmishCampaign.cs` (`SendWorld`, `ReceiveFromMap`), `scripts/SkirmishMotionWorld.cs`",
+            "origin": "`LE:1 92CA..9344`, `95D3`, `10799`, `103EC`, `9A8E`, `43B0`, `10802`, `10A1E..10AD0`",
+            "proposal": "Сделано 22.12: любой юнит игрока, остановившийся на краю карты, уходит на соседнее место и ждёт там предводителя ([campaign-transition.md](campaign-transition.md)); проверка `campaign-army`. `AH=0` заборов и мостов (`FS:1D`, `FS:55`) не нужна: такие объекты не ходят, а `103EC` вызывают только край карты, лагерь и выключатель.",
+            "state": active_or_closed(flags["border_only_leader"], "22.12")[0],
         },
         {
             "severity": "неудобно",
@@ -459,7 +458,7 @@ def render_report() -> str:
             "",
             "## Что сделать Claude",
             "",
-            "1. **B08, B09, B13–B17** — по таблице выше; блокеров «не пройти» не осталось.",
+            "1. **B09, B13–B17** — по таблице выше; блокеров «не пройти» не осталось.",
             "",
         ]
     )
