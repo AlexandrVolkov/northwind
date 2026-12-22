@@ -149,7 +149,7 @@ public partial class SkirmishMain : Node2D
         var dos = new FileSaveDos(CampaignSavePath);
         bool sent = Battle.Depart((byte)nx, (byte)ny, px, py, dos); dos.Close();
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
-        Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
+        Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y, Battle.CampaignObjects); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
         int map = MapAssets.Current; var items = Battle.ItemState();   // the item table is one for all maps
         void Arrive()
         {
@@ -178,7 +178,7 @@ public partial class SkirmishMain : Node2D
     private void ComeBack(LeftWorld left, int nx, int ny, byte[] items)
     {
         Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false;
-        Battle.CampaignRegions = Campaign.Regions; Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
+        Battle.TakeFreeRegions(Campaign.Regions); Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
         Battle.TakeItemState(items);
         uint away = 2 * unchecked(Campaign.Counter - left.Save.Counter);   // the campaign counts the updates of the world, two world steps each
@@ -230,21 +230,6 @@ public partial class SkirmishMain : Node2D
             var slot = new FileSaveDos(CampaignSavePath); Campaign.Write(slot); slot.Close();
             ExitMission();
         }
-    }
-
-    private CampaignMapWindow? _campaignMap;
-    /// <summary>The window of the campaign map (docs/campaign-map.md): flags of the armies of the regions the leader has passed through.</summary>
-    public bool CampaignMapOpen => _campaignMap?.Visible == true;
-    public CampaignMapWindow ToggleCampaignMap()
-    {
-        if (_campaignMap == null)
-        {
-            var layer = new CanvasLayer { Layer = 5 }; AddChild(layer);
-            _campaignMap = new CampaignMapWindow { Visible = false }; layer.AddChild(_campaignMap);
-            _campaignMap.Position = ((GetViewport().GetVisibleRect().Size - new Vector2(640, 480)) / 2).Floor();
-        }
-        _campaignMap.State = Campaign; _campaignMap.Player = (byte)Battle.Rules.PlayerSlot; _campaignMap.Visible = !_campaignMap.Visible; _campaignMap.QueueRedraw();
-        return _campaignMap;
     }
 
     /// <summary>F2 in the test mode: the leader goes to the next map of the campaign that is on its grid.</summary>
@@ -367,9 +352,9 @@ public partial class SkirmishMain : Node2D
     private void BeginBattle()
     {
         Campaign.Player = (byte)Battle.Rules.PlayerSlot;
-        Battle.CampaignRegions = Campaign.Regions;   // FS:18B (11CC9) of the hermits counts the free areas of the campaign table
         Battle.CampaignFile = CampaignSavePath;   // FS:18F (103EC) of the object scripts writes the sent objects (the switches of the hermits) into the file of the campaign
         Battle.CampaignPlace = CurrentPlace() is { } place ? ((byte)place.X, (byte)place.Y) : null;   // [1CC7]/[1CC8]: the beacons of the horde, the place left in the record 0x22
+        Battle.TakeFreeRegions(Campaign.Regions);   // no snapshot here: a new mission has made the five steps 11087(5) (3384) before the first 9D39
         _lastAutoSave = Battle.Elapsed;
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
@@ -797,11 +782,13 @@ public partial class SkirmishMain : Node2D
     {
         if (!_ready) return;
         Layout();
+        if (CampaignMapOpen) return;   // 199B9 is a loop of its own: 319F, the step of the world, does not run while the map is shown
         if (Battle.Paused) { RefreshUi(); QueueRedraw(); _markers.QueueRedraw(); Hud.QueueRedraw(); return; }
-        long before = Battle.UpdatesRun; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
+        long before = Battle.UpdatesRun; uint time = Battle.MessageTime; int updates = RunClock(delta * Speed); if (updates > 0) Battle.Advance(updates / Battle.Rules.TicksPerSecond);   // Speed: the debug multiplier of the port (×1/×2/×4)
         ApplyLostLeaders(); ApplyViewRequest();
         if (Campaign.Advance((int)(Battle.UpdatesRun - before), (byte)Battle.Rules.PlayerSlot)) CampaignWon();
         else if (Battle.LoopState == 3 && Campaign.State != 3) { Campaign.State = 3; CampaignWon(); }   // the exit of map 10 (ARMY__00 24): FS:1A3 has set [1EC6] = 3, the loop writes the record 66h (FA79) and leaves
+        if (Battle.MessageTime >> 12 != time >> 12) RecordMission();   // 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
         if (Battle.HasPlayer && !_leaderRecorded && Battle.Outcome.StartsWith("Поражение"))
         {
             // The test mode keeps the leader in the campaign file and stays on the map: the autosave (F8) or a save (F9) goes on from there.
@@ -838,7 +825,7 @@ public partial class SkirmishMain : Node2D
     }
     public override void _Input(InputEvent e)
     {
-        if (!_ready) return;
+        if (!_ready || CampaignMapOpen) return;
         if (Battle.Paused)
         {
             if (e is InputEventMouseMotion motion && DisplayServer.GetName() != "headless"
@@ -870,6 +857,7 @@ public partial class SkirmishMain : Node2D
     public override void _UnhandledInput(InputEvent e)
     {
         if (!_ready) return;
+        if (CampaignMapOpen) { CampaignMapInput(e); return; }
         if (e is InputEventKey { Echo: false } held && (held.PhysicalKeycode is Key.KpSubtract or Key.KpAdd || (held.PhysicalKeycode == Key.Escape && (LabDialog != null || InventoryActive || ManuscriptOpen || Messages is { Open: true } || HeldKey == 1))))
         {
             ushort scan = held.PhysicalKeycode switch { Key.KpAdd => 0x4e, Key.KpSubtract => 0x4a, _ => 1 };   // 40EE: a press puts the scan code into [1C35], its release clears it
@@ -900,7 +888,7 @@ public partial class SkirmishMain : Node2D
                 case Key.F9: LoadGame(); break;
                 case Key.F2: if (Battle.Rules.TestMode) TestNextMap(); else NextMap(); break;
                 case Key.F8: if (Battle.Rules.TestMode) LoadGame(AutoSavePath); break;
-                case Key.M: ToggleCampaignMap(); break;
+                case Key.Tab or Key.M: if (!WindowOverMap) ToggleCampaignMap(); break;   // 9D4A: Tab; M is the key of the port
                 case Key.X: Battle.Stop(Selection); break;
                 case Key.Escape:
                     if (PendingOrder != 0) PendingOrder = 0;

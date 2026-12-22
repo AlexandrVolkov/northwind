@@ -75,7 +75,7 @@ public sealed partial class Skirmish
     private void CampaignPlayerToMemory(byte[] ds)
     {
         var quad = Resources; var at = 0x97a + 0xf5 * Rules.PlayerSlot;
-        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x18), quad.First); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x1c), quad.Second); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x20), quad.Third);
+        BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x18), quad.First); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x1c), quad.Second); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x20), quad.Third); BinaryPrimitives.WriteUInt32LittleEndian(ds.AsSpan(at + 0x24), quad.Fourth);
         Inventory.CopyTo(ds, at + 0xcd);   // the 20 slots go with the record of the participant (106A1..), 103EC clears them here and 10802 merges them there
     }
 
@@ -101,8 +101,8 @@ public sealed partial class Skirmish
     /// <summary>The participants of the battle in the layout of the original (0xF5 bytes each, DS:97A), with the stores of the player.</summary>
     public byte[] CampaignParticipants() { var ds = CampaignMemory(); CampaignPlayerToMemory(ds); return ds.AsSpan(0x97a, 0xf5 * 8).ToArray(); }
 
-    /// <summary>The states of the armies in the layout of the original (stride 1A35): the blocks of the ported AI (they carry +61/+62, the cell of the settlement, +19E9 the value, +19F1 the population, 1E53A);
-    /// the armies without a block (the player, the animals) stay zero but for the army number.</summary>
+    /// <summary>The states of the armies in the layout of the original (stride 1A35): the blocks of the ported AI (they carry +61/+62, the cell of the settlement, 1E53A, and +19E9, +19F1, +5C
+    /// of the census 1E87A, which runs for every participant).</summary>
     public byte[] CampaignArmyStates()
     {
         var states = new byte[8 * OriginalCampaignRegions.State];
@@ -111,8 +111,18 @@ public sealed partial class Skirmish
             var block = _aiBlocks[slot]; if (block == null) continue;
             block.AsSpan(0, Math.Min(block.Length, OriginalCampaignRegions.State)).CopyTo(states.AsSpan(slot * OriginalCampaignRegions.State));
             states[slot * OriginalCampaignRegions.State] = (byte)slot;
+            if (slot != Rules.PlayerSlot) continue;   // the gold and the metal the player has mined are counted outside his block (AddStatistics)
+            BinaryPrimitives.WriteUInt32LittleEndian(states.AsSpan(slot * OriginalCampaignRegions.State + 0x1a08), ProducedGold); BinaryPrimitives.WriteUInt32LittleEndian(states.AsSpan(slot * OriginalCampaignRegions.State + 0x1a0c), ProducedMetal);
         }
         return states;
+    }
+
+    /// <summary>1ECA0 for the snapshot 10CA0: the first living object of the army with the class of a leader.</summary>
+    public ICampaignRegionWorld CampaignObjects => new RegionObjects(this);
+    private sealed class RegionObjects(Skirmish battle) : ICampaignRegionWorld
+    {
+        public (uint X, uint Y)? FindObject(byte army, uint mask, uint value) => OriginalAiResearch.FirstObject(battle.AiChain(army), mask, value) is { } r
+            ? (BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(8))) : null;
     }
 
     /// <summary>The end of 103EC on the map left. 9A8E ends the walk step of an object in the state 2; at the border 92E8 has already put the unit at rest, so it returns at once, and the step cell the port holds goes with
