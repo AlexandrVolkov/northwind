@@ -97,6 +97,7 @@ public partial class TestRunner
             return GetViewport().GetTexture().GetImage();
         }
         var random = new Random(938); var hero = b.Hero.Position;
+        scene.Hud.Visible = true; scene.FocusHero(); scene.Camera.ForceUpdateScroll(); (await Shot(true)).SavePng("res://build/shot-fog-hud.png"); scene.Hud.Visible = false;
         foreach (var (name, place, noise) in new[] { ("hero", hero, 0), ("noise", hero, 1), ("corner", Vector2.Zero, 1), ("far", new Vector2(width, height) * 32, 1) })
         {
             if (noise == 0) { Array.Fill(b.FogMap, (byte)255); foreach (var a in b.Actors.Where(a => a.Alive && a.Record[3] == player)) OriginalVisibilityRules.Reveal(b.FogMap, (byte)width, (byte)height, player, (uint)a.Position.X, (uint)a.Position.Y, a.Parameters[0x47], 0); }

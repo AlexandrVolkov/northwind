@@ -153,6 +153,10 @@ public partial class TestRunner
         for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         var castlePreview = scene.Battle.Objective.Template.Preview;   // the centre of the castle's frame as 1D3A4 places it (#940: X − W/2, Y − H/2 − +0C)
         var targetPoint = scene.GetViewport().GetCanvasTransform() * (SkirmishMain.OriginalAnchor(scene.Battle.Objective, castlePreview.Width, castlePreview.Height) + new Vector2(castlePreview.Width, castlePreview.Height) / 2);
+        // 67BD: the castle lies in the dark, the pointer finds it only when the player has been there
+        var target = scene.Battle.Objective; var under = (scene.GetViewport().GetCanvasTransform().AffineInverse() * targetPoint / 32).Floor(); int seenAt = (int)under.Y * scene.Battle.Map.Width + (int)under.X;
+        Check(scene.Pick(under * 32 + Vector2.One * 16) == null, "The castle of the enemy is in the dark"); scene.Battle.FogMap[seenAt] &= (byte)~(1 << scene.Battle.Rules.PlayerSlot);
+        Check(scene.Pick(scene.GetViewport().GetCanvasTransform().AffineInverse() * targetPoint) == target, "and is found in an open cell");
         // Without war the first right-click only warns (4F04); the repeated order declares war.
         for (int click = 0; click < 2; click++)
         {
