@@ -2,25 +2,40 @@ using Northwind;
 using System.Linq;
 using Godot;
 
-/// <summary>The window of the campaign map (docs/campaign-map.md): the background of the map (HISTORY.SPR, 640x480) and the flags of <see cref="CampaignMapFlags"/> over it; a click on a flag shows the strength and the
-/// population of its army. The window of the settlement (1AA12, 50/51) is not ported yet.</summary>
+/// <summary>The map of the campaign (docs/campaign-map.md, 199B9): the background HISTORY.SPR 640x480 and the list [B1BC] of marks (<see cref="CampaignMapFlags"/>), which is built once when the map opens (1A0DD)
+/// and then draws itself and hears the mouse through the ported handlers (1A8A4: only the mark [C94F] while its window is open).</summary>
 public partial class CampaignMapWindow : Control
 {
-    private Texture2D? _link, _map, _flags, _small, _large, _portraits;
+    public static readonly Vector2 Screen = new(640, 480);
+    private Texture2D? _link, _map, _flags, _small, _large, _portraits, _free;
     public CampaignState? State { get; set; }
     public byte Player { get; set; }
-    public CampaignMapFlags.Flag? Selected { get; private set; }
+    private CampaignMapFlags.Flag[]? _marks; private byte[][] _records = [];
+    private uint _selected;   // [C94F]: the number of the record from 1
+    private byte _buttons;    // [193A]
+    private bool _showFree;
+    /// <summary>[1C35] = 39h: Space is held.</summary>
+    public bool ShowFree { get => _showFree; set { _showFree = value; QueueRedraw(); } }
+    public CampaignMapFlags.Flag? Selected => _selected == 0 ? null : Marks()[_selected - 1];
 
-    public CampaignMapFlags.Flag[] Marks() => State == null ? [] : CampaignMapFlags.Build(State.Regions, CampaignState.Armies, Player).ToArray();
-    public CampaignMapFlags.Flag[] Flags() => State == null ? [] : CampaignMapFlags.Build(State.Regions, CampaignState.Armies, Player).Where(f => f.Kind == CampaignMapFlags.Kind.Flag).ToArray();
+    /// <summary>199BA..19A38: a new list, no open window, no key.</summary>
+    public void Open() { _marks = null; _selected = 0; _buttons = 0; ShowFree = false; }
+    public CampaignMapFlags.Flag[] Marks()
+    {
+        if (_marks != null || State == null) return _marks ?? [];
+        _marks = CampaignMapFlags.Build(State.Regions, CampaignState.Armies, Player).ToArray();
+        _records = _marks.Select(m => MarkRecord(State.Regions, m, Player, false)).ToArray();
+        return _marks;
+    }
+    public CampaignMapFlags.Flag[] Flags() => Marks().Where(f => f.Kind == CampaignMapFlags.Kind.Flag).ToArray();
 
     public override void _Ready()
     {
-        CustomMinimumSize = new Vector2(640, 480); Size = CustomMinimumSize; MouseFilter = MouseFilterEnum.Stop;
+        CustomMinimumSize = Screen; Size = CustomMinimumSize; MouseFilter = MouseFilterEnum.Stop;
         _map = GD.Load<Texture2D>("res://assets/imported/interface/campaign_map.png"); _flags = GD.Load<Texture2D>("res://assets/imported/interface/campaign_flags.png");
         _link = GD.Load<Texture2D>("res://assets/imported/interface/campaign_link.png");
         _small = GD.Load<Texture2D>("res://assets/imported/interface/window_settlement.png"); _large = GD.Load<Texture2D>("res://assets/imported/interface/window_scroll.png");
-        _portraits = GD.Load<Texture2D>("res://assets/imported/interface/hero_portraits.png");
+        _portraits = GD.Load<Texture2D>("res://assets/imported/interface/hero_portraits.png"); _free = GD.Load<Texture2D>(OriginalCampaignLeaderFrames.OverlayAtlas);
     }
 
     /// <summary>The flag under the point (1A840: the distance to the centre is below 16).</summary>
@@ -41,27 +56,58 @@ public partial class CampaignMapWindow : Control
     /// <summary>1AA12 mode 2 / 1AA71: the window of the selected flag is 250x150 (50), the one of the own army 250x200 (51), placed from the flag minus 8 (1AB2A, 1AC2C).</summary>
     public Rect2I WindowRect() => Selected is { } f ? Place(f.X - 8, f.Y - 8, 250, f.Own || f.Kind == CampaignMapFlags.Kind.Leader ? 200 : 150) : default;
 
-    /// <summary>1AA12 mode 1 (click): without an open window a click inside the flag (16x16 around its centre, 18699: the interior) opens it; with an open window a click outside it or a right click closes it (1AAC1..1AAD5).</summary>
-    public void Click(Vector2 point, bool right)
+    /// <summary>One turn of the loop with the mouse at the point and the buttons held (bit 0 left, bit 1 right). 11531: [193A] = the buttons, [194B] = the ones held before when they have changed, else 0; so a mark opens
+    /// while the left button is down over it and its window closes when the right one is let go, or as soon as the pointer is outside it. 1A8A4 with AL = 1: every record hears the mouse, or only the open one.</summary>
+    public void Pass(Vector2 point, byte buttons)
     {
-        if (Selected is { } open)
-        {
-            var r = WindowRect(); bool inside = point.X > r.Position.X && point.Y > r.Position.Y && point.X < r.End.X && point.Y < r.End.Y;
-            if (!inside || right) Selected = null;
-        }
-        else foreach (var f in Marks().Where(m => m.Kind != CampaignMapFlags.Kind.Link))   // 1A8A4 asks every record of the list; lines (1A8D1) ignore clicks, leader marks and the summary (1A901) open like flags
-            if (point.X > f.X - 8 && point.Y > f.Y - 8 && point.X < f.X + 8 && point.Y < f.Y + 8) { Selected = f; break; }
+        byte changed = buttons == _buttons ? (byte)0 : _buttons; _buttons = buttons; Marks();
+        var mouse = new OriginalCampaignWindows.Input((uint)System.Math.Clamp((int)point.X, 0, 639), (uint)System.Math.Clamp((int)point.Y, 0, 479), (buttons & 1) != 0, (changed & 2) != 0);
+        uint open = _selected, last = open != 0 ? open : (uint)_records.Length; byte color = 0;
+        for (uint k = open != 0 ? open : 1; k <= last; k++) OriginalCampaignWindows.Handle(_records[k - 1], k, 1, mouse, ref _selected, ref color, NoDisplay.Instance);
         QueueRedraw();
     }
+    /// <summary>A click: the button goes down, stays for a turn of the loop and goes up (tests).</summary>
+    public void Click(Vector2 point, bool right) { byte b = (byte)(right ? 2 : 1); Pass(point, b); Pass(point, b); Pass(point, 0); }
 
+    private Vector2 _pointer;
     public override void _GuiInput(InputEvent e)
     {
-        if (e is InputEventMouseButton { Pressed: true } b && b.ButtonIndex is MouseButton.Left or MouseButton.Right) { Click(b.Position, b.ButtonIndex == MouseButton.Right); AcceptEvent(); }
+        if (e is not InputEventMouse mouse) return;
+        _pointer = mouse.Position; byte buttons = _buttons;
+        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left or MouseButton.Right } b) { byte bit = (byte)(b.ButtonIndex == MouseButton.Left ? 1 : 2); buttons = (byte)(b.Pressed ? buttons | bit : buttons & ~bit); }
+        Pass(_pointer, buttons); AcceptEvent();
+    }
+    public override void _Notification(int what)
+    {
+        if (what == NotificationMouseExit && Visible) { _pointer = GetLocalMousePosition(); Pass(_pointer, _buttons); }   // the original keeps the pointer at the edge of its screen
+    }
+    public override void _Process(double delta) { if (Visible && (_selected != 0 || _buttons != 0)) Pass(_pointer, _buttons); }
+    private sealed class NoDisplay : OriginalCampaignWindows.IDisplay
+    {
+        public static readonly NoDisplay Instance = new();
+        public void Emit(OriginalCampaignWindows.Call call) { }
+        public int Measure(uint text) => 0;
+        public int Text(uint text, int x, int y) => 0;
+    }
+
+    /// <summary>1A14E..1A21F: the squares of the 3x3 map (row * 4 + column) that exist and hold no populated army of another participant with the relation 0, 1, 2 or 4 of the player: only the player, those at peace (3)
+    /// and the dead ones. Space covers them with HISTORY 35 + square.</summary>
+    public static System.Collections.Generic.IEnumerable<int> FreeSquares(byte[] regions, int armies, byte player)
+    {
+        for (int square = 0; square < 9; square++)
+        {
+            int region = (square / 3 * 4 + square % 3) * OriginalCampaignRegions.Region; if ((regions[region] & 1) == 0) continue;
+            int mine = region + 1 + player * OriginalCampaignRegions.Record + 1; bool free = true;
+            for (int a = 0, rec = region + 1; a < armies && free; a++, rec += OriginalCampaignRegions.Record)
+                if (System.BitConverter.ToUInt32(regions, rec + 0x17) > 0x7cf && regions[rec] != player && regions[mine + regions[rec]] is 0 or 1 or 2 or 4) free = false;
+            if (free) yield return square;
+        }
     }
 
     private CampaignWindowFont? _font;
 
-    /// <summary>186C6: the HISTORY sprite of a mark at its corner. HISTORY 35.. (the leader marks of the armies 3..7) are large pictures that are not imported: a yellow dot (adapter).</summary>
+    /// <summary>186C6: the HISTORY sprite of a mark at its corner. ADAPTER: for the armies 3..7 the sprite 20h + army is a picture
+    /// 182x182 of the free squares, which 19465 reads as 16x16 and draws as rubbish; the port draws a yellow dot.</summary>
     private void Sprite(OriginalCampaignWindows.Call c)
     {
         int s = (int)c.Value & 0x7f; var at = new Rect2(c.X, c.Y, 16, 16);
@@ -135,19 +181,22 @@ public partial class CampaignMapWindow : Control
         return m;
     }
 
-    /// <summary>1A8A4: every record of the list draws itself in mode 2 in the order of the list (OriginalCampaignWindows.Handle: 1A8D1, 1A901, 1AA12, Codex C32): its sprite (186C6), its label (1B2E5) and,
-    /// when open, its window (1AA12: 50/51; 1A901: 1AE0C), so a later mark is drawn over an earlier window as in the original.</summary>
+    /// <summary>19A41..19A61: the background, the free squares while Space is held (1A10E), then 1A8A4 with AL = 2: every record of the list draws its sprite (186C6) and its label (1B2E5) in the order of the list, or only the
+    /// open one with its window (1AA12: 50/51; 1A901: 1AE0C).</summary>
     public override void _Draw()
     {
+        DrawRect(new Rect2(-4000, -4000, 8640, 8480), Colors.Black);   // the original fills its whole screen with the map
         if (_map != null) DrawTexture(_map, Vector2.Zero);
         if (State == null) return;
-        _font ??= CampaignWindowFont.Load();
+        if (ShowFree && _free != null)
+            foreach (int square in FreeSquares(State.Regions, CampaignState.Armies, Player))
+                DrawTextureRectRegion(_free, new Rect2(square % 3 * 150 + 70, square / 3 * 150, 182, 182), new Rect2(square % 3 * 182, square / 3 * 182, 182, 182));
+        _font ??= CampaignWindowFont.Load(); Marks();
         var display = new SummaryDisplay(this, _font, State.Regions);
-        foreach (var f in Marks())
+        for (uint k = _selected != 0 ? _selected : 1, last = _selected != 0 ? _selected : (uint)_records.Length; k <= last; k++)
         {
-            var record = MarkRecord(State.Regions, f, Player, Selected == f);
-            uint selected = 0; byte color = 0;
-            OriginalCampaignWindows.Handle(record, 0, 2, default, ref selected, ref color, new MarkDisplay(display, record));
+            uint selected = _selected; byte color = 0;
+            OriginalCampaignWindows.Handle(_records[k - 1], k, 2, default, ref selected, ref color, new MarkDisplay(display, _records[k - 1]));
         }
     }
 

@@ -149,6 +149,7 @@ def _check_live_flags() -> dict[str, bool]:
         "fog_plain_overlay": _has_pattern("scripts/SkirmishMain.cs", r"private bool _showFog;"),
         "leader_rotation_disabled": not (_has_pattern("scripts/CampaignState.cs", r"0x1cad\), 0xffffffff\)") and _has_pattern("docs/campaign-loop.md", r"## Один герой: очереди участников нет")),
         "death_effects_missing": _has_pattern("scripts/Skirmish.cs", r"other corpse codes are not ported|// 12D08 is not ported"),
+        "campaign_map_stub": not (_has_pattern("scripts/SkirmishCampaignMap.cs", r"Campaign\.Snapshot\(") and _has_pattern("scripts/SkirmishMain.cs", r"if \(CampaignMapOpen\) return;")),
         "footprint_circles_fixed": _has_pattern("scripts/SkirmishMain.cs", r"SmokeCircle"),
     }
 
@@ -322,11 +323,11 @@ def build_blockers(
             "severity": "мелочь",
             "id": "B16",
             "maps": "окно карты кампании",
-            "title": "Большие портретные метки лидеров `HISTORY 35..` рисуются жёлтой точкой",
-            "location": "`scripts/CampaignMapWindow.cs` (`Sprite`)",
-            "origin": "`LE:1 186C6`",
-            "proposal": "Импортировать спрайты `HISTORY 35..`.",
-            "state": "актуален",
+            "title": "Карта кампании: не было данных игрока и меток предводителей, мир шёл дальше, `HISTORY 35..` считались портретами",
+            "location": "`scripts/SkirmishCampaignMap.cs`, `scripts/CampaignMapWindow.cs`",
+            "origin": "`LE:1 9D87`, `10CA0`, `199B9`, `1A10E`, `1A8A4`, `186C6`",
+            "proposal": "Сделано 22.12: Tab, снимок миссии, предводители, остановка мира. `HISTORY 35..43` — картинки свободных областей (Space). Метка предводителя армий 3..7 в оригинале — мусор: `19465` читает картинку 182×182 как 16×16; порт рисует точку ([campaign-map.md](campaign-map.md)).",
+            "state": active_or_closed(flags["campaign_map_stub"], "22.12")[0],
         },
         {
             "severity": "мелочь",
@@ -458,7 +459,7 @@ def render_report() -> str:
             "",
             "## Что сделать Claude",
             "",
-            "1. **B15–B17** — по таблице выше; блокеров «не пройти» не осталось.",
+            "1. **B15, B17** — по таблице выше; блокеров «не пройти» не осталось.",
             "",
         ]
     )
