@@ -51,7 +51,7 @@ public sealed partial class Skirmish
                 {
                     if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;
                     var c = from + new Vector2I(dx, dy);
-                    if (!Inside(c) || _serviceCells.ContainsKey(c) || !CanStand(actor, c) || _reservations.ContainsKey((c, actor.Record[0x0d] & 3))) continue;
+                    if (!Inside(c) || _serviceCells.ContainsKey(c) || !CanStand(actor, c)) continue;
                     if (avoid is { } a && Math.Max(Math.Abs(c.X - a.X), Math.Abs(c.Y - a.Y)) < minDistance) continue;
                     return c;
                 }

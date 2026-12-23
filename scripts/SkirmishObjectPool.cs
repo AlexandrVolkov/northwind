@@ -73,7 +73,7 @@ public sealed class SkirmishObjectPool
 
     /// <summary>D1BA (<see cref="OriginalObjectAllocator.Transfer"/>): the record at <paramref name="offset"/> is copied into the first-fit block of the chain of the new owner (the copy gets the owner and loses the flags
     /// 80h and 200h of +17), the old record is marked dead (+17 |= 280h, &amp;= FEFFh, health 0). Returns the offset of the copy, or -1 when the chain of the new owner is full (the original answers AL = FFh). The notification
-    /// 9A8E that the original makes first for templates without the flags 148008h is not made here (ADAPTER: the skirmish has no listener of it).</summary>
+    /// 9A8E that the original makes first for templates without the flags 148008h is made by the caller on the record of the actor (<see cref="Skirmish.HandOver"/>).</summary>
     public int Transfer(int offset, byte newOwner)
     {
         int copy = -1;

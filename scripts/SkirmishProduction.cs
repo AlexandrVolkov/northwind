@@ -169,7 +169,7 @@ public sealed partial class Skirmish
                 for (int x = -radius; x <= radius; x++)
                 {
                     var cell = exit + new Vector2I(x, y);
-                    if (Math.Max(Math.Abs(x), Math.Abs(y)) == radius && Inside(cell) && CanStand(recruit, cell) && !_reservations.ContainsKey((cell, layer))) return cell;
+                    if (Math.Max(Math.Abs(x), Math.Abs(y)) == radius && Inside(cell) && CanStand(recruit, cell)) return cell;
                 }
         return null;
     }
@@ -184,10 +184,10 @@ public sealed partial class Skirmish
         recruit.Record[0x0d] = exit.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(4), exit.X);
         BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(8), exit.Y);
-        if (count && (!CanStand(recruit, cell) || _reservations.ContainsKey((cell, exit.Layer))))   // A879 (count = false) has checked the exit with AC63 already (ExitPlace)
+        if (count && !CanStand(recruit, cell))   // A879 (count = false) has checked the exit with AC63 already (ExitPlace)
         {
             // TickProduction (the legacy castle militia of the player): the exit is taken, the recruit waits while ClearExit moves the unit in the way; with FlowAdapters (the improved flows)
-            // it takes the nearest free cell within 3 of the exit (NearbyExitCell). A879 has checked the exit with AC63 (ExitPlace, the reservations of walkers included) and comes not here.
+            // it takes the nearest free cell within 3 of the exit (NearbyExitCell). A879 has checked the exit with AC63 (ExitPlace) and comes not here.
             if (!FlowAdapters || NearbyExitCell(recruit, cell, exit.Layer) is not { } free) return null;
             cell = free; exit = exit with { X = (uint)(free.X * 32 + 16), Y = (uint)(free.Y * 32 + 16) };
             BinaryPrimitives.WriteUInt32LittleEndian(recruit.Record.AsSpan(4), exit.X);
@@ -261,14 +261,7 @@ public sealed partial class Skirmish
         obstacle = null;
         var probe = OriginalCreationPlacement.Probe((byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2),
             template, x, y, reference => { var o = ResolveMovementObject(reference); return (o.Record, o.Template); });
-        if (probe.Status == BuilderProbe.Clear)
-        {
-            // ADAPTER: the skirmish's cell reservations stand for the occupancy a walker takes at the start of its step (the original's map has the walker on the cell already, so AC63 finds it: 2).
-            byte fw = template[3], fh = template[4]; int left = (int)(x >> 5) - fw / 2, top = (int)(y >> 5) - fh / 2;
-            for (int cy = top; cy < top + fh; cy++) for (int cx = left; cx < left + fw; cx++)
-                if (_reservations.TryGetValue((new(cx, cy), layer & 3), out uint id) && Find(id) is { } walker) { obstacle = walker.Record; return 2; }
-            return 0;
-        }
+        if (probe.Status == BuilderProbe.Clear) return 0;   // a walker stands on the cell of its next step already (43B7), so AC63 finds it: 2
         if (probe.Status != BuilderProbe.Blocked) return 1;
         obstacle = ResolveMovementObject(probe.Blocker).Record; return 2;
     }

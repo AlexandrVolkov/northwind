@@ -138,9 +138,9 @@ public partial class TestRunner
             var grid=battle.Occupancy.Cells.ToArray();int index=(exit.Layer*battle.Map.Height+cell.Y)*battle.Map.Width+cell.X;uint old=grid[index];
             var raw=Convert.FromHexString(battle.WorkerTemplate.RawRecordHex);
             Check(battle.ExitPlace(raw,exit.Layer,exit.X,exit.Y,out _)==0,"AC63: the castle's exit is free for the worker");
-            byte heroLayer=battle.Hero.Record[0x0d];battle.Hero.Record[0x0d]=exit.Layer;battle.ReserveStep(battle.Hero,cell);battle.Hero.Record[0x0d]=heroLayer;
-            Check(battle.ExitPlace(raw,exit.Layer,exit.X,exit.Y,out var walker)==2 && walker==battle.Hero.Record,"A walker stepping onto the exit (the skirmish's reservation) is the object AC63 finds there");
-            battle.ReleaseStep(battle.Hero.Id);
+            battle.Occupancy.SetCell(index,battle.Hero.Id);
+            Check(battle.ExitPlace(raw,exit.Layer,exit.X,exit.Y,out var walker)==2 && walker==battle.Hero.Record,"A walker stepping onto the exit (43B7 of 7FA7 writes him there at the start of the step) is the object AC63 finds there");
+            battle.Occupancy.SetCell(index,old);
             var dead=battle.Actors.First(a=>a.Alive && !a.Structure && a.Team!=0 && a.PoolRecord>=0);
             Check(battle.AiChain(dead.Record[3]).Any(m=>m.Record==dead.Record),"An AI unit is in its owner's chain");
             battle.DetachFromPool(dead);

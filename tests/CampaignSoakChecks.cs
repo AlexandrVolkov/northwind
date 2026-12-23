@@ -54,9 +54,9 @@ public partial class TestRunner
     }
     private sealed class SoakWatch(Skirmish battle)
     {
-        public const string Ghosts = "cells held by a removed or unknown unit", Bodies = "dead units nobody has buried", Lost = "living units not on the plane (neither inside a building, +17 bit 80h, nor of the kind 40000h of 81E3)", Routes = "blocks of the route pool nobody walks by",
+        public const string Ghosts = "cells held by a removed or unknown unit", Claims = "cells held by a living unit that is neither there nor on its way there", Bodies = "dead units nobody has buried", Lost = "living units not on the plane (neither inside a building, +17 bit 80h, nor of the kind 40000h of 81E3)", Routes = "blocks of the route pool nobody walks by",
             Stores = "stores below zero", Stuck = "units that walk without moving for 10 minutes";
-        public readonly Dictionary<string, List<string>> Findings = new() { [Ghosts] = [], [Bodies] = [], [Lost] = [], [Routes] = [], [Stores] = [], [Stuck] = [] };
+        public readonly Dictionary<string, List<string>> Findings = new() { [Ghosts] = [], [Claims] = [], [Bodies] = [], [Lost] = [], [Routes] = [], [Stores] = [], [Stuck] = [] };
         /// <summary>What is printed but is not an error: the original does the same, or it ends by itself.</summary>
         public const string Jams = "units that walk without moving for 100 seconds", Inside = "soldiers inside a building for more than 2 minutes";
         public readonly Dictionary<string, List<string>> Notes = new() { [Jams] = [], [Inside] = [] };
@@ -71,6 +71,17 @@ public partial class TestRunner
         }
         /// <summary>What CB21 leaves of a soldier who died inside a building and was unlinked there (98DB at +19 = FAh): his reference stays on the cell of the entry, as in the original.</summary>
         private static bool LetOutDead(SkirmishActor a) => (a.Record[0x17] & 0xa0) == 0x20 && a.Record[0x14] == 0 && a.Record[0x15] == 0 && a.Record[0x19] == 0xfa;
+        /// <summary>The cells of the unit on the map: its footprint, and from the start of a step (43B7 at 8114) to the middle of it (9B0D) the footprints of both ends of the step.</summary>
+        private static bool Holds(SkirmishActor a, int plane, Vector2I cell)
+        {
+            var r = a.Record; if ((r[0x0d] & 3) != plane) return false;
+            bool At(Vector2I c) { int left = c.X - a.Parameters[3] / 2, top = c.Y - a.Parameters[4] / 2; return cell.X >= left && cell.X < left + a.Parameters[3] && cell.Y >= top && cell.Y < top + a.Parameters[4]; }
+            if (At(a.Cell)) return true;
+            if ((r[0x2d] & 15) != 2 || (r[0x24] & 7) is not (3 or 4) || r[0x2c] < 0x10) return false;
+            var d = new Vector2I[] { new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1) }[r[0x25] >> 3 & 7];
+            Vector2I Point(int along) => new((int)a.Position.X + d.X * along >> 5, (int)a.Position.Y + d.Y * along >> 5);
+            return At(Point(r[0x2c])) || At(Point(r[0x2c] - 32));
+        }
         /// <summary>A finding counts when two looks in a row (40 updates) see it: a unit may die or step in the middle of an update.</summary>
         private void Look(int tick)
         {
@@ -78,6 +89,9 @@ public partial class TestRunner
             string Name(SkirmishActor a) => $"{a.Id:X} {a.Source.TemplateFile[..8]}:{a.Source.TemplateIndex} {a.Source.TemplateName} of {a.Record[3]}";
             var onPlane = new HashSet<uint>(); foreach (uint v in battle.Occupancy.Cells) if (v != 0) onPlane.Add(v);
             foreach (uint id in onPlane) if (battle.ActorOf(id) is { } a && a.Removed && !a.Structure && !LetOutDead(a)) Note(Ghosts, $"{Name(a)} {a.Cell}");
+            for (int k = 0, area = battle.Occupancy.Width * battle.Occupancy.Height; k < battle.Occupancy.Cells.Length; k++)
+                if (battle.Occupancy.Cells[k] is var id && id != 0 && battle.ActorOf(id) is { Alive: true, Removed: false, Structure: false } a && a.Record.Length >= 0x2e && !Holds(a, k / area, new Vector2I(k % area % battle.Occupancy.Width, k % area / battle.Occupancy.Width)))
+                    Note(Claims, $"{Name(a)} {a.Cell} holds {k % area % battle.Occupancy.Width},{k % area / battle.Occupancy.Width} on {k / area} +0D {a.Record[0x0d]:X2} +24 {a.Record[0x24]:X2} +2C {a.Record[0x2c]:X2} +2D {a.Record[0x2d]:X2}");
             var held = new HashSet<int>();
             foreach (var a in battle.Actors)
             {

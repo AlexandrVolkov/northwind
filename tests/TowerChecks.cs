@@ -70,15 +70,52 @@ public partial class TestRunner
         Check(taken && Target() == next.Id && soldier.Target == next.Id && soldier.Record[0x14] == 2,
             $"The target the squad writes into +1C leads (first {was}, now {Target():X} for {next.Id:X}, mirror {soldier.Target:X}, +14 {soldier.Record[0x14]:X2} after {updates} updates)");
     }
-    /// <summary>The place of a phantom (9064 with AC63) is not the cell a walker has begun a step into: the original writes his footprint there at once (7FA7, 8114 → 43B7), the port keeps it in the
-    /// reservations. Until 23.12 they were not asked: the phantom stood up in the cell, the walker's footprint covered his own, and nobody could find him on the map (the map 8 with the original AI).</summary>
+    /// <summary>The place of a phantom (9064 with AC63) is not the cell a walker has begun a step into: the original writes his footprint there at once (7FA7, 8114 → 43B7), the port kept it
+    /// in a list of its own until 23.12 and did not ask it here: the phantom stood up in the cell, the walker's footprint covered his own, and nobody could find him on the map (the map 8 with the original AI).</summary>
     private void PhantomPlaceChecks()
     {
         using var battle = CreateFundedSkirmish();
         var mage = battle.SpawnForTest(11, battle.PlayerCastle.Cell + new Vector2I(7, 7), 0); var walker = battle.SpawnForTest(11, mage.Cell + new Vector2I(6, 0), 0);
-        for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx != 0 || dy != 0) battle.ReserveStep(walker, mage.Cell + new Vector2I(dx, dy));
-        var none = battle.SummonPhantom(mage); battle.ReleaseStep(walker.Id); var free = battle.SummonPhantom(mage);
+        void Around(uint reference) { for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx != 0 || dy != 0) battle.Occupancy.WriteFootprint(1, 1, mage.Record[0x0d], (uint)(mage.Cell.X + dx) * 32 + 16, (uint)(mage.Cell.Y + dy) * 32 + 16, reference); }
+        Around(walker.Id); var none = battle.SummonPhantom(mage); Around(0); var free = battle.SummonPhantom(mage);
         Check(none == null && free != null, $"A phantom does not stand up in a cell a walker has taken for his step (taken: {none?.Cell}, free: {free?.Cell})");
+    }
+    /// <summary>D1C9 of the hand-over: a unit on its way is put at the end of its step first (9A8E), in both halves of the step; no cell keeps him behind his back, and he walks on to the same point for the new owner.</summary>
+    private void HandOverStepChecks()
+    {
+        foreach (int left in new[] { 24, 6 })
+        {
+            using var battle = CreateFundedSkirmish(); battle.AiEnabled = false;
+            var unit = battle.SpawnForTest(0, battle.PlayerCastle.Cell + new Vector2I(7, 7), 0); battle.Move([unit.Id], unit.Cell + new Vector2I(6, 0));
+            for (int t = 0; t < 200 && !((unit.Record[0x24] & 7) == 4 && unit.Record[0x2c] == left); t++) battle.Advance(1 / 18.2);
+            Vector2I[] Held() { var cells = battle.Occupancy.Cells; var found = new List<Vector2I>(); for (int k = 0; k < cells.Length; k++) if (cells[k] == unit.Id) found.Add(new(k % battle.Map.Width, k / battle.Map.Width % battle.Map.Height)); return [.. found]; }
+            var before = Held(); var end = unit.StepGoal; int rest = unit.Record[0x2c]; bool given = battle.HandOver(unit, (byte)battle.Rules.EnemySlot);
+            Check(rest == left && before.Length == (left >= 16 ? 2 : 1) && given && unit.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Held().SequenceEqual([end]) && (unit.Record[0x24] & 7) == 0,
+                $"A walker handed over with {rest} pixels of his step left stands at its end ({unit.Position} for {end}) and holds only that cell ({string.Join(' ', Held())}; before {string.Join(' ', before)})");
+        }
+    }
+    /// <summary>A step under way is never begun anew nor cut short: a carrier whose walk the motion machine began itself (the mirror Stepping says no), and a mage who begins to vanish in the middle of a step (878D waits for the rest of the machine).</summary>
+    private void StepKeptChecks()
+    {
+        using var battle = CreateFundedSkirmish(); battle.AiEnabled = false; battle.WorkerBrain = false;
+        int Cells(SkirmishActor a) => battle.Occupancy.Cells.ToArray().Count(v => v == a.Id);
+        bool Between(SkirmishActor a) { for (int t = 0; t < 200 && !((a.Record[0x24] & 7) == 4 && a.Record[0x2c] is > 16 and < 28); t++) battle.Advance(1 / 18.2); return (a.Record[0x24] & 7) == 4 && Cells(a) == 2; }
+        var worker = battle.SpawnForTest(10, battle.PlayerCastle.Cell + new Vector2I(7, 7), 0); battle.Move([worker.Id], worker.Cell + new Vector2I(6, 0)); bool walking = Between(worker);
+        int left = worker.Record[0x2c]; var end = worker.StepGoal; worker.Stepping = false; battle.Advance(1 / 18.2);
+        Check(walking && (worker.Record[0x24] & 7) == 4 && worker.Record[0x2c] < left, $"The step of the worker goes on ({left} → {worker.Record[0x2c]} pixels, phase {worker.Record[0x24] & 7})");
+        for (int t = 0; t < 40 && worker.Record[0x2c] != 0; t++) battle.Advance(1 / 18.2);
+        Check(worker.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Cells(worker) == 1, $"The worker ends his step in the middle of the cell {end} ({worker.Position}) and holds one cell ({Cells(worker)})");
+        // The route ends short of the goal (73F5 looks at most 16 cells away, 802C keeps 125 steps): 7FA7 searches on and begins the next step in the same update.
+        worker.Goal = worker.Cell + new Vector2I(5, 0); worker.Record[0x22] = (byte)worker.Goal.Value.X; worker.Record[0x23] = (byte)worker.Goal.Value.Y; worker.Route.Set([worker.Cell, worker.Cell + new Vector2I(1, 0)]); worker.ReplanTimer = 100; int broken = 0, furthest = 0;
+        for (int t = 0; t < 120; t++) { battle.Advance(1 / 18.2); worker.ReplanTimer = 100; if ((worker.Record[0x2d] & 15) != 2 && worker.Record[0x2c] != 0 || Cells(worker) > ((worker.Record[0x2d] & 15) == 2 ? 2 : 1)) broken++; furthest = Math.Max(furthest, worker.Cell.X); }
+        Check(broken == 0 && furthest > end.X + 1 && worker.Record[0x2c] == 0, $"A route that ended short of the goal is searched on without a broken step (broken {broken}, at {worker.Position} from {end})");
+        var phantom = battle.SummonPhantom(battle.SpawnForTest(11, battle.PlayerCastle.Cell + new Vector2I(7, 11), 0))!; for (int t = 0; t < 200 && battle.IsVanishing(phantom); t++) battle.Advance(1 / 18.2);
+        phantom.Goal = phantom.Cell + new Vector2I(5, 0); phantom.Record[0x22] = (byte)phantom.Goal.Value.X; phantom.Record[0x23] = (byte)phantom.Goal.Value.Y; phantom.Record[0x2d] = 0x22; phantom.Record[0x24] = 0; battle.StepBudget = 5;
+        for (int t = 0; t < 40 && !((phantom.Record[0x24] & 7) == 4 && phantom.Record[0x2c] is > 16 and < 28); t++) battle.StepWalk(phantom);
+        walking = Cells(phantom) == 2; left = phantom.Record[0x2c]; end = phantom.StepGoal; phantom.Stepping = true; phantom.Record[0x14] = 3; phantom.Record[0x15] = 0; int updates = 0;
+        for (; updates < 60 && (phantom.Record[0x2d] & 15) != 5; updates++) { battle.StepWalk(worker); battle.MageStandardStep(phantom); }   // another unit walks in between: the walk must be bound to the phantom again
+        Check(walking && updates is > 3 and < 60 && phantom.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Cells(phantom) == 1,
+            $"The phantom walks the last {left} pixels to {end} before it begins to vanish (after {updates} updates at {phantom.Position}, cells {Cells(phantom)})");
     }
     private void CaptureChecks()
     {

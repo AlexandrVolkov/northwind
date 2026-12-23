@@ -181,7 +181,7 @@ public sealed partial class Skirmish
         if (world.Created is { Alive: false } crew) Kill(crew);
         if (world.Boarded is { Alive: false, Removed: false } visitor)
         {   // 89BD: the visitor is now the crew (+17 bit 80h from CAEE, its footprint gone with 43E5): no death, it leaves the world
-            visitor.Removed = true; Occupancy.ClearReference(visitor.Id); ReleaseStep(visitor.Id); visitor.Route.Clear(); visitor.Stepping = false; visitor.Target = 0; visitor.Goal = visitor.ResumeGoal = null;
+            visitor.Removed = true; Occupancy.ClearReference(visitor.Id); visitor.Route.Clear(); visitor.Stepping = false; visitor.Target = 0; visitor.Goal = visitor.ResumeGoal = null;
         }
         if (actor.Record[0x31] == 0xff) { actor.Target = 0; actor.Goal = actor.ResumeGoal = null; return false; }   // 103B: no crew, no step (the orders of the port do not drive it either)
         actor.Record[0x0f] = 7; return true;
@@ -230,7 +230,6 @@ public sealed partial class Skirmish
         EnsureMotion(); BindWalk(actor);
         var impact = SwingStep(actor, target); MotionSteps++;
         actor.Stepping = (actor.Record[0x2d] & 15) == 2;
-        if (actor.Record[0x2c] == 0) ReleaseStep(actor.Id);
         if (impact is { } hit && target != null) ResolveImpact(actor, target, hit);
         else if (impact is { } chop && actor.Worker) ChopHit(actor, chop);   // the swing of the feller reaches its impact frame
         if (!actor.Alive) return;

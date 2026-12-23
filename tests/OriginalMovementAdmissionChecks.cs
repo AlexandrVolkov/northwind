@@ -139,8 +139,8 @@ public partial class TestRunner
         Check(!new Rect2I(goals[0] - Vector2I.One,new(2,2)).HasPoint(goals[1]), "Group destinations preserve both footprints, not just different centers");
         battle.Advance(1.0 / battle.Rules.TicksPerSecond);
         var reservedCorner = first.StepGoal + Vector2I.Up;
-        Check(first.Stepping && battle.Occupancy.Cells[battle.Map.Width * battle.Map.Height + reservedCorner.Y * battle.Map.Width + reservedCorner.X] != first.Id &&
-            !battle.CanStand(second,reservedCorner), "Next-step reservation protects the large unit's entire footprint before occupancy transfer");
+        Check(first.Stepping && battle.Occupancy.Cells[battle.Map.Width * battle.Map.Height + reservedCorner.Y * battle.Map.Width + reservedCorner.X] == first.Id &&
+            !battle.CanStand(second,reservedCorner), "The whole footprint of the large unit is written into its next cell at the start of the step (43B7), and nobody else may stand there");
         for (int i = 0; i < 1800 && (first.Cell != goals[0] || second.Cell != goals[1] || first.Stepping || second.Stepping); i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
         Check(first.Cell == goals[0] && second.Cell == goals[1] && !first.Stepping && !second.Stepping,
             $"Two workers cross the bridge through normal group orders: {first.Position}/{second.Position}");

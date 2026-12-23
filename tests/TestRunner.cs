@@ -93,7 +93,8 @@ public partial class TestRunner : Node
                 case "horde-ore-cycle": HordeOreCycleChecks(); WrkTailCallChecks(); break;
                 case "phantom-appearance": PhantomAppearanceChecks(); break;
                 case "capture-cursor": CaptureCursorChecks(); break;
-                case "building-capture": CaptureChecks(); SquadTargetChecks(); PhantomPlaceChecks(); break;
+                case "step-footprint": StepFootprintChecks(); break;
+                case "building-capture": CaptureChecks(); SquadTargetChecks(); PhantomPlaceChecks(); HandOverStepChecks(); StepKeptChecks(); break;
                 case "order-capture": OrderCaptureChecks(); CaptureCursorChecks(); break;
                 case "leader-buildcheck": BuildCheckOracleChecks(); break;
                 case "carrier-prologue": CarrierPrologueChecks(); break;

@@ -17,15 +17,15 @@ public sealed partial class Skirmish
     public int ShadowStepSkipped { get; private set; }
     public string ShadowStepFirstDifference { get; private set; } = "";
 
-    /// <summary>7FA7 itself drives the step of a skirmish unit: the ported function runs on the live record and the live route pool; 7C63 answers with <see cref="StepAdmission"/>, BB26 finds the record in front (the contact blow of 809D is done by the ported code), 8120 releases the route, the occupancy
-    /// calls 43B0/43B7 are the skirmish's reservations (<see cref="SkirmishWalkWorld.Granted"/>). Not driven: the rebuild (FFh; 73F5, 802C).</summary>
+    /// <summary>7FA7 itself drives the step of a skirmish unit: the ported function runs on the live record and the live route pool; 7C63 answers with <see cref="StepAdmission"/>, BB26 finds the record in front (the contact blow of 809D is done by the ported code), 8120 releases the route, 43B7
+    /// writes the unit into the next cell; the pairs of 43B0 around 7C63 and 73F5 (the unit takes itself off the map and puts itself back) are the reference that the probe ignores. Not driven: the rebuild (FFh; 73F5, 802C).</summary>
     private (byte Heading, byte Code) OriginalRouteStep(SkirmishActor actor, Vector2I _)
     {
         OriginalStepTotal++; var world = new StepShadowWorld(this, actor, _routes.Storage) { Live = true };
         ActionRegs g = new();
         for (int pass = 0; pass < 8; pass++)
         {
-            g = new ActionRegs(); world.Rebuilt = false;
+            g = new ActionRegs { Esi = actor.Id }; world.Rebuilt = false;   // 810B: the reference 43B7 writes is ESI minus the pool
             OriginalUnitActions.F7FA7(world, g, actor.Record);
             if (world.Unsupported) throw new InvalidOperationException($"7FA7 left the driven part (call {world.UnsupportedCall:X})");
             if (!world.Rebuilt) break;   // 802C stored a new route: the original continues at the start of 7FA7
@@ -38,6 +38,12 @@ public sealed partial class Skirmish
             default: return (0, 1);
         }
     }
+
+    /// <summary>[1C61], the searches left in this update, and one bare walk step 70B0 of the unit toward its goal (the checks of the step on the occupancy map).</summary>
+    internal int StepBudget { get => _rebuildBudget; set => _rebuildBudget = value; }
+    internal byte StepWalk(SkirmishActor actor) { BindWalk(actor); return _walkStep!.Step(actor.Record, actor.Parameters, actor.Record[0x22], actor.Record[0x23], 0); }
+    /// <summary>9A8E (<see cref="OriginalUnitActions.F9A8E"/>) of a unit in the middle of its step, on the live map: the unit is put at the end of the step, the cell it was leaving is cleared, the route goes back to the pool.</summary>
+    internal void EndStep(SkirmishActor actor) => OriginalUnitActions.F9A8E(new StepShadowWorld(this, actor, _routes.Storage) { Live = true, Ending = true }, new ActionRegs { Esi = actor.Id }, actor.Record);
 
     private (byte Heading, byte Code) ShadowedNextStep(SkirmishActor actor, Func<(byte Heading, byte Code)> core)
     {
@@ -64,7 +70,7 @@ public sealed partial class Skirmish
     /// <summary>The services 7FA7 calls, over the skirmish: the route pool (a copy), the admission 7C63 of the skirmish, the occupancy services (43B0, 43B7, 8120) as no-ops; the rebuild (73F5, 802C) and the blow of the contact (BB26) are not shadowed.</summary>
     private sealed class StepShadowWorld(Skirmish battle, SkirmishActor actor, byte[] route) : IUnitActionWorld
     {
-        public bool Live, Rebuilt; public uint UnsupportedCall; private List<Vector2I>? _path; private uint _g2730 = 0xffffffff; public bool Unsupported; public byte LastCode = 0xee; public Vector2I LastCell;
+        public bool Live, Rebuilt, Ending; public uint UnsupportedCall; private List<Vector2I>? _path; private uint _g2730 = 0xffffffff; public bool Unsupported; public byte LastCode = 0xee; public Vector2I LastCell;
         public byte[] Route => route;
         public uint PoolBase => 0;
         public byte G525 => actor.Goal is { } g ? (byte)g.X : (byte)0xff; public byte G526 => actor.Goal is { } g ? (byte)g.Y : (byte)0xff;
@@ -75,12 +81,15 @@ public sealed partial class Skirmish
             switch (address)
             {
                 case 0x8120: if (Live) actor.Route.Clear(); break;   // release of the route
+                case 0x43b0 when Ending: battle.Occupancy.WriteFootprint(actor.Parameters[3], actor.Parameters[4], actor.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), g.Eax); break;
+                case 0x4442: g.Ebx = CellPointer((int)(g.Eax >> 5), (int)(g.Ebx >> 5)); break;   // EAX, EBX = the point: the pointer to the first cell of the footprint there
+                case 0x43b7 when Live: WriteAt(g.Ebx, g.Edx); break;
                 case 0x43b0: case 0x43b7: break;
                 case 0x7c63:
                 {
                     int direction = g.Al & 7; var delta = Directions[direction];
                     LastCell = actor.Cell + new Vector2I(delta.X, delta.Y); byte code = battle.StepAdmission(actor, LastCell); LastCode = code;
-                    g.Ebx = code; g.Ecx = 0; g.Zf = code == 0;   // 7C63 answers in BL (7FA7 swaps EBX into EDX after the next call); ECX = the occupant
+                    g.Ebx = code; g.Ecx = Live ? CellPointer(LastCell.X, LastCell.Y) : 0; g.Zf = code == 0;   // 7C63 answers in BL (7FA7 swaps EBX into EDX after the next call); ECX = the pointer to the first cell of the footprint in the next cell (7D43, 7F19), where 43B7 writes the unit when the step is free
                     break;
                 }
                 case 0xbb26: BlowTarget(g); break;
@@ -99,6 +108,14 @@ public sealed partial class Skirmish
             }
             if (!Live && address == 0x7c63 && (byte)g.Ebx == 0xff) Unsupported = true;
         }
+        /// <summary>4442: the byte offset, from the start of the planes, of the first cell of the footprint of the unit when it stands on the cell.</summary>
+        private uint CellPointer(int x, int y) => (uint)(((actor.Record[0x0d] & 3) * battle.Occupancy.Width * battle.Occupancy.Height + (y - (actor.Parameters[4] >> 1)) * battle.Occupancy.Width + x - (actor.Parameters[3] >> 1)) * 4);
+        /// <summary>43B7: the reference is written over the footprint that starts at the pointer.</summary>
+        private void WriteAt(uint pointer, uint reference)
+        {
+            for (int row = 0; row < actor.Parameters[4]; row++) for (int column = 0; column < actor.Parameters[3]; column++)
+                battle.Occupancy.SetCell((int)(pointer / 4) + row * battle.Occupancy.Width + column, reference);
+        }
         /// <summary>BB26: the record in the cell one footprint away in direction BL (as in <see cref="Skirmish"/>.Trample): ECX = its pointer, ZF set when there is none.</summary>
         private void BlowTarget(ActionRegs g)
         {
@@ -116,7 +133,9 @@ public sealed partial class Skirmish
         public byte[] Template => actor.Parameters; public byte[] Stats => throw new NotSupportedException();
         public uint G512 { get; set; } public uint G51A => 0; public uint G51E => 0; public byte G1C9F { get; set; } public byte G522 => 0; public uint G50E { get; set; }
         public byte[] PartOf(byte owner) => throw new NotSupportedException();
-        public byte[] Ds { get; } = new byte[0x10000];
+        public byte[] Ds { get; } = DirectionBytes();
+        /// <summary>The unit vectors of the headings at 19C7 (9A8E reads them).</summary>
+        private static byte[] DirectionBytes() { var d = new byte[0x10000]; for (int k = 0; k < 8; k++) { d[0x19c7 + 2 * k] = (byte)(sbyte)Directions[k].X; d[0x19c8 + 2 * k] = (byte)(sbyte)Directions[k].Y; } return d; }
         public uint PlanePointer(uint k) => 0; public uint PlaneRead(uint address) => 0; public void PlaneWrite(uint address, uint value) { }
         public uint ArmyTable(byte army) => 0; public byte TableByte(uint address) => 0xff;
         public byte Fs13D { get; set; } public byte Fs10 { get; set; } public uint Fs17F { get; set; } public byte G1C61Dummy => 0;

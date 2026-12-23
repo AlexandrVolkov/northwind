@@ -104,8 +104,8 @@ FILE_DEFAULTS: dict[str, dict[str, str]] = {
     },
     "scripts/SkirmishWalkWorld.cs": {
         "addr": "`LE:1 70B0`/`7C63`/`7FA7`",
-        "blocker": "адаптер резервирования клетки и синхронизации маршрута `SkirmishRoute`",
-        "step": "перевести `Admission` целиком на плоскости занятости без отдельного резерва порта",
+        "blocker": "адаптер синхронизации маршрута `SkirmishRoute`",
+        "step": "убрать планировщик порта `Skirmish.Plan`: маршрут создаёт только 7FA7 (`GiveBackEarlyRoute` уйдёт вместе с ним)",
     },
     "scripts/SkirmishRoute.cs": {
         "addr": "`LE:1 7310`/`7FA7`/`8071`",
