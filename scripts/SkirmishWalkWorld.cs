@@ -87,6 +87,9 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     /// <summary>8120 at the end of a walk (72D3 of 70B0): the block of the route goes back to the pool. Without it the swing (93C6) or the next walk (70EF) writes over the cursor +28 and the block is lost for the whole battle.</summary>
     public Action? Release;
     public void ReleaseRoute() => Release?.Invoke();
+    /// <summary>70EF: a walk that starts from the state 0 writes +28 = FFFFFFFFh over the cursor without 8120. The original has no route yet at that moment (only 7FA7 stores one, later in the same walk); the planner of the port
+    /// stores one before the walk starts, and when the motion automaton then began the walk itself (a worker, <c>SwingStep</c>) the block was lost for good. The block goes back first; 7FA7 searches the route itself, as in the original.</summary>
+    public void GiveBackEarlyRoute() { if ((Record[0x24] & 7) is 0 or > 4) ReleaseRoute(); }
     /// <summary>D895 at the end of a step (72BA, AL = 0): nobody reads the target it finds, but the search announces the peoples it sees for the first time (D98F..D997, message 3).</summary>
     public Action<byte>? Search;
     public void SearchEnemy(byte mode) => Search?.Invoke(mode);

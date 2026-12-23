@@ -479,10 +479,12 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The record behind a reference whether its object lives or not: 98DB only unlinks a dead object from its participant's chain and
     /// leaves its 64 bytes in the pool, so 93AD/93DF read the last X, Y and +0D of a target that is gone (docs/dead-target-swing-audit.md, G30).
     /// The references of the port are not reused, so A758's reuse of the slot by a new object of the same owner does not arise.</summary>
-    internal byte[]? RecordOf(uint id)
+    internal byte[]? RecordOf(uint id) => ActorOf(id)?.Record;
+    /// <summary>The object behind a reference, living or dead (<see cref="Find"/> gives the living only).</summary>
+    internal SkirmishActor? ActorOf(uint id)
     {
         for (; _actorsIndexed < Actors.Count; _actorsIndexed++) _actorIndex.TryAdd(Actors[_actorsIndexed].Id, Actors[_actorsIndexed]);
-        return _actorIndex.TryGetValue(id, out var actor) ? actor.Record : null;
+        return _actorIndex.GetValueOrDefault(id);
     }
     public bool Inside(Vector2I cell) => cell.X >= 0 && cell.Y >= 0 && cell.X < Map.Width && cell.Y < Map.Height;
     public void Log(string text) { Events.Add(text); if (Events.Count > 5) Events.RemoveAt(0); }
@@ -1079,7 +1081,7 @@ public sealed partial class Skirmish : IDisposable
     {
         if (_motionWorld != null) return;
         if (_walkWorld == null) { _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = (army, type, x, y, creator) => { FootstepCalls++; Fx.Create(army, type, 0, x, y, creator, 0); } }; _walkStep = new OriginalUnitWalk(_walkWorld); }
-        _motionWorld = new SkirmishMotionWorld(_walkStep!); _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion;
+        _motionWorld = new SkirmishMotionWorld(_walkStep!) { BeforeWalk = _walkWorld!.GiveBackEarlyRoute }; _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion;
     }
     /// <summary>12930 (state 4 of the motion machine) for the actor: the pixel move along the heading toward the goal cell +22/+23 (the flight of the birds); AC63 (the place is free) is the admission of the cell, 43B0 the footprint.</summary>
     private byte MoveStepOf(SkirmishActor actor, byte bl)
@@ -1102,7 +1104,7 @@ public sealed partial class Skirmish : IDisposable
     }
     private byte WalkOnce(SkirmishActor actor)
     {
-        if (!MotionAutomaton) return _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0);
+        if (!MotionAutomaton) { _walkWorld!.GiveBackEarlyRoute(); return _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0); }
         EnsureMotion();
         _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.MoveStepOf = bl => MoveStepOf(actor, bl); _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = () => BorderClass(actor); _motionWorld.Cross = () => CrossBorder(actor); _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;

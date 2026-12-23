@@ -73,7 +73,7 @@ public partial class TestRunner
         foe.Record[0x17] |= 0x40; mill.Record[0x17] |= 0x40;
         battle.Advance(1 / 18.2);
         Check((foe.Record[0x17] & 0x80) != 0 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(mill.Record.AsSpan(0x1c)) == foe.Id && mill.Record[0x22] == 1 && (mill.Record[0x17] & 0x40) == 0
-            && battle.Occupancy.Cells[at((byte)entryCell.X, (byte)entryCell.Y)] != foe.Id,
+            && !battle.Occupancy.Cells.Contains(foe.Id),
             $"CB77: the enemy soldier at the entry goes into the lumbermill (+17 {foe.Record[0x17]:X2}, +1C {System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(mill.Record.AsSpan(0x1c)):X}, +22 {mill.Record[0x22]})");
         for (int t = 0; t < 80 && mill.Record[3] == oldOwner; t++) battle.Advance(1 / 18.2);
         var list = battle.AiBlock(oldOwner).ToArray();
@@ -83,6 +83,17 @@ public partial class TestRunner
         for (int t = 0; t < 20 && (foe.Record[0x17] & 0x80) != 0; t++) battle.Advance(1 / 18.2);
         Check((foe.Record[0x17] & 0x80) == 0 && mill.Record[0x22] == 0 && battle.Occupancy.Cells.Contains(foe.Id),
             $"CB21: at 3Ch the soldier comes out at his place with his footprint (+17 {foe.Record[0x17]:X2}, +22 {mill.Record[0x22]})");
+        // A soldier who dies inside (23.12, the map 2: a militiaman with two points of health went into a sawmill and bled to death there; the campaign stopped with an exception). CB21 does not look at +19: his record
+        // is still in the pool after 98DB, so it turns him and puts his footprint on the cell of the entry, and the building is free again.
+        foe.Removed = true; battle.Occupancy.ClearReference(foe.Id);
+        var man = battle.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && a != battle.Hero && (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x1000) != 0);
+        Teleport(battle, man, entry.X, entry.Y); man.Record[0x17] |= 0x40; mill.Record[0x17] |= 0x40; battle.Advance(1 / 18.2);
+        Check((man.Record[0x17] & 0x80) != 0 && mill.Record[0x22] == 1, $"Another soldier goes in (+17 {man.Record[0x17]:X2}, +22 {mill.Record[0x22]})");
+        int plane = (man.Record[0x0d] & 3) * battle.Occupancy.Width * battle.Occupancy.Height;
+        man.Record[0x19] = 0; int held = 0;
+        for (; held < 90 && mill.Record[0x22] != 0; held++) battle.Advance(1 / 18.2);
+        Check(man.Removed && held is > 50 and < 70 && mill.Record[0x22] == 0 && (man.Record[0x17] & 0xa0) == 0x20 && battle.Occupancy.Cells[plane + at((byte)entryCell.X, (byte)entryCell.Y)] == man.Id,
+            $"CB21 lets the dead soldier out as well: the building goes on after {held} updates (+17 {man.Record[0x17]:X2}, +22 {mill.Record[0x22]}, the cell {battle.Occupancy.Cells[plane + at((byte)entryCell.X, (byte)entryCell.Y)]:X})");
     }
 }
 

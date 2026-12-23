@@ -97,7 +97,7 @@ public partial class TestRunner
         leases[37].Clear(); Check(first.Set(path) && OriginalRoutePool.Cursor(a) == 37 * 128, "A released interior block resolves arena exhaustion");
         first.Clear(); foreach (var route in leases) route.Clear();
         Check(Enumerable.Range(0,256).All(i => pool.Bytes[i * 64] == 255), "Stop and completion leave all per-owner route blocks free");
-        LongPackedMoveChecks(); RouteReleaseChecks(); StruckDownChecks();
+        LongPackedMoveChecks(); RouteReleaseChecks(); EarlyRouteChecks(); StruckDownChecks();
     }
     /// <summary>72D3 → 8120: the end of a walk gives the block back. An owner has 128 blocks; before 23.12 the end of a walk released nothing, the swing (93C6) or the next walk (70EF) wrote over +28,
     /// and after some 128 such walks the whole settlement stood still for good. A battle with chases and blows: every taken block must belong to a unit whose cursor stands in it.</summary>
@@ -120,6 +120,20 @@ public partial class TestRunner
         }
         Check(taken > 1000 && walks > 1000 && swings > 100, $"The battle walks and strikes: {taken} taken blocks, {walks} steps, {swings} swings");
         Check(lost.Count == 0, $"Every taken block of the route pool belongs to a walking unit: {lost.Count} blocks lost");
+    }
+    /// <summary>70EF: the walk that the motion automaton starts itself writes over the cursor +28; a route the planner of the port stored before it goes back to the pool first (23.12: lost blocks on the maps 1 and 9 after half an hour).</summary>
+    private void EarlyRouteChecks()
+    {
+        using var battle = CreateSkirmish(); var pool = battle.RoutePool;
+        var man = battle.Actors.First(a => a.Alive && !a.Structure && !a.Worker && a.Team == 0 && a != battle.Hero);
+        for (int i = 0; i < 40 && (man.Record[0x2d] & 15) != 0; i++) battle.Advance(1 / 18.2);
+        Check(man.Route.Set([man.Cell, man.Cell + new Vector2I(0, 1), man.Cell + new Vector2I(0, 2)]), "The planner stores a route before the walk");
+        int block = (int)(OriginalRoutePool.Cursor(man.Record) / 2) / OriginalRoutePool.BlockBytes; var goal = man.Cell + new Vector2I(0, 3);
+        man.Record[0x22] = (byte)goal.X; man.Record[0x23] = (byte)goal.Y; man.Record[0x24] = 0; man.Record[0x14] = 1; man.Record[0x2d] = 0x20;
+        bool walked = false;
+        for (int i = 0; i < 200; i++) { battle.Advance(1 / 18.2); walked |= (man.Record[0x2d] & 15) == 2; }
+        var held = battle.Actors.Where(a => !a.Structure && a.Record.Length > 0x2c).Select(a => (int)(OriginalRoutePool.Cursor(a.Record) / 2) / OriginalRoutePool.BlockBytes).ToHashSet();
+        Check(walked && (pool.Bytes[block * OriginalRoutePool.BlockBytes] == 255 || held.Contains(block)), $"A walk that starts from the state 0 gives the early route back (walked {walked}, block {block} taken by nobody)");
     }
     /// <summary>80C4: the contact blow of a rider writes 0 into +19 of the unit in front; that unit dies at its own turn (90EF → 95D3), its footprint and its route are given back.</summary>
     private void StruckDownChecks()

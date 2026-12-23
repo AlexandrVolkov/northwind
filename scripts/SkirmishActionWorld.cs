@@ -419,7 +419,7 @@ public sealed partial class Skirmish
                 }
                 case 0x43e5:   // the footprint of the object ESI (its template's DAT[03] × DAT[04]) at its place: EAX = the reference, 0 = removed (CAEE: a building takes the soldier at its entry)
                 {
-                    var o = battle.Find(g.Esi) ?? No<SkirmishActor>($"43E5 object {g.Esi:X}");
+                    var o = battle.ActorOf(g.Esi) ?? No<SkirmishActor>($"43E5 object {g.Esi:X}");   // the dead too: CB21
                     if (Siege && o != actor) Boarded = o;   // CAEE of 8917: the visitor the machine takes
                     battle.Occupancy.WriteFootprint(o.Parameters[3], o.Parameters[4], o.Record[0x0d], BitConverter.ToUInt32(o.Record, 4), BitConverter.ToUInt32(o.Record, 8), g.Eax);
                     g.Ecx = g.Eax; g.Edx = g.Eax; return;
@@ -431,7 +431,8 @@ public sealed partial class Skirmish
                 }
                 case 0xae3a:   // AE3A of the object ESI (CB21 turns the soldier it lets out): the record of that object, not of this world's unit
                 {
-                    var o = battle.Find(g.Esi) ?? No<SkirmishActor>($"AE3A object {g.Esi:X}");
+                    // CB21 does not look at +19: a soldier who bled to death inside the building (912E) is let out all the same, his record is still in the pool after 98DB and his reference takes the cell of the entry for good
+                    var o = battle.ActorOf(g.Esi) ?? No<SkirmishActor>($"AE3A object {g.Esi:X}");
                     OriginalUnitActions.FAE3A(this, g, o.Record); return;
                 }
                 case 0xd1ba when Siege:   // D1BA (8917, 89EA): the machine ESI passes to the participant AL of the crew it took (Skirmish.HandOver); the script goes on with its record (103B: +0F = 7, 8227)
