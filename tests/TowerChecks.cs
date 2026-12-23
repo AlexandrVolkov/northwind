@@ -80,6 +80,20 @@ public partial class TestRunner
         Around(walker.Id); var none = battle.SummonPhantom(mage); Around(0); var free = battle.SummonPhantom(mage);
         Check(none == null && free != null, $"A phantom does not stand up in a cell a walker has taken for his step (taken: {none?.Cell}, free: {free?.Cell})");
     }
+    /// <summary>D1C9 of the hand-over: a unit on its way is put at the end of its step first (9A8E), in both halves of the step; no cell keeps him behind his back, and he walks on to the same point for the new owner.</summary>
+    private void HandOverStepChecks()
+    {
+        foreach (int left in new[] { 24, 6 })
+        {
+            using var battle = CreateFundedSkirmish(); battle.AiEnabled = false;
+            var unit = battle.SpawnForTest(0, battle.PlayerCastle.Cell + new Vector2I(7, 7), 0); battle.Move([unit.Id], unit.Cell + new Vector2I(6, 0));
+            for (int t = 0; t < 200 && !((unit.Record[0x24] & 7) == 4 && unit.Record[0x2c] == left); t++) battle.Advance(1 / 18.2);
+            Vector2I[] Held() { var cells = battle.Occupancy.Cells; var found = new List<Vector2I>(); for (int k = 0; k < cells.Length; k++) if (cells[k] == unit.Id) found.Add(new(k % battle.Map.Width, k / battle.Map.Width % battle.Map.Height)); return [.. found]; }
+            var before = Held(); var end = unit.StepGoal; int rest = unit.Record[0x2c]; bool given = battle.HandOver(unit, (byte)battle.Rules.EnemySlot);
+            Check(rest == left && before.Length == (left >= 16 ? 2 : 1) && given && unit.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Held().SequenceEqual([end]) && (unit.Record[0x24] & 7) == 0,
+                $"A walker handed over with {rest} pixels of his step left stands at its end ({unit.Position} for {end}) and holds only that cell ({string.Join(' ', Held())}; before {string.Join(' ', before)})");
+        }
+    }
     private void CaptureChecks()
     {
         using var battle = CreateFundedSkirmish();
