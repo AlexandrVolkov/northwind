@@ -119,7 +119,6 @@ public sealed class SkirmishActor
     public Vector2I? GatherTree { get; set; }
     /// <summary>The tree the felling order of the brain was written for (WORKER_BRAIN).</summary>
     public Vector2I? BrainTree { get; set; }
-    public uint BrainMill { get; set; }
     public uint PreferredMill { get; set; }
     public bool HarvestPrepared { get; set; }
     /// <summary>Bridge flag for WRK action 4 (86B6, mine work).</summary>
@@ -260,11 +259,14 @@ public sealed partial class Skirmish : IDisposable
     public double Elapsed { get; private set; }
     /// <summary>How many world updates have run (the campaign layer counts them, docs/campaign-layer.md).</summary>
     public long UpdatesRun { get; private set; }
+    /// <summary>[19EA]: the counter 42BB raises before it updates the objects.</summary>
+    internal byte GlobalTick => _globalTick;
     private readonly OriginalRouteSearch _search = new();
     private readonly AStarGrid2D _guidance = new();
     private readonly Dictionary<(int, int, int), (AStarGrid2D Grid, double At)> _guidanceGrids = [];
     /// <summary>The shared blocked-cell grid is rebuilt this often (seconds). The original AI's mode keeps the exact per-search rebuild (its checks depend on the timing of paths).</summary>
-    /// <summary>The port-only AStar guidance for orders whose partial native path makes no progress (the original stops there, see docs/reference-run.md). On by default; off reproduces the original.</summary>
+    /// <summary>ADAPTER (until the user has seen the original's paths on his own units, docs/campaign-soak.md). The port-only AStar guidance for orders whose partial native path makes no progress: the original stops the unit there
+    /// (73F5 gives no step, 80A4 with AH = 1). It leads only the units <see cref="FlowHelps"/> names: the player's, and those of the AI with the improved one; the units of the original AI walk by 73F5 alone. Off reproduces the original for all.</summary>
     public bool ProvisionalGuidance { get; set; } = true;
     /// <summary>The engagement timing of the original unit script (the search update, the request and start of the walk, the swing delay counted on every update, the walk withdrawn within reach): equal to the original tick for tick in tests/fixtures/fight-oracle.json. Off by default: with it on the army march of skirmish-ai changes (to be understood).</summary>
     public bool OriginalEngagement { get; set; } = true;
@@ -283,6 +285,8 @@ public sealed partial class Skirmish : IDisposable
         grid.Update(); return grid;
     }
     public int GuidedRouteSearches { get; private set; }
+    /// <summary>Those of them for units that are not the player's: none with the original AI.</summary>
+    public int GuidedAiSearches { get; private set; }
     private readonly OriginalRoutePool _routes = new();
     /// <summary>The routes of the owners (8192 bytes each), for the image of the state record.</summary>
     internal OriginalRoutePool RoutePool => _routes;
@@ -606,6 +610,8 @@ public sealed partial class Skirmish : IDisposable
             }
             return path;
         }
+        bool guided = ProvisionalGuidance && FlowHelps(actor);
+        if (!guided) actor.GuidanceGoal = null;   // also when the mode of the AI has changed on the way
         if (actor.GuidanceGoal != goal)
         {
             actor.GuidanceGoal = null;
@@ -613,11 +619,11 @@ public sealed partial class Skirmish : IDisposable
             if (native.Count > 1 && native[^1] != actor.Cell) return native;
             // The original (7FF0 -> 73F5) walks the partial path and searches again from the new cell; when the search gives no step the unit stops (80A2).
             // The provisional AStar guidance below is a port-only adaptation of the improved mode (docs/reference-run.md: oracle on the live original).
-            if (!ProvisionalGuidance) return native;
+            if (!guided) return native;
             actor.GuidanceGoal = goal;
         }
         // Provisional distant-order guidance. Do not present these waypoints as recovered AI.
-        GuidedRouteSearches++;
+        GuidedRouteSearches++; if (actor.Team != 0) GuidedAiSearches++;
         // The blocked-cell grid of a footprint class is shared by all searches of that class and rebuilt every few seconds (the build costs a CanStand per cell).
         var key = (fw, fh, actor.Record[0x0d] & 3);
         if (!_guidanceGrids.TryGetValue(key, out var entry) || Elapsed - entry.At > GuidanceRefresh)
@@ -952,6 +958,7 @@ public sealed partial class Skirmish : IDisposable
             if (!actor.Alive || (actor.Scenery && !MageFights(actor))) return;
             if (IsVanishing(actor)) { actor.Record[0x2e]++; return; }   // the action is MageStandardStep's; 8227 counts the update all the same   // decorations do nothing; a mage at war acts like a unit
             actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
+            _returnTable = null;
             long t0 = P0(); bool vitals = TickVitals(actor); P1("u.vitals", t0); if (vitals) return;
             if (actor.Source.TemplateFile == "ARMY__01.DAT" && BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) == 0xf64)
             {
@@ -971,7 +978,7 @@ public sealed partial class Skirmish : IDisposable
             {
                 actor.BrainTree = null;
                 if (actor.Source.TemplateIndex == OriginalOreRules.OreWorker && actor.Record[0x31] == 0)   // ARMY__02.WRK A9B: the carrier without cargo becomes the empty worker (+14/+15 are kept)
-                { OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
+                { _returnTable = BrainHandlers(actor); OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
                 if (WorkerScript(actor) is (true, 0xc1c) && ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0)) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(true);   // ARMY__01.WRK C60..C71 → CB0
                 OriginalBrainUpdate(actor);
                 uint mineTarget = BitConverter.ToUInt32(actor.Record, 0x1c);
@@ -997,7 +1004,6 @@ public sealed partial class Skirmish : IDisposable
             if (CarrierLed(actor))   // the carrier of timber walks to the sawmill by the table 8FE (state 4 = 8659)
             {
                 actor.BrainTree = null;   // back at the worker the felling order is written again
-                if (actor.BrainMill != BitConverter.ToUInt32(actor.Record, 0x1c)) { actor.BrainMill = BitConverter.ToUInt32(actor.Record, 0x1c); actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x60); }
                 OriginalBrainUpdate(actor); actor.JobText = "Доставляет древесину"; return;
             }
             if (IdleLed(actor))
@@ -1065,7 +1071,7 @@ public sealed partial class Skirmish : IDisposable
     internal WorkerImpact? SwingStep(SkirmishActor actor, SkirmishActor? target)
     {
         if (!MotionSwing) return target == null ? OriginalWorkerAnimation.Step(actor.Record, actor.Parameters) : OriginalWorkerAnimation.Step(actor.Record, actor.Parameters, target.Record);
-        EnsureMotion();
+        EnsureMotion(); BindWalk(actor);   // the walk world too: TickWorker did not bind it, and the walk its automaton began was written into the record of the last unit that had walked
         _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.MoveStepOf = bl => MoveStepOf(actor, bl); _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = () => BorderClass(actor); _motionWorld.Cross = () => CrossBorder(actor); _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
         _motionWorld.Resolver = id => target != null && id == target.Id ? target.Record : RecordOf(id);
@@ -1126,7 +1132,10 @@ public sealed partial class Skirmish : IDisposable
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = actor.Route.Live; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue(); world.Release = actor.Route.Clear;
         world.Search = mode => OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(this, actor.Record[3]));
-        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator; world.RouteWanted = () => OriginalBrain && actor.Goal != null && actor.Goal != actor.Cell; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => actor.StepGoal = cell;
+        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator;
+        // A unit without a route on the cell of its goal asks too: 7FF0..800F spends a search of the update ([1C61]) on it before 73F5 finds nothing, and the units after it in the pass may be left without one.
+        // ADAPTER (BrainLed): a unit the port still leads (the player's worker with a job of the port) does not ask there, because MoveTick takes the end of the walk on the goal for an arrival, not for a refusal.
+        world.RouteWanted = () => OriginalBrain && actor.Goal != null && (actor.Goal != actor.Cell || BrainLed(actor)); world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => actor.StepGoal = cell;
         // Every unit walks by the route step of the original (7FA7 with its waits and rebuilds); the CanEnter adapter is gone (7.12).
         world.CanEnter = null;
     }

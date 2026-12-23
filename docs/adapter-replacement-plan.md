@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **115** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **86**
-  - статус `partial` / `partial + ported`: **11**
+- Записей адаптеров/заглушек/исключений: **118** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **88**
+  - статус `partial` / `partial + ported`: **12**
   - без прямой пометки: **18**
-  - с существующей фикстурой/тестом `tests/`: **97**
+  - с существующей фикстурой/тестом `tests/`: **100**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -31,6 +31,7 @@
 | `scripts/Skirmish.cs` | `MirroredTarget` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `EffectRequests` | временный адаптер | `LE:1 0x96CD` | ported | да: `effect-pool.json`, `verify_effect_pool.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `Strike` | временный адаптер | `LE:1 0xD740`, `LE:1 0x982B` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
+| `scripts/Skirmish.cs` | `ProvisionalGuidance` | временный адаптер | `LE:1 0x73F5`, `LE:1 0x73F5` | partial + ported | да: `route-search.json`, `block-g73f5.json` | пометка `partial` (корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов) | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `Objective` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `BuildObjectPool` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `TakesOrders` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
@@ -40,6 +41,7 @@
 | `scripts/Skirmish.cs` | `UpdateUnit` | исключение пользователя | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/Skirmish.cs` | `OriginalWalkEnd` | временный адаптер | `LE:1 0x7FA7`, `LE:1 0x7FA7` | ported | да: `route-pool.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `RebuildRoute` | временный адаптер | `LE:1 0x7FA7`, `LE:1 0x7FA7` | partial + ported | да: `route-pool.json`, `verify_route_contact.py` | пометка `partial` (корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов) | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
+| `scripts/Skirmish.cs` | `BindWalk` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `MoveTick` | временный адаптер | `LE:1 0x7FA7`, `LE:1 0x7FA7` | ported | да: `route-pool.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `MoveTick` | временный адаптер | `LE:1 0x9A8E` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/SkirmishActionWorld.cs` | `CarrierBrain` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
@@ -50,6 +52,7 @@
 | `scripts/SkirmishActionWorld.cs` | `OriginalBrainUpdate` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `OriginalBrainUpdate` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `Call` | исключение пользователя | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
+| `scripts/SkirmishActionWorld.cs` | `ReturnToWorker` | временный адаптер | `LE:1 0x86B6` | ported | да: `ore-extraction.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishAi.cs` | `InitializeAi` | временный адаптер | `LE:1 0xA4C2`, `LE:1 0x1E7EA` | ported | да: `SkirmishRivalChecks.cs`, `SkirmishAiChecks.cs` | мосты к `SkirmishActor`, пулу объектов и группам игрока `[1C87]`/`[1C89]` | подключить реальные базы `DAT` (G41/G42) и отряды игрока (G39) |
 | `scripts/SkirmishAi.cs` | `InitializeAi` | временный адаптер | `LE:1 0xA4C2`, `LE:1 0x1E7EA` | ported | да: `SkirmishRivalChecks.cs`, `SkirmishAiChecks.cs` | мосты к `SkirmishActor`, пулу объектов и группам игрока `[1C87]`/`[1C89]` | подключить реальные базы `DAT` (G41/G42) и отряды игрока (G39) |
 | `scripts/SkirmishAi.cs` | `InitializeAi` | временный адаптер | `LE:1 0xA4C2`, `LE:1 0x1E7EA` | ported | да: `SkirmishRivalChecks.cs`, `SkirmishAiChecks.cs` | мосты к `SkirmishActor`, пулу объектов и группам игрока `[1C87]`/`[1C89]` | подключить реальные базы `DAT` (G41/G42) и отряды игрока (G39) |

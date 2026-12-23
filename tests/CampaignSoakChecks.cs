@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using Godot;
 using Northwind;
 
@@ -28,12 +29,14 @@ public partial class TestRunner
                 var rules = SkirmishMain.CampaignRules(scenario, asked ?? (map == 7 ? 1 : map == 9 ? 2 : 0)); rules.TestMode |= raid;
                 using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario, templates, rules); battle.ImprovedAi = ai != "original";
                 SkirmishMain.StartTweaks(battle);
-                var watch = new SoakWatch(battle); string failure = ""; int tick = 0;
-                try { for (; tick < ticks; tick++) { if (raid && tick % 200 == 100) Raid(battle); watch.Step(tick, () => battle.Advance(1 / 18.2)); if (talk && tick % 1820 == 1819) GD.Print($"SOAK {map} {watch.Line(tick)}"); } }
+                var dump = Env("SOAK_DUMP") is { Length: > 0 } when ? new SoakDump(when, Env("SOAK_DUMP_FILE")) : null;
+                var watch = new SoakWatch(battle); string failure = ""; int tick = 0, lived = 0;
+                try { for (; tick < ticks; tick++) { if (raid && tick % 200 == 100) Raid(battle); watch.Step(tick, () => battle.Advance(1 / 18.2)); dump?.After(battle, tick); if (tick % 40 == 0 && battle.Actors.Any(a => a.Alive && battle.AiSlots.Contains(a.Record[3]))) lived = tick; if (talk && tick % 1820 == 1819) GD.Print($"SOAK {map} {watch.Line(tick)}"); } }
                 catch (Exception e) { failure = $"update {tick}: {e.GetType().Name} {e.Message} {e.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("Northwind"))?.Trim()}"; }
                 Check(failure == "", $"Map {map}, {ai} AI: {ticks} updates run without an exception ({failure})");
-                // The maps 10 (pits, living firs, a dragon) and 21 (the troop of a player) have no settlement in their scenario; on the others a run where nobody lives would prove nothing.
-                Check(battle.Actors.Any(a => a.Alive) && (map is 10 or 21 || battle.AiSlots.Any(slot => battle.Actors.Any(a => a.Alive && a.Record[3] == slot))), $"Map {map}, {ai} AI: somebody lives on it to the end");
+                // The maps 10 (pits, living firs, a dragon) and 21 (the troop of a player) have no settlement in their scenario; on the others a run where nobody lives would prove nothing. The immortal leader of SOAK_RAID may put everybody down (the map 9, 23.12): there half of the run is enough.
+                Check(battle.Actors.Any(a => a.Alive) && (map is 10 or 21 || lived >= (raid ? ticks / 2 : ticks - 40)), $"Map {map}, {ai} AI: somebody of the AI lives on it to the end (last seen at {lived} of {ticks})");
+                Check(ai != "original" || battle.GuidedAiSearches == 0, $"Map {map}, {ai} AI: the port leads no unit of the AI along a path of its own ({battle.GuidedAiSearches} searches)");
                 foreach (var (kind, found) in watch.Findings)
                 {
                     if (talk) foreach (string line in found.Take(12)) GD.Print($"SOAK {map} FOUND {kind}: {line}");
@@ -51,6 +54,24 @@ public partial class TestRunner
         var men = battle.Actors.Where(a => a.Alive && !a.Structure && !a.Worker && a.Record[3] == battle.Rules.PlayerSlot).ToArray(); if (men.Length == 0) return;
         var goal = battle.Actors.Where(a => a.Alive && a.Structure && a.Record[3] != battle.Rules.PlayerSlot && battle.AiSlots.Contains(a.Record[3])).OrderBy(a => a.Cell.DistanceSquaredTo(men[0].Cell)).FirstOrDefault();
         if (goal != null) battle.Attack(men.Select(a => a.Id), goal.Id);
+    }
+    /// <summary>SOAK_DUMP=UPDATE:COUNT with SOAK_DUMP_FILE: the state after the update and the records of the units after each of the next COUNT updates, for tools/compare_soak_with_original.py (the same state run by the original).</summary>
+    private sealed class SoakDump(string when, string file)
+    {
+        private readonly int _at = int.Parse(when.Split(':')[0]), _count = int.Parse(when.Split(':')[1]); private object? _state; private readonly List<object> _frames = [];
+        public void After(Skirmish battle, int tick)
+        {
+            if (tick < _at || tick > _at + _count) return;
+            if (tick > _at) _frames.Add(new { counter = battle.GlobalTick, records = battle.Actors.Where(a => a.Alive && !a.Removed && !a.Structure).ToDictionary(a => a.Id.ToString(), a => Convert.ToHexString(a.Record, 0, Math.Min(0x36, a.Record.Length))) });
+            else
+            {
+                battle.SyncObjectPool();
+                _state = battle.Actors.Where(a => a.Record.Length >= 0x1a).Select(a => new { id = a.Id, pool = a.PoolRecord, alive = a.Alive && !a.Removed, structure = a.Structure, record = Convert.ToHexString(a.Record) }).ToArray();
+                _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _hostile = [.. battle.Diplomacy.Hostile];
+            }
+            if (tick == _at + _count) System.IO.File.WriteAllText(file, JsonSerializer.Serialize(new { width = battle.Map.Width, height = battle.Map.Height, armies = Enumerable.Range(0, 6).Select(k => battle.ArmyFileName((byte)k)).Where(f => f.EndsWith(".DAT")).ToArray(), cells = _cells, properties = battle.Map.SegmentPropertiesHex, planes = _planes, hostile = _hostile, routes = _routes, units = _state, frames = _frames }));
+        }
+        private uint[] _planes = [], _cells = [], _hostile = []; private string _routes = "";
     }
     private sealed class SoakWatch(Skirmish battle)
     {

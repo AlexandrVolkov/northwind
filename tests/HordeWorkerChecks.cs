@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Godot;
 using Northwind;
 
@@ -63,16 +64,11 @@ public partial class TestRunner
             }
             Check(delivered && credited > 0 && w.Source.TemplateIndex == 15 && w.Record[0x0e] == 0x0f,
                 $"The carrier delivers to the horde's lumbermill (+{credited} timber of participant 4) and is the worker ARMY__01 {w.Source.TemplateIndex} again");
-            // BE9 keeps +14 = 4 and +15 of 8659: the empty worker runs 86B6 (AiMinerLed), 8A7F answers BL = 2 for +1C = 0, so it backs off by 8B0F (the state 3 of +15) and, after +30 wraps, ends
-            // the action through 8707 (+32 = 0). Before 21.12 EnemyWorkerCommand wrote +14 = 0 / +15 = 0 and the worker stood on the lumbermill's entry.
-            var entry = w.Cell; bool backedOff = false, moved = false, ended = false;
-            for (int t = 0; t < 18 * 60 && !ended; t++)
-            {
-                battle.Advance(1 / 18.2);
-                backedOff |= w.Record[0x15] == 3 && (w.Record[0x14] & 7) == 4; moved |= w.Cell != entry; ended = backedOff && (w.Record[0x14] & 7) == 0;
-            }
-            Check(battle.IsAiMinerLed(w) || ended, "The empty worker of the horde with the state 4 after BE9 is led by 86B6 (AiMinerLed)");
-            Check(backedOff && ended, $"86B6 with +1C = 0 backs off (+15 = 3, 8B0F) and ends: backed off {backedOff} (left {entry}: {moved}), ended {ended} (+14 = {w.Record[0x14]:X}h, +15 = {w.Record[0x15]})");
+            // BE9 keeps +14 = 4, +15 and +1C of 8659, and the table of B4F still serves this update: 8659 ends the delivery with the request 58h (86AC), as in the original (tools/compare_soak_with_original.py over a dump of
+            // the map 3, 23.12). Before, the port cleared +1C, the worker backed off by 86B6 and stood until the AI gave it the next order.
+            int again = 0; byte load = 0; string turn = "";
+            for (int t = 0; t < 18 * 240 && again < 2; t++) { battle.Advance(1 / 18.2); if (w.Record[0x31] == 3 && load != 3) again++; if (load == 3 && w.Record[0x31] == 0) turn = $"{w.Record[0x14]:X2}, {(BinaryPrimitives.ReadUInt32LittleEndian(w.Record.AsSpan(0x1c)) == mill.Id ? "receiver kept" : "no receiver")}"; load = w.Record[0x31]; }
+            Check(again == 2 && turn == "03, receiver kept" && battle.IsRecordLed(w), $"After the delivery the worker of the horde fells on by itself in the same update ({again} more loads; +14 = {turn})");
         }
         // The improved AI keeps the jobs of the port: the worker fells, delivers and fells again (the flow adapter of docs/flow.md «Рабочие орды»), never walking to the cell (0, 0).
         {

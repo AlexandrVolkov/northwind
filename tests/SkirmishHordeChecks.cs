@@ -26,7 +26,7 @@ public partial class TestRunner
         void Watch() { clock++; for (int o = 0; o < 7; o++) if (o != 4) { if (battle.Diplomacy.AtWar(4, o)) wars.TryAdd(o, clock); else if (battle.Diplomacy.Relations[4, o] != 0) met.TryAdd(o, clock); } }   // met: seen acquainted and still at peace
         for (int minute = 0; minute < 6; minute++)
         {
-            for (int second = 0; second < 60; second++) { Run(1); Watch(); }
+            for (int second = 0; second < 60; second++) { for (int u = 0; u < 18; u++) { battle.Advance(1 / 18.2); Watch(); } }
             GD.Print($"Horde +{minute + 1} min: tent done {tent!.ConstructionRemaining <= 0}, units {string.Join(",", battle.Actors.Where(a => a.Team == 3 && a.Alive && !a.Structure).GroupBy(a => a.Source.TemplateName).Select(g => g.Key + g.Count()))}, res {battle.AiResources(4)}");
         }
         var names = battle.Actors.Where(a => a.Team == 3 && !a.Structure && a.Source.TemplateFile == "ARMY__01.DAT").Select(a => a.Source.TemplateName).ToHashSet();
@@ -41,7 +41,7 @@ public partial class TestRunner
         {
             for (int second = 0; second < 60; second++)
             {
-                Run(1); Watch();
+                for (int u = 0; u < 18; u++) { battle.Advance(1 / 18.2); Watch(); }
                 foreach (var a in battle.Actors.Where(a => a.Team == 3 && a.Alive && !a.Structure && !a.Worker))
                 {
                     left |= Reach(a) > 15;

@@ -143,6 +143,29 @@ public partial class TestRunner
             $"The ported route step 7FA7 gives the answer of the adapter on every step of the hero ({battle.ShadowStepCount} steps, {battle.ShadowStepSkipped} not shadowed, {battle.ShadowStepDifferences} differences: {battle.ShadowStepFirstDifference})");
     }
 
+    /// <summary>The path of the port (AStar, <see cref="Skirmish.ProvisionalGuidance"/>) is not for the units of the original AI: at the bottom of a long pocket 73F5 gives no step, and the walk ends (8021..802A, AH = 1), as in the original.
+    /// The player's units and the improved AI still get it.</summary>
+    private void GuidanceOwnerChecks()
+    {
+        (int Searches, int OfAi, int Walked, Godot.Vector2I Cell) Run(byte team, bool improved)
+        {
+            using var battle = CreateSkirmish(); battle.AiEnabled = false; battle.ImprovedAi = improved; int width = battle.Map.Width;
+            var properties = Convert.FromHexString(battle.Map.SegmentPropertiesHex); uint Tile(string kind) => (uint)Enumerable.Range(0, properties.Length / 8).First(i => battle.Map.Terrain[i] == kind && (kind != "ground" || properties[i * 8] == 0));
+            foreach (var actor in battle.Actors.Where(a => a != battle.Hero)) actor.Health = 0; battle.Objective.Health = 100;   // the battle goes on
+            Array.Fill(battle.Map.Cells, Tile("ground")); battle.Occupancy.LoadCells(new uint[battle.Occupancy.Cells.Length]); uint water = Tile("water");
+            for (int x = 20; x <= 51; x++) battle.Map.Cells[49 * width + x] = battle.Map.Cells[51 * width + x] = water;
+            battle.Map.Cells[50 * width + 51] = water;
+            var unit = battle.SpawnForTest(11, new(50, 50), team); battle.Diplomacy.Hostile.AsSpan().Clear();
+            void Order() { unit.Goal = new(60, 50); unit.Record[0x22] = 60; unit.Record[0x23] = 50; unit.Record[0x2d] = 0x20; unit.Record[0x14] = 1; }
+            Order(); int walked = 0;
+            for (int t = 0; t < 120; t++) { battle.Advance(1 / 18.2); if (unit.Cell.X < 50) walked = Math.Max(walked, 50 - unit.Cell.X); }
+            return (battle.GuidedRouteSearches, battle.GuidedAiSearches, walked, unit.Cell);
+        }
+        var ai = Run(1, false); var player = Run(0, false); var improvedAi = Run(1, true);
+        Check(ai is { Searches: 0, Walked: 0 }, $"A unit of the original AI stops where 73F5 gives no step ({ai})");
+        Check(player.Searches > 0 && player.OfAi == 0 && player.Walked > 3 && improvedAi.OfAi > 0 && improvedAi.Walked > 3, $"The path of the port still leads the player's unit and the improved AI's ({player}, {improvedAi})");
+    }
+
     /// <summary>tests/fixtures/route-oracle.json: the original 73F5 on a snapshot of the live game (tools/verify_snapshot_route.py) gives the same partial paths for far goals as the port with the admission of the skirmish.</summary>
     private void RouteOracleChecks()
     {
