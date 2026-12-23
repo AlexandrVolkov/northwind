@@ -1143,7 +1143,13 @@ public sealed partial class Skirmish : IDisposable
                 if ((actor.Record[0x2d] & 15) == 2)
                 {
                     // 7FA7 answers «none» on the update after the last step: the walk finishes and the machine goes to rest (92CA, the standing frame).
-                    if (OriginalWalkEnd && MotionAutomaton) { BindWalk(actor); WalkOnce(actor); actor.Record[0x24] = 0; }
+                    if (OriginalWalkEnd && MotionAutomaton) 
+                    {
+                        BindWalk(actor); WalkOnce(actor);
+                        // Short of the goal 7FA7 searches again at the end of the route and may take the first step at once (7FD7..7FF0): the walk goes on. Until 23.12 it was wiped here in the middle of the step (a wounded worker in flight).
+                        if (InStep(actor)) { actor.Stepping = true; actor.StalledTicks = 0; return; }
+                        actor.Record[0x24] = 0;
+                    }
                     if ((actor.Record[0x2d] & 15) == 2) actor.Record[0x2d] = 0;
                 }
                 return;

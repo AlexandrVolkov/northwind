@@ -105,6 +105,10 @@ public partial class TestRunner
         Check(walking && (worker.Record[0x24] & 7) == 4 && worker.Record[0x2c] < left, $"The step of the worker goes on ({left} → {worker.Record[0x2c]} pixels, phase {worker.Record[0x24] & 7})");
         for (int t = 0; t < 40 && worker.Record[0x2c] != 0; t++) battle.Advance(1 / 18.2);
         Check(worker.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Cells(worker) == 1, $"The worker ends his step in the middle of the cell {end} ({worker.Position}) and holds one cell ({Cells(worker)})");
+        // The route ends short of the goal (73F5 looks at most 16 cells away, 802C keeps 125 steps): 7FA7 searches on and begins the next step in the same update.
+        worker.Goal = worker.Cell + new Vector2I(5, 0); worker.Record[0x22] = (byte)worker.Goal.Value.X; worker.Record[0x23] = (byte)worker.Goal.Value.Y; worker.Route.Set([worker.Cell, worker.Cell + new Vector2I(1, 0)]); worker.ReplanTimer = 100; int broken = 0, furthest = 0;
+        for (int t = 0; t < 120; t++) { battle.Advance(1 / 18.2); worker.ReplanTimer = 100; if ((worker.Record[0x2d] & 15) != 2 && worker.Record[0x2c] != 0 || Cells(worker) > ((worker.Record[0x2d] & 15) == 2 ? 2 : 1)) broken++; furthest = Math.Max(furthest, worker.Cell.X); }
+        Check(broken == 0 && furthest > end.X + 1 && worker.Record[0x2c] == 0, $"A route that ended short of the goal is searched on without a broken step (broken {broken}, at {worker.Position} from {end})");
         var phantom = battle.SummonPhantom(battle.SpawnForTest(11, battle.PlayerCastle.Cell + new Vector2I(7, 11), 0))!; for (int t = 0; t < 200 && battle.IsVanishing(phantom); t++) battle.Advance(1 / 18.2);
         phantom.Goal = phantom.Cell + new Vector2I(5, 0); phantom.Record[0x22] = (byte)phantom.Goal.Value.X; phantom.Record[0x23] = (byte)phantom.Goal.Value.Y; phantom.Record[0x2d] = 0x22; phantom.Record[0x24] = 0; battle.StepBudget = 5;
         for (int t = 0; t < 40 && !((phantom.Record[0x24] & 7) == 4 && phantom.Record[0x2c] is > 16 and < 28); t++) battle.StepWalk(phantom);
