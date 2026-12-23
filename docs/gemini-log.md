@@ -837,3 +837,10 @@
 Доказательства: описания сняты напрямую из комментариев и методов в `scripts/*.cs` (что делает порт, адрес оригинала, заметность для игрока, план замены). `docs/continuation.md` не менялся — приведён готовый блок для вставки. Выделены 6 спорных случаев без догадок (`FC74C`, `IsIdleLed`, `BridgeEnd`, `ReviveBewitched`, `Pick`, `ProcessBody`/`Sweep` — фактически 7 пометок `disputed=True`).
 Поломка: `test_sabotage_detects_uncataloged_entry` добавляет фиктивный адаптер `FakeAdapter` и проверяет появление метки `НЕ ОПИСАН В КАТАЛОГЕ`.
 Проверки: `python3 tools/adapters_undocumented_audit.py --write && --check`, `python3 -m unittest tests/test_adapters_undocumented.py -v` — 3/3 OK (`0.004s`).
+
+## G77: Пометки `partial` для адаптеров (B17) — 2026-12-23
+Коммиты: см. следующий коммит `G77:` в `gemini-work`.
+Сделано: создан инструмент `tools/adapter_partial_proposal.py` (`--write`/`--check`), таблица `docs/adapter-partial-proposal.md`, JSON `tests/fixtures/adapter-partial-proposal.json` и тест `tests/test_adapter_partial_proposal.py`.
+Доказательства: проверены все **103** живых адаптера без `partial` в `docs/adapter-registry.md` (в постановке упоминался прошлый срез 81). Сопоставление с `data/reverse_engineering/annotations.json` по `implementation` и hex-адресам комментариев: `partial` — **81**, `оставить ported` — **14** (исключения пользователя / тестовые обёртки), `диапазона нет` — **8**. Сам `annotations.json` не менялся.
+Поломка: `test_sabotage_changes_decision_on_user_exception` проверяет разделение `исключение пользователя → оставить ported` и `временный адаптер с адресом 0x98CC → partial`.
+Проверки: `python3 tools/adapter_partial_proposal.py --write && --check`, `python3 -m unittest tests/test_adapter_partial_proposal.py -v` — 3/3 OK (`0.094s`).

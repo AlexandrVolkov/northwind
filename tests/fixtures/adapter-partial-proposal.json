@@ -1,0 +1,1690 @@
+{
+  "format_version": 1,
+  "total": 103,
+  "counts": {
+    "partial": 81,
+    "оставить ported": 14,
+    "диапазона нет": 8
+  },
+  "items": [
+    {
+      "file": "scripts/CampaignMapWindow.cs",
+      "line": 112,
+      "symbol": "Sprite",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-block-g1852d-1864d"
+      ],
+      "cited_addresses": [
+        "0x186C6"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-block-g1852d-1864d` (`LE:1` `0x1864D..0x186F7`, статус `ported`); адрес из комментария (`0x186C6`)."
+    },
+    {
+      "file": "scripts/CampaignWindowFont.cs",
+      "line": 46,
+      "symbol": "Draw",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-block-g1d02-1d02",
+        "le1-blit-6ba3",
+        "le1-text-6c66"
+      ],
+      "cited_addresses": [
+        "0x1F10",
+        "0x6BA3",
+        "0x6C66",
+        "0x6C6D"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-block-g1d02-1d02` (`LE:1` `0x1D02..0x1FC8`, статус `ported`); адрес из комментария (`0x1F10, 0x6BA3, 0x6C66`)."
+    },
+    {
+      "file": "scripts/OriginalAiSquads.cs",
+      "line": 1034,
+      "symbol": "IAiMilitaryWorld",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-registry",
+        "ai-squad-census",
+        "ai-squad-find-state"
+      ],
+      "cited_addresses": [
+        "0x20DD0",
+        "0x223B4"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-registry` (`LE:1` `0x20095..0x2029F`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/OriginalWorldStep.cs",
+      "line": 3,
+      "symbol": "OriginalWorldStep",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-block-load-307f"
+      ],
+      "cited_addresses": [
+        "0x319F"
+      ],
+      "decision": "оставить ported",
+      "reason": "Тестовая/сервисная оболочка (заглушка мира проверок), не игровое расхождение."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 10,
+      "symbol": "RivalSlot",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 16,
+      "symbol": "TestMode",
+      "kind": "исключение пользователя",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 19,
+      "symbol": "PlayerStartBoost",
+      "kind": "исключение пользователя",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x2F03",
+        "0x2F1B"
+      ],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 74,
+      "symbol": "ResumeGoal",
+      "kind": "исключение пользователя",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 76,
+      "symbol": "Target",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 79,
+      "symbol": "MirroredTarget",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 145,
+      "symbol": "EffectRequests",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x96CD"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 203,
+      "symbol": "Strike",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x982B",
+        "0xD740"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 268,
+      "symbol": "ProvisionalGuidance",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x73F5",
+        "0x80A4"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 366,
+      "symbol": "Objective",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x18DA"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 458,
+      "symbol": "BuildObjectPool",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 696,
+      "symbol": "TakesOrders",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 699,
+      "symbol": "StopWorker",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x82C3"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 783,
+      "symbol": "Attackable",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x4E6F",
+        "0x4E76",
+        "0x4F04",
+        "0x4F3B"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1000,
+      "symbol": "UpdateUnit",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x86B6"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1011,
+      "symbol": "UpdateUnit",
+      "kind": "исключение пользователя",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1063,
+      "symbol": "OriginalWalkEnd",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x70B0",
+        "0x7FA7"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1118,
+      "symbol": "RebuildRoute",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x1C61",
+        "0x43B7",
+        "0x70B0",
+        "0x73F5",
+        "0x7FA7"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1137,
+      "symbol": "BindWalk",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x1C61",
+        "0x73F5",
+        "0x7FA7",
+        "0x7FF0",
+        "0x800F"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1171,
+      "symbol": "MoveTick",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x7FA7"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/Skirmish.cs",
+      "line": 1177,
+      "symbol": "MoveTick",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-contact-action",
+        "combat-hit-formula",
+        "unit-vitals-prefix"
+      ],
+      "cited_addresses": [
+        "0x9A8E"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-contact-action` (`LE:1` `0x809D..0x8120`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 58,
+      "symbol": "CarrierBrain",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "cx-c76-01-67",
+        "cx-c76-01-e6",
+        "cx-c76-01-557"
+      ],
+      "cited_addresses": [
+        "0x8273",
+        "0x839F",
+        "0x8659",
+        "0x86B6"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `cx-c76-01-67` (`ARMY__01.WRK` `0x67..0x6D`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 124,
+      "symbol": "IsIdleLed",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "cx-c76-01-67",
+        "cx-c76-01-e6",
+        "cx-c76-01-557"
+      ],
+      "cited_addresses": [
+        "0x82C3",
+        "0x8B0F",
+        "0x8B37",
+        "0xC439"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `cx-c76-01-67` (`ARMY__01.WRK` `0x67..0x6D`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 141,
+      "symbol": "BirdBrain",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "cx-c76-01-67",
+        "cx-c76-01-e6",
+        "cx-c76-01-557"
+      ],
+      "cited_addresses": [
+        "0x12AE1",
+        "0x12B29",
+        "0x12BA3"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `cx-c76-01-67` (`ARMY__01.WRK` `0x67..0x6D`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 168,
+      "symbol": "FaunaBrain",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "cx-c76-01-67",
+        "cx-c76-01-e6",
+        "cx-c76-01-557"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `cx-c76-01-67` (`ARMY__01.WRK` `0x67..0x6D`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 170,
+      "symbol": "MageBrain",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "cx-c76-01-67",
+        "cx-c76-01-e6",
+        "cx-c76-01-557"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `cx-c76-01-67` (`ARMY__01.WRK` `0x67..0x6D`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 223,
+      "symbol": "OriginalBrainUpdate",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "cx-c76-01-67",
+        "cx-c76-01-e6",
+        "cx-c76-01-557"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `cx-c76-01-67` (`ARMY__01.WRK` `0x67..0x6D`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 262,
+      "symbol": "OriginalBrainUpdate",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "cx-c76-01-67",
+        "cx-c76-01-e6",
+        "cx-c76-01-557"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `cx-c76-01-67` (`ARMY__01.WRK` `0x67..0x6D`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 404,
+      "symbol": "Call",
+      "kind": "исключение пользователя",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "cx-c76-01-67",
+        "cx-c76-01-e6",
+        "cx-c76-01-557"
+      ],
+      "cited_addresses": [
+        "0x123D3"
+      ],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/SkirmishActionWorld.cs",
+      "line": 543,
+      "symbol": "ReturnToWorker",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "cx-c76-01-67",
+        "cx-c76-01-e6",
+        "cx-c76-01-557"
+      ],
+      "cited_addresses": [
+        "0x86AC",
+        "0x86B6"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `cx-c76-01-67` (`ARMY__01.WRK` `0x67..0x6D`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 95,
+      "symbol": "InitializeAi",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0x2E46"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 98,
+      "symbol": "InitializeAi",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0x2E46"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 118,
+      "symbol": "InitializeAi",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0x1E53A"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 219,
+      "symbol": "_aiSecondPass",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0x1E7EA"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 302,
+      "symbol": "ExecuteAiCommands",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0x1EE02"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 311,
+      "symbol": "ExecuteAiCommands",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0xCCCB"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 315,
+      "symbol": "ExecuteAiCommands",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0xA879",
+        "0xAFDB",
+        "0xC8C9",
+        "0xCCCB",
+        "0x22F76"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 320,
+      "symbol": "ExecuteAiCommands",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0xAFDB"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 324,
+      "symbol": "EnemyWorkerCommand",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0x123D3",
+        "0x1F476",
+        "0x1F653"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 558,
+      "symbol": "SkirmishLabWorld",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0x9E41",
+        "0xA6AE",
+        "0xA716",
+        "0xA758",
+        "0xAD5F"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 623,
+      "symbol": "EnemyConstruct",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [
+        "0xA758"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 633,
+      "symbol": "EnemyConstruct",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishAi.cs",
+      "line": 738,
+      "symbol": "Improved",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "ai-squad-message",
+        "ai-main-loop",
+        "builder-afdb"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-message` (`LE:1` `0xA4C2..0xA4DF`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishBirds.cs",
+      "line": 7,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "army03-raven-6ba",
+        "army03-generator-29f1"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `army03-raven-6ba` (`ARMY__03.WRK` `0x6BA..0x6ED`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishBorder.cs",
+      "line": 11,
+      "symbol": "LeaderExit",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-block-g1d02-1d02",
+        "le1-block-beacon-103ec"
+      ],
+      "cited_addresses": [
+        "0x1EC6",
+        "0x103EC"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-block-g1d02-1d02` (`LE:1` `0x1D02..0x1FC8`, статус `ported`); адрес из комментария (`0x1EC6, 0x103EC`)."
+    },
+    {
+      "file": "scripts/SkirmishBorder.cs",
+      "line": 39,
+      "symbol": "TypeTree",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-blit-screen-6fcc",
+        "le1-block-beacon-103ec"
+      ],
+      "cited_addresses": [
+        "0x7003",
+        "0x10A1E",
+        "0x10AD0"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-blit-screen-6fcc` (`LE:1` `0x6FCC..0x7012`, статус `ported`); адрес из комментария (`0x7003, 0x10A1E, 0x10AD0`)."
+    },
+    {
+      "file": "scripts/SkirmishBridge.cs",
+      "line": 33,
+      "symbol": "BridgeEnd",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "builder-line-step"
+      ],
+      "cited_addresses": [
+        "0x69FE"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `builder-line-step` (`LE:1` `0x69FE..0x6A73`, статус `ported`); адрес из комментария (`0x69FE`)."
+    },
+    {
+      "file": "scripts/SkirmishBuildingScripts.cs",
+      "line": 10,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "wrk2-lab-ace",
+        "wrk2-gate-d85"
+      ],
+      "cited_addresses": [
+        "0xC80D",
+        "0xC8C9"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `wrk2-lab-ace` (`ARMY__02.WRK` `0xACE..0xCB9`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishBuildingScripts.cs",
+      "line": 13,
+      "symbol": "StartBuildingScripts",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "wrk2-lab-ace",
+        "wrk2-gate-d85"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `wrk2-lab-ace` (`ARMY__02.WRK` `0xACE..0xCB9`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishBuildingScripts.cs",
+      "line": 81,
+      "symbol": "ConstructionScriptKind",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "wrk2-lab-ace",
+        "wrk2-gate-d85"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `wrk2-lab-ace` (`ARMY__02.WRK` `0xACE..0xCB9`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishCampaign.cs",
+      "line": 252,
+      "symbol": "TickSwitches",
+      "kind": "временный адаптер",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "диапазона нет",
+      "reason": "Ни файл `implementation`, ни адреса из комментария не попали в диапазоны `annotations.json`."
+    },
+    {
+      "file": "scripts/SkirmishCampaign.cs",
+      "line": 306,
+      "symbol": "ArrivalFile",
+      "kind": "временный адаптер",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "диапазона нет",
+      "reason": "Ни файл `implementation`, ни адреса из комментария не попали в диапазоны `annotations.json`."
+    },
+    {
+      "file": "scripts/SkirmishCampaignMap.cs",
+      "line": 10,
+      "symbol": "WindowOverMap",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-saved-game-screen-9d87"
+      ],
+      "cited_addresses": [
+        "0x9D87"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-saved-game-screen-9d87` (`LE:1` `0x9D87..0x9E41`, статус `ported`); адрес из комментария (`0x9D87`)."
+    },
+    {
+      "file": "scripts/SkirmishCampaignMap.cs",
+      "line": 33,
+      "symbol": "RecordMission",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-block-g18e8-1c40",
+        "le1-tick-events-9c57",
+        "le1-state-writer-fab4"
+      ],
+      "cited_addresses": [
+        "0x1CA9",
+        "0x9D39",
+        "0xFAB4",
+        "0xFEC6",
+        "0x10CA0"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-block-g18e8-1c40` (`LE:1` `0x1C40..0x1CB4`, статус `ported`); адрес из комментария (`0x1CA9, 0x9D39, 0xFAB4`)."
+    },
+    {
+      "file": "scripts/SkirmishCaptives.cs",
+      "line": 62,
+      "symbol": "ReviveBewitched",
+      "kind": "временный адаптер",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "диапазона нет",
+      "reason": "Ни файл `implementation`, ни адреса из комментария не попали в диапазоны `annotations.json`."
+    },
+    {
+      "file": "scripts/SkirmishContainers.cs",
+      "line": 10,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "items-update-12383",
+        "items-pickup-1243a",
+        "items-find-124d8"
+      ],
+      "cited_addresses": [
+        "0x2C6D",
+        "0x902F",
+        "0x11EE6",
+        "0x11F5B",
+        "0x122D6"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `items-update-12383` (`LE:1` `0x12383..0x123D3`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishContainers.cs",
+      "line": 178,
+      "symbol": "PlacementFree",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "items-update-12383",
+        "items-pickup-1243a",
+        "items-find-124d8"
+      ],
+      "cited_addresses": [
+        "0xA758",
+        "0xAC63"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `items-update-12383` (`LE:1` `0x12383..0x123D3`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishEffects.cs",
+      "line": 8,
+      "symbol": "IEffectCursor",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-effect-pool-96cd"
+      ],
+      "cited_addresses": [
+        "0x96CD"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-effect-pool-96cd` (`LE:1` `0x96CD..0x97C6`, статус `ported`); адрес из комментария (`0x96CD`)."
+    },
+    {
+      "file": "scripts/SkirmishFauna.cs",
+      "line": 13,
+      "symbol": "IsFaunaSlot",
+      "kind": "временный адаптер",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "диапазона нет",
+      "reason": "Ни файл `implementation`, ни адреса из комментария не попали в диапазоны `annotations.json`."
+    },
+    {
+      "file": "scripts/SkirmishFauna.cs",
+      "line": 47,
+      "symbol": "FaunaVoice",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-block-g19ae-19a9",
+        "le1-effect-a416",
+        "le1-wound-effect-a444"
+      ],
+      "cited_addresses": [
+        "0x19EA",
+        "0x19EB",
+        "0xA416",
+        "0xA444"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-block-g19ae-19a9` (`LE:1` `0x19A9..0x1AB9`, статус `ported`); адрес из комментария (`0x19EA, 0x19EB, 0xA416`)."
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 5,
+      "symbol": "WorkerJob",
+      "kind": "исключение пользователя",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 17,
+      "symbol": "FlowDefault",
+      "kind": "исключение пользователя",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 20,
+      "symbol": "FlowAdapters",
+      "kind": "исключение пользователя",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 78,
+      "symbol": "NearestFreeTree",
+      "kind": "исключение пользователя",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 107,
+      "symbol": "TreeKillPercent",
+      "kind": "исключение пользователя",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 161,
+      "symbol": "WorkerRetryTick",
+      "kind": "исключение пользователя",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Исключение по решению пользователя — не снижает статус перенесённого оригинала."
+    },
+    {
+      "file": "scripts/SkirmishFog.cs",
+      "line": 24,
+      "symbol": "Pick",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-block-extra-1853",
+        "le1-cursor-target-67bd"
+      ],
+      "cited_addresses": [
+        "0x18DA",
+        "0x67BD",
+        "0x685E"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-block-extra-1853` (`LE:1` `0x1853..0x18E8`, статус `ported`); адрес из комментария (`0x18DA, 0x67BD, 0x685E`)."
+    },
+    {
+      "file": "scripts/SkirmishHorde.cs",
+      "line": 21,
+      "symbol": "SpecOf",
+      "kind": "временный адаптер",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "диапазона нет",
+      "reason": "Ни файл `implementation`, ни адреса из комментария не попали в диапазоны `annotations.json`."
+    },
+    {
+      "file": "scripts/SkirmishInventory.cs",
+      "line": 77,
+      "symbol": "DrawManuscript",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-clear-picture-677f",
+        "le1-widget-draw-e08b"
+      ],
+      "cited_addresses": [
+        "0x677F",
+        "0xE28F"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-clear-picture-677f` (`LE:1` `0x677F..0x67BD`, статус `ported`); адрес из комментария (`0x677F, 0xE28F`)."
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 145,
+      "symbol": "CheckBorderCrossing",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "timing-a10b",
+        "army00-exit-3a9"
+      ],
+      "cited_addresses": [
+        "0x932C",
+        "0xD12C",
+        "0x107D7"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `timing-a10b` (`LE:1` `0xA10B..0xA1D1`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 205,
+      "symbol": "_leaderRecorded",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "timing-a10b",
+        "army00-exit-3a9"
+      ],
+      "cited_addresses": [
+        "0x1EC6",
+        "0x32AA",
+        "0x44C0",
+        "0xFEC6"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `timing-a10b` (`LE:1` `0xA10B..0xA1D1`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 637,
+      "symbol": "PendingOrder",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "timing-a10b",
+        "army00-exit-3a9"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `timing-a10b` (`LE:1` `0xA10B..0xA1D1`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 811,
+      "symbol": "ProcessBody",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "timing-a10b",
+        "army00-exit-3a9"
+      ],
+      "cited_addresses": [
+        "0x1CA9",
+        "0x1EC6",
+        "0x9D39",
+        "0xFA79"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `timing-a10b` (`LE:1` `0xA10B..0xA1D1`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 829,
+      "symbol": "OrderTimber",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "timing-a10b",
+        "army00-exit-3a9"
+      ],
+      "cited_addresses": [
+        "0x50F4",
+        "0x53D3",
+        "0xB72D",
+        "0x1F62B",
+        "0x1F71A"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `timing-a10b` (`LE:1` `0xA10B..0xA1D1`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 832,
+      "symbol": "StopAndMine",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "timing-a10b",
+        "army00-exit-3a9"
+      ],
+      "cited_addresses": [
+        "0x50F4",
+        "0x53D3",
+        "0xB72D",
+        "0xB8A2",
+        "0x1F62B"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `timing-a10b` (`LE:1` `0xA10B..0xA1D1`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishMain.cs",
+      "line": 835,
+      "symbol": "Each",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "timing-a10b",
+        "army00-exit-3a9"
+      ],
+      "cited_addresses": [
+        "0x53D3",
+        "0xB8A2",
+        "0x1F653",
+        "0x206D5"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `timing-a10b` (`LE:1` `0xA10B..0xA1D1`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishMainSquads.cs",
+      "line": 42,
+      "symbol": "SelectAlso",
+      "kind": "временный адаптер",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "диапазона нет",
+      "reason": "Ни файл `implementation`, ни адреса из комментария не попали в диапазоны `annotations.json`."
+    },
+    {
+      "file": "scripts/SkirmishMainSquads.cs",
+      "line": 49,
+      "symbol": "ResetSquads",
+      "kind": "временный адаптер",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "диапазона нет",
+      "reason": "Ни файл `implementation`, ни адреса из комментария не попали в диапазоны `annotations.json`."
+    },
+    {
+      "file": "scripts/SkirmishMessages.cs",
+      "line": 52,
+      "symbol": "SendMessage",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-message-buttons-ecd8",
+        "le1-message-queue-find-ee49"
+      ],
+      "cited_addresses": [
+        "0xED32",
+        "0xED93",
+        "0xEE49"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-message-buttons-ecd8` (`LE:1` `0xECD8..0xEDD5`, статус `ported`); адрес из комментария (`0xED32, 0xED93, 0xEE49`)."
+    },
+    {
+      "file": "scripts/SkirmishMessages.cs",
+      "line": 91,
+      "symbol": "PlayerPurse",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "ai-census-1e87a"
+      ],
+      "cited_addresses": [
+        "0x1E87A"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-census-1e87a` (`LE:1` `0x1E87A..0x1EAD8`, статус `ported`); адрес из комментария (`0x1E87A`)."
+    },
+    {
+      "file": "scripts/SkirmishMessages.cs",
+      "line": 117,
+      "symbol": "StartTribute",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-block-g19ae-19a9",
+        "diplomacy-edd5",
+        "le1-alliance-offer-f09c"
+      ],
+      "cited_addresses": [
+        "0x1A28",
+        "0x1A2C",
+        "0x1A30",
+        "0xEDD5",
+        "0xF09C"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-block-g19ae-19a9` (`LE:1` `0x19A9..0x1AB9`, статус `ported`); адрес из комментария (`0x1A28, 0x1A2C, 0x1A30`)."
+    },
+    {
+      "file": "scripts/SkirmishMessages.cs",
+      "line": 125,
+      "symbol": "Surrender",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-object-transfer-d1ba",
+        "owner-population-recount",
+        "diplomacy-eefa"
+      ],
+      "cited_addresses": [
+        "0xD1BA",
+        "0xD453",
+        "0xEEFA",
+        "0xF154",
+        "0x23A6E"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-object-transfer-d1ba` (`LE:1` `0xD1BA..0xD2D1`, статус `ported`); адрес из комментария (`0xD1BA, 0xD453, 0xEEFA`)."
+    },
+    {
+      "file": "scripts/SkirmishMining.cs",
+      "line": 159,
+      "symbol": "FindReceiver",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "mine-extract-step",
+        "ore-carrier-controller",
+        "castle-goods-receive"
+      ],
+      "cited_addresses": [
+        "0x7A36",
+        "0x8B0F",
+        "0x9E41",
+        "0xA38A"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `mine-extract-step` (`LE:1` `0xB47F..0xB502`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishPlayerSquads.cs",
+      "line": 41,
+      "symbol": "FormSquad",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-unit-actions-b616"
+      ],
+      "cited_addresses": [
+        "0xB616"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-unit-actions-b616` (`LE:1` `0xB616..0xB6F1`, статус `ported`); адрес из комментария (`0xB616`)."
+    },
+    {
+      "file": "scripts/SkirmishPlayerSquads.cs",
+      "line": 107,
+      "symbol": "SquadIdle",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "ai-squad-states"
+      ],
+      "cited_addresses": [
+        "0x1F3E9"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-squad-states` (`LE:1` `0x1F078..0x1F476`, статус `ported`); адрес из комментария (`0x1F3E9`)."
+    },
+    {
+      "file": "scripts/SkirmishPlayerSquads.cs",
+      "line": 116,
+      "symbol": "TickPlayerSquads",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "ai-main-loop"
+      ],
+      "cited_addresses": [
+        "0x1E837",
+        "0x1E83C"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `ai-main-loop` (`LE:1` `0x1E7EA..0x1E87A`, статус `ported`); адрес из комментария (`0x1E837, 0x1E83C`)."
+    },
+    {
+      "file": "scripts/SkirmishPopulation.cs",
+      "line": 45,
+      "symbol": "PopulationStep",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-participant-stats-d3e5",
+        "le1-message-queue-expire-eebb"
+      ],
+      "cited_addresses": [
+        "0xD3E5",
+        "0xD401",
+        "0xEEBB"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-participant-stats-d3e5` (`LE:1` `0xD3E5..0xD5B1`, статус `ported`); адрес из комментария (`0xD3E5, 0xD401, 0xEEBB`)."
+    },
+    {
+      "file": "scripts/SkirmishRevisit.cs",
+      "line": 10,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-block-load-307f",
+        "le1-state-writer-fab4",
+        "le1-block-save-fc63"
+      ],
+      "cited_addresses": [
+        "0x335B",
+        "0x336F",
+        "0xFAB4",
+        "0xFC63",
+        "0x10E19"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-block-load-307f` (`LE:1` `0x307F..0x37CC`, статус `ported`); адрес из комментария (`0x335B, 0x336F, 0xFAB4`)."
+    },
+    {
+      "file": "scripts/SkirmishRival.cs",
+      "line": 5,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "диапазона нет",
+      "reason": "Ни файл `implementation`, ни адреса из комментария не попали в диапазоны `annotations.json`."
+    },
+    {
+      "file": "scripts/SkirmishRockfall.cs",
+      "line": 82,
+      "symbol": "RockfallWorld",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "fs-14b-square-search-11dde",
+        "army03-face-2b9",
+        "army03-wall-3f8"
+      ],
+      "cited_addresses": [
+        "0x11DDE"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `fs-14b-square-search-11dde` (`LE:1` `0x11DDE..0x11EB0`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishRoute.cs",
+      "line": 5,
+      "symbol": "SkirmishRoute",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-consumer-contact` (`LE:1` `0x7FA7..0x802C`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishScenery.cs",
+      "line": 36,
+      "symbol": "InitializeScenery",
+      "kind": "временный адаптер",
+      "match_kind": "implementation",
+      "matched_regions": [
+        "army03-mage0-0"
+      ],
+      "cited_addresses": [
+        "0x7C63"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `army03-mage0-0` (`ARMY__03.WRK` `0x0..0x61`, статус `ported`); совпадение `implementation`."
+    },
+    {
+      "file": "scripts/SkirmishStepShadow.cs",
+      "line": 6,
+      "symbol": "Skirmish",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "movement-admission",
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [
+        "0x7C63",
+        "0x7FA7"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `movement-admission` (`LE:1` `0x7C63..0x7F34`, статус `ported`); адрес из комментария (`0x7C63, 0x7FA7`)."
+    },
+    {
+      "file": "scripts/SkirmishWalkWorld.cs",
+      "line": 4,
+      "symbol": "SkirmishWalkWorld",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-unit-walk-70b0",
+        "route-consumer-contact",
+        "fog-reveal"
+      ],
+      "cited_addresses": [
+        "0x70B0",
+        "0x7FA7",
+        "0x813E",
+        "0x9B0D"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-unit-walk-70b0` (`LE:1` `0x70B0..0x72FE`, статус `ported`); адрес из комментария (`0x70B0, 0x7FA7, 0x813E`)."
+    },
+    {
+      "file": "scripts/SkirmishWalkWorld.cs",
+      "line": 16,
+      "symbol": "Admission",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "movement-admission",
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [
+        "0x7C63",
+        "0x7FA7"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `movement-admission` (`LE:1` `0x7C63..0x7F34`, статус `ported`); адрес из комментария (`0x7C63, 0x7FA7`)."
+    },
+    {
+      "file": "scripts/SkirmishWalkWorld.cs",
+      "line": 26,
+      "symbol": "OriginalStep",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "route-consumer-contact"
+      ],
+      "cited_addresses": [
+        "0x7FA7"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `route-consumer-contact` (`LE:1` `0x7FA7..0x802C`, статус `ported`); адрес из комментария (`0x7FA7`)."
+    },
+    {
+      "file": "scripts/SkirmishWalkWorld.cs",
+      "line": 90,
+      "symbol": "GiveBackEarlyRoute",
+      "kind": "временный адаптер",
+      "match_kind": "le1_address",
+      "matched_regions": [
+        "le1-unit-walk-70b0",
+        "route-consumer-contact",
+        "worker-strike-init"
+      ],
+      "cited_addresses": [
+        "0x70B0",
+        "0x70EF",
+        "0x72D3",
+        "0x7FA7",
+        "0x93C6"
+      ],
+      "decision": "partial",
+      "reason": "Временный адаптер затрагивает `le1-unit-walk-70b0` (`LE:1` `0x70B0..0x72FE`, статус `ported`); адрес из комментария (`0x70B0, 0x70EF, 0x72D3`)."
+    },
+    {
+      "file": "scripts/StubActionWorld.cs",
+      "line": 6,
+      "symbol": "StubActionWorld",
+      "kind": "временный адаптер",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Тестовая/сервисная оболочка (заглушка мира проверок), не игровое расхождение."
+    },
+    {
+      "file": "scripts/StubObjectScriptWorld.cs",
+      "line": 7,
+      "symbol": "StubObjectScriptWorld",
+      "kind": "временный адаптер",
+      "match_kind": "none",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "decision": "оставить ported",
+      "reason": "Тестовая/сервисная оболочка (заглушка мира проверок), не игровое расхождение."
+    }
+  ]
+}
