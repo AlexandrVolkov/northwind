@@ -39,6 +39,10 @@ public partial class TestRunner
                 if (u.GetProperty("goal").ValueKind != JsonValueKind.Array) continue;
                 goals[i] = new(u.GetProperty("goal")[0].GetInt32() + origin, u.GetProperty("goal")[1].GetInt32() + origin); a.Goal = goals[i] + new Vector2I(template[3] / 2, template[4] / 2);   // 74EF compares the goal with the first cell of the footprint; SearchPath takes the cell of the middle (docs/native-route-search.md; nobody who walks in the data is larger than one cell)
                 r[0x2d] = 0x22; r[0x22] = (byte)goals[i].X; r[0x23] = (byte)goals[i].Y; walking.Add(i);
+                if (!u.TryGetProperty("route", out var route)) continue;
+                var way = new List<Vector2I> { new((int)(x >> 5), (int)(y >> 5)) };
+                foreach (int step in route.EnumerateArray().Select(q => q.GetInt32()).Where(q => q != 8)) way.Add(way[^1] + new Vector2I(OriginalRouteSearch.Deltas[step].X, OriginalRouteSearch.Deltas[step].Y));
+                a.Route.Set(way); for (int k = 0; k < 3; k++) r[0x24 + k] = (byte)u.GetProperty("phase")[k].GetInt32(); a.Stepping = true;
             }
             var numbers = actors.Select((a, i) => (a.Id, i)).ToDictionary(p => p.Id, p => p.i); int stopAt = -1, stopped = -1;
             if (scene.TryGetProperty("stop", out var stop)) { stopAt = stop[0].GetInt32(); stopped = stop[1].GetInt32(); }

@@ -18,8 +18,11 @@ SIDE, ORIGIN = 96, 40            # the map of the case and the cell of its point
 MILITIA, KNIGHT, CATAPULT, CASTLE = 0, 18, 16, 2
 
 
-def unit(template, x, y, goal=None, owner=0, heading=4, size=None, f14=0):
-    return dict(template=template, owner=owner, cell=[x, y], goal=goal, heading=heading, size=size, f14=f14)
+def unit(template, x, y, goal=None, owner=0, heading=4, size=None, f14=0, route=None, phase=None):
+    """route: the directions of a route the unit already has (the last with the end bit 8), phase: the bytes +24..+26 of the walk it is in."""
+    one = dict(template=template, owner=owner, cell=[x, y], goal=goal, heading=heading, size=size, f14=f14)
+    if route: one.update(route=route, phase=phase)
+    return one
 
 
 def cases():
@@ -42,6 +45,12 @@ def cases():
         dict(name='enemies of one weight', war=True, units=[unit(m, 0, 0, [7, 0], heading=2), unit(KNIGHT, 7, 0, [0, 0], owner=2, heading=6)]),
         dict(name='two by two', units=[unit(m, 0, 0, [6, 2], heading=2, size=[2, 2]), unit(m, 7, 0, [0, 1], heading=6, size=[2, 2]), unit(m, 3, 4, [3, -3], heading=0)]),
     ]
+    # Map 6, update 56000 of the soak with the original AI: three swordsmen wait for each other's cell. The control has the third at rest without a route: 7C63 calls him an obstacle, and the others go round.
+    # The order of the pool matters: 7C63 takes a waiting unit for an obstacle only in the phase 2 (7E41), and in the order a, c, b everyone meets his neighbour in the phase 1 for ever; in the order a, b, c the ring comes apart at once.
+    a, b, c = unit(m, 0, 0, [2, 10], route=[1, 3, 3, 8], phase=[2, 0x09, 8]), unit(m, 1, -1, [1, 9], route=[4, 4, 4, 8], phase=[2, 0x24, 4]), unit(m, 1, 0, [1, 11], route=[6, 5, 8], phase=[1, 0x36, 4])
+    out.append(dict(name='a ring of three', units=[a, c, b], ticks=300))
+    out.append(dict(name='the ring with one at rest', units=[a, unit(m, 1, 0, heading=6), b], ticks=300))
+    out.append(dict(name='the ring in another order', units=[a, b, c], ticks=300))
     for at in (1, 2, 3, 4, 5, 6, 8, 10):
         out.append(dict(name=f'9A8E at the update {at}', stop=[at, 0], ticks=30, units=[unit(m, 0, 0, [5, 5], heading=3), unit(m, 2, 0, [0, 2], heading=5)]))
     for seed in range(12):
@@ -86,6 +95,9 @@ def generate(game, sabotage=None):
             r = bytearray(64); r[3] = one['owner']; r[0xe] = i; r[0x19] = 40; r[0x25] = one['heading']; r[0x28:0x2c] = b'\xff' * 4; r[0x14] = one['f14']
             struct.pack_into('<II', r, 4, *((ORIGIN + c) * 32 + 16 for c in one['cell']))
             if one['goal']: r[0x2d] = 0x22; r[0x22:0x24] = bytes(ORIGIN + c for c in one['goal'])
+            if one.get('route'):   # one block of 40h bytes of the participant per route, two directions in a byte
+                block = 0x2000 * one['owner'] + 64 * i; steps = one['route'] + [0] * (len(one['route']) % 2)
+                w(ROUTES + block, bytes(a | b << 4 for a, b in zip(steps[::2], steps[1::2]))); struct.pack_into('<I', r, 0x28, 2 * block); r[0x24:0x27] = bytes(one['phase'])
             w(POOL + 64 * (i + 1), bytes(r)); call(0x6885, POOL + 64 * (i + 1)); w(0x273f, bytes(raw[3:5])); call(0x43b0, POOL + 64 * (i + 1), 64 * (i + 1))
         frames = []; walking = {i for i, one in enumerate(case['units']) if one['goal']}
         for tick in range(case.get('ticks', 140)):
