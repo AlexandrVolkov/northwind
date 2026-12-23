@@ -50,13 +50,13 @@ public sealed partial class Skirmish
             byte state = building.Record[0x14];
             // Every finished castle steps its script every update (AH = 1: the dispatcher 41 by the state +14 & 7, FS:121 = CC7B takes the cargo of the worker in the entry); only the start states 1 and 80h count for the start loop.
             ran |= (state & 0x80) != 0 || (state & 7) == 1;
-            OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, 9, null, out _);
+            OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, ConstructionScriptKind(building) == 0 ? 0 : 9, null, out _);   // the castle of ARMY__01 has the script of its own WRK: no FS:19F there
             ObjectUpdated(building);
         }
         return ran;
     }
 
-    /// <summary>A finished castle whose WRK script (ARMY__02 0FE) steps every update (TickBuildingScripts): its state 3 builds through FS:51 = AFDB.</summary>
+    /// <summary>A finished castle whose WRK script (0FE of ARMY__02, kind 9, or of ARMY__01, kind 0) steps every update (TickBuildingScripts): its state 3 builds through FS:51 = AFDB.</summary>
     internal bool CastleScriptLed(SkirmishActor building) => (building.Alive || building.Collapsing) && CastleShape(building);
     private static bool CastleShape(SkirmishActor building) => building.Structure && building.ConstructionRemaining <= 0
         && building.Source.TemplateName == "Замок" && building.Record.Length >= 0x28 && building.Parameters.Length >= 0x58;

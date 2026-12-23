@@ -90,7 +90,7 @@ public partial class TestRunner
                     Check(BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x64)) == b.ProducedGold && BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x68)) == b.ProducedMetal && BinaryPrimitives.ReadUInt32LittleEndian(mine.AsSpan(0x6c)) == b.ProducedWood && (record != 0 || b.ProducedGold == 77), $"{hero}: what he has mined");
                     var marks = window.Marks();
                     int sx = place.X * 0x80, sy = place.Y * 0x80; int MapX(int x) => (x + sx) * 0x1c0 / 0x180 + 0x56; int MapY(int y) => (y + sy) * 0x1c0 / 0x180 + 0x0c;
-                    var own = CampaignMapFlags.Select(scene.Campaign.Regions, region / OriginalCampaignRegions.Region, CampaignState.Armies, player, sx, sy).Single(m => m.Own && m.Kind == CampaignMapFlags.Kind.Leader);
+                    var own = CampaignMapFlags.Select(scene.Campaign.Regions, region / OriginalCampaignRegions.Region, scene.Campaign.EpisodeArmies, player, sx, sy).Single(m => m.Own && m.Kind == CampaignMapFlags.Kind.Leader);
                     Check(marks[0].Own && marks[0].Kind == CampaignMapFlags.Kind.Leader && marks[0].Region == own.Region && (own.X, own.Y) == (MapX(cell.X), MapY(cell.Y)) && new Vector2(marks[0].X - own.X, marks[0].Y - own.Y).Length() < 48, $"{hero}: his mark stands at his place, pushed off the flags ({marks[0]}, {own})");
                     Check(marks.Count(m => m.Own && m.Kind == CampaignMapFlags.Kind.Flag) == 1, $"{hero}: his settlement has one flag ({string.Join("; ", marks)})");
                     void Stored(string when)

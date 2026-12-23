@@ -115,7 +115,9 @@ public partial class SkirmishMain : Node2D
     {
         _terrain = GD.Load<Texture2D>(MapAssets.Path("terrain.png"));
         _terrainColors = GameData.Read<TerrainColorsData>(MapAssets.Path("terrain_colors.json")).Colors;
-        _minimapImage = GD.Load<Texture2D>(MapAssets.Path("minimap.png")).GetImage();
+        // The wrappers are given back here, not left to the finalizer: one that ran while the engine was closing broke it (23.12).
+        _minimapTexture?.Dispose(); _minimapImage?.Dispose();
+        using (var source = GD.Load<Texture2D>(MapAssets.Path("minimap.png"))) _minimapImage = source.GetImage();
         _minimapTexture = ImageTexture.CreateFromImage(_minimapImage); _minimap.Texture = _minimapTexture;
     }
     /// <summary>The file of the record of the transfer between the maps (the container of the saves of the original); the checks put their own.</summary>
@@ -151,23 +153,30 @@ public partial class SkirmishMain : Node2D
         if (!sent) { Battle.Log("Переход на следующую карту не удался."); return false; }
         Campaign.Snapshot(Battle.CampaignParticipants(), Battle.CampaignArmyStates(), (byte)here.X, (byte)here.Y, Battle.CampaignObjects); Campaign.State = 1;   // [1EC6] = 1, then FAB4 of the loop (3282) calls 10CA0: the stores are already halved
         int map = MapAssets.Current; var items = Battle.ItemState();   // the item table is one for all maps
+        var clock = Battle.Clock; bool simulated = _left.TryGetValue((nx, ny), out var parked) && (parked.World == null || clock.Time > parked.World.Clock.Time);   // 3361: time has passed there
         void Arrive()
         {
+            StopAmbient();   // 14201 (327D)
+            bool newClock = Battle.ArrivalClock != null || Battle.ArrivalFile == null;   // false: a save of the version 5, the map he leaves began its time anew
             _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map)))); Battle = null!;   // the record (place, 0x11) of FAB4
             MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures();
-            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items); return; }   // 3353: the record 0x11 of the place is found
+            if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items, newClock ? clock.Time : null); return; }   // 3353: the record 0x11 of the place is found
             Restart();
             var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
             Battle.ArrivalFile = System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(CampaignSavePath)); Battle.ArrivalPlace = ((byte)nx, (byte)ny);   // a save of this map repeats the arrival
-            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving); receiving.Close(); Battle.TakeItemState(items);
+            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); Battle.TakeItemState(items);
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
             if (Battle.Rules.TestMode) AutoSave();
         }
         // The loop of [1EC6] = 1 (3180..): 3C61 darkens the screen before the next mission is loaded (3321). Only as the game's scene: a nested skirmish (the tests) loads at once.
-        if (GetTree().CurrentScene == this) FadeOut(Arrive, 0x4b); else Arrive();   // 15501(4Bh): « Переход на новую карту...»
+        CrossingMessages = simulated ? [0x4b, 0x4d] : [0x4b];
+        // 15501(4Bh): « Переход на новую карту...», and 336A, when the map has to catch up (10E19): 4Dh, « Имитация изменений на карте...».
+        if (GetTree().CurrentScene == this) FadeOut(Arrive, CrossingMessages); else Arrive();
         return true;
     }
+    /// <summary>The messages of the last way to another map.</summary>
+    public byte[] CrossingMessages { get; private set; } = [];
     /// <summary>The maps the leader has left, by their places: the world itself and its save (null world: known only from a loaded save, replayed on the return).</summary>
     private readonly Dictionary<(int X, int Y), LeftWorld> _left = [];
     private sealed record LeftWorld(Skirmish? World, SkirmishSave.LeftMap Save);
@@ -175,13 +184,14 @@ public partial class SkirmishMain : Node2D
     public IReadOnlyCollection<(int X, int Y)> LeftPlaces => _left.Keys;
     private void ForgetLeft() { foreach (var left in _left.Values) left.World?.Dispose(); _left.Clear(); }
     /// <summary>The leader returns to a map he has left (3353..338E, 10802): its world goes on from where it was, after the time that passed elsewhere (<see cref="Skirmish.Return"/>).</summary>
-    private void ComeBack(LeftWorld left, int nx, int ny, byte[] items)
+    private void ComeBack(LeftWorld left, int nx, int ny, byte[] items, uint? now)
     {
         Battle = left.World ?? RestoreSkirmish(SkirmishSave.Unpack(left.Save.Saved)); _leaderRecorded = false;
         Battle.TakeFreeRegions(Campaign.Regions); Battle.CampaignFile = CampaignSavePath; Battle.CampaignPlace = ((byte)nx, (byte)ny);
         var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
         Battle.TakeItemState(items);
-        uint away = 2 * unchecked(Campaign.Counter - left.Save.Counter);   // the campaign counts the updates of the world, two world steps each
+        // 335B..3361: [1CA9] kept over the loading less the one of the map; nothing when it is not above it. A save of the version 5 has no common clock: there the campaign counts the updates, two world steps each.
+        uint saved = Battle.Clock.Time, away = now is { } time ? time > saved ? time - saved : 0 : 2 * unchecked(Campaign.Counter - left.Save.Counter);
         int region = (ny * CampaignState.Columns + nx) * OriginalCampaignRegions.Region;
         var arrived = Battle.Return((byte)nx, (byte)ny, away, Campaign.Regions.AsSpan(region, OriginalCampaignRegions.Region).ToArray(), ProjectSettings.GlobalizePath(CampaignSavePath));
         BeginBattle();
@@ -221,8 +231,8 @@ public partial class SkirmishMain : Node2D
         Battle.Log("Кампания выиграна ([1EC6] = 3): запись 66h в файле."); QueueRedraw();
         // 1CE9A rebuilds the list of the marks (1A0DD) with [1972] = [90CB]; 1CCCD reads the totals of its summary record ([B1C0] + 22h).
         byte player = (byte)Battle.Rules.PlayerSlot;
-        var marks = CampaignMapFlags.Build(Campaign.Regions, CampaignState.Armies, player).ToArray();
-        GameSession.VictoryTotals = marks.Length > 0 ? CampaignMapWindow.SummaryMark(Campaign.Regions, marks[0], player)[0x22..0x44] : null;
+        var marks = CampaignMapFlags.Build(Campaign.Regions, Campaign.EpisodeArmies, player).ToArray();
+        GameSession.VictoryTotals = marks.Length > 0 ? CampaignMapWindow.SummaryMark(Campaign.Regions, marks[0], player, Campaign.EpisodeArmies)[0x22..0x44] : null;
         GameSession.Ending = 3;
         if (GetTree().CurrentScene == this)
         {
@@ -263,7 +273,6 @@ public partial class SkirmishMain : Node2D
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json");
         rules.PlayerSlot = player;
-        rules.PlayerStartBoost = 20; rules.AiStartBoost = 10;   // user decision (2.12): the increased starting stores (20× and 10×) stay for the skirmish (docs/continuation.md)
         rules.Pits = true;   // pit traps of the first map (docs/campaign-items.md)
         rules.Fauna = true;   // wolves and bears of slots 6 and 7 (docs/fauna.md)
         rules.HordeSlot = 4;   // the horde of Teymur (docs/horde.md): camps found a tent at random
@@ -351,7 +360,7 @@ public partial class SkirmishMain : Node2D
     }
     private void BeginBattle()
     {
-        Campaign.Player = (byte)Battle.Rules.PlayerSlot;
+        Campaign.Player = (byte)Battle.Rules.PlayerSlot; Campaign.Participants = Battle.ParticipantCount;
         Battle.CampaignFile = CampaignSavePath;   // FS:18F (103EC) of the object scripts writes the sent objects (the switches of the hermits) into the file of the campaign
         Battle.CampaignPlace = CurrentPlace() is { } place ? ((byte)place.X, (byte)place.Y) : null;   // [1CC7]/[1CC8]: the beacons of the horde, the place left in the record 0x22
         Battle.TakeFreeRegions(Campaign.Regions);   // no snapshot here: a new mission has made the five steps 11087(5) (3384) before the first 9D39
@@ -531,6 +540,7 @@ public partial class SkirmishMain : Node2D
         var target = Battle.Objective.Standing ? Battle.Objective : Battle.Actors.FirstOrDefault(a => a.Team == 1 && a.Alive && !a.Structure);
         if (target != null) Focus(target.Position);
     }
+    internal void FocusForTest(Vector2 at) => Focus(at);
     private void Focus(Vector2 point) => FocusWorld(point);
     /// <summary>Scale and origin of the 640×480 interface in the window.</summary>
     public float HudScale { get; private set; } = 1;
@@ -600,6 +610,13 @@ public partial class SkirmishMain : Node2D
         if (next is >= 0xf0 and <= 0xfe) _clock[0x908e] = (byte)next;
         RefreshUi();
     }
+    private readonly OriginalPaletteFades _paletteFades = new();
+    /// <summary>A colour of the screen palette: FDh..FFh as C06E has set them last, the others as in the file.</summary>
+    public Color PaletteColour(int index)
+    {
+        if (_paletteFades.Colour(index) is { } c) return Color.Color8((byte)(c.R << 2 | c.R >> 4), (byte)(c.G << 2 | c.G >> 4), (byte)(c.B << 2 | c.B >> 4));
+        var palette = FogLayer.Graphics.Palette; return Color.Color8(palette[3 * index], palette[3 * index + 1], palette[3 * index + 2]);
+    }
     /// <summary>Runs the timer for <paramref name="seconds"/>: each tick raises [19E4] and runs the speed gate A10B (<see cref="OriginalUnitActions.SpeedGate"/>); a permitted
     /// world step ([1C4E]) counts down [1C4F] of 42BB, and every second one is an update of the objects. Returns the number of object updates.</summary>
     public int RunClock(double seconds)
@@ -610,6 +627,7 @@ public partial class SkirmishMain : Node2D
         {
             _timerTicks -= 1; _clock[0x19e4]++;
             if (OriginalUnitActions.SpeedGate(_clock, _clockRegs) is byte fs13d) _fs13d = fs13d;
+            _paletteFades.Pass(_clock[0x19e4]);   // 9C33: C06E
             LabDialogPass(); SquadPass(); GroupPanelPass(); InventoryPass(); MessagePass();   // the mission loop: A10B, then (after 114E8) the widget callbacks E559 of 44C0 and the mouse state of E08B
             if (_clock[0x1c4e] != 0 && --_objectCountdown == 0) { _objectCountdown = 2; updates++; }
         }
@@ -652,8 +670,9 @@ public partial class SkirmishMain : Node2D
         {
             2 => OrderMove(cell),
             3 => target is { Team: 1 } && OrderAttack(target),
-            4 => Each(() => Battle.GatherTimber(Selection, cell) > 0),
-            8 => target?.Source.TemplateName == "Шахта" && Each(() => Battle.WorkMine(Selection, target.Id)),
+            4 => OrderTimber(cell),
+            8 => target?.Source.TemplateName == "Шахта" && OrderMine(target),
+            6 when SelectedSquad is not 0 and var squad => target != null && Battle.SquadCapture(squad, target.Id),   // 52A6 for a group: 1FB9C
             6 => target != null && Battle.Find(_orderUnit) is { } unit && Battle.OrderCapture(unit, target.Id),
             _ => false,
         };
@@ -714,11 +733,11 @@ public partial class SkirmishMain : Node2D
     /// <summary>The steps of 3C61 done so far (0..64).</summary>
     public int FadeStep => _fade == null ? 0 : System.Math.Min(64, (int)(_fadeTime * RetraceHz));
     /// <summary>3C61 (<see cref="OriginalScreenExit.Fade"/>): 64 steps, one per vertical retrace, each lowering every six-bit DAC component by 1 (not below 0); the game loop waits meanwhile.
-    /// The port subtracts step/63 from every channel over the frame (subtractive blending), which is the same on the six-bit values. Then <paramref name="then"/> runs (14CFA clears the screen).</summary>
-    public void FadeOut(System.Action then, byte? message = null)
+    /// The port subtracts step/63 from every channel over the frame (subtractive blending), which is the same on the six-bit values. Then 15501 writes the <paramref name="messages"/> one under the other on the screen 14CFA has cleared, and <paramref name="then"/> runs.</summary>
+    public void FadeOut(System.Action then, params byte[] messages)
     {
         if (_fade != null) return;
-        _fadeMessage = message is { } code ? LoadingMessage(code) : null; _messageFrames = 0;
+        _fadeLines.Clear(); foreach (byte code in messages) if (LoadingMessage(code) is { } line) _fadeLines.Enqueue(line); _messageFrames = 0;
         _fadeLayer = new CanvasLayer { Layer = 100 }; AddChild(_fadeLayer);
         _fade = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore, Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Sub } };
         _fade.SetAnchorsPreset(Control.LayoutPreset.FullRect); _fadeLayer.AddChild(_fade);
@@ -729,23 +748,24 @@ public partial class SkirmishMain : Node2D
         if (_fade == null) return false;
         _fadeTime += delta;
         if (FadeStep < 64) { float v = FadeStep / 63f; _fade.Color = new Color(v, v, v, 1); return true; }
-        if (_fadeMessage != null && _messageFrames == 0)
+        if (_fadeLines.Count > 0 && _messageFrames is 0 or 3)
         {
             // 15501: on the screen cleared by 14CFA (the palette back), 1553E moves the rows 272..479 up by 16 and 6C66 writes the message at (0, 1D0h) in the font [19EE] (FONT_01.FNT).
-            _fade.Material = null; _fade.Color = Colors.Black;
-            var text = new Node2D { Position = HudOrigin, Scale = Vector2.One * HudScale }; _fadeLayer!.AddChild(text);
-            var font = OriginalFont.Load(InterfaceData.Load(), "FONT_01.FNT"); string message = _fadeMessage;
+            if (_messageFrames == 0) { _fade.Material = null; _fade.Color = Colors.Black; MessageShown = ""; StopAmbient(); }   // 14201 after the first message (327D)
+            foreach (var above in _fadeLayer!.GetChildren().OfType<Node2D>()) above.Position -= new Vector2(0, 16) * HudScale;
+            var text = new Node2D { Position = HudOrigin, Scale = Vector2.One * HudScale }; _fadeLayer.AddChild(text);
+            var font = OriginalFont.Load(InterfaceData.Load(), "FONT_01.FNT"); string message = _fadeLines.Dequeue();
             text.Draw += () => font.Draw(text, new Vector2(0, 0x1d0), message);
-            text.QueueRedraw(); MessageShown = message; _messageFrames = 1; return true;
+            text.QueueRedraw(); MessageShown += (MessageShown == "" ? "" : "\n") + message; _messageFrames = 1; return true;
         }
         if (_messageFrames is > 0 and < 3) { _messageFrames++; return true; }   // let the message reach the screen before the next map loads
-        var after = _afterFade; _afterFade = null; _fadeMessage = null; _messageFrames = 0;
+        var after = _afterFade; _afterFade = null; _messageFrames = 0;
         _fadeLayer!.QueueFree(); _fadeLayer = null; _fade = null;   // 3C61 ends by restoring the palette ([686]) over the cleared screen (14CFA)
         after?.Invoke();
         return true;
     }
-    private string? _fadeMessage; private int _messageFrames;
-    /// <summary>The last message written by 15501 after a fade (tests).</summary>
+    private readonly Queue<string> _fadeLines = []; private int _messageFrames;
+    /// <summary>The messages written by 15501 after the last fade, a line each (tests).</summary>
     public string MessageShown { get; private set; } = "";
     /// <summary>15501(AL): when [908D] ≠ 0 (1 in the data of the EXE; 0 only without MESSAGES.TXT or for the slot of a hot seat, FF43) the message AL of MESSAGES.TXT.</summary>
     public static string? LoadingMessage(byte code) => OriginalMessageCatalog.Load().Find(code)?.Text;
@@ -806,7 +826,13 @@ public partial class SkirmishMain : Node2D
     }
     private bool OrderMove(Vector2I cell) => SelectedSquad is not 0 and var squad ? Battle.SquadMove(squad, cell) : Battle.Move(Selection, cell) > 0;
     private bool OrderAttack(SkirmishActor target) => SelectedSquad is not 0 and var squad ? Battle.SquadAttack(squad, target.Id) : Battle.Attack(Selection, target.Id);
-    /// <summary>ADAPTER: an order the port gives to every selected unit by itself (timber, mine, items; the original writes the states 5, 9 and 10 of the squad).</summary>
+    /// <summary>50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself (the original has no such button for it: B72D leaves the buttons all have).</summary>
+    private bool OrderTimber(Vector2I cell) => WorkerSquad is not 0 and var squad ? Battle.SquadTimber(squad, cell) : Each(() => Battle.GatherTimber(Selection, cell) > 0);
+    private bool OrderMine(SkirmishActor mine) => WorkerSquad is not 0 and var squad ? Battle.SquadMine(squad, mine.Id) : Each(() => Battle.WorkMine(Selection, mine.Id));
+    /// <summary>ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the trees; the click gives it «Стоять» (B8A2) before the mine. The button of the panel (53D3) gives the bare order, as the original.</summary>
+    private bool StopAndMine(SkirmishActor mine) { if (WorkerSquad != 0) Battle.Stop(Selection); return OrderMine(mine); }
+    private byte WorkerSquad => SelectedSquad is not 0 and var squad && Battle.SquadMembers(squad).All(a => a.Worker) ? squad : (byte)0;
+    /// <summary>ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>
     private bool Each(Func<bool> order) { if (SelectedSquad is not 0 and var squad) Battle.SquadIdle(squad); return order(); }
     public void IssueOrder(Vector2 point)
     {
@@ -818,8 +844,8 @@ public partial class SkirmishMain : Node2D
         else if (target != null && Skirmish.IsContainer(target)) Each(() => target.Record[0x14] == 2 ? Battle.Visit(Selection, target.Id) : Battle.Attack(Selection, target.Id));
         else if (target != null && Battle.Attackable(target)) OrderAttack(target);
         else if (target?.Source.TemplateName == "Лесопилка" && Battle.DeliverTimber(Selection, target.Id)) { }
-        else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && Each(() => Battle.WorkMine(Selection, target.Id))) { }
-        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) Each(() => Battle.GatherTimber(Selection, cell) > 0);
+        else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && StopAndMine(target)) { }
+        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) OrderTimber(cell);
         else OrderMove(cell);
         _orderMark = point; _markUntil = Battle.Elapsed + 2;
     }
@@ -1226,14 +1252,15 @@ public partial class SkirmishMain : Node2D
             DrawArc(Vector2.Zero, Selection.Contains(actor.Id) ? 19 : 14, 0, Mathf.Tau, 32, color, Selection.Contains(actor.Id) ? 3 : 1);
             DrawSetTransform(Vector2.Zero);
         }
-        // A unit among the trees is hidden: its owner sees only a hollow green triangle, the others see nothing.
-        if (!actor.Structure && !actor.Dying && Battle.InForest(actor) && (actor.Team == 0 || (actor.VisibleTo & (1 << (Battle.Rules.PlayerSlot & 7))) == 0))
+        // 1D4BD..1D4E8: under the air layer an object on a tile of the class 1 (the forest), or without the bit of the player in +20, is not drawn; the player's own living one leaves the mark 1DD88 there.
+        if (Battle.HiddenFrom(actor, Battle.Rules.PlayerSlot))
         {
-            if (actor.Team == 0)
-            {
-                var t = point + new Vector2(0, -10);
-                DrawPolyline([t + new Vector2(0, -7), t + new Vector2(6, 5), t + new Vector2(-6, 5), t + new Vector2(0, -7)], new Color("5ee06a"), 1.5f);
-                if (Selection.Contains(actor.Id)) DrawCorners(new Rect2(point - Vector2.One * 16, Vector2.One * 32));
+            if (Selection.Contains(actor.Id)) DrawCorners(new Rect2(point - Vector2.One * 16, Vector2.One * 32));   // 1D455: the mark of the selection comes before the test
+            if (actor.Record[3] == Battle.Rules.PlayerSlot && (sbyte)actor.Record[0x19] > 0)
+            {   // the contour 1C22 around the point of the object; the colour goes by its health
+                int health = actor.Record[0x19], full = actor.Parameters[0x45]; int c = health > full / 2 ? 0xb0 : health > full / 4 ? 0x31 : 0xfe;
+                var colour = PaletteColour(c); var t = point + Vector2.One * .5f;
+                DrawPolyline([t + new Vector2(-5, -5), t + new Vector2(5, -5), t + new Vector2(0, 5), t + new Vector2(-5, -5)], colour, 1);
             }
             return;
         }

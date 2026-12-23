@@ -18,7 +18,11 @@ public sealed class CampaignState
     public uint Counter;
     /// <summary>[1972]: the participant of the player, the first byte of the slot record 0x99 (FEDA).</summary>
     public byte Player { get; set; }
+    /// <summary>[6C6]: the participants of the running mission; the loops over a region (10CA0, 10BD4, 110C8, 10E19, 11CC9) take as many of its sixteen records of 84h bytes. Eight on every map but the map 5, which has nine.</summary>
+    public int Participants { get; set; } = Armies;
     private byte[]? _episode;
+    /// <summary>[AFC1]: the armies the window of the map walks through (1A179, 1A3F7, 1A489..): the byte +5 of the block of the episode it reads from the slot record 99h, not [6C6].</summary>
+    public int EpisodeArmies => Episode[5];
     /// <summary>The episode block as it lies at DS:1CC5 (GAME.EPI, 375 bytes: the grid, the participants' entries 16h bytes each from +6, the table of the maps); the slot record writes it as it is.</summary>
     public byte[] Episode => _episode ??= (byte[])CampaignEpisode.Load().Raw.Clone();
     /// <summary>44C0: the leader of the participant is dead: the first byte of his entry DS:1CCB + 16h * participant becomes FFh (the character is lost for the campaign).</summary>
@@ -29,7 +33,7 @@ public sealed class CampaignState
     /// <summary>10CA0: the running mission (the participants of the battle) goes into the region of its place.</summary>
     public void Snapshot(byte[] participants, byte[] states, byte placeX, byte placeY, ICampaignRegionWorld objects)
     {
-        OriginalCampaignRegions.Snapshot(Regions, states, participants, Armies, placeY, Columns, placeX, objects); LastRegion = placeY * Columns + placeX;
+        OriginalCampaignRegions.Snapshot(Regions, states, participants, Participants = participants.Length / OriginalCampaignRegions.Participant, placeY, Columns, placeX, objects); LastRegion = placeY * Columns + placeX;
         PlaceX = placeX; PlaceY = placeY;
     }
     /// <summary>The updates of the world while a mission runs (docs/campaign-layer.md): every 1024th the populations grow and the armies at war lose strength (<see cref="OriginalCampaignRegions.Tick"/>, 10BD4);
@@ -39,9 +43,9 @@ public sealed class CampaignState
         bool won = false;
         for (int i = 0; i < updates; i++)
         {
-            OriginalCampaignRegions.Tick(Regions, Columns * Rows, Armies, ref Counter, true);
+            OriginalCampaignRegions.Tick(Regions, Columns * Rows, Participants, ref Counter, true);
             if ((Counter & 0x3ff) != 0 || State == 3) continue;
-            State = OriginalCampaignRegions.End(Regions, Columns * Rows, Armies, player, State); won = State == 3;
+            State = OriginalCampaignRegions.End(Regions, Columns * Rows, Participants, player, State); won = State == 3;
         }
         return won;
     }

@@ -297,14 +297,14 @@ public partial class TestRunner
             $"The two chests with the birds of map 4 run their script (AH = 0: health 64h, +31 = 22h) ({chests.Count})");
         for (int t = 0; t < 60; t++) battle.Advance(1 / 18.2);
         Check(chests.All(c => c.Record[0x14] == 0 && System.BitConverter.ToUInt16(c.Record, 1) == 0x3c8), "A whole chest stays shut");
-        // a ground unit on an open cell (out of the forest, so its +20 lets participant 6 see it) within the 5×5 square round a chest (FS:1BF with EDX = 505h)
+        // a ground unit on an open cell within the 5×5 square round a chest (FS:1BF with EDX = 505h)
         var pick = chests.SelectMany(c => Enumerable.Range(0, 25).Select(i => (c, cell: c.Cell + new Vector2I(-2 + i % 5, -2 + i / 5)))).Where(p => p.cell != p.c.Cell && !battle.InForestCell(p.cell))
             .SelectMany(p => battle.Actors.Where(a => a.Alive && !a.Structure && !a.Scenery && !Skirmish.IsBird(a) && a.Parameters[3] == 1 && (a.Record[0x0d] & 3) == 1 && battle.CanStand(a, p.cell)).Select(a => (p.c, p.cell, a))).FirstOrDefault();
         Check(pick.a != null, "A unit can stand on an open cell by a chest with the birds");
         if (pick.a == null) return;
         var (chest, spot, guest) = pick;
         Teleport(battle, guest, (uint)spot.X * 32 + 16, (uint)spot.Y * 32 + 16);
-        guest.Goal = null; guest.Route.Clear(); guest.VisibleTo = 0xff;
+        guest.Goal = null; guest.Route.Clear();
         int before = battle.Birds.Count(b => Skirmish.IsRaven(b) && b.Alive && b.Record[3] == 1);
         chest.Record[0x19] = 0x63;
         bool opened = false;
@@ -338,7 +338,7 @@ public partial class TestRunner
         if (pick.a == null) return;
         var (spot, guest) = pick; var home = guest.Cell;
         battle.Sounds.Clear();
-        Teleport(battle, guest, (uint)spot.X * 32 + 16, (uint)spot.Y * 32 + 16); guest.Goal = null; guest.Route.Clear(); guest.VisibleTo = 0xff;
+        Teleport(battle, guest, (uint)spot.X * 32 + 16, (uint)spot.Y * 32 + 16); guest.Goal = null; guest.Route.Clear();
         bool spoke = false;
         for (int t = 0; t < 10 * 18 && !spoke; t++) { battle.Advance(1 / 18.2); spoke = talker.Record[0x15] == 1 && Spoken() > 0; battle.Sounds.RemoveAll(e => e.Bank != "ARMY__03.FX"); }
         Check(spoke, $"Somebody near makes it say its sound DAT[A3] (+15 = {talker.Record[0x15]}, {Spoken()} times)");

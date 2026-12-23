@@ -50,6 +50,82 @@ public partial class TestRunner
     /// <summary>FS:BD = CB77 (LE:1 CB77..CC7A, the script of a tower or lumbermill): an enemy soldier (DAT[40] bit 1000h) that asks for the building's entry (+17 bit 40h on both) goes inside (CAEE: +17 |= 80h,
     /// +1C = him, his footprint taken off by 43E5); after 32h updates (CC00) D1BA hands the building to his participant, the new owner's statistics +17B + 3·old owner count it and the old owner's
     /// military list +1AB gets the request 9 with the building (1EAED); at 3Ch CB21 lets him out at his place (AC63, AE3A, 43E5).</summary>
+    /// <summary>A squad of the AI writes a new target into +1C with the request 50h (1EE02): the port's mirror of the old target (SkirmishActor.Target) must not be written back over it. Until 23.12 it was: the old target and
+    /// a fresh 50h every update, the squad wrote its own again, and the soldier stood with +14 = 52h for the rest of the battle (the maps 2 and 8 with the original AI).</summary>
+    private void SquadTargetChecks()
+    {
+        using var battle = CreateFundedSkirmish(); battle.ImprovedAi = false;
+        var at = battle.PlayerCastle.Cell + new Vector2I(7, 7);
+        var soldier = battle.SpawnForTest(11, at, 1);   // of the enemy: the check does not fail for a soldier of the player with the old code
+        var first = battle.SpawnForTest(11, at + new Vector2I(5, 0), 0); var next = battle.SpawnForTest(11, at + new Vector2I(0, 5), 0);
+        uint Target() => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(soldier.Record.AsSpan(0x1c));
+        void Order(SkirmishActor who) { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(soldier.Record.AsSpan(0x1c), who.Id); soldier.Record[0x14] = (byte)((soldier.Record[0x14] & 7) | 0x50); }
+        for (int t = 0; t < 4; t++) battle.Advance(1 / 18.2);
+        bool own = battle.FlowHelps(first), foe = battle.FlowHelps(soldier); battle.ImprovedAi = true; bool improved = battle.FlowHelps(first) && battle.FlowHelps(soldier); battle.ImprovedAi = false;
+        Check(own && !foe && improved, $"The flow adapters lead the player's units with either AI and the AI's units only with the improved one ({own}, {foe}, {improved})");
+        Order(first); for (int t = 0; t < 10 && (soldier.Record[0x14] & 0x40) != 0; t++) battle.Advance(1 / 18.2);
+        string was = $"{Target():X} of {first.Id:X}, mirror {soldier.Target:X}, +14 {soldier.Record[0x14]:X2}"; bool taken = Target() == first.Id && soldier.Target == first.Id && soldier.Record[0x14] == 2;
+        Order(next); int updates = 0;
+        for (; updates < 40 && (soldier.Record[0x14] & 0x40) != 0; updates++) battle.Advance(1 / 18.2);
+        Check(taken && Target() == next.Id && soldier.Target == next.Id && soldier.Record[0x14] == 2,
+            $"The target the squad writes into +1C leads (first {was}, now {Target():X} for {next.Id:X}, mirror {soldier.Target:X}, +14 {soldier.Record[0x14]:X2} after {updates} updates)");
+    }
+    /// <summary>The place of a phantom (9064 with AC63) is not the cell a walker has begun a step into: the original writes his footprint there at once (7FA7, 8114 → 43B7), the port kept it
+    /// in a list of its own until 23.12 and did not ask it here: the phantom stood up in the cell, the walker's footprint covered his own, and nobody could find him on the map (the map 8 with the original AI).</summary>
+    private void PhantomPlaceChecks()
+    {
+        using var battle = CreateFundedSkirmish();
+        var mage = battle.SpawnForTest(11, battle.PlayerCastle.Cell + new Vector2I(7, 7), 0); var walker = battle.SpawnForTest(11, mage.Cell + new Vector2I(6, 0), 0);
+        void Around(uint reference) { for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx != 0 || dy != 0) battle.Occupancy.WriteFootprint(1, 1, mage.Record[0x0d], (uint)(mage.Cell.X + dx) * 32 + 16, (uint)(mage.Cell.Y + dy) * 32 + 16, reference); }
+        Around(walker.Id); var none = battle.SummonPhantom(mage); Around(0); var free = battle.SummonPhantom(mage);
+        Check(none == null && free != null, $"A phantom does not stand up in a cell a walker has taken for his step (taken: {none?.Cell}, free: {free?.Cell})");
+    }
+    /// <summary>D1C9 of the hand-over: a unit on its way is put at the end of its step first (9A8E), in both halves of the step; no cell keeps him behind his back, and he walks on to the same point for the new owner.</summary>
+    private void HandOverStepChecks()
+    {
+        foreach (int left in new[] { 24, 6 })
+        {
+            using var battle = CreateFundedSkirmish(); battle.AiEnabled = false;
+            var unit = battle.SpawnForTest(0, battle.PlayerCastle.Cell + new Vector2I(7, 7), 0); battle.Move([unit.Id], unit.Cell + new Vector2I(6, 0));
+            for (int t = 0; t < 200 && !((unit.Record[0x24] & 7) == 4 && unit.Record[0x2c] == left); t++) battle.Advance(1 / 18.2);
+            Vector2I[] Held() { var cells = battle.Occupancy.Cells; var found = new List<Vector2I>(); for (int k = 0; k < cells.Length; k++) if (cells[k] == unit.Id) found.Add(new(k % battle.Map.Width, k / battle.Map.Width % battle.Map.Height)); return [.. found]; }
+            var before = Held(); var end = unit.StepGoal; int rest = unit.Record[0x2c]; bool given = battle.HandOver(unit, (byte)battle.Rules.EnemySlot);
+            Check(rest == left && before.Length == (left >= 16 ? 2 : 1) && given && unit.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Held().SequenceEqual([end]) && (unit.Record[0x24] & 7) == 0,
+                $"A walker handed over with {rest} pixels of his step left stands at its end ({unit.Position} for {end}) and holds only that cell ({string.Join(' ', Held())}; before {string.Join(' ', before)})");
+        }
+    }
+    /// <summary>A step under way is never begun anew nor cut short: a carrier whose walk the motion machine began itself (the mirror Stepping says no), and a mage who begins to vanish in the middle of a step (878D waits for the rest of the machine).</summary>
+    private void StepKeptChecks()
+    {
+        using var battle = CreateFundedSkirmish(); battle.AiEnabled = false; battle.WorkerBrain = false;
+        int Cells(SkirmishActor a) => battle.Occupancy.Cells.ToArray().Count(v => v == a.Id);
+        bool Between(SkirmishActor a) { for (int t = 0; t < 200 && !((a.Record[0x24] & 7) == 4 && a.Record[0x2c] is > 16 and < 28); t++) battle.Advance(1 / 18.2); return (a.Record[0x24] & 7) == 4 && Cells(a) == 2; }
+        var worker = battle.SpawnForTest(10, battle.PlayerCastle.Cell + new Vector2I(7, 7), 0); battle.Move([worker.Id], worker.Cell + new Vector2I(6, 0)); bool walking = Between(worker);
+        int left = worker.Record[0x2c]; var end = worker.StepGoal; worker.Stepping = false; battle.Advance(1 / 18.2);
+        Check(walking && (worker.Record[0x24] & 7) == 4 && worker.Record[0x2c] < left, $"The step of the worker goes on ({left} → {worker.Record[0x2c]} pixels, phase {worker.Record[0x24] & 7})");
+        for (int t = 0; t < 40 && worker.Record[0x2c] != 0; t++) battle.Advance(1 / 18.2);
+        Check(worker.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Cells(worker) == 1, $"The worker ends his step in the middle of the cell {end} ({worker.Position}) and holds one cell ({Cells(worker)})");
+        // The route ends short of the goal (73F5 looks at most 16 cells away, 802C keeps 125 steps): 7FA7 searches on and begins the next step in the same update.
+        worker.Goal = worker.Cell + new Vector2I(5, 0); worker.Record[0x22] = (byte)worker.Goal.Value.X; worker.Record[0x23] = (byte)worker.Goal.Value.Y; worker.Route.Set([worker.Cell, worker.Cell + new Vector2I(1, 0)]); worker.ReplanTimer = 100; int broken = 0, furthest = 0;
+        for (int t = 0; t < 120; t++) { battle.Advance(1 / 18.2); worker.ReplanTimer = 100; if ((worker.Record[0x2d] & 15) != 2 && worker.Record[0x2c] != 0 || Cells(worker) > ((worker.Record[0x2d] & 15) == 2 ? 2 : 1)) broken++; furthest = Math.Max(furthest, worker.Cell.X); }
+        Check(broken == 0 && furthest > end.X + 1 && worker.Record[0x2c] == 0, $"A route that ended short of the goal is searched on without a broken step (broken {broken}, at {worker.Position} from {end})");
+        var phantom = battle.SummonPhantom(battle.SpawnForTest(11, battle.PlayerCastle.Cell + new Vector2I(7, 11), 0))!; for (int t = 0; t < 200 && battle.IsVanishing(phantom); t++) battle.Advance(1 / 18.2);
+        phantom.Goal = phantom.Cell + new Vector2I(5, 0); phantom.Record[0x22] = (byte)phantom.Goal.Value.X; phantom.Record[0x23] = (byte)phantom.Goal.Value.Y; phantom.Record[0x2d] = 0x22; phantom.Record[0x24] = 0; battle.StepBudget = 5;
+        for (int t = 0; t < 40 && !((phantom.Record[0x24] & 7) == 4 && phantom.Record[0x2c] is > 16 and < 28); t++) battle.StepWalk(phantom);
+        walking = Cells(phantom) == 2; left = phantom.Record[0x2c]; end = phantom.StepGoal; phantom.Stepping = true; phantom.Record[0x14] = 3; phantom.Record[0x15] = 0; int updates = 0;
+        for (; updates < 60 && (phantom.Record[0x2d] & 15) != 5; updates++) { battle.StepWalk(worker); battle.MageStandardStep(phantom); }   // another unit walks in between: the walk must be bound to the phantom again
+        Check(walking && updates is > 3 and < 60 && phantom.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Cells(phantom) == 1,
+            $"The phantom walks the last {left} pixels to {end} before it begins to vanish (after {updates} updates at {phantom.Position}, cells {Cells(phantom)})");
+        // The automaton begins a walk itself when a swing ends with the request 2 (9275): it must write the record of its own unit, not of the last one that walked (23.12: a carrier of the map 3 changed his heading in the middle of a step).
+        worker.Goal = worker.Cell + new Vector2I(5, 0); battle.Move([worker.Id], worker.Goal.Value); walking = Between(worker);
+        var feller = battle.SpawnForTest(10, battle.PlayerCastle.Cell + new Vector2I(7, 14), 0); var to = feller.Cell + new Vector2I(4, 0); battle.StepWalk(worker); var kept = worker.Record.ToArray();
+        feller.Goal = to; feller.Record[0x22] = (byte)to.X; feller.Record[0x23] = (byte)to.Y; feller.Record[0x2d] = 0x23; feller.Record[0x24] = (byte)(feller.Parameters[0x4b] - 1); feller.Record[0x26] = 1; battle.SwingStep(feller, null);
+        Check(walking && worker.Record.SequenceEqual(kept) && (feller.Record[0x2d] & 15) == 2 && (feller.Record[0x24] & 7) != 0, $"The walk that begins at the end of a swing is written into its own record (the other unit untouched {worker.Record.SequenceEqual(kept)}, +2D = {feller.Record[0x2d]:X2}, +24 = {feller.Record[0x24]:X2})");
+        // 7FF0..800F: a unit without a route spends a search of the update ([1C61]) also on the cell of its goal, before 73F5 finds nothing; the walk ends blocked (23.12: two carriers of the map 2 took two of the five searches of every update).
+        var guard = battle.SpawnForTest(1, battle.PlayerCastle.Cell + new Vector2I(7, 17), 0); guard.Goal = guard.Cell; guard.Route.Clear();
+        guard.Record[0x22] = (byte)guard.Cell.X; guard.Record[0x23] = (byte)guard.Cell.Y; guard.Record[0x2d] = 0x22; guard.Record[0x24] = 0; battle.StepBudget = 5; var stood = guard.Position; battle.StepWalk(guard);
+        Check(battle.StepBudget == 4 && guard.Position == stood, $"A unit without a route on the cell of its goal spends one search of the update ({battle.StepBudget} of 5 left)");
+    }
     private void CaptureChecks()
     {
         using var battle = CreateFundedSkirmish();
@@ -73,7 +149,7 @@ public partial class TestRunner
         foe.Record[0x17] |= 0x40; mill.Record[0x17] |= 0x40;
         battle.Advance(1 / 18.2);
         Check((foe.Record[0x17] & 0x80) != 0 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(mill.Record.AsSpan(0x1c)) == foe.Id && mill.Record[0x22] == 1 && (mill.Record[0x17] & 0x40) == 0
-            && battle.Occupancy.Cells[at((byte)entryCell.X, (byte)entryCell.Y)] != foe.Id,
+            && !battle.Occupancy.Cells.Contains(foe.Id),
             $"CB77: the enemy soldier at the entry goes into the lumbermill (+17 {foe.Record[0x17]:X2}, +1C {System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(mill.Record.AsSpan(0x1c)):X}, +22 {mill.Record[0x22]})");
         for (int t = 0; t < 80 && mill.Record[3] == oldOwner; t++) battle.Advance(1 / 18.2);
         var list = battle.AiBlock(oldOwner).ToArray();
@@ -83,6 +159,37 @@ public partial class TestRunner
         for (int t = 0; t < 20 && (foe.Record[0x17] & 0x80) != 0; t++) battle.Advance(1 / 18.2);
         Check((foe.Record[0x17] & 0x80) == 0 && mill.Record[0x22] == 0 && battle.Occupancy.Cells.Contains(foe.Id),
             $"CB21: at 3Ch the soldier comes out at his place with his footprint (+17 {foe.Record[0x17]:X2}, +22 {mill.Record[0x22]})");
+        // The next soldier of the same participant holds his own lumbermill: D1BA copies the record inside the same chain and clears 280h of +17 all the same (the map 2 with the original AI: a mine kept 200h, and 4360 took it
+        // from everybody who was sent to attack it).
+        var second = battle.Actors.First(a => a != foe && a.Team == foe.Team && a.Record[3] == newOwner && a.Alive && !a.Structure && !a.Worker && (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x1000) != 0);
+        foe.Removed = true; battle.Occupancy.ClearReference(foe.Id);
+        Teleport(battle, second, entry.X, entry.Y); second.Record[0x17] |= 0x40; mill.Record[0x17] |= 0x40; battle.Advance(1 / 18.2);
+        bool inside = (second.Record[0x17] & 0x80) != 0; int own = battle.AiBlock(newOwner)[0x17b + 3 * newOwner], left = 0;
+        for (; left < 90 && mill.Record[0x22] != 0; left++) battle.Advance(1 / 18.2);
+        Check(inside && left is > 50 and < 70 && mill.Record[3] == newOwner && (mill.Record[0x18] & 2) == 0 && battle.AiBlock(newOwner)[0x17b + 3 * newOwner] == own + 1 && second.Alive && (second.Record[0x17] & 0x80) == 0,
+            $"D1BA for the owner himself: inside {inside}, out after {left} updates, owner {mill.Record[3]}, +17 {mill.Record[0x17]:X2} +18 {mill.Record[0x18]:X2}, captures {own} -> {battle.AiBlock(newOwner)[0x17b + 3 * newOwner]}");
+        foe = second;
+        // A soldier who dies inside (23.12, the map 2: a militiaman with two points of health went into a sawmill and bled to death there; the campaign stopped with an exception). CB21 does not look at +19: his record
+        // is still in the pool after 98DB, so it turns him and puts his footprint on the cell of the entry, and the building is free again.
+        foe.Removed = true; battle.Occupancy.ClearReference(foe.Id);
+        var man = battle.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && a != battle.Hero && (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x1000) != 0);
+        Teleport(battle, man, entry.X, entry.Y); man.Record[0x17] |= 0x40; mill.Record[0x17] |= 0x40; battle.Advance(1 / 18.2);
+        Check((man.Record[0x17] & 0x80) != 0 && mill.Record[0x22] == 1, $"Another soldier goes in (+17 {man.Record[0x17]:X2}, +22 {mill.Record[0x22]})");
+        int plane = (man.Record[0x0d] & 3) * battle.Occupancy.Width * battle.Occupancy.Height;
+        man.Record[0x19] = 0; int held = 0;
+        for (; held < 90 && mill.Record[0x22] != 0; held++) battle.Advance(1 / 18.2);
+        Check(man.Removed && held is > 50 and < 70 && mill.Record[0x22] == 0 && (man.Record[0x17] & 0xa0) == 0x20 && battle.Occupancy.Cells[plane + at((byte)entryCell.X, (byte)entryCell.Y)] == man.Id,
+            $"CB21 lets the dead soldier out as well: the building goes on after {held} updates (+17 {man.Record[0x17]:X2}, +22 {mill.Record[0x22]}, the cell {battle.Occupancy.Cells[plane + at((byte)entryCell.X, (byte)entryCell.Y)]:X})");
+        // One whose health ends just before the way out: CB21 (3Ch) clears his 80h while A4DF still counts his six updates (+19 from 0 to FAh), so his next update is the ordinary death of a man on the map and
+        // the cell of the entry is free in the end.
+        man.Record[0x17] = 0; battle.Occupancy.ClearReference(man.Id);
+        var late = battle.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && a != battle.Hero && (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x1000) != 0);
+        Teleport(battle, late, entry.X, entry.Y); late.Record[0x17] |= 0x40; mill.Record[0x17] |= 0x40; battle.Advance(1 / 18.2);
+        for (int t = 0; t < 90 && mill.Record[0x22] != 0x3a; t++) battle.Advance(1 / 18.2);
+        bool inTime = mill.Record[0x22] == 0x3a && (late.Record[0x17] & 0x80) != 0; late.Record[0x19] = 0;
+        for (int t = 0; t < 400 && battle.Occupancy.Cells.Contains(late.Id) | t < 10; t++) battle.Advance(1 / 18.2);
+        Check(inTime && mill.Record[0x22] == 0 && !late.Alive && !battle.Occupancy.Cells.Contains(late.Id),
+            $"A soldier who dies as he comes out leaves the entry free (in time {inTime}, +22 {mill.Record[0x22]}, alive {late.Alive}, removed {late.Removed}, +17 {late.Record[0x17]:X2}, +19 {late.Record[0x19]:X2}, on the plane {battle.Occupancy.Cells.Contains(late.Id)})");
     }
 }
 

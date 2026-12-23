@@ -12,7 +12,7 @@ public sealed partial class Skirmish
     public byte UpdateCounter => _globalTick;
     public uint MessageTime => WorldTime;
     /// <summary>[19E9] inside a world step or between two updates.</summary>
-    public byte StepCounter(bool inStep) => inStep ? Tick19E9(_poolStep) : (byte)(2 * _globalTick);
+    public byte StepCounter(bool inStep) => inStep ? Tick19E9(_poolStep) : (byte)(2 * _globalTick - (HalfStep ? 1 : 0) - _runningShift);
 
     /// <summary>F5CE of every world step, between 44C0 and 1E7EA: the screen looks for new messages. A step whose scan sees no message that was stamped later in the same step loses it for the
     /// screen, as in the original, so the place in the step matters. Not raised by 11087 (the time spent on other maps).</summary>

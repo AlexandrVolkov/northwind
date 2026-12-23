@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 245 проверок. Для 226 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 246 проверок. Для 227 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -99,6 +99,7 @@
 | [verify_campaign_revisit](../tools/verify_campaign_revisit.py) | [CampaignRevisitChecks](../tests/CampaignRevisitChecks.cs) | Unicorn: 3 поломки записи/чтения трёх карт и снимка региона; [test_campaign_revisit](../tests/test_campaign_revisit.py) |
 | [verify_campaign_roles](../tools/verify_campaign_roles.py) | [CampaignRolesChecks](../tests/CampaignRolesChecks.cs) | Unicorn 110DA, 01 → 00 |
 | [verify_campaign_slot](../tools/verify_campaign_slot.py) | [OriginalCampaignSlotChecks](../tests/OriginalCampaignSlotChecks.cs) | C# seed XOR 1 |
+| [verify_campaign_time](../tools/verify_campaign_time.py) | [CampaignTimeChecks](../tests/CampaignTimeChecks.cs) | Unicorn: 3 валидные поломки фазы/разрядности/первых шагов; 30 случаев настоящей загрузки и 11087; [test_campaign_time](../tests/test_campaign_time.py) |
 | [verify_campaign_totals](../tools/verify_campaign_totals.py) | [OriginalCampaignTotalsChecks](../tests/OriginalCampaignTotalsChecks.cs) | Unicorn 1A3F4, 01 → 00 |
 | [verify_campaign_transfer](../tools/verify_campaign_transfer.py) | [OriginalCampaignTransferChecks](../tests/OriginalCampaignTransferChecks.cs) | C# seed XOR 1 |
 | [verify_campaign_transitions](../tools/verify_campaign_transitions.py) | [OriginalCampaignTransitionsChecks](../tests/OriginalCampaignTransitionsChecks.cs) | Unicorn 18936, 04 → 05 |

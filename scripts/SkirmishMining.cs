@@ -133,7 +133,9 @@ public sealed partial class Skirmish
             };
             var result = OriginalWorkerApproach.Step(worker.Record, target.Record, worker.Parameters, target.Parameters,
                 (uint)(battle.Map.Width * 32), (uint)(battle.Map.Height * 32), accepts);
-            if (result.StopRequested) { worker.Route.Clear(); if (!worker.Stepping) worker.Record[0x2d] = 0; }
+            // 8C98 has taken the request away (+2D &= 0Fh, done by the step above) and leaves the state: a turn (1) goes on to its end, a walk (2) stops in the next cell. Until 23.12 the whole byte was cleared here for every worker:
+            // the turn toward the mine was asked for again, and the sack came an update later than in the original.
+            if (result.StopRequested && !battle.BrainLed(worker)) { worker.Route.Clear(); if (!worker.Stepping && !InStep(worker)) worker.Record[0x2d] = 0; }
             if (result.MoveRequested)
             {
                 if (battle.BrainLed(worker))   // 8CA1 under the brain: the request of the walk (+2D high nibble 2, the point +22/+23); the state 4 stays and 7FA7 searches the route itself
@@ -141,7 +143,7 @@ public sealed partial class Skirmish
                 else
                 {
                     battle.Plan(worker, new Vector2I(worker.Record[0x22], worker.Record[0x23]));
-                    if (worker.Route.Count == 0) worker.Record[0x2d] = 0;
+                    if (worker.Route.Count == 0 && !InStep(worker)) worker.Record[0x2d] = 0;   // a step under way is walked to its end: his cell is the granted one
                 }
             }
             return result.Status switch

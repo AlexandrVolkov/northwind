@@ -42,7 +42,7 @@ public sealed partial class Skirmish
     public IReadOnlyList<int> AiSlots => (Rules.RivalSlot >= 0 ? [Rules.EnemySlot, Rules.RivalSlot] : (IEnumerable<int>)[Rules.EnemySlot]).Concat(Rules.HordeSlot >= 0 ? [Rules.HordeSlot] : []).ToList();
     /// <summary>Team of the actors of a slot: 0 the player, 1 the enemy, 2 the rival.</summary>
     public int TeamOfSlot(int slot) => slot == Rules.PlayerSlot ? 0 : slot == Rules.HordeSlot && slot >= 0 ? 3 : Rules.Fauna && IsFaunaSlot(slot) ? 4 : slot == Rules.RivalSlot && slot >= 0 ? 2 : 1;
-    public int SlotOfTeam(int team) => team == 0 ? Rules.PlayerSlot : team == 3 && Rules.HordeSlot >= 0 ? Rules.HordeSlot : team == 4 && Rules.Fauna ? 7 : team == 2 && Rules.RivalSlot >= 0 ? Rules.RivalSlot : Rules.EnemySlot;
+    public int SlotOfTeam(int team) => team == 0 ? Rules.PlayerSlot : team == 3 && Rules.HordeSlot >= 0 ? Rules.HordeSlot : team == 4 && Rules.Fauna ? _lastSlot : team == 2 && Rules.RivalSlot >= 0 ? Rules.RivalSlot : Rules.EnemySlot;
     /// <summary>What a settlement's AI knows of its army: the DAT templates, the WRK producer rows, the army byte. The horde (slot 4)
     /// plays ARMY__01, the settlements ARMY__02.</summary>
     private sealed class AiContext
@@ -122,7 +122,7 @@ public sealed partial class Skirmish
         foreach (int slot in AiSlots)
         {
             var start = OriginalResourceRules.ReadScenario(Horde && slot == Rules.HordeSlot || ScenarioRival && slot == Rules.RivalSlot ? Convert.FromHexString(scenario.Slots.Single(x => x.SlotIndex == slot).RawRecordHex) : enemyRaw);
-            SetAiResources(slot, new ResourceQuad(start.First * Rules.AiStartBoost, start.Second * Rules.AiStartBoost, start.Third * Rules.AiStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.AiStartBoost
+            SetAiResources(slot, new ResourceQuad(start.First * Rules.AiStartBoost, start.Second * Rules.AiStartBoost, start.Third * Rules.AiStartBoost, start.Fourth));   // the multiplier is 1 in a new game (SkirmishRules.AiStartBoost)
         }
         using (var producers = GameData.Read<System.Text.Json.JsonDocument>("res://data/original_producers.json"))
             foreach (var item in producers.RootElement.GetProperty("producers").EnumerateObject())
@@ -327,7 +327,7 @@ public sealed partial class Skirmish
     /// 4 for mine work, 1 while walking and 0 (with +15 = 0) when the worker has no job; 206D5 takes members with 1 or 0/0.</summary>
     private void EnemyWorkerCommand(SkirmishActor worker)
     {
-        if (AiFellerLed(worker) || AiMinerLed(worker)) return;   // under the original AI the record leads: 58h, 48h and 60h of an empty worker stay in +14 for 8227 (the next state 3 = 84AA, 1 = 8273, 4 = 86B6)
+        if (RecordLed(worker) || AiFellerLed(worker) || AiMinerLed(worker)) return;   // under the original AI the record leads: 58h, 48h and 60h of an empty worker stay in +14 for 8227 (the next state 3 = 84AA, 1 = 8273, 4 = 86B6)
         // A loaded timber carrier of the original AI without a job of the port: its record leads too (the state 4 = 8659 that 123D3's 60h started). Before (21.12) the lines below wrote its state back to 0 and
         // only the carrier 8FE recovered, by the request 60h of its state 0 (986); the horde's carrier B4F (state 0 = BD1, no such request) stayed loaded for ever (G29).
         if (CarrierLed(worker)) return;
@@ -387,7 +387,7 @@ public sealed partial class Skirmish
                 W32(record, 0x28, population.Used); W32(record, 0x2c, population.FarmSupport);
             }
             var r = AiResources(slot);
-            uint people = OriginalPopulationRules.Grow(_populationTick, r.Fourth, population.Used, population.FarmSupport, population.Limit);
+            uint people = OriginalPopulationRules.Grow(WorldTime, r.Fourth, population.Used, population.FarmSupport, population.Limit);
             if (people != r.Fourth) SetAiResources(slot, r with { Fourth = people });
         }
     }
@@ -549,7 +549,7 @@ public sealed partial class Skirmish
         if (stats[0x1a1f] == 10) OriginalTechRules.Complete(tree, 2, 9);
     }
 
-    /// <summary>The port's own AI logic (default) or the original's (settings): see <see cref="IAiMilitaryWorld.Improved"/>.</summary>
+    /// <summary>The port's own AI logic (a choice of the settings) or the original's (default): see <see cref="IAiMilitaryWorld.Improved"/>.</summary>
     public bool ImprovedAi { get; set; } = !DisplaySettings.OriginalAi;
     private byte[] _arctangent = [];
     private readonly OriginalLineNeighbors _lineNeighbors = OriginalLineNeighbors.From(GameData.Read<LineNeighborData>("res://data/line_neighbors.json"));
@@ -611,8 +611,7 @@ public sealed partial class Skirmish
                 blocker = battle.Actors.FirstOrDefault(a => a.Alive && a.Id == result.BlockingObjectOffset)?.Record;
                 return blocker == null ? BuilderProbe.Rejected : BuilderProbe.Blocked;
             }
-            var area = new Rect2I(cell - new Vector2I(parameters.FootprintWidth / 2, parameters.FootprintHeight / 2), new(parameters.FootprintWidth, parameters.FootprintHeight));
-            return battle._reservations.Any(r => area.HasPoint(r.Key.Cell)) ? BuilderProbe.Rejected : BuilderProbe.Clear;
+            return BuilderProbe.Clear;
         }
         public byte[]? Create(byte army, byte owner, byte template, byte variant, uint x, uint y) =>
             battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), slot).Record;
@@ -652,9 +651,7 @@ public sealed partial class Skirmish
         if (parameters.FootprintWidth == 0) return ConstructionPlacementStatus.Rejected;
         var result = OriginalConstructionRules.ProbePlacement(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells,
             parameters.FootprintWidth, parameters.FootprintHeight, parameters.TerrainMask.ToArray(), (uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16));
-        if (result.Status != ConstructionPlacementStatus.Clear) return result.Status;
-        var area = new Rect2I(cell - new Vector2I(parameters.FootprintWidth / 2, parameters.FootprintHeight / 2), new(parameters.FootprintWidth, parameters.FootprintHeight));
-        return _reservations.Any(r => area.HasPoint(r.Key.Cell)) ? ConstructionPlacementStatus.Occupied : ConstructionPlacementStatus.Clear;
+        return result.Status;
     }
 
     /// <summary>Move one unit like <see cref="Move"/> does for the player: the nearest free standing place around the cell.</summary>

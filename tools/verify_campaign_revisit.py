@@ -63,6 +63,7 @@ def generate(
     module_base=0x400000,
     episode_for_map=None,
     observe_episode=None,
+    initialize=None,
 ):
     original = {
         p.name.lower(): p.read_bytes()
@@ -117,6 +118,8 @@ def generate(
                 if cpu.mem_read(BASE + at, 1)[0] != old:
                     raise ValueError("Mutation guard")
                 cpu.mem_write(BASE + at, bytes([new]))
+            if initialize is not None:
+                initialize(cpu, case)
             state = dict(
                 case=dict(kind="real", fail_alloc=False),
                 files=files,

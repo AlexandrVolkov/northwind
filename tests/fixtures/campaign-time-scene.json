@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "player": 0,
+      "from": 1,
+      "map": 2,
+      "rngLoaded": [
+        0,
+        0
+      ],
+      "rngAdvance": [
+        0,
+        0
+      ],
+      "campaignBefore": 0,
+      "campaignAfterAdvance5": 5,
+      "arrivalUpdates": 3,
+      "arrivalTime": 19,
+      "rngAfterArrival": [
+        147,
+        51
+      ]
+    },
+    {
+      "player": 1,
+      "from": 7,
+      "map": 8,
+      "rngLoaded": [
+        0,
+        0
+      ],
+      "rngAdvance": [
+        0,
+        0
+      ],
+      "campaignBefore": 0,
+      "campaignAfterAdvance5": 5,
+      "arrivalUpdates": 3,
+      "arrivalTime": 19,
+      "rngAfterArrival": [
+        165,
+        51
+      ]
+    },
+    {
+      "player": 2,
+      "from": 9,
+      "map": 8,
+      "rngLoaded": [
+        6,
+        0
+      ],
+      "rngAdvance": [
+        6,
+        0
+      ],
+      "campaignBefore": 0,
+      "campaignAfterAdvance5": 5,
+      "arrivalUpdates": 3,
+      "arrivalTime": 19,
+      "rngAfterArrival": [
+        165,
+        51
+      ]
+    }
+  ]
+}

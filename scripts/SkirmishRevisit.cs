@@ -2,6 +2,9 @@ using System.Buffers.Binary;
 using Godot;
 namespace Northwind;
 
+/// <summary>[1CA9] (the world steps), [19E8] (the wind), [19E9] (the running steps) and [19EA] (the walks of the objects): one clock for all the maps of the campaign.</summary>
+public readonly record struct WorldClock(uint Time, byte Wind, byte Running, byte Objects);
+
 /// <summary>The map the leader has left and comes back to (docs/campaign-revisit.md, docs/campaign-blockers.md B02). The original writes the whole world of the map into the record (place, 0x11) of the save file
 /// (3282 → FAB4), reads it back on the return (3353 → FC63: the participants, the fog, the cells, the planes, the pool, the routes, the armies, the counters and the random indices), lets the time spent elsewhere pass
 /// (335B..336F → 10E19) and only then receives the leader (3184 → 10802). ADAPTER of the storage: the port keeps the world itself — the object of the skirmish in memory, its journal in the save (docs/port-saves.md) —
@@ -23,15 +26,22 @@ public sealed partial class Skirmish
 
     /// <summary>The first arrival on this map repeats a save of the versions 3 and 4: without the five steps and with the search 10AD2 on a zero table, as the port did before 21.12.</summary>
     public bool OldArrival { get; set; }
-    /// <summary>The first arrival on a map (3376..3389, 3184): 2D9E has loaded it (the random indices are 0), 11087(5) runs five steps of its world without the leader, then 10802 receives him. DEBT: five steps
-    /// are two updates of the port here (the unit of the original is C123).</summary>
-    public List<SkirmishActor> FirstArrival(byte placeX, byte placeY, ISaveDos dos)
+    /// <summary>The first arrival on a map (3376..3389, 3184): 2D9E has loaded it (the random indices are 0), 11087(5) runs five steps of its world without the leader, then 10802 receives him. The five steps
+    /// walk the objects three times ([1C4F] = 1 after 2D9E), and the next step of the map has no walk (<see cref="HalfStep"/>). <paramref name="clock"/> is that of the map the leader left: 334D keeps [1CA9] over the loading (which clears it),
+    /// 337E puts it back before the steps; [19E8], [19E9] and [19EA] are not cleared at all. Null: a save of the version 5, whose arrival ran four steps and began the time anew. DEBT: the loading itself (2627) sees the counters as 0.</summary>
+    public List<SkirmishActor> FirstArrival(byte placeX, byte placeY, ISaveDos dos, WorldClock? clock)
     {
+        ArrivalClock = clock;
         if (OldArrival) return ReceiveFromMap(placeX, placeY, dos, true);
-        LeaderAway = true; RunSteps(5); LeaderAway = false; return ReceiveFromMap(placeX, placeY, dos);
+        if (clock is { } c) { AwaySteps = c.Time; _windTimer = c.Wind; _globalTick = c.Objects; _runningShift = 2 * c.Objects - c.Running; }
+        LeaderAway = true; RunSteps(clock == null ? 4u : 5); LeaderAway = false; return ReceiveFromMap(placeX, placeY, dos);
     }
+    /// <summary>The clock with which the leader came to this map first (kept in the save).</summary>
+    public WorldClock? ArrivalClock { get; private set; }
+    /// <summary>The counters of 9BF9 and 42BB between two updates.</summary>
+    public WorldClock Clock => new(WorldTime, _windTimer, StepCounter(false), _globalTick);
 
-    /// <summary>The leader comes back: <paramref name="away"/> world steps have passed on the other maps ([1CA9] now less the saved one). <paramref name="region"/> is the region of this place in the table of the
+    /// <summary>The leader comes back: <paramref name="away"/> world steps have passed on the other maps (335B: [1CA9] now less the one of the map). <paramref name="region"/> is the region of this place in the table of the
     /// campaign (841h bytes, <see cref="OriginalCampaignRegions"/>), <paramref name="campaign"/> the file with the record (place, 0x22). Returns the arrived objects.</summary>
     public List<SkirmishActor> Return(byte placeX, byte placeY, uint away, byte[] region, string campaign)
     {
@@ -50,7 +60,7 @@ public sealed partial class Skirmish
     {
         if (away == 0) return;
         const int P = OriginalCampaignRegions.Participant, S = OriginalCampaignRegions.State;
-        int count = Math.Min((int)_participantCount, 8);   // the table of the campaign layer holds eight armies in the port (CampaignState.Armies)
+        int count = _participantCount;   // [6C6] of this map
         SyncParticipants();
         var participants = new byte[P * count]; var states = new byte[S * count];
         for (int i = 0; i < count; i++)
@@ -62,7 +72,7 @@ public sealed partial class Skirmish
         OriginalCampaignCatchup.Away(region, states, participants, count, ref budget, ref time, 0, 1, 0, (byte)Rules.PlayerSlot, world);
         AwaySteps += time;
     }
-    /// <summary>The world steps that passed on the other maps beyond the 800h run by the catch-up: 10E2E adds them to the time of the world [1CA9].</summary>
+    /// <summary>The part of the time of the world [1CA9] that this map has not stepped itself: the time it began with (337E) and the steps on the other maps beyond the 800h of the catch-up (10E2E).</summary>
     public uint AwaySteps { get; private set; }
 
     private sealed class CatchUpWorld(Skirmish battle, Action relations) : ICampaignCatchupWorld
@@ -78,12 +88,12 @@ public sealed partial class Skirmish
         public void System(byte army, byte mode) { }
         public void RunWorld(uint steps) => battle.RunSteps(steps);
     }
-    /// <summary>11087: 42BB, 96CD, D3E5, 1E7EA, 9BF9 per step, without 44C0 and without sound; an update of the port is two steps.</summary>
+    /// <summary>11087: 42BB, 96CD, D3E5, 1E7EA, 9BF9 per step, without 44C0 and without sound; an update of the port is two steps, an odd one is made alone.</summary>
     private void RunSteps(uint steps)
     {
             double step = 1.0 / Rules.TicksPerSecond; bool inTick = _inTick; double limit = SearchTimeLimitMs; _inTick = true;
             SearchTimeLimitMs = 0;   // nobody waits for a frame here: the clock must not cut the searches
-            try { for (uint n = steps / 2; n > 0 && Outcome == ""; n--) { Tick(step); UpdatesRun++; } } finally { _inTick = inTick; SearchTimeLimitMs = limit; }
+            try { for (uint n = steps / 2; n > 0 && Outcome == ""; n--) { Tick(step); UpdatesRun++; } if ((steps & 1) != 0 && Outcome == "") SingleStep(step); } finally { _inTick = inTick; SearchTimeLimitMs = limit; }
             Sounds.Clear();
     }
 

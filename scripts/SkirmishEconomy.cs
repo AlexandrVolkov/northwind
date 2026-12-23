@@ -69,11 +69,14 @@ public sealed partial class Skirmish
         _templates = templates;
         var slot = scenario.Slots.Single(s => s.SlotIndex == Rules.PlayerSlot);
         var start = Rules.Economy.StartingResources ?? OriginalResourceRules.ReadScenario(Convert.FromHexString(slot.RawRecordHex));
-        SetResources(new ResourceQuad(start.First * Rules.PlayerStartBoost, start.Second * Rules.PlayerStartBoost, start.Third * Rules.PlayerStartBoost, start.Fourth));   // TEMPORARY boost, see SkirmishRules.PlayerStartBoost
+        SetResources(new ResourceQuad(start.First * Rules.PlayerStartBoost, start.Second * Rules.PlayerStartBoost, start.Third * Rules.PlayerStartBoost, start.Fourth));   // the multiplier is 1 in a new game (SkirmishRules.PlayerStartBoost)
         _terrainCatalog = new OriginalTerrainCatalog(_properties, GameData.Read<OriginalTerrainData>("res://data/original_terrain.json"));
     }
-    /// <summary>The unit stands among trees (a timber cell): hidden from the others, visible to its owner only as a marker.</summary>
+    /// <summary>The cell has the terrain class 1 (D12C): an object there is not drawn (<see cref="HiddenFrom"/>).</summary>
     public bool InForestCell(Vector2I cell) => Inside(cell) && (_properties[(int)(Map.Cells[cell.Y * Map.Width + cell.X] & 0xffff) * 8] & 7) == 1;
+    /// <summary>1D4BD..1D4D4: whether the drawing leaves the object out for a player: not in the air layer, and on a tile of the class 1 or without his bit in +20.</summary>
+    public bool HiddenFrom(SkirmishActor actor, int player) => (actor.Record[0x0d] & 3) != 2
+        && (InForestCell(new Vector2I((int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) >> 5), (int)(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) >> 5))) || (actor.VisibleTo & (byte)(1 << player)) == 0);
     public bool InForest(SkirmishActor actor) => !actor.Structure && InForestCell(actor.Cell);   // terrain class 1 (LE:1 6859: a foreign object there is not pickable)
     public bool Harvestable(Vector2I cell) => Inside(cell) && OriginalForestryRules.IsTimber(
         OriginalForestryRules.Property(_properties, Map.Cells[cell.Y * Map.Width + cell.X]));
@@ -148,8 +151,6 @@ public sealed partial class Skirmish
         var result = OriginalConstructionRules.ProbePlacement(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells,
             parameters.FootprintWidth, parameters.FootprintHeight, parameters.TerrainMask.ToArray(), (uint)(cell.X * 32 + 16), (uint)(cell.Y * 32 + 16));
         if (result.Status != ConstructionPlacementStatus.Clear) return result;
-        var area = new Rect2I(cell - new Vector2I(parameters.FootprintWidth / 2, parameters.FootprintHeight / 2), new(parameters.FootprintWidth, parameters.FootprintHeight));
-        if (_reservations.Any(r => area.HasPoint(r.Key.Cell))) return new(ConstructionPlacementStatus.Occupied);
         return result;
     }
     public SkirmishActor? BuildMill(Vector2I cell)
@@ -296,7 +297,7 @@ public sealed partial class Skirmish
         bool accepted = false;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] == 3))
         { ClearDelivery(worker); worker.MineJob = false; worker.PreferredMill = millId; worker.Route.Clear(); worker.Goal = null; worker.ReplanTimer = 0; accepted = true;
-            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), millId); worker.Record[0x15] = 1; }   // the receiver chosen: what 8659 writes after C439 (+1C = it, +15 = 1)
+            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), millId); worker.Record[0x14] = (byte)((worker.Record[0x14] & 7) | 0x60); }   // as the order of the mine (53D3: +1C, the request of the state 4); 8659 then looks for the receiver itself (C439)
         return accepted;
     }
     /// <summary>The frame and condition tail C8E0..CA48 (<see cref="OriginalBuildingFrames.Update"/>) that ends FS:41 of every building script (ScriptWorld.AfterHandler): the working animation,
@@ -395,10 +396,10 @@ public sealed partial class Skirmish
         var tree = worker.GatherTree!.Value;
         // Before (re)starting a load the worker checks that the tree can be felled: it still stands, nobody else fells it and a side is free to stand on; if not it
         // takes the nearest neighbouring free tree instead of waiting (user, 22.11).
-        // (Improved AI mode only: the original AI's checks depend on the old timing.)
-        if (!Harvestable(tree) || (ImprovedAi && !worker.HarvestPrepared && (TreeTakenByOther(worker, tree) || !HasFreeApproach(worker, tree))))
+        // (The workers of the AI only in the improved mode: FlowHelps.)
+        if (!Harvestable(tree) || (FlowHelps(worker) && !worker.HarvestPrepared && (TreeTakenByOther(worker, tree) || !HasFreeApproach(worker, tree))))
         {
-            if (!(ImprovedAi && SwitchTree(worker, tree)) && !Harvestable(tree) && !FindNextGrove(worker)) return;
+            if (!(FlowHelps(worker) && SwitchTree(worker, tree)) && !Harvestable(tree) && !FindNextGrove(worker)) return;
             tree = worker.GatherTree!.Value;
         }
         var point = new Vector2(tree.X * 32 + 16, tree.Y * 32 + 16);
@@ -442,7 +443,7 @@ public sealed partial class Skirmish
             bool planned = false;
             foreach (var cell in candidates) if (Plan(worker, cell)) { planned = true; break; }
             // No side can be reached: go to a neighbouring free tree rather than standing and waiting.
-            if (!planned && !SearchTimeUp && ImprovedAi) SwitchTree(worker, tree);
+            if (!planned && !SearchTimeUp && FlowHelps(worker)) SwitchTree(worker, tree);
             worker.ReplanTimer = ReplanDelay;
         }
         MoveTick(worker);

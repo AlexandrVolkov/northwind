@@ -87,6 +87,37 @@ public sealed partial class Skirmish
     /// <summary>The empty worker and the ore carrier of both worker scripts, whose state 4 is 86B6: ARMY__02 7F5 / 9ED, ARMY__01 A77 / C1C (21.12: the horde's empty worker keeps the state 4 that BE9 leaves after a delivery,
     /// +15 of 8659 included; 86B6 then backs off by 8B0F, as 8A7F answers BL = 2 for +1C = 0).</summary>
     private bool OreScript(SkirmishActor actor) => WorkerScript(actor) is (false, 0x7f5 or 0x9ed) or (true, 0xa77 or 0xc1c);
+    /// <summary>A worker of the player without a job of the port (<see cref="SkirmishActor.GatherTree"/>, <see cref="SkirmishActor.MineJob"/>, the retry of <see cref="SkirmishActor.LastJob"/>): its record leads it, with a load or without one, by the table of its script
+    /// (7F5, 8FE, 9ED). So do the workers of a squad: 1ED87, 1F476 and 1F653 write the orders 48h, 58h and 60h into +14 and 8227 takes them.
+    /// Under the original AI so do all the workers of the others (23.12), those of the horde by A77, B4F and C1C, in every state: before, a worker outside the states of <see cref="AiFellerLed"/>, <see cref="AiMinerLed"/> and
+    /// <see cref="CarrierLed"/> (a carrier whose sawmill was captured, an idle worker that still turned or swung, the horde's carrier in the update of its return) fell through to the port's TickWorker.</summary>
+    public bool IsRecordLed(SkirmishActor actor) => RecordLed(actor);
+    internal bool RecordLed(SkirmishActor actor) => OreBrain && CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && (actor.Team == 0 || !ImprovedAi) && NoPortJob(actor)
+        && actor.Parameters[3] == 1 && actor.Parameters[4] == 1 && WorkerScript(actor) is (false, 0x7f5 or 0x8fe or 0x9ed) or (true, 0xa77 or 0xb4f or 0xc1c);
+    private static bool NoPortJob(SkirmishActor actor) => actor.GatherTree == null && !actor.MineJob && actor.PreferredMill == 0 && actor.LastJob == null;
+    private static void ClearPortJob(SkirmishActor actor)
+    { actor.GatherTree = actor.BrainTree = null; actor.MineJob = false; actor.PreferredMill = 0; actor.LastJob = null; actor.HarvestPrepared = false; actor.Goal = actor.ResumeGoal = null; actor.VisitTarget = 0; }
+    /// <summary>The table of the carrier's script for the update in which the carrier without cargo becomes the empty worker: 9B2 / A9B (BE9 / CB0) return into the same script, and its own 8227 ends the update by its own table
+    /// (8FE: 95F, the state 0 = 986 takes the request 58h at once). The table of the worker 7F5 serves from the next update on; until 23.12 it was taken here, and 82C3 made the worker step aside first (+17 bit 20h of the sawmill).</summary>
+    private uint[]? _returnTable;
+    /// <summary>One update of such a worker: ARMY__02.WRK 948..954 / A37..A43, ARMY__01.WRK B93..BA4 / C60..C71 (a carrier without cargo becomes the empty worker), then 8227.</summary>
+    private void RecordWorkerStep(SkirmishActor actor)
+    {
+        actor.BrainTree = null;
+        if ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0)
+        {
+            var (horde, script) = WorkerScript(actor);
+            if (horde && script is (0xb4f or 0xc1c)) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(true);
+            else if (script == 0x8fe) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(false);
+            else if (script == 0x9ed) { _returnTable = BrainHandlers(actor); OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
+        }
+        OriginalBrainUpdate(actor);
+        actor.JobText = (actor.Record[0x14] & 7, actor.Record[0x31]) switch
+        {
+            (4, 0) => (actor.Record[0x30] & 15) == 3 ? "Ждёт мешок у входа шахты" : "Идёт в шахту", (4, 3) => "Доставляет древесину", (4, var ore) => $"Несёт {OreName(ore)} в замок",
+            (3, _) => (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу", (1, _) => "Идёт на место", _ => "Без задания",
+        };
+    }
     public bool WorkerBrain { get; set; } = System.Environment.GetEnvironmentVariable("WORKER_BRAIN") != "0";
     private bool CarrierLed(SkirmishActor actor) => CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && !actor.MineJob && actor.Record[0x31] == 3
         && TimberCarrierScript(actor) && (Find(BitConverter.ToUInt32(actor.Record, 0x1c)) is not { } mill || mill.Team == actor.Team);   // no receiver yet (+15 = 0): 8659 looks for one itself (C439)
@@ -156,7 +187,7 @@ public sealed partial class Skirmish
         if (world.Created is { Alive: false } crew) Kill(crew);
         if (world.Boarded is { Alive: false, Removed: false } visitor)
         {   // 89BD: the visitor is now the crew (+17 bit 80h from CAEE, its footprint gone with 43E5): no death, it leaves the world
-            visitor.Removed = true; Occupancy.ClearReference(visitor.Id); ReleaseStep(visitor.Id); visitor.Route.Clear(); visitor.Stepping = false; visitor.Target = 0; visitor.Goal = visitor.ResumeGoal = null;
+            visitor.Removed = true; Occupancy.ClearReference(visitor.Id); visitor.Route.Clear(); visitor.Stepping = false; visitor.Target = 0; visitor.Goal = visitor.ResumeGoal = null;
         }
         if (actor.Record[0x31] == 0xff) { actor.Target = 0; actor.Goal = actor.ResumeGoal = null; return false; }   // 103B: no crew, no step (the orders of the port do not drive it either)
         actor.Record[0x0f] = 7; return true;
@@ -187,6 +218,7 @@ public sealed partial class Skirmish
 
     private void OriginalBrainUpdate(SkirmishActor actor)
     {
+        var table = _returnTable; _returnTable = null;
         OriginalBrainSteps++;
         // The table of a mage ends any state at once when a request is pending (bit 40h of +14), before the handler runs (MageStandardStep does the same for the adapter-led ones).
         if (IsMageUnit(actor) && (actor.Record[0x14] & 0x40) != 0 && (actor.Record[0x14] & 7) != 3 && (sbyte)actor.Record[0x19] > 0 && (actor.Record[0x17] & 0x80) == 0)
@@ -194,7 +226,10 @@ public sealed partial class Skirmish
         // The motion machine 9210 acts on the state and the request of the previous update, then the script decides (the request 20h of the walk is seen one update, the walk starts on the next).
         // An attack order of the player (Attack sets Target): the target goes into +1C, where the handlers (8EC7, 8E81) look for it.
         // A worker led by its record (the AI's 58h/48h/60h): +1C is the job the AI wrote (a mine), not an attack order; Target only mirrors it.
-        if (AiMinerLed(actor) || AiFellerLed(actor)) actor.Target = BitConverter.ToUInt32(actor.Record, 0x1c);
+        if (AiMinerLed(actor) || AiFellerLed(actor) || RecordLed(actor)) actor.Target = BitConverter.ToUInt32(actor.Record, 0x1c);
+        // The squads of the AI (1EE02, 1FB9C) write their target into +1C themselves. Nobody in the port has changed the mirror since the last update: the record leads. Before (23.12) the old mirror was written over the new
+        // target with a fresh request 50h, the squad wrote its own again, and the soldier stood with +14 = 52h for as long as the squad kept the target; the column behind him waited too (7E2D: bit 40h = wait).
+        else if (actor.Target == actor.MirroredTarget) actor.Target = BitConverter.ToUInt32(actor.Record, 0x1c);
         if (actor.Target != 0 && Find(actor.Target) is not { Alive: true }) actor.Target = 0;   // the ordered target is gone: the order ends (otherwise it is written again every update)
         if (actor.Target != 0 && BitConverter.ToUInt32(actor.Record, 0x1c) != actor.Target)
         { BitConverter.TryWriteBytes(actor.Record.AsSpan(0x1c), actor.Target); actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x50); }   // +14 bits 3..5 = the next state 2 (839F: the unit has a target), bit 6 = the flag in BL: the same OriginalFauna.Hunt writes
@@ -202,7 +237,6 @@ public sealed partial class Skirmish
         EnsureMotion(); BindWalk(actor);
         var impact = SwingStep(actor, target); MotionSteps++;
         actor.Stepping = (actor.Record[0x2d] & 15) == 2;
-        if (actor.Record[0x2c] == 0) ReleaseStep(actor.Id);
         if (impact is { } hit && target != null) ResolveImpact(actor, target, hit);
         else if (impact is { } chop && actor.Worker) ChopHit(actor, chop);   // the swing of the feller reaches its impact frame
         if (!actor.Alive) return;
@@ -212,12 +246,12 @@ public sealed partial class Skirmish
         BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(actor.Record[0]) + (uint)actor.Source.TemplateIndex * 0xab);   // [1C49]: the pointer to the template of the acting unit (12CB1 reads its +74 for the layers a target may stand on)
         if (BrainHandlers(actor) == LeaderHandlers) world.Leader89F1();   // ARMY__02.WRK 1144..1150: FS:DD (the vitals, TickVitals), FS:13E = 89F1, then FS:E1 = 8227
         if (SiegeScript(actor) && !SiegeCrew(actor)) return;   // ARMY__02.WRK 1035..1045 (catapult F86) / 150B..151B (ballista 1462): FS:115 = 8917, an empty machine (+31 = FFh) skips 8227
-        try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, BrainHandlers(actor) ?? StandardUnitHandlers); }
+        try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, table ?? BrainHandlers(actor) ?? StandardUnitHandlers); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
-        uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c);
+        uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c); actor.MirroredTarget = targetId;
         if (targetId != actor.Target) { actor.Target = targetId; if (targetId != 0 && actor.Goal != null) { actor.ResumeGoal = actor.Goal; actor.Goal = null; } }
         // The walk of an AI worker ended (8273: AH = 1 after a failed 73F5, or arrival): no request, no step, state not 1 -> the goal is gone (the original has no goal of its own; here it mirrors +22/+23).
-        if (actor.Worker && actor.Goal != null && AiSlots.Contains(actor.Record[3]) && (actor.Record[0x2d] >> 4) != 2 && (actor.Record[0x2d] & 15) != 2 && (actor.Record[0x14] & 7) != 1 && (actor.Record[0x14] & 0x40) == 0)
+        if (actor.Worker && actor.Goal != null && (AiSlots.Contains(actor.Record[3]) || RecordLed(actor)) && (actor.Record[0x2d] >> 4) != 2 && (actor.Record[0x2d] & 15) != 2 && (actor.Record[0x14] & 7) != 1 && (actor.Record[0x14] & 0x40) == 0)
         { actor.Goal = null; actor.Route.Clear(); }
         // A walk request (+2D high nibble 2, the point +22/+23): the goal of the order; 7FA7 searches the route to it itself.
         if ((actor.Record[0x2d] >> 4) == 2 || (actor.Record[0x2d] & 15) == 2)
@@ -394,7 +428,7 @@ public sealed partial class Skirmish
                 }
                 case 0x43e5:   // the footprint of the object ESI (its template's DAT[03] × DAT[04]) at its place: EAX = the reference, 0 = removed (CAEE: a building takes the soldier at its entry)
                 {
-                    var o = battle.Find(g.Esi) ?? No<SkirmishActor>($"43E5 object {g.Esi:X}");
+                    var o = battle.ActorOf(g.Esi) ?? No<SkirmishActor>($"43E5 object {g.Esi:X}");   // the dead too: CB21
                     if (Siege && o != actor) Boarded = o;   // CAEE of 8917: the visitor the machine takes
                     battle.Occupancy.WriteFootprint(o.Parameters[3], o.Parameters[4], o.Record[0x0d], BitConverter.ToUInt32(o.Record, 4), BitConverter.ToUInt32(o.Record, 8), g.Eax);
                     g.Ecx = g.Eax; g.Edx = g.Eax; return;
@@ -406,7 +440,8 @@ public sealed partial class Skirmish
                 }
                 case 0xae3a:   // AE3A of the object ESI (CB21 turns the soldier it lets out): the record of that object, not of this world's unit
                 {
-                    var o = battle.Find(g.Esi) ?? No<SkirmishActor>($"AE3A object {g.Esi:X}");
+                    // CB21 does not look at +19: a soldier who bled to death inside the building (912E) is let out all the same, his record is still in the pool after 98DB and his reference takes the cell of the entry for good
+                    var o = battle.ActorOf(g.Esi) ?? No<SkirmishActor>($"AE3A object {g.Esi:X}");
                     OriginalUnitActions.FAE3A(this, g, o.Record); return;
                 }
                 case 0xd1ba when Siege:   // D1BA (8917, 89EA): the machine ESI passes to the participant AL of the crew it took (Skirmish.HandOver); the script goes on with its record (103B: +0F = 7, 8227)
@@ -462,9 +497,11 @@ public sealed partial class Skirmish
                 uint al = OriginalBuildingScripts.Run(script, target.Record, 5, 0, kind, visitor, out bool zf);
                 g.Al = (byte)al; g.Zf = zf; return;
             }
+            // AH = 5 of every other script of the six WRK files (read from the bytes, 22.12): the chests ARMY__03 29 and 33 answer AL = 1, the rest falls through its «cmp ah» to ret; ZF = 0 of the last comparison, nobody is let in.
+            if (g.Ah == 5) { if (file == "ARMY__03.DAT" && offset is (0x2a6b or 0x2c6d)) g.Al = 1; g.Zf = false; return; }
             throw new ActionNotDriven($"script {file}:{offset:X} AH={g.Ah}");
         }
-        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__02.DAT", 0x354)] = 11, [("ARMY__01.DAT", 0x896)] = 6, [("ARMY__02.DAT", 0x524)] = 13, [("ARMY__02.DAT", 0xf86)] = 20, [("ARMY__02.DAT", 0x1462)] = 21, [("ARMY__02.DAT", 0x154e)] = 23 };
+        private static readonly Dictionary<(string, uint), int> BuildingKinds = new() { [("ARMY__01.DAT", 0xfe)] = 0, [("ARMY__02.DAT", 0xfe)] = 9, [("ARMY__01.DAT", 0x6d4)] = 4, [("ARMY__02.DAT", 0xcb9)] = 14, [("ARMY__02.DAT", 0x354)] = 11, [("ARMY__01.DAT", 0x896)] = 6, [("ARMY__02.DAT", 0x524)] = 13, [("ARMY__02.DAT", 0xf86)] = 20, [("ARMY__02.DAT", 0x1462)] = 21, [("ARMY__02.DAT", 0x154e)] = 23 };
         /// <summary>The services a building script uses for the visitor test (AH = 5): the flags of the template of the visitor; the others are named when asked.</summary>
         private sealed class BuildingScriptWorld(SkirmishActor visitor) : IBuildingScriptWorld
         {
@@ -497,11 +534,14 @@ public sealed partial class Skirmish
         internal void ReturnToWorker(bool horde)
         {
             var unit = new WorkerInit(battle, actor);
+            battle._returnTable = battle.BrainHandlers(actor);
             // 7F5 AH = 0 (verified: unit-scripts.json): +20 = FFh, +0F = 3Fh, the template FS:4D, +2E random; A77 AH = 0 the same with +0F = 1Fh
             void Init(byte bl) { if (horde) OriginalUnitScript.Worker(unit, record, 0, bl, 0); else OriginalUnitScript.Worker2(unit, record, 0, bl, 0); }
             bool ore = battle.WorkerScript(actor).Offset is 0x9ed or 0xc1c;
             OriginalCarrierRules.Return(record, Init, (army, type, x, y) => battle.RequestEffect(army, type, x, y, record, (uint)Math.Max(0, actor.PoolRecord)), ore, horde);   // 9B2 / A9B, BE9 / CB0; the cargo effect FS:19 (1Ah / 26h, 1Bh / 1Ch) goes to the effect pool of the skirmish (Skirmish.Fx)
-            Skirmish.ClearDelivery(actor); actor.Target = 0;
+            // 9B2 / BE9 leave +1C, +17 and +30 as they are: 8659 of the same update reads them and ends the delivery with the request 58h (86AC), so the worker, the horde's too, goes back to its trees. Cleared here (until 23.12),
+            // the horde's worker lost its receiver, stood off by 86B6 and waited for the next order of the AI. ADAPTER: only the jobs of the port (the improved AI, the player's single orders) are still cleared.
+            if (!battle.RecordLed(actor)) { Skirmish.ClearDelivery(actor); actor.Target = 0; }
         }
         /// <summary>The services of the worker init 7F5 over the skirmish: FS:4D takes the template by +0E (ApplyWorkerTemplate), FS:109 the random byte; the rest is not called by the init.</summary>
         private sealed class WorkerInit(Skirmish battle, SkirmishActor actor) : IUnitScriptWorld

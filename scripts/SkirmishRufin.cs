@@ -65,14 +65,12 @@ public sealed partial class Skirmish
                 r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
-        private BuilderProbe Probe(byte[] template, byte layer, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
-            battle.Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2), template, x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
         public (bool Found, byte Layer, uint X, uint Y) FindSpot(byte template, byte army)   // 9064 beside the mage
         {
             var phantom = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[template].RawRecordHex);
             var spot = OriginalSpotFinder.Find(Attacker.Record, phantom, Attacker.Parameters, battle._terrainCatalog.NextRandomByte, (layer, x, y) =>
             {   // AC63 (OriginalCreationPlacement.Probe): the plane is empty under the footprint and the terrain bears the phantom
-                return Probe(phantom, layer, x, y) == BuilderProbe.Clear;
+                return battle.ExitPlace(phantom, layer, x, y, out _) == 0;   // with the cells the walkers have taken for the step (8114 writes the footprint there at once)
             });
             return (spot.Found, spot.Layer, spot.X, spot.Y);
         }
@@ -100,13 +98,12 @@ public sealed partial class Skirmish
             bool done = false;
             if ((r[0x14] & 7) == 3)
             {
-                if ((r[0x2d] & 15) is not (0 or 5)) { mage.Stepping = false; r[0x2d] &= 0xf0; }   // the walk or the swing is cut short (the action goes on its own motion, state 5)
-                done = VanishStep(mage);
+                done = VanishStep(mage);   // 878D waits for the motion machine to come to rest (8D89): a step under way is walked to its end (until 23.12 the port cut it short, and the mage kept the cell of the step)
             }
             else if ((r[0x14] & 0x40) != 0) done = true;
             if (done) { r[0x14] = (byte)((r[0x14] >> 3) & 7); r[0x30] = 0; r[0x15] = 0; }
         }
-        if (!MageFights(mage) || IsVanishing(mage)) { SwingStep(mage, null); if (!mage.Alive) return; }   // the brain steps the motion machine of a mage at war (OriginalBrainUpdate) except while he vanishes (UpdateUnit leaves him alone); a second step would eat the impact frame of his swing
+        if (!MageFights(mage) || IsVanishing(mage)) { EnsureMotion(); BindWalk(mage); SwingStep(mage, null); mage.Stepping = (r[0x2d] & 15) == 2; if (!mage.Alive) return; }   // the brain steps the motion machine of a mage at war (OriginalBrainUpdate) except while he vanishes (UpdateUnit leaves him alone); a second step would eat the impact frame of his swing
         if (IsPhantom(mage)) { if (mage.Source.TemplateIndex == 3) OriginalPhantom.Continuation(r); return; }   // the hidden phantom 32 (2BA7): AH = 1 ends with FS:E1, no continuation
         _mageDrop ??= new MageDrop(this);
         // the continuation after the FS:E1 table is the hermit's own (verified for all nine, tests/fixtures/mage-cloak.json)
@@ -249,7 +246,7 @@ public sealed partial class Skirmish
     /// journal keeps every change, so a loaded battle hears the same answers of the mages.</summary>
     private byte[] _freeRegions = new byte[0x15];
     public void TakeFreeRegions(byte[] regions) =>
-        SetFreeRegions(Enumerable.Range(0, _freeRegions.Length).Select(army => OriginalFreeRegions.Count(regions, CampaignState.Columns * CampaignState.Rows, CampaignState.Armies, (byte)army)).ToArray());
+        SetFreeRegions(Enumerable.Range(0, _freeRegions.Length).Select(army => OriginalFreeRegions.Count(regions, CampaignState.Columns * CampaignState.Rows, _participantCount, (byte)army)).ToArray());
     internal void SetFreeRegions(byte[] counts)
     {
         if (counts.AsSpan().SequenceEqual(_freeRegions)) return;
@@ -296,8 +293,7 @@ public sealed partial class Skirmish
             var template = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[3].RawRecordHex);
             var found = OriginalCreationPlacement.Search(battle._terrainCatalog.NextRandomByte, battle._terrainCatalog.NextSecondaryByte, (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32, template, x, y, (px, py) =>
             {   // AC63 on the plane of the flag
-                return OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min((byte)(flag & 3), (byte)2),
-                    template, px, py, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
+                return battle.ExitPlace(template, flag, px, py, out _) switch { 0 => BuilderProbe.Clear, 2 => BuilderProbe.Blocked, _ => BuilderProbe.Rejected };
             });
             return found;
         }

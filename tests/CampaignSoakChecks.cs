@@ -1,0 +1,150 @@
+using System;
+using System.Buffers.Binary;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using Godot;
+using Northwind;
+
+/// <summary>Long runs of the maps of the campaign without orders of the player (docs/campaign-soak.md): the AI settlements, the horde, the beasts and the scripts live on their own, and the invariants of the world are
+/// looked over on the way. Without arguments every map runs for <see cref="ShortTicks"/> updates; SOAK_MAP=1,7 SOAK_TICKS=36400 SOAK_PLAYER=0 runs the given maps for longer (SOAK_RAID=1: with the troop of the player at war; SOAK_AI=original or improved: otherwise both) and prints a line per 100 s of the game.</summary>
+public partial class TestRunner
+{
+    private const int ShortTicks = 2000;
+    private void CampaignSoakChecks()
+    {
+        string Env(string name) => System.Environment.GetEnvironmentVariable(name) ?? "";
+        var maps = Env("SOAK_MAP") is { Length: > 0 } list ? list.Split(',').Select(int.Parse).ToArray() : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22];
+        int ticks = Env("SOAK_TICKS") is { Length: > 0 } t ? int.Parse(t) : ShortTicks; bool talk = Env("SOAK_TICKS") != "";
+        int? asked = Env("SOAK_PLAYER") is { Length: > 0 } p ? int.Parse(p) : null;
+        bool raid = Env("SOAK_RAID") == "1";
+        var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json"); int previous = MapAssets.Current;
+        try
+        {
+            foreach (int map in maps) foreach (string ai in Env("SOAK_AI") is { Length: > 0 } one ? new[] { one } : ["improved", "original"])
+            {
+                MapAssets.Current = map; var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+                var rules = SkirmishMain.CampaignRules(scenario, asked ?? (map == 7 ? 1 : map == 9 ? 2 : 0)); rules.TestMode |= raid;
+                using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario, templates, rules); battle.ImprovedAi = ai != "original";
+                SkirmishMain.StartTweaks(battle);
+                var dump = Env("SOAK_DUMP") is { Length: > 0 } when ? new SoakDump(when, Env("SOAK_DUMP_FILE")) : null;
+                var watch = new SoakWatch(battle); string failure = ""; int tick = 0, lived = 0;
+                try { for (; tick < ticks; tick++) { if (raid && tick % 200 == 100) Raid(battle); watch.Step(tick, () => battle.Advance(1 / 18.2)); dump?.After(battle, tick); if (tick % 40 == 0 && battle.Actors.Any(a => a.Alive && battle.AiSlots.Contains(a.Record[3]))) lived = tick; if (talk && tick % 1820 == 1819) GD.Print($"SOAK {map} {watch.Line(tick)}"); } }
+                catch (Exception e) { failure = $"update {tick}: {e.GetType().Name} {e.Message} {e.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains("Northwind"))?.Trim()}"; }
+                Check(failure == "", $"Map {map}, {ai} AI: {ticks} updates run without an exception ({failure})");
+                // The maps 10 (pits, living firs, a dragon) and 21 (the troop of a player) have no settlement in their scenario; on the others a run where nobody lives would prove nothing. The immortal leader of SOAK_RAID may put everybody down (the map 9, 23.12): there half of the run is enough.
+                Check(battle.Actors.Any(a => a.Alive) && (map is 10 or 21 || lived >= (raid ? ticks / 2 : ticks - 40)), $"Map {map}, {ai} AI: somebody of the AI lives on it to the end (last seen at {lived} of {ticks})");
+                Check(ai != "original" || battle.GuidedAiSearches == 0, $"Map {map}, {ai} AI: the port leads no unit of the AI along a path of its own ({battle.GuidedAiSearches} searches)");
+                foreach (var (kind, found) in watch.Findings)
+                {
+                    if (talk) foreach (string line in found.Take(12)) GD.Print($"SOAK {map} FOUND {kind}: {line}");
+                    Check(found.Count == 0, $"Map {map}, {ai} AI: {kind}: {found.Count} ({string.Join(" | ", found.Take(3))})");
+                }
+                if (talk) foreach (var (kind, found) in watch.Notes) foreach (string line in found.Take(12)) GD.Print($"SOAK {map} NOTE {kind}: {line}");
+            }
+        }
+        finally { MapAssets.Current = previous; }
+    }
+
+    /// <summary>SOAK_RAID=1: the player at war. His whole troop attacks the nearest living building of another settlement, again every 200 updates (Skirmish.Attack declares the war); the test mode of the game keeps the leader alive.</summary>
+    private static void Raid(Skirmish battle)
+    {
+        var men = battle.Actors.Where(a => a.Alive && !a.Structure && !a.Worker && a.Record[3] == battle.Rules.PlayerSlot).ToArray(); if (men.Length == 0) return;
+        var goal = battle.Actors.Where(a => a.Alive && a.Structure && a.Record[3] != battle.Rules.PlayerSlot && battle.AiSlots.Contains(a.Record[3])).OrderBy(a => a.Cell.DistanceSquaredTo(men[0].Cell)).FirstOrDefault();
+        if (goal != null) battle.Attack(men.Select(a => a.Id), goal.Id);
+    }
+    /// <summary>SOAK_DUMP=UPDATE:COUNT with SOAK_DUMP_FILE: the state after the update and the records of the units after each of the next COUNT updates, for tools/compare_soak_with_original.py (the same state run by the original).</summary>
+    private sealed class SoakDump(string when, string file)
+    {
+        private readonly int _at = int.Parse(when.Split(':')[0]), _count = int.Parse(when.Split(':')[1]); private object? _state; private readonly List<object> _frames = [];
+        public void After(Skirmish battle, int tick)
+        {
+            if (tick < _at || tick > _at + _count) return;
+            if (tick > _at) _frames.Add(new { counter = battle.GlobalTick, records = battle.Actors.Where(a => a.Alive && !a.Removed && !a.Structure).ToDictionary(a => a.Id.ToString(), a => Convert.ToHexString(a.Record, 0, Math.Min(0x36, a.Record.Length))) });
+            else
+            {
+                battle.SyncObjectPool();
+                _state = battle.Actors.Where(a => a.Record.Length >= 0x1a).Select(a => new { id = a.Id, pool = a.PoolRecord, alive = a.Alive && !a.Removed, structure = a.Structure, record = Convert.ToHexString(a.Record) }).ToArray();
+                _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _hostile = [.. battle.Diplomacy.Hostile];
+            }
+            if (tick == _at + _count) System.IO.File.WriteAllText(file, JsonSerializer.Serialize(new { width = battle.Map.Width, height = battle.Map.Height, armies = Enumerable.Range(0, 6).Select(k => battle.ArmyFileName((byte)k)).Where(f => f.EndsWith(".DAT")).ToArray(), cells = _cells, properties = battle.Map.SegmentPropertiesHex, planes = _planes, hostile = _hostile, routes = _routes, units = _state, frames = _frames }));
+        }
+        private uint[] _planes = [], _cells = [], _hostile = []; private string _routes = "";
+    }
+    private sealed class SoakWatch(Skirmish battle)
+    {
+        public const string Ghosts = "cells held by a removed or unknown unit", Claims = "cells held by a living unit that is neither there nor on its way there", Bodies = "dead units nobody has buried", Lost = "living units not on the plane (neither inside a building, +17 bit 80h, nor of the kind 40000h of 81E3)", Routes = "blocks of the route pool nobody walks by",
+            Stores = "stores below zero", Stuck = "units that walk without moving for 10 minutes";
+        public readonly Dictionary<string, List<string>> Findings = new() { [Ghosts] = [], [Claims] = [], [Bodies] = [], [Lost] = [], [Routes] = [], [Stores] = [], [Stuck] = [] };
+        /// <summary>What is printed but is not an error: the original does the same, or it ends by itself.</summary>
+        public const string Jams = "units that walk without moving for 100 seconds", Inside = "soldiers inside a building for more than 2 minutes";
+        public readonly Dictionary<string, List<string>> Notes = new() { [Jams] = [], [Inside] = [] };
+        private readonly Dictionary<uint, int> _inside = [];
+        private void Remark(string kind, uint id, int tick, string what) { if (_told.Add(kind + id)) Notes[kind].Add($"update {tick}: {what}"); }
+        private readonly Dictionary<string, HashSet<string>> _pending = []; private readonly HashSet<string> _told = [];
+        private readonly Dictionary<uint, (uint X, uint Y, int Since)> _still = []; private readonly Stopwatch _clock = new(); private double _worst; private int _spent;
+        public void Step(int tick, Action advance)
+        {
+            long before = Stopwatch.GetTimestamp(); _clock.Start(); advance(); _clock.Stop(); _worst = Math.Max(_worst, Stopwatch.GetElapsedTime(before).TotalMilliseconds); _spent++;
+            if (tick % 40 == 39) Look(tick);
+        }
+        /// <summary>What CB21 leaves of a soldier who died inside a building and was unlinked there (98DB at +19 = FAh): his reference stays on the cell of the entry, as in the original.</summary>
+        private static bool LetOutDead(SkirmishActor a) => (a.Record[0x17] & 0xa0) == 0x20 && a.Record[0x14] == 0 && a.Record[0x15] == 0 && a.Record[0x19] == 0xfa;
+        /// <summary>The cells of the unit on the map: its footprint, and from the start of a step (43B7 at 8114) to the middle of it (9B0D) the footprints of both ends of the step.</summary>
+        private static bool Holds(SkirmishActor a, int plane, Vector2I cell)
+        {
+            var r = a.Record; if ((r[0x0d] & 3) != plane) return false;
+            bool At(Vector2I c) { int left = c.X - a.Parameters[3] / 2, top = c.Y - a.Parameters[4] / 2; return cell.X >= left && cell.X < left + a.Parameters[3] && cell.Y >= top && cell.Y < top + a.Parameters[4]; }
+            if (At(a.Cell)) return true;
+            if ((r[0x2d] & 15) != 2 || (r[0x24] & 7) is not (3 or 4) || r[0x2c] < 0x10) return false;
+            var d = new Vector2I[] { new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1) }[r[0x25] >> 3 & 7];
+            Vector2I Point(int along) => new((int)a.Position.X + d.X * along >> 5, (int)a.Position.Y + d.Y * along >> 5);
+            return At(Point(r[0x2c])) || At(Point(r[0x2c] - 32));
+        }
+        /// <summary>A finding counts when two looks in a row (40 updates) see it: a unit may die or step in the middle of an update.</summary>
+        private void Look(int tick)
+        {
+            var seen = new Dictionary<string, HashSet<string>>(); void Note(string kind, string what) { if (!seen.TryGetValue(kind, out var s)) seen[kind] = s = []; s.Add(what); }
+            string Name(SkirmishActor a) => $"{a.Id:X} {a.Source.TemplateFile[..8]}:{a.Source.TemplateIndex} {a.Source.TemplateName} of {a.Record[3]}";
+            var onPlane = new HashSet<uint>(); foreach (uint v in battle.Occupancy.Cells) if (v != 0) onPlane.Add(v);
+            foreach (uint id in onPlane) if (battle.ActorOf(id) is { } a && a.Removed && !a.Structure && !LetOutDead(a)) Note(Ghosts, $"{Name(a)} {a.Cell}");
+            for (int k = 0, area = battle.Occupancy.Width * battle.Occupancy.Height; k < battle.Occupancy.Cells.Length; k++)
+                if (battle.Occupancy.Cells[k] is var id && id != 0 && battle.ActorOf(id) is { Alive: true, Removed: false, Structure: false } a && a.Record.Length >= 0x2e && !Holds(a, k / area, new Vector2I(k % area % battle.Occupancy.Width, k % area / battle.Occupancy.Width)))
+                    Note(Claims, $"{Name(a)} {a.Cell} holds {k % area % battle.Occupancy.Width},{k % area / battle.Occupancy.Width} on {k / area} +0D {a.Record[0x0d]:X2} +24 {a.Record[0x24]:X2} +2C {a.Record[0x2c]:X2} +2D {a.Record[0x2d]:X2}");
+            var held = new HashSet<int>();
+            foreach (var a in battle.Actors)
+            {
+                if (a.Structure || a.Record.Length < 0x2e) continue;
+                if (OriginalRoutePool.Cursor(a.Record) is var c && c / 2 < battle.RoutePool.Bytes.Length) held.Add((int)(c / 2) / OriginalRoutePool.BlockBytes);
+                if (!a.Alive && !a.Removed && !a.Dying) Note(Bodies, $"{Name(a)} {a.Cell}");
+                if (!a.Alive || a.Removed) { _still.Remove(a.Id); continue; }
+                if (!onPlane.Contains(a.Id) && (a.Record[0x17] & 0x80) == 0 && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x40000) == 0)
+                    Note(Lost, $"{Name(a)} {a.Cell} +0D {a.Record[0x0d]:X2}");
+                if ((a.Record[0x17] & 0x80) == 0 || (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x40000) != 0) _inside.Remove(a.Id); else if (!_inside.TryGetValue(a.Id, out int entered)) _inside[a.Id] = tick; else if (tick - entered > 2184) Remark(Inside, a.Id, tick, $"{Name(a)} {a.Cell}");
+                uint x = BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), y = BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8));
+                if ((a.Record[0x2d] & 15) != 2 || !_still.TryGetValue(a.Id, out var s) || s.X != x || s.Y != y) _still[a.Id] = (x, y, tick);
+                else if (tick - s.Since > 1820 && tick - s.Since <= 10920) Remark(Jams, a.Id, tick, $"{Name(a)} {a.Cell} +14 {a.Record[0x14]:X2} +22 {a.Record[0x22]},{a.Record[0x23]}");
+                else if (tick - s.Since > 10920) Note(Stuck, $"{Name(a)} {a.Cell} +14 {a.Record[0x14]:X2} +15 {a.Record[0x15]:X2} +22 {a.Record[0x22]},{a.Record[0x23]} +24 {a.Record[0x24]:X2} +25 {a.Record[0x25]:X2}");
+            }
+            for (int k = 0; k < battle.RoutePool.Bytes.Length / OriginalRoutePool.BlockBytes; k++) if (battle.RoutePool.Bytes[k * OriginalRoutePool.BlockBytes] != 255 && !held.Contains(k)) Note(Routes, $"block {k}");
+            void Quad(string who, ResourceQuad q) { if ((int)q.First < 0 || (int)q.Second < 0 || (int)q.Third < 0 || (int)q.Fourth < 0) Note(Stores, $"{who} {q}"); }
+            Quad("player", battle.Resources); foreach (int slot in battle.AiSlots) if (battle.AiBlock(slot).Length > 0) Quad($"participant {slot}", battle.AiResources(slot));
+            foreach (var (kind, now) in seen) { foreach (string what in now) if (_pending.TryGetValue(kind, out var last) && last.Contains(what) && _told.Add(kind + what)) Findings[kind].Add($"update {tick}: {what}"); }
+            _pending.Clear(); foreach (var (kind, now) in seen) _pending[kind] = now;
+        }
+        public string Line(int tick)
+        {
+            var s = new StringBuilder($"{(tick + 1) / 18.2 / 60:0.0} min, {_clock.Elapsed.TotalMilliseconds / Math.Max(1, _spent):0.0} ms (worst {_worst:0}):"); _clock.Reset(); _worst = 0; _spent = 0;
+            foreach (int slot in battle.AiSlots.Append(battle.Rules.PlayerSlot).Distinct().Order())
+            {
+                var men = battle.Actors.Where(a => a.Alive && !a.Structure && a.Record[3] == slot).ToList(); int houses = battle.Actors.Count(a => a.Alive && a.Structure && a.Record[3] == slot);
+                if (men.Count == 0 && houses == 0) continue;
+                var q = slot == battle.Rules.PlayerSlot ? battle.Resources : battle.AiResources(slot);
+                s.Append($" [{slot}] men {men.Count(a => !a.Worker)}+{men.Count(a => a.Worker)}w moving {men.Count(a => (a.Record[0x2d] & 15) == 2)} houses {houses} stores {q.First}/{q.Second}/{q.Third}/{q.Fourth} war {battle.Diplomacy.Hostile[slot]:X};");
+            }
+            return s.ToString();
+        }
+    }
+}

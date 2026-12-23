@@ -65,7 +65,7 @@ public partial class TestRunner
             var properties = Convert.FromHexString(battle.Map.SegmentPropertiesHex);
             Array.Fill(battle.Map.Cells, (uint)Enumerable.Range(0, properties.Length / 8).First(i => properties[i * 8] == 0 && battle.Map.Terrain[i] == "ground"));
             battle.Occupancy.LoadCells(new uint[battle.Occupancy.Cells.Length]);
-            foreach (var a in battle.Actors.Where(a => a != hero && a != foe)) a.Health = 0;
+            foreach (var a in battle.Actors.Where(a => a != hero && a != foe)) { a.Health = 0; a.Removed = true; }   // off the field, as in the oracle: a death would draw from the random stream
             battle.Objective.Health = 100;
             void Place(SkirmishActor u, System.Text.Json.JsonElement cell)
             {
