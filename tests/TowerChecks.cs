@@ -113,7 +113,7 @@ public partial class TestRunner
         phantom.Goal = phantom.Cell + new Vector2I(5, 0); phantom.Record[0x22] = (byte)phantom.Goal.Value.X; phantom.Record[0x23] = (byte)phantom.Goal.Value.Y; phantom.Record[0x2d] = 0x22; phantom.Record[0x24] = 0; battle.StepBudget = 5;
         for (int t = 0; t < 40 && !((phantom.Record[0x24] & 7) == 4 && phantom.Record[0x2c] is > 16 and < 28); t++) battle.StepWalk(phantom);
         walking = Cells(phantom) == 2; left = phantom.Record[0x2c]; end = phantom.StepGoal; phantom.Stepping = true; phantom.Record[0x14] = 3; phantom.Record[0x15] = 0; int updates = 0;
-        for (; updates < 60 && (phantom.Record[0x2d] & 15) != 5; updates++) battle.MageStandardStep(phantom);
+        for (; updates < 60 && (phantom.Record[0x2d] & 15) != 5; updates++) { battle.StepWalk(worker); battle.MageStandardStep(phantom); }   // another unit walks in between: the walk must be bound to the phantom again
         Check(walking && updates is > 3 and < 60 && phantom.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Cells(phantom) == 1,
             $"The phantom walks the last {left} pixels to {end} before it begins to vanish (after {updates} updates at {phantom.Position}, cells {Cells(phantom)})");
     }
