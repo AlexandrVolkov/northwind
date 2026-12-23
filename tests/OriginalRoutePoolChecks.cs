@@ -97,7 +97,43 @@ public partial class TestRunner
         leases[37].Clear(); Check(first.Set(path) && OriginalRoutePool.Cursor(a) == 37 * 128, "A released interior block resolves arena exhaustion");
         first.Clear(); foreach (var route in leases) route.Clear();
         Check(Enumerable.Range(0,256).All(i => pool.Bytes[i * 64] == 255), "Stop and completion leave all per-owner route blocks free");
-        LongPackedMoveChecks();
+        LongPackedMoveChecks(); RouteReleaseChecks(); StruckDownChecks();
+    }
+    /// <summary>72D3 → 8120: the end of a walk gives the block back. An owner has 128 blocks; before 23.12 the end of a walk released nothing, the swing (93C6) or the next walk (70EF) wrote over +28,
+    /// and after some 128 such walks the whole settlement stood still for good. A battle with chases and blows: every taken block must belong to a unit whose cursor stands in it.</summary>
+    private void RouteReleaseChecks()
+    {
+        using var battle = CreateSkirmish(); var pool = battle.RoutePool; int taken = 0, walks = 0, swings = 0; var lost = new HashSet<int>();
+        var men = battle.Actors.Where(a => a.Alive && !a.Structure && !a.Worker && a.Team == 0).Select(a => a.Id).ToArray();
+        for (int tick = 0; tick < 3000; tick++)
+        {
+            if (tick % 200 == 0 && battle.Actors.Where(a => a.Alive && !a.Structure && a.Team == 1).OrderBy(a => a.Cell.DistanceSquaredTo(battle.Hero.Cell)).FirstOrDefault() is { } foe) battle.Attack(men, foe.Id);
+            battle.Advance(1 / 18.2);
+            var held = new HashSet<int>();
+            foreach (var a in battle.Actors)
+            {
+                if (a.Structure || a.Record.Length < 0x2d) continue;
+                if ((a.Record[0x2d] & 15) == 2) walks++; if ((a.Record[0x2d] & 15) == 3) swings++;
+                if (OriginalRoutePool.Cursor(a.Record) is var c && c / 2 < pool.Bytes.Length) held.Add((int)(c / 2) / OriginalRoutePool.BlockBytes);
+            }
+            for (int k = 0; k < pool.Bytes.Length / OriginalRoutePool.BlockBytes; k++) if (pool.Bytes[k * OriginalRoutePool.BlockBytes] != 255) { taken++; if (!held.Contains(k)) lost.Add(k); }
+        }
+        Check(taken > 1000 && walks > 1000 && swings > 100, $"The battle walks and strikes: {taken} taken blocks, {walks} steps, {swings} swings");
+        Check(lost.Count == 0, $"Every taken block of the route pool belongs to a walking unit: {lost.Count} blocks lost");
+    }
+    /// <summary>80C4: the contact blow of a rider writes 0 into +19 of the unit in front; that unit dies at its own turn (90EF → 95D3), its footprint and its route are given back.</summary>
+    private void StruckDownChecks()
+    {
+        using var battle = CreateSkirmish(); var hero = battle.Hero;
+        var victim = battle.Actors.First(a => a.Alive && !a.Structure && !a.Worker && a != hero && a.Record[3] == hero.Record[3]);
+        battle.Move([victim.Id], victim.Cell + new Vector2I(4, 0)); for (int i = 0; i < 12; i++) battle.Advance(1 / 18.2);
+        Check(battle.Occupancy.Cells.ToArray().Contains(victim.Id), "The unit stands on the plane");
+        victim.Record[0x19] = 0; victim.Record[0x17] = (byte)(victim.Record[0x17] & 0xe0 | 0x11);   // 80C4..80CC
+        for (int i = 0; i < 4; i++) battle.Advance(1 / 18.2);
+        Check(victim.Removed && !battle.Occupancy.Cells.ToArray().Contains(victim.Id) && OriginalRoutePool.Cursor(victim.Record) == OriginalRoutePool.NoRoute,
+            $"The unit struck down in a contact dies: its cell and its route are free (removed {victim.Removed}, cursor {OriginalRoutePool.Cursor(victim.Record):X})");
+        for (int i = 0; i < 400 && victim.Dying; i++) battle.Advance(1 / 18.2);
+        Check(!victim.Dying, "Its death runs to the end");
     }
     private void LongPackedMoveChecks()
     {

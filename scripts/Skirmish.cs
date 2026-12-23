@@ -893,6 +893,9 @@ public sealed partial class Skirmish : IDisposable
         }
         TestModeStep();
     }
+    /// <summary>A unit whose health another record has written down to 0 (the contact blow 80C4 of 7FA7) and who has not had his own turn since: his death starts there (90EF → 95D3). Until 23.12 nobody buried him:
+    /// he was skipped as dead and his footprint blocked the cell for the rest of the battle.</summary>
+    private bool StruckDown(SkirmishActor actor) => !actor.Alive && !actor.Structure && !actor.Removed && !actor.Dying && !IsContainer(actor) && !IsDragon(actor) && !IsCaptive(actor) && !IsGroundItem(actor);
     /// <summary>42BB when [1C4F] lets it: the walk of the objects (the first world step of every two).</summary>
     private void ObjectPass(double dt)
     {
@@ -903,9 +906,9 @@ public sealed partial class Skirmish : IDisposable
         Prof("units", () =>
         {
         ReviveBewitched();
-        foreach (var actor in Actors.Where(a => a.Alive && !a.Structure).OrderBy(a => a.Record[3]).ThenBy(PoolOrder).ToArray())
+        foreach (var actor in Actors.Where(a => !a.Structure && (a.Alive || StruckDown(a))).OrderBy(a => a.Record[3]).ThenBy(PoolOrder).ToArray())
         {
-            if (!actor.Alive) continue;
+            if (!actor.Alive) { if (StruckDown(actor)) Kill(actor); continue; }   // 90EF: a health of 0 at the unit's own turn goes to 95D3, the death
             if (IsBewitched(actor)) StepBewitched(actor);
             else if (IsInvincible(actor)) { StepInvincible(actor); if (!actor.Alive) continue; }
             UpdateUnit(actor, dt);
@@ -1124,7 +1127,7 @@ public sealed partial class Skirmish : IDisposable
             _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = (army, type, x, y, creator) => { FootstepCalls++; Fx.Create(army, type, 0, x, y, creator, 0); } }; _walkStep = new OriginalUnitWalk(_walkWorld);
         }
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
-        world.RouteCount = actor.Route.Live; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue();
+        world.RouteCount = actor.Route.Live; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue(); world.Release = actor.Route.Clear;
         world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator; world.RouteWanted = () => OriginalBrain && actor.Goal != null && actor.Goal != actor.Cell; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
         // Every unit walks by the route step of the original (7FA7 with its waits and rebuilds); the CanEnter adapter is gone (7.12).
         world.CanEnter = null;

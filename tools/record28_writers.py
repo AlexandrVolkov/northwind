@@ -548,7 +548,7 @@ def render_markdown(hits: list[WriterHit]) -> str:
         "   - В [SkirmishRoute.cs](../scripts/SkirmishRoute.cs) (строка 66) проверка `cursor / 2 / OriginalRoutePool.OwnerBytes == _record[3]` при `cursor == 0` даёт `0 / 2 / 8192 == 0`.",
         "   - Для владельца `4` (`0 != 4`) `#926` запретил освобождение блока `0`. Но для **любой записи владельца `0`**, у которой `+28` стал `0` (через `StartSwing` с пропавшей целью или обнулённую запись) при живом `Route.Count > 0 || AtTerminator`, условие `0 == 0` **проходит**!",
         "   - `SkirmishRoute.Clear()` вызывает `_pool.Release(_record)` → пишет `0xFF` в `Pool[0]` (блок 0 игрока) → активный ополченец игрока `295` с `+28 = 1, Count = 3` читает старший ниббл `0xFF >> 4 = 15` и падает в `Deltas[15]` (`IndexOutOfRangeException`) в `SkirmishRoute.Peek()`!",
-        "3. **Дополнительный разрыв синхронизации зеркала:** в [SkirmishWalkWorld.cs](../scripts/SkirmishWalkWorld.cs) строка 87 `public void ReleaseRoute() { }` пуста (не сбрасывает `SkirmishRoute` при `72D3 → 8120`), а при входе в `StartSwing` (`93AD`/`93DF`) зеркало `SkirmishRoute` не уведомляется, что `+28` перестало быть курсором маршрута.",
+        "3. **Дополнительный разрыв синхронизации зеркала:** в [SkirmishWalkWorld.cs](../scripts/SkirmishWalkWorld.cs) `ReleaseRoute` был пуст (не сбрасывал `SkirmishRoute` при `72D3 → 8120`); исправлено 23.12: без освобождения блок терялся навсегда, и у поселения кончались 128 блоков (docs/unit-motion.md). При входе в `StartSwing` (`93AD`/`93DF`) зеркало `SkirmishRoute` не уведомляется, что `+28` перестало быть курсором маршрута.",
         "",
         "## 5. Полный реестр остальных писателей `+28..+2B`",
         "",
