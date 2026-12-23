@@ -844,3 +844,14 @@
 Доказательства: проверены все **103** живых адаптера без `partial` в `docs/adapter-registry.md` (в постановке упоминался прошлый срез 81). Сопоставление с `data/reverse_engineering/annotations.json` по `implementation` и hex-адресам комментариев: `partial` — **81**, `оставить ported` — **14** (исключения пользователя / тестовые обёртки), `диапазона нет` — **8**. Сам `annotations.json` не менялся.
 Поломка: `test_sabotage_changes_decision_on_user_exception` проверяет разделение `исключение пользователя → оставить ported` и `временный адаптер с адресом 0x98CC → partial`.
 Проверки: `python3 tools/adapter_partial_proposal.py --write && --check`, `python3 -m unittest tests/test_adapter_partial_proposal.py -v` — 3/3 OK (`0.094s`).
+
+## G78: Памятка игроку после #977–#981 — 2026-12-23
+Коммиты: см. следующий коммит `G78:` в `gemini-work`.
+Сделано: полностью обновлён `docs/player-guide.md` (с учётом `#970–#994`: старт за 3 героев, отряды и флаги `Enter`/`ClickFlag`/`Shift`/`Ctrl+A`, перенос войска и дерева изобретений, окно рукописей, карта кампании `Tab`/`M`/`Space`, туман по умолчанию и `F4`, панель `F1`, все клавиши со строками кода и краткий шаблон «Как сообщить о расхождении») и тест `tests/test_player_guide.py`.
+Проверки: `python3 -m unittest tests/test_player_guide.py -v` — 4/4 OK.
+
+## G79: Путеводитель по кампании для проверки игроком — 2026-12-23
+Коммиты: см. следующий коммит `G78/G79:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_guide_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-guide.md` (маршруты для Олега, Игоря и Эйрика, союзники/враги/нейтральные по `data/campaign_roles.json`, сюжетные объекты и предметы с клетками `(x, y)` по всем картам 1–10, условия победы `ARMY__00:24` и `110C8/11148`, раздел «не доказано»), добавлен тест `tests/test_campaign_guide.py`.
+Поломка: `test_sabotage_detects_changed_object_coords` удаляет объекты карты 10 и проверяет расхождение с `docs/campaign-guide.md`.
+Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_guide.py -v` — 3/3 OK (`0.043s`).
