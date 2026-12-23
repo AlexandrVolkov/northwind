@@ -2,7 +2,7 @@ using Godot;
 namespace Northwind;
 
 /// <summary>The services of the walk step (<see cref="OriginalUnitWalk"/>, LE:1 70B0) over the skirmish's occupancy plane for ONE unit: the route is the list of cells of the skirmish (an adapter for 7FA7: the original reads
-/// packed nibbles from the route pool), the turn is 9653, the occupancy transfer at the middle of a step is 9B0D (as <see cref="OriginalSpatialRules.AdvanceMotion"/> does it); the end of a walk gives the route back (8120). Not driven here: the fog reveal 813E (<see cref="Skirmish"/>.TickFog does it for every unit) and the enemy search D895 at the end of a step (72BA, a debt: docs/continuation.md).</summary>
+/// packed nibbles from the route pool), the turn is 9653, the occupancy transfer at the middle of a step is 9B0D (as <see cref="OriginalSpatialRules.AdvanceMotion"/> does it); the end of a walk gives the route back (8120). Not driven here: the fog reveal 813E (<see cref="Skirmish"/>.TickFog does it for every unit).</summary>
 public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells, byte[] properties) : IWalkWorld
 {
     private static readonly (int X, int Y)[] Directions = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)];
@@ -87,7 +87,9 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     /// <summary>8120 at the end of a walk (72D3 of 70B0): the block of the route goes back to the pool. Without it the swing (93C6) or the next walk (70EF) writes over the cursor +28 and the block is lost for the whole battle.</summary>
     public Action? Release;
     public void ReleaseRoute() => Release?.Invoke();
-    public void SearchEnemy(byte mode) { }
+    /// <summary>D895 at the end of a step (72BA, AL = 0): nobody reads the target it finds, but the search announces the peoples it sees for the first time (D98F..D997, message 3).</summary>
+    public Action<byte>? Search;
+    public void SearchEnemy(byte mode) => Search?.Invoke(mode);
     public uint OccupancyWord(uint cell) => cell < grid.Cells.Length ? grid.Cells[(int)cell] : 0;
     public byte TerrainType(uint cell) { int offset = (int)(mapCells[(int)cell] & 0xffff) * 8; return offset < properties.Length ? properties[offset] : (byte)0; }
     public sbyte Delta(int index) { var d = Directions[(index >> 1) & 7]; return (sbyte)((index & 1) == 0 ? d.X : d.Y); }
