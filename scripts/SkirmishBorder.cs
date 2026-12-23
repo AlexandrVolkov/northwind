@@ -30,7 +30,7 @@ public sealed partial class Skirmish
     /// <summary>10771..10789 on the side of the port: the cells of the object are free, its record is dead; the next object pass takes it out of the chain (<see cref="DetachDeparted"/>).</summary>
     private void LeaveWorld(SkirmishActor actor)
     {
-        Occupancy.ClearReference(actor.Id); ReleaseStep(actor.Id); actor.Route.Clear();
+        Occupancy.ClearReference(actor.Id); actor.Route.Clear();
         actor.Record[0x19] = 0; actor.Stepping = false; actor.Dying = false; actor.Removed = true; actor.Target = 0; actor.Goal = actor.ResumeGoal = null;
         actor.GatherTree = actor.BrainTree = null; actor.MineJob = false;   // the jobs of the port
         _departed.Add(actor);

@@ -289,7 +289,6 @@ public sealed partial class Skirmish : IDisposable
     private readonly byte[] _properties;
     private readonly Dictionary<uint, MovementObject> _sourceMovementObjects = [];
     private readonly Func<uint, MovementObject> _resolveMovement;
-    private readonly Dictionary<(Vector2I Cell, int Layer), uint> _reservations = [];
     private double _accumulator;
     private bool _leaderGone;   // 44C0 has seen the dead leader ([1974] cleared)
     /// <summary>Bridge-only route replanning delay: 21 object updates (0.7 s at the former experimental 30/s).</summary>
@@ -322,6 +321,8 @@ public sealed partial class Skirmish : IDisposable
         // D1BA does not compare the owners: a building held by a soldier of the participant who owns it already (two of them went in one after another) is copied inside the same chain and loses 280h of +17 like any
         // other. Refused here (until 23.12) it kept the 200h that CC00 sets before the call, and the tail of 42BB (4360) took it from every attacker as a target for the rest of the battle.
         if (newOwner >= SkirmishObjectPool.Owners) return false;
+        // D1C0..D1C9: an object without the flags 148008h that is on its way is put at the end of its step first (9A8E), whether the chain of the new owner has room for it or not.
+        if (unit.Length >= 0x2e && actor.Parameters.Length > 0x43 && (BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)) & 0x148008) == 0) EndStep(actor);
         if (actor.PoolRecord >= 0 && unit.Length >= 0x10)
         {
             ObjectPool.Store(actor.PoolRecord, unit, unit[0], unit[0xe]);
@@ -331,7 +332,8 @@ public sealed partial class Skirmish : IDisposable
         }
         unit[3] = newOwner; actor.Team = TeamOfSlot(newOwner);
         BinaryPrimitives.WriteUInt16LittleEndian(unit.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.AsSpan(0x17)) & 0xfd7f));
-        actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.Route.Clear();
+        actor.Target = 0; actor.ResumeGoal = null; actor.Route.Clear();
+        actor.Goal = unit.Length >= 0x2e && (unit[0x2d] & 15) == 2 ? new Vector2I(unit[0x22], unit[0x23]) : null;   // the copy still walks (+2D, +22/+23 are copied): 7FA7 searches the way again from the state 0 of 9A8E
         return true;
     }
     private OriginalOccupancyMap? _detachGrid;
@@ -545,14 +547,14 @@ public sealed partial class Skirmish : IDisposable
         if ((sbyte)o[0x19] <= 0) return;
         o[0x19] = 0; o[0x17] &= 0xe0; o[0x17] |= 0x11;
     }
-    /// <summary>7A36: is the cell next to the unit in the direction free (no reservations), and where is the first blocker (<see cref="OriginalMovementAdmission.ProbeNeighbour"/>).</summary>
+    /// <summary>7A36: is the cell next to the unit in the direction free, and where is the first blocker (<see cref="OriginalMovementAdmission.ProbeNeighbour"/>).</summary>
     internal (bool Free, uint Pointer) ProbeNeighbour(SkirmishActor actor, int direction) =>
         OriginalMovementAdmission.ProbeNeighbour(Occupancy.Width, Occupancy.Height, Map.Cells, _properties, Occupancy.Cells, actor.Record, actor.Parameters, (byte)direction,
             actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0, _resolveMovement, actor.Id);
     private static readonly Vector2I[] StepDirections = [new(0, -1), new(1, -1), new(1, 0), new(1, 1), new(0, 1), new(-1, 1), new(-1, 0), new(-1, -1)];
     public bool CanStand(SkirmishActor actor, Vector2I cell) => StepAdmission(actor, cell) == 0;
-    /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 2 wait, 3 contact, FFh blocked); the cell reservations of the skirmish (an adapter for the occupancy transfer in the middle of a step) read as 2.</summary>
-    public byte StepAdmission(SkirmishActor actor, Vector2I cell, bool reservations = true)
+    /// <summary>The admission code of a step as 7C63 gives it (DL: 0 free, 1 and 2 wait, 3 contact, FFh blocked). A walker stands in two cells of the plane from the start of its step (43B7 at 8114) to the middle of it (9B0D), so its next cell answers by its record like the one it is leaving.</summary>
+    public byte StepAdmission(SkirmishActor actor, Vector2I cell)
     {
         if (!Inside(cell)) return 0xff;
         byte fw = actor.Parameters[3], fh = actor.Parameters[4];
@@ -563,24 +565,13 @@ public sealed partial class Skirmish : IDisposable
         uint warMask = actor.Record[3] < Diplomacy.Count ? Diplomacy.Hostile[actor.Record[3]] : 0;
         var result = OriginalMovementAdmission.ProbeArea(Occupancy.Width, Occupancy.Height, Map.Cells, _properties,
             Occupancy.Cells, actor.Parameters, actor.Record[0x0d], left, top, (byte)(step < 0 ? 0 : step), warMask, _resolveMovement, actor.Id);
-        if (!result.Clear) return result.Code;
-        if (reservations) for (int y = top; y < top + fh; y++) for (int x = left; x < left + fw; x++)
-            if (_reservations.TryGetValue((new(x, y), actor.Record[0x0d] & 3), out uint id) && id != actor.Id) return 2;
-        return 0;
+        return result.Code;
     }
     private static IEnumerable<Vector2I> FootprintCells(SkirmishActor actor, Vector2I center)
     {
         int fw = actor.Parameters[3], fh = actor.Parameters[4];
         for (int y = center.Y - fh / 2; y < center.Y - fh / 2 + fh; y++)
         for (int x = center.X - fw / 2; x < center.X - fw / 2 + fw; x++) yield return new(x, y);
-    }
-    internal void ReserveStep(SkirmishActor actor, Vector2I next)
-    {
-        foreach (var cell in FootprintCells(actor, next)) _reservations[(cell, actor.Record[0x0d] & 3)] = actor.Id;
-    }
-    internal void ReleaseStep(uint reference)
-    {
-        foreach (var key in _reservations.Where(p => p.Value == reference).Select(p => p.Key).ToArray()) _reservations.Remove(key);
     }
     private byte[] _searchCache = [];   // reused between searches (a fresh map-sized array per search cost allocations)
     private List<Vector2I> SearchPath(SkirmishActor actor, Vector2I goal)
@@ -595,7 +586,7 @@ public sealed partial class Skirmish : IDisposable
         {
             if (left > Map.Width - fw || top > Map.Height - fh) return false;
             int index = top * Map.Width + left;
-            if (cache[index] == 0) cache[index] = (OriginalBrain ? StepAdmission(actor, new Vector2I(left, top) + offset, false) != 0xff :   // 7D4C: BL = [1F0A] (0 free, 1 a moving or commanded occupant, 2 head-on, 3 hostile) with ZF set, FFh with ZF clear; the callers (74FE, 75A5) test only JNE, so codes 0..3 are admitted
+            if (cache[index] == 0) cache[index] = (OriginalBrain ? StepAdmission(actor, new Vector2I(left, top) + offset) != 0xff :   // 7D4C: BL = [1F0A] (0 free, 1 a moving or commanded occupant, 2 head-on, 3 hostile) with ZF set, FFh with ZF clear; the callers (74FE, 75A5) test only JNE, so codes 0..3 are admitted
                  CanStand(actor, new Vector2I(left, top) + offset)) ? (byte)1 : (byte)2;
             return cache[index] == 1;
         }
@@ -1135,7 +1126,7 @@ public sealed partial class Skirmish : IDisposable
         var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
         world.RouteCount = actor.Route.Live; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue(); world.Release = actor.Route.Clear;
         world.Search = mode => OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(this, actor.Record[3]));
-        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator; world.RouteWanted = () => OriginalBrain && actor.Goal != null && actor.Goal != actor.Cell; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => { ReserveStep(actor, cell); actor.StepGoal = cell; };
+        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator; world.RouteWanted = () => OriginalBrain && actor.Goal != null && actor.Goal != actor.Cell; world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => actor.StepGoal = cell;
         // Every unit walks by the route step of the original (7FA7 with its waits and rebuilds); the CanEnter adapter is gone (7.12).
         world.CanEnter = null;
     }
@@ -1164,10 +1155,9 @@ public sealed partial class Skirmish : IDisposable
         if ((actor.Record[0x24] & 7) >= 3 && !moved && actor.Record[0x2c] != 0) actor.StalledTicks++; else actor.StalledTicks = 0;
         if (actor.StalledTicks > 120)
         {
-            actor.Route.Clear(); actor.Goal = null; actor.Target = 0;
+            EndStep(actor); actor.Route.Clear(); actor.Goal = null; actor.Target = 0;   // ADAPTER: the original would stand here for ever; 9A8E gives up the cell the unit was leaving
             Log($"{actor.Source.TemplateName}: движение остановлено свойствами местности.");
         }
-        if (actor.Record[0x2c] == 0 || actor.StalledTicks > 120 || (flags & 0xc0) != 0) ReleaseStep(actor.Id);
         if ((flags & 0x80) != 0) { actor.Route.Clear(); actor.ReplanTimer = 0; actor.Record[0x2d] = 0; }   // 7FA7 refused the step (the cell is not free any more): the route is dropped, the goal is kept
         bool stepOver = flags == 0 && actor.Record[0x2c] == 0 && (actor.Record[0x24] & 7) == 1;   // 71F5: the step ended; the next one is taken on the next update
         if (stepOver) actor.Stepping = false;
@@ -1529,7 +1519,7 @@ public sealed partial class Skirmish : IDisposable
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
         target.Collapsing = false; target.Removed = true;
         Occupancy.ClearReference(target.Id);
-        ReleaseStep(target.Id); target.Route.Clear(); target.Stepping = false;
+        target.Route.Clear(); target.Stepping = false;
         target.Dying = !target.Structure;
         if (target.Structure) { if (debris) CollapseDebris(target); if (target.Index02 is 2 or 3 or 4 or 5 or 6 or 7 or 9 or 12 or 13 or 15 or 22 or 23 or 24) Ruins.Add((target.Index02, target.Frame, target.Position, target.Record[3], CollapseTicks)); if (ruin) CollapseEffect(target); }
         if (IsAnimal(target)) AnimalDied(target);
