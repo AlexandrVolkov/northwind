@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""The object pass 42BB of the original over a state of the port: where does a unit of the skirmish leave the path of the original?
+
+The soak writes the state after an update and the records of the units after each of the following updates:
+  SOAK_MAP=5 SOAK_AI=original SOAK_TICKS=23400 SOAK_DUMP=23100:250 SOAK_DUMP_FILE=/tmp/m5.json godot --headless --path . tests/TestRunner.tscn -- campaign-soak
+  python3 tools/compare_soak_with_original.py --game GAME --dump /tmp/m5.json [--near 87,77,20]
+Here the same state is put into the memory of NORWIND.EXE (pool, planes, routes, participants, DAT and WRK), and the scripts of the units, the mines, the castles and the sawmills run natively in the order of the pool.
+
+Not run (the units may differ because of it, look at the first difference): the AI (it writes orders between the passes), the other buildings, effects, shots, births and the fog; the services 813E, 9727 and CFAC are stubs;
+the random bytes start from another place, so the random turn of a resting unit is taken over from the port, and so are the orders of the AI. A difference is a lead, not a verdict."""
+import argparse
+import json
+from pathlib import Path
+import re
+import struct
+
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UcError
+from unicorn.x86_const import (UC_X86_REG_EAX as AX, UC_X86_REG_ESI as SI, UC_X86_REG_ESP as SP, UC_X86_REG_EIP as IP, UC_X86_REG_EFLAGS as FL, UC_X86_REG_GDTR as GDTR,
+                               UC_X86_REG_CS as CS, UC_X86_REG_DS as DS, UC_X86_REG_ES as ES, UC_X86_REG_SS as SS, UC_X86_REG_FS as FSR)
+from campaign_initial_memory_audit import extract_le3_fixups
+from fs_initialization_audit import extract_le1_fixups, load_verified_exe
+
+CODE, FS, DATA, PLANES, MAP, SEG, ROUTES, ARMIES, POOL, STACK, GDT, STOP = 0x100000, 0x180000, 0x1a0000, 0x200000, 0x240000, 0x260000, 0x280000, 0x300000, 0x400000, 0x7e0000, 0x7f0000, 0x7ff000
+STRIDE = 0x200                      # the records keep their order in the pool, not their size
+BUILDINGS = {('ARMY__02.DAT', 2), ('ARMY__02.DAT', 4), ('ARMY__02.DAT', 6), ('ARMY__01.DAT', 13)}   # the castle, the sawmill, the working mine; the lumbermill of the horde
+FIELDS = [(4, 8, 'the place'), (0xe, 1, 'the template'), (0x14, 1, 'the state +14'), (0x15, 1, 'the phase +15'), (0x19, 1, 'the health'), (0x24, 1, 'the phase of the walk +24'), (0x25, 1, 'the heading +25'),
+          (0x2c, 1, 'the rest of the step +2C'), (0x2d, 1, 'the motion +2D')]
+
+
+class World:
+    def __init__(self, game, dump):
+        self.dump = dump; width, height = dump['width'], dump['height']
+        raw, le, objects = load_verified_exe(game); bases = {1: CODE, 2: 0, 3: DATA}; code, data = bytearray(objects[0]['payload']), bytearray(objects[2]['payload'])
+        for f in extract_le1_fixups(raw, le, objects, 0, len(code)): struct.pack_into('<I', code, f.site, bases[f.target_obj] + f.target_off)
+        for site, target, offset in extract_le3_fixups(raw, le, objects): struct.pack_into('<I', data, site, bases[target] + offset)
+        self.cpu = cpu = Uc(UC_ARCH_X86, UC_MODE_32); cpu.mem_map(0, 0x800000)
+        self.write(0, objects[1]['payload']); self.write(DATA, data); self.write(CODE, code)
+        flat = struct.pack('<HHBBBB', 65535, 0, 0, 0x93, 0xcf, 0)
+        self.write(GDT + 8, struct.pack('<HHBBBB', 65535, FS & 65535, FS >> 16 & 255, 0x93, 0x40, FS >> 24) + flat + flat[:5] + b'\x9b' + flat[6:])
+        cpu.reg_write(GDTR, (0, GDT, 31, 0))
+        for segment in (DS, ES, SS): cpu.reg_write(segment, 0x10)
+        cpu.reg_write(CS, 0x18); cpu.reg_write(FSR, 8)
+        # The services of the scripts: mov dword ptr fs:[slot], procedure (2480 and the code after it).
+        services = {struct.unpack('<H', m[1])[0]: struct.unpack('<I', m[2])[0] for m in re.finditer(rb'\x64\x67\xc7\x06(..)(....)', code, re.S)}
+        if services.get(0xdd) != CODE + 0x90e9 or services.get(0xe1) != CODE + 0x8227: raise ValueError('The table of the services was not found')
+        for slot, procedure in services.items(): self.store(FS + slot, procedure)
+        for entry in (0x813e, 0x9727, 0xcfac): self.write(CODE + entry, b'\xc3')
+        self.write(DATA + 0x9091, b'\0')   # no sound
+        self.store(0x6aa, POOL); self.store(0x6b6, ROUTES); self.write(0x6c6, b'\x08\x06\x08'); self.write(ROUTES, bytes.fromhex(dump['routes'])[:0x10000])
+        self.write(0x18ce, struct.pack('<8I', *(PLANES + 4 * width * height * k for k in range(3)), 0, width, height, width * 32, height * 32))
+        properties = bytes.fromhex(dump['properties']); self.store(0x18ee, MAP); self.store(0x18fe, SEG); self.store(0x1902, len(properties) // 8)
+        self.write(MAP, struct.pack(f'<{width * height}I', *dump['cells'])); self.write(SEG, properties)
+        for army, name in enumerate(dump['armies']):   # +0 of a record is the place of its file in the list of the scenario, not the number of the file
+            at = ARMIES + army * 0x20000; self.write(at, (game / name).read_bytes()[2:]); self.write(at + 0x8000, (game / name).with_suffix('.WRK').read_bytes())
+            table = 0x6ca + 0x56 * army; self.store(table + 4, at); self.store(table + 9, at + 0x8000); self.store(table + 0x51, at)
+        units = [dict(u, record=bytes.fromhex(u['record'])) for u in dump['units']]
+        self.units = units = sorted(units, key=lambda u: (u['record'][3], u['pool'] if u['pool'] >= 0 else 1 << 30))
+        self.at = {u['id']: STRIDE * (k + 1) for k, u in enumerate(units)}; owners = {}
+        for u in units:
+            r = bytearray(u['record'].ljust(STRIDE, b'\0')); target = struct.unpack_from('<I', r, 0x1c)[0] if len(u['record']) >= 0x20 else 0
+            struct.pack_into('<I', r, 0x10, STRIDE)
+            if target: struct.pack_into('<I', r, 0x1c, self.at.get(target, 0))
+            job = struct.unpack_from('<I', r, 0x32)[0]   # 86B6 keeps the mine of an ore worker in +32 (a feller has the cell of his tree there)
+            if not u['structure'] and job in self.at: struct.pack_into('<I', r, 0x32, self.at[job])
+            self.write(POOL + self.at[u['id']], bytes(r)); owners.setdefault(r[3], []).append(self.at[u['id']])
+        for k in range(8):
+            part = 0x97a + 0xf5 * k; own = owners.get(k); self.store(part + 0x12, dump['hostile'][k])
+            if own: self.store(part + 5, own[0]); self.store(part + 9, own[-1] + STRIDE); self.store(part + 0xe, own[0])
+        # What stands on the planes without a record in the dump is a building nobody can move.
+        other = STRIDE * (len(units) + 1); self.write(POOL + other, next(u['record'] for u in units if u['structure']))
+        self.write(PLANES, struct.pack(f'<{len(dump["planes"])}I', *(self.at.get(v, other) if v else 0 for v in dump['planes'])))
+        cpu.hook_add(UC_HOOK_CODE, lambda uc, *_: uc.emu_stop(), begin=STOP, end=STOP)
+        self.moving = [u for u in units if u['alive'] and (not u['structure'] or (dump['armies'][u['record'][0]], u['record'][0xe]) in BUILDINGS)]
+
+    def write(self, at, data): self.cpu.mem_write(at, bytes(data))
+    def store(self, at, value): self.write(at, struct.pack('<I', value & 0xffffffff))
+    def read(self, at, count): return bytes(self.cpu.mem_read(at, count))
+    def record(self, one): return self.read(POOL + self.at[one], 0x36)
+
+    def step(self, counter):
+        """4306..4399 for every object of the pool that has a script here."""
+        self.write(0x1c61, b'\x05'); self.write(0x19ea, bytes([counter])); self.write(FS + 0x10, bytes([counter]))
+        for u in self.moving:
+            p = POOL + self.at[u['id']]; r = self.read(p, 0x40)
+            if not 0 < r[0x19] < 128: continue
+            template = ARMIES + r[0] * 0x20000 + r[0xe] * 0xab; script = ARMIES + r[0] * 0x20000 + 0x8000 + struct.unpack('<I', self.read(template + 0x3b, 4))[0]
+            self.store(0x1c49, template); self.write(0x273f, self.read(template + 3, 2)); self.store(0x19c3, script); self.store(STACK, STOP)
+            for register, value in ((SP, STACK), (FL, 2), (SI, p), (AX, 0x100)): self.cpu.reg_write(register, value)
+            try: self.cpu.emu_start(script, STOP, count=3000000)
+            except UcError as error: raise RuntimeError(f'{u["id"]:X}: {error} at {self.cpu.reg_read(IP):X}')
+            if self.cpu.reg_read(IP) != STOP: raise RuntimeError(f'{u["id"]:X} did not return, at {self.cpu.reg_read(IP):X}')
+            self.write(p + 0x1a, self.read(p + 0x19, 1))
+            if counter & 7 == 0: self.write(p + 0x17, struct.pack('<H', struct.unpack('<H', self.read(p + 0x17, 2))[0] & 0xfdd8))
+
+
+def compare(world, near=None):
+    """({id: (update, field, original, port)}: the first difference of every unit, the updates run, the units compared, {reason: how many times the record of the port was taken over}).
+
+    Two things come from outside the pass and are taken over from the port, not counted as differences: the random turn of a resting unit (the stream of the run stands elsewhere) and an order (the bit 40h of +14, written by the AI)."""
+    first = {}; done = 0; seen = set(); taken = {'random turn': 0, 'order': 0}; orders = {}; units = [u for u in world.units if u['alive'] and not u['structure']]
+    if near: units = [u for u in units if all(abs((struct.unpack_from('<I', u['record'], o)[0] >> 5) - c) <= near[2] for o, c in ((4, near[0]), (8, near[1])))]
+    for number, frame in enumerate(world.dump['frames']):
+        try: world.step(frame['counter'])
+        except RuntimeError as error: print('The original stopped at the update', number, error); break
+        done += 1
+        for u in units:
+            port = frame['records'].get(str(u['id']))
+            if port is None or u['id'] in first: continue
+            seen.add(u['id']); port = bytes.fromhex(port); own = world.record(u['id']); at = POOL + world.at[u['id']]
+            if port[0x14] & 0x40 and not own[0x14] & 0x40 and own[4:12] == port[4:12]:
+                taken['order'] += 1; orders.setdefault(u['id'], []).append((number, port[0x14:0x16].hex())); new = bytearray(own); target = struct.unpack_from('<I', port, 0x1c)[0]
+                new[0x14:0x16] = port[0x14:0x16]; new[0x22:0x24] = port[0x22:0x24]; struct.pack_into('<I', new, 0x1c, world.at.get(target, 0))
+                if len(port) >= 0x34 and struct.unpack_from('<I', port, 0x32)[0] not in world.at: new[0x32:0x34] = port[0x32:0x34]
+                world.write(at, new); own = bytes(new)
+            if own[0x25] != port[0x25] and own[0x2d] == port[0x2d] == 0 and own[0x14:0x16] == port[0x14:0x16]:
+                taken['random turn'] += 1; world.write(at + 1, port[1:3]); world.write(at + 0x25, port[0x25:0x26]); own = world.record(u['id'])
+            for offset, size, name in FIELDS:
+                if offset + size <= len(port) and own[offset:offset + size] != port[offset:offset + size]: first[u['id']] = (number, name, own[offset:offset + size].hex(), port[offset:offset + size].hex()); break
+    return first, done, [u for u in units if u['id'] in seen], taken, orders
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--game', type=Path, required=True)
+    parser.add_argument('--dump', type=Path, required=True)
+    parser.add_argument('--near', help='X,Y,RADIUS: only the units that stand there at the start')
+    args = parser.parse_args()
+    world = World(args.game, json.loads(args.dump.read_text()))
+    first, done, units, taken, orders = compare(world, tuple(map(int, args.near.split(','))) if args.near else None)
+    print(f'{done} updates, {len(units)} units, {len(units) - len(first)} the same all the time; taken over from the port: {taken}')
+    for one, (number, name, original, port) in sorted(first.items(), key=lambda p: p[1][0]):
+        r = next(u for u in units if u['id'] == one)['record']; print(f'  {one:X} ({world.dump["armies"][r[0]][:8]}, template {r[0xe]}, participant {r[3]}): update {number}, {name}: original {original}, port {port}')
+    for one, given in orders.items():   # an order the port gives again and again is a lead too: the original may not consume it that way
+        r = next(u for u in units if u['id'] == one)['record']; print(f'  orders of {one:X} ({world.dump["armies"][r[0]][:8]}, template {r[0xe]}, participant {r[3]}): {len(given)}, ' + ' '.join(f'{n}:{v}' for n, v in given[:8]))

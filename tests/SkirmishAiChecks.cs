@@ -26,6 +26,34 @@ public partial class TestRunner
         Check(walked, "An enemy worker walks by its record too (48h → 8227 → state 1 = 8273)");
     }
 
+    /// <summary>The turning points of the felling cycle, update by update as in the original (tools/compare_soak_with_original.py over a dump of the map 5, 23.12): the update after the load 8659 has its sawmill (+15 = 1),
+    /// the next one asks for the walk (+30 = 91h, 8F70); the update that takes the load away also takes the request 58h (+14 = 3): the table of the carrier 8FE still serves it.</summary>
+    private void AiCarrierCycleChecks()
+    {
+        using var battle = CreateSkirmish(); battle.ImprovedAi = false;
+        var age = new Dictionary<uint, int>(); int loads = 0, returns = 0; string wrong = "";
+        for (int t = 0; t < (int)(900 * 18.2) && (loads < 3 || returns < 3); t++)
+        {
+            var before = battle.Actors.Where(a => a.Team == 1 && a.Alive && a.Worker && a.Record[0x31] == 3).Select(a => a.Id).ToHashSet();
+            battle.Advance(1 / 18.2);
+            foreach (var w in battle.Actors.Where(a => a.Team == 1 && a.Alive && a.Worker))
+            {
+                bool carries = w.Record[0x31] == 3; string now = $"{w.Record[0x14]:X2}/{w.Record[0x15]:X2}/{w.Record[0x30]:X2}";
+                if (carries && !before.Contains(w.Id)) { age[w.Id] = 0; continue; }
+                if (carries && age.TryGetValue(w.Id, out int n))
+                {
+                    age[w.Id] = ++n; bool mill = BinaryPrimitives.ReadUInt32LittleEndian(w.Record.AsSpan(0x1c)) != 0;
+                    if (!mill) { age.Remove(w.Id); continue; }   // no sawmill stands yet: C439 has nothing to give
+                    if (n == 1 && w.Record[0x15] != 1 || n == 2 && w.Record[0x30] != 0x91) wrong = $"{t}: load + {n}: {now}";
+                    if (n == 2) { loads++; age.Remove(w.Id); }
+                }
+                if (!carries && w.Source.TemplateIndex == OriginalOreRules.EmptyWorker && before.Contains(w.Id) && battle.IsAiFellerLed(w))
+                { returns++; if ((w.Record[0x14] & 0x47) != 3) wrong = $"{t}: return: {now}"; }
+            }
+        }
+        Check(loads >= 3 && returns >= 3 && wrong == "", $"The carrier of timber loses no update between the load, the sawmill and the next tree ({loads} loads, {returns} returns; {wrong})");
+    }
+
     private void AiMinerChecks()
     {
         using var battle = CreateSkirmish(); battle.ImprovedAi = false;

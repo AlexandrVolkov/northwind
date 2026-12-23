@@ -297,7 +297,7 @@ public sealed partial class Skirmish
         bool accepted = false;
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] == 3))
         { ClearDelivery(worker); worker.MineJob = false; worker.PreferredMill = millId; worker.Route.Clear(); worker.Goal = null; worker.ReplanTimer = 0; accepted = true;
-            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), millId); worker.Record[0x15] = 1; }   // the receiver chosen: what 8659 writes after C439 (+1C = it, +15 = 1)
+            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), millId); worker.Record[0x14] = (byte)((worker.Record[0x14] & 7) | 0x60); }   // as the order of the mine (53D3: +1C, the request of the state 4); 8659 then looks for the receiver itself (C439)
         return accepted;
     }
     /// <summary>The frame and condition tail C8E0..CA48 (<see cref="OriginalBuildingFrames.Update"/>) that ends FS:41 of every building script (ScriptWorld.AfterHandler): the working animation,

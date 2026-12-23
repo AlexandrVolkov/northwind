@@ -61,6 +61,10 @@ def cases():
             taken.add(at); rest = len(units) == 8
             units.append(unit(rng.choice([m, KNIGHT, CATAPULT] if seed % 3 == 0 else [m, KNIGHT]), *at, None if rest else list(goal), owner=rng.choice([0, 2]), heading=rng.randrange(8)))
         out.append(dict(name=f'a crowd {seed}', war=seed % 2 == 0, units=units, ticks=140))
+    # 7FF0..800F: a unit without a route on the cell of its goal spends a search of the update ([1C61], five for all) before 73F5 finds nothing, and its walk ends blocked; the walker after the five waits an update.
+    here = [unit(m, x, 0, [x, 0], heading=2) for x in range(5)]
+    out.append(dict(name='on the cell of the goal', units=here[:1] + [unit(m, 0, 3, [6, 3], heading=2)], ticks=60))
+    out.append(dict(name='five on the cells of their goals spend the searches', units=here + [unit(m, 0, 3, [6, 3], heading=2)], ticks=60))
     return out
 
 

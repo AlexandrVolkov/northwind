@@ -88,22 +88,28 @@ public sealed partial class Skirmish
     /// +15 of 8659 included; 86B6 then backs off by 8B0F, as 8A7F answers BL = 2 for +1C = 0).</summary>
     private bool OreScript(SkirmishActor actor) => WorkerScript(actor) is (false, 0x7f5 or 0x9ed) or (true, 0xa77 or 0xc1c);
     /// <summary>A worker of the player without a job of the port (<see cref="SkirmishActor.GatherTree"/>, <see cref="SkirmishActor.MineJob"/>, the retry of <see cref="SkirmishActor.LastJob"/>): its record leads it, with a load or without one, by the table of its script
-    /// (7F5, 8FE, 9ED). So do the workers of a squad: 1ED87, 1F476 and 1F653 write the orders 48h, 58h and 60h into +14 and 8227 takes them.</summary>
+    /// (7F5, 8FE, 9ED). So do the workers of a squad: 1ED87, 1F476 and 1F653 write the orders 48h, 58h and 60h into +14 and 8227 takes them.
+    /// Under the original AI so do all the workers of the others (23.12), those of the horde by A77, B4F and C1C, in every state: before, a worker outside the states of <see cref="AiFellerLed"/>, <see cref="AiMinerLed"/> and
+    /// <see cref="CarrierLed"/> (a carrier whose sawmill was captured, an idle worker that still turned or swung, the horde's carrier in the update of its return) fell through to the port's TickWorker.</summary>
     public bool IsRecordLed(SkirmishActor actor) => RecordLed(actor);
-    internal bool RecordLed(SkirmishActor actor) => OreBrain && CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && actor.Team == 0 && NoPortJob(actor)
-        && actor.Parameters[3] == 1 && actor.Parameters[4] == 1 && WorkerScript(actor) is (false, 0x7f5 or 0x8fe or 0x9ed);
+    internal bool RecordLed(SkirmishActor actor) => OreBrain && CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && (actor.Team == 0 || !ImprovedAi) && NoPortJob(actor)
+        && actor.Parameters[3] == 1 && actor.Parameters[4] == 1 && WorkerScript(actor) is (false, 0x7f5 or 0x8fe or 0x9ed) or (true, 0xa77 or 0xb4f or 0xc1c);
     private static bool NoPortJob(SkirmishActor actor) => actor.GatherTree == null && !actor.MineJob && actor.PreferredMill == 0 && actor.LastJob == null;
     private static void ClearPortJob(SkirmishActor actor)
     { actor.GatherTree = actor.BrainTree = null; actor.MineJob = false; actor.PreferredMill = 0; actor.LastJob = null; actor.HarvestPrepared = false; actor.Goal = actor.ResumeGoal = null; actor.VisitTarget = 0; }
-    /// <summary>One update of such a worker: ARMY__02.WRK 948..954 / A37..A43 (a carrier without cargo becomes the empty worker), then 8227.</summary>
+    /// <summary>The table of the carrier's script for the update in which the carrier without cargo becomes the empty worker: 9B2 / A9B (BE9 / CB0) return into the same script, and its own 8227 ends the update by its own table
+    /// (8FE: 95F, the state 0 = 986 takes the request 58h at once). The table of the worker 7F5 serves from the next update on; until 23.12 it was taken here, and 82C3 made the worker step aside first (+17 bit 20h of the sawmill).</summary>
+    private uint[]? _returnTable;
+    /// <summary>One update of such a worker: ARMY__02.WRK 948..954 / A37..A43, ARMY__01.WRK B93..BA4 / C60..C71 (a carrier without cargo becomes the empty worker), then 8227.</summary>
     private void RecordWorkerStep(SkirmishActor actor)
     {
         actor.BrainTree = null;
         if ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0)
         {
-            uint script = WorkerScript(actor).Offset;
-            if (script == 0x8fe) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(false);
-            else if (script == 0x9ed) { OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
+            var (horde, script) = WorkerScript(actor);
+            if (horde && script is (0xb4f or 0xc1c)) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(true);
+            else if (script == 0x8fe) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(false);
+            else if (script == 0x9ed) { _returnTable = BrainHandlers(actor); OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
         }
         OriginalBrainUpdate(actor);
         actor.JobText = (actor.Record[0x14] & 7, actor.Record[0x31]) switch
@@ -212,6 +218,7 @@ public sealed partial class Skirmish
 
     private void OriginalBrainUpdate(SkirmishActor actor)
     {
+        var table = _returnTable; _returnTable = null;
         OriginalBrainSteps++;
         // The table of a mage ends any state at once when a request is pending (bit 40h of +14), before the handler runs (MageStandardStep does the same for the adapter-led ones).
         if (IsMageUnit(actor) && (actor.Record[0x14] & 0x40) != 0 && (actor.Record[0x14] & 7) != 3 && (sbyte)actor.Record[0x19] > 0 && (actor.Record[0x17] & 0x80) == 0)
@@ -239,7 +246,7 @@ public sealed partial class Skirmish
         BitConverter.TryWriteBytes(world.Ds.AsSpan(0x1c49), world.ArmyTable(actor.Record[0]) + (uint)actor.Source.TemplateIndex * 0xab);   // [1C49]: the pointer to the template of the acting unit (12CB1 reads its +74 for the layers a target may stand on)
         if (BrainHandlers(actor) == LeaderHandlers) world.Leader89F1();   // ARMY__02.WRK 1144..1150: FS:DD (the vitals, TickVitals), FS:13E = 89F1, then FS:E1 = 8227
         if (SiegeScript(actor) && !SiegeCrew(actor)) return;   // ARMY__02.WRK 1035..1045 (catapult F86) / 150B..151B (ballista 1462): FS:115 = 8917, an empty machine (+31 = FFh) skips 8227
-        try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, BrainHandlers(actor) ?? StandardUnitHandlers); }
+        try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, table ?? BrainHandlers(actor) ?? StandardUnitHandlers); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
         uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c); actor.MirroredTarget = targetId;
         if (targetId != actor.Target) { actor.Target = targetId; if (targetId != 0 && actor.Goal != null) { actor.ResumeGoal = actor.Goal; actor.Goal = null; } }
@@ -527,11 +534,14 @@ public sealed partial class Skirmish
         internal void ReturnToWorker(bool horde)
         {
             var unit = new WorkerInit(battle, actor);
+            battle._returnTable = battle.BrainHandlers(actor);
             // 7F5 AH = 0 (verified: unit-scripts.json): +20 = FFh, +0F = 3Fh, the template FS:4D, +2E random; A77 AH = 0 the same with +0F = 1Fh
             void Init(byte bl) { if (horde) OriginalUnitScript.Worker(unit, record, 0, bl, 0); else OriginalUnitScript.Worker2(unit, record, 0, bl, 0); }
             bool ore = battle.WorkerScript(actor).Offset is 0x9ed or 0xc1c;
             OriginalCarrierRules.Return(record, Init, (army, type, x, y) => battle.RequestEffect(army, type, x, y, record, (uint)Math.Max(0, actor.PoolRecord)), ore, horde);   // 9B2 / A9B, BE9 / CB0; the cargo effect FS:19 (1Ah / 26h, 1Bh / 1Ch) goes to the effect pool of the skirmish (Skirmish.Fx)
-            Skirmish.ClearDelivery(actor); actor.Target = 0;
+            // 9B2 / BE9 leave +1C, +17 and +30 as they are: 8659 of the same update reads them and ends the delivery with the request 58h (86AC), so the worker, the horde's too, goes back to its trees. Cleared here (until 23.12),
+            // the horde's worker lost its receiver, stood off by 86B6 and waited for the next order of the AI. ADAPTER: only the jobs of the port (the improved AI, the player's single orders) are still cleared.
+            if (!battle.RecordLed(actor)) { Skirmish.ClearDelivery(actor); actor.Target = 0; }
         }
         /// <summary>The services of the worker init 7F5 over the skirmish: FS:4D takes the template by +0E (ApplyWorkerTemplate), FS:109 the random byte; the rest is not called by the init.</summary>
         private sealed class WorkerInit(Skirmish battle, SkirmishActor actor) : IUnitScriptWorld

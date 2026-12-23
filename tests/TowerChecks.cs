@@ -116,6 +116,15 @@ public partial class TestRunner
         for (; updates < 60 && (phantom.Record[0x2d] & 15) != 5; updates++) { battle.StepWalk(worker); battle.MageStandardStep(phantom); }   // another unit walks in between: the walk must be bound to the phantom again
         Check(walking && updates is > 3 and < 60 && phantom.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Cells(phantom) == 1,
             $"The phantom walks the last {left} pixels to {end} before it begins to vanish (after {updates} updates at {phantom.Position}, cells {Cells(phantom)})");
+        // The automaton begins a walk itself when a swing ends with the request 2 (9275): it must write the record of its own unit, not of the last one that walked (23.12: a carrier of the map 3 changed his heading in the middle of a step).
+        worker.Goal = worker.Cell + new Vector2I(5, 0); battle.Move([worker.Id], worker.Goal.Value); walking = Between(worker);
+        var feller = battle.SpawnForTest(10, battle.PlayerCastle.Cell + new Vector2I(7, 14), 0); var to = feller.Cell + new Vector2I(4, 0); battle.StepWalk(worker); var kept = worker.Record.ToArray();
+        feller.Goal = to; feller.Record[0x22] = (byte)to.X; feller.Record[0x23] = (byte)to.Y; feller.Record[0x2d] = 0x23; feller.Record[0x24] = (byte)(feller.Parameters[0x4b] - 1); feller.Record[0x26] = 1; battle.SwingStep(feller, null);
+        Check(walking && worker.Record.SequenceEqual(kept) && (feller.Record[0x2d] & 15) == 2 && (feller.Record[0x24] & 7) != 0, $"The walk that begins at the end of a swing is written into its own record (the other unit untouched {worker.Record.SequenceEqual(kept)}, +2D = {feller.Record[0x2d]:X2}, +24 = {feller.Record[0x24]:X2})");
+        // 7FF0..800F: a unit without a route spends a search of the update ([1C61]) also on the cell of its goal, before 73F5 finds nothing; the walk ends blocked (23.12: two carriers of the map 2 took two of the five searches of every update).
+        var guard = battle.SpawnForTest(1, battle.PlayerCastle.Cell + new Vector2I(7, 17), 0); guard.Goal = guard.Cell; guard.Route.Clear();
+        guard.Record[0x22] = (byte)guard.Cell.X; guard.Record[0x23] = (byte)guard.Cell.Y; guard.Record[0x2d] = 0x22; guard.Record[0x24] = 0; battle.StepBudget = 5; var stood = guard.Position; battle.StepWalk(guard);
+        Check(battle.StepBudget == 4 && guard.Position == stood, $"A unit without a route on the cell of its goal spends one search of the update ({battle.StepBudget} of 5 left)");
     }
     private void CaptureChecks()
     {
