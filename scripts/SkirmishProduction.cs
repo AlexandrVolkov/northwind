@@ -254,7 +254,7 @@ public sealed partial class Skirmish
         public void Register(byte[] created) { }
         public void Event(byte al, byte ah) { var tree = battle.TreeOf(producer.Record[3]); if (tree.Length > 0) OriginalTechRules.Complete(tree, ah, al); }
     }
-    /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for a unit's template at the point on the plane layer &amp; 3 (at most 2), as A879 asks it at the producer's exit:
+    /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for a unit's template at the point on the plane layer &amp; 3 (at most 2), as A879 asks it at the producer's exit and 9064, 10AD2 for a phantom:
     /// 0 free; 2 an object on the plane (<paramref name="obstacle"/>, CF); 1 the terrain does not bear it.</summary>
     internal int ExitPlace(byte[] template, byte layer, uint x, uint y, out byte[]? obstacle)
     {

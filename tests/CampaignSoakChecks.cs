@@ -58,8 +58,8 @@ public partial class TestRunner
             Stores = "stores below zero", Stuck = "units that walk without moving for 10 minutes";
         public readonly Dictionary<string, List<string>> Findings = new() { [Ghosts] = [], [Bodies] = [], [Lost] = [], [Routes] = [], [Stores] = [], [Stuck] = [] };
         /// <summary>What is printed but is not an error: the original does the same, or it ends by itself.</summary>
-        public const string Jams = "units that walk without moving for 100 seconds", Inside = "soldiers inside a building for more than 2 minutes", StoodOver = "phantoms without a footprint: one who was already walking into the cell wrote his own over it (43E5 looks at nothing)";
-        public readonly Dictionary<string, List<string>> Notes = new() { [Jams] = [], [Inside] = [], [StoodOver] = [] };
+        public const string Jams = "units that walk without moving for 100 seconds", Inside = "soldiers inside a building for more than 2 minutes";
+        public readonly Dictionary<string, List<string>> Notes = new() { [Jams] = [], [Inside] = [] };
         private readonly Dictionary<uint, int> _inside = [];
         private void Remark(string kind, uint id, int tick, string what) { if (_told.Add(kind + id)) Notes[kind].Add($"update {tick}: {what}"); }
         private readonly Dictionary<string, HashSet<string>> _pending = []; private readonly HashSet<string> _told = [];
@@ -86,8 +86,8 @@ public partial class TestRunner
                 if (!a.Alive && !a.Removed && !a.Dying) Note(Bodies, $"{Name(a)} {a.Cell}");
                 if (!a.Alive || a.Removed) { _still.Remove(a.Id); continue; }
                 if (!onPlane.Contains(a.Id) && (a.Record[0x17] & 0x80) == 0 && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x40000) == 0)
-                { if (Skirmish.IsPhantom(a)) Remark(StoodOver, a.Id, tick, $"{Name(a)} {a.Cell}"); else Note(Lost, $"{Name(a)} {a.Cell} +0D {a.Record[0x0d]:X2}"); }
-                if ((a.Record[0x17] & 0x80) == 0) _inside.Remove(a.Id); else if (!_inside.TryGetValue(a.Id, out int entered)) _inside[a.Id] = tick; else if (tick - entered > 2184) Remark(Inside, a.Id, tick, $"{Name(a)} {a.Cell}");
+                    Note(Lost, $"{Name(a)} {a.Cell} +0D {a.Record[0x0d]:X2}");
+                if ((a.Record[0x17] & 0x80) == 0 || (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x40000) != 0) _inside.Remove(a.Id); else if (!_inside.TryGetValue(a.Id, out int entered)) _inside[a.Id] = tick; else if (tick - entered > 2184) Remark(Inside, a.Id, tick, $"{Name(a)} {a.Cell}");
                 uint x = BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), y = BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8));
                 if ((a.Record[0x2d] & 15) != 2 || !_still.TryGetValue(a.Id, out var s) || s.X != x || s.Y != y) _still[a.Id] = (x, y, tick);
                 else if (tick - s.Since > 1820 && tick - s.Since <= 10920) Remark(Jams, a.Id, tick, $"{Name(a)} {a.Cell} +14 {a.Record[0x14]:X2} +22 {a.Record[0x22]},{a.Record[0x23]}");

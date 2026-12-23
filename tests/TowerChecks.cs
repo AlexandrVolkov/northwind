@@ -68,6 +68,16 @@ public partial class TestRunner
         Check(taken && Target() == next.Id && soldier.Target == next.Id && soldier.Record[0x14] == 2,
             $"The target the squad writes into +1C leads (first {was}, now {Target():X} for {next.Id:X}, mirror {soldier.Target:X}, +14 {soldier.Record[0x14]:X2} after {updates} updates)");
     }
+    /// <summary>The place of a phantom (9064 with AC63) is not the cell a walker has begun a step into: the original writes his footprint there at once (7FA7, 8114 → 43B7), the port keeps it in the
+    /// reservations. Until 23.12 they were not asked: the phantom stood up in the cell, the walker's footprint covered his own, and nobody could find him on the map (the map 8 with the original AI).</summary>
+    private void PhantomPlaceChecks()
+    {
+        using var battle = CreateFundedSkirmish();
+        var mage = battle.SpawnForTest(11, battle.PlayerCastle.Cell + new Vector2I(7, 7), 0); var walker = battle.SpawnForTest(11, mage.Cell + new Vector2I(6, 0), 0);
+        for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (dx != 0 || dy != 0) battle.ReserveStep(walker, mage.Cell + new Vector2I(dx, dy));
+        var none = battle.SummonPhantom(mage); battle.ReleaseStep(walker.Id); var free = battle.SummonPhantom(mage);
+        Check(none == null && free != null, $"A phantom does not stand up in a cell a walker has taken for his step (taken: {none?.Cell}, free: {free?.Cell})");
+    }
     private void CaptureChecks()
     {
         using var battle = CreateFundedSkirmish();
