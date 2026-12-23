@@ -287,7 +287,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         },
         "skirmish_hooks": [
             {"file": "scripts/SkirmishGates.cs", "symbol": "TickGate", "anchor_regex": r"private void TickGate\(SkirmishActor gate\)"},
-            {"file": "scripts/SkirmishEconomy.cs", "symbol": "TickGates", "anchor_regex": r"private void TickGates\("},
+            {"file": "scripts/SkirmishBuildingScripts.cs", "symbol": "StepBuilding", "anchor_regex": r"void StepBuilding\("},
             {"file": "scripts/SkirmishEconomy.cs", "symbol": "BuildIndex", "anchor_regex": r"public SkirmishActor\? BuildIndex\("},
             {"file": "scripts/SkirmishBuildingScripts.cs", "symbol": "TailLed", "anchor_regex": r"internal bool TailLed\("},
         ],
@@ -295,7 +295,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "spawned_scripts": [],
         "missing_for_call": (
             "Переводить x86 не нужно — `TickGate` уже вызывает `OriginalBuildingScripts.Run(..., 1, 0, kind, ...)` для живых ворот! "
-            "Остались два реальных пробела: (1) `SkirmishEconomy.TickGates` фильтрует `a.Alive` без `|| a.Collapsing`, поэтому при `+19 <= 0` "
+            "Остались два реальных пробела: (1) `SkirmishBuildingScripts.StepBuilding` зовёт `TickGate` только при `building.Alive`, без `|| Collapsing`, поэтому при `+19 <= 0` "
             "разрушенные ворота не доходят до ветки `0xE53..0xE62` (отсчёт `FF..FA → FS:15` удаление) и `TailLed` исключает `k is 5 or 15`; "
             "(2) `SkirmishEconomy.BuildIndex` для `index == 14` зовёт `MarkConstruction` (`+14=0x81`), а не `OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...)` (`+0F=4, +0C=0x0A, +14=0x84`)."
         ),
@@ -303,8 +303,8 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "verify_python": ["python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishEconomy.cs, scripts/SkirmishGates.cs, scripts/SkirmishBuildingScripts.cs",
-            "methods": "BuildIndex, TickGates, TickGate, TailLed",
-            "change": "Для index==14 в BuildIndex инициализировать запись через OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...); в TickGates тикать (a.Alive || a.Collapsing) с вызовом ObjectUpdated(gate) и разрешить k=5/15 в TailLed.",
+            "methods": "BuildIndex, StepBuilding, TickGate, TailLed",
+            "change": "Для index==14 в BuildIndex инициализировать запись через OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...); в StepBuilding вести ворота и при Collapsing с вызовом ObjectUpdated(gate) и разрешить k=5/15 в TailLed.",
         },
     },
     {

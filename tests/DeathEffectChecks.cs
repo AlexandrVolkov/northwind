@@ -80,7 +80,7 @@ public partial class TestRunner
     private static void Slay(Skirmish battle, SkirmishActor actor, byte hit = 0)
     {
         actor.Record[0x19] = 0; actor.Record[0x17] = (byte)(actor.Record[0x17] & ~0x18 | hit);
-        typeof(Skirmish).GetMethod("Kill", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(battle, [actor]);
+        typeof(Skirmish).GetMethod("Bury", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(battle, [actor]);
     }
     private static void War(Skirmish battle, byte a, byte b) { battle.Diplomacy.Hostile[a] |= 1u << b; battle.Diplomacy.Hostile[b] |= 1u << a; battle.Diplomacy.Relations[a, b] = battle.Diplomacy.Relations[b, a] = 1; }
     private static bool Free(Skirmish battle, Vector2I c) => battle.Inside(c) && battle.CanStand(battle.Actors.First(a => !a.Structure && a.Parameters.Length > 4 && a.Parameters[3] == 1 && (a.Record[0x0d] & 3) == 1), c);
@@ -105,7 +105,7 @@ public partial class TestRunner
             Check(wall[0x2a] == 0x0a && wall[0x15] == 0, $"The wall stands before the player's man while the pair lives (+2A {wall[0x2a]})");
             Slay(battle, pair[0]!); Pass(battle, 60);
             Check(!pair[0]!.Dying && walls.All(w => BitConverter.ToUInt32(w!, 0x22) != 0), $"The walls hold while one of the pair lives (the template {first} is dead)");
-            Slay(battle, pair[1]!); Pass(battle, 60);
+            Slay(battle, pair[1]!); Pass(battle, 90);   // the death takes two updates a frame (A4DF), the wall sinks after it
             Check(!pair[1]!.Dying && walls.All(w => BitConverter.ToUInt32(w!, 0x22) == 0), $"The walls let everyone pass when both are dead ({string.Join(' ', walls.Select(w => BitConverter.ToUInt32(w!, 0x22)))})");
             Check(wall[0x2a] == 0, $"The wall sinks before the player's man ({spots[0]}, +2A {wall[0x2a]})");
         }

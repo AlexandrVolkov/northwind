@@ -128,6 +128,9 @@ public partial class TestRunner
         var engine = battle.SpawnForTest(16, at!.Value, 1); engine.Record[0x31] = 0xff;
         var militia = battle.SpawnForTest(0, at.Value + new Vector2I(3, 0), 0);
         battle.Diplomacy.Hostile[battle.Rules.PlayerSlot] |= 1u << engine.Record[3];
+        byte health = militia.Record[0x19]; militia.Record[0x19] = 0;   // a blow between his turns
+        Check(!militia.Dying && scene.DrawnObjects.Contains(militia), "A unit struck down is drawn until his own turn, where he lies down");
+        militia.Record[0x19] = health;
         scene.Selection.Clear(); scene.Selection.Add(militia.Id);
         var slot = scene.Hud.Commands()[3];
         Check(slot is { Mode: 6, Label: "Захватить" }, $"The militia's slot 3 is «Захватить», mode 6 ({slot?.Label}, {slot?.Mode})");

@@ -73,6 +73,7 @@ def scenario(game, start, foe, orders):
     ticks = []
     at = POOL + HERO
     for tick in range(TICKS):
+        seeds = list(read(0x19eb, 2))   # the places of the streams 9E41 and 9E55 before the turn: the turns of the idle leader are random
         for order in orders:
             if order[0] != tick: continue
             code = order[1]
@@ -87,12 +88,12 @@ def scenario(game, start, foe, orders):
         if cpu.reg_read(UC_X86_REG_EIP) != STOP: raise ValueError(f'tick {tick}: stopped at {cpu.reg_read(UC_X86_REG_EIP) - BASE:X}')
         cpu.reg_write(UC_X86_REG_ESI, at); cpu.emu_start(BASE + 0x434d, BASE + 0x4384, count=100)   # the tail of the object cycle 42BB
         r = bytes(read(at, 64)); x, y = struct.unpack_from('<II', r, 4)
-        ticks.append([x, y, r[0x14], r[0x15], r[0x2d], r[0x22], r[0x23], struct.unpack_from('<I', r, 0x1c)[0] == FOE])
+        ticks.append([x, y, r[0x14], r[0x15], r[0x2d], r[0x22], r[0x23], struct.unpack_from('<I', r, 0x1c)[0] == FOE, r[0x25], *seeds])
     return ticks
 
 
 def generate(game):
-    return {'note': 'The leader (ARMY__02:20) on open ground 128x128 under the original script, heading 2; per tick: X, Y, +14, +15, +2D, +22, +23, +1C = the foe.',
+    return {'note': 'The leader (ARMY__02:20) on open ground 128x128 under the original script, heading 2; per tick: X, Y, +14, +15, +2D, +22, +23, +1C = the foe, +25, and the indices 19EB, 19EC of the random streams before the tick.',
             'cases': [{'name': n, 'start': list(s), 'foe': list(f), 'orders': [list(o) for o in orders], 'ticks': scenario(game, s, f, orders)} for n, s, f, orders in SCENARIOS]}
 
 

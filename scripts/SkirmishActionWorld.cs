@@ -257,7 +257,8 @@ public sealed partial class Skirmish
         if ((actor.Record[0x2d] >> 4) == 2 || (actor.Record[0x2d] & 15) == 2)
         {
             var goal = new Vector2I(actor.Record[0x22], actor.Record[0x23]);
-            if (actor.Goal != goal) { actor.Goal = goal; actor.Route.Clear(); }
+            // A new point does not take the old route away: 8CA1 gives it back (8120) at the unit's next action. ADAPTER: with the path help the port drops it at once.
+            if (actor.Goal != goal) { actor.Goal = goal; if (FlowHelps(actor)) actor.Route.Clear(); }
         }
         else if (actor.Team == 0 && (!actor.Worker || actor.GatherTree == null && !actor.MineJob) && (actor.Record[0x14] & 0x47) == 0) actor.Goal = null;   // ADAPTER: Goal is a mirror of the port (the mark on the map, BlocksPassage); idle without a request = no order («Стоять»)
     }
@@ -659,7 +660,20 @@ public sealed partial class Skirmish
         }
         public void Out(ushort port, byte value) => No<int>("out");
         private const uint TemplateBase = 0x80000000;
-        public byte[] ObjectAt(uint pointer) => Handed != null && pointer == actor.Id ? Handed : pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
+        public byte[] ObjectAt(uint pointer) => pointer == 0 && Capture ? PoolStart : Handed != null && pointer == actor.Id ? Handed : pointer is >= ChainBase and < ChainBase + 0x1000000 ? ChainRecord(pointer) : pointer is >= PlaneBase and < ArmyTemplateBase ? BitConverter.GetBytes(PlaneRead(pointer)) : pointer is >= ArmyTemplateBase and < TemplateBase ? battle.ArmyTemplate((byte)((pointer - ArmyTemplateBase) >> 16), (int)(((pointer - ArmyTemplateBase) & 0xffff) / 0xab)) : pointer == 0 ? No<byte[]>("object at 0") : pointer >= TemplateBase ? battle.ResolveMovementObjectTemplate(pointer - TemplateBase) : battle.ResolveMovementRecord(pointer);
+        /// <summary>The bytes at the very start of the pool: the building whose +1C the tail of 42BB has cleared (4360..436E: the soldier inside has died) still counts, and CC0C / CBE3 add the pool's base to the 0. The first record stands
+        /// one byte behind the base (docs/original-occupancy.md), so +3 there is its byte +2 and +19h its byte +18h.</summary>
+        private byte[] PoolStart
+        {
+            get
+            {
+                if (_start != null) return _start;
+                _start = new byte[0x36];
+                if (battle.FirstOfPool() is { } first) first.AsSpan(0, Math.Min(0x35, first.Length)).CopyTo(_start.AsSpan(1));
+                return _start;
+            }
+        }
+        private byte[]? _start;
         private byte[] ChainRecord(uint pointer) { int offset = (int)(pointer - ChainBase); return battle.ObjectPool.Record(offset, (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(battle.ObjectPool.Record(offset, 0x14)[0x10..])).ToArray(); }
         public byte[] Template => actor.Parameters;
         /// <summary>CB77 may hand the building over (D1BA), count the capture in the statistics [6BA] and file the request 9 (1EAED): only the world of FS:BD drives these.</summary>
@@ -690,6 +704,7 @@ public sealed partial class Skirmish
                 for (int k = 0; k < SkirmishObjectPool.Owners && k < battle._aiBlocks.Length; k++)
                     if (battle._aiBlocks[k] is { } block) _stats.AsSpan(k * 0x1a35, Math.Min(0x1a35, block.Length)).CopyTo(block);
             if (Handed != null) Handed.CopyTo(record, 0);
+            if (_start != null && battle.FirstOfPool() is { Length: > 0x18 } first) first[0x18] = _start[0x19];
         }
         public uint PoolBase => 0;
         public uint G512 { get => _g512; set => _g512 = value; }

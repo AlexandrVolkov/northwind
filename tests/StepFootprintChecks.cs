@@ -46,6 +46,7 @@ public partial class TestRunner
             }
             var numbers = actors.Select((a, i) => (a.Id, i)).ToDictionary(p => p.Id, p => p.i); int stopAt = -1, stopped = -1;
             if (scene.TryGetProperty("stop", out var stop)) { stopAt = stop[0].GetInt32(); stopped = stop[1].GetInt32(); }
+            var bleed = scene.TryGetProperty("bleed", out var b) ? (At: b[0].GetInt32(), Who: b[1].GetInt32()) : (At: -1, Who: -1);
             int tick = 0; string difference = "";
             foreach (var frame in scene.GetProperty("frames").EnumerateArray())
             {
@@ -53,7 +54,12 @@ public partial class TestRunner
                 for (int i = 0; i < actors.Length; i++)
                 {
                     var r = actors[i].Record;
-                    if (tick == stopAt && i == stopped) { battle.EndStep(actors[i]); r[0x2d] = 0; walking.Remove(i); }
+                    if (i == bleed.Who && tick >= bleed.At)   // 912E takes the last point: the whole turn, the step of this update is still made, and he lies down at the next one
+                    {
+                        if (tick == bleed.At) { r[0x19] = r[0x1a] = 1; walking.Remove(i); }
+                        battle.VisitForTest(actors[i], scene.GetProperty("random").GetByte());
+                    }
+                    else if (tick == stopAt && i == stopped) { battle.EndStep(actors[i]); r[0x2d] = 0; walking.Remove(i); }
                     else if (walking.Contains(i) && (battle.StepWalk(actors[i]) & 0xc0) != 0) { r[0x2d] = 0; r[0x24] = 0; walking.Remove(i); }
                 }
                 string now = string.Join(' ', actors.Select(a =>

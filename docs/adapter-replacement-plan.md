@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **118** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **88**
-  - статус `partial` / `partial + ported`: **12**
+- Записей адаптеров/заглушек/исключений: **122** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **91**
+  - статус `partial` / `partial + ported`: **13**
   - без прямой пометки: **18**
-  - с существующей фикстурой/тестом `tests/`: **100**
+  - с существующей фикстурой/тестом `tests/`: **104**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -50,6 +50,7 @@
 | `scripts/SkirmishActionWorld.cs` | `FaunaBrain` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `MageBrain` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `OriginalBrainUpdate` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
+| `scripts/SkirmishActionWorld.cs` | `OriginalBrainUpdate` | временный адаптер | `LE:1 0x8CA1` | ported | да: `unit-orders.json`, `verify_unit_orders.py` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `OriginalBrainUpdate` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `Call` | исключение пользователя | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishActionWorld.cs` | `ReturnToWorker` | временный адаптер | `LE:1 0x86B6` | ported | да: `ore-extraction.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
@@ -83,6 +84,7 @@
 | `scripts/SkirmishEconomy.cs` | `ProbeEconomyBuilding` | исключение пользователя | `ARMY__02.WRK 0x5D6`, `LE:1 0xA8BB` | partial + ported | да: `mine-deposits.json`, `verify_wrk_worker.py` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishEconomy.cs` | `Demolish` | временный адаптер | `ARMY__02.WRK 0x5D6`, `LE:1 0xA8BB` | partial + ported | да: `mine-deposits.json`, `verify_wrk_worker.py` | пометка `partial` (ветка разрушения ворот `E53..E62` и `BuildIndex(14)` (G40)) | инициализировать ворота через `OriginalBuildingScripts.Run(ah=0, k=15)` и тикать `Collapsing` |
 | `scripts/SkirmishEconomy.cs` | `FrameTail` | временный адаптер | `LE:1 0xC8E0`, `LE:1 0x19A9` | ported | да: `building-frames.json`, `verify_building_frames.py` | ветка разрушения ворот `E53..E62` и `BuildIndex(14)` (G40) | инициализировать ворота через `OriginalBuildingScripts.Run(ah=0, k=15)` и тикать `Collapsing` |
+| `scripts/SkirmishEconomy.cs` | `StepConstruction` | временный адаптер | `LE:1 0xC80D`, `LE:1 0xC8C9` | ported | да: `building-kernel.json`, `building-lifecycle.json` | ветка разрушения ворот `E53..E62` и `BuildIndex(14)` (G40) | инициализировать ворота через `OriginalBuildingScripts.Run(ah=0, k=15)` и тикать `Collapsing` |
 | `scripts/SkirmishEconomy.cs` | `TickWorker` | исключение пользователя | `ARMY__02.WRK 0x5D6`, `LE:1 0xA8BB` | partial + ported | да: `mine-deposits.json`, `verify_wrk_worker.py` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishEffects.cs` | `IEffectCursor` | временный адаптер | `LE:1 0x96CD` | ported | да: `effect-pool.json`, `verify_effect_pool.py` | часть скриптов пула ещё вне `Pure` (см. G43/G48) | подключить пакеты A–C из `docs/missing-pool-effects.md` (G48) |
 | `scripts/SkirmishFauna.cs` | `IsFaunaSlot` | временный адаптер | `ARMY__05.WRK 00EA`/`01A8`/`02A2` | не привязано к пометке | нет прямой фикстуры | останки `ARMY__05:0x00` (`0313`) вне пула эффектов | поднять предел `SkirmishEffects.Kind` до 5 (G48 пакет C) |
@@ -105,6 +107,7 @@
 | `scripts/SkirmishMain.cs` | `Each` | временный адаптер | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMainSquads.cs` | `SelectAlso` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMainSquads.cs` | `ResetSquads` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
+| `scripts/SkirmishMessages.cs` | `CheckLeader` | временный адаптер | `LE:1 0xCB77` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `SendMessage` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `PlayerPurse` | временный адаптер | `LE:1 0x1E87A` | ported | да: `ai-census.json` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `StartTribute` | временный адаптер | `LE:1 0xF09C`, `LE:1 0x19A9` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
@@ -118,6 +121,7 @@
 | `scripts/SkirmishProduction.cs` | `InTable` | временный адаптер | `LE:1 0xA8BB`, `ARMY__02.WRK 0x336` | partial + ported | да: `resources.json` | пометка `partial` (мост создания/выхода юнитов и таблиц очередей зданий) | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |
 | `scripts/SkirmishProduction.cs` | `ScriptQueue` | временный адаптер | `LE:1 0xA8BB`, `ARMY__02.WRK 0x336` | partial + ported | да: `resources.json` | пометка `partial` (мост создания/выхода юнитов и таблиц очередей зданий) | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |
 | `scripts/SkirmishProduction.cs` | `PressProduce` | временный адаптер | `LE:1 0x6294` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | мост создания/выхода юнитов и таблиц очередей зданий | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |
+| `scripts/SkirmishProduction.cs` | `TickProductionOf` | временный адаптер | `LE:1 0xA8BB`, `ARMY__02.WRK 0x336` | partial + ported | да: `resources.json` | пометка `partial` (мост создания/выхода юнитов и таблиц очередей зданий) | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |
 | `scripts/SkirmishProduction.cs` | `EnemyFields` | временный адаптер | `LE:1 0xA8BB`, `ARMY__02.WRK 0x336` | partial + ported | да: `resources.json` | пометка `partial` (мост создания/выхода юнитов и таблиц очередей зданий) | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |
 | `scripts/SkirmishProduction.cs` | `TickProduction` | временный адаптер | `LE:1 0xA8BB`, `ARMY__02.WRK 0x336` | partial + ported | да: `resources.json` | пометка `partial` (мост создания/выхода юнитов и таблиц очередей зданий) | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |
 | `scripts/SkirmishProduction.cs` | `PlaceCheck` | временный адаптер | `LE:1 0xAC63`, `LE:1 0xA879` | ported | да: `placement.json`, `verify_placement.py` | мост создания/выхода юнитов и таблиц очередей зданий | обернуть `ProduceByScript` в `OriginalUnitScript.Run` (G40 п. 7) |

@@ -126,11 +126,11 @@ public sealed partial class Skirmish
     }
     private void SetBlocked(SkirmishActor producer, bool blocked)
     { if (producer.Team != 0) return; if (producer == PlayerCastle) RecruitmentBlocked = blocked; else if (blocked) _blockedBarracks.Add(producer.Id); else _blockedBarracks.Remove(producer.Id); }
-    private void TickProduction()
+    /// <summary>ADAPTER: the queue of a producer whose script does not lead it (<see cref="ScriptQueue"/>).</summary>
+    private void TickProductionOf(SkirmishActor producer)
     {
-        if (HasPlayer && !ScriptQueue(PlayerCastle)) TickProduction(PlayerCastle);
-        foreach (var barracks in Actors.Where(a => IsPlayerProducer(a) && !ScriptQueue(a)).ToArray()) TickProduction(barracks);
-        foreach (var producer in Actors.Where(a => a.Alive && a.Team != 0 && IsEnemyProducer(a) && !ScriptQueue(a)).ToArray()) TickProduction(producer);
+        if (!producer.Alive || !(producer.Team == 0 ? IsPlayerProducer(producer) || producer == PlayerCastle : IsEnemyProducer(producer)) || ScriptQueue(producer)) return;
+        TickProduction(producer);
     }
     /// <summary>Adapter: the skirmish fields an AI's template only when it has rules for it (a worker; a fighter with damage).
     /// The others are dropped from the AI's queue by <see cref="TickProduction"/> before they are paid (the original makes every line of the table).</summary>

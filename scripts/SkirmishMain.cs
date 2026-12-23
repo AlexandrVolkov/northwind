@@ -1020,7 +1020,7 @@ public partial class SkirmishMain : Node2D
         // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
         // 1D227 skips the templates with 80000h in DAT+40 (docs/sprite-renderer.md): the wolves and the bear, the talking object, the generators, the switches, the rockfalls.
-        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a))) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
+        foreach (var actor in DrawnObjects) layer.Add((actor.Position.Y, actor.Position.X, actor, null));
         foreach (var picture in Battle.DeathPictures.Where(r => (Battle.Fx.Types.Of(r[1], r[0]).Mode & 4) == 0)) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(picture.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(picture.AsSpan(7)), null, picture));
         foreach (var print in Battle.PoolEffects(0, 1, 0x10, 0x17) ?? []) layer.Add((BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(0xc)), BinaryPrimitives.ReadUInt32LittleEndian(print.AsSpan(7)), null, print));
         foreach (var (_, _, actor, print) in layer.OrderBy(e => e.Y).ThenBy(e => e.X))
@@ -1241,6 +1241,8 @@ public partial class SkirmishMain : Node2D
     /// <summary>The top-left corner of an object's frame as 1D3A4 computes it (1D505..1D528): (X − (W >> 1), Y − OBE[+0C] − (H >> 1)).</summary>
     public static Vector2 OriginalAnchor(SkirmishActor actor, int width, int height)
         => new((int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) - (width >> 1), (int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) - actor.Record[0x0c] - (height >> 1));
+    /// <summary>The objects on the layer of the units. One whose health a blow has taken stands until his next turn of the pass, where he lies down (<see cref="Skirmish.StruckDown"/>).</summary>
+    internal IEnumerable<SkirmishActor> DrawnObjects => Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a));
     private void DrawActor(SkirmishActor actor)
     {
         if (Skirmish.IsHidden(actor)) return;   // the hurt mage has vanished

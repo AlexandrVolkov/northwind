@@ -248,10 +248,17 @@ CATALOG: dict[tuple[str, str], dict[str, Any]] = {
         "disputed": False,
     },
     ("scripts/SkirmishProduction.cs", "ScriptQueue"): {
-        "port": "Определяет, ведёт ли очередь производства WRK-скрипт (старый адаптер ополченца замка уводит очередь в `TickProduction`).",
+        "port": "Определяет, ведёт ли очередь производства WRK-скрипт (старый адаптер ополченца замка уводит очередь в `TickProductionOf`).",
         "origin": "таблица найма WRK производителя",
         "player": "Ополченец в замке может идти не по скрипту, если остался старый путь.",
-        "replace": "Убрать запасную ветку `TickProduction` после полного переноса найма замка.",
+        "replace": "Убрать запасную ветку `TickProductionOf` после полного переноса найма замка.",
+        "disputed": False,
+    },
+    ("scripts/SkirmishProduction.cs", "TickProductionOf"): {
+        "port": "Ведёт очередь найма производителя, которого не ведёт его WRK-скрипт (`ScriptQueue`), на ходу здания в общем проходе 42BB.",
+        "origin": "таблица найма WRK производителя, `LE:1 42BB`",
+        "player": "Ополченец в замке может идти не по скрипту, если остался старый путь.",
+        "replace": "Убрать вместе с `ScriptQueue` после полного переноса найма замка.",
         "disputed": False,
     },
     ("scripts/SkirmishRufin.cs", "Sweep"): {

@@ -104,7 +104,7 @@ public partial class TestRunner
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules) { AiEnabled = false };
         var buildings = battle.Actors.Where(a => a.Alive && a.Structure && a.ConstructionRemaining <= 0 && a.Source.TemplateFile == "ARMY__01.DAT" && a.Parameters.Length > 0x50 && a.Parameters[0x50] is >= 0x16 and <= 0x1a).ToList();
         Check(buildings.Count > 0, $"Map 3 has buildings of the horde with a ruin DAT[50] ({buildings.Count})");
-        var kill = typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        var kill = typeof(Skirmish).GetMethod("Bury", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         var types = new HashSet<byte>();
         foreach (var b in buildings.GroupBy(b => b.Parameters[0x50]).Select(g => g.First())) { b.Record[0x19] = 0; kill.Invoke(battle, [b]); types.Add(b.Parameters[0x50]); }
         for (int t = 0; t < 12 && buildings.Any(b => b.Collapsing); t++) battle.Advance(1 / 18.2);
@@ -160,7 +160,7 @@ public partial class TestRunner
           if (struck != null)
           {
               int ruinsBefore = battle.Ruins.Count; struck.Record[0x19] = 0;
-              typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [struck]);
+              typeof(Skirmish).GetMethod("Bury", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [struck]);
               Check(struck.Collapsing && !struck.Removed && battle.Ruins.Count == ruinsBefore && battle.Occupancy.Cells.Contains(struck.Id), $"A struck-down {struck.Source.TemplateName} is left to the countdown of its frame tail, its cells held");
               int n = 0; for (; n < 10 && struck.Collapsing; n++) battle.Advance(1 / 18.2);
               Check(struck.Removed && n == 6 && battle.Ruins.Count > ruinsBefore, $"The tail turns the struck building's condition 0 into FFh, counts it down to FAh and removes it ({n} updates)");
