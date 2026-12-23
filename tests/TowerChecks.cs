@@ -50,6 +50,24 @@ public partial class TestRunner
     /// <summary>FS:BD = CB77 (LE:1 CB77..CC7A, the script of a tower or lumbermill): an enemy soldier (DAT[40] bit 1000h) that asks for the building's entry (+17 bit 40h on both) goes inside (CAEE: +17 |= 80h,
     /// +1C = him, his footprint taken off by 43E5); after 32h updates (CC00) D1BA hands the building to his participant, the new owner's statistics +17B + 3·old owner count it and the old owner's
     /// military list +1AB gets the request 9 with the building (1EAED); at 3Ch CB21 lets him out at his place (AC63, AE3A, 43E5).</summary>
+    /// <summary>A squad of the AI writes a new target into +1C with the request 50h (1EE02): the port's mirror of the old target (SkirmishActor.Target) must not be written back over it. Until 23.12 it was: the old target and
+    /// a fresh 50h every update, the squad wrote its own again, and the soldier stood with +14 = 52h for the rest of the battle (the maps 2 and 8 with the original AI).</summary>
+    private void SquadTargetChecks()
+    {
+        using var battle = CreateFundedSkirmish(); battle.ImprovedAi = false;
+        var at = battle.PlayerCastle.Cell + new Vector2I(7, 7);
+        var soldier = battle.SpawnForTest(11, at, 1);   // of the enemy: the check does not fail for a soldier of the player with the old code
+        var first = battle.SpawnForTest(11, at + new Vector2I(5, 0), 0); var next = battle.SpawnForTest(11, at + new Vector2I(0, 5), 0);
+        uint Target() => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(soldier.Record.AsSpan(0x1c));
+        void Order(SkirmishActor who) { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(soldier.Record.AsSpan(0x1c), who.Id); soldier.Record[0x14] = (byte)((soldier.Record[0x14] & 7) | 0x50); }
+        for (int t = 0; t < 4; t++) battle.Advance(1 / 18.2);
+        Order(first); for (int t = 0; t < 10 && (soldier.Record[0x14] & 0x40) != 0; t++) battle.Advance(1 / 18.2);
+        string was = $"{Target():X} of {first.Id:X}, mirror {soldier.Target:X}, +14 {soldier.Record[0x14]:X2}"; bool taken = Target() == first.Id && soldier.Target == first.Id && soldier.Record[0x14] == 2;
+        Order(next); int updates = 0;
+        for (; updates < 40 && (soldier.Record[0x14] & 0x40) != 0; updates++) battle.Advance(1 / 18.2);
+        Check(taken && Target() == next.Id && soldier.Target == next.Id && soldier.Record[0x14] == 2,
+            $"The target the squad writes into +1C leads (first {was}, now {Target():X} for {next.Id:X}, mirror {soldier.Target:X}, +14 {soldier.Record[0x14]:X2} after {updates} updates)");
+    }
     private void CaptureChecks()
     {
         using var battle = CreateFundedSkirmish();
@@ -83,6 +101,16 @@ public partial class TestRunner
         for (int t = 0; t < 20 && (foe.Record[0x17] & 0x80) != 0; t++) battle.Advance(1 / 18.2);
         Check((foe.Record[0x17] & 0x80) == 0 && mill.Record[0x22] == 0 && battle.Occupancy.Cells.Contains(foe.Id),
             $"CB21: at 3Ch the soldier comes out at his place with his footprint (+17 {foe.Record[0x17]:X2}, +22 {mill.Record[0x22]})");
+        // The next soldier of the same participant holds his own lumbermill: D1BA copies the record inside the same chain and clears 280h of +17 all the same (the map 2 with the original AI: a mine kept 200h, and 4360 took it
+        // from everybody who was sent to attack it).
+        var second = battle.Actors.First(a => a != foe && a.Team == foe.Team && a.Record[3] == newOwner && a.Alive && !a.Structure && !a.Worker && (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x1000) != 0);
+        foe.Removed = true; battle.Occupancy.ClearReference(foe.Id);
+        Teleport(battle, second, entry.X, entry.Y); second.Record[0x17] |= 0x40; mill.Record[0x17] |= 0x40; battle.Advance(1 / 18.2);
+        bool inside = (second.Record[0x17] & 0x80) != 0; int own = battle.AiBlock(newOwner)[0x17b + 3 * newOwner], left = 0;
+        for (; left < 90 && mill.Record[0x22] != 0; left++) battle.Advance(1 / 18.2);
+        Check(inside && left is > 50 and < 70 && mill.Record[3] == newOwner && (mill.Record[0x18] & 2) == 0 && battle.AiBlock(newOwner)[0x17b + 3 * newOwner] == own + 1 && second.Alive && (second.Record[0x17] & 0x80) == 0,
+            $"D1BA for the owner himself: inside {inside}, out after {left} updates, owner {mill.Record[3]}, +17 {mill.Record[0x17]:X2} +18 {mill.Record[0x18]:X2}, captures {own} -> {battle.AiBlock(newOwner)[0x17b + 3 * newOwner]}");
+        foe = second;
         // A soldier who dies inside (23.12, the map 2: a militiaman with two points of health went into a sawmill and bled to death there; the campaign stopped with an exception). CB21 does not look at +19: his record
         // is still in the pool after 98DB, so it turns him and puts his footprint on the cell of the entry, and the building is free again.
         foe.Removed = true; battle.Occupancy.ClearReference(foe.Id);
@@ -94,6 +122,16 @@ public partial class TestRunner
         for (; held < 90 && mill.Record[0x22] != 0; held++) battle.Advance(1 / 18.2);
         Check(man.Removed && held is > 50 and < 70 && mill.Record[0x22] == 0 && (man.Record[0x17] & 0xa0) == 0x20 && battle.Occupancy.Cells[plane + at((byte)entryCell.X, (byte)entryCell.Y)] == man.Id,
             $"CB21 lets the dead soldier out as well: the building goes on after {held} updates (+17 {man.Record[0x17]:X2}, +22 {mill.Record[0x22]}, the cell {battle.Occupancy.Cells[plane + at((byte)entryCell.X, (byte)entryCell.Y)]:X})");
+        // One whose health ends just before the way out: CB21 (3Ch) clears his 80h while A4DF still counts his six updates (+19 from 0 to FAh), so his next update is the ordinary death of a man on the map and
+        // the cell of the entry is free in the end.
+        man.Record[0x17] = 0; battle.Occupancy.ClearReference(man.Id);
+        var late = battle.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && a != battle.Hero && (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x1000) != 0);
+        Teleport(battle, late, entry.X, entry.Y); late.Record[0x17] |= 0x40; mill.Record[0x17] |= 0x40; battle.Advance(1 / 18.2);
+        for (int t = 0; t < 90 && mill.Record[0x22] != 0x3a; t++) battle.Advance(1 / 18.2);
+        bool inTime = mill.Record[0x22] == 0x3a && (late.Record[0x17] & 0x80) != 0; late.Record[0x19] = 0;
+        for (int t = 0; t < 400 && battle.Occupancy.Cells.Contains(late.Id) | t < 10; t++) battle.Advance(1 / 18.2);
+        Check(inTime && mill.Record[0x22] == 0 && !late.Alive && !battle.Occupancy.Cells.Contains(late.Id),
+            $"A soldier who dies as he comes out leaves the entry free (in time {inTime}, +22 {mill.Record[0x22]}, alive {late.Alive}, removed {late.Removed}, +17 {late.Record[0x17]:X2}, +19 {late.Record[0x19]:X2}, on the plane {battle.Occupancy.Cells.Contains(late.Id)})");
     }
 }
 

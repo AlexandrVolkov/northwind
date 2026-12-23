@@ -57,7 +57,7 @@ public sealed class OriginalDiplomacyRules(OriginalDiplomacyData data, uint reac
     public Func<uint, ushort, DiplomacyMessage, byte>? QuestHandler { get; set; }
     private int _patchedType = -1;
     private bool _reacting;
-    private readonly List<(byte Me, byte Them)> _deferred = [];
+    private readonly List<(byte Me, byte Them, int Offset, uint Table)> _deferred = [];
 
     /// <summary>EDD5: queue a message of <paramref name="type"/> for <paramref name="owner"/> about <paramref name="other"/>. Returns false (AL=FF) when refused.</summary>
     public bool Send(DiplomacyState state, byte type, byte other, byte owner, byte bh, uint parameter)
@@ -118,13 +118,13 @@ public sealed class OriginalDiplomacyRules(OriginalDiplomacyData data, uint reac
         state.Relations[me, them] = 2; state.Relations[them, me] = 2;   // 23A6E
     }
 
-    /// <summary>EF3F: every other living settlement reacts by its relations to both sides. Re-entry is deferred and replayed in order.</summary>
+    /// <summary>EF3F: every other living settlement reacts by its relations to both sides. Re-entry is deferred and replayed in order, each with the pair and the table of its own call (EFDB..EFFB: the frame pushed under the running call keeps EBX and EBP).</summary>
     private void React(DiplomacyState state, byte me, byte them) => ReactAt(state, me, them, 0, reactionBase);
     /// <summary>EF3F with EBP = the table of reactions (LE:3 0DDB: war, E23: alliance, E6B: vassalage, EB3: peace; 72 bytes each).</summary>
-    public void React(DiplomacyState state, byte me, byte them, uint table) => ReactAt(state, me, them, (int)(table - 0xddb), table);
+    public void React(DiplomacyState state, byte me, byte them, uint table) => ReactAt(state, me, them, (int)(table - reactionBase), table);
     private void ReactAt(DiplomacyState state, byte me, byte them, int tableOffset, uint table)
     {
-        if (_reacting) { _deferred.Add((me, them)); return; }
+        if (_reacting) { _deferred.Add((me, them, tableOffset, table)); return; }
         _reacting = true;
         for (int d = 0; d < state.Count; d++)
         {
@@ -137,6 +137,6 @@ public sealed class OriginalDiplomacyRules(OriginalDiplomacyData data, uint reac
         }
         _reacting = false;
         var pending = _deferred.ToArray(); _deferred.Clear();
-        foreach (var (m, t) in pending) ReactAt(state, m, t, tableOffset, table);
+        foreach (var (m, t, offset, own) in pending) ReactAt(state, m, t, offset, own);
     }
 }

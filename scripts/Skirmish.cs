@@ -76,6 +76,8 @@ public sealed class SkirmishActor
     /// <summary>Closest the actor has come to its goal and when (adapter: an AI move that makes no progress ends, see
     /// <c>Skirmish.ExecuteAiCommands</c>).</summary>
     public uint Target { get; set; }
+    /// <summary>ADAPTER (until Target, the mirror of +1C, is gone). +1C at the end of the last update of the original brain. While <see cref="Target"/> still equals it, nobody in the port has ordered another target, and what stands in +1C now (the squads of the AI write there) leads.</summary>
+    internal uint MirroredTarget { get; set; }
     /// <summary>Taken out of the original AI's squads by the improved logic: it is on an attack wave and invisible to the squad machinery.</summary>
     public bool Detached { get; set; }
     /// <summary>The building is being repaired: the maintenance step C80D pays its price at every condition step (WorkFlags = 1).</summary>
@@ -317,7 +319,9 @@ public sealed partial class Skirmish : IDisposable
     public bool HandOver(SkirmishActor actor, byte newOwner)
     {
         var unit = actor.Record;
-        if (unit[3] == newOwner || newOwner >= SkirmishObjectPool.Owners) return false;
+        // D1BA does not compare the owners: a building held by a soldier of the participant who owns it already (two of them went in one after another) is copied inside the same chain and loses 280h of +17 like any
+        // other. Refused here (until 23.12) it kept the 200h that CC00 sets before the call, and the tail of 42BB (4360) took it from every attacker as a target for the rest of the battle.
+        if (newOwner >= SkirmishObjectPool.Owners) return false;
         if (actor.PoolRecord >= 0 && unit.Length >= 0x10)
         {
             ObjectPool.Store(actor.PoolRecord, unit, unit[0], unit[0xe]);
@@ -1544,7 +1548,8 @@ public sealed partial class Skirmish : IDisposable
     }
     private sealed class DeathWorld(Skirmish battle, SkirmishActor actor) : IDeathWorld
     {
-        public void ClearOccupancy() { }
+        /// <summary>A4FE: 43B0 with zero. A unit on the map has lost its footprint in <see cref="Skirmish.Remove"/> already; one whom CB21 has let out of a building after his death (3Ch of CB77) has just got it back.</summary>
+        public void ClearOccupancy() => battle.Occupancy.ClearReference(actor.Id);
         /// <summary>9727 of the corpse: the type DAT[53 + kind] of the army of the dead unit (SkirmishDeathEffects).</summary>
         public void Corpse(byte army, byte code, uint x, uint y) => battle.DeathEffect(actor, army, code, x, y);
         public void Remove() { actor.Dying = false; battle.DetachFromPool(actor); }
