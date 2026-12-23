@@ -1598,8 +1598,9 @@ public sealed partial class Skirmish : IDisposable
             if (contact.Owner >= battle.Diplomacy.Count || contact.TheirOwner >= battle.Diplomacy.Count) return;
             battle.Diplomacy.Time = battle.WorldTime;
             // D98F..D997: message 3 to the searcher's own queue; F250 marks contact both ways.
-            battle._diplomacyRules.Send(battle.Diplomacy, 3, contact.Owner, contact.Owner, contact.TheirOwner,
+            bool sent = battle._diplomacyRules.Send(battle.Diplomacy, 3, contact.Owner, contact.Owner, contact.TheirOwner,
                 ((uint)contact.TheirOwner << 16) | ((uint)contact.CellY << 8) | contact.CellX);
+            if (!sent) return;   // the message about this people already waits in the queue
             if (contact.Owner == battle.Rules.PlayerSlot || contact.TheirOwner == battle.Rules.PlayerSlot) battle.Log("Обнаружен неизвестный народ!");
         }
     }

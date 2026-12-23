@@ -23,7 +23,7 @@ public partial class TestRunner
         Check(battle.AiBlock(4)[0x5c] != 0, "The horde's AI block counts its building (+5C)");
         // Its wars are its own doing: it meets a settlement, then declares war on it. A war before the meeting is an invention of the port (the adapter removed on 23.12).
         var met = new Dictionary<int, int>(); var wars = new Dictionary<int, int>(); int clock = 0;
-        void Watch() { clock++; for (int o = 0; o < 7; o++) if (o != 4) { if (battle.Diplomacy.Relations[4, o] != 0) met.TryAdd(o, clock); if (battle.Diplomacy.AtWar(4, o)) wars.TryAdd(o, clock); } }
+        void Watch() { clock++; for (int o = 0; o < 7; o++) if (o != 4) { if (battle.Diplomacy.AtWar(4, o)) wars.TryAdd(o, clock); else if (battle.Diplomacy.Relations[4, o] != 0) met.TryAdd(o, clock); } }   // met: seen acquainted and still at peace
         for (int minute = 0; minute < 6; minute++)
         {
             for (int second = 0; second < 60; second++) { Run(1); Watch(); }
@@ -37,7 +37,7 @@ public partial class TestRunner
         // three minutes earlier, had 45 soldiers at +10 min and 18 at +14 after its fight, with the same 82 releases as before).
         int far = 0, count = 0; bool left = false, fought = false;
         int Reach(SkirmishActor a) => Math.Max(Math.Abs(a.Cell.X - tent!.Cell.X), Math.Abs(a.Cell.Y - tent.Cell.Y));
-        for (int minute = 0; minute < 8; minute++)
+        for (int minute = 0; minute < 20 && !(minute >= 8 && fought && wars.Count > 0); minute++)   // at least 8 minutes, then until the war: when the scouts meet a neighbour depends on the random stream
         {
             for (int second = 0; second < 60; second++)
             {
@@ -53,7 +53,7 @@ public partial class TestRunner
             count = Math.Max(count, army.Count); far = Math.Max(far, army.Select(Reach).DefaultIfEmpty(0).Max());
             GD.Print($"Horde +{minute + 7} min: {army.Count} soldiers, farthest from tent {army.Select(Reach).DefaultIfEmpty(0).Max()}, left 15 cells {left}, fought {fought}, wars {string.Join(",", wars.Keys)}, squads {battle.AiBlock(4)[OriginalAiSquads.List]}");
         }
-        Check(wars.Count > 0 && wars.All(w => met.TryGetValue(w.Key, out int at) && at <= w.Value), $"The horde declares war itself, and only on a people it has met: met {string.Join(",", met)}, wars {string.Join(",", wars)}");
+        Check(wars.Count > 0 && wars.All(w => met.TryGetValue(w.Key, out int at) && at < w.Value), $"The horde declares war itself, and only on a people it has met: met {string.Join(",", met)}, wars {string.Join(",", wars)}");
         Check(count >= 20 && left && fought, $"The horde's army leaves its tent and fights hostile settlements (at most {count} soldiers, left the radius of 15 cells {left}, fought {fought}, farthest {far})");
         GD.Print($"Horde: tent {tent?.Cell}, camps {string.Join(",", battle.Camps.Select(c => c[0x15]))}");
         // Command 58h (22F82, build) on the idle tent: its idle handler (ARMY__01.WRK DADh) answers ZF by the bit 40h, C8C9 gives the state 3, and the state 3 of the tent (D70h) is an empty
@@ -84,8 +84,16 @@ public partial class TestRunner
         battle.Occupancy.WriteFootprint(1, 1, hero.Record[0x0d], (uint)from.Value.X * 32 + 16, (uint)from.Value.Y * 32 + 16, hero.Id);
         for (int i = 0; i < 20; i++) battle.Advance(1 / 18.2);
         Check(battle.Diplomacy.Relations[mine, theirs] == 0, "Out of sight the peoples do not know each other");
+        battle.Events.Clear();
         battle.Move([hero.Id], home.Cell + (from.Value - home.Cell).Sign() * 3); bool walking = false; int steps = 0; var last = hero.Cell;
         for (int i = 0; i < 900 && battle.Diplomacy.Relations[mine, theirs] == 0; i++) { battle.Advance(1 / 18.2); if (hero.Cell != last) { steps++; last = hero.Cell; } walking = (hero.Record[0x2d] & 15) == 2; }
         Check(battle.Diplomacy.Relations[mine, theirs] == 1 && battle.Diplomacy.Relations[theirs, mine] == 1 && walking && steps > 0, $"The walker meets the settlement on the move: relation {battle.Diplomacy.Relations[mine, theirs]}/{battle.Diplomacy.Relations[theirs, mine]}, walking {walking}, {steps} steps from {from} to {home.Cell}");
+        for (int i = 0; i < 60; i++) battle.Advance(1 / 18.2);
+        Check(battle.Events.Count(e => e.Contains("неизвестный народ")) == 1, $"The meeting is announced once, not at every step ({string.Join(" | ", battle.Events)})");
+        // A full queue refuses the message (EDD5, AL = FFh): the relation stays 0 and the next step asks again, so the line of the port must not be written.
+        battle.Events.Clear(); battle.Diplomacy.Relations[mine, theirs] = 0;
+        for (int k = 0; k < 8; k++) battle.Diplomacy.Queue[mine, k] = new DiplomacyMessage { Type = 0x7f, Other = (byte)(0x40 + k), Deadline = uint.MaxValue };
+        battle.SearchWorldForTest(mine).Contacted(new(mine, theirs, 0, 0));
+        Check(battle.Events.Count == 0 && battle.Diplomacy.Relations[mine, theirs] == 0, "A refused message is not announced");
     }
 }
