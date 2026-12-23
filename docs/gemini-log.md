@@ -830,3 +830,23 @@
 Сделано: в `docs/campaign-transition.md` добавлен раздел «Сообщения и паузы при переходе между картами: `4Bh` и `4Dh`» с таблицей сравнения, механикой `LE:1 15501/1553E`, звуком (`14201`), курсором, длительностью паузы, расхождениями порта и пунктом «Что сделать Claude».
 Доказательства: сверено по `NORWIND.LE1.asm` (`3271..3291`, `3353..338E`, `10E19..10E6C`, `14201..14222`, `15501..15599`, `3C61..3C82`) и `MESSAGES.TXT` (CP866): `[4B] Переход на новую карту...`, `[4D] Имитация изменений на карте...`, `[4C] Восстановление сценария...`.
 Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G76: Описания недокументированных адаптеров (B17) — 2026-12-23
+Коммиты: см. следующий коммит `G76:` в `gemini-work`.
+Сделано: создан инструмент `tools/adapters_undocumented_audit.py` (`--write`/`--check`), сгенерирован `docs/adapters-undocumented.md` (36 записей — живой список из `docs/adapter-registry.md`, на 1 больше упомянутых в постановке 35), добавлен тест `tests/test_adapters_undocumented.py`.
+Доказательства: описания сняты напрямую из комментариев и методов в `scripts/*.cs` (что делает порт, адрес оригинала, заметность для игрока, план замены). `docs/continuation.md` не менялся — приведён готовый блок для вставки. Выделены 6 спорных случаев без догадок (`FC74C`, `IsIdleLed`, `BridgeEnd`, `ReviveBewitched`, `Pick`, `ProcessBody`/`Sweep` — фактически 7 пометок `disputed=True`).
+Поломка: `test_sabotage_detects_uncataloged_entry` добавляет фиктивный адаптер `FakeAdapter` и проверяет появление метки `НЕ ОПИСАН В КАТАЛОГЕ`.
+Проверки: `python3 tools/adapters_undocumented_audit.py --write && --check`, `python3 -m unittest tests/test_adapters_undocumented.py -v` — 3/3 OK (`0.004s`).
+
+
+
+## G78: Памятка игроку после #977–#981 — 2026-12-23
+Коммиты: см. следующий коммит `G78:` в `gemini-work`.
+Сделано: полностью обновлён `docs/player-guide.md` (с учётом `#970–#994`: старт за 3 героев, отряды и флаги `Enter`/`ClickFlag`/`Shift`/`Ctrl+A`, перенос войска и дерева изобретений, окно рукописей, карта кампании `Tab`/`M`/`Space`, туман по умолчанию и `F4`, панель `F1`, все клавиши со строками кода и краткий шаблон «Как сообщить о расхождении») и тест `tests/test_player_guide.py`.
+Проверки: `python3 -m unittest tests/test_player_guide.py -v` — 4/4 OK.
+
+## G79: Путеводитель по кампании для проверки игроком — 2026-12-23
+Коммиты: см. следующий коммит `G78/G79:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_guide_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-guide.md` (маршруты для Олега, Игоря и Эйрика, союзники/враги/нейтральные по `data/campaign_roles.json`, сюжетные объекты и предметы с клетками `(x, y)` по всем картам 1–10, условия победы `ARMY__00:24` и `110C8/11148`, раздел «не доказано»), добавлен тест `tests/test_campaign_guide.py`.
+Поломка: `test_sabotage_detects_changed_object_coords` удаляет объекты карты 10 и проверяет расхождение с `docs/campaign-guide.md`.
+Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_guide.py -v` — 3/3 OK (`0.043s`).
