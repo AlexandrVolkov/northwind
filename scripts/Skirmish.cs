@@ -1106,7 +1106,7 @@ public sealed partial class Skirmish : IDisposable
         _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++;
         return _motionWorld.LastWalkFlags;
     }
-    /// <summary>The walk of a unit: the ported step 70B0 (<see cref="OriginalUnitWalk"/>) over the route in the original route pool; the destination cell is reserved when the step is granted (an adapter for the movement admission of the original) and released when the step is over.</summary>
+    /// <summary>The walk of a unit: the ported step 70B0 (<see cref="OriginalUnitWalk"/>) over the route in the original route pool; 7FA7 writes the unit into the next cell of the occupancy map when the step is granted (43B7), 9B0D clears the old one in the middle of the step.</summary>
     /// <summary>[1C61]: how many times per update a unit may search for a new route when its step is blocked (7FF5: at 0 the step only waits).</summary>
     private int _rebuildBudget;
     /// <summary>7FF0 -> 8120, 73F5, 802C: the route is released and searched again from the current cell toward the goal of the order. 0 = the allowance is spent (the unit waits), 1 = a new route is stored (7FA7 reads its first step at once), 2 = no route or no goal of a plain order (an adapter: the walk ends blocked and the planner of the skirmish searches later; the attack approach has no goal here).</summary>
