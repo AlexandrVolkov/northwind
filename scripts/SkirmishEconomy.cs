@@ -323,11 +323,6 @@ public sealed partial class Skirmish
         if (building.Alive) building.Record[0x1a] = building.Record[0x19];
         else if ((sbyte)building.Record[0x19] < 0 && !building.Removed) building.Collapsing = true;
     }
-    private void TickGates()
-    {
-        foreach (var gate in Actors.Where(a => a.Structure && a.Alive && ConstructionScriptKind(a) is 5 or 15).ToArray()) TickGate(gate);
-    }
-
     /// <summary>The end of a construction: the player's message and the events of the tech tree (AFDB's end: farm support 28h..32h is event (0, 2), as for the AI), the AI's bookkeeping; false for an enemy building.</summary>
     private bool FinishConstruction(SkirmishActor building)
     {
@@ -335,30 +330,27 @@ public sealed partial class Skirmish
         EnemyBuildingFinished(building); return false;
     }
 
-    private void TickBuildings()
+    /// <summary>ADAPTER: the construction of the buildings no WRK script leads (C80D, C8C9 without the script).</summary>
+    private void StepConstruction(SkirmishActor building)
     {
-        foreach (var building in Actors.Where(a => a.Alive && a.Structure && a.ConstructionRemaining > 0).ToArray())
-        {
-                if (ConstructionScriptKind(building) >= 0 || LineScript(building)) continue;   // the WRK script leads it (StepConstructionScript; the fences and bridges by OriginalObjectScripts.Fence)
-                var maintenance = OriginalBuildingRules.StepMaintenance(new(building.Record[0x19], building.Record[0x16], building.Record[0x0f],
-                        BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17))),
-                    new(building.Template.InitialCondition, building.Parameters[0x57], new(
-                        BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x8c)),
-                        BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x90)),
-                        BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x94)))), default, false);
-                building.Record[0x19] = maintenance.State.Condition; building.Record[0x16] = maintenance.State.Counter; building.Record[0x0f] = maintenance.State.WorkFlags;
-                BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), maintenance.State.ObjectFlags);
-                building.ConstructionRemaining = maintenance.ContinueAction
-                    ? ((building.Template.InitialCondition - maintenance.State.Condition + 1) * Math.Max(1, (int)building.Parameters[0x57]) - maintenance.State.Counter) / (double)Rules.TicksPerSecond : 0;
-                // While the action goes on the handler answers ZF = 0 and the script jumps to C8E0: the stage frame follows the condition there (FrameTail, OriginalBuildingFrames).
-                if (maintenance.ContinueAction) continue;
-                var completed = OriginalBuildingLifecycle.CompleteCurrentAction(new(building.Record[0x14], building.Record[0x15], building.Record[0x0f]));
-                building.Record[0x14] = completed.EncodedState; building.Record[0x15] = completed.Auxiliary; building.Record[0x0f] = completed.WorkFlags;
-                BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(1), (ushort)(LineShapeFrames(building) + building.Template.InitialFrame + building.Parameters[0x4a]));
-                if (building.Source.TemplateName is "Казарма" or "Конюшня" or "Завод" or "Шатер" && building.Record.Length >= 0x19) { building.Record[0x0f] = 0x24; BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17)) | 0x100)); }   // the state 1 handler of the script of a producer (OriginalBuildingScripts (1, 1), (3, 1), (7, 1), (8, 1), (10, 1)) after FS:3D answers ZF: +0F = 24h, the mark +17 bit 100h of the made effect (the effect itself is not drawn)
-                if (!FinishConstruction(building)) continue;
-            // The finished lumbermills (and the rest) are led by their WRK script (TickBuildingScripts: the state 0 handler 909 / 3C7).
-        }
+        if (ConstructionScriptKind(building) >= 0 || LineScript(building)) return;   // the WRK script leads it (StepConstructionScript; the fences and bridges by OriginalObjectScripts.Fence)
+        var maintenance = OriginalBuildingRules.StepMaintenance(new(building.Record[0x19], building.Record[0x16], building.Record[0x0f],
+                BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17))),
+            new(building.Template.InitialCondition, building.Parameters[0x57], new(
+                BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x8c)),
+                BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x90)),
+                BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x94)))), default, false);
+        building.Record[0x19] = maintenance.State.Condition; building.Record[0x16] = maintenance.State.Counter; building.Record[0x0f] = maintenance.State.WorkFlags;
+        BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), maintenance.State.ObjectFlags);
+        building.ConstructionRemaining = maintenance.ContinueAction
+            ? ((building.Template.InitialCondition - maintenance.State.Condition + 1) * Math.Max(1, (int)building.Parameters[0x57]) - maintenance.State.Counter) / (double)Rules.TicksPerSecond : 0;
+        // While the action goes on the handler answers ZF = 0 and the script jumps to C8E0: the stage frame follows the condition there (FrameTail, OriginalBuildingFrames).
+        if (maintenance.ContinueAction) return;
+        var completed = OriginalBuildingLifecycle.CompleteCurrentAction(new(building.Record[0x14], building.Record[0x15], building.Record[0x0f]));
+        building.Record[0x14] = completed.EncodedState; building.Record[0x15] = completed.Auxiliary; building.Record[0x0f] = completed.WorkFlags;
+        BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(1), (ushort)(LineShapeFrames(building) + building.Template.InitialFrame + building.Parameters[0x4a]));
+        if (building.Source.TemplateName is "Казарма" or "Конюшня" or "Завод" or "Шатер" && building.Record.Length >= 0x19) { building.Record[0x0f] = 0x24; BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17)) | 0x100)); }   // the state 1 handler of the script of a producer (OriginalBuildingScripts (1, 1), (3, 1), (7, 1), (8, 1), (10, 1)) after FS:3D answers ZF: +0F = 24h, the mark +17 bit 100h of the made effect (the effect itself is not drawn)
+        FinishConstruction(building);
     }
     private static void ClearDelivery(SkirmishActor worker)
     {

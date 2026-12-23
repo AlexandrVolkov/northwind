@@ -7,56 +7,62 @@ namespace Northwind;
 /// ARMY__01.WRK 0FE is kind 0 and differs: the step calls FS:19F too). The new-object bit 80h runs the first services (FS:85 the ground, FS:6D the farm support, FS:59 the ore of the mine), the state 1 handler runs the
 /// maintenance kernel C80D (FS:3D, <see cref="OriginalBuildingRules.StepMaintenance"/>) and, when that finishes, the handler of the kind marks the done building (WorkFlags 24h of the producers, +17 bit 100h with the effect FS:19)
 /// and the dispatcher completes the action (C8C9, <see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>). The gates (kinds 5, 15) step in TickGate, the fences and bridges by their own
-/// script (<see cref="StepLineScript"/>); the unit-like and effect scripts (20..28) keep the construction adapter of <see cref="TickBuildings"/> (reached in no test mode, probe 19.12).</summary>
+/// script (<see cref="StepLineScript"/>); the unit-like and effect scripts (20..28) keep the construction adapter of <see cref="StepConstruction"/> (reached in no test mode, probe 19.12).</summary>
 public sealed partial class Skirmish
 {
     /// <summary>The start of the game gives the scripts of the castles the updates they need before the first order (adapter: the original runs them while the level loads; at most 255 updates, the interval of the maintenance kernel).</summary>
-    private void StartBuildingScripts() { _scriptStart = true; try { for (int i = 0; i < 255 && TickBuildingScripts(true); i++) { } } finally { _scriptStart = false; } }
+    private void StartBuildingScripts() { _scriptStart = true; try { for (int i = 0; i < 255 && Actors.ToArray().Count(b => StepBuildingScript(b, true)) > 0; i++) { } } finally { _scriptStart = false; } }
     private bool _scriptStart;
 
-    private bool TickBuildingScripts(bool starting = false)
+    /// <summary>One building at its turn of the pass 42BB: its script, the adapters of the construction and of the production for the buildings no script leads, the gate.</summary>
+    private void StepBuilding(SkirmishActor building)
+    {
+        StepBuildingScript(building, false);
+        if (building.Alive && building.ConstructionRemaining > 0) StepConstruction(building);
+        if (building.Alive && ConstructionScriptKind(building) is 5 or 15) TickGate(building);
+        TickProductionOf(building);
+    }
+    /// <summary>The script of one building; true when it was in one of the start states (81h, 1).</summary>
+    private bool StepBuildingScript(SkirmishActor building, bool starting)
     {
         bool ran = false;
-        foreach (var building in Actors.ToArray())
+        if (!building.Structure || !building.Alive && !building.Collapsing) return false;   // a collapsing building steps until its tail removes it
+        if (building.ConstructionRemaining > 0) { StepConstructionScript(building); return false; }
+        if (!CastleScriptLed(building))
         {
-            if (!building.Structure || !building.Alive && !building.Collapsing) continue;   // a collapsing building steps until its tail removes it
-            if (building.ConstructionRemaining > 0) { StepConstructionScript(building); continue; }
-            if (!CastleScriptLed(building))
-            {
-                // Every finished building with a known script kind steps its WRK script in every update (AH = 1: the dispatcher by the state +14 & 7, as the castle below), like every object of the
-                // original's pool: the idle handlers (Idle, the farm's voice and smoke FS:129/FS:99), the lumbermill (909 / 3C7: the queued loads into the wood, FS:79 the timber of the worker at the entry),
-                // the mine (FS:65 = B47F, the ore), the tower (FS:9D = CA7C, the arrows), the laboratory (FS:81 = CCCB), the producers (state 4: FS:49 = A879; the AI factory's state 3: FS:51 = AFDB),
-                // the state 5 «Разрушить» (FS:12D = CCC4) and the capture of the building by a soldier at its entry (FS:BD = CB77). The gates step in TickGate.
-                // In the start loop (StartBuildingScripts) only a building of the scenario that starts in 81h (or stays in the state 1) steps, until it leaves the state 1.
-                byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
-                bool first = (s & 0x80) != 0 || (s & 7) == 1;
-                if (k < 0 && LineScript(building)) { if (!starting || first) { StepLineScript(building); ObjectUpdated(building); } ran |= first; continue; }
-                if (k is < 0 or 5 or 15 || starting && !first || k == 29 && building.Record.Length < 0x29) continue;
-                ran |= first;
-                bool player = building.Team == 0;
-                // The player's stores live in the skirmish's fields (Resources; the payments FS:49 go there through Wallet): the script reads and writes them in the participant record (+18..+24),
-                // so the record gets the stores before the run and the stores get the record's change after it.
-                var before = Resources;
-                if (player) SetAiResources(building.Record[3], before);
-                OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, k, null, out _);
-                ObjectUpdated(building);
-                if (player && AiResources(building.Record[3]) is var after && after != before)
-                {
-                    var now = Resources;
-                    SetResources(new(now.First + after.First - before.First, now.Second + after.Second - before.Second, now.Third + after.Third - before.Third, now.Fourth + after.Fourth - before.Fourth));
-                }
-                continue;
-            }
-            byte state = building.Record[0x14];
-            // Every finished castle steps its script every update (AH = 1: the dispatcher 41 by the state +14 & 7, FS:121 = CC7B takes the cargo of the worker in the entry); only the start states 1 and 80h count for the start loop.
-            ran |= (state & 0x80) != 0 || (state & 7) == 1;
-            OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, ConstructionScriptKind(building) == 0 ? 0 : 9, null, out _);   // the castle of ARMY__01 has the script of its own WRK: no FS:19F there
+            // Every finished building with a known script kind steps its WRK script in every update (AH = 1: the dispatcher by the state +14 & 7, as the castle below), like every object of the
+            // original's pool: the idle handlers (Idle, the farm's voice and smoke FS:129/FS:99), the lumbermill (909 / 3C7: the queued loads into the wood, FS:79 the timber of the worker at the entry),
+            // the mine (FS:65 = B47F, the ore), the tower (FS:9D = CA7C, the arrows), the laboratory (FS:81 = CCCB), the producers (state 4: FS:49 = A879; the AI factory's state 3: FS:51 = AFDB),
+            // the state 5 «Разрушить» (FS:12D = CCC4) and the capture of the building by a soldier at its entry (FS:BD = CB77). The gates step in TickGate.
+            // In the start loop (StartBuildingScripts) only a building of the scenario that starts in 81h (or stays in the state 1) steps, until it leaves the state 1.
+            byte s = building.Record[0x14]; int k = ConstructionScriptKind(building);
+            bool first = (s & 0x80) != 0 || (s & 7) == 1;
+            if (k < 0 && LineScript(building)) { if (!starting || first) { StepLineScript(building); ObjectUpdated(building); } ran |= first; return ran; }
+            if (k is < 0 or 5 or 15 || starting && !first || k == 29 && building.Record.Length < 0x29) return ran;
+            ran |= first;
+            bool player = building.Team == 0;
+            // The player's stores live in the skirmish's fields (Resources; the payments FS:49 go there through Wallet): the script reads and writes them in the participant record (+18..+24),
+            // so the record gets the stores before the run and the stores get the record's change after it.
+            var before = Resources;
+            if (player) SetAiResources(building.Record[3], before);
+            OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, k, null, out _);
             ObjectUpdated(building);
+            if (player && AiResources(building.Record[3]) is var after && after != before)
+            {
+                var now = Resources;
+                SetResources(new(now.First + after.First - before.First, now.Second + after.Second - before.Second, now.Third + after.Third - before.Third, now.Fourth + after.Fourth - before.Fourth));
+            }
+            return ran;
         }
+        byte state = building.Record[0x14];
+        // Every finished castle steps its script every update (AH = 1: the dispatcher 41 by the state +14 & 7, FS:121 = CC7B takes the cargo of the worker in the entry); only the start states 1 and 80h count for the start loop.
+        ran |= (state & 0x80) != 0 || (state & 7) == 1;
+        OriginalBuildingScripts.Run(new ScriptWorld(this, building), building.Record, 1, 0, ConstructionScriptKind(building) == 0 ? 0 : 9, null, out _);   // the castle of ARMY__01 has the script of its own WRK: no FS:19F there
+        ObjectUpdated(building);
         return ran;
     }
 
-    /// <summary>A finished castle whose WRK script (0FE of ARMY__02, kind 9, or of ARMY__01, kind 0) steps every update (TickBuildingScripts): its state 3 builds through FS:51 = AFDB.</summary>
+    /// <summary>A finished castle whose WRK script (0FE of ARMY__02, kind 9, or of ARMY__01, kind 0) steps every update (StepBuildingScript): its state 3 builds through FS:51 = AFDB.</summary>
     internal bool CastleScriptLed(SkirmishActor building) => (building.Alive || building.Collapsing) && CastleShape(building);
     private static bool CastleShape(SkirmishActor building) => building.Structure && building.ConstructionRemaining <= 0
         && building.Source.TemplateName == "Замок" && building.Record.Length >= 0x28 && building.Parameters.Length >= 0x58;
@@ -66,7 +72,7 @@ public sealed partial class Skirmish
     /// the horde's tent —, ARMY__02 2D9h, 129Dh), so such a building passes the state 3 (ZF = 1, the action is done) and lays nothing, as in the original.</summary>
     internal bool AiScriptBuilder(SkirmishActor building) => AiScriptProducer(building);
 
-    /// <summary>A building whose script ends in the frame tail C8E0 every update (TickBuildingScripts: the construction scripts, the castle, the lines and the finished buildings with a
+    /// <summary>A building whose script ends in the frame tail C8E0 every update (StepBuildingScript: the construction scripts, the castle, the lines and the finished buildings with a
     /// script kind): its removal is the tail's (the countdown FFh→FAh, Skirmish.Remove).</summary>
     internal bool TailLed(SkirmishActor building)
     {
@@ -78,7 +84,7 @@ public sealed partial class Skirmish
         return k is not 5 and not 15 && !(k == 29 && building.Record.Length < 0x29);
     }
 
-    /// <summary>The kind of the WRK script that leads the construction of the building, -1 when the construction adapter of <see cref="TickBuildings"/> leads it (the gates 5 and 15, the unit-like scripts 20 and above, no script).</summary>
+    /// <summary>The kind of the WRK script that leads the construction of the building, -1 when the construction adapter of <see cref="StepConstruction"/> leads it (the gates 5 and 15, the unit-like scripts 20 and above, no script).</summary>
     internal int ConstructionScriptKind(SkirmishActor building)
     {
         if (building.Parameters.Length < 0x98 || building.Record.Length < 0x1b) return -1;

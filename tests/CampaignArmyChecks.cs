@@ -48,8 +48,8 @@ public partial class TestRunner
                 var way = Way(scene.Battle.Hero, direction, 9); int spent = 0, at = 0, last = -1000;
                 for (; spent < limit && units.Any(u => u.Alive) && !(untilEdge && units[0].Cell == way[^1] && (units[0].Record[0x2d] & 15) == 0); spent++)
                 {
-                    var alive = units.Where(u => u.Alive).ToList();
-                    if (at < way.Count - 1 && alive.Any(u => ((Vector2)(u.Cell - way[at])).Length() < 5)) { at++; last = -1000; }
+                    var alive = units.Where(u => u.Alive).OrderByDescending(u => (u.Cell - way[^1]).LengthSquared()).ToList();   // the last one leads: the others wait at his point, nobody meets the wolves alone
+                    if (at < way.Count - 1 && ((Vector2)(alive[0].Cell - way[at])).Length() < 5) { at++; last = -1000; }   // the one the way starts from: with the others at his point he would get a new order every update
                     if (spent - last >= 60) { last = spent; if (!untilEdge && spent > 0) { way = Way(alive[0], direction, 9); at = 0; }   // the beasts walk about: a new way past them
                         scene.Battle.Move(alive.Select(u => u.Id), way[at]); }
                     Play(1);

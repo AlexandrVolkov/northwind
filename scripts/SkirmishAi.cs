@@ -308,13 +308,13 @@ public sealed partial class Skirmish
     {
         foreach (var building in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Structure).ToArray())
         {
-            // A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a script keep the adapter of TickBuildings).
+            // A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a script keep the adapter of StepConstruction).
             if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0 && ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7;
-            // the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), TickBuildingScripts
+            // the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), StepBuildingScript
             // produce (22F76: +22 = the template, +14 = (+14 & 7) | 60h): the producer's WRK script takes the next action 4 itself (the idle handler answers ZF, C8C9 gives the state 4, FS:49 = A879;
-            // TickBuildingScripts, AiScriptProducer). The former adapter (state 4 for the producers outside AiScriptProducer, the unit-like scripts k ≥ 20) was reached in no test mode (probe 19.12) and is gone.
+            // StepBuildingScript, AiScriptProducer). The former adapter (state 4 for the producers outside AiScriptProducer, the unit-like scripts k ≥ 20) was reached in no test mode (probe 19.12) and is gone.
             // build (22F82: +22 = the template, +14 = (+14 & 7) | 58h): the building's WRK script takes the next action 3 itself (the idle handler answers ZF, C8C9 gives the state 3); the state 3 of a castle
-            // or factory calls FS:51 = AFDB → EnemyBuild, that of the other producers (the horde's tent ARMY__01 D70h and the like) is an empty «xor al,al» (TickBuildingScripts, AiScriptBuilder)
+            // or factory calls FS:51 = AFDB → EnemyBuild, that of the other producers (the horde's tent ARMY__01 D70h and the like) is an empty «xor al,al» (StepBuildingScript, AiScriptBuilder)
         }
         foreach (var worker in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Worker)) EnemyWorkerCommand(worker);
         // the other units of the AI (soldiers, riders, mages, beasts, siege engines) read the commands in +14 themselves: the original brain (8227 and its handlers); the former adapter loop for units outside the brain is gone (8.12: no unit reached it in any test mode)

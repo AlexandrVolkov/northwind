@@ -57,7 +57,7 @@ public partial class TestRunner
         var near = battle.Actors.First(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker);
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(bear.Record.AsSpan(4), (uint)near.Position.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(bear.Record.AsSpan(8), (uint)near.Position.Y);
         bear.Record[0x19] = 0;
-        typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [bear]);
+        battle.Advance(1 / 18.2);   // 90EF at the next turn finds the health 0
         Check(OriginalTechRules.Researchable(tree).Contains(ballista), "A bear's death near the enemy opens the research of the ballista (event 200, kind 3)");
         var moved = battle.Animals.Count(a => a.Alive && a.Cell != new Vector2I((int)(a.Source.RawX >> 5), (int)(a.Source.RawY >> 5)));
         Check(moved <= 2, $"Animals do not roam: only the beasts that hunted the hero have left their places ({moved} moved; the original scripts have no walk without a target)");

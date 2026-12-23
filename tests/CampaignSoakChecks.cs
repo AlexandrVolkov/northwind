@@ -36,6 +36,8 @@ public partial class TestRunner
                 Check(failure == "", $"Map {map}, {ai} AI: {ticks} updates run without an exception ({failure})");
                 // The maps 10 (pits, living firs, a dragon) and 21 (the troop of a player) have no settlement in their scenario; on the others a run where nobody lives would prove nothing. The immortal leader of SOAK_RAID may put everybody down (the map 9, 23.12): there half of the run is enough.
                 Check(battle.Actors.Any(a => a.Alive) && (map is 10 or 21 || lived >= (raid ? ticks / 2 : ticks - 40)), $"Map {map}, {ai} AI: somebody of the AI lives on it to the end (last seen at {lived} of {ticks})");
+                Check(battle.Outcome == "" || battle.Hero != SkirmishActor.Nobody && !battle.Hero.Alive, $"Map {map}, {ai} AI: the battle goes on ({battle.Outcome})");   // an ended battle stands still and would prove nothing
+                if (talk && battle.Outcome != "") GD.Print($"SOAK {map} ENDED {battle.Outcome}");
                 Check(ai != "original" || battle.GuidedAiSearches == 0, $"Map {map}, {ai} AI: the port leads no unit of the AI along a path of its own ({battle.GuidedAiSearches} searches)");
                 foreach (var (kind, found) in watch.Findings)
                 {
@@ -62,7 +64,7 @@ public partial class TestRunner
         public void After(Skirmish battle, int tick)
         {
             if (tick < _at || tick > _at + _count) return;
-            if (tick > _at) _frames.Add(new { counter = battle.GlobalTick, records = battle.Actors.Where(a => a.Alive && !a.Removed && !a.Structure).ToDictionary(a => a.Id.ToString(), a => Convert.ToHexString(a.Record, 0, Math.Min(0x36, a.Record.Length))) });
+            if (tick > _at) _frames.Add(new { counter = battle.GlobalTick, records = battle.Actors.Where(a => (a.Alive && !a.Removed || a.Dying || a.Collapsing || battle.StruckDown(a)) && a.Record.Length >= 0x1a).ToDictionary(a => a.Id.ToString(), a => Convert.ToHexString(a.Record, 0, Math.Min(0x36, a.Record.Length))) });
             else
             {
                 battle.SyncObjectPool();

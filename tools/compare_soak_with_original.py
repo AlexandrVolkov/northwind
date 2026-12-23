@@ -25,6 +25,7 @@ STRIDE = 0x200                      # the records keep their order in the pool, 
 BUILDINGS = {('ARMY__02.DAT', 2), ('ARMY__02.DAT', 4), ('ARMY__02.DAT', 6), ('ARMY__01.DAT', 13)}   # the castle, the sawmill, the working mine; the lumbermill of the horde
 FIELDS = [(4, 8, 'the place'), (0xe, 1, 'the template'), (0x14, 1, 'the state +14'), (0x15, 1, 'the phase +15'), (0x19, 1, 'the health'), (0x24, 1, 'the phase of the walk +24'), (0x25, 1, 'the heading +25'),
           (0x2c, 1, 'the rest of the step +2C'), (0x2d, 1, 'the motion +2D')]
+BUILDING_FIELDS = [(0xf, 1, 'the work +0F'), (0x14, 2, 'the state +14'), (0x16, 1, 'the counter +16'), (0x17, 2, 'the flags +17'), (0x19, 2, 'the condition +19'), (0x20, 8, 'the work +20')]
 
 
 class World:
@@ -70,6 +71,8 @@ class World:
         other = STRIDE * (len(units) + 1); self.write(POOL + other, next(u['record'] for u in units if u['structure']))
         self.write(PLANES, struct.pack(f'<{len(dump["planes"])}I', *(self.at.get(v, other) if v else 0 for v in dump['planes'])))
         cpu.hook_add(UC_HOOK_CODE, lambda uc, *_: uc.emu_stop(), begin=STOP, end=STOP)
+        self.gone = set(); self.turn = 0   # 98CC and 98DB take the object of this turn out of the pool: here it only gets no more turns
+        for entry in (0x98cc, 0x98db): self.write(CODE + entry, b'\xc3'); cpu.hook_add(UC_HOOK_CODE, lambda *_: self.gone.add(self.turn), begin=CODE + entry, end=CODE + entry)
         self.moving = [u for u in units if u['alive'] and (not u['structure'] or (dump['armies'][u['record'][0]], u['record'][0xe]) in BUILDINGS)]
 
     def write(self, at, data): self.cpu.mem_write(at, bytes(data))
@@ -82,7 +85,8 @@ class World:
         self.write(0x1c61, b'\x05'); self.write(0x19ea, bytes([counter])); self.write(FS + 0x10, bytes([counter]))
         for u in self.moving:
             p = POOL + self.at[u['id']]; r = self.read(p, 0x40)
-            if not 0 < r[0x19] < 128: continue
+            if u['id'] in self.gone: continue
+            self.turn = u['id']
             template = ARMIES + r[0] * 0x20000 + r[0xe] * 0xab; script = ARMIES + r[0] * 0x20000 + 0x8000 + struct.unpack('<I', self.read(template + 0x3b, 4))[0]
             self.store(0x1c49, template); self.write(0x273f, self.read(template + 3, 2)); self.store(0x19c3, script); self.store(STACK, STOP)
             for register, value in ((SP, STACK), (FL, 2), (SI, p), (AX, 0x100)): self.cpu.reg_write(register, value)
@@ -97,7 +101,7 @@ def compare(world, near=None):
     """({id: (update, field, original, port)}: the first difference of every unit, the updates run, the units compared, {reason: how many times the record of the port was taken over}).
 
     Two things come from outside the pass and are taken over from the port, not counted as differences: the random turn of a resting unit (the stream of the run stands elsewhere) and an order (the bit 40h of +14, written by the AI)."""
-    first = {}; done = 0; seen = set(); taken = {'random turn': 0, 'order': 0}; orders = {}; units = [u for u in world.units if u['alive'] and not u['structure']]
+    first = {}; done = 0; seen = set(); taken = {'random turn': 0, 'order': 0}; orders = {}; units = [u for u in world.moving]
     if near: units = [u for u in units if all(abs((struct.unpack_from('<I', u['record'], o)[0] >> 5) - c) <= near[2] for o, c in ((4, near[0]), (8, near[1])))]
     for number, frame in enumerate(world.dump['frames']):
         try: world.step(frame['counter'])
@@ -107,15 +111,16 @@ def compare(world, near=None):
             port = frame['records'].get(str(u['id']))
             if port is None or u['id'] in first: continue
             seen.add(u['id']); port = bytes.fromhex(port); own = world.record(u['id']); at = POOL + world.at[u['id']]
-            if port[0x14] & 0x40 and not own[0x14] & 0x40 and own[4:12] == port[4:12]:
+            if not u['structure'] and port[0x14] & 0x40 and not own[0x14] & 0x40 and own[4:12] == port[4:12]:
                 taken['order'] += 1; orders.setdefault(u['id'], []).append((number, port[0x14:0x16].hex())); new = bytearray(own); target = struct.unpack_from('<I', port, 0x1c)[0]
                 new[0x14:0x16] = port[0x14:0x16]; new[0x22:0x24] = port[0x22:0x24]; struct.pack_into('<I', new, 0x1c, world.at.get(target, 0))
                 if len(port) >= 0x34 and struct.unpack_from('<I', port, 0x32)[0] not in world.at: new[0x32:0x34] = port[0x32:0x34]
                 world.write(at, new); own = bytes(new)
-            if own[0x25] != port[0x25] and own[0x2d] == port[0x2d] == 0 and own[0x14:0x16] == port[0x14:0x16]:
+            if not u['structure'] and own[0x25] != port[0x25] and own[0x2d] == port[0x2d] == 0 and own[0x14:0x16] == port[0x14:0x16]:
                 taken['random turn'] += 1; world.write(at + 1, port[1:3]); world.write(at + 0x25, port[0x25:0x26]); own = world.record(u['id'])
-            for offset, size, name in FIELDS:
-                if offset + size <= len(port) and own[offset:offset + size] != port[offset:offset + size]: first[u['id']] = (number, name, own[offset:offset + size].hex(), port[offset:offset + size].hex()); break
+            for offset, size, name in BUILDING_FIELDS if u['structure'] else FIELDS:
+                size = min(size, len(port) - offset, len(u['record']) - offset)
+                if size > 0 and own[offset:offset + size] != port[offset:offset + size]: first[u['id']] = (number, name, own[offset:offset + size].hex(), port[offset:offset + size].hex()); break
     return first, done, [u for u in units if u['id'] in seen], taken, orders
 
 

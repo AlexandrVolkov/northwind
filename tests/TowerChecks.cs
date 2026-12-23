@@ -151,11 +151,21 @@ public partial class TestRunner
         Check((foe.Record[0x17] & 0x80) != 0 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(mill.Record.AsSpan(0x1c)) == foe.Id && mill.Record[0x22] == 1 && (mill.Record[0x17] & 0x40) == 0
             && !battle.Occupancy.Cells.Contains(foe.Id),
             $"CB77: the enemy soldier at the entry goes into the lumbermill (+17 {foe.Record[0x17]:X2}, +1C {System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(mill.Record.AsSpan(0x1c)):X}, +22 {mill.Record[0x22]})");
-        for (int t = 0; t < 80 && mill.Record[3] == oldOwner; t++) battle.Advance(1 / 18.2);
+        // One pass 42BB: buildings and units together, by the participant and the place in the pool.
+        var turns = new List<SkirmishActor>(); battle.Visited = turns.Add; battle.Advance(1 / 18.2); battle.Visited = null;
+        var keys = turns.Select(a => (a.Record[3], a.PoolRecord)).ToList(); int changes = turns.Zip(turns.Skip(1)).Count(p => p.First.Record[3] == p.Second.Record[3] && p.First.Structure != p.Second.Structure);
+        Check(keys.Count > 10 && keys.Zip(keys.Skip(1)).All(p => p.First.CompareTo(p.Second) < 0) && changes > 2, $"42F4..4399: {keys.Count} objects in the order of the participants and the pool, {changes} times a building beside a unit");
+        // An attacker of the building that changes hands: his +1C stays on the old record, which D1BA marks with 200h, and his tail (4360) takes it off.
+        var hunter = battle.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && a != battle.Hero && a.Record.Length >= 0x36 && a.Record[0x14] == 0 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(0x1c)) == 0);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hunter.Record.AsSpan(0x1c), mill.Id);
+        uint aim = 0;
+        for (int t = 0; t < 80 && mill.Record[3] == oldOwner; t++) { aim = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(hunter.Record.AsSpan(0x1c)); battle.Advance(1 / 18.2); }
         var list = battle.AiBlock(oldOwner).ToArray();
         bool request = Enumerable.Range(0, 20).Any(k => list[0x1ab + 0x15 * k] == 9 && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(list.AsSpan(0x1ab + 0x15 * k + 8, 4)) == mill.Id);
-        Check(mill.Record[3] == newOwner && mill.Team == foe.Team && mill.Record[0x22] == 0x32 && battle.AiBlock(newOwner)[0x17b + 3 * oldOwner] == captures + 1 && request,
+        Check(mill.Record[3] == newOwner && mill.Team == foe.Team && mill.Record[0x22] == 0x33 /* the copy in the chain of a later participant gets its own turn in the same pass (4384) */ && battle.AiBlock(newOwner)[0x17b + 3 * oldOwner] == captures + 1 && request,
             $"CC00 + D1BA: after 32h updates the lumbermill passes to the soldier's participant {newOwner} (owner {mill.Record[3]}, +22 {mill.Record[0x22]:X}, captures {battle.AiBlock(newOwner)[0x17b + 3 * oldOwner]}, request 9 {request})");
+        if (hunter.PoolRecord < mill.PoolRecord) battle.Advance(1 / 18.2);
+        Check(aim == mill.Id && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(hunter.Record.AsSpan(0x1c)) == 0, $"4360: the attacker loses the building that was handed over (+1C {aim:X} -> {System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(hunter.Record.AsSpan(0x1c)):X})");
         for (int t = 0; t < 20 && (foe.Record[0x17] & 0x80) != 0; t++) battle.Advance(1 / 18.2);
         Check((foe.Record[0x17] & 0x80) == 0 && mill.Record[0x22] == 0 && battle.Occupancy.Cells.Contains(foe.Id),
             $"CB21: at 3Ch the soldier comes out at his place with his footprint (+17 {foe.Record[0x17]:X2}, +22 {mill.Record[0x22]})");
@@ -169,17 +179,26 @@ public partial class TestRunner
         Check(inside && left is > 50 and < 70 && mill.Record[3] == newOwner && (mill.Record[0x18] & 2) == 0 && battle.AiBlock(newOwner)[0x17b + 3 * newOwner] == own + 1 && second.Alive && (second.Record[0x17] & 0x80) == 0,
             $"D1BA for the owner himself: inside {inside}, out after {left} updates, owner {mill.Record[3]}, +17 {mill.Record[0x17]:X2} +18 {mill.Record[0x18]:X2}, captures {own} -> {battle.AiBlock(newOwner)[0x17b + 3 * newOwner]}");
         foe = second;
-        // A soldier who dies inside (23.12, the map 2: a militiaman with two points of health went into a sawmill and bled to death there; the campaign stopped with an exception). CB21 does not look at +19: his record
-        // is still in the pool after 98DB, so it turns him and puts his footprint on the cell of the entry, and the building is free again.
+        // A soldier who dies inside (the map 2: a militiaman with two points of health went into a sawmill and bled to death there). His first update as a dead man makes +19 negative (A4DF), so the tail of the building (4368) takes
+        // him out of its +1C. It counts on: at 32h CC0C reads the owner from the start of the pool (+3 of the base is the byte +2 of the first record), at 3Ch CB21 finds +1C = 0 and nobody comes out.
         foe.Removed = true; battle.Occupancy.ClearReference(foe.Id);
         var man = battle.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && a != battle.Hero && (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 0x1000) != 0);
         Teleport(battle, man, entry.X, entry.Y); man.Record[0x17] |= 0x40; mill.Record[0x17] |= 0x40; battle.Advance(1 / 18.2);
         Check((man.Record[0x17] & 0x80) != 0 && mill.Record[0x22] == 1, $"Another soldier goes in (+17 {man.Record[0x17]:X2}, +22 {mill.Record[0x22]})");
+        // 90EF: whoever takes the last health, the man lies down at his own next turn; until then his footprint stays.
+        var victim = battle.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && a != battle.Hero && a != man && (a.Record[0x17] & 0x80) == 0 && battle.Occupancy.Cells.Contains(a.Id));
+        victim.Record[0x19] = 0; typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [victim]);
+        bool stands = !victim.Removed && battle.Occupancy.Cells.Contains(victim.Id); battle.Advance(1 / 18.2);
+        Check(stands && victim.Dying && (victim.Record[0x19] & 0xf0) == 0xf0 && !battle.Occupancy.Cells.Contains(victim.Id), $"90EF: a man struck down keeps his cell until his own turn (before {stands}, dying {victim.Dying}, +19 {victim.Record[0x19]:X})");
         int plane = (man.Record[0x0d] & 3) * battle.Occupancy.Width * battle.Occupancy.Height;
-        man.Record[0x19] = 0; int held = 0;
+        man.Record[0x19] = 0; int held = 0; battle.Advance(1 / 18.2); bool forgotten = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(mill.Record.AsSpan(0x1c)) == 0; byte heir = battle.FirstOfPool()![2];
         for (; held < 90 && mill.Record[0x22] != 0; held++) battle.Advance(1 / 18.2);
-        Check(man.Removed && held is > 50 and < 70 && mill.Record[0x22] == 0 && (man.Record[0x17] & 0xa0) == 0x20 && battle.Occupancy.Cells[plane + at((byte)entryCell.X, (byte)entryCell.Y)] == man.Id,
-            $"CB21 lets the dead soldier out as well: the building goes on after {held} updates (+17 {man.Record[0x17]:X2}, +22 {mill.Record[0x22]}, the cell {battle.Occupancy.Cells[plane + at((byte)entryCell.X, (byte)entryCell.Y)]:X})");
+        Check(man.Removed && forgotten && held is > 50 and < 70 && mill.Record[0x22] == 0 && mill.Record[3] == heir && (man.Record[0x17] & 0x80) != 0 && battle.Occupancy.Cells[plane + at((byte)entryCell.X, (byte)entryCell.Y)] == 0,
+            $"The tail 4368 forgets the soldier who died inside: the building goes on after {held} updates, nobody comes out (forgotten {forgotten}, owner {mill.Record[3]} of {heir}, +17 {man.Record[0x17]:X2}, +22 {mill.Record[0x22]}, the cell {battle.Occupancy.Cells[plane + at((byte)entryCell.X, (byte)entryCell.Y)]:X})");
+        // A4DF turns its frames on the even values of +2E, which 8227 counts for the dead too: DAT[4F] frames of two updates each (the scripts of ARMY__01/02/03 run in NORWIND.EXE: 15 updates for 7 frames).
+        var last = battle.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && a != battle.Hero && (a.Record[0x17] & 0x80) == 0); last.Record[0x19] = 0; battle.Advance(1 / 18.2);
+        int frames = last.Record[0x15], lying = 1; for (; lying < 100 && last.Dying; lying++) battle.Advance(1 / 18.2);
+        Check(frames > 0 && lying is var all && all >= 2 * frames + 1 && all <= 2 * frames + 7, $"A4DF: the death lasts two updates a frame ({frames} frames, {lying} updates with the countdown EFh.. of the end)");
         // One whose health ends just before the way out: CB21 (3Ch) clears his 80h while A4DF still counts his six updates (+19 from 0 to FAh), so his next update is the ordinary death of a man on the map and
         // the cell of the entry is free in the end.
         man.Record[0x17] = 0; battle.Occupancy.ClearReference(man.Id);
