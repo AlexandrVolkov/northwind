@@ -3,7 +3,9 @@
 
 Sending EDD5 (with EE69), first contact F250, war declaration F000/F057 (with EEFA, 21459, 23A6E,
 1EAD8) and third-party reactions EF3F including its deferred re-entry. Handlers of other message
-types are stubbed at their entries and recorded. Cases are stored in the fixture for C# replay.
+types are stubbed at their entries and recorded. The result "react" calls EF3F itself with each of its four
+tables: a war declared inside the reaction to an alliance, a vassalage or a peace is deferred with its own
+table (EFDB..EFFB). Cases are stored in the fixture for C# replay.
 """
 import argparse
 import hashlib
@@ -14,10 +16,10 @@ import struct
 from unicorn.x86_const import *
 from analyze_executable import analyze
 from verify_combat import CombatOracle
-from forestry_source import source_constants
+from forestry_source import source_constants, read_le_objects, INNER_MZ
 
 PARTICIPANTS = 8
-TYPES = 30
+TYPES = 33
 KERNEL = {0xf250, 0xf000, 0xf057, 0xe65a}
 
 
@@ -48,12 +50,12 @@ def cases():
 def generate(game):
     constants = source_constants(game); report, code = analyze(game)
     o = DiplomacyOracle(code, report['fs_assignments'], constants)
-    le3 = Path(__file__).resolve().parents[1] / 'build/assembly/LE_3.bin'
-    data = le3.read_bytes()
+    exe = (game / 'NORWIND.EXE').read_bytes()
+    data = read_le_objects(exe, INNER_MZ)[1][2]['payload']
     table = bytearray(data[0xefb:0xefb + 0x13 * TYPES])
     handlers = sorted({struct.unpack_from('<I', table, 0x13 * k + 8)[0] for k in range(TYPES)})
     for k in range(TYPES): struct.pack_into('<I', table, 0x13 * k + 8, o.CODE + struct.unpack_from('<I', table, 0x13 * k + 8)[0])
-    reactions = data[0xddb:0xddb + 72]
+    reactions = data[0xddb:0xefb]   # war, E23 alliance, E6B vassalage, EB3 peace: 72 bytes each
     calls = []
 
     def stub(address):
@@ -67,8 +69,8 @@ def generate(game):
     for at, value in [(0xee05, 0xefb), (0xf04c, 0xddb), (0xef3f, 0xdd7), (0xef4c, 0xdd7), (0xefd0, 0xdd7), (0xefe2, 0xdd7)]:
         window = bytes(o.cpu.mem_read(o.CODE + at, 10)); k = window.index(struct.pack('<I', value))
         o.cpu.mem_write(o.CODE + at + k, struct.pack('<I', OBJ3 + value))
-    o.mode = 'send'; all_cases = cases(); digest = hashlib.sha256()
-    for case in all_cases:
+    o.mode = 'send'; all_cases = cases(); digest = hashlib.sha256(); react = hashlib.sha256(); reacted = 0
+    for case, table_index in [(c, None) for c in all_cases] + [(c, k % 4) for k, c in enumerate(all_cases) if c['sender'] != c['other']]:
         calls.clear(); n = case['count']
         o.cpu.mem_write(0x97a, bytes(0xf5 * 8)); o.cpu.mem_write(OBJ3 + 0xefb, bytes(table)); o.cpu.mem_write(OBJ3 + 0xddb, reactions)
         o.cpu.mem_write(0x6c6, bytes([n])); o.cpu.mem_write(OBJ3 + 0xdd7, bytes(4)); o.cpu.mem_write(0x1ca9, struct.pack('<I', case['time']))
@@ -82,13 +84,14 @@ def generate(game):
             stats = o.PARTICIPANTS + 0x1a35 * p
             o.cpu.mem_write(stats + 5, bytes([case['dead'][p]])); o.cpu.mem_write(stats + 0x73, struct.pack('<I', case['reputation'][p]))
         o.cpu.reg_write(UC_X86_REG_EAX, case['type'] | (case['other'] << 8)); o.cpu.reg_write(UC_X86_REG_EBX, case['sender'] | (case['other'] << 8))
-        o.cpu.reg_write(UC_X86_REG_EBP, case['param']); o.run(o.CODE + 0xedd5)
+        o.cpu.reg_write(UC_X86_REG_EBP, case['param'] if table_index is None else OBJ3 + 0xddb + 72 * table_index); o.run(o.CODE + (0xedd5 if table_index is None else 0xef3f))
         state = b''.join(bytes(o.cpu.mem_read(0x97a + 0xf5 * p + 0x12, 4)) + bytes(o.cpu.mem_read(0x97a + 0xf5 * p + 0xb9, 16)) +
                          bytes(o.cpu.mem_read(0x97a + 0xf5 * p + 0x34, 112)) + bytes(o.cpu.mem_read(o.PARTICIPANTS + 0x1a35 * p + 0x73, 4)) for p in range(n))
-        digest.update(state + json.dumps([o.cpu.reg_read(UC_X86_REG_EAX) & 255, calls]).encode())
+        if table_index is None: digest.update(state + json.dumps([o.cpu.reg_read(UC_X86_REG_EAX) & 255, calls]).encode())
+        else: react.update(state + json.dumps(calls).encode()); reacted += 1
     return {'format_version': 1, 'source_sha256': {'NORWIND.EXE': report['source_sha256']['NORWIND.EXE']},
             'type_table_sha256': hashlib.sha256(data[0xefb:0xefb + 0x13 * TYPES]).hexdigest(),
-            'cases': all_cases, 'results': {'send': {'case_count': len(all_cases), 'sha256': digest.hexdigest()}}}
+            'cases': all_cases, 'results': {'send': {'case_count': len(all_cases), 'sha256': digest.hexdigest()}, 'react': {'case_count': reacted, 'sha256': react.hexdigest()}}}
 
 
 if __name__ == '__main__':

@@ -24,6 +24,7 @@ public partial class TestRunner : Node
             switch (mode)
             {
                 case "footprint-scene": await FootprintSceneChecks(); break;
+                case "campaign-soak": CampaignSoakChecks(); break;
                 case "teymur-roles": TeymurRoleChecks(); WalkContactChecks(); break;
                 case "forest-sight": ForestSightChecks(); ForestTalkerChecks(); await ForestSightScene(); break;
                 case "map5-slots": Map5SlotChecks(); await Map5SceneChecks(); break;
@@ -92,6 +93,7 @@ public partial class TestRunner : Node
                 case "horde-ore-cycle": HordeOreCycleChecks(); WrkTailCallChecks(); break;
                 case "phantom-appearance": PhantomAppearanceChecks(); break;
                 case "capture-cursor": CaptureCursorChecks(); break;
+                case "building-capture": CaptureChecks(); SquadTargetChecks(); PhantomPlaceChecks(); break;
                 case "order-capture": OrderCaptureChecks(); CaptureCursorChecks(); break;
                 case "leader-buildcheck": BuildCheckOracleChecks(); break;
                 case "carrier-prologue": CarrierPrologueChecks(); break;
@@ -219,7 +221,7 @@ public partial class TestRunner : Node
                 case "original-ai": OriginalAiChecks(); OriginalAiInitChecks(); OriginalAiTurnChecks(); OriginalAiPlanChecks(); OriginalAiUpkeepChecks(); OriginalAiResearchChecks(); OriginalAiSquadChecks(); OriginalAiSquadStepChecks(); OriginalAiSquadStateChecks(); OriginalAiMilitaryChecks(); OriginalAiGarrisonChecks(); OriginalAiOrderChecks(); OriginalAiEconomyChecks(); OriginalAiWorkerChecks(); OriginalAiFormationChecks(); break;
                 case "missing-assets": MissingAssetsChecks(); break;
                 case "aiperf": Perf(); break;
-                case "skirmish-ai": AiFellerChecks(); AiMinerChecks(); DeadTargetSwingChecks(); HordeWorkerChecks(); LeaderDeathChecks(); ScenarioRivalChecks(); HordeSettlementChecks(); ScenarioWorkerChecks(); SiegeChecks(); SiegeCrewChecks(); SiegeBoardingChecks(); BewitchedChecks(); ChainedWarriorChecks(); WorkerWalkChecks(); DebrisChecks(); BridgeChecks(); FenceChecks(); RepairChecks(); FlowChecks(); ChopNearbyChecks(); IdleWorkerChecks(); TreeFallChecks(); ProducerChecks(); LabChecks(); AiScriptProductionChecks(); FaunaChecks(); BirdChecks(); SceneryChecks(); FaunaBehaviourChecks(); TowerChecks(); CaptureChecks(); SmokeChecks(); FrameTailChecks(); DamageExplosionChecks(); GateChecks(); ContainerChecks(); PhantomJugChecks(); DialogChecks(); PitChecks(); RockfallChecks(); SkirmishHordeChecks(); SkirmishAiChecks(); SkirmishRivalChecks(); SkirmishImprovedChecks(); break;
+                case "skirmish-ai": AiFellerChecks(); AiMinerChecks(); DeadTargetSwingChecks(); SquadTargetChecks(); PhantomPlaceChecks(); HordeWorkerChecks(); LeaderDeathChecks(); ScenarioRivalChecks(); HordeSettlementChecks(); ScenarioWorkerChecks(); SiegeChecks(); SiegeCrewChecks(); SiegeBoardingChecks(); BewitchedChecks(); ChainedWarriorChecks(); WorkerWalkChecks(); DebrisChecks(); BridgeChecks(); FenceChecks(); RepairChecks(); FlowChecks(); ChopNearbyChecks(); IdleWorkerChecks(); TreeFallChecks(); ProducerChecks(); LabChecks(); AiScriptProductionChecks(); FaunaChecks(); BirdChecks(); SceneryChecks(); FaunaBehaviourChecks(); TowerChecks(); CaptureChecks(); SmokeChecks(); FrameTailChecks(); DamageExplosionChecks(); GateChecks(); ContainerChecks(); PhantomJugChecks(); DialogChecks(); PitChecks(); RockfallChecks(); SkirmishHordeChecks(); SkirmishAiChecks(); SkirmishRivalChecks(); SkirmishImprovedChecks(); break;
                 default: throw new ArgumentException($"Unknown test mode: {mode}");
             }
             GD.Print($"C# {mode}: PASS ({_checks} checks)");

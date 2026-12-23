@@ -65,14 +65,12 @@ public sealed partial class Skirmish
                 r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
-        private BuilderProbe Probe(byte[] template, byte layer, uint x, uint y) => OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties,
-            battle.Occupancy.Cells, Math.Min((byte)(layer & 3), (byte)2), template, x, y, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
         public (bool Found, byte Layer, uint X, uint Y) FindSpot(byte template, byte army)   // 9064 beside the mage
         {
             var phantom = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[template].RawRecordHex);
             var spot = OriginalSpotFinder.Find(Attacker.Record, phantom, Attacker.Parameters, battle._terrainCatalog.NextRandomByte, (layer, x, y) =>
             {   // AC63 (OriginalCreationPlacement.Probe): the plane is empty under the footprint and the terrain bears the phantom
-                return Probe(phantom, layer, x, y) == BuilderProbe.Clear;
+                return battle.ExitPlace(phantom, layer, x, y, out _) == 0;   // with the cells the walkers have taken for the step (8114 writes the footprint there at once)
             });
             return (spot.Found, spot.Layer, spot.X, spot.Y);
         }
@@ -296,8 +294,7 @@ public sealed partial class Skirmish
             var template = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[3].RawRecordHex);
             var found = OriginalCreationPlacement.Search(battle._terrainCatalog.NextRandomByte, battle._terrainCatalog.NextSecondaryByte, (uint)battle.Map.Width * 32, (uint)battle.Map.Height * 32, template, x, y, (px, py) =>
             {   // AC63 on the plane of the flag
-                return OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min((byte)(flag & 3), (byte)2),
-                    template, px, py, reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status;
+                return battle.ExitPlace(template, flag, px, py, out _) switch { 0 => BuilderProbe.Clear, 2 => BuilderProbe.Blocked, _ => BuilderProbe.Rejected };
             });
             return found;
         }

@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **116** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **87**
+- Записей адаптеров/заглушек/исключений: **118** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **89**
   - статус `partial` / `partial + ported`: **11**
   - без прямой пометки: **18**
-  - с существующей фикстурой/тестом `tests/`: **98**
+  - с существующей фикстурой/тестом `tests/`: **100**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -28,6 +28,7 @@
 | `scripts/Skirmish.cs` | `PlayerStartBoost` | исключение пользователя | `LE:1 0x2F03`, `LE:1 0x2DF8` | ported | да: `resources.json`, `block-g2df8.json` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/Skirmish.cs` | `ResumeGoal` | исключение пользователя | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/Skirmish.cs` | `Target` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
+| `scripts/Skirmish.cs` | `MirroredTarget` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `EffectRequests` | временный адаптер | `LE:1 0x96CD` | ported | да: `effect-pool.json`, `verify_effect_pool.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `Strike` | временный адаптер | `LE:1 0xD740`, `LE:1 0x982B` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `Objective` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
@@ -131,6 +132,7 @@
 | `scripts/SkirmishWalkWorld.cs` | `SkirmishWalkWorld` | временный адаптер | `LE:1 0x70B0`, `LE:1 0x7FA7` | ported | да: `unit-walk.json`, `verify_unit_walk.py` | адаптер резервирования клетки и синхронизации маршрута `SkirmishRoute` | перевести `Admission` целиком на плоскости занятости без отдельного резерва порта |
 | `scripts/SkirmishWalkWorld.cs` | `Admission` | временный адаптер | `LE:1 0x7C63`, `LE:1 0x7FA7` | ported | да: `movement-admission.json`, `route-pool.json` | адаптер резервирования клетки и синхронизации маршрута `SkirmishRoute` | перевести `Admission` целиком на плоскости занятости без отдельного резерва порта |
 | `scripts/SkirmishWalkWorld.cs` | `OriginalStep` | временный адаптер | `LE:1 0x7FA7`, `LE:1 0x7FA7` | ported | да: `route-pool.json`, `verify_route_contact.py` | адаптер резервирования клетки и синхронизации маршрута `SkirmishRoute` | перевести `Admission` целиком на плоскости занятости без отдельного резерва порта |
+| `scripts/SkirmishWalkWorld.cs` | `GiveBackEarlyRoute` | временный адаптер | `LE:1 0x70B0`, `LE:1 0x7FA7` | ported | да: `unit-walk.json`, `verify_unit_walk.py` | адаптер резервирования клетки и синхронизации маршрута `SkirmishRoute` | перевести `Admission` целиком на плоскости занятости без отдельного резерва порта |
 | `scripts/StubActionWorld.cs` | `StubActionWorld` | временный адаптер | тестовая заглушка мира `IUnitActionWorld` | не привязано к пометке | нет прямой фикстуры | базовый класс бросает `NotSupportedException` для неподключённых служб | не заменять: служит базовым контрактом для частичных миров и тестов |
 | `scripts/StubObjectScriptWorld.cs` | `StubObjectScriptWorld` | временный адаптер | тестовая заглушка мира `IObjectScriptWorld` | не привязано к пометке | нет прямой фикстуры | базовый класс бросает `NotSupportedException` для ненужных скрипту служб | не заменять: служит базовым контрактом для WRK-обёрток (включая `CampScriptWorld`) |
 

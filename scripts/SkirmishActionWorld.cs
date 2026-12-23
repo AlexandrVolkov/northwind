@@ -220,6 +220,9 @@ public sealed partial class Skirmish
         // An attack order of the player (Attack sets Target): the target goes into +1C, where the handlers (8EC7, 8E81) look for it.
         // A worker led by its record (the AI's 58h/48h/60h): +1C is the job the AI wrote (a mine), not an attack order; Target only mirrors it.
         if (AiMinerLed(actor) || AiFellerLed(actor) || RecordLed(actor)) actor.Target = BitConverter.ToUInt32(actor.Record, 0x1c);
+        // The squads of the AI (1EE02, 1FB9C) write their target into +1C themselves. Nobody in the port has changed the mirror since the last update: the record leads. Before (23.12) the old mirror was written over the new
+        // target with a fresh request 50h, the squad wrote its own again, and the soldier stood with +14 = 52h for as long as the squad kept the target; the column behind him waited too (7E2D: bit 40h = wait).
+        else if (actor.Target == actor.MirroredTarget) actor.Target = BitConverter.ToUInt32(actor.Record, 0x1c);
         if (actor.Target != 0 && Find(actor.Target) is not { Alive: true }) actor.Target = 0;   // the ordered target is gone: the order ends (otherwise it is written again every update)
         if (actor.Target != 0 && BitConverter.ToUInt32(actor.Record, 0x1c) != actor.Target)
         { BitConverter.TryWriteBytes(actor.Record.AsSpan(0x1c), actor.Target); actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x50); }   // +14 bits 3..5 = the next state 2 (839F: the unit has a target), bit 6 = the flag in BL: the same OriginalFauna.Hunt writes
@@ -239,7 +242,7 @@ public sealed partial class Skirmish
         if (SiegeScript(actor) && !SiegeCrew(actor)) return;   // ARMY__02.WRK 1035..1045 (catapult F86) / 150B..151B (ballista 1462): FS:115 = 8917, an empty machine (+31 = FFh) skips 8227
         try { OriginalUnitActions.F8227(world, new ActionRegs { Esi = actor.Id }, actor.Record, 0x6007e8, BrainHandlers(actor) ?? StandardUnitHandlers); }
         catch (ActionNotDriven e) { throw new InvalidOperationException($"The original brain needs: {e.Message}"); }
-        uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c);
+        uint targetId = BitConverter.ToUInt32(actor.Record, 0x1c); actor.MirroredTarget = targetId;
         if (targetId != actor.Target) { actor.Target = targetId; if (targetId != 0 && actor.Goal != null) { actor.ResumeGoal = actor.Goal; actor.Goal = null; } }
         // The walk of an AI worker ended (8273: AH = 1 after a failed 73F5, or arrival): no request, no step, state not 1 -> the goal is gone (the original has no goal of its own; here it mirrors +22/+23).
         if (actor.Worker && actor.Goal != null && (AiSlots.Contains(actor.Record[3]) || RecordLed(actor)) && (actor.Record[0x2d] >> 4) != 2 && (actor.Record[0x2d] & 15) != 2 && (actor.Record[0x14] & 7) != 1 && (actor.Record[0x14] & 0x40) == 0)
@@ -419,7 +422,7 @@ public sealed partial class Skirmish
                 }
                 case 0x43e5:   // the footprint of the object ESI (its template's DAT[03] × DAT[04]) at its place: EAX = the reference, 0 = removed (CAEE: a building takes the soldier at its entry)
                 {
-                    var o = battle.Find(g.Esi) ?? No<SkirmishActor>($"43E5 object {g.Esi:X}");
+                    var o = battle.ActorOf(g.Esi) ?? No<SkirmishActor>($"43E5 object {g.Esi:X}");   // the dead too: CB21
                     if (Siege && o != actor) Boarded = o;   // CAEE of 8917: the visitor the machine takes
                     battle.Occupancy.WriteFootprint(o.Parameters[3], o.Parameters[4], o.Record[0x0d], BitConverter.ToUInt32(o.Record, 4), BitConverter.ToUInt32(o.Record, 8), g.Eax);
                     g.Ecx = g.Eax; g.Edx = g.Eax; return;
@@ -431,7 +434,8 @@ public sealed partial class Skirmish
                 }
                 case 0xae3a:   // AE3A of the object ESI (CB21 turns the soldier it lets out): the record of that object, not of this world's unit
                 {
-                    var o = battle.Find(g.Esi) ?? No<SkirmishActor>($"AE3A object {g.Esi:X}");
+                    // CB21 does not look at +19: a soldier who bled to death inside the building (912E) is let out all the same, his record is still in the pool after 98DB and his reference takes the cell of the entry for good
+                    var o = battle.ActorOf(g.Esi) ?? No<SkirmishActor>($"AE3A object {g.Esi:X}");
                     OriginalUnitActions.FAE3A(this, g, o.Record); return;
                 }
                 case 0xd1ba when Siege:   // D1BA (8917, 89EA): the machine ESI passes to the participant AL of the crew it took (Skirmish.HandOver); the script goes on with its record (103B: +0F = 7, 8227)

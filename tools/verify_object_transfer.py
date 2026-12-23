@@ -37,6 +37,15 @@ def cases():
         out.append({'owner': rng.randrange(2), 'sarmy': rng.randrange(3), 'stmpl': rng.randrange(4), 'seed': rng.randrange(1 << 32), 'g273f': rng.randrange(256), 'ax': rng.randrange(1 << 32),
                     'tsize': tsize, 'tflags': [[rng.choice([0, 8, 0x100000, 0x40000, 0x400000, rng.randrange(1 << 32)]) for _ in range(4)] for _ in range(3)],
                     'tb34': [[rng.randrange(256) for _ in range(2)] for _ in range(3)], 'objs': objs, 'hint': rng.randrange(count + 1), 'fail': fail})
+    # the owner gives the object to himself (a building held by his own soldier): the source is a record of the chain that is searched
+    for n in range(300):
+        tsize = [[rng.choice([0x40, 0x44, 0x50, 0x60]) for _ in range(4)] for _ in range(3)]
+        count = rng.randrange(1, 6)
+        objs = [{'army': rng.randrange(3), 'tmpl': rng.randrange(4), 'slack': rng.choice([0, 0, 8, 0x20, 0x40, 0x80, rng.randrange(0x100)])} for _ in range(count)]
+        inside = rng.randrange(count)
+        out.append({'owner': rng.randrange(2), 'sarmy': objs[inside]['army'], 'stmpl': objs[inside]['tmpl'], 'seed': rng.randrange(1 << 32), 'g273f': rng.randrange(256), 'ax': rng.randrange(1 << 32),
+                    'tsize': tsize, 'tflags': [[rng.choice([0, 8, 0x100000, 0x40000, 0x400000, rng.randrange(1 << 32)]) for _ in range(4)] for _ in range(3)],
+                    'tb34': [[rng.randrange(256) for _ in range(2)] for _ in range(3)], 'objs': objs, 'hint': rng.randrange(inside + 1), 'fail': False, 'inside': inside})
     return out
 
 
@@ -74,9 +83,13 @@ def generate(game):
         x = case['seed']; src = bytearray()
         for _ in range(0x70): x = (x * 1664525 + 1013904223) & 0xffffffff; src.append(x >> 24)
         src[0] = case['sarmy']; src[0xe] = case['stmpl']; struct.pack_into('<I', src, 0x10, 0x70)
-        o.cpu.mem_write(o.POOL + SRC, bytes(src))
+        src_at = SRC
+        if 'inside' in case:   # the record keeps its place, its owner and the length of its block
+            src_at = starts[case['inside']]; size = case['tsize'][case['sarmy']][case['stmpl']]
+            src[3] = case['owner']; src[0x10:0x14] = bytes(o.cpu.mem_read(o.POOL + src_at + 0x10, 4)); src = src[:size]
+        o.cpu.mem_write(o.POOL + src_at, bytes(src))
         o.cpu.mem_write(0x273f, bytes([case['g273f'], 0x55]))
-        o.cpu.reg_write(UC_X86_REG_EAX, case['owner'] | (case['ax'] & 0xffffff00)); o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + SRC)
+        o.cpu.reg_write(UC_X86_REG_EAX, case['owner'] | (case['ax'] & 0xffffff00)); o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + src_at)
         for q in (UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDX, UC_X86_REG_EDI): o.cpu.reg_write(q, 0x1234)
         o.run(o.CODE + 0xd1ba)
         dump = bytes(o.cpu.mem_read(o.POOL + SRC, 0x70)) + bytes(o.cpu.mem_read(o.POOL + R, 0x700)) + bytes(o.cpu.mem_read(part + 5, 13)) + bytes(o.cpu.mem_read(0x273f, 2))

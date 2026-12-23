@@ -76,6 +76,8 @@ public sealed class SkirmishActor
     /// <summary>Closest the actor has come to its goal and when (adapter: an AI move that makes no progress ends, see
     /// <c>Skirmish.ExecuteAiCommands</c>).</summary>
     public uint Target { get; set; }
+    /// <summary>ADAPTER (until Target, the mirror of +1C, is gone). +1C at the end of the last update of the original brain. While <see cref="Target"/> still equals it, nobody in the port has ordered another target, and what stands in +1C now (the squads of the AI write there) leads.</summary>
+    internal uint MirroredTarget { get; set; }
     /// <summary>Taken out of the original AI's squads by the improved logic: it is on an attack wave and invisible to the squad machinery.</summary>
     public bool Detached { get; set; }
     /// <summary>The building is being repaired: the maintenance step C80D pays its price at every condition step (WorkFlags = 1).</summary>
@@ -317,7 +319,9 @@ public sealed partial class Skirmish : IDisposable
     public bool HandOver(SkirmishActor actor, byte newOwner)
     {
         var unit = actor.Record;
-        if (unit[3] == newOwner || newOwner >= SkirmishObjectPool.Owners) return false;
+        // D1BA does not compare the owners: a building held by a soldier of the participant who owns it already (two of them went in one after another) is copied inside the same chain and loses 280h of +17 like any
+        // other. Refused here (until 23.12) it kept the 200h that CC00 sets before the call, and the tail of 42BB (4360) took it from every attacker as a target for the rest of the battle.
+        if (newOwner >= SkirmishObjectPool.Owners) return false;
         if (actor.PoolRecord >= 0 && unit.Length >= 0x10)
         {
             ObjectPool.Store(actor.PoolRecord, unit, unit[0], unit[0xe]);
@@ -479,10 +483,12 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The record behind a reference whether its object lives or not: 98DB only unlinks a dead object from its participant's chain and
     /// leaves its 64 bytes in the pool, so 93AD/93DF read the last X, Y and +0D of a target that is gone (docs/dead-target-swing-audit.md, G30).
     /// The references of the port are not reused, so A758's reuse of the slot by a new object of the same owner does not arise.</summary>
-    internal byte[]? RecordOf(uint id)
+    internal byte[]? RecordOf(uint id) => ActorOf(id)?.Record;
+    /// <summary>The object behind a reference, living or dead (<see cref="Find"/> gives the living only).</summary>
+    internal SkirmishActor? ActorOf(uint id)
     {
         for (; _actorsIndexed < Actors.Count; _actorsIndexed++) _actorIndex.TryAdd(Actors[_actorsIndexed].Id, Actors[_actorsIndexed]);
-        return _actorIndex.TryGetValue(id, out var actor) ? actor.Record : null;
+        return _actorIndex.GetValueOrDefault(id);
     }
     public bool Inside(Vector2I cell) => cell.X >= 0 && cell.Y >= 0 && cell.X < Map.Width && cell.Y < Map.Height;
     public void Log(string text) { Events.Add(text); if (Events.Count > 5) Events.RemoveAt(0); }
@@ -1079,7 +1085,7 @@ public sealed partial class Skirmish : IDisposable
     {
         if (_motionWorld != null) return;
         if (_walkWorld == null) { _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = (army, type, x, y, creator) => { FootstepCalls++; Fx.Create(army, type, 0, x, y, creator, 0); } }; _walkStep = new OriginalUnitWalk(_walkWorld); }
-        _motionWorld = new SkirmishMotionWorld(_walkStep!); _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion;
+        _motionWorld = new SkirmishMotionWorld(_walkStep!) { BeforeWalk = _walkWorld!.GiveBackEarlyRoute }; _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion;
     }
     /// <summary>12930 (state 4 of the motion machine) for the actor: the pixel move along the heading toward the goal cell +22/+23 (the flight of the birds); AC63 (the place is free) is the admission of the cell, 43B0 the footprint.</summary>
     private byte MoveStepOf(SkirmishActor actor, byte bl)
@@ -1102,7 +1108,7 @@ public sealed partial class Skirmish : IDisposable
     }
     private byte WalkOnce(SkirmishActor actor)
     {
-        if (!MotionAutomaton) return _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0);
+        if (!MotionAutomaton) { _walkWorld!.GiveBackEarlyRoute(); return _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0); }
         EnsureMotion();
         _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.MoveStepOf = bl => MoveStepOf(actor, bl); _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
         _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = () => BorderClass(actor); _motionWorld.Cross = () => CrossBorder(actor); _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
@@ -1542,7 +1548,8 @@ public sealed partial class Skirmish : IDisposable
     }
     private sealed class DeathWorld(Skirmish battle, SkirmishActor actor) : IDeathWorld
     {
-        public void ClearOccupancy() { }
+        /// <summary>A4FE: 43B0 with zero. A unit on the map has lost its footprint in <see cref="Skirmish.Remove"/> already; one whom CB21 has let out of a building after his death (3Ch of CB77) has just got it back.</summary>
+        public void ClearOccupancy() => battle.Occupancy.ClearReference(actor.Id);
         /// <summary>9727 of the corpse: the type DAT[53 + kind] of the army of the dead unit (SkirmishDeathEffects).</summary>
         public void Corpse(byte army, byte code, uint x, uint y) => battle.DeathEffect(actor, army, code, x, y);
         public void Remove() { actor.Dying = false; battle.DetachFromPool(actor); }
