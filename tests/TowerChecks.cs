@@ -94,6 +94,25 @@ public partial class TestRunner
                 $"A walker handed over with {rest} pixels of his step left stands at its end ({unit.Position} for {end}) and holds only that cell ({string.Join(' ', Held())}; before {string.Join(' ', before)})");
         }
     }
+    /// <summary>A step under way is never begun anew nor cut short: a carrier whose walk the motion machine began itself (the mirror Stepping says no), and a mage who begins to vanish in the middle of a step (878D waits for the rest of the machine).</summary>
+    private void StepKeptChecks()
+    {
+        using var battle = CreateFundedSkirmish(); battle.AiEnabled = false; battle.WorkerBrain = false;
+        int Cells(SkirmishActor a) => battle.Occupancy.Cells.ToArray().Count(v => v == a.Id);
+        bool Between(SkirmishActor a) { for (int t = 0; t < 200 && !((a.Record[0x24] & 7) == 4 && a.Record[0x2c] is > 16 and < 28); t++) battle.Advance(1 / 18.2); return (a.Record[0x24] & 7) == 4 && Cells(a) == 2; }
+        var worker = battle.SpawnForTest(10, battle.PlayerCastle.Cell + new Vector2I(7, 7), 0); battle.Move([worker.Id], worker.Cell + new Vector2I(6, 0)); bool walking = Between(worker);
+        int left = worker.Record[0x2c]; var end = worker.StepGoal; worker.Stepping = false; battle.Advance(1 / 18.2);
+        Check(walking && (worker.Record[0x24] & 7) == 4 && worker.Record[0x2c] < left, $"The step of the worker goes on ({left} → {worker.Record[0x2c]} pixels, phase {worker.Record[0x24] & 7})");
+        for (int t = 0; t < 40 && worker.Record[0x2c] != 0; t++) battle.Advance(1 / 18.2);
+        Check(worker.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Cells(worker) == 1, $"The worker ends his step in the middle of the cell {end} ({worker.Position}) and holds one cell ({Cells(worker)})");
+        var phantom = battle.SummonPhantom(battle.SpawnForTest(11, battle.PlayerCastle.Cell + new Vector2I(7, 11), 0))!; for (int t = 0; t < 200 && battle.IsVanishing(phantom); t++) battle.Advance(1 / 18.2);
+        phantom.Goal = phantom.Cell + new Vector2I(5, 0); phantom.Record[0x22] = (byte)phantom.Goal.Value.X; phantom.Record[0x23] = (byte)phantom.Goal.Value.Y; phantom.Record[0x2d] = 0x22; phantom.Record[0x24] = 0; battle.StepBudget = 5;
+        for (int t = 0; t < 40 && !((phantom.Record[0x24] & 7) == 4 && phantom.Record[0x2c] is > 16 and < 28); t++) battle.StepWalk(phantom);
+        walking = Cells(phantom) == 2; left = phantom.Record[0x2c]; end = phantom.StepGoal; phantom.Stepping = true; phantom.Record[0x14] = 3; phantom.Record[0x15] = 0; int updates = 0;
+        for (; updates < 60 && (phantom.Record[0x2d] & 15) != 5; updates++) battle.MageStandardStep(phantom);
+        Check(walking && updates is > 3 and < 60 && phantom.Position == new Vector2(end.X * 32 + 16, end.Y * 32 + 16) && Cells(phantom) == 1,
+            $"The phantom walks the last {left} pixels to {end} before it begins to vanish (after {updates} updates at {phantom.Position}, cells {Cells(phantom)})");
+    }
     private void CaptureChecks()
     {
         using var battle = CreateFundedSkirmish();

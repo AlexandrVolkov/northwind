@@ -1130,8 +1130,12 @@ public sealed partial class Skirmish : IDisposable
         // Every unit walks by the route step of the original (7FA7 with its waits and rebuilds); the CanEnter adapter is gone (7.12).
         world.CanEnter = null;
     }
+    /// <summary>The unit is between two cells: 70B0 in the phases 3 (the turn toward the granted cell) and 4 (the way there).</summary>
+    private static bool InStep(SkirmishActor actor) => (actor.Record[0x2d] & 15) == 2 && (actor.Record[0x24] & 7) is (3 or 4) && actor.Record[0x2c] != 0;
     private void MoveTick(SkirmishActor actor)
     {
+        // The record knows best whether a step is under way: the motion machine may have begun it itself (SwingStep of a worker without a brain), and a step begun anew here would leave the unit in the cell 43B7 has given him.
+        if (InStep(actor)) actor.Stepping = true;
         if (!actor.Stepping)
         {
             if (actor.Route.Count == 0)
