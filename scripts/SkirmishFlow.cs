@@ -119,17 +119,20 @@ public sealed partial class Skirmish
         }
     }
 
+    /// <summary>The flow adapters the user asked for on 22.11 (docs/flow.md: the ring of the buildings is left, a neighbouring free tree instead of waiting) work for the units of the player with either AI; the units of the AI
+    /// follow them only with the improved one, so the original AI is not changed.</summary>
+    internal bool FlowHelps(SkirmishActor unit) => ImprovedAi || unit.Team == 0;
     private int _flowSweep;
     /// <summary>Once a second idle units that stand in the ring of their own service building walk to the nearest free cell outside every ring (three per sweep).</summary>
     private void TickFlow()
     {
-        if (!FlowAdapters || !ImprovedAi || (++_flowSweep % 18) != 0) return;
+        if (!FlowAdapters || (++_flowSweep % 18) != 0) return;
         EnsureServiceZones();
         int moved = 0;
         foreach (var unit in Actors.ToArray())
         {
             if (moved >= 3) break;
-            if (!IdleForFlow(unit) || !_serviceCells.TryGetValue(unit.Cell, out var owner) || owner != unit.Team || IsAnimal(unit)) continue;
+            if (!FlowHelps(unit) || !IdleForFlow(unit) || !_serviceCells.TryGetValue(unit.Cell, out var owner) || owner != unit.Team || IsAnimal(unit)) continue;
             if (ParkingCell(unit, unit.Cell, 8) is { } spot && OrderMove(unit, spot, 1)) moved++;
         }
     }

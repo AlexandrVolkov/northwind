@@ -68,13 +68,13 @@ public partial class TestRunner
 
 public partial class TestRunner
 {
-    /// <summary>The improved AI (default): at war the settlements send waves against each other's buildings and the fighting leaves corpses.</summary>
+    /// <summary>The improved AI (a choice of the settings): at war the settlements send waves against each other's buildings and the fighting leaves corpses.</summary>
     private void SkirmishImprovedChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.RivalSlot = 1;
         using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
-        Check(battle.ImprovedAi, "The improved AI is the default");
+        Check(!battle.ImprovedAi, "The original AI is the default (the user's decision of 23.12)"); battle.ImprovedAi = true;
         for (int second = 0; second < 25 * 60 && !(battle.WavesLaunched >= 2 && battle.Corpses.Count(c => c[1] == 2) >= 3); second += 10)
             for (int t = 0; t < (int)(10 * 18.2); t++) battle.Advance(1 / 18.2);
         Check(battle.WavesLaunched >= 2, $"The improved AI launches attack waves ({battle.WavesLaunched})");

@@ -72,7 +72,12 @@ public partial class TestRunner
                     var goal = ReachableEdge(scene.Battle, direction); int spent = 0;
                     for (; spent < 6000 && scene.Battle.Hero.Alive; spent += 5)
                     {
-                        if (spent % 400 == 0) scene.Battle.Move([scene.Battle.Hero.Id], goal);
+                        if (spent % 400 == 0)
+                        {   // Игорь goes along half of the map 7 past the wolves and bears: alone he may fall on the way (he did with the original AI), so his soldiers go with him, by orders of the journal too
+                            var army = record == 1 ? scene.Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker && !a.Hero).Select(a => a.Id).ToArray() : [];
+                            if (army.Length > 0) scene.Battle.Move(army, (goal + new Vector2I(3, 3)).Clamp(Vector2I.Zero, new(scene.Battle.Map.Width - 1, scene.Battle.Map.Height - 1)));
+                            scene.Battle.Move([scene.Battle.Hero.Id], goal);
+                        }
                         Play(5); if (scene.CheckBorderCrossing()) { GD.Print($"B02: crossed to the map {MapAssets.Current} after {spent} updates"); return MapAssets.Current == map; }
                     }
                     GD.Print($"B02: not crossed, the leader {scene.Battle.Hero.Cell} of {goal}, alive {scene.Battle.Hero.Alive}"); return false;

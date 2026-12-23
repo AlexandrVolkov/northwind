@@ -255,15 +255,22 @@ public partial class TestRunner
 
         // The bearer falls: the nearest one takes the flag; with one unit left the flag goes.
         flag = scene.SquadFlags[0]; bearer = battle.Find(BitConverter.ToUInt32(flag, 0x18))!; var others = battle.SquadMembers(squad).Where(a => a != bearer).ToList(); Vector2 place = bearer.Position; scene.SelectSquad(squad);
-        bearer.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz);
+        bearer.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz); var last = others[0]; bool heroOfTest = who.StartsWith("Игорь");
         if (others.Count > 1)
         {
             var next = battle.Find(BitConverter.ToUInt32(flag, 0x18))!; float Far(SkirmishActor a) => Math.Max(Math.Abs(a.Position.X - place.X), Math.Abs(a.Position.Y - place.Y));
             Check(scene.SquadFlags.Contains(flag) && others.Contains(next) && Far(next) <= others.Min(Far) + 0x40 && !scene.Selection.Contains(bearer.Id) && scene.SelectedSquad == squad, $"BA60: the flag goes to the nearest one ({next.Source.TemplateName}), the fallen one leaves the selection");
-            foreach (var unit in others.Skip(1)) unit.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz);
+            if (heroOfTest)
+            {   // Everyone but the new bearer falls: 65DF looks for others only when the bearer is dead or out of the squad (65E8..65F8), so the flag stays over the last one, who is selected as a single unit; it goes with him.
+                foreach (var unit in others.Where(o => o != next)) unit.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz);
+                Check(scene.SquadFlags.Contains(flag) && scene.SelectedSquad == 0 && scene.Selection.SetEquals([next.Id]), $"65DF: the flag stays over the bearer who has outlived the squad (flags {scene.SquadFlags.Count}, selected {scene.Selection.Count})");
+                next.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz); Check(scene.SquadFlags.Count == 0, "and goes when he falls"); return;
+            }
+            // The new bearer falls too: BA60 finds one unit left, and the flag goes.
+            last = others.First(o => o != next); foreach (var unit in others.Where(o => o != last)) unit.Health = 0; scene.RunClock(2 / SkirmishMain.TimerHz);
         }
-        Check(scene.SquadFlags.Count == 0 && scene.SelectedSquad == 0 && scene.Selection.SetEquals([others[0].Id]), $"{who}: the last one is selected alone and has no flag (flags {scene.SquadFlags.Count}, selected {scene.Selection.Count})");
-        others[0].Health = 10;
+        Check(scene.SquadFlags.Count == 0 && scene.SelectedSquad == 0 && scene.Selection.SetEquals([last.Id]), $"{who}: the last one is selected alone and has no flag (flags {scene.SquadFlags.Count}, selected {scene.Selection.Count})");
+        last.Health = 10;
     }
     /// <summary>For the eye (a graphical renderer): the leader of each hero alone and the squad with its flag, build/squad-N-leader.png and build/squad-N.png.</summary>
     private async Task PlayerSquadShots()

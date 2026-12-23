@@ -226,6 +226,7 @@ public partial class TestRunner : Node
             }
             GD.Print($"C# {mode}: PASS ({_checks} checks)");
             await ToSignal(GetTree().CreateTimer(0.25), SceneTreeTimer.SignalName.Timeout);   // freed scenes and the audio server drop their stopped playbacks (the looped channels of the menus and the mission)
+            GC.Collect(); GC.WaitForPendingFinalizers(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);   // no finalizer of a Godot object is left for the closing of the engine
             GetTree().Quit();
         }
         catch (Exception error) { GD.PushError(error.ToString()); GetTree().Quit(1); }

@@ -549,7 +549,7 @@ public sealed partial class Skirmish
         if (stats[0x1a1f] == 10) OriginalTechRules.Complete(tree, 2, 9);
     }
 
-    /// <summary>The port's own AI logic (default) or the original's (settings): see <see cref="IAiMilitaryWorld.Improved"/>.</summary>
+    /// <summary>The port's own AI logic (a choice of the settings) or the original's (default): see <see cref="IAiMilitaryWorld.Improved"/>.</summary>
     public bool ImprovedAi { get; set; } = !DisplaySettings.OriginalAi;
     private byte[] _arctangent = [];
     private readonly OriginalLineNeighbors _lineNeighbors = OriginalLineNeighbors.From(GameData.Read<LineNeighborData>("res://data/line_neighbors.json"));

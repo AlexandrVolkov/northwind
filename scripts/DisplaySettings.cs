@@ -14,14 +14,14 @@ public partial class DisplaySettings : CanvasLayer
         new(1280, 800), new(1920, 1200), new(2560, 1600), new(3840, 2400),
     ];
     public static readonly Vector2I Minimum = new(1280, 720);
-    private const string File = "user://display.json";
+    internal const string File = "user://display.json";
 
     public static Vector2I Resolution { get; private set; } = Resolutions[0];
     public static bool Fullscreen { get; private set; }
     /// <summary>Show the original 640×480 frame only (pillarboxed) instead of widening the map window.</summary>
     public static bool ClassicLayout { get; private set; }
-    /// <summary>Play against the original's ported AI logic instead of the port's improved one (default).</summary>
-    public static bool OriginalAi { get; private set; }
+    /// <summary>Play against the original's ported AI logic (default, the user's decision of 23.12) instead of the port's improved one.</summary>
+    public static bool OriginalAi { get; private set; } = true;
 
     private sealed class Saved
     {
@@ -29,7 +29,8 @@ public partial class DisplaySettings : CanvasLayer
         public int Height { get; set; } = 720;
         public bool Fullscreen { get; set; }
         public bool ClassicLayout { get; set; }
-        public bool OriginalAi { get; set; }
+        /// <summary>The choice of the improved AI. The files written before 23.12 hold «OriginalAi»: false there was the old default, stored with any other setting, not a choice, so that name is not read.</summary>
+        public bool ImprovedAi { get; set; }
     }
 
     private DisplaySettingsWindow _window = null!;
@@ -48,7 +49,7 @@ public partial class DisplaySettings : CanvasLayer
         if (DisplayServer.GetName() != "headless") Apply();
     }
 
-    private static void Load()
+    internal static void Load()
     {
         try
         {
@@ -57,7 +58,7 @@ public partial class DisplaySettings : CanvasLayer
             if (saved == null) return;
             var chosen = new Vector2I(saved.Width, saved.Height);
             Resolution = Resolutions.Contains(chosen) ? chosen : Resolutions[0];
-            Fullscreen = saved.Fullscreen; ClassicLayout = saved.ClassicLayout; OriginalAi = saved.OriginalAi;
+            Fullscreen = saved.Fullscreen; ClassicLayout = saved.ClassicLayout; OriginalAi = !saved.ImprovedAi;
         }
         catch (Exception error) { GD.PushWarning($"Display settings ignored: {error.Message}"); }
     }
@@ -65,7 +66,7 @@ public partial class DisplaySettings : CanvasLayer
     private static void Save()
     {
         using var file = FileAccess.Open(File, FileAccess.ModeFlags.Write);
-        file?.StoreString(JsonSerializer.Serialize(new Saved { Width = Resolution.X, Height = Resolution.Y, Fullscreen = Fullscreen, ClassicLayout = ClassicLayout, OriginalAi = OriginalAi }));
+        file?.StoreString(JsonSerializer.Serialize(new Saved { Width = Resolution.X, Height = Resolution.Y, Fullscreen = Fullscreen, ClassicLayout = ClassicLayout, ImprovedAi = !OriginalAi }));
     }
 
     /// <summary>Applies the settings to the window. Fullscreen uses the monitor's own resolution (borderless);

@@ -95,17 +95,17 @@
 | `scripts/SkirmishFlow.cs:20` | `FlowAdapters` | объявление `FlowAdapters` | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | исключение пользователя |
 | `scripts/SkirmishFlow.cs:78` | `NearestFreeTree` | The nearest tree (by rings around , ties by the distance from the worker) that nobody fells and that has a free side to stand on (user, 22.11: a worker does no… | не описан | нет | исключение пользователя |
 | `scripts/SkirmishFlow.cs:107` | `TreeKillPercent` | Chance, in percent, that a felled tree kills another worker standing in its cell (user, 22.11: not at once, but with a probability of 1 %). | не описан | нет | исключение пользователя |
-| `scripts/SkirmishFlow.cs:158` | `WorkerRetryTick` | объявление `WorkerRetryTick` | 20.12 · простаивающих рабочих игрока тоже ведёт таблица (L879) | нет | исключение пользователя |
+| `scripts/SkirmishFlow.cs:161` | `WorkerRetryTick` | объявление `WorkerRetryTick` | 20.12 · простаивающих рабочих игрока тоже ведёт таблица (L879) | нет | исключение пользователя |
 | `scripts/SkirmishFog.cs:24` | `Pick` | 67BD..6867: over a cell the player has not seen the pointer finds nothing; an object of somebody else is not found on a tile of the class 1 (the forest, 6859)… | не описан | нет | временный адаптер |
 | `scripts/SkirmishHorde.cs:21` | `SpecOf` | Unit rules of a template of another army. ARMY__02 names are in the rule table; for ARMY__01 the DAT decides: flag 8 of +40 is a building (no damage), 300h a w… | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
 | `scripts/SkirmishInventory.cs:77` | `DrawManuscript` | 677F and E28F: the black field of the map window and the parts of the scroll clipped to it (WORK.SPR 388..399, the table +10 = 8 changes no colour). ADAPTER: t… | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:143` | `CheckBorderCrossing` | outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter | Сводка 3.12 (PR #565–#574): кампания вне схватки (L105) | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:203` | `_leaderRecorded` | F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player. The state… | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:635` | `PendingOrder` | Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands. | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:809` | `ProcessBody` | 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:827` | `OrderTimber` | 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself (the origina… | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:830` | `StopAndMine` | ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the trees; the click… | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:833` | `Each` | ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad). | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:145` | `CheckBorderCrossing` | outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter | Сводка 3.12 (PR #565–#574): кампания вне схватки (L105) | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:205` | `_leaderRecorded` | F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player. The state… | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:637` | `PendingOrder` | Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands. | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:811` | `ProcessBody` | 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:829` | `OrderTimber` | 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself (the origina… | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:832` | `StopAndMine` | ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the trees; the click… | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:835` | `Each` | ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad). | не описан | нет | временный адаптер |
 | `scripts/SkirmishMainSquads.cs:42` | `SelectAlso` | ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own. | не описан | нет | временный адаптер |
 | `scripts/SkirmishMainSquads.cs:49` | `ResetSquads` | The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (the original keeps t… | не описан | нет | временный адаптер |
 | `scripts/SkirmishMessages.cs:52` | `SendMessage` | ADAPTER, as in DeclareWarByOrder: war on Rufin is war with the forest | Следующий срез (L113) | нет | временный адаптер |
@@ -167,12 +167,12 @@
 - `scripts/SkirmishFlow.cs:107` (`TreeKillPercent`, исключение пользователя): Chance, in percent, that a felled tree kills another worker standing in its cell (user, 22.11: not at once, but with a probability of 1 %).
 - `scripts/SkirmishFog.cs:24` (`Pick`, временный адаптер): 67BD..6867: over a cell the player has not seen the pointer finds nothing; an object of somebody else is not found on a tile of the class 1…
 - `scripts/SkirmishInventory.cs:77` (`DrawManuscript`, временный адаптер): 677F and E28F: the black field of the map window and the parts of the scroll clipped to it (WORK.SPR 388..399, the table +10 = 8 changes no…
-- `scripts/SkirmishMain.cs:203` (`_leaderRecorded`, временный адаптер): F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without t…
-- `scripts/SkirmishMain.cs:635` (`PendingOrder`, временный адаптер): Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.
-- `scripts/SkirmishMain.cs:809` (`ProcessBody`, временный адаптер): 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
-- `scripts/SkirmishMain.cs:827` (`OrderTimber`, временный адаптер): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by…
-- `scripts/SkirmishMain.cs:830` (`StopAndMine`, временный адаптер): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with…
-- `scripts/SkirmishMain.cs:833` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
+- `scripts/SkirmishMain.cs:205` (`_leaderRecorded`, временный адаптер): F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without t…
+- `scripts/SkirmishMain.cs:637` (`PendingOrder`, временный адаптер): Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.
+- `scripts/SkirmishMain.cs:811` (`ProcessBody`, временный адаптер): 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
+- `scripts/SkirmishMain.cs:829` (`OrderTimber`, временный адаптер): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by…
+- `scripts/SkirmishMain.cs:832` (`StopAndMine`, временный адаптер): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with…
+- `scripts/SkirmishMain.cs:835` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
 - `scripts/SkirmishMainSquads.cs:42` (`SelectAlso`, временный адаптер): ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.
 - `scripts/SkirmishMainSquads.cs:49` (`ResetSquads`, временный адаптер): The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (…
 - `scripts/SkirmishPlayerSquads.cs:41` (`FormSquad`, временный адаптер): ADAPTER: a squad of the given units (Ctrl+A and Shift of the port, the original has only the box and the key Enter): the same marks as B616…
@@ -250,17 +250,17 @@
 - `scripts/SkirmishFlow.cs:20` (`FlowAdapters`, исключение пользователя): объявление `FlowAdapters`
 - `scripts/SkirmishFlow.cs:78` (`NearestFreeTree`, исключение пользователя): The nearest tree (by rings around , ties by the distance from the worker) that nobody fells and that has a free side to stand on (user, 22.…
 - `scripts/SkirmishFlow.cs:107` (`TreeKillPercent`, исключение пользователя): Chance, in percent, that a felled tree kills another worker standing in its cell (user, 22.11: not at once, but with a probability of 1 %).
-- `scripts/SkirmishFlow.cs:158` (`WorkerRetryTick`, исключение пользователя): объявление `WorkerRetryTick`
+- `scripts/SkirmishFlow.cs:161` (`WorkerRetryTick`, исключение пользователя): объявление `WorkerRetryTick`
 - `scripts/SkirmishFog.cs:24` (`Pick`, временный адаптер): 67BD..6867: over a cell the player has not seen the pointer finds nothing; an object of somebody else is not found on a tile of the class 1…
 - `scripts/SkirmishHorde.cs:21` (`SpecOf`, временный адаптер): Unit rules of a template of another army. ARMY__02 names are in the rule table; for ARMY__01 the DAT decides: flag 8 of +40 is a building (…
 - `scripts/SkirmishInventory.cs:77` (`DrawManuscript`, временный адаптер): 677F and E28F: the black field of the map window and the parts of the scroll clipped to it (WORK.SPR 388..399, the table +10 = 8 changes no…
-- `scripts/SkirmishMain.cs:143` (`CheckBorderCrossing`, временный адаптер): outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter
-- `scripts/SkirmishMain.cs:203` (`_leaderRecorded`, временный адаптер): F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without t…
-- `scripts/SkirmishMain.cs:635` (`PendingOrder`, временный адаптер): Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.
-- `scripts/SkirmishMain.cs:809` (`ProcessBody`, временный адаптер): 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
-- `scripts/SkirmishMain.cs:827` (`OrderTimber`, временный адаптер): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by…
-- `scripts/SkirmishMain.cs:830` (`StopAndMine`, временный адаптер): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with…
-- `scripts/SkirmishMain.cs:833` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
+- `scripts/SkirmishMain.cs:145` (`CheckBorderCrossing`, временный адаптер): outside the grid the send fails (AL = FF); a map that is not imported yet is an adapter
+- `scripts/SkirmishMain.cs:205` (`_leaderRecorded`, временный адаптер): F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without t…
+- `scripts/SkirmishMain.cs:637` (`PendingOrder`, временный адаптер): Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.
+- `scripts/SkirmishMain.cs:811` (`ProcessBody`, временный адаптер): 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
+- `scripts/SkirmishMain.cs:829` (`OrderTimber`, временный адаптер): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by…
+- `scripts/SkirmishMain.cs:832` (`StopAndMine`, временный адаптер): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with…
+- `scripts/SkirmishMain.cs:835` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
 - `scripts/SkirmishMainSquads.cs:42` (`SelectAlso`, временный адаптер): ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.
 - `scripts/SkirmishMainSquads.cs:49` (`ResetSquads`, временный адаптер): The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (…
 - `scripts/SkirmishMessages.cs:52` (`SendMessage`, временный адаптер): ADAPTER, as in DeclareWarByOrder: war on Rufin is war with the forest

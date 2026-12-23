@@ -61,6 +61,8 @@ public partial class TestRunner
         uint Target() => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(soldier.Record.AsSpan(0x1c));
         void Order(SkirmishActor who) { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(soldier.Record.AsSpan(0x1c), who.Id); soldier.Record[0x14] = (byte)((soldier.Record[0x14] & 7) | 0x50); }
         for (int t = 0; t < 4; t++) battle.Advance(1 / 18.2);
+        bool own = battle.FlowHelps(first), foe = battle.FlowHelps(soldier); battle.ImprovedAi = true; bool improved = battle.FlowHelps(first) && battle.FlowHelps(soldier); battle.ImprovedAi = false;
+        Check(own && !foe && improved, $"The flow adapters lead the player's units with either AI and the AI's units only with the improved one ({own}, {foe}, {improved})");
         Order(first); for (int t = 0; t < 10 && (soldier.Record[0x14] & 0x40) != 0; t++) battle.Advance(1 / 18.2);
         string was = $"{Target():X} of {first.Id:X}, mirror {soldier.Target:X}, +14 {soldier.Record[0x14]:X2}"; bool taken = Target() == first.Id && soldier.Target == first.Id && soldier.Record[0x14] == 2;
         Order(next); int updates = 0;
