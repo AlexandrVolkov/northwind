@@ -398,10 +398,10 @@ public sealed partial class Skirmish
         var tree = worker.GatherTree!.Value;
         // Before (re)starting a load the worker checks that the tree can be felled: it still stands, nobody else fells it and a side is free to stand on; if not it
         // takes the nearest neighbouring free tree instead of waiting (user, 22.11).
-        // (Improved AI mode only: the original AI's checks depend on the old timing.)
-        if (!Harvestable(tree) || (ImprovedAi && !worker.HarvestPrepared && (TreeTakenByOther(worker, tree) || !HasFreeApproach(worker, tree))))
+        // (The workers of the AI only in the improved mode: FlowHelps.)
+        if (!Harvestable(tree) || (FlowHelps(worker) && !worker.HarvestPrepared && (TreeTakenByOther(worker, tree) || !HasFreeApproach(worker, tree))))
         {
-            if (!(ImprovedAi && SwitchTree(worker, tree)) && !Harvestable(tree) && !FindNextGrove(worker)) return;
+            if (!(FlowHelps(worker) && SwitchTree(worker, tree)) && !Harvestable(tree) && !FindNextGrove(worker)) return;
             tree = worker.GatherTree!.Value;
         }
         var point = new Vector2(tree.X * 32 + 16, tree.Y * 32 + 16);
@@ -445,7 +445,7 @@ public sealed partial class Skirmish
             bool planned = false;
             foreach (var cell in candidates) if (Plan(worker, cell)) { planned = true; break; }
             // No side can be reached: go to a neighbouring free tree rather than standing and waiting.
-            if (!planned && !SearchTimeUp && ImprovedAi) SwitchTree(worker, tree);
+            if (!planned && !SearchTimeUp && FlowHelps(worker)) SwitchTree(worker, tree);
             worker.ReplanTimer = ReplanDelay;
         }
         MoveTick(worker);

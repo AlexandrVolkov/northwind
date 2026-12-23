@@ -1021,11 +1021,11 @@ public sealed partial class Skirmish : IDisposable
             if (actor.Worker)   // the felling worker: the order (the tree +32/+33, the next state 3 = 84AA) is written once per tree, then the unit step 8227 leads
             {
                 var tree = actor.GatherTree!.Value;
-                // The flow adapters of the improved AI (docs/flow.md) stay in front of the original action: before the work starts the worker leaves a tree that is gone, taken by another or without a free side.
+                // The flow adapters (docs/flow.md, FlowHelps) stay in front of the original action: before the work starts the worker leaves a tree that is gone, taken by another or without a free side.
                 bool started = (actor.Record[0x34] & 31) != 0;
-                if (!Harvestable(tree) || (ImprovedAi && !started && (TreeTakenByOther(actor, tree) || !HasFreeApproach(actor, tree))))
+                if (!Harvestable(tree) || (FlowHelps(actor) && !started && (TreeTakenByOther(actor, tree) || !HasFreeApproach(actor, tree))))
                 {
-                    if (!(ImprovedAi && SwitchTree(actor, tree)) && !Harvestable(tree) && !FindNextGrove(actor)) return;
+                    if (!(FlowHelps(actor) && SwitchTree(actor, tree)) && !Harvestable(tree) && !FindNextGrove(actor)) return;
                     tree = actor.GatherTree!.Value;
                 }
                 // The order is written once per tree, and again when the action 84AA has ended (state 0, no request): the worker still has its grove to fell; the receiver of an earlier load (+1C) is forgotten.

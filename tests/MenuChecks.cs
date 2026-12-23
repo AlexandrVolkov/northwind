@@ -33,7 +33,17 @@ public partial class TestRunner
         window.Click(window.Items().First(i => i.Text.StartsWith("Рамка")).Hit.GetCenter());
         window.Click(window.Items().First(i => i.Text == "Назад").Hit.GetCenter());
         Check(!DisplaySettings.WindowOpen, "«Назад» closes the settings");
-        DisplaySettings.Set(resolution: resolution, fullscreen: fullscreen, classic: classic);
+        // The AI of the game: the original's by default (the user's decision of 23.12); the item of the window chooses the improved one, and the choice is kept in the file.
+        bool original = DisplaySettings.OriginalAi; string kept = DisplaySettings.File; byte[]? file = Godot.FileAccess.FileExists(kept) ? Godot.FileAccess.GetFileAsBytes(kept) : null;
+        void Stored(string json) { using (var f = Godot.FileAccess.Open(kept, Godot.FileAccess.ModeFlags.Write)) f.StoreString(json); DisplaySettings.Load(); }
+        Stored("{\"Width\":1280,\"Height\":720,\"OriginalAi\":false}");
+        Check(DisplaySettings.OriginalAi, "A settings file written before 23.12 (the old default «OriginalAi»: false) starts the original AI");
+        window.Click(window.Items().First(i => i.Text == "ИИ: оригинальный").Hit.GetCenter()); bool chosen = !DisplaySettings.OriginalAi; DisplaySettings.Load();
+        Check(chosen && !DisplaySettings.OriginalAi, "The AI item chooses the improved AI and the file keeps the choice");
+        window.Click(window.Items().First(i => i.Text == "ИИ: улучшенный").Hit.GetCenter()); DisplaySettings.Load();
+        Check(DisplaySettings.OriginalAi, "The AI item goes back to the original AI");
+        if (file != null) { using (var f = Godot.FileAccess.Open(kept, Godot.FileAccess.ModeFlags.Write)) f.StoreBuffer(file); DisplaySettings.Load(); }
+        DisplaySettings.Set(resolution: resolution, fullscreen: fullscreen, classic: classic, originalAi: original);
         menus.Click(OriginalMenus.SignGame.GetCenter());
         Check(menus.Current == OriginalMenus.Screen.Slots, "«Игра» opens the save chest");
         Check(menus.Music.Playing == 5, "The chest of saves starts no track: the menu music goes on (1CBF7 not called, [9FC9] kept)");

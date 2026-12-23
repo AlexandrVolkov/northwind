@@ -115,7 +115,9 @@ public partial class SkirmishMain : Node2D
     {
         _terrain = GD.Load<Texture2D>(MapAssets.Path("terrain.png"));
         _terrainColors = GameData.Read<TerrainColorsData>(MapAssets.Path("terrain_colors.json")).Colors;
-        _minimapImage = GD.Load<Texture2D>(MapAssets.Path("minimap.png")).GetImage();
+        // The wrappers are given back here, not left to the finalizer: one that ran while the engine was closing broke it (23.12).
+        _minimapTexture?.Dispose(); _minimapImage?.Dispose();
+        using (var source = GD.Load<Texture2D>(MapAssets.Path("minimap.png"))) _minimapImage = source.GetImage();
         _minimapTexture = ImageTexture.CreateFromImage(_minimapImage); _minimap.Texture = _minimapTexture;
     }
     /// <summary>The file of the record of the transfer between the maps (the container of the saves of the original); the checks put their own.</summary>
