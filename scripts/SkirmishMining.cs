@@ -19,15 +19,12 @@ public sealed partial class Skirmish
         LogOrder("WorkMine", ids, (int)mineId);
         if (Paused || Outcome != "" || Find(mineId) is not { Team: 0 } mine || mine.Source.TemplateName != "Шахта") return false;
         int count = 0;
-        foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] is 0 or 1 or 2))
+        // 53D3 (mode 8 «Обслуживать шахту», the slot 4 of the empty worker): +1C = the mine, +14 = (+14 & 7) | 60h; 8227 takes the request (the state 4 = 86B6, +15 = +30 = 0) and 86B6 saves the mine in +32 itself.
+        // The slot 4 of the carriers has the mode 0 (CarryLoad): a click on a mine is no order for them.
+        foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Alive && EmptyWorkerScript(a)))
         {
             worker.LastJob = new WorkerJob(WorkerJobKind.Mine, default, mine.Id); worker.IdleSince = -1;
-            worker.GatherTree = null; worker.PreferredMill = 0; worker.HarvestPrepared = false; worker.Goal = null; worker.Target = 0;
-            worker.Route.Clear(); worker.ReplanTimer = 0;
-            // 53D3 (mode 8 «Обслуживать шахту», slot 4 of the worker: [19C0] = 40h | 4 << 3 = 60h): +1C = the mine, +14 = (+14 & 7) | 60h; 8227 takes the request
-            // (the state 4 = 86B6, +15 = 0, +30 = 0) and 86B6 saves the mine in +32 itself. MineJob only marks the order of the port (the interface, the flow adapters).
-            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), mine.Id);
-            worker.Record[0x14] = (byte)((worker.Record[0x14] & 7) | 0x60); worker.MineJob = true; count++;
+            OrderWorker(worker, new(9, 0x60, 0x53d3), default, mine.Id); count++;
         }
         if (count > 0) Log($"В шахту: {count} раб. Руда ({OreName(mine.Record[0x23])}) пойдёт в замок.");
         return count > 0;

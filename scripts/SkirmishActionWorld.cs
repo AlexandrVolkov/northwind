@@ -92,14 +92,14 @@ public sealed partial class Skirmish
     /// <summary>The empty worker and the ore carrier of both worker scripts, whose state 4 is 86B6: ARMY__02 7F5 / 9ED, ARMY__01 A77 / C1C (21.12: the horde's empty worker keeps the state 4 that BE9 leaves after a delivery,
     /// +15 of 8659 included; 86B6 then backs off by 8B0F, as 8A7F answers BL = 2 for +1C = 0).</summary>
     private bool OreScript(SkirmishActor actor) => WorkerScript(actor) is (false, 0x7f5 or 0x9ed) or (true, 0xa77 or 0xc1c);
-    /// <summary>A worker of the player without a job of the port (<see cref="SkirmishActor.GatherTree"/>, <see cref="SkirmishActor.MineJob"/>, the retry of <see cref="SkirmishActor.LastJob"/>): its record leads it, with a load or without one, by the table of its script
-    /// (7F5, 8FE, 9ED). So do the workers of a squad: 1ED87, 1F476 and 1F653 write the orders 48h, 58h and 60h into +14 and 8227 takes them.
+    /// <summary>Every worker of the player: the record leads it, with a load or without one, by the table of its script (7F5, 8FE, 9ED). The orders to one worker (4D50, 50F4, 53D3, 61C7) and those of a squad
+    /// (1ED87, 1F476, 1F653) write 40h, 48h, 58h and 60h into +14 and 8227 takes them.
     /// Under the original AI so do all the workers of the others (23.12), those of the horde by A77, B4F and C1C, in every state: before, a worker outside the states of <see cref="AiFellerLed"/>, <see cref="AiMinerLed"/> and
     /// <see cref="CarrierLed"/> (a carrier whose sawmill was captured, an idle worker that still turned or swung, the horde's carrier in the update of its return) fell through to the port's TickWorker.</summary>
     public bool IsRecordLed(SkirmishActor actor) => RecordLed(actor);
     internal bool RecordLed(SkirmishActor actor) => OreBrain && CarrierBrain && WorkerBrain && OriginalBrain && actor.Worker && actor.Alive && (actor.Team == 0 || !ImprovedAi) && NoPortJob(actor)
         && actor.Parameters[3] == 1 && actor.Parameters[4] == 1 && WorkerScript(actor) is (false, 0x7f5 or 0x8fe or 0x9ed) or (true, 0xa77 or 0xb4f or 0xc1c);
-    private static bool NoPortJob(SkirmishActor actor) => actor.GatherTree == null && !actor.MineJob && actor.PreferredMill == 0 && actor.LastJob == null;
+    private static bool NoPortJob(SkirmishActor actor) => actor.GatherTree == null && !actor.MineJob && actor.PreferredMill == 0;   // only the workers of the improved AI still have such jobs (EnemyWorkerCommand)
     private static void ClearPortJob(SkirmishActor actor)
     { actor.GatherTree = actor.BrainTree = null; actor.MineJob = false; actor.PreferredMill = 0; actor.LastJob = null; actor.HarvestPrepared = false; actor.Goal = actor.ResumeGoal = null; }
     /// <summary>The table of the carrier's script for the update in which the carrier without cargo becomes the empty worker: 9B2 / A9B (BE9 / CB0) return into the same script, and its own 8227 ends the update by its own table
@@ -119,6 +119,7 @@ public sealed partial class Skirmish
         OriginalBrainUpdate(actor);
         actor.JobText = (actor.Record[0x14] & 7, actor.Record[0x31]) switch
         {
+            (4, _) when (actor.Record[0x15] & 15) == 3 => "Ждёт и повторит попытку",
             (4, 0) => (actor.Record[0x30] & 15) == 3 ? "Ждёт мешок у входа шахты" : "Идёт в шахту", (4, 3) => "Доставляет древесину", (4, var ore) => $"Несёт {OreName(ore)} в замок",
             (3, _) => (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу", (1, _) => "Идёт на место", _ => "Без задания",
         };
@@ -239,8 +240,8 @@ public sealed partial class Skirmish
         EnsureMotion(); BindWalk(actor);
         var impact = SwingStep(actor, target); MotionSteps++;
         actor.Stepping = (actor.Record[0x2d] & 15) == 2;
-        if (impact is { } hit && target != null) ResolveImpact(actor, target, hit);
-        else if (impact is { } chop && actor.Worker) ChopHit(actor, chop);   // the swing of the feller reaches its impact frame
+        if (impact is { } chop && actor.Worker) ChopHit(actor, chop);   // the axe (effect type 6) strikes what stands at its point: +1C may still hold the sawmill of the last load
+        else if (impact is { } hit && target != null) ResolveImpact(actor, target, hit);
         if (!actor.Alive) { actor.Record[0x2e]++; return; }   // 822A..8237: 8227 counts the update of the dead too, no handler
         if (actor.Goal is { } reached && reached == actor.Cell && !actor.Stepping) actor.Goal = null;   // arrived: the order is done (the adapters of UpdateUnit did the same)
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
@@ -409,11 +410,11 @@ public sealed partial class Skirmish
                         // 123D3: a living worker whose template has the flag 20000h gets AH = 7 of its own script (A77: +31 = 3, +0E = 10h, the init of B4F, +14 = (+14 and 7) or 60h); otherwise AL = FFh
                         if ((sbyte)record[0x19] <= 0 || (BitConverter.ToUInt32(actor.Parameters, 0x40) & 0x20000) == 0) throw new ActionNotDriven("harvest callback rejected the worker");
                         OriginalUnitScript.Worker(new WorkerInit(battle, actor), record, 7, 0, 0, 3);
-                        Skirmish.ClearDelivery(actor); g.Zf = true; return;
+                        g.Zf = true; return;
                     }
                     var loaded = Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[11].RawRecordHex);
                     if (!OriginalWorkerDelivery.GrantTimber(record, actor.Parameters, loaded, battle._terrainCatalog.NextRandomByte())) throw new ActionNotDriven("harvest callback rejected the worker");
-                    battle.ApplyWorkerTemplate(actor); Skirmish.ClearDelivery(actor); g.Zf = true; return;
+                    battle.ApplyWorkerTemplate(actor); g.Zf = true; return;   // +1C stays as it was (the sawmill of the last load) until 8659 finds a receiver; the port cleared it here until 24.12
                 }
                 case HuntHandler: OriginalFauna.Hunt(new FaunaView(this, g), record, true); return;
                 case Phantom32Handler: OriginalObjectScripts.Phantom32Idle(new Phantom32View(this, g), record); return;

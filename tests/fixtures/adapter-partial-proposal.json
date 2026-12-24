@@ -1,11 +1,11 @@
 {
   "format_version": 2,
-  "total": 102,
+  "total": 101,
   "counts": {
-    "partial": 55,
-    "оставить ported": 14,
+    "partial": 54,
+    "оставить ported": 15,
     "не доказано": 0,
-    "диапазона нет": 33
+    "диапазона нет": 32
   },
   "items": [
     {
@@ -208,33 +208,7 @@
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 699,
-      "symbol": "TakesOrders",
-      "kind": "временный адаптер",
-      "decision": "диапазона нет",
-      "matched_regions": [],
-      "cited_addresses": [],
-      "difference": "The unit obeys the order bytes of <see cref=\"WriteOrder\"/>: the soldiers under the brain and the worker without a load; the carriers keep the adapt…",
-      "reason": "scripts/Skirmish.cs:699 (`TakesOrders`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The unit obeys the order bytes of <see cref=\"WriteOrder\"/>: the soldiers under the brain and the worker without a load; the carriers keep the adapt…"
-    },
-    {
-      "file": "scripts/Skirmish.cs",
-      "line": 702,
-      "symbol": "StopWorker",
-      "kind": "временный адаптер",
-      "decision": "partial",
-      "matched_regions": [
-        "le1-unit-actions-82c3"
-      ],
-      "cited_addresses": [
-        "0x82C3"
-      ],
-      "difference": "40h for the worker without a load. ADAPTER for a worker his record does not lead: the table leads him only while the port's Goal stands (WorkerLed)…",
-      "reason": "scripts/Skirmish.cs:702 (`StopWorker`) подменяет/ограничивает `LE:1 0x82C3` (`le1-unit-actions-82c3`, `0x82C3..0x833F`): 40h for the worker without a load. ADAPTER for a worker his record does not lead: the table leads him only while the port's Goal stands (WorkerLed)…"
-    },
-    {
-      "file": "scripts/Skirmish.cs",
-      "line": 786,
+      "line": 780,
       "symbol": "Attackable",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -247,11 +221,11 @@
         "0x4F04"
       ],
       "difference": "4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the pea…",
-      "reason": "scripts/Skirmish.cs:786 (`Attackable`) подменяет/ограничивает `LE:1 0x4E6F` (`le1-tool-attack-4e40`, `0x4E40..0x4FCE`): 4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the pea…"
+      "reason": "scripts/Skirmish.cs:780 (`Attackable`) подменяет/ограничивает `LE:1 0x4E6F` (`le1-tool-attack-4e40`, `0x4E40..0x4FCE`): 4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the pea…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1073,
+      "line": 1067,
       "symbol": "UpdateUnit",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -262,22 +236,22 @@
         "0x86B6"
       ],
       "difference": "The flow adapter of the improved AI (docs/flow.md «Рабочие орды»): BE9 keeps +14 / +15 (the empty worker goes on in the state 4 = 86B6, the ore con…",
-      "reason": "scripts/Skirmish.cs:1073 (`UpdateUnit`) подменяет/ограничивает `LE:1 0x86B6` (`ore-carrier-controller`, `0x86B6..0x877F`): The flow adapter of the improved AI (docs/flow.md «Рабочие орды»): BE9 keeps +14 / +15 (the empty worker goes on in the state 4 = 86B6, the ore con…"
+      "reason": "scripts/Skirmish.cs:1067 (`UpdateUnit`) подменяет/ограничивает `LE:1 0x86B6` (`ore-carrier-controller`, `0x86B6..0x877F`): The flow adapter of the improved AI (docs/flow.md «Рабочие орды»): BE9 keeps +14 / +15 (the empty worker goes on in the state 4 = 86B6, the ore con…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1084,
+      "line": 1078,
       "symbol": "UpdateUnit",
       "kind": "исключение пользователя",
       "decision": "оставить ported",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "WorkerRetryTick(actor); the flow adapter of the player (user, 22.11; docs/flow.md): the last job again after a pause; with a job the worker leaves…",
-      "reason": "scripts/Skirmish.cs:1084 (`UpdateUnit`): исключение пользователя — WorkerRetryTick(actor); the flow adapter of the player (user, 22.11; docs/flow.md): the last job again after a pause; with a job the worker leaves…"
+      "reason": "scripts/Skirmish.cs:1078 (`UpdateUnit`): исключение пользователя — WorkerRetryTick(actor); the flow adapter of the player (user, 22.11; docs/flow.md): the last job again after a pause; with a job the worker leaves…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1136,
+      "line": 1130,
       "symbol": "OriginalWalkEnd",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -290,11 +264,11 @@
         "0x7FA7"
       ],
       "difference": "When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>…",
-      "reason": "scripts/Skirmish.cs:1136 (`OriginalWalkEnd`) подменяет/ограничивает `LE:1 0x70B0` (`le1-unit-walk-70b0`, `0x70B0..0x72FE`): When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>…"
+      "reason": "scripts/Skirmish.cs:1130 (`OriginalWalkEnd`) подменяет/ограничивает `LE:1 0x70B0` (`le1-unit-walk-70b0`, `0x70B0..0x72FE`): When true the walk goes through the ported motion machine 9210 (state 2 calls 70B0), else 70B0 is called directly (the previous adapter).</summary>…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1191,
+      "line": 1185,
       "symbol": "RebuildRoute",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -310,11 +284,11 @@
         "0x7FF5"
       ],
       "difference": "[1C61]: how many times per update a unit may search for a new route when its step is blocked (7FF5: at 0 the step only waits).</summary> 7FF0 -> 81…",
-      "reason": "scripts/Skirmish.cs:1191 (`RebuildRoute`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): [1C61]: how many times per update a unit may search for a new route when its step is blocked (7FF5: at 0 the step only waits).</summary> 7FF0 -> 81…"
+      "reason": "scripts/Skirmish.cs:1185 (`RebuildRoute`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): [1C61]: how many times per update a unit may search for a new route when its step is blocked (7FF5: at 0 the step only waits).</summary> 7FF0 -> 81…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1210,
+      "line": 1204,
       "symbol": "BindWalk",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -328,11 +302,11 @@
         "0x800F"
       ],
       "difference": "A unit without a route on the cell of its goal asks too: 7FF0..800F spends a search of the update ([1C61]) on it before 73F5 finds nothing, and the…",
-      "reason": "scripts/Skirmish.cs:1210 (`BindWalk`) подменяет/ограничивает `LE:1 0x7FF0` (`route-consumer-contact`, `0x7FA7..0x802C`): A unit without a route on the cell of its goal asks too: 7FF0..800F spends a search of the update ([1C61]) on it before 73F5 finds nothing, and the…"
+      "reason": "scripts/Skirmish.cs:1204 (`BindWalk`) подменяет/ограничивает `LE:1 0x7FF0` (`route-consumer-contact`, `0x7FA7..0x802C`): A unit without a route on the cell of its goal asks too: 7FF0..800F spends a search of the update ([1C61]) on it before 73F5 finds nothing, and the…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1244,
+      "line": 1238,
       "symbol": "MoveTick",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -343,11 +317,11 @@
         "0x7FA7"
       ],
       "difference": "Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the por…",
-      "reason": "scripts/Skirmish.cs:1244 (`MoveTick`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the por…"
+      "reason": "scripts/Skirmish.cs:1238 (`MoveTick`) подменяет/ограничивает `LE:1 0x7FA7` (`route-consumer-contact`, `0x7FA7..0x802C`): Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the por…"
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1250,
+      "line": 1244,
       "symbol": "MoveTick",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -358,7 +332,7 @@
         "0x9A8E"
       ],
       "difference": "EndStep(actor); actor.Route.Clear(); actor.Goal = null; actor.Target = 0; ADAPTER: the original would stand here for ever; 9A8E gives up the cell t…",
-      "reason": "scripts/Skirmish.cs:1250 (`MoveTick`) подменяет/ограничивает `LE:1 0x9A8E` (`le1-unit-actions-9a8e`, `0x9A8E..0x9B0D`): EndStep(actor); actor.Route.Clear(); actor.Goal = null; actor.Target = 0; ADAPTER: the original would stand here for ever; 9A8E gives up the cell t…"
+      "reason": "scripts/Skirmish.cs:1244 (`MoveTick`) подменяет/ограничивает `LE:1 0x9A8E` (`le1-unit-actions-9a8e`, `0x9A8E..0x9B0D`): EndStep(actor); actor.Route.Clear(); actor.Goal = null; actor.Target = 0; ADAPTER: the original would stand here for ever; 9A8E gives up the cell t…"
     },
     {
       "file": "scripts/SkirmishActionWorld.cs",
@@ -373,7 +347,7 @@
     },
     {
       "file": "scripts/SkirmishActionWorld.cs",
-      "line": 129,
+      "line": 130,
       "symbol": "IsIdleLed",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -388,11 +362,11 @@
         "0x8B37"
       ],
       "difference": "An idle worker of an AI settlement (no job, no walk, no load, +14 = 0) is led by the table: state 0 = 82C3 (rest, 8B37: +17 bit 20h makes it step a…",
-      "reason": "scripts/SkirmishActionWorld.cs:129 (`IsIdleLed`) подменяет/ограничивает `LE:1 0x82C3` (`le1-unit-actions-82c3`, `0x82C3..0x833F`): An idle worker of an AI settlement (no job, no walk, no load, +14 = 0) is led by the table: state 0 = 82C3 (rest, 8B37: +17 bit 20h makes it step a…"
+      "reason": "scripts/SkirmishActionWorld.cs:130 (`IsIdleLed`) подменяет/ограничивает `LE:1 0x82C3` (`le1-unit-actions-82c3`, `0x82C3..0x833F`): An idle worker of an AI settlement (no job, no walk, no load, +14 = 0) is led by the table: state 0 = 82C3 (rest, 8B37: +17 bit 20h makes it step a…"
     },
     {
       "file": "scripts/SkirmishActionWorld.cs",
-      "line": 146,
+      "line": 147,
       "symbol": "BirdBrain",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -405,22 +379,22 @@
         "0x12B29"
       ],
       "difference": "The table of the bird (ARMY__05.WRK 0, after FS:E1): [state 0 = FS:177 = 12B29 rest, turn from a wall, flight; state 1 = FS:15F = 12AE1 the walk to…",
-      "reason": "scripts/SkirmishActionWorld.cs:146 (`BirdBrain`) подменяет/ограничивает `LE:1 0x12AE1` (`le1-animal-12ae1`, `0x12AE1..0x12B29`): The table of the bird (ARMY__05.WRK 0, after FS:E1): [state 0 = FS:177 = 12B29 rest, turn from a wall, flight; state 1 = FS:15F = 12AE1 the walk to…"
+      "reason": "scripts/SkirmishActionWorld.cs:147 (`BirdBrain`) подменяет/ограничивает `LE:1 0x12AE1` (`le1-animal-12ae1`, `0x12AE1..0x12B29`): The table of the bird (ARMY__05.WRK 0, after FS:E1): [state 0 = FS:177 = 12B29 rest, turn from a wall, flight; state 1 = FS:15F = 12AE1 the walk to…"
     },
     {
       "file": "scripts/SkirmishActionWorld.cs",
-      "line": 173,
+      "line": 174,
       "symbol": "FaunaBrain",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "the swing. Replaces the adapters of <c>UpdateUnit</c> (the search every eighth update, the delay of the engagement, <c>AttackStep</c>, <c>PlanAttac…",
-      "reason": "scripts/SkirmishActionWorld.cs:173 (`FaunaBrain`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — the swing. Replaces the adapters of <c>UpdateUnit</c> (the search every eighth update, the delay of the engagement, <c>AttackStep</c>, <c>PlanAttac…"
+      "reason": "scripts/SkirmishActionWorld.cs:174 (`FaunaBrain`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — the swing. Replaces the adapters of <c>UpdateUnit</c> (the search every eighth update, the delay of the engagement, <c>AttackStep</c>, <c>PlanAttac…"
     },
     {
       "file": "scripts/SkirmishActionWorld.cs",
-      "line": 262,
+      "line": 263,
       "symbol": "OriginalBrainUpdate",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -431,33 +405,33 @@
         "0x8CA1"
       ],
       "difference": "A new point does not take the old route away: 8CA1 gives it back (8120) at the unit's next action. ADAPTER: with the path help the port drops it at…",
-      "reason": "scripts/SkirmishActionWorld.cs:262 (`OriginalBrainUpdate`) подменяет/ограничивает `LE:1 0x8CA1` (`le1-unit-orders-8ca1`, `0x8CA1..0x8CF3`): A new point does not take the old route away: 8CA1 gives it back (8120) at the unit's next action. ADAPTER: with the path help the port drops it at…"
+      "reason": "scripts/SkirmishActionWorld.cs:263 (`OriginalBrainUpdate`) подменяет/ограничивает `LE:1 0x8CA1` (`le1-unit-orders-8ca1`, `0x8CA1..0x8CF3`): A new point does not take the old route away: 8CA1 gives it back (8120) at the unit's next action. ADAPTER: with the path help the port drops it at…"
     },
     {
       "file": "scripts/SkirmishActionWorld.cs",
-      "line": 265,
+      "line": 266,
       "symbol": "OriginalBrainUpdate",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "else if (actor.Team == 0 && (!actor.Worker || actor.GatherTree == null && !actor.MineJob) && (actor.Record[0x14] & 0x47) == 0) actor.Goal = null; A…",
-      "reason": "scripts/SkirmishActionWorld.cs:265 (`OriginalBrainUpdate`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — else if (actor.Team == 0 && (!actor.Worker || actor.GatherTree == null && !actor.MineJob) && (actor.Record[0x14] & 0x47) == 0) actor.Goal = null; A…"
+      "reason": "scripts/SkirmishActionWorld.cs:266 (`OriginalBrainUpdate`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — else if (actor.Team == 0 && (!actor.Worker || actor.GatherTree == null && !actor.MineJob) && (actor.Record[0x14] & 0x47) == 0) actor.Goal = null; A…"
     },
     {
       "file": "scripts/SkirmishActionWorld.cs",
-      "line": 406,
+      "line": 407,
       "symbol": "Call",
       "kind": "исключение пользователя",
       "decision": "оставить ported",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "battle.FellOnWorkers(actor, new Vector2I(record[0x32], record[0x33])); every load: the falling tree may strike a worker in its cell (the flow adapt…",
-      "reason": "scripts/SkirmishActionWorld.cs:406 (`Call`): исключение пользователя — battle.FellOnWorkers(actor, new Vector2I(record[0x32], record[0x33])); every load: the falling tree may strike a worker in its cell (the flow adapt…"
+      "reason": "scripts/SkirmishActionWorld.cs:407 (`Call`): исключение пользователя — battle.FellOnWorkers(actor, new Vector2I(record[0x32], record[0x33])); every load: the falling tree may strike a worker in its cell (the flow adapt…"
     },
     {
       "file": "scripts/SkirmishActionWorld.cs",
-      "line": 557,
+      "line": 558,
       "symbol": "ReturnToWorker",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -470,7 +444,7 @@
         "0x86B6"
       ],
       "difference": "9B2 / BE9 leave +1C, +17 and +30 as they are: 8659 of the same update reads them and ends the delivery with the request 58h (86AC), so the worker,…",
-      "reason": "scripts/SkirmishActionWorld.cs:557 (`ReturnToWorker`) подменяет/ограничивает `LE:1 0x86AC` (`le1-unit-actions-8659`, `0x8659..0x86B6`): 9B2 / BE9 leave +1C, +17 and +30 as they are: 8659 of the same update reads them and ends the delivery with the request 58h (86AC), so the worker,…"
+      "reason": "scripts/SkirmishActionWorld.cs:558 (`ReturnToWorker`) подменяет/ограничивает `LE:1 0x86AC` (`le1-unit-actions-8659`, `0x8659..0x86B6`): 9B2 / BE9 leave +1C, +17 and +30 as they are: 8659 of the same update reads them and ends the delivery with the request 58h (86AC), so the worker,…"
     },
     {
       "file": "scripts/SkirmishAi.cs",
@@ -885,36 +859,47 @@
     },
     {
       "file": "scripts/SkirmishFlow.cs",
-      "line": 78,
+      "line": 74,
+      "symbol": "HelpWorker",
+      "kind": "исключение пользователя",
+      "decision": "оставить ported",
+      "matched_regions": [],
+      "cited_addresses": [],
+      "difference": "The template of the unit has the order «Рубить лес» (the empty worker 7F5).</summary> The two flow adapters of the player's workers (user, 22.11; d…",
+      "reason": "scripts/SkirmishFlow.cs:74 (`HelpWorker`): исключение пользователя — The template of the unit has the order «Рубить лес» (the empty worker 7F5).</summary> The two flow adapters of the player's workers (user, 22.11; d…"
+    },
+    {
+      "file": "scripts/SkirmishFlow.cs",
+      "line": 99,
       "symbol": "NearestFreeTree",
       "kind": "исключение пользователя",
       "decision": "оставить ported",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "The nearest tree (by rings around <paramref name=\"around\"/>, ties by the distance from the worker) that nobody fells and that has a free side to st…",
-      "reason": "scripts/SkirmishFlow.cs:78 (`NearestFreeTree`): исключение пользователя — The nearest tree (by rings around <paramref name=\"around\"/>, ties by the distance from the worker) that nobody fells and that has a free side to st…"
+      "reason": "scripts/SkirmishFlow.cs:99 (`NearestFreeTree`): исключение пользователя — The nearest tree (by rings around <paramref name=\"around\"/>, ties by the distance from the worker) that nobody fells and that has a free side to st…"
     },
     {
       "file": "scripts/SkirmishFlow.cs",
-      "line": 107,
+      "line": 128,
       "symbol": "TreeKillPercent",
       "kind": "исключение пользователя",
       "decision": "оставить ported",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "Chance, in percent, that a felled tree kills another worker standing in its cell (user, 22.11: not at once, but with a probability of 1 %).</summary>",
-      "reason": "scripts/SkirmishFlow.cs:107 (`TreeKillPercent`): исключение пользователя — Chance, in percent, that a felled tree kills another worker standing in its cell (user, 22.11: not at once, but with a probability of 1 %).</summary>"
+      "reason": "scripts/SkirmishFlow.cs:128 (`TreeKillPercent`): исключение пользователя — Chance, in percent, that a felled tree kills another worker standing in its cell (user, 22.11: not at once, but with a probability of 1 %).</summary>"
     },
     {
       "file": "scripts/SkirmishFlow.cs",
-      "line": 161,
+      "line": 182,
       "symbol": "WorkerRetryTick",
       "kind": "исключение пользователя",
       "decision": "оставить ported",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "A worker that has no job any more keeps its last order: after a pause it takes it up again (a felled grove → the nearest trees, a mine that was ful…",
-      "reason": "scripts/SkirmishFlow.cs:161 (`WorkerRetryTick`): исключение пользователя — A worker that has no job any more keeps its last order: after a pause it takes it up again (a felled grove → the nearest trees, a mine that was ful…"
+      "reason": "scripts/SkirmishFlow.cs:182 (`WorkerRetryTick`): исключение пользователя — A worker that has no job any more keeps its last order: after a pause it takes it up again (a felled grove → the nearest trees, a mine that was ful…"
     },
     {
       "file": "scripts/SkirmishFog.cs",
@@ -999,7 +984,7 @@
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 811,
+      "line": 812,
       "symbol": "ProcessBody",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -1010,11 +995,11 @@
         "0x9D39"
       ],
       "difference": "if (Battle.MessageTime >> 12 != time >> 12) RecordMission(); 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts…",
-      "reason": "scripts/SkirmishMain.cs:811 (`ProcessBody`) подменяет/ограничивает `LE:1 0x9D39` (`le1-tick-events-9c57`, `0x9C57..0x9D87`): if (Battle.MessageTime >> 12 != time >> 12) RecordMission(); 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts…"
+      "reason": "scripts/SkirmishMain.cs:812 (`ProcessBody`) подменяет/ограничивает `LE:1 0x9D39` (`le1-tick-events-9c57`, `0x9C57..0x9D87`): if (Battle.MessageTime >> 12 != time >> 12) RecordMission(); 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts…"
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 829,
+      "line": 830,
       "symbol": "OrderTimber",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -1030,11 +1015,11 @@
         "0x1F62B"
       ],
       "difference": "50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself…",
-      "reason": "scripts/SkirmishMain.cs:829 (`OrderTimber`) подменяет/ограничивает `LE:1 0x50F4` (`le1-tool-goto2-50f4`, `0x50F4..0x51AC`): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself…"
+      "reason": "scripts/SkirmishMain.cs:830 (`OrderTimber`) подменяет/ограничивает `LE:1 0x50F4` (`le1-tool-goto2-50f4`, `0x50F4..0x51AC`): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself…"
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 832,
+      "line": 833,
       "symbol": "StopAndMine",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -1050,18 +1035,18 @@
         "0x206D5"
       ],
       "difference": "ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the tree…",
-      "reason": "scripts/SkirmishMain.cs:832 (`StopAndMine`) подменяет/ограничивает `LE:1 0x53D3` (`le1-tool-spell-thing-53d3`, `0x53D3..0x54B4`): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the tree…"
+      "reason": "scripts/SkirmishMain.cs:833 (`StopAndMine`) подменяет/ограничивает `LE:1 0x53D3` (`le1-tool-spell-thing-53d3`, `0x53D3..0x54B4`): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the tree…"
     },
     {
       "file": "scripts/SkirmishMain.cs",
-      "line": 835,
+      "line": 836,
       "symbol": "Each",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>",
-      "reason": "scripts/SkirmishMain.cs:835 (`Each`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>"
+      "reason": "scripts/SkirmishMain.cs:836 (`Each`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>"
     },
     {
       "file": "scripts/SkirmishMainSquads.cs",
@@ -1168,7 +1153,7 @@
     },
     {
       "file": "scripts/SkirmishMining.cs",
-      "line": 159,
+      "line": 156,
       "symbol": "FindReceiver",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -1184,7 +1169,7 @@
         "0xA38A"
       ],
       "difference": "8B0F: under the brain it is the ported F8B0F (A38A: a random direction 9E41, the probe 7A36, request 20h of the walk, the blocker is told to move b…",
-      "reason": "scripts/SkirmishMining.cs:159 (`FindReceiver`) подменяет/ограничивает `LE:1 0x7A36` (`le1-block-g7a36-7a36`, `0x7A36..0x7B20`): 8B0F: under the brain it is the ported F8B0F (A38A: a random direction 9E41, the probe 7A36, request 20h of the walk, the blocker is told to move b…"
+      "reason": "scripts/SkirmishMining.cs:156 (`FindReceiver`) подменяет/ограничивает `LE:1 0x7A36` (`le1-block-g7a36-7a36`, `0x7A36..0x7B20`): 8B0F: under the brain it is the ported F8B0F (A38A: a random direction 9E41, the probe 7A36, request 20h of the walk, the blocker is told to move b…"
     },
     {
       "file": "scripts/SkirmishPlayerSquads.cs",

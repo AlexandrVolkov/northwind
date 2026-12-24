@@ -6,7 +6,7 @@ public partial class TestRunner
     /// <summary>The orders of the buttons (4749..4759, 485D..4864, 6243..624C) reach a man who is on his way to a far enemy: «Стоять» stops him, «Идти» sends him elsewhere, a new attack is taken from any state.</summary>
     private void PlayerOrderChecks()
     {
-        PlayerOrderOracleChecks(); AiOrderKeepsRouteChecks(); WorkerOrderChecks();
+        PlayerOrderOracleChecks(); AiOrderKeepsRouteChecks(); WorkerOrderChecks(); WorkerRecordOrderChecks(); WorkerAttackChecks();
         using var battle = DeathBattle(1); var hero = battle.Hero; var mage = battle.SceneryObjects.First(Skirmish.IsMage);
         battle.Attack([hero.Id], mage.Id); battle.Attack([hero.Id], mage.Id); Pass(battle, 100);
         Check(hero.Stepping && hero.Target == mage.Id, "The hero goes to the far enemy he was sent against");
@@ -25,7 +25,7 @@ public partial class TestRunner
         Check(hero.Cell == to, $"A second move replaces the first one ({hero.Cell})");
     }
 
-    /// <summary>A worker of the player (its orders go through the adapter of Move): sent elsewhere in the middle of a step he goes there, «Стоять» stops him.</summary>
+    /// <summary>A worker of the player: sent elsewhere in the middle of a step he goes there, «Стоять» stops him.</summary>
     private void WorkerOrderChecks()
     {
         using var battle = CreateFundedSkirmish(); battle.AiEnabled = false;
@@ -49,8 +49,72 @@ public partial class TestRunner
             Check((worker.Cell - other).LengthSquared() <= 2 && !worker.Stepping, $"«Идти» takes the feller off his tree (chop {chop}; {other}, he is at {worker.Cell}, state {worker.Record[0x14]:X})");
             battle.GatherTimber([worker.Id], tree); for (int t = 0; t < 900 && !(chop ? (worker.Record[0x34] & 31) > 2 && (worker.Record[0x2d] & 15) == 3 : t > 10 && worker.Stepping); t++) battle.Advance(1 / 18.2);
             battle.Stop([worker.Id]); Pass(battle, 40); stood = worker.Cell; Pass(battle, 60);
-            Check(worker.Cell == stood && !worker.Stepping && (worker.Record[0x14] & 0x7f) == 0 && worker.GatherTree == null, $"«Стоять» stops the feller (chop {chop}; {stood} -> {worker.Cell}, state {worker.Record[0x14]:X})");
+            Check(worker.Cell == stood && !worker.Stepping && (worker.Record[0x14] & 0x7f) == 0, $"«Стоять» stops the feller (chop {chop}; {stood} -> {worker.Cell}, state {worker.Record[0x14]:X})");
         }
+    }
+
+    /// <summary>«Атаковать» is a button of the empty worker too (the slot 2, 839F), not of the carriers. The axe strikes what stands at its point, whatever +1C holds: a feller who has been to the sawmill still strikes his tree.</summary>
+    private void WorkerAttackChecks()
+    {
+        using var battle = CreateFundedSkirmish(); battle.AiEnabled = false; battle.FlowAdapters = false; var worker = Recruit(battle, true)!; Pass(battle, 60);
+        Vector2I Near(int far) => Enumerable.Range(0, 361).Select(k => worker.Cell + new Vector2I(k % 19 - 9, k / 19 - 9)).Where(c => Free(battle, c)).OrderBy(c => Math.Abs((c - worker.Cell).LengthSquared() - far * far)).First();
+        var foe = battle.SpawnForTest(1, Near(4), 1); var load = battle.SpawnForTest(11, Near(7), 0); load.Record[0x31] = 3; foe.Record[0x19] = 100; byte whole = foe.Record[0x19];
+        if (!battle.Attack([worker.Id, load.Id], foe.Id)) Check(battle.Attack([worker.Id, load.Id], foe.Id), "The repeated order declares the war");
+        Check((worker.Record[0x14] & 0x78) == 0x50 && BitConverter.ToUInt32(worker.Record, 0x1c) == foe.Id && (load.Record[0x14] & 0x78) != 0x50, $"4E40: +1C and 50h for the empty worker, nothing for the carrier ({worker.Record[0x14]:X}, {load.Record[0x14]:X})");
+        for (int t = 0; t < 1500 && foe.Alive && foe.Record[0x19] >= whole && worker.Alive; t++) battle.Advance(1 / 18.2);
+        Check(foe.Record[0x19] < whole, $"The worker strikes the enemy ({whole} → {foe.Record[0x19]}, he is at {worker.Cell} with {worker.Record[0x14]:X}, the foe at {foe.Cell})");
+        foreach (bool stale in new[] { false, true })
+        {
+            using var wood = CreateFundedSkirmish(); wood.AiEnabled = false; wood.FlowAdapters = false; var feller = Recruit(wood, true)!; Pass(wood, 60); wood.GatherTimber([feller.Id], EconomyTree(wood, feller));
+            for (int t = 0; t < 3000 && (feller.Record[0x34] & 31) == 0; t++) wood.Advance(1 / 18.2);
+            if (stale) System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(feller.Record.AsSpan(0x1c), wood.PlayerCastle.Id);
+            int sparks = 0; byte castle = wood.PlayerCastle.Record[0x19]; for (int t = 0; t < 400 && feller.Record[0x31] == 0; t++) { int was = wood.Sparks.Count; wood.Advance(1 / 18.2); if (wood.Sparks.Count > was) sparks++; }
+            Check(sparks > 0 && wood.PlayerCastle.Record[0x19] == castle, $"The axe strikes the tree (+1C holds a building: {stale}; sparks {sparks})");
+        }
+    }
+
+    /// <summary>An order to one worker is what 4D50, 50F4, 53D3 and 61C7 write and nothing else: the same bytes put into the record by hand give the same battle, byte for byte. The records themselves are compared with NORWIND.EXE
+    /// by SOAK_HIT=work of campaign-soak (tools/compare_soak_with_original.py). Without the flow adapters of the player (docs/flow.md), which give such orders again by themselves.</summary>
+    private void WorkerRecordOrderChecks()
+    {
+        const int count = 5; var twins = new[] { CreateFundedSkirmish(), CreateFundedSkirmish() }; var teams = new SkirmishActor[2][]; var mines = new SkirmishActor[2]; Vector2I tree = default, place = default;
+        try
+        {
+            for (int k = 0; k < 2; k++)
+            {
+                var b = twins[k]; b.AiEnabled = false; b.FlowAdapters = false; b.GrantPeople(20); for (int i = 0; i < count; i++) b.QueueWorker();
+                for (int i = 0; i < 5000 && b.Actors.Count(a => a.Team == 0 && a.Worker) < count; i++) b.Advance(1 / 18.2);
+                teams[k] = b.Actors.Where(a => a.Team == 0 && a.Worker && a.Alive).ToArray(); Check(teams[k].Length == count, $"Workers for the orders ({teams[k].Length})");
+                tree = EconomyTree(b, teams[k][0]); b.BuildMill(EconomyMillCell(b, tree)); var home = b.PlayerCastle.Cell;
+                var site = Enumerable.Range(0, 41 * 41).Select(n => home + new Vector2I(n % 41 - 20, n / 41 - 20)).Where(c => b.ProbeMine(c).Status == ConstructionPlacementStatus.Clear).OrderByDescending(c => b.MineDepositAt(c).Count).First();
+                mines[k] = b.BuildMine(site)!; place = home + new Vector2I(0, 8); Pass(b, 900);
+            }
+            string Records(int k) => string.Join(' ', twins[k].Actors.Select(a => Convert.ToHexString(a.Record)));
+            Check(Records(0) == Records(1), "Two battles alike before the orders");
+            var bare = twins[0].PlayerCastle.Cell; Check(!twins[0].Harvestable(bare), "A cell without timber");
+            void Give(int k)
+            {
+                var (b, w) = (twins[k], teams[k]);
+                if (k == 0) { b.GatherTimber([w[0].Id], tree); b.GatherTimber([w[1].Id], bare); b.WorkMine([w[2].Id], mines[k].Id); b.Move([w[3].Id], place); b.CarryLoad(w.Select(a => a.Id)); return; }
+                void Slot(SkirmishActor a, byte order) => a.Record[0x14] = (byte)(a.Record[0x14] & 7 | order);
+                bool Empty(SkirmishActor a) => a.Source.TemplateIndex == 10;   // the carriers have only «Стоять», «Идти» and the slot 4
+                foreach (var (a, cell) in new[] { (w[0], tree), (w[1], bare) }) if (Empty(a)) { (a.Record[0x32], a.Record[0x33]) = ((byte)cell.X, (byte)cell.Y); Slot(a, 0x58); }
+                if (Empty(w[2])) { System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(w[2].Record.AsSpan(0x1c), mines[k].Id); Slot(w[2], 0x60); }
+                var led = teams[0][3].Record; (w[3].Record[0x22], w[3].Record[0x23]) = (led[0x22], led[0x23]); Slot(w[3], 0x48);
+                foreach (var a in w) if (!Empty(a)) Slot(a, 0x60);
+            }
+            bool felled = false, dug = false, brought = false; string parted = "";
+            for (int i = 0; i < 4000 && parted == ""; i++)
+            {
+                if (i is 0 or 1500) { Give(0); Give(1); }   // the second time the workers stand in the middle of their work
+                if (i == 2600) { twins[0].Stop(teams[0].Select(a => a.Id)); foreach (var a in teams[1]) a.Record[0x14] = (byte)(a.Record[0x14] & 7 | 0x40); }   // «Стоять», 61C7: the slot 0
+                foreach (var b in twins) b.Advance(1 / 18.2);
+                foreach (var a in teams[0]) { felled |= a.Record[0x31] == 3; dug |= a.Record[0x31] is 1 or 2; } brought |= twins[0].ProducedWood > 0;
+                if (Records(0) != Records(1)) parted = $"update {i}: " + string.Join("; ", teams[0].Zip(teams[1]).Where(p => !p.First.Record.SequenceEqual(p.Second.Record)).Select(p => $"{p.First.Id:X} {Convert.ToHexString(p.First.Record)} / {Convert.ToHexString(p.Second.Record)}"));
+            }
+            Check(parted == "" && felled && dug && brought, $"The orders to one worker are the bytes of the original (timber {felled}, ore {dug}, brought {brought}; {parted})");
+        }
+        finally { foreach (var b in twins) b.Dispose(); }
     }
 
     /// <summary>An order of the original AI to a unit on its way (+14 = 49h, a new point in +22/+23): the turn after it still keeps the old route, 8CA1 gives it back (8120) in the next one. The state of the map 6 at 20000, unit 1000B5,

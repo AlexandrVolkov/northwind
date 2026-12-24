@@ -52,7 +52,7 @@ public sealed partial class Skirmish
                     case "SquadCapture": SquadCapture((byte)e.Ints[0], (uint)e.Ints[1]); break;
                     case "SquadIdle": SquadIdle((byte)e.Ints[0]); break;
                     case "GatherTimber": GatherTimber(e.Ids, new Vector2I(e.Ints[0], e.Ints[1])); break;
-                    case "DeliverTimber": DeliverTimber(e.Ids, (uint)e.Ints[0]); break;
+                    case "CarryLoad" or "DeliverTimber": CarryLoad(e.Ids); break;   // DeliverTimber: the click on a sawmill, an order of the port until 24.12
                     case "GrantPeople": GrantPeople((uint)e.Ints[0]); break;
                     case "Queue": QueueRecruit(Find(e.Ids[0])!, (byte)e.Ints[0]); break;
                     case "Cancel": CancelRecruitment(Find(e.Ids[0])!); break;
