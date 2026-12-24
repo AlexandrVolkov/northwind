@@ -85,7 +85,7 @@ FILE_DEFAULTS: dict[str, dict[str, str]] = {
     "scripts/SkirmishHorde.cs": {
         "addr": "`ARMY__00.WRK 0000` / `LE:1 11943`",
         "blocker": "прямой вызов `OriginalCamp.Step` в обход `OriginalObjectScripts.Camp` (G40)",
-        "step": "обернуть `TickCamps` через `CampScriptWorld` → `OriginalObjectScripts.Camp(w, camp, 1)`",
+        "step": "обернуть `StepCamp` через `CampScriptWorld` → `OriginalObjectScripts.Camp(w, camp, 1)`",
     },
     "scripts/SkirmishScenery.cs": {
         "addr": "`ARMY__01.WRK 0907`/`0F64`",

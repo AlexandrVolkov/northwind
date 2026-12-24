@@ -6,8 +6,9 @@ The soak writes the state after an update and the records of the units after eac
   python3 tools/compare_soak_with_original.py --game GAME --dump /tmp/m5.json [--near 87,77,20]
 Here the same state is put into the memory of NORWIND.EXE (pool, planes, routes, participants, DAT and WRK), and the scripts of the units, the mines, the castles and the sawmills run natively in the order of the pool.
 
-Not run (the units may differ because of it, look at the first difference): the AI (it writes orders between the passes), the other buildings, effects, shots, births and the fog; the services 813E, 9727 and CFAC are stubs;
-the random bytes start from another place, so the random turn of a resting unit is taken over from the port, and so are the orders of the AI. A difference is a lead, not a verdict."""
+Every object gets the places [19EB], [19EC] of the random streams the port had before the same turn, and the bytes it draws are counted: the first object that draws another number shows where the streams part.
+Not run (the units may differ because of it, look at the first difference): the AI (it writes orders between the passes; they are taken over from the port), the other buildings, the camps, the generators of birds, effects, shots, births and the fog;
+the services 813E, 9727 and CFAC are stubs, so the bytes of a new effect are missing. A difference is a lead, not a verdict."""
 import argparse
 import json
 from pathlib import Path
@@ -21,8 +22,12 @@ from campaign_initial_memory_audit import extract_le3_fixups
 from fs_initialization_audit import extract_le1_fixups, load_verified_exe
 
 CODE, FS, DATA, PLANES, MAP, SEG, ROUTES, ARMIES, POOL, STACK, GDT, STOP = 0x100000, 0x180000, 0x1a0000, 0x200000, 0x240000, 0x260000, 0x280000, 0x300000, 0x400000, 0x7e0000, 0x7f0000, 0x7ff000
+BLOCKS = 0x2a0000                   # the AI blocks of the participants [6BA]: DA7F asks for the strength +19F1
 STRIDE = 0x200                      # the records keep their order in the pool, not their size
+# Not run: the camp of the horde (11943 founds buildings) and the two generators of birds (A758 of a new object, which the dump cannot hold).
+SKIPPED = {('ARMY__00.DAT', 0), ('ARMY__05.DAT', 1), ('ARMY__03.DAT', 28)}
 BUILDINGS = {('ARMY__02.DAT', 2), ('ARMY__02.DAT', 4), ('ARMY__02.DAT', 6), ('ARMY__01.DAT', 13)}   # the castle, the sawmill, the working mine; the lumbermill of the horde
+BUILDINGS |= {('ARMY__03.DAT', k) for k in (1, 9, 10, 11, 29, 30, 33)}   # the jugs and the chests
 FIELDS = [(4, 8, 'the place'), (0xe, 1, 'the template'), (0x14, 1, 'the state +14'), (0x15, 1, 'the phase +15'), (0x19, 1, 'the health'), (0x24, 1, 'the phase of the walk +24'), (0x25, 1, 'the heading +25'),
           (0x2c, 1, 'the rest of the step +2C'), (0x2d, 1, 'the motion +2D')]
 BUILDING_FIELDS = [(0xf, 1, 'the work +0F'), (0x14, 2, 'the state +14'), (0x16, 1, 'the counter +16'), (0x17, 2, 'the flags +17'), (0x19, 2, 'the condition +19'), (0x20, 8, 'the work +20')]
@@ -47,7 +52,7 @@ class World:
         for slot, procedure in services.items(): self.store(FS + slot, procedure)
         for entry in (0x813e, 0x9727, 0xcfac): self.write(CODE + entry, b'\xc3')
         self.write(DATA + 0x9091, b'\0')   # no sound
-        self.store(0x6aa, POOL); self.store(0x6b6, ROUTES); self.write(0x6c6, b'\x08\x06\x08'); self.write(ROUTES, bytes.fromhex(dump['routes'])[:0x10000])
+        self.store(0x6aa, POOL); self.store(0x6b6, ROUTES); count = len(dump['hostile']); self.write(0x6c6, bytes([count, 6, count])); self.write(FS + 0x142, bytes([count])); self.write(ROUTES, bytes.fromhex(dump['routes'])[:0x2000 * count])
         self.write(0x18ce, struct.pack('<8I', *(PLANES + 4 * width * height * k for k in range(3)), 0, width, height, width * 32, height * 32))
         properties = bytes.fromhex(dump['properties']); self.store(0x18ee, MAP); self.store(0x18fe, SEG); self.store(0x1902, len(properties) // 8)
         self.write(MAP, struct.pack(f'<{width * height}I', *dump['cells'])); self.write(SEG, properties)
@@ -64,25 +69,33 @@ class World:
             job = struct.unpack_from('<I', r, 0x32)[0]   # 86B6 keeps the mine of an ore worker in +32 (a feller has the cell of his tree there)
             if not u['structure'] and job in self.at: struct.pack_into('<I', r, 0x32, self.at[job])
             self.write(POOL + self.at[u['id']], bytes(r)); owners.setdefault(r[3], []).append(self.at[u['id']])
-        for k in range(8):
-            part = 0x97a + 0xf5 * k; own = owners.get(k); self.store(part + 0x12, dump['hostile'][k])
+        self.store(0x6ba, BLOCKS)
+        for k, block in enumerate(dump.get('blocks', [])): self.write(BLOCKS + 0x1a35 * k, bytes.fromhex(block)[:0x1a35])
+        for k in range(count):
+            part = 0x97a + 0xf5 * k; own = owners.get(k); self.write(part, bytes.fromhex(dump['participants'][k])[:0xf5]); self.store(part + 0x12, dump['hostile'][k])
             if own: self.store(part + 5, own[0]); self.store(part + 9, own[-1] + STRIDE); self.store(part + 0xe, own[0])
         # What stands on the planes without a record in the dump is a building nobody can move.
         other = STRIDE * (len(units) + 1); self.write(POOL + other, next(u['record'] for u in units if u['structure']))
         self.write(PLANES, struct.pack(f'<{len(dump["planes"])}I', *(self.at.get(v, other) if v else 0 for v in dump['planes'])))
         cpu.hook_add(UC_HOOK_CODE, lambda uc, *_: uc.emu_stop(), begin=STOP, end=STOP)
-        self.gone = set(); self.turn = 0   # 98CC and 98DB take the object of this turn out of the pool: here it only gets no more turns
+        def voice(uc, *_):   # A45B..A463: the voice asks for the low byte of ESI - [1C49]; the records stand elsewhere here, so the place is that of the dump
+            u = self.of[self.turn]; uc.reg_write(AX, ((u['pool'] if u['pool'] >= 0 else u['id']) - u['record'][0xe] * 0xab) & 0xffffffff)
+        self.of = {u['id']: u for u in units}; cpu.hook_add(UC_HOOK_CODE, voice, begin=CODE + 0xa463, end=CODE + 0xa463)
+        self.parted = []; self.gone = set(); self.turn = 0   # 98CC and 98DB take the object of this turn out of the pool: here it only gets no more turns
         for entry in (0x98cc, 0x98db): self.write(CODE + entry, b'\xc3'); cpu.hook_add(UC_HOOK_CODE, lambda *_: self.gone.add(self.turn), begin=CODE + entry, end=CODE + entry)
-        self.moving = [u for u in units if u['alive'] and (not u['structure'] or (dump['armies'][u['record'][0]], u['record'][0xe]) in BUILDINGS)]
+        self.script = lambda u: struct.unpack('<I', self.read(ARMIES + u['record'][0] * 0x20000 + u['record'][0xe] * 0xab + 0x3b, 4))[0]; self.draws = {}
+        name = lambda u: (dump['armies'][u['record'][0]], u['record'][0xe])
+        self.moving = [u for u in units if u['alive'] and name(u) not in SKIPPED and (not u['structure'] or (dump['armies'][u['record'][0]], u['record'][0xe]) in BUILDINGS)]
 
     def write(self, at, data): self.cpu.mem_write(at, bytes(data))
     def store(self, at, value): self.write(at, struct.pack('<I', value & 0xffffffff))
     def read(self, at, count): return bytes(self.cpu.mem_read(at, count))
     def record(self, one): return self.read(POOL + self.at[one], 0x36)
 
-    def step(self, counter):
+    def step(self, counter, turns=()):
         """4306..4399 for every object of the pool that has a script here."""
         self.write(0x1c61, b'\x05'); self.write(0x19ea, bytes([counter])); self.write(FS + 0x10, bytes([counter]))
+        seeds = {t[0]: bytes(t[1:3]) for t in turns}; self.draws = {}
         for u in self.moving:
             p = POOL + self.at[u['id']]; r = self.read(p, 0x40)
             if u['id'] in self.gone: continue
@@ -90,9 +103,12 @@ class World:
             template = ARMIES + r[0] * 0x20000 + r[0xe] * 0xab; script = ARMIES + r[0] * 0x20000 + 0x8000 + struct.unpack('<I', self.read(template + 0x3b, 4))[0]
             self.store(0x1c49, template); self.write(0x273f, self.read(template + 3, 2)); self.store(0x19c3, script); self.store(STACK, STOP)
             for register, value in ((SP, STACK), (FL, 2), (SI, p), (AX, 0x100)): self.cpu.reg_write(register, value)
+            seed = seeds.get(u['id'])
+            if seed: self.write(0x19eb, seed)
             try: self.cpu.emu_start(script, STOP, count=3000000)
             except UcError as error: raise RuntimeError(f'{u["id"]:X}: {error} at {self.cpu.reg_read(IP):X}')
             if self.cpu.reg_read(IP) != STOP: raise RuntimeError(f'{u["id"]:X} did not return, at {self.cpu.reg_read(IP):X}')
+            if seed: self.draws[u['id']] = tuple((a - b) & 255 for a, b in zip(self.read(0x19eb, 2), seed))
             self.write(p + 0x1a, self.read(p + 0x19, 1))
             if counter & 7 == 0: self.write(p + 0x17, struct.pack('<H', struct.unpack('<H', self.read(p + 0x17, 2))[0] & 0xfdd8))
 
@@ -104,20 +120,22 @@ def compare(world, near=None):
     first = {}; done = 0; seen = set(); taken = {'random turn': 0, 'order': 0}; orders = {}; units = [u for u in world.moving]
     if near: units = [u for u in units if all(abs((struct.unpack_from('<I', u['record'], o)[0] >> 5) - c) <= near[2] for o, c in ((4, near[0]), (8, near[1])))]
     for number, frame in enumerate(world.dump['frames']):
-        try: world.step(frame['counter'])
+        turns = frame.get('turns', []); drawn = {a[0]: tuple((n - o) & 255 for n, o in zip(b[1:], a[1:])) for a, b in zip(turns, turns[1:])}
+        try: world.step(frame['counter'], turns)
         except RuntimeError as error: print('The original stopped at the update', number, error); break
         done += 1
         for u in units:
             port = frame['records'].get(str(u['id']))
             if port is None or u['id'] in first: continue
             seen.add(u['id']); port = bytes.fromhex(port); own = world.record(u['id']); at = POOL + world.at[u['id']]
-            if not u['structure'] and port[0x14] & 0x40 and not own[0x14] & 0x40 and own[4:12] == port[4:12]:
+            if len(port) > 0x2d and not u['structure'] and port[0x14] & 0x40 and not own[0x14] & 0x40 and own[4:12] == port[4:12]:
                 taken['order'] += 1; orders.setdefault(u['id'], []).append((number, port[0x14:0x16].hex())); new = bytearray(own); target = struct.unpack_from('<I', port, 0x1c)[0]
                 new[0x14:0x16] = port[0x14:0x16]; new[0x22:0x24] = port[0x22:0x24]; struct.pack_into('<I', new, 0x1c, world.at.get(target, 0))
                 if len(port) >= 0x34 and struct.unpack_from('<I', port, 0x32)[0] not in world.at: new[0x32:0x34] = port[0x32:0x34]
                 world.write(at, new); own = bytes(new)
-            if not u['structure'] and own[0x25] != port[0x25] and own[0x2d] == port[0x2d] == 0 and own[0x14:0x16] == port[0x14:0x16]:
+            if len(port) > 0x2d and not u['structure'] and own[0x25] != port[0x25] and own[0x2d] == port[0x2d] == 0 and own[0x14:0x16] == port[0x14:0x16]:
                 taken['random turn'] += 1; world.write(at + 1, port[1:3]); world.write(at + 0x25, port[0x25:0x26]); own = world.record(u['id'])
+            if u['id'] in drawn and u['id'] in world.draws and drawn[u['id']] != world.draws[u['id']]: world.parted.append((number, u['id'], world.draws[u['id']], drawn[u['id']]))
             for offset, size, name in BUILDING_FIELDS if u['structure'] else FIELDS:
                 size = min(size, len(port) - offset, len(u['record']) - offset)
                 if size > 0 and own[offset:offset + size] != port[offset:offset + size]: first[u['id']] = (number, name, own[offset:offset + size].hex(), port[offset:offset + size].hex()); break
@@ -135,5 +153,10 @@ if __name__ == '__main__':
     print(f'{done} updates, {len(units)} units, {len(units) - len(first)} the same all the time; taken over from the port: {taken}')
     for one, (number, name, original, port) in sorted(first.items(), key=lambda p: p[1][0]):
         r = next(u for u in units if u['id'] == one)['record']; print(f'  {one:X} ({world.dump["armies"][r[0]][:8]}, template {r[0xe]}, participant {r[3]}): update {number}, {name}: original {original}, port {port}')
+    kinds = {}
+    for number, one, original, port in world.parted: kinds.setdefault(next((world.dump['armies'][u['record'][0]][:8], u['record'][0xe]) for u in units if u['id'] == one), []).append((number, one, original, port))
+    for kind, cases in sorted(kinds.items()): print(f'  random bytes of {kind[0]}, template {kind[1]}: {len(cases)} turns differ; first: ' + ', '.join(f'{n}: {i:X} original {o} port {q}' for n, i, o, q in cases[:4]))
+    order = [t[0] for t in world.dump['frames'][0].get('turns', [])]; own = [u['id'] for u in world.moving]; both = set(order) & set(own)
+    if order: print('  the order of the pass:', 'the same' if [i for i in order if i in both] == [i for i in own if i in both] else 'DIFFERENT', f'({len(both)} objects)')
     for one, given in orders.items():   # an order the port gives again and again is a lead too: the original may not consume it that way
         r = next(u for u in units if u['id'] == one)['record']; print(f'  orders of {one:X} ({world.dump["armies"][r[0]][:8]}, template {r[0xe]}, participant {r[3]}): {len(given)}, ' + ' '.join(f'{n}:{v}' for n, v in given[:8]))

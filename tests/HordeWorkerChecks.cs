@@ -60,7 +60,7 @@ public partial class TestRunner
             {
                 battle.Advance(1 / 18.2);
                 uint now = battle.AiResources(4).Second; if (now > last) credited += now - last; last = now;
-                if (!delivered && w.Record[0x31] == 0) { delivered = true; t = 2540; }
+                if (!delivered && w.Record[0x31] == 0) { delivered = true; t = 2400; }   // the lumbermill saws a log for 64h updates (+23 of 896) before the timber is credited
             }
             Check(delivered && credited > 0 && w.Source.TemplateIndex == 15 && w.Record[0x0e] == 0x0f,
                 $"The carrier delivers to the horde's lumbermill (+{credited} timber of participant 4) and is the worker ARMY__01 {w.Source.TemplateIndex} again");

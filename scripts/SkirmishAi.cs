@@ -95,26 +95,29 @@ public sealed partial class Skirmish
         // Adapter: the enemy of the first map is the team 1; a map without team 1 objects takes the first object that is not the player's (then any), the AI templates are of its army.
         _participantCount = (byte)Math.Min(ParticipantCapacity, scenario.SlotCount);   // 2E46: [6C6] = the first byte of SCN (also on a map without movable objects)
         InitializeParticipantNames(scenario);
+        // What does not belong to the AI alone, so a map without settlements (10) needs it too: the angle 6996 of the birds, the third random index, the participants and the development tree of the player.
+        _arctangent = Convert.FromHexString(data.ArctangentHex);
+        _aiRandom = GameData.Read<OriginalTerrainData>("res://data/original_terrain.json").RandomValues.ToArray();
+        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex < ParticipantCapacity))
+        {
+            var raw = Convert.FromHexString(slot.RawRecordHex);
+            _participants[slot.SlotIndex][0] = raw[1];      // 2EEC: his own army, 3 of the neutral slot and 4 of the beasts too (DA7F does not go for things of the own army)
+            _participants[slot.SlotIndex][0x16] = raw[0x13];   // character (1E53A takes participant +16 from SCN +13)
+        }
+        var tech = GameData.Read<OriginalTechData>("res://data/original_tech.json");
+        _aiTrees[Rules.PlayerSlot] = tech.Armies[2].Build();   // the player's development tree: what he may build and hire follows what he has built and researched
         if (Actors.Count == 0) return;   // adapter: a place without movable objects has no AI to start
         var enemy = Actors.FirstOrDefault(a => a.Team == 1) ?? Actors.FirstOrDefault(a => a.Team != 0) ?? Actors.First();
         var file = enemy.Source.TemplateFile;
         var armyByte = enemy.Record[0];
         foreach (int slot in AiSlots) _aiContexts[slot] = new AiContext { Army = armyByte, Templates = templates.Armies[file].Templates.Select(t => Convert.FromHexString(t.RawRecordHex)).ToArray() };
-        var tech = GameData.Read<OriginalTechData>("res://data/original_tech.json");
         foreach (int slot in AiSlots) _aiTrees[slot] = tech.Armies[2].Build();
-        _aiTrees[Rules.PlayerSlot] = tech.Armies[2].Build();   // the player's development tree: what he may build and hire follows what he has built and researched
         if (Horde)
         {
             _aiContexts[Rules.HordeSlot] = new AiContext { Army = 1, Templates = templates.Armies[HordeFile].Templates.Select(t => Convert.FromHexString(t.RawRecordHex)).ToArray() };
             _aiTrees[Rules.HordeSlot] = tech.Armies[1].Build();
         }
         _aiSlot = Rules.EnemySlot;
-        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex < ParticipantCapacity))
-        {
-            var raw = Convert.FromHexString(slot.RawRecordHex);
-            _participants[slot.SlotIndex][0] = Horde && slot.SlotIndex == Rules.HordeSlot ? (byte)1 : armyByte;
-            _participants[slot.SlotIndex][0x16] = raw[0x13];   // character (1E53A takes participant +16 from SCN +13)
-        }
         // The observed rival of the first map mirrors the enemy (adapter): character and starting resources of the enemy's slot; a rival of the scenario keeps its own.
         var enemyRaw = Convert.FromHexString(scenario.Slots.Single(s => s.SlotIndex == Rules.EnemySlot).RawRecordHex);
         if (Rules.RivalSlot >= 0 && !ScenarioRival) _participants[Rules.RivalSlot][0x16] = enemyRaw[0x13];
@@ -156,14 +159,12 @@ public sealed partial class Skirmish
         foreach (var built in Actors.Where(a => a.Structure && a.Team is 0 or 1 or 2 or 3)) OriginalTechRules.Complete(TreeOf(built.Record[3]), 1, (byte)built.Source.TemplateIndex);
         _aiSquadWorld = new AiSquadWorld(this);
         _aiTurnWorld = new AiTurnWorld(this);
-        _arctangent = Convert.FromHexString(data.ArctangentHex);
         _aiStates = new OriginalAiSquadStates(_aiSquadWorld, Convert.FromHexString(data.ArctangentHex), Convert.FromHexString(data.SquadMessagesHex));
         _aiMilitary = new OriginalAiMilitary(_aiSquadWorld, Convert.FromHexString(data.ArmyClassesHex));
         _aiGarrison = new OriginalAiGarrison(_aiSquadWorld, _aiMilitary, _aiStates);
         _aiOrders = new OriginalAiOrders(_aiSquadWorld, _aiMilitary);
         _aiEconomy = new OriginalAiEconomy(_aiSquadWorld, _aiMilitary);
         _aiWorkers = new OriginalAiWorkers(_aiSquadWorld);
-        _aiRandom = GameData.Read<OriginalTerrainData>("res://data/original_terrain.json").RandomValues.ToArray();
         var characters = _aiCharacters = data.Table();
         foreach (byte p in AiSlots.Prepend(Rules.PlayerSlot).Select(x => (byte)x))
         {
@@ -243,7 +244,6 @@ public sealed partial class Skirmish
         }
         OriginalAiTurn.Tribute(_aiTurnWorld!, player);   // 23244 stands before the test of the character: a player who has capitulated pays too
 
-        if (!_aiSecondPass) TickCamps();
         foreach (int slot in AiSlots) { _aiSlot = slot; TurnOf((byte)slot); }
         _aiSlot = Rules.EnemySlot; PlayerPurse(true);
         if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));

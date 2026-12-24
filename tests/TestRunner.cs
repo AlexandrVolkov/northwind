@@ -151,6 +151,7 @@ public partial class TestRunner : Node
                 case "production": Skirmish.FlowDefault = false; await ProductionChecks(); break;
                 case "mine": await MineChecks(); break;
                 case "player-orders": PlayerOrderChecks(); break;
+                case "pool-pass": PoolPassChecks(); break;
                 case "player-squads": PlayerSquadBattleChecks(); PlayerSquadWorkerChecks(); PlayerSquadJobChecks(); break;
                 case "player-squad-soak": PlayerSquadSoak(); break;
                 case "squad-shot": await PlayerSquadShots(); break;

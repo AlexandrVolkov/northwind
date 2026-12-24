@@ -9,7 +9,7 @@ namespace Northwind;
 /// that die are not marked (D1BA), the state record 0x11 is not written from it.</summary>
 public sealed class SkirmishObjectPool
 {
-    public const int Owners = 8, Span = 0x10000;
+    public const int Owners = 9, Span = 0x10000;
     private readonly AllocMemory _m;
     private readonly Dictionary<ObjectRecord, int> _offsets = [];
 

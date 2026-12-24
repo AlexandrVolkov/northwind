@@ -185,7 +185,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "skirmish_hooks": [
             {"file": "scripts/SkirmishScenery.cs", "symbol": "SceneryTemplates / InitializeScenery", "anchor_regex": r"SceneryTemplates\s*="},
             {"file": "scripts/Skirmish.cs", "symbol": "UpdateUnit (ручная ветка 0xf64)", "anchor_regex": r"0xf64"},
-            {"file": "scripts/SkirmishRockfall.cs", "symbol": "TickRockfalls / RockfallWorld", "anchor_regex": r"private void TickRockfalls\("},
+            {"file": "scripts/SkirmishRockfall.cs", "symbol": "AddTrap / RockfallWorld", "anchor_regex": r"private void AddTrap\("},
         ],
         "extra_subcalls": [],
         "spawned_scripts": [
@@ -196,8 +196,8 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "verify_python": ["python3 tools/scenario_load_audit.py --check", "python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishCaptives.cs",
-            "methods": "InitializeStoryObjects, TickCaptives",
-            "change": "Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется.",
+            "methods": "InitializeStoryObjects, StepCaptive",
+            "change": "Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется.",
         },
     },
     {
@@ -230,8 +230,8 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "verify_python": ["python3 tools/scenario_load_audit.py --check", "python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishCaptives.cs",
-            "methods": "InitializeStoryObjects, TickCaptives",
-            "change": "Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется.",
+            "methods": "InitializeStoryObjects, StepCaptive",
+            "change": "Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется.",
         },
     },
     {
@@ -251,22 +251,22 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
             "notes": "AH=0 вызывает CampInit (FS:109 = 9E41), AH=1 — прямой переход jmp FS:131 (LE:1 11943 = OriginalCamp.Step).",
         },
         "skirmish_hooks": [
-            {"file": "scripts/SkirmishHorde.cs", "symbol": "TickCamps", "anchor_regex": r"private void TickCamps\("},
+            {"file": "scripts/SkirmishHorde.cs", "symbol": "StepCamp", "anchor_regex": r"private void StepCamp\("},
             {"file": "scripts/SkirmishHorde.cs", "symbol": "SkirmishCampWorld.Create", "anchor_regex": r"OriginalObjectScripts\.CampInit\("},
         ],
         "extra_subcalls": [],
         "spawned_scripts": [],
         "missing_for_call": (
             "Ничего переводить не нужно — логика `AH=0` (`CampInit`) и `AH=1` (`OriginalCamp.Step` = `LE:1 11943`) уже работает в `SkirmishHorde.cs`! "
-            "Единственное расхождение с G11: `TickCamps()` зовёт `OriginalCamp.Step(_campWorld, camp)` напрямую вместо единого входа `OriginalObjectScripts.Camp(w, camp, 1)`. "
+            "Единственное расхождение с G11: `StepCamp()` зовёт `OriginalCamp.Step(_campWorld, camp)` напрямую вместо единого входа `OriginalObjectScripts.Camp(w, camp, 1)`. "
             "Достаточно добавить 4-строчный `CampScriptWorld : StubObjectScriptWorld` с `Jump131() => OriginalCamp.Step(_campWorld!, camp)` и `Random()`."
         ),
         "verify_modes": ["horde-shot", "original-campaign"],
         "verify_python": ["python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishHorde.cs",
-            "methods": "TickCamps, SkirmishCampWorld.Create",
-            "change": "Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в TickCamps (и ah=0 при создании маяка).",
+            "methods": "StepCamp, SkirmishCampWorld.Create",
+            "change": "Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в StepCamp (и ah=0 при создании маяка).",
         },
     },
     {
@@ -359,7 +359,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
             "notes": "Разбитый кувшин 33 не выдаёт предмет (AH=8 → AL=1, ZF=0), а освобождает скрытого фантома ARMY__03:32 (WRK 0x2BA7, таблица 0x2BFC) последнего участника и кидает эффект пыли 7.",
         },
         "skirmish_hooks": [
-            {"file": "scripts/SkirmishContainers.cs", "symbol": "IsPhantomJug / TickContainers / PhantomJugWorld", "anchor_regex": r"OriginalObjectScripts\.JugPhantom\("},
+            {"file": "scripts/SkirmishContainers.cs", "symbol": "IsPhantomJug / StepContainer / PhantomJugWorld", "anchor_regex": r"OriginalObjectScripts\.JugPhantom\("},
             {"file": "scripts/SkirmishRufin.cs", "symbol": "IsHiddenPhantom / SpawnPhantom", "anchor_regex": r"public static bool IsHiddenPhantom\("},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "Phantom32Handlers / Phantom32Handler (0xf0002c1d)", "anchor_regex": r"Phantom32Handler\s*=\s*0xf0002c1d"},
         ],
@@ -368,7 +368,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
             {"army_dat": "ARMY__03.DAT", "template_index": 32, "wrk_file": "ARMY__03.WRK", "wrk_start": 0x2BA7, "wrk_end": 0x2C6D, "name": "Скрытый фантом (0x2BA7, таблица 0x2BFC — подключён 21.12 через Phantom32Handlers)"},
         ],
         "missing_for_call": (
-            "**Подключено (21.12):** `SkirmishContainers.TickContainers` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` "
+            "**Подключено (21.12):** `SkirmishContainers.StepContainer` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` "
             "(43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitWorld` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) "
             "ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). "
             "Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`."
@@ -377,7 +377,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "verify_python": ["python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishContainers.cs, scripts/SkirmishActionWorld.cs",
-            "methods": "TickContainers, Phantom32Handlers",
+            "methods": "StepContainer, Phantom32Handlers",
             "change": "Уже подключён 21.12 (JugPhantom 2C6D + Phantom32 2BA7 / Phantom32Handler 0xf0002c1d); новых действий не требуется.",
         },
     },

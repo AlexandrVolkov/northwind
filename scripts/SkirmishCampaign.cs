@@ -196,6 +196,7 @@ public sealed partial class Skirmish
     /// <summary>FS:15 = 98CC of an object without an actor: it leaves the chain of its owner.</summary>
     internal bool RemoveLoose(byte[] record)
     {
+        EndScript(record);
         if (!_loose.Remove(record, out int at)) return false;
         DetachPoolRecord(record[3], at, ArmyTemplate(record[0], record[0xe])); return true;
     }
@@ -248,18 +249,10 @@ public sealed partial class Skirmish
         public override byte[] ObjectAt(uint pointer) => pool.Record((int)pointer, 0x14).ToArray();
     }
 
-    /// <summary>The update of the switches that came with the transfer: AH = 1 of ARMY__00.WRK 52 (<see cref="OriginalObjectScripts.RunSwitch"/>: FS:14F finds the objects, their mask +22 loses the
-    /// bit of the participant) and FS:15. Adapter of the order: they run after the items on the ground, not at their place in the object pass of the original.</summary>
-    private void TickSwitches()
-    {
-        foreach (var record in _standingSwitches) OriginalObjectScripts.Switch2(new RockfallWorld(this, record), record, 1);
-        if (_arrivedSwitches.Count == 0) return;
-        foreach (var record in _arrivedSwitches.ToArray())
-        {
-            OriginalObjectScripts.RunSwitch(FindChainObject, record);
-            RemoveLoose(record); _arrivedSwitches.Remove(record);
-        }
-    }
+    /// <summary>AH = 1 of a switch that came with the transfer: ARMY__00.WRK 371 (<see cref="OriginalObjectScripts.Switch2"/>), or 52 (<see cref="OriginalObjectScripts.RunSwitch"/>: FS:14F finds the objects,
+    /// their mask +22 loses the bit of the participant) and FS:15.</summary>
+    private void StepStandingSwitch(byte[] record) => OriginalObjectScripts.Switch2(new RockfallWorld(this, record), record, 1);
+    private void StepArrivedSwitch(byte[] record) { OriginalObjectScripts.RunSwitch(FindChainObject, record); RemoveLoose(record); _arrivedSwitches.Remove(record); }
 
     /// <summary>The arrived objects whose script AH = 0 the port does not know (A758 runs it; the copy of the record overwrites what it writes, but not the random bytes it spends).</summary>
     public int ArrivalsWithoutInit { get; private set; }
@@ -324,12 +317,13 @@ public sealed partial class Skirmish
             if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) is var switchScript && (switchScript is SwitchScript or StandingSwitchScript))
             {   // the switch of a hermit: an object of the pool without an actor that runs its script on the next update
                 var record = new byte[ObjectPool.TemplateRow(army, index).Size]; ds.AsSpan((int)at, record.Length).CopyTo(record);
-                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; (switchScript == SwitchScript ? _arrivedSwitches : _standingSwitches).Add(record); continue;
+                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; bool arrived = switchScript == SwitchScript; (arrived ? _arrivedSwitches : _standingSwitches).Add(record);
+                Script(record, offset, arrived ? () => StepArrivedSwitch(record) : () => StepStandingSwitch(record)); continue;
             }
             if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) == CampScript)
             {   // a camp of the horde (the beacon of an alert, state 2): it is updated with the camps of the map (FS:131 = 11943)
                 var record = new byte[ObjectPool.TemplateRow(army, index).Size]; ds.AsSpan((int)at, record.Length).CopyTo(record);
-                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; _camps.Add(record); continue;
+                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; AddCamp(record, offset); continue;
             }
             int size = Math.Max(template.RuntimeRecordBytes, 0x30);
             var raw = new byte[size]; ds.AsSpan((int)at, Math.Min(size, 0x100)).CopyTo(raw);

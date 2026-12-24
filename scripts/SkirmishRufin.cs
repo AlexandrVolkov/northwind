@@ -340,7 +340,7 @@ public sealed partial class Skirmish
             return (false, null);   // the scripts of the hermits create nothing else
         }
         // FS:18F = 103EC: the switch leaves for the place (CL, CH) of the campaign (Rufin (1, 0), Miron (1, 1), ...: ARMY__03.WRK C31, 17D0) through the record (place, 0x22) of the file
-        // of the campaign; it opens the traps of the hermit's army on that map when the map is entered (Skirmish.TickSwitches). A failed send (AL = FFh) is not looked at by the scripts.
+        // of the campaign; it opens the traps of the hermit's army on that map when the map is entered (Skirmish.StepStandingSwitch). A failed send (AL = FFh) is not looked at by the scripts.
         public void Initialize(byte[] record, uint eax, uint ecx) => battle.SendLoose(record, (byte)ecx, (byte)(ecx >> 8), eax, 0);
         public void Remove(byte[] record) => battle.RemoveLoose(record);   // FS:15 = 98CC: the switch leaves the chain of its owner
         public void Redraw() { }
