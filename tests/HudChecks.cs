@@ -133,7 +133,8 @@ public partial class TestRunner
         scene.FocusWorld(worker.Position); await CameraSettles();
         var worldPoint = GetViewport().GetCanvasTransform() * worker.Position;
         scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = worldPoint });
-        Check(scene.PendingOrder == 4 && worker.GatherTree == null, "Forestry targeting rejects a non-forest click without moving the worker");
+        Check(scene.PendingOrder == 0 && scene.Battle.HasTimberOrder(worker), "50F4 takes any cell: without timber in it 84AA looks for the nearest trees itself");
+        scene.Battle.Stop(scene.Selection); LeftClick(OriginalHud.Slot(3).GetCenter()); Check(scene.PendingOrder == 4, "The button is armed again");
         var forest = (from y in Enumerable.Range(1, scene.Battle.Map.Height - 2)
                       from x in Enumerable.Range(1, scene.Battle.Map.Width - 2)
                       let cell = new Vector2I(x, y)
@@ -143,7 +144,7 @@ public partial class TestRunner
         scene.FocusWorld((Vector2)(forest * 32)); await CameraSettles();
         worldPoint = GetViewport().GetCanvasTransform() * (Vector2)(forest * 32 + Vector2I.One * 16);
         scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = worldPoint });
-        Check(scene.PendingOrder == 0 && worker.GatherTree == forest, "Forestry button and forest click start the existing harvest cycle");
+        Check(scene.PendingOrder == 0 && scene.Battle.HasTimberOrder(worker) && Skirmish.TreeOf(worker) == forest, "Forestry button and forest click start the existing harvest cycle");
         scene.Battle.Stop(scene.Selection);
         LeftClick(OriginalHud.Slot(4).GetCenter());
         Check(scene.PendingOrder == 8, "Worker mine command replaces forest targeting");
@@ -162,7 +163,14 @@ public partial class TestRunner
         scene.FocusWorld(mine.Position); await CameraSettles();
         worldPoint = GetViewport().GetCanvasTransform() * mine.Position;
         scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = worldPoint });
-        Check(scene.PendingOrder == 0 && worker.MineJob, "Mine button and mine click start the existing mining cycle");
+        Check(scene.PendingOrder == 0 && scene.Battle.HasMineOrder(worker), "Mine button and mine click start the existing mining cycle");
+        // The orders of a carrier: «Отнести бревно» is the slot 4 of its panel, a click on an object is no order (4B02).
+        var spot = Enumerable.Range(0, 441).Select(k => scene.Battle.PlayerCastle.Cell + new Vector2I(k % 21 - 10, k / 21 - 10)).First(c => scene.Battle.CanStand(worker, c) && (c - scene.Battle.PlayerCastle.Cell).LengthSquared() > 36);
+        var carrier = scene.Battle.SpawnForTest(11, spot, 0); carrier.Record[0x31] = 3; carrier.Record[0x0f] = 0x13; scene.Selection.Clear(); scene.Selection.Add(carrier.Id);
+        for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        scene.IssueOrder(scene.Battle.PlayerCastle.Position); Check((carrier.Record[0x14] & 0x78) is 0 or 0x60, $"4B02: a click on an object is no order for a carrier ({carrier.Record[0x14]:X})");
+        carrier.Record[0x14] = carrier.Record[0x15] = 0; scene.Battle.Paused = true; scene.Battle.Paused = false; LeftClick(OriginalHud.Slot(4).GetCenter());
+        Check((carrier.Record[0x14] & 0x78) == 0x60 && scene.PendingOrder == 0, $"«Отнести бревно» on the panel gives 60h at once ({carrier.Record[0x14]:X}, {scene.Hud.Commands()[4]?.Label})");
         scene.Restart();
         if (DisplayServer.GetName() != "headless")
         {

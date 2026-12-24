@@ -46,7 +46,7 @@ public partial class TestRunner
             for (int i = 0; i < 300 && battle.Find(worker.Id) != null && worker.Cell == battle.PlayerCastle.Cell; i++) battle.Advance(1.0 / battle.Rules.TicksPerSecond);
             uint metal = battle.Metal, gold = battle.Gold, stock = BinaryPrimitives.ReadUInt32LittleEndian(mine.Record.AsSpan(0x24));
             byte state = (byte)(worker.Record[0x14] & 7), phase = worker.Record[0x15];
-            Check(!battle.WorkMine([battle.Hero.Id], mine.Id) && battle.WorkMine([worker.Id], mine.Id) && worker.MineJob,
+            Check(!battle.WorkMine([battle.Hero.Id], mine.Id) && battle.WorkMine([worker.Id], mine.Id) && battle.HasMineOrder(worker),
                 "Only workers accept the mine order");
             Check(BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)) == mine.Id && worker.Record[0x14] == (state | 0x60) && worker.Record[0x15] == phase,
                 "The mine order writes the record as 53D3 does: +1C = the mine, +14 = (+14 & 7) | 60h (slot 4 of the worker), the rest is left to 8227");
@@ -77,7 +77,7 @@ public partial class TestRunner
             }
             // The original (WRK 7F5, 8227, 86B6, 8F70, 9210 run over a dump of the map 5, docs/campaign-soak.md): the request 10h, the state 1 for two updates, the rest, and in the same update the sack is asked for (+30 = F3h).
             Check(string.Join(' ', turn.Skip(1)) == "10~02 01~02 01=02 00=F3", $"The turn toward the mine is asked for once and runs to its end, as in the original ({string.Join(' ', turn.Skip(1))})");
-            Check(BinaryPrimitives.ReadUInt32LittleEndian(mine.Record.AsSpan(0x24)) == stock - 200 && worker.MineJob,
+            Check(BinaryPrimitives.ReadUInt32LittleEndian(mine.Record.AsSpan(0x24)) == stock - 200 && battle.HasMineOrder(worker),
                 "The worker returns to the mine for the next bag");
         }
         var scene = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(scene);

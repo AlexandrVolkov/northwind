@@ -649,6 +649,7 @@ public partial class SkirmishMain : Node2D
             case (2, 3): PendingOrder = 3; break;
             case (4, 4) when unit.Worker: PendingOrder = 4; break;
             case (8, 7) when unit.Worker: PendingOrder = 8; break;
+            case (0, 5) when unit.Worker: Battle.CarryLoad(Selection); PendingOrder = 0; break;   // «Отнести мешок», «Отнести бревно»
             case (6, 6): PendingOrder = 6; _orderUnit = unit.Id; break;   // «Захватить»: 5297 arms the mode 6, the map click goes to 52A6
             case var _ when slot.Sprite == 874 && unit.Id == Battle.PlayerCastle.Id: BuildMenuOpen = !BuildMenuOpen; break;
             case (9, _) when Skirmish.IsPlayerLab(unit): OpenLabDialog(unit); break;
@@ -841,9 +842,9 @@ public partial class SkirmishMain : Node2D
         var target = Pick(point);
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
         if (target != null && Battle.Attackable(target)) OrderAttack(target);
-        else if (target?.Source.TemplateName == "Лесопилка" && Battle.DeliverTimber(Selection, target.Id)) { }
         else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && StopAndMine(target)) { }
-        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) OrderTimber(cell);
+        else if (target != null && Selection.All(id => Battle.Find(id) is { Worker: true } unit && !Battle.CanFell(unit))) return;   // 4CF2..4D2E → 4B02: the carriers have neither «Захватить» nor «Атаковать», a click on an object is no order for them
+        else if (target == null && Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) OrderTimber(cell);   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
         else OrderMove(cell);
         _orderMark = point; _markUntil = Battle.Elapsed + 2;
     }

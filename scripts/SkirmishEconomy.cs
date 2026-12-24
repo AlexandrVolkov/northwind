@@ -276,30 +276,33 @@ public sealed partial class Skirmish
         Occupancy.WriteFootprint(mine.Parameters[3], mine.Parameters[4], mine.Record[0x0d], (uint)mine.Position.X, (uint)mine.Position.Y, mine.Id);
         Log($"Шахта строится. Рудных клеток вокруг: {deposit.Count}; руда: {OreName(deposit.Type)}."); return mine;
     }
+    /// <summary>50F4 for one worker («Рубить лес», the slot 3 of the empty worker 7F5): the cell into +32/+33, +14 = (+14 &amp; 7) | 58h; the rest is 8227 and 84AA. The cell itself is not tested: without timber in it
+    /// 85E2 looks for the nearest trees around the worker. The carriers have no such button (their slot 3 is empty) and do not take it.</summary>
     public int GatherTimber(IEnumerable<uint> ids, Vector2I tree)
     {
         LogOrder("GatherTimber", ids, tree.X, tree.Y);
-        if (Paused || Outcome != "" || !Harvestable(tree)) return 0;
+        if (Paused || Outcome != "" || !Inside(tree)) return 0;
         int count = 0;
-        foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker))
+        foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Alive && EmptyWorkerScript(a)))
         {
             worker.LastJob = new WorkerJob(WorkerJobKind.Timber, tree, 0); worker.IdleSince = -1;
-            worker.GatherTree = tree; worker.PreferredMill = 0; worker.MineJob = false; ClearDelivery(worker); worker.Goal = null; worker.Target = 0;
-            worker.Route.Clear(); worker.HarvestPrepared = false; worker.Record[0x2d] &= 15; worker.ReplanTimer = 0; count++;
+            OrderWorker(worker, new(9, 0x58, 0x50f4), tree); count++;
         }
         if (count > 0) Log($"Рубка леса: {count} раб. Груз будет доставляться в готовую лесопилку.");
         return count;
     }
-    public bool DeliverTimber(IEnumerable<uint> ids, uint millId)
+    /// <summary>«Отнести бревно» / «Отнести мешок», the slot 4 of the carriers 8FE and 9ED (mode 0): 61C7 writes 60h into +14, and the state 4 (8659 / 86B6) looks for the receiver itself.</summary>
+    public bool CarryLoad(IEnumerable<uint> ids)
     {
-        LogOrder("DeliverTimber", ids, (int)millId);
-        if (Paused || Outcome != "" || Find(millId) is not { Team: 0 } mill || mill.Source.TemplateName != "Лесопилка") return false;
-        bool accepted = false;
-        foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Record[0x31] == 3))
-        { ClearDelivery(worker); worker.MineJob = false; worker.PreferredMill = millId; worker.Route.Clear(); worker.Goal = null; worker.ReplanTimer = 0; accepted = true;
-            BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), millId); worker.Record[0x14] = (byte)((worker.Record[0x14] & 7) | 0x60); }   // as the order of the mine (53D3: +1C, the request of the state 4); 8659 then looks for the receiver itself (C439)
-        return accepted;
+        LogOrder("CarryLoad", ids);
+        if (Paused || Outcome != "") return false;
+        var carriers = ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Alive && !EmptyWorkerScript(a)).ToArray();
+        foreach (var worker in carriers) WriteOrder(worker, 0x60);
+        return carriers.Length > 0;
     }
+    /// <summary>A confirmed click for one worker (4D50, 50F4, 53D3): <see cref="OriginalPointerCommands.CommitOrder"/> on its record.</summary>
+    private static void OrderWorker(SkirmishActor worker, OriginalPointerCommands.Tool tool, Vector2I cell, uint target = 0) =>
+        OriginalPointerCommands.CommitOrder(tool, worker.Record, false, new((byte)cell.X, (byte)cell.Y), new(target, default), default);
     /// <summary>The frame and condition tail C8E0..CA48 (<see cref="OriginalBuildingFrames.Update"/>) that ends FS:41 of every building script (ScriptWorld.AfterHandler): the working animation,
     /// the stage frame that follows the condition (also while a building is raised, its condition climbing, and while it is damaged), the slow decay of a ruin; returns its ZF. Its 9727 (the explosion of a damaged building, the ruin of a collapsed one) goes to the pool (BuildingEffect).
     /// ADAPTER: the start loop (StartBuildingScripts, itself an adapter for the updates while the level loads) keeps the frames and gives the ZF of the tail by its rule without running it,

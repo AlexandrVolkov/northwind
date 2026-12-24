@@ -51,20 +51,6 @@ CATALOG: dict[tuple[str, str], dict[str, Any]] = {
         "replace": "Удалить `Target` целиком и читать/писать только `Record[0x1C..0x1F]`.",
         "disputed": False,
     },
-    ("scripts/Skirmish.cs", "TakesOrders"): {
-        "port": "Отправляет приказы `WriteOrder` солдатам под мозгом и пустым рабочим; носильщики остаются на адаптере.",
-        "origin": "`OBE +0x14` (`40h..`)",
-        "player": "Часть носильщиков реагирует через портовый путь доставки.",
-        "replace": "Перевести носильщиков на полный мозг и убрать ветку исключения.",
-        "disputed": False,
-    },
-    ("scripts/Skirmish.cs", "StopWorker"): {
-        "port": "Остановка рабочего `40h`: таблица ведёт его, только пока стоит портовый `Goal`.",
-        "origin": "`LE:1 40h` (команда «Стоять»)",
-        "player": "Рабочий вне `Goal` останавливается портовым кодом вместо таблицы.",
-        "replace": "Снять проверку `Goal` после полного перевода рабочих на `8227`.",
-        "disputed": False,
-    },
     ("scripts/SkirmishActionWorld.cs", "CarrierBrain"): {
         "port": "Переключатель `CARRIER_BRAIN` (вкл. по умолчанию) для носильщиков леса `8FE` под мозгом оригинала.",
         "origin": "`ARMY__02.WRK 8FE`, `8273`, `839F`, `8659`",

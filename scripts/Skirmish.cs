@@ -696,16 +696,9 @@ public sealed partial class Skirmish : IDisposable
         actor.Record[0x14] = (byte)(actor.Record[0x14] & 7 | order);
         actor.Target = BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(0x1c));   // the mirror of +1C
     }
-    /// <summary>The unit obeys the order bytes of <see cref="WriteOrder"/>: the soldiers under the brain and the worker without a load; the carriers keep the adapter (Plan, ClearDelivery).</summary>
+    /// <summary>The unit obeys the order bytes of <see cref="WriteOrder"/>: the soldiers under the brain and the workers led by their records.</summary>
     private bool TakesOrders(SkirmishActor actor) => actor.Worker
-        ? OriginalBrain && WorkerBrain && actor.Alive && !actor.MineJob && actor.Record[0x31] == 0 && actor.Parameters[3] == 1 && actor.Parameters[4] == 1 && EmptyWorkerScript(actor) : BrainLed(actor);
-    /// <summary>40h for the worker without a load. ADAPTER for a worker his record does not lead: the table leads him only while the port's Goal stands (WorkerLed), so the point he walks to stays the goal until 82C3 has ended the walk.</summary>
-    private void StopWorker(SkirmishActor actor)
-    {
-        ClearDelivery(actor); var point = new Vector2I(actor.Record[0x22], actor.Record[0x23]);
-        if (!actor.Stepping && (actor.Record[0x2d] & 15) != 2) { actor.Route.Clear(); actor.Record[0x14] = actor.Record[0x15] = actor.Record[0x2d] = 0; return; }
-        if (!RecordLed(actor)) actor.Goal = point; WriteOrder(actor, 0x40);
-    }
+        ? RecordLed(actor) : BrainLed(actor);
     public int Move(IEnumerable<uint> ids, Vector2I destination)
     {
         LogOrder("Move", ids, destination.X, destination.Y);
@@ -723,12 +716,10 @@ public sealed partial class Skirmish : IDisposable
                 var goal = destination + new Vector2I(x, y);
                 if (pass == 0 && IsServiceCell(goal, actor.Team)) continue;
                 if (FootprintCells(actor, goal).Any(c => used.Contains((c, actor.Record[0x0d] & 3))) || !CanStand(actor, goal)) continue;
-                if (actor.Worker && actor.Record[0x31] == 0) actor.MineJob = false;   // 48h ends the state 4 of the mine as well
                 bool led = TakesOrders(actor);
                 if (!led && !actor.Stepping && !Plan(actor, goal)) continue;
                 actor.Target = 0; actor.Goal = goal; actor.ResumeGoal = null; actor.ReplanTimer = 0;
-                actor.GatherTree = null; actor.PreferredMill = 0; actor.HarvestPrepared = false; actor.LastJob = null;
-                if (actor.Worker) { if (!led) actor.Record[0x2d] &= 15; ClearDelivery(actor); }
+                actor.LastJob = null;
                 if (led) { actor.Record[0x22] = (byte)goal.X; actor.Record[0x23] = (byte)goal.Y; WriteOrder(actor, 0x48); }
                 else if (actor.Stepping) actor.Route.Clear();
                 foreach (var cell in FootprintCells(actor, goal)) used.Add((cell, actor.Record[0x0d] & 3));
@@ -742,10 +733,11 @@ public sealed partial class Skirmish : IDisposable
     {
         LogOrder("Attack", ids, (int)targetId);
         if (Paused || Outcome != "" || Find(targetId) is not { } foe || IsHidden(foe) || HiddenDragon(foe) || !Attackable(foe)) return false;
-        if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => a.Team == 0 && !a.Structure && !a.Worker) && !DeclareWarByOrder(foe)) return false;
+        if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => a.Team == 0 && !a.Structure && TakesAttack(a)) && !DeclareWarByOrder(foe)) return false;
         bool accepted = false;
-        foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && !a.Worker))
+        foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && TakesAttack(a)))
         {
+            if (actor.Worker) actor.LastJob = null;
             actor.Target = targetId; actor.Goal = null; actor.ResumeGoal = null; actor.ReplanTimer = 0; accepted = true;
             if (BrainLed(actor)) { BinaryPrimitives.WriteUInt32LittleEndian(actor.Record.AsSpan(0x1c), targetId); WriteOrder(actor, 0x50); }   // 485D..4864
             else actor.Route.Clear();
@@ -753,6 +745,8 @@ public sealed partial class Skirmish : IDisposable
         if (accepted) Log($"Атаковать: {Find(targetId)!.Source.TemplateName}. Отряды сами сблизятся.");
         return accepted;
     }
+    /// <summary>The template has «Атаковать» (the slot 2, the mode 2): the soldiers and the empty worker, not the carriers 8FE and 9ED.</summary>
+    private bool TakesAttack(SkirmishActor actor) => !actor.Worker || CanFell(actor);
     /// <summary>Settlement relations, war masks and message queues (docs/diplomacy.md).</summary>
     public DiplomacyState Diplomacy { get; private set; } = new(8);
     private OriginalDiplomacyRules _diplomacyRules = null!;
@@ -808,7 +802,7 @@ public sealed partial class Skirmish : IDisposable
         LogOrder("Stop", ids);
         if (Paused || Outcome != "") return;
         foreach (var actor in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0))
-        { actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.LastJob = null; actor.GatherTree = null; actor.PreferredMill = 0; actor.HarvestPrepared = false; actor.MineJob = false; if (actor.Worker && TakesOrders(actor)) StopWorker(actor); else if (TakesOrders(actor)) WriteOrder(actor, 0x40); else { actor.Route.Clear(); if (actor.Worker) { actor.Record[0x2d] &= 15; ClearDelivery(actor); } } actor.JobText = "Без задания"; }
+        { actor.Target = 0; actor.Goal = null; actor.ResumeGoal = null; actor.LastJob = null; if (TakesOrders(actor)) WriteOrder(actor, 0x40); else actor.Route.Clear(); actor.JobText = "Без задания"; }
     }
     public void Advance(double delta)
     {
@@ -1045,7 +1039,7 @@ public sealed partial class Skirmish : IDisposable
                 }
                 return;
             }
-            if (RecordLed(actor)) { RecordWorkerStep(actor); return; }
+            if (RecordLed(actor)) { if (actor.Team == 0) HelpWorker(actor); RecordWorkerStep(actor); return; }
             bool aiMiner = !OreLed(actor) && AiMinerLed(actor);   // the AI's 60h: the record leads, no job of the port
             if (OreLed(actor) || aiMiner)   // the miner: the carrier 9ED / the worker 7F5 with the state 4 = 86B6 (OriginalOreRules.CarrierStep)
             {

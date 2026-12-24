@@ -31,6 +31,7 @@ BUILDINGS |= {('ARMY__03.DAT', k) for k in (1, 9, 10, 11, 29, 30, 33)}   # the j
 BUILDINGS |= {('ARMY__00.DAT', k) for k in range(2, 30) if k not in (23, 24)} | {('ARMY__03.DAT', k) for k in (24, 25, 26)}   # the items on the ground and the manuscripts (fs:[8], FS:157 = D2D1)
 FIELDS = [(4, 8, 'the place'), (0xe, 1, 'the template'), (0x14, 1, 'the state +14'), (0x15, 1, 'the phase +15'), (0x19, 1, 'the health'), (0x24, 1, 'the phase of the walk +24'), (0x25, 1, 'the heading +25'),
           (0x2c, 1, 'the rest of the step +2C'), (0x2d, 1, 'the motion +2D')]
+MORE = [(0xf, 1, 'the frame state +0F'), (0x17, 2, 'the flags +17'), (0x22, 2, 'the point +22'), (0x30, 5, 'the counters +30, the load +31, the tree or the mine +32, the work +34')]   # --more, with the target +1C
 BUILDING_FIELDS = [(0xf, 1, 'the work +0F'), (0x14, 2, 'the state +14'), (0x16, 1, 'the counter +16'), (0x17, 2, 'the flags +17'), (0x19, 2, 'the condition +19'), (0x20, 8, 'the work +20')]
 
 
@@ -74,7 +75,8 @@ class World:
         for k, block in enumerate(dump.get('blocks', [])): self.write(BLOCKS + 0x1a35 * k, bytes.fromhex(block)[:0x1a35])
         for k in range(count):
             part = 0x97a + 0xf5 * k; own = owners.get(k); self.write(part, bytes.fromhex(dump['participants'][k])[:0xf5]); self.store(part + 0x12, dump['hostile'][k])
-            if own: self.store(part + 5, own[0]); self.store(part + 9, own[-1] + STRIDE); self.store(part + 0xe, own[0])
+            if own: self.store(part + 5, POOL + own[0]);   # A7B1 takes +05 as an address (+09 and +0E are offsets from [6AA])
+            if own: self.store(part + 9, own[-1] + STRIDE); self.store(part + 0xe, own[0])
         # What stands on the planes without a record in the dump is a building nobody can move.
         other = STRIDE * (len(units) + 1); self.write(POOL + other, next(u['record'] for u in units if u['structure']))
         self.write(PLANES, struct.pack(f'<{len(dump["planes"])}I', *(self.at.get(v, other) if v else 0 for v in dump['planes'])))
@@ -114,7 +116,7 @@ class World:
             if counter & 7 == 0: self.write(p + 0x17, struct.pack('<H', struct.unpack('<H', self.read(p + 0x17, 2))[0] & 0xfdd8))
 
 
-def compare(world, near=None):
+def compare(world, near=None, more=False):
     """({id: (update, field, original, port)}: the first difference of every unit, the updates run, the units compared, {reason: how many times the record of the port was taken over}).
 
     Two things come from outside the pass and are taken over from the port, not counted as differences: the random turn of a resting unit (the stream of the run stands elsewhere) and an order (the bit 40h of +14, written by the AI)."""
@@ -137,7 +139,11 @@ def compare(world, near=None):
             if len(port) > 0x2d and not u['structure'] and own[0x25] != port[0x25] and own[0x2d] == port[0x2d] == 0 and own[0x14:0x16] == port[0x14:0x16]:
                 taken['random turn'] += 1; world.write(at + 1, port[1:3]); world.write(at + 0x25, port[0x25:0x26]); own = world.record(u['id'])
             if u['id'] in drawn and u['id'] in world.draws and drawn[u['id']] != world.draws[u['id']]: world.parted.append((number, u['id'], world.draws[u['id']], drawn[u['id']]))
-            for offset, size, name in BUILDING_FIELDS if u['structure'] else FIELDS:
+            if more and not u['structure'] and len(port) >= 0x35:
+                target, mine = (struct.unpack_from('<I', port, o)[0] for o in (0x1c, 0x32)); target = world.at.get(target, 0 if target == 0 else None)
+                if target is not None and struct.pack('<I', target) != own[0x1c:0x20]: first[u['id']] = (number, 'the target +1C', own[0x1c:0x20].hex(), struct.pack('<I', target).hex()); continue
+                if mine in world.at: port = port[:0x32] + struct.pack('<I', world.at[mine])[:4] + port[0x36:] if len(port) >= 0x36 else port
+            for offset, size, name in BUILDING_FIELDS if u['structure'] else FIELDS + (MORE if more else []):
                 size = min(size, len(port) - offset, len(u['record']) - offset)
                 if size > 0 and own[offset:offset + size] != port[offset:offset + size]: first[u['id']] = (number, name, own[offset:offset + size].hex(), port[offset:offset + size].hex()); break
     return first, done, [u for u in units if u['id'] in seen], taken, orders
@@ -148,9 +154,10 @@ if __name__ == '__main__':
     parser.add_argument('--game', type=Path, required=True)
     parser.add_argument('--dump', type=Path, required=True)
     parser.add_argument('--near', help='X,Y,RADIUS: only the units that stand there at the start')
+    parser.add_argument('--more', action='store_true', help='compare the rest of the unit records too: +0F, +17, +1C, +22, +30..+34')
     args = parser.parse_args()
     world = World(args.game, json.loads(args.dump.read_text()))
-    first, done, units, taken, orders = compare(world, tuple(map(int, args.near.split(','))) if args.near else None)
+    first, done, units, taken, orders = compare(world, tuple(map(int, args.near.split(','))) if args.near else None, args.more)
     print(f'{done} updates, {len(units)} units, {len(units) - len(first)} the same all the time; taken over from the port: {taken}')
     for one, (number, name, original, port) in sorted(first.items(), key=lambda p: p[1][0]):
         r = next(u for u in units if u['id'] == one)['record']; print(f'  {one:X} ({world.dump["armies"][r[0]][:8]}, template {r[0xe]}, participant {r[3]}): update {number}, {name}: original {original}, port {port}')

@@ -38,7 +38,7 @@ public sealed partial class Skirmish
 
     /// <summary>A unit that is doing nothing: it may be moved out of the way. Workers busy with a job (felling, mining, carrying) are not idle.</summary>
     private static bool IdleForFlow(SkirmishActor a) =>
-        a.Alive && !a.Structure && !a.Stepping && a.Goal == null && a.Target == 0 && a.Route.Count == 0
+        a.Alive && !a.Structure && !a.Stepping && a.Goal == null && (a.Target == 0 || a.Worker && a.Team == 0) && a.Route.Count == 0
         && (!a.Worker || (a.GatherTree == null && !a.MineJob && a.Record[0x31] == 0 && a.PreferredMill == 0 && (a.Team != 0 || (a.Record[0x14] & 0x47) == 0)));   // +14: a worker of the player led by its record
 
     /// <summary>The nearest cell to <paramref name="from"/> (at least <paramref name="minDistance"/> away from <paramref name="avoid"/>) where the unit can stand outside every service ring.</summary>
@@ -60,7 +60,28 @@ public sealed partial class Skirmish
 
     /// <summary>Another worker is already felling this tree.</summary>
     private bool TreeTakenByOther(SkirmishActor worker, Vector2I cell) =>
-        FlowAdapters && Actors.Any(w => w != worker && w.Alive && w.Worker && w.HarvestPrepared && w.GatherTree == cell);
+        FlowAdapters && Actors.Any(w => w != worker && w.Alive && w.Worker && (w.HarvestPrepared && w.GatherTree == cell || Felling(w) && TreeOf(w) == cell));
+    /// <summary>The tree of the order 50F4 / 1F476 in +32/+33.</summary>
+    public static Vector2I TreeOf(SkirmishActor worker) => new(worker.Record[0x32], worker.Record[0x33]);
+    /// <summary>An empty worker with the order to fell or in the state 3 (84AA).</summary>
+    public bool HasTimberOrder(SkirmishActor actor) => actor.Worker && actor.Alive && EmptyWorkerScript(actor) && ((actor.Record[0x14] & 0x78) == 0x58 || (actor.Record[0x14] & 0x47) == 3);
+    /// <summary>A worker, empty or with ore, with the order of the mine or in the state 4 (86B6).</summary>
+    public bool HasMineOrder(SkirmishActor actor) => actor.Worker && actor.Alive && OreScript(actor) && ((actor.Record[0x14] & 0x78) == 0x60 || (actor.Record[0x14] & 0x47) == 4);
+    /// <summary>The phase 2 of 84AA (8560): the worker stands at its tree and fells it.</summary>
+    private bool Felling(SkirmishActor actor) => EmptyWorkerScript(actor) && (actor.Record[0x14] & 0x47) == 3 && (actor.Record[0x15] & 15) == 2;
+    /// <summary>The template of the unit has the order «Рубить лес» (the empty worker 7F5).</summary>
+    public bool CanFell(SkirmishActor actor) => actor.Worker && EmptyWorkerScript(actor);
+    /// <summary>The two flow adapters of the player's workers (user, 22.11; docs/flow.md) in front of the unit's own step. Both only give the order of the original again: <see cref="WorkerRetryTick"/> after a pause without a job, and
+    /// 58h with a neighbouring tree while the worker has not begun to fell its own and that one is gone, taken by another or without a free side.</summary>
+    private void HelpWorker(SkirmishActor worker)
+    {
+        if (!FlowAdapters || worker.Team != 0) return;
+        WorkerRetryTick(worker);
+        if (!HasTimberOrder(worker) || Felling(worker)) return;
+        var tree = TreeOf(worker);
+        if (Harvestable(tree) && !TreeTakenByOther(worker, tree) && HasFreeApproach(worker, tree)) return;
+        if (NearestFreeTree(worker, tree, 12) is { } next && next != tree) OrderWorker(worker, new(9, 0x58, 0x50f4), next);
+    }
 
     /// <summary>A side of the tree where the worker can stand: one of the four neighbours, free of other units.</summary>
     private bool HasFreeApproach(SkirmishActor worker, Vector2I tree)
@@ -162,7 +183,7 @@ public sealed partial class Skirmish
     {
         if (!FlowAdapters) return;
         if (worker.Team != 0 || worker.LastJob is not { } job) return;
-        bool idle = !worker.Stepping && worker.Goal == null && worker.Route.Count == 0 && worker.GatherTree == null && !worker.MineJob && worker.Record[0x31] == 0 && worker.Target == 0 && worker.PreferredMill == 0;
+        bool idle = !worker.Stepping && worker.Goal == null && worker.Route.Count == 0 && worker.GatherTree == null && !worker.MineJob && worker.Record[0x31] == 0 && worker.PreferredMill == 0 && (worker.Record[0x14] & 0x47) == 0;
         if (!idle) { worker.IdleSince = -1; return; }
         if (worker.IdleSince < 0) { worker.IdleSince = Elapsed; return; }
         if (Elapsed - worker.IdleSince < WorkerRetrySeconds) return;

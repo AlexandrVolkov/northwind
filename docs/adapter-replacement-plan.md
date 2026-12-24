@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **118** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **88**
+- Записей адаптеров/заглушек/исключений: **117** (из них `исключение пользователя`: **15**)
+  - статус `ported` по привязанной пометке: **86**
   - статус `partial` / `partial + ported`: **13**
-  - без прямой пометки: **17**
-  - с существующей фикстурой/тестом `tests/`: **101**
+  - без прямой пометки: **18**
+  - с существующей фикстурой/тестом `tests/`: **99**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -34,8 +34,6 @@
 | `scripts/Skirmish.cs` | `ProvisionalGuidance` | временный адаптер | `LE:1 0x73F5`, `LE:1 0x73F5` | partial + ported | да: `route-search.json`, `block-g73f5.json` | пометка `partial` (корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов) | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `Objective` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `BuildObjectPool` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
-| `scripts/Skirmish.cs` | `TakesOrders` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
-| `scripts/Skirmish.cs` | `StopWorker` | временный адаптер | `LE:1 0x82C3` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `Attackable` | временный адаптер | `LE:1 0x4E40`, `LE:1 0x7FA7` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `UpdateUnit` | временный адаптер | `LE:1 0x86B6` | ported | да: `ore-extraction.json` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `UpdateUnit` | исключение пользователя | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
@@ -88,6 +86,7 @@
 | `scripts/SkirmishFlow.cs` | `WorkerJob` | исключение пользователя | исключение пользователя (`docs/flow.md`) | не привязано к пометке | нет прямой фикстуры | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishFlow.cs` | `FlowDefault` | исключение пользователя | исключение пользователя (`docs/flow.md`) | не привязано к пометке | нет прямой фикстуры | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishFlow.cs` | `FlowAdapters` | исключение пользователя | исключение пользователя (`docs/flow.md`) | не привязано к пометке | нет прямой фикстуры | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
+| `scripts/SkirmishFlow.cs` | `HelpWorker` | исключение пользователя | исключение пользователя (`docs/flow.md`) | не привязано к пометке | нет прямой фикстуры | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishFlow.cs` | `NearestFreeTree` | исключение пользователя | исключение пользователя (`docs/flow.md`) | не привязано к пометке | нет прямой фикстуры | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishFlow.cs` | `TreeKillPercent` | исключение пользователя | исключение пользователя (`docs/flow.md`) | не привязано к пометке | нет прямой фикстуры | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
 | `scripts/SkirmishFlow.cs` | `WorkerRetryTick` | исключение пользователя | исключение пользователя (`docs/flow.md`) | не привязано к пометке | нет прямой фикстуры | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
