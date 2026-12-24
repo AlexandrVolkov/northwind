@@ -850,3 +850,14 @@
 Сделано: создан инструмент `tools/campaign_guide_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-guide.md` (маршруты для Олега, Игоря и Эйрика, союзники/враги/нейтральные по `data/campaign_roles.json`, сюжетные объекты и предметы с клетками `(x, y)` по всем картам 1–10, условия победы `ARMY__00:24` и `110C8/11148`, раздел «не доказано»), добавлен тест `tests/test_campaign_guide.py`.
 Поломка: `test_sabotage_detects_changed_object_coords` удаляет объекты карты 10 и проверяет расхождение с `docs/campaign-guide.md`.
 Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_guide.py -v` — 3/3 OK (`0.043s`).
+
+## G77 (доработка): Пометки `partial` для адаптеров (B17) — 2026-12-24
+Коммиты: см. следующий коммит `G77:` в `gemini-work`.
+Сделано: полностью переписан `tools/adapter_partial_proposal.py` (`--write`/`--check`), пересобраны `docs/adapter-partial-proposal.md` и `tests/fixtures/adapter-partial-proposal.json` (format v2), усилен `tests/test_adapter_partial_proposal.py`.
+Исправления по замечанию к `aa5bdb3e`:
+- Убрано слепое сопоставление по имени файла `implementation`.
+- Все адреса данных в скобках (`[1F10]`, `[1EC6]`, `[1CA9]`, `[1972]` и др.) и слоты `FS:` вырезаются до поиска адресов кода.
+- Каждое из **57** предложений `partial` привязано к явному `code`-адресу `LE:1`, строке порта и уникальному описанию отличия из собственного комментария.
+- По остальным из **104** живых адаптеров без `partial`: `оставить ported` — **14**, `диапазона нет` — **33**, `не доказано` — **0**. `annotations.json` не менялся.
+Поломка: `test_no_justification_repeated_more_than_three_times` ограничивает повторы и обоснований, и одинаковых наборов `matched_regions` (≤ 3); `test_sabotage_data_bracket_never_becomes_partial` проверяет, что `[1F10]`/`[1EC6]` никогда не дают `partial`.
+Проверки: `python3 tools/adapter_partial_proposal.py --write && --check`, `python3 -m unittest tests/test_adapter_partial_proposal.py -v` — 4/4 OK (`0.095s`).
