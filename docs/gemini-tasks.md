@@ -11,6 +11,7 @@
 - Код схватки (`scripts/Skirmish*.cs`, `scripts/Original*.cs`) Gemini только читает. Найденные ошибки и кандидаты на перенос записывает в журнал.
 - **Отдельное поручение пользователя: G8.** Для него разрешён независимый аудит инициализатора FS из C101. Владение игровым кодом и интеграция остаются у Claude; остальные части C101 — задачи G15 и G16. Уже начатую G6 не прерывать; после неё G8 идёт перед G7.
 - **Порядок задач (24.12, вечер):** G91, G93, G92, G88, G89, G94, G90. G77, G81, G83, G85–G87 приняты, G82 и G84 сняты.
+- **Перед работой обновите ветку от `main` (24.12).** Рабочих всех сторон ведёт запись (`RecordLed`, [worker-orders.md](worker-orders.md)); `OreLed`, `AiMinerLed`, `CarrierLed`, `EnemyWorkerCommand`, `MineJob`, `TickWorker`, `TickOreWorker` удалены. Claude поправил под это `mine_path_audit.py`, `army01_worker_audit.py`, `wrk_wiring_audit.py`, `wrk_wiring_candidates_audit.py`, `adapter_registry.py`, `adapter_replacement_plan.py` и `adapters_undocumented_audit.py`: старые версии этих инструментов не возвращайте.
 - G14 касается темы Codex (загрузка сохранения, C100): только чтение и отчёт, файлы Codex не трогать; выводы адресованы Codex.
 
 ## Задачи

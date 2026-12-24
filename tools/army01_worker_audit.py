@@ -150,33 +150,33 @@ def inspect_skirmish_wiring(root: Path = ROOT) -> dict[str, Any]:
         "timber_carrier_script_predicate": bool(re.search(r"TimberCarrierScript\(", saw)),
     }
 
-    ore_led_m = re.search(r"private bool OreLed\(SkirmishActor actor\)\s*=>[^;]+;", saw)
-    ore_led_body = ore_led_m.group(0) if ore_led_m else ""
-    ai_miner_m = re.search(r"internal bool AiMinerLed\(SkirmishActor actor\)\s*=>[^;]+;", saw)
-    ai_miner_body = ai_miner_m.group(0) if ai_miner_m else ""
+    record_led_m = re.search(r"internal bool RecordLed\(SkirmishActor actor\)\s*=>[^;]+;", saw)   # since 24.12 the only gate of the workers
+    record_led_body = record_led_m.group(0) if record_led_m else ""
+    ore_script_m = re.search(r"private bool OreScript\(SkirmishActor actor\)\s*=>[^;]+;", saw)
+    ore_script_body = ore_script_m.group(0) if ore_script_m else ""
     worker_variant_m = re.search(r"private byte\[\] WorkerVariant\([^)]*\)\s*=>[^;]+;", mining)
     worker_variant_body = worker_variant_m.group(0) if worker_variant_m else ""
 
     ore_checks = {
         "horde_ore_carrier_handlers": bool(re.search(r"HordeOreCarrierHandlers\s*=", saw)),
-        "ai_miner_led_accepts_army01": "OreScript(" in ai_miner_body,
-        "skirmish_cb0_return_present": bool(re.search(r"WorkerScript\(actor\)\s+is\s+\(true,\s*0xc1c\)", skirmish)),
-        "ore_led_accepts_army01": "ARMY__02.DAT" not in ore_led_body and ("OreScript(" in ore_led_body or "ARMY__01.DAT" in ore_led_body),
+        "record_led_accepts_army01": bool(record_led_body) and "ARMY__02.DAT" not in record_led_body,
+        "skirmish_cb0_return_present": bool(re.search(r"horde && script is \(0xb4f or 0xc1c\)\) new SkirmishActionWorld\([^;]*ReturnToWorker\(true\)", saw)),
+        "ore_script_accepts_army01": "0xc1c" in ore_script_body,
         "mining_worker_variant_supports_army01": "ARMY__02.DAT" not in worker_variant_body,
         "skirmish_a9b_branch_parameterized": not bool(
-            re.search(r"OriginalOreRules\.ReturnEmpty\(actor\.Record,\s*WorkerVariant\(OriginalOreRules\.EmptyWorker\)", skirmish)
+            re.search(r"OriginalOreRules\.ReturnEmpty\(actor\.Record,\s*WorkerVariant\(OriginalOreRules\.EmptyWorker\)", saw)
         ),
     }
 
     wood_wired = all(wood_checks.values())
     ore_wired = all(ore_checks.values())
     open_ore_items: list[str] = []
-    if not ore_checks["ore_led_accepts_army01"]:
-        open_ore_items.append("`SkirmishActionWorld.OreLed`: жёсткий фильтр `ARMY__02.DAT` (в отличие от `AiMinerLed`, который уже принимает `OreScript(actor)`)")
+    if not ore_checks["ore_script_accepts_army01"]:
+        open_ore_items.append("`SkirmishActionWorld.OreScript`: не принимает носильщика руды орды `C1C`")
     if not ore_checks["mining_worker_variant_supports_army01"]:
         open_ore_items.append("`SkirmishMining.WorkerVariant` / `MineExtract`: жёсткая индексация `_templates.Armies[\"ARMY__02.DAT\"]` вместо армии рабочего (`ARMY__01` шаблоны `15`/`16`/`17`)")
     if not ore_checks["skirmish_a9b_branch_parameterized"]:
-        open_ore_items.append("`Skirmish.cs` ветка `A9B` (`OriginalOreRules.ReturnEmpty`): завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`); парный `CB0` уже стоит отдельной строкой, но шахтная добыча орды (`C1C`/`86B6`) целиком ещё не сведена")
+        open_ore_items.append("`SkirmishActionWorld.RecordWorkerStep`, ветка `A9B` (`OriginalOreRules.ReturnEmpty`): завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`); парный `CB0` уже стоит отдельной строкой, но шахтная добыча орды (`C1C`/`86B6`) целиком ещё не сведена")
 
     return {
         "wood_wired": wood_wired,
@@ -354,7 +354,7 @@ def render_doc(data: dict[str, Any]) -> str:
     s = data["summary"]
     w = data["skirmish_wiring"]
     wood_label = "подключено (21.12)" if w["wood_wired"] else "не подключено"
-    ore_label = "подключена" if w["ore_wired"] else "открыта (частично: `OreLed`/`WorkerVariant`/`A9B` — только `ARMY__02`)"
+    ore_label = "подключена" if w["ore_wired"] else "открыта (частично: `WorkerVariant`/`MineExtract` — только `ARMY__02`)"
     lines = [
         "# G29/G38. Рабочие орды `ARMY__01.WRK`: таблицы состояний, отличия от `ARMY__02.WRK` и статус подключения",
         "",
@@ -443,9 +443,9 @@ def render_doc(data: dict[str, Any]) -> str:
             "",
             "Дерево рабочих орды (`ARMY__01:15/16` + лесопилка `0x0896`) уже подключено 21.12. Для закрытия оставшейся **руды орды (`C1C`/`86B6`)**:",
             "",
-            "1. **[`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs), метод `OreLed`:** заменить жёсткий фильтр `ArmyFileName(actor.Record[0]) == \"ARMY__02.DAT\" && ... is 0x7f5 or 0x9ed` на общий `OreScript(actor)` (как уже сделано в `AiMinerLed`).",
+            "1. ~~`OreLed`~~ — закрыто 24.12: всех рабочих ведёт `RecordLed`, а `OreScript` принимает `A77` и `C1C`.",
             "2. **[`scripts/SkirmishMining.cs`](../scripts/SkirmishMining.cs), методы `WorkerVariant` и `MineExtract`:** параметризовать выбор таблицы шаблонов по армии рабочего (`ARMY__01.DAT`: пустой `15`, дерево `16`, руда `17`; `ARMY__02.DAT`: `10`, `11`, `8`), а в `MineExtract` передавать `OriginalUnitScript.Worker` / шаблоны `ARMY__01` при `visitor.Source.TemplateFile == \"ARMY__01.DAT\"` (после сверки сценария C108 в Unicorn).",
-            "3. **[`scripts/Skirmish.cs`](../scripts/Skirmish.cs), ветка `OreLed(actor) || aiMiner`:** свести возврат пустого рабочего (`A9B` для `ARMY__02` и `CB0` для `ARMY__01`) на единую ветвь через `ReturnToWorker(horde)` / `WorkerVariant` с параметром армии.",
+            "3. **[`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs), `RecordWorkerStep`:** возврат `CB0` носильщика `C1C` уже стоит рядом с `A9B` носильщика `9ED`; остаётся только выдача груза из пункта 2.",
             "4. **Чем проверить:**",
             "   - Python-аудит G29/G38 и G33: `python3 tools/army01_worker_audit.py --check && python3 tools/wrk_wiring_candidates_audit.py --check && python3 -m unittest tests/test_army01_worker_audit.py tests/test_wrk_wiring_candidates.py`.",
             "   - C#-проверка: `dotnet run --project tests/Northwind.Tests.csproj -- wrk-worker` и `dotnet run --project tests/Northwind.Tests.csproj -- ai-workers`.",

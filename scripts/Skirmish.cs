@@ -114,13 +114,6 @@ public sealed class SkirmishActor
     public int StalledTicks { get; set; }
     public double ConstructionRemaining { get; set; }
     public double ConstructionDuration { get; set; }
-    public Vector2I? GatherTree { get; set; }
-    /// <summary>The tree the felling order of the brain was written for (WORKER_BRAIN).</summary>
-    public Vector2I? BrainTree { get; set; }
-    public uint PreferredMill { get; set; }
-    public bool HarvestPrepared { get; set; }
-    /// <summary>Bridge flag for WRK action 4 (86B6, mine work).</summary>
-    public bool MineJob { get; set; }
     /// <summary>Dead unit still running the original death animation (A4DF); false once 98DB would remove it.</summary>
     public bool Dying { get; set; }
     public string JobText { get; set; } = "Без задания";
@@ -271,14 +264,14 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The unit is led by the original brain (<see cref="OriginalBrain"/>): orders become requests of the record, the route is found by 7FA7.</summary>
     private static readonly bool BrainTrace = System.Environment.GetEnvironmentVariable("BRAIN_TRACE") == "1";
     public bool IsBrainLed(SkirmishActor actor) => BrainLed(actor);
-    internal bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) || OreLed(actor) || AiMinerLed(actor) || AiFellerLed(actor) || RecordLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
+    internal bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? RecordLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
     /// <summary>The hermits, the other mages and the phantoms are led by their own scripts (<see cref="StepMage"/>), at peace too.</summary>
     private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor);
     private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);
     private double GuidanceRefresh => ImprovedAi ? 0.5 : 0;
-    private AStarGrid2D NewGuidanceGrid()
+    internal static AStarGrid2D NewGuidanceGrid(int width, int height)
     {
-        var grid = new AStarGrid2D { Region = new Rect2I(0, 0, Map.Width, Map.Height), DiagonalMode = AStarGrid2D.DiagonalModeEnum.Always,
+        var grid = new AStarGrid2D { Region = new Rect2I(0, 0, width, height), DiagonalMode = AStarGrid2D.DiagonalModeEnum.Always,
             DefaultComputeHeuristic = AStarGrid2D.Heuristic.Chebyshev, DefaultEstimateHeuristic = AStarGrid2D.Heuristic.Chebyshev };
         grid.Update(); return grid;
     }
@@ -637,35 +630,58 @@ public sealed partial class Skirmish : IDisposable
         var key = (fw, fh, actor.Record[0x0d] & 3);
         if (!_guidanceGrids.TryGetValue(key, out var entry) || Elapsed - entry.At > GuidanceRefresh)
         {
-            var grid = entry.Grid ?? NewGuidanceGrid();
+            var grid = entry.Grid ?? NewGuidanceGrid(Map.Width, Map.Height);
             for (int y = 0; y < Map.Height; y++) for (int x = 0; x < Map.Width; x++)
                 grid.SetPointSolid(new(x, y), !CanStand(actor, new(x, y)));
             _guidanceGrids[key] = entry = (grid, Elapsed);
         }
         entry.Grid.SetPointSolid(actor.Cell, false);
         if (CanStand(actor, goal)) entry.Grid.SetPointSolid(goal, false);
-        var guide = entry.Grid.GetIdPath(actor.Cell, goal);
-        // The goal of an attack is the cell of the target (a building, a unit): the cells around it are closed (the footprint, the walls), so the guidance leads to the nearest cell
-        // from which the grid has a way (the original's search also ends at the nearest point).
-        // A search that fails visits everything the unit can reach; after a few failures the reachable cells are found once and the others are skipped, with the same result: a walled-in unit
-        // tried up to 288 cells in every update (21.12: 80 ms each time).
-        HashSet<Vector2I>? reachable = null; int failed = 0;
-        for (int radius = 1; guide.Count == 0 && radius <= 8; radius++)
-            for (int dy = -radius; dy <= radius && guide.Count == 0; dy++)
-                for (int dx = -radius; dx <= radius && guide.Count == 0; dx++)
-                {
-                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius) continue;
-                    var near = goal + new Vector2I(dx, dy);
-                    if (!Inside(near) || entry.Grid.IsPointSolid(near) || reachable?.Contains(near) == false) continue;
-                    guide = entry.Grid.GetIdPath(actor.Cell, near);
-                    if (guide.Count == 0 && ++failed == 4) reachable = GuidanceReach(entry.Grid, actor.Cell);
-                }
+        var guide = GuidanceWay(entry.Grid, actor.Cell, goal);
         for (int i = Math.Min(16, guide.Count - 1); i > 0; i--)
         {
             var native = NativePath(guide[i]);
             if (native.Count > 1 && native[^1] == guide[i]) return native;
         }
         return [actor.Cell];
+    }
+    /// <summary>The way of the guidance to the goal or, when there is none, to the nearest cell from which the grid has a way (the rings 1..8, row by row). The goal of an attack is the cell of the target (a building, a unit): the cells
+    /// around it are closed (the footprint, the walls); the original's search also ends at the nearest point.
+    /// A search that fails visits everything the unit can reach, and a waiting unit repeats it in every update: a walled-in unit tried up to 288 cells (21.12: 80 ms), a carrier in the queue of a sawmill four and the whole map
+    /// (24.12: 15 ms). So a cell in a small closed place is recognised from its own side, and after a few failures the reachable cells are found once. The result is the same (GuidanceWayChecks).</summary>
+    internal static Godot.Collections.Array<Vector2I> GuidanceWay(AStarGrid2D grid, Vector2I from, Vector2I goal)
+    {
+        var closed = new HashSet<Vector2I>(); var none = new Godot.Collections.Array<Vector2I>();
+        if (grid.IsInBoundsv(goal) && !grid.IsPointSolid(goal) && !ClosedPlace(grid, goal, from, closed)) { var way = grid.GetIdPath(from, goal); if (way.Count > 0) return way; }
+        HashSet<Vector2I>? reachable = null; int failed = 0;
+        for (int radius = 1; radius <= 8; radius++)
+            for (int dy = -radius; dy <= radius; dy++)
+                for (int dx = -radius; dx <= radius; dx++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius) continue;
+                    var near = goal + new Vector2I(dx, dy);
+                    if (!grid.IsInBoundsv(near) || grid.IsPointSolid(near) || reachable?.Contains(near) == false || ClosedPlace(grid, near, from, closed)) continue;
+                    var way = grid.GetIdPath(from, near);
+                    if (way.Count > 0) return way;
+                    if (++failed == 4) reachable = GuidanceReach(grid, from);
+                }
+        return none;
+    }
+    /// <summary>The cell lies in a closed place of at most 64 cells that does not hold <paramref name="from"/> (all its cells go into <paramref name="closed"/>): no way leads there.</summary>
+    private static bool ClosedPlace(AStarGrid2D grid, Vector2I cell, Vector2I from, HashSet<Vector2I> closed)
+    {
+        if (closed.Contains(cell)) return true;
+        var seen = new HashSet<Vector2I> { cell }; var queue = new Queue<Vector2I>(); queue.Enqueue(cell);
+        while (queue.TryDequeue(out var at))
+        {
+            if (at == from || seen.Count > 64) return false;
+            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
+            {
+                var next = at + new Vector2I(dx, dy);
+                if (!seen.Contains(next) && grid.IsInBoundsv(next) && !grid.IsPointSolid(next)) { seen.Add(next); queue.Enqueue(next); }
+            }
+        }
+        closed.UnionWith(seen); return true;
     }
     /// <summary>The cells the guidance grid connects with the cell (the diagonals are always open, <see cref="NewGuidanceGrid"/>).</summary>
     private static HashSet<Vector2I> GuidanceReach(AStarGrid2D grid, Vector2I from)
@@ -1045,66 +1061,7 @@ public sealed partial class Skirmish : IDisposable
                 }
                 return;
             }
-            if (RecordLed(actor)) { if (actor.Team == 0) HelpWorker(actor); RecordWorkerStep(actor); return; }
-            bool aiMiner = !OreLed(actor) && AiMinerLed(actor);   // the AI's 60h: the record leads, no job of the port
-            if (OreLed(actor) || aiMiner)   // the miner: the carrier 9ED / the worker 7F5 with the state 4 = 86B6 (OriginalOreRules.CarrierStep)
-            {
-                actor.BrainTree = null;
-                if (actor.Source.TemplateIndex == OriginalOreRules.OreWorker && actor.Record[0x31] == 0)   // ARMY__02.WRK A9B: the carrier without cargo becomes the empty worker (+14/+15 are kept)
-                { _returnTable = BrainHandlers(actor); OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
-                if (WorkerScript(actor) is (true, 0xc1c) && ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0)) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(true);   // ARMY__01.WRK C60..C71 → CB0
-                OriginalBrainUpdate(actor);
-                uint mineTarget = BitConverter.ToUInt32(actor.Record, 0x1c);
-                if (!aiMiner && (actor.Record[0x15] & 15) == 1 && mineTarget == 0) { actor.MineJob = false; actor.JobText = "Шахта недоступна · укажите другую"; }
-                else actor.JobText = (actor.Record[0x15] & 15, actor.Record[0x31]) switch
-                {
-                    (3, _) => "Ждёт и повторит попытку", (2, not 0) => $"Несёт {OreName(actor.Record[0x31])} в замок", (_, not 0) => "Ищет замок для сдачи руды",
-                    _ => (actor.Record[0x30] & 15) == 3 ? "Ждёт мешок у входа шахты" : "Идёт в шахту",
-                };
-                return;
-            }
-            // ARMY__01.WRK B93..BA4 / C60..C71 and ARMY__02.WRK 948..954, the AH = 1 of the carriers of timber B4F / 8FE and of the horde's ore C1C before the unit step: one without cargo (or not living) returns
-            // to the empty worker (BE9 / CB0 to A77, 9B2 to 7F5: +0E = 0Ah, +14 = 58h, +15 = 0); the ore carrier 9ED of ARMY__02 does it in the miner's branch above
-            if (actor.Worker && WorkerScript(actor) is (true, 0xb4f or 0xc1c) or (false, 0x8fe) && ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0))
-            {
-                bool horde = WorkerScript(actor).Horde;
-                new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(horde);
-                if (!horde) { actor.PreferredMill = 0; actor.Route.Clear(); actor.HarvestPrepared = false; }   // the port's bookkeeping of the delivery and of the felling ends with the cargo
-                // The flow adapter of the improved AI (docs/flow.md «Рабочие орды»): BE9 keeps +14 / +15 (the empty worker goes on in the state 4 = 86B6, the ore controller); a worker with a job of the port
-                // starts its felling again from the state 0 with the request 58h, as the carrier of ARMY__02 does in 9B2
-                if (horde && ImprovedAi && actor.GatherTree != null) { actor.Record[0x14] = 0x58; actor.Record[0x15] = 0; actor.BrainTree = null; }
-            }
-            if (CarrierLed(actor))   // the carrier of timber walks to the sawmill by the table 8FE (state 4 = 8659)
-            {
-                actor.BrainTree = null;   // back at the worker the felling order is written again
-                OriginalBrainUpdate(actor); actor.JobText = "Доставляет древесину"; return;
-            }
-            if (IdleLed(actor))
-            {
-                WorkerRetryTick(actor);   // the flow adapter of the player (user, 22.11; docs/flow.md): the last job again after a pause; with a job the worker leaves the table of the idle
-                if (IdleLed(actor)) { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = "Без задания"; return; }
-            }
-            if (AiFellerLed(actor)) { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу"; return; }   // the 58h of the AI: 8227 and 84AA, no job of the port
-            if (actor.Worker && !WorkerLed(actor)) { actor.BrainTree = null; t0 = P0(); TickWorker(actor, dt); P1("u.worker", t0); return; }
-            if (actor.Worker && actor.GatherTree == null)   // the order of the walk: Plan wrote the state 1 and the request, 8273 and 7FA7 lead
-            { actor.BrainTree = null; OriginalBrainUpdate(actor); actor.JobText = "Идёт на место"; return; }
-            if (actor.Worker)   // the felling worker: the order (the tree +32/+33, the next state 3 = 84AA) is written once per tree, then the unit step 8227 leads
-            {
-                var tree = actor.GatherTree!.Value;
-                // The flow adapters (docs/flow.md, FlowHelps) stay in front of the original action: before the work starts the worker leaves a tree that is gone, taken by another or without a free side.
-                bool started = (actor.Record[0x34] & 31) != 0;
-                if (!Harvestable(tree) || (FlowHelps(actor) && !started && (TreeTakenByOther(actor, tree) || !HasFreeApproach(actor, tree))))
-                {
-                    if (!(FlowHelps(actor) && SwitchTree(actor, tree)) && !Harvestable(tree) && !FindNextGrove(actor)) return;
-                    tree = actor.GatherTree!.Value;
-                }
-                // The order is written once per tree, and again when the action 84AA has ended (state 0, no request): the worker still has its grove to fell; the receiver of an earlier load (+1C) is forgotten.
-                if (actor.BrainTree != tree || (actor.Record[0x14] & 0x7f) == 0) { actor.BrainTree = tree; BitConverter.TryWriteBytes(actor.Record.AsSpan(0x1c), 0u); actor.Target = 0; actor.Record[0x32] = (byte)tree.X; actor.Record[0x33] = (byte)tree.Y; actor.Record[0x14] = (byte)((actor.Record[0x14] & 7) | 0x58); }   // the next state 3 = 84AA with the request flag (the idle action 82C3 hands over)
-                OriginalBrainUpdate(actor);
-                actor.HarvestPrepared = (actor.Record[0x34] & 31) != 0;   // the work counter runs: the flow adapters see that the tree is taken
-                actor.JobText = (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу";   // the text of the panel only
-                return;
-            }
+            if (RecordLed(actor)) { HelpWorker(actor); RecordWorkerStep(actor); return; }
             if (BrainLed(actor)) { if (BrainTrace) System.Console.Error.WriteLine($"U {actor.Id} {actor.Source.TemplateName} {actor.Cell} 14={actor.Record[0x14]:X2} 2D={actor.Record[0x2d]:X2} goal={actor.Goal} route={actor.Route.Count}"); OriginalBrainUpdate(actor); return; }
             // The units that no table of the original leads (a peaceful phantom, a unit with the brain switched off) only finish a walk in progress: the fight, the search for the enemy, the approach and the order of the walk belong to the original brain (OriginalBrainUpdate).
             // The adapter that planned a route to the goal of such a unit (Plan, ReplanTimer) never ran in any test mode (8.12: every unit that got here had no goal) and is gone.

@@ -97,7 +97,7 @@ public partial class TestRunner
     /// <summary>A step under way is never begun anew nor cut short: a carrier whose walk the motion machine began itself (the mirror Stepping says no), and a mage who begins to vanish in the middle of a step (878D waits for the rest of the machine).</summary>
     private void StepKeptChecks()
     {
-        using var battle = CreateFundedSkirmish(); battle.AiEnabled = false; battle.WorkerBrain = false;
+        using var battle = CreateFundedSkirmish(); battle.AiEnabled = false;
         int Cells(SkirmishActor a) => battle.Occupancy.Cells.ToArray().Count(v => v == a.Id);
         bool Between(SkirmishActor a) { for (int t = 0; t < 200 && !((a.Record[0x24] & 7) == 4 && a.Record[0x2c] is > 16 and < 28); t++) battle.Advance(1 / 18.2); return (a.Record[0x24] & 7) == 4 && Cells(a) == 2; }
         var worker = battle.SpawnForTest(10, battle.PlayerCastle.Cell + new Vector2I(7, 7), 0); battle.Move([worker.Id], worker.Cell + new Vector2I(6, 0)); bool walking = Between(worker);

@@ -216,6 +216,11 @@ public partial class TestRunner
         w.Goal = null; w.Route.Clear(); w.Stepping = false; w.Record[0x14] = w.Record[0x15] = w.Record[0x2d] = 0; Run(2); Check(!battle.HasTimberOrder(w), "The job failed: the worker is idle");
         Run(Skirmish.WorkerRetrySeconds + 3);
         Check(battle.HasTimberOrder(w), "An idle worker tries its last order again after a pause");
+        // A miner who waits in the ring (86B6, the phase 3: 256 updates) has an order: the sweep of the ring leaves him alone.
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(w.Record.AsSpan(4), (uint)(ring.X * 32 + 16)); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(w.Record.AsSpan(8), (uint)(ring.Y * 32 + 16));
+        w.Goal = null; w.Route.Clear(); w.Stepping = false; w.Record[0x2d] = w.Record[0x30] = w.Record[0x31] = 0; w.Record[0x14] = 4; w.Record[0x15] = 3; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(w.Record.AsSpan(0x32), 0);
+        Check(battle.IsServiceCell(w.Cell, 0), "The waiting miner stands in the ring"); Run(3);
+        Check((w.Record[0x14] & 0x7f) == 4 && (w.Record[0x15] & 15) == 3 && battle.IsServiceCell(w.Cell, 0), $"A miner who waits is not idle and stays in the ring ({w.Record[0x14]:X}, {w.Record[0x15]:X}, {w.Cell})");
         battle.Move([w.Id], battle.PlayerCastle.Cell + new Vector2I(0, 8));
         Check(w.LastJob == null, "A move order makes the worker forget the job");
     }
@@ -271,6 +276,19 @@ public partial class TestRunner
         single = Skirmish.TreeOf(pair[0]); battle.GatherTimber([pair[1].Id], single); int together = 0, second = 0;
         for (int t = 0; t < 2500 && second == 0 && pair[0].Record[0x31] == 0; t++) { battle.Advance(1 / 18.2); if (Fells(pair[1])) { second++; if (Fells(pair[0]) && Skirmish.TreeOf(pair[1]) == Skirmish.TreeOf(pair[0])) together++; } }
         Check(second > 0 && together == 0, $"The second one fells another tree while the first one is at work ({second}, together {together}; {pair[0].Cell} at {Skirmish.TreeOf(pair[0])}, {pair[1].Cell} at {Skirmish.TreeOf(pair[1])})");
+        // The workers of the AI get this help with the improved AI only; those of the original one keep the tree of the order (85E2, 84AA).
+        foreach (bool improved in new[] { true, false })
+        {
+            using var other = CreateFundedSkirmish(); other.AiEnabled = false; other.ImprovedAi = improved;
+            var wood = Enumerable.Range(0, other.Map.Width * other.Map.Height).Select(k => new Vector2I(k % other.Map.Width, k / other.Map.Width)).Where(c => c.X > 3 && c.Y > 3 && other.Harvestable(c)).First(c =>
+                new[] { c + Vector2I.Left, c + Vector2I.Right, c + new Vector2I(3, 0) }.All(n => other.Inside(n) && Free(other, n)) && Enumerable.Range(0, 25).Count(k => other.Harvestable(c + new Vector2I(k % 5 - 2, k / 5 - 2))) >= 4);
+            var first = other.SpawnForTest(10, wood + Vector2I.Left, 1); var next = other.SpawnForTest(10, wood + new Vector2I(3, 0), 1);
+            void Fell(SkirmishActor w, Vector2I wood) { w.Record[0x32] = (byte)wood.X; w.Record[0x33] = (byte)wood.Y; w.Record[0x14] = (byte)(w.Record[0x14] & 7 | 0x58); }
+            Fell(first, wood); for (int t = 0; t < 400 && !((first.Record[0x14] & 0x47) == 3 && (first.Record[0x15] & 15) == 2); t++) other.Advance(1 / 18.2);
+            wood = Skirmish.TreeOf(first); Check((first.Record[0x15] & 15) == 2 && other.Harvestable(wood), $"The AI's first worker fells ({first.Record[0x14]:X}, {first.Record[0x15]:X}, {wood})");
+            Fell(next, wood); for (int t = 0; t < 2; t++) other.Advance(1 / 18.2);
+            Check((Skirmish.TreeOf(next) != wood) == improved, $"The AI's second worker takes a neighbouring tree with the improved AI only (improved {improved}: {Skirmish.TreeOf(next)}, ordered {wood})");
+        }
     }
 }
 

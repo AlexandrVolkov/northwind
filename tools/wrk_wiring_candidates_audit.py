@@ -138,10 +138,10 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "skirmish_hooks": [
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "HordeWorkerHandlers / HordeCarrierHandlers / HordeOreCarrierHandlers", "anchor_regex": r"public static readonly uint\[\] HordeWorkerHandlers"},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "BrainHandlers", "anchor_regex": r"private uint\[\]\? BrainHandlers\("},
-            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "OreLed / AiMinerLed / OreScript / EmptyWorkerScript", "anchor_regex": r"private bool OreScript\("},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "RecordLed / OreScript / EmptyWorkerScript", "anchor_regex": r"private bool OreScript\("},
             {"file": "scripts/SkirmishActionWorld.cs", "symbol": "ReturnToWorker", "anchor_regex": r"void ReturnToWorker\("},
             {"file": "scripts/SkirmishMining.cs", "symbol": "WorkerVariant / MineExtract", "anchor_regex": r"private byte\[\] WorkerVariant\("},
-            {"file": "scripts/Skirmish.cs", "symbol": "OreLed || aiMiner (A9B / CB0)", "anchor_regex": r"OriginalOreRules\.ReturnEmpty\("},
+            {"file": "scripts/SkirmishActionWorld.cs", "symbol": "RecordWorkerStep (A9B / CB0)", "anchor_regex": r"OriginalOreRules\.ReturnEmpty\("},
         ],
         "extra_subcalls": [0x82C3, 0x8273, 0x839F, 0x84AA, 0x86B6, 0x8659, 0x123D3],
         "spawned_scripts": [
@@ -151,19 +151,18 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         "missing_for_call": (
             "**Подключено (21.12, G29 — дерево):** таблицы `HordeWorkerHandlers`/`HordeCarrierHandlers`/`HordeOreCarrierHandlers`, "
             "состояние 0 `HordeCarrierZero = 0xf0000bd1` (`0x0BD1`/`0x0C9E`), возврат `BE9`/`CB0` в `OriginalCarrierRules`, "
-            "`123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` (`k=6`) в `BuildingKinds`, предикаты `EmptyWorkerScript`/`TimberCarrierScript`/`AiFellerLed`/`WorkerLed`/`CarrierLed`/`IdleLed` и `AiMinerLed` (`OreScript`). "
+            "`123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` (`k=6`) в `BuildingKinds`, предикаты `EmptyWorkerScript`/`TimberCarrierScript`/`OreScript`; с 24.12 всех рабочих ведёт `RecordLed`. "
             "**Осталось открытым (руда орды `C1C`/`86B6`):** "
-            "(1) `SkirmishActionWorld.OreLed` всё ещё ограничен `ARMY__02.DAT` (нужно перевести на `OreScript(actor)`); "
-            "(2) `SkirmishMining.WorkerVariant` и `MineExtract` жёстко индексируют `_templates.Armies[\"ARMY__02.DAT\"]` (шаблоны `10`/`11`/`8` вместо `15`/`16`/`17` для `ARMY__01`); "
-            "(3) ветка `A9B` в `Skirmish.cs` (`OriginalOreRules.ReturnEmpty`) завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`). "
+            "(1) `SkirmishMining.WorkerVariant` и `MineExtract` жёстко индексируют `_templates.Armies[\"ARMY__02.DAT\"]` (шаблоны `10`/`11`/`8` вместо `15`/`16`/`17` для `ARMY__01`); "
+            "(2) ветка `A9B` в `RecordWorkerStep` (`OriginalOreRules.ReturnEmpty`) завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`). "
             "Также в `tools/prepare_skirmish_frames.py` (G4) проверить кадры шаблонов `ARMY__01:15..17`."
         ),
         "verify_modes": ["wrk-worker", "ai-workers", "horde-shot"],
         "verify_python": ["python3 tools/army01_worker_audit.py --check", "python3 tools/wrk_wiring_audit.py --check"],
         "claude_action": {
             "files": "scripts/SkirmishActionWorld.cs, scripts/SkirmishMining.cs, scripts/Skirmish.cs",
-            "methods": "OreLed, WorkerVariant, MineExtract, UpdateUnit (ветка A9B/CB0)",
-            "change": "Дерево уже подключено (21.12). Для руды орды (C1C/86B6): перевести OreLed на OreScript(actor), параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в Skirmish.cs по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md).",
+            "methods": "WorkerVariant, MineExtract, RecordWorkerStep (ветка A9B/CB0)",
+            "change": "Дерево уже подключено (21.12). Для руды орды (C1C/86B6): параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в RecordWorkerStep по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md).",
         },
     },
     {
