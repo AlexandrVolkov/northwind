@@ -473,7 +473,7 @@ public sealed partial class Skirmish : IDisposable
         StartBuildingScripts();
         Log("Выделите войско и атакуйте красный замок. Берегите предводителя.");
     }
-    // Actors only grows (the fallen stay with Alive = false), so an index over the list is extended lazily with the new tail.
+    // The fallen stay in Actors with Alive = false, so an index over the list is extended lazily with the new tail. An object that leaves the list (98CC: an item, a jug, a captive) goes through RemoveActor.
     private readonly Dictionary<uint, SkirmishActor> _actorIndex = [];
     private int _actorsIndexed;
     // Index of the actors by their record array (the AI addresses units by record): extended lazily with the tail like the id index.
@@ -483,6 +483,12 @@ public sealed partial class Skirmish : IDisposable
     {
         for (; _recordsIndexed < Actors.Count; _recordsIndexed++) _recordIndex.TryAdd(Actors[_recordsIndexed].Record, Actors[_recordsIndexed]);
         return _recordIndex.TryGetValue(record, out var actor) ? actor : null;
+    }
+    /// <summary>Takes an object out of <see cref="Actors"/>. The list gets shorter, so both indexes are brought to its end first: otherwise the next object created would stand before their mark and never be found.</summary>
+    private void RemoveActor(SkirmishActor actor)
+    {
+        ActorOf(0); ActorOfRecord(actor.Record);
+        if (Actors.Remove(actor)) { _actorsIndexed = Actors.Count; _recordsIndexed = Actors.Count; }
     }
     public SkirmishActor? Find(uint id)
     {

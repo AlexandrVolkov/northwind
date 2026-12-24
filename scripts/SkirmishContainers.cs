@@ -67,7 +67,7 @@ public sealed partial class Skirmish
         if (IsPhantomJug(container)) OriginalObjectScripts.JugPhantom(new PhantomJugWorld(this, container, services), container.Record, 1);
         else OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
         if (!services.Removed) return;
-        Occupancy.ClearReference(container.Id); Actors.Remove(container); _scenery.Remove(container); _chainChanged = true;
+        Occupancy.ClearReference(container.Id); RemoveActor(container); _scenery.Remove(container); _chainChanged = true;
     }
 
     /// <summary>A jug, a chest or an item on the ground: the objects whose scripts answer AH = 8 (12406) with an item.</summary>
