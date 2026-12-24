@@ -4,7 +4,7 @@ namespace Northwind;
 /// <summary>The services of the move step (recorded stubs in tools/verify_unit_move.py).</summary>
 public interface IMoveWorld
 {
-    uint Angle(uint goalX, uint x, uint goalY, uint y);   // 6996: direction byte (0..255) between two cells
+    uint Angle(uint goalX, uint x, uint goalY, uint y);   // 6996: the direction between two cells in AL and what the procedure leaves in AH: 129B0 shifts the whole EAX right by 3
     void Occupancy(uint reference);                        // 43B0: removes (0) or puts (reference) the footprint
     bool Free(byte army, byte template, byte layer, uint x, uint y);   // AC63: true (ZF) = the place is free
     void RevealFog();                                      // 813E

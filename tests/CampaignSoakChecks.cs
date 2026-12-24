@@ -61,19 +61,37 @@ public partial class TestRunner
     private sealed class SoakDump(string when, string file)
     {
         private readonly int _at = int.Parse(when.Split(':')[0]), _count = int.Parse(when.Split(':')[1]); private object? _state; private readonly List<object> _frames = [];
+        /// <summary>The turns of the pass since the last frame: the object, [19EB], [19EC] before its turn.</summary>
+        private readonly List<uint[]> _turns = [];
+        /// <summary>An object without an actor goes by its place in the pool: that is the reference the traps write on the planes.</summary>
+        private static uint LooseId(int place) => (uint)place;
         public void After(Skirmish battle, int tick)
         {
             if (tick < _at || tick > _at + _count) return;
-            if (tick > _at) _frames.Add(new { counter = battle.GlobalTick, records = battle.Actors.Where(a => (a.Alive && !a.Removed || a.Dying || a.Collapsing || battle.StruckDown(a)) && a.Record.Length >= 0x1a).ToDictionary(a => a.Id.ToString(), a => Convert.ToHexString(a.Record, 0, Math.Min(0x36, a.Record.Length))) });
+            if (tick == _at)
+            {
+                var ids = new Dictionary<byte[], uint>(ReferenceEqualityComparer.Instance);
+                battle.VisitedRecord = record =>
+                {
+                    if (!ids.TryGetValue(record, out uint id)) id = ids[record] = battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, record))?.Id ?? LooseId(battle.LooseObjects.First(l => ReferenceEquals(l.Record, record)).Place);
+                    _turns.Add([id, battle.RandomIndex, battle.SecondaryIndex]);
+                };
+            }
+            if (tick > _at) 
+            {
+                var records = battle.Actors.Where(a => (a.Alive && !a.Removed || a.Scenery || a.Dying || a.Collapsing || battle.StruckDown(a)) && a.Record.Length >= 0x1a).Select(a => (a.Id, a.Record)).Concat(battle.LooseObjects.Select(l => (LooseId(l.Place), l.Record)));
+                _frames.Add(new { counter = battle.GlobalTick, turns = _turns.ToArray(), records = records.ToDictionary(r => r.Item1.ToString(), r => Convert.ToHexString(r.Item2, 0, Math.Min(0x36, r.Item2.Length))) }); _turns.Clear();
+            }
             else
             {
                 battle.SyncObjectPool();
-                _state = battle.Actors.Where(a => a.Record.Length >= 0x1a).Select(a => new { id = a.Id, pool = a.PoolRecord, alive = a.Alive && !a.Removed, structure = a.Structure, record = Convert.ToHexString(a.Record) }).ToArray();
-                _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _hostile = [.. battle.Diplomacy.Hostile];
+                _state = battle.Actors.Where(a => a.Record.Length >= 0x1a).Select(a => new { id = a.Id, pool = a.PoolRecord, alive = (a.Alive || a.Scenery) && !a.Removed, structure = a.Structure, record = Convert.ToHexString(a.Record) })
+                    .Concat(battle.LooseObjects.Select(l => new { id = LooseId(l.Place), pool = l.Place, alive = true, structure = false, record = Convert.ToHexString(l.Record) })).ToArray();
+                _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _blocks = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.AiBlock(k)))]; _participants = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.ParticipantRecord(k)))]; _hostile = [.. battle.Diplomacy.Hostile];
             }
-            if (tick == _at + _count) System.IO.File.WriteAllText(file, JsonSerializer.Serialize(new { width = battle.Map.Width, height = battle.Map.Height, armies = Enumerable.Range(0, 6).Select(k => battle.ArmyFileName((byte)k)).Where(f => f.EndsWith(".DAT")).ToArray(), cells = _cells, properties = battle.Map.SegmentPropertiesHex, planes = _planes, hostile = _hostile, routes = _routes, units = _state, frames = _frames }));
+            if (tick == _at + _count) System.IO.File.WriteAllText(file, JsonSerializer.Serialize(new { width = battle.Map.Width, height = battle.Map.Height, armies = Enumerable.Range(0, 6).Select(k => battle.ArmyFileName((byte)k)).Where(f => f.EndsWith(".DAT")).ToArray(), cells = _cells, properties = battle.Map.SegmentPropertiesHex, planes = _planes, hostile = _hostile, routes = _routes, blocks = _blocks, participants = _participants, units = _state, frames = _frames }));
         }
-        private uint[] _planes = [], _cells = [], _hostile = []; private string _routes = "";
+        private uint[] _planes = [], _cells = [], _hostile = []; private string _routes = ""; private string[] _blocks = [], _participants = [];
     }
     private sealed class SoakWatch(Skirmish battle)
     {

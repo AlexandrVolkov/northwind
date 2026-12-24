@@ -34,18 +34,18 @@ public sealed partial class Skirmish
         {
             var record = Convert.FromHexString(obj.RawRecordHex);   // the loader 2EA0 keeps the bytes of the scenario: the side +22 and the timer +23 are the file's (AH = 0 is not run)
             if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _campRecords[at] = record;   // the walk of the chain of the owner (11B03) finds the camp at its place in the pool
-            _camps.Add(record);
+            AddCamp(record, ObjectPool.OffsetOf(obj));
         }
         // The wars of the horde are the scenario's own (2EF1: map 3 only). Elsewhere it starts at peace: its scouts meet the others (D895, message 3), its plan 2 picks a target and 23533/2376E send the declaration (message 5).
         _campWorld = new SkirmishCampWorld(this);
     }
 
-    private void TickCamps()
+    private void AddCamp(byte[] record, int place) { _camps.Add(record); Script(record, place, () => StepCamp(record)); }
+    /// <summary>AH = 1 of the camp (ARMY__00.WRK 0 → 11943) at its place of the pass; a camp that came as a beacon retires in its step. <see cref="AiEnabled"/> is a switch of the tests.</summary>
+    private void StepCamp(byte[] camp)
     {
-        if (_campWorld == null) return;
-        _aiSlot = Rules.HordeSlot;
-        foreach (var camp in _camps.ToArray()) OriginalCamp.Step(_campWorld, camp);   // a camp that came as a beacon retires in its step
-        _aiSlot = Rules.EnemySlot;
+        if (_campWorld == null || _aiStates == null || _aiMilitary == null || !AiEnabled) return;
+        _aiSlot = Rules.HordeSlot; OriginalCamp.Step(_campWorld, camp); _aiSlot = Rules.EnemySlot;
     }
 
     private sealed class SkirmishCampWorld(Skirmish battle) : ICampWorld

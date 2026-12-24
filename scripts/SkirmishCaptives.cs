@@ -37,15 +37,12 @@ public sealed partial class Skirmish
         }
     }
 
-    private void TickCaptives()
+    private void StepCaptive(SkirmishActor captive)
     {
-        foreach (var captive in _captives.ToArray())
-        {
-            var world = new StoryWorld(this, captive);
-            OriginalBuildingScripts.Run(world, captive.Record, 1, 0, captive.Source.TemplateIndex == 20 ? 27 : 28, null, out _);
-            if (!world.Removed) continue;
-            Actors.Remove(captive); _scenery.Remove(captive); _captives.Remove(captive);
-        }
+        var world = new StoryWorld(this, captive);
+        OriginalBuildingScripts.Run(world, captive.Record, 1, 0, captive.Source.TemplateIndex == 20 ? 27 : 28, null, out _);
+        if (!world.Removed) return;
+        Actors.Remove(captive); _scenery.Remove(captive); _captives.Remove(captive); _chainChanged = true;
     }
 
     /// <summary>AH = 1 of DEF before the vitals and the unit step (<see cref="UpdateUnit"/>).</summary>

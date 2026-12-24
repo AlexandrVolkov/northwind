@@ -910,35 +910,51 @@ public sealed partial class Skirmish : IDisposable
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         Prof("pass", () => WalkPool(dt));
-        TickFauna(); TickPits(); TickContainers(); TickGroundItems(); TickCaptives(); TickSwitches(); TickMages(); TickRockfalls(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickVisits(); TickMages(); TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
     /// <summary>42F4..43A9: every participant in order, every object of his chain (buildings, units and the dying together) in the order of the pool, from +0E by the strides +10. The end of the chain (+9) is read again
     /// after each object (4384), so an object made during the pass behind the current one still gets its update, and one handed over to a later participant (D1BA) gets it there.
-    /// An actor without a place in the pool comes last among those of his owner. The animals, pits, mages and the other objects led by their own Tick… follow after the pass (<see cref="ObjectPass"/>; debt, docs/continuation.md).</summary>
+    /// An actor without a place in the pool comes last among those of his owner. The objects without an actor (traps, generators, camps, switches) stand in the chain with their scripts (<see cref="Script"/>).
+    /// The own part of the scripts of the mages and phantoms follows after the pass (<see cref="TickMages"/>; debt, docs/continuation.md).</summary>
     private void WalkPool(double dt)
     {
         ReviveBewitched();
         (int Owner, int Place) Key(SkirmishActor a) => (a.Record[3], PoolOrder(a));
-        List<((int Owner, int Place) Key, SkirmishActor Actor)> Chain() => [.. Actors.Where(a => a.Dying || a.Collapsing || !a.Removed && (a.Structure || a.Alive || StruckDown(a))).Select(a => (Key(a), a)).OrderBy(e => e.Item1)];   // OrderBy is stable: those without a place keep the order of their creation
-        var chain = Chain(); var unplaced = new HashSet<uint>(); int count = Actors.Count; _chainChanged = false;
+        List<((int Owner, int Place) Key, SkirmishActor? Actor, byte[] Record)> Chain() => [.. Actors.Where(a => a.Dying || a.Collapsing || !a.Removed && (a.Structure || a.Scenery || a.Alive || StruckDown(a))).Select(a => (Key(a), (SkirmishActor?)a, a.Record))
+            .Concat(_scripts.Where(s => !s.Value.Actor).Select(s => (((int)s.Key[3], s.Value.Place), (SkirmishActor?)null, s.Key))).OrderBy(e => e.Item1)];   // OrderBy is stable: those without a place keep the order of their creation
+        var chain = Chain(); var unplaced = new HashSet<byte[]>(ReferenceEqualityComparer.Instance); int count = Actors.Count; var last = Actors.LastOrDefault(); _chainChanged = false;
         for (int i = 0; i < chain.Count; i++)
         {
-            var (key, actor) = chain[i];
-            if (key.Place == int.MaxValue && !unplaced.Add(actor.Id)) continue;
-            VisitObject(actor, dt);
-            if (Actors.Count == count && !_chainChanged) continue;
-            count = Actors.Count; _chainChanged = false; chain = Chain();
+            var (key, actor, record) = chain[i];
+            if (key.Place == int.MaxValue && !unplaced.Add(record)) continue;
+            if (actor != null) VisitObject(actor, dt); else VisitLoose(record);
+            if (Actors.Count == count && ReferenceEquals(Actors.LastOrDefault(), last) && !_chainChanged) continue;
+            count = Actors.Count; last = Actors.LastOrDefault(); _chainChanged = false; chain = Chain();
             i = chain.FindIndex(e => e.Key.CompareTo(key) > 0 || e.Key.Place == int.MaxValue && e.Key.Owner == key.Owner) - 1;
             if (i < -1) break;   // nothing left behind the current object
         }
     }
-    /// <summary>An object has moved to the chain of another participant during the pass.</summary>
+    /// <summary>An object has moved to the chain of another participant during the pass, or an object without an actor has come or gone.</summary>
     private bool _chainChanged;
+    /// <summary>The objects whose script (AH = 1) is not that of a unit or a building, by their record: the place in the pool, whether an actor carries the record (a face, a wall, a chest with birds: his turn runs the script) and the script.</summary>
+    private readonly Dictionary<byte[], (int Place, bool Actor, Action Step)> _scripts = new(ReferenceEqualityComparer.Instance);
+    private void Script(byte[] record, int place, Action step, bool actor = false) { _scripts[record] = (place >= 0 ? place : int.MaxValue, actor, step); _chainChanged = true; }
+    private void EndScript(byte[] record) { if (_scripts.Remove(record)) _chainChanged = true; }
+    /// <summary>430E..4384 of an object without an actor. No record of the chain is shorter than 22h, so +1C is always its own.</summary>
+    private void VisitLoose(byte[] record)
+    {
+        if (!_scripts.TryGetValue(record, out var script)) return;
+        VisitedRecord?.Invoke(record); script.Step(); Tail(record, 0);
+    }
+    /// <summary>For the checks: the record of every object at its turn of the pass, with an actor or without.</summary>
+    internal Action<byte[]>? VisitedRecord;
+    /// <summary>For the checks: the objects of the pass without an actor and their places in the pool.</summary>
+    internal IEnumerable<(byte[] Record, int Place)> LooseObjects => _scripts.Where(s => !s.Value.Actor).Select(s => (s.Key, s.Value.Place));
     /// <summary>430E..4384 of one object: its script with AH = 1, then the tail (the condition of this update into +1A, a removed or dead target out of +1C, the marks of the hits).</summary>
     private void VisitObject(SkirmishActor actor, double dt)
     {
-        int place = actor.PoolRecord; Visited?.Invoke(actor);
+        int place = actor.PoolRecord; Visited?.Invoke(actor); VisitedRecord?.Invoke(actor.Record);
         UpdateObject(actor, dt);
         if (actor.PoolRecord == place || place < 0) ObjectTail(actor);   // after D1BA the tail works on the old record, the copy has its own turn
     }
@@ -949,6 +965,7 @@ public sealed partial class Skirmish : IDisposable
     internal Action<SkirmishActor>? Visited;
     private void UpdateObject(SkirmishActor actor, double dt)
     {
+        if (actor.Scenery && StepScenery(actor)) return;   // by the kind, before the rest: a jug is a structure too, and a broken one or a fallen dragon still runs its script
         if (actor.Structure) { StepBuilding(actor); return; }
         if (!actor.Alive)
         {
@@ -959,17 +976,27 @@ public sealed partial class Skirmish : IDisposable
         if (IsBewitched(actor)) StepBewitched(actor);
         else if (IsInvincible(actor)) { StepInvincible(actor); if (!actor.Alive) return; }
         UpdateUnit(actor, dt);   // a health that ends in his own turn (912E, 91FE, his own blast) waits for the next one as well: 90E9 goes on to the motion (9210)
+        if (!BirdBrain && IsBird(actor)) StepAdapterBird(actor);
         if (!actor.Alive) LeaderContinuation(actor);   // the leader's 116E comes after FS:E1 of this very turn
     }
     /// <summary>434D..4384.</summary>
-    private void ObjectTail(SkirmishActor actor)
+    private void ObjectTail(SkirmishActor actor) => Tail(actor.Record, actor.Id);
+    private void Tail(byte[] record, uint id)
     {
-        if (actor.Record.Length < 0x20) { actor.Record[0x1a] = actor.Record[0x19]; if ((_globalTick & 7) == 0) BinaryPrimitives.WriteUInt16LittleEndian(actor.Record.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(actor.Record.AsSpan(0x17)) & 0xfdd8)); return; }
-        uint reference = BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(0x1c));
-        bool stale = _staleTargets.Remove(actor.Id, out uint old) && old == reference;
+        uint reference = BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0x1c));
+        bool stale = _staleTargets.Remove(id, out uint old) && old == reference;
         var engaged = reference == 0 || stale ? null : ActorOf(reference);   // the dead too: a target with the health 0 keeps the reference until his own turn makes it negative (4368)
         if (engaged is { Removed: true, Dying: false, Collapsing: false }) engaged = null;
-        OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
+        OriginalCombatRules.AfterUpdate(record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
+    }
+    /// <summary>AH = 1 of an object that is neither a unit nor a building: a jug, a chest, an item on the ground, a captive, a trap with a picture. False for the mages (<see cref="TickMages"/>) and the decorations without a script.</summary>
+    private bool StepScenery(SkirmishActor actor)
+    {
+        if (_scripts.TryGetValue(actor.Record, out var script)) { script.Step(); return true; }
+        if (IsContainer(actor)) { StepContainer(actor); return true; }
+        if (IsGroundItem(actor)) { StepGroundItem(actor); return true; }
+        if (IsCaptive(actor)) { StepCaptive(actor); return true; }
+        return false;
     }
     /// <summary>The rest of a world step in the order of the frame 319F (31A4..321C, docs/continuation.md 8.12): 96CD (the pool, with the stones), D3E5 (population), 11B4E (craters), 12383 (items),
     /// 1E7EA (the AI; the second step is the original's turn only), 9BF9 (the counters and the wind). The AI, the craters and the wind draw from the same streams 9E41/9E55, so the order is part of the result.
@@ -1006,6 +1033,7 @@ public sealed partial class Skirmish : IDisposable
             if (IsVanishing(actor)) { actor.Record[0x2e]++; return; }   // the action is MageStandardStep's; 8227 counts the update all the same   // decorations do nothing; a mage at war acts like a unit
             actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
             _returnTable = null;
+            if (actor.Source.TemplateFile == FaunaFile && actor.Source.TemplateIndex == 0) ObjectVoice(actor, 0, 0x7ff);   // ARMY__05.WRK 27..31: FS:129 with no sound before the vitals; its random byte is spent (the raven has no such call)
             long t0 = P0(); TickVitals(actor); P1("u.vitals", t0);
             if (actor.Source.TemplateFile == "ARMY__01.DAT" && BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) == 0xf64)
             {
@@ -1141,7 +1169,7 @@ public sealed partial class Skirmish : IDisposable
     private sealed class SkirmishMoveWorld(Skirmish battle, SkirmishActor actor) : IMoveWorld
     {
         public uint LimitX => (uint)battle.Map.Width * 32; public uint LimitY => (uint)battle.Map.Height * 32;
-        public uint Angle(uint goalX, uint x, uint goalY, uint y) => OriginalDirectionRules.Between(battle._arctangent, x, y, goalX, goalY);   // 6996
+        public uint Angle(uint goalX, uint x, uint goalY, uint y) => OriginalDirectionRules.Word(battle._arctangent, x, y, goalX, goalY);   // 6996
         public void Occupancy(uint reference) => battle.Occupancy.WriteFootprint(actor.Parameters[3], actor.Parameters[4], actor.Record[0x0d],
             BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), reference);
         /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for the pixel (x, y) on the plane of the unit: the plane is empty under the footprint (the unit has taken its own off with 43B0) and the terrain bears it.</summary>
@@ -1590,7 +1618,7 @@ public sealed partial class Skirmish : IDisposable
     /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
     private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
     {
-        if (IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
+        if (IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target) || _scripts.ContainsKey(target.Record)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
         target.Collapsing = false; target.Removed = true;
         Occupancy.ClearReference(target.Id);

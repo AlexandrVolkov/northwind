@@ -31,9 +31,9 @@
 | # | Армия:шаблон | Имя | Вход WRK | Статус | Таблица обработчиков (WRK / C#) | Псевдоадреса `SkirmishActionWorld` (`0xf000…`) | Что осталось |
 |---:|---|---|---|---|---|---|---|
 | 1 | `ARMY__01.DAT:15` | Рабочий | `0x0A77` | **частично** | WRK `0x0AE6`; `ARMY__01.DAT:16`→`0x0BB0`; `ARMY__01.DAT:17`→`0x0C7D`; C# `HordeWorkerHandlers`, `HordeCarrierHandlers`, `HordeOreCarrierHandlers` | `OreHandler` (`0xf00086b6`), `HordeCarrierZero` (`0xf0000bd1`) | Дерево уже подключено (21.12). Для руды орды (C1C/86B6): перевести OreLed на OreScript(actor), параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в Skirmish.cs по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md). |
-| 2 | `ARMY__01.DAT:20` | Закованный воин | `0x0F64` | **подключён** | `ARMY__01.DAT:19`→`0x0F31` | нет | Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется. |
-| 3 | `ARMY__01.DAT:21` | Тюрьма | `0x0FD1` | **подключён** | `ARMY__01.DAT:19`→`0x0F31` | нет | Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется. |
-| 4 | `ARMY__00.DAT:0` | Лагерь | `0x0000` | **частично** | — (inline WRK) | нет | Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в TickCamps (и ah=0 при создании маяка). |
+| 2 | `ARMY__01.DAT:20` | Закованный воин | `0x0F64` | **подключён** | `ARMY__01.DAT:19`→`0x0F31` | нет | Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется. |
+| 3 | `ARMY__01.DAT:21` | Тюрьма | `0x0FD1` | **подключён** | `ARMY__01.DAT:19`→`0x0F31` | нет | Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется. |
+| 4 | `ARMY__00.DAT:0` | Лагерь | `0x0000` | **частично** | — (inline WRK) | нет | Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в StepCamp (и ah=0 при создании маяка). |
 | 5 | `ARMY__02.DAT:14` | Ворота | `0x0D85` | **частично** | — (inline WRK) | нет | Для index==14 в BuildIndex инициализировать запись через OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...); в StepBuilding вести ворота и при Collapsing с вызовом ObjectUpdated(gate) и разрешить k=5/15 в TailLed. |
 | 6 | `ARMY__03.DAT:8` | Ворон | `0x06BA` | **частично** | WRK `0x06ED`; C# `BirdHandlers` | нет | Для IsRaven вызывать OriginalObjectScripts.Raven(world, record, 0) в AddBird и OriginalObjectScripts.Raven(ravenWorld, actor.Record, 1) в OriginalBrainUpdate (где Actions() вызывает F8227(..., BirdHandlers)). |
 
@@ -86,7 +86,7 @@
 - **Таблица шаблона (`DAT`):** `DAT[+3B] = 0x0F64` (совпадает с `templates.json`: `True`), флаги `DAT[+40] = 0x0000007C`, запись `34` B, HP `20`, кадр `0x0907`.
 - **События `AH`:** `AH=0, AH=1`.
 - **Перевод в порте:** [`OriginalObjectScripts.Shackled`](../scripts/OriginalObjectScripts.cs) — Также продублирован в OriginalBuildingScripts.Breeder (k=27).
-- **Якоря в порте:** [`SceneryTemplates / InitializeScenery`](../scripts/SkirmishScenery.cs); [`UpdateUnit (ручная ветка 0xf64)`](../scripts/Skirmish.cs); [`TickRockfalls / RockfallWorld`](../scripts/SkirmishRockfall.cs).
+- **Якоря в порте:** [`SceneryTemplates / InitializeScenery`](../scripts/SkirmishScenery.cs); [`UpdateUnit (ручная ветка 0xf64)`](../scripts/Skirmish.cs); [`AddTrap / RockfallWorld`](../scripts/SkirmishRockfall.cs).
 - **Чтение полей `FS`:** `FS[0x10]` (счётчик тиков объектов [0x19EA] (обновляется в LE:1 42E1)).
 - **Вызываемые службы `FS`:**
 
@@ -130,7 +130,7 @@
 - **Таблица шаблона (`DAT`):** `DAT[+3B] = 0x0000` (совпадает с `templates.json`: `True`), флаги `DAT[+40] = 0x000C807C`, запись `40` B, HP `1`, кадр `0x0000`.
 - **События `AH`:** `AH=0, AH=1`.
 - **Перевод в порте:** [`OriginalObjectScripts.Camp / CampInit`](../scripts/OriginalObjectScripts.cs) — AH=0 вызывает CampInit (FS:109 = 9E41), AH=1 — прямой переход jmp FS:131 (LE:1 11943 = OriginalCamp.Step).
-- **Якоря в порте:** [`TickCamps`](../scripts/SkirmishHorde.cs); [`SkirmishCampWorld.Create`](../scripts/SkirmishHorde.cs).
+- **Якоря в порте:** [`StepCamp`](../scripts/SkirmishHorde.cs); [`SkirmishCampWorld.Create`](../scripts/SkirmishHorde.cs).
 - **Вызываемые службы `FS`:**
 
 | Слот `FS` | Цель | Статус | Пометка `annotations.json` | Реализация C# |
@@ -138,7 +138,7 @@
 | `0x109` | `LE:1:0x9E41` | `ported` | `random-streams` | `OriginalAiSquads.cs`, `OriginalForestryRules.cs` |
 | `0x131` | `LE:1:0x11943` | `ported` | `horde-camp-11943` | `OriginalCamp.cs` |
 
-- **Состояние / что осталось:** Ничего переводить не нужно — логика `AH=0` (`CampInit`) и `AH=1` (`OriginalCamp.Step` = `LE:1 11943`) уже работает в `SkirmishHorde.cs`! Единственное расхождение с G11: `TickCamps()` зовёт `OriginalCamp.Step(_campWorld, camp)` напрямую вместо единого входа `OriginalObjectScripts.Camp(w, camp, 1)`. Достаточно добавить 4-строчный `CampScriptWorld : StubObjectScriptWorld` с `Jump131() => OriginalCamp.Step(_campWorld!, camp)` и `Random()`.
+- **Состояние / что осталось:** Ничего переводить не нужно — логика `AH=0` (`CampInit`) и `AH=1` (`OriginalCamp.Step` = `LE:1 11943`) уже работает в `SkirmishHorde.cs`! Единственное расхождение с G11: `StepCamp()` зовёт `OriginalCamp.Step(_campWorld, camp)` напрямую вместо единого входа `OriginalObjectScripts.Camp(w, camp, 1)`. Достаточно добавить 4-строчный `CampScriptWorld : StubObjectScriptWorld` с `Jump131() => OriginalCamp.Step(_campWorld!, camp)` и `Random()`.
 - **Проверка:** `dotnet run --project tests/Northwind.Tests.csproj -- horde-shot` ; `dotnet run --project tests/Northwind.Tests.csproj -- original-campaign` ; `python3 tools/wrk_wiring_audit.py --check`.
 
 ### 5. `ARMY__02.DAT:14` — Ворота (`ARMY__02.WRK 0x0D85..0x0E7B`)
@@ -195,7 +195,7 @@
 - **Таблица шаблона (`DAT`):** `DAT[+3B] = 0x2C6D` (совпадает с `templates.json`: `True`), флаги `DAT[+40] = 0x0002007C`, запись `50` B, HP `1`, кадр `0x0110`.
 - **События `AH`:** `AH=0, AH=1`.
 - **Перевод в порте:** [`OriginalObjectScripts.JugPhantom (+ Phantom32 / Phantom32Idle)`](../scripts/OriginalObjectScripts.cs) — Разбитый кувшин 33 не выдаёт предмет (AH=8 → AL=1, ZF=0), а освобождает скрытого фантома ARMY__03:32 (WRK 0x2BA7, таблица 0x2BFC) последнего участника и кидает эффект пыли 7.
-- **Якоря в порте:** [`IsPhantomJug / TickContainers / PhantomJugWorld`](../scripts/SkirmishContainers.cs); [`IsHiddenPhantom / SpawnPhantom`](../scripts/SkirmishRufin.cs); [`Phantom32Handlers / Phantom32Handler (0xf0002c1d)`](../scripts/SkirmishActionWorld.cs).
+- **Якоря в порте:** [`IsPhantomJug / StepContainer / PhantomJugWorld`](../scripts/SkirmishContainers.cs); [`IsHiddenPhantom / SpawnPhantom`](../scripts/SkirmishRufin.cs); [`Phantom32Handlers / Phantom32Handler (0xf0002c1d)`](../scripts/SkirmishActionWorld.cs).
 - **Чтение полей `FS`:** `FS[0x142]` (число участников сценария [0x6C6]).
 - **Вызываемые службы `FS`:**
 
@@ -210,7 +210,7 @@
 
 - **Транзитивно порождаемые скрипты WRK:** `ARMY__03.DAT:32` Скрытый фантом (0x2BA7, таблица 0x2BFC — подключён 21.12 через Phantom32Handlers) (`0x2BA7..0x2C6D`, таблица `0x2BFC`, `AH=[0, 1]`, все 11 FS-служб `ported`: `True`).
 
-- **Состояние / что осталось:** **Подключено (21.12):** `SkirmishContainers.TickContainers` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` (43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitWorld` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`.
+- **Состояние / что осталось:** **Подключено (21.12):** `SkirmishContainers.StepContainer` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` (43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitWorld` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`.
 - **Проверка:** `dotnet run --project tests/Northwind.Tests.csproj -- scenery-shot` ; `python3 tools/wrk_wiring_audit.py --check`.
 
 ### 8. `ARMY__02.DAT:20` — Предводитель (`ARMY__02.WRK 0x10F1..0x11B4`)
@@ -326,7 +326,7 @@
 
 | Порядок | Кандидат | Статус | Суть подключения | Команды проверки |
 |---:|---|---|---|---|
-| 1 | `ARMY__00.DAT:0` Лагерь (`0x0000`) | **частично** | Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в TickCamps (и ah=0 при создании маяка). | `dotnet run --project tests/Northwind.Tests.csproj -- horde-shot && dotnet run --project tests/Northwind.Tests.csproj -- original-campaign && python3 tools/wrk_wiring_audit.py --check` |
+| 1 | `ARMY__00.DAT:0` Лагерь (`0x0000`) | **частично** | Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в StepCamp (и ah=0 при создании маяка). | `dotnet run --project tests/Northwind.Tests.csproj -- horde-shot && dotnet run --project tests/Northwind.Tests.csproj -- original-campaign && python3 tools/wrk_wiring_audit.py --check` |
 | 2 | `ARMY__02.DAT:14` Ворота (`0x0D85`) | **частично** | Для index==14 в BuildIndex инициализировать запись через OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...); в StepBuilding вести ворота и при Collapsing с вызовом ObjectUpdated(gate) и разрешить k=5/15 в TailLed. | `dotnet run --project tests/Northwind.Tests.csproj -- building-services && dotnet run --project tests/Northwind.Tests.csproj -- original-buildings && python3 tools/wrk_wiring_audit.py --check` |
 | 3 | `ARMY__03.DAT:8` Ворон (`0x06BA`) | **частично** | Для IsRaven вызывать OriginalObjectScripts.Raven(world, record, 0) в AddBird и OriginalObjectScripts.Raven(ravenWorld, actor.Record, 1) в OriginalBrainUpdate (где Actions() вызывает F8227(..., BirdHandlers)). | `dotnet run --project tests/Northwind.Tests.csproj -- bird-shot && python3 tools/wrk_wiring_audit.py --check` |
 
@@ -335,8 +335,8 @@
 | Порядок | Кандидат | Статус | Что подключить в `Skirmish*.cs` | Команды проверки |
 |---:|---|---|---|---|
 | 1 | `ARMY__01.DAT:15` Рабочий (`0x0A77`) | **частично** | Дерево уже подключено (21.12). Для руды орды (C1C/86B6): перевести OreLed на OreScript(actor), параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в Skirmish.cs по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md). | `dotnet run --project tests/Northwind.Tests.csproj -- wrk-worker && dotnet run --project tests/Northwind.Tests.csproj -- ai-workers && dotnet run --project tests/Northwind.Tests.csproj -- horde-shot && python3 tools/army01_worker_audit.py --check && python3 tools/wrk_wiring_audit.py --check` |
-| 2 | `ARMY__01.DAT:20` Закованный воин (`0x0F64`) | **подключён** | Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется. | `dotnet run --project tests/Northwind.Tests.csproj -- scenery-shot && dotnet run --project tests/Northwind.Tests.csproj -- script-kinds && python3 tools/scenario_load_audit.py --check && python3 tools/wrk_wiring_audit.py --check` |
-| 3 | `ARMY__01.DAT:21` Тюрьма (`0x0FD1`) | **подключён** | Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется. | `dotnet run --project tests/Northwind.Tests.csproj -- building-services && dotnet run --project tests/Northwind.Tests.csproj -- script-kinds && python3 tools/scenario_load_audit.py --check && python3 tools/wrk_wiring_audit.py --check` |
+| 2 | `ARMY__01.DAT:20` Закованный воин (`0x0F64`) | **подключён** | Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется. | `dotnet run --project tests/Northwind.Tests.csproj -- scenery-shot && dotnet run --project tests/Northwind.Tests.csproj -- script-kinds && python3 tools/scenario_load_audit.py --check && python3 tools/wrk_wiring_audit.py --check` |
+| 3 | `ARMY__01.DAT:21` Тюрьма (`0x0FD1`) | **подключён** | Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется. | `dotnet run --project tests/Northwind.Tests.csproj -- building-services && dotnet run --project tests/Northwind.Tests.csproj -- script-kinds && python3 tools/scenario_load_audit.py --check && python3 tools/wrk_wiring_audit.py --check` |
 
 ## Что сделать Claude
 
@@ -344,12 +344,12 @@
 
 | Срез | Файл | Метод | Точное изменение | Чем проверить |
 |---:|---|---|---|---|
-| 1. ARMY__00.DAT:0 (Лагерь) | `scripts/SkirmishHorde.cs` | `TickCamps, SkirmishCampWorld.Create` | Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в TickCamps (и ah=0 при создании маяка). | `dotnet run --project tests/Northwind.Tests.csproj -- horde-shot`; `dotnet run --project tests/Northwind.Tests.csproj -- original-campaign`; `python3 tools/wrk_wiring_audit.py --check` |
+| 1. ARMY__00.DAT:0 (Лагерь) | `scripts/SkirmishHorde.cs` | `StepCamp, SkirmishCampWorld.Create` | Добавить CampScriptWorld : StubObjectScriptWorld (Jump131 → OriginalCamp.Step, Random → NextRandomByte) и вызывать OriginalObjectScripts.Camp(w, camp, 1) в StepCamp (и ah=0 при создании маяка). | `dotnet run --project tests/Northwind.Tests.csproj -- horde-shot`; `dotnet run --project tests/Northwind.Tests.csproj -- original-campaign`; `python3 tools/wrk_wiring_audit.py --check` |
 | 2. ARMY__02.DAT:14 (Ворота) | `scripts/SkirmishEconomy.cs, scripts/SkirmishGates.cs, scripts/SkirmishBuildingScripts.cs` | `BuildIndex, StepBuilding, TickGate, TailLed` | Для index==14 в BuildIndex инициализировать запись через OriginalBuildingScripts.Run(..., ah: 0, ..., 15, ...); в StepBuilding вести ворота и при Collapsing с вызовом ObjectUpdated(gate) и разрешить k=5/15 в TailLed. | `dotnet run --project tests/Northwind.Tests.csproj -- building-services`; `dotnet run --project tests/Northwind.Tests.csproj -- original-buildings`; `python3 tools/wrk_wiring_audit.py --check` |
 | 3. ARMY__03.DAT:8 (Ворон) | `scripts/SkirmishBirds.cs, scripts/SkirmishActionWorld.cs` | `AddBird, OriginalBrainUpdate` | Для IsRaven вызывать OriginalObjectScripts.Raven(world, record, 0) в AddBird и OriginalObjectScripts.Raven(ravenWorld, actor.Record, 1) в OriginalBrainUpdate (где Actions() вызывает F8227(..., BirdHandlers)). | `dotnet run --project tests/Northwind.Tests.csproj -- bird-shot`; `python3 tools/wrk_wiring_audit.py --check` |
 | 4. ARMY__01.DAT:15 (Рабочий) — руда C1C/86B6 | `scripts/SkirmishActionWorld.cs, scripts/SkirmishMining.cs, scripts/Skirmish.cs` | `OreLed, WorkerVariant, MineExtract, UpdateUnit (ветка A9B/CB0)` | Дерево уже подключено (21.12). Для руды орды (C1C/86B6): перевести OreLed на OreScript(actor), параметризовать SkirmishMining.WorkerVariant/MineExtract и ветку A9B в Skirmish.cs по армии рабочего (ARMY__01: 15/16/17; ARMY__02: 10/11/8; см. docs/army01-worker-audit.md). | `dotnet run --project tests/Northwind.Tests.csproj -- wrk-worker`; `dotnet run --project tests/Northwind.Tests.csproj -- ai-workers`; `dotnet run --project tests/Northwind.Tests.csproj -- horde-shot`; `python3 tools/army01_worker_audit.py --check`; `python3 tools/wrk_wiring_audit.py --check` |
-| 5. ARMY__01.DAT:20 (Закованный воин) | `scripts/SkirmishCaptives.cs` | `InitializeStoryObjects, TickCaptives` | Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется. | `dotnet run --project tests/Northwind.Tests.csproj -- scenery-shot`; `dotnet run --project tests/Northwind.Tests.csproj -- script-kinds`; `python3 tools/scenario_load_audit.py --check`; `python3 tools/wrk_wiring_audit.py --check` |
-| 6. ARMY__01.DAT:21 (Тюрьма) | `scripts/SkirmishCaptives.cs` | `InitializeStoryObjects, TickCaptives` | Уже подключён 21.12 (InitializeStoryObjects, TickCaptives, CreateBewitched); новых действий не требуется. | `dotnet run --project tests/Northwind.Tests.csproj -- building-services`; `dotnet run --project tests/Northwind.Tests.csproj -- script-kinds`; `python3 tools/scenario_load_audit.py --check`; `python3 tools/wrk_wiring_audit.py --check` |
+| 5. ARMY__01.DAT:20 (Закованный воин) | `scripts/SkirmishCaptives.cs` | `InitializeStoryObjects, StepCaptive` | Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется. | `dotnet run --project tests/Northwind.Tests.csproj -- scenery-shot`; `dotnet run --project tests/Northwind.Tests.csproj -- script-kinds`; `python3 tools/scenario_load_audit.py --check`; `python3 tools/wrk_wiring_audit.py --check` |
+| 6. ARMY__01.DAT:21 (Тюрьма) | `scripts/SkirmishCaptives.cs` | `InitializeStoryObjects, StepCaptive` | Уже подключён 21.12 (InitializeStoryObjects, StepCaptive, CreateBewitched); новых действий не требуется. | `dotnet run --project tests/Northwind.Tests.csproj -- building-services`; `dotnet run --project tests/Northwind.Tests.csproj -- script-kinds`; `python3 tools/scenario_load_audit.py --check`; `python3 tools/wrk_wiring_audit.py --check` |
 | 7. 8 боевых шаблонов (§5) | `scripts/SkirmishActionWorld.cs`, `scripts/SkirmishProduction.cs` | `OriginalBrainUpdate`, `ProduceByScript` | Обернуть шаг стандартных/кавалерийских юнитов (`0x0000`, `0x007F`, `0x04F0`, `0x11B4`) в `OriginalUnitScript.Run(w, r, 1/0, bl, horseman)` вместо дублирования init/redraw. | `dotnet run --project tests/Northwind.Tests.csproj -- brain-perf`; `python3 tools/wrk_wiring_audit.py --check` |
 
 ## Команды воспроизведения

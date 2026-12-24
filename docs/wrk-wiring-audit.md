@@ -51,7 +51,7 @@
 | Армия:шаблон | Имя | Вход WRK | Пометка (`status`) | Статус в схватке | На картах | Пояснение |
 |---|---|---|---|---|---:|---|
 | `ARMY__00.DAT:0` | Лагерь | `0x0000` | `army00-camp-0` (`ported`) | **частично** | 44 | CampInit (AH=0) вызван, но шаг Camp (AH=1) не подключён |
-| `ARMY__00.DAT:1` | Выключатель | `0x0052` | `army00-switch-52` (`ported`) | **подключён** | 0 | SkirmishCampaign.TickSwitches → RunSwitch |
+| `ARMY__00.DAT:1` | Выключатель | `0x0052` | `army00-switch-52` (`ported`) | **подключён** | 0 | SkirmishCampaign.StepArrivedSwitch → RunSwitch |
 | `ARMY__00.DAT:2` | Посох Руфина | `0x0086` | `army00-staffs-stones-ball-disease-manuscripts-86` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
 | `ARMY__00.DAT:3` | Посох Ониса | `0x00F1` | `army00-staffs-stones-ball-disease-manuscripts-86` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
 | `ARMY__00.DAT:4` | Посох Мирона | `0x00FB` | `army00-staffs-stones-ball-disease-manuscripts-86` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
@@ -73,7 +73,7 @@
 | `ARMY__00.DAT:20` | Рукопись 101 | `0x0311` | `army00-staffs-stones-ball-disease-manuscripts-86` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
 | `ARMY__00.DAT:21` | Рукопись 110 | `0x0311` | `army00-staffs-stones-ball-disease-manuscripts-86` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
 | `ARMY__00.DAT:22` | Рукопись 111 | `0x0311` | `army00-staffs-stones-ball-disease-manuscripts-86` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
-| `ARMY__00.DAT:23` | Выключатель2 | `0x0371` | `army00-switch2-371` (`ported`) | **подключён** | 0 | SkirmishCampaign.TickSwitches → Switch2 (посох Кочета, B11) |
+| `ARMY__00.DAT:23` | Выключатель2 | `0x0371` | `army00-switch2-371` (`ported`) | **подключён** | 0 | SkirmishCampaign.StepStandingSwitch → Switch2 (посох Кочета, B11) |
 | `ARMY__00.DAT:24` | Выход | `0x03A9` | `army00-exit-3a9` (`ported`) | **подключён** | 2 | SkirmishRockfall → Exit (#927) |
 | `ARMY__00.DAT:25` | Красная молния | `0x03F0` | `army00-lightnings-vision-ball-jug-3f0` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
 | `ARMY__00.DAT:26` | Зеленая молния | `0x046A` | `army00-lightnings-vision-ball-jug-3f0` (`ported`) | **подключён** | 0 | SkirmishGroundItems → OriginalObjectScripts.GroundItem / TakeGroundItem |
@@ -100,8 +100,8 @@
 | `ARMY__01.DAT:17` | Рабочий | `0x0C1C` | `army__01-worker-c1c` (`ported`) | **частично** | 0 | Таблица HordeOreCarrierHandlers + HordeCarrierZero (0x0C9E/0xCB0) и AiMinerLed (OreScript) подключены; руда игрока/шахты (OreLed, SkirmishMining.WorkerVariant, Skirmish.cs A9B) — только ARMY__02 |
 | `ARMY__01.DAT:18` | Шатер | `0x0CE3` | `army__01-building-ce3` (`ported`) | **подключён** | 1 | SkirmishBuildingScripts → OriginalBuildingScripts.Run (по KindOf) |
 | `ARMY__01.DAT:19` | Заговоренный | `0x0DEF` | `army__01-spawner-def` (`ported`) | **подключён** | 0 | Скрипт DEF (k=26) шагает SkirmishCaptives.StepBewitched, действия — BrainHandlers (CavalryUnitHandlers) |
-| `ARMY__01.DAT:20` | Закованный воин | `0x0F64` | `army__01-shackled-f64` (`ported`) | **подключён** | 2 | Закованный воин (F64, k=27): SkirmishCaptives.TickCaptives |
-| `ARMY__01.DAT:21` | Тюрьма | `0x0FD1` | `army__01-spawner-def` (`ported`) | **подключён** | 1 | Тюрьма (FD1, k=28): SkirmishCaptives.TickCaptives |
+| `ARMY__01.DAT:20` | Закованный воин | `0x0F64` | `army__01-shackled-f64` (`ported`) | **подключён** | 2 | Закованный воин (F64, k=27): SkirmishCaptives.StepCaptive |
+| `ARMY__01.DAT:21` | Тюрьма | `0x0FD1` | `army__01-spawner-def` (`ported`) | **подключён** | 1 | Тюрьма (FD1, k=28): SkirmishCaptives.StepCaptive |
 | `ARMY__02.DAT:0` | Ополченец | `0x0000` | `army__02-unit-script-0` (`ported`) | **частично** | 128 | Через BrainHandlers (StandardUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается |
 | `ARMY__02.DAT:1` | Лучник | `0x007F` | `army__02-unit-script-7f` (`ported`) | **частично** | 125 | Через BrainHandlers (StandardUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается |
 | `ARMY__02.DAT:2` | Замок | `0x00FE` | `army__02-building-fe` (`ported`) | **подключён** | 18 | SkirmishBuildingScripts → OriginalBuildingScripts.Run (по KindOf) |
