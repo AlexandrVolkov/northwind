@@ -100,7 +100,7 @@
 | `0x0E9` | `0x8273` | `le1-unit-actions-8273` (ported) |
 | `0x0ED` | `0x82C3` | `le1-unit-actions-82c3` (ported) |
 | `0x0F1` | `0x839F` | `le1-unit-actions-839f` (ported) |
-| `0x105` | `0x878D` | `le1-vanish-action-878d` (partial) |
+| `0x105` | `0x878D` | `le1-vanish-action-878d` (ported) |
 | `0x109` | `0x9E41` | `random-streams` (ported) |
 
 ## Состояние подключения

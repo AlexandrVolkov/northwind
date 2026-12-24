@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **122** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **92**
+- Записей адаптеров/заглушек/исключений: **120** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **90**
   - статус `partial` / `partial + ported`: **13**
   - без прямой пометки: **17**
-  - с существующей фикстурой/тестом `tests/`: **105**
+  - с существующей фикстурой/тестом `tests/`: **103**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -48,8 +48,6 @@
 | `scripts/SkirmishActionWorld.cs` | `IsIdleLed` | временный адаптер | `LE:1 0x82C3`, `LE:1 0x8B37` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `BirdBrain` | временный адаптер | `LE:1 0x12B29`, `LE:1 0x12AE1` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `FaunaBrain` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
-| `scripts/SkirmishActionWorld.cs` | `MageBrain` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
-| `scripts/SkirmishActionWorld.cs` | `OriginalBrainUpdate` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `OriginalBrainUpdate` | временный адаптер | `LE:1 0x8CA1` | ported | да: `unit-orders.json`, `verify_unit_orders.py` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `OriginalBrainUpdate` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `Call` | исключение пользователя | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |

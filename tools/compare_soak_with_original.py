@@ -52,7 +52,7 @@ class World:
         for slot, procedure in services.items(): self.store(FS + slot, procedure)
         for entry in (0x813e, 0x9727, 0xcfac): self.write(CODE + entry, b'\xc3')
         self.write(DATA + 0x9091, b'\0')   # no sound
-        self.store(0x6aa, POOL); self.store(0x6b6, ROUTES); count = len(dump['hostile']); self.write(0x6c6, bytes([count, 6, count])); self.write(FS + 0x142, bytes([count])); self.write(ROUTES, bytes.fromhex(dump['routes'])[:0x2000 * count])
+        self.store(0x6aa, POOL); self.store(0x6b6, ROUTES); count = len(dump['hostile']); self.write(0x6c6, bytes([count, 6, count])); self.write(FS + 0x142, bytes([count])); self.store(FS, dump['height'] << 5); self.store(FS + 4, dump['width'] << 5); self.write(ROUTES, bytes.fromhex(dump['routes'])[:0x2000 * count])
         self.write(0x18ce, struct.pack('<8I', *(PLANES + 4 * width * height * k for k in range(3)), 0, width, height, width * 32, height * 32))
         properties = bytes.fromhex(dump['properties']); self.store(0x18ee, MAP); self.store(0x18fe, SEG); self.store(0x1902, len(properties) // 8)
         self.write(MAP, struct.pack(f'<{width * height}I', *dump['cells'])); self.write(SEG, properties)
