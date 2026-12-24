@@ -861,3 +861,10 @@
 - По остальным из **104** живых адаптеров без `partial`: `оставить ported` — **14**, `диапазона нет` — **33**, `не доказано` — **0**. `annotations.json` не менялся.
 Поломка: `test_no_justification_repeated_more_than_three_times` ограничивает повторы и обоснований, и одинаковых наборов `matched_regions` (≤ 3); `test_sabotage_data_bracket_never_becomes_partial` проверяет, что `[1F10]`/`[1EC6]` никогда не дают `partial`.
 Проверки: `python3 tools/adapter_partial_proposal.py --write && --check`, `python3 -m unittest tests/test_adapter_partial_proposal.py -v` — 4/4 OK (`0.095s`).
+
+## G81: Сюжетные объекты карт: что из путеводителя работает в порте — 2026-12-24
+Коммиты: см. следующий коммит `G81:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_objects_coverage.py` (`--write`/`--check`), отчёт `docs/campaign-objects-coverage.md` и тест `tests/test_campaign_objects_coverage.py`.
+Доказательства: проверены все **38** сюжетных/особых шаблонов (`ARMY__00`, `ARMY__03`, `ARMY__01:20,21`) на 12 картах против методов `scripts/*.cs` и проверок `tests/*.cs`. Без обработчика в порте — **0**. Отдельным списком выделены 10 магов вне карты 1 (Онис, Ирвил, Мирон, Магус, Кевин, Гарик, Эфил, Кочет, Фарих, Закир) — у них есть unit/Unicorn-проверки `Original*Checks`, но нет отдельного сценарного теста внутри `Skirmish`.
+Поломка: `test_sabotage_detects_unhandled_template` добавляет необработанный шаблон `ARMY__03.DAT:99` и подтверждает метку `НЕТ ОБРАБОТЧИКА`.
+Проверки: `python3 tools/campaign_objects_coverage.py --write && --check`, `python3 -m unittest tests/test_campaign_objects_coverage.py -v` — 3/3 OK (`0.056s`).
