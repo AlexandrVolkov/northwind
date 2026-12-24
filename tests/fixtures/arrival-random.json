@@ -1,0 +1,1015 @@
+{
+  "format_version": 1,
+  "source": "NORWIND.EXE (Unicorn, real 285E -> 3396 -> 2D9E -> 11087(5))",
+  "transitions": [
+    {
+      "player": 0,
+      "from": 1,
+      "map": 2,
+      "destination_map": 2,
+      "place": [
+        1,
+        0
+      ],
+      "after_2d9e": [
+        1,
+        1
+      ],
+      "after_11087_5": [
+        24,
+        1
+      ],
+      "total_calls": 281,
+      "by_phase": {
+        "load_2d9e": [
+          1,
+          1
+        ],
+        "step_1": [
+          93,
+          0
+        ],
+        "step_3": [
+          93,
+          0
+        ],
+        "step_5": [
+          93,
+          0
+        ]
+      },
+      "top_callers": [
+        {
+          "stream": "9E41",
+          "ret": "9124",
+          "count": 279
+        },
+        {
+          "stream": "9E41",
+          "ret": "9F10",
+          "count": 1
+        },
+        {
+          "stream": "9E55",
+          "ret": "9F26",
+          "count": 1
+        }
+      ],
+      "first_events": [
+        {
+          "phase": "load_2d9e",
+          "stream": "9E41",
+          "ret": "9F10",
+          "idx_before": [
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "load_2d9e",
+          "stream": "9E55",
+          "ret": "9F26",
+          "idx_before": [
+            1,
+            0
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            1,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            2,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            3,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            4,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            5,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            6,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            7,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            8,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            9,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            10,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            11,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            12,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            13,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            14,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            15,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            16,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            17,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            18,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "player": 1,
+      "from": 7,
+      "map": 8,
+      "destination_map": 8,
+      "place": [
+        1,
+        2
+      ],
+      "after_2d9e": [
+        1,
+        1
+      ],
+      "after_11087_5": [
+        79,
+        10
+      ],
+      "total_calls": 345,
+      "by_phase": {
+        "load_2d9e": [
+          1,
+          1
+        ],
+        "step_1": [
+          123,
+          9
+        ],
+        "step_3": [
+          105,
+          0
+        ],
+        "step_5": [
+          106,
+          0
+        ]
+      },
+      "top_callers": [
+        {
+          "stream": "9E41",
+          "ret": "9124",
+          "count": 315
+        },
+        {
+          "stream": "9E41",
+          "ret": "408260",
+          "count": 9
+        },
+        {
+          "stream": "9E41",
+          "ret": "D784",
+          "count": 9
+        },
+        {
+          "stream": "9E55",
+          "ret": "D790",
+          "count": 9
+        },
+        {
+          "stream": "9E41",
+          "ret": "9F10",
+          "count": 1
+        },
+        {
+          "stream": "9E55",
+          "ret": "9F26",
+          "count": 1
+        },
+        {
+          "stream": "9E41",
+          "ret": "A472",
+          "count": 1
+        }
+      ],
+      "first_events": [
+        {
+          "phase": "load_2d9e",
+          "stream": "9E41",
+          "ret": "9F10",
+          "idx_before": [
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "load_2d9e",
+          "stream": "9E55",
+          "ret": "9F26",
+          "idx_before": [
+            1,
+            0
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            1,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            2,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            3,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            3,
+            2
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            4,
+            2
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            5,
+            2
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            5,
+            3
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            6,
+            3
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            7,
+            3
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            7,
+            4
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            8,
+            4
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            9,
+            4
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            9,
+            5
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            10,
+            5
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            11,
+            5
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            11,
+            6
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            12,
+            6
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            13,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "player": 2,
+      "from": 9,
+      "map": 8,
+      "destination_map": 8,
+      "place": [
+        1,
+        2
+      ],
+      "after_2d9e": [
+        1,
+        1
+      ],
+      "after_11087_5": [
+        79,
+        10
+      ],
+      "total_calls": 345,
+      "by_phase": {
+        "load_2d9e": [
+          1,
+          1
+        ],
+        "step_1": [
+          123,
+          9
+        ],
+        "step_3": [
+          105,
+          0
+        ],
+        "step_5": [
+          106,
+          0
+        ]
+      },
+      "top_callers": [
+        {
+          "stream": "9E41",
+          "ret": "9124",
+          "count": 315
+        },
+        {
+          "stream": "9E41",
+          "ret": "408260",
+          "count": 9
+        },
+        {
+          "stream": "9E41",
+          "ret": "D784",
+          "count": 9
+        },
+        {
+          "stream": "9E55",
+          "ret": "D790",
+          "count": 9
+        },
+        {
+          "stream": "9E41",
+          "ret": "9F10",
+          "count": 1
+        },
+        {
+          "stream": "9E55",
+          "ret": "9F26",
+          "count": 1
+        },
+        {
+          "stream": "9E41",
+          "ret": "A472",
+          "count": 1
+        }
+      ],
+      "first_events": [
+        {
+          "phase": "load_2d9e",
+          "stream": "9E41",
+          "ret": "9F10",
+          "idx_before": [
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "load_2d9e",
+          "stream": "9E55",
+          "ret": "9F26",
+          "idx_before": [
+            1,
+            0
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            1,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            2,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            3,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            3,
+            2
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            4,
+            2
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            5,
+            2
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            5,
+            3
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            6,
+            3
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            7,
+            3
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            7,
+            4
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            8,
+            4
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            9,
+            4
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            9,
+            5
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            10,
+            5
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            11,
+            5
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "408260",
+          "idx_before": [
+            11,
+            6
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "D784",
+          "idx_before": [
+            12,
+            6
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E55",
+          "ret": "D790",
+          "idx_before": [
+            13,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "player": 2,
+      "from": 9,
+      "map": 6,
+      "destination_map": 6,
+      "place": [
+        2,
+        1
+      ],
+      "after_2d9e": [
+        1,
+        1
+      ],
+      "after_11087_5": [
+        255,
+        16
+      ],
+      "total_calls": 271,
+      "by_phase": {
+        "load_2d9e": [
+          1,
+          1
+        ],
+        "step_1": [
+          97,
+          11
+        ],
+        "step_3": [
+          78,
+          2
+        ],
+        "step_5": [
+          79,
+          2
+        ]
+      },
+      "top_callers": [
+        {
+          "stream": "9E41",
+          "ret": "9124",
+          "count": 234
+        },
+        {
+          "stream": "9E41",
+          "ret": "408260",
+          "count": 9
+        },
+        {
+          "stream": "9E41",
+          "ret": "D784",
+          "count": 9
+        },
+        {
+          "stream": "9E55",
+          "ret": "D790",
+          "count": 9
+        },
+        {
+          "stream": "9E55",
+          "ret": "CB9E94",
+          "count": 6
+        },
+        {
+          "stream": "9E41",
+          "ret": "A472",
+          "count": 2
+        },
+        {
+          "stream": "9E41",
+          "ret": "9F10",
+          "count": 1
+        },
+        {
+          "stream": "9E55",
+          "ret": "9F26",
+          "count": 1
+        }
+      ],
+      "first_events": [
+        {
+          "phase": "load_2d9e",
+          "stream": "9E41",
+          "ret": "9F10",
+          "idx_before": [
+            0,
+            0
+          ]
+        },
+        {
+          "phase": "load_2d9e",
+          "stream": "9E55",
+          "ret": "9F26",
+          "idx_before": [
+            1,
+            0
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            1,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            2,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            3,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            4,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            5,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            6,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            7,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            8,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            9,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            10,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            11,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            12,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            13,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            14,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            15,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            16,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            17,
+            1
+          ]
+        },
+        {
+          "phase": "step_1",
+          "stream": "9E41",
+          "ret": "9124",
+          "idx_before": [
+            18,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}
