@@ -850,3 +850,47 @@
 Сделано: создан инструмент `tools/campaign_guide_audit.py` (`--write`/`--check`), сгенерирован `docs/campaign-guide.md` (маршруты для Олега, Игоря и Эйрика, союзники/враги/нейтральные по `data/campaign_roles.json`, сюжетные объекты и предметы с клетками `(x, y)` по всем картам 1–10, условия победы `ARMY__00:24` и `110C8/11148`, раздел «не доказано»), добавлен тест `tests/test_campaign_guide.py`.
 Поломка: `test_sabotage_detects_changed_object_coords` удаляет объекты карты 10 и проверяет расхождение с `docs/campaign-guide.md`.
 Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_guide.py -v` — 3/3 OK (`0.043s`).
+
+## G77 (доработка): Пометки `partial` для адаптеров (B17) — 2026-12-24
+Коммиты: см. следующий коммит `G77:` в `gemini-work`.
+Сделано: полностью переписан `tools/adapter_partial_proposal.py` (`--write`/`--check`), пересобраны `docs/adapter-partial-proposal.md` и `tests/fixtures/adapter-partial-proposal.json` (format v2), усилен `tests/test_adapter_partial_proposal.py`.
+Исправления по замечанию к `aa5bdb3e`:
+- Убрано слепое сопоставление по имени файла `implementation`.
+- Все адреса данных в скобках (`[1F10]`, `[1EC6]`, `[1CA9]`, `[1972]` и др.) и слоты `FS:` вырезаются до поиска адресов кода.
+- Каждое из **57** предложений `partial` привязано к явному `code`-адресу `LE:1`, строке порта и уникальному описанию отличия из собственного комментария.
+- По остальным из **104** живых адаптеров без `partial`: `оставить ported` — **14**, `диапазона нет` — **33**, `не доказано` — **0**. `annotations.json` не менялся.
+Поломка: `test_no_justification_repeated_more_than_three_times` ограничивает повторы и обоснований, и одинаковых наборов `matched_regions` (≤ 3); `test_sabotage_data_bracket_never_becomes_partial` проверяет, что `[1F10]`/`[1EC6]` никогда не дают `partial`.
+Проверки: `python3 tools/adapter_partial_proposal.py --write && --check`, `python3 -m unittest tests/test_adapter_partial_proposal.py -v` — 4/4 OK (`0.095s`).
+
+## G81: Сюжетные объекты карт: что из путеводителя работает в порте — 2026-12-24
+Коммиты: см. следующий коммит `G81:` в `gemini-work`.
+Сделано: создан инструмент `tools/campaign_objects_coverage.py` (`--write`/`--check`), отчёт `docs/campaign-objects-coverage.md` и тест `tests/test_campaign_objects_coverage.py`.
+Доказательства: проверены все **38** сюжетных/особых шаблонов (`ARMY__00`, `ARMY__03`, `ARMY__01:20,21`) на 12 картах против методов `scripts/*.cs` и проверок `tests/*.cs`. Без обработчика в порте — **0**. Отдельным списком выделены 10 магов вне карты 1 (Онис, Ирвил, Мирон, Магус, Кевин, Гарик, Эфил, Кочет, Фарих, Закир) — у них есть unit/Unicorn-проверки `Original*Checks`, но нет отдельного сценарного теста внутри `Skirmish`.
+Поломка: `test_sabotage_detects_unhandled_template` добавляет необработанный шаблон `ARMY__03.DAT:99` и подтверждает метку `НЕТ ОБРАБОТЧИКА`.
+Проверки: `python3 tools/campaign_objects_coverage.py --write && --check`, `python3 -m unittest tests/test_campaign_objects_coverage.py -v` — 3/3 OK (`0.056s`).
+
+## G83: Обучение и подсказки: что игрок видит на первой карте — 2026-12-24
+Коммиты: см. следующий коммит `G83:` в `gemini-work`.
+Сделано: создан инструмент `tools/first_map_messages_audit.py` (`--write`/`--check`), отчёт `docs/first-map-messages.md`, тест `tests/test_first_map_messages.py`; закрыт пункт о текстах `MESSAGES.TXT` в разделе «не доказано» генератора `tools/campaign_guide_audit.py` и пересобран `docs/campaign-guide.md`.
+Доказательства: проверены все 82 строки `data/original_messages.json` (`MESSAGES.TXT`, CP866) и все 35 вызовов `call 0x15501` в `NORWIND.LE1.asm`. Обучающих или сюжетных подсказок в `MESSAGES.TXT` нет — только технические секции `DETECT`, `SOUND_DETECT`, `MAIN_MENU`, `SYSTEM`, `ERRORS`. Коды `0x0E` (`2D4A`) и `0x6B` (`14798`) отсутствуют в `MESSAGES.TXT` (`155FF` пропускает вывод). В `SkirmishMain.LoadingMessage` используются только `0x4B` и `0x4D` (`CrossingMessages`); `0x47` и `0x4C` есть только в X86-блоке `OriginalBlockSave.cs`. Остальные 80 записей перечислены отдельно.
+Поломка: `test_sabotage_detects_missing_code_in_report` проверяет реакцию на замену кода `4B` в сгенерированном отчёте.
+Проверки: `python3 tools/first_map_messages_audit.py --write && --check`, `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_first_map_messages.py tests/test_campaign_guide.py -v` — 6/6 OK (`0.068s`), `python3 tools/docs_link_audit.py --check` — 0 битых ссылок/якорей across 262 docs.
+
+## G85: Бой в сверке карт 2 и 6: первые расхождения — 2026-12-24
+Коммиты: см. следующий коммит `G85:` в `gemini-work`.
+Сделано: создан отчёт `docs/soak-combat-differences.md` с разбором причин расхождений боя, таблицей по картам 2, 3, 6 и точными командами `SOAK_DUMP` для повторной проверки после G91.
+Доказательства: по `NORWIND.LE1.asm` и `ARMY__00.WRK.asm` доказана причина `(2, 1)` vs `(1, 0)` у лучника (`ARMY__01:1`, в т. ч. `420F9`): `LE:1 945E` сбрасывает `+2F = 0` → `948B` зовёт `9727` → `ARMY__00.WRK:593` (`AH=0` стрелы) зовёт `FS:25` (`LE:1 9A1B`) → `9A53` (`call 9E41`) и `9A70` (`call 9E55`), то есть ровно `(1, 1)` случайных байтов на выстрел. В `tools/compare_soak_with_original.py:53` функция `9727` заглушена (`ret`), поэтому разница `(2,1)` vs `(1,0)` — **ограничение сверки**, а не ошибка порта.
+Не подтверждено / допущения: в контейнере отсутствуют Godot и файлы дампов `SOAK_DUMP` (`m2.json`, `m3.json`, `m6.json`), поэтому поимённые трассы остальных объектов карты 6 (20000), карты 2 (21800) и карты 3 (1300, проверка `+2F == 0` именно на 191/222/341) помечены `не доказано` и снабжены точными командами для запуска на стороне Claude (после G91).
+Проверки: `python3 tools/docs_link_audit.py --check` (0 битых ссылок).
+
+## G86: Случайные числа после перехода между картами — 2026-12-24
+Коммиты: см. следующий коммит `G86:` в `gemini-work`.
+Сделано: создан инструмент Unicorn `tools/arrival_random_trace.py` (`--write`/`--check`), фикстура `tests/fixtures/arrival-random.json`, отчёт `docs/arrival-random.md` и тест `tests/test_arrival_random.py` на переходы `1→2`, `7→8`, `9→8` и `9→6`.
+Доказательства: настоящий прогон `285E -> 3396 -> 2D9E -> 11087(5)` точно воспроизводит числа [campaign-time.md](campaign-time.md): `1→2` = `24/1` (после `2D9E` `1/1`), `7→8` и `9→8` = `79/10`, `9→6` = `255/16`. Найдена главная причина `+50` на `[19EC]` (и `+50` из разницы на `[19EB]`): в оригинале `LE:1 11087..110BF` **не вызывает `11B4E` (`HealStep`)** — `11B4E` вызывается только в основном кадре `LE:1 31C2` (`319F`), тогда как порт вызывает `Skirmish.HealStep()` (`5 × 10 = 50` байт из каждого потока!) и внутри `FirstArrival`. Вместе с `1` вызовом ветра (`9F0B`/`9F21` при `[19E8]==0`) это даёт ровно **`51`** на всех трёх переходах (`147/51`, `165/51`, `165/51`). Дополнительно на `9→8` порт не сбрасывает `[19EB]/[19EC]` в `0/0` (`6/0` на старте).
+Проверки: `python3 tools/arrival_random_trace.py --write && --check`, `python3 -m unittest tests/test_arrival_random.py -v` — 2/2 OK (`0.001s`).
+
+## G87: Запись, оставшаяся после передачи здания (D1BA) — 2026-12-24
+Коммиты: см. следующий коммит `G87:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/make_handover_tail_oracle.py` (`--write`/`--check`), фикстура `tests/fixtures/handover-tail-oracle.json` (6 случаев: замок `2`, лесопилка `4`, шахта `6` × `new_before_old`/`new_after_old`), отчёт `docs/handover-tail.md` и тест `tests/test_handover_tail.py`.
+Доказательства: настоящий прогон `D1BA -> 42BB -> D3E5` в Unicorn на реальных `ARMY__02.DAT`/`.WRK` показал одинаковую картину во всех 6 случаях: (1) сразу после `D1BA` `old planes = 0`, `new planes = 12/8/6`, `old +17 = 0280`, `old +19 = 0`; (2) на **тике 1** хвост `42BB` (`4360`) обнуляет `+1C` у атакующего, а `C8E0` вызывает **`9727` 1 раз** (эффект дыма/взрыва из-за падения `+19` ниже `+1A` — **видно игроку**); (3) `CA17..CA41` уменьшает `+19` (`0 -> -1 -> ... -> -6`), на **тике 6** (`+19 = FA`) бит `0x80` (`CA20`) пропускает руину `CA3B`, а `98CC -> 98DB` удаляет запись из цепочки прежнего владельца и увеличивает **`[AI_block + 0x19F5]` (не `0x19F9`!) с `0` до `1`**.
+Проверки: `python3 tools/make_handover_tail_oracle.py --write && --check`, `python3 -m unittest tests/test_handover_tail.py -v`, `python3 tools/docs_link_audit.py --check`.

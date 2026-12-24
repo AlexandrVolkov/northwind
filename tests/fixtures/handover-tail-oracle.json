@@ -1,0 +1,3354 @@
+{
+  "format_version": 1,
+  "source": "NORWIND.EXE + ARMY__02.DAT/WRK (Unicorn, real D1BA -> 42BB -> D3E5)",
+  "cases": [
+    {
+      "building": "castle",
+      "template": 2,
+      "old_owner": 1,
+      "new_owner": 0,
+      "order": "new_before_old",
+      "old_off": "20000",
+      "new_off": "10031",
+      "removed_events": [
+        {
+          "tick": 6,
+          "off": 131072,
+          "owner": 1,
+          "hp": 250
+        }
+      ],
+      "effect_calls": [
+        {
+          "tick": 1,
+          "eax": 0
+        }
+      ],
+      "ticks": [
+        {
+          "tick": 0,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": 0,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "20000",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 1,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -1,
+            "prev1a": -1,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 2,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -2,
+            "prev1a": -2,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 3,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -3,
+            "prev1a": -3,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 4,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -4,
+            "prev1a": -4,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 5,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -5,
+            "prev1a": -5,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 6,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 7,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 8,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 9,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 10,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 11,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 12,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        }
+      ]
+    },
+    {
+      "building": "castle",
+      "template": 2,
+      "old_owner": 0,
+      "new_owner": 1,
+      "order": "new_after_old",
+      "old_off": "10000",
+      "new_off": "20031",
+      "removed_events": [
+        {
+          "tick": 6,
+          "off": 65536,
+          "owner": 0,
+          "hp": 250
+        }
+      ],
+      "effect_calls": [
+        {
+          "tick": 1,
+          "eax": 0
+        }
+      ],
+      "ticks": [
+        {
+          "tick": 0,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": 0,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "10000",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 1,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -1,
+            "prev1a": -1,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 2,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -2,
+            "prev1a": -2,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 3,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -3,
+            "prev1a": -3,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 4,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -4,
+            "prev1a": -4,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 5,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -5,
+            "prev1a": -5,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 6,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 7,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 8,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 9,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 10,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 11,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 12,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 127,
+            "prev1a": 127,
+            "target1c": "0",
+            "planes": 12
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        }
+      ]
+    },
+    {
+      "building": "sawmill",
+      "template": 4,
+      "old_owner": 1,
+      "new_owner": 0,
+      "order": "new_before_old",
+      "old_off": "20000",
+      "new_off": "10031",
+      "removed_events": [
+        {
+          "tick": 6,
+          "off": 131072,
+          "owner": 1,
+          "hp": 250
+        }
+      ],
+      "effect_calls": [
+        {
+          "tick": 1,
+          "eax": 0
+        }
+      ],
+      "ticks": [
+        {
+          "tick": 0,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": 0,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "20000",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 1,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -1,
+            "prev1a": -1,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 2,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -2,
+            "prev1a": -2,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 3,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -3,
+            "prev1a": -3,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 4,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -4,
+            "prev1a": -4,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 5,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -5,
+            "prev1a": -5,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 6,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 7,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 8,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 9,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 10,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 11,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 12,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        }
+      ]
+    },
+    {
+      "building": "sawmill",
+      "template": 4,
+      "old_owner": 0,
+      "new_owner": 1,
+      "order": "new_after_old",
+      "old_off": "10000",
+      "new_off": "20031",
+      "removed_events": [
+        {
+          "tick": 6,
+          "off": 65536,
+          "owner": 0,
+          "hp": 250
+        }
+      ],
+      "effect_calls": [
+        {
+          "tick": 1,
+          "eax": 0
+        }
+      ],
+      "ticks": [
+        {
+          "tick": 0,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": 0,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "10000",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 1,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -1,
+            "prev1a": -1,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 2,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -2,
+            "prev1a": -2,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 3,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -3,
+            "prev1a": -3,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 4,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -4,
+            "prev1a": -4,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 5,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -5,
+            "prev1a": -5,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 6,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 7,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 8,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 9,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 10,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 11,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 12,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 8
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 2,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        }
+      ]
+    },
+    {
+      "building": "mine",
+      "template": 6,
+      "old_owner": 1,
+      "new_owner": 0,
+      "order": "new_before_old",
+      "old_off": "20000",
+      "new_off": "10031",
+      "removed_events": [
+        {
+          "tick": 6,
+          "off": 131072,
+          "owner": 1,
+          "hp": 250
+        }
+      ],
+      "effect_calls": [
+        {
+          "tick": 1,
+          "eax": 0
+        }
+      ],
+      "ticks": [
+        {
+          "tick": 0,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": 0,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "20000",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 1,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -1,
+            "prev1a": -1,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FF",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 2,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FF",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -2,
+            "prev1a": -2,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FE",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 3,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FE",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -3,
+            "prev1a": -3,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FD",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 4,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FD",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -4,
+            "prev1a": -4,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FC",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 5,
+          "old_in_chain": true,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FC",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -5,
+            "prev1a": -5,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 6,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FA",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 7,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "F9",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 8,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "F8",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 9,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "F7",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 10,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "F6",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 11,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "F5",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 12,
+          "old_in_chain": false,
+          "old": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "F4",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        }
+      ]
+    },
+    {
+      "building": "mine",
+      "template": 6,
+      "old_owner": 0,
+      "new_owner": 1,
+      "order": "new_after_old",
+      "old_off": "10000",
+      "new_off": "20031",
+      "removed_events": [
+        {
+          "tick": 6,
+          "off": 65536,
+          "owner": 0,
+          "hp": 250
+        }
+      ],
+      "effect_calls": [
+        {
+          "tick": 1,
+          "eax": 0
+        }
+      ],
+      "ticks": [
+        {
+          "tick": 0,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": 0,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "10000",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 1,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "00",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -1,
+            "prev1a": -1,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FF",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 2,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FF",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -2,
+            "prev1a": -2,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FE",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 3,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FE",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -3,
+            "prev1a": -3,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FD",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 4,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FD",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -4,
+            "prev1a": -4,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FC",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 5,
+          "old_in_chain": true,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FC",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -5,
+            "prev1a": -5,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 1,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 6,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "FA",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 7,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "F9",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 8,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "F8",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 9,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "F7",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 10,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "F6",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 11,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "F5",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        },
+        {
+          "tick": 12,
+          "old_in_chain": false,
+          "old": {
+            "owner": 0,
+            "state14": "00",
+            "phase15": "FB",
+            "ctr16": "00",
+            "flags17": "0280",
+            "hp19": -6,
+            "prev1a": -6,
+            "target1c": "0",
+            "planes": 0
+          },
+          "new": {
+            "owner": 1,
+            "state14": "00",
+            "phase15": "F4",
+            "ctr16": "00",
+            "flags17": "0000",
+            "hp19": 70,
+            "prev1a": 70,
+            "target1c": "0",
+            "planes": 6
+          },
+          "attacker_target1c": "0",
+          "old_part": {
+            "chain_len": 0,
+            "used28": 0,
+            "farm2c": 0,
+            "lost_units_19f5": 1,
+            "lost_bld_19f9": 0
+          },
+          "new_part": {
+            "chain_len": 2,
+            "used28": 4,
+            "farm2c": 0,
+            "lost_units_19f5": 0,
+            "lost_bld_19f9": 0
+          }
+        }
+      ]
+    }
+  ]
+}
