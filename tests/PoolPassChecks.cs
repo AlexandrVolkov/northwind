@@ -24,11 +24,50 @@ public partial class TestRunner
                 battle.SyncObjectPool();
                 PassInOrder(battle, map); VoiceOfTheBirds(battle, map);
                 if (map is 1 or 5) MagesInThePass(battle, map);
+                if (map == 1) LootInThePass(scenario, templates);
                 // 2EEC: +0 of a participant is the byte +1 of his SCN record.
                 Check(scenario.Slots.All(s => battle.ParticipantRecord(s.SlotIndex)[0] == Convert.FromHexString(s.RawRecordHex)[1]) && battle.ParticipantRecord(scenario.Slots[^1].SlotIndex)[0] == 4, $"Map {map}: the participants have the armies of the scenario");
             }
         }
         finally { MapAssets.Current = previous; }
+    }
+
+    /// <summary>82C3 → 830A → 902F: loot is taken by the idle unit beside it, in his own turn; a whole jug is struck the same way without an order (12406: AL = 1 → +1C, 8C7C). The gate is DA7F: the strength +19F1 above 7CFh.</summary>
+    private void LootInThePass(ScenarioData scenario, TemplatesData templates)
+    {
+        using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario, templates, SkirmishMain.CampaignRules(scenario, 0));
+        byte player = (byte)battle.Rules.PlayerSlot; var hero = battle.Hero; void Run(int updates) { for (int t = 0; t < updates; t++) battle.Advance(1 / 18.2); }
+        void Strength(uint value) => BinaryPrimitives.WriteUInt32LittleEndian(battle.AiBlockForTest(player).AsSpan(0x19f1), value);
+        // The jug with the phantom (2C6D: AL = 1, ZF = 0) stands beside a militiaman of the scenario: the machine code strikes it too, as soon as the census has given the strength (docs/campaign-items.md).
+        var bewitched = battle.SceneryObjects.Single(Skirmish.IsPhantomJug); var guard = battle.Actors.First(a => a.Team == 0 && !a.Structure && (a.Cell - bewitched.Cell).LengthSquared() <= 2); bool struck = false;
+        Check(battle.AiStrength(player) == 0, "Before the first census the player has no strength"); Run(8); Check(bewitched.Record[0x19] == 1 && guard.Record[0x1c] == 0, "and nobody strikes the jug beside him");
+        for (int t = 0; t < 40; t++) { Run(1); struck |= BinaryPrimitives.ReadUInt32LittleEndian(guard.Record.AsSpan(0x1c)) == bewitched.Id && (guard.Record[0x2d] & 0xf0) == 0x30; }
+        Check(struck && !battle.SceneryObjects.Contains(bewitched) && battle.Inventory.All(i => i == 0), "Then the militiaman beside the jug with the phantom breaks it without an order (902F, 8C7C) and gets nothing");
+        Check(battle.AiStrength(player) > 0x7cf, $"The census gives the player his strength ({battle.AiStrength(player)})");
+        var cell = new[] { new Vector2I(1, 0), new Vector2I(-1, 0), new Vector2I(0, 1), new Vector2I(0, -1) }.Select(d => hero.Cell + d).First(c => battle.CanStand(hero, c));
+        var home = (X: (uint)hero.Position.X, Y: (uint)hero.Position.Y); Array.Clear(battle.Inventory); battle.Inventory[0] = 0x0a; battle.DropItems(player, (byte)cell.X, (byte)cell.Y); var item = battle.GroundItems.Last();
+        for (int t = 0; t < 200; t++) { Strength(0x7cf); Run(1); }
+        Check(item.Record[0x31] != 0 && battle.Inventory.All(i => i == 0), "DA95: with the strength 7CFh nobody takes the item beside him");
+        battle.Stop([hero.Id]); Teleport(battle, hero, home.X, home.Y);   // he may have gone after a beast
+        byte[]? last = null, taker = null; byte code = item.Record[0x31]; battle.VisitedRecord = record => { if (taker == null && battle.Inventory.Contains(code)) taker = last; last = record; };
+        int wait = 0; for (; wait < 200 && taker == null; wait++) { Strength(0x7d0); Run(1); }
+        battle.VisitedRecord = null;
+        Check(taker != null && battle.Actors.Any(a => ReferenceEquals(a.Record, taker) && a.Team == 0 && (a.Cell - cell).LengthSquared() <= 2), $"With 7D0h the unit beside the item takes it in his own turn (after {wait} updates)");
+        // the whole jug: no order, no war
+        var jug = battle.SceneryObjects.First(a => Skirmish.IsContainer(a) && !Skirmish.IsPhantomJug(a) && a.Record[0x14] == 0 && a.Record[0x19] >= 100 && battle.CanStand(hero, a.Cell + new Vector2I(0, 1)));
+        int owner = jug.Record[3]; byte inside = jug.Record[0x31]; uint gold = battle.Gold; var held = battle.Inventory.ToArray(); battle.Stop([hero.Id]);
+        Teleport(battle, hero, (uint)jug.Position.X, (uint)jug.Position.Y + 32); int broken = 0, taken = 0;
+        for (; broken < 1200 && jug.Record[0x14] == 0; broken++) Run(1);
+        for (; taken < 1200 && inside != 0 && jug.Record[0x31] != 0; taken++) Run(1);
+        Check(jug.Record[0x14] != 0 && !battle.Diplomacy.AtWar(player, owner), $"An idle unit breaks the whole jug beside him without an order and without a war ({broken} updates)");
+        Check(inside == 0 || jug.Record[0x31] == 0 && (battle.Gold > gold || !battle.Inventory.SequenceEqual(held)), $"and takes what was in it ({inside:X}, {taken} updates)");
+        // the manuscript of the scenario: refused while the hermits are strong and have not allowed it (+28), else taken and gone after its six updates (2710)
+        var page = battle.SceneryObjects.Single(Skirmish.IsManuscript); byte leaf = page.Record[0x31]; Check(page.Record[0x14] == 0 && leaf == 0x18, $"2759: the manuscript has left the state 81h of the scenario ({page.Record[0x14]:X})");
+        var side = new[] { new Vector2I(1, 0), new Vector2I(-1, 0), new Vector2I(0, 1), new Vector2I(0, -1) }.Select(d => page.Cell + d).First(c => battle.CanStand(hero, c));
+        void Beside() { battle.Stop([hero.Id]); Teleport(battle, hero, (uint)(side.X * 32 + 16), (uint)(side.Y * 32 + 16)); }
+        Beside(); for (int t = 0; t < 60; t++) { hero.Record[0x19] = 100; Run(1); } Check(page.Record[0x31] == leaf && !battle.Inventory.Contains(leaf), "2753: without the leave of the hermits the manuscript stays");
+        page.Record[0x28] |= (byte)(1 << player); int read = 0; for (; read < 400 && !battle.Inventory.Contains(leaf); read++) { if (read % 40 == 0) Beside(); hero.Record[0x19] = 100; Run(1); } Run(8);   // the rocks of the trap over the page throw him about
+        Check(battle.Inventory.Contains(leaf) && !battle.SceneryObjects.Contains(page) && !battle.Occupancy.Cells.Contains(page.Id), $"2747: with it the page is taken and leaves the map ({read} updates)");
     }
 
     /// <summary>The first pass against the scenario itself: every object of the SCN has its turn (by its place in the pool), so a kind that nobody put into the pass is noticed.</summary>

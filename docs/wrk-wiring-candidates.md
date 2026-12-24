@@ -210,7 +210,7 @@
 
 - **Транзитивно порождаемые скрипты WRK:** `ARMY__03.DAT:32` Скрытый фантом (0x2BA7, таблица 0x2BFC — подключён 21.12 через Phantom32Handlers) (`0x2BA7..0x2C6D`, таблица `0x2BFC`, `AH=[0, 1]`, все 11 FS-служб `ported`: `True`).
 
-- **Состояние / что осталось:** **Подключено (21.12):** `SkirmishContainers.StepContainer` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` (43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitWorld` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`.
+- **Состояние / что осталось:** **Подключено (21.12):** `SkirmishContainers.StepContainer` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` (43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitScript` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`.
 - **Проверка:** `dotnet run --project tests/Northwind.Tests.csproj -- scenery-shot` ; `python3 tools/wrk_wiring_audit.py --check`.
 
 ### 8. `ARMY__02.DAT:20` — Предводитель (`ARMY__02.WRK 0x10F1..0x11B4`)

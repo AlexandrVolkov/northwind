@@ -840,9 +840,7 @@ public partial class SkirmishMain : Node2D
         if (Selection.Count == 0) { Battle.Log("Сначала выделите отряды: рамкой или Ctrl+A."); return; }
         var target = Pick(point);
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
-        if (target != null && Skirmish.IsGroundItem(target)) Each(() => Battle.Visit(Selection, target.Id));
-        else if (target != null && Skirmish.IsContainer(target)) Each(() => target.Record[0x14] == 2 ? Battle.Visit(Selection, target.Id) : Battle.Attack(Selection, target.Id));
-        else if (target != null && Battle.Attackable(target)) OrderAttack(target);
+        if (target != null && Battle.Attackable(target)) OrderAttack(target);
         else if (target?.Source.TemplateName == "Лесопилка" && Battle.DeliverTimber(Selection, target.Id)) { }
         else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && StopAndMine(target)) { }
         else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) OrderTimber(cell);

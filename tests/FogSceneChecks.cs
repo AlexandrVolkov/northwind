@@ -46,6 +46,20 @@ public partial class TestRunner
             scene.SelectOne(b.Hero.Id); scene.IssueOrder(foe.Position); var ordered = b.Journal.Last(e => e.Op is "Attack" or "Move" or "SquadAttack" or "SquadMove").Op;
             Check(ordered == "Move", $"An order into the dark is a move, whatever stands there ({ordered})"); b.Stop([b.Hero.Id]);
             Key_(Key.F4); Check(!scene.ShowFog && scene.Pick(foe.Position) == foe, "F4 of the port opens the map"); scene.SelectOne(foe.Id); scene._Process(0); Check(scene.Selection.Contains(foe.Id), "without the fog the foe can be selected");
+            {   // 6845: an object with DAT[40] 8000h (an item on the ground) is no object for the pointer, so the click is a walk to its cell (4D50); a jug is struck, whole or open, without the question about the war (4E40)
+                var stand = b.Hero.Cell + new Vector2I(3, 0); b.DropItems(player, (byte)stand.X, (byte)stand.Y); b.Inventory[0] = 0x0a; b.DropItems(player, (byte)stand.X, (byte)stand.Y); var item = b.GroundItems.Last();
+                scene.SelectOne(b.Hero.Id); int mark = b.Journal.Count; Check(b.At(item.Position) == item && scene.Pick(item.Position) == null, "67C0 finds no item on the ground"); scene.IssueOrder(item.Position);
+                Check(b.Journal.Skip(mark).Select(e => e.Op).SequenceEqual(["Move"]) && b.Journal[^1].Ints[0] == item.Cell.X && b.Journal[^1].Ints[1] == item.Cell.Y, $"The click on it is a walk to its cell ({string.Join(" ", b.Journal.Skip(mark).Select(e => e.Op))})");
+                var (was, kept20) = (foe.Position, foe.Record[0x20]); Put32(foe.Record, 4, (uint)item.Position.X); Put32(foe.Record, 8, (uint)item.Position.Y - 6u); foe.Record[0x20] |= (byte)(1 << player);
+                Check(scene.Pick(item.Position) == foe, "A unit standing on the item is found before it (67F5..6819: the upper planes first)"); foe.Record[0x20] = kept20; Put32(foe.Record, 4, (uint)was.X); Put32(foe.Record, 8, (uint)was.Y);
+                var jug = b.SceneryObjects.First(a => Skirmish.IsContainer(a) && b.At(a.Position) == a && !b.InForestCell(a.Cell)); jug.Record[0x20] |= (byte)(1 << player); byte state = jug.Record[0x14];
+                foreach (byte s in new byte[] { state, 2 })
+                {
+                    jug.Record[0x14] = s; mark = b.Journal.Count; scene.IssueOrder(jug.Position);
+                    Check(b.Journal.Skip(mark).Select(e => e.Op).SequenceEqual(["Attack"]) && (b.Hero.Record[0x14] & 0xf8) == 0x50 && BinaryPrimitives.ReadUInt32LittleEndian(b.Hero.Record.AsSpan(0x1c)) == jug.Id, $"The click on a jug in the state {s} is 50h with the jug in +1C ({b.Hero.Record[0x14]:X})");
+                }
+                jug.Record[0x14] = state; b.Stop([b.Hero.Id]); scene.SelectOne(foe.Id);
+            }
             Key_(Key.F4); scene._Process(0); Check(scene.ShowFog && scene.Selection.Count == 0, "5B04: an object in the dark loses the selection");
             scene.SelectOne(b.Hero.Id); scene._Process(0); Check(scene.Selection.Contains(b.Hero.Id), "the player's own keeps it");
             // the small map: A24E of the same planes
@@ -67,7 +81,7 @@ public partial class TestRunner
             }
             SmallMap("At the start"); FogCells("At the start"); foreach (var a in b.Actors.Where(a => a.Alive && a.Team != 0 && !Dark(a.Cell) && b.At(a.Position) == a))
             {   // 6859, 685E: somebody else's object among the trees
-                bool found = scene.Pick(a.Position) != null, wood = b.InForestCell(new Vector2I((int)a.Position.X >> 5, (int)a.Position.Y >> 5)); Check(found == (!wood && (a.VisibleTo & (1 << player)) != 0), $"{a.Source.TemplateName} at {a.Cell}: {(wood ? "among the trees" : "in the open")}, found {found}");
+                bool found = scene.Pick(a.Position) != null, wood = b.InForestCell(new Vector2I((int)a.Position.X >> 5, (int)a.Position.Y >> 5)); Check(found == (!wood && !Skirmish.IsGroundItem(a) && (a.VisibleTo & (1 << player)) != 0), $"{a.Source.TemplateName} at {a.Cell}: {(wood ? "among the trees" : "in the open")}, found {found}");
             } for (int i = 0; i < 60; i++) scene._Process(0.1); SmallMap("Later");
             {   // a cell with objects of two owners: the plane 2 first (A273), then the plane 1 (A27E)
                 int spotAt = b.Hero.Cell.Y * b.Map.Width + b.Hero.Cell.X, high = 2 * b.Map.Width * b.Map.Height + spotAt; uint kept = b.Occupancy.Cells[high]; b.Occupancy.SetCell(high, foe.Id);

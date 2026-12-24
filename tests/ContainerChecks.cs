@@ -78,10 +78,9 @@ public partial class TestRunner
         for (int t = 0; t < 60; t++) battle.Advance(1 / 18.2);
         Check(chestActor.Record[0x14] == 2, "A damaged chest of the map opens");
         var hero = battle.Hero;
-        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(4), (uint)chestActor.Position.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(hero.Record.AsSpan(8), (uint)chestActor.Position.Y + 40);
-        Check(battle.Visit([hero.Id], chestActor.Id), "The hero is sent to the chest");
+        Teleport(battle, hero, (uint)chestActor.Position.X, (uint)chestActor.Position.Y + 40);   // the gap of the footprints is 8 pixels (9B86): 82C3 takes the item without an order
         for (int t = 0; t < 80 && Array.IndexOf(battle.Inventory, (byte)6) < 0; t++) battle.Advance(1 / 18.2);
-        Check(Array.IndexOf(battle.Inventory, (byte)6) >= 0, "The hero takes the item into the inventory");
+        Check(Array.IndexOf(battle.Inventory, (byte)6) >= 0, "The idle hero beside the open chest takes the item into the inventory");
         uint gold = battle.Gold; battle.PickUp(hero, 34);
         Check(battle.Gold >= gold + 5000, "The gold item pays at least 5000");
         // the curse of Irvil (item 18) takes 100 gold every 256 updates while it is kept

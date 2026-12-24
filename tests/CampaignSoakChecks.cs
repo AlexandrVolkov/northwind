@@ -84,12 +84,27 @@ public partial class TestRunner
             }
             else
             {
-                HitMages(battle, System.Environment.GetEnvironmentVariable("SOAK_HIT") ?? ""); battle.SyncObjectPool();
+                string how = System.Environment.GetEnvironmentVariable("SOAK_HIT") ?? ""; if (how == "loot") LayLoot(battle); else HitMages(battle, how); battle.SyncObjectPool();
                 _state = battle.Actors.Where(a => a.Record.Length >= 0x1a).Select(a => new { id = a.Id, pool = a.PoolRecord, alive = (a.Alive || a.Scenery) && !a.Removed, structure = a.Structure, record = Convert.ToHexString(a.Record) })
                     .Concat(battle.LooseObjects.Select(l => new { id = LooseId(l.Place), pool = l.Place, alive = true, structure = false, record = Convert.ToHexString(l.Record) })).ToArray();
                 _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _blocks = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.AiBlock(k)))]; _participants = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.ParticipantRecord(k)))]; _hostile = [.. battle.Diplomacy.Hostile];
             }
             if (tick == _at + _count) System.IO.File.WriteAllText(file, JsonSerializer.Serialize(new { width = battle.Map.Width, height = battle.Map.Height, armies = Enumerable.Range(0, 6).Select(k => battle.ArmyFileName((byte)k)).Where(f => f.EndsWith(".DAT")).ToArray(), cells = _cells, properties = battle.Map.SegmentPropertiesHex, planes = _planes, hostile = _hostile, routes = _routes, blocks = _blocks, participants = _participants, units = _state, frames = _frames }));
+        }
+        /// <summary>SOAK_HIT=loot before the dump: an archer of the player beside an item on the ground, one beside the manuscript he may take, one beside each of two whole jugs and one beside a jug that stands open.</summary>
+        private static void LayLoot(Skirmish battle)
+        {
+            byte player = (byte)battle.Rules.PlayerSlot; var spot = battle.Hero.Cell + new Vector2I(3, 0); battle.Inventory[0] = 0x0a; battle.DropItems(player, (byte)spot.X, (byte)spot.Y);
+            var item = battle.GroundItems.Last(); var archer = battle.SpawnForTest(1, item.Cell + new Vector2I(1, 0), 0); GD.Print($"SOAK LOOT item {item.Id:X} at {item.Cell} archer {archer.Id:X} at {archer.Cell} strength {battle.AiStrength(player)}");
+            if (battle.SceneryObjects.FirstOrDefault(Skirmish.IsManuscript) is { } page)
+            {
+                page.Record[0x28] |= (byte)(1 << player); archer = battle.SpawnForTest(1, page.Cell + new Vector2I(0, 1), 0); GD.Print($"SOAK LOOT manuscript {page.Id:X} at {page.Cell} archer {archer.Id:X} at {archer.Cell}");
+            }
+            foreach (var (jug, n) in battle.SceneryObjects.Where(a => Skirmish.IsContainer(a) && !Skirmish.IsPhantomJug(a) && a.Record[0x14] == 0 && a.Record[0x31] != 0).Take(3).ToArray().Select((a, n) => (a, n)))
+            {
+                if (n == 2) { jug.Record[0x19] = 70; jug.Record[0x14] = 1; }   // hit: it opens frame by frame
+                archer = battle.SpawnForTest(1, jug.Cell + new Vector2I(0, 1), 0); GD.Print($"SOAK LOOT jug {jug.Id:X} type {jug.Source.TemplateIndex} item {jug.Record[0x31]:X} at {jug.Cell} archer {archer.Id:X} at {archer.Cell}");
+            }
         }
         /// <summary>SOAK_HIT before the dump: 1 wounds the mages (881B for Miron, Kevin and Efil, 878D for the others), kill takes their health, war sets three archers of the player beside each one and both at war.</summary>
         private static void HitMages(Skirmish battle, string how)

@@ -94,8 +94,6 @@ public sealed class SkirmishActor
     public int GateMode { get; set; }
     /// <summary>A decoration of the first map (jug, chest, manuscript, the mage): drawn, never attacked, not on the minimap (docs/world.md).</summary>
     public bool Scenery { get; set; }
-    /// <summary>The jug or chest this unit walks to in order to take its item (see SkirmishContainers.cs).</summary>
-    public uint VisitTarget { get; set; }
     /// <summary>WorkFlags (+0F) of the building before the repair (the maintenance step uses WorkFlags = 1 inside).</summary>
     public byte RepairFlags { get; set; }
     /// <summary>The last work order (felling or mining) and when the worker became idle (−1: not idle); see Skirmish.WorkerRetryTick.</summary>
@@ -744,7 +742,7 @@ public sealed partial class Skirmish : IDisposable
     {
         LogOrder("Attack", ids, (int)targetId);
         if (Paused || Outcome != "" || Find(targetId) is not { } foe || IsHidden(foe) || HiddenDragon(foe) || !Attackable(foe)) return false;
-        if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => a.Team == 0 && !a.Structure && !a.Worker) && !IsContainer(foe) && !DeclareWarByOrder(foe)) return false;
+        if (ids.Distinct().Select(Find).OfType<SkirmishActor>().Any(a => a.Team == 0 && !a.Structure && !a.Worker) && !DeclareWarByOrder(foe)) return false;
         bool accepted = false;
         foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure && !a.Worker))
         {
@@ -786,13 +784,13 @@ public sealed partial class Skirmish : IDisposable
     }
     /// <summary>4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the peaceful ones (class 2) ask for the war first (4F04).
     /// ADAPTER: the player's own objects are left out (the original strikes them too).</summary>
-    public bool Attackable(SkirmishActor foe) => foe.Team != 0 && (PlayerObjectClass(foe) & 8) == 0 && !IsGroundItem(foe);
+    public bool Attackable(SkirmishActor foe) => foe.Team != 0 && (PlayerObjectClass(foe) & 8) == 0;
     /// <summary>4F04..4F3B: an attack order on another settlement that is not at war first warns, a repeated order on the same
     /// object sends message 5 «Объявляю тебе войну» (F000 sets war both ways and lets third parties react).</summary>
     private bool DeclareWarByOrder(SkirmishActor foe)
     {
         byte me = (byte)Rules.PlayerSlot, them = foe.Record[3];
-        if (Diplomacy.AtWar(me, them)) return true;
+        if ((PlayerObjectClass(foe) & 3) != 2) return true;   // 4EF9..4F02: the question only for [0D] & 3 = 2 (another owner, no war); a jug, a chest or an object of [1971] is struck without it
         if (_warWarning != foe.Id)
         {
             _warWarning = foe.Id;
@@ -910,7 +908,7 @@ public sealed partial class Skirmish : IDisposable
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         Prof("pass", () => WalkPool(dt));
-        TickVisits(); TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
     /// <summary>42F4..43A9: every participant in order, every object of his chain (buildings, units and the dying together) in the order of the pool, from +0E by the strides +10. The end of the chain (+9) is read again
@@ -996,6 +994,7 @@ public sealed partial class Skirmish : IDisposable
         if (_scripts.TryGetValue(actor.Record, out var script)) { script.Step(); return true; }
         if (IsContainer(actor)) { StepContainer(actor); return true; }
         if (IsGroundItem(actor)) { StepGroundItem(actor); return true; }
+        if (IsManuscript(actor)) { StepManuscript(actor); return true; }
         if (IsCaptive(actor)) { StepCaptive(actor); return true; }
         return false;
     }
@@ -1007,8 +1006,7 @@ public sealed partial class Skirmish : IDisposable
         _poolStep = step;
         Fx.Update(); TickMageFlashes(); FinishStones();
         Prof("population", () => PopulationStep(step));
-        HealStep();
-        ItemStep(step);
+        if (!LeaderAway) { HealStep(); ItemStep(step); }   // 31C2, 31C7: only the mission loop 319F calls them; 11087 (an arrival, the time spent on other maps) has neither (docs/arrival-random.md)
         CheckLeader(); if (!LeaderAway) MessageScan?.Invoke();   // 44C0 (its widget callbacks are the scene's), F5CE
         _aiSecondPass = step == 1; Prof("ai", TickAi);
         WindStep();
@@ -1618,7 +1616,7 @@ public sealed partial class Skirmish : IDisposable
     /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
     private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
     {
-        if (IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target) || _scripts.ContainsKey(target.Record)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
+        if (IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target) || IsManuscript(target) || _scripts.ContainsKey(target.Record)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
         target.Collapsing = false; target.Removed = true;
         if (IsPhantom(target)) _phantoms.Remove(target);

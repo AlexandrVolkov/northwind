@@ -17,8 +17,8 @@
       "arrivalUpdates": 3,
       "arrivalTime": 19,
       "rngAfterArrival": [
-        147,
-        51
+        98,
+        1
       ]
     },
     {
@@ -38,8 +38,8 @@
       "arrivalUpdates": 3,
       "arrivalTime": 19,
       "rngAfterArrival": [
-        165,
-        51
+        114,
+        1
       ]
     },
     {
@@ -59,8 +59,8 @@
       "arrivalUpdates": 3,
       "arrivalTime": 19,
       "rngAfterArrival": [
-        165,
-        51
+        114,
+        1
       ]
     }
   ]
