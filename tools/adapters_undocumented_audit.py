@@ -51,20 +51,6 @@ CATALOG: dict[tuple[str, str], dict[str, Any]] = {
         "replace": "Удалить `Target` целиком и читать/писать только `Record[0x1C..0x1F]`.",
         "disputed": False,
     },
-    ("scripts/SkirmishActionWorld.cs", "CarrierBrain"): {
-        "port": "Переключатель `CARRIER_BRAIN` (вкл. по умолчанию) для носильщиков леса `8FE` под мозгом оригинала.",
-        "origin": "`ARMY__02.WRK 8FE`, `8273`, `839F`, `8659`",
-        "player": "При `CARRIER_BRAIN=0` гружёный носильщик замирает (старая `TickDelivery` удалена).",
-        "replace": "Убрать флаг и оставить один путь мозга оригинала.",
-        "disputed": False,
-    },
-    ("scripts/SkirmishActionWorld.cs", "IsIdleLed"): {
-        "port": "Простаивающего рабочего ИИ ведёт таблица состояния 0 (`82C3`, отдых `8B37` с отходом `8B0F`).",
-        "origin": "`LE:1 82C3`, `8B37`, `8B0F`",
-        "player": "При расхождении флагов `+14 = 0` переход в отдых/отход идёт по адаптеру.",
-        "replace": "Сверить критерий простоя рабочего с оригиналом и снять условие `IsIdleLed`.",
-        "disputed": True,
-    },
     ("scripts/SkirmishActionWorld.cs", "Call"): {
         "port": "На каждую срубленную нагрузку леса `123D3` вызывает `FellOnWorkers` (падающее дерево может задеть рабочего — решение пользователя 22.11).",
         "origin": "`LE:1 123D3` (груз `AL = 3`)",

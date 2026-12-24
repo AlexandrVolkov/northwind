@@ -80,18 +80,6 @@ public sealed partial class Skirmish
     public bool InForest(SkirmishActor actor) => !actor.Structure && InForestCell(actor.Cell);   // terrain class 1 (LE:1 6859: a foreign object there is not pickable)
     public bool Harvestable(Vector2I cell) => Inside(cell) && OriginalForestryRules.IsTimber(
         OriginalForestryRules.Property(_properties, Map.Cells[cell.Y * Map.Width + cell.X]));
-    private bool FindNextGrove(SkirmishActor worker)
-    {
-        foreach (byte radius in new byte[] { 1, worker.Parameters[0x47] })
-        {
-            if (!OriginalForestryRules.FindTimber(Occupancy.Width, Occupancy.Height, Map.Cells, _properties,
-                (uint)worker.Position.X, (uint)worker.Position.Y, worker.Parameters[3], worker.Parameters[4], radius, out var cell)) continue;
-            worker.GatherTree = new Vector2I(cell.X, cell.Y); worker.HarvestPrepared = false;
-            worker.Route.Clear(); worker.ReplanTimer = 0; return true;
-        }
-        worker.GatherTree = null; worker.Route.Clear(); worker.JobText = "Поблизости нет леса";
-        Log("Поблизости нет подходящего леса. Укажите рабочему другой участок."); return false;
-    }
     /// <summary>A soldier of a template of an army put on the map (for the checks of the siege engines and other units that the production does not build here).</summary>
     public SkirmishActor SpawnForTest(int template, Vector2I cell, int team, string file = "ARMY__02.DAT")
     {
@@ -355,11 +343,6 @@ public sealed partial class Skirmish
         if (building.Source.TemplateName is "Казарма" or "Конюшня" or "Завод" or "Шатер" && building.Record.Length >= 0x19) { building.Record[0x0f] = 0x24; BinaryPrimitives.WriteUInt16LittleEndian(building.Record.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(building.Record.AsSpan(0x17)) | 0x100)); }   // the state 1 handler of the script of a producer (OriginalBuildingScripts (1, 1), (3, 1), (7, 1), (8, 1), (10, 1)) after FS:3D answers ZF: +0F = 24h, the mark +17 bit 100h of the made effect (the effect itself is not drawn)
         FinishConstruction(building);
     }
-    private static void ClearDelivery(SkirmishActor worker)
-    {
-        BinaryPrimitives.WriteUInt32LittleEndian(worker.Record.AsSpan(0x1c), 0);
-        worker.Record[0x30] = 0; worker.Record[0x17] &= 0xbf;
-    }
     private void ApplyWorkerTemplate(SkirmishActor worker)
     {
         int index = worker.Record[0x0e]; worker.Source.TemplateIndex = index;
@@ -367,80 +350,5 @@ public sealed partial class Skirmish
     }
     private static DeliveryCandidate ReceiverCandidate(SkirmishActor actor) => new(actor.Id, (uint)actor.Position.X, (uint)actor.Position.Y,
         BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)), actor.Alive ? actor.Record[0x19] : (byte)0, actor.Parameters[0x46]);
-    private void TickWorker(SkirmishActor worker, double dt)
-    {
-        WorkerRetryTick(worker);
-        // WRK 883 calls the animation core before the work dispatcher; 856C waits while state 3 is active.
-        if (OriginalWorkerAnimation.Pending(worker.Record))
-        {
-            var impact = SwingStep(worker, null); if (!worker.Alive) return;   // over the border
-            if (impact is { } hit) ChopHit(worker, hit);
-            if (OriginalWorkerAnimation.Pending(worker.Record))
-            { worker.JobText = (worker.Record[0x2d] & 15) == 1 ? "Поворачивается к лесопилке" : "Рубит дерево"; return; }
-        }
-        if (worker.MineJob || worker.Index02 == OriginalOreRules.OreWorker) { TickOreWorker(worker); return; }
-        if (worker.Stepping && worker.Record[0x31] != 3) { MoveTick(worker); return; }
-        if (worker.GatherTree == null && worker.PreferredMill == 0)
-        {
-            worker.JobText = worker.Record[0x31] == 3 ? "Несёт древесину · укажите лесопилку" : "Без задания · ПКМ по лесу";
-            if (worker.Goal is { } goal && worker.Route.Count == 0 && worker.ReplanTimer <= 0)
-            { if (worker.Cell == goal) worker.Goal = null; else { Plan(worker, goal); worker.ReplanTimer = ReplanDelay; } }
-            MoveTick(worker); return;
-        }
-        if (worker.Record[0x31] == 3) return;   // a loaded carrier is led by the brain (CarrierLed); no adapter delivery is left
-        var tree = worker.GatherTree!.Value;
-        // Before (re)starting a load the worker checks that the tree can be felled: it still stands, nobody else fells it and a side is free to stand on; if not it
-        // takes the nearest neighbouring free tree instead of waiting (user, 22.11).
-        // (The workers of the AI only in the improved mode: FlowHelps.)
-        if (!Harvestable(tree) || (FlowHelps(worker) && !worker.HarvestPrepared && (TreeTakenByOther(worker, tree) || !HasFreeApproach(worker, tree))))
-        {
-            if (!(FlowHelps(worker) && SwitchTree(worker, tree)) && !Harvestable(tree) && !FindNextGrove(worker)) return;
-            tree = worker.GatherTree!.Value;
-        }
-        var point = new Vector2(tree.X * 32 + 16, tree.Y * 32 + 16);
-        worker.JobText = "Идёт к лесу";
-        // 84F0..8535: exact Chebyshev stand-off for the selected footprint, not a circular radius.
-        float distance = Math.Max(Math.Abs(worker.Position.X - point.X), Math.Abs(worker.Position.Y - point.Y));
-        int standOff = ((worker.Parameters[3] << 4) + 16) & 255;
-        if (distance == standOff)
-        {
-            worker.Route.Clear();
-            byte heading = OriginalMotionPreparation.DirectionToward((uint)worker.Position.X, (uint)worker.Position.Y, (uint)point.X, (uint)point.Y);
-            if (!OriginalMotionPreparation.TurnToward(worker.Record, heading, worker.Parameters)) { worker.JobText = "Поворачивается к дереву"; return; }
-            if (!worker.HarvestPrepared)
-            {
-                worker.Record[0x32] = (byte)tree.X; worker.Record[0x33] = (byte)tree.Y;
-                OriginalForestryRules.InitializeWork(worker.Record, worker.Parameters);
-                worker.HarvestPrepared = true; worker.JobText = "Готовится рубить";
-                return; // 8542 increments the work phase and returns before the first gate update.
-            }
-            worker.JobText = $"Рубит дерево · {worker.Record[0x34] & 31}";
-            if ((worker.Record[0x34] & 31) != 0)
-            {
-                OriginalForestryRules.AdvanceWork(worker.Record, worker.Parameters);
-            }
-            else
-            {
-                FellOnWorkers(worker, tree);
-                bool clear = OriginalForestryRules.FinishLoad(worker.Record);
-                if (clear && _terrainCatalog.ClearTimber(Map.Cells, Occupancy.Width, Occupancy.Height, tree.X, tree.Y) > 0)
-                { TerrainRevision++; if (!Harvestable(tree)) ClearedGroves.Add(tree); }
-                var loaded = Convert.FromHexString(_templates.Armies["ARMY__02.DAT"].Templates[11].RawRecordHex);
-                if (!OriginalWorkerDelivery.GrantTimber(worker.Record, worker.Parameters, loaded, _terrainCatalog.NextRandomByte()))
-                    throw new InvalidOperationException("Harvest callback rejected the worker");
-                ApplyWorkerTemplate(worker); ClearDelivery(worker);
-                OriginalForestryRules.ApplyLoadModifier(worker.Record); worker.HarvestPrepared = false;
-            }
-        }
-        else if (worker.ReplanTimer <= 0)
-        {
-            var candidates = new[] { Vector2I.Up, Vector2I.Down, Vector2I.Left, Vector2I.Right }.Select(d => tree + d).OrderBy(c => ((Vector2)c).DistanceSquaredTo(worker.Cell));
-            bool planned = false;
-            foreach (var cell in candidates) if (Plan(worker, cell)) { planned = true; break; }
-            // No side can be reached: go to a neighbouring free tree rather than standing and waiting.
-            if (!planned && !SearchTimeUp && FlowHelps(worker)) SwitchTree(worker, tree);
-            worker.ReplanTimer = ReplanDelay;
-        }
-        MoveTick(worker);
-    }
+
 }

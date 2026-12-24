@@ -164,8 +164,8 @@ FILE_DEFAULTS: dict[str, dict[str, str]] = {
     },
     "scripts/SkirmishActionWorld.cs": {
         "addr": "`LE:1 8227` (`FS:E1`)",
-        "blocker": "флаги переключения на старые адаптеры (`CARRIER_BRAIN`, `ORE_BRAIN`, `BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`)",
-        "step": "открыть `OreLed` для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов",
+        "blocker": "флаги переключения на старые адаптеры (`BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`)",
+        "step": "открыть выдачу руды (`WorkerVariant`) для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов",
     },
     "scripts/Skirmish.cs": {
         "addr": "`LE:1 31D6`/`9727`/`D895`/`EEBB`",
@@ -321,8 +321,8 @@ def build_plan_rows(repo: Path = REPO) -> tuple[list[dict[str, str]], list[dict[
             blocker = "инлайн-хвост `record[0x0f] &= 0xef; g.Al = 0; g.Zf = true`"
             step = "опционально унифицировать с `OriginalObjectScripts.Leader10f1`"
         elif p.name == "OreHandler":
-            blocker = "`OreLed` всё ещё ограничен `ARMY__02` (C108/G38)"
-            step = "открыть `OreLed` и `WorkerVariant`/`MineExtract` для `ARMY__01` (C108)"
+            blocker = "`WorkerVariant` и `MineExtract` знают только шаблоны `ARMY__02` (C108/G38)"
+            step = "открыть `WorkerVariant`/`MineExtract` для `ARMY__01` (C108)"
         else:
             blocker = "нет — уже побайтный порт за псевдоадресом `0xf000xxxx`"
             step = "сохранять псевдоадрес и сверку в `PSEUDO_HANDLER_SPECS`"
@@ -404,7 +404,7 @@ def render_markdown(adapter_rows: list[dict[str, str]], pseudo_rows: list[dict[s
         "",
         "## Что сделать Claude",
         "",
-        "1. **Снять два последних реальных блокера в псевдообработчиках G44:** открыть `OreLed` и `SkirmishMining.WorkerVariant`/`MineExtract` для `ARMY__01` (`OreHandler` `0xf00086b6`, см. C108/G38) и при желании унифицировать инлайн-хвост `LeaderBuildHandler` (`0xf0001197`) с `OriginalObjectScripts.Leader10f1`.",
+        "1. **Снять два последних реальных блокера в псевдообработчиках G44:** открыть `SkirmishMining.WorkerVariant`/`MineExtract` для `ARMY__01` (`OreHandler` `0xf00086b6`, см. C108/G38) и при желании унифицировать инлайн-хвост `LeaderBuildHandler` (`0xf0001197`) с `OriginalObjectScripts.Leader10f1`.",
         "   - Проверка: `dotnet run --project tests/Northwind.Tests.csproj -- wrk-worker` и `python3 tools/adapter_replacement_plan.py --check`.",
         "2. **Закрывать адаптеры пачками по приоритету из [`docs/claude-wiring-queue.md`](claude-wiring-queue.md):** `EEBB` (`Skirmish.cs`) → `9ED` (`Skirmish.cs`) → `Pure[0]`/`7FE`/`AEB` (`SkirmishEffects.cs`) → `WRK`-обёртки (`SkirmishEconomy.cs`, `SkirmishHorde.cs`, `SkirmishBirds.cs`, `SkirmishScenery.cs`).",
         "   - Проверка: `python3 tools/adapter_registry.py --write && python3 tools/adapter_replacement_plan.py --write && python3 -m unittest tests/test_adapter_registry.py tests/test_adapter_replacement_plan.py`.",

@@ -127,7 +127,7 @@ public static class SkirmishSave
 {
     public const int Version = 6, TypeSkirmish = 0x7001, TypeSlot = 0x99;
     private const int Buffer = 0x4000, Chunk = 0x2000;
-    private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "WorkerBrain", "CarrierBrain", "OreBrain", "BirdBrain",
+    private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "BirdBrain",
         "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
 
     /// <summary>The save of the port. Version 4 adds <paramref name="Arrival"/> — the file of the campaign as the arrival on this map read it (the record (place, 0x22) of the leader who came from
@@ -150,7 +150,7 @@ public static class SkirmishSave
     {
         var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(data.RulesJson)!;
         var battle = new Skirmish(map, scenario, templates, rules) { TreeKillPercent = data.TreeKillPercent };
-        foreach (var (name, value) in data.Switches) typeof(Skirmish).GetProperty(name)!.SetValue(battle, value);
+        foreach (var (name, value) in data.Switches) typeof(Skirmish).GetProperty(name)?.SetValue(battle, value);   // a switch of an older save may be gone
         setup?.Invoke(battle);
         battle.OldArrival = data.OldArrival;
         battle.CampaignPlace = data.Arrival is { Length: > 0 } ? ((byte)data.ArrivalX, (byte)data.ArrivalY) : CampaignEpisode.Load().PlaceOf(data.MapNumber) is { } place ? ((byte)place.X, (byte)place.Y) : null;
