@@ -62,24 +62,19 @@ public sealed partial class Skirmish
     /// <summary>12588 (FS:197): every item of the participant falls on the cell (<see cref="OriginalItemRules.DropAll"/>).</summary>
     public void DropItems(int owner, byte cellX, byte cellY) => ItemRules.DropAll(ItemWorld, owner, cellX, cellY);
 
-    /// <summary>AH = 1 of the script of every item on the ground, in the order they were made.</summary>
-    private void TickGroundItems()
+    /// <summary>AH = 1 of the script of an item on the ground.</summary>
+    private void StepGroundItem(SkirmishActor item)
     {
-        if (_groundItems.Count == 0) return;
-        _groundItemWorld ??= new GroundItemWorld(this);
-        foreach (var item in _groundItems.ToArray())
-        {
-            _groundItemWorld.Current = item; _groundItemWorld.Removed = false;
-            OriginalObjectScripts.GroundItem(_groundItemWorld, item.Record, 1, BinaryPrimitives.ReadUInt32LittleEndian(item.Parameters.AsSpan(0x3b)));
-            if (_groundItemWorld.Removed) RemoveGroundItem(item);
-        }
+        _groundItemWorld ??= new GroundItemWorld(this); _groundItemWorld.Current = item; _groundItemWorld.Removed = false;
+        OriginalObjectScripts.GroundItem(_groundItemWorld, item.Record, 1, BinaryPrimitives.ReadUInt32LittleEndian(item.Parameters.AsSpan(0x3b)));
+        if (_groundItemWorld.Removed) RemoveGroundItem(item);
     }
 
     /// <summary>FS:15 (98CC): the object leaves the map and the chain of its owner.</summary>
     private void RemoveGroundItem(SkirmishActor item)
     {
         Occupancy.ClearReference(item.Id); DetachFromPool(item);
-        Actors.Remove(item); _scenery.Remove(item); _groundItems.Remove(item);
+        Actors.Remove(item); _scenery.Remove(item); _groundItems.Remove(item); _chainChanged = true;
         foreach (var unit in Actors.Where(a => a.VisitTarget == item.Id)) unit.VisitTarget = 0;
     }
 

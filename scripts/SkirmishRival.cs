@@ -38,7 +38,7 @@ public sealed partial class Skirmish
                 if (actor.Record.Length >= 0x28) { actor.Record.AsSpan(0x22, 5).Fill(0xff); actor.Record[0x27] = 0xff; }   // producers' queue
                 actor.Record[0x14] = obj.RawRecordHex.Length >= 0x2a ? Convert.FromHexString(obj.RawRecordHex)[0x14] : (byte)0;   // as the copied record of the scenario (81h): the building's script starts it like the enemy's (TickBuildingScripts)
                 if (obj.TemplateIndex == 12) { actor.Record[0x22] = actor.Record[0x23] = 1; actor.Record[0x15] = 0; }
-                // A finished building shows its last construction frame (as TickBuildings writes on completion).
+                // A finished building shows its last construction frame (as StepConstruction writes on completion).
                 BinaryPrimitives.WriteUInt16LittleEndian(actor.Record.AsSpan(1), (ushort)(actor.Template.InitialFrame + actor.Parameters[0x4a]));
                 Actors.Add(actor);
                 Occupancy.WriteFootprint(actor.Parameters[3], actor.Parameters[4], actor.Record[0x0d], (uint)actor.Position.X, (uint)actor.Position.Y, actor.Id);

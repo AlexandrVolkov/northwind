@@ -115,7 +115,8 @@ public partial class TestRunner
         uint ore = battle.Metal + battle.Gold; Check(!battle.SquadMine(id, mill.Id) && battle.SquadMine(id, mine.Id), "53D3 takes a mine only"); q = battle.PlayerSquad(id).ToArray();
         Check(q[2] == 10 && q[5] == 0 && BitConverter.ToUInt32(q, 0x0f) == mine.Id, $"1F71A: the state 10 with the mine in +0F ({Convert.ToHexString(q)})");
         for (int i = 0; i < 400; i++) battle.Advance(SquadStep); Check(battle.PlayerSquad(id)[2] == 10 && workers.All(w => (w.Record[0x14] & 7) != 4 || w.Record[0x31] == 3), $"206D5: the workers at the trees are not idle and stay with them ({SquadText(battle, id)})");
-        battle.Stop(workers.Select(w => w.Id)); battle.Advance(SquadStep); Check(workers.All(w => (w.Record[0x14] & 7) == 0 || w.Record[0x31] == 3), $"B8A2: «Стоять» ends the felling ({SquadText(battle, id)})");
+        battle.Stop(workers.Select(w => w.Id)); Check(workers.All(w => (w.Record[0x14] & 7) == 0 || w.Record[0x31] == 3), $"B8A2: «Стоять» ends the felling ({SquadText(battle, id)})");
+        battle.Advance(SquadStep); Check(workers.All(w => (w.Record[0x14] & 7) != 3 || w.Record[0x31] == 3), $"B8A2: nobody fells after it; the flow adapter (TickFlow, docs/flow.md) may move an idle worker aside on this very update ({SquadText(battle, id)})");
         bool dug = false; for (int i = 0; i < 12000 && battle.Metal + battle.Gold < ore + 40; i++) { battle.Advance(SquadStep); dug |= workers.Any(w => w.Record[0x31] is 1 or 2); }
         Check(dug && battle.Metal + battle.Gold > ore && workers.All(w => !w.MineJob), $"1F653: the workers dig the ore and bring it to the castle ({ore} → {battle.Metal + battle.Gold}; {SquadText(battle, id)})");
         battle.LeaveSquad([workers[1].Id]); battle.Move([workers[1].Id], workers[1].Cell + new Vector2I(3, 0)); for (int i = 0; i < 200; i++) battle.Advance(SquadStep);

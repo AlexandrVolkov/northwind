@@ -128,6 +128,13 @@ CATALOG: dict[tuple[str, str], dict[str, Any]] = {
         "replace": "Сверить автосохранение оригинала и подключить запись файла при необходимости.",
         "disputed": False,
     },
+    ("scripts/SkirmishBirds.cs", "StepAdapterBird"): {
+        "port": "Только при `BIRD_BRAIN=0` (диагностика): птица раз в 64 обновления выбирает случайную точку в 10 клетках. В игре не работает.",
+        "origin": "`LE:1 12B29` (состояние 0 птицы), уже перенесён и включён",
+        "player": "Не видно: по умолчанию птиц ведёт код оригинала.",
+        "replace": "Удалить вместе с переключателем `BIRD_BRAIN`.",
+        "disputed": False,
+    },
     ("scripts/SkirmishCaptives.cs", "ReviveBewitched"): {
         "port": "При падении Заговоренного (`ARMY__01:19`, `+32 != 0`) он заново встаёт рядом по `E69`, старое тело падает.",
         "origin": "`ARMY__01.WRK E69`, `10AD2`",
@@ -248,10 +255,17 @@ CATALOG: dict[tuple[str, str], dict[str, Any]] = {
         "disputed": False,
     },
     ("scripts/SkirmishProduction.cs", "ScriptQueue"): {
-        "port": "Определяет, ведёт ли очередь производства WRK-скрипт (старый адаптер ополченца замка уводит очередь в `TickProduction`).",
+        "port": "Определяет, ведёт ли очередь производства WRK-скрипт (старый адаптер ополченца замка уводит очередь в `TickProductionOf`).",
         "origin": "таблица найма WRK производителя",
         "player": "Ополченец в замке может идти не по скрипту, если остался старый путь.",
-        "replace": "Убрать запасную ветку `TickProduction` после полного переноса найма замка.",
+        "replace": "Убрать запасную ветку `TickProductionOf` после полного переноса найма замка.",
+        "disputed": False,
+    },
+    ("scripts/SkirmishProduction.cs", "TickProductionOf"): {
+        "port": "Ведёт очередь найма производителя, которого не ведёт его WRK-скрипт (`ScriptQueue`), на ходу здания в общем проходе 42BB.",
+        "origin": "таблица найма WRK производителя, `LE:1 42BB`",
+        "player": "Ополченец в замке может идти не по скрипту, если остался старый путь.",
+        "replace": "Убрать вместе с `ScriptQueue` после полного переноса найма замка.",
         "disputed": False,
     },
     ("scripts/SkirmishRufin.cs", "Sweep"): {

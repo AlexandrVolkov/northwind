@@ -20,7 +20,7 @@ public sealed partial class Skirmish
         foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__03.DAT" && o.TemplateIndex is 2 or 36 or 4 or 5 or 7 or 27 or 29 or 34))
         {
             // the stone face (4, WRK 2B9) is a visible decoration: its record is the one of its actor (SkirmishScenery), which draws the frame +1 the script sets
-            var record = _scenery.FirstOrDefault(a => a.Source == obj)?.Record ?? Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
+            var shown = _scenery.FirstOrDefault(a => a.Source == obj); var record = shown?.Record ?? Convert.FromHexString(obj.RawRecordHex); AddTrap(record, obj, shown != null);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
             if (obj.TemplateIndex is 4 or 5 or 7 or 27 or 29 or 34) _trapKinds[record] = obj.TemplateIndex;
             if (obj.TemplateIndex == 27) continue;   // the dragon: the loader 2EA0 runs no script; its scenario record already holds what AH = 0 writes (+22 = FFFFFFFFh, the frame 2E5h), a second AH = 0 would move it by 16 px
@@ -29,10 +29,15 @@ public sealed partial class Skirmish
         // The exit (ARMY__00 24, WRK 3A9, map 10): the loader 2EA0 runs no script, the scenario record already holds the mask +22 = 7 that AH = 0 writes
         foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__00.DAT" && o.TemplateIndex == ExitTemplate))
         {
-            var record = Convert.FromHexString(obj.RawRecordHex); _rockfalls.Add(record);
+            var record = Convert.FromHexString(obj.RawRecordHex); AddTrap(record, obj, false);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
             _trapKinds[record] = ExitKind;
         }
+    }
+
+    private void AddTrap(byte[] record, ObjectRecord source, bool shown)
+    {
+        _rockfalls.Add(record); Script(record, ObjectPool.OffsetOf(source), () => RunRockfall(new RockfallWorld(this, record), record, 1), shown);
     }
 
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);
@@ -60,7 +65,8 @@ public sealed partial class Skirmish
         }
     }
 
-    private void TickRockfalls()
+    /// <summary>96CD: the rocks and the remains of the jugs, records of the effect pool that this class leads itself; the traps run in the pass (<see cref="WalkPool"/>).</summary>
+    private void TickRocks()
     {
         for (int step = 0; step < 2; step++)   // 96CD runs twice per object update (see Tick); the rocks and the remains of the jugs are records of the same pool
         {
@@ -75,7 +81,6 @@ public sealed partial class Skirmish
                 if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
             }
         }
-        foreach (var fall in _rockfalls.ToArray()) RunRockfall(new RockfallWorld(this, fall), fall, 1);   // the original script 189 (2B9 of the face): every 4th draw of FS:10D, FS:14B over 4×4 cells, the stone through FS:19
     }
 
     /// <summary>The services of the rockfall script (ARMY__03.WRK 189, <see cref="OriginalObjectScripts.Rockfall"/>, verified against the x86): FS:109/FS:10D are the two random streams, FS:14B the ported 11DDE
@@ -194,7 +199,7 @@ public sealed partial class Skirmish
         /// <summary>FS:15 = 98CC: the object leaves (the chest with the birds after its health ran out): its actor of the decorations goes, as a broken jug's (SkirmishContainers).</summary>
         public void Remove(byte[] r)
         {
-            battle._rockfalls.Remove(r);
+            battle._rockfalls.Remove(r); battle.EndScript(r);
             if (battle._scenery.FirstOrDefault(a => ReferenceEquals(a.Record, r)) is not { } actor) return;
             battle.Occupancy.ClearReference(actor.Id); battle.Actors.Remove(actor); battle._scenery.Remove(actor);
         }
@@ -268,10 +273,10 @@ public sealed partial class Skirmish
                     reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status);
         }
         public (bool Found, byte Al, byte Ah, byte Bl) Beside(byte al, byte ah) => No<(bool, byte, byte, byte)>();
-        /// <summary>FS:45 = A758 for the ravens of the chest (<see cref="SpawnRaven"/>): the first-fit block of the chain of the owner and the actor of the bird.</summary>
+        /// <summary>FS:45 = A758 for the ravens of the chest (<see cref="SpawnFlyer"/>): the first-fit block of the chain of the owner and the actor of the bird.</summary>
         public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
         {
-            var raven = battle.SpawnRaven(army, owner, template, layer, x, y);
+            var raven = battle.SpawnFlyer(army, owner, template, layer, x, y);
             return (raven != null, raven?.Record);
         }
         public void Occupy(byte[] r) { }   // FS:19B = 43E5: AddBird writes the footprint

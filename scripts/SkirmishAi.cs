@@ -95,26 +95,29 @@ public sealed partial class Skirmish
         // Adapter: the enemy of the first map is the team 1; a map without team 1 objects takes the first object that is not the player's (then any), the AI templates are of its army.
         _participantCount = (byte)Math.Min(ParticipantCapacity, scenario.SlotCount);   // 2E46: [6C6] = the first byte of SCN (also on a map without movable objects)
         InitializeParticipantNames(scenario);
+        // What does not belong to the AI alone, so a map without settlements (10) needs it too: the angle 6996 of the birds, the third random index, the participants and the development tree of the player.
+        _arctangent = Convert.FromHexString(data.ArctangentHex);
+        _aiRandom = GameData.Read<OriginalTerrainData>("res://data/original_terrain.json").RandomValues.ToArray();
+        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex < ParticipantCapacity))
+        {
+            var raw = Convert.FromHexString(slot.RawRecordHex);
+            _participants[slot.SlotIndex][0] = raw[1];      // 2EEC: his own army, 3 of the neutral slot and 4 of the beasts too (DA7F does not go for things of the own army)
+            _participants[slot.SlotIndex][0x16] = raw[0x13];   // character (1E53A takes participant +16 from SCN +13)
+        }
+        var tech = GameData.Read<OriginalTechData>("res://data/original_tech.json");
+        _aiTrees[Rules.PlayerSlot] = tech.Armies[2].Build();   // the player's development tree: what he may build and hire follows what he has built and researched
         if (Actors.Count == 0) return;   // adapter: a place without movable objects has no AI to start
         var enemy = Actors.FirstOrDefault(a => a.Team == 1) ?? Actors.FirstOrDefault(a => a.Team != 0) ?? Actors.First();
         var file = enemy.Source.TemplateFile;
         var armyByte = enemy.Record[0];
         foreach (int slot in AiSlots) _aiContexts[slot] = new AiContext { Army = armyByte, Templates = templates.Armies[file].Templates.Select(t => Convert.FromHexString(t.RawRecordHex)).ToArray() };
-        var tech = GameData.Read<OriginalTechData>("res://data/original_tech.json");
         foreach (int slot in AiSlots) _aiTrees[slot] = tech.Armies[2].Build();
-        _aiTrees[Rules.PlayerSlot] = tech.Armies[2].Build();   // the player's development tree: what he may build and hire follows what he has built and researched
         if (Horde)
         {
             _aiContexts[Rules.HordeSlot] = new AiContext { Army = 1, Templates = templates.Armies[HordeFile].Templates.Select(t => Convert.FromHexString(t.RawRecordHex)).ToArray() };
             _aiTrees[Rules.HordeSlot] = tech.Armies[1].Build();
         }
         _aiSlot = Rules.EnemySlot;
-        foreach (var slot in scenario.Slots.Where(s => s.SlotIndex < ParticipantCapacity))
-        {
-            var raw = Convert.FromHexString(slot.RawRecordHex);
-            _participants[slot.SlotIndex][0] = Horde && slot.SlotIndex == Rules.HordeSlot ? (byte)1 : armyByte;
-            _participants[slot.SlotIndex][0x16] = raw[0x13];   // character (1E53A takes participant +16 from SCN +13)
-        }
         // The observed rival of the first map mirrors the enemy (adapter): character and starting resources of the enemy's slot; a rival of the scenario keeps its own.
         var enemyRaw = Convert.FromHexString(scenario.Slots.Single(s => s.SlotIndex == Rules.EnemySlot).RawRecordHex);
         if (Rules.RivalSlot >= 0 && !ScenarioRival) _participants[Rules.RivalSlot][0x16] = enemyRaw[0x13];
@@ -156,14 +159,12 @@ public sealed partial class Skirmish
         foreach (var built in Actors.Where(a => a.Structure && a.Team is 0 or 1 or 2 or 3)) OriginalTechRules.Complete(TreeOf(built.Record[3]), 1, (byte)built.Source.TemplateIndex);
         _aiSquadWorld = new AiSquadWorld(this);
         _aiTurnWorld = new AiTurnWorld(this);
-        _arctangent = Convert.FromHexString(data.ArctangentHex);
         _aiStates = new OriginalAiSquadStates(_aiSquadWorld, Convert.FromHexString(data.ArctangentHex), Convert.FromHexString(data.SquadMessagesHex));
         _aiMilitary = new OriginalAiMilitary(_aiSquadWorld, Convert.FromHexString(data.ArmyClassesHex));
         _aiGarrison = new OriginalAiGarrison(_aiSquadWorld, _aiMilitary, _aiStates);
         _aiOrders = new OriginalAiOrders(_aiSquadWorld, _aiMilitary);
         _aiEconomy = new OriginalAiEconomy(_aiSquadWorld, _aiMilitary);
         _aiWorkers = new OriginalAiWorkers(_aiSquadWorld);
-        _aiRandom = GameData.Read<OriginalTerrainData>("res://data/original_terrain.json").RandomValues.ToArray();
         var characters = _aiCharacters = data.Table();
         foreach (byte p in AiSlots.Prepend(Rules.PlayerSlot).Select(x => (byte)x))
         {
@@ -243,7 +244,6 @@ public sealed partial class Skirmish
         }
         OriginalAiTurn.Tribute(_aiTurnWorld!, player);   // 23244 stands before the test of the character: a player who has capitulated pays too
 
-        if (!_aiSecondPass) TickCamps();
         foreach (int slot in AiSlots) { _aiSlot = slot; TurnOf((byte)slot); }
         _aiSlot = Rules.EnemySlot; PlayerPurse(true);
         if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
@@ -308,13 +308,13 @@ public sealed partial class Skirmish
     {
         foreach (var building in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Structure).ToArray())
         {
-            // A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a script keep the adapter of TickBuildings).
+            // A building under construction carries 81h; its WRK script clears the bit 80h on its first update (StepConstructionScript; the buildings without a script keep the adapter of StepConstruction).
             if (building.ConstructionRemaining > 0 && (building.Record[0x14] & 0x80) != 0 && ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7;
-            // the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), TickBuildingScripts
+            // the research of the laboratory (CCCB) runs in its WRK script (k 29, state 0: FS:81), StepBuildingScript
             // produce (22F76: +22 = the template, +14 = (+14 & 7) | 60h): the producer's WRK script takes the next action 4 itself (the idle handler answers ZF, C8C9 gives the state 4, FS:49 = A879;
-            // TickBuildingScripts, AiScriptProducer). The former adapter (state 4 for the producers outside AiScriptProducer, the unit-like scripts k ≥ 20) was reached in no test mode (probe 19.12) and is gone.
+            // StepBuildingScript, AiScriptProducer). The former adapter (state 4 for the producers outside AiScriptProducer, the unit-like scripts k ≥ 20) was reached in no test mode (probe 19.12) and is gone.
             // build (22F82: +22 = the template, +14 = (+14 & 7) | 58h): the building's WRK script takes the next action 3 itself (the idle handler answers ZF, C8C9 gives the state 3); the state 3 of a castle
-            // or factory calls FS:51 = AFDB → EnemyBuild, that of the other producers (the horde's tent ARMY__01 D70h and the like) is an empty «xor al,al» (TickBuildingScripts, AiScriptBuilder)
+            // or factory calls FS:51 = AFDB → EnemyBuild, that of the other producers (the horde's tent ARMY__01 D70h and the like) is an empty «xor al,al» (StepBuildingScript, AiScriptBuilder)
         }
         foreach (var worker in Actors.Where(a => a.Team == _aiTeam && a.Alive && a.Worker)) EnemyWorkerCommand(worker);
         // the other units of the AI (soldiers, riders, mages, beasts, siege engines) read the commands in +14 themselves: the original brain (8227 and its handlers); the former adapter loop for units outside the brain is gone (8.12: no unit reached it in any test mode)

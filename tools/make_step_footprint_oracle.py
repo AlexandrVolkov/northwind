@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The step of a walking unit on the live occupancy planes: 70B0 with everything it calls run natively (7FA7, 7C63, 73F5, 802C, BB26, 43B0, 43B7, 4409, 4442, 9B0D, 9653, 8120), several units on one map, update by update.
 Stubs: 813E (fog), D895 (the search for an enemy), 9727 (the dust). The event "stop" is 9A8E (the end of a step before a death, a capture or the leaving of the map).
+The event "bleed" is the whole turn 90E9 of a unit with the health 1 whose random byte 9E41 takes the last point (912E): it still makes its step in this update and lies down in the next one (90EF, 95D3, A4DF).
 The fixture holds, for every update, the records of the units and every cell of the planes that is not empty; tests/StepFootprintChecks.cs repeats it with the units of the skirmish."""
 import argparse
 import json
@@ -65,6 +66,8 @@ def cases():
     here = [unit(m, x, 0, [x, 0], heading=2) for x in range(5)]
     out.append(dict(name='on the cell of the goal', units=here[:1] + [unit(m, 0, 3, [6, 3], heading=2)], ticks=60))
     out.append(dict(name='five on the cells of their goals spend the searches', units=here + [unit(m, 0, 3, [6, 3], heading=2)], ticks=60))
+    for at in (4, 7):
+        out.append(dict(name=f'the last point of health at the update {at}', bleed=[at, 0], ticks=at + 5, units=[unit(m, 0, 0, [5, 5], heading=3), unit(m, 2, 0, [0, 6], heading=4)]))
     return out
 
 
@@ -80,6 +83,7 @@ def generate(game, sabotage=None):
         if sabotage == 'claim': w(BASE + 0x8114, b'\x90' * 5)
         if sabotage == 'clear': w(BASE + 0x9b65, b'\x90' * 5)
         cpu.hook_add(UC_HOOK_CODE, lambda uc, *_: uc.emu_stop(), begin=STOP, end=STOP)
+        w(0x297e, data[0x297e:0x2a7e]); w(0x19ea, b'\x01'); w(BASE + 0xa416, b'\xc3')
         w(0x19c7, data[0x19c7:0x19e0]); store(0x6aa, POOL); store(0x6b6, ROUTES); w(ROUTES, b'\xff' * 0x8000)
         w(0x18ce, struct.pack('<6I', *(PLANES + 4 * SIDE * SIDE * k for k in range(3)), 0, SIDE, SIDE))
         store(0x18ee, MAP); store(0x18fe, SEG)
@@ -110,6 +114,10 @@ def generate(game, sabotage=None):
                 p = POOL + 64 * (i + 1); store(0x1c49, TEMPLATES + i * 0xab); w(0x273f, bytes(cpu.mem_read(TEMPLATES + i * 0xab + 3, 2)))   # 432A, 4333 of the pass 42BB
                 if case.get('stop') == [tick, i]:
                     call(0x9a8e, p); w(p + 0x2d, b'\0'); walking.discard(i)
+                elif 'bleed' in case and i == case['bleed'][1] and tick >= case['bleed'][0]:
+                    if tick == case['bleed'][0]:
+                        w(p + 0x19, b'\x01'); w(p + 0x1a, b'\x01'); case['random'] = next(k for k in range(256) if data[0x297e + k] & 0x1f == 0); w(0x19eb, bytes([case['random'], 0])); walking.discard(i)
+                    call(0x90e9, p); w(p + 0x1a, bytes(cpu.mem_read(p + 0x19, 1)))
                 elif i in walking:
                     call(0x70b0, p, (ORIGIN + one['goal'][0]) | (ORIGIN + one['goal'][1]) << 8)
                     if cpu.reg_read(BX) & 0xc0: w(p + 0x2d, b'\0'); w(p + 0x24, b'\0'); walking.discard(i)
@@ -121,7 +129,7 @@ def generate(game, sabotage=None):
             if any(planes[SIDE * SIDE:]): raise ValueError('A write outside the plane of the units')
             cells = [f'{k % SIDE - ORIGIN},{k // SIDE - ORIGIN}={v // 64 - 1}' for k, v in enumerate(planes) if v and v // 64 <= len(case['units'])]
             frames.append(' '.join(units) + ' | ' + ' '.join(cells))
-            if not walking and tick > 5: break
+            if not walking and tick > 5 and 'bleed' not in case: break
         case['frames'] = frames
     return dict(format_version=1, side=SIDE, origin=ORIGIN, cases=all_cases)
 

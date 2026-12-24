@@ -77,8 +77,8 @@ public partial class TestRunner
                 $"An empty machine does not act on an order (accepted {ordered}; 8917: +14 = 0 (+1C, which the order wrote, is kept), no 8227; at {engine.Cell} from {cell}, +14 = {engine.Record[0x14]:X}, +1C = {System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(engine.Record.AsSpan(0x1c))}, target {engine.Target})");
             int requests = battle.EffectRequests.Count;
             engine.Record[0x19] = 0; engine.Record[0x17] = (byte)((2 << 3) | 1);
-            typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [engine]);
-            var thrown = battle.EffectRequests.Skip(requests).Select(e => e.Type).ToArray();
+            battle.Advance(1 / 18.2);   // 90EF at the next turn finds the health 0
+            var thrown = battle.EffectRequests.Skip(requests).Select(e => e.Type).Where(k => k is >= 0x16 and <= 0x18).ToArray();   // the smoke 8Bh of the buildings comes in the same update
             var expected = template == 16 ? new byte[] { 0x16, 0x17, 0x18 } : [0x16, 0x18];
             int Live(byte type) => battle.Fx.Records(engine.Record[0], type).Count;
             Check(thrown.SequenceEqual(expected) && expected.All(k => Live(k) > 0), $"FD9: the machine {template} killed by the hit kind 2 throws the debris {string.Join(",", thrown.Select(k => k.ToString("X")))} (live in the pool: 16h {Live(0x16)}, 17h {Live(0x17)}, 18h {Live(0x18)})");

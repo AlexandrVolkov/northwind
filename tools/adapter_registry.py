@@ -275,7 +275,6 @@ SYMBOL_TO_CONTINUATION_TOKENS: dict[str, tuple[str, ...]] = {
     "ObjectPool": ("9A8E",),
     "Place": ("9A8E",),
     "ReceiveFromMap": ("ReceiveFromMap", "Адаптер порядка"),
-    "TickSwitches": ("TickSwitches", "Адаптер порядка"),
     "InitializeScenery": ("дракон", "2Bh", "7C63"),
     "IsFaunaSlot": ("слот 7", "зверей"),
     "StepAdmission": ("резервирование клетки", "7C63"),

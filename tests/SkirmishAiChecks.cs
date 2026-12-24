@@ -151,7 +151,7 @@ public partial class TestRunner
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(4), (uint)building.Position.X);
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(8), (uint)building.Position.Y);
         int before = unit.Health; building.Record[0x19] = 0;
-        typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [building]);
+        typeof(Skirmish).GetMethod("Bury", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(battle, [building]);
         for (int t = 0; t < 10 && building.Collapsing; t++) battle.Advance(1 / 18.2);   // a building led by its script falls when its frame tail's countdown FFh→FAh ends
         Check(unit.Health < before || !unit.Alive, $"The debris of a collapsed building hurts the unit under it ({before} → {unit.Health})");
     }
@@ -202,8 +202,9 @@ public partial class TestRunner
             var workers = battle.Actors.Where(a => a.Worker && source.Any(o => o.RuntimeReference == a.Source.RuntimeReference)).ToList();
             Check(source.Count == 1 && workers.Count == 1 && workers[0].Team == 1 && workers[0].Record.AsSpan(0, 0x28).SequenceEqual(Convert.FromHexString(source[0].RawRecordHex).AsSpan(0, 0x28)), $"The enemy's worker of map 1 is loaded with its scenario record (+0..+27; +28 is the route of the port; {workers.Count} of {source.Count})");
             var start = workers.FirstOrDefault()?.Position;
-            for (int t = 0; t < 18 * 60; t++) battle.Advance(1 / 18.2);
-            Check(workers.Count == 1 && (!workers[0].Alive || workers[0].Position != start || workers[0].Record[0x31] != 0), $"The enemy's worker of the scenario works (moves or carries; {start} → {workers.FirstOrDefault()?.Position})");
+            int began = 0;   // the AI's first order comes by its random byte: at the updates 646..1671 over 16 starts of the stream (804..1667 before the mages drew theirs)
+            for (; began < 18 * 200 && workers.Count == 1 && workers[0].Alive && workers[0].Position == start && workers[0].Record[0x31] == 0; began++) battle.Advance(1 / 18.2);
+            Check(workers.Count == 1 && workers[0].Alive && (workers[0].Position != start || workers[0].Record[0x31] != 0), $"The enemy's worker of the scenario works (moves or carries from the update {began} on; {start} → {workers.FirstOrDefault()?.Position})");
         }
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.HordeSlot = 4;
         using var horde = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(3) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(3) + "/scenario.json"),

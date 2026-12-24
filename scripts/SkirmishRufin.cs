@@ -4,7 +4,7 @@ namespace Northwind;
 
 /// <summary>The mages of the forest (ARMY__03 13 «Руфин» … 21 «Кочет») run their quest script (<see cref="OriginalRufin"/>, ARMY__03.WRK 8EC): they say what they want to the player
 /// through the message queue (the dialog window shows it), take the answers and switch the traps off. ADAPTERS in the world below: the creation of
-/// the switch object (FS:45), the unit step of the mage (DD/E1: he stands) and the reveal of the map (clears the fog of the player).</summary>
+/// the switch object (FS:45) and the reveal of the map (clears the fog of the player). His turn stands in the pass of the pool (<see cref="StepMage"/>).</summary>
 public sealed partial class Skirmish
 {
     private SkirmishRufinWorld? _rufinWorld;
@@ -16,7 +16,7 @@ public sealed partial class Skirmish
     public static bool IsFirstMage(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is 0 or 22 or 23;
     public static bool IsHermit(SkirmishActor actor) => actor.Scenery && actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex is >= 13 and <= 21;
 
-    /// <summary>A mage at war with the player is led as a unit (DAT of ARMY__03 13: reach 10, strike 7). A phantom always is, whoever owns him: the AH = 1 of the phantoms 3 (246) and 32 (2BA7) runs FS:E1 every update.</summary>
+    /// <summary>A mage at war with the player, or a phantom: the player's side of it only (the marks, the checks). The script itself does not ask: 82C3 looks for the enemies of his participant at every eighth update, and at peace there are none.</summary>
     public bool MageFights(SkirmishActor mage) => IsMageUnit(mage) && (IsPhantom(mage) || Diplomacy.AtWar(mage.Record[3], Rules.PlayerSlot));
     public static bool IsHiddenPhantom(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex == 32;
 
@@ -86,25 +86,20 @@ public sealed partial class Skirmish
     { public void DropItems(byte cellX, byte cellY, byte owner) => battle.DropItems(owner, cellX, cellY); }
     private MageDrop? _mageDrop;
 
-    public void MageVitals(SkirmishActor mage) { (_vitalsWorld ??= new(this)).Current = mage; OriginalCombatRules.Vitals(mage.Record, mage.Parameters, (byte)_globalTick, (byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, _terrainCatalog, _vitalsWorld); }
-
-    /// <summary>FS:E1 (8227): the counter +2E, the state machine of the unit (state 3 is the vanishing, FS:105; a pending request — bit 40h of +14 — ends any other state at once),
-    /// then the continuation of the script (<see cref="OriginalMageCloak"/>). The other actions (ED, E9, F1: stand, walk, strike) are done by UpdateUnit.</summary>
-    public void MageStandardStep(SkirmishActor mage)
+    /// <summary>FS:DD (90E9) of a mage: the living one is wounded, healed and draws his random byte by <see cref="TickVitals"/> (the motion 9210 follows in <see cref="OriginalBrainUpdate"/>, nothing stands between them);
+    /// a health of 0 or less goes to 95D3, the death, as for any unit.</summary>
+    private void MageVitals(SkirmishActor mage)
     {
-        var r = mage.Record; if ((IsHermit(mage) || IsFirstMage(mage)) && !MageFights(mage)) r[0x2e]++;   // UpdateUnit counts the updates of a fighting mage and of a phantom (8227)
-        if ((sbyte)r[0x19] > 0 && (r[0x17] & 0x80) == 0)
-        {
-            bool done = false;
-            if ((r[0x14] & 7) == 3)
-            {
-                done = VanishStep(mage);   // 878D waits for the motion machine to come to rest (8D89): a step under way is walked to its end (until 23.12 the port cut it short, and the mage kept the cell of the step)
-            }
-            else if ((r[0x14] & 0x40) != 0) done = true;
-            if (done) { r[0x14] = (byte)((r[0x14] >> 3) & 7); r[0x30] = 0; r[0x15] = 0; }
-        }
-        if (!MageFights(mage) || IsVanishing(mage)) { EnsureMotion(); BindWalk(mage); SwingStep(mage, null); mage.Stepping = (r[0x2d] & 15) == 2; if (!mage.Alive) return; }   // the brain steps the motion machine of a mage at war (OriginalBrainUpdate) except while he vanishes (UpdateUnit leaves him alone); a second step would eat the impact frame of his swing
-        if (IsPhantom(mage)) { if (mage.Source.TemplateIndex == 3) OriginalPhantom.Continuation(r); return; }   // the hidden phantom 32 (2BA7): AH = 1 ends with FS:E1, no continuation
+        if (mage.Alive) { TickVitals(mage); return; }
+        if (StruckDown(mage)) Bury(mage);
+        if (mage.Dying) LieDown(mage);
+    }
+    /// <summary>FS:E1 (8227) with the table of the script and the continuation after it. 8227 counts the updates of the dead too, and the continuation runs for them: that is where a dead hermit drops his items (FS:197).</summary>
+    private void MageUnitStep(SkirmishActor mage)
+    {
+        var r = mage.Record;
+        if (mage.Alive) OriginalBrainUpdate(mage); else r[0x2e]++;
+        if (IsPhantom(mage)) { if (mage.Source.TemplateIndex == 3) OriginalPhantom.Continuation(r); return; }   // 28B: his life has run out, +19 = 0; he dies on his next turn. The hidden phantom 32 (2BA7) ends with FS:E1
         _mageDrop ??= new MageDrop(this);
         // the continuation after the FS:E1 table is the hermit's own (verified for all nine, tests/fixtures/mage-cloak.json)
         switch (mage.Source.TemplateIndex)
@@ -116,54 +111,34 @@ public sealed partial class Skirmish
         }
     }
 
-    /// <summary>FS:105 (<see cref="OriginalVanishAction"/>) and the playback of its frames (the state-5 slice of 9210).</summary>
-    private bool VanishStep(SkirmishActor mage) => OriginalVanishAction.Step(mage.Record, mage.Parameters);
-
     /// <summary>The frame of the vanishing animation while it plays (state 5 of the motion byte), null otherwise.</summary>
     public int? VanishFrame(SkirmishActor mage) => IsMageUnit(mage) && (mage.Record[0x2d] & 15) == 5 ? BinaryPrimitives.ReadUInt16LittleEndian(mage.Record.AsSpan(1)) : null;
     /// <summary>A hidden mage (+32 ≠ 0, visibility mask +20 = 0) is seen and targeted by nobody.</summary>
     public static bool IsHidden(SkirmishActor actor) => IsHermit(actor) && actor.Record[0x20] == 0;
-    /// <summary>A mage or a phantom in state 3 (the vanishing action): UpdateUnit leaves him alone.</summary>
+    /// <summary>A mage or a phantom in state 3 (the vanishing action): he plays the frames and does nothing else.</summary>
     public bool IsVanishing(SkirmishActor actor) => IsMageUnit(actor) && ((actor.Record[0x14] & 7) == 3 || (actor.Record[0x2d] & 15) == 5 || (actor.Record[0x2d] >> 4) == 5);
 
     /// <summary>FS:16F = 11C73 of the hermit for the participant (tests).</summary>
     internal void MageSweep(SkirmishActor mage, byte participant) { _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage); _rufinWorld.Sweep(participant); }
     internal byte[] AiBlockRaw(int slot) => _aiBlocks[slot];
 
-    private void TickMages()
+    /// <summary>AH = 1 of a mage or a phantom at his turn of the pass (42BB), living or dead: the start of his script (ARMY__03.WRK; the quest part of a hermit), FS:DD, FS:E1 with the table of the script, the continuation.</summary>
+    internal void StepMage(SkirmishActor mage)
     {
-        TickMageFlashes();
-        if (_phantoms.Count == 0 && (!Rules.Fauna || _scenery.Count == 0)) return;
-        foreach (var mage in _scenery.Where(a => IsHermit(a) || IsFirstMage(a)).ToArray())
+        if (IsPhantom(mage)) { _phantomWorld ??= new PhantomWorld(this); _phantomWorld.Phantom = mage; OriginalPhantom.Update(_phantomWorld, mage.Record); return; }   // 246, 2BDB
+        _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage);
+        switch (mage.Source.TemplateIndex)
         {
-            _rufinWorld ??= new SkirmishRufinWorld(this);
-            _rufinWorld.Prepare(mage);
-            if (mage.Alive)
-            {
-                // each hermit has his own script (ARMY__03.WRK); all eight hermits (13..21) run their own
-                switch (mage.Source.TemplateIndex)
-                {
-                    case 14: OriginalOnis.Step(_rufinWorld, mage.Record); break;
-                    case 15: OriginalIrvil.Step(_rufinWorld, mage.Record); break;
-                    case 16: OriginalMiron.Step(_rufinWorld, mage.Record); break;
-                    case 17: OriginalMagus.Step(_rufinWorld, mage.Record); break;
-                    case 18: OriginalKevin.Step(_rufinWorld, mage.Record); break;
-                    case 19: OriginalGarik.Step(_rufinWorld, mage.Record); break;
-                    case 20: OriginalEfil.Step(_rufinWorld, mage.Record); break;
-                    case 21: OriginalKochet.Step(_rufinWorld, mage.Record); break;
-                    case 0 or 22 or 23: OriginalMage0.Step(_rufinWorld, mage.Record); break;   // ARMY__03.WRK 0: the redraw, then the standard step (vitals, FS:E1, the cloak 79..C5)
-                    default: OriginalRufin.Step(_rufinWorld, mage.Record); break;
-                }
-            }
-            if (!MageFights(mage)) { mage.Target = 0; continue; }   // at peace he stands
-            if (!mage.Alive || (mage.Record[0x14] & 7) == 3 || mage.Record[0x32] != 0) { mage.Route.Clear(); mage.Goal = null; continue; }   // vanishing or hidden: he does nothing
-            // the target of a mage at war is picked by the idle search of the unit step (D895) under the brain
-        }
-        foreach (var phantom in _phantoms.ToArray())
-        {
-            if (phantom.Alive) MageStandardStep(phantom);
-            if (!phantom.Alive) { if (!phantom.Removed) Kill(phantom); _phantoms.Remove(phantom); continue; }   // his life has run out (28B): he dies as any unit (90EF → 95D3)
-            if ((phantom.Record[0x14] & 7) == 3) { phantom.Route.Clear(); phantom.Goal = null; continue; }   // still appearing
+            case 14: OriginalOnis.Step(_rufinWorld, mage.Record); break;
+            case 15: OriginalIrvil.Step(_rufinWorld, mage.Record); break;
+            case 16: OriginalMiron.Step(_rufinWorld, mage.Record); break;
+            case 17: OriginalMagus.Step(_rufinWorld, mage.Record); break;
+            case 18: OriginalKevin.Step(_rufinWorld, mage.Record); break;
+            case 19: OriginalGarik.Step(_rufinWorld, mage.Record); break;
+            case 20: OriginalEfil.Step(_rufinWorld, mage.Record); break;
+            case 21: OriginalKochet.Step(_rufinWorld, mage.Record); break;
+            case 0 or 22 or 23: OriginalMage0.Step(_rufinWorld, mage.Record); break;   // ARMY__03.WRK 0: the redraw, then the standard step (vitals, FS:E1, the cloak 79..C5)
+            default: OriginalRufin.Step(_rufinWorld, mage.Record); break;
         }
     }
 
@@ -178,10 +153,11 @@ public sealed partial class Skirmish
     private readonly List<SkirmishActor> _phantoms = [];
     private sealed class PhantomWorld(Skirmish battle) : IPhantomWorld
     {
+        public SkirmishActor? Phantom;
         public void Appearance(byte army) { }   // FS:4D (AE3A): the pictures of the object, not needed
         public void Redraw() { }
-        public void Vitals() { }               // FS:DD is run by UpdateUnit
-        public void UnitStep() { }             // FS:E1 is MageStandardStep
+        public void Vitals() => battle.MageVitals(Phantom!);      // FS:DD
+        public void UnitStep() => battle.MageUnitStep(Phantom!);  // FS:E1 and the continuation after its table
         public byte Random() => battle._terrainCatalog.NextRandomByte();
     }
     private PhantomWorld? _phantomWorld;
@@ -340,7 +316,7 @@ public sealed partial class Skirmish
             return (false, null);   // the scripts of the hermits create nothing else
         }
         // FS:18F = 103EC: the switch leaves for the place (CL, CH) of the campaign (Rufin (1, 0), Miron (1, 1), ...: ARMY__03.WRK C31, 17D0) through the record (place, 0x22) of the file
-        // of the campaign; it opens the traps of the hermit's army on that map when the map is entered (Skirmish.TickSwitches). A failed send (AL = FFh) is not looked at by the scripts.
+        // of the campaign; it opens the traps of the hermit's army on that map when the map is entered (Skirmish.StepStandingSwitch). A failed send (AL = FFh) is not looked at by the scripts.
         public void Initialize(byte[] record, uint eax, uint ecx) => battle.SendLoose(record, (byte)ecx, (byte)(ecx >> 8), eax, 0);
         public void Remove(byte[] record) => battle.RemoveLoose(record);   // FS:15 = 98CC: the switch leaves the chain of its owner
         public void Redraw() { }
@@ -360,8 +336,8 @@ public sealed partial class Skirmish
             threshold = 0; if (!_byRecord.TryGetValue(record, out var a)) return false;
             threshold = a.Parameters[0x46]; uint flags = BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)); return (flags & 8) != 0 && (flags & 0x20) == 0;
         }
-        public void StandardVitals() { if (!battle.MageFights(_mage)) battle.MageVitals(_mage); }   // FS:DD (UpdateUnit runs it for a fighting mage)
-        public void StandardActions() => battle.MageStandardStep(_mage);                              // FS:E1 and the continuation after its table
+        public void StandardVitals() => battle.MageVitals(_mage);        // FS:DD
+        public void StandardActions() => battle.MageUnitStep(_mage);     // FS:E1 and the continuation after its table
         public void Voice(ushort id) { }
         public void Appearance(byte army) { }
         public byte Random() => battle._terrainCatalog.NextRandomByte();

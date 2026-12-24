@@ -274,9 +274,9 @@ public sealed partial class Skirmish : IDisposable
     private static readonly bool BrainTrace = System.Environment.GetEnvironmentVariable("BRAIN_TRACE") == "1";
     public bool IsBrainLed(SkirmishActor actor) => BrainLed(actor);
     internal bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) || OreLed(actor) || AiMinerLed(actor) || AiFellerLed(actor) || RecordLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
-    /// <summary>A hermit or a phantom at war is led by the brain too (<see cref="MageBrain"/>): the idle search, the walk and the strike of the standard unit step; the vanishing (state 3) and the continuation stay with MageStandardStep.</summary>
-    private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor) && MageFights(actor) && BrainHandlers(actor) != null;
-    private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);   // the hermits and phantoms fight by their own scripts (TickMages)
+    /// <summary>The hermits, the other mages and the phantoms are led by their own scripts (<see cref="StepMage"/>), at peace too.</summary>
+    private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor);
+    private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);
     private double GuidanceRefresh => ImprovedAi ? 0.5 : 0;
     private AStarGrid2D NewGuidanceGrid()
     {
@@ -334,12 +334,17 @@ public sealed partial class Skirmish : IDisposable
             if (copy < 0) return false;
             actor.PoolRecord = copy;
         }
-        unit[3] = newOwner; actor.Team = TeamOfSlot(newOwner);
+        foreach (var other in Actors) if (other != actor && other.Record.Length >= 0x20 && BinaryPrimitives.ReadUInt32LittleEndian(other.Record.AsSpan(0x1c)) == actor.Id) _staleTargets[other.Id] = actor.Id;
+        _chainChanged = true; unit[3] = newOwner; actor.Team = TeamOfSlot(newOwner);
         BinaryPrimitives.WriteUInt16LittleEndian(unit.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.AsSpan(0x17)) & 0xfd7f));
         actor.Target = 0; actor.ResumeGoal = null; actor.Route.Clear();
         actor.Goal = unit.Length >= 0x2e && (unit[0x2d] & 15) == 2 ? new Vector2I(unit[0x22], unit[0x23]) : null;   // the copy still walks (+2D, +22/+23 are copied): 7FA7 searches the way again from the state 0 of 9A8E
         return true;
     }
+    /// <summary>The record at the first place of the pool (offset 1, the first object of the participant 0), dead or alive (98DB leaves the bytes), or null.</summary>
+    internal byte[]? FirstOfPool() => (Actors.FirstOrDefault(a => PoolOrder(a) == 1) ?? Actors.FirstOrDefault(a => ObjectPool.OffsetOf(a.Source) == 1))?.Record;
+    /// <summary>Who had an object in +1C when D1BA copied it away: his reference stays on the old record, which carries 200h, and his next tail (4360) takes it off.</summary>
+    private readonly Dictionary<uint, uint> _staleTargets = [];
     private OriginalOccupancyMap? _detachGrid;
     /// <summary>FS:19F (B319) found a distant object in a pool chain that has no actor (it is not handed over).</summary>
     internal int DistantWithoutActor;
@@ -898,31 +903,101 @@ public sealed partial class Skirmish : IDisposable
     }
     /// <summary>A unit whose health another record has written down to 0 (the contact blow 80C4 of 7FA7) and who has not had his own turn since: his death starts there (90EF → 95D3). Until 23.12 nobody buried him:
     /// he was skipped as dead and his footprint blocked the cell for the rest of the battle.</summary>
-    private bool StruckDown(SkirmishActor actor) => !actor.Alive && !actor.Structure && !actor.Removed && !actor.Dying && !IsContainer(actor) && !IsDragon(actor) && !IsCaptive(actor) && !IsGroundItem(actor);
+    internal bool StruckDown(SkirmishActor actor) => !actor.Alive && !actor.Structure && !actor.Removed && !actor.Dying && !IsContainer(actor) && !IsDragon(actor) && !IsCaptive(actor) && !IsGroundItem(actor);
     /// <summary>42BB when [1C4F] lets it: the walk of the objects (the first world step of every two).</summary>
     private void ObjectPass(double dt)
     {
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
-        Prof("deaths", TickDeaths); Prof("building scripts", () => TickBuildingScripts()); Prof("buildings", TickBuildings); Prof("gates", TickGates); Prof("production", TickProduction);
-        // 42BB visits the settlements in order and each settlement's objects in pool order (the chain from +0E by the strides +10; an actor not placed in the pool yet comes last).
-        Prof("units", () =>
-        {
-        ReviveBewitched();
-        foreach (var actor in Actors.Where(a => !a.Structure && (a.Alive || StruckDown(a))).OrderBy(a => a.Record[3]).ThenBy(PoolOrder).ToArray())
-        {
-            if (!actor.Alive) { if (StruckDown(actor)) Kill(actor); continue; }   // 90EF: a health of 0 at the unit's own turn goes to 95D3, the death
-            if (IsBewitched(actor)) StepBewitched(actor);
-            else if (IsInvincible(actor)) { StepInvincible(actor); if (!actor.Alive) continue; }
-            UpdateUnit(actor, dt);
-            if (!actor.Alive) continue;
-            long ta = P0(); var engaged = Find(BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(0x1c)));
-            P1("u.find", ta);
-            OriginalCombatRules.AfterUpdate(actor.Record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
-        }
-        });
-        TickFauna(); TickPits(); TickContainers(); TickGroundItems(); TickCaptives(); TickSwitches(); TickMages(); TickRockfalls(); TickFlow(); TickRepairs(); TickBirds(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        Prof("pass", () => WalkPool(dt));
+        TickVisits(); TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
+    }
+    /// <summary>42F4..43A9: every participant in order, every object of his chain (buildings, units and the dying together) in the order of the pool, from +0E by the strides +10. The end of the chain (+9) is read again
+    /// after each object (4384), so an object made during the pass behind the current one still gets its update, and one handed over to a later participant (D1BA) gets it there.
+    /// An actor without a place in the pool comes last among those of his owner. The objects without an actor (traps, generators, camps, switches) stand in the chain with their scripts (<see cref="Script"/>).
+    /// The mages and the phantoms have their whole script there too (<see cref="StepMage"/>).</summary>
+    private void WalkPool(double dt)
+    {
+        ReviveBewitched();
+        (int Owner, int Place) Key(SkirmishActor a) => (a.Record[3], PoolOrder(a));
+        List<((int Owner, int Place) Key, SkirmishActor? Actor, byte[] Record)> Chain() => [.. Actors.Where(a => a.Dying || a.Collapsing || !a.Removed && (a.Structure || a.Scenery || a.Alive || StruckDown(a))).Select(a => (Key(a), (SkirmishActor?)a, a.Record))
+            .Concat(_scripts.Where(s => !s.Value.Actor).Select(s => (((int)s.Key[3], s.Value.Place), (SkirmishActor?)null, s.Key))).OrderBy(e => e.Item1)];   // OrderBy is stable: those without a place keep the order of their creation
+        var chain = Chain(); var unplaced = new HashSet<byte[]>(ReferenceEqualityComparer.Instance); int count = Actors.Count; var last = Actors.LastOrDefault(); _chainChanged = false;
+        for (int i = 0; i < chain.Count; i++)
+        {
+            var (key, actor, record) = chain[i];
+            if (key.Place == int.MaxValue && !unplaced.Add(record)) continue;
+            if (actor != null) VisitObject(actor, dt); else VisitLoose(record);
+            if (Actors.Count == count && ReferenceEquals(Actors.LastOrDefault(), last) && !_chainChanged) continue;
+            count = Actors.Count; last = Actors.LastOrDefault(); _chainChanged = false; chain = Chain();
+            i = chain.FindIndex(e => e.Key.CompareTo(key) > 0 || e.Key.Place == int.MaxValue && e.Key.Owner == key.Owner) - 1;
+            if (i < -1) break;   // nothing left behind the current object
+        }
+    }
+    /// <summary>An object has moved to the chain of another participant during the pass, or an object without an actor has come or gone.</summary>
+    private bool _chainChanged;
+    /// <summary>The objects whose script (AH = 1) is not that of a unit or a building, by their record: the place in the pool, whether an actor carries the record (a face, a wall, a chest with birds: his turn runs the script) and the script.</summary>
+    private readonly Dictionary<byte[], (int Place, bool Actor, Action Step)> _scripts = new(ReferenceEqualityComparer.Instance);
+    private void Script(byte[] record, int place, Action step, bool actor = false) { _scripts[record] = (place >= 0 ? place : int.MaxValue, actor, step); _chainChanged = true; }
+    private void EndScript(byte[] record) { if (_scripts.Remove(record)) _chainChanged = true; }
+    /// <summary>430E..4384 of an object without an actor. No record of the chain is shorter than 22h, so +1C is always its own.</summary>
+    private void VisitLoose(byte[] record)
+    {
+        if (!_scripts.TryGetValue(record, out var script)) return;
+        VisitedRecord?.Invoke(record); script.Step(); Tail(record, 0);
+    }
+    /// <summary>For the checks: the record of every object at its turn of the pass, with an actor or without.</summary>
+    internal Action<byte[]>? VisitedRecord;
+    /// <summary>For the checks: the objects of the pass without an actor and their places in the pool.</summary>
+    internal IEnumerable<(byte[] Record, int Place)> LooseObjects => _scripts.Where(s => !s.Value.Actor).Select(s => (s.Key, s.Value.Place));
+    /// <summary>430E..4384 of one object: its script with AH = 1, then the tail (the condition of this update into +1A, a removed or dead target out of +1C, the marks of the hits).</summary>
+    private void VisitObject(SkirmishActor actor, double dt)
+    {
+        int place = actor.PoolRecord; Visited?.Invoke(actor); VisitedRecord?.Invoke(actor.Record);
+        UpdateObject(actor, dt);
+        if (actor.PoolRecord == place || place < 0) ObjectTail(actor);   // after D1BA the tail works on the old record, the copy has its own turn
+    }
+    /// <summary>For the checks: one turn of a unit whose next random bytes are those at <paramref name="random"/> of the table 297E.</summary>
+    internal void SeedForTest(byte first, byte second) { _terrainCatalog.RandomIndex = first; _terrainCatalog.SecondaryIndex = second; }
+    internal void VisitForTest(SkirmishActor actor, byte random) { SeedForTest(random, 0); VisitObject(actor, 0); }
+    /// <summary>For the checks: every object at its turn of the pass.</summary>
+    internal Action<SkirmishActor>? Visited;
+    private void UpdateObject(SkirmishActor actor, double dt)
+    {
+        if (actor.Scenery && StepScenery(actor)) return;   // by the kind, before the rest: a jug is a structure too, and a broken one or a fallen dragon still runs its script
+        if (actor.Structure) { StepBuilding(actor); return; }
+        if (IsMageUnit(actor)) { StepMage(actor); return; }   // living or dead: the script is his own
+        if (!actor.Alive)
+        {
+            if (StruckDown(actor)) Bury(actor);   // 90EF: a health of 0 at the unit's own turn goes to 95D3, the death
+            if (actor.Dying) StepDeath(actor);
+            return;
+        }
+        if (IsBewitched(actor)) StepBewitched(actor);
+        else if (IsInvincible(actor)) { StepInvincible(actor); if (!actor.Alive) return; }
+        UpdateUnit(actor, dt);   // a health that ends in his own turn (912E, 91FE, his own blast) waits for the next one as well: 90E9 goes on to the motion (9210)
+        if (!BirdBrain && IsBird(actor)) StepAdapterBird(actor);
+        if (!actor.Alive) LeaderContinuation(actor);   // the leader's 116E comes after FS:E1 of this very turn
+    }
+    /// <summary>434D..4384.</summary>
+    private void ObjectTail(SkirmishActor actor) => Tail(actor.Record, actor.Id);
+    private void Tail(byte[] record, uint id)
+    {
+        uint reference = BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0x1c));
+        bool stale = _staleTargets.Remove(id, out uint old) && old == reference;
+        var engaged = reference == 0 || stale ? null : ActorOf(reference);   // the dead too: a target with the health 0 keeps the reference until his own turn makes it negative (4368)
+        if (engaged is { Removed: true, Dying: false, Collapsing: false }) engaged = null;
+        OriginalCombatRules.AfterUpdate(record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
+    }
+    /// <summary>AH = 1 of an object that is neither a unit nor a building: a jug, a chest, an item on the ground, a captive, a trap with a picture. False for the mages (<see cref="StepMage"/>) and the decorations without a script.</summary>
+    private bool StepScenery(SkirmishActor actor)
+    {
+        if (_scripts.TryGetValue(actor.Record, out var script)) { script.Step(); return true; }
+        if (IsContainer(actor)) { StepContainer(actor); return true; }
+        if (IsGroundItem(actor)) { StepGroundItem(actor); return true; }
+        if (IsCaptive(actor)) { StepCaptive(actor); return true; }
+        return false;
     }
     /// <summary>The rest of a world step in the order of the frame 319F (31A4..321C, docs/continuation.md 8.12): 96CD (the pool, with the stones), D3E5 (population), 11B4E (craters), 12383 (items),
     /// 1E7EA (the AI; the second step is the original's turn only), 9BF9 (the counters and the wind). The AI, the craters and the wind draw from the same streams 9E41/9E55, so the order is part of the result.
@@ -930,7 +1005,7 @@ public sealed partial class Skirmish : IDisposable
     private void WorldStep(int step)
     {
         _poolStep = step;
-        Fx.Update(); FinishStones();
+        Fx.Update(); TickMageFlashes(); FinishStones();
         Prof("population", () => PopulationStep(step));
         HealStep();
         ItemStep(step);
@@ -955,11 +1030,11 @@ public sealed partial class Skirmish : IDisposable
     private bool _enemyKnown;
     private void UpdateUnit(SkirmishActor actor, double dt)
     {
-            if (!actor.Alive || (actor.Scenery && !MageFights(actor))) return;
-            if (IsVanishing(actor)) { actor.Record[0x2e]++; return; }   // the action is MageStandardStep's; 8227 counts the update all the same   // decorations do nothing; a mage at war acts like a unit
+            if (!actor.Alive || actor.Scenery) return;   // decorations do nothing
             actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
             _returnTable = null;
-            long t0 = P0(); bool vitals = TickVitals(actor); P1("u.vitals", t0); if (vitals) return;
+            if (actor.Source.TemplateFile == FaunaFile && actor.Source.TemplateIndex == 0) ObjectVoice(actor, 0, 0x7ff);   // ARMY__05.WRK 27..31: FS:129 with no sound before the vitals; its random byte is spent (the raven has no such call)
+            long t0 = P0(); TickVitals(actor); P1("u.vitals", t0);
             if (actor.Source.TemplateFile == "ARMY__01.DAT" && BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) == 0xf64)
             {
                 // ARMY__01.WRK F64 (the chained warrior): the script only turns the frame +1 (every fourth update, 907h..911h) and never calls the unit step: it does not walk, search or strike.
@@ -1094,7 +1169,7 @@ public sealed partial class Skirmish : IDisposable
     private sealed class SkirmishMoveWorld(Skirmish battle, SkirmishActor actor) : IMoveWorld
     {
         public uint LimitX => (uint)battle.Map.Width * 32; public uint LimitY => (uint)battle.Map.Height * 32;
-        public uint Angle(uint goalX, uint x, uint goalY, uint y) => OriginalDirectionRules.Between(battle._arctangent, x, y, goalX, goalY);   // 6996
+        public uint Angle(uint goalX, uint x, uint goalY, uint y) => OriginalDirectionRules.Word(battle._arctangent, x, y, goalX, goalY);   // 6996
         public void Occupancy(uint reference) => battle.Occupancy.WriteFootprint(actor.Parameters[3], actor.Parameters[4], actor.Record[0x0d],
             BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), reference);
         /// <summary>AC63 (<see cref="OriginalCreationPlacement.Probe"/>) for the pixel (x, y) on the plane of the unit: the plane is empty under the footprint (the unit has taken its own off with 43B0) and the terrain bears it.</summary>
@@ -1526,7 +1601,16 @@ public sealed partial class Skirmish : IDisposable
         }
         if (hurt > 0 && building.Team == 0) Log($"Обломки {building.Source.TemplateName.ToLowerInvariant()} задели бойцов: {hurt}.");
     }
-    private void Kill(SkirmishActor target) { LeaderContinuation(target); SiegeDebris(target); Remove(target, true); }
+    /// <summary>A unit with the health 0 keeps his cell and his place until his next turn of the pass, where 90EF finds it (<see cref="StruckDown"/>, <see cref="Bury"/>), whoever struck him; the rest dies at once.</summary>
+    private void Kill(SkirmishActor target)
+    {
+        if (StruckDown(target)) return;
+        Bury(target);
+    }
+    private void Bury(SkirmishActor target)
+    {
+        LeaderContinuation(target); SiegeDebris(target); Remove(target, true);
+    }
     /// <summary>The removal at the end of the frame tail's countdown (C8E0..CA3B: at +19 = FAh the tail has just made the ruin DAT[50] and calls 98CC). The port's debris falls on the beaten-down
     /// and the demolished buildings, not on the worn and decayed ones (with it there the red AI loses the soldiers of its march, SkirmishRivalChecks — debt, docs/continuation.md).</summary>
     private void KillAfterTail(SkirmishActor target) => Remove(target, target.Demolished || target.Struck, ruin: false, now: true);
@@ -1534,9 +1618,10 @@ public sealed partial class Skirmish : IDisposable
     /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
     private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
     {
-        if (IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
+        if (IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target) || _scripts.ContainsKey(target.Record)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
         target.Collapsing = false; target.Removed = true;
+        if (IsPhantom(target)) _phantoms.Remove(target);
         Occupancy.ClearReference(target.Id);
         target.Route.Clear(); target.Stepping = false;
         target.Dying = !target.Structure;
@@ -1545,36 +1630,41 @@ public sealed partial class Skirmish : IDisposable
         Log($"{target.Source.TemplateName} {(target.Team == 0 ? "потерян" : "уничтожен")}.");
     }
     /// <summary>95D3/A4DF for dead units: death frames by hit kind, then removal. Occupancy was already cleared by Kill.</summary>
-    private void TickDeaths()
+    private void StepDeath(SkirmishActor actor)
     {
-        foreach (var actor in Actors.Where(a => a.Dying).ToArray())
-        {
-            var (special, voice) = OriginalDeathRules.Dispatch(actor.Record, actor.Parameters);
-            if (special) { FallingDeath(actor); continue; }
-            if (voice is { } deathSound) ObjectSound(actor, deathSound);   // DAT[A7]
-            OriginalDeathRules.Step(actor.Record, actor.Parameters, new DeathWorld(this, actor));
-        }
+        LieDown(actor);
+        if (actor.Record.Length > 0x2e) actor.Record[0x2e]++;   // FS:E1 = 8227 follows in every script of a unit and counts the updates of the dead too: A4DF turns its frames on the even ones
+    }
+    private void LieDown(SkirmishActor actor)
+    {
+        var (special, voice) = OriginalDeathRules.Dispatch(actor.Record, actor.Parameters);
+        if (special) { FallingDeath(actor); return; }
+        if (voice is { } deathSound) ObjectSound(actor, deathSound);   // DAT[A7]
+        OriginalDeathRules.Step(actor.Record, actor.Parameters, new DeathWorld(this, actor));
     }
     private sealed class DeathWorld(Skirmish battle, SkirmishActor actor) : IDeathWorld
     {
         /// <summary>A4FE: 43B0 with zero. A unit on the map has lost its footprint in <see cref="Skirmish.Remove"/> already; one whom CB21 has let out of a building after his death (3Ch of CB77) has just got it back.</summary>
-        public void ClearOccupancy() => battle.Occupancy.ClearReference(actor.Id);
+        public void ClearOccupancy()
+        {
+            var place = actor.Record.AsSpan(4, 8).ToArray();   // A4F1..A506: 9A8E ends the step (+24 = 0), but he lies where he was
+            if (actor.Record.Length >= 0x2e) battle.EndStep(actor);
+            battle.Occupancy.ClearReference(actor.Id); place.CopyTo(actor.Record, 4);
+        }
         /// <summary>9727 of the corpse: the type DAT[53 + kind] of the army of the dead unit (SkirmishDeathEffects).</summary>
         public void Corpse(byte army, byte code, uint x, uint y) => battle.DeathEffect(actor, army, code, x, y);
         public void Remove() { actor.Dying = false; battle.DetachFromPool(actor); }
         public byte TerrainClass() => (byte)(battle._properties[(int)(battle.Map.Cells[actor.Cell.Y * battle.Map.Width + actor.Cell.X] & 0xffff) * 8] & 7);
     }
     /// <summary>90E9 unit prefix; returns true when the unit died this update.</summary>
-    private bool TickVitals(SkirmishActor actor)
+    private void TickVitals(SkirmishActor actor)
     {
         byte before = actor.Record[0x2d];
         (_vitalsWorld ??= new(this)).Current = actor;
         OriginalCombatRules.Vitals(actor.Record, actor.Parameters, _globalTick, (byte)Map.Width, (byte)Map.Height, Map.Cells, _properties, _terrainCatalog, _vitalsWorld);
-        if (!actor.Alive) { Kill(actor); return true; }
         // 8E0E requested flight to a random cell; non-workers follow it through the route bridge.
         if (!actor.Worker && (actor.Record[0x2d] >> 4) == 2 && (before >> 4) != 2)
-        { actor.Target = 0; actor.Goal = new Vector2I(actor.Record[0x22], actor.Record[0x23]); actor.Route.Clear(); actor.ReplanTimer = 0; }
-        return false;
+        { actor.Target = 0; actor.Goal = new Vector2I(actor.Record[0x22], actor.Record[0x23]); if (FlowHelps(actor)) actor.Route.Clear(); actor.ReplanTimer = 0; }
     }
     private VitalsWorld? _vitalsWorld;
     /// <summary>The participants whose leader entry [1CCB + 16h · participant] 8A54 erased (FFh: the character is lost for the campaign).</summary>

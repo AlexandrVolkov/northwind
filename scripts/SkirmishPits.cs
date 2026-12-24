@@ -23,18 +23,15 @@ public sealed partial class Skirmish
                 OriginalPit.Initialize(record); record[0x15] = 0; record[0x14] &= 0x7f;
                 _pits.Add(record); if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _pitRecords[at] = record;   // FS:14F finds the trap by its place in the chain of the owner
                 _pitTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
+                Script(record, ObjectPool.OffsetOf(obj), () => StepPit(record));
             }
         _pitWorld = new SkirmishPitWorld(this);
     }
 
-    private void TickPits()
+    private void StepPit(byte[] pit)
     {
-        if (_pitWorld == null) return;
-        foreach (var pit in _pits)
-        {
-            if (pit[0x0e] == 31) MultiPitWrapper(pit);
-            OriginalPit.Step(_pitWorld, pit, (byte)_globalTick, 0);
-        }
+        if (pit[0x0e] == 31) MultiPitWrapper(pit);
+        OriginalPit.Step(_pitWorld!, pit, (byte)_globalTick, 0);
     }
 
     /// <summary>The wrapper 2B74 of the multi-pit (ARMY__03 31) at AH = 1, as the ported <see cref="OriginalArmy03Effects.Wrapper"/>: +22 (the trap's hostile mask) is the field +12h of the owner's

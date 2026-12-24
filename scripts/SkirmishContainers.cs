@@ -61,18 +61,18 @@ public sealed partial class Skirmish
         public override void Remove(byte[] record) => services.Remove();
     }
 
-    private void TickContainers()
+    private void StepContainer(SkirmishActor container)
     {
-        if (_scenery.Count == 0) return;
-        foreach (var container in _scenery.Where(IsContainer).ToArray())
-        {
-            var services = new ContainerServices(this, container.Record);
-            if (IsPhantomJug(container)) OriginalObjectScripts.JugPhantom(new PhantomJugWorld(this, container, services), container.Record, 1);
-            else OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
-            if (!services.Removed) continue;
-            Occupancy.ClearReference(container.Id); Actors.Remove(container); _scenery.Remove(container);
-            foreach (var unit in Actors.Where(a => a.VisitTarget == container.Id)) unit.VisitTarget = 0;
-        }
+        var services = new ContainerServices(this, container.Record);
+        if (IsPhantomJug(container)) OriginalObjectScripts.JugPhantom(new PhantomJugWorld(this, container, services), container.Record, 1);
+        else OriginalContainer.Step(container.Record, BinaryPrimitives.ReadUInt16LittleEndian(container.Parameters.AsSpan(0x48)), IsChest(container), services);
+        if (!services.Removed) return;
+        Occupancy.ClearReference(container.Id); Actors.Remove(container); _scenery.Remove(container); _chainChanged = true;
+        foreach (var unit in Actors.Where(a => a.VisitTarget == container.Id)) unit.VisitTarget = 0;
+    }
+    /// <summary>ADAPTER: 902F of the units sent to a jug, a chest or an item; in the original it is an action of the unit's own turn, the port runs it after the pass.</summary>
+    private void TickVisits()
+    {
         foreach (var unit in Actors.Where(a => a.VisitTarget != 0 && a.Alive).ToArray())
         {
             if (Find(unit.VisitTarget) is not { } box || !IsVisitable(box)) { unit.VisitTarget = 0; continue; }
