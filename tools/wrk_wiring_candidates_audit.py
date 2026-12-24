@@ -369,7 +369,7 @@ PRIMARY_CANDIDATES: list[dict[str, Any]] = [
         ],
         "missing_for_call": (
             "**Подключено (21.12):** `SkirmishContainers.StepContainer` вызывает `OriginalObjectScripts.JugPhantom(..., 1)` через `PhantomJugWorld` "
-            "(43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitWorld` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) "
+            "(43E5, 10AD2, A758 → `SpawnPhantom`, 9727 пыль 7, удаление), `VisitScript` возвращает `(1, false)`, а порождаемый `ARMY__03:32` (`2BA7`, таблица `2BFC`) "
             "ведётся `Phantom32Handlers` (`Phantom32Handler = 0xf0002c1d` → `OriginalObjectScripts.Phantom32Idle`). "
             "Замечание-мелочь: `SpawnPhantom` вызывает `OriginalPhantom.Initialize` (устанавливает `+0F=7`, `Appearance`, `+2E=random`), что идентично `OriginalObjectScripts.Phantom32(..., 0)`."
         ),

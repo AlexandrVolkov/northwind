@@ -101,7 +101,7 @@ public sealed partial class Skirmish
         && actor.Parameters[3] == 1 && actor.Parameters[4] == 1 && WorkerScript(actor) is (false, 0x7f5 or 0x8fe or 0x9ed) or (true, 0xa77 or 0xb4f or 0xc1c);
     private static bool NoPortJob(SkirmishActor actor) => actor.GatherTree == null && !actor.MineJob && actor.PreferredMill == 0 && actor.LastJob == null;
     private static void ClearPortJob(SkirmishActor actor)
-    { actor.GatherTree = actor.BrainTree = null; actor.MineJob = false; actor.PreferredMill = 0; actor.LastJob = null; actor.HarvestPrepared = false; actor.Goal = actor.ResumeGoal = null; actor.VisitTarget = 0; }
+    { actor.GatherTree = actor.BrainTree = null; actor.MineJob = false; actor.PreferredMill = 0; actor.LastJob = null; actor.HarvestPrepared = false; actor.Goal = actor.ResumeGoal = null; }
     /// <summary>The table of the carrier's script for the update in which the carrier without cargo becomes the empty worker: 9B2 / A9B (BE9 / CB0) return into the same script, and its own 8227 ends the update by its own table
     /// (8FE: 95F, the state 0 = 986 takes the request 58h at once). The table of the worker 7F5 serves from the next update on; until 23.12 it was taken here, and 82C3 made the worker step aside first (+17 bit 20h of the sawmill).</summary>
     private uint[]? _returnTable;
@@ -293,7 +293,7 @@ public sealed partial class Skirmish
                 {
                     var box = battle.Find(g.Edi);
                     if (box == null || (sbyte)box.Record[0x19] <= 0 || (BitConverter.ToUInt32(box.Parameters, 0x40) & 0x20000) == 0) { g.Eax &= 0xffff0000; g.Ah = 0xff; g.Zf = false; return; }
-                    if (box.Source.TemplateFile == "ARMY__03.DAT" && box.Source.TemplateIndex is 24 or 25 or 26)   // the manuscripts (ARMY__03.WRK 2710/2780/278D, AH = 8): a taken page leaves AH = 0, ZF = 1 (XOR AH,AH), a refused one AH = FFh, ZF = 0
+                    if (IsManuscript(box))   // the manuscripts (ARMY__03.WRK 2710/2780/278D, AH = 8): a taken page leaves AH = 0, ZF = 1 (XOR AH,AH), a refused one AH = FFh, ZF = 0
                     {
                         ushort ax = OriginalObjectScripts.Manuscript(new GroundItemWorld(battle), box.Record, 8, 0, record[3]);
                         g.Al = (byte)ax; g.Ah = (byte)(ax >> 8); g.Zf = (ax >> 8) == 0; return;
@@ -303,14 +303,13 @@ public sealed partial class Skirmish
                         g.Al = 1; g.Ah = 8; g.Zf = false; return;
                     }
                     if (!IsVisitable(box)) throw new ActionNotDriven($"12406: the script AH = 8 of {box.Source.TemplateFile} {box.Source.TemplateIndex}");
-                    var (al, zf) = IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : OriginalContainer.Visit(box.Record, IsChest(box));
+                    var (al, zf) = VisitScript(box);
                     g.Al = al; g.Zf = zf; return;
                 }
                 case 0x1243a:   // the item AL for the participant AH (the ported 1243A: the handler AH = 2 consumes it or it takes the first free slot +CD)
                 {
                     byte item = g.Al;
-                    var (al, zf) = item < battle.ItemTable.Count ? battle.ItemRules.Pickup(battle.ItemWorld, item, g.Ah) : ((byte)0, true);
-                    if (actor.Team == 0 && al != 0xff && item != 0) battle.Log($"Подобран предмет: {battle.ItemName(item)}.");
+                    var (al, zf) = item < battle.ItemTable.Count ? battle.PickUp(item, g.Ah) : ((byte)0, true);
                     g.Al = al; g.Zf = zf; return;
                 }
                 case 0x8c1e:   // the unit at rest faces the object EDI: a pending request (+2D & 0Fh) is cleared (8C98, OR AL,FFh: ZF = 0); else 960B toward the object's point, and a unit not yet facing it asks for the turn (+2D high nibble 1)

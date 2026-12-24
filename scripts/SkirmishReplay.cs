@@ -68,7 +68,7 @@ public sealed partial class Skirmish
                     case "Demolish": Demolish(Find(e.Ids[0])!); break;
                     case "GateMode": SetGateMode(Find(e.Ids[0])!, e.Ints[0]); break;
                     case "Research": StartResearch(Find(e.Ids[0])!, ResearchRows().First(r => r.Id == e.Ints[0])); break;
-                    case "Visit": Visit(e.Ids, (uint)e.Ints[0]); break;
+                    case "Visit": break;   // the order of the port until 24.12: the "Move" it gave stands after it in the journal
                     case "WorkMine": WorkMine(e.Ids, (uint)e.Ints[0]); break;
                     case "Answer": AnswerDialog(new DialogLine(e.Ints[0], (byte)e.Ints[1], "", [], 0), (byte)e.Ints[2]); break;
                     case "Message": SendMessage((byte)e.Ints[0], (byte)e.Ints[1], (byte)e.Ints[2]); break;

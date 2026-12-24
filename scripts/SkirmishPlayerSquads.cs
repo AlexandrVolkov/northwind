@@ -100,9 +100,7 @@ public sealed partial class Skirmish
     private bool Commit(byte id, OriginalPointerCommands.Tool tool, Vector2I cell, OriginalPointerCommands.Destination target)
     {
         if (PlayerBlock is not { } block) return false;
-        if (!OriginalPointerCommands.TryCommitSquadOrder(tool, block, id, new((byte)cell.X, (byte)cell.Y), target, new((byte)Map.Width, (byte)Map.Height))) return false;
-        foreach (var unit in SquadMembers(id)) unit.VisitTarget = 0;
-        return true;
+        return OriginalPointerCommands.TryCommitSquadOrder(tool, block, id, new((byte)cell.X, (byte)cell.Y), target, new((byte)Map.Width, (byte)Map.Height));
     }
     /// <summary>ADAPTER: 1F3E9 before an order the port still gives to every member by itself (items, the workers of a mixed squad), so that the old order of the squad does not call them back.</summary>
     public void SquadIdle(byte id)

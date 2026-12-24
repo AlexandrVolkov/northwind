@@ -33,7 +33,7 @@ class ArrivalRandomTests(unittest.TestCase):
         self.assertIn("11B4E", report)
         self.assertIn("HealStep", report)
         self.assertIn("`24 / 1`", report)
-        self.assertIn("`147 / 51`", report)
+        self.assertIn("`98 / 1`", report)
         sabotaged = report.replace("`24 / 1`", "`25 / 1`", 1)
         self.assertNotEqual(sabotaged, report)
 

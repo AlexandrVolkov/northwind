@@ -28,6 +28,7 @@ STRIDE = 0x200                      # the records keep their order in the pool, 
 SKIPPED = {('ARMY__00.DAT', 0), ('ARMY__05.DAT', 1), ('ARMY__03.DAT', 28)}
 BUILDINGS = {('ARMY__02.DAT', 2), ('ARMY__02.DAT', 4), ('ARMY__02.DAT', 6), ('ARMY__01.DAT', 13)}   # the castle, the sawmill, the working mine; the lumbermill of the horde
 BUILDINGS |= {('ARMY__03.DAT', k) for k in (1, 9, 10, 11, 29, 30, 33)}   # the jugs and the chests
+BUILDINGS |= {('ARMY__00.DAT', k) for k in range(2, 30) if k not in (23, 24)} | {('ARMY__03.DAT', k) for k in (24, 25, 26)}   # the items on the ground and the manuscripts (fs:[8], FS:157 = D2D1)
 FIELDS = [(4, 8, 'the place'), (0xe, 1, 'the template'), (0x14, 1, 'the state +14'), (0x15, 1, 'the phase +15'), (0x19, 1, 'the health'), (0x24, 1, 'the phase of the walk +24'), (0x25, 1, 'the heading +25'),
           (0x2c, 1, 'the rest of the step +2C'), (0x2d, 1, 'the motion +2D')]
 BUILDING_FIELDS = [(0xf, 1, 'the work +0F'), (0x14, 2, 'the state +14'), (0x16, 1, 'the counter +16'), (0x17, 2, 'the flags +17'), (0x19, 2, 'the condition +19'), (0x20, 8, 'the work +20')]
@@ -52,7 +53,7 @@ class World:
         for slot, procedure in services.items(): self.store(FS + slot, procedure)
         for entry in (0x813e, 0x9727, 0xcfac): self.write(CODE + entry, b'\xc3')
         self.write(DATA + 0x9091, b'\0')   # no sound
-        self.store(0x6aa, POOL); self.store(0x6b6, ROUTES); count = len(dump['hostile']); self.write(0x6c6, bytes([count, 6, count])); self.write(FS + 0x142, bytes([count])); self.store(FS, dump['height'] << 5); self.store(FS + 4, dump['width'] << 5); self.write(ROUTES, bytes.fromhex(dump['routes'])[:0x2000 * count])
+        self.store(0x6aa, POOL); self.store(0x6b6, ROUTES); count = len(dump['hostile']); self.write(0x6c6, bytes([count, 6, count])); self.write(FS + 0x142, bytes([count])); self.store(FS + 8, POOL); self.store(FS, dump['height'] << 5); self.store(FS + 4, dump['width'] << 5); self.write(ROUTES, bytes.fromhex(dump['routes'])[:0x2000 * count])
         self.write(0x18ce, struct.pack('<8I', *(PLANES + 4 * width * height * k for k in range(3)), 0, width, height, width * 32, height * 32))
         properties = bytes.fromhex(dump['properties']); self.store(0x18ee, MAP); self.store(0x18fe, SEG); self.store(0x1902, len(properties) // 8)
         self.write(MAP, struct.pack(f'<{width * height}I', *dump['cells'])); self.write(SEG, properties)

@@ -139,9 +139,18 @@ public partial class TestRunner
                     using (var again = Load(data)) Check(again.Clock == came && again.HalfStep && WorldFingerprint(again) == WorldFingerprint(battle), $"The save of the version 6 repeats the arrival with the clock ({again.Clock})");
                     using (var older = Load(data with { Clock = null })) Check(older.Clock.Time == 4 && !older.HalfStep && older.UpdatesRun == 2, $"A save of the version 5 (no clock) repeats its four steps from 0 ({older.Clock})");
                     Check(crossed && MapAssets.Current == target, "C123 first arrival diagnostic captured");
+                    Check(CampaignRng(battle)[1] < 50, $"11087 calls neither 11B4E (ten bytes of 9E55 a step) nor 12383: {string.Join("/", CampaignRng(battle))} after the five steps");
                     rows.Add(new { player, from, map = MapAssets.Current, rngLoaded, rngAdvance,
                         campaignBefore = counter, campaignAfterAdvance5 = advanceCounter,
                         arrivalUpdates = battle.UpdatesRun, arrivalTime = battle.WorldTime, rngAfterArrival = CampaignRng(battle) });
+                    // The leader comes without a settlement: the census gives him alone 2000 = 7D0h, just above the gate 7CFh of the loot search (DA7F, 902F).
+                    var hero = battle.Hero; uint atFirst = battle.AiStrength((byte)player); battle.Stop([hero.Id]); void Updates(int n) { for (int i = 0; i < n; i++) { hero.Record[0x19] = 100; battle.Advance(1 / battle.Rules.TicksPerSecond); } }
+                    Updates(40); uint later = battle.AiStrength((byte)player); battle.Stop([hero.Id]); byte thing = 0x0a; int free = Array.IndexOf(battle.Inventory.ToArray(), (byte)0); int had = battle.Inventory.ToArray().Count(c => c == thing);
+                    battle.Inventory[free] = thing; var kept = battle.Inventory.ToArray(); for (int i = 0; i < kept.Length; i++) if (i != free) battle.Inventory[i] = 0;
+                    var home = hero.Cell; int Far(Vector2I c) => Math.Max(Math.Abs(c.X - home.X), Math.Abs(c.Y - home.Y));
+                    var at = Enumerable.Range(-4, 9).SelectMany(y => Enumerable.Range(-4, 9).Select(x => home + new Vector2I(x, y))).Where(c => Far(c) is 3 or 4 && battle.Inside(c) && battle.CanStand(hero, c)).OrderBy(Far).First(); battle.DropItems((byte)player, (byte)at.X, (byte)at.Y); var item = battle.GroundItems.Last(); for (int i = 0; i < kept.Length; i++) if (i != free) battle.Inventory[i] = kept[i];
+                    Updates(16); bool lies = item.Record[0x14] == 0 && battle.GroundItems.Contains(item); bool walks = battle.Move([hero.Id], at) > 0; int waited = 0; for (; waited < 400 && battle.Inventory.ToArray().Count(c => c == thing) == had; waited++) Updates(1);
+                    Check(later > 0x7cf && lies && walks && waited < 400, $"C123: after {from} → {target} the leader alone walks to an item and takes it (lies {lies}, walks {walks}, strength {atFirst} → {later}, {waited} updates, the hero {hero.Cell}, the item {item.Cell})");
                 }
                 finally { RemoveChild(scene); scene.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
                 foreach (string kind in new[] { "game", "campaign", "auto" })
