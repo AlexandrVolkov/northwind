@@ -182,6 +182,9 @@ public partial class TestRunner
             DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://build"));
             GetViewport().GetTexture().GetImage().SavePng("res://build/delivery-entry.png");
         }
+        // AD5F reads all three planes: a bird over the site refuses the building, as in the original. The scene runs by the clock, so wait until it has flown on.
+        for (int i = 0; i < 600 && scene.Battle.ProbeMill(site).Status != ConstructionPlacementStatus.Clear; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        Check(scene.Battle.ProbeMill(site).Status == ConstructionPlacementStatus.Clear, "The site is free for the click");
         Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = screen });
         Input.ParseInputEvent(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false, Position = screen });
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);

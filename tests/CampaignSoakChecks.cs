@@ -84,12 +84,28 @@ public partial class TestRunner
             }
             else
             {
-                battle.SyncObjectPool();
+                HitMages(battle, System.Environment.GetEnvironmentVariable("SOAK_HIT") ?? ""); battle.SyncObjectPool();
                 _state = battle.Actors.Where(a => a.Record.Length >= 0x1a).Select(a => new { id = a.Id, pool = a.PoolRecord, alive = (a.Alive || a.Scenery) && !a.Removed, structure = a.Structure, record = Convert.ToHexString(a.Record) })
                     .Concat(battle.LooseObjects.Select(l => new { id = LooseId(l.Place), pool = l.Place, alive = true, structure = false, record = Convert.ToHexString(l.Record) })).ToArray();
                 _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _blocks = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.AiBlock(k)))]; _participants = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.ParticipantRecord(k)))]; _hostile = [.. battle.Diplomacy.Hostile];
             }
             if (tick == _at + _count) System.IO.File.WriteAllText(file, JsonSerializer.Serialize(new { width = battle.Map.Width, height = battle.Map.Height, armies = Enumerable.Range(0, 6).Select(k => battle.ArmyFileName((byte)k)).Where(f => f.EndsWith(".DAT")).ToArray(), cells = _cells, properties = battle.Map.SegmentPropertiesHex, planes = _planes, hostile = _hostile, routes = _routes, blocks = _blocks, participants = _participants, units = _state, frames = _frames }));
+        }
+        /// <summary>SOAK_HIT before the dump: 1 wounds the mages (881B for Miron, Kevin and Efil, 878D for the others), kill takes their health, war sets three archers of the player beside each one and both at war.</summary>
+        private static void HitMages(Skirmish battle, string how)
+        {
+            if (how == "") return;
+            foreach (var mage in battle.Actors.Where(Skirmish.IsMageUnit).ToArray())
+            {
+                byte[] r = mage.Record; int player = battle.Rules.PlayerSlot;
+                if (how == "kill") r[0x19] = 0;
+                else if (how != "war") { if (mage.Source.TemplateIndex is 16 or 18 or 20) r[0x17] |= 1; else if (!Skirmish.IsPhantom(mage)) r[0x19] = 0x1c; }
+                else if (mage.Scenery)
+                {
+                    r[0x31] = 5; battle.Diplomacy.Hostile[r[3]] |= 1u << player; battle.Diplomacy.Hostile[player] |= 1u << r[3];
+                    for (int k = 0; k < 3; k++) battle.SpawnForTest(1, mage.Cell + new Vector2I(3, k - 1), 0);
+                }
+            }
         }
         private uint[] _planes = [], _cells = [], _hostile = []; private string _routes = ""; private string[] _blocks = [], _participants = [];
     }

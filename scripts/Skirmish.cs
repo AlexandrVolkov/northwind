@@ -274,9 +274,9 @@ public sealed partial class Skirmish : IDisposable
     private static readonly bool BrainTrace = System.Environment.GetEnvironmentVariable("BRAIN_TRACE") == "1";
     public bool IsBrainLed(SkirmishActor actor) => BrainLed(actor);
     internal bool BrainLed(SkirmishActor actor) => OriginalBrain && actor.Worker ? WorkerLed(actor) || CarrierLed(actor) || OreLed(actor) || AiMinerLed(actor) || AiFellerLed(actor) || RecordLed(actor) : OriginalBrain && !actor.Structure && ((Engages(actor) && !actor.Scenery && BrainHandlers(actor) != null) || MageLed(actor));
-    /// <summary>A hermit or a phantom at war is led by the brain too (<see cref="MageBrain"/>): the idle search, the walk and the strike of the standard unit step; the vanishing (state 3) and the continuation stay with MageStandardStep.</summary>
-    private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor) && MageFights(actor) && BrainHandlers(actor) != null;
-    private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);   // the hermits and phantoms fight by their own scripts (TickMages)
+    /// <summary>The hermits, the other mages and the phantoms are led by their own scripts (<see cref="StepMage"/>), at peace too.</summary>
+    private bool MageLed(SkirmishActor actor) => MageBrain && actor.Alive && IsMageUnit(actor);
+    private bool Engages(SkirmishActor actor) => OriginalEngagement && !IsMageUnit(actor);
     private double GuidanceRefresh => ImprovedAi ? 0.5 : 0;
     private AStarGrid2D NewGuidanceGrid()
     {
@@ -910,13 +910,13 @@ public sealed partial class Skirmish : IDisposable
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         Prof("pass", () => WalkPool(dt));
-        TickVisits(); TickMages(); TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        TickVisits(); TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
     /// <summary>42F4..43A9: every participant in order, every object of his chain (buildings, units and the dying together) in the order of the pool, from +0E by the strides +10. The end of the chain (+9) is read again
     /// after each object (4384), so an object made during the pass behind the current one still gets its update, and one handed over to a later participant (D1BA) gets it there.
     /// An actor without a place in the pool comes last among those of his owner. The objects without an actor (traps, generators, camps, switches) stand in the chain with their scripts (<see cref="Script"/>).
-    /// The own part of the scripts of the mages and phantoms follows after the pass (<see cref="TickMages"/>; debt, docs/continuation.md).</summary>
+    /// The mages and the phantoms have their whole script there too (<see cref="StepMage"/>).</summary>
     private void WalkPool(double dt)
     {
         ReviveBewitched();
@@ -967,6 +967,7 @@ public sealed partial class Skirmish : IDisposable
     {
         if (actor.Scenery && StepScenery(actor)) return;   // by the kind, before the rest: a jug is a structure too, and a broken one or a fallen dragon still runs its script
         if (actor.Structure) { StepBuilding(actor); return; }
+        if (IsMageUnit(actor)) { StepMage(actor); return; }   // living or dead: the script is his own
         if (!actor.Alive)
         {
             if (StruckDown(actor)) Bury(actor);   // 90EF: a health of 0 at the unit's own turn goes to 95D3, the death
@@ -989,7 +990,7 @@ public sealed partial class Skirmish : IDisposable
         if (engaged is { Removed: true, Dying: false, Collapsing: false }) engaged = null;
         OriginalCombatRules.AfterUpdate(record, engaged != null ? engaged.Record : ReadOnlySpan<byte>.Empty, _globalTick);
     }
-    /// <summary>AH = 1 of an object that is neither a unit nor a building: a jug, a chest, an item on the ground, a captive, a trap with a picture. False for the mages (<see cref="TickMages"/>) and the decorations without a script.</summary>
+    /// <summary>AH = 1 of an object that is neither a unit nor a building: a jug, a chest, an item on the ground, a captive, a trap with a picture. False for the mages (<see cref="StepMage"/>) and the decorations without a script.</summary>
     private bool StepScenery(SkirmishActor actor)
     {
         if (_scripts.TryGetValue(actor.Record, out var script)) { script.Step(); return true; }
@@ -1004,7 +1005,7 @@ public sealed partial class Skirmish : IDisposable
     private void WorldStep(int step)
     {
         _poolStep = step;
-        Fx.Update(); FinishStones();
+        Fx.Update(); TickMageFlashes(); FinishStones();
         Prof("population", () => PopulationStep(step));
         HealStep();
         ItemStep(step);
@@ -1029,8 +1030,7 @@ public sealed partial class Skirmish : IDisposable
     private bool _enemyKnown;
     private void UpdateUnit(SkirmishActor actor, double dt)
     {
-            if (!actor.Alive || (actor.Scenery && !MageFights(actor))) return;
-            if (IsVanishing(actor)) { actor.Record[0x2e]++; return; }   // the action is MageStandardStep's; 8227 counts the update all the same   // decorations do nothing; a mage at war acts like a unit
+            if (!actor.Alive || actor.Scenery) return;   // decorations do nothing
             actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
             _returnTable = null;
             if (actor.Source.TemplateFile == FaunaFile && actor.Source.TemplateIndex == 0) ObjectVoice(actor, 0, 0x7ff);   // ARMY__05.WRK 27..31: FS:129 with no sound before the vitals; its random byte is spent (the raven has no such call)
@@ -1621,6 +1621,7 @@ public sealed partial class Skirmish : IDisposable
         if (IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target) || _scripts.ContainsKey(target.Record)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
         target.Collapsing = false; target.Removed = true;
+        if (IsPhantom(target)) _phantoms.Remove(target);
         Occupancy.ClearReference(target.Id);
         target.Route.Clear(); target.Stepping = false;
         target.Dying = !target.Structure;

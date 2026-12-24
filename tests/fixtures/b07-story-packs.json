@@ -3502,7 +3502,7 @@
         {
           "slot": "0x105",
           "le1": "0x878D",
-          "annotation": "`le1-vanish-action-878d` (partial)"
+          "annotation": "`le1-vanish-action-878d` (ported)"
         },
         {
           "slot": "0x109",
