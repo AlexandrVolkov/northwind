@@ -84,7 +84,7 @@ public sealed partial class Skirmish
     private void RemoveGroundItem(SkirmishActor item)
     {
         Occupancy.ClearReference(item.Id); DetachFromPool(item);
-        Actors.Remove(item); _scenery.Remove(item); _groundItems.Remove(item); _chainChanged = true;
+        RemoveActor(item); _scenery.Remove(item); _groundItems.Remove(item); _chainChanged = true;
     }
 
     /// <summary>The services of the item scripts (ARMY__00.WRK 86..4F3): FS:8 (the reference), FS:157 = D2D1 (the ported <see cref="OriginalUnitActions.FD2D1"/> over the occupancy planes with the footprint DAT[3]×DAT[4] of
