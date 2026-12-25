@@ -186,11 +186,15 @@ public sealed partial class Skirmish : IDisposable
         {
             if (_fx != null) return _fx;
             using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
-            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, r => new RockfallWorld(this, r) { Rock = r }, CreateStone,
-                (r, aimX, aimY) => new RockfallWorld(this, r) { Rock = r, Step = _poolStep }.Aim(aimX, aimY),
-                new SkirmishEffects.DeathServices { File = FileNumber, World = DeathWorldOf, Corpse = RunCorpse }) { Own = r => !Rules.OldEffectPass && IsOwnScript(r) };
+            return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, FootWorldOf, CreateStone, StoneWorldOf,
+                new SkirmishEffects.DeathServices { File = FileNumber, World = DeathWorldOf, Corpse = RunCorpse }) { Own = IsOwnEffect };
         }
     }
+    // The calls the world keeps are named methods: the image of the world finds them again after a rebuild (WorldImage).
+    private IObjectScriptWorld FootWorldOf(byte[] r) => new RockfallWorld(this, r) { Rock = r };
+    private IObjectScriptWorld StoneWorldOf(byte[] r, uint aimX, uint aimY) => new RockfallWorld(this, r) { Rock = r, Step = _poolStep }.Aim(aimX, aimY);
+    private bool IsOwnEffect(byte[] r) => !Rules.OldEffectPass && IsOwnScript(r);
+    private void MakeFootstep(byte army, byte type, uint x, uint y, byte[] creator) { FootstepCalls++; Fx.Create(army, type, 0, x, y, creator, 0); }
     /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
     public void RequestEffect(byte army, byte type, uint x, uint y, byte[]? parent = null, uint parentRel = 0, byte layer = 1)
     {
@@ -856,12 +860,9 @@ public sealed partial class Skirmish : IDisposable
         for (int p = 0; p < count; p++) Diplomacy.Relations[p, count - 1] = 1;
         _diplomacyRules = new OriginalDiplomacyRules(GameData.Read<OriginalDiplomacyData>("res://data/original_diplomacy.json"));
         // the dialog handlers (LE:1 F072..F5CE): the type they leave in the queue may differ from the one sent
-        _diplomacyRules.QuestHandler = (handler, regs, record) =>
-        {
-            byte bl = (byte)(regs & 255), bh = (byte)(regs >> 8);
-            return OriginalQuestRules.Run(ItemWorldForQuest, handler, bl, bh, record.Other, record.Parameter, record.Type);
-        };
+        _diplomacyRules.QuestHandler = RunQuest;
     }
+    private byte RunQuest(uint handler, ushort regs, DiplomacyMessage record) => OriginalQuestRules.Run(ItemWorldForQuest, handler, (byte)(regs & 255), (byte)(regs >> 8), record.Other, record.Parameter, record.Type);
     /// <summary>4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the peaceful ones (class 2) ask for the war first (4F04).
     /// ADAPTER: the player's own objects are left out (the original strikes them too).</summary>
     public bool Attackable(SkirmishActor foe) => foe.Team != 0 && (PlayerObjectClass(foe) & 8) == 0;
@@ -1033,14 +1034,31 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>An object has moved to the chain of another participant during the pass, or an object without an actor has come or gone.</summary>
     private bool _chainChanged;
     /// <summary>The objects whose script (AH = 1) is not that of a unit or a building, by their record: the place in the pool, whether an actor carries the record (a face, a wall, a chest with birds: his turn runs the script) and the script.</summary>
-    private readonly Dictionary<byte[], (int Place, bool Actor, Action Step)> _scripts = new(ReferenceEqualityComparer.Instance);
-    private void Script(byte[] record, int place, Action step, bool actor = false) { _scripts[record] = (place >= 0 ? place : int.MaxValue, actor, step); _chainChanged = true; }
+    private readonly Dictionary<byte[], (int Place, bool Actor, ScriptKind Kind, SkirmishActor? Of)> _scripts = new(ReferenceEqualityComparer.Instance);
+    private void Script(byte[] record, int place, ScriptKind kind, bool actor = false, SkirmishActor? of = null) { _scripts[record] = (place >= 0 ? place : int.MaxValue, actor, kind, of); _chainChanged = true; }
+    /// <summary>The scripts of <see cref="_scripts"/>. Named, not closures: the image of the world (<see cref="WorldImage"/>) holds them over a rebuild of the game.</summary>
+    private enum ScriptKind : byte { Pit = 1, Rockfall, Birds, Ravens, Camp, OldRecord, ArrivedSwitch, StandingSwitch }
+    private void RunScript(byte[] record, (int Place, bool Actor, ScriptKind Kind, SkirmishActor? Of) script)
+    {
+        switch (script.Kind)
+        {
+            case ScriptKind.Pit: StepPit(record, script.Place == int.MaxValue ? -1 : script.Place); break;
+            case ScriptKind.Rockfall: RunRockfall(new RockfallWorld(this, record), record, 1); break;
+            case ScriptKind.Birds: OriginalFauna.Generator(new BirdGeneratorWorld(this, record), 1, record); break;
+            case ScriptKind.Ravens: OriginalObjectScripts.Generator(new RavenGeneratorWorld(this, record), record, 1); break;
+            case ScriptKind.Camp: StepCamp(record); break;
+            case ScriptKind.OldRecord: StepOldRecord(script.Of!); break;
+            case ScriptKind.ArrivedSwitch: StepArrivedSwitch(record); break;
+            case ScriptKind.StandingSwitch: StepStandingSwitch(record); break;
+            default: throw new InvalidOperationException($"No script {script.Kind}");
+        }
+    }
     private void EndScript(byte[] record) { if (_scripts.Remove(record)) _chainChanged = true; }
     /// <summary>430E..4384 of an object without an actor. No record of the chain is shorter than 22h, so +1C is always its own.</summary>
     private void VisitLoose(byte[] record)
     {
         if (!_scripts.TryGetValue(record, out var script)) return;
-        VisitedRecord?.Invoke(record); script.Step(); Tail(record, 0);
+        VisitedRecord?.Invoke(record); RunScript(record, script); Tail(record, 0);
     }
     /// <summary>For the checks: the record of every object at its turn of the pass, with an actor or without.</summary>
     internal Action<byte[]>? VisitedRecord;
@@ -1117,7 +1135,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>AH = 1 of an object that is neither a unit nor a building: a jug, a chest, an item on the ground, a captive, a trap with a picture. False for the mages (<see cref="StepMage"/>) and the decorations without a script.</summary>
     private bool StepScenery(SkirmishActor actor)
     {
-        if (_scripts.TryGetValue(actor.Record, out var script)) { script.Step(); return true; }
+        if (_scripts.TryGetValue(actor.Record, out var script)) { RunScript(actor.Record, script); return true; }
         if (IsContainer(actor)) { StepContainer(actor); return true; }
         if (IsGroundItem(actor)) { StepGroundItem(actor); return true; }
         if (IsManuscript(actor)) { StepManuscript(actor); return true; }
@@ -1213,16 +1231,16 @@ public sealed partial class Skirmish : IDisposable
     {
         if (!MotionSwing) return target == null ? OriginalWorkerAnimation.Step(actor.Record, actor.Parameters) : OriginalWorkerAnimation.Step(actor.Record, actor.Parameters, target.Record);
         EnsureMotion(); BindWalk(actor);   // the walk world too: TickWorker did not bind it, and the walk its automaton began was written into the record of the last unit that had walked
-        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.MoveStepOf = bl => MoveStepOf(actor, bl); _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
-        _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = () => BorderClass(actor); _motionWorld.Cross = () => CrossBorder(actor); _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
-        _motionWorld.Resolver = id => target != null && id == target.Id ? target.Record : RecordOf(id);
+        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; var calls = new WalkCalls(this, actor, target); _motionWorld.MoveStepOf = calls.Move; _motionWorld.Impact = null; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = calls.Border; _motionWorld.Cross = calls.Cross; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
+        _motionWorld.Resolver = calls.Resolve;
         _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++; SwingSteps++;
         return _motionWorld.Impact;
     }
     private void EnsureMotion()
     {
         if (_motionWorld != null) return;
-        if (_walkWorld == null) { _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = (army, type, x, y, creator) => { FootstepCalls++; Fx.Create(army, type, 0, x, y, creator, 0); } }; _walkStep = new OriginalUnitWalk(_walkWorld); }
+        if (_walkWorld == null) { _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = MakeFootstep }; _walkStep = new OriginalUnitWalk(_walkWorld); }
         _motionWorld = new SkirmishMotionWorld(_walkStep!) { BeforeWalk = _walkWorld!.GiveBackEarlyRoute }; _motion = new OriginalUnitMotion(_motionWorld); _motionWorld.Motion = _motion;
     }
     /// <summary>12930 (state 4 of the motion machine) for the actor: the pixel move along the heading toward the goal cell +22/+23 (the flight of the birds); AC63 (the place is free) is the admission of the cell, 43B0 the footprint.</summary>
@@ -1248,8 +1266,8 @@ public sealed partial class Skirmish : IDisposable
     {
         if (!MotionAutomaton) { _walkWorld!.GiveBackEarlyRoute(); return _walkStep!.Step(actor.Record, actor.Parameters, 2, 2, 0); }
         EnsureMotion();
-        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; _motionWorld.MoveStepOf = bl => MoveStepOf(actor, bl); _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
-        _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = () => BorderClass(actor); _motionWorld.Cross = () => CrossBorder(actor); _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
+        _motionWorld!.Record = actor.Record; _motionWorld.Template = actor.Parameters; var calls = new WalkCalls(this, actor, null); _motionWorld.MoveStepOf = calls.Move; _motionWorld.LastWalkFlags = 0; _motionWorld.Walked = false;
+        _motionWorld.PlayerOwner = BorderOwner; _motionWorld.Border = calls.Border; _motionWorld.Cross = calls.Cross; _motionWorld.MapWidth = (byte)Map.Width; _motionWorld.MapHeight = (byte)Map.Height;
         _motion!.Step(actor.Record, actor.Parameters, actor.Id); MotionSteps++;
         return _motionWorld.LastWalkFlags;
     }
@@ -1268,17 +1286,35 @@ public sealed partial class Skirmish : IDisposable
     {
         if (_walkWorld == null)
         {
-            _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = (army, type, x, y, creator) => { FootstepCalls++; Fx.Create(army, type, 0, x, y, creator, 0); } }; _walkStep = new OriginalUnitWalk(_walkWorld);
+            _walkWorld = new SkirmishWalkWorld(Occupancy, Map.Cells, _properties) { Footstep = MakeFootstep }; _walkStep = new OriginalUnitWalk(_walkWorld);
         }
-        var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id;
-        world.RouteCount = actor.Route.Live; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = () => actor.Route.Dequeue(); world.Release = actor.Route.Clear;
-        world.Search = mode => OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(this, actor.Record[3]));
-        world.Admission = cell => StepAdmission(actor, cell); world.Contact = cell => Trample(actor, cell); world.Rebuild = () => RebuildRoute(actor); world.AtTerminator = () => actor.Route.AtTerminator;
+        var world = _walkWorld; world.Record = actor.Record; world.Template = actor.Parameters; world.Reference = actor.Id; var calls = new WalkCalls(this, actor, null);
+        world.RouteCount = actor.Route.Live; world.RoutePeek = actor.Route.Peek; world.RouteDequeue = calls.Dequeue; world.Release = actor.Route.Clear;
+        world.Search = calls.Search;
+        world.Admission = calls.Admission; world.Contact = calls.Contact; world.Rebuild = calls.Rebuild; world.AtTerminator = calls.AtTerminator;
         // A unit without a route on the cell of its goal asks too: 7FF0..800F spends a search of the update ([1C61]) on it before 73F5 finds nothing, and the units after it in the pass may be left without one.
         // ADAPTER (BrainLed): a unit the port still leads (the player's worker with a job of the port) does not ask there, because MoveTick takes the end of the walk on the goal for an arrival, not for a refusal.
-        world.RouteWanted = () => OriginalBrain && actor.Goal != null && (actor.Goal != actor.Cell || BrainLed(actor)); world.Wrap = core => ShadowedNextStep(actor, core); world.OriginalStep = next => OriginalRouteStep(actor, next); world.Granted = cell => actor.StepGoal = cell;
+        world.RouteWanted = calls.RouteWanted; world.Wrap = calls.Wrap; world.OriginalStep = calls.NextStep; world.Granted = calls.Granted;
         // Every unit walks by the route step of the original (7FA7 with its waits and rebuilds); the CanEnter adapter is gone (7.12).
         world.CanEnter = null;
+    }
+    /// <summary>The services of the walk and of the motion machine for the unit of this step (<see cref="BindWalk"/>, <see cref="SwingStep"/>): named methods, so that the image of the world finds them after a rebuild (<see cref="WorldImage"/>).</summary>
+    private sealed class WalkCalls(Skirmish battle, SkirmishActor actor, SkirmishActor? target)
+    {
+        public byte Move(byte bl) => battle.MoveStepOf(actor, bl);
+        public byte Border() => battle.BorderClass(actor);
+        public bool Cross() => battle.CrossBorder(actor);
+        public byte[]? Resolve(uint id) => target != null && id == target.Id ? target.Record : battle.RecordOf(id);
+        public void Dequeue() => actor.Route.Dequeue();
+        public void Search(byte mode) => OriginalTargetRules.FindEnemy(actor.Id, actor.Record, actor.Parameters, mode != 0, new SearchWorld(battle, actor.Record[3]));
+        public byte Admission(Vector2I cell) => battle.StepAdmission(actor, cell);
+        public void Contact(Vector2I cell) => battle.Trample(actor, cell);
+        public byte Rebuild() => battle.RebuildRoute(actor);
+        public bool AtTerminator() => actor.Route.AtTerminator;
+        public bool RouteWanted() => battle.OriginalBrain && actor.Goal != null && (actor.Goal != actor.Cell || battle.BrainLed(actor));
+        public (byte Heading, byte Code) Wrap(Func<(byte Heading, byte Code)> core) => battle.ShadowedNextStep(actor, core);
+        public (byte Heading, byte Code) NextStep(Vector2I next) => battle.OriginalRouteStep(actor, next);
+        public void Granted(Vector2I cell) => actor.StepGoal = cell;
     }
     /// <summary>The unit is between two cells: 70B0 in the phases 3 (the turn toward the granted cell) and 4 (the way there).</summary>
     private static bool InStep(SkirmishActor actor) => (actor.Record[0x2d] & 15) == 2 && (actor.Record[0x24] & 7) is (3 or 4) && actor.Record[0x2c] != 0;

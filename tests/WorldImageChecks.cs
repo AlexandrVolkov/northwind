@@ -30,7 +30,40 @@ public partial class TestRunner
             }
         }
         finally { MapAssets.Current = previous; }
-        if (Env("IMAGE_MAP", "1").Split((char)44).Contains("1")) WorldImageFileChecks(templates);
+        if (Env("IMAGE_MAP", "1").Split((char)44).Contains("1")) { WorldImageFileChecks(templates); WorldImageBuildChecks(templates); }
+    }
+
+    /// <summary>The save of a player who has played an OLDER BUILD of the game (tests/fixtures/world-image.sav: map 2, the player's orders, 700 updates): this build has to take its image, and the world of the image has to be that of the
+    /// journal run by this build, at once and further on. A build that refuses it makes every player wait for the journal once, so that is a decision: a new field is marked <see cref="ImageDefaultAttribute"/> when nothing (0, null, empty) is
+    /// its value in an older world, else IMAGE_SAVE=write makes the file anew. The same command after a change of the MEANING of a field (the two worlds differ here), together with WorldImage.Epoch.</summary>
+    private void WorldImageBuildChecks(TemplatesData templates)
+    {
+        const string File = "res://tests/fixtures/world-image.sav"; int previous = MapAssets.Current; MapAssets.Current = 2; string path = ProjectSettings.GlobalizePath(File);
+        try
+        {
+            var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")); MapData Map() => GameData.Read<MapData>(MapAssets.Path("map.json"));
+            if (System.Environment.GetEnvironmentVariable("IMAGE_SAVE") == "write")
+            {
+                using var battle = new Skirmish(Map(), scenario, templates, SkirmishMain.CampaignRules(scenario, 0)); SkirmishMain.StartTweaks(battle); battle.Recording = true; var place = CampaignEpisode.Load().PlaceOf(2)!.Value; battle.CampaignPlace = ((byte)place.X, (byte)place.Y);
+                for (int t = 0; t < 700; t++)
+                {
+                    if (t % 100 == 50) { var men = battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure).Select(a => a.Id).ToArray(); battle.Move(men, battle.Hero.Cell + new Vector2I(t % 200 == 50 ? 6 : -4, t / 100)); }
+                    battle.Advance(1 / 18.2);
+                }
+                battle.Sounds.Clear(); battle.SyncObjectPool(); System.IO.File.WriteAllBytes(path, SkirmishSave.Pack(SkirmishSave.Capture(battle, "", 2, image: true))); GD.Print($"IMAGE save written: {new System.IO.FileInfo(path).Length} bytes");
+            }
+            var data = SkirmishSave.Unpack(System.IO.File.ReadAllBytes(path)); Skirmish Load(SkirmishSave.Data d) => SkirmishSave.Restore(d, Map(), scenario, templates, SkirmishMain.StartTweaks);
+            using var image = Load(data); Check(image.LoadedFromImage, $"The image of an older build is taken ({WorldImage.Refused}; docs/world-image-versions.md says what to do)");
+            using var journal = Load(data with { Image = null }); image.SyncObjectPool(); journal.SyncObjectPool(); journal.Sounds.Clear(); string[] without = [.. WorldImage.OfReplay, "<CampaignFile>k__BackingField"];
+            string way = WorldImage.Differ(image, journal, without); Check(way == "" && image.UpdatesRun == 700, $"The world of the older image is that of its journal in this build ({way})");
+            for (int t = 0; t < 300; t++) { image.Advance(1 / 18.2); journal.Advance(1 / 18.2); }
+            way = WorldImage.Differ(image, journal, without); Check(way == "", $"The two are the same after 300 updates more ({way})");
+            // An image that names a field this build does not have: the sum agrees, the shape does not.
+            byte[] bytes = SkirmishSave.Inflate(data.Image!), name = System.Text.Encoding.UTF8.GetBytes("<OldPits>k__"); int at = bytes.AsSpan().IndexOf(name); bytes[at + 1] = (byte)'X'; int sum = WorldImage.Format.Length + 1 + 32;
+            System.Security.Cryptography.SHA256.HashData(bytes.AsSpan(sum + 32)).CopyTo(bytes, sum); using var other = Load(data with { Image = SkirmishSave.Deflate(bytes) });
+            Check(!other.LoadedFromImage && WorldImage.Refused.Contains("XldPits") && WorldImage.Differ(other, journal, without) != "" && other.UpdatesRun == 700, $"An image with a field this build does not have is refused, the journal runs ({WorldImage.Refused})");
+        }
+        finally { MapAssets.Current = previous; }
     }
 
     /// <summary>A world of another check, as it stands there: written, read and run <paramref name="on"/> updates beside the first one ("" when the two stay the same). The tables of the armies are read anew, as in a load.</summary>

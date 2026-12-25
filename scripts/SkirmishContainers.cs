@@ -77,7 +77,8 @@ public sealed partial class Skirmish
         IsGroundItem(box) ? (OriginalObjectScripts.TakeGroundItem(box.Record), true) : IsPhantomJug(box) ? ((byte)1, false) : OriginalContainer.Visit(box.Record, IsChest(box));
 
     private OriginalItemRules? _itemRules; private SkirmishItemWorld? _itemWorld;
-    public OriginalItemRules ItemRules => _itemRules ??= new OriginalItemRules(code => ItemTable[code].Handler, code => code < ItemTable.Count && ItemTable[code].StaticHex.Length == 26 ? Convert.FromHexString(ItemTable[code].StaticHex) : null);
+    private string ItemHandlerOf(int code) => ItemTable[code].Handler;
+    public OriginalItemRules ItemRules => _itemRules ??= new OriginalItemRules(ItemHandlerOf, code => code < ItemTable.Count && ItemTable[code].StaticHex.Length == 26 ? Convert.FromHexString(ItemTable[code].StaticHex) : null);
     internal IQuestWorld QuestWorldForTest => ItemWorld;
     private SkirmishItemWorld ItemWorld => _itemWorld ??= new SkirmishItemWorld(this);
     /// <summary>The inventory of a settlement (20 slots, participant +CD) for the checks of the discharge of the mages.</summary>
