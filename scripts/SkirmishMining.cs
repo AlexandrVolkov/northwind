@@ -13,17 +13,21 @@ public sealed partial class Skirmish
     private byte[] WorkerVariant(int index) => Convert.FromHexString(_templates.Armies["ARMY__02.DAT"].Templates[index].RawRecordHex);
     public static string OreName(byte cargo) => cargo switch { 1 => "золото", 2 => "металл", _ => $"тип {cargo}" };
 
+    /// <summary>5402..5411, 4CC2..4CD1: DAT[40] &amp; F00h = 400h (only ARMY__02:6).</summary>
+    public static bool IsMine(SkirmishActor obj) => (BinaryPrimitives.ReadUInt32LittleEndian(obj.Parameters.AsSpan(0x40)) & 0xf00) == 0x400;
+    /// <summary>53D3 does not look at the owner. The script of a foreign mine lets the worker come (593..5B2 looks at the visitor's class only), 86D5..86E0 forgets the mine (+32 = 0) on the way, B497 gives ore only to the owner's workers: he waits and stays idle.</summary>
+    private bool MineForOrder(uint id, out SkirmishActor mine) => (mine = Find(id)!) != null && IsMine(mine) && !IsHidden(mine) && (mine.Team == 0 || !Rules.OldOwners);
     /// <summary>Player order: WRK action 4 (86B6) with the mine in OBE[1C].</summary>
     public bool WorkMine(IEnumerable<uint> ids, uint mineId)
     {
         LogOrder("WorkMine", ids, (int)mineId);
-        if (Paused || Outcome != "" || Find(mineId) is not { Team: 0 } mine || mine.Source.TemplateName != "Шахта") return false;
+        if (Paused || Outcome != "" || !MineForOrder(mineId, out var mine)) return false;
         int count = 0;
         // 53D3 (mode 8 «Обслуживать шахту», the slot 4 of the empty worker): +1C = the mine, +14 = (+14 & 7) | 60h; 8227 takes the request (the state 4 = 86B6, +15 = +30 = 0) and 86B6 saves the mine in +32 itself.
         // The slot 4 of the carriers has the mode 0 (CarryLoad): a click on a mine is no order for them.
         foreach (var worker in ids.Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && a.Worker && a.Alive && EmptyWorkerScript(a)))
         {
-            worker.LastJob = new WorkerJob(WorkerJobKind.Mine, default, mine.Id); worker.IdleSince = -1;
+            worker.LastJob = mine.Team == 0 ? new WorkerJob(WorkerJobKind.Mine, default, mine.Id) : null; worker.IdleSince = -1;
             OrderWorker(worker, new(9, 0x60, 0x53d3), default, mine.Id); count++;
         }
         if (count > 0) Log($"В шахту: {count} раб. Руда ({OreName(mine.Record[0x23])}) пойдёт в замок.");
@@ -95,7 +99,7 @@ public sealed partial class Skirmish
         public OreApproach Approach()
         {
             var target = battle.Find(BinaryPrimitives.ReadUInt32LittleEndian(worker.Record.AsSpan(0x1c)));
-            if (target == null || target.Team != worker.Team) { worker.Record[0x17] &= 0xbf; return OreApproach.Failed; }
+            if (target == null || battle.Rules.OldOwners && target.Team != worker.Team) { worker.Record[0x17] &= 0xbf; return OreApproach.Failed; }
             bool accepts = target.Source.TemplateName switch
             {
                 "Шахта" => OriginalOreRules.MineAccepts(worker.Parameters),
@@ -115,7 +119,7 @@ public sealed partial class Skirmish
             };
         }
         public uint FindReceiver() => OriginalWorkerDelivery.FindReceiver((uint)worker.Position.X, (uint)worker.Position.Y,
-            battle.Actors.Where(a => a.Team == worker.Team).Select(ReceiverCandidate), 0x508, 0xf08);
+            (battle.Rules.OldOwners ? battle.Actors.Where(a => a.Team == worker.Team) : battle.Actors.Where(a => a.Record[3] == worker.Record[3]).OrderBy(battle.PoolOrder)).Select(ReceiverCandidate), 0x508, 0xf08);   // C43E..C458: the chain of the owner; of two at the same distance the later one
         // 8B0F, the ported F8B0F (A38A: a random direction 9E41, the probe 7A36, request 20h of the walk, the blocker is told to move by +17 bit 20h); the state +14 = 4 stays.
         public void StepAside() => OriginalUnitActions.F8B0F(brain, new ActionRegs { Esi = worker.Id }, worker.Record);
     }

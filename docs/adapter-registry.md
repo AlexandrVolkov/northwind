@@ -4,11 +4,11 @@
 
 ## Итог
 
-- Всего записей в `scripts/*.cs`: **112**
-  - `временный адаптер`: 99
+- Всего записей в `scripts/*.cs`: **113**
+  - `временный адаптер`: 100
   - `исключение пользователя`: 13
 - Не описано в `docs/continuation.md` (`не описан`): **33**
-- Без пометки `partial` в `data/reverse_engineering/annotations.json` (`нет`): **97**
+- Без пометки `partial` в `data/reverse_engineering/annotations.json` (`нет`): **98**
 - Псевдоадресов обработчиков `0xf000xxxx` в `SkirmishActionWorld` (G44): **7** (неклассифицированных: **0**)
 
 ### Правила отбора (`tools/adapter_registry.py`)
@@ -31,21 +31,21 @@
 | `scripts/Skirmish.cs:10` | `RivalSlot` | A second AI settlement for observation: its slot (−1 none). It is a copy of the enemy settlement shifted by `RivalShiftX` cells and at war with it from the sta… | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
 | `scripts/Skirmish.cs:16` | `TestMode` | The test mode of the campaign (an exception the user asked for, 20.12; docs/test-mode.md, not the original): the player's stores and free people stay at `Skirm… | Следующий срез (L113) | нет | исключение пользователя |
 | `scripts/Skirmish.cs:19` | `PlayerStartBoost` | Multipliers of the starting metal, wood and gold of the player and of the AI settlements. The game leaves them at 1, the stores of the scenario (2F03..2F1B; us… | Стартовые ресурсы — запасы сценария (решение пользователя 22.12) (L194) | нет | исключение пользователя |
-| `scripts/Skirmish.cs:77` | `ResumeGoal` | The move the unit was on when an enemy struck or came in sight: it stops, fights, then goes on (user, 22.11). | Следующий срез (L113) | нет | исключение пользователя |
-| `scripts/Skirmish.cs:79` | `Target` | Closest the actor has come to its goal and when (adapter: an AI move that makes no progress ends, see `Skirmish.ExecuteAiCommands`). | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
-| `scripts/Skirmish.cs:82` | `MirroredTarget` | ADAPTER (until Target, the mirror of +1C, is gone). +1C at the end of the last update of the original brain. While `Target` still equals it, nobody in the port… | 23.12 (долгий прогон карт) (L1204) | нет | временный адаптер |
-| `scripts/Skirmish.cs:139` | `EffectRequests` | The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the request. The pool 9727… | 20.12 · простаивающих рабочих игрока тоже ведёт таблица (L879) | нет | временный адаптер |
-| `scripts/Skirmish.cs:197` | `Strike` | FS:A9 = D740 (`OriginalBuildingEffectServices.Strike`): the blow of the strength AL and the kind AH on the object 982B finds under the record; AL = the terrain… | Что уже есть (L11) | нет | временный адаптер |
-| `scripts/Skirmish.cs:262` | `ProvisionalGuidance` | The shared blocked-cell grid is rebuilt this often (seconds). The original AI's mode keeps the exact per-search rebuild (its checks depend on the timing of pat… | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
-| `scripts/Skirmish.cs:371` | `Objective` | a map without the enemy castle: nobody (adapter) | Следующий срез (L113) | нет | временный адаптер |
-| `scripts/Skirmish.cs:468` | `BuildObjectPool` | the observation adapter of the first map; a settlement of the scenario is loaded above | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
-| `scripts/Skirmish.cs:817` | `Attackable` | 4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the peaceful ones (… | Следующий срез (L113) | нет | временный адаптер |
-| `scripts/Skirmish.cs:1126` | `OriginalWalkEnd` | True: the walk ends one update after the last step as in the original (7FA7 answers «none» on the next update); false: the adapter ends it at once. | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
-| `scripts/Skirmish.cs:1181` | `RebuildRoute` | 7FF0 -> 8120, 73F5, 802C: the route is released and searched again from the current cell toward the goal of the order. 0 = the allowance is spent (the unit wai… | 8.12 · WIP 11B4E (ветка claude/terrain-healing, не слита): лечение кратеров и застой отря… | нет | временный адаптер |
-| `scripts/Skirmish.cs:1200` | `BindWalk` | ADAPTER (BrainLed): a unit the port still leads (the player's worker with a job of the port) does not ask there, because MoveTick takes the end of the walk on… | Что уже есть (L11) | нет | временный адаптер |
-| `scripts/Skirmish.cs:1234` | `MoveTick` | Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the port ends it at… | Что уже есть (L11) | нет | временный адаптер |
-| `scripts/Skirmish.cs:1240` | `MoveTick` | ADAPTER: the original would stand here for ever; 9A8E gives up the cell the unit was leaving | Что уже есть (L11) | нет | временный адаптер |
-| `scripts/Skirmish.cs:1482` | `ChopHit` | reference; 0 is no object, any other value points beside the objects, and what lies there cannot be repeated. ADAPTER: the port finds nothing there. | 8.12 · искры армии 0 в пуле эффектов (L906) | нет | временный адаптер |
+| `scripts/Skirmish.cs:79` | `ResumeGoal` | The move the unit was on when an enemy struck or came in sight: it stops, fights, then goes on (user, 22.11). | Следующий срез (L113) | нет | исключение пользователя |
+| `scripts/Skirmish.cs:81` | `Target` | Closest the actor has come to its goal and when (adapter: an AI move that makes no progress ends, see `Skirmish.ExecuteAiCommands`). | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
+| `scripts/Skirmish.cs:84` | `MirroredTarget` | ADAPTER (until Target, the mirror of +1C, is gone). +1C at the end of the last update of the original brain. While `Target` still equals it, nobody in the port… | 23.12 (долгий прогон карт) (L1204) | нет | временный адаптер |
+| `scripts/Skirmish.cs:141` | `EffectRequests` | The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the request. The pool 9727… | 20.12 · простаивающих рабочих игрока тоже ведёт таблица (L879) | нет | временный адаптер |
+| `scripts/Skirmish.cs:199` | `Strike` | FS:A9 = D740 (`OriginalBuildingEffectServices.Strike`): the blow of the strength AL and the kind AH on the object 982B finds under the record; AL = the terrain… | Что уже есть (L11) | нет | временный адаптер |
+| `scripts/Skirmish.cs:264` | `ProvisionalGuidance` | The shared blocked-cell grid is rebuilt this often (seconds). The original AI's mode keeps the exact per-search rebuild (its checks depend on the timing of pat… | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
+| `scripts/Skirmish.cs:382` | `Objective` | a map without the enemy castle: nobody (adapter) | Следующий срез (L113) | нет | временный адаптер |
+| `scripts/Skirmish.cs:479` | `BuildObjectPool` | the observation adapter of the first map; a settlement of the scenario is loaded above | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
+| `scripts/Skirmish.cs:828` | `Attackable` | 4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the peaceful ones (… | Следующий срез (L113) | нет | временный адаптер |
+| `scripts/Skirmish.cs:1137` | `OriginalWalkEnd` | True: the walk ends one update after the last step as in the original (7FA7 answers «none» on the next update); false: the adapter ends it at once. | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
+| `scripts/Skirmish.cs:1192` | `RebuildRoute` | 7FF0 -> 8120, 73F5, 802C: the route is released and searched again from the current cell toward the goal of the order. 0 = the allowance is spent (the unit wai… | 8.12 · WIP 11B4E (ветка claude/terrain-healing, не слита): лечение кратеров и застой отря… | нет | временный адаптер |
+| `scripts/Skirmish.cs:1211` | `BindWalk` | ADAPTER (BrainLed): a unit the port still leads (the player's worker with a job of the port) does not ask there, because MoveTick takes the end of the walk on… | Что уже есть (L11) | нет | временный адаптер |
+| `scripts/Skirmish.cs:1245` | `MoveTick` | Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of the port ends it at… | Что уже есть (L11) | нет | временный адаптер |
+| `scripts/Skirmish.cs:1251` | `MoveTick` | ADAPTER: the original would stand here for ever; 9A8E gives up the cell the unit was leaving | Что уже есть (L11) | нет | временный адаптер |
+| `scripts/Skirmish.cs:1493` | `ChopHit` | reference; 0 is no object, any other value points beside the objects, and what lies there cannot be repeated. ADAPTER: the port finds nothing there. | 8.12 · искры армии 0 в пуле эффектов (L906) | нет | временный адаптер |
 | `scripts/SkirmishActionWorld.cs:111` | `BirdBrain` | The birds fly by the original services 12B29/12AE1 (on by default; the pixel flight is the motion state 4 = 12930 over MoveStepOf). BIRD_BRAIN=0: the adapter o… | 20.12 · простаивающих рабочих игрока тоже ведёт таблица (L879) | нет | временный адаптер |
 | `scripts/SkirmishActionWorld.cs:138` | `FaunaBrain` | The wolves and the bear are led by the brain too (OriginalFauna.Hunt as the state 0 handler); on by default, FAUNA_BRAIN=0 returns the adapter hunting and wand… | Что уже есть (L11) | нет | временный адаптер |
 | `scripts/SkirmishActionWorld.cs:227` | `OriginalBrainUpdate` | A new point does not take the old route away: 8CA1 gives it back (8120) at the unit's next action. ADAPTER: with the path help the port drops it at once. | Что уже есть (L11) | нет | временный адаптер |
@@ -99,7 +99,8 @@
 | `scripts/SkirmishMain.cs:821` | `ProcessBody` | 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map | не описан | нет | временный адаптер |
 | `scripts/SkirmishMain.cs:839` | `OrderTimber` | 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself (the origina… | не описан | нет | временный адаптер |
 | `scripts/SkirmishMain.cs:842` | `StopAndMine` | ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the trees; the click… | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:845` | `Each` | ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad). | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:854` | `Each` | ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad). | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:863` | `IssueOrder` | ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it). | 23.12 (долгий прогон карт) (L1204) | нет | временный адаптер |
 | `scripts/SkirmishMainSquads.cs:42` | `SelectAlso` | ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own. | не описан | нет | временный адаптер |
 | `scripts/SkirmishMainSquads.cs:49` | `ResetSquads` | The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (the original keeps t… | не описан | нет | временный адаптер |
 | `scripts/SkirmishMessages.cs:35` | `CheckLeader` | ADAPTER: a map without any leader of the player is run by the checks only (campaign-soak); the original loses it at once ([1974] = 0, 4531). A building may fal… | 23.12 (долгий прогон карт) (L1204) | нет | временный адаптер |
@@ -161,7 +162,7 @@
 - `scripts/SkirmishMain.cs:821` (`ProcessBody`, временный адаптер): 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
 - `scripts/SkirmishMain.cs:839` (`OrderTimber`, временный адаптер): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by…
 - `scripts/SkirmishMain.cs:842` (`StopAndMine`, временный адаптер): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with…
-- `scripts/SkirmishMain.cs:845` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
+- `scripts/SkirmishMain.cs:854` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
 - `scripts/SkirmishMainSquads.cs:42` (`SelectAlso`, временный адаптер): ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.
 - `scripts/SkirmishMainSquads.cs:49` (`ResetSquads`, временный адаптер): The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (…
 - `scripts/SkirmishPlayerSquads.cs:41` (`FormSquad`, временный адаптер): ADAPTER: a squad of the given units (Ctrl+A and Shift of the port, the original has only the box and the key Enter): the same marks as B616…
@@ -180,21 +181,21 @@
 - `scripts/Skirmish.cs:10` (`RivalSlot`, временный адаптер): A second AI settlement for observation: its slot (−1 none). It is a copy of the enemy settlement shifted by `RivalShiftX` cells and at war…
 - `scripts/Skirmish.cs:16` (`TestMode`, исключение пользователя): The test mode of the campaign (an exception the user asked for, 20.12; docs/test-mode.md, not the original): the player's stores and free p…
 - `scripts/Skirmish.cs:19` (`PlayerStartBoost`, исключение пользователя): Multipliers of the starting metal, wood and gold of the player and of the AI settlements. The game leaves them at 1, the stores of the scen…
-- `scripts/Skirmish.cs:77` (`ResumeGoal`, исключение пользователя): The move the unit was on when an enemy struck or came in sight: it stops, fights, then goes on (user, 22.11).
-- `scripts/Skirmish.cs:79` (`Target`, временный адаптер): Closest the actor has come to its goal and when (adapter: an AI move that makes no progress ends, see `Skirmish.ExecuteAiCommands`).
-- `scripts/Skirmish.cs:82` (`MirroredTarget`, временный адаптер): ADAPTER (until Target, the mirror of +1C, is gone). +1C at the end of the last update of the original brain. While `Target` still equals it…
-- `scripts/Skirmish.cs:139` (`EffectRequests`, временный адаптер): The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the re…
-- `scripts/Skirmish.cs:197` (`Strike`, временный адаптер): FS:A9 = D740 (`OriginalBuildingEffectServices.Strike`): the blow of the strength AL and the kind AH on the object 982B finds under the reco…
-- `scripts/Skirmish.cs:262` (`ProvisionalGuidance`, временный адаптер): The shared blocked-cell grid is rebuilt this often (seconds). The original AI's mode keeps the exact per-search rebuild (its checks depend…
-- `scripts/Skirmish.cs:371` (`Objective`, временный адаптер): a map without the enemy castle: nobody (adapter)
-- `scripts/Skirmish.cs:468` (`BuildObjectPool`, временный адаптер): the observation adapter of the first map; a settlement of the scenario is loaded above
-- `scripts/Skirmish.cs:817` (`Attackable`, временный адаптер): 4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground);…
-- `scripts/Skirmish.cs:1126` (`OriginalWalkEnd`, временный адаптер): True: the walk ends one update after the last step as in the original (7FA7 answers «none» on the next update); false: the adapter ends it…
-- `scripts/Skirmish.cs:1181` (`RebuildRoute`, временный адаптер): 7FF0 -> 8120, 73F5, 802C: the route is released and searched again from the current cell toward the goal of the order. 0 = the allowance is…
-- `scripts/Skirmish.cs:1200` (`BindWalk`, временный адаптер): ADAPTER (BrainLed): a unit the port still leads (the player's worker with a job of the port) does not ask there, because MoveTick takes the…
-- `scripts/Skirmish.cs:1234` (`MoveTick`, временный адаптер): Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of…
-- `scripts/Skirmish.cs:1240` (`MoveTick`, временный адаптер): ADAPTER: the original would stand here for ever; 9A8E gives up the cell the unit was leaving
-- `scripts/Skirmish.cs:1482` (`ChopHit`, временный адаптер): reference; 0 is no object, any other value points beside the objects, and what lies there cannot be repeated. ADAPTER: the port finds nothi…
+- `scripts/Skirmish.cs:79` (`ResumeGoal`, исключение пользователя): The move the unit was on when an enemy struck or came in sight: it stops, fights, then goes on (user, 22.11).
+- `scripts/Skirmish.cs:81` (`Target`, временный адаптер): Closest the actor has come to its goal and when (adapter: an AI move that makes no progress ends, see `Skirmish.ExecuteAiCommands`).
+- `scripts/Skirmish.cs:84` (`MirroredTarget`, временный адаптер): ADAPTER (until Target, the mirror of +1C, is gone). +1C at the end of the last update of the original brain. While `Target` still equals it…
+- `scripts/Skirmish.cs:141` (`EffectRequests`, временный адаптер): The effects the original scripts ask for through FS:19 (9727) and the skirmish does not draw yet: (army, type, x, y) in the order of the re…
+- `scripts/Skirmish.cs:199` (`Strike`, временный адаптер): FS:A9 = D740 (`OriginalBuildingEffectServices.Strike`): the blow of the strength AL and the kind AH on the object 982B finds under the reco…
+- `scripts/Skirmish.cs:264` (`ProvisionalGuidance`, временный адаптер): The shared blocked-cell grid is rebuilt this often (seconds). The original AI's mode keeps the exact per-search rebuild (its checks depend…
+- `scripts/Skirmish.cs:382` (`Objective`, временный адаптер): a map without the enemy castle: nobody (adapter)
+- `scripts/Skirmish.cs:479` (`BuildObjectPool`, временный адаптер): the observation adapter of the first map; a settlement of the scenario is loaded above
+- `scripts/Skirmish.cs:828` (`Attackable`, временный адаптер): 4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground);…
+- `scripts/Skirmish.cs:1137` (`OriginalWalkEnd`, временный адаптер): True: the walk ends one update after the last step as in the original (7FA7 answers «none» on the next update); false: the adapter ends it…
+- `scripts/Skirmish.cs:1192` (`RebuildRoute`, временный адаптер): 7FF0 -> 8120, 73F5, 802C: the route is released and searched again from the current cell toward the goal of the order. 0 = the allowance is…
+- `scripts/Skirmish.cs:1211` (`BindWalk`, временный адаптер): ADAPTER (BrainLed): a unit the port still leads (the player's worker with a job of the port) does not ask there, because MoveTick takes the…
+- `scripts/Skirmish.cs:1245` (`MoveTick`, временный адаптер): Adapter: the original ends the walk one update after the last step (7FA7 answers «none» on the next update); the tuned engagement timing of…
+- `scripts/Skirmish.cs:1251` (`MoveTick`, временный адаптер): ADAPTER: the original would stand here for ever; 9A8E gives up the cell the unit was leaving
+- `scripts/Skirmish.cs:1493` (`ChopHit`, временный адаптер): reference; 0 is no object, any other value points beside the objects, and what lies there cannot be repeated. ADAPTER: the port finds nothi…
 - `scripts/SkirmishActionWorld.cs:111` (`BirdBrain`, временный адаптер): The birds fly by the original services 12B29/12AE1 (on by default; the pixel flight is the motion state 4 = 12930 over MoveStepOf). BIRD_BR…
 - `scripts/SkirmishActionWorld.cs:138` (`FaunaBrain`, временный адаптер): The wolves and the bear are led by the brain too (OriginalFauna.Hunt as the state 0 handler); on by default, FAUNA_BRAIN=0 returns the adap…
 - `scripts/SkirmishActionWorld.cs:227` (`OriginalBrainUpdate`, временный адаптер): A new point does not take the old route away: 8CA1 gives it back (8120) at the unit's next action. ADAPTER: with the path help the port dro…
@@ -244,7 +245,8 @@
 - `scripts/SkirmishMain.cs:821` (`ProcessBody`, временный адаптер): 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
 - `scripts/SkirmishMain.cs:839` (`OrderTimber`, временный адаптер): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by…
 - `scripts/SkirmishMain.cs:842` (`StopAndMine`, временный адаптер): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with…
-- `scripts/SkirmishMain.cs:845` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
+- `scripts/SkirmishMain.cs:854` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
+- `scripts/SkirmishMain.cs:863` (`IssueOrder`, временный адаптер): ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it).
 - `scripts/SkirmishMainSquads.cs:42` (`SelectAlso`, временный адаптер): ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.
 - `scripts/SkirmishMainSquads.cs:49` (`ResetSquads`, временный адаптер): The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (…
 - `scripts/SkirmishMessages.cs:35` (`CheckLeader`, временный адаптер): ADAPTER: a map without any leader of the player is run by the checks only (campaign-soak); the original loses it at once ([1974] = 0, 4531)…
