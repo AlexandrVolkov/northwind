@@ -961,3 +961,9 @@
 Сделано: создан оракул Unicorn `tools/mage_offers_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/mage-offers.json` (5 отшельников + Руфин), отчёт `docs/mage-offers.md` и тест `tests/test_mage_offers.py` (с поломкой).
 Доказательства: протрассированы адреса `ARMY__03.WRK` (`B44` Руфин `38h`, `1014` Онис `4Fh`, `1930` Мирон `4Fh`, `1BA5` Магус `80h`, `2351` Эфил `4Fh`, `258D` Кочет `80h`), исполнен настоящий `LE:1 EDD5` в Unicorn (включая зажим срока `1000 + 0xFFFFFFFF → 0xFFFFFFFF` на `EE1B..EE25`), выгружены тексты/кнопки/обработчики из `data/original_diplomacy.json` (`39/50 → F12B`, `81 → F2FE`, отказы `3A/51/82 → E65A`), сверены `OriginalRufin..OriginalKochet`, `SkirmishMessages.cs` и `SkirmishMessageWindow.cs`.
 Проверки: `python3 tools/mage_offers_audit.py --write && --check`, `python3 -m unittest tests/test_mage_offers.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G102: Записи цепочек без актёра порта — 2026-12-25
+Коммиты: см. следующий коммит `G102:` в `gemini-work`.
+Сделано: создан инструмент `tools/pool_without_actors_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/pool-without-actors.json`, отчёт `docs/pool-without-actors.md` и тест `tests/test_pool_without_actors.py` (с поломкой).
+Доказательства: проверены все 12 импортированных карт и слоты `0..8` по реальным точкам `Actors.Add` в `scripts/Skirmish*.cs` (учтено, что пленники `ARMY__01:20,21` и предметы `ARMY__00:15,28,29` **имеют** `SkirmishActor`). Выведены точные количества по каждой карте/слоту и влияние пропуска на `F1F8`, `D453`, `9A8E`, `B319`, `C439`, `42BB`.
+Проверки: `python3 tools/pool_without_actors_audit.py --write && --check`, `python3 -m unittest tests/test_pool_without_actors.py -v`, `python3 tools/docs_link_audit.py --check`.
