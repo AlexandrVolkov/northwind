@@ -128,8 +128,11 @@ public sealed class SkirmishEffects
     public byte[]? Request(byte army, byte type, byte layer, uint x, uint y, byte[] parent, uint parentRel, uint ebx, uint ecx, uint edx)
         => Place(army, type, layer, x, y, r => Run(0, r, parent, parentRel, ebx, ecx, edx), (byte)ebx);
 
+    /// <summary>For the checks: every call of 9727, also of the types that are not run here.</summary>
+    internal Action<byte, byte, uint, uint>? Asked;
     private byte[]? Place(byte army, byte type, byte layer, uint x, uint y, Action<byte[]> script, byte stackBl = 0)
     {
+        Asked?.Invoke(army, type, x, y);
         if (x >= _limitX || y >= _limitY) return null;
         if ((type & 0x80) != 0) army = 0;   // 9727: bit 80h of BL clears the army
         type &= 0x7f;

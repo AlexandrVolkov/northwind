@@ -827,6 +827,8 @@ public partial class SkirmishMain : Node2D
         }
         if (Battle.Rules.TestMode && Battle.Outcome == "" && Battle.Hero.Alive && Battle.Elapsed - _lastAutoSave >= AutoSaveSeconds) AutoSave();
         if (Battle.TakeLeaderExit()) CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
+        if (_placesOf != Battle) { _selectedPlaces.Clear(); _placesOf = Battle; }
+        DropMoved(Selection, _selectedPlaces, Battle);
         Selection.RemoveWhere(id => Battle.Find(id) == null); _squadUnits.RemoveWhere(id => Battle.Find(id) == null);
         DropHiddenSelection(); ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.

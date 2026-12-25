@@ -37,7 +37,7 @@ public sealed partial class Skirmish
         if (FreePeople < price.Fourth) missing.Add($"людей: {price.Fourth - FreePeople}");
         return missing.Count == 0 ? "" : "Не хватает " + string.Join(", ", missing) + ".";
     }
-    private void SetResources(ResourceQuad value)
+    internal void SetResources(ResourceQuad value)
     { Metal = value.First; Wood = value.Second; Gold = value.Third; FreePeople = value.Fourth; }
     private bool Spend(TemplateEntry template)
     {
@@ -83,8 +83,8 @@ public sealed partial class Skirmish
     /// <summary>A soldier of a template of an army put on the map (for the checks of the siege engines and other units that the production does not build here).</summary>
     public SkirmishActor SpawnForTest(int template, Vector2I cell, int team, string file = "ARMY__02.DAT", byte direction = 0)
     {
-        var a = NewEconomyActor(template, cell, false, true, team, file); Face(a, direction);
-        a.Route.Attach(_routes, a.Record); Actors.Add(a);
+        var a = NewEconomyActor(template, cell, false, true, team, file); if (!a.Structure) Face(a, direction);
+        if (!a.Structure) a.Route.Attach(_routes, a.Record); Actors.Add(a);
         Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)), a.Id);
         return a;
     }
@@ -308,7 +308,7 @@ public sealed partial class Skirmish
     {
         var r = building.Record;
         if (_scriptStart) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
-        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { r[0x19] = 0; KillAfterTail(building); }); }
+        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { if (!building.OldRecord) r[0x19] = 0; KillAfterTail(building); }); }
         catch (Exception e) when (e is DivideByZeroException or OverflowException) { return false; }   // the original faults on a zero DAT[45]+1 or a quotient over 255
     }
     /// <summary>9727 from the frame tail: a damaged building (C9E6..C9F7: the effect DAT[4F] — the explosion 8Ch/8Dh/8Eh of the army 0 —, BH = 2, the drop of the condition +1A - +19 pushed, so AH = 0 gets it in EBX)
