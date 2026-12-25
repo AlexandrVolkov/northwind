@@ -65,22 +65,24 @@ public sealed partial class Skirmish
         }
     }
 
-    /// <summary>96CD: the rocks and the remains of the jugs, records of the effect pool that this class leads itself; the traps run in the pass (<see cref="WalkPool"/>).</summary>
+    /// <summary>The rocks (ARMY__00 type 18h) and the remains of the jugs (ARMY__03 type 7): their scripts run here, in the pass of the pool (<see cref="StepRock"/>).</summary>
+    private bool IsOwnScript(byte[] effect) => effect[0] == RockType && effect[1] == 0 || effect[0] == 7 && ArmyFileName(effect[1]) == "ARMY__03.DAT";
+    private void StepRock(byte[] effect, int step)
+    {
+        // The creator is asked for by AH = 0 only, so an effect of a loaded image does without it.
+        var world = new RockfallWorld(this, _rockParents.GetValueOrDefault(effect) ?? new byte[0x40]) { Rock = effect, Step = step };
+        if (effect[0] == RockType) OriginalObjectScripts.Fx1012(world, effect, 1, 0); else OriginalObjectScripts.MageFx30a0(world, effect, 1);
+        if (effect[0] == 0xff) _rockParents.Remove(effect);
+    }
+
+    /// <summary>The journals before the version 16: the rocks and the remains of the jugs step apart from the other effects, both steps before the world step; the traps run in the pass (<see cref="WalkPool"/>).</summary>
     private void TickRocks()
     {
-        for (int step = 0; step < 2; step++)   // 96CD runs twice per object update (see Tick); the rocks and the remains of the jugs are records of the same pool
-        {
-            foreach (var remains in Stones.Where(r => r[0] == 7 && r[1] == 3).ToArray())   // ARMY__03 type 7: the remains of a jug (30A0), counted down 1000 updates
+        for (int step = 0; step < 2; step++)
+            foreach (var effect in Stones.Where(r => r[0] == 7 && r[1] == 3).ToArray().Concat(Rocks))
             {
-                OriginalObjectScripts.MageFx30a0(new RockfallWorld(this, _rockParents[remains]) { Rock = remains, Step = step }, remains, 1);
-                if (remains[0] == 0xff) { Stones.Remove(remains); _rockParents.Remove(remains); }
+                StepRock(effect, step); if (effect[0] == 0xff) Stones.Remove(effect);
             }
-            foreach (var rock in Rocks.ToArray())
-            {
-                OriginalObjectScripts.Fx1012(new RockfallWorld(this, _rockParents[rock]) { Rock = rock, Step = step }, rock, 1, 0);
-                if (rock[0] == 0xff) { Stones.Remove(rock); _rockParents.Remove(rock); }
-            }
-        }
     }
 
     /// <summary>The services of the rockfall script (ARMY__03.WRK 189, <see cref="OriginalObjectScripts.Rockfall"/>, verified against the x86): FS:109/FS:10D are the two random streams, FS:14B the ported 11DDE
@@ -139,8 +141,8 @@ public sealed partial class Skirmish
             var rock = Rock!; uint x = U32(rock, 7), y = U32(rock, 0xc);
             int plane = battle.Occupancy.Width * battle.Occupancy.Height;
             var found = OriginalCombatRules.FindStruck(x, y, rock[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
-                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
-            if (battle.Find(found.Reference) is { } victim && !victim.Scenery && !IsBird(victim))
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
+            if (battle.FindStanding(found.Reference) is { } victim && !victim.Scenery && !IsBird(victim))
             {
                 OriginalCatapultRules.Blow(victim.Record, victim.Parameters, (byte)ax, (byte)(ax >> 8));
                 if (!victim.Alive) battle.Kill(victim);
@@ -167,8 +169,8 @@ public sealed partial class Skirmish
         }
         /// <summary>The counter [19E9] (fs:[10]): 9BF9 raises it in every world step (11087 runs 96CD and 9BF9 together, docs/continuation.md 5.12), and an object update is two world steps, so the step
         /// of the pool <see cref="Step"/> (0 or 1) sees twice the update counter plus the step.</summary>
-        /// <summary>FS:10: the object scripts (the trap itself, Rock = null) read fs:[10] = [19EA], raised in 42BB before each object update (= _globalTick); the scripts of the pool's effects (the rocks, the remains) read [19E9] of their world step.</summary>
-        public byte Tick => Rock == null ? battle._globalTick : battle.Tick19E9(Step);
+        /// <summary>FS:10: the object scripts (the trap itself, Rock = null) read fs:[10] = [19EA], raised in 42BB before each object update (= _globalTick); the scripts of the pool's effects (the rocks, the remains) read the same byte (<see cref="ScriptTick"/>).</summary>
+        public byte Tick => Rock == null ? battle._globalTick : battle.ScriptTick(Step);
         public int Step { get; init; }
         private static T No<T>() => throw new NotSupportedException("a service the rockfall script does not call");
         /// <summary>ESI − FS:8: the reference of the object = the id of its actor (the decorations of SkirmishScenery share the record).</summary>
@@ -222,8 +224,8 @@ public sealed partial class Skirmish
         {
             var rock = Rock!; int plane = battle.Occupancy.Width * battle.Occupancy.Height;
             var found = OriginalCombatRules.FindStruck(U32(rock, 7), U32(rock, 0xc), rock[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
-                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
-            return (found.Reference == 0, found.TerrainClass, battle.Find(found.Reference)?.Record ?? new byte[0x40], found.Reference);
+                (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
+            return (found.Reference == 0, found.TerrainClass, battle.FindStanding(found.Reference)?.Record ?? new byte[0x40], found.Reference);
         }
         /// <summary>The object behind the reference (its id); one that is gone is a dead record, as the freed block of the pool.</summary>
         public byte[]? ObjectAt(uint reference) => battle.Find(reference)?.Record ?? new byte[0x40];

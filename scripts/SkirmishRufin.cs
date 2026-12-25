@@ -20,8 +20,9 @@ public sealed partial class Skirmish
     public bool MageFights(SkirmishActor mage) => IsMageUnit(mage) && (IsPhantom(mage) || Diplomacy.AtWar(mage.Record[3], Rules.PlayerSlot));
     public static bool IsHiddenPhantom(SkirmishActor actor) => actor.Source.TemplateFile == "ARMY__03.DAT" && actor.Source.TemplateIndex == 32;
 
-    /// <summary>The flashes of the mages' strikes (ARMY__03 effect type 0, 22h-byte records): 72×72, F0h + 4·heading + stage.</summary>
-    public List<byte[]> MageFlashes { get; } = [];
+    /// <summary>The flashes of the mages' strikes (ARMY__03 effect type 0, 22h-byte records): 72×72, F0h + 4·heading + stage. They stand in the pool of the effects; in the journals before the version 16 apart from it.</summary>
+    public IEnumerable<byte[]> MageFlashes => _looseFlashes.Concat(Stones.Where(r => r[0] == 0 && ArmyFileName(r[1]) == "ARMY__03.DAT"));
+    private readonly List<byte[]> _looseFlashes = [];
     private SkirmishSpellWorld? _spellWorld;
 
     /// <summary>9727 with BL = DAT[70] = 0 for an attacker of army 3: the mage's strike creates the effect type 0 of ARMY__03 (<see cref="OriginalMageSpell"/>); its ending decides between
@@ -29,16 +30,17 @@ public sealed partial class Skirmish
     private void MageDischarge(SkirmishActor mage, WorkerImpact impact)
     {
         if (impact.X >= Map.Width * 32 || impact.Y >= Map.Height * 32) return;
+        _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage;
+        if (!Rules.OldEffectPass) { Fx.Flash(impact.Army, impact.Layer, impact.X, impact.Y, r => OriginalMageSpell.Create(_spellWorld, r, mage.Record, impact.TargetX, impact.TargetY)); return; }
         var flash = new byte[0x22]; flash[1] = impact.Army; flash[5] = impact.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(flash.AsSpan(0xc), impact.Y);
-        _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage;
         OriginalMageSpell.Create(_spellWorld, flash, mage.Record, impact.TargetX, impact.TargetY);
-        MageFlashes.Add(flash);
+        _looseFlashes.Add(flash);
     }
     private void TickMageFlashes()
     {
-        foreach (var flash in MageFlashes) OriginalMageSpell.Step(flash);
-        MageFlashes.RemoveAll(f => f[0] == 0xff);
+        foreach (var flash in _looseFlashes) OriginalMageSpell.Step(flash);
+        _looseFlashes.RemoveAll(f => f[0] == 0xff);
     }
 
     private sealed class SkirmishSpellWorld(Skirmish battle) : IMageSpellWorld

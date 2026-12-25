@@ -27,7 +27,7 @@ GAME = Path(os.environ.get("NORTHWIND_GAME", "/tmp/game/Program_Executable_Files
 
 
 class CompareSoakEffectsTests(unittest.TestCase):
-    def test_9727_and_double_96cd_run_natively_and_813e_cfac_stay_stubbed(self) -> None:
+    def test_9727_cfac_and_double_96cd_run_natively_and_813e_stays_stubbed(self) -> None:
         w, h = 16, 16
         # Minimal synthetic dump with ARMY__00 (effects) and one standing structure
         rec = bytearray(0x40)
@@ -54,10 +54,10 @@ class CompareSoakEffectsTests(unittest.TestCase):
             "frames": [],
         }
         world = mod.World(GAME, dump)
-        # 9727 must NOT be stubbed; 813E and CFAC must STILL be stubbed (0xC3)
+        # 9727 and CFAC (since 25.12) must NOT be stubbed; 813E must STILL be stubbed (0xC3)
         self.assertNotEqual(world.read(mod.CODE + 0x9727, 1), b"\xc3")
         self.assertEqual(world.read(mod.CODE + 0x813E, 1), b"\xc3")
-        self.assertEqual(world.read(mod.CODE + 0xCFAC, 1), b"\xc3")
+        self.assertNotEqual(world.read(mod.CODE + 0xCFAC, 1), b"\xc3")
         self.assertEqual(struct.unpack("<I", world.read(0x6B2, 4))[0], mod.EFFECTS)
         self.assertEqual(struct.unpack("<I", world.read(0x19E0, 4))[0], mod.EFFECTS)
         self.assertEqual(world.read(0x1C4E, 1), b"\x01")

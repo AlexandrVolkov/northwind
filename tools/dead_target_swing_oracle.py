@@ -319,6 +319,10 @@ def render_doc(data: dict[str, Any]) -> str:
     lines.extend(
         [
             "",
+            "## Состояние на 25.12",
+            "",
+            "С версии 16 сохранений выстрел и удар делаются и тогда, когда цель умерла уже во время замаха: точку `+28/+2A` записала `93AD` в его начале, а `945C..948B` о цели не спрашивает (проверка `battle-turn`).",
+            "",
             "## Что сделать Claude",
             "",
             "1. **Не удалять последнюю запись мёртвого объекта из пула ссылок (файл [`scripts/Skirmish.cs`](../scripts/Skirmish.cs) и [`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs), резолвер `Resolve(uint reference)` для `OriginalUnitMotion`):**",

@@ -990,3 +990,10 @@
 Коммиты: см. следующий коммит `G105:` в `gemini-work`.
 Сделано: обновлены `docs/player-guide.md` и `tools/campaign_guide_audit.py` → `docs/campaign-guide.md` с учётом быстрой загрузки (`#1009`, G104), предложений отшельников (`38h`/`4Fh`/`80h`, G99) и выводов G96–G101 для игрока (`war-differences.md`, `minimap-dots.md`, `foreign-mine.md`, `march-in-battle.md`).
 Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_player_guide.py tests/test_campaign_guide.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G117: Сверка проходов как постоянный тест — 2026-12-25
+Коммиты: см. следующий коммит `G117:` в `gemini-work`.
+Сделано: добавлены сжатые срезы из `origin/game-files/dumps/v16/` (`tests/fixtures/soak-map10-60.json.xz`, 20 056 Б и `tests/fixtures/soak-war7-60.json.xz`, 41 316 Б — суммарно 61 КБ < 1 МБ) и регрессионный тест `tests/test_compare_soak.py`.
+Доказательства: `map10` (60 обновлений) — 28/28 юнитов, 0 расхождений, 0 RNG, 0 приказов; `war7` (60 обновлений) — 69/69 юнитов, 0 расхождений, 0 RNG, 0 приказов, 6 живых эффектов боя (`9727`/`96CD`), порядок пула совпадает.
+Поломки: (1) изменение `+0x19` здоровья в кадре 5 `war7` поймано в `first`; (2) сдвиг случайного байта хода в `war7` пойман; (3) изменение байта активного эффекта в пуле `EFFECTS` поймано.
+Проверки: `python3 -m unittest tests/test_compare_soak.py -v` — 2/2 OK (`3.939s`), `python3 tools/docs_link_audit.py --check`.

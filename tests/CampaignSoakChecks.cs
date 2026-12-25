@@ -64,6 +64,7 @@ public partial class TestRunner
         private readonly int _at = int.Parse(when.Split(':')[0]), _count = int.Parse(when.Split(':')[1]); private object? _state; private readonly List<object> _frames = [];
         /// <summary>The turns of the pass since the last frame: the object, [19EB], [19EC] before its turn.</summary>
         private readonly List<uint[]> _turns = [];
+        private HashSet<uint> _known = [];   // the objects of the dump; the others are made on the way and need their place
         /// <summary>An object without an actor goes by its place in the pool: that is the reference the traps write on the planes.</summary>
         private static uint LooseId(int place) => (uint)place;
         public void After(Skirmish battle, int tick)
@@ -83,20 +84,22 @@ public partial class TestRunner
                     if (!ids.TryGetValue(record, out uint id)) id = ids[record] = battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, record))?.Id ?? LooseId(battle.LooseObjects.First(l => ReferenceEquals(l.Record, record)).Place);
                     _turns.Add([id, battle.RandomIndex, battle.SecondaryIndex]);
                 };
+                battle.PoolStepping = () => _steps.Add([battle.RandomIndex, battle.SecondaryIndex, (int)battle.Wind.X, (int)battle.Wind.Y, battle.Wind.Direction]);
             }
             if (tick > _at) 
             {
                 var records = battle.Actors.Where(a => (a.Alive && !a.Removed || a.Scenery || a.Dying || a.Collapsing || battle.StruckDown(a) || Skirmish.IsWorkerPit(a)) && a.Record.Length >= 0x1a).Select(a => (a.Id, a.Record)).Concat(battle.LooseObjects.Select(l => (LooseId(l.Place), l.Record)));
-                _frames.Add(new { counter = battle.GlobalTick, places = battle.Actors.Where(Skirmish.IsWorkerPit).ToDictionary(p => p.Id.ToString(), p => p.PoolRecord), pits = battle.Actors.Where(Skirmish.IsWorkerPit).ToDictionary(p => p.Id.ToString(), p => Enumerable.Range(0, battle.Occupancy.Cells.Length).Where(k => battle.Occupancy.Cells[k] == p.Id).ToArray()), stores = System.Convert.ToHexString(battle.ParticipantView((byte)battle.Rules.PlayerSlot).AsSpan(0x18, 16)), turns = _turns.ToArray(), records = records.ToDictionary(r => r.Item1.ToString(), r => Convert.ToHexString(r.Item2, 0, Math.Min(0x36, r.Item2.Length))) }); _turns.Clear();
+                _frames.Add(new { counter = battle.GlobalTick, places = battle.Actors.Where(a => Skirmish.IsWorkerPit(a) || a.PoolRecord >= 0 && !_known.Contains(a.Id)).ToDictionary(p => p.Id.ToString(), p => p.PoolRecord), peoples = Enumerable.Range(0, battle.Diplomacy.Count).Select(k => new { hostile = battle.Diplomacy.Hostile[k], contacts = Enumerable.Range(0, 16).Select(q => (int)battle.Diplomacy.Relations[k, q]).ToArray(), stores = Convert.ToHexString(battle.ParticipantView((byte)k), 0x18, 16) }).ToArray(), pits = battle.Actors.Where(Skirmish.IsWorkerPit).ToDictionary(p => p.Id.ToString(), p => Enumerable.Range(0, battle.Occupancy.Cells.Length).Where(k => battle.Occupancy.Cells[k] == p.Id).ToArray()), stores = System.Convert.ToHexString(battle.ParticipantView((byte)battle.Rules.PlayerSlot).AsSpan(0x18, 16)), turns = _turns.ToArray(), steps = _steps.ToArray(), effects = PoolOf(battle), records = records.ToDictionary(r => r.Item1.ToString(), r => Convert.ToHexString(r.Item2, 0, Math.Min(0x36, r.Item2.Length))) }); _turns.Clear(); _steps.Clear();
             }
             else
             {
                 string how = System.Environment.GetEnvironmentVariable("SOAK_HIT") ?? ""; if (how == "loot") LayLoot(battle); else if (how == "work") LayWork(battle); else if (!how.StartsWith("dig")) HitMages(battle, how); battle.SyncObjectPool();
                 _state = battle.Actors.Where(a => a.Record.Length >= 0x1a).Select(a => new { id = a.Id, pool = a.PoolRecord, alive = (a.Alive || a.Scenery) && !a.Removed, structure = a.Structure, record = Convert.ToHexString(a.Record) })
                     .Concat(battle.LooseObjects.Select(l => new { id = LooseId(l.Place), pool = l.Place, alive = true, structure = false, record = Convert.ToHexString(l.Record) })).ToArray();
-                _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _blocks = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.AiBlock(k)))]; _participants = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.ParticipantView((byte)k)))]; _hostile = [.. battle.Diplomacy.Hostile];
+                _known = [.. battle.Actors.Select(a => a.Id)]; _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _blocks = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.AiBlock(k)))]; _participants = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.ParticipantView((byte)k)))]; _hostile = [.. battle.Diplomacy.Hostile]; _trees = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.TreeOf(k)))];
+                _effects = PoolOf(battle);   // the pool of 96CD: what flies and burns at the moment of the dump
             }
-            if (tick == _at + _count) System.IO.File.WriteAllText(file, JsonSerializer.Serialize(new { player = battle.Rules.PlayerSlot, width = battle.Map.Width, height = battle.Map.Height, armies = Enumerable.Range(0, 6).Select(k => battle.ArmyFileName((byte)k)).Where(f => f.EndsWith(".DAT")).ToArray(), cells = _cells, properties = battle.Map.SegmentPropertiesHex, planes = _planes, hostile = _hostile, routes = _routes, blocks = _blocks, participants = _participants, units = _state, frames = _frames }));
+            if (tick == _at + _count) System.IO.File.WriteAllText(file, JsonSerializer.Serialize(new { player = battle.Rules.PlayerSlot, width = battle.Map.Width, height = battle.Map.Height, armies = Enumerable.Range(0, 6).Select(k => battle.ArmyFileName((byte)k)).Where(f => f.EndsWith(".DAT")).ToArray(), cells = _cells, properties = battle.Map.SegmentPropertiesHex, planes = _planes, hostile = _hostile, routes = _routes, blocks = _blocks, participants = _participants, trees = _trees, effects = _effects, units = _state, frames = _frames }));
         }
         private const int WorkLead = 1500;
         private SkirmishActor? _mine;
@@ -192,7 +195,9 @@ public partial class TestRunner
                 }
             }
         }
-        private uint[] _planes = [], _cells = [], _hostile = []; private string _routes = ""; private string[] _blocks = [], _participants = [];
+        private static Dictionary<string, string> PoolOf(Skirmish battle) => Enumerable.Range(0, EffectRecords.Slots).Where(k => battle.Stones[k] != null).ToDictionary(k => k.ToString(), k => Convert.ToHexString(battle.Stones[k]!));
+        private readonly List<int[]> _steps = [];
+        private uint[] _planes = [], _cells = [], _hostile = []; private Dictionary<string, string> _effects = []; private string _routes = ""; private string[] _blocks = [], _participants = [], _trees = [];
     }
     private sealed class SoakWatch(Skirmish battle)
     {

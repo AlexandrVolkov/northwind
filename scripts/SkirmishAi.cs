@@ -36,7 +36,7 @@ public sealed partial class Skirmish
     /// <summary>The AI settlement whose turn runs now (the original keeps it in [ED20]/[ED2C]).</summary>
     private int _aiSlot = 3;
     private byte[] _aiTree => TreeOf(_aiSlot);
-    private byte[] TreeOf(int slot) => _aiTrees.TryGetValue(slot, out var tree) ? tree : [];
+    internal byte[] TreeOf(int slot) => _aiTrees.TryGetValue(slot, out var tree) ? tree : [];
     private int _aiTeam => TeamOfSlot(_aiSlot);
     /// <summary>Settlements the AI runs: the enemy and, for observation, the rival.</summary>
     public IReadOnlyList<int> AiSlots => (Rules.RivalSlot >= 0 ? [Rules.EnemySlot, Rules.RivalSlot] : (IEnumerable<int>)[Rules.EnemySlot]).Concat(Rules.HordeSlot >= 0 ? [Rules.HordeSlot] : []).ToList();

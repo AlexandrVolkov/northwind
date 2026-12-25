@@ -345,6 +345,11 @@
   "cs_scan": {
     "manual_test_overrides": [
       {
+        "file": "tests/BattleTurnChecks.cs",
+        "kind": "manual_relations_1",
+        "snippet": "battle.Diplomacy.Hostile[me] |= 1u << foe; battle.Diplomacy.Hostile[foe] |= 1u << me; battle.Diplomacy.Relations[me, foe] = battle.Diplomacy"
+      },
+      {
         "file": "tests/ContainerChecks.cs",
         "kind": "manual_relations_1",
         "snippet": "battle.Diplomacy.Relations[last, player] = 1; battle.Diplomacy.Hostile[last] &= ~(1u << player);"

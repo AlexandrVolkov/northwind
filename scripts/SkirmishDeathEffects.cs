@@ -56,7 +56,7 @@ public sealed partial class Skirmish
         public SkirmishActor? Victim { get; init; }
         public override byte Random() => battle._terrainCatalog.NextRandomByte();
         public override byte Random2() => battle._terrainCatalog.NextSecondaryByte();
-        public override byte Tick => battle.Tick19E9(battle._poolStep);
+        public override byte Tick => battle.ScriptTick(battle._poolStep);
         public override uint MapWidthPx => (uint)battle.Map.Width * 32;
         public override uint MapHeightPx => (uint)battle.Map.Height * 32;
         public override void Sound35(uint id) => battle.EffectSound(r, (int)id);
@@ -100,8 +100,8 @@ public sealed partial class Skirmish
     {
         int plane = Occupancy.Width * Occupancy.Height;
         var found = OriginalCombatRules.FindStruck(BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(r.AsSpan(0xc)), r[5], (byte)Map.Width, Map.Cells, _properties,
-            (p, cell) => p * plane + cell < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + cell] : 0, q => Find(q) is { } a ? (a.Record, a.Parameters) : null);
-        return (Find(found.Reference), found.TerrainClass);
+            (p, cell) => p * plane + cell < Occupancy.Cells.Length ? Occupancy.Cells[p * plane + cell] : 0, q => FindStanding(q) is { } a ? (a.Record, a.Parameters) : null);
+        return (FindStanding(found.Reference), found.TerrainClass);
     }
 
     /// <summary>AH = 0 and 1 of the corpses 161D and 102D and of the blood 6C7 in the pool.</summary>

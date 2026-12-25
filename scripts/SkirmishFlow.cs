@@ -36,9 +36,9 @@ public sealed partial class Skirmish
     /// <summary>The cell lies in the ring of a service building of the team.</summary>
     public bool IsServiceCell(Vector2I cell, int team) { if (!FlowAdapters) return false; EnsureServiceZones(); return _serviceCells.TryGetValue(cell, out var owner) && owner == team; }
 
-    /// <summary>A unit that is doing nothing: it may be moved out of the way. Workers busy with a job (felling, mining, carrying) are not idle.</summary>
-    private static bool IdleForFlow(SkirmishActor a) =>
-        a.Alive && !a.Structure && !a.Stepping && a.Goal == null && (a.Target == 0 || a.Worker) && a.Route.Count == 0
+    /// <summary>A unit that is doing nothing: it may be moved out of the way. Workers busy with a job (felling, mining, carrying) are not idle. A bird (the raven of Эйрик) flies over the ground and is in nobody's way.</summary>
+    private bool IdleForFlow(SkirmishActor a) =>
+        (Rules.OldBirdFlow || !IsBird(a)) && a.Alive && !a.Structure && !a.Stepping && a.Goal == null && (a.Target == 0 || a.Worker) && a.Route.Count == 0
         && (!a.Worker || a.Record[0x31] == 0 && (a.Record[0x14] & 0x47) == 0);   // the state 0 without an order; +1C of a worker keeps the last building he went to
 
     /// <summary>The nearest cell to <paramref name="from"/> (at least <paramref name="minDistance"/> away from <paramref name="avoid"/>) where the unit can stand outside every service ring.</summary>
@@ -160,7 +160,7 @@ public sealed partial class Skirmish
 
     /// <summary>The exit is full: the idle unit that stands nearest to it walks away to a free cell at least three cells from the exit — one unit at a time,
     /// each retry of the producer moves the next.</summary>
-    private void ClearExit(SkirmishActor producer, TemplateEntry template)
+    internal void ClearExit(SkirmishActor producer, TemplateEntry template)
     {
         if (!FlowAdapters) return;
         var exit = RecruitExit(producer, template); var cell = new Vector2I((int)(exit.X >> 5), (int)(exit.Y >> 5));
