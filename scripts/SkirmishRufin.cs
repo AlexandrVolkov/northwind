@@ -254,6 +254,7 @@ public sealed partial class Skirmish
         public byte CountFreeRegions(byte army) => army < battle._freeRegions.Length ? battle._freeRegions[army] : (byte)0;
         public byte[]? NearestUnit(byte[] hermit, uint mask, uint value)   // C439: the nearest living object of the participant in +3 whose template flags & mask = value
         {
+            if (!battle.Rules.OldHermits) return battle.NearestOf(hermit, mask, value)?.Record;   // the chain of the participant; of equal distances the later (C4BA)
             var self = battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, hermit)); if (self == null) return null;
             return battle.Actors.Where(a => a.Alive && a.Record[3] == hermit[3] && !ReferenceEquals(a, self) && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & mask) == value && (sbyte)a.Record[0x19] > (sbyte)a.Parameters[0x46])
                 .OrderBy(a => Math.Max(Math.Abs(a.Position.X - self.Position.X), Math.Abs(a.Position.Y - self.Position.Y))).FirstOrDefault()?.Record;
@@ -313,7 +314,7 @@ public sealed partial class Skirmish
         }
         public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
         {
-            if (army == 0 && template == 1) { var sw = battle.PlaceLoose(owner, army, template, layer, x, y); return (sw != null, sw); }   // FS:45 = A758: the switch of ARMY__00 (WRK 52) in the chain of the owner
+            if (army == 0 && (template == 1 || template == 0x17 && !battle.Rules.OldHermits)) { var sw = battle.PlaceLoose(owner, army, template, layer, x, y); return (sw != null, sw); }   // FS:45 = A758: the switch of ARMY__00 (WRK 52; 17h of Магус, 1C30: WRK 371) in the chain of the owner
             if (army == 3 && template == 3 && layer == 1) { var phantom = battle.SpawnPhantom(owner, template, layer, x, y); return (phantom != null, phantom?.Record); }   // Miron's phantom
             return (false, null);   // the scripts of the hermits create nothing else
         }
