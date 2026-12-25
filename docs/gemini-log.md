@@ -907,3 +907,9 @@
 Доказательства: проверены все **79** уникальных `(армия, шаблон)` из сценариев 12 карт против `Skirmish.WalkPool` и `WRK`-прологов (`AH=0,1,2,4,8`). Найдены **2 реально неподключённых объекта**: **`ARMY__00.DAT:15`** (Болезнь, `WRK 29B`, карта 4 — в порте подключён только *эффект* `Fx1105`, не объект карты) и **`ARMY__00.DAT:28`** (Шар прозрения, `WRK 488`, карта 5).
 Поломка: `test_sabotage_removing_manuscript_ah1_call_flags_missing` удаляет вызов `OriginalObjectScripts.Manuscript(..., 1` из копии исходника и проверяет, что `ARMY__03:24..26` получают статус **`ХОДА НЕТ`**.
 Проверки: `python3 tools/object_turns_audit.py --write && --check`, `python3 -m unittest tests/test_object_turns.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G94: Загрузка карты: какие объекты берут случайные байты — 2026-12-25
+Коммиты: см. следующий коммит `G94:` в `gemini-work`.
+Сделано: добавлен раздел `## Загрузка (G94)` в `tools/arrival_random_trace.py` и пересобран `docs/arrival-random.md` для всех 12 карт (`1..10` проверены в Unicorn через `2D9E`; `21, 22` вне сетки `GAME.EPI`).
+Доказательства: в настоящем `NORWIND.EXE` на всех 10 картах кампании (`1..10`) `2D9E` завершается с `[19EB]/[19EC] = [1, 1]` (ровно `9F10` + `9F26`, ветер `9E7D`; **0** байт от объектов сценария `2627`/`2646`). В порте **6 лишних байтов `9E41` на карте 9 (`rngLoaded = [6, 0]`)** берут **6 каменных стен `ARMY__03.DAT:5`** через `SkirmishRockfall.InitializeRockfalls` (`scripts/SkirmishRockfall.cs:27`) → `OriginalObjectScripts.Wall(..., ah: 0)` (`scripts/OriginalObjectScripts.cs:788`, `(w.Random() * 3) >> 8`). Аналогично: карта 3 — `+4`, карта 6 — `+6`, остальные — `0`.
+Проверки: `python3 tools/arrival_random_trace.py --write && --check`, `python3 -m unittest tests/test_arrival_random.py -v`, `python3 tools/docs_link_audit.py --check`.
