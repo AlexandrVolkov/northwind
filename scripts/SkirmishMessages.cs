@@ -124,7 +124,7 @@ public sealed partial class Skirmish
     /// <summary>F154 after EEFA, the offer of a capitulation: a participant without a territory ([+CB] = 0: D453 found no standing building of it) that is not out of the game (+5) takes everything at once — the
     /// purse, the people, the items that fit and the objects (D1BA: health above DAT +46, neither class 0Fh, which keeps the leader, nor the flags C8024h) — and 23A6E runs with EDX = 0: [giver][0] = the taker, [0][giver] = 0.
     /// Otherwise the offer only waits in the queue for the answer (types 1 and 2). ADAPTER: written over the actors of the battle by the instructions of F154 (the port of the function itself,
-    /// <see cref="OriginalUnitActions.F154"/>, runs over flat memory); the objects of the chain that have no actor stay with the giver.</summary>
+    /// <see cref="OriginalUnitActions.F154"/>, runs over flat memory); the objects without an actor (pits, rockfalls, camps, generators) all carry a flag of C8024h, so F1F8 leaves them with the giver as well (docs/pool-without-actors.md).</summary>
     internal void Surrender(byte giver, byte taker)
     {
         if (_participants[taker][0xcb] != 0 || _aiBlocks[taker] is not { } block || block[5] != 0) return;
