@@ -8,3 +8,7 @@
 xz -dk dumps/war3.json.xz
 python3 tools/compare_soak_with_original.py --game <Program_Executable_Files> --dump dumps/war3.json --more
 ```
+
+## v16: снимки с правилами версии 16 (25.12, вечер)
+
+Папка `dumps/v16/`: `mapN-U` — карта N, обновление U, без вмешательства; `warN-300` — все воюют со всеми с обновления 300. Везде 250 обновлений, оригинальный ИИ. Сверять инструментом из `main`, где версия сохранений порта уже 16 (`SkirmishReplay.Version`); итоги — `docs/war-differences.md`, «Перепроверка 25.12».
