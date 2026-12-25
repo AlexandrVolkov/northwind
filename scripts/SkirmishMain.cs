@@ -352,7 +352,7 @@ public partial class SkirmishMain : Node2D
             loaded.Dispose(); loaded = RestoreSkirmish(data with { Image = null }); differ = SkirmishSave.VerifyState(path, loaded, (Campaign.PlaceX, Campaign.PlaceY));
         }
         Battle.Dispose(); Battle = loaded; _leaderRecorded = false; _lastAutoSave = Battle.Elapsed; BeginBattle(); Battle.Log(path == AutoSavePath ? "Автосохранение загружено (F8)." : "Игра загружена (F9).");
-        if (!Battle.LoadedFromImage) Battle.Log("Образа мира этой сборки игры в сохранении нет: повторён журнал.");
+        if (!Battle.LoadedFromImage) Battle.Log("Образ мира в сохранении не подошёл этой версии игры: партия повторена по журналу.");
         Battle.Log(differ == null ? "Запись состояния 0x11 в файле не найдена или не сошлись размеры." : differ.Length == 0 ? "Состояние 0x11 сошлось с сохранённым побайтно." : $"Состояние 0x11 расходится в областях: {string.Join(", ", differ)}.");
         return true;
     }

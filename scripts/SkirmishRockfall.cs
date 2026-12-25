@@ -37,7 +37,7 @@ public sealed partial class Skirmish
 
     private void AddTrap(byte[] record, ObjectRecord source, bool shown)
     {
-        _rockfalls.Add(record); Script(record, ObjectPool.OffsetOf(source), () => RunRockfall(new RockfallWorld(this, record), record, 1), shown);
+        _rockfalls.Add(record); Script(record, ObjectPool.OffsetOf(source), ScriptKind.Rockfall, shown);
     }
 
     private readonly Dictionary<byte[], byte[]> _rockfallTemplates = new(ReferenceEqualityComparer.Instance);

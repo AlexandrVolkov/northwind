@@ -189,14 +189,14 @@ public static class SkirmishSave
         return battle;
     }
 
-    /// <summary>The world of the image of the save (it needs no setup: that is in it), or null: the save has none, another build of the game has written it or it cannot be read.</summary>
+    /// <summary>The world of the image of the save (it needs no setup: that is in it), or null: the save has none, a build with other fields or tables has written it or it cannot be read.</summary>
     private static Skirmish? FromImage(Data data, TemplatesData templates)
     {
         if (data.Image == null) return null;
         Skirmish? battle;
-        try { battle = WorldImage.Read(Inflate(data.Image), templates); }
+        try { battle = WorldImage.Read(Inflate(data.Image), templates, System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(data.RulesJson)); }
         catch (Exception e) when (e is not OutOfMemoryException) { GD.Print($"The image of the world in the save cannot be read, the journal runs again: {e.GetType().Name} {e.Message}"); return null; }
-        if (battle == null) return null;
+        if (battle == null) { GD.Print($"The image of the world is of another build of the game, the journal runs again: {WorldImage.Refused}"); return null; }
         battle.CampaignFile = null; battle.TakeLeaderExit(); battle.Journal.AddRange(data.Journal); battle.Recording = true; battle.LoadedFromImage = true;
         return battle;
     }

@@ -8,7 +8,8 @@ public sealed class SkirmishWalkWorld(OriginalOccupancyMap grid, uint[] mapCells
     private static readonly (int X, int Y)[] Directions = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)];
     public byte[] Record = []; public byte[] Template = []; public uint Reference;
     /// <summary>The route of the unit: its length, the next cell and the removal of that cell (the skirmish route lives in the original route pool, the test one in a queue).</summary>
-    public Func<int> RouteCount = () => 0; public Func<Vector2I> RoutePeek = () => default; public Action RouteDequeue = () => { };
+    public Func<int> RouteCount = NoCells; public Func<Vector2I> RoutePeek = NoCell; public Action RouteDequeue = Nothing;
+    private static int NoCells() => 0; private static Vector2I NoCell() => default; private static void Nothing() { }
     /// <summary>Called when a step is granted (7FA7 has written the footprint into the cell already, 43B7).</summary>
     public Action<Vector2I>? Granted;
     /// <summary>True when the route step was refused (a blocked cell): the step ends with BL = 80h.</summary>

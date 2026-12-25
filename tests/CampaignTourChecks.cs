@@ -59,7 +59,7 @@ public partial class TestRunner
         private Skirmish Battle => scene.Battle;
         /// <summary>The row of the barracks: the militiaman, the archer, the arsonist, the knight.</summary>
         private static readonly int[] Hired = [0, 1, 17, 18];
-        private Skirmish? _watched; private SoakWatch? _watch; private int _tick; private double _worst; private readonly HashSet<string> _told = [];
+        private Skirmish? _watched; private SoakWatch? _watch; private int _tick; private double _worst, _crossing; private readonly HashSet<string> _told = [];
         private bool Mine(SkirmishActor a) => a.Alive && a.Record[3] == Battle.Rules.PlayerSlot;
         private SkirmishActor[] Men => [.. Battle.Actors.Where(a => Mine(a) && !a.Structure && !a.Worker && !a.Hero)];
         private (int X, int Y) Place => scene.CurrentPlace()!.Value;
@@ -80,7 +80,7 @@ public partial class TestRunner
                     if (k == ticks * 3 / 4) Reload();
                 }
                 Blows += Math.Max(0, Battle.Actors.Count(a => !a.Alive) - dead);
-                if (talk) GD.Print($"TOUR {who} visit {visit + 1} map {MapAssets.Current} {(back ? "again" : "")} {Updates - first} updates, {Stopwatch.GetElapsedTime(began).TotalMilliseconds / Math.Max(1, Updates - first):0.0} ms (worst {_worst:0}), men {Men.Length} foes {Battle.Actors.Count(a => a.Alive && !Mine(a) && !a.Scenery)} outcome '{Battle.Outcome}'");
+                if (talk) GD.Print($"TOUR {who} visit {visit + 1} map {MapAssets.Current} {(back ? "again" : "")} {Updates - first} updates, {Stopwatch.GetElapsedTime(began).TotalMilliseconds / Math.Max(1, Updates - first):0.0} ms (worst {_worst:0}, the way here {_crossing:0}), men {Men.Length} foes {Battle.Actors.Count(a => a.Alive && !Mine(a) && !a.Scenery)} outcome '{Battle.Outcome}'");
                 if (visit + 1 < visits) await Leave();
             }
             Collect();
@@ -91,7 +91,7 @@ public partial class TestRunner
             if (Battle != _watched) { Collect(); _watched = Battle; _watch = new SoakWatch(Battle); _tick = 0; }
             var battle = Battle; long before = battle.UpdatesRun, at = Stopwatch.GetTimestamp();
             _watch!.Step(_tick++, () => { for (int k = 0; k < 8 && scene.Battle == battle && battle.UpdatesRun == before; k++) scene._Process(1 / 36.4); });
-            _worst = Math.Max(_worst, Stopwatch.GetElapsedTime(at).TotalMilliseconds); Updates++;
+            double ms = Stopwatch.GetElapsedTime(at).TotalMilliseconds; if (Battle != battle) _crossing = ms; else _worst = Math.Max(_worst, ms); Updates++;   // the way to another map apart: 10EC3 steps a map come back to 800h times under «Имитация изменений на карте...»
             if (Updates % 16 == 0) await scene.ToSignal(scene.GetTree(), SceneTree.SignalName.ProcessFrame);   // the engine frees the windows the scene has thrown away
             if (Battle.Outcome == "") return;
             // The leader of the test mode can still fall within one update: the player loads his last save.

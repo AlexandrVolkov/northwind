@@ -138,7 +138,7 @@ def _check_live_flags() -> dict[str, bool]:
         "militia_seed_fallback": _has_pattern("scripts/SkirmishPopulation.cs", r"_militiaSeed\s*=") or not _has_pattern("scripts/SkirmishEconomy.cs", r"var raw = new byte\[template\.RuntimeRecordBytes\];"),
         "synthetic_empty_bin": not (_has_pattern("scripts/SkirmishCampaign.cs", r"r\.Cf = true; r\.Eax = r\.Eax & 0xffff0000 \| 2;") and _has_pattern("scripts/SkirmishCampaign.cs", r"scena_01\.scn\\0\"u8\.CopyTo\(ds\.AsSpan\(0x190\)\)")),
         "story_objects_unloaded": not (_has_pattern("scripts/Skirmish.cs", r"InitializeStoryObjects\(scenario, templates\);") and _has_pattern("scripts/SkirmishCaptives.cs", r"_captives\.Add\(actor\)")),
-        "border_only_leader": not (_has_pattern("scripts/SkirmishBorder.cs", r"private bool CrossBorder\(") and _has_pattern("scripts/Skirmish.cs", r"_motionWorld\.Cross = \(\) => CrossBorder\(actor\)")),
+        "border_only_leader": not (_has_pattern("scripts/SkirmishBorder.cs", r"private bool CrossBorder\(") and _has_pattern("scripts/Skirmish.cs", r"_motionWorld\.Cross = calls\.Cross;") and _has_pattern("scripts/Skirmish.cs", r"public bool Cross\(\) => battle\.CrossBorder\(actor\);")),
         "pits_use_fauna_slot": _has_pattern("scripts/SkirmishPits.cs", r"IsFaunaSlot\(s\.SlotIndex\)"),
         "rockfall_uses_fauna_slot": _has_pattern("scripts/SkirmishRockfall.cs", r"IsFaunaSlot\(s\.SlotIndex\)"),
         "current_place_fixed": _has_pattern("scripts/SkirmishMain.cs", r"CurrentPlace\(\)"),

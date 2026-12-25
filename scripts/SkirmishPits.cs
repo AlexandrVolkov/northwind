@@ -23,7 +23,7 @@ public sealed partial class Skirmish
                 OriginalPit.Initialize(record); record[0x15] = 0; record[0x14] &= 0x7f;
                 _pits.Add(record); if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _pitRecords[at] = record;   // FS:14F finds the trap by its place in the chain of the owner
                 _pitTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
-                int place = ObjectPool.OffsetOf(obj); Script(record, place, () => StepPit(record, place));
+                int place = ObjectPool.OffsetOf(obj); Script(record, place, ScriptKind.Pit);
             }
         _pitWorld = new SkirmishPitWorld(this);
     }

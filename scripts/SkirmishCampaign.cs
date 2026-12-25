@@ -353,7 +353,7 @@ public sealed partial class Skirmish
             {   // the switch of a hermit: an object of the pool without an actor that runs its script on the next update
                 var record = new byte[ObjectPool.TemplateRow(army, index).Size]; ds.AsSpan((int)at, record.Length).CopyTo(record);
                 ObjectPool.Store(offset, record, army, index); _loose[record] = offset; bool arrived = switchScript == SwitchScript; (arrived ? _arrivedSwitches : _standingSwitches).Add(record);
-                Script(record, offset, arrived ? () => StepArrivedSwitch(record) : () => StepStandingSwitch(record)); return;
+                Script(record, offset, arrived ? ScriptKind.ArrivedSwitch : ScriptKind.StandingSwitch); return;
             }
             if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) == CampScript)
             {   // a camp of the horde (the beacon of an alert, state 2): it is updated with the camps of the map (FS:131 = 11943)
