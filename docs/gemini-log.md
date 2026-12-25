@@ -919,3 +919,9 @@
 Сделано: создан отчёт `docs/hidden-objects.md` со всеми читателями байта `+0x20` в `NORWIND.LE1.asm` и `ARMY__01..03.WRK.asm`, сопоставлением с портом (`файл:строка`) и проверкой приказа `68h` в ИИ.
 Доказательства: найдены ключевые чтения маски видимости: `1D4CB` (рисование ↔ `SkirmishEconomy.cs:78-79`), `685E` (указатель ↔ `SkirmishFog.cs:29`), `D937` (поиск цели `D895` ↔ `SkirmishActionWorld.cs:400-404`), `11D8D` (аура/проверка области). `12CB1`, `73F5`, `70B0` и `WRK` `01..03` маску `+0x20` не читают. Найдено расхождение порта: `SkirmishMain.cs:1377` (`DrawMinimap`) рисует живых `!a.Scenery` без проверки `HiddenFrom`/`VisibleTo`. Поиск `0x68` в `LE:1 1E000..25000` дал только `ClassMask = 0x68` (`22A8F`) и `and eax, 0x68` (`23129`) — ИИ приказ `68h` («Вырыть яму») не отдаёт.
 Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G89: Дань, сдача и казна игрока — 2026-12-25
+Коммиты: см. следующий коммит `G89:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/make_tribute_surrender_oracle.py` (`--write`/`--check`), фикстура `tests/fixtures/tribute-surrender-oracle.json` (**220** случаев: 40 `F0B6` + 180 `F15C..F24F`), отчёт `docs/tribute-surrender.md` и тест `tests/test_tribute_surrender.py`.
+Доказательства: исполнены настоящие `LE:1 F0B6..F0F2` и `F15C..F24F` с граничными условиями (`+CB=0/1`, `AI[5]=0/1`, 32-битные переполнения, `inv` 0..20, `hp <=/==/> DAT[46]`, `0x0F00`, каждый бит `0xC8024`). Список расхождений со строками `scripts/SkirmishMessages.cs` (`:94-103`, `:119-123`, `:128-144`) включён в отчёт.
+Проверки: `python3 tools/make_tribute_surrender_oracle.py --write && --check`, `python3 -m unittest tests/test_tribute_surrender.py -v` — 2/2 OK (`0.006s`), `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
