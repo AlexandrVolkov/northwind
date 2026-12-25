@@ -29,7 +29,7 @@ public partial class TestRunner : Node
                 case "forest-sight": ForestSightChecks(); ForestTalkerChecks(); await ForestSightScene(); break;
                 case "map5-slots": Map5SlotChecks(); await Map5SceneChecks(); break;
                 case "fade-scene": await FadeSceneChecks(); break;
-                case "scene": AtlasChecks(); await SceneChecks(); await SaveLoadSceneChecks(); await Map2SceneChecks(); await LeaderBuildSceneChecks(); await CaptureSceneChecks(); await FootprintSceneChecks(); await BorderCrossingSceneChecks(); await TestModeSceneChecks(); await FadeSceneChecks(); break;
+                case "scene": AtlasChecks(); await SceneChecks(); await SaveLoadSceneChecks(); await Map2SceneChecks(); await LeaderBuildSceneChecks(); await WorkerPitSceneChecks(); await CaptureSceneChecks(); await FootprintSceneChecks(); await BorderCrossingSceneChecks(); await TestModeSceneChecks(); await FadeSceneChecks(); break;
                 case "hud": await HudChecks(); break;
                 case "pause": await PauseChecks(); break;
                 case "shots": await Shots(); break;
@@ -223,6 +223,7 @@ public partial class TestRunner : Node
                 case "original-ai": OriginalAiChecks(); OriginalAiInitChecks(); OriginalAiTurnChecks(); OriginalAiPlanChecks(); OriginalAiUpkeepChecks(); OriginalAiResearchChecks(); OriginalAiSquadChecks(); OriginalAiSquadStepChecks(); OriginalAiSquadStateChecks(); OriginalAiMilitaryChecks(); OriginalAiGarrisonChecks(); OriginalAiOrderChecks(); OriginalAiEconomyChecks(); OriginalAiWorkerChecks(); OriginalAiFormationChecks(); break;
                 case "missing-assets": MissingAssetsChecks(); break;
                 case "aiperf": Perf(); break;
+                case "worker-pit": PitPlaceChecks(); WorkerPitChecks(); await WorkerPitSceneChecks(); break;
                 case "skirmish-ai": GuidanceWayChecks(); AiFellerChecks(); AiCarrierCycleChecks(); AiMinerChecks(); DeadTargetSwingChecks(); SquadTargetChecks(); PhantomPlaceChecks(); HordeWorkerChecks(); LeaderDeathChecks(); ScenarioRivalChecks(); HordeSettlementChecks(); ScenarioWorkerChecks(); SiegeChecks(); SiegeCrewChecks(); SiegeBoardingChecks(); BewitchedChecks(); ChainedWarriorChecks(); WorkerWalkChecks(); DebrisChecks(); BridgeChecks(); FenceChecks(); RepairChecks(); FlowChecks(); ChopNearbyChecks(); IdleWorkerChecks(); TreeFallChecks(); ProducerChecks(); LabChecks(); AiScriptProductionChecks(); FaunaChecks(); BirdChecks(); SceneryChecks(); FaunaBehaviourChecks(); TowerChecks(); CaptureChecks(); SmokeChecks(); FrameTailChecks(); DamageExplosionChecks(); GateChecks(); ContainerChecks(); PhantomJugChecks(); DialogChecks(); PitChecks(); RockfallChecks(); SkirmishHordeChecks(); SkirmishAiChecks(); SkirmishRivalChecks(); SkirmishImprovedChecks(); break;
                 default: throw new ArgumentException($"Unknown test mode: {mode}");
             }

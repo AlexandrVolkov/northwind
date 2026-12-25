@@ -397,6 +397,8 @@ public sealed partial class Skirmish
 
     /// <summary>The record of the participant as LE:1 reads it at DS:97A + F5h·owner: the port keeps the player's stores in <see cref="Resources"/> and every inventory in the item world, so
     /// +18..+24 and the 20 slots +CD come from there (a copy: the readers 89F1 and BE2E only read it).</summary>
+    /// <summary>The record of a participant for a reader of the war mask +12 alone.</summary>
+    private byte[] WarView(byte owner) { var view = new byte[0xf5]; if (owner < Diplomacy.Count) W32(view, 0x12, Diplomacy.Hostile[owner]); return view; }
     internal byte[] ParticipantView(byte owner)
     {
         var view = (byte[])_participants[owner].Clone();
@@ -526,13 +528,13 @@ public sealed partial class Skirmish
         public IEnumerable<(byte[] Record, byte[] Template)> Objects(byte participant) =>
             battle.Actors.Where(a => a.Alive && a.Record[3] == participant && a.Source.TemplateFile == "ARMY__02.DAT").Select(a => (a.Record, a.Parameters));
         /// <summary>WRK AH=4 of the mine (template 6): ore of type 1 or 2 must lie under the site (FS:59, as the deposit at its completion);
-        /// the other templates answer «allowed» (the entry returns at once, ZF=0). The entry of template 19 is not ported (allows).</summary>
+        /// the pit (template 19) asks DE0C for 4 × 4 flat and empty cells (<see cref="PitGround"/>); the other templates answer «allowed» (the entry returns at once, ZF=0).</summary>
         public BuilderProbe CreationProbe(byte template, byte army, byte plane, uint x, uint y) =>
             OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min(plane, (byte)2),
                 Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[template].RawRecordHex), x, y,
                 reference => (battle.Actors.First(a => a.Id == reference).Record, battle.Actors.First(a => a.Id == reference).Parameters)).Status;
         public bool Hook(byte template, byte army, uint x, uint y) =>
-            template != 6 || OriginalMineRules.Initialize(battle.Map.Cells, battle.Map.Width, battle.Map.Height, x, y).Remaining > 0;
+            template == PitTemplate ? battle.PitGround(x, y) : template != 6 || OriginalMineRules.Initialize(battle.Map.Cells, battle.Map.Width, battle.Map.Height, x, y).Remaining > 0;
         public bool Line(byte template, byte army, uint x, uint y) => battle._lineNeighbors.Allowed((byte)battle.Map.Width, (byte)battle.Map.Height,
             (plane, cell) => battle.Occupancy.Cells[plane * battle.Map.Width * battle.Map.Height + cell] is var id and not 0 ? battle.Actors.FirstOrDefault(a => a.Alive && a.Id == id)?.Record : null,
             index => battle._aiTemplates[index], template, x, y);

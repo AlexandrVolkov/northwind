@@ -102,7 +102,7 @@ public sealed partial class Skirmish
         {
             (4, _) when (actor.Record[0x15] & 15) == 3 => "Ждёт и повторит попытку",
             (4, 0) => (actor.Record[0x30] & 15) == 3 ? "Ждёт мешок у входа шахты" : "Идёт в шахту", (4, 3) => "Доставляет древесину", (4, var ore) => $"Несёт {OreName(ore)} в замок",
-            (3, _) => (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу", (1, _) => "Идёт на место", _ => "Без задания",
+            (3, _) => (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу", (5, _) => actor.Record[0x15] == 3 ? "Роет яму" : "Идёт рыть яму", (1, _) => "Идёт на место", _ => "Без задания",
         };
     }
     internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
@@ -299,6 +299,20 @@ public sealed partial class Skirmish
                     if (crew == null) { g.Zf = false; return; }
                     Created = crew; g.Edi = crew.Id; g.Zf = true; return;
                 }
+                case 0xc0f6: DigStep(g); return;   // 877F of the worker: the pit is paid from the stores of the participant
+                case 0xd363:   // D363 (C0F6): may the template AL of the army AH stand in the cell (CL, CH) for the participant BL: ZF = yes, CF = an object on the plane (EDI), ECX, EDX the point
+                {
+                    var template = battle.ArmyTemplate(g.Ah, g.Al); byte index = g.Al, army = g.Ah; var check = new SkirmishBuildCheckWorld(battle, g.Bl);
+                    uint x = (uint)(g.Cl << 5) + (uint)((template[3] << 4) & 0x10), y = (uint)(g.Ch << 5) + (uint)((template[4] << 4) & 0x10);
+                    int place = battle.ExitPlace(template, (byte)(template[0x77] & 3), x, y, out var obstacle);
+                    g.Edi = obstacle is null ? 0 : battle.ActorOfRecord(obstacle)?.Id ?? No<uint>("D363: an obstacle without an actor");
+                    g.Ecx = x; g.Edx = y; g.Cf = place == 2; g.Zf = place == 0 && OriginalBuildCheck.InRange(check, template, g.Bl, x, y) && check.Hook(index, army, x, y); return;
+                }
+                case 0xa758 when _digging:   // A758 (C0F6): the pit; ZF = 1 and EDI = it when made
+                {
+                    var pit = battle.CreatePit(g.Al, g.Ah, g.Bl, g.Bh, g.Ecx, g.Edx);
+                    g.Zf = pit != null; if (pit != null) g.Edi = pit.Id; return;
+                }
                 case 0x9e41: g.Eax = battle._terrainCatalog.NextRandomByte(); return;   // random stream [19EB]
                 case 0x9727 when Effect9727 != null: Effect9727(g); return;
                 case 0x98db when Detach != null: Detach(); return;
@@ -450,6 +464,7 @@ public sealed partial class Skirmish
                 }
                 case 0x9688:   // the direction (0..7, FFh = the same point) from the unit (ESI) to the point (EAX, EBX): AL
                     g.Eax = (g.Eax & 0xffffff00) | OriginalMotionPreparation.DirectionToward(BitConverter.ToUInt32(record, 4), BitConverter.ToUInt32(record, 8), g.Eax, g.Ebx); return;
+                case 0x9653: g.Zf = OriginalMotionPreparation.TurnToward(record, g.Ah, actor.Parameters); return;   // the turn step toward the direction AH (ZF = it faces it)
                 case 0x960b:   // the heading toward the point (EAX, EBX; 32 pixels per cell) and the turn step 9653 (ZF = faces it)
                 {
                     byte heading = OriginalMotionPreparation.DirectionToward(BitConverter.ToUInt32(record, 4), BitConverter.ToUInt32(record, 8), g.Eax, g.Ebx);
@@ -688,7 +703,25 @@ public sealed partial class Skirmish
         public uint G51A => _g51a; public uint G51E => _g51e;
         public byte G1C9F { get; set; } public byte G522 => _g522;
         public uint G50E { get; set; }
-        public byte[] PartOf(byte owner) => _part ?? No<byte[]>("PartOf");
+        public byte[] PartOf(byte owner) => _part ?? (WarMasks ? battle.WarView(owner) : No<byte[]>("PartOf"));
+        /// <summary>DBAE of a pit reads the war mask +12 of the participants, nothing else of them.</summary>
+        public bool WarMasks { get; init; }
+        /// <summary>[1C49] = the template of this very object, not the one of the catalog: the script 1078 has raised its DAT[48]; [273F], [2740] its size (4330..4333).</summary>
+        public void SetOwnTemplate() { var d = Ds; BitConverter.TryWriteBytes(d.AsSpan(0x1c49), TemplateBase + actor.Id); d[0x273f] = actor.Parameters[3]; d[0x2740] = actor.Parameters[4]; }
+        private bool _digging;
+        /// <summary>C0F6 with the participant's record as LE:1 has it: the stores of the player live in the skirmish (<see cref="Skirmish.ParticipantView"/>), what the pit costs goes back into them.</summary>
+        private void DigStep(ActionRegs g)
+        {
+            var saved = _part; _part = battle.ParticipantView(record[3]); _digging = true;
+            try
+            {
+                OriginalUnitActions.FC0F6(this, g, record);
+                uint At(int offset) => BitConverter.ToUInt32(_part, offset);
+                var now = new ResourceQuad(At(0x18), At(0x1c), At(0x20), At(0x24));
+                if (now != battle.Wallet(actor.Team)) battle.SetWallet(actor.Team, now);
+            }
+            finally { _part = saved; _digging = false; }
+        }
         private const uint ChainBase = 0x50000000; private byte[]? _part;
         // one data segment for all worlds (single thread; the scratch cells 273F, 2740 and 19C3 are rewritten before each use); the map's width [18DE] and height [18E2] (C591, C35F) are those of this battle
         public byte[] Ds { get { var d = SharedData; BitConverter.TryWriteBytes(d.AsSpan(0x18de), (uint)battle.Occupancy.Width); BitConverter.TryWriteBytes(d.AsSpan(0x18e2), (uint)battle.Occupancy.Height); return d; } }

@@ -365,6 +365,14 @@ public sealed partial class Skirmish : IDisposable
     public byte[] FogMap { get; private set; } = [];
     private readonly Dictionary<SkirmishActor, Vector2I> _revealedAt = [];
     /// <summary>The fog map is made on first use, every bit set (nobody has seen a cell).</summary>
+    /// <summary>The dword <paramref name="index"/> of [18DA]. The fog, a byte for every cell, lies right behind the three planes of dwords (4259..4269): the reads that fall behind the third plane (DE0C) meet it. Behind the
+    /// fog the block of 420D is not filled by the game (24E6 fills a byte per cell): 0.</summary>
+    internal uint FogWord(int index)
+    {
+        EnsureFog(); uint word = 0;
+        for (int k = 0; k < 4; k++) if (index * 4 + k < FogMap.Length) word |= (uint)FogMap[index * 4 + k] << (8 * k);
+        return word;
+    }
     internal void EnsureFog() { if (FogMap.Length != Map.Width * Map.Height) { FogMap = new byte[Map.Width * Map.Height]; Array.Fill(FogMap, (byte)0xff); } }
     /// <summary>813E for every object that placed or finished a step (72B3, 81D9): opens the square around it for its owner.</summary>
     private void TickFog()
@@ -980,6 +988,7 @@ public sealed partial class Skirmish : IDisposable
     private void UpdateObject(SkirmishActor actor, double dt)
     {
         if (actor.Scenery && StepScenery(actor)) return;   // by the kind, before the rest: a jug is a structure too, and a broken one or a fallen dragon still runs its script
+        if (IsWorkerPit(actor)) { StepWorkerPit(actor); return; }
         if (actor.Structure) { StepBuilding(actor); return; }
         if (IsMageUnit(actor)) { StepMage(actor); return; }   // living or dead: the script is his own
         if (!actor.Alive)
@@ -1442,7 +1451,9 @@ public sealed partial class Skirmish : IDisposable
     {
         if (hit.X >= Map.Width * 32 || hit.Y >= Map.Height * 32) return;
         int plane = Occupancy.Width * Occupancy.Height;
-        var found = OriginalCombatRules.CellObject(hit.X, hit.Y, hit.Layer, (byte)Map.Width, Map.Cells, _properties, (p, cell) => Occupancy.Cells[p * plane + cell]);
+        // The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA], the bytes of the fog. The original takes four of them for a
+        // reference; 0 is no object, any other value points beside the objects, and what lies there cannot be repeated. ADAPTER: the port finds nothing there.
+        var found = OriginalCombatRules.CellObject(hit.X, hit.Y, hit.Layer, (byte)Map.Width, Map.Cells, _properties, (p, cell) => p < 3 ? Occupancy.Cells[p * plane + cell] : 0);
         var victim = Find(found.Reference);
         var effect = new byte[0x22]; effect[0] = 6; effect[5] = hit.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(effect.AsSpan(7), hit.X); BinaryPrimitives.WriteUInt32LittleEndian(effect.AsSpan(0xc), hit.Y);
@@ -1573,7 +1584,7 @@ public sealed partial class Skirmish : IDisposable
     /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
     private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
     {
-        if (IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target) || IsManuscript(target) || _scripts.ContainsKey(target.Record)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
+        if (IsWorkerPit(target) || IsContainer(target) || IsDragon(target) || IsCaptive(target) || IsGroundItem(target) || IsManuscript(target) || _scripts.ContainsKey(target.Record)) return;   // a broken jug or chest falls apart by its own script (OriginalContainer); so does the dragon (2924..2945: FAh, the fall 11h, 98CC)
         if (!now && target.Structure && TailLed(target)) { if (!target.Removed) { target.Collapsing = true; target.Struck |= debris; } return; }
         target.Collapsing = false; target.Removed = true;
         if (IsPhantom(target)) _phantoms.Remove(target);

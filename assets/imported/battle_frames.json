@@ -79547,6 +79547,486 @@
       "width": 62,
       "height": 62,
       "team_slot": 4492
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2164,
+      "page": 0,
+      "x": 3072,
+      "y": 15872,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2165,
+      "page": 0,
+      "x": 3200,
+      "y": 15872,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2166,
+      "page": 0,
+      "x": 3328,
+      "y": 15872,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2167,
+      "page": 0,
+      "x": 3456,
+      "y": 15872,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2168,
+      "page": 0,
+      "x": 3584,
+      "y": 15872,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2169,
+      "page": 0,
+      "x": 3712,
+      "y": 15872,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2170,
+      "page": 0,
+      "x": 3840,
+      "y": 15872,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2171,
+      "page": 0,
+      "x": 3968,
+      "y": 15872,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2172,
+      "page": 0,
+      "x": 0,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2173,
+      "page": 0,
+      "x": 128,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2174,
+      "page": 0,
+      "x": 256,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2175,
+      "page": 0,
+      "x": 384,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2176,
+      "page": 0,
+      "x": 512,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2177,
+      "page": 0,
+      "x": 640,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2178,
+      "page": 0,
+      "x": 768,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2179,
+      "page": 0,
+      "x": 896,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2180,
+      "page": 0,
+      "x": 1024,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2181,
+      "page": 0,
+      "x": 1152,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2182,
+      "page": 0,
+      "x": 1280,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2183,
+      "page": 0,
+      "x": 1408,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2184,
+      "page": 0,
+      "x": 1536,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2185,
+      "page": 0,
+      "x": 1664,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2186,
+      "page": 0,
+      "x": 1792,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2187,
+      "page": 0,
+      "x": 1920,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2188,
+      "page": 0,
+      "x": 2048,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2189,
+      "page": 0,
+      "x": 2176,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2190,
+      "page": 0,
+      "x": 2304,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2191,
+      "page": 0,
+      "x": 2432,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2192,
+      "page": 0,
+      "x": 2560,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2193,
+      "page": 0,
+      "x": 2688,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2194,
+      "page": 0,
+      "x": 2816,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2195,
+      "page": 0,
+      "x": 2944,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2196,
+      "page": 0,
+      "x": 3072,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2197,
+      "page": 0,
+      "x": 3200,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2198,
+      "page": 0,
+      "x": 3328,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2199,
+      "page": 0,
+      "x": 3456,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2200,
+      "page": 0,
+      "x": 3584,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2201,
+      "page": 0,
+      "x": 3712,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2202,
+      "page": 0,
+      "x": 3840,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2203,
+      "page": 0,
+      "x": 3968,
+      "y": 16000,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2204,
+      "page": 0,
+      "x": 0,
+      "y": 16128,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2205,
+      "page": 0,
+      "x": 128,
+      "y": 16128,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2206,
+      "page": 0,
+      "x": 256,
+      "y": 16128,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2207,
+      "page": 0,
+      "x": 384,
+      "y": 16128,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2208,
+      "page": 0,
+      "x": 512,
+      "y": 16128,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2209,
+      "page": 0,
+      "x": 640,
+      "y": 16128,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2210,
+      "page": 0,
+      "x": 768,
+      "y": 16128,
+      "width": 94,
+      "height": 94
+    },
+    {
+      "template_file": "ARMY__02.DAT",
+      "template_index": 19,
+      "frame": 2211,
+      "page": 0,
+      "x": 896,
+      "y": 16128,
+      "width": 94,
+      "height": 94
     }
   ]
 }

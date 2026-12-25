@@ -63,6 +63,7 @@ public sealed partial class Skirmish
                     case "BuildIndex": BuildIndex(e.Ints[0], new Vector2I(e.Ints[1], e.Ints[2])); break;
                     case "OrderCapture": OrderCapture(Find(e.Ids[0])!, (uint)e.Ints[0]); break;
                     case "OrderLeaderBuild": OrderLeaderBuild(Find(e.Ids[0])!, new Vector2I(e.Ints[0], e.Ints[1])); break;
+                    case "OrderDig": OrderDig(Find(e.Ids[0])!, new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "BuildBridge": BuildBridge(new Vector2I(e.Ints[0], e.Ints[1]), new Vector2I(e.Ints[2], e.Ints[3])); break;
                     case "Repair": StartRepair(Find(e.Ids[0])!, e.Ints[0] != 0); break;
                     case "Demolish": Demolish(Find(e.Ids[0])!); break;

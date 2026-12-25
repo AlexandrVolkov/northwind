@@ -5,13 +5,13 @@
 ## 1. Сводка
 
 - Всего шаблонов в `ARMY__00..05.DAT`: **123** (все 123 имеют пометку `ported` в `annotations.json`).
-  - `подключён` (прямой вызов WRK-перевода в `scripts/Skirmish*.cs`): **102**
+  - `подключён` (прямой вызов WRK-перевода в `scripts/Skirmish*.cs`): **103**
   - `частично` (ведётся через `BrainHandlers` / обёртку / иной скрипт без полного WRK): **17**
-  - `не подключён` (перевод есть в `Original*.cs`, но в `scripts/Skirmish*.cs` не вызывается): **4**
+  - `не подключён` (перевод есть в `Original*.cs`, но в `scripts/Skirmish*.cs` не вызывается): **3**
 - **Кандидаты на ближайшие срезы (встречаются на 12 импортированных картах):**
   - Полностью не подключены на картах: **0** шаблонов.
   - Подключены частично (без WRK-обёртки или с подменой скрипта) на картах: **12** шаблонов.
-  - Не подключены и отсутствуют на 12 картах: **4** шаблонов.
+  - Не подключены и отсутствуют на 12 картах: **3** шаблонов.
 
 ## 2. Кандидаты на ближайшие срезы (встречаются на импортированных картах)
 
@@ -41,7 +41,6 @@
 
 | Армия:шаблон | Имя | Вход WRK | Пометка `annotations.json` | Пояснение |
 |---|---|---|---|---|
-| `ARMY__02.DAT:19` | Яма-Ловушка | `0x1078` | `army__02-unit-1078` (`ported`) | Шаблон ARMY__02 1078 (k=22): не подключён |
 | `ARMY__03.DAT:6` | Голова рыцаря | `0x0522` | `army03-head-522` (`ported`) | Голова рыцаря (522): OriginalObjectScripts.Head не вызывается |
 | `ARMY__03.DAT:35` | Говорящ. лицо | `0x2D52` | `army03-faceb-2d52` (`ported`) | Говорящее лицо (2D52): FaceB не вызывается |
 | `ARMY__04.DAT:0` | Вулкан | `0x0000` | `army04-volcano-0` (`ported`) | Вулкан (ARMY__04:0): OriginalVolcano / OriginalVolcanoScript не вызывается |
@@ -121,7 +120,7 @@
 | `ARMY__02.DAT:16` | Катапульта | `0x0F86` | `army__02-unit-f86` (`ported`) | **подключён** | 17 | SkirmishActionWorld (21.12: SiegeScript + SiegeCrew 8917 + SiegeDebris + AH=5 + CavalryUnitHandlers) |
 | `ARMY__02.DAT:17` | Поджигатель | `0x007F` | `army__02-unit-script-7f` (`ported`) | **частично** | 0 | Через BrainHandlers (StandardUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается |
 | `ARMY__02.DAT:18` | Рыцарь | `0x0000` | `army__02-unit-script-0` (`ported`) | **частично** | 46 | Через BrainHandlers (StandardUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается |
-| `ARMY__02.DAT:19` | Яма-Ловушка | `0x1078` | `army__02-unit-1078` (`ported`) | **не подключён** | 0 | Шаблон ARMY__02 1078 (k=22): не подключён |
+| `ARMY__02.DAT:19` | Яма-Ловушка | `0x1078` | `army__02-unit-1078` (`ported`) | **подключён** | 0 | SkirmishWorkerPit.StepWorkerPit (k = 22) → DC91 |
 | `ARMY__02.DAT:20` | Предводитель | `0x10F1` | `army__02-leader-10f1` (`ported`) | **подключён** | 4 | SkirmishActionWorld (21.12: LeaderHandlers, LeaderBuildHandler=0xf0001197, Leader89F1, F8A54) |
 | `ARMY__02.DAT:21` | Всадник | `0x11B4` | `army__02-unit-script-11b4` (`ported`) | **частично** | 13 | Через BrainHandlers (CavalryUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается |
 | `ARMY__02.DAT:22` | Конюшня | `0x122D` | `army__02-building-122d` (`ported`) | **подключён** | 4 | SkirmishBuildingScripts → OriginalBuildingScripts.Run (по KindOf) |

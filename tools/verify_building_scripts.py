@@ -114,12 +114,12 @@ def generate(game):
         r = bytearray(0x50); r[0] = case['f0']; r[3] = case['f3']; r[0x14] = case['f14']; r[0x0f] = case['f0f']; r[0x22] = case['f22']; r[0x26] = case['f26']; r[0x27] = case['f27']; struct.pack_into('<H', r, 0x17, case['f17']); r[0x18] = case['f18b']; r[0x19] = case['f19']; r[0x1a] = case['f1a']; r[0x23] = case['f23']; r[0x24] = case['f24']; r[0x31] = case['f31']; r[0x2e] = case['f2e']; r[6] = case['f6']; r[0x15] = case['f15']; r[0x0e] = case['f0e']; r[0x1b] = case['f1b']; r[0x32] = case['f32']; struct.pack_into('<I', r, 0x48, case['f48'])
         struct.pack_into('<II', r, 4, case['x'], case['y'])
         o.cpu.mem_write(o.POOL + 0x800, bytes(r)); o.cpu.mem_write(o.FS + 0x10, bytes([case['tick']])); o.cpu.mem_write(o.FS + 0x142, bytes([case['count']])); o.cpu.mem_write(o.FS + 8, struct.pack('<I', o.POOL))
-        t = bytearray(0x100); t[0x79] = case['t79']; t[0x45] = case['t45']; t[0x46] = case['t46']; struct.pack_into('<I', t, 0x78, case['t78']); o.cpu.mem_write(o.POOL + TMPL, bytes(t))
+        t = bytearray(0x100); t[0x79] = case['t79']; t[0x45] = case['t45']; t[0x46] = case['t46']; struct.pack_into('<I', t, 0x78, case['t78']); struct.pack_into('<I', t, 0x48, case['x'] | case['y'] << 16); o.cpu.mem_write(o.POOL + TMPL, bytes(t))
         p = bytearray(0xf5)
         for q in range(8): p[0x34 + 14 * q] = case['pb'][q]
         struct.pack_into('<I', p, 0x2c, case['p2c']); struct.pack_into('<I', p, 0x1c, case['p1c']); o.cpu.mem_write(o.POOL + PART, bytes(p))
         ob = bytearray(bytes.fromhex(case['oraw']) + bytes(0x10)); ob[3] = case['o3']; o.cpu.mem_write(o.POOL + OTHER, bytes(ob)); o.cpu.mem_write(o.POOL + 0x400 + 0x1a10, struct.pack('<I', case['e1a10'])); o.cpu.mem_write(o.POOL + TFLAGS + 0x40, struct.pack('<I', case['tflags'])); o.cpu.mem_write(o.POOL + TFLAGS + 0x140, struct.pack('<I', case['ftf'])); fo = bytearray(0x50); fo[0x31] = case['fo31']; struct.pack_into('<H', fo, 0x17, case['fo17']); o.cpu.mem_write(o.POOL + FOUND, bytes(fo))
-        for q in (UC_X86_REG_ESI, UC_X86_REG_EDI): o.cpu.reg_write(q, o.POOL + 0x800)
+        o.cpu.reg_write(UC_X86_REG_ESI, o.POOL + 0x800); o.cpu.reg_write(UC_X86_REG_EDI, o.POOL + (TMPL if case['ah'] == 1 else 0x800))   # 432A: the pass (AH = 1) has the template in EDI, A758 (AH = 0) the new record
         for q in (UC_X86_REG_ECX, UC_X86_REG_EDX): o.cpu.reg_write(q, 0)
         if case['ah'] == 5: o.cpu.reg_write(UC_X86_REG_EDX, o.POOL + OTHER)
         ebx0 = o.POOL + OTHER if case['entry'] in (24, 25) and case['ah'] != 1 else case['bl']
