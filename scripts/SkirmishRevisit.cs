@@ -3,7 +3,11 @@ using Godot;
 namespace Northwind;
 
 /// <summary>[1CA9] (the world steps), [19E8] (the wind), [19E9] (the running steps) and [19EA] (the walks of the objects): one clock for all the maps of the campaign.</summary>
-public readonly record struct WorldClock(uint Time, byte Wind, byte Running, byte Objects);
+public readonly record struct WorldClock(uint Time, byte Wind, byte Running, byte Objects, int WindX = 0, int WindY = 0, byte WindTo = 0)
+{
+    /// <summary>The four counters without the state of the wind (tests).</summary>
+    internal WorldClock Counters => new(Time, Wind, Running, Objects);
+}
 
 /// <summary>The map the leader has left and comes back to (docs/campaign-revisit.md, docs/campaign-blockers.md B02). The original writes the whole world of the map into the record (place, 0x11) of the save file
 /// (3282 → FAB4), reads it back on the return (3353 → FC63: the participants, the fog, the cells, the planes, the pool, the routes, the armies, the counters and the random indices), lets the time spent elsewhere pass
@@ -31,18 +35,24 @@ public sealed partial class Skirmish
     public bool LateFootprints { get; set; }
     /// <summary>The first arrival on a map (3376..3389, 3184): 2D9E has loaded it (the random indices are 0), 11087(5) runs five steps of its world without the leader, then 10802 receives him. The five steps
     /// walk the objects three times ([1C4F] = 1 after 2D9E), and the next step of the map has no walk (<see cref="HalfStep"/>). <paramref name="clock"/> is that of the map the leader left: 334D keeps [1CA9] over the loading (which clears it),
-    /// 337E puts it back before the steps; [19E8], [19E9] and [19EA] are not cleared at all. Null: a save of the version 5, whose arrival ran four steps and began the time anew. DEBT: the loading itself (2627) sees the counters as 0.</summary>
+    /// 337E puts it back before the steps; [19E8], [19E9] and [19EA] are not cleared at all. Null: a save of the version 5, whose arrival ran four steps and began the time anew. The step of the wind that ends the loading is made again with this clock (<see cref="LoadWind"/>).</summary>
     public List<SkirmishActor> FirstArrival(byte placeX, byte placeY, ISaveDos dos, WorldClock? clock)
     {
         ArrivalClock = clock;
         if (OldArrival) return ReceiveFromMap(placeX, placeY, dos, true);
-        if (clock is { } c) { AwaySteps = c.Time; _windTimer = c.Wind; _globalTick = c.Objects; _runningShift = 2 * c.Objects - c.Running; }
-        LeaderAway = true; RunSteps(clock == null ? 4u : 5); LeaderAway = false; return ReceiveFromMap(placeX, placeY, dos);
+        if (clock is { } c) TakeClock(c);
+        ArrivalSteps(clock == null ? 4 : 5); return ReceiveFromMap(placeX, placeY, dos);
     }
+    /// <summary>The map goes on with the clock of the one the leader left.</summary>
+    internal void TakeClock(WorldClock c) { AwaySteps = c.Time; _windTimer = c.Wind; _globalTick = c.Objects; _runningShift = 2 * c.Objects - c.Running; if (!Rules.OldLoad) LoadWind(c); }
+    /// <summary>11087 of an arrival: the steps of the world before the leader is received.</summary>
+    internal void ArrivalSteps(int steps, Action<int>? after = null) { LeaderAway = true; if (after == null) RunSteps((uint)steps); else for (int i = 0; i < steps; i++) { RunSteps(1); after?.Invoke(i); } LeaderAway = false; }
+    /// <summary>[19EB], [19EC], [19ED].</summary>
+    internal byte[] RandomIndices => [_terrainCatalog.RandomIndex, _terrainCatalog.SecondaryIndex, _aiRandom3];
     /// <summary>The clock with which the leader came to this map first (kept in the save).</summary>
     public WorldClock? ArrivalClock { get; private set; }
     /// <summary>The counters of 9BF9 and 42BB between two updates.</summary>
-    public WorldClock Clock => new(WorldTime, _windTimer, StepCounter(false), _globalTick);
+    public WorldClock Clock => new(WorldTime, _windTimer, StepCounter(false), _globalTick, Wind.AccelerationX, Wind.AccelerationY, Wind.Direction);
 
     /// <summary>The leader comes back: <paramref name="away"/> world steps have passed on the other maps (335B: [1CA9] now less the one of the map). <paramref name="region"/> is the region of this place in the table of the
     /// campaign (841h bytes, <see cref="OriginalCampaignRegions"/>), <paramref name="campaign"/> the file with the record (place, 0x22). Returns the arrived objects.</summary>

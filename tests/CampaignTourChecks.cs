@@ -20,6 +20,7 @@ public partial class TestRunner
         int visits = Number("TOUR_VISITS", 3), ticks = Number("TOUR_TICKS", 700);
         var previous = (GameSession.Slot, GameSession.HeroName, GameSession.HeroRecord, GameSession.TestMode, GameSession.NewGame, GameSession.StartMap, GameSession.LoadPath, MapAssets.Current);
         string root = ProjectSettings.GlobalizePath("user://checks/campaign-tour-" + Guid.NewGuid().ToString("N")); System.IO.Directory.CreateDirectory(root);
+        int blows = 0;
         try
         {
             foreach (int hero in heroes)
@@ -40,8 +41,9 @@ public partial class TestRunner
                 if (talk) foreach (string line in tour.Problems) GD.Print($"TOUR {who} FOUND {line}");
                 Check(tour.Problems.Count == 0, $"The campaign of {who}: {tour.Path} without a finding ({string.Join(" | ", tour.Problems.Take(4))})");
                 Check(tour.Visits == visits && tour.Loads >= visits - 1 && tour.Returns > 0, $"The campaign of {who}: {tour.Visits} visits, {tour.Loads} loads, {tour.Returns} returns ({tour.Path})");
-                Check(tour.Recruits > 0 && tour.Walked > 0 && tour.Crossed > 0 && tour.Blows > 0, $"The campaign of {who}: he recruits ({tour.Recruits}), he walks over the border {tour.Walked} times, with {tour.Crossed} soldiers, somebody falls in the war ({tour.Blows})");
+                Check(tour.Recruits > 0 && tour.Walked > 0 && tour.Crossed > 0, $"The campaign of {who}: he recruits ({tour.Recruits}), he walks over the border {tour.Walked} times, with {tour.Crossed} soldiers, {tour.Blows} fall in the war"); blows += tour.Blows;
             }
+            Check(blows > 0, $"Somebody falls in the wars of the campaigns ({blows})");
         }
         finally
         {

@@ -34,7 +34,8 @@ public partial class TestRunner
                 Check(wrong == 0 && layer.Material is ShaderMaterial, $"{when}: the shader gets [18DA] with a dark border ({wrong})");
             }
             var far = b.Actors.First(a => a.Alive && a.Team != 0 && !a.Structure && (a.Position - b.Hero.Position).Length() > 1500 && b.At(a.Position) == a);
-            Check(b.UpdatesRun == 0 && b.FogMap.Length == b.Map.Width * b.Map.Height && b.FogMap.Count(v => (v & (1 << player)) != 0) > 15000 && scene.Pick(far.Position) == null, "24E6, 81D9: before the first step only the cells around the player's own are open"); FogCells("Before the first step");
+            Check(b.UpdatesRun == 0 && b.FogMap.Length == b.Map.Width * b.Map.Height && b.FogMap.Count(v => (v & (1 << player)) != 0) > 15000 && scene.Pick(far.Position) == null, "24E6: before the first step nothing is open"); FogCells("Before the first step"); Check(b.FogMap.All(v => (v & (1 << player)) != 0), "the loading opens no cell"); scene._Process(1 / 240.0);
+            Check(b.UpdatesRun == 1 && b.FogMap.Count(v => (v & (1 << player)) != 0) is > 15000 and var closed && closed < b.FogMap.Length && scene.Pick(far.Position) == null, "2577: the first frame walks the objects, and 81D9 opens only the cells around the player's own"); FogCells("After the first step");
             scene.SmallMap(); int lit = Enumerable.Range(0, b.Map.Width * b.Map.Height).Count(i => scene.SmallMapImage!.GetPixel(i % b.Map.Width, i / b.Map.Width) is var c && c.R8 + c.G8 + c.B8 != 0), openCells = b.FogMap.Count(v => (v & (1 << player)) == 0); Check(lit <= openCells && lit > 0, $"and the small map shows only them ({lit} of {openCells})");
             for (int i = 0; i < 20; i++) scene._Process(0.05);
             void Key_(Key key) => scene._UnhandledInput(new InputEventKey { PhysicalKeycode = key, Pressed = true });

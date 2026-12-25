@@ -164,7 +164,7 @@ public partial class SkirmishMain : Node2D
             Restart();
             var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
             Battle.ArrivalFile = System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(CampaignSavePath)); Battle.ArrivalPlace = ((byte)nx, (byte)ny);   // a save of this map repeats the arrival
-            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); Battle.TakeItemState(items);
+            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); StartClock(2); Battle.TakeItemState(items);
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
             if (Battle.Rules.TestMode) AutoSave();
@@ -265,7 +265,7 @@ public partial class SkirmishMain : Node2D
         rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)
         Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
-        StartTweaks(Battle); Battle.Recording = true;   // the journal of the orders is the save (docs/port-saves.md)
+        StartTweaks(Battle); StartClock(1); Battle.Recording = true;   // the journal of the orders is the save (docs/port-saves.md)
         BeginBattle();
     }
     /// <summary>The rules of the game on a map for the participant [1972] = <paramref name="player"/>.</summary>
@@ -604,6 +604,10 @@ public partial class SkirmishMain : Node2D
     private readonly ActionRegs _clockRegs = new();
     private double _timerTicks;
     private int _objectCountdown = 2;   // [1C4F] of 42BB
+    /// <summary>2568, 2577 of the loading 2D9E: [1C4D] = 0 and [1C4F] = 1, so the first pass of 319F over a new map makes a step and walks the objects before anything is drawn (the fog is closed until then). [19E4] has gone on during
+    /// the loading, so A10B lets the step through; after the five steps of an arrival [1C4F] is 2. ADAPTER: how far [19E4] went during the loading is not known (the port loads on another machine); any distance of FFh − [908E] ticks or more gives the same
+    /// first step, 80h stands for it, and the first pass comes with the first frame, whatever its length.</summary>
+    private void StartClock(int countdown) { _objectCountdown = countdown; _clock[0x1c4d] = (byte)(_clock[0x19e4] - 0x80); _timerTicks = Math.Max(_timerTicks, 1); }
     /// <summary>«Игра» [908E]: F0h..FEh, default FDh; the world steps every FFh − [908E] timer ticks (A10B), the objects every second step (42BB).
     /// The keys 4Ah / 4Eh held down ([1C35]) lower / raise it once per five ticks (A10B); the buttons of the menu by one (LE:1 11364).</summary>
     public byte GameSpeed => _clock[0x908e];

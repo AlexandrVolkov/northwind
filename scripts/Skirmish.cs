@@ -23,6 +23,9 @@ public sealed class SkirmishRules
     /// <summary>The pit traps of slot 6 (docs/campaign-items.md); off by default.</summary>
     public bool Pits { get; set; }
     public int RivalShiftX { get; set; } = 44;
+    /// <summary>The map is loaded as the port did before 25.12 (saves of a version before 10; their journals were made in such a world): the buildings of the scenario have left their state 1 before the first update, the stone walls draw a
+    /// random byte, the loading makes no step of the wind (260E) and the sounds of 11087 are raised. Off: as the original (docs/arrival-random.md, «Загрузка»).</summary>
+    public bool OldLoad { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -386,7 +389,7 @@ public sealed partial class Skirmish : IDisposable
         EnsureFog();
         foreach (var actor in Actors)
         {
-            if (!actor.Alive) continue;
+            if (!actor.Alive || !Rules.OldLoad && actor.Record[0] == 0) continue;   // no script of ARMY__00 (the jug 1Dh, the items) comes to 813E
             var cell = actor.Cell;
             if (_revealedAt.TryGetValue(actor, out var last) && last == cell) continue;
             _revealedAt[actor] = cell;
@@ -474,7 +477,8 @@ public sealed partial class Skirmish : IDisposable
         InitializePits(scenario);
         InitializeRockfalls(scenario);
         InitializeOtherAiBlocks();   // 1E53A for the participants outside the AI and the player, once their objects are loaded
-        StartBuildingScripts();
+        if (Rules.OldLoad) StartBuildingScripts(); else LoadWind(default);
+        EnsureFog();   // [18DA] is closed until the first walk of the objects opens it (81D9)
         Log("Выделите войско и атакуйте красный замок. Берегите предводителя.");
     }
     // The fallen stay in Actors with Alive = false, so an index over the list is extended lazily with the new tail. An object that leaves the list (98CC: an item, a jug, a captive) goes through RemoveActor.
@@ -898,6 +902,14 @@ public sealed partial class Skirmish : IDisposable
         _windTimer++; _worldSteps++; Diplomacy.Time = WorldTime;   // [19E8], [1CA9]
         OriginalWindRules.Step(ref Wind, _windTimer, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
     }
+    /// <summary>The end of the loading 2D9E for the random streams and the wind: 2559..2563 have cleared the three indices, 2604..260E clear the wind [1C8E]/[1C92] and make one step 9E7D. No object of the scenario takes a byte (2EA0 runs no script),
+    /// so a map begins with [19EB] = [19EC] = 1 when [19E8] = 0 and with zeros otherwise. The timer, the acceleration and the direction are those of the map the leader left (nothing clears them).</summary>
+    private void LoadWind(WorldClock clock)
+    {
+        _terrainCatalog.RandomIndex = 0; _terrainCatalog.SecondaryIndex = 0; _aiRandom3 = 0;
+        Wind = new WindState { AccelerationX = clock.WindX, AccelerationY = clock.WindY, Direction = clock.WindTo };
+        OriginalWindRules.Step(ref Wind, clock.Wind, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
+    }
     /// <summary>[1C4F] = 2: 42BB has walked the objects in the last world step, so the next one has no walk. An update of the port is two world steps, the first of them with the walk; after an odd number of steps (11087(5) of an arrival,
     /// the end of the mission loop 319F in the step in which the leader left) it is the second step of the last walk, the walk and its first step instead, for the rest of the map (docs/campaign-time.md).</summary>
     public bool HalfStep { get; private set; }
@@ -1245,8 +1257,9 @@ public sealed partial class Skirmish : IDisposable
     public List<SoundEvent> Sounds { get; } = [];
     private byte SoundRandom() => _aiRandom.Length > 0 ? _aiRandom[_aiRandom3++] : (byte)0;
     /// <summary>1416B: the byte 9E69 is taken before the free voice is looked for (14188 before 141A1), so the stream [19ED], from which the garrisons of the AI draw too (209B0), goes on also when the sound is not heard. Until 25.12 a full list
-    /// took no byte: only the scene empties the list, so a world that ran its journal again came to another [19ED] than the one that was played.</summary>
-    internal void Raise(string bank, int id, Vector2 at) { byte variant = SoundRandom(); if (Sounds.Count < 64) Sounds.Add(new(bank, id, variant, at)); }
+    /// took no byte: only the scene empties the list, so a world that ran its journal again came to another [19ED] than the one that was played.
+    /// 11087 runs its steps with the sound switched off (1109C: [9091] = 0), and 1416B then returns before it takes the byte: an arrival and the time spent on other maps are silent and leave [19ED] alone.</summary>
+    internal void Raise(string bank, int id, Vector2 at) { if (LeaderAway && !Rules.OldLoad) return; byte variant = SoundRandom(); if (Sounds.Count < 64) Sounds.Add(new(bank, id, variant, at)); }
     /// <summary>A416: a sound of the object's army bank at its position; number 0 is silent.</summary>
     /// <summary>The army byte of an object (+00) indexes the scenario's list of army files (ARMY__00..03 and ARMY__05 on the first map).</summary>
     private string ArmyBank(byte army) => _armyFiles.Count > army ? _armyFiles[army].Replace(".DAT", ".FX") : $"ARMY__{army:00}.FX";

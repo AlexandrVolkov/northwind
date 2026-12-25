@@ -23,8 +23,8 @@ public sealed partial class Skirmish
             var shown = _scenery.FirstOrDefault(a => a.Source == obj); var record = shown?.Record ?? Convert.FromHexString(obj.RawRecordHex); AddTrap(record, obj, shown != null);
             _rockfallTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
             if (obj.TemplateIndex is 4 or 5 or 7 or 27 or 29 or 34) _trapKinds[record] = obj.TemplateIndex;
-            if (obj.TemplateIndex == 27) continue;   // the dragon: the loader 2EA0 runs no script; its scenario record already holds what AH = 0 writes (+22 = FFFFFFFFh, the frame 2E5h), a second AH = 0 would move it by 16 px
-            RunRockfall(new RockfallWorld(this, record), record, 0);
+            // The loader 2EA0 runs no script: the record of the scenario already holds what AH = 0 writes (the dragon: +22 = FFFFFFFFh, the frame 2E5h; a second AH = 0 would move it by 16 px). A stone wall would draw a byte 9E41 besides.
+            if (Rules.OldLoad && obj.TemplateIndex != 27) RunRockfall(new RockfallWorld(this, record), record, 0);
         }
         // The exit (ARMY__00 24, WRK 3A9, map 10): the loader 2EA0 runs no script, the scenario record already holds the mask +22 = 7 that AH = 0 writes
         foreach (var obj in scenario.Slots.Where(s => IsFaunaSlot(s.SlotIndex)).SelectMany(s => s.Objects).Where(o => o.TemplateFile == "ARMY__00.DAT" && o.TemplateIndex == ExitTemplate))
