@@ -655,7 +655,7 @@
     },
     {
       "file": "scripts/SkirmishCampaign.cs",
-      "line": 300,
+      "line": 329,
       "symbol": "ArrivalFile",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -666,7 +666,7 @@
         "0x43B0"
       ],
       "difference": "The arrival: <see cref=\"OriginalCampaignArrive.Arrive\"/> reads the record (place, 0x22) of the save file for the place of this map and the objects…",
-      "reason": "scripts/SkirmishCampaign.cs:300 (`ArrivalFile`) подменяет/ограничивает `LE:1 0x43B0` (`occupancy-write-caller`, `0x43B0..0x43E5`): The arrival: <see cref=\"OriginalCampaignArrive.Arrive\"/> reads the record (place, 0x22) of the save file for the place of this map and the objects…"
+      "reason": "scripts/SkirmishCampaign.cs:329 (`ArrivalFile`) подменяет/ограничивает `LE:1 0x43B0` (`occupancy-write-caller`, `0x43B0..0x43E5`): The arrival: <see cref=\"OriginalCampaignArrive.Arrive\"/> reads the record (place, 0x22) of the save file for the place of this map and the objects…"
     },
     {
       "file": "scripts/SkirmishCampaignMap.cs",

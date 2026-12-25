@@ -84,6 +84,7 @@ public partial class TestRunner : Node
                 case "story-items": await StoryItemChecks(); break;
                 case "story-items-shot": await StoryItemShot(); break;
                 case "campaign-walk": await CampaignWalkChecks(); break;
+                case "hermit-passages": HermitPassageChecks(); break;
                 case "campaign-tour": await CampaignTourChecks(); break;
                 case "campaign-army": await CampaignArmyChecks(); break;
                 case "contact-queue": ContactQueueChecks(); break;

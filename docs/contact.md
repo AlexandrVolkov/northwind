@@ -56,6 +56,7 @@
 | `tests/OriginalAiChecks.cs` | `mock_contact_true` | `public bool Contact(byte owner) => true;` |
 | `tests/PlayerMessageChecks.cs` | `manual_relations_1` | `b.Diplomacy.Relations[me, enemy] = b.Diplomacy.Relations[enemy, me] = 1; b.Diplomacy.Hostile[me] = b.Diplomacy.Hostile[enemy] = 0;` |
 | `tests/ShotTest.cs` | `manual_relations_1` | `b.Diplomacy.Relations[6, 0] = 1; b.Diplomacy.Relations[0, 6] = 1; b.PickUp(b.Hero, 6);` |
+| `tests/SiegeChecks.cs` | `manual_relations_1` | `bool shut = traps.All(r => (Mask(r) & 1) != 0); home.Diplomacy.Relations[mage, 0] = 1; home.Diplomacy.Relations[0, mage] = 1;` |
 | `tests/SiegeChecks.cs` | `manual_relations_1` | `first.Diplomacy.Relations[mage, player] = 1; first.Diplomacy.Relations[player, mage] = 1;` |
 
 - В [`scripts/Skirmish.cs`](../scripts/Skirmish.cs) (`InitializeDiplomacy`): стартовый контакт всех участников с последним/нейтральным слотом (`Diplomacy.Relations[p, count - 1] = 1`, соответствует `LE:1 0x26DD`) — **найден**.
