@@ -66,6 +66,7 @@ public partial class TestRunner : Node
                 case "building-effect-services": BuildingEffectServiceChecks(); BuildingFlagChecks(); break;
                 case "campaign-time": CampaignTimeChecks(); ClockStepChecks(); break;
                 case "campaign-time-scene": await CampaignTimeSceneChecks(); break;
+                case "arrival-world": ArrivalWorldChecks(); break;
                 case "container-world": ContainerWorldChecks(); break;
                 case "template-pointer": TemplatePointerChecks(); break;
                 case "campaign-map-ui": await CampaignMapUiChecks(); break;
@@ -85,6 +86,10 @@ public partial class TestRunner : Node
                 case "story-items-shot": await StoryItemShot(); break;
                 case "campaign-walk": await CampaignWalkChecks(); break;
                 case "hermit-passages": HermitPassageChecks(); break;
+                case "handover-pass": HandOverPassChecks(); break;
+                case "first-turn": FirstTurnChecks(); break;
+                case "hermit-land": HermitLandChecks(); break;
+                case "hermit-offers": await HermitOfferChecks(); break;
                 case "world-image": WorldImageChecks(); break;
                 case "campaign-tour": await CampaignTourChecks(); break;
                 case "campaign-army": await CampaignArmyChecks(); break;
@@ -97,6 +102,8 @@ public partial class TestRunner : Node
                 case "phantom-appearance": PhantomAppearanceChecks(); break;
                 case "capture-cursor": CaptureCursorChecks(); break;
                 case "step-footprint": StepFootprintChecks(); break;
+                case "new-unit-facing": NewUnitFacingChecks(); break;
+                case "player-clicks": await PlayerClickChecks(); break;
                 case "building-capture": CaptureChecks(); SquadTargetChecks(); PhantomPlaceChecks(); HandOverStepChecks(); StepKeptChecks(); break;
                 case "order-capture": OrderCaptureChecks(); CaptureCursorChecks(); break;
                 case "leader-buildcheck": BuildCheckOracleChecks(); break;

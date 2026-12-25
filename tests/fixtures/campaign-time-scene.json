@@ -5,19 +5,19 @@
       "from": 1,
       "map": 2,
       "rngLoaded": [
-        0,
-        0
+        1,
+        1
       ],
       "rngAdvance": [
-        0,
-        0
+        1,
+        1
       ],
       "campaignBefore": 0,
       "campaignAfterAdvance5": 5,
       "arrivalUpdates": 3,
       "arrivalTime": 19,
       "rngAfterArrival": [
-        98,
+        25,
         1
       ]
     },
@@ -26,20 +26,20 @@
       "from": 7,
       "map": 8,
       "rngLoaded": [
-        0,
-        0
+        1,
+        1
       ],
       "rngAdvance": [
-        0,
-        0
+        1,
+        1
       ],
       "campaignBefore": 0,
       "campaignAfterAdvance5": 5,
       "arrivalUpdates": 3,
       "arrivalTime": 19,
       "rngAfterArrival": [
-        114,
-        1
+        81,
+        11
       ]
     },
     {
@@ -47,20 +47,20 @@
       "from": 9,
       "map": 8,
       "rngLoaded": [
-        6,
-        0
+        1,
+        1
       ],
       "rngAdvance": [
-        6,
-        0
+        1,
+        1
       ],
       "campaignBefore": 0,
       "campaignAfterAdvance5": 5,
       "arrivalUpdates": 3,
       "arrivalTime": 19,
       "rngAfterArrival": [
-        114,
-        1
+        81,
+        11
       ]
     }
   ]

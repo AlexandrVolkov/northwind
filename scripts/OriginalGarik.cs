@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 namespace Northwind;
 
 /// <summary>The script of the hermit Garik (ARMY__03.WRK 1F39..206B, template 19): in a war he says 59h to the participant every 32 updates (5Ah when the participant answered with 59h); with the
-/// foreign buildings of the participant on his land (mask +4B) he first clears a 59h in his own queue and then says nothing; in peace he remarks on those buildings with 79h. Like Kevin
+/// buildings or units of the participant on his land (mask +4B, docs/hermit-land.md) he first clears a 59h in his own queue and then says nothing; in peace he drives them away with 79h, a war. Like Kevin
 /// he counts the buildings of the participants on his land once in 256 updates. Verified against the original x86 by tests/fixtures/garik.json (tools/verify_hermit.py).</summary>
 public static class OriginalGarik
 {

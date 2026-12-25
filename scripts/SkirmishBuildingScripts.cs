@@ -189,13 +189,14 @@ public sealed partial class Skirmish
         }
         /// <summary>FS:1D = 81D9 for a building (docs/object-scripts.md «FS:1D → 81D9»): the ported <see cref="OriginalBuildingServices.Register"/> opens the fog round the building for its owner +3 (813E,
         /// the sight DAT[47] and the experience +16), writes the reference of the building into the rectangle DAT[3] × DAT[4] of its plane +0D &amp; 3 (43E5, unless DAT[40] has 40000h) and answers the descriptor
-        /// of the central tile in EAX. The reference written is the skirmish's id of the actor (the convention of its occupancy grid: the runtime reference for the objects of the scenario).</summary>
+        /// of the central tile in EAX. The reference written is the skirmish's id of the actor (the convention of its occupancy grid: the runtime reference for the objects of the scenario).
+        /// An old record (D1BA in the turn of another building, before its own first one) writes the cells it shares with its copy: the original puts its own reference there until the copy, later in the same pass, puts its own.</summary>
         private void Register(BuildingRegs g)
         {
             var r = building.Record; var grid = battle.Occupancy; int plane = grid.Width * grid.Height;
             battle.EnsureFog();
             var cells = grid.Cells.ToArray();
-            g.Eax = OriginalBuildingServices.Register(r, building.Parameters, building.Id, (byte)grid.Width, (byte)grid.Height, battle.FogMap,
+            g.Eax = OriginalBuildingServices.Register(r, building.Parameters, building.OldRecord ? building.Successor : building.Id, (byte)grid.Width, (byte)grid.Height, battle.FogMap,
                 cells.AsSpan((r[0x0d] & 3) * plane, plane), System.Runtime.InteropServices.MemoryMarshal.AsBytes(battle.Map.Cells.AsSpan()), battle._properties);
             grid.LoadCells(cells);
         }

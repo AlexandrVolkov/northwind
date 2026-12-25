@@ -141,7 +141,7 @@ public partial class TestRunner
             battle.Occupancy.SetCell(index,battle.Hero.Id);
             Check(battle.ExitPlace(raw,exit.Layer,exit.X,exit.Y,out var walker)==2 && walker==battle.Hero.Record,"A walker stepping onto the exit (43B7 of 7FA7 writes him there at the start of the step) is the object AC63 finds there");
             battle.Occupancy.SetCell(index,old);
-            var dead=battle.Actors.First(a=>a.Alive && !a.Structure && a.Team!=0 && a.PoolRecord>=0);
+            battle.SyncObjectPool();var dead=battle.Actors.First(a=>a.Alive && !a.Structure && a.Team!=0 && a.PoolRecord>=0);
             Check(battle.AiChain(dead.Record[3]).Any(m=>m.Record==dead.Record),"An AI unit is in its owner's chain");
             battle.DetachFromPool(dead);
             Check(!battle.AiChain(dead.Record[3]).Any(m=>m.Record==dead.Record),"98DB at the end of a death takes the unit out of the chain the AI counts its squads by");

@@ -94,9 +94,9 @@ public partial class TestRunner
         using var whole = CreateFundedSkirmish(); using var steps = CreateFundedSkirmish(); using var shifted = CreateFundedSkirmish(); double dt = 1 / whole.Rules.TicksPerSecond;
         void Single(Skirmish b) => single.Invoke(b, [dt]);
         for (int i = 0; i < 300; i++) whole.Advance(dt); for (int i = 0; i < 600; i++) Single(steps);
-        Single(shifted); Check(shifted.HalfStep && shifted.Clock == new WorldClock(1, 1, 1, 1), $"[1C4F]: the first step walks the objects ({shifted.Clock})"); for (int i = 0; i < 299; i++) shifted.Advance(dt);
-        Check(shifted.HalfStep && shifted.Clock == new WorldClock(599, 599 & 255, 599 & 255, 300 & 255), $"The phase stays for the rest of the map ({shifted.Clock})"); Single(shifted);
-        string world = WorldFingerprint(whole); Check(whole.Clock == new WorldClock(600, 600 & 255, 600 & 255, 300 & 255) && !whole.HalfStep, $"300 updates are 600 steps ({whole.Clock})");
+        Single(shifted); Check(shifted.HalfStep && shifted.Clock.Counters == new WorldClock(1, 1, 1, 1), $"[1C4F]: the first step walks the objects ({shifted.Clock})"); for (int i = 0; i < 299; i++) shifted.Advance(dt);
+        Check(shifted.HalfStep && shifted.Clock.Counters == new WorldClock(599, 599 & 255, 599 & 255, 300 & 255), $"The phase stays for the rest of the map ({shifted.Clock})"); Single(shifted);
+        string world = WorldFingerprint(whole); Check(whole.Clock.Counters == new WorldClock(600, 600 & 255, 600 & 255, 300 & 255) && !whole.HalfStep, $"300 updates are 600 steps ({whole.Clock})");
         Check(WorldFingerprint(steps) == world && steps.Clock == whole.Clock, "600 single steps give the same world"); Check(WorldFingerprint(shifted) == world && shifted.Clock == whole.Clock, "The updates shifted by a step give the same world");
     }
     private async Task CampaignTimeSceneChecks()
@@ -133,7 +133,7 @@ public partial class TestRunner
                     var left = scene.Battle.Clock; bool crossed = scene.CheckBorderCrossing(); var battle = scene.Battle; var came = battle.Clock;
                     var native = nativeRows.First(r => r.GetProperty("kind").GetString() == "arrival" && r.GetProperty("player").GetInt32() == player && r.GetProperty("hits").GetProperty("2D9E").GetInt32() == 1 && r.GetProperty("hits").GetProperty("10E19").GetInt32() == 0 && r.GetProperty("hits").GetProperty("11087").GetInt32() == 1);
                     int Grown(string key) => (int)(native.GetProperty("after").GetProperty(key).GetInt64() - native.GetProperty("before").GetProperty(key).GetInt64());
-                    Check(left.Time == 14 && came == new WorldClock(left.Time + 5, (byte)(left.Wind + 5), (byte)(left.Running + 5), (byte)(left.Objects + 3)) && battle.HalfStep && battle.UpdatesRun == 3, $"C123: 11087(5) goes on with the clock of the left map: {left} → {came}, half {battle.HalfStep}, walks {battle.UpdatesRun}");
+                    Check(left.Time == 14 && came.Counters == new WorldClock(left.Time + 5, (byte)(left.Wind + 5), (byte)(left.Running + 5), (byte)(left.Objects + 3)) && battle.HalfStep && battle.UpdatesRun == 3, $"C123: 11087(5) goes on with the clock of the left map: {left} → {came}, half {battle.HalfStep}, walks {battle.UpdatesRun}");
                     Check(native.GetProperty("after").GetProperty("countdown").GetInt32() == 2 && native.GetProperty("hits").GetProperty("42D4").GetInt32() == 3 && Grown("tick") == 3 && Grown("running_tick") == 5 && Grown("wind_tick") == 5, $"C123: so does the machine code ({native.GetProperty("before")} → {native.GetProperty("after")})");
                     var data = SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(battle, "", MapAssets.Current))); Skirmish Load(SkirmishSave.Data d) => SkirmishSave.Restore(d, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), SkirmishMain.StartTweaks);
                     using (var again = Load(data)) Check(again.Clock == came && again.HalfStep && WorldFingerprint(again) == WorldFingerprint(battle), $"The save of the version 6 repeats the arrival with the clock ({again.Clock})");

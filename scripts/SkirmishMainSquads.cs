@@ -8,6 +8,16 @@ public sealed partial class SkirmishMain
     /// <summary>4BF4: at most 0Fh flags.</summary>
     public const int FlagLimit = 15;
     private static readonly byte[] FlagWidget = Convert.FromHexString("052D00000000000000000000DF65000008083131FFF10000000000000000");   // LE:3 2BE (NORWIND.EXE), 1Eh bytes
+    /// <summary>The places of the selected objects in the pool at the last frame, and their world.</summary>
+    private readonly Dictionary<uint, int> _selectedPlaces = []; private Skirmish? _placesOf;
+    /// <summary>[1969] points to the record of the one selected object and stays on the old one when D1BA moves the object: the panel (57E3: +19 = 0) and the frame leave it at once (docs/handover-pass.md). A group is the mark +1B in the
+    /// chain of the player: the copy in another chain is out of it, one that stays the player's is not.</summary>
+    internal static void DropMoved(HashSet<uint> selection, Dictionary<uint, int> places, Skirmish battle)
+    {
+        bool single = selection.Count == 1;
+        selection.RemoveWhere(id => battle.Find(id) is { PoolRecord: >= 0 } a && places.TryGetValue(id, out int place) && place >= 0 && place != a.PoolRecord && (single || a.Team != 0));
+        places.Clear(); foreach (uint id in selection) if (battle.Find(id) is { } a) places[id] = a.PoolRecord;
+    }
     private byte _squad; private readonly HashSet<uint> _squadUnits = [];
     private InterfaceFadedAtlas? _flagAtlas; private byte[]? _flagDown; private Texture2D? _flagTexture;
     /// <summary>The flags in the order of the widget queue (a new one stands first, DF7E with AL = 0). +2 the squad, +4/+8 the place on the map (65DF with a view at 0, 0), +3 the mouse (1 over it, 3 pressed, 9 released), +10 the table of FADE_COL.TAB, +15 the frame of WORK.SPR, +18 the bearer, +1C the phase, +1D the owner.</summary>

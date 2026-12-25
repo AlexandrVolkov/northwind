@@ -52,6 +52,7 @@
 | `tests/ContainerChecks.cs` | `manual_relations_1` | `battle.Diplomacy.Relations[last, player] = 1; battle.Diplomacy.Hostile[last] &= ~(1u << player);` |
 | `tests/DeathEffectChecks.cs` | `manual_relations_1` | `private static void War(Skirmish battle, byte a, byte b) { battle.Diplomacy.Hostile[a] \|= 1u << b; battle.Diplomacy.Hostile[b] \|= 1u << a; b` |
 | `tests/DialogChecks.cs` | `manual_relations_1` | `battle.Diplomacy.Relations[mage, player] = 1; battle.Diplomacy.Relations[player, mage] = 1;   // they have met` |
+| `tests/HermitOfferChecks.cs` | `manual_relations_1` | `else { b.Diplomacy.Relations[me, mage] = b.Diplomacy.Relations[mage, me] = 1; b.Inventory[0] = 0x14; }` |
 | `tests/OriginalAiChecks.cs` | `mock_contact_true` | `public bool Contact(byte owner) => true;` |
 | `tests/OriginalAiChecks.cs` | `mock_contact_true` | `public bool Contact(byte owner) => true;` |
 | `tests/PlayerMessageChecks.cs` | `manual_relations_1` | `b.Diplomacy.Relations[me, enemy] = b.Diplomacy.Relations[enemy, me] = 1; b.Diplomacy.Hostile[me] = b.Diplomacy.Hostile[enemy] = 0;` |

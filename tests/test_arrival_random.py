@@ -33,8 +33,8 @@ class ArrivalRandomTests(unittest.TestCase):
         self.assertIn("11B4E", report)
         self.assertIn("HealStep", report)
         self.assertIn("`24 / 1`", report)
-        self.assertIn("`98 / 1`", report)
-        sabotaged = report.replace("`24 / 1`", "`25 / 1`", 1)
+        self.assertIn("`25 / 1`", report)  # the scene of the port on 1→2 comes with a clock that has run 14 steps, the trace with a clock at 0: not the same case (tests/ArrivalWorldChecks.cs compares equal ones)
+        sabotaged = report.replace("`24 / 1`", "`26 / 1`", 1)
         self.assertNotEqual(sabotaged, report)
 
 

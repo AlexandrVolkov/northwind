@@ -90,13 +90,7 @@ public sealed partial class Skirmish
     /// <summary>One update of such a worker: ARMY__02.WRK 948..954 / A37..A43, ARMY__01.WRK B93..BA4 / C60..C71 (a carrier without cargo becomes the empty worker), then 8227.</summary>
     private void RecordWorkerStep(SkirmishActor actor)
     {
-        if ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0)
-        {
-            var (horde, script) = WorkerScript(actor);
-            if (horde && script is (0xb4f or 0xc1c)) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(true);
-            else if (script == 0x8fe) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(false);
-            else if (script == 0x9ed) { _returnTable = BrainHandlers(actor); OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
-        }
+        EmptyCarrier(actor);
         OriginalBrainUpdate(actor);
         actor.JobText = (actor.Record[0x14] & 7, actor.Record[0x31]) switch
         {
@@ -104,6 +98,17 @@ public sealed partial class Skirmish
             (4, 0) => (actor.Record[0x30] & 15) == 3 ? "Ждёт мешок у входа шахты" : "Идёт в шахту", (4, 3) => "Доставляет древесину", (4, var ore) => $"Несёт {OreName(ore)} в замок",
             (3, _) => (actor.Record[0x34] & 31) != 0 ? "Рубит дерево" : "Идёт к лесу", (5, _) => actor.Record[0x15] == 3 ? "Роет яму" : "Идёт рыть яму", (1, _) => "Идёт на место", _ => "Без задания",
         };
+    }
+    /// <summary>948..954, A37..A43 (ARMY__01 B93..BA4, C60..C71): a carrier without cargo, or without health, becomes the empty worker before its vitals.</summary>
+    private void EmptyCarrier(SkirmishActor actor)
+    {
+        if ((sbyte)actor.Record[0x19] <= 0 || actor.Record[0x31] == 0)
+        {
+            var (horde, script) = WorkerScript(actor);
+            if (horde && script is (0xb4f or 0xc1c)) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(true);
+            else if (script == 0x8fe || script == 0x9ed && actor.Record[0x31] != 0) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(false);
+            else if (script == 0x9ed) { _returnTable = BrainHandlers(actor); OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
+        }
     }
     internal void TreeFelled(Vector2I tree) { if (!Harvestable(tree)) ClearedGroves.Add(tree); }
     /// <summary>The table of the bird (ARMY__05.WRK 0, after FS:E1): [state 0 = FS:177 = 12B29 rest, turn from a wall, flight; state 1 = FS:15F = 12AE1 the walk to the point; state 2 = FS:173 = 12BA3; empty].</summary>
@@ -158,7 +163,9 @@ public sealed partial class Skirmish
         if (world.Boarded is { Alive: false, Removed: false } visitor)
         {   // 89BD: the visitor is now the crew (+17 bit 80h from CAEE, its footprint gone with 43E5): no death, it leaves the world
             visitor.Removed = true; Occupancy.ClearReference(visitor.Id); visitor.Route.Clear(); visitor.Stepping = false; visitor.Target = 0; visitor.Goal = visitor.ResumeGoal = null;
+            if (!Rules.OldHandOver && visitor.PoolRecord >= 0) { LeaveRecord(visitor, visitor.Record); visitor.PoolRecord = PoolDetached; }   // his record (+19 = 0, the bit 80h) counts itself out and is a loss of his owner (98DB)
         }
+        if (_handed != null) { actor.Record[0x0f] = 7; actor.Record[0x2e]++; return false; }   // 89EF pops the old record: 1041 and 8227 (822A, then 8237: no health) go on with it
         if (actor.Record[0x31] == 0xff) { actor.Target = 0; actor.Goal = actor.ResumeGoal = null; return false; }   // 103B: no crew, no step (the orders of the port do not drive it either)
         actor.Record[0x0f] = 7; return true;
     }
@@ -173,13 +180,14 @@ public sealed partial class Skirmish
             RequestEffect(actor.Record[0], kind, x, y, actor.Record, EffectParent(actor), 1);
     }
     /// <summary>A758 of 8917: the crew of a siege machine (the template <paramref name="template"/> of the army <paramref name="army"/>) for the owner slot <paramref name="owner"/> at the point 9064 found.</summary>
-    internal SkirmishActor? CreateCrew(byte army, byte owner, byte template, byte layer, uint x, uint y)
+    internal SkirmishActor? CreateCrew(byte army, byte owner, byte template, byte layer, uint x, uint y, byte direction)
     {
         string file = ArmyFileName(army);
         if (x >= Map.Width * 32 || y >= Map.Height * 32 || owner >= SkirmishObjectPool.Owners || !_templates.Armies.TryGetValue(file, out var list) || template >= list.Templates.Count()) return null;
         var crew = NewEconomyActor(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), false, true, TeamOfSlot(owner), file, owner);
         crew.Record[0x0d] = layer;
         BitConverter.TryWriteBytes(crew.Record.AsSpan(4), x); BitConverter.TryWriteBytes(crew.Record.AsSpan(8), y);
+        Face(crew, direction);
         crew.Source.RawX = x; crew.Source.RawY = y; crew.Source.RawLayer = layer;
         crew.Route.Attach(_routes, crew.Record); Actors.Add(crew);
         Occupancy.WriteFootprint(crew.Parameters[3], crew.Parameters[4], layer, x, y, crew.Id);
@@ -295,7 +303,7 @@ public sealed partial class Skirmish
                 }
                 case 0xa758 when Siege:   // A758 (8917): the object BL of the army AL for the owner AH on the plane BH at (ECX, EDX); ZF = 1 and EDI = it when made
                 {
-                    var crew = battle.CreateCrew(g.Al, g.Ah, g.Bl, g.Bh, g.Ecx, g.Edx);
+                    var crew = battle.CreateCrew(g.Al, g.Ah, g.Bl, g.Bh, g.Ecx, g.Edx, (byte)Pushed);
                     if (crew == null) { g.Zf = false; return; }
                     Created = crew; g.Edi = crew.Id; g.Zf = true; return;
                 }
@@ -447,6 +455,7 @@ public sealed partial class Skirmish
                     if (g.Esi != actor.Id) No<int>($"D1BA object {g.Esi:X}");
                     var old = record.ToArray();
                     if (!battle.HandOver(actor, g.Al)) { g.Zf = false; return; }
+                    if (battle.HandedCopy is { } copy) { Handed = copy; g.Esi = actor.Id; g.Zf = true; return; }   // the script goes on with the old record to the end of the turn (Skirmish.EndSplitTurn)
                     // the original copies the record into the chain of the new owner and CB77 goes on with the old one (its +3, +22): the actor keeps the copy (Handed) once CB77 is done
                     Handed = record.ToArray(); old.CopyTo(record, 0); g.Esi = actor.Id; g.Zf = true; return;
                 }
@@ -536,11 +545,11 @@ public sealed partial class Skirmish
             // 9B2 / BE9 leave +1C, +17 and +30 as they are: 8659 of the same update reads them and ends the delivery with the request 58h (86AC), so the worker, the horde's too, goes back to its trees. Cleared here (until 23.12),
             // the horde's worker lost its receiver, stood off by 86B6 and waited for the next order of the AI.
         }
-        /// <summary>The services of the worker init 7F5 over the skirmish: FS:4D takes the template by +0E (ApplyWorkerTemplate), FS:109 the random byte; the rest is not called by the init.</summary>
+        /// <summary>The services of the worker init 7F5 over the skirmish: FS:4D takes the template by +0E (ApplyWorkerTemplate) and its frame of the direction (AE3A), FS:109 the random byte; the rest is not called by the init.</summary>
         private sealed class WorkerInit(Skirmish battle, SkirmishActor actor) : IUnitScriptWorld
         {
             public byte Random() => (byte)battle._terrainCatalog.NextRandomByte();
-            public void Appearance(byte army) => battle.ApplyWorkerTemplate(actor);
+            public void Appearance(byte direction) { battle.ApplyWorkerTemplate(actor); battle.Face(actor, direction); }   // 9BB: BL = +25, he goes on looking there
             public void Voice() { }
             public void Redraw() { }
             public void Vitals() { }
@@ -673,6 +682,7 @@ public sealed partial class Skirmish
         /// <summary>8917 of a siege machine: the world drives its 9064 and A758 (the crew that gets out, <see cref="Created"/>).</summary>
         public bool Siege { get; init; }
         public SkirmishActor? Created { get; private set; }
+        public uint Pushed { get; set; }
         /// <summary>The visitor an empty machine took (CAEE; 89BD then sets its +19 = 0).</summary>
         public SkirmishActor? Boarded { get; private set; }
         /// <summary>The record of the building after D1BA (the copy in the new owner's chain), put into the actor by <see cref="CommitCapture"/>.</summary>
@@ -695,7 +705,7 @@ public sealed partial class Skirmish
             if (_stats != null)
                 for (int k = 0; k < SkirmishObjectPool.Owners && k < battle._aiBlocks.Length; k++)
                     if (battle._aiBlocks[k] is { } block) _stats.AsSpan(k * 0x1a35, Math.Min(0x1a35, block.Length)).CopyTo(block);
-            if (Handed != null) Handed.CopyTo(record, 0);
+            if (Handed != null && battle.HandedCopy == null) Handed.CopyTo(record, 0);
             if (_start != null && battle.FirstOfPool() is { Length: > 0x18 } first) first[0x18] = _start[0x19];
         }
         public uint PoolBase => 0;

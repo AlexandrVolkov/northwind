@@ -441,7 +441,8 @@ public partial class TestRunner
             {
                 int tx = BitConverter.ToInt32(trap, 4) >> 5, ty = BitConverter.ToInt32(trap, 8) >> 5; var man = b.SpawnForTest(0, new Vector2I(tx, template == 4 ? ty + 2 : ty), 0); tried++;   // the way goes below the face, which is a rock itself
                 bool acted = false;
-                for (int t = 0; t < 300 && !acted; t++) { if (man.Alive) man.Record[0x19] = 100; b.Advance(1 / 18.2); acted = template == 5 ? trap[0x2a] == 0 : template == 4 ? b.Rocks.Count > 0 : trap[0x15] != 0; }
+                for (int t = 0; t < 300 && !acted; t++) { if (man.Alive) man.Record[0x19] = 100; else if (template == 5) man = b.SpawnForTest(0, new Vector2I(tx, ty), 0);   // the enemies of the map 3 may kill him before the wall sees him
+                    b.Advance(1 / 18.2); acted = template == 5 ? trap[0x2a] == 0 : template == 4 ? b.Rocks.Count > 0 : trap[0x15] != 0; }
                 if (acted) worked++;
                 if (man.Alive) typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(b, [man]); for (int t = 0; t < 40; t++) b.Advance(1 / 18.2);
             }

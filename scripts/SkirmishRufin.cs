@@ -65,6 +65,7 @@ public sealed partial class Skirmish
                 r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
+        public byte Towards { get; private set; } = 4;
         public (bool Found, byte Layer, uint X, uint Y) FindSpot(byte template, byte army)   // 9064 beside the mage
         {
             var phantom = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[template].RawRecordHex);
@@ -72,10 +73,11 @@ public sealed partial class Skirmish
             {   // AC63 (OriginalCreationPlacement.Probe): the plane is empty under the footprint and the terrain bears the phantom
                 return battle.ExitPlace(phantom, layer, x, y, out _) == 0;   // with the cells the walkers have taken for the step (8114 writes the footprint there at once)
             });
+            Towards = (byte)(spot.Direction + 4 & 7);   // ARMY__03.WRK 2EF3..2EFB
             return (spot.Found, spot.Layer, spot.X, spot.Y);
         }
         public byte[]? CreateObject(byte army, byte owner, byte template, byte layer, uint x, uint y)
-        { var phantom = battle.SpawnPhantom(owner, template, layer, x, y); if (phantom != null) battle.Log("Руфин призывает фантома."); return null; }   // A758; the set-up 43E5 is the script's AH = 0
+        { var phantom = battle.SpawnPhantom(owner, template, layer, x, y, Towards); if (phantom != null) battle.Log("Руфин призывает фантома."); return null; }   // A758; the set-up 43E5 is the script's AH = 0
         public void Setup(byte[] created) { }
         public byte Random() => battle._terrainCatalog.NextRandomByte();
         public byte[] Inventory(int owner) => battle.ItemWorld.Inventory(owner);
@@ -120,6 +122,8 @@ public sealed partial class Skirmish
 
     /// <summary>FS:16F = 11C73 of the hermit for the participant (tests).</summary>
     internal void MageSweep(SkirmishActor mage, byte participant) { _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage); _rufinWorld.Sweep(participant); }
+    /// <summary>FS:163 = 11C1A of the hermit (tests).</summary>
+    internal IReadOnlyList<byte[]> HermitLand(SkirmishActor mage) { _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage); return _rufinWorld.Territory(); }
     internal byte[] AiBlockRaw(int slot) => _aiBlocks[slot];
 
     /// <summary>AH = 1 of a mage or a phantom at his turn of the pass (42BB), living or dead: the start of his script (ARMY__03.WRK; the quest part of a hermit), FS:DD, FS:E1 with the table of the script, the continuation.</summary>
@@ -147,14 +151,14 @@ public sealed partial class Skirmish
     {
         _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage;
         var spot = _spellWorld.FindSpot(3, mage.Record[0]);
-        return spot.Found ? SpawnPhantom(mage.Record[3], 3, spot.Layer, spot.X, spot.Y) : null;
+        return spot.Found ? SpawnPhantom(mage.Record[3], 3, spot.Layer, spot.X, spot.Y, _spellWorld.Towards) : null;
     }
     public IReadOnlyList<SkirmishActor> Phantoms => _phantoms;
     private readonly List<SkirmishActor> _phantoms = [];
     private sealed class PhantomWorld(Skirmish battle) : IPhantomWorld
     {
         public SkirmishActor? Phantom;
-        public void Appearance(byte army) { }   // FS:4D (AE3A): the pictures of the object, not needed
+        public void Appearance(byte direction) => battle.Face(Phantom!, direction);   // FS:4D (AE3A)
         public void Redraw() { }
         public void Vitals() => battle.MageVitals(Phantom!);      // FS:DD
         public void UnitStep() => battle.MageUnitStep(Phantom!);  // FS:E1 and the continuation after its table
@@ -177,7 +181,7 @@ public sealed partial class Skirmish
     }
 
     /// <summary>FS:45 (A758) for the phantom: a new unit of the mage's settlement at the point, then AH = 0 of its script (<see cref="OriginalPhantom"/>).</summary>
-    private SkirmishActor? SpawnPhantom(byte owner, byte template, byte layer, uint x, uint y)
+    private SkirmishActor? SpawnPhantom(byte owner, byte template, byte layer, uint x, uint y, byte direction = 4)
     {
         if (x >= Map.Width * 32 || y >= Map.Height * 32) return null;
         var cell = new Vector2I((int)(x >> 5), (int)(y >> 5));
@@ -185,7 +189,7 @@ public sealed partial class Skirmish
         var r = phantom.Record; r[3] = owner; r[0x0d] = layer;
         BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(8), y);
         _phantomWorld ??= new PhantomWorld(this);
-        OriginalPhantom.Initialize(_phantomWorld, r, owner);
+        _phantomWorld.Phantom = phantom; OriginalPhantom.Initialize(_phantomWorld, r, direction);
         phantom.Route.Attach(_routes, r);
         Actors.Add(phantom); _phantoms.Add(phantom);
         Occupancy.WriteFootprint(phantom.Parameters[3], phantom.Parameters[4], r[0x0d], x, y, phantom.Id);
@@ -252,6 +256,7 @@ public sealed partial class Skirmish
         public byte CountFreeRegions(byte army) => army < battle._freeRegions.Length ? battle._freeRegions[army] : (byte)0;
         public byte[]? NearestUnit(byte[] hermit, uint mask, uint value)   // C439: the nearest living object of the participant in +3 whose template flags & mask = value
         {
+            if (!battle.Rules.OldHermits) return battle.NearestOf(hermit, mask, value)?.Record;   // the chain of the participant; of equal distances the later (C4BA)
             var self = battle.Actors.FirstOrDefault(a => ReferenceEquals(a.Record, hermit)); if (self == null) return null;
             return battle.Actors.Where(a => a.Alive && a.Record[3] == hermit[3] && !ReferenceEquals(a, self) && (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & mask) == value && (sbyte)a.Record[0x19] > (sbyte)a.Parameters[0x46])
                 .OrderBy(a => Math.Max(Math.Abs(a.Position.X - self.Position.X), Math.Abs(a.Position.Y - self.Position.Y))).FirstOrDefault()?.Record;
@@ -290,15 +295,18 @@ public sealed partial class Skirmish
             var area = OriginalTargetRules.Clip((byte)(x >> 5), (byte)(y >> 5), (byte)size, (byte)(size >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height);
             OriginalVisibilityRules.Clear(battle.FogMap, (byte)battle.Map.Width, area.Left, area.Top, (byte)(area.Right - area.Left + 1), (byte)(area.Bottom - area.Top + 1), (byte)battle.Rules.PlayerSlot);
         }
+        /// <summary>11C1A, and the head of 11C73: the objects D7B1 finds on the planes in the territory of the participant of the mage, the corners [+63..+66] of its block (1EAD8). Every object, the units too.</summary>
+        private IReadOnlyList<uint> Land()
+        {
+            var ai = battle._aiBlocks[_mage.Record[3]]; byte left = ai?[0x63] ?? 0, top = ai?[0x64] ?? 0, right = ai?[0x65] ?? 0, bottom = ai?[0x66] ?? 0;
+            return OriginalTargetRules.Collect(new SearchWorld(battle, _mage.Record[3]), left, top, unchecked((byte)(right - left + 1)), unchecked((byte)(bottom - top + 1)));
+        }
         public void Sweep(byte participant)   // FS:16F = 11C73: the objects of the participant in the territory of the mage whose template has the bit 8 of +40 pass to the last participant (D1BA, AL = [6C6] - 1)
         {
             // 11C73 (ported F11C73): the area is the territory of the participant of the mage, the corners [+63..+66] of its block of the statistics (1EAD8); D7B1 lists the occupants of the
             // rectangle (ECX = the corner, EDX = the far corner - the corner + 101h: right - left + 1 by bytes); an object of the participant AL whose template has the bit 8 of +40 passes to
             // the last participant ([6C6] - 1). Before the first census the corners are zero: the area is the cell (0, 0), as in the original (19.12; before: a circle of 20 cells, adapter).
-            var ai = battle._aiBlocks[_mage.Record[3]];
-            byte left = ai?[0x63] ?? 0, top = ai?[0x64] ?? 0, right = ai?[0x65] ?? 0, bottom = ai?[0x66] ?? 0;
-            var list = OriginalTargetRules.Collect(new SearchWorld(battle, _mage.Record[3]), left, top, unchecked((byte)(right - left + 1)), unchecked((byte)(bottom - top + 1)));
-            foreach (uint reference in list)
+            foreach (uint reference in Land())
             {
                 if (battle.Find(reference) is not { } a || a.Record[3] != participant || (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 8) == 0) continue;
                 TakeOver(a.Record, (byte)(battle.ParticipantCount - 1));   // AL = [6C6] - 1
@@ -311,7 +319,7 @@ public sealed partial class Skirmish
         }
         public (bool Created, byte[]? Object) Create(byte army, byte owner, byte template, byte layer, uint x, uint y)
         {
-            if (army == 0 && template == 1) { var sw = battle.PlaceLoose(owner, army, template, layer, x, y); return (sw != null, sw); }   // FS:45 = A758: the switch of ARMY__00 (WRK 52) in the chain of the owner
+            if (army == 0 && (template == 1 || template == 0x17 && !battle.Rules.OldHermits)) { var sw = battle.PlaceLoose(owner, army, template, layer, x, y); return (sw != null, sw); }   // FS:45 = A758: the switch of ARMY__00 (WRK 52; 17h of Магус, 1C30: WRK 371) in the chain of the owner
             if (army == 3 && template == 3 && layer == 1) { var phantom = battle.SpawnPhantom(owner, template, layer, x, y); return (phantom != null, phantom?.Record); }   // Miron's phantom
             return (false, null);   // the scripts of the hermits create nothing else
         }
@@ -323,7 +331,8 @@ public sealed partial class Skirmish
         public IReadOnlyList<byte[]> Territory()
         {
             _byRecord.Clear();
-            foreach (var a in battle.Actors.Where(a => a.Alive && a.Structure && a.Position.DistanceTo(_mage.Position) < 20 * 32)) _byRecord[a.Record] = a;
+            if (battle.Rules.OldHermitLand) { foreach (var a in battle.Actors.Where(a => a.Alive && a.Structure && a.Position.DistanceTo(_mage.Position) < 20 * 32)) _byRecord[a.Record] = a; }   // before the version 15: a circle of 20 cells, buildings only
+            else foreach (uint reference in Land()) if (battle.Find(reference) is { } a) _byRecord[a.Record] = a;
             return _byRecord.Keys.ToList();
         }
         public uint ObjectFlags(byte[] record, out byte threshold)

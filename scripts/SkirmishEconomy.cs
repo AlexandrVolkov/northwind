@@ -37,7 +37,7 @@ public sealed partial class Skirmish
         if (FreePeople < price.Fourth) missing.Add($"людей: {price.Fourth - FreePeople}");
         return missing.Count == 0 ? "" : "Не хватает " + string.Join(", ", missing) + ".";
     }
-    private void SetResources(ResourceQuad value)
+    internal void SetResources(ResourceQuad value)
     { Metal = value.First; Wood = value.Second; Gold = value.Third; FreePeople = value.Fourth; }
     private bool Spend(TemplateEntry template)
     {
@@ -56,7 +56,7 @@ public sealed partial class Skirmish
     /// The leader founds more (ARMY__02.WRK 1197): the first living one in the object order, then the first one.</summary>
     public SkirmishActor PlayerCastle => Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок") ?? Actors.FirstOrDefault(a => a.Team == 0 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;
     /// <summary>The player has objects on the map.</summary>
-    public bool HasPlayer => Actors.Any(a => a.Team == 0);
+    public bool HasPlayer => _leaderTaken != null || Actors.Any(a => a.Team == 0);
     public TemplateEntry BarracksTemplate => _templates.Armies["ARMY__02.DAT"].Templates[3];
     public TemplateEntry MineTemplate => _templates.Armies["ARMY__02.DAT"].Templates[6];
     public TemplateEntry MillTemplate => _templates.Armies["ARMY__02.DAT"].Templates[4];
@@ -81,16 +81,16 @@ public sealed partial class Skirmish
     public bool Harvestable(Vector2I cell) => Inside(cell) && OriginalForestryRules.IsTimber(
         OriginalForestryRules.Property(_properties, Map.Cells[cell.Y * Map.Width + cell.X]));
     /// <summary>A soldier of a template of an army put on the map (for the checks of the siege engines and other units that the production does not build here).</summary>
-    public SkirmishActor SpawnForTest(int template, Vector2I cell, int team, string file = "ARMY__02.DAT")
+    public SkirmishActor SpawnForTest(int template, Vector2I cell, int team, string file = "ARMY__02.DAT", byte direction = 0)
     {
-        var a = NewEconomyActor(template, cell, false, true, team, file);
-        a.Route.Attach(_routes, a.Record); Actors.Add(a);
+        var a = NewEconomyActor(template, cell, false, true, team, file); if (!a.Structure) Face(a, direction);
+        if (!a.Structure) a.Route.Attach(_routes, a.Record); Actors.Add(a);
         Occupancy.WriteFootprint(a.Parameters[3], a.Parameters[4], a.Record[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(a.Record.AsSpan(8)), a.Id);
         return a;
     }
     /// <summary>AH = 0 of the unit scripts of ARMY__01.WRK and ARMY__02.WRK, which A758 runs over the new record: the first frame state +0F and the random counter +2E (<see cref="OriginalUnitScript.Run"/>), +32 of the
-    /// siege machines and of the bewitched warrior. The workers have theirs in <see cref="OriginalWorkerDelivery.InitializeEmpty"/>, the phantoms in <see cref="OriginalPhantom"/>. FS:4D (AE3A) is not run: the
-    /// recruit faces north, as before (the port does not carry BL of the caller).</summary>
+    /// siege machines and of the bewitched warrior. The workers have theirs in <see cref="OriginalWorkerDelivery.InitializeEmpty"/>, the phantoms in <see cref="OriginalPhantom"/>. FS:4D (AE3A) of the same
+    /// branch is <see cref="Face"/>: the direction comes from the caller of A758.</summary>
     private void InitializeSoldier(byte[] record, byte[] parameters)
     {
         switch (record[0], BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)))
@@ -102,6 +102,15 @@ public sealed partial class Skirmish
             default: return;
         }
         record[0x2e] = _terrainCatalog.NextRandomByte();
+    }
+    /// <summary>AH = 0 of the unit scripts runs FS:4D = AE3A with AL = BL, and A85B loads EBX from the dword the caller of A758 has pushed before the call (EBP + 8), not from its register BL (the template): the direction the new unit
+    /// looks in, +25 bits 0..2, and its frame DAT[48] + direction · DAT[4A]. A98B..A991: DAT[70] of the producer (3 the castle of ARMY__02, 4 the other ones); 894B..8953: the crew of a machine looks back at it (9064 has put it to the side d, d + 4 is pushed), the phantom of the
+    /// discharge likewise (ARMY__03.WRK 2EF3..2EFB); the jugs, the hermits and the shrine push 4. Where nothing is pushed (ARMY__01.WRK E91, FC4, 1020) EBX is the return address 434C of the walk 42BB, so 4 as well.</summary>
+    private void Face(SkirmishActor unit, byte direction)
+    {
+        if (Rules.NorthRecruits) return;
+        var r = unit.Record; int way = direction & 7; r[0x25] = (byte)(r[0x25] & 0xf8 | way);
+        BinaryPrimitives.WriteUInt16LittleEndian(r.AsSpan(1), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.Parameters.AsSpan(0x48)) + way * unit.Parameters[0x4a]));
     }
     private SkirmishActor NewEconomyActor(int templateIndex, Vector2I cell, bool worker, bool soldier = false, int team = 0, string file = "ARMY__02.DAT", byte? owner = null)
     {
@@ -299,7 +308,7 @@ public sealed partial class Skirmish
     {
         var r = building.Record;
         if (_scriptStart) return (r[0x14] & 7) != 1 && (sbyte)r[0x19] <= (sbyte)building.Parameters[0x46];
-        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { r[0x19] = 0; KillAfterTail(building); }); }
+        try { return OriginalBuildingFrames.Update(r, building.Parameters, _globalTick, (al, bx, x, y) => BuildingEffect(building, al, bx, x, y), () => { if (!building.OldRecord) r[0x19] = 0; KillAfterTail(building); }); }
         catch (Exception e) when (e is DivideByZeroException or OverflowException) { return false; }   // the original faults on a zero DAT[45]+1 or a quotient over 255
     }
     /// <summary>9727 from the frame tail: a damaged building (C9E6..C9F7: the effect DAT[4F] — the explosion 8Ch/8Dh/8Eh of the army 0 —, BH = 2, the drop of the condition +1A - +19 pushed, so AH = 0 gets it in EBX)

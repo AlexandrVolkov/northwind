@@ -33,10 +33,10 @@ public sealed partial class Skirmish
     private void CheckLeader()
     {
         // ADAPTER: a map without any leader of the player is run by the checks only (campaign-soak); the original loses it at once ([1974] = 0, 4531). A building may fall to the empty participant 0 there (CC0C).
-        if (LeaderAway || Hero == SkirmishActor.Nobody || Hero.Alive || Outcome != "") return;   // 11087 runs the world without 44C0 (Skirmish.CatchUp)
+        if (LeaderAway || Outcome != "" || _leaderTaken == null && (Hero == SkirmishActor.Nobody || Hero.Alive)) return;   // 11087 runs the world without 44C0 (Skirmish.CatchUp)
         if (!_leaderGone)
         {
-            _leaderGone = true; ViewRequest = Hero.Cell; byte me = (byte)Rules.PlayerSlot;
+            _leaderGone = true; ViewRequest = _leaderTaken ?? Hero.Cell; byte me = (byte)Rules.PlayerSlot;
             _diplomacyRules.Send(Diplomacy, 0x0e, me, me, me, 0);
         }
         else if (_globalTick == 0) Outcome = "Поражение — предводитель погиб";

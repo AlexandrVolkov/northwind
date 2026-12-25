@@ -23,6 +23,21 @@ public sealed class SkirmishRules
     /// <summary>The pit traps of slot 6 (docs/campaign-items.md); off by default.</summary>
     public bool Pits { get; set; }
     public int RivalShiftX { get; set; } = 44;
+    /// <summary>The map is loaded as the port did before 25.12 (saves of a version before 10; their journals were made in such a world): the buildings of the scenario have left their state 1 before the first update, the stone walls draw a
+    /// random byte, the loading makes no step of the wind (260E) and the sounds of 11087 are raised. Off: as the original (docs/arrival-random.md, «Загрузка»).</summary>
+    public bool OldLoad { get; set; }
+    /// <summary>A journal older than the version 11: an order to serve a foreign mine did nothing, a mine that changed hands turned its workers away while their squad kept it as its object, and a worker with ore looked for a castle of his team, not of his participant.</summary>
+    public bool OldOwners { get; set; }
+    /// <summary>A journal older than the version 12: every new unit looks north (<see cref="Skirmish.Face"/>).</summary>
+    public bool NorthRecruits { get; set; }
+    /// <summary>A journal older than the version 13: the second switch of Магус is not made, and the men Кочет lures away go in the order of the port, their leader without a defeat.</summary>
+    public bool OldHermits { get; set; }
+    /// <summary>A journal older than the version 14: an object that changes hands leaves no old record behind (<see cref="Skirmish.OldRecords"/>), its script goes on with the copy, and a building of the player taken by an enemy put the enemy's stores in the place of his own.</summary>
+    public bool OldHandOver { get; set; }
+    /// <summary>A journal older than the version 15: a unit without health goes to its death at once, without the head of its script: a loaded carrier fell with the frames of the load, an empty siege machine at half the speed (<see cref="Skirmish.DeathHead"/>).</summary>
+    public bool OldDeathTurn { get; set; }
+    /// <summary>A journal older than the version 15: a hermit takes for his land a circle of 20 cells and looks at the buildings alone (FS:163 = 11C1A takes the territory of his participant, and Магус and Гарик mind the units too).</summary>
+    public bool OldHermitLand { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -88,6 +103,10 @@ public sealed class SkirmishActor
     /// It stays in the world (drawn, its cells held) until then. <see cref="Struck"/>: it was beaten down (Kill), so the port's debris falls when it goes.</summary>
     public bool Collapsing { get; set; }
     public bool Struck { get; set; }
+    /// <summary>Not an object of the world but the old record of one that D1BA has moved (<see cref="Skirmish.OldRecords"/>).</summary>
+    internal bool OldRecord => Successor != 0;
+    /// <summary>The object the old record was: its copy.</summary>
+    internal uint Successor { get; init; }
     /// <summary>Removed from the world (Skirmish.Remove); a later Kill does not start a new countdown.</summary>
     public bool Removed { get; set; }
     /// <summary>Gate mode (docs/gates.md): 0 closed, 1 open, 2 automatic; GateIsOpen is what is drawn and what blocks the footprint.</summary>
@@ -201,9 +220,9 @@ public sealed partial class Skirmish : IDisposable
             if (victim is { Alive: false }) battle.Kill(victim);
             return terrain;
         }
-        public byte[] ObjectAt(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase)?.Record : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel)?.Record) ?? new byte[0x50];   // the object behind the pointer; a gone one is a record with no health (the effect that follows it ends)
+        public byte[] ObjectAt(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase)?.Record : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel)?.Record ?? battle.OldRecords.GetValueOrDefault((int)rel)?.Record) ?? new byte[0x50];   // the object behind the pointer; a gone one is a record with no health (the effect that follows it ends)
         /// <summary>FS:71 = 68BD for the object behind the pointer: its template (DAT).</summary>
-        public byte[] Template71(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase) : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel))?.Parameters ?? new byte[0xab];
+        public byte[] Template71(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase) : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel) ?? battle.OldRecords.GetValueOrDefault((int)rel))?.Parameters ?? new byte[0xab];
         /// <summary>fs:[0Ch] = 1C8E (29FD), the wind: +8 is its direction (<see cref="WindState.Direction"/>).</summary>
         public byte StateByte() => battle.Wind.Direction;
         /// <summary>FS:35 = A47E (<see cref="OriginalBuildingEffectServices.Sound"/>): the sound of the bank of the effect's army at its point.</summary>
@@ -291,6 +310,7 @@ public sealed partial class Skirmish : IDisposable
     private readonly Func<uint, MovementObject> _resolveMovement;
     private double _accumulator;
     private bool _leaderGone;   // 44C0 has seen the dead leader ([1974] cleared)
+    private Vector2I? _leaderTaken;   // the cell where D1BA has handed the leader over to another participant (HandOver)
     /// <summary>Bridge-only route replanning delay: 21 object updates (0.7 s at the former experimental 30/s).</summary>
     public double ReplanDelay => 21 / Rules.TicksPerSecond;
     /// <summary>The shadow of the pool of the object records of the original (<see cref="SkirmishObjectPool"/>).</summary>
@@ -324,19 +344,32 @@ public sealed partial class Skirmish : IDisposable
         if (newOwner >= SkirmishObjectPool.Owners) return false;
         // D1C0..D1C9: an object without the flags 148008h that is on its way is put at the end of its step first (9A8E), whether the chain of the new owner has room for it or not.
         if (unit.Length >= 0x2e && actor.Parameters.Length > 0x43 && (BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)) & 0x148008) == 0) EndStep(actor);
+        int copy = actor.PoolRecord;
         if (actor.PoolRecord >= 0 && unit.Length >= 0x10)
         {
             ObjectPool.Store(actor.PoolRecord, unit, unit[0], unit[0xe]);
-            int copy = ObjectPool.Transfer(actor.PoolRecord, newOwner);
+            copy = ObjectPool.Transfer(actor.PoolRecord, newOwner);
             if (copy < 0) return false;
-            actor.PoolRecord = copy;
+            if (Rules.OldHandOver) actor.PoolRecord = copy;
         }
         foreach (var other in Actors) if (other != actor && other.Record.Length >= 0x20 && BinaryPrimitives.ReadUInt32LittleEndian(other.Record.AsSpan(0x1c)) == actor.Id) _staleTargets[other.Id] = actor.Id;
+        if (!Rules.OldOwners) ForgetInSquads(actor.Id);
+        // [1974] stays on the old record, whose health is now 0: 44C0 takes the leader for dead (only Кочет, WRK 25C7: his mask 4800Ch lets the leader through; 11C73 and B319 hand over buildings)
+        if (!Rules.OldHermits && actor.Hero && actor.Team == 0 && actor.Alive && newOwner != Rules.PlayerSlot) _leaderTaken = actor.Cell;
+        if (!Rules.OldHandOver) { SplitRecord(actor, copy, newOwner); return true; }
         _chainChanged = true; unit[3] = newOwner; actor.Team = TeamOfSlot(newOwner);
         BinaryPrimitives.WriteUInt16LittleEndian(unit.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.AsSpan(0x17)) & 0xfd7f));
         actor.Target = 0; actor.ResumeGoal = null; actor.Route.Clear();
         actor.Goal = unit.Length >= 0x2e && (unit[0x2d] & 15) == 2 ? new Vector2I(unit[0x22], unit[0x23]) : null;   // the copy still walks (+2D, +22/+23 are copied): 7FA7 searches the way again from the state 0 of 9A8E
         return true;
+    }
+    /// <summary>The object of a squad (+0F) is the address of the old record too, whose health D1BA has set to 0: the next walk 1F078 of the squads takes it off (1F096..1F09C), so a squad of workers is disbanded and does not go on
+    /// sending them to the mine the enemy has taken. The id of the port follows the object, therefore it is taken off here.</summary>
+    private void ForgetInSquads(uint id)
+    {
+        foreach (var ai in _aiBlocks)
+            for (int k = 0; ai != null && k < ai[OriginalAiSquads.List]; k++)
+                if (BinaryPrimitives.ReadUInt32LittleEndian(ai.AsSpan(OriginalAiSquads.Record(k) + 0x0f)) == id) BinaryPrimitives.WriteUInt32LittleEndian(ai.AsSpan(OriginalAiSquads.Record(k) + 0x0f), 0);
     }
     /// <summary>The record at the first place of the pool (offset 1, the first object of the participant 0), dead or alive (98DB leaves the bytes), or null.</summary>
     internal byte[]? FirstOfPool() => (Actors.FirstOrDefault(a => PoolOrder(a) == 1) ?? Actors.FirstOrDefault(a => ObjectPool.OffsetOf(a.Source) == 1))?.Record;
@@ -359,6 +392,7 @@ public sealed partial class Skirmish : IDisposable
             if (actor.PoolRecord < 0 || actor.Record.Length < 0x10) continue;
             ObjectPool.Store(actor.PoolRecord, actor.Record, actor.Record[0], actor.Record[0xe]);
         }
+        foreach (var (place, old) in _oldRecords) ObjectPool.Store(place, old.Record, old.Record[0], old.Record[0xe]);
     }
     /// <summary>The leader of the player ([1974]): the last one, because a leader who left the map and came back is a new object beside his dead record (<see cref="Depart"/>).</summary>
     public SkirmishActor Hero => Actors.LastOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
@@ -380,18 +414,19 @@ public sealed partial class Skirmish : IDisposable
         return word;
     }
     internal void EnsureFog() { if (FogMap.Length != Map.Width * Map.Height) { FogMap = new byte[Map.Width * Map.Height]; Array.Fill(FogMap, (byte)0xff); } }
+    /// <summary>813E of one object.</summary>
+    private void Reveal(SkirmishActor actor) { EnsureFog(); OriginalVisibilityRules.Reveal(FogMap, (byte)Map.Width, (byte)Map.Height, actor.Record[3], BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), actor.Parameters[0x47], actor.Record[0x16]); }
     /// <summary>813E for every object that placed or finished a step (72B3, 81D9): opens the square around it for its owner.</summary>
     private void TickFog()
     {
         EnsureFog();
         foreach (var actor in Actors)
         {
-            if (!actor.Alive) continue;
+            if (!actor.Alive || !Rules.OldLoad && actor.Record[0] == 0) continue;   // no script of ARMY__00 (the jug 1Dh, the items) comes to 813E
             var cell = actor.Cell;
             if (_revealedAt.TryGetValue(actor, out var last) && last == cell) continue;
             _revealedAt[actor] = cell;
-            OriginalVisibilityRules.Reveal(FogMap, (byte)Map.Width, (byte)Map.Height, actor.Record[3],
-                BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), actor.Parameters[0x47], actor.Record[0x16]);
+            Reveal(actor);
         }
     }
     private readonly Dictionary<int, int> _colorTables = [];
@@ -474,7 +509,8 @@ public sealed partial class Skirmish : IDisposable
         InitializePits(scenario);
         InitializeRockfalls(scenario);
         InitializeOtherAiBlocks();   // 1E53A for the participants outside the AI and the player, once their objects are loaded
-        StartBuildingScripts();
+        if (Rules.OldLoad) StartBuildingScripts(); else LoadWind(default);
+        EnsureFog();   // [18DA] is closed until the first walk of the objects opens it (81D9)
         Log("Выделите войско и атакуйте красный замок. Берегите предводителя.");
     }
     // The fallen stay in Actors with Alive = false, so an index over the list is extended lazily with the new tail. An object that leaves the list (98CC: an item, a jug, a captive) goes through RemoveActor.
@@ -898,6 +934,14 @@ public sealed partial class Skirmish : IDisposable
         _windTimer++; _worldSteps++; Diplomacy.Time = WorldTime;   // [19E8], [1CA9]
         OriginalWindRules.Step(ref Wind, _windTimer, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
     }
+    /// <summary>The end of the loading 2D9E for the random streams and the wind: 2559..2563 have cleared the three indices, 2604..260E clear the wind [1C8E]/[1C92] and make one step 9E7D. No object of the scenario takes a byte (2EA0 runs no script),
+    /// so a map begins with [19EB] = [19EC] = 1 when [19E8] = 0 and with zeros otherwise. The timer, the acceleration and the direction are those of the map the leader left (nothing clears them).</summary>
+    private void LoadWind(WorldClock clock)
+    {
+        _terrainCatalog.RandomIndex = 0; _terrainCatalog.SecondaryIndex = 0; _aiRandom3 = 0;
+        Wind = new WindState { AccelerationX = clock.WindX, AccelerationY = clock.WindY, Direction = clock.WindTo };
+        OriginalWindRules.Step(ref Wind, clock.Wind, _terrainCatalog.NextRandomByte, _terrainCatalog.NextSecondaryByte);
+    }
     /// <summary>[1C4F] = 2: 42BB has walked the objects in the last world step, so the next one has no walk. An update of the port is two world steps, the first of them with the walk; after an odd number of steps (11087(5) of an arrival,
     /// the end of the mission loop 319F in the step in which the leader left) it is the second step of the last walk, the walk and its first step instead, for the rest of the map (docs/campaign-time.md).</summary>
     public bool HalfStep { get; private set; }
@@ -989,7 +1033,8 @@ public sealed partial class Skirmish : IDisposable
     private void VisitObject(SkirmishActor actor, double dt)
     {
         int place = actor.PoolRecord; Visited?.Invoke(actor); VisitedRecord?.Invoke(actor.Record);
-        UpdateObject(actor, dt);
+        _turn = actor; UpdateObject(actor, dt); _turn = null;
+        if (_handed != null) { EndSplitTurn(actor); return; }
         if (actor.PoolRecord == place || place < 0) ObjectTail(actor);   // after D1BA the tail works on the old record, the copy has its own turn
     }
     /// <summary>For the checks: one turn of a unit whose next random bytes are those at <paramref name="random"/> of the table 297E.</summary>
@@ -1014,6 +1059,25 @@ public sealed partial class Skirmish : IDisposable
         UpdateUnit(actor, dt);   // a health that ends in his own turn (912E, 91FE, his own blast) waits for the next one as well: 90E9 goes on to the motion (9210)
         if (!BirdBrain && IsBird(actor)) StepAdapterBird(actor);
         if (!actor.Alive) LeaderContinuation(actor);   // the leader's 116E comes after FS:E1 of this very turn
+    }
+    /// <summary>What the script of a unit (AH = 1) does before 90E9 sends the one without health to its death: a new object loses the bit 80h of +14 and FS:1D = 81D9 opens the fog around it (813E; its place on the planes, 43E5, goes
+    /// again in the same turn, A4FE), a loaded carrier drops the load and becomes an empty worker (A37..A43, 948..954), a struck siege machine throws its debris.</summary>
+    internal void DeathHead(SkirmishActor actor)
+    {
+        if (!Rules.OldDeathTurn)
+        {
+            if ((actor.Record[0x14] & 0x80) != 0) { actor.Record[0x14] &= 0x7f; if (actor.Record[0] != 0) Reveal(actor); }
+            EmptyCarrier(actor);
+        }
+        else if (actor.OldRecord) EmptyCarrier(actor);
+        SiegeDebris(actor);
+    }
+    /// <summary>FS:E1 = 8227 at the end of the script of a dead unit only counts the update in +2E. The siege machines (ARMY__02.WRK 103B..1045, 1511..151B) skip it without a crew (+31 = FFh) and write +0F = 7 with one.</summary>
+    private void DeathTail(SkirmishActor actor)
+    {
+        if (actor.Record.Length <= 0x2e) return;
+        if (!Rules.OldDeathTurn && SiegeScript(actor)) { if (actor.Record[0x31] == 0xff) return; actor.Record[0x0f] = 7; }
+        actor.Record[0x2e]++;
     }
     /// <summary>434D..4384.</summary>
     private void ObjectTail(SkirmishActor actor) => Tail(actor.Record, actor.Id);
@@ -1245,8 +1309,9 @@ public sealed partial class Skirmish : IDisposable
     public List<SoundEvent> Sounds { get; } = [];
     private byte SoundRandom() => _aiRandom.Length > 0 ? _aiRandom[_aiRandom3++] : (byte)0;
     /// <summary>1416B: the byte 9E69 is taken before the free voice is looked for (14188 before 141A1), so the stream [19ED], from which the garrisons of the AI draw too (209B0), goes on also when the sound is not heard. Until 25.12 a full list
-    /// took no byte: only the scene empties the list, so a world that ran its journal again came to another [19ED] than the one that was played.</summary>
-    internal void Raise(string bank, int id, Vector2 at) { byte variant = SoundRandom(); if (Sounds.Count < 64) Sounds.Add(new(bank, id, variant, at)); }
+    /// took no byte: only the scene empties the list, so a world that ran its journal again came to another [19ED] than the one that was played.
+    /// 11087 runs its steps with the sound switched off (1109C: [9091] = 0), and 1416B then returns before it takes the byte: an arrival and the time spent on other maps are silent and leave [19ED] alone.</summary>
+    internal void Raise(string bank, int id, Vector2 at) { if (LeaderAway && !Rules.OldLoad) return; byte variant = SoundRandom(); if (Sounds.Count < 64) Sounds.Add(new(bank, id, variant, at)); }
     /// <summary>A416: a sound of the object's army bank at its position; number 0 is silent.</summary>
     /// <summary>The army byte of an object (+00) indexes the scenario's list of army files (ARMY__00..03 and ARMY__05 on the first map).</summary>
     private string ArmyBank(byte army) => _armyFiles.Count > army ? _armyFiles[army].Replace(".DAT", ".FX") : $"ARMY__{army:00}.FX";
@@ -1584,16 +1649,18 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>A unit with the health 0 keeps his cell and his place until his next turn of the pass, where 90EF finds it (<see cref="StruckDown"/>, <see cref="Bury"/>), whoever struck him; the rest dies at once.</summary>
     private void Kill(SkirmishActor target)
     {
+        if (target.OldRecord) { EndOldRecord(target); return; }
         if (StruckDown(target)) return;
         Bury(target);
     }
     private void Bury(SkirmishActor target)
     {
-        LeaderContinuation(target); SiegeDebris(target); Remove(target, true);
+        LeaderContinuation(target); if (StruckDown(target)) DeathHead(target); Remove(target, true);
     }
     /// <summary>The removal at the end of the frame tail's countdown (C8E0..CA3B: at +19 = FAh the tail has just made the ruin DAT[50] and calls 98CC). The port's debris falls on the beaten-down
     /// and the demolished buildings, not on the worn and decayed ones (with it there the red AI loses the soldiers of its march, SkirmishRivalChecks — debt, docs/continuation.md).</summary>
-    private void KillAfterTail(SkirmishActor target) => Remove(target, target.Demolished || target.Struck, ruin: false, now: true);
+    private void KillAfterTail(SkirmishActor target) { if (target.OldRecord) EndOldRecord(target); else RemoveAfterTail(target); }
+    private void RemoveAfterTail(SkirmishActor target) => Remove(target, target.Demolished || target.Struck, ruin: false, now: true);
     /// <summary>Kill, with the port's debris that hurts the units around a collapsing building only when <paramref name="debris"/> is set. A building whose script runs the frame tail
     /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
     private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
@@ -1613,7 +1680,7 @@ public sealed partial class Skirmish : IDisposable
     private void StepDeath(SkirmishActor actor)
     {
         LieDown(actor);
-        if (actor.Record.Length > 0x2e) actor.Record[0x2e]++;   // FS:E1 = 8227 follows in every script of a unit and counts the updates of the dead too: A4DF turns its frames on the even ones
+        DeathTail(actor);   // A4DF turns its frames on the even updates of +2E
     }
     private void LieDown(SkirmishActor actor)
     {

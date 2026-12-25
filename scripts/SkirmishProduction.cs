@@ -196,6 +196,7 @@ public sealed partial class Skirmish
         }
         recruit.Source.RawX = exit.X; recruit.Source.RawY = exit.Y; recruit.Source.RawLayer = exit.Layer;
         if (worker) OriginalWorkerDelivery.InitializeEmpty(recruit.Record, recruit.Parameters, _terrainCatalog.NextRandomByte());
+        Face(recruit, producer.Parameters[0x70]);
         recruit.Record[0x17] |= 0x20;
         if (count) CountProduced(recruit);
         recruit.Route.Attach(_routes, recruit.Record); Actors.Add(recruit);

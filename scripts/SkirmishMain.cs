@@ -164,7 +164,7 @@ public partial class SkirmishMain : Node2D
             Restart();
             var saving = new FileSaveDos(CampaignSavePath); Campaign.Write(saving); saving.Close();
             Battle.ArrivalFile = System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(CampaignSavePath)); Battle.ArrivalPlace = ((byte)nx, (byte)ny);   // a save of this map repeats the arrival
-            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); Battle.TakeItemState(items);
+            var receiving = new FileSaveDos(CampaignSavePath); var arrived = Battle.FirstArrival((byte)nx, (byte)ny, receiving, clock); receiving.Close(); StartClock(2); Battle.TakeItemState(items);
             Selection.Clear(); foreach (var actor in arrived.Where(a => a.Hero)) Selection.Add(actor.Id);
             if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {next}: предводитель пришёл по записи переноса.");
             if (Battle.Rules.TestMode) AutoSave();
@@ -265,7 +265,7 @@ public partial class SkirmishMain : Node2D
         rules.TestMode = GameSession.TestMode;   // the test mode of the new game (docs/test-mode.md)
         Battle = new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario,
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
-        StartTweaks(Battle); Battle.Recording = true;   // the journal of the orders is the save (docs/port-saves.md)
+        StartTweaks(Battle); StartClock(1); Battle.Recording = true;   // the journal of the orders is the save (docs/port-saves.md)
         BeginBattle();
     }
     /// <summary>The rules of the game on a map for the participant [1972] = <paramref name="player"/>.</summary>
@@ -604,6 +604,10 @@ public partial class SkirmishMain : Node2D
     private readonly ActionRegs _clockRegs = new();
     private double _timerTicks;
     private int _objectCountdown = 2;   // [1C4F] of 42BB
+    /// <summary>2568, 2577 of the loading 2D9E: [1C4D] = 0 and [1C4F] = 1, so the first pass of 319F over a new map makes a step and walks the objects before anything is drawn (the fog is closed until then). [19E4] has gone on during
+    /// the loading, so A10B lets the step through; after the five steps of an arrival [1C4F] is 2. ADAPTER: how far [19E4] went during the loading is not known (the port loads on another machine); any distance of FFh − [908E] ticks or more gives the same
+    /// first step, 80h stands for it, and the first pass comes with the first frame, whatever its length.</summary>
+    private void StartClock(int countdown) { _objectCountdown = countdown; _clock[0x1c4d] = (byte)(_clock[0x19e4] - 0x80); _timerTicks = Math.Max(_timerTicks, 1); }
     /// <summary>«Игра» [908E]: F0h..FEh, default FDh; the world steps every FFh − [908E] timer ticks (A10B), the objects every second step (42BB).
     /// The keys 4Ah / 4Eh held down ([1C35]) lower / raise it once per five ticks (A10B); the buttons of the menu by one (LE:1 11364).</summary>
     public byte GameSpeed => _clock[0x908e];
@@ -675,9 +679,9 @@ public partial class SkirmishMain : Node2D
         bool accepted = PendingOrder switch
         {
             2 => OrderMove(cell),
-            3 => target is { Team: 1 } && OrderAttack(target),
+            3 => target != null && Battle.Attackable(target) && OrderAttack(target),   // 4E40: any object of another owner without the bit 8 of [0D]
             4 => OrderTimber(cell),
-            8 => target?.Source.TemplateName == "Шахта" && OrderMine(target),
+            8 => target != null && Skirmish.IsMine(target) && OrderMine(target),   // 53D3: DAT[40] & F00h = 400h, whoever owns it
             6 when SelectedSquad is not 0 and var squad => target != null && Battle.SquadCapture(squad, target.Id),   // 52A6 for a group: 1FB9C
             6 => target != null && Battle.Find(_orderUnit) is { } unit && Battle.OrderCapture(unit, target.Id),
             _ => false,
@@ -823,6 +827,8 @@ public partial class SkirmishMain : Node2D
         }
         if (Battle.Rules.TestMode && Battle.Outcome == "" && Battle.Hero.Alive && Battle.Elapsed - _lastAutoSave >= AutoSaveSeconds) AutoSave();
         if (Battle.TakeLeaderExit()) CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
+        if (_placesOf != Battle) { _selectedPlaces.Clear(); _placesOf = Battle; }
+        DropMoved(Selection, _selectedPlaces, Battle);
         Selection.RemoveWhere(id => Battle.Find(id) == null); _squadUnits.RemoveWhere(id => Battle.Find(id) == null);
         DropHiddenSelection(); ScrollMap(delta);
         // While a building is being placed the castle also shows slot 4 «Построить» (bit 4), as on the screenshot.
@@ -837,6 +843,15 @@ public partial class SkirmishMain : Node2D
     private bool OrderMine(SkirmishActor mine) => WorkerSquad is not 0 and var squad ? Battle.SquadMine(squad, mine.Id) : Each(() => Battle.WorkMine(Selection, mine.Id));
     /// <summary>ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the trees; the click gives it «Стоять» (B8A2) before the mine. The button of the panel (53D3) gives the bare order, as the original.</summary>
     private bool StopAndMine(SkirmishActor mine) { if (WorkerSquad != 0) Battle.Stop(Selection); return OrderMine(mine); }
+    /// <summary>52A6 by the right button: the squad (1FB9C) or every selected unit.</summary>
+    private bool OrderCapture(SkirmishActor target)
+    {
+        if (SelectedSquad is not 0 and var squad) return Battle.SquadCapture(squad, target.Id);
+        bool any = false; foreach (var unit in Selection.Order().Select(Battle.Find).OfType<SkirmishActor>()) any |= Battle.OrderCapture(unit, target.Id);
+        return any;
+    }
+    /// <summary>[197A + 0Ch·slot], [+4]: the button of the panel is there and has the mode (4C46 reads the slots 1..4).</summary>
+    private bool HasButton(int slot, int mode) => Hud.Commands()[slot] is { Present: true } button && button.Mode == mode;
     private byte WorkerSquad => SelectedSquad is not 0 and var squad && Battle.SquadMembers(squad).All(a => a.Worker) ? squad : (byte)0;
     /// <summary>ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).</summary>
     private bool Each(Func<bool> order) { if (SelectedSquad is not 0 and var squad) Battle.SquadIdle(squad); return order(); }
@@ -846,8 +861,11 @@ public partial class SkirmishMain : Node2D
         if (Selection.Count == 0) { Battle.Log("Сначала выделите отряды: рамкой или Ctrl+A."); return; }
         var target = Pick(point);
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
-        if (target != null && Battle.Attackable(target)) OrderAttack(target);
-        else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && StopAndMine(target)) { }
+        // 4CC2..4D3B: the buttons the selection has decide, first the mine (the slot 4, mode 8), then «Захватить» (the slot 3, mode 6), then «Атаковать».
+        // ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it).
+        if (target != null && Skirmish.IsMine(target) && (HasButton(4, 8) || target.Team == 0 && Selection.Any(id => Battle.Find(id)?.Worker == true)) && StopAndMine(target)) { }
+        else if (target != null && (Battle.PlayerObjectClass(target) & 0x10) != 0 && HasButton(3, 6)) { if (!OrderCapture(target)) return; }   // 4CF2 → 52A6: a building of a peaceful neighbour (class 12h) is no target, and no blow follows
+        else if (target != null && Battle.Attackable(target)) OrderAttack(target);
         else if (target != null && Selection.All(id => Battle.Find(id) is { Worker: true } unit && !Battle.CanFell(unit))) return;   // 4CF2..4D2E → 4B02: the carriers have neither «Захватить» nor «Атаковать», a click on an object is no order for them
         else if (target == null && Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) OrderTimber(cell);   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
         else OrderMove(cell);
