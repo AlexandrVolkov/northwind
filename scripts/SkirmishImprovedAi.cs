@@ -45,7 +45,7 @@ public sealed partial class Skirmish
         var mine = Actors.Where(a => a.Alive && !a.Structure && !a.Worker && a.Record[3] == slot).ToList();
         var wave = mine.Where(a => a.Detached).ToList();
         var foes = Enumerable.Range(0, Diplomacy.Count).Where(o => o != slot && Diplomacy.AtWar(slot, o)).ToArray();
-        var targets = Actors.Where(a => a.Alive && foes.Contains(a.Record[3]) && a.Source.TemplateFile == "ARMY__02.DAT").ToList();
+        var targets = Actors.Where(a => a.Alive && foes.Contains(a.Record[3]) && a.Source.TemplateFile == "ARMY__02.DAT" && !IsWorkerPit(a)).ToList();   // a pit is hidden and no blow finds it (DAT[40] & 8000h)
         if (foes.Length == 0 || targets.Count == 0 || (wave.Count > 0 && wave.Count * 3 < _waveSize.GetValueOrDefault(slot)))
         {
             foreach (var unit in wave) { unit.Detached = false; unit.Target = 0; unit.Goal = null; unit.Route.Clear(); }

@@ -133,7 +133,9 @@ public sealed partial class Skirmish
 
     /// <summary>The flow adapters the user asked for on 22.11 (docs/flow.md: the ring of the buildings is left, a neighbouring free tree instead of waiting) work for the units of the player with either AI; the units of the AI
     /// follow them only with the improved one, so the original AI is not changed.</summary>
-    internal bool FlowHelps(SkirmishActor unit) => ImprovedAi || unit.Team == 0;
+    internal bool FlowHelps(SkirmishActor unit) => ImprovedAi || unit.Team == 0 && !PlainPaths;
+    /// <summary>For the comparison with the original (campaign-soak): the units of the player get no help either.</summary>
+    internal bool PlainPaths { get; set; }
     private int _flowSweep;
     /// <summary>Once a second idle units that stand in the ring of their own service building walk to the nearest free cell outside every ring (three per sweep).</summary>
     private void TickFlow()

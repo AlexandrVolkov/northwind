@@ -72,6 +72,7 @@ public partial class TestRunner
                 if (tick == _at - WorkLead) BuildWork(battle);
                 if (work.Length > 1 && tick == _at - int.Parse(work[1])) LayWork(battle);
             }
+            if (System.Environment.GetEnvironmentVariable("SOAK_HIT") is { } dig && dig.Split(':') is ["dig", var lead, ..] && (tick == _at - int.Parse(lead) || tick == _at && lead != "0")) LayPit(battle, tick < _at || lead == "0", dig.EndsWith(":one"));
             if (tick < _at || tick > _at + _count) return;
             if (tick == _at)
             {
@@ -84,24 +85,24 @@ public partial class TestRunner
             }
             if (tick > _at) 
             {
-                var records = battle.Actors.Where(a => (a.Alive && !a.Removed || a.Scenery || a.Dying || a.Collapsing || battle.StruckDown(a)) && a.Record.Length >= 0x1a).Select(a => (a.Id, a.Record)).Concat(battle.LooseObjects.Select(l => (LooseId(l.Place), l.Record)));
-                _frames.Add(new { counter = battle.GlobalTick, turns = _turns.ToArray(), records = records.ToDictionary(r => r.Item1.ToString(), r => Convert.ToHexString(r.Item2, 0, Math.Min(0x36, r.Item2.Length))) }); _turns.Clear();
+                var records = battle.Actors.Where(a => (a.Alive && !a.Removed || a.Scenery || a.Dying || a.Collapsing || battle.StruckDown(a) || Skirmish.IsWorkerPit(a)) && a.Record.Length >= 0x1a).Select(a => (a.Id, a.Record)).Concat(battle.LooseObjects.Select(l => (LooseId(l.Place), l.Record)));
+                _frames.Add(new { counter = battle.GlobalTick, places = battle.Actors.Where(Skirmish.IsWorkerPit).ToDictionary(p => p.Id.ToString(), p => p.PoolRecord), pits = battle.Actors.Where(Skirmish.IsWorkerPit).ToDictionary(p => p.Id.ToString(), p => Enumerable.Range(0, battle.Occupancy.Cells.Length).Where(k => battle.Occupancy.Cells[k] == p.Id).ToArray()), stores = System.Convert.ToHexString(battle.ParticipantView((byte)battle.Rules.PlayerSlot).AsSpan(0x18, 16)), turns = _turns.ToArray(), records = records.ToDictionary(r => r.Item1.ToString(), r => Convert.ToHexString(r.Item2, 0, Math.Min(0x36, r.Item2.Length))) }); _turns.Clear();
             }
             else
             {
-                string how = System.Environment.GetEnvironmentVariable("SOAK_HIT") ?? ""; if (how == "loot") LayLoot(battle); else if (how == "work") LayWork(battle); else HitMages(battle, how); battle.SyncObjectPool();
+                string how = System.Environment.GetEnvironmentVariable("SOAK_HIT") ?? ""; if (how == "loot") LayLoot(battle); else if (how == "work") LayWork(battle); else if (!how.StartsWith("dig")) HitMages(battle, how); battle.SyncObjectPool();
                 _state = battle.Actors.Where(a => a.Record.Length >= 0x1a).Select(a => new { id = a.Id, pool = a.PoolRecord, alive = (a.Alive || a.Scenery) && !a.Removed, structure = a.Structure, record = Convert.ToHexString(a.Record) })
                     .Concat(battle.LooseObjects.Select(l => new { id = LooseId(l.Place), pool = l.Place, alive = true, structure = false, record = Convert.ToHexString(l.Record) })).ToArray();
-                _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _blocks = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.AiBlock(k)))]; _participants = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.ParticipantRecord(k)))]; _hostile = [.. battle.Diplomacy.Hostile];
+                _planes = battle.Occupancy.Cells.ToArray(); _cells = [.. battle.Map.Cells]; _routes = Convert.ToHexString(battle.RoutePool.Bytes); _blocks = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.AiBlock(k)))]; _participants = [.. Enumerable.Range(0, SkirmishObjectPool.Owners).Select(k => Convert.ToHexString(battle.ParticipantView((byte)k)))]; _hostile = [.. battle.Diplomacy.Hostile];
             }
-            if (tick == _at + _count) System.IO.File.WriteAllText(file, JsonSerializer.Serialize(new { width = battle.Map.Width, height = battle.Map.Height, armies = Enumerable.Range(0, 6).Select(k => battle.ArmyFileName((byte)k)).Where(f => f.EndsWith(".DAT")).ToArray(), cells = _cells, properties = battle.Map.SegmentPropertiesHex, planes = _planes, hostile = _hostile, routes = _routes, blocks = _blocks, participants = _participants, units = _state, frames = _frames }));
+            if (tick == _at + _count) System.IO.File.WriteAllText(file, JsonSerializer.Serialize(new { player = battle.Rules.PlayerSlot, width = battle.Map.Width, height = battle.Map.Height, armies = Enumerable.Range(0, 6).Select(k => battle.ArmyFileName((byte)k)).Where(f => f.EndsWith(".DAT")).ToArray(), cells = _cells, properties = battle.Map.SegmentPropertiesHex, planes = _planes, hostile = _hostile, routes = _routes, blocks = _blocks, participants = _participants, units = _state, frames = _frames }));
         }
         private const int WorkLead = 1500;
         private SkirmishActor? _mine;
         /// <summary>SOAK_HIT=work, some time before the dump: a sawmill and a mine of the player, so that they stand ready in it.</summary>
         private void BuildWork(Skirmish battle)
         {
-            battle.FlowAdapters = false;   // the scene is about the orders of the original alone
+            battle.FlowAdapters = false; battle.PlainPaths = true;   // the scene is about the orders of the original alone
             battle.GrantPeople(10); foreach (var stock in new[] { "Metal", "Wood", "Gold" }) typeof(Skirmish).GetProperty(stock)!.SetValue(battle, 20000u);
             if (battle.PlayerCastle.Source.TemplateName != "Замок" || battle.PlayerCastle.Parameters.Length == 0) return;
             var home = battle.PlayerCastle.Cell;
@@ -130,6 +131,34 @@ public partial class TestRunner
             if (!battle.Attack([fight.Id], foe.Id)) battle.Attack([fight.Id], foe.Id); GD.Print($"SOAK WORK foe {foe.Id:X} {foe.Source.TemplateName} at {foe.Cell}");
             if (_mine != null) { var dig = Put("mine", 10, _mine.Cell + new Vector2I(-3, 2)); battle.WorkMine([dig.Id], _mine.Id); }
             foreach (var w in battle.Actors.Where(a => a.Team == 0 && a.Worker)) GD.Print($"SOAK WORK order {w.Id:X} +14 {w.Record[0x14]:X2} +1C {BitConverter.ToUInt32(w.Record, 0x1c):X} +22 {w.Record[0x22]},{w.Record[0x23]} +32 {w.Record[0x32]},{w.Record[0x33]}");
+        }
+        private Vector2I _pit; private SkirmishActor? _blocker;
+        /// <summary>SOAK_HIT=dig:N, N updates before the dump («Вырыть яму», docs/worker-orders.md): two workers with places that overlap (the second meets the pit of the first: AC63) and one with a soldier in the last row of his 4 × 4 cells, whom DE0C does not see.
+        /// At the dump with N above 0: two knights of an enemy (dig:N:one: a single militiaman, too light for it) on a pit that is ready, another ready one near the end of its decay.</summary>
+        private void LayPit(Skirmish battle, bool order, bool one)
+        {
+            battle.FlowAdapters = false; battle.PlainPaths = true;
+            if (battle.PlayerCastle.Source.TemplateName != "Замок" || battle.PlayerCastle.Parameters.Length == 0) { GD.Print("SOAK PIT no castle of the player on this map"); return; }
+            bool Open(Vector2I c) => battle.Inside(c) && battle.CanStand(battle.Hero, c);
+            if (order)
+            {
+                foreach (var stock in new[] { "Metal", "Wood", "Gold" }) typeof(Skirmish).GetProperty(stock)!.SetValue(battle, 2000u);
+                var home = battle.PlayerCastle.Cell; var probe = battle.SpawnForTest(10, Enumerable.Range(0, 441).Select(k => home + new Vector2I(k % 21 - 10, k / 21 - 10)).First(Open), 0);
+                var sites = Enumerable.Range(0, 81 * 81).Select(k => home + new Vector2I(k % 81 - 40, k / 81 - 40)).OrderBy(c => c.DistanceSquaredTo(home)).Where(c => c.X > 5 && c.Y > 5 && battle.PitGround((uint)c.X << 5, (uint)c.Y << 5) && Enumerable.Range(0, 63).All(k => Open(c + new Vector2I(k % 9 - 4, k / 9 - 3)))).ToArray();
+                if (sites.Length == 0) { GD.Print("SOAK PIT no place"); return; }
+                _pit = sites[0]; var other = sites.FirstOrDefault(c => (c - _pit).LengthSquared() > 100, new Vector2I(-1, -1));
+                void Dig(SkirmishActor worker, Vector2I at) { worker.Record[0x32] = (byte)at.X; worker.Record[0x33] = (byte)at.Y; worker.Record[0x14] = (byte)(worker.Record[0x14] & 7 | 0x68); GD.Print($"SOAK PIT worker {worker.Id:X} {worker.Cell} digs at {at}"); }
+                Dig(battle.SpawnForTest(10, _pit + new Vector2I(4, 0), 0), _pit); Dig(battle.SpawnForTest(10, _pit + new Vector2I(-4, 3), 0), _pit + new Vector2I(-1, 0));
+                if (other.X >= 0) { _blocker = battle.SpawnForTest(1, other + new Vector2I(1, 1), 0); Dig(battle.SpawnForTest(10, other + new Vector2I(-3, 0), 0), other); }
+                return;
+            }
+            if (_pit == default) return;
+            byte player = (byte)battle.Rules.PlayerSlot, enemy = (byte)battle.Rules.EnemySlot; battle.Diplomacy.Hostile[enemy] |= 1u << player; battle.Diplomacy.Hostile[player] |= 1u << enemy;
+            foreach (var pit in battle.Actors.Where(Skirmish.IsWorkerPit)) GD.Print($"SOAK PIT {pit.Id:X} at {pit.Cell} {System.Convert.ToHexString(pit.Record)}");
+            var pits = battle.Actors.Where(Skirmish.IsWorkerPit).ToArray();
+            if (pits.FirstOrDefault(p => p.Record[0x15] == 1) is { } trap)   // two of them: the worker who has dug it still stands on it, and it opens only under more enemies than others (DBAE)
+                foreach (var at in new Vector2I[] { new(0, 0), new(-1, 0), new(0, -1), new(-1, -1) }.Select(d => trap.Cell + d).Where(Open).Take(one ? 1 : 2).ToArray()) { var foe = battle.SpawnForTest(one ? 0 : 18, at, battle.TeamOfSlot(enemy)); GD.Print($"SOAK PIT enemy {foe.Id:X} on the pit {foe.Cell} owner {foe.Record[3]}"); }
+            if (pits.Length > 1 && pits[^1] is var old && old.Record[0x15] == 1) { old.Record[0x15] = 3; old.Record[0x19] = old.Record[0x1a] = 2; old.Record[0x20] = 0xff; old.Record[0x22] = 60; GD.Print($"SOAK PIT {old.Id:X} falls in"); }   // the last of its decay
         }
         /// <summary>SOAK_HIT=loot before the dump: an archer of the player beside an item on the ground, one beside the manuscript he may take, one beside each of two whole jugs and one beside a jug that stands open.</summary>
         private static void LayLoot(Skirmish battle)

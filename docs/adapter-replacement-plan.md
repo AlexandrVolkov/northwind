@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **109** (из них `исключение пользователя`: **13**)
-  - статус `ported` по привязанной пометке: **79**
+- Записей адаптеров/заглушек/исключений: **111** (из них `исключение пользователя`: **13**)
+  - статус `ported` по привязанной пометке: **80**
   - статус `partial` / `partial + ported`: **12**
-  - без прямой пометки: **18**
-  - с существующей фикстурой/тестом `tests/`: **91**
+  - без прямой пометки: **19**
+  - с существующей фикстурой/тестом `tests/`: **92**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -40,6 +40,7 @@
 | `scripts/Skirmish.cs` | `BindWalk` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `MoveTick` | временный адаптер | `LE:1 0x7FA7`, `LE:1 0x7FA7` | ported | да: `route-pool.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `MoveTick` | временный адаптер | `LE:1 0x9A8E` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
+| `scripts/Skirmish.cs` | `ChopHit` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/SkirmishActionWorld.cs` | `BirdBrain` | временный адаптер | `LE:1 0x12B29`, `LE:1 0x12AE1` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | флаги переключения на старые адаптеры (`BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть выдачу руды (`WorkerVariant`) для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `FaunaBrain` | временный адаптер | `ARMY__01.WRK 0x67`, `ARMY__01.WRK 0xE6` | ported | да: `verify_wrk_dispatch_tails.py`, `wrk-dispatch-tails.json` | флаги переключения на старые адаптеры (`BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть выдачу руды (`WorkerVariant`) для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
 | `scripts/SkirmishActionWorld.cs` | `OriginalBrainUpdate` | временный адаптер | `LE:1 0x8CA1` | ported | да: `unit-orders.json`, `verify_unit_orders.py` | флаги переключения на старые адаптеры (`BIRD_BRAIN`, `FAUNA_BRAIN`, `MAGE_BRAIN`) | открыть выдачу руды (`WorkerVariant`) для `ARMY__01` (C108) и удалить legacy-ветки после полного покрытия тестов |
@@ -124,6 +125,7 @@
 | `scripts/SkirmishWalkWorld.cs` | `Admission` | временный адаптер | `LE:1 0x7C63`, `LE:1 0x7FA7` | ported | да: `movement-admission.json`, `route-pool.json` | адаптер синхронизации маршрута `SkirmishRoute` | убрать планировщик порта `Skirmish.Plan`: маршрут создаёт только 7FA7 (`GiveBackEarlyRoute` уйдёт вместе с ним) |
 | `scripts/SkirmishWalkWorld.cs` | `OriginalStep` | временный адаптер | `LE:1 0x7FA7`, `LE:1 0x7FA7` | ported | да: `route-pool.json`, `verify_route_contact.py` | адаптер синхронизации маршрута `SkirmishRoute` | убрать планировщик порта `Skirmish.Plan`: маршрут создаёт только 7FA7 (`GiveBackEarlyRoute` уйдёт вместе с ним) |
 | `scripts/SkirmishWalkWorld.cs` | `GiveBackEarlyRoute` | временный адаптер | `LE:1 0x70B0`, `LE:1 0x7FA7` | ported | да: `unit-walk.json`, `verify_unit_walk.py` | адаптер синхронизации маршрута `SkirmishRoute` | убрать планировщик порта `Skirmish.Plan`: маршрут создаёт только 7FA7 (`GiveBackEarlyRoute` уйдёт вместе с ним) |
+| `scripts/SkirmishWorkerPit.cs` | `OrderDig` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/StubActionWorld.cs` | `StubActionWorld` | временный адаптер | тестовая заглушка мира `IUnitActionWorld` | не привязано к пометке | нет прямой фикстуры | базовый класс бросает `NotSupportedException` для неподключённых служб | не заменять: служит базовым контрактом для частичных миров и тестов |
 | `scripts/StubObjectScriptWorld.cs` | `StubObjectScriptWorld` | временный адаптер | тестовая заглушка мира `IObjectScriptWorld` | не привязано к пометке | нет прямой фикстуры | базовый класс бросает `NotSupportedException` для ненужных скрипту служб | не заменять: служит базовым контрактом для WRK-обёрток (включая `CampScriptWorld`) |
 

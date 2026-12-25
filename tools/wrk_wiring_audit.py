@@ -60,7 +60,7 @@ WIRING_RULES: dict[tuple[str, int], tuple[str, str | None, str]] = {
     ("ARMY__02.DAT", 0x08FE): (r"CarrierHandlers", None, "SkirmishActionWorld (CarrierHandlers + OriginalCarrierRules)"),
     ("ARMY__02.DAT", 0x09ED): (r"OreCarrierHandlers", None, "SkirmishActionWorld (OreCarrierHandlers + OriginalOreRules)"),
     ("ARMY__02.DAT", 0x0F86): (r"SiegeCrew\(", r"0xf86.*CavalryUnitHandlers|CavalryUnitHandlers", "SkirmishActionWorld (21.12: SiegeScript + SiegeCrew 8917 + SiegeDebris + AH=5 + CavalryUnitHandlers)"),
-    ("ARMY__02.DAT", 0x1078): (r"OriginalBuildingScripts\.Run\([^)]*22", None, "Шаблон ARMY__02 1078 (k=22): не подключён"),
+    ("ARMY__02.DAT", 0x1078): (r"OriginalBuildingScripts\.Run\(.*PitScript", None, "SkirmishWorkerPit.StepWorkerPit (k = 22) → DC91"),
     ("ARMY__02.DAT", 0x10F1): (r"LeaderHandlers", r"0x10f1.*StandardUnitHandlers", "SkirmishActionWorld (21.12: LeaderHandlers, LeaderBuildHandler=0xf0001197, Leader89F1, F8A54)"),
     ("ARMY__02.DAT", 0x11B4): (r"OriginalObjectScripts\.Run\(", r"CavalryUnitHandlers", "Через BrainHandlers (CavalryUnitHandlers); WRK-обёртка AH=0/1/2 не вызывается"),
     ("ARMY__02.DAT", 0x1462): (r"SiegeCrew\(", r"0x1462.*CavalryUnitHandlers|CavalryUnitHandlers", "SkirmishActionWorld (21.12: SiegeScript + SiegeCrew 8917 + SiegeDebris + AH=5 + CavalryUnitHandlers)"),

@@ -230,7 +230,7 @@ public partial class TestRunner
             return new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
                 GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         }
-        string played; List<ReplayEvent> journal; List<long> cuts; bool gathered = false; SkirmishSave.Data capture;
+        string played; List<ReplayEvent> journal; List<long> cuts; bool gathered = false, dug = false; int pits; SkirmishSave.Data capture;
         using (var battle = New())
         {
             battle.Recording = true; battle.SearchTimeLimitMs = 0.02;   // the clock cuts the route searches of the played game: the journal keeps where
@@ -253,10 +253,13 @@ public partial class TestRunner
                 if (t == 530) battle.CancelRecruitment();
                 if (t == 560) battle.BuildMill(battle.PlayerCastle.Cell + new Vector2I(-9, 5));
                 if (t == 600) battle.StartRepair(battle.PlayerCastle);
+                if (!dug && t >= 520 && battle.Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && battle.CanDig(a)) is { } digger)
+                    for (int k = 0; k < 625 && !dug; k++) { var at = digger.Cell + new Vector2I(k % 25 - 12, k / 25 - 12); dug = battle.ProbePlaceable(digger, at).Status == ConstructionPlacementStatus.Clear && battle.OrderDig(digger, at); }
             }
+            pits = battle.Actors.Count(Skirmish.IsWorkerPit);
             played = WorldFingerprint(battle); journal = [.. battle.Journal]; cuts = [.. battle.SearchCuts]; capture = SkirmishSave.Capture(battle, "Схватка: проверка сохранения");
         }
-        Check(journal.Count(e => e.Op == "Ticks") >= 5 && journal.Any(e => e.Op == "Move") && journal.Any(e => e.Op == "GatherTimber") && journal.Any(e => e.Op == "Pause") && journal.Any(e => e.Op == "Queue") && journal.Any(e => e.Op == "Cancel") && journal.Any(e => e.Op == "BuildMill"), $"The journal holds the updates and the orders ({journal.Count} events)");
+        Check(journal.Count(e => e.Op == "Ticks") >= 5 && journal.Any(e => e.Op == "Move") && journal.Any(e => e.Op == "GatherTimber") && journal.Any(e => e.Op == "OrderDig") && pits == 1 && journal.Any(e => e.Op == "Pause") && journal.Any(e => e.Op == "Queue") && journal.Any(e => e.Op == "Cancel") && journal.Any(e => e.Op == "BuildMill"), $"The journal holds the updates and the orders ({journal.Count} events)");
         using var again = New();
         GD.Print($"Replay: the clock cut {cuts.Count} route searches of the played game (kept in the journal)");
         again.Replay(journal, cuts);

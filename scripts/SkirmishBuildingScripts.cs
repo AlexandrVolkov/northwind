@@ -161,6 +161,7 @@ public sealed partial class Skirmish
                 case 0x91: { var gw = new GateWorld(battle, building); g.Ebx = (g.Ebx & 0xffffff00) | OriginalGateMotion.Raise(building.Record, gw); return; }   // D5B1
                 case 0x95: { var gw = new GateWorld(battle, building); g.Ebx = (g.Ebx & 0xffffff00) | OriginalGateMotion.Lower(building.Record, gw); return; }   // D61D
                 case 0xc1: { var gw = new GateWorld(battle, building); OriginalGateMotion.Step(building.Record, gw, () => gw.SearchEnemy(0)); return; }   // D689
+                case 0x15 when IsWorkerPit(building): battle.BuryPit(building); return;   // 98CC: the pit has fallen in
                 case 0x15: battle.Kill(building); return;   // the collapsed gate is removed
                 case 0x19:   // 9727: the dust of the gate (types 0Ah, 07) and the flag of a finished building (ARMY__01 1Dh → 1258, ARMY__02 1Ch → 18FC; docs/object-scripts.md «C55»), the building passed on the stack
                     battle.RequestEffect((byte)g.Eax, (byte)g.Ebx, g.Ecx, g.Edx, building.Record, EffectParent(building), (byte)(g.Ebx >> 8)); ServiceCalls[slot] = ServiceCalls.GetValueOrDefault(slot) + 1; return;
@@ -306,7 +307,7 @@ public sealed partial class Skirmish
         public uint TemplateFlagsA1() => No<uint>("FS:A1");
         public byte[] Created => No<byte[]>("created"); public uint CreatedRel => No<uint>("created"); public uint Edi75Rel => No<uint>("FS:75");
         public byte Tick => No<byte>("tick"); public byte ParticipantCount => No<byte>("participants"); public uint ParentAddress => No<uint>("parent");
-        public void ServiceC5(byte[] r) => No<int>("FS:C5"); public void Actions() => No<int>("FS:E1");
+        public void ServiceC5(byte[] r) { if (IsWorkerPit(building)) battle.PitAutomaton(building); else No<int>("FS:C5"); } public void Actions() => No<int>("FS:E1");
         public uint RecordAddress => No<uint>("record address");
         public void BeforeHandler(int state, uint ebx, uint handler, uint ecx) { }
         /// <summary>C8C9..C8DF: a handler that returned ZF = 1 completes the action (<see cref="OriginalBuildingLifecycle.CompleteCurrentAction"/>); both exits of the handler (C8C7 jne and C8C9) then run the frame
