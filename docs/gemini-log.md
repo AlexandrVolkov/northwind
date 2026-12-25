@@ -979,3 +979,9 @@
 Сделано: создан оракул Unicorn `tools/march_in_battle_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/march-in-battle.json` (**48** случаев: воин/лучник/всадник/герой × дистанции 1/3/8 × бьёт/не бьёт × цель юнит/здание), отчёт `docs/march-in-battle.md` и тест `tests/test_march_in_battle.py` (с поломкой).
 Доказательства: исполнен `LE:1 825D..826C` + 20 шагов `8273..82B8`. Во всех 48/48 случаях команда `4D50` (`+14=48h → 01`) сохраняет `+1C` неизменным; сопоставлено с `actor.Target`/`actor.MirroredTarget` (`scripts/SkirmishActionWorld.cs:199,218`, `scripts/Skirmish.cs:756`).
 Проверки: `python3 tools/march_in_battle_audit.py --write && --check`, `python3 -m unittest tests/test_march_in_battle.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G103: Кто берёт случайные байты в кадре миссии — 2026-12-25
+Коммиты: см. следующий коммит `G103:` в `gemini-work`.
+Сделано: создан отчёт `docs/mission-random-order.md` с точным порядком `LE:1 319F..3203`, таблицей всех 9 мест вызова `9E69` (включая `1416B`/`14188`, `E7B6`, `E8D6`, `E97C`, `EA3A`, `EA7A`, `F6EF`, `11F9F`, `20D7E`), полным списком `43` мест `9E41` и `19` мест `9E55`, поведением `[9091] = 0` и шагов `11087..110C7`.
+Доказательства: сверено напрямую с `NORWIND.LE1.asm`, `scripts/OriginalMessageWindow.cs:218`, `scripts/OriginalUnitActions.cs`, `scripts/SkirmishMessageWindow.cs:9-10,63`. Код игры не менялся.
+Проверки: `python3 tools/docs_link_audit.py --check`.
