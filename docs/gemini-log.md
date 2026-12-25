@@ -937,3 +937,9 @@
 Коммиты: см. следующий коммит `G90:` в `gemini-work`.
 Сделано: обновлены `docs/player-guide.md` и `tools/campaign_guide_audit.py` → `docs/campaign-guide.md` по текущему `main` (`#970–#1008`): общий проход `42BB`, темп смерти (`90EF → 95D3`, `8227` для мёртвых), передача захваченного здания (`D1BA`), приказы отряду/рабочему и рытьё ямы (`#1001`, `#1003`, `#1004`), подбор предметов в ход юнита (`#1000`), карман на карте 6 (`#1007`), а также таблица «Как отличить ошибку порта от поведения оригинала» (кольцо рабочих у лесопилки на карте 6, затор рабочих карты 2, лучники/всадники карты 3, улучшенный ИИ карты 2, `CC0C`, `StopAndMine`).
 Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_player_guide.py tests/test_campaign_guide.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G104: Сохранения игрока глазами пользователя — 2026-12-25
+Коммиты: см. следующий коммит `G104:` в `gemini-work`.
+Сделано: создан отчёт `docs/world-image-versions.md` по чтению `scripts/WorldImage.cs`, `scripts/SkirmishReplay.cs` (`#1009`) и `git log -n 30 -- "scripts/Skirmish*.cs"`.
+Доказательства: перечислены изменения полей/типов за последние PR (`#997`, `#998`, `#1000`, `#1001`, `#1003`, `#1004`, `#1006`), риски чтения по именам (переименования/удаления `MineJob`/`OreLed`, смена типа поля), список неименуемых лямбд/замыканий (`SkirmishRockfall.cs:40`, `SkirmishPits.cs:26`, `SkirmishWalkWorld.cs:11`, `SkirmishMining.cs:44,51`, `SkirmishPlayerSquads.cs:36-38`, `SkirmishMain.cs:425`). Предложен формат v2 с `SchemaHash` (`FullName, FieldName, FieldType` + `SchemaEpoch`) и заменой лямбд `_scripts` на `enum ScriptKind`. Код игры не менялся.
+Проверки: `python3 tools/docs_link_audit.py --check`.
