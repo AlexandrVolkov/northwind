@@ -122,14 +122,27 @@ public partial class TestRunner
             var goal = Battle.Actors.Where(a => a.Alive && !Mine(a) && !a.Scenery && Battle.AiSlots.Contains(a.Record[3]) && Battle.Attackable(a)).OrderBy(a => a.Cell.DistanceSquaredTo(men[0].Cell)).FirstOrDefault();
             if (goal != null) Battle.Attack(men.Select(a => a.Id), goal.Id);
         }
-        /// <summary>F5 and F9: the world of the save is the world that was saved, byte for byte (record 0x11).</summary>
+        /// <summary>F5 and F9: the world of the save is the world that was saved, byte for byte (record 0x11). Before the load the world that is played is held in every field against that of the image of the save and against that of its journal
+        /// run again: the world that is played has itself been loaded from images on the way, so the journal proves that they went on as the world would have without them.</summary>
         private void Reload()
         {
-            string before = WalkPublicState(scene); scene.SaveGame(save, "Игра"); long at = Stopwatch.GetTimestamp();
+            string before = WalkPublicState(scene); scene.SaveGame(save, "Игра"); Compare(); long at = Stopwatch.GetTimestamp();
             if (!scene.LoadGame(save)) { Problems.Add($"visit {Visits}, map {MapAssets.Current}: the save does not load"); return; }
             var differ = SkirmishSave.VerifyState(save, Battle, (scene.Campaign.PlaceX, scene.Campaign.PlaceY)); Loads++;
             if (differ is not { Length: 0 } || before != WalkPublicState(scene)) Problems.Add($"visit {Visits}, map {MapAssets.Current}: the loaded world differs: {(differ == null ? "no record 0x11" : string.Join(',', differ))}");
             if (talk) GD.Print($"TOUR {who} loaded in {Stopwatch.GetElapsedTime(at).TotalSeconds:0.0} s, map {MapAssets.Current}, {(differ is { Length: 0 } ? "the same" : "DIFFERS")}");
+        }
+        private void Compare()
+        {
+            var data = SkirmishSave.Read(save); if (data.Image == null) { Problems.Add($"visit {Visits}, map {MapAssets.Current}: no image in the save ({Battle.Events.LastOrDefault(e => e.Contains("образа"))})"); return; }
+            string[] scene = ["<CampaignFile>k__BackingField", "<Events>k__BackingField"];   // the scene gives the file; it writes its own lines among those of the world (the save, the load)
+            Battle.SyncObjectPool();   // the writing of the record 0x11 does it, every reader of the pool too
+            string Differ(Skirmish other, string[] more) { other.SyncObjectPool(); return WorldImage.Differ(Battle, other, [.. scene, .. more]); }
+            using (var world = SkirmishMain.RestoreSkirmish(data)) { string way = world.LoadedFromImage ? Differ(world, []) : "the image is not read"; if (way != "") Problems.Add($"visit {Visits}, map {MapAssets.Current}: the world of the image differs: {way}"); }
+            foreach (string shared in WorldImage.SharedWithStatics(Battle)) Problems.Add($"visit {Visits}, map {MapAssets.Current}: a static object in the world: {shared}");
+            long at = Stopwatch.GetTimestamp(); using var again = SkirmishMain.RestoreSkirmish(data with { Image = null }); string differ = Differ(again, WorldImage.OfReplay);
+            if (differ != "") Problems.Add($"visit {Visits}, map {MapAssets.Current}: the world of the journal differs: {differ}");
+            if (talk) GD.Print($"TOUR {who} map {MapAssets.Current}: image {data.Image.Length / 1024} KB, the journal in {Stopwatch.GetElapsedTime(at).TotalSeconds:0.0} s {(differ == "" ? "the same" : "DIFFERS")}");
         }
         /// <summary>The cells the leader can walk to now: other units do not count as walls.</summary>
         private HashSet<Vector2I> Reachable()

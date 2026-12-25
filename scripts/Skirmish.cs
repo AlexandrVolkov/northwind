@@ -271,10 +271,15 @@ public sealed partial class Skirmish : IDisposable
     private double GuidanceRefresh => ImprovedAi ? 0.5 : 0;
     internal static AStarGrid2D NewGuidanceGrid(int width, int height)
     {
-        var grid = new AStarGrid2D { Region = new Rect2I(0, 0, width, height), DiagonalMode = AStarGrid2D.DiagonalModeEnum.Always,
-            DefaultComputeHeuristic = AStarGrid2D.Heuristic.Chebyshev, DefaultEstimateHeuristic = AStarGrid2D.Heuristic.Chebyshev };
-        grid.Update(); return grid;
+        var grid = new AStarGrid2D(); SetUpGuidanceGrid(grid, width, height); return grid;
     }
+    internal static void SetUpGuidanceGrid(AStarGrid2D grid, int width, int height)
+    {
+        grid.Region = new Rect2I(0, 0, width, height); grid.DiagonalMode = AStarGrid2D.DiagonalModeEnum.Always;
+        grid.DefaultComputeHeuristic = grid.DefaultEstimateHeuristic = AStarGrid2D.Heuristic.Chebyshev; grid.Update();
+    }
+    /// <summary>The tables of the armies the world was built from (<see cref="WorldImage"/>).</summary>
+    internal TemplatesData TemplatesOfWorld => _templateData;
     public int GuidedRouteSearches { get; private set; }
     /// <summary>Those of them for units that are not the player's: none with the original AI.</summary>
     public int GuidedAiSearches { get; private set; }
@@ -450,10 +455,7 @@ public sealed partial class Skirmish : IDisposable
             Actors.Add(new SkirmishActor { Source = obj, Template = template, Parameters = parameters,
                 Record = Convert.FromHexString(obj.RawRecordHex), Rules = spec, Team = slot.SlotIndex == rules.PlayerSlot ? 0 : slot.SlotIndex == rules.EnemySlot ? 1 : horde ? 3 : 2 });
         }
-        _guidance.Region = new Rect2I(0, 0, map.Width, map.Height);
-        _guidance.DiagonalMode = AStarGrid2D.DiagonalModeEnum.Always;
-        _guidance.DefaultComputeHeuristic = _guidance.DefaultEstimateHeuristic = AStarGrid2D.Heuristic.Chebyshev;
-        _guidance.Update();
+        SetUpGuidanceGrid(_guidance, map.Width, map.Height);
         foreach (var actor in Actors.Where(a => !a.Structure)) actor.Route.Attach(_routes, actor.Record);
         ObjectPool = BuildObjectPool(scenario, templates);
         InitializeEconomy(scenario, templates);
@@ -1242,6 +1244,9 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>Sounds raised by the simulation since the scene last drained them.</summary>
     public List<SoundEvent> Sounds { get; } = [];
     private byte SoundRandom() => _aiRandom.Length > 0 ? _aiRandom[_aiRandom3++] : (byte)0;
+    /// <summary>1416B: the byte 9E69 is taken before the free voice is looked for (14188 before 141A1), so the stream [19ED], from which the garrisons of the AI draw too (209B0), goes on also when the sound is not heard. Until 25.12 a full list
+    /// took no byte: only the scene empties the list, so a world that ran its journal again came to another [19ED] than the one that was played.</summary>
+    internal void Raise(string bank, int id, Vector2 at) { byte variant = SoundRandom(); if (Sounds.Count < 64) Sounds.Add(new(bank, id, variant, at)); }
     /// <summary>A416: a sound of the object's army bank at its position; number 0 is silent.</summary>
     /// <summary>The army byte of an object (+00) indexes the scenario's list of army files (ARMY__00..03 and ARMY__05 on the first map).</summary>
     private string ArmyBank(byte army) => _armyFiles.Count > army ? _armyFiles[army].Replace(".DAT", ".FX") : $"ARMY__{army:00}.FX";
@@ -1257,19 +1262,18 @@ public sealed partial class Skirmish : IDisposable
     private TemplatesData _templateData = new();
     private void ObjectSound(SkirmishActor actor, uint id)
     {
-        if (id != 0 && Sounds.Count < 64) Sounds.Add(new(ArmyBank(actor.Record[0]), (int)id, SoundRandom(), actor.Position));
+        if (id != 0) Raise(ArmyBank(actor.Record[0]), (int)id, actor.Position);
     }
     /// <summary>A4C2: a sound of the shared bank WORK.FX at the cell (+20/+21 of a squad or command); number 0 is allowed.</summary>
     private void WorkSound(uint id, byte cellX, byte cellY)
     {
-        if (Sounds.Count < 64) Sounds.Add(new("WORK.FX", (int)id, SoundRandom(), new Vector2(cellX * 32 + 16, cellY * 32 + 16)));
+        Raise("WORK.FX", (int)id, new Vector2(cellX * 32 + 16, cellY * 32 + 16));
     }
     /// <summary>A47E: a sound of the effect's army bank (+01) at the effect point (+07/+0C); number 0 is allowed.</summary>
     internal void EffectSound(ReadOnlySpan<byte> effect, int? id)
     {
-        if (id is not { } sound || Sounds.Count >= 64) return;
-        Sounds.Add(new(ArmyBank(effect[1]), sound, SoundRandom(),
-            new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(effect[7..]), BinaryPrimitives.ReadUInt32LittleEndian(effect[0xc..]))));
+        if (id is not { } sound) return;
+        Raise(ArmyBank(effect[1]), sound, new Vector2(BinaryPrimitives.ReadUInt32LittleEndian(effect[7..]), BinaryPrimitives.ReadUInt32LittleEndian(effect[0xc..])));
     }
     /// <summary>Live arrow effect records (22h bytes, ARMY__00.WRK type 2).</summary>
     public List<byte[]> Arrows => [.. Stones.Where(r => r[0] == ArrowType && r[1] == 0)];

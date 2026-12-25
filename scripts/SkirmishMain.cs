@@ -158,7 +158,7 @@ public partial class SkirmishMain : Node2D
         {
             StopAmbient();   // 14201 (327D)
             bool newClock = Battle.ArrivalClock != null || Battle.ArrivalFile == null;   // false: a save of the version 5, the map he leaves began its time anew
-            _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map)))); Battle = null!;   // the record (place, 0x11) of FAB4
+            _left[here] = new LeftWorld(Battle, new(here.X, here.Y, Campaign.Counter, SkirmishSave.Pack(SkirmishSave.Capture(Battle, "", map, image: true)))); Battle = null!;   // the record (place, 0x11) of FAB4
             MapAssets.Current = next; Campaign.PlaceX = (byte)nx; Campaign.PlaceY = (byte)ny; LoadMapTextures();
             if (_left.Remove((nx, ny), out var known)) { ComeBack(known, nx, ny, items, newClock ? clock.Time : null); return; }   // 3353: the record 0x11 of the place is found
             Restart();
@@ -199,7 +199,7 @@ public partial class SkirmishMain : Node2D
         if (arrived.Count > 0) Focus(arrived[0].Position); Battle.Log($"Карта {MapAssets.Current}: предводитель вернулся.");
         if (Battle.Rules.TestMode) AutoSave();
     }
-    private static Skirmish RestoreSkirmish(SkirmishSave.Data data) => SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
+    internal static Skirmish RestoreSkirmish(SkirmishSave.Data data) => SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
         GameData.Read<TemplatesData>("res://assets/imported/templates.json"), StartTweaks);
     /// <summary>F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player.</summary>
     /// <summary>The state 3 of the campaign ([1EC6], 32AA): the record 66h is written into the file of the campaign and the victory is announced; the original then leaves the game to its menu (adapter: the port goes on).</summary>
@@ -328,7 +328,7 @@ public partial class SkirmishMain : Node2D
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
             string campaignFile = ProjectSettings.GlobalizePath(CampaignSavePath);
             var table = new FileSaveDos(CampaignSavePath); Campaign.Write(table); table.Close();   // FEC6 writes the table of the regions and the time as they are now, not as they were at the arrival
-            var data = SkirmishSave.Capture(Battle, $"{GameSession.HeroName} к.{MapAssets.Current} {(int)Battle.Elapsed / 60}:{(int)Battle.Elapsed % 60:00}{(kind == "Игра" ? "" : " авто")}") with
+            var data = SkirmishSave.Capture(Battle, $"{GameSession.HeroName} к.{MapAssets.Current} {(int)Battle.Elapsed / 60}:{(int)Battle.Elapsed % 60:00}{(kind == "Игра" ? "" : " авто")}", image: true) with
                 { Campaign = System.IO.File.Exists(campaignFile) ? System.IO.File.ReadAllBytes(campaignFile) : null, Hero = GameSession.HeroName, HeroRecord = GameSession.HeroRecord, Left = [.. _left.Values.Select(l => l.Save)] };
             SkirmishSave.Write(path, data, Battle, ViewCorner(), (Campaign.PlaceX, Campaign.PlaceY)); Battle.Log(kind == "Игра" ? "Игра сохранена (F5)." : $"{kind}: игра сохранена.");
         }
@@ -354,7 +354,12 @@ public partial class SkirmishMain : Node2D
         var loaded = RestoreSkirmish(data); ForgetLeft(); foreach (var left in data.Left ?? []) _left[(left.X, left.Y)] = new LeftWorld(null, left);
         GameSession.TestMode = loaded.Rules.TestMode; PlayerSlot = loaded.Rules.PlayerSlot;
         var differ = SkirmishSave.VerifyState(path, loaded, (Campaign.PlaceX, Campaign.PlaceY));
+        if (loaded.LoadedFromImage && differ is not { Length: 0 })
+        {   // the record 0x11 does not agree with the image: the journal is the source of truth
+            loaded.Dispose(); loaded = RestoreSkirmish(data with { Image = null }); differ = SkirmishSave.VerifyState(path, loaded, (Campaign.PlaceX, Campaign.PlaceY));
+        }
         Battle.Dispose(); Battle = loaded; _leaderRecorded = false; _lastAutoSave = Battle.Elapsed; BeginBattle(); Battle.Log(path == AutoSavePath ? "Автосохранение загружено (F8)." : "Игра загружена (F9).");
+        if (!Battle.LoadedFromImage) Battle.Log("Образа мира этой сборки игры в сохранении нет: повторён журнал.");
         Battle.Log(differ == null ? "Запись состояния 0x11 в файле не найдена или не сошлись размеры." : differ.Length == 0 ? "Состояние 0x11 сошлось с сохранённым побайтно." : $"Состояние 0x11 расходится в областях: {string.Join(", ", differ)}.");
         return true;
     }
