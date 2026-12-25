@@ -913,3 +913,9 @@
 Сделано: добавлен раздел `## Загрузка (G94)` в `tools/arrival_random_trace.py` и пересобран `docs/arrival-random.md` для всех 12 карт (`1..10` проверены в Unicorn через `2D9E`; `21, 22` вне сетки `GAME.EPI`).
 Доказательства: в настоящем `NORWIND.EXE` на всех 10 картах кампании (`1..10`) `2D9E` завершается с `[19EB]/[19EC] = [1, 1]` (ровно `9F10` + `9F26`, ветер `9E7D`; **0** байт от объектов сценария `2627`/`2646`). В порте **6 лишних байтов `9E41` на карте 9 (`rngLoaded = [6, 0]`)** берут **6 каменных стен `ARMY__03.DAT:5`** через `SkirmishRockfall.InitializeRockfalls` (`scripts/SkirmishRockfall.cs:27`) → `OriginalObjectScripts.Wall(..., ah: 0)` (`scripts/OriginalObjectScripts.cs:788`, `(w.Random() * 3) >> 8`). Аналогично: карта 3 — `+4`, карта 6 — `+6`, остальные — `0`.
 Проверки: `python3 tools/arrival_random_trace.py --write && --check`, `python3 -m unittest tests/test_arrival_random.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G95: Скрытые объекты (+20) и ямы: кто их видит — 2026-12-25
+Коммиты: см. следующий коммит `G95:` в `gemini-work`.
+Сделано: создан отчёт `docs/hidden-objects.md` со всеми читателями байта `+0x20` в `NORWIND.LE1.asm` и `ARMY__01..03.WRK.asm`, сопоставлением с портом (`файл:строка`) и проверкой приказа `68h` в ИИ.
+Доказательства: найдены ключевые чтения маски видимости: `1D4CB` (рисование ↔ `SkirmishEconomy.cs:78-79`), `685E` (указатель ↔ `SkirmishFog.cs:29`), `D937` (поиск цели `D895` ↔ `SkirmishActionWorld.cs:400-404`), `11D8D` (аура/проверка области). `12CB1`, `73F5`, `70B0` и `WRK` `01..03` маску `+0x20` не читают. Найдено расхождение порта: `SkirmishMain.cs:1377` (`DrawMinimap`) рисует живых `!a.Scenery` без проверки `HiddenFrom`/`VisibleTo`. Поиск `0x68` в `LE:1 1E000..25000` дал только `ClassMask = 0x68` (`22A8F`) и `and eax, 0x68` (`23129`) — ИИ приказ `68h` («Вырыть яму») не отдаёт.
+Проверки: `python3 tools/docs_link_audit.py --check`.
