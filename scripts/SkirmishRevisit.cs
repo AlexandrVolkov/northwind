@@ -62,7 +62,7 @@ public sealed partial class Skirmish
         LogOrder("Return", null, [placeX, placeY, (int)away, ViewCorner.X, ViewCorner.Y, area.Length, .. area, .. packed]);
         CatchUp(away, region); ReturnFile = System.IO.File.ReadAllBytes(campaign);
         var dos = new FileSaveDos(campaign); var arrived = ReceiveFromMap(placeX, placeY, dos); dos.Close();
-        LeaderAway = false; _leaderGone = false; return arrived;
+        LeaderAway = false; _leaderGone = false; _leaderTaken = null; return arrived;
     }
 
     /// <summary>The file of the campaign the last return read (the first arrival is <see cref="ArrivalFile"/>); null when the leader has not come back to this map.</summary>

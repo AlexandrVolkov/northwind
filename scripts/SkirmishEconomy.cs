@@ -56,7 +56,7 @@ public sealed partial class Skirmish
     /// The leader founds more (ARMY__02.WRK 1197): the first living one in the object order, then the first one.</summary>
     public SkirmishActor PlayerCastle => Actors.FirstOrDefault(a => a.Team == 0 && a.Alive && a.Source.TemplateName == "Замок") ?? Actors.FirstOrDefault(a => a.Team == 0 && a.Source.TemplateName == "Замок") ?? SkirmishActor.Nobody;
     /// <summary>The player has objects on the map.</summary>
-    public bool HasPlayer => Actors.Any(a => a.Team == 0);
+    public bool HasPlayer => _leaderTaken != null || Actors.Any(a => a.Team == 0);
     public TemplateEntry BarracksTemplate => _templates.Armies["ARMY__02.DAT"].Templates[3];
     public TemplateEntry MineTemplate => _templates.Armies["ARMY__02.DAT"].Templates[6];
     public TemplateEntry MillTemplate => _templates.Armies["ARMY__02.DAT"].Templates[4];

@@ -30,6 +30,8 @@ public sealed class SkirmishRules
     public bool OldOwners { get; set; }
     /// <summary>A journal older than the version 12: every new unit looks north (<see cref="Skirmish.Face"/>).</summary>
     public bool NorthRecruits { get; set; }
+    /// <summary>A journal older than the version 13: the second switch of Магус is not made, and the men Кочет lures away go in the order of the port, their leader without a defeat.</summary>
+    public bool OldHermits { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -298,6 +300,7 @@ public sealed partial class Skirmish : IDisposable
     private readonly Func<uint, MovementObject> _resolveMovement;
     private double _accumulator;
     private bool _leaderGone;   // 44C0 has seen the dead leader ([1974] cleared)
+    private Vector2I? _leaderTaken;   // the cell where D1BA has handed the leader over to another participant (HandOver)
     /// <summary>Bridge-only route replanning delay: 21 object updates (0.7 s at the former experimental 30/s).</summary>
     public double ReplanDelay => 21 / Rules.TicksPerSecond;
     /// <summary>The shadow of the pool of the object records of the original (<see cref="SkirmishObjectPool"/>).</summary>
@@ -340,6 +343,8 @@ public sealed partial class Skirmish : IDisposable
         }
         foreach (var other in Actors) if (other != actor && other.Record.Length >= 0x20 && BinaryPrimitives.ReadUInt32LittleEndian(other.Record.AsSpan(0x1c)) == actor.Id) _staleTargets[other.Id] = actor.Id;
         if (!Rules.OldOwners) ForgetInSquads(actor.Id);
+        // [1974] stays on the old record, whose health is now 0: 44C0 takes the leader for dead (only Кочет, WRK 25C7: his mask 4800Ch lets the leader through; 11C73 and B319 hand over buildings)
+        if (!Rules.OldHermits && actor.Hero && actor.Team == 0 && actor.Alive && newOwner != Rules.PlayerSlot) _leaderTaken = actor.Cell;
         _chainChanged = true; unit[3] = newOwner; actor.Team = TeamOfSlot(newOwner);
         BinaryPrimitives.WriteUInt16LittleEndian(unit.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.AsSpan(0x17)) & 0xfd7f));
         actor.Target = 0; actor.ResumeGoal = null; actor.Route.Clear();
