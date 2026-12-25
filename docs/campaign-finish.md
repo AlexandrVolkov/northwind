@@ -7,7 +7,7 @@
 FINISH_HERO=0 FINISH_TALK=1 FINISH_TEST=0 <godot> --headless --path . tests/TestRunner.tscn -- campaign-finish
 ```
 
-`FINISH_HERO` — 0 Олег, 1 Игорь, 2 Эйрик; `FINISH_TALK` печатает каждый переход; `FINISH_TEST=0` — обычный режим, предводитель смертен; `FINISH_WAY="S S E E73 E"` — через какие края идти и к какой строке или столбцу края; `FINISH_CLICK=far` — один дальний щелчок вместо коротких.
+`FINISH_HERO` — 0 Олег, 1 Игорь, 2 Эйрик; `FINISH_TALK` печатает каждый переход; `FINISH_TEST=0` — обычный режим, предводитель смертен; `FINISH_WAY="S S E E73 E"` — через какие края идти и к какой строке или столбцу края; `FINISH_CLICK=far` — один дальний щелчок вместо коротких. Без переменных Олег идёт дважды: короткими щелчками и дальними (карта 8, [route-circles.md](route-circles.md)).
 
 ## Пути
 

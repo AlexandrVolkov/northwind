@@ -50,6 +50,8 @@ public sealed class SkirmishRules
     public bool OldEffectPass { get; set; }
     /// <summary>A journal older than the version 16: an open pit trap does not take the cells of the walkers, they walk over it.</summary>
     public bool OldPits { get; set; }
+    /// <summary>A journal older than the version 17: a unit of the player whose search leads it round and round goes on so, as in the original (docs/route-circles.md).</summary>
+    public bool OldCircles { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -97,6 +99,9 @@ public sealed class SkirmishActor
     public ushort Frame => BinaryPrimitives.ReadUInt16LittleEndian(Record.AsSpan(1));
     public SkirmishRoute Route { get; } = new();
     internal Vector2I? GuidanceGoal { get; set; }
+    /// <summary>The cells the native search has started from on the way to <see cref="SearchedGoal"/> (for <c>Skirmish.GoesRound</c>, the exception against the circles).</summary>
+    [field: ImageDefault(Empty = true)] internal List<Vector2I> SearchedFrom { get; } = [];
+    [field: ImageDefault] internal Vector2I? SearchedGoal { get; set; }
     public Vector2I? Goal { get; set; }
     /// <summary>The move the unit was on when an enemy struck or came in sight: it stops, fights, then goes on (user, 22.11).</summary>
     public Vector2I? ResumeGoal { get; set; }
@@ -319,6 +324,8 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>The tables of the armies the world was built from (<see cref="WorldImage"/>).</summary>
     internal TemplatesData TemplatesOfWorld => _templateData;
     public int GuidedRouteSearches { get; private set; }
+    /// <summary>How many circles of the native search the guidance has ended (<see cref="GoesRound"/>).</summary>
+    [field: ImageDefault] public int CirclesLeft { get; private set; }
     /// <summary>Those of them for units that are not the player's: none with the original AI.</summary>
     public int GuidedAiSearches { get; private set; }
     private readonly OriginalRoutePool _routes = new();
@@ -648,7 +655,7 @@ public sealed partial class Skirmish : IDisposable
         for (int x = center.X - fw / 2; x < center.X - fw / 2 + fw; x++) yield return new(x, y);
     }
     private byte[] _searchCache = [];   // reused between searches (a fresh map-sized array per search cost allocations)
-    private List<Vector2I> SearchPath(SkirmishActor actor, Vector2I goal)
+    internal List<Vector2I> SearchPath(SkirmishActor actor, Vector2I goal)
     {
         if (!Inside(goal) || !Inside(actor.Cell)) return [actor.Cell];   // a goal or a start off the map (a wrapped byte, a retreat past the edge): no route
         int fw = actor.Parameters[3], fh = actor.Parameters[4];
@@ -686,7 +693,7 @@ public sealed partial class Skirmish : IDisposable
         {
             actor.GuidanceGoal = null;
             var native = NativePath(goal);
-            if (native.Count > 1 && native[^1] != actor.Cell) return native;
+            if (native.Count > 1 && native[^1] != actor.Cell && !(guided && GoesRound(actor, goal, native[^1]))) return native;
             // The original (7FF0 -> 73F5) walks the partial path and searches again from the new cell; when the search gives no step the unit stops (80A2).
             // The provisional AStar guidance below is a port-only adaptation of the improved mode (docs/reference-run.md: oracle on the live original).
             if (!guided) return native;
@@ -706,12 +713,45 @@ public sealed partial class Skirmish : IDisposable
         entry.Grid.SetPointSolid(actor.Cell, false);
         if (CanStand(actor, goal)) entry.Grid.SetPointSolid(goal, false);
         var guide = GuidanceWay(entry.Grid, actor.Cell, goal);
+        if (guide.Count == 0 && !Rules.OldCircles) guide = GuidanceWay(StandingGrid(actor, goal), actor.Cell, goal);
         for (int i = Math.Min(16, guide.Count - 1); i > 0; i--)
         {
             var native = NativePath(guide[i]);
             if (native.Count > 1 && native[^1] == guide[i]) return native;
         }
         return [actor.Cell];
+    }
+    /// <summary>ADAPTER, an exception the user asked for (25.12, «Убрать хождение кругами»; docs/route-circles.md): 73F5 looks 16 cells far, and between two dead ends the original walks a far order round and round for ever. The search depends on
+    /// the cell and the goal alone, so a way that ends where a search for the same goal has already started closes such a circle: the guidance of the port leads the unit from here. The goal itself is no circle. Only for the units
+    /// <see cref="FlowHelps"/> helps: those of the original AI go round as in the original.</summary>
+    private bool GoesRound(SkirmishActor actor, Vector2I goal, Vector2I end)
+    {
+        if (Rules.OldCircles) return false;
+        if (actor.SearchedGoal != goal) { actor.SearchedGoal = goal; actor.SearchedFrom.Clear(); }
+        if (!actor.SearchedFrom.Contains(actor.Cell)) actor.SearchedFrom.Add(actor.Cell);
+        if (end == goal || !actor.SearchedFrom.Contains(end)) return false;
+        CirclesLeft++; actor.SearchedFrom.Clear(); return true;
+    }
+    /// <summary>ADAPTER (docs/route-circles.md): the guidance grid without the units, for a goal the first one gives no way to. A troop in a narrow passage half the map away is a wall for that one, and the unit stood where it was for good;
+    /// the units move on, and the search of the original does not take the ones that walk or fight for walls either. Made again every two seconds.</summary>
+    private AStarGrid2D StandingGrid(SkirmishActor actor, Vector2I goal)
+    {
+        byte fw = actor.Parameters[3], fh = actor.Parameters[4]; var key = ((int)fw, (int)fh, actor.Record[0x0d] & 3 | 4);
+        if (!_guidanceGrids.TryGetValue(key, out var entry) || Elapsed - entry.At > 2)
+        {
+            var grid = entry.Grid ?? NewGuidanceGrid(Map.Width, Map.Height); var cells = Occupancy.Cells.ToArray(); var units = new Dictionary<uint, bool>();
+            for (int i = 0; i < cells.Length; i++)
+            {
+                if (cells[i] == 0) continue;
+                if (!units.TryGetValue(cells[i], out bool unit)) units[cells[i]] = unit = ActorOf(cells[i]) is { Structure: false, Scenery: false };
+                if (unit) cells[i] = 0;
+            }
+            for (int y = 0; y < Map.Height; y++) for (int x = 0; x < Map.Width; x++)
+                grid.SetPointSolid(new(x, y), x < fw / 2 || y < fh / 2 || x - fw / 2 + fw > Map.Width || y - fh / 2 + fh > Map.Height || OriginalMovementAdmission.ProbeArea(Occupancy.Width, Occupancy.Height, Map.Cells, _properties,
+                    cells, actor.Parameters, actor.Record[0x0d], (byte)(x - fw / 2), (byte)(y - fh / 2), 0, 0, _resolveMovement, actor.Id).Code != 0);
+            _guidanceGrids[key] = entry = (grid, Elapsed);
+        }
+        entry.Grid.SetPointSolid(actor.Cell, false); if (CanStand(actor, goal)) entry.Grid.SetPointSolid(goal, false); return entry.Grid;
     }
     /// <summary>The way of the guidance to the goal or, when there is none, to the nearest cell from which the grid has a way (the rings 1..8, row by row). The goal of an attack is the cell of the target (a building, a unit): the cells
     /// around it are closed (the footprint, the walls); the original's search also ends at the nearest point.
