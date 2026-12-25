@@ -26,6 +26,8 @@ public sealed class SkirmishRules
     /// <summary>The map is loaded as the port did before 25.12 (saves of a version before 10; their journals were made in such a world): the buildings of the scenario have left their state 1 before the first update, the stone walls draw a
     /// random byte, the loading makes no step of the wind (260E) and the sounds of 11087 are raised. Off: as the original (docs/arrival-random.md, «Загрузка»).</summary>
     public bool OldLoad { get; set; }
+    /// <summary>A journal older than the version 11: an order to serve a foreign mine did nothing, a mine that changed hands turned its workers away while their squad kept it as its object, and a worker with ore looked for a castle of his team, not of his participant.</summary>
+    public bool OldOwners { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -335,11 +337,20 @@ public sealed partial class Skirmish : IDisposable
             actor.PoolRecord = copy;
         }
         foreach (var other in Actors) if (other != actor && other.Record.Length >= 0x20 && BinaryPrimitives.ReadUInt32LittleEndian(other.Record.AsSpan(0x1c)) == actor.Id) _staleTargets[other.Id] = actor.Id;
+        if (!Rules.OldOwners) ForgetInSquads(actor.Id);
         _chainChanged = true; unit[3] = newOwner; actor.Team = TeamOfSlot(newOwner);
         BinaryPrimitives.WriteUInt16LittleEndian(unit.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.AsSpan(0x17)) & 0xfd7f));
         actor.Target = 0; actor.ResumeGoal = null; actor.Route.Clear();
         actor.Goal = unit.Length >= 0x2e && (unit[0x2d] & 15) == 2 ? new Vector2I(unit[0x22], unit[0x23]) : null;   // the copy still walks (+2D, +22/+23 are copied): 7FA7 searches the way again from the state 0 of 9A8E
         return true;
+    }
+    /// <summary>The object of a squad (+0F) is the address of the old record too, whose health D1BA has set to 0: the next walk 1F078 of the squads takes it off (1F096..1F09C), so a squad of workers is disbanded and does not go on
+    /// sending them to the mine the enemy has taken. The id of the port follows the object, therefore it is taken off here.</summary>
+    private void ForgetInSquads(uint id)
+    {
+        foreach (var ai in _aiBlocks)
+            for (int k = 0; ai != null && k < ai[OriginalAiSquads.List]; k++)
+                if (BinaryPrimitives.ReadUInt32LittleEndian(ai.AsSpan(OriginalAiSquads.Record(k) + 0x0f)) == id) BinaryPrimitives.WriteUInt32LittleEndian(ai.AsSpan(OriginalAiSquads.Record(k) + 0x0f), 0);
     }
     /// <summary>The record at the first place of the pool (offset 1, the first object of the participant 0), dead or alive (98DB leaves the bytes), or null.</summary>
     internal byte[]? FirstOfPool() => (Actors.FirstOrDefault(a => PoolOrder(a) == 1) ?? Actors.FirstOrDefault(a => ObjectPool.OffsetOf(a.Source) == 1))?.Record;

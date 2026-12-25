@@ -86,7 +86,7 @@ public sealed partial class Skirmish
     public bool SquadMine(byte id, uint mineId)
     {
         LogOrder("SquadMine", null, id, (int)mineId);
-        if (Paused || Outcome != "" || Find(mineId) is not { Team: 0, Alive: true } mine || mine.Source.TemplateName != "Шахта") return false;
+        if (Paused || Outcome != "" || !MineForOrder(mineId, out var mine) || !mine.Alive) return false;
         return Commit(id, new(9, 0x60, 0x53d3), mine.Cell, new(mine.Id, new((byte)mine.Cell.X, (byte)mine.Cell.Y)));
     }
     /// <summary>52A6 for a group: 1FB9C with 96h, the state 5: the squad goes to the object and fights whom it meets there; no unit gets the order of the capture itself.</summary>

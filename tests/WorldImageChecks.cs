@@ -68,7 +68,7 @@ public partial class TestRunner
             battle.LostLeaderEntries.Clear(); battle.Sounds.Clear(); broken.SyncObjectPool(); way = WorldImage.Differ(battle, broken, [.. WorldImage.OfReplay, "<LostLeaderEntries>k__BackingField", "<CampaignFile>k__BackingField"]);
             Check(way == "", $"The world of the journal is the one that was saved ({way})");
             byte[] old = SkirmishSave.Inflate(SkirmishSave.Pack(read with { Image = null }))[..^4]; BitConverter.TryWriteBytes(old, 8); var eighth = SkirmishSave.Unpack(SkirmishSave.Deflate(old)); using var past = Load(eighth); past.SyncObjectPool();
-            var rules8 = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(read.RulesJson)!; rules8.OldLoad = true; using var same = Load(read with { Image = null, RulesJson = System.Text.Json.JsonSerializer.Serialize(rules8) }); same.SyncObjectPool();
+            var rules8 = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(read.RulesJson)!; rules8.OldLoad = rules8.OldOwners = true; using var same = Load(read with { Image = null, RulesJson = System.Text.Json.JsonSerializer.Serialize(rules8) }); same.SyncObjectPool();
             Check(eighth.Image == null && !past.LoadedFromImage && past.UpdatesRun == battle.UpdatesRun && past.Rules.OldLoad && WorldImage.Differ(same, past) == "", "A save of the version 8 has no image: its journal runs, in the map loaded the old way");
         }
         finally { MapAssets.Current = previous; System.IO.File.Delete(path); }

@@ -132,7 +132,7 @@ public sealed class FileSaveDos(string path) : ISaveDos
 /// switches and the journal, docs/port-saves.md) with its version inside.</summary>
 public static class SkirmishSave
 {
-    public const int Version = 10, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    public const int Version = 11, TypeSkirmish = 0x7001, TypeSlot = 0x99;
     private const int Buffer = 0x4000, Chunk = 0x2000;
     private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "BirdBrain",
         "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
@@ -140,7 +140,8 @@ public static class SkirmishSave
     /// <summary>The save of the port. Version 4 adds <paramref name="Arrival"/> — the file of the campaign as the arrival on this map read it (the record (place, 0x22) of the leader who came from
     /// another map, <see cref="Skirmish.ReceiveFromMap"/>), with the place <paramref name="ArrivalX"/>/<paramref name="ArrivalY"/> — <paramref name="Campaign"/>, the file of the campaign at the save, and the leader's name and GAME.EPI record (<see cref="GameSession"/>).
     /// Version 9 adds <paramref name="Image"/> — the world itself (<see cref="WorldImage"/>, deflated): it is loaded at once when the same build of the game has written it, otherwise the journal runs again as before.
-    /// Version 10: the map is loaded as the original does it (<see cref="SkirmishRules.OldLoad"/> is off) and the clock of an arrival holds the wind; the rules of an older save get OldLoad, so that its journal runs in the world it was made in.</summary>
+    /// Version 10: the map is loaded as the original does it (<see cref="SkirmishRules.OldLoad"/> is off) and the clock of an arrival holds the wind; the rules of an older save get OldLoad, so that its journal runs in the world it was made in.
+    /// Version 11: an order to serve a foreign mine is obeyed (<see cref="SkirmishRules.OldOwners"/> is off); an older save keeps the old rule.</summary>
     public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber,
         byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false, WorldClock? Clock = null, bool LateFootprints = false, List<long>? HealKept = null, bool PocketArrivals = false, byte[]? Image = null);
     /// <summary>A map the leader has left (version 5): its place, the counter of the campaign at the leaving and its own save (<see cref="Encode"/>), deflated.</summary>
@@ -229,13 +230,13 @@ public static class SkirmishSave
     private static byte[]? ReadBytes(System.IO.BinaryReader r) { int n = r.ReadInt32(); return n < 0 ? null : r.ReadBytes(n);
     }
 
-    private static string WithOldLoad(string json) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad = true; return System.Text.Json.JsonSerializer.Serialize(rules); }
+    private static string WithOldRules(string json, int version) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad |= version < 10; rules.OldOwners = true; return System.Text.Json.JsonSerializer.Serialize(rules); }
     private static Data Decode(byte[] bytes)
     {
         using var stream = new System.IO.MemoryStream(bytes); using var r = new System.IO.BinaryReader(stream, System.Text.Encoding.UTF8);
         int version = r.ReadInt32();
         if (version is not (>= 3 and <= Version)) throw new System.IO.InvalidDataException($"The version {version} of the save is not supported");
-        string rules = r.ReadString(); if (version < 10) rules = WithOldLoad(rules); int kill = r.ReadInt32(); string title = r.ReadString(); var flags = new Dictionary<string, bool>();
+        string rules = r.ReadString(); if (version < 11) rules = WithOldRules(rules, version); int kill = r.ReadInt32(); string title = r.ReadString(); var flags = new Dictionary<string, bool>();
         for (int n = r.ReadInt32(); n > 0; n--) flags[r.ReadString()] = r.ReadBoolean();
         var journal = new List<ReplayEvent>();
         for (int n = r.ReadInt32(); n > 0; n--)

@@ -89,8 +89,10 @@ public partial class TestRunner
                 int Building(Skirmish b) => b.Actors.Count(a => a.Structure && a.Record[0x14] == 0x81); Check(Building(before) < Building(now), $"The old loading has led the buildings with a script out of the state 81h ({Building(before)}), the new one leaves them all in it ({Building(now)})");
                 var bytes = SkirmishSave.Inflate(SkirmishSave.Pack(SkirmishSave.Capture(now, "", 9))); BitConverter.GetBytes(9).CopyTo(bytes, 0); var data = SkirmishSave.Unpack(SkirmishSave.Deflate(bytes));
                 using var old = SkirmishSave.Restore(data, GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")), templates, SkirmishMain.StartTweaks);
-                Check(old.Rules.OldLoad && old.RandomIndices.SequenceEqual(before.RandomIndices), "A save of the version 9 is loaded in the old way"); var again = SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(old, "", 9)));
+                Check(old.Rules.OldLoad && old.Rules.OldOwners && old.RandomIndices.SequenceEqual(before.RandomIndices), "A save of the version 9 is loaded in the old way"); var again = SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(old, "", 9)));
                 Check(JsonSerializer.Deserialize<SkirmishRules>(again.RulesJson)!.OldLoad, "Saved again, it stays so");
+                BitConverter.GetBytes(10).CopyTo(bytes, 0); var ten = JsonSerializer.Deserialize<SkirmishRules>(SkirmishSave.Unpack(SkirmishSave.Deflate(bytes)).RulesJson)!; BitConverter.GetBytes(11).CopyTo(bytes, 0); var eleven = JsonSerializer.Deserialize<SkirmishRules>(SkirmishSave.Unpack(SkirmishSave.Deflate(bytes)).RulesJson)!;
+                Check(!ten.OldLoad && ten.OldOwners && !eleven.OldLoad && !eleven.OldOwners, "A save of the version 10 keeps only the old rule of the foreign mines, one of the version 11 none");
             }
         }
         finally { MapAssets.Current = previous; }
