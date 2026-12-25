@@ -34,6 +34,7 @@ OTHER_CHECKS = {
     "carrier_prologue": "Unicorn: 16 поломок четырёх WRK-прологов/возвратов; [test_carrier_prologue](../tests/test_carrier_prologue.py)",
     "leader_buildcheck": "Unicorn: 10 поломок AF07 и DAT замка; [test_leader_buildcheck](../tests/test_leader_buildcheck.py)",
     "order_capture": "Unicorn: 8 поломок 1FB9C/20232 и одиночного приказа; [test_order_capture](../tests/test_order_capture.py)",
+    "new_unit_facing": "Unicorn: 5 поломок A758, A97D, 894B и AE3A; [test_new_unit_facing](../tests/test_new_unit_facing.py)",
     "phantom_appearance": "Unicorn: 6 поломок AE3A на двух настоящих шаблонах; [test_phantom_appearance](../tests/test_phantom_appearance.py)",
     "building_calls": "Unicorn B343, обнуление маски DAT+40 при смене владельца",
     "c27_digits": "LE:1 XOR 1 в 14AB, 1547, 14F7, 1596",

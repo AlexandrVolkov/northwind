@@ -92,7 +92,7 @@ public partial class TestRunner
                 Check(old.Rules.OldLoad && old.Rules.OldOwners && old.RandomIndices.SequenceEqual(before.RandomIndices), "A save of the version 9 is loaded in the old way"); var again = SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(old, "", 9)));
                 Check(JsonSerializer.Deserialize<SkirmishRules>(again.RulesJson)!.OldLoad, "Saved again, it stays so");
                 BitConverter.GetBytes(10).CopyTo(bytes, 0); var ten = JsonSerializer.Deserialize<SkirmishRules>(SkirmishSave.Unpack(SkirmishSave.Deflate(bytes)).RulesJson)!; BitConverter.GetBytes(11).CopyTo(bytes, 0); var eleven = JsonSerializer.Deserialize<SkirmishRules>(SkirmishSave.Unpack(SkirmishSave.Deflate(bytes)).RulesJson)!;
-                Check(!ten.OldLoad && ten.OldOwners && !eleven.OldLoad && !eleven.OldOwners, "A save of the version 10 keeps only the old rule of the foreign mines, one of the version 11 none");
+                Check(!ten.OldLoad && ten.OldOwners && !eleven.OldLoad && !eleven.OldOwners && eleven.NorthRecruits, "A save of the version 10 keeps the old rules of the foreign mines and of the recruits, one of the version 11 only the last");
             }
         }
         finally { MapAssets.Current = previous; }
