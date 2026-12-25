@@ -44,7 +44,11 @@ public sealed class SkirmishObjectPool
         if (at + size - (uint)owner * Span >= Span) throw new InvalidOperationException("The chain of the owner is full");
         _m.Pool[at] = army; _m.Pool[at + 3] = (byte)owner; _m.Pool[at + 0xe] = template; _m.Put(_m.PoolBase + at + 0x10, size);
         _m.End[owner] = at + size;
-        if (source != null) _offsets[source] = (int)at;
+        if (source != null)
+        {   // 2EA0 reads the whole record of the file: what lies behind the size of the template (the free room of a deleted neighbour) stays in the pool
+            _offsets[source] = (int)at; uint own = _m.Size[army][template];
+            if (size > own && source.RawRecordHex.Length >= 2 * size) Convert.FromHexString(source.RawRecordHex.AsSpan(2 * (int)own, 2 * (int)(size - own))).CopyTo(_m.Pool.AsSpan((int)(at + own)));
+        }
         return at;
     }
 

@@ -25,7 +25,8 @@ public partial class TestRunner
                 bool castle = battle.Actors.Any(a => a.Record[3] == 4 && a.Alive && a.Source.TemplateFile == "ARMY__01.DAT" && a.Source.TemplateName == "Замок");
                 Check(castle == (map == 3), $"Map {map}: a castle of Teymur stands only on the map 3 ({castle})");
                 if (map == 3)
-                {   // B319 (FS:19F) is called by the castle of ARMY__02 (WRK 16D) and not by that of ARMY__01: Pyotr loses his three farms farther than 25 cells, Teymur keeps everything
+                {   battle.Advance(1 / battle.Rules.TicksPerSecond);   // the first walk of the objects: the loading runs no script
+                    // B319 (FS:19F) is called by the castle of ARMY__02 (WRK 16D) and not by that of ARMY__01: Pyotr loses his three farms farther than 25 cells, Teymur keeps everything
                     int Lost(int slot) => battle.Actors.Count(a => a.Structure && a.Record[3] != slot && scenario.Slots.Single(s => s.SlotIndex == slot).Objects.Contains(a.Source));
                     Check(Lost(4) == 0 && battle.Actors.Count(a => a.Record[3] == 4 && a.Source.TemplateFile == "ARMY__01.DAT" && a.Source.TemplateName == "Ферма") == 7, $"Map 3: Teymur keeps his distant buildings, the seven farms too ({Lost(4)} lost)");
                     Check(Lost(3) == 3, $"Map 3: the castle of Pyotr hands three farms over ({Lost(3)})");

@@ -31,8 +31,9 @@ public partial class TestRunner
         for (int i = 0; i < hero.Record.Length; i++) if (i is < 0x10 or > 0x13 && stored[i] != hero.Record[i]) same = false;
         Check(same, "The record of the hero is in the pool byte for byte (the length of the block +10h aside)");
         Check(battle.Actors.Count(a => a.PoolRecord >= 0) > battle.Actors.Count / 2, $"Most actors are in the pool ({battle.Actors.Count(a => a.PoolRecord >= 0)} of {battle.Actors.Count})");
+        Check(battle.Actors.Where(c => c.Structure && c.Source.TemplateName == "Замок").All(c => c.Record[0x14] == 0x81), "The loading runs no script (2EA0): a castle starts in the state 81h"); int turns = 0; while (turns < 255 && battle.Actors.Any(c => c.Structure && c.Source.TemplateName == "Замок" && (c.Record[0x14] & 7) == 1)) { battle.Advance(1 / battle.Rules.TicksPerSecond); turns++; }   // C80D counts the interval of the maintenance
         foreach (var castle in battle.Actors.Where(c => c.Structure && c.Source.TemplateName == "Замок"))
-            Check(castle.Record[0x0f] == 0x24 && (castle.Record[0x14] & 0x87) == 0, $"The castle script (WRK 0FE, state 1 → FS:3D maintenance → 24h) has run at the start: team {castle.Team} flags {castle.Record[0x0f]:X2} state {castle.Record[0x14]:X2}");
+            Check(castle.Record[0x0f] == 0x24 && (castle.Record[0x14] & 0x87) == 0, $"The castle script (WRK 0FE, state 1 → FS:3D maintenance → 24h) has run: team {castle.Team} after {turns} updates, flags {castle.Record[0x0f]:X2} state {castle.Record[0x14]:X2}");
         foreach (var castle in battle.Actors.Where(c => c.Structure && c.Source.TemplateName == "Замок"))
         {
             var r = castle.Record;

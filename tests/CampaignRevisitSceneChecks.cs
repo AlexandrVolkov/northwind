@@ -194,11 +194,11 @@ public partial class TestRunner
                             worlds[from] = scene.Battle;   // the marks are read before the return: since 22.12 (C123) the five steps of an arrival are time too, and any time away makes 800h steps, in which the houses are mended
                             if (visited) actual = GetRevisitMarker(worlds[target], markers[target]);
                             var left = scene.Battle.Clock; WorldClock? savedClock = visited ? worlds[target].Clock : null; crossed = scene.CheckBorderCrossing();
-                            if (crossed && !visited && scene.Battle.Clock != new WorldClock(left.Time + 5, (byte)(left.Wind + 5), (byte)(left.Running + 5), (byte)(left.Objects + 3))) wrongClocks++;   // 11087(5), also from a map left between two walks
+                            if (crossed && !visited && scene.Battle.Clock.Counters != new WorldClock(left.Time + 5, (byte)(left.Wind + 5), (byte)(left.Running + 5), (byte)(left.Objects + 3))) wrongClocks++;   // 11087(5), also from a map left between two walks
                             if (crossed && savedClock is { } sc)
                             {   // 335B..3361, 10E19..10E2E: 800h steps run whatever the time away, and only what is above them is added to [1CA9]; the byte counters of the image go round
                                 uint gone = left.Time > sc.Time ? left.Time - sc.Time : 0;
-                                if (scene.Battle.Clock != sc with { Time = gone == 0 ? sc.Time : sc.Time + Math.Max(gone, 0x800) }) wrongReturns++; else if (gone > 0x800) longWays++;
+                                if (scene.Battle.Clock.Counters != sc.Counters with { Time = gone == 0 ? sc.Time : sc.Time + Math.Max(gone, 0x800) }) wrongReturns++; else if (gone > 0x800) longWays++;
                             }
                             if (crossed && MapAssets.Current == target) { reached++; if (visited && scene.Battle != worlds[target]) actual = null; }
                         }

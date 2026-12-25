@@ -66,6 +66,7 @@ public partial class TestRunner : Node
                 case "building-effect-services": BuildingEffectServiceChecks(); BuildingFlagChecks(); break;
                 case "campaign-time": CampaignTimeChecks(); ClockStepChecks(); break;
                 case "campaign-time-scene": await CampaignTimeSceneChecks(); break;
+                case "arrival-world": ArrivalWorldChecks(); break;
                 case "container-world": ContainerWorldChecks(); break;
                 case "template-pointer": TemplatePointerChecks(); break;
                 case "campaign-map-ui": await CampaignMapUiChecks(); break;
