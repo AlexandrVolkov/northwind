@@ -295,6 +295,7 @@ public sealed partial class Skirmish : IDisposable
     internal void DetachFromPool(SkirmishActor actor)
     {
         if (actor.PoolRecord < 0 || actor.Parameters.Length < 0x44) return;
+        if (actor.Record.Length >= 0x10) ObjectPool.Store(actor.PoolRecord, actor.Record, actor.Record[0], actor.Record[0xe]);   // in the original the record is the memory of the pool: its last bytes stay there until the place is taken again
         if (DetachPoolRecord(actor.Record[3], actor.PoolRecord, actor.Parameters)) actor.PoolRecord = PoolDetached;
     }
     /// <summary>98DB for the record at <paramref name="offset"/> of the chain of <paramref name="owner"/> with the template <paramref name="parameters"/>; false when the record is not in the chain.</summary>
@@ -871,15 +872,24 @@ public sealed partial class Skirmish : IDisposable
         for (int n = 0; n < 10; n++)
         {
             byte cl = (byte)((_terrainCatalog.NextRandomByte() * (byte)Map.Width) >> 8), ch = (byte)((_terrainCatalog.NextSecondaryByte() * (byte)Map.Height) >> 8);
-            byte dl = (byte)ViewCorner.X, dh = (byte)ViewCorner.Y;
-            bool outside = cl < dl || ch < dh || cl > (byte)(dl + 0x0d) || ch > (byte)(dh + 0x0d);
-            if (!outside) continue;
             int cell = ch * Map.Width + cl; if (cell >= Map.Cells.Length) continue;
             int tile = (int)(Map.Cells[cell] & 0xffff);
-            if (tile * 8 + 1 >= _properties.Length || (_properties[tile * 8 + 1] & 0xf) != 3) continue;
+            if (tile * 8 + 1 >= _properties.Length || (_properties[tile * 8 + 1] & 0xf) != 3 || HealInView(cl, ch)) continue;   // the original asks for the view first; the answer matters for a crater only
             if (System.Environment.GetEnvironmentVariable("NOHEAL") == null && _terrainCatalog.Crater(Map.Cells, (byte)Map.Width, (byte)Map.Height, cl, ch, 0) > 0) TerrainRevision++;
         }
     }
+    /// <summary>11B7B..11B9B: the cell lies on the screen of the player. The world depends on the camera here, and the camera is no order: the numbers of the craters that were kept because they were in view go into the
+    /// save, and a replay answers the same for the same craters (as <see cref="SearchTimeUp"/> does for the clock). A save without them (before version 7) asks <see cref="ViewCorner"/>.</summary>
+    private bool HealInView(byte cl, byte ch)
+    {
+        long n = _healCalls++; byte dl = (byte)ViewCorner.X, dh = (byte)ViewCorner.Y;
+        bool inside = _healReplay != null ? _healReplay.Contains(n) : !(cl < dl || ch < dh || cl > (byte)(dl + 0x0d) || ch > (byte)(dh + 0x0d));
+        if (inside) _healKept.Add(n);
+        return inside;
+    }
+    private long _healCalls; private readonly List<long> _healKept = []; private HashSet<long>? _healReplay;
+    /// <summary>The craters 11B4E met on the screen of the player, by the number of the question.</summary>
+    public IReadOnlyList<long> HealKept => _healKept;
     /// <summary>9BF9 at the end of a world step: [19E8] rises and 9E7D moves the wind (twice per object update, once after each step of the pool).</summary>
     private void WindStep()
     {

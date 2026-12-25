@@ -277,6 +277,50 @@ public partial class TestRunner
         Check(differing != null && differing.Length == 0, "The state record 0x11 of the file agrees with the loaded world in every region (the replay gives back the saved world)");
         Check(WorldFingerprint(loaded) == played, "The world loaded from the save file is the world of the played game");
         if (System.Environment.GetEnvironmentVariable("KEEP_SAVE") != "1") System.IO.File.Delete(path);
+        // Every order that is written can be read: the button «Построить» of a producer, and the orders to an object that is dead by then (the castle has fallen: PlayerCastle is Nobody, or a building Find no longer gives)
+        using (var battle = New())
+        {
+            battle.Recording = true; battle.GrantPeople(5); battle.QueueWorker(); battle.CancelRecruitment(); battle.Advance(1); battle.StartProduction(battle.PlayerCastle); battle.Advance(1);
+            var dead = SkirmishActor.Nobody; var cell = battle.Hero.Cell;
+            battle.StartProduction(dead); battle.CancelRecruitment(dead); battle.StartRepair(dead); battle.Demolish(dead); battle.SetGateMode(dead, 1); battle.OrderCapture(dead, 0); battle.OrderDig(dead, cell); battle.OrderLeaderBuild(dead, cell);
+            if (battle.ResearchRows() is { Count: > 0 } rows) battle.StartResearch(dead, rows[0]);
+            battle.Journal.Add(new ReplayEvent("Queue", [dead.Id], [10])); battle.Advance(1); string world = WorldFingerprint(battle), failed = "";
+            using var after = New(); try { after.Replay(battle.Journal); } catch (Exception e) { failed = e.GetType().Name + ": " + e.Message; }
+            Check(failed == "" && WorldFingerprint(after) == world, $"The journal with «Построить» and with orders to dead objects is read ({battle.Journal.Count(e => e.Op != "Ticks")} orders{failed})");
+        }
+        // The record is the memory of the pool: a unit that is gone leaves its last bytes there, whenever the world was saved before (the state record 0x11 of the save compares the whole pool)
+        using (var battle = New())
+        {
+            battle.SyncObjectPool(); var gone = battle.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Hero && a.PoolRecord >= 0); int at = gone.PoolRecord;
+            gone.Record[0x16] ^= 0x5a; battle.DetachFromPool(gone);
+            Check(gone.PoolRecord < 0 && battle.ObjectPool.Bytes[at + 0x16] == gone.Record[0x16], "A unit taken out of the chain leaves its last bytes in the pool");
+        }
+        // A producer that falls loses the order in work only (ARMY__02.WRK 2D1: +22 = FFh); the orders behind it stay in the record and they are not made while the first slot is empty
+        using (var battle = New())
+        {
+            var home = battle.PlayerCastle; for (int k = 0; k < 4; k++) battle.QueueWorker(); home.Record[0x22] = 0xff; home.Record[0x27] = 0xff; string failed = "";
+            try { for (int t = 0; t < 8; t++) battle.Advance(1 / 36.4); } catch (Exception e) { failed = e.GetType().Name; }
+            Check(failed == "" && battle.RecruitmentCount == 3 && battle.RecruitmentTemplate == null && battle.RecruitmentText != "", $"A queue without its first order makes nothing in eight updates ({battle.RecruitmentCount} behind it) {failed}");
+        }
+        // 11B4E heals the craters outside the screen: the world depends on the camera, which is no order. The save keeps the craters that were in view, and the replay (whose camera does not move) leaves the same ones
+        {
+            void Craters(Skirmish b)
+            {
+                var properties = Convert.FromHexString(b.Map.SegmentPropertiesHex); int crater = Enumerable.Range(0, properties.Length / 8).First(t => (properties[t * 8 + 1] & 0xf) == 3);
+                for (int k = 0; k < b.Map.Cells.Length; k++) if ((properties[(b.Map.Cells[k] & 0xffff) * 8] & 7) == 0) b.Map.Cells[k] = b.Map.Cells[k] & 0xffff0000 | (uint)crater;
+            }
+            string Ground(Skirmish b) => string.Join(',', b.Map.Cells) + b.RandomIndex + "/" + b.SecondaryIndex;
+            Skirmish Load(SkirmishSave.Data data) => SkirmishSave.Restore(data, GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"), GameData.Read<TemplatesData>("res://assets/imported/templates.json"), Craters);
+            using var battle = New(); Craters(battle); battle.Recording = true;
+            for (int t = 0; t < 150; t++) { battle.ViewCorner = new Vector2I(t % 100, 100 - t % 100); battle.Advance(1 / 36.4); }
+            var data = SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(battle, "", 1)));
+            using var back = Load(data); using var blind = Load(data with { HealKept = null });
+            Check(battle.HealKept.Count > 3 && Ground(back) == Ground(battle) && back.HealKept.SequenceEqual(battle.HealKept) && Ground(blind) != Ground(battle), $"The craters heal the same after the load, wherever the camera was ({battle.HealKept.Count} kept in view)");
+        }
+        var sources = System.IO.Directory.GetFiles(ProjectSettings.GlobalizePath("res://scripts"), "Skirmish*.cs").Select(System.IO.File.ReadAllText).ToArray();
+        var written = sources.SelectMany(t => System.Text.RegularExpressions.Regex.Matches(t, "LogOrder\\(\"(\\w+)\"").Select(m => m.Groups[1].Value)).Distinct().ToArray(); string reader = sources.First(t => t.Contains("public void Replay("));
+        var unread = written.Where(op => !System.Text.RegularExpressions.Regex.IsMatch(reader, $"case [^:]*\"{op}\"")).ToArray();
+        Check(written.Length > 30 && unread.Length == 0, $"Each of the {written.Length} kinds of orders written to the journal has its repeat ({string.Join(", ", unread)})");
     }
 
     /// <summary>The files of the maps of the campaign (docs/campaign-plan.md): the first map lies where it lay, the second in assets/imported/maps/02 with its own scenario.</summary>
@@ -331,6 +375,19 @@ public partial class TestRunner
         if (arrived.Count == 1) Check(Math.Abs(arrived[0].Position.X - 40 * 32) < 200 && Math.Abs(arrived[0].Position.Y - 60 * 32) < 200, $"...near the position of the send ({arrived[0].Position})");
         var again = new FileSaveDos(path); var second2 = second.ReceiveFromMap(1, 0, again); again.Close();
         Check(second2.Count == 0, "The record is used up: the second arrival brings nobody");
+        // A troop sent to one point: 43B0 puts each on the plane before 10AD2 looks for the place of the next one (109CB..109D3), so nobody stands in the cell of another. A save of a version before 7 repeats
+        // what the port did then (LateFootprints: the footprints after all of them had come), its journal is played on in those places
+        foreach (bool late in new[] { false, true })
+        {
+            var troop = first.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !a.Hero && a.Source.TemplateFile == "ARMY__02.DAT").Take(late ? 3 : 2).ToArray();
+            using var third = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(2) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(2) + "/scenario.json"), templates, rules2) { LateFootprints = late };
+            var bytes = troop.Select(a => (a, (byte[])a.Record.Clone())).ToArray();
+            dos = new FileSaveDos(path); int gone = 0; for (int k = 0; k < 4; k++) foreach (var (a, was) in bytes) { was.CopyTo(a.Record, 0); if (first.SendToMap(a, 1, 0, 40 * 32, 60 * 32, dos)) gone++; } dos.Close();
+            dos = new FileSaveDos(path); var came = third.ReceiveFromMap(1, 0, dos); dos.Close(); System.IO.File.Delete(path);
+            foreach (var (a, was) in bytes) was.CopyTo(a.Record, 0);
+            int cells = came.Select(a => a.Cell).Distinct().Count(), held = came.Count(a => third.Occupancy.Cells.IndexOf(a.Id) >= 0); bool kept = SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(third, "", 2))).LateFootprints;
+            Check(gone >= 8 && came.Count == gone && kept == late && (late ? cells < gone && held == cells : cells == gone && held == gone), $"A troop of {gone} sent to one point stands in {cells} cells, {held} of it on the plane ({(late ? "a save of a version before 7" : "43B0 after each")})");
+        }
         System.IO.File.Delete(path);
     }
 

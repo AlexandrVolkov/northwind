@@ -7,10 +7,10 @@
 ## 1. Сводка
 
 - Записей адаптеров/заглушек/исключений: **111** (из них `исключение пользователя`: **13**)
-  - статус `ported` по привязанной пометке: **80**
+  - статус `ported` по привязанной пометке: **81**
   - статус `partial` / `partial + ported`: **12**
-  - без прямой пометки: **19**
-  - с существующей фикстурой/тестом `tests/`: **92**
+  - без прямой пометки: **18**
+  - с существующей фикстурой/тестом `tests/`: **93**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -66,7 +66,7 @@
 | `scripts/SkirmishBuildingScripts.cs` | `Skirmish` | временный адаптер | `LE:1 0xC80D`, `LE:1 0xC8C9` | ported | да: `building-kernel.json`, `building-lifecycle.json` | в `ConstructionScriptKind` закрыт `k=28` (тюрьма), нет `case 0x45` (G40) | открыть `k=28` и добавить `case 0x45` в `ScriptWorld.Service` |
 | `scripts/SkirmishBuildingScripts.cs` | `StartBuildingScripts` | временный адаптер | `ARMY__02.WRK 0xACE`, `ARMY__02.WRK 0xD85` | ported | да: `building-scripts.json`, `verify_building_scripts.py` | в `ConstructionScriptKind` закрыт `k=28` (тюрьма), нет `case 0x45` (G40) | открыть `k=28` и добавить `case 0x45` в `ScriptWorld.Service` |
 | `scripts/SkirmishBuildingScripts.cs` | `ConstructionScriptKind` | временный адаптер | `ARMY__02.WRK 0xACE`, `ARMY__02.WRK 0xD85` | ported | да: `building-scripts.json`, `verify_building_scripts.py` | в `ConstructionScriptKind` закрыт `k=28` (тюрьма), нет `case 0x45` (G40) | открыть `k=28` и добавить `case 0x45` в `ScriptWorld.Service` |
-| `scripts/SkirmishCampaign.cs` | `ArrivalFile` | временный адаптер | `LE:1 2D9E`/`3396`/`FC63` | не привязано к пометке | нет прямой фикстуры | неподключённый `F26F8→F285E` и реальная база `LE:2`/`LE:3` (G42) | перевести на `OriginalCampaignMemory` и DPMI `0000`/`0007`/`0008` (Tier 1–2 `docs/campaign-loader.md`) |
+| `scripts/SkirmishCampaign.cs` | `ArrivalFile` | временный адаптер | `LE:1 0x43B0` | ported | да: `occupancy.json` | неподключённый `F26F8→F285E` и реальная база `LE:2`/`LE:3` (G42) | перевести на `OriginalCampaignMemory` и DPMI `0000`/`0007`/`0008` (Tier 1–2 `docs/campaign-loader.md`) |
 | `scripts/SkirmishCampaignMap.cs` | `WindowOverMap` | временный адаптер | `LE:1 0x9D87` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishCampaignMap.cs` | `RecordMission` | временный адаптер | `LE:1 0x10CA0`, `LE:1 0x9C57` | ported | да: `campaign-regions.json`, `verify_campaign_regions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishCaptives.cs` | `ReviveBewitched` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
