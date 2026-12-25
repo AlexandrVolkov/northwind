@@ -44,6 +44,7 @@ public partial class TestRunner
                     if (talk) foreach (string line in found.Take(12)) GD.Print($"SOAK {map} FOUND {kind}: {line}");
                     Check(found.Count == 0, $"Map {map}, {ai} AI: {kind}: {found.Count} ({string.Join(" | ", found.Take(3))})");
                 }
+                string twin = ImageTwin(battle); Check(twin == "", $"Map {map}, {ai} AI: the image of the world at the end goes on as the world ({twin})"); if (talk) GD.Print($"SOAK {map} IMAGE {(twin == "" ? "the same" : $"FOUND {twin}")}");
                 if (talk) foreach (var (kind, found) in watch.Notes) foreach (string line in found.Take(12)) GD.Print($"SOAK {map} NOTE {kind}: {line}");
             }
         }
