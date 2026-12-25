@@ -50,6 +50,8 @@ public interface IUnitActionWorld
     void Out(ushort port, byte value);
     /// <summary>The object behind an absolute pointer (the pool base is <see cref="PoolBase"/>).</summary>
     byte[] ObjectAt(uint pointer);
+    /// <summary>The dword on the top of the stack at the next call (8953: A758 reads the direction of the new unit from it).</summary>
+    uint Pushed { get => 0; set { } }
     byte[] Template { get; }
     /// <summary>The statistics records of the participants ([6BA] + 1A35h * owner).</summary>
     byte[] Stats { get; }
@@ -563,7 +565,7 @@ public static class OriginalUnitActions
         r[0x19] = (byte)(r[0x19] + g.Al); g.Al = r[0x31]; g.Ah = r[0x32]; w.Call(0x9064, g);
         if (!g.Zf)
         {
-            byte x = g.Bh; g.Bh = g.Bl; g.Bl = x; g.Bl = (byte)(g.Bl + 4); g.Bl = (byte)(g.Bl & 7); uint pushed = g.Ebx;
+            byte x = g.Bh; g.Bh = g.Bl; g.Bl = x; g.Bl = (byte)(g.Bl + 4); g.Bl = (byte)(g.Bl & 7); uint pushed = g.Ebx; w.Pushed = pushed;
             g.Bl = g.Al; g.Al = g.Ah; g.Ah = r[3]; w.Call(0xa758, g); g.Eax = pushed;
             if (g.Zf) w.ObjectAt(g.Edi)[0x19] = 0;
         }

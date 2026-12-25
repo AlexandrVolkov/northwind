@@ -28,6 +28,8 @@ public sealed class SkirmishRules
     public bool OldLoad { get; set; }
     /// <summary>A journal older than the version 11: an order to serve a foreign mine did nothing, a mine that changed hands turned its workers away while their squad kept it as its object, and a worker with ore looked for a castle of his team, not of his participant.</summary>
     public bool OldOwners { get; set; }
+    /// <summary>A journal older than the version 12: every new unit looks north (<see cref="Skirmish.Face"/>).</summary>
+    public bool NorthRecruits { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;

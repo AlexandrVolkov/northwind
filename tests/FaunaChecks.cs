@@ -368,13 +368,13 @@ public partial class TestRunner
             $"The wrapper 2B74 gives each multi-pit the war mask of its owner as +22 while the owner's AI strength is above 7CFh, else 0 ({battle.AiStrength(4):X}, {expected:X})");
     }
 
-    /// <summary>The census 1E87A runs for every participant (1E7F7): the multi-pits of slot 6 of map 4 read the strength 7D0h of their owner and take its war mask as +22 (8 once a phantom of Miron has met the participant 3, after about a minute).</summary>
+    /// <summary>The census 1E87A runs for every participant (1E7F7): the multi-pits of slot 6 of map 4 read the strength 7D0h of their owner and take its war mask as +22 (8 once a phantom of Miron has met the participant 3: update 1056 with most random streams, 2208 or 3615 with others).</summary>
     private void MultiPitCensusChecks()
     {
         var rules = GameData.Read<SkirmishRules>("res://data/skirmish.json"); rules.Pits = true; rules.Fauna = true;
         using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(4) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(4) + "/scenario.json"),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
-        int met = 0; while (battle.Diplomacy.Hostile[6] == 0 && met < 180 * 18) { battle.Advance(1 / 18.2); met++; }
+        int met = 0; while (battle.Diplomacy.Hostile[6] == 0 && met < 600 * 18) { battle.Advance(1 / 18.2); met++; }
         for (int t = 0; t < 32; t++) battle.Advance(1 / 18.2);
         var pits = battle.Pits.Where(p => p[3] == 6 && p[0x0e] == 31).ToList();
         Check(pits.Count == 6 && battle.AiStrength(6) == 0x7d0 && battle.Diplomacy.Hostile[6] == 8

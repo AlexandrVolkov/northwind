@@ -65,6 +65,7 @@ public sealed partial class Skirmish
                 r => { if (battle.Find(r) is not { } a) return (new byte[0x40], new byte[171]); struck.Add(a); return (a.Record, a.Parameters); });
             foreach (var victim in struck) if (!victim.Alive) battle.Kill(victim);
         }
+        public byte Towards { get; private set; } = 4;
         public (bool Found, byte Layer, uint X, uint Y) FindSpot(byte template, byte army)   // 9064 beside the mage
         {
             var phantom = Convert.FromHexString(battle._templates.Armies["ARMY__03.DAT"].Templates[template].RawRecordHex);
@@ -72,10 +73,11 @@ public sealed partial class Skirmish
             {   // AC63 (OriginalCreationPlacement.Probe): the plane is empty under the footprint and the terrain bears the phantom
                 return battle.ExitPlace(phantom, layer, x, y, out _) == 0;   // with the cells the walkers have taken for the step (8114 writes the footprint there at once)
             });
+            Towards = (byte)(spot.Direction + 4 & 7);   // ARMY__03.WRK 2EF3..2EFB
             return (spot.Found, spot.Layer, spot.X, spot.Y);
         }
         public byte[]? CreateObject(byte army, byte owner, byte template, byte layer, uint x, uint y)
-        { var phantom = battle.SpawnPhantom(owner, template, layer, x, y); if (phantom != null) battle.Log("Руфин призывает фантома."); return null; }   // A758; the set-up 43E5 is the script's AH = 0
+        { var phantom = battle.SpawnPhantom(owner, template, layer, x, y, Towards); if (phantom != null) battle.Log("Руфин призывает фантома."); return null; }   // A758; the set-up 43E5 is the script's AH = 0
         public void Setup(byte[] created) { }
         public byte Random() => battle._terrainCatalog.NextRandomByte();
         public byte[] Inventory(int owner) => battle.ItemWorld.Inventory(owner);
@@ -147,14 +149,14 @@ public sealed partial class Skirmish
     {
         _spellWorld ??= new SkirmishSpellWorld(this); _spellWorld.Attacker = mage;
         var spot = _spellWorld.FindSpot(3, mage.Record[0]);
-        return spot.Found ? SpawnPhantom(mage.Record[3], 3, spot.Layer, spot.X, spot.Y) : null;
+        return spot.Found ? SpawnPhantom(mage.Record[3], 3, spot.Layer, spot.X, spot.Y, _spellWorld.Towards) : null;
     }
     public IReadOnlyList<SkirmishActor> Phantoms => _phantoms;
     private readonly List<SkirmishActor> _phantoms = [];
     private sealed class PhantomWorld(Skirmish battle) : IPhantomWorld
     {
         public SkirmishActor? Phantom;
-        public void Appearance(byte army) { }   // FS:4D (AE3A): the pictures of the object, not needed
+        public void Appearance(byte direction) => battle.Face(Phantom!, direction);   // FS:4D (AE3A)
         public void Redraw() { }
         public void Vitals() => battle.MageVitals(Phantom!);      // FS:DD
         public void UnitStep() => battle.MageUnitStep(Phantom!);  // FS:E1 and the continuation after its table
@@ -177,7 +179,7 @@ public sealed partial class Skirmish
     }
 
     /// <summary>FS:45 (A758) for the phantom: a new unit of the mage's settlement at the point, then AH = 0 of its script (<see cref="OriginalPhantom"/>).</summary>
-    private SkirmishActor? SpawnPhantom(byte owner, byte template, byte layer, uint x, uint y)
+    private SkirmishActor? SpawnPhantom(byte owner, byte template, byte layer, uint x, uint y, byte direction = 4)
     {
         if (x >= Map.Width * 32 || y >= Map.Height * 32) return null;
         var cell = new Vector2I((int)(x >> 5), (int)(y >> 5));
@@ -185,7 +187,7 @@ public sealed partial class Skirmish
         var r = phantom.Record; r[3] = owner; r[0x0d] = layer;
         BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(4), x); BinaryPrimitives.WriteUInt32LittleEndian(r.AsSpan(8), y);
         _phantomWorld ??= new PhantomWorld(this);
-        OriginalPhantom.Initialize(_phantomWorld, r, owner);
+        _phantomWorld.Phantom = phantom; OriginalPhantom.Initialize(_phantomWorld, r, direction);
         phantom.Route.Attach(_routes, r);
         Actors.Add(phantom); _phantoms.Add(phantom);
         Occupancy.WriteFootprint(phantom.Parameters[3], phantom.Parameters[4], r[0x0d], x, y, phantom.Id);
