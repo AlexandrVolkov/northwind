@@ -955,3 +955,9 @@
 Сделано: создан оракул Unicorn `tools/minimap_dots_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/minimap-dots.json` (**36** случаев объектов), отчёт `docs/minimap-dots.md` и тест `tests/test_minimap_dots.py` (с поломкой).
 Доказательства: исполнен настоящий `LE:1 A1D1..A31B` с проверкой буфера экрана до/после (`[1C4E]=0`, `[1C60]=0`, рамка 14×14 цветом `0x01`, туман `[18DA]`, приоритет плоскостей 2→1, `owner == [1971]` → рельеф, `LE:2 1C50`, маска `owner & 0x0F`, игнорирование `+0x20`, леса, `DAT[40]`, предметов и зверей). Выявлено расхождение: `SkirmishFog.SmallMap` точно повторяет `A1D1`, а `SkirmishMain.DrawMinimap` (`scripts/SkirmishMain.cs:1378-1386`) дополнительно рисует круги 2/3 px поверх тумана войны.
 Проверки: `python3 tools/minimap_dots_audit.py --write && --check`, `python3 -m unittest tests/test_minimap_dots.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G99: Предложение мага игроку: от скрипта до ответа — 2026-12-25
+Коммиты: см. следующий коммит `G99:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/mage_offers_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/mage-offers.json` (5 отшельников + Руфин), отчёт `docs/mage-offers.md` и тест `tests/test_mage_offers.py` (с поломкой).
+Доказательства: протрассированы адреса `ARMY__03.WRK` (`B44` Руфин `38h`, `1014` Онис `4Fh`, `1930` Мирон `4Fh`, `1BA5` Магус `80h`, `2351` Эфил `4Fh`, `258D` Кочет `80h`), исполнен настоящий `LE:1 EDD5` в Unicorn (включая зажим срока `1000 + 0xFFFFFFFF → 0xFFFFFFFF` на `EE1B..EE25`), выгружены тексты/кнопки/обработчики из `data/original_diplomacy.json` (`39/50 → F12B`, `81 → F2FE`, отказы `3A/51/82 → E65A`), сверены `OriginalRufin..OriginalKochet`, `SkirmishMessages.cs` и `SkirmishMessageWindow.cs`.
+Проверки: `python3 tools/mage_offers_audit.py --write && --check`, `python3 -m unittest tests/test_mage_offers.py -v`, `python3 tools/docs_link_audit.py --check`.
