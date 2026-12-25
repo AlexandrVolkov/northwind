@@ -967,3 +967,9 @@
 Сделано: создан инструмент `tools/pool_without_actors_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/pool-without-actors.json`, отчёт `docs/pool-without-actors.md` и тест `tests/test_pool_without_actors.py` (с поломкой).
 Доказательства: проверены все 12 импортированных карт и слоты `0..8` по реальным точкам `Actors.Add` в `scripts/Skirmish*.cs` (учтено, что пленники `ARMY__01:20,21` и предметы `ARMY__00:15,28,29` **имеют** `SkirmishActor`). Выведены точные количества по каждой карте/слоту и влияние пропуска на `F1F8`, `D453`, `9A8E`, `B319`, `C439`, `42BB`.
 Проверки: `python3 tools/pool_without_actors_audit.py --write && --check`, `python3 -m unittest tests/test_pool_without_actors.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G100: Рабочий и чужая шахта — 2026-12-25
+Коммиты: см. следующий коммит `G100:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/foreign_mine_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/foreign-mine.json` (6 сцен на базе `long2.json`), отчёт `docs/foreign-mine.md` и тест `tests/test_foreign_mine.py` (с поломкой).
+Доказательства: исполнен настоящий `LE:1 86B6` (`own_mine`, `neutral_mine`, `peaceful_neighbor_mine`, `enemy_mine`, `war_starts_mid_job`, `depleted_own_mine`). Подтверждено `LE:1 86D2..86E0`: `cmp bl, [eax+3]; jne 0x86e0` сбрасывает `[esi+0x32] = 0` на каждом обновлении для всех чужих шахт (ничьей, мирной, враждебной), и не сбрасывает для своей (`own_mine`). `SkirmishMining.WorkMine` (`scripts/SkirmishMining.cs:20`) отклоняет чужую шахту сразу на клике, тогда как `LE:1 53D3` её принимает.
+Проверки: `python3 tools/foreign_mine_audit.py --write && --check`, `python3 -m unittest tests/test_foreign_mine.py -v`, `python3 tools/docs_link_audit.py --check`.
