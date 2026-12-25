@@ -8,7 +8,7 @@ Here the same state is put into the memory of NORWIND.EXE (pool, planes, routes,
 
 Every object gets the places [19EB], [19EC] of the random streams the port had before the same turn, and the bytes it draws are counted: the first object that draws another number shows where the streams part.
 Not run (the units may differ because of it, look at the first difference): the AI (it writes orders between the passes; they are taken over from the port), the other buildings, the camps, the generators of birds, effects, shots, births and the fog;
-the services 813E, 9727 and CFAC are stubs, so the bytes of a new effect are missing. A difference is a lead, not a verdict."""
+the services 813E and CFAC are stubs; 9727 and 96CD (twice per object update) run natively over the effect pool [6B2]. A difference is a lead, not a verdict."""
 import argparse
 import json
 from pathlib import Path
@@ -23,6 +23,7 @@ from fs_initialization_audit import extract_le1_fixups, load_verified_exe
 
 CODE, FS, DATA, PLANES, MAP, SEG, ROUTES, ARMIES, POOL, STACK, GDT, STOP = 0x100000, 0x180000, 0x1a0000, 0x200000, 0x240000, 0x260000, 0x280000, 0x300000, 0x400000, 0x7e0000, 0x7f0000, 0x7ff000
 BLOCKS = 0x2a0000                   # the AI blocks of the participants [6BA]: DA7F asks for the strength +19F1
+EFFECTS, EFFECTS_SIZE = 0x2f0000, 0x8000   # the effect pool [6B2]: 963 records of 22h bytes, free slots start with FFh (LE:1 9727/96CD)
 POOL_SIZE = 0x3e0000
 STRIDE = 0x200                      # the records keep their order in the pool, not their size
 ROOM = 8                            # places behind the chain of every owner for what A758 makes during the comparison
@@ -56,7 +57,8 @@ class World:
         services = {struct.unpack('<H', m[1])[0]: struct.unpack('<I', m[2])[0] for m in re.finditer(rb'\x64\x67\xc7\x06(..)(....)', code, re.S)}
         if services.get(0xdd) != CODE + 0x90e9 or services.get(0xe1) != CODE + 0x8227: raise ValueError('The table of the services was not found')
         for slot, procedure in services.items(): self.store(FS + slot, procedure)
-        for entry in (0x813e, 0x9727, 0xcfac): self.write(CODE + entry, b'\xc3')
+        for entry in (0x813e, 0xcfac): self.write(CODE + entry, b'\xc3')   # G91: 9727 runs natively; keep 813E and CFAC stubs
+        self.write(EFFECTS, b'\xff' * EFFECTS_SIZE); self.store(0x6b2, EFFECTS); self.store(0x19e0, EFFECTS); self.write(0x1c4e, b'\x01')
         for entry in (0xa7ea, 0xa802): self.write(CODE + entry, b'\x90\x90')   # A758 puts the new object at the end of the chain: the slack between the records and the length of the chain are of this tool
         self.write(DATA + 0x9091, b'\0')   # no sound
         self.store(0x6aa, POOL); self.store(0x6b6, ROUTES); count = len(dump['hostile']); self.write(0x6c6, bytes([count, 6, count])); self.write(FS + 0x142, bytes([count])); self.store(FS + 8, POOL); self.store(FS, dump['height'] << 5); self.store(FS + 4, dump['width'] << 5); self.write(ROUTES, bytes.fromhex(dump['routes'])[:0x2000 * count])
@@ -64,8 +66,9 @@ class World:
         properties = bytes.fromhex(dump['properties']); self.store(0x18ee, MAP); self.store(0x18fe, SEG); self.store(0x1902, len(properties) // 8)
         self.write(MAP, struct.pack(f'<{width * height}I', *dump['cells'])); self.write(SEG, properties)
         for army, name in enumerate(dump['armies']):   # +0 of a record is the place of its file in the list of the scenario, not the number of the file
-            at = ARMIES + army * 0x20000; self.write(at, (game / name).read_bytes()[2:]); self.write(at + 0x8000, (game / name).with_suffix('.WRK').read_bytes())
-            table = 0x6ca + 0x56 * army; self.store(table + 4, at); self.store(table + 9, at + 0x8000); self.store(table + 0x51, at)
+            at = ARMIES + army * 0x20000; raw_dat = (game / name).read_bytes(); templates_bytes = struct.unpack_from('<H', raw_dat, 0)[0]
+            self.write(at, raw_dat[2:]); self.write(at + 0x8000, (game / name).with_suffix('.WRK').read_bytes())
+            table = 0x6ca + 0x56 * army; self.store(table + 4, at); self.store(table + 9, at + 0x8000); self.store(table + 0xd, at + templates_bytes); self.store(table + 0x51, at)
         units = [dict(u, record=bytes.fromhex(u['record'])) for u in dump['units']]
         self.units = units = sorted(units, key=lambda u: (u['record'][3], u['pool'] if u['pool'] >= 0 else 1 << 30))
         self.at = {u['id']: STRIDE * (k + 1 + ROOM * u['record'][3]) for k, u in enumerate(units)}; owners = {}
@@ -140,6 +143,16 @@ class World:
             if counter & 7 == 0: self.write(p + 0x17, struct.pack('<H', struct.unpack('<H', self.read(p + 0x17, 2))[0] & 0xfdd8))
         for u in self.late: self.moving.insert(next(k for k, m in enumerate(self.moving) if m['record'][3] == u['record'][3] and m['pool'] > u['pool']), u)
         self.late = []
+        self.step_effects()
+
+    def step_effects(self):
+        """G91: run LE:1 96CD twice per object update (one per world step, like 31B8 / 110A9)."""
+        for _ in range(2):
+            self.store(STACK, STOP)
+            self.cpu.reg_write(SP, STACK); self.cpu.reg_write(FL, 2)
+            try: self.cpu.emu_start(CODE + 0x96cd, STOP, count=2000000)
+            except UcError as error: raise RuntimeError(f'96CD: {error} at {self.cpu.reg_read(IP):X}')
+            if self.cpu.reg_read(IP) != STOP: raise RuntimeError(f'96CD did not return, at {self.cpu.reg_read(IP):X}')
 
 
 def compare(world, near=None, more=False):

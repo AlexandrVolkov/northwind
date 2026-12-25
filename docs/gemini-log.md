@@ -894,3 +894,46 @@
 Сделано: создан оракул Unicorn `tools/make_handover_tail_oracle.py` (`--write`/`--check`), фикстура `tests/fixtures/handover-tail-oracle.json` (6 случаев: замок `2`, лесопилка `4`, шахта `6` × `new_before_old`/`new_after_old`), отчёт `docs/handover-tail.md` и тест `tests/test_handover_tail.py`.
 Доказательства: настоящий прогон `D1BA -> 42BB -> D3E5` в Unicorn на реальных `ARMY__02.DAT`/`.WRK` показал одинаковую картину во всех 6 случаях: (1) сразу после `D1BA` `old planes = 0`, `new planes = 12/8/6`, `old +17 = 0280`, `old +19 = 0`; (2) на **тике 1** хвост `42BB` (`4360`) обнуляет `+1C` у атакующего, а `C8E0` вызывает **`9727` 1 раз** (эффект дыма/взрыва из-за падения `+19` ниже `+1A` — **видно игроку**); (3) `CA17..CA41` уменьшает `+19` (`0 -> -1 -> ... -> -6`), на **тике 6** (`+19 = FA`) бит `0x80` (`CA20`) пропускает руину `CA3B`, а `98CC -> 98DB` удаляет запись из цепочки прежнего владельца и увеличивает **`[AI_block + 0x19F5]` (не `0x19F9`!) с `0` до `1`**.
 Проверки: `python3 tools/make_handover_tail_oracle.py --write && --check`, `python3 -m unittest tests/test_handover_tail.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G92: Щелчки игрока: порт против 4C46 — 2026-12-25
+Коммиты: см. следующий коммит `G92:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/player_clicks_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/player-clicks.json`, отчёт `docs/player-clicks.md` и тест `tests/test_player_clicks.py`.
+Доказательства: исполнены настоящие `LE:1 4607..4652` (класс `[0D]`), `6845..6876` (предмет с `8000h` возвращает `0`, скрытая чужая яма `+20=0` возвращает `0`, видимая `+20=1` и своя возвращают `1`) и полная матрица правой кнопки `4C46..4D40` (`50F4`, `4D50`, `53D3`, `52A6`, `4E40`, `4B02`). Найдены 3 отличия порта (`SkirmishMain.cs`): (1) `ApplyPanelOrder` для `PendingOrder == 3` проверяет жёсткий `Team: 1` вместо правила `4E40`; (2) `IssueOrder` ставит `Attackable` раньше проверки шахты (`4CC2` проверяет шахту раньше `4D1A`); (3) в `IssueOrder` нет ветки правой кнопки «Захватить» (`4CF2 → 52A6`). Адаптеры `StopAndMine` и `Each` отмечены как полезные для игрока.
+Проверки: `python3 tools/player_clicks_audit.py --write && --check`, `python3 -m unittest tests/test_player_clicks.py -v` — 2/2 OK (`0.004s`), `python3 tools/docs_link_audit.py --check` — 0 битых ссылок (268 docs).
+
+## G93: У каких объектов карт нет своего хода — 2026-12-25
+Коммиты: см. следующий коммит `G93:` в `gemini-work`.
+Сделано: создан статический аудитор `tools/object_turns_audit.py` (`--write`/`--check`), отчёт `docs/object-turns.md` и тест `tests/test_object_turns.py` с поломкой (удаление вызова `AH=1` из копии `SkirmishGroundItems.cs`).
+Доказательства: проверены все **79** уникальных `(армия, шаблон)` из сценариев 12 карт против `Skirmish.WalkPool` и `WRK`-прологов (`AH=0,1,2,4,8`). Найдены **2 реально неподключённых объекта**: **`ARMY__00.DAT:15`** (Болезнь, `WRK 29B`, карта 4 — в порте подключён только *эффект* `Fx1105`, не объект карты) и **`ARMY__00.DAT:28`** (Шар прозрения, `WRK 488`, карта 5).
+Поломка: `test_sabotage_removing_manuscript_ah1_call_flags_missing` удаляет вызов `OriginalObjectScripts.Manuscript(..., 1` из копии исходника и проверяет, что `ARMY__03:24..26` получают статус **`ХОДА НЕТ`**.
+Проверки: `python3 tools/object_turns_audit.py --write && --check`, `python3 -m unittest tests/test_object_turns.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G94: Загрузка карты: какие объекты берут случайные байты — 2026-12-25
+Коммиты: см. следующий коммит `G94:` в `gemini-work`.
+Сделано: добавлен раздел `## Загрузка (G94)` в `tools/arrival_random_trace.py` и пересобран `docs/arrival-random.md` для всех 12 карт (`1..10` проверены в Unicorn через `2D9E`; `21, 22` вне сетки `GAME.EPI`).
+Доказательства: в настоящем `NORWIND.EXE` на всех 10 картах кампании (`1..10`) `2D9E` завершается с `[19EB]/[19EC] = [1, 1]` (ровно `9F10` + `9F26`, ветер `9E7D`; **0** байт от объектов сценария `2627`/`2646`). В порте **6 лишних байтов `9E41` на карте 9 (`rngLoaded = [6, 0]`)** берут **6 каменных стен `ARMY__03.DAT:5`** через `SkirmishRockfall.InitializeRockfalls` (`scripts/SkirmishRockfall.cs:27`) → `OriginalObjectScripts.Wall(..., ah: 0)` (`scripts/OriginalObjectScripts.cs:788`, `(w.Random() * 3) >> 8`). Аналогично: карта 3 — `+4`, карта 6 — `+6`, остальные — `0`.
+Проверки: `python3 tools/arrival_random_trace.py --write && --check`, `python3 -m unittest tests/test_arrival_random.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G95: Скрытые объекты (+20) и ямы: кто их видит — 2026-12-25
+Коммиты: см. следующий коммит `G95:` в `gemini-work`.
+Сделано: создан отчёт `docs/hidden-objects.md` со всеми читателями байта `+0x20` в `NORWIND.LE1.asm` и `ARMY__01..03.WRK.asm`, сопоставлением с портом (`файл:строка`) и проверкой приказа `68h` в ИИ.
+Доказательства: найдены ключевые чтения маски видимости: `1D4CB` (рисование ↔ `SkirmishEconomy.cs:78-79`), `685E` (указатель ↔ `SkirmishFog.cs:29`), `D937` (поиск цели `D895` ↔ `SkirmishActionWorld.cs:400-404`), `11D8D` (аура/проверка области). `12CB1`, `73F5`, `70B0` и `WRK` `01..03` маску `+0x20` не читают. Найдено расхождение порта: `SkirmishMain.cs:1377` (`DrawMinimap`) рисует живых `!a.Scenery` без проверки `HiddenFrom`/`VisibleTo`. Поиск `0x68` в `LE:1 1E000..25000` дал только `ClassMask = 0x68` (`22A8F`) и `and eax, 0x68` (`23129`) — ИИ приказ `68h` («Вырыть яму») не отдаёт.
+Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G89: Дань, сдача и казна игрока — 2026-12-25
+Коммиты: см. следующий коммит `G89:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/make_tribute_surrender_oracle.py` (`--write`/`--check`), фикстура `tests/fixtures/tribute-surrender-oracle.json` (**220** случаев: 40 `F0B6` + 180 `F15C..F24F`), отчёт `docs/tribute-surrender.md` и тест `tests/test_tribute_surrender.py`.
+Доказательства: исполнены настоящие `LE:1 F0B6..F0F2` и `F15C..F24F` с граничными условиями (`+CB=0/1`, `AI[5]=0/1`, 32-битные переполнения, `inv` 0..20, `hp <=/==/> DAT[46]`, `0x0F00`, каждый бит `0xC8024`). Список расхождений со строками `scripts/SkirmishMessages.cs` (`:94-103`, `:119-123`, `:128-144`) включён в отчёт.
+Проверки: `python3 tools/make_tribute_surrender_oracle.py --write && --check`, `python3 -m unittest tests/test_tribute_surrender.py -v` — 2/2 OK (`0.006s`), `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
+
+## G91: Снаряды и вспышки в сверке прохода — 2026-12-25
+Коммиты: см. следующий коммит `G91:` в `gemini-work`.
+Сделано: создан документ `docs/soak-effects-9727.md` с точными требованиями `9727`/`96CD` и адресами `LE:1`, обновлен `tools/compare_soak_with_original.py` (снята заглушка `0x9727`, выделен пул эффектов `EFFECTS = 0x2F0000` на `0x8000` Б, заданы `[0x6B2]`, `[0x19E0]`, `[0x1C4E]`, указатель таблицы эффектов `table + 0x0D = at + templates_bytes`, добавлен двойной вызов `96CD` в `World.step()` через `step_effects()`; заглушки `813E` и `CFAC` не тронуты), добавлен тест `tests/test_compare_soak_effects.py`.
+Доказательства: настоящий вызов `LE:1 9727` в обновлённом `compare_soak_with_original.World` для стрелы `ARMY__00` тип `2` (`WRK 593`) выделил слот `22h` в `[0x6B2]`, сдвинул `[0x19E0] > EFFECTS`, потратил ровно `(1, 1)` случайных байтов в `9A1B` (`9E41`/`9E55`), двойной `96CD` (`step_effects()`) прошёл чисто, `813E`/`CFAC` остались `0xC3`.
+Не подтверждено / ограничение среды: в контейнере отсутствует Godot, поэтому дампы `SOAK_HIT=war` для карт `1, 3, 5, 9` не пересобирались; точный цикл команд приведён в `docs/soak-effects-9727.md`. Код игры не менялся.
+Проверки: `python3 -m unittest tests/test_compare_soak_effects.py -v` — 1/1 OK (`0.053s`), `python3 tools/docs_link_audit.py --check`.
+
+## G90: Обновить путеводитель и памятку после общего прохода — 2026-12-25
+Коммиты: см. следующий коммит `G90:` в `gemini-work`.
+Сделано: обновлены `docs/player-guide.md` и `tools/campaign_guide_audit.py` → `docs/campaign-guide.md` по текущему `main` (`#970–#1008`): общий проход `42BB`, темп смерти (`90EF → 95D3`, `8227` для мёртвых), передача захваченного здания (`D1BA`), приказы отряду/рабочему и рытьё ямы (`#1001`, `#1003`, `#1004`), подбор предметов в ход юнита (`#1000`), карман на карте 6 (`#1007`), а также таблица «Как отличить ошибку порта от поведения оригинала» (кольцо рабочих у лесопилки на карте 6, затор рабочих карты 2, лучники/всадники карты 3, улучшенный ИИ карты 2, `CC0C`, `StopAndMine`).
+Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_player_guide.py tests/test_campaign_guide.py -v`, `python3 tools/docs_link_audit.py --check`.
