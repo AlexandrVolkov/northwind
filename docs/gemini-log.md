@@ -925,3 +925,10 @@
 Сделано: создан оракул Unicorn `tools/make_tribute_surrender_oracle.py` (`--write`/`--check`), фикстура `tests/fixtures/tribute-surrender-oracle.json` (**220** случаев: 40 `F0B6` + 180 `F15C..F24F`), отчёт `docs/tribute-surrender.md` и тест `tests/test_tribute_surrender.py`.
 Доказательства: исполнены настоящие `LE:1 F0B6..F0F2` и `F15C..F24F` с граничными условиями (`+CB=0/1`, `AI[5]=0/1`, 32-битные переполнения, `inv` 0..20, `hp <=/==/> DAT[46]`, `0x0F00`, каждый бит `0xC8024`). Список расхождений со строками `scripts/SkirmishMessages.cs` (`:94-103`, `:119-123`, `:128-144`) включён в отчёт.
 Проверки: `python3 tools/make_tribute_surrender_oracle.py --write && --check`, `python3 -m unittest tests/test_tribute_surrender.py -v` — 2/2 OK (`0.006s`), `python3 tools/docs_link_audit.py --check` — 0 битых ссылок.
+
+## G91: Снаряды и вспышки в сверке прохода — 2026-12-25
+Коммиты: см. следующий коммит `G91:` в `gemini-work`.
+Сделано: создан документ `docs/soak-effects-9727.md` с точными требованиями `9727`/`96CD` и адресами `LE:1`, обновлен `tools/compare_soak_with_original.py` (снята заглушка `0x9727`, выделен пул эффектов `EFFECTS = 0x2F0000` на `0x8000` Б, заданы `[0x6B2]`, `[0x19E0]`, `[0x1C4E]`, указатель таблицы эффектов `table + 0x0D = at + templates_bytes`, добавлен двойной вызов `96CD` в `World.step()` через `step_effects()`; заглушки `813E` и `CFAC` не тронуты), добавлен тест `tests/test_compare_soak_effects.py`.
+Доказательства: настоящий вызов `LE:1 9727` в обновлённом `compare_soak_with_original.World` для стрелы `ARMY__00` тип `2` (`WRK 593`) выделил слот `22h` в `[0x6B2]`, сдвинул `[0x19E0] > EFFECTS`, потратил ровно `(1, 1)` случайных байтов в `9A1B` (`9E41`/`9E55`), двойной `96CD` (`step_effects()`) прошёл чисто, `813E`/`CFAC` остались `0xC3`.
+Не подтверждено / ограничение среды: в контейнере отсутствует Godot, поэтому дампы `SOAK_HIT=war` для карт `1, 3, 5, 9` не пересобирались; точный цикл команд приведён в `docs/soak-effects-9727.md`. Код игры не менялся.
+Проверки: `python3 -m unittest tests/test_compare_soak_effects.py -v` — 1/1 OK (`0.053s`), `python3 tools/docs_link_audit.py --check`.
