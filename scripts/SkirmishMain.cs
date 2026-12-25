@@ -61,10 +61,7 @@ public partial class SkirmishMain : Node2D
     public bool PlacingBuilding => PlacingMill || PlacingFarm || PlacingBarracks || PlacingMine || PlacingFactory || PlacingLeader;
     private Button _pause = null!, _speed = null!;
     private TextureRect _minimap = null!;
-    private Image _minimapImage = null!;
-    private ImageTexture _minimapTexture = null!;
     private int[][] _terrainColors = [];
-    private int _terrainRevision = -1;
     private Control _markers = null!;
     private CanvasLayer _ui = null!;
     private bool _ready, _drag, _pan;
@@ -115,10 +112,6 @@ public partial class SkirmishMain : Node2D
     {
         _terrain = GD.Load<Texture2D>(MapAssets.Path("terrain.png"));
         _terrainColors = GameData.Read<TerrainColorsData>(MapAssets.Path("terrain_colors.json")).Colors;
-        // The wrappers are given back here, not left to the finalizer: one that ran while the engine was closing broke it (23.12).
-        _minimapTexture?.Dispose(); _minimapImage?.Dispose();
-        using (var source = GD.Load<Texture2D>(MapAssets.Path("minimap.png"))) _minimapImage = source.GetImage();
-        _minimapTexture = ImageTexture.CreateFromImage(_minimapImage); _minimap.Texture = _minimapTexture;
     }
     /// <summary>The file of the record of the transfer between the maps (the container of the saves of the original); the checks put their own.</summary>
     /// <summary>The state of the campaign layer (regions, state byte, place): the mission is written into its region when the leader leaves.</summary>
@@ -373,7 +366,7 @@ public partial class SkirmishMain : Node2D
         Battle.FrameBudgetMs = 14; Battle.SearchTimeLimitMs = 5;   // keep the frame rate when a large army makes the world step slow
         Selection.Clear(); Selection.Add(Battle.Hero.Id); _orderMark = null; _drag = _pan = PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = PlacingBridge = false; _bridgeStart = null;
         PendingOrder = 0; Hud.MenuOpen = false; InventoryWindow = null; Manuscript = null; Battle.ItemWindowRequested -= OpenInventory; Battle.ItemWindowRequested += OpenInventory; Battle.ManuscriptRequested -= OpenManuscript; Battle.ManuscriptRequested += OpenManuscript; ResetMessages(); ResetSquads();   // once, also for a map come back to
-        _terrainRevision = -1; _smallMapUpdate = -1; RefreshTerrain(); FocusHero(); RefreshUi(); RedrawWorld();
+        _smallMapUpdate = -1; FocusHero(); RefreshUi(); RedrawWorld();
     }
     public void SelectArmy()
     {
@@ -826,7 +819,7 @@ public partial class SkirmishMain : Node2D
             else { CampaignLeaderLost(); LeaveForDefeat(); }
         }
         if (Battle.Rules.TestMode && Battle.Outcome == "" && Battle.Hero.Alive && Battle.Elapsed - _lastAutoSave >= AutoSaveSeconds) AutoSave();
-        if (Battle.TakeLeaderExit()) CheckBorderCrossing(); RefreshTerrain(); PlaySounds(); UpdateAmbient();
+        if (Battle.TakeLeaderExit()) CheckBorderCrossing(); PlaySounds(); UpdateAmbient();
         if (_placesOf != Battle) { _selectedPlaces.Clear(); _placesOf = Battle; }
         DropMoved(Selection, _selectedPlaces, Battle);
         Selection.RemoveWhere(id => Battle.Find(id) == null); _squadUnits.RemoveWhere(id => Battle.Find(id) == null);
@@ -1380,25 +1373,12 @@ public partial class SkirmishMain : Node2D
         Button("ЛАБОРАТОРИЯ  [F10]", () => GetTree().ChangeSceneToFile("res://scenes/main.tscn"));
         Text("Ранняя версия: бой и ИИ временные. Кампания ещё в работе.", 11);
     }
-    private void RefreshTerrain()
-    {
-        if (_terrainRevision == Battle.TerrainRevision) return;
-        for (int y = 0; y < Battle.Map.Height; y++)
-        for (int x = 0; x < Battle.Map.Width; x++)
-        {
-            var rgb = _terrainColors[Battle.Map.Cells[y * Battle.Map.Width + x] & 65535];
-            _minimapImage.SetPixel(x, y, new Color(rgb[0] / 255f, rgb[1] / 255f, rgb[2] / 255f));
-        }
-        _minimapTexture.Update(_minimapImage); _terrainRevision = Battle.TerrainRevision;
-    }
     private Rect2 MiniRect()
     { float side = Math.Min(_minimap.Size.X, _minimap.Size.Y); return new((_minimap.Size - Vector2.One * side) / 2, Vector2.One * side); }
     private void DrawMinimap()
     {
         if (!_ready) return;
-        var rect = MiniRect(); var world = new Vector2(Battle.Map.Width, Battle.Map.Height) * 32;
-        foreach (var actor in Battle.Actors.Where(a => a.Alive && !Skirmish.IsHiddenAnimal(a) && !a.Scenery))
-            _markers.DrawCircle(rect.Position + actor.Position / world * rect.Size, actor.Structure ? 3 : 2, TeamColor(actor.Team));
+        var rect = MiniRect(); var world = new Vector2(Battle.Map.Width, Battle.Map.Height) * 32; _minimap.Texture = SmallMap();   // the small map of the game (A1D1): the fog hides what stands under it
         var view = GetViewportRect().Size / Camera.Zoom;
         _markers.DrawRect(new Rect2(rect.Position + (Camera.Position - view / 2) / world * rect.Size, view / world * rect.Size), new Color("f1da93"), false);
     }

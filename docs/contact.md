@@ -49,6 +49,7 @@
 
 | Файл | Вид | Код в текущем дереве |
 |---|---|---|
+| `tests/BattleTurnChecks.cs` | `manual_relations_1` | `battle.Diplomacy.Hostile[me] \|= 1u << foe; battle.Diplomacy.Hostile[foe] \|= 1u << me; battle.Diplomacy.Relations[me, foe] = battle.Diplomacy` |
 | `tests/ContainerChecks.cs` | `manual_relations_1` | `battle.Diplomacy.Relations[last, player] = 1; battle.Diplomacy.Hostile[last] &= ~(1u << player);` |
 | `tests/DeathEffectChecks.cs` | `manual_relations_1` | `private static void War(Skirmish battle, byte a, byte b) { battle.Diplomacy.Hostile[a] \|= 1u << b; battle.Diplomacy.Hostile[b] \|= 1u << a; b` |
 | `tests/DialogChecks.cs` | `manual_relations_1` | `battle.Diplomacy.Relations[mage, player] = 1; battle.Diplomacy.Relations[player, mage] = 1;   // they have met` |

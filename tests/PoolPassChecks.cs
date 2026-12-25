@@ -139,7 +139,7 @@ public partial class TestRunner
         int before = Lying(); mage.Record[0x19] = 0; int untouched = Lying(); battle.VisitForTest(mage, 0);
         Check(untouched == before && Lying() == before + 1 && mage.Dying && Held(mage) == 0 && battle.SettlementItems(mage.Record[3])[0] == 0, $"The dead Rufin drops his item in the turn of his death ({before} → {Lying()}, dying {mage.Dying}, {Held(mage)} cells)");
         // 96CD runs twice per update of the objects: 4 pictures of 2 steps are 4 updates.
-        var flash = new byte[0x22]; flash[0x16] = 2; flash[0x17] = 4; battle.MageFlashes.Add(flash); int lasts = 0; while (battle.MageFlashes.Count > 0 && lasts < 20) { battle.Advance(1 / 18.2); lasts++; }
+        var flash = new byte[0x22]; flash[1] = 3; flash[0x16] = 2; flash[0x17] = 4; battle.Stones.Add(flash); int lasts = 0; while (battle.MageFlashes.Any() && lasts < 20) { battle.Advance(1 / 18.2); lasts++; }
         Check(lasts == 4, $"The flash of a mage's strike lasts 4 updates ({lasts})");
     }
 

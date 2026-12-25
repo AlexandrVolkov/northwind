@@ -102,7 +102,7 @@ public sealed partial class Skirmish
             foreach (var a in world.Touched.ToArray()) if (!a.Alive) battle.Kill(a);
             return g.Eax;
         }
-        public byte Tick => battle.Tick19E9(0);
+        public byte Tick => battle.ScriptTick(0);
         public ushort TemplateBase => BinaryPrimitives.ReadUInt16LittleEndian(Current.Parameters.AsSpan(0x48));
         public void Remove(byte[] r) => Removed = true;
 

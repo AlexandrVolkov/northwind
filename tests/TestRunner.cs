@@ -89,6 +89,8 @@ public partial class TestRunner : Node
                 case "handover-pass": HandOverPassChecks(); break;
                 case "first-turn": FirstTurnChecks(); break;
                 case "hermit-land": HermitLandChecks(); break;
+                case "flow-birds": FlowBirdChecks(); break;
+                case "battle-turn": BattleTurnChecks(); break;
                 case "hermit-offers": await HermitOfferChecks(); break;
                 case "world-image": WorldImageChecks(); break;
                 case "campaign-tour": await CampaignTourChecks(); break;

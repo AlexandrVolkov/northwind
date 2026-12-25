@@ -38,6 +38,18 @@ public sealed class SkirmishRules
     public bool OldDeathTurn { get; set; }
     /// <summary>A journal older than the version 15: a hermit takes for his land a circle of 20 cells and looks at the buildings alone (FS:163 = 11C1A takes the territory of his participant, and Магус and Гарик mind the units too).</summary>
     public bool OldHermitLand { get; set; }
+    /// <summary>A journal older than the version 16: the help of the flow (docs/flow.md) sends a hovering raven of the player away from a building and takes it for the unit that blocks an exit.</summary>
+    public bool OldBirdFlow { get; set; }
+    /// <summary>A journal older than the version 16: a shot or a blow whose target died during the swing is not made (945C asks nobody: the arrow flies to the point taken at the start of the swing).</summary>
+    public bool OldLostShot { get; set; }
+    /// <summary>A journal older than the version 16: the wolves, the bears and the phantom 32 at rest enter 82C3 with the request bit of the step in BL. In the original their own code has changed BL by then (FS:129, D895, FS:71).</summary>
+    public bool OldBeastState { get; set; }
+    /// <summary>A journal older than the version 16: a new unit loses the bit 80h of +14 after the vitals 90E9, so the one that dies in its first turn keeps it.</summary>
+    public bool OldFirstTurn { get; set; }
+    /// <summary>A journal older than the version 16: the scripts of the effects and of the things on the ground read the counter of the world steps [19E9] in place of fs:[10], and the flash of a mage stands outside the pool of the effects.</summary>
+    public bool OldEffectPass { get; set; }
+    /// <summary>A journal older than the version 16: an open pit trap does not take the cells of the walkers, they walk over it.</summary>
+    public bool OldPits { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -159,6 +171,9 @@ public sealed partial class Skirmish : IDisposable
     public static uint EffectParent(SkirmishActor actor) => actor.PoolRecord >= 0 ? (uint)actor.PoolRecord : OffPoolBase + (uint)actor.Id;
     /// <summary>[19E9] as the effect scripts and the item handlers of world step <paramref name="step"/> (0 or 1) of the object update see it: 9BF9 raises it at the end of every world step and 42BB updates the objects (and raises
     /// [19EA] with fs:[10], here <c>_globalTick</c>, before the update) on every second step, so during the update number k (<c>_globalTick</c> = k + 1) it is 2k + step.</summary>
+    /// <summary>fs:[10], which the scripts of ARMY__0n.WRK read, those of the effects and of the things on the ground too: 42E1 raises it together with [19EA], once in an update of the objects, so both steps of the pool see the same number.
+    /// The journals before the version 16 have [19E9] of the world step there.</summary>
+    internal byte ScriptTick(int step) => Rules.OldEffectPass ? Tick19E9(step) : _globalTick;
     internal byte Tick19E9(int step) => (byte)(2 * (_globalTick - 1) + step - _runningShift);
     private int _runningShift;   // [19E9] and [19EA] go on over the maps (2D9E does not clear them), and an odd number of steps moves them against each other
     private SkirmishEffects? _fx;
@@ -173,7 +188,7 @@ public sealed partial class Skirmish : IDisposable
             using var table = System.Text.Json.JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/original_effect_types.json"));
             return _fx = new SkirmishEffects(OriginalEffectTypes.Load(table.RootElement), (uint)Map.Width * 32, (uint)Map.Height * 32, new SkirmishEffectWorld(this), Stones, StepStone, r => new RockfallWorld(this, r) { Rock = r }, CreateStone,
                 (r, aimX, aimY) => new RockfallWorld(this, r) { Rock = r, Step = _poolStep }.Aim(aimX, aimY),
-                new SkirmishEffects.DeathServices { File = FileNumber, World = DeathWorldOf, Corpse = RunCorpse });
+                new SkirmishEffects.DeathServices { File = FileNumber, World = DeathWorldOf, Corpse = RunCorpse }) { Own = r => !Rules.OldEffectPass && IsOwnScript(r) };
         }
     }
     /// <summary>FS:19 asked by a script: kept in <see cref="EffectRequests"/> and, for a type the pool runs (<see cref="SkirmishEffects.Kind"/>), made in the pool with the record of the creator.</summary>
@@ -195,8 +210,8 @@ public sealed partial class Skirmish : IDisposable
             {
                 int plane = battle.Occupancy.Width * battle.Occupancy.Height;
                 var found = OriginalCombatRules.FindStruck(BinaryPrimitives.ReadUInt32LittleEndian(Current.AsSpan(7)), BinaryPrimitives.ReadUInt32LittleEndian(Current.AsSpan(0xc)), Current[5], (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
-                    (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
-                g.Zf = found.Reference == 0; g.Eax = (g.Eax & 0xffffff00) | found.TerrainClass; _under = battle.Find(found.Reference); _found = _under?.Record ?? _found; return;
+                    (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0, r => battle.FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
+                g.Zf = found.Reference == 0; g.Eax = (g.Eax & 0xffffff00) | found.TerrainClass; _under = battle.FindStanding(found.Reference); _found = _under?.Record ?? _found; return;
             }
             if (slot == 0x119)   // BFC9 on the object 982B has found (EDI): AL the attack, AH the kind; EDX its template
             {
@@ -216,7 +231,7 @@ public sealed partial class Skirmish : IDisposable
             int plane = battle.Occupancy.Width * battle.Occupancy.Height; SkirmishActor? victim = null;
             byte terrain = OriginalBuildingEffectServices.Strike(Current, ax, (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
                 (p, cell) => p * plane + cell < battle.Occupancy.Cells.Length ? battle.Occupancy.Cells[p * plane + cell] : 0,
-                r => battle.Find(r) is { Scenery: false } a && !IsBird(a) ? (victim = a) is { } v ? (v.Record, v.Parameters) : null : null);
+                r => battle.FindStanding(r) is { Scenery: false } a && !IsBird(a) ? (victim = a) is { } v ? (v.Record, v.Parameters) : null : null);
             if (victim is { Alive: false }) battle.Kill(victim);
             return terrain;
         }
@@ -253,7 +268,7 @@ public sealed partial class Skirmish : IDisposable
         }
         public (byte[] Part, uint Ptr) Part6D() => No<(byte[], uint)>();
         public byte[] Service1B7(byte al) => No<byte[]>();
-        public byte Tick => battle.Tick19E9(battle._poolStep);   // [19E9] rises in every world step (9BF9); a step of the pool is one of the two of an update
+        public byte Tick => battle.ScriptTick(battle._poolStep);
         /// <summary>The jump of a blow into 6FE or 735 with AH = 0: its record becomes the spark.</summary>
         public void Jump(uint target, uint eax, uint ebx)
         {
@@ -530,6 +545,8 @@ public sealed partial class Skirmish : IDisposable
         ActorOf(0); ActorOfRecord(actor.Record);
         if (Actors.Remove(actor)) { _actorsIndexed = Actors.Count; _recordsIndexed = Actors.Count; }
     }
+    /// <summary>Who stands on the cell for 982B (FS:A1): the killed too, until the turn in which he falls (90E9) takes him off the planes. A second arrow of the same pass strikes him with a spark. The journals before the version 16 see the living only.</summary>
+    internal SkirmishActor? FindStanding(uint id) => Find(id) ?? (!Rules.OldLostShot && _actorIndex.TryGetValue(id, out var fallen) && (StruckDown(fallen) || fallen.Collapsing && !fallen.Removed) ? fallen : null);
     public SkirmishActor? Find(uint id)
     {
         for (; _actorsIndexed < Actors.Count; _actorsIndexed++) _actorIndex.TryAdd(Actors[_actorsIndexed].Id, Actors[_actorsIndexed]);   // the first of equal ids, as before
@@ -988,7 +1005,7 @@ public sealed partial class Skirmish : IDisposable
         DetachDeparted(); Diplomacy.Time = WorldTime;
         _globalTick = unchecked((byte)(_globalTick + 1));   // 42BB raises [19EA] (fs:[10]) before it updates the objects
         Prof("pass", () => WalkPool(dt));
-        TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
+        if (Rules.OldEffectPass) TickRocks(); TickFlow(); TickRepairs(); _poolStep = 0;   // 96CD: the scripts of the pool step twice per object update, like the stones of TickStones
         Prof("fog", TickFog);
     }
     /// <summary>42F4..43A9: every participant in order, every object of his chain (buildings, units and the dying together) in the order of the pool, from +0E by the strides +10. The end of the chain (+9) is read again
@@ -1042,6 +1059,8 @@ public sealed partial class Skirmish : IDisposable
     internal void VisitForTest(SkirmishActor actor, byte random) { SeedForTest(random, 0); VisitObject(actor, 0); }
     /// <summary>For the checks: every object at its turn of the pass.</summary>
     internal Action<SkirmishActor>? Visited;
+    /// <summary>For the checks: each of the two steps of the effect pool (96CD) of an update.</summary>
+    internal Action? PoolStepping;
     private void UpdateObject(SkirmishActor actor, double dt)
     {
         if (actor.Scenery && StepScenery(actor)) return;   // by the kind, before the rest: a jug is a structure too, and a broken one or a fallen dragon still runs its script
@@ -1060,13 +1079,19 @@ public sealed partial class Skirmish : IDisposable
         if (!BirdBrain && IsBird(actor)) StepAdapterBird(actor);
         if (!actor.Alive) LeaderContinuation(actor);   // the leader's 116E comes after FS:E1 of this very turn
     }
+    /// <summary>The first instructions of the script of a unit (TEST [ESI+14], 80h; AND 7Fh; FS:1D): a new object loses the bit and opens the fog around it, before 90E9 (which may take its health in this very turn).</summary>
+    private void FirstTurn(SkirmishActor actor)
+    {
+        if ((actor.Record[0x14] & 0x80) == 0) return;
+        actor.Record[0x14] &= 0x7f; if (actor.Record[0] != 0) Reveal(actor);
+    }
     /// <summary>What the script of a unit (AH = 1) does before 90E9 sends the one without health to its death: a new object loses the bit 80h of +14 and FS:1D = 81D9 opens the fog around it (813E; its place on the planes, 43E5, goes
     /// again in the same turn, A4FE), a loaded carrier drops the load and becomes an empty worker (A37..A43, 948..954), a struck siege machine throws its debris.</summary>
     internal void DeathHead(SkirmishActor actor)
     {
         if (!Rules.OldDeathTurn)
         {
-            if ((actor.Record[0x14] & 0x80) != 0) { actor.Record[0x14] &= 0x7f; if (actor.Record[0] != 0) Reveal(actor); }
+            FirstTurn(actor);
             EmptyCarrier(actor);
         }
         else if (actor.OldRecord) EmptyCarrier(actor);
@@ -1105,7 +1130,7 @@ public sealed partial class Skirmish : IDisposable
     private void WorldStep(int step)
     {
         _poolStep = step;
-        Fx.Update(); TickMageFlashes(); FinishStones();
+        PoolStepping?.Invoke(); Fx.Update(); TickMageFlashes(); FinishStones();
         Prof("population", () => PopulationStep(step));
         if (!LeaderAway) { HealStep(); ItemStep(step); }   // 31C2, 31C7: only the mission loop 319F calls them; 11087 (an arrival, the time spent on other maps) has neither (docs/arrival-random.md)
         CheckLeader(); if (!LeaderAway) MessageScan?.Invoke();   // 44C0 (its widget callbacks are the scene's), F5CE
@@ -1132,6 +1157,7 @@ public sealed partial class Skirmish : IDisposable
             if (!actor.Alive || actor.Scenery) return;   // decorations do nothing
             actor.AttackTimer -= dt; actor.ReplanTimer -= dt;
             _returnTable = null;
+            if (!Rules.OldFirstTurn) FirstTurn(actor);
             if (actor.Source.TemplateFile == FaunaFile && actor.Source.TemplateIndex == 0) ObjectVoice(actor, 0, 0x7ff);   // ARMY__05.WRK 27..31: FS:129 with no sound before the vitals; its random byte is spent (the raven has no such call)
             long t0 = P0(); TickVitals(actor); P1("u.vitals", t0);
             if (actor.Source.TemplateFile == "ARMY__01.DAT" && BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) == 0xf64)
@@ -1350,8 +1376,8 @@ public sealed partial class Skirmish : IDisposable
         {
             uint x = BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(7)), y = BinaryPrimitives.ReadUInt32LittleEndian(arrow.AsSpan(0xc));
             var found = OriginalCombatRules.FindStruck(x, y, arrow[5], (byte)Map.Width, Map.Cells, _properties,
-                (p, cell) => Occupancy.Cells[p * plane + cell], r => Find(r) is { } a ? (a.Record, a.Parameters) : null);
-            var victim = Find(found.Reference);
+                (p, cell) => Occupancy.Cells[p * plane + cell], r => FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
+            var victim = FindStanding(found.Reference);
             var (state, arrowSound, argument) = OriginalArrowRules.Step(arrow, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : new byte[171],
                 victim != null, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
             EffectSound(arrow, arrowSound);
@@ -1384,6 +1410,7 @@ public sealed partial class Skirmish : IDisposable
     }
     private void StepStone(byte[] stone)
     {
+        if (IsOwnScript(stone)) { StepRock(stone, _poolStep); return; }
         if (stone[0] == ArrowType) { StepArrow(stone); return; }
         int plane = Occupancy.Width * Occupancy.Height;
         {
@@ -1426,8 +1453,8 @@ public sealed partial class Skirmish : IDisposable
                     (px, py) =>
                     {
                         var found = OriginalCombatRules.FindStruck(px, py, stone[5], (byte)Map.Width, Map.Cells, _properties,
-                            (p, cell) => Occupancy.Cells[p * plane + cell], r => Find(r) is { } a ? (a.Record, a.Parameters) : null);
-                        hit = Find(found.Reference);
+                            (p, cell) => Occupancy.Cells[p * plane + cell], r => FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
+                        hit = FindStanding(found.Reference);
                         return (hit != null ? (hit.Record, hit.Parameters) : null, found.TerrainClass);
                     }, (uint)(Map.Width * 32), (uint)(Map.Height * 32), _terrainCatalog.NextRandomByte);
                 if (hit is { Alive: false }) Kill(hit);
@@ -1487,7 +1514,7 @@ public sealed partial class Skirmish : IDisposable
         public (uint Reference, byte Terrain) Struck(uint x, uint y, byte layer)
         {
             var found = OriginalCombatRules.FindStruck(x, y, layer, (byte)battle.Map.Width, battle.Map.Cells, battle._properties,
-                (p, cell) => battle.Occupancy.Cells[p * Plane + cell], r => battle.Find(r) is { } a ? (a.Record, a.Parameters) : null);
+                (p, cell) => battle.Occupancy.Cells[p * Plane + cell], r => battle.FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
             return (found.Reference, found.TerrainClass);
         }
         public (uint Reference, byte Terrain) InCell(uint x, uint y, byte layer)
@@ -1533,7 +1560,7 @@ public sealed partial class Skirmish : IDisposable
         // The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA], the bytes of the fog. The original takes four of them for a
         // reference; 0 is no object, any other value points beside the objects, and what lies there cannot be repeated. ADAPTER: the port finds nothing there.
         var found = OriginalCombatRules.CellObject(hit.X, hit.Y, hit.Layer, (byte)Map.Width, Map.Cells, _properties, (p, cell) => p < 3 ? Occupancy.Cells[p * plane + cell] : 0);
-        var victim = Find(found.Reference);
+        var victim = FindStanding(found.Reference);
         var effect = new byte[0x22]; effect[0] = 6; effect[5] = hit.Layer;
         BinaryPrimitives.WriteUInt32LittleEndian(effect.AsSpan(7), hit.X); BinaryPrimitives.WriteUInt32LittleEndian(effect.AsSpan(0xc), hit.Y);
         int? sound = OriginalCombatRules.CellHitEffect(effect, worker.Record, victim != null ? victim.Record : new byte[54], victim != null ? victim.Parameters : worker.Parameters,
@@ -1543,7 +1570,7 @@ public sealed partial class Skirmish : IDisposable
         if (victim is { Alive: false }) Kill(victim);
     }
 
-    private void ResolveImpact(SkirmishActor actor, SkirmishActor target, WorkerImpact impact)
+    private void ResolveImpact(SkirmishActor actor, SkirmishActor? target, WorkerImpact impact)
     {
         if (impact.X >= Map.Width * 32 || impact.Y >= Map.Height * 32) return; // 9727 rejects points outside the map
         Effects.Add(new BattleEffect { From = actor.Position, To = new Vector2(impact.X, impact.Y), Team = actor.Team });
@@ -1552,9 +1579,9 @@ public sealed partial class Skirmish : IDisposable
         {
             int plane = Occupancy.Width * Occupancy.Height;
             var found = OriginalCombatRules.FindStruck(impact.X, impact.Y, impact.Layer, (byte)Map.Width, Map.Cells, _properties,
-                (p, cell) => Occupancy.Cells[p * plane + cell], r => Find(r) is { } a ? (a.Record, a.Parameters) : null);
-            var victim = Find(found.Reference);
-            var strike = new byte[0x22];
+                (p, cell) => Occupancy.Cells[p * plane + cell], r => FindStanding(r) is { } a ? (a.Record, a.Parameters) : null);
+            var victim = FindStanding(found.Reference);
+            var strike = new byte[0x22]; strike[5] = impact.Layer;   // 9727: BH
             int? strikeSound = OriginalCombatRules.StrikeEffect(strike, actor.Record, victim != null ? victim.Record : new byte[54],
                 victim != null ? victim.Parameters : actor.Parameters, victim != null, _terrainCatalog.NextRandomByte);
             var point = new byte[0x22]; BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(7), impact.X); BinaryPrimitives.WriteUInt32LittleEndian(point.AsSpan(0xc), impact.Y);
@@ -1650,7 +1677,7 @@ public sealed partial class Skirmish : IDisposable
     private void Kill(SkirmishActor target)
     {
         if (target.OldRecord) { EndOldRecord(target); return; }
-        if (StruckDown(target)) return;
+        if (StruckDown(target) || !Rules.OldLostShot && target.Collapsing) return;   // he falls in his own turn; a building in the countdown of its tail is dead already, a late arrow changes nothing (BFC9 asks for +19 > 0)
         Bury(target);
     }
     private void Bury(SkirmishActor target)
