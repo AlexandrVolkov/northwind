@@ -11,7 +11,7 @@
   - а адрес **`0x0896..0x0985`** (`ARMY__01:13`) — **Лесопилка орды**, принимающая брёвна от `0x0B4F` (`+31 == 3`, `DAT[40] & 0x20000`).
 - **100 % кода уже перенесено (`ported`):** все 4 скрипта `ARMY__01.WRK` (`0x0A77`, `0x0B4F`, `0x0C1C`, `0x0896`) переведены в [`scripts/OriginalObjectScripts.cs`](../scripts/OriginalObjectScripts.cs) (`OriginalUnitScript.Worker`, `OriginalBuildingScripts`), и все **39** вызовов `FS`-служб/обработчиков `LE:1` имеют статус `ported`.
 - **Состояния 0..4 пустого рабочего `0x0A77` вызывают ровно те же `LE:1`-обработчики, что и `7F5` (`82C3, 8273, 839F, 84AA, 86B6`)!** Единственное отличие таблицы `0x0A77` от `7F5` — состояние 5 (стройка) пустое (`xor al, al; ret`), так как рабочий орды не строит.
-- **Статус в схватке (G38, проверено динамически по `scripts/Skirmish*.cs`):** итоговый статус **`частично`** — дерево: **подключено (21.12)** (`HordeWorkerHandlers` / `HordeCarrierHandlers`, `HordeCarrierZero = 0xf0000bd1`, возврат `BE9`/`CB0` в `OriginalCarrierRules`, `123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` в `BuildingKinds`); руда орды (`C1C`/`86B6`): **открыта (частично: `OreLed`/`WorkerVariant`/`A9B` — только `ARMY__02`)**.
+- **Статус в схватке (G38, проверено динамически по `scripts/Skirmish*.cs`):** итоговый статус **`частично`** — дерево: **подключено (21.12)** (`HordeWorkerHandlers` / `HordeCarrierHandlers`, `HordeCarrierZero = 0xf0000bd1`, возврат `BE9`/`CB0` в `OriginalCarrierRules`, `123D3` через `OriginalUnitScript.Worker`, лесопилка `0x0896` в `BuildingKinds`); руда орды (`C1C`/`86B6`): **открыта (частично: `WorkerVariant`/`MineExtract` — только `ARMY__02`)**.
 
 ## 2. Таблицы состояний `ARMY__01.WRK` (`0x0A77 / 0x0B4F / 0x0C1C`) против `ARMY__02.WRK` (`0x07F5 / 0x08FE / 0x09ED`)
 
@@ -86,17 +86,16 @@
 - **Дерево орды (`0x0A77` / `0x0B4F` / лесопилка `0x0896`) — подключено (21.12):**
   - В [`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs) добавлены таблицы `HordeWorkerHandlers`, `HordeCarrierHandlers`, `HordeOreCarrierHandlers`, псевдоадрес `HordeCarrierZero = 0xf0000bd1` (состояние 0 `0x0BD1`/`0x0C9E`), возврат `BE9`/`CB0` через `OriginalCarrierRules.Return(..., horde: true)` и `OriginalUnitScript.Worker`, выдача бревна `case 0x123d3` через `OriginalUnitScript.Worker(..., 7, ...)`, предикаты `EmptyWorkerScript`/`TimberCarrierScript`/`OreScript` и лесопилка `("ARMY__01.DAT", 0x896)` (`k = 6`) в `BuildingKinds`.
 - **Руда орды (`0x0C1C` / `0x86B6`) — остаётся открытой:**
-  - `SkirmishActionWorld.OreLed`: жёсткий фильтр `ARMY__02.DAT` (в отличие от `AiMinerLed`, который уже принимает `OreScript(actor)`).
   - `SkirmishMining.WorkerVariant` / `MineExtract`: жёсткая индексация `_templates.Armies["ARMY__02.DAT"]` вместо армии рабочего (`ARMY__01` шаблоны `15`/`16`/`17`).
-  - `Skirmish.cs` ветка `A9B` (`OriginalOreRules.ReturnEmpty`): завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`); парный `CB0` уже стоит отдельной строкой, но шахтная добыча орды (`C1C`/`86B6`) целиком ещё не сведена.
+  - `SkirmishActionWorld.RecordWorkerStep`, ветка `A9B` (`OriginalOreRules.ReturnEmpty`): завязана на `WorkerVariant(OriginalOreRules.EmptyWorker)` (`ARMY__02`); парный `CB0` уже стоит отдельной строкой, но шахтная добыча орды (`C1C`/`86B6`) целиком ещё не сведена.
 
 ## Что сделать Claude
 
 Дерево рабочих орды (`ARMY__01:15/16` + лесопилка `0x0896`) уже подключено 21.12. Для закрытия оставшейся **руды орды (`C1C`/`86B6`)**:
 
-1. **[`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs), метод `OreLed`:** заменить жёсткий фильтр `ArmyFileName(actor.Record[0]) == "ARMY__02.DAT" && ... is 0x7f5 or 0x9ed` на общий `OreScript(actor)` (как уже сделано в `AiMinerLed`).
+1. ~~`OreLed`~~ — закрыто 24.12: всех рабочих ведёт `RecordLed`, а `OreScript` принимает `A77` и `C1C`.
 2. **[`scripts/SkirmishMining.cs`](../scripts/SkirmishMining.cs), методы `WorkerVariant` и `MineExtract`:** параметризовать выбор таблицы шаблонов по армии рабочего (`ARMY__01.DAT`: пустой `15`, дерево `16`, руда `17`; `ARMY__02.DAT`: `10`, `11`, `8`), а в `MineExtract` передавать `OriginalUnitScript.Worker` / шаблоны `ARMY__01` при `visitor.Source.TemplateFile == "ARMY__01.DAT"` (после сверки сценария C108 в Unicorn).
-3. **[`scripts/Skirmish.cs`](../scripts/Skirmish.cs), ветка `OreLed(actor) || aiMiner`:** свести возврат пустого рабочего (`A9B` для `ARMY__02` и `CB0` для `ARMY__01`) на единую ветвь через `ReturnToWorker(horde)` / `WorkerVariant` с параметром армии.
+3. **[`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs), `RecordWorkerStep`:** возврат `CB0` носильщика `C1C` уже стоит рядом с `A9B` носильщика `9ED`; остаётся только выдача груза из пункта 2.
 4. **Чем проверить:**
    - Python-аудит G29/G38 и G33: `python3 tools/army01_worker_audit.py --check && python3 tools/wrk_wiring_candidates_audit.py --check && python3 -m unittest tests/test_army01_worker_audit.py tests/test_wrk_wiring_candidates.py`.
    - C#-проверка: `dotnet run --project tests/Northwind.Tests.csproj -- wrk-worker` и `dotnet run --project tests/Northwind.Tests.csproj -- ai-workers`.

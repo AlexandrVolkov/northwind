@@ -45,7 +45,8 @@ public sealed partial class Skirmish
     public bool BarracksRecruitmentBlocked(SkirmishActor barracks) => _blockedBarracks.Contains(barracks.Id);
     private static int CountQueue(SkirmishActor producer)
     { if (producer.Record.Length < 0x27) return 0; int count = 0; foreach (byte slot in producer.Record.AsSpan(0x22, 5)) if (slot != 0xff) count++; return count; }   // a short record (ARMY__01 buildings) holds no queue
-    private TemplateEntry? QueuedTemplate(SkirmishActor producer) => CountQueue(producer) == 0 ? null : _templates.Armies[producer.Source.TemplateFile].Templates[producer.Record[0x22]];
+    /// <summary>The order in work: the slot +22 alone (A87C, A8A6). A producer that falls gets +22 = FFh and +27 = FFh (ARMY__02.WRK 199, 2D1, 1295) and keeps the slots behind.</summary>
+    private TemplateEntry? QueuedTemplate(SkirmishActor producer) => CountQueue(producer) == 0 || producer.Record[0x22] == 0xff ? null : _templates.Armies[producer.Source.TemplateFile].Templates[producer.Record[0x22]];
     private string ProductionText(SkirmishActor producer)
     {
         if (QueuedTemplate(producer) is not { } template) return "Очередь найма пуста";
@@ -144,7 +145,7 @@ public sealed partial class Skirmish
         return unitRules != null && unitRules.Damage != 0;
     }
     private ResourceQuad Wallet(int team) => team == 0 ? Resources : AiResources(SlotOfTeam(team));
-    private void SetWallet(int team, ResourceQuad value) { if (team == 0) SetResources(value); else SetAiResources(SlotOfTeam(team), value); }
+    internal void SetWallet(int team, ResourceQuad value) { if (team == 0) SetResources(value); else SetAiResources(SlotOfTeam(team), value); }
     private void TickProduction(SkirmishActor producer)
     {
         if (!producer.Alive || producer.ConstructionRemaining > 0 || QueuedTemplate(producer) is not { } template) return;

@@ -4,7 +4,9 @@ namespace Northwind;
 
 /// <summary>The services of the arrival that are not ported here: A758 (a new object: AL army, AH participant, BL template, BH plane; ZF = 1 and EDI the object), AC63 (can the object
 /// stand on the cell ECX, EDX: ZF = 1) and 43B0 (occupancy of the object: EAX its offset in the pool, ESI its pointer).</summary>
-public interface IArriveWorld { bool Allocate(uint eax, uint ebx, out uint edi); bool Probe(uint eax, uint ebx, uint ecx, uint edx); void Occupy(uint eax, uint esi); }
+public interface IArriveWorld { bool Allocate(uint eax, uint ebx, out uint edi); bool Probe(uint eax, uint ebx, uint ecx, uint edx); void Occupy(uint eax, uint esi);
+    /// <summary>EXCEPTION of the port (docs/campaign-tour.md): after a search that found nothing, a place the world refused although AC63 takes it. The original has none.</summary>
+    bool Refused(out uint x, out uint y) { x = y = 0; return false; } }
 
 /// <summary>The arrival of the objects on the map of destination (LE:1 0x10802..0x10B74, docs/campaign-transition.md): the record (place, 0x22) of the save file gives the resources and
 /// the relations of the participant of the player and the objects of every participant, which get a place (10AD2: a search around the position) and a new object; the counters are cleared;
@@ -175,6 +177,7 @@ public sealed class OriginalCampaignArrive(byte[] ds, ISaveDos dos, IArriveWorld
             }
             Ebx = Hi(Ebx, (byte)((Ebx >> 8) + 1));
         }
+        if (world.Refused(out uint x, out uint y)) { Ecx = x; Edx = y; Zf = true; }   // nobody is lost because of the exception
         Finish(s);
     }
     private void Cmp(uint a, uint b) { Zf = a == b; }

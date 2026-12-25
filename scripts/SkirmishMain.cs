@@ -464,7 +464,7 @@ public partial class SkirmishMain : Node2D
     public void StartLabResearch(Skirmish.ResearchRow row) { if (SelectedLab is { } lab) { Battle.StartResearch(lab, row); RefreshUi(); } }
     public BuildItem[] BuildItems() => SelectedProducer is { } p ? ProducerItems(p) : CastleBuildItems();
     public bool BuildMenuVisible => (BuildMenuOpen && Selection.Count == 1 && Selection.Contains(Battle.PlayerCastle.Id) && Battle.PlayerCastle.Alive) || SelectedProducer != null;
-    public TemplateEntry? PlacingTemplate => PlacingLeader ? (Battle.Find(_placingLeader) is { } leader ? Battle.LeaderBuildEntry(leader) : null) : PlacingFactory ? Battle.TemplateOf(_placingIndex) : PlacingBarracks ? Battle.BarracksTemplate : PlacingMill ? Battle.MillTemplate : PlacingMine ? Battle.MineTemplate : PlacingFarm ? Battle.FarmTemplate : null;
+    public TemplateEntry? PlacingTemplate => PlacingLeader ? (Battle.Find(_placingLeader) is { } leader ? Battle.PlaceableOf(leader) : null) : PlacingFactory ? Battle.TemplateOf(_placingIndex) : PlacingBarracks ? Battle.BarracksTemplate : PlacingMill ? Battle.MillTemplate : PlacingMine ? Battle.MineTemplate : PlacingFarm ? Battle.FarmTemplate : null;
     public void HireWorker()
     {
         if (!Selection.Contains(Battle.PlayerCastle.Id)) return;
@@ -649,10 +649,11 @@ public partial class SkirmishMain : Node2D
             case (2, 3): PendingOrder = 3; break;
             case (4, 4) when unit.Worker: PendingOrder = 4; break;
             case (8, 7) when unit.Worker: PendingOrder = 8; break;
+            case (0, 5) when unit.Worker: Battle.CarryLoad(Selection); PendingOrder = 0; break;   // «Отнести мешок», «Отнести бревно»
             case (6, 6): PendingOrder = 6; _orderUnit = unit.Id; break;   // «Захватить»: 5297 arms the mode 6, the map click goes to 52A6
             case var _ when slot.Sprite == 874 && unit.Id == Battle.PlayerCastle.Id: BuildMenuOpen = !BuildMenuOpen; break;
             case (9, _) when Skirmish.IsPlayerLab(unit): OpenLabDialog(unit); break;
-            case (5, _) when unit.Hero: _placingLeader = unit.Id; PlacingLeader = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingBridge = false; PendingOrder = 0; RefreshUi(); break;   // 61C7 → 51AC: [2849] = the castle, [2] = 5
+            case (5, _) when Battle.PlaceableOf(unit) != null: _placingLeader = unit.Id; PlacingLeader = true; PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingBridge = false; PendingOrder = 0; RefreshUi(); break;   // 61C7 → 51AC: [2849] = the castle of the leader, the pit of the worker («Вырыть яму»), [2] = 5
             case (11, _) when unit.Hero: OpenInventory(); break;   // «Выбор» of the leader (ARMY__02 template 20): 61C7 dispatches the mode 0Bh to 5593   // «Вход»: 54B4 opens the screen of the block of the AH = 6 table
             case var _ when slot.Label == "Ремонт" && unit.Structure: Battle.StartRepair(unit); break;
             case (0, _) when slot.Label == "Построить" && Skirmish.ScriptProducer(unit): Battle.StartProduction(unit); break;   // slot 4: the next action 4, the script produces (FS:49)
@@ -840,12 +841,10 @@ public partial class SkirmishMain : Node2D
         if (Selection.Count == 0) { Battle.Log("Сначала выделите отряды: рамкой или Ctrl+A."); return; }
         var target = Pick(point);
         var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
-        if (target != null && Skirmish.IsGroundItem(target)) Each(() => Battle.Visit(Selection, target.Id));
-        else if (target != null && Skirmish.IsContainer(target)) Each(() => target.Record[0x14] == 2 ? Battle.Visit(Selection, target.Id) : Battle.Attack(Selection, target.Id));
-        else if (target != null && Battle.Attackable(target)) OrderAttack(target);
-        else if (target?.Source.TemplateName == "Лесопилка" && Battle.DeliverTimber(Selection, target.Id)) { }
+        if (target != null && Battle.Attackable(target)) OrderAttack(target);
         else if (target?.Source.TemplateName == "Шахта" && Selection.Any(id => Battle.Find(id)?.Worker == true) && StopAndMine(target)) { }
-        else if (Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id)?.Worker == true)) OrderTimber(cell);
+        else if (target != null && Selection.All(id => Battle.Find(id) is { Worker: true } unit && !Battle.CanFell(unit))) return;   // 4CF2..4D2E → 4B02: the carriers have neither «Захватить» nor «Атаковать», a click on an object is no order for them
+        else if (target == null && Battle.Harvestable(cell) && Selection.Any(id => Battle.Find(id) is { } unit && Battle.CanFell(unit))) OrderTimber(cell);   // 4C5F..4C95: the class of the tile is 1 (D101) and the slot 3 has the mode 4
         else OrderMove(cell);
         _orderMark = point; _markUntil = Battle.Elapsed + 2;
     }
@@ -951,9 +950,9 @@ public partial class SkirmishMain : Node2D
                 var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
                 if (PlacingLeader)
                 {
-                    // 520B: a valid place ([27F4]) and the click write the leader's +32/+33 and the request of slot 4; 4938 ends the mode.
+                    // 520B: a valid place ([27F4]) and the click write the unit's +32/+33 and the request of its slot (4 of the leader, 5 of the worker); 4938 ends the mode.
                     if (Battle.Find(_placingLeader) is not { Alive: true } leader) PlacingLeader = false;
-                    else if (Battle.OrderLeaderBuild(leader, cell)) { PlacingLeader = false; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
+                    else if (leader.Hero ? Battle.OrderLeaderBuild(leader, cell) : Battle.OrderDig(leader, cell)) { PlacingLeader = false; _orderMark = point; _markUntil = Battle.Elapsed + 2; }
                     RefreshUi(); return;
                 }
                 if (!Explored(cell)) return;   // AFA6: nothing is built where the player has not been
@@ -1015,7 +1014,7 @@ public partial class SkirmishMain : Node2D
             if (_frames.TryGetValue(("ARMY__03.DAT", 12, BinaryPrimitives.ReadUInt16LittleEndian(pit.AsSpan(1))), out var pitFrame))
                 DrawTextureRectRegion(_spritesHorde, new Rect2(spot - new Vector2(pitFrame.Width >> 1, (pitFrame.Height >> 1) + pit[0x0c]), new Vector2(pitFrame.Width, pitFrame.Height)), new Rect2(pitFrame.X, pitFrame.Y, pitFrame.Width, pitFrame.Height));
         }
-        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7)) DrawActor(actor);   // bridges lie under everything that walks
+        foreach (var actor in Battle.Actors.Where(a => (a.Alive || a.Collapsing) && a.Index02 == 7 || Skirmish.IsWorkerPit(a))) DrawActor(actor);   // the bridges and the pits (plane 0) lie under everything that walks
         // 1D616: the footprints of the walkers (ARMY__00 types 1, 10h, 17h; DAT+A2 of the template) go through 1D301 into the same list as the objects, sorted by Y and then X (1D1D0),
         // and 1D3A4 draws each at x − width / 2, y − height / 2 − the lift +11h (OriginalFootsteps.Anchor, the arithmetic of the verified OriginalFootsteps.Project without the camera).
         var layer = new List<(float Y, float X, SkirmishActor? Actor, byte[]? Print)>();
@@ -1070,7 +1069,7 @@ public partial class SkirmishMain : Node2D
             var point = GetGlobalMousePosition(); var cell = new Vector2I((int)MathF.Floor(point.X / 32), (int)MathF.Floor(point.Y / 32));
             var parameters = (PlacingTemplate ?? Battle.MillTemplate).Construction;
             var rect = new Rect2((Vector2)((cell - new Vector2I(parameters.FootprintWidth / 2, parameters.FootprintHeight / 2)) * 32), new Vector2(parameters.FootprintWidth * 32, parameters.FootprintHeight * 32));
-            bool clear = !Battle.Paused && Explored(cell) && Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbeLeaderBuild(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
+            bool clear = !Battle.Paused && Explored(cell) && (PlacingLeader || Battle.CanAfford(PlacingTemplate ?? Battle.MillTemplate)) && (PlacingLeader ? (Battle.Find(_placingLeader) is { } builder ? Battle.ProbePlaceable(builder, cell) : new(ConstructionPlacementStatus.Rejected)) : PlacingFarm ? Battle.ProbeFarm(cell) : PlacingFactory ? Battle.ProbeIndex(_placingIndex, cell) : PlacingBarracks ? Battle.ProbeBarracks(cell) : PlacingMine ? Battle.ProbeMine(cell) : Battle.ProbeMill(cell)).Status == ConstructionPlacementStatus.Clear;
             if (_ui.Visible) { var color = clear ? new Color("8de5b8") : new Color("ef8272"); DrawRect(rect, new Color(color, .2f)); DrawRect(rect, color, false, 2); }
             else
             {
@@ -1242,7 +1241,7 @@ public partial class SkirmishMain : Node2D
     public static Vector2 OriginalAnchor(SkirmishActor actor, int width, int height)
         => new((int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)) - (width >> 1), (int)BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)) - actor.Record[0x0c] - (height >> 1));
     /// <summary>The objects on the layer of the units. One whose health a blow has taken stands until his next turn of the pass, where he lies down (<see cref="Skirmish.StruckDown"/>).</summary>
-    internal IEnumerable<SkirmishActor> DrawnObjects => Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a));
+    internal IEnumerable<SkirmishActor> DrawnObjects => Battle.Actors.Where(a => (a.Alive || a.Dying || a.Collapsing || Battle.StruckDown(a)) && !Skirmish.IsHiddenAnimal(a) && a.Index02 != 7 && !Skirmish.IsWorkerPit(a) && !Skirmish.UndrawnTemplate(a) && !Skirmish.HiddenDragon(a));
     private void DrawActor(SkirmishActor actor)
     {
         if (Skirmish.IsHidden(actor)) return;   // the hurt mage has vanished

@@ -31,7 +31,7 @@ public partial class TestRunner
             Check(workers.Count == 5 && workers.All(w => w.Source.TemplateFile == "ARMY__01.DAT" && w.Source.TemplateIndex == 15), $"Map 3: five empty workers ARMY__01 15 of the horde ({workers.Count})");
             Check(mill.Record[3] == 4, $"The lumbermill of the horde, farther than 25 cells from its castle, stays with it (+3 = {mill.Record[3]})"); battle.HandOver(mill, 7);
             battle.Advance(1 / 18.2);
-            Check(workers.All(w => battle.IsIdleLed(w) || battle.IsBrainLed(w)), "The horde's workers are led by their records (the table of A77)");
+            Check(workers.All(w => battle.IsRecordLed(w)), "The horde's workers are led by their records (the table of A77)");
             var w = workers[0]; Order(w, tree);
             bool loaded = Run(battle, 1500, () => w.Record[0x31] == 3);
             Check(loaded && w.Source.TemplateIndex == 16 && w.Record[0x0e] == 0x10 && w.Record[0x0f] == 0x13 && (w.Record[0x14] & 7) == 4 && battle.IsBrainLed(w),

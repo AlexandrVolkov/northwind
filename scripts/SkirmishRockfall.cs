@@ -201,7 +201,7 @@ public sealed partial class Skirmish
         {
             battle._rockfalls.Remove(r); battle.EndScript(r);
             if (battle._scenery.FirstOrDefault(a => ReferenceEquals(a.Record, r)) is not { } actor) return;
-            battle.Occupancy.ClearReference(actor.Id); battle.Actors.Remove(actor); battle._scenery.Remove(actor);
+            battle.Occupancy.ClearReference(actor.Id); battle.RemoveActor(actor); battle._scenery.Remove(actor);
         }
         public void Vitals() => No<int>(); public void Actions() => No<int>();
         /// <summary>EDI of AH = 1 is the template of the object (6877 = FS:6D leaves it there): DAT[3] and the base frame DAT[48].</summary>

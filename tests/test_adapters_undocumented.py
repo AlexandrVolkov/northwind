@@ -18,7 +18,7 @@ class AdaptersUndocumentedTest(unittest.TestCase):
 
     def test_every_undocumented_adapter_is_cataloged(self) -> None:
         items = audit.parse_undocumented()
-        self.assertGreaterEqual(len(items), 35)
+        self.assertGreaterEqual(len(items), 33)
         missing = [(i["file"], i["symbol"]) for i in items if (i["file"], i["symbol"]) not in audit.CATALOG]
         self.assertEqual(missing, [], f"uncataloged undocumented adapters: {missing}")
 

@@ -100,9 +100,7 @@ public sealed partial class Skirmish
     private bool Commit(byte id, OriginalPointerCommands.Tool tool, Vector2I cell, OriginalPointerCommands.Destination target)
     {
         if (PlayerBlock is not { } block) return false;
-        if (!OriginalPointerCommands.TryCommitSquadOrder(tool, block, id, new((byte)cell.X, (byte)cell.Y), target, new((byte)Map.Width, (byte)Map.Height))) return false;
-        foreach (var unit in SquadMembers(id)) unit.VisitTarget = 0;
-        return true;
+        return OriginalPointerCommands.TryCommitSquadOrder(tool, block, id, new((byte)cell.X, (byte)cell.Y), target, new((byte)Map.Width, (byte)Map.Height));
     }
     /// <summary>ADAPTER: 1F3E9 before an order the port still gives to every member by itself (items, the workers of a mixed squad), so that the old order of the squad does not call them back.</summary>
     public void SquadIdle(byte id)
@@ -113,7 +111,7 @@ public sealed partial class Skirmish
     }
 
     /// <summary>1E837, 1E83C for the block of the player. The commands the squads write into +14 are read by the units themselves (8227).
-    /// ADAPTER: a worker leaves its job of the port (<see cref="ClearPortJob"/>) and is led by its record from then on; the units no table of the original leads take the orders through those of the port.</summary>
+    /// ADAPTER: a worker forgets the job he would take up again (<see cref="SkirmishActor.LastJob"/>); the units no table of the original leads take the orders through those of the port.</summary>
     private void TickPlayerSquads(byte player)
     {
         if (PlayerBlock is not { } block || block[OriginalAiSquads.List] == 0) return;
@@ -123,7 +121,7 @@ public sealed partial class Skirmish
         foreach (var (unit, order) in before)
         {
             var now = OrderOf(unit); if (now == order) continue;
-            if (unit.Worker) { ClearPortJob(unit); if (RecordLed(unit)) { unit.Target = now.Target; continue; } }
+            if (unit.Worker) { unit.LastJob = null; unit.Goal = unit.ResumeGoal = null; if (RecordLed(unit)) { unit.Target = now.Target; continue; } }
             else if (TakesOrders(unit)) { unit.Target = now.Target; unit.ResumeGoal = null; continue; }   // Target is the mirror of +1C
             unit.Record[0x14] = order.State; BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(0x1c), order.Target);
             unit.Record[0x22] = (byte)order.Point; unit.Record[0x23] = (byte)(order.Point >> 8);

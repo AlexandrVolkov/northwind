@@ -64,6 +64,7 @@ public partial class TestRunner
         // A444 draws the random table [19EB] (256 bytes, 8-bit index) once every 256 updates of an animal (the key pointer + [19EA]): with a steady use of the stream per update every animal meets the same byte each
         // time, so whether a voice is heard in a run depends on the other consumers. The check therefore asks that the scripts reach A444 and that A444 plays the voice once the key and the random byte allow it.
         battle.Sounds.Clear(); int calls = battle.FaunaVoiceCalls; Run(30);
+        battle.Sounds.Clear();   // the list holds 64 sounds and only the game screen empties it: the axes of 30 s fill it
         var voiced = battle.Animals.First(a => a.Alive && a.Source.TemplateName is "Волк" or "Медведь");
         for (int i = 0; i < 256 && !battle.Sounds.Any(s => s.Bank == "ARMY__05.FX"); i++) battle.FaunaVoice(voiced, 2, 0x700);   // BL = 0: the key always allows, BH = 7 as the script
         Check(battle.FaunaVoiceCalls > calls && battle.Sounds.Any(s => s.Bank == "ARMY__05.FX"), $"The animals' scripts reach A444 ({battle.FaunaVoiceCalls - calls} calls in 30 s) and an animal voice is heard (ARMY__05.FX)");

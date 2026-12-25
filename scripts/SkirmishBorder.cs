@@ -32,7 +32,6 @@ public sealed partial class Skirmish
     {
         Occupancy.ClearReference(actor.Id); actor.Route.Clear();
         actor.Record[0x19] = 0; actor.Stepping = false; actor.Dying = false; actor.Removed = true; actor.Target = 0; actor.Goal = actor.ResumeGoal = null;
-        actor.GatherTree = actor.BrainTree = null; actor.MineJob = false;   // the jobs of the port
         _departed.Add(actor);
     }
 

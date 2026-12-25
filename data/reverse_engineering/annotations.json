@@ -9377,7 +9377,7 @@
       "implementation": [
         "scripts/OriginalUnitActions.cs"
       ],
-      "limitations": "A416, D2D1 and 43B0 are recorded stubs; the skirmish does not run this script yet (docs/combat.md: hidden traps hide with OBE[20])"
+      "limitations": "A416, D2D1 and 43B0 are recorded stubs in the fixture; the skirmish runs it for the pit of a worker (scripts/SkirmishWorkerPit.cs, docs/worker-orders.md)"
     },
     {
       "id": "le1-place-check-de0c",
@@ -9391,12 +9391,14 @@
         "docs/unit-actions.md",
         "tests/fixtures/unit-actions.json",
         "tools/verify_unit_actions.py",
+        "tools/verify_pit_place.py",
         "tests/OriginalUnitActionChecks.cs"
       ],
       "implementation": [
-        "scripts/OriginalUnitActions.cs"
+        "scripts/OriginalUnitActions.cs",
+        "scripts/SkirmishPits.cs"
       ],
-      "limitations": "The row step advances the planes by twice the gap (EBP*2) as in the original; tile property read through TileProperty"
+      "limitations": "The row step advances the planes by twice the gap (EBP*2) as in the original; the reads behind the third plane take the fog bytes (Skirmish.FogWord)"
     },
     {
       "id": "le1-text-width-7012",
