@@ -388,7 +388,88 @@ public partial class TestRunner
             int cells = came.Select(a => a.Cell).Distinct().Count(), held = came.Count(a => third.Occupancy.Cells.IndexOf(a.Id) >= 0); bool kept = SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(third, "", 2))).LateFootprints;
             Check(gone >= 8 && came.Count == gone && kept == late && (late ? cells < gone && held == cells : cells == gone && held == gone), $"A troop of {gone} sent to one point stands in {cells} cells, {held} of it on the plane ({(late ? "a save of a version before 7" : "43B0 after each")})");
         }
+        // The pocket (67,1) of the map 6 (the exception the user asked for, docs/campaign-tour.md): a cell among the rocks AC63 takes and nobody can leave. A save of a version before 8 keeps the original's places
+        var walker = first.Actors.First(a => a.Team == 0 && a.Alive && !a.Structure && !a.Hero && a.Source.TemplateFile == "ARMY__02.DAT"); var walkerWas = (byte[])walker.Record.Clone();
+        foreach (bool old in new[] { true, false })
+        {
+            using var sixth = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(6) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(6) + "/scenario.json"), templates, rules2) { PocketArrivals = old };
+            dos = new FileSaveDos(path); int gone = 0; foreach (int x in new[] { 65, 66, 67, 67, 67, 67, 68, 69 }) { walkerWas.CopyTo(walker.Record, 0); if (first.SendToMap(walker, 1, 0, (uint)x * 32 + 16, 32 + 16, dos)) gone++; } dos.Close();
+            dos = new FileSaveDos(path); var came = sixth.ReceiveFromMap(1, 0, dos); dos.Close(); System.IO.File.Delete(path); walkerWas.CopyTo(walker.Record, 0);
+            int caught = came.Count(a => sixth.InPocket(a.Parameters, a.Position.X < 0 ? 0 : (uint)a.Position.X, (uint)a.Position.Y)); bool kept = SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(sixth, "", 6))).PocketArrivals;
+            Check(gone == 8 && came.Count == gone && kept == old && (old ? caught == 1 && came.Any(a => a.Cell == new Vector2I(67, 1)) : caught == 0), $"The arrival at the pocket (67,1) of the map 6 ({(old ? "a save of a version before 8" : "the exception")}): {came.Count} came, {caught} in the pocket ({string.Join(" ", came.Select(a => a.Cell))})");
+        }
+        // The leader himself, who was the one caught (docs/campaign-tour.md): his template takes the cell too, and he comes out of the search elsewhere
+        using (var sixth = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(6) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(6) + "/scenario.json"), templates, rules2))
+        using (var third = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(1) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(1) + "/scenario.json"), templates, rules1))
+        {
+            bool pocket = sixth.InPocket(third.Hero.Parameters, 67 * 32 + 16, 32 + 16), open = !sixth.InPocket(third.Hero.Parameters, 70 * 32 + 16, 16);
+            dos = new FileSaveDos(path); bool gone = third.SendToMap(third.Hero, 1, 0, 67 * 32 + 16, 32 + 16, dos); dos.Close();
+            dos = new FileSaveDos(path); var came = sixth.ReceiveFromMap(1, 0, dos).Where(a => a.Hero).ToList(); dos.Close(); System.IO.File.Delete(path);
+            Check(pocket && open && gone && came.Count == 1 && !sixth.InPocket(came[0].Parameters, (uint)came[0].Position.X, (uint)came[0].Position.Y), $"The leader sent to the pocket (67,1) stands outside it ({string.Join(" ", came.Select(a => a.Cell))})");
+        }
+        // Nothing but the pocket is free around: he stands there after all, nobody is lost
+        using (var full = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(6) + "/map.json"), GameData.Read<ScenarioData>(MapAssets.Dir(6) + "/scenario.json"), templates, rules2))
+        {
+            for (int y = 0; y < 20; y++) for (int x = 47; x < 88; x++) if ((x, y) != (67, 1)) full.Occupancy.SetCell(128 * 128 + y * 128 + x, 0x7fffffff);
+            dos = new FileSaveDos(path); first.SendToMap(walker, 1, 0, 67 * 32 + 16, 32 + 16, dos); dos.Close();
+            dos = new FileSaveDos(path); var came = full.ReceiveFromMap(1, 0, dos); dos.Close(); walkerWas.CopyTo(walker.Record, 0);
+            Check(came.Count == 1 && came[0].Cell == new Vector2I(67, 1), $"With the pocket the only free cell the arriving soldier is not lost ({came.Count}: {string.Join(" ", came.Select(c => c.Cell))})");
+        }
         System.IO.File.Delete(path);
+    }
+
+    /// <summary>The ways between the maps the hermits close (ARMY__03: the pits 12, the stone faces 4, the living firs 7, the stone walls 5) and open for the participant they have come to terms with: the answer
+    /// 39h, 50h or 81h clears his bit in the masks +22 on the map of the hermit, and the switch (ARMY__00 1) sent into the file of the campaign clears it on the neighbour map. Then a soldier stands by the trap unharmed
+    /// and the wall sinks before him; without the terms the trap works and the wall stands.</summary>
+    private void HermitPassageChecks()
+    {
+        var templates = GameData.Read<TemplatesData>("res://assets/imported/templates.json"); int previous = MapAssets.Current;
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-passage-{System.Environment.ProcessId}.sav");
+        Skirmish New(int map)
+        {
+            MapAssets.Current = map; var scenario = GameData.Read<ScenarioData>(MapAssets.Path("scenario.json"));
+            var rules = SkirmishMain.CampaignRules(scenario, 0);   // the rules of the game itself, with the traps on
+            return new Skirmish(GameData.Read<MapData>(MapAssets.Path("map.json")), scenario, templates, rules) { CampaignFile = path };
+        }
+        static List<byte[]> Traps(Skirmish b, int template) => b.Pits.Concat(b.Rockfalls).Where(r => r[0] == 3 && r[0xe] == template).ToList();
+        static uint Mask(byte[] r) => BitConverter.ToUInt32(r, 0x22);
+        // a soldier beside every trap in turn: what the trap does to him in 300 updates
+        (int Worked, int Traps) Walk(Skirmish b, int template)
+        {
+            int worked = 0, tried = 0;
+            foreach (var trap in Traps(b, template))
+            {
+                int tx = BitConverter.ToInt32(trap, 4) >> 5, ty = BitConverter.ToInt32(trap, 8) >> 5; var man = b.SpawnForTest(0, new Vector2I(tx, template == 4 ? ty + 2 : ty), 0); tried++;   // the way goes below the face, which is a rock itself
+                bool acted = false;
+                for (int t = 0; t < 300 && !acted; t++) { if (man.Alive) man.Record[0x19] = 100; b.Advance(1 / 18.2); acted = template == 5 ? trap[0x2a] == 0 : template == 4 ? b.Rocks.Count > 0 : trap[0x15] != 0; }
+                if (acted) worked++;
+                if (man.Alive) typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(b, [man]); for (int t = 0; t < 40; t++) b.Advance(1 / 18.2);
+            }
+            return (worked, tried);
+        }
+        try
+        {
+            foreach (var (name, hermit, map, answer, template, own, next, px, py, there) in new[] { ("Rufin", 13, 1, 0x39, 12, 2, 2, 1, 0, 2), ("Miron", 16, 4, 0x50, 4, 2, 5, 1, 1, 2), ("Efil", 20, 8, 0x50, 7, 8, 5, 1, 1, 8), ("Onis", 14, 9, 0x50, 5, 6, 6, 2, 1, 6), ("Magus", 17, 5, 0x81, 5, 0, 3, 2, 0, 4) })
+            {
+                if (System.IO.File.Exists(path)) System.IO.File.Delete(path);
+                using (var home = New(map))
+                {
+                    var traps = Traps(home, template); int mage = home.SceneryObjects.First(o => o.Source.TemplateFile == "ARMY__03.DAT" && o.Source.TemplateIndex == hermit).Record[3];
+                    bool shut = traps.All(r => (Mask(r) & 1) != 0); home.Diplomacy.Relations[mage, 0] = 1; home.Diplomacy.Relations[0, mage] = 1;
+                    home.AnswerDialog(new Skirmish.DialogLine(mage, 0, "", [], 0), (byte)answer); for (int t = 0; t < 64; t++) home.Advance(1 / 18.2);
+                    Check(traps.Count >= own && shut && traps.Take(own).All(r => (Mask(r) & 1) == 0 && (Mask(r) & 2) != 0) && System.IO.File.Exists(path), $"{name}, the map {map}: the answer {answer:X}h opens the way for the player alone ({own} of {traps.Count}: {string.Join(",", traps.Select(r => Mask(r).ToString("X")))})");
+                }
+                foreach (bool terms in new[] { false, true })
+                {
+                    using var beyond = New(next); beyond.Advance(1 / 18.2);
+                    if (terms) { var dos = new FileSaveDos(path); beyond.ReceiveFromMap((byte)px, (byte)py, dos); dos.Close(); beyond.Advance(1 / 18.2); }
+                    var traps = Traps(beyond, template); bool open = traps.All(r => (Mask(r) & 1) == 0), shut = traps.All(r => (Mask(r) & 1) != 0); var (worked, tried) = Walk(beyond, template);
+                    // a wall acts (sinks) for the one who may pass, the others act against the one who may not
+                    Check(traps.Count == there && (terms ? open : shut) && worked == (terms == (template == 5) ? there : 0), $"{name}, the map {next}: {(terms ? "the switch opens the way" : "the way is shut")} ({worked} of {tried} traps {(template == 5 ? "sink before" : "strike at")} a soldier; masks {string.Join(",", traps.Select(r => Mask(r).ToString("X")))})");
+                }
+            }
+        }
+        finally { MapAssets.Current = previous; System.IO.File.Delete(path); }
     }
 
     /// <summary>The switch of a hermit (ARMY__00 №1, WRK 52): Rufin's answer 39h opens his two traps on this map at once and sends the switch by FS:18F (103EC) to the place (1, 0) of the
