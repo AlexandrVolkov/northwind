@@ -985,3 +985,8 @@
 Сделано: создан отчёт `docs/mission-random-order.md` с точным порядком `LE:1 319F..3203`, таблицей всех 9 мест вызова `9E69` (включая `1416B`/`14188`, `E7B6`, `E8D6`, `E97C`, `EA3A`, `EA7A`, `F6EF`, `11F9F`, `20D7E`), полным списком `43` мест `9E41` и `19` мест `9E55`, поведением `[9091] = 0` и шагов `11087..110C7`.
 Доказательства: сверено напрямую с `NORWIND.LE1.asm`, `scripts/OriginalMessageWindow.cs:218`, `scripts/OriginalUnitActions.cs`, `scripts/SkirmishMessageWindow.cs:9-10,63`. Код игры не менялся.
 Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G105: Обновить памятку и путеводитель — 2026-12-25
+Коммиты: см. следующий коммит `G105:` в `gemini-work`.
+Сделано: обновлены `docs/player-guide.md` и `tools/campaign_guide_audit.py` → `docs/campaign-guide.md` с учётом быстрой загрузки (`#1009`, G104), предложений отшельников (`38h`/`4Fh`/`80h`, G99) и выводов G96–G101 для игрока (`war-differences.md`, `minimap-dots.md`, `foreign-mine.md`, `march-in-battle.md`).
+Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_player_guide.py tests/test_campaign_guide.py -v`, `python3 tools/docs_link_audit.py --check`.
