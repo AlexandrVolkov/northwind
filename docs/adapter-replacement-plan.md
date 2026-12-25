@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **113** (из них `исключение пользователя`: **13**)
-  - статус `ported` по привязанной пометке: **82**
-  - статус `partial` / `partial + ported`: **13**
+- Записей адаптеров/заглушек/исключений: **115** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **83**
+  - статус `partial` / `partial + ported`: **14**
   - без прямой пометки: **18**
-  - с существующей фикстурой/тестом `tests/`: **95**
+  - с существующей фикстурой/тестом `tests/`: **97**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -34,6 +34,8 @@
 | `scripts/Skirmish.cs` | `ProvisionalGuidance` | временный адаптер | `LE:1 0x73F5`, `LE:1 0x73F5` | partial + ported | да: `route-search.json`, `block-g73f5.json` | пометка `partial` (корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов) | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `Objective` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `BuildObjectPool` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
+| `scripts/Skirmish.cs` | `GoesRound` | исключение пользователя | `LE:1 0x73F5`, `LE:1 0x73F5` | partial + ported | да: `route-search.json`, `block-g73f5.json` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
+| `scripts/Skirmish.cs` | `StandingGrid` | временный адаптер | `LE:1 0x809D`, `LE:1 0xBFC9` | ported | да: `movement-admission.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `Attackable` | временный адаптер | `LE:1 0x4E40`, `LE:1 0x7FA7` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `OriginalWalkEnd` | временный адаптер | `LE:1 0x7FA7`, `LE:1 0x7FA7` | ported | да: `route-pool.json`, `verify_route_contact.py` | корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |
 | `scripts/Skirmish.cs` | `RebuildRoute` | временный адаптер | `LE:1 0x7FA7`, `LE:1 0x7FA7` | partial + ported | да: `route-pool.json`, `verify_route_contact.py` | пометка `partial` (корневой адаптер цикла схватки, ручных опций `TestMode`/`RivalSlot` и прологов) | подключить `EEBB` (G45), пролог `9ED` (C103), `DeathWorld.Corpse` (G43) и `SelectBox` (G39) |

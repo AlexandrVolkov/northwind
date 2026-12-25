@@ -21,7 +21,9 @@ public partial class TestRunner
         string root = ProjectSettings.GlobalizePath("user://checks/campaign-finish-" + Guid.NewGuid().ToString("N")); System.IO.Directory.CreateDirectory(root);
         try
         {
-            foreach (int hero in heroes)
+            // Олег once more by single clicks far away: 73F5 leads him round on the map 8, the exception of docs/route-circles.md leads him out.
+            var runs = heroes.Select(h => (Hero: h, Far: Env("FINISH_CLICK") == "far")).ToList(); if (Env("FINISH_CLICK") == "" && Env("FINISH_HERO") == "") runs.Add((0, true));
+            foreach (var (hero, far) in runs)
             {
                 string who = new[] { "Олег", "Игорь", "Эйрик" }[hero];
                 GameSession.Slot = 9810 + hero; GameSession.HeroName = who; GameSession.HeroRecord = hero; GameSession.TestMode = test; GameSession.NewGame = true; GameSession.LoadPath = null; GameSession.Ending = 0; MapAssets.Current = 1;
@@ -35,7 +37,7 @@ public partial class TestRunner
                     for (int k = 0; k < 8 && scene.Battle == battle && battle.UpdatesRun == before; k++) scene._Process(1 / 36.4);
                     if (++updates % 16 == 0) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
                 }
-                // The player's way: a click on the ground a dozen cells ahead, again and again (one click far away can send the unit round in circles, docs/route-circles.md; FINISH_CLICK=far does that).
+                // The player's way: a click on the ground a dozen cells ahead, again and again (or one click at the far goal: FINISH_CLICK=far for all).
                 async Task<bool> Walk(Func<bool> there, Vector2I goal, int limit)
                 {
                     var battle = scene.Battle; int clicks = 0, still = 0; var last = battle.Hero.Cell; var ahead = goal;
@@ -44,7 +46,7 @@ public partial class TestRunner
                         bool walking = (battle.Hero.Record[0x2d] & 15) == 2;
                         if (battle.Hero.Alive && (k == 0 || k % 100 == 0 && !walking || ahead != goal && battle.Hero.Cell.DistanceSquaredTo(ahead) <= 9))
                         {
-                            ahead = Env("FINISH_CLICK") == "far" ? goal : FinishAhead(battle, goal, 14); battle.Move([battle.Hero.Id], ahead); clicks++;
+                            ahead = far ? goal : FinishAhead(battle, goal, 14); battle.Move([battle.Hero.Id], ahead); clicks++;
                         }
                         await Step(); if (scene.Battle != battle) break;
                         if (k % 200 == 199) { still = battle.Hero.Cell == last ? still + 1 : 0; last = battle.Hero.Cell; if (still >= 6) break; }
@@ -85,7 +87,7 @@ public partial class TestRunner
                         }
                     }
                 }
-                Check(failed == "", $"The campaign of {who} to its end: {path}, {updates} updates ({failed})");
+                Check(failed == "", $"The campaign of {who} to its end{(far ? " by far clicks" : "")}: {path}, {updates} updates ({failed})");
                 RemoveChild(scene); scene.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
         }
