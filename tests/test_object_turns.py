@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import object_turns_audit as mod  # noqa: E402
 
 
+@unittest.skipUnless(mod.GAME.exists() and mod.DISASM.exists(), "needs NORTHWIND_GAME and NORTHWIND_DISASM (branch game-files)")
 class ObjectTurnsTests(unittest.TestCase):
     def test_report_covers_all_79_templates_and_matches(self) -> None:
         rows = mod.audit()

@@ -161,9 +161,9 @@ public sealed partial class Skirmish
         /// the point of their stone.</summary>
         public void Sound(uint id)
         {
-            if (id == 0 || battle.Sounds.Count >= 64) return;
+            if (id == 0) return;
             var at = Rock == null ? new Vector2((U32(record, 4) >> 5) * 32 + 16, (U32(record, 8) >> 5) * 32 + 16) : _point;
-            battle.Sounds.Add(new("ARMY__03.FX", (int)id, battle.SoundRandom(), at));
+            battle.Raise("ARMY__03.FX", (int)id, at);
         }
         /// <summary>The counter [19E9] (fs:[10]): 9BF9 raises it in every world step (11087 runs 96CD and 9BF9 together, docs/continuation.md 5.12), and an object update is two world steps, so the step
         /// of the pool <see cref="Step"/> (0 or 1) sees twice the update counter plus the step.</summary>

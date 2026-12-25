@@ -456,14 +456,14 @@ public partial class TestRunner
                 {
                     var traps = Traps(home, template); int mage = home.SceneryObjects.First(o => o.Source.TemplateFile == "ARMY__03.DAT" && o.Source.TemplateIndex == hermit).Record[3];
                     bool shut = traps.All(r => (Mask(r) & 1) != 0); home.Diplomacy.Relations[mage, 0] = 1; home.Diplomacy.Relations[0, mage] = 1;
-                    home.AnswerDialog(new Skirmish.DialogLine(mage, 0, "", [], 0), (byte)answer); for (int t = 0; t < 64; t++) home.Advance(1 / 18.2);
+                    home.AnswerDialog(new Skirmish.DialogLine(mage, 0, "", [], 0), (byte)answer); for (int t = 0; t < 64; t++) home.Advance(1 / 18.2); string mid = ImageTwin(home, 0); Check(mid == "", $"{name}, the map {map}: the image after the answer ({mid})");
                     Check(traps.Count >= own && shut && traps.Take(own).All(r => (Mask(r) & 1) == 0 && (Mask(r) & 2) != 0) && System.IO.File.Exists(path), $"{name}, the map {map}: the answer {answer:X}h opens the way for the player alone ({own} of {traps.Count}: {string.Join(",", traps.Select(r => Mask(r).ToString("X")))})");
                 }
                 foreach (bool terms in new[] { false, true })
                 {
                     using var beyond = New(next); beyond.Advance(1 / 18.2);
                     if (terms) { var dos = new FileSaveDos(path); beyond.ReceiveFromMap((byte)px, (byte)py, dos); dos.Close(); beyond.Advance(1 / 18.2); }
-                    var traps = Traps(beyond, template); bool open = traps.All(r => (Mask(r) & 1) == 0), shut = traps.All(r => (Mask(r) & 1) != 0); var (worked, tried) = Walk(beyond, template);
+                    var traps = Traps(beyond, template); bool open = traps.All(r => (Mask(r) & 1) == 0), shut = traps.All(r => (Mask(r) & 1) != 0); var (worked, tried) = Walk(beyond, template); string twin = ImageTwin(beyond, 60); Check(twin == "", $"{name}, the map {next}: the image of the world with the traps goes on as the world ({twin})");
                     // a wall acts (sinks) for the one who may pass, the others act against the one who may not
                     Check(traps.Count == there && (terms ? open : shut) && worked == (terms == (template == 5) ? there : 0), $"{name}, the map {next}: {(terms ? "the switch opens the way" : "the way is shut")} ({worked} of {tried} traps {(template == 5 ? "sink before" : "strike at")} a soldier; masks {string.Join(",", traps.Select(r => Mask(r).ToString("X")))})");
                 }

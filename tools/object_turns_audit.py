@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import re
@@ -13,8 +14,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DOC = ROOT / "docs" / "object-turns.md"
-GAME = Path("/tmp/game/Program_Executable_Files")
-DISASM = Path("/tmp/disasm")
+GAME = Path(os.environ.get("NORTHWIND_GAME", "/tmp/game/Program_Executable_Files"))
+DISASM = Path(os.environ.get("NORTHWIND_DISASM", "/tmp/disasm"))   # the listings of tools/dump_disassembly.py
 
 SCEN_FILES = [
     (1, ROOT / "assets" / "imported" / "scenario.json"),
@@ -25,9 +26,9 @@ SCEN_FILES = [
 # Derived from Skirmish.WalkPool / UpdateObject / StepScenery / StepBuilding / StepMage / UpdateUnit.
 PORT_DISPATCH: dict[tuple[str, int], tuple[str, str, str]] = {
     # ARMY__00 (items / traps / exit / phantom jug)
-    ("ARMY__00.DAT", 15): ("`StepScenery` → `OriginalObjectScripts.Disease` (B07)", "scripts/SkirmishRockfall.cs", "Disease"),
+    ("ARMY__00.DAT", 15): ("предмет на земле: `InitializeStoryObjects` → `StepGroundItem` → `OriginalObjectScripts.GroundItem`", "scripts/SkirmishGroundItems.cs", "OriginalObjectScripts.GroundItem(_groundItemWorld, item.Record, 1"),
     ("ARMY__00.DAT", 24): ("`StepScenery` → `RunRockfall` → `Exit`", "scripts/SkirmishRockfall.cs", "OriginalObjectScripts.Exit(world, record, ah)"),
-    ("ARMY__00.DAT", 28): ("`StepScenery` → `OriginalObjectScripts.Orb` (B07)", "scripts/SkirmishRockfall.cs", "Orb"),
+    ("ARMY__00.DAT", 28): ("предмет на земле: `InitializeStoryObjects` → `StepGroundItem` → `OriginalObjectScripts.GroundItem`", "scripts/SkirmishGroundItems.cs", "OriginalObjectScripts.GroundItem(_groundItemWorld, item.Record, 1"),
     ("ARMY__00.DAT", 29): ("`StepScenery` → `StepCaptive` → `Captive`", "scripts/SkirmishCaptives.cs", "OriginalObjectScripts."),
     # ARMY__01 (horde units, buildings, captives)
     ("ARMY__01.DAT", 1): ("`UpdateUnit` (скрипт юнита / 8227)", "scripts/SkirmishActionWorld.cs", "OriginalBrainUpdate"),

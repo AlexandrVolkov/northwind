@@ -2,14 +2,13 @@
 
 Отчёт сгенерирован командой `python3 tools/object_turns_audit.py --write`.
 Проверены все **79** уникальных пар `(армия, шаблон)` из сценариев 12 карт:
-- подключён ход в `Skirmish.WalkPool`: **70**
+- подключён ход в `Skirmish.WalkPool`: **72**
 - без скрипта (`WRK = 0`): **7**
-- **ХОДА НЕТ / не подключён:** **2**
+- **ХОДА НЕТ / не подключён:** **0**
 
 ## Список «хода нет» / не найден вызов
 
-- **`ARMY__00.DAT:15`** (`WRK 29B`, карты `[4]`): `StepScenery` → `OriginalObjectScripts.Disease` (B07).
-- **`ARMY__00.DAT:28`** (`WRK 488`, карты `[5]`): `StepScenery` → `OriginalObjectScripts.Orb` (B07).
+- Все шаблоны со скриптом `AH = 1` на 12 картах имеют путь вызова от `Skirmish.WalkPool`.
 
 ## Отдельно: запросы `AH = 0, 2, 4, 8`
 
@@ -26,9 +25,9 @@
 | Файл | Шаблон | `WRK` | `AH` в прологе | Карты | Путь от `WalkPool` | Статус |
 | --- | ---: | :---: | :---: | --- | --- | --- |
 | `ARMY__00.DAT` | 0 | `0` | `—` | `[1, 2, 3, 4, 5, 6, 7, 8, 9, 22]` | нет (`WRK = 0`) | **без скрипта** |
-| `ARMY__00.DAT` | 15 | `29B` | `0,1,8` | `[4]` | `StepScenery` → `OriginalObjectScripts.Disease` (B07) | **ХОДА НЕТ** |
+| `ARMY__00.DAT` | 15 | `29B` | `0,1,8` | `[4]` | предмет на земле: `InitializeStoryObjects` → `StepGroundItem` → `OriginalObjectScripts.GroundItem` | **подключён** |
 | `ARMY__00.DAT` | 24 | `3A9` | `0,1,8` | `[10]` | `StepScenery` → `RunRockfall` → `Exit` | **подключён** |
-| `ARMY__00.DAT` | 28 | `488` | `0,1,8` | `[5]` | `StepScenery` → `OriginalObjectScripts.Orb` (B07) | **ХОДА НЕТ** |
+| `ARMY__00.DAT` | 28 | `488` | `0,1,8` | `[5]` | предмет на земле: `InitializeStoryObjects` → `StepGroundItem` → `OriginalObjectScripts.GroundItem` | **подключён** |
 | `ARMY__00.DAT` | 29 | `499` | `0,1,8` | `[1, 3, 5, 7, 8, 9, 21]` | `StepScenery` → `StepCaptive` → `Captive` | **подключён** |
 | `ARMY__01.DAT` | 1 | `7F` | `0,1,2` | `[3]` | `UpdateUnit` (скрипт юнита / 8227) | **подключён** |
 | `ARMY__01.DAT` | 2 | `FE` | `0,1,2` | `[3]` | `UpdateUnit` (скрипт юнита / 8227) | **подключён** |

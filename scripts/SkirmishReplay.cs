@@ -13,6 +13,8 @@ public sealed partial class Skirmish
     public bool Recording { get; set; }
     public List<ReplayEvent> Journal { get; } = [];
     private bool _replaying, _inTick;
+    /// <summary>The world was read from the image of its save (<see cref="WorldImage"/>), not run again.</summary>
+    public bool LoadedFromImage { get; set; }
 
     private void LogOrder(string op, IEnumerable<uint>? ids, params int[] ints)
     {
@@ -88,7 +90,7 @@ public sealed partial class Skirmish
                 }
             }
         }
-        finally { _replaying = false; _searchReplay = null; _healReplay = null; if (searchCuts != null) _searchCuts.AddRange(searchCuts); }
+        finally { Sounds.Clear(); _replaying = false; _searchReplay = null; _healReplay = null; if (searchCuts != null) _searchCuts.AddRange(searchCuts); }
     }
 }
 
@@ -130,29 +132,34 @@ public sealed class FileSaveDos(string path) : ISaveDos
 /// switches and the journal, docs/port-saves.md) with its version inside.</summary>
 public static class SkirmishSave
 {
-    public const int Version = 8, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    public const int Version = 9, TypeSkirmish = 0x7001, TypeSlot = 0x99;
     private const int Buffer = 0x4000, Chunk = 0x2000;
     private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "BirdBrain",
         "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
 
     /// <summary>The save of the port. Version 4 adds <paramref name="Arrival"/> — the file of the campaign as the arrival on this map read it (the record (place, 0x22) of the leader who came from
-    /// another map, <see cref="Skirmish.ReceiveFromMap"/>), with the place <paramref name="ArrivalX"/>/<paramref name="ArrivalY"/> — <paramref name="Campaign"/>, the file of the campaign at the save, and the leader's name and GAME.EPI record (<see cref="GameSession"/>).</summary>
+    /// another map, <see cref="Skirmish.ReceiveFromMap"/>), with the place <paramref name="ArrivalX"/>/<paramref name="ArrivalY"/> — <paramref name="Campaign"/>, the file of the campaign at the save, and the leader's name and GAME.EPI record (<see cref="GameSession"/>).
+    /// Version 9 adds <paramref name="Image"/> — the world itself (<see cref="WorldImage"/>, deflated): it is loaded at once when the same build of the game has written it, otherwise the journal runs again as before.</summary>
     public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber,
-        byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false, WorldClock? Clock = null, bool LateFootprints = false, List<long>? HealKept = null, bool PocketArrivals = false);
+        byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false, WorldClock? Clock = null, bool LateFootprints = false, List<long>? HealKept = null, bool PocketArrivals = false, byte[]? Image = null);
     /// <summary>A map the leader has left (version 5): its place, the counter of the campaign at the leaving and its own save (<see cref="Encode"/>), deflated.</summary>
     public sealed record LeftMap(int X, int Y, uint Counter, byte[] Saved);
 
-    public static Data Capture(Skirmish battle, string title, int map = 0)
+    /// <summary>The save of the battle as it stands; <paramref name="image"/>: with the image of the world.</summary>
+    public static Data Capture(Skirmish battle, string title, int map = 0, bool image = false)
     {
+        byte[]? world = null;
+        if (image) try { world = Deflate(WorldImage.Write(battle)); } catch (Exception e) when (e is not OutOfMemoryException) { battle.Log($"Сохранение без образа мира (загрузка повторит журнал): {e.Message}"); }   // whatever fails in the image, the save and the way to another map go on without it
         var flags = new Dictionary<string, bool>();
         foreach (var name in Switches) flags[name] = (bool)typeof(Skirmish).GetProperty(name)!.GetValue(battle)!;
         return new Data(System.Text.Json.JsonSerializer.Serialize(battle.Rules), flags, battle.TreeKillPercent, [.. battle.Journal], title, [.. battle.SearchCuts], map > 0 ? map : MapAssets.Current,
-            battle.ArrivalFile, battle.ArrivalPlace.X, battle.ArrivalPlace.Y, OldArrival: battle.OldArrival, Clock: battle.ArrivalClock, LateFootprints: battle.LateFootprints, HealKept: [.. battle.HealKept], PocketArrivals: battle.PocketArrivals);
+            battle.ArrivalFile, battle.ArrivalPlace.X, battle.ArrivalPlace.Y, OldArrival: battle.OldArrival, Clock: battle.ArrivalClock, LateFootprints: battle.LateFootprints, HealKept: [.. battle.HealKept], PocketArrivals: battle.PocketArrivals, Image: world);
     }
 
     /// <summary>Builds the skirmish of the save: the same rules and switches, <paramref name="setup"/> (what the game does to a new skirmish before the first update) and the journal; the journal goes on being written.</summary>
     public static Skirmish Restore(Data data, MapData map, ScenarioData scenario, TemplatesData templates, Action<Skirmish>? setup = null)
     {
+        if (FromImage(data, templates) is { } ready) return ready;
         var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(data.RulesJson)!;
         var battle = new Skirmish(map, scenario, templates, rules) { TreeKillPercent = data.TreeKillPercent };
         foreach (var (name, value) in data.Switches) typeof(Skirmish).GetProperty(name)?.SetValue(battle, value);   // a switch of an older save may be gone
@@ -172,6 +179,18 @@ public static class SkirmishSave
         finally { battle.CampaignFile = null; System.IO.File.Delete(scratch); }
         battle.TakeLeaderExit();   // an exit the game did not take (or has taken: the order Depart) is not repeated after the load
         battle.Journal.AddRange(data.Journal); battle.Recording = true;
+        return battle;
+    }
+
+    /// <summary>The world of the image of the save (it needs no setup: that is in it), or null: the save has none, another build of the game has written it or it cannot be read.</summary>
+    private static Skirmish? FromImage(Data data, TemplatesData templates)
+    {
+        if (data.Image == null) return null;
+        Skirmish? battle;
+        try { battle = WorldImage.Read(Inflate(data.Image), templates); }
+        catch (Exception e) when (e is not OutOfMemoryException) { GD.Print($"The image of the world in the save cannot be read, the journal runs again: {e.GetType().Name} {e.Message}"); return null; }
+        if (battle == null) return null;
+        battle.CampaignFile = null; battle.TakeLeaderExit(); battle.Journal.AddRange(data.Journal); battle.Recording = true; battle.LoadedFromImage = true;
         return battle;
     }
 
@@ -202,6 +221,7 @@ public static class SkirmishSave
         w.Write(data.Clock != null); if (data.Clock is { } clock) { w.Write(clock.Time); w.Write(clock.Wind); w.Write(clock.Running); w.Write(clock.Objects); }   // version 6
         w.Write(data.LateFootprints); w.Write(data.HealKept?.Count ?? -1); foreach (var kept in data.HealKept ?? []) w.Write(kept);   // version 7
         w.Write(data.PocketArrivals);   // version 8
+        WriteBytes(w, data.Image);   // version 9
         return stream.ToArray();
     }
     private static void WriteBytes(System.IO.BinaryWriter w, byte[]? bytes) { w.Write(bytes?.Length ?? -1); if (bytes != null) w.Write(bytes); }
@@ -233,8 +253,8 @@ public static class SkirmishSave
         WorldClock? clock = version >= 6 && r.ReadBoolean() ? new WorldClock(r.ReadUInt32(), r.ReadByte(), r.ReadByte(), r.ReadByte()) : null;
         bool late = version < 7 || r.ReadBoolean(); List<long>? healKept = null;
         if (version >= 7 && r.ReadInt32() is var count and >= 0) { healKept = []; for (; count > 0; count--) healKept.Add(r.ReadInt64()); }
-        bool pockets = version < 8 || r.ReadBoolean();
-        return new Data(rules, flags, kill, journal, title, cuts, map, arrivalFile, ax, ay, campaign, hero, heroRecord, left, old, clock, late, healKept, pockets);
+        bool pockets = version < 8 || r.ReadBoolean(); var image = version >= 9 ? ReadBytes(r) : null;
+        return new Data(rules, flags, kill, journal, title, cuts, map, arrivalFile, ax, ay, campaign, hero, heroRecord, left, old, clock, late, healKept, pockets, image);
     }
 
     /// <summary>Writes the file: the header of the slot (record 0x99: 19h bytes, 200h of text, no trees) and the record of the skirmish.</summary>
