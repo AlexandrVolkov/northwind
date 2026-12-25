@@ -26,6 +26,9 @@ public sealed partial class Skirmish
 
     /// <summary>The first arrival on this map repeats a save of the versions 3 and 4: without the five steps and with the search 10AD2 on a zero table, as the port did before 21.12.</summary>
     public bool OldArrival { get; set; }
+    /// <summary>The arrivals on this map (the first and the returns) repeat a save of a version before 7: the footprints were written after all the objects had come, so the ones who came together did not see each other.
+    /// The battle keeps this to its end, because its journal holds arrivals of both kinds.</summary>
+    public bool LateFootprints { get; set; }
     /// <summary>The first arrival on a map (3376..3389, 3184): 2D9E has loaded it (the random indices are 0), 11087(5) runs five steps of its world without the leader, then 10802 receives him. The five steps
     /// walk the objects three times ([1C4F] = 1 after 2D9E), and the next step of the map has no walk (<see cref="HalfStep"/>). <paramref name="clock"/> is that of the map the leader left: 334D keeps [1CA9] over the loading (which clears it),
     /// 337E puts it back before the steps; [19E8], [19E9] and [19EA] are not cleared at all. Null: a save of the version 5, whose arrival ran four steps and began the time anew. DEBT: the loading itself (2627) sees the counters as 0.</summary>

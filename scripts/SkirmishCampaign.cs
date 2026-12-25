@@ -274,7 +274,7 @@ public sealed partial class Skirmish
     }
     private static WrkInitData? _wrkInit;
 
-    private sealed class ArriveWorld(Skirmish battle, byte[]? ds, List<(uint At, int Offset)> created) : IArriveWorld
+    private sealed class ArriveWorld(Skirmish battle, byte[]? ds, List<(uint At, int Offset)> created, Action<int> occupy) : IArriveWorld
     {
         public bool Allocate(uint eax, uint ebx, out uint edi)   // A758 in the chain of the participant AH (SkirmishObjectPool.Place); the record is copied into the data memory and stored into the pool after
         {
@@ -293,37 +293,43 @@ public sealed partial class Skirmish
             return OriginalCreationPlacement.Probe((byte)battle.Map.Width, (byte)battle.Map.Height, battle.Map.Cells, battle._properties, battle.Occupancy.Cells, Math.Min((byte)(ebx & 3), (byte)2), template, ecx, edx,
                 reference => { var o = battle.ResolveMovementObject(reference); return (o.Record, o.Template); }).Status == BuilderProbe.Clear;
         }
-        public void Occupy(uint eax, uint esi) { }
+        /// <summary>43B0 at 109D3: the new object holds its cells before the next one looks for a place (10AD2 → AC63).</summary>
+        public void Occupy(uint eax, uint esi) => occupy(created.Count - 1);
     }
 
     /// <summary>The arrival: <see cref="OriginalCampaignArrive.Arrive"/> reads the record (place, 0x22) of the save file for the place of this map and the objects it gives are put on the map (adapter: the new
-    /// object is made from the record bytes the function copies, and its footprint is written to the occupancy here); returns the new actors.</summary>
+    /// object is made from the record bytes the function copies, when 43B0 puts it on the plane); returns the new actors.</summary>
     /// <summary>The file of the campaign the arrival on this map read and its place (a save of the port keeps them to repeat the arrival before the journal; null: the map was started, not arrived at).</summary>
     public byte[]? ArrivalFile { get; set; }
     public (byte X, byte Y) ArrivalPlace { get; set; }
     public List<SkirmishActor> ReceiveFromMap(byte placeX, byte placeY, ISaveDos dos, bool oldRandom = false)
     {
         var ds = CampaignMemory(); CampaignPlayerToMemory(ds); ds[0x1cc7] = placeX; ds[0x1cc8] = placeY;
-        var created = new List<(uint At, int Offset)>(); var arrive = new OriginalCampaignArrive(ds, new CampaignDos(dos), new ArriveWorld(this, oldRandom ? null : ds, created));
+        var created = new List<(uint At, int Offset)>(); var result = new List<SkirmishActor>(); int made = 0;
+        var arrive = new OriginalCampaignArrive(ds, new CampaignDos(dos), new ArriveWorld(this, oldRandom ? null : ds, created, last => { while (!LateFootprints && made <= last) Make(created[made++], made > last); }));
         // 10AD2 looks for a free cell around the point of arrival with the random streams 9E41/9E55: the table DS:297E and the indices [19EB]/[19EC] are those of the world
         if (!oldRandom) { _terrainCatalog.RandomValues.CopyTo(ds.AsSpan(0x297e)); ds[0x19eb] = _terrainCatalog.RandomIndex; ds[0x19ec] = _terrainCatalog.SecondaryIndex; }
         arrive.Arrive(); if (!oldRandom) { _terrainCatalog.RandomIndex = ds[0x19eb]; _terrainCatalog.SecondaryIndex = ds[0x19ec]; }
-        var result = new List<SkirmishActor>();
-        foreach (var (at, offset) in created)
+        while (made < created.Count) Make(created[made++], LateFootprints);   // the objects 43B0 is not called for (DAT[40] & 40000h)
+        TakePlayerStores(ds);   // the stores of the record of the transfer are added to those of the player (10852..)
+        if (arrive.TreeKey != 0) TakeTree(dos);
+        return result;
+
+        void Make((uint At, int Offset) place, bool occupies)
         {
-            byte army = ds[at], index = ds[at + 0xe], owner = ds[at + 3];
-            if (army >= _armyFiles.Count) continue;
+            var (at, offset) = place; byte army = ds[at], index = ds[at + 0xe], owner = ds[at + 3];
+            if (army >= _armyFiles.Count) return;
             var file = _armyFiles[army]; var template = _templates.Armies[file].Templates[index]; var parameters = Convert.FromHexString(template.RawRecordHex);
             if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) is var switchScript && (switchScript is SwitchScript or StandingSwitchScript))
             {   // the switch of a hermit: an object of the pool without an actor that runs its script on the next update
                 var record = new byte[ObjectPool.TemplateRow(army, index).Size]; ds.AsSpan((int)at, record.Length).CopyTo(record);
                 ObjectPool.Store(offset, record, army, index); _loose[record] = offset; bool arrived = switchScript == SwitchScript; (arrived ? _arrivedSwitches : _standingSwitches).Add(record);
-                Script(record, offset, arrived ? () => StepArrivedSwitch(record) : () => StepStandingSwitch(record)); continue;
+                Script(record, offset, arrived ? () => StepArrivedSwitch(record) : () => StepStandingSwitch(record)); return;
             }
             if (army == 0 && parameters.Length >= 0x3f && BinaryPrimitives.ReadUInt32LittleEndian(parameters.AsSpan(0x3b)) == CampScript)
             {   // a camp of the horde (the beacon of an alert, state 2): it is updated with the camps of the map (FS:131 = 11943)
                 var record = new byte[ObjectPool.TemplateRow(army, index).Size]; ds.AsSpan((int)at, record.Length).CopyTo(record);
-                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; AddCamp(record, offset); continue;
+                ObjectPool.Store(offset, record, army, index); _loose[record] = offset; AddCamp(record, offset); return;
             }
             int size = Math.Max(template.RuntimeRecordBytes, 0x30);
             var raw = new byte[size]; ds.AsSpan((int)at, Math.Min(size, 0x100)).CopyTo(raw);
@@ -333,12 +339,9 @@ public sealed partial class Skirmish
             ObjectPool.Store(offset, raw, army, index);
             if (!actor.Structure) actor.Route.Attach(_routes, actor.Record);
             Actors.Add(actor);
-            Occupancy.WriteFootprint(parameters[3], parameters[4], raw[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(8)), actor.Id);
+            if (occupies) Occupancy.WriteFootprint(parameters[3], parameters[4], raw[0x0d], BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(8)), actor.Id);
             result.Add(actor);
         }
-        TakePlayerStores(ds);   // the stores of the record of the transfer are added to those of the player (10852..)
-        if (arrive.TreeKey != 0) TakeTree(dos);
-        return result;
     }
 }
 
