@@ -178,6 +178,10 @@ def compare(world, near=None, more=False):
                 elif port is not None and world.record(u['id'])[1:3] != bytes.fromhex(port)[1:3]: first[u['id']] = (number, 'the picture', world.record(u['id'])[1:3].hex(), port[2:6])
             if port is None or u['id'] in first: continue
             seen.add(u['id']); port = bytes.fromhex(port); own = world.record(u['id']); at = POOL + world.at[u['id']]
+            if len(port) > 0x24 and u['structure'] and port[0x14] & 0x40 and not own[0x14] & 0x40 and own[4:12] == port[4:12]:
+                taken['order'] += 1; orders.setdefault(u['id'], []).append((number, port[0x14:0x16].hex())); new = bytearray(own)
+                new[0x14:0x16] = port[0x14:0x16]; new[0x22:0x24] = port[0x22:0x24]
+                world.write(at, new); own = bytes(new)
             if len(port) > 0x2d and not u['structure'] and port[0x14] & 0x40 and not own[0x14] & 0x40 and own[4:12] == port[4:12]:
                 taken['order'] += 1; orders.setdefault(u['id'], []).append((number, port[0x14:0x16].hex())); new = bytearray(own); target = struct.unpack_from('<I', port, 0x1c)[0]
                 new[0x14:0x16] = port[0x14:0x16]; new[0x22:0x24] = port[0x22:0x24]; struct.pack_into('<I', new, 0x1c, world.at.get(target, 0))
