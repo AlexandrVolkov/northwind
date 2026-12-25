@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 namespace Northwind;
 
 /// <summary>The script of the hermit Kevin (ARMY__03.WRK 1D72..1EC7, template 18): the shortest of the hermits. He asks nothing: in a war every 32 updates he says 59h to the participant
-/// (5Ah when the participant has answered with 59h), in peace he remarks on the foreign buildings on his land once (83h, the mask +33), and the answer 85h is thanked with 86h. Once in
+/// (5Ah when the participant has answered with 59h), in peace he remarks on the foreign units and buildings on his land once (83h, the mask +33), and the answer 85h is thanked with 86h. Once in
 /// 256 updates he counts the buildings (not fortresses: flags &amp; 28h ≠ 28h) of the participants on his land into +4B. Verified against the original x86 by tests/fixtures/kevin.json
 /// (tools/verify_hermit.py).</summary>
 public static class OriginalKevin

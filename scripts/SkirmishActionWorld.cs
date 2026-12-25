@@ -106,7 +106,7 @@ public sealed partial class Skirmish
         {
             var (horde, script) = WorkerScript(actor);
             if (horde && script is (0xb4f or 0xc1c)) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(true);
-            else if (script == 0x8fe) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(false);
+            else if (script == 0x8fe || script == 0x9ed && actor.Record[0x31] != 0) new SkirmishActionWorld(this, actor, actor.Record).ReturnToWorker(false);
             else if (script == 0x9ed) { _returnTable = BrainHandlers(actor); OriginalOreRules.ReturnEmpty(actor.Record, WorkerVariant(OriginalOreRules.EmptyWorker), _terrainCatalog.NextRandomByte()); ApplyWorkerTemplate(actor); }
         }
     }

@@ -34,6 +34,10 @@ public sealed class SkirmishRules
     public bool OldHermits { get; set; }
     /// <summary>A journal older than the version 14: an object that changes hands leaves no old record behind (<see cref="Skirmish.OldRecords"/>), its script goes on with the copy, and a building of the player taken by an enemy put the enemy's stores in the place of his own.</summary>
     public bool OldHandOver { get; set; }
+    /// <summary>A journal older than the version 15: a unit without health goes to its death at once, without the head of its script: a loaded carrier fell with the frames of the load, an empty siege machine at half the speed (<see cref="Skirmish.DeathHead"/>).</summary>
+    public bool OldDeathTurn { get; set; }
+    /// <summary>A journal older than the version 15: a hermit takes for his land a circle of 20 cells and looks at the buildings alone (FS:163 = 11C1A takes the territory of his participant, and Магус and Гарик mind the units too).</summary>
+    public bool OldHermitLand { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -410,6 +414,8 @@ public sealed partial class Skirmish : IDisposable
         return word;
     }
     internal void EnsureFog() { if (FogMap.Length != Map.Width * Map.Height) { FogMap = new byte[Map.Width * Map.Height]; Array.Fill(FogMap, (byte)0xff); } }
+    /// <summary>813E of one object.</summary>
+    private void Reveal(SkirmishActor actor) { EnsureFog(); OriginalVisibilityRules.Reveal(FogMap, (byte)Map.Width, (byte)Map.Height, actor.Record[3], BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), actor.Parameters[0x47], actor.Record[0x16]); }
     /// <summary>813E for every object that placed or finished a step (72B3, 81D9): opens the square around it for its owner.</summary>
     private void TickFog()
     {
@@ -420,8 +426,7 @@ public sealed partial class Skirmish : IDisposable
             var cell = actor.Cell;
             if (_revealedAt.TryGetValue(actor, out var last) && last == cell) continue;
             _revealedAt[actor] = cell;
-            OriginalVisibilityRules.Reveal(FogMap, (byte)Map.Width, (byte)Map.Height, actor.Record[3],
-                BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(4)), BinaryPrimitives.ReadUInt32LittleEndian(actor.Record.AsSpan(8)), actor.Parameters[0x47], actor.Record[0x16]);
+            Reveal(actor);
         }
     }
     private readonly Dictionary<int, int> _colorTables = [];
@@ -1055,6 +1060,25 @@ public sealed partial class Skirmish : IDisposable
         if (!BirdBrain && IsBird(actor)) StepAdapterBird(actor);
         if (!actor.Alive) LeaderContinuation(actor);   // the leader's 116E comes after FS:E1 of this very turn
     }
+    /// <summary>What the script of a unit (AH = 1) does before 90E9 sends the one without health to its death: a new object loses the bit 80h of +14 and FS:1D = 81D9 opens the fog around it (813E; its place on the planes, 43E5, goes
+    /// again in the same turn, A4FE), a loaded carrier drops the load and becomes an empty worker (A37..A43, 948..954), a struck siege machine throws its debris.</summary>
+    internal void DeathHead(SkirmishActor actor)
+    {
+        if (!Rules.OldDeathTurn)
+        {
+            if ((actor.Record[0x14] & 0x80) != 0) { actor.Record[0x14] &= 0x7f; if (actor.Record[0] != 0) Reveal(actor); }
+            EmptyCarrier(actor);
+        }
+        else if (actor.OldRecord) EmptyCarrier(actor);
+        SiegeDebris(actor);
+    }
+    /// <summary>FS:E1 = 8227 at the end of the script of a dead unit only counts the update in +2E. The siege machines (ARMY__02.WRK 103B..1045, 1511..151B) skip it without a crew (+31 = FFh) and write +0F = 7 with one.</summary>
+    private void DeathTail(SkirmishActor actor)
+    {
+        if (actor.Record.Length <= 0x2e) return;
+        if (!Rules.OldDeathTurn && SiegeScript(actor)) { if (actor.Record[0x31] == 0xff) return; actor.Record[0x0f] = 7; }
+        actor.Record[0x2e]++;
+    }
     /// <summary>434D..4384.</summary>
     private void ObjectTail(SkirmishActor actor) => Tail(actor.Record, actor.Id);
     private void Tail(byte[] record, uint id)
@@ -1631,7 +1655,7 @@ public sealed partial class Skirmish : IDisposable
     }
     private void Bury(SkirmishActor target)
     {
-        LeaderContinuation(target); SiegeDebris(target); Remove(target, true);
+        LeaderContinuation(target); if (StruckDown(target)) DeathHead(target); Remove(target, true);
     }
     /// <summary>The removal at the end of the frame tail's countdown (C8E0..CA3B: at +19 = FAh the tail has just made the ruin DAT[50] and calls 98CC). The port's debris falls on the beaten-down
     /// and the demolished buildings, not on the worn and decayed ones (with it there the red AI loses the soldiers of its march, SkirmishRivalChecks — debt, docs/continuation.md).</summary>
@@ -1656,7 +1680,7 @@ public sealed partial class Skirmish : IDisposable
     private void StepDeath(SkirmishActor actor)
     {
         LieDown(actor);
-        if (actor.Record.Length > 0x2e) actor.Record[0x2e]++;   // FS:E1 = 8227 follows in every script of a unit and counts the updates of the dead too: A4DF turns its frames on the even ones
+        DeathTail(actor);   // A4DF turns its frames on the even updates of +2E
     }
     private void LieDown(SkirmishActor actor)
     {
