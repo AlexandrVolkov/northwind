@@ -973,3 +973,9 @@
 Сделано: создан оракул Unicorn `tools/foreign_mine_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/foreign-mine.json` (6 сцен на базе `long2.json`), отчёт `docs/foreign-mine.md` и тест `tests/test_foreign_mine.py` (с поломкой).
 Доказательства: исполнен настоящий `LE:1 86B6` (`own_mine`, `neutral_mine`, `peaceful_neighbor_mine`, `enemy_mine`, `war_starts_mid_job`, `depleted_own_mine`). Подтверждено `LE:1 86D2..86E0`: `cmp bl, [eax+3]; jne 0x86e0` сбрасывает `[esi+0x32] = 0` на каждом обновлении для всех чужих шахт (ничьей, мирной, враждебной), и не сбрасывает для своей (`own_mine`). `SkirmishMining.WorkMine` (`scripts/SkirmishMining.cs:20`) отклоняет чужую шахту сразу на клике, тогда как `LE:1 53D3` её принимает.
 Проверки: `python3 tools/foreign_mine_audit.py --write && --check`, `python3 -m unittest tests/test_foreign_mine.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G101: Приказ «идти» посреди боя — 2026-12-25
+Коммиты: см. следующий коммит `G101:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/march_in_battle_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/march-in-battle.json` (**48** случаев: воин/лучник/всадник/герой × дистанции 1/3/8 × бьёт/не бьёт × цель юнит/здание), отчёт `docs/march-in-battle.md` и тест `tests/test_march_in_battle.py` (с поломкой).
+Доказательства: исполнен `LE:1 825D..826C` + 20 шагов `8273..82B8`. Во всех 48/48 случаях команда `4D50` (`+14=48h → 01`) сохраняет `+1C` неизменным; сопоставлено с `actor.Target`/`actor.MirroredTarget` (`scripts/SkirmishActionWorld.cs:199,218`, `scripts/Skirmish.cs:756`).
+Проверки: `python3 tools/march_in_battle_audit.py --write && --check`, `python3 -m unittest tests/test_march_in_battle.py -v`, `python3 tools/docs_link_audit.py --check`.
