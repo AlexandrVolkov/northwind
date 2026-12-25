@@ -87,6 +87,8 @@ public partial class TestRunner : Node
                 case "campaign-walk": await CampaignWalkChecks(); break;
                 case "hermit-passages": HermitPassageChecks(); break;
                 case "handover-pass": HandOverPassChecks(); break;
+                case "first-turn": FirstTurnChecks(); break;
+                case "hermit-land": HermitLandChecks(); break;
                 case "hermit-offers": await HermitOfferChecks(); break;
                 case "world-image": WorldImageChecks(); break;
                 case "campaign-tour": await CampaignTourChecks(); break;

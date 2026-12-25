@@ -57,10 +57,9 @@ public sealed partial class Skirmish
         }
         else
         {
-            EmptyCarrier(old);
-            SiegeDebris(old);   // F86, 1462: before the vitals
+            DeathHead(old);   // before the vitals. 43E5 of a record that has never had a turn puts it on the planes until the copy has its own; the port names the copy there at once
             OriginalDeathRules.Step(r, old.Parameters, new OldRecordDeath(this, old));   // 90EF → 95D3 → A4DF: the bit 80h leads to A5A9, without a cry, a corpse and 43B0
-            if (r.Length > 0x2e) r[0x2e]++;   // 8227
+            DeathTail(old);
         }
         if (_oldRecords.ContainsValue(old)) ObjectPool.Store(old.PoolRecord, r, r[0], r[0xe]);
     }

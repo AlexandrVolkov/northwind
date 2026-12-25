@@ -122,6 +122,8 @@ public sealed partial class Skirmish
 
     /// <summary>FS:16F = 11C73 of the hermit for the participant (tests).</summary>
     internal void MageSweep(SkirmishActor mage, byte participant) { _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage); _rufinWorld.Sweep(participant); }
+    /// <summary>FS:163 = 11C1A of the hermit (tests).</summary>
+    internal IReadOnlyList<byte[]> HermitLand(SkirmishActor mage) { _rufinWorld ??= new SkirmishRufinWorld(this); _rufinWorld.Prepare(mage); return _rufinWorld.Territory(); }
     internal byte[] AiBlockRaw(int slot) => _aiBlocks[slot];
 
     /// <summary>AH = 1 of a mage or a phantom at his turn of the pass (42BB), living or dead: the start of his script (ARMY__03.WRK; the quest part of a hermit), FS:DD, FS:E1 with the table of the script, the continuation.</summary>
@@ -293,15 +295,18 @@ public sealed partial class Skirmish
             var area = OriginalTargetRules.Clip((byte)(x >> 5), (byte)(y >> 5), (byte)size, (byte)(size >> 8), (byte)battle.Map.Width, (byte)battle.Map.Height);
             OriginalVisibilityRules.Clear(battle.FogMap, (byte)battle.Map.Width, area.Left, area.Top, (byte)(area.Right - area.Left + 1), (byte)(area.Bottom - area.Top + 1), (byte)battle.Rules.PlayerSlot);
         }
+        /// <summary>11C1A, and the head of 11C73: the objects D7B1 finds on the planes in the territory of the participant of the mage, the corners [+63..+66] of its block (1EAD8). Every object, the units too.</summary>
+        private IReadOnlyList<uint> Land()
+        {
+            var ai = battle._aiBlocks[_mage.Record[3]]; byte left = ai?[0x63] ?? 0, top = ai?[0x64] ?? 0, right = ai?[0x65] ?? 0, bottom = ai?[0x66] ?? 0;
+            return OriginalTargetRules.Collect(new SearchWorld(battle, _mage.Record[3]), left, top, unchecked((byte)(right - left + 1)), unchecked((byte)(bottom - top + 1)));
+        }
         public void Sweep(byte participant)   // FS:16F = 11C73: the objects of the participant in the territory of the mage whose template has the bit 8 of +40 pass to the last participant (D1BA, AL = [6C6] - 1)
         {
             // 11C73 (ported F11C73): the area is the territory of the participant of the mage, the corners [+63..+66] of its block of the statistics (1EAD8); D7B1 lists the occupants of the
             // rectangle (ECX = the corner, EDX = the far corner - the corner + 101h: right - left + 1 by bytes); an object of the participant AL whose template has the bit 8 of +40 passes to
             // the last participant ([6C6] - 1). Before the first census the corners are zero: the area is the cell (0, 0), as in the original (19.12; before: a circle of 20 cells, adapter).
-            var ai = battle._aiBlocks[_mage.Record[3]];
-            byte left = ai?[0x63] ?? 0, top = ai?[0x64] ?? 0, right = ai?[0x65] ?? 0, bottom = ai?[0x66] ?? 0;
-            var list = OriginalTargetRules.Collect(new SearchWorld(battle, _mage.Record[3]), left, top, unchecked((byte)(right - left + 1)), unchecked((byte)(bottom - top + 1)));
-            foreach (uint reference in list)
+            foreach (uint reference in Land())
             {
                 if (battle.Find(reference) is not { } a || a.Record[3] != participant || (BinaryPrimitives.ReadUInt32LittleEndian(a.Parameters.AsSpan(0x40)) & 8) == 0) continue;
                 TakeOver(a.Record, (byte)(battle.ParticipantCount - 1));   // AL = [6C6] - 1
@@ -326,7 +331,8 @@ public sealed partial class Skirmish
         public IReadOnlyList<byte[]> Territory()
         {
             _byRecord.Clear();
-            foreach (var a in battle.Actors.Where(a => a.Alive && a.Structure && a.Position.DistanceTo(_mage.Position) < 20 * 32)) _byRecord[a.Record] = a;
+            if (battle.Rules.OldHermitLand) { foreach (var a in battle.Actors.Where(a => a.Alive && a.Structure && a.Position.DistanceTo(_mage.Position) < 20 * 32)) _byRecord[a.Record] = a; }   // before the version 15: a circle of 20 cells, buildings only
+            else foreach (uint reference in Land()) if (battle.Find(reference) is { } a) _byRecord[a.Record] = a;
             return _byRecord.Keys.ToList();
         }
         public uint ObjectFlags(byte[] record, out byte threshold)
