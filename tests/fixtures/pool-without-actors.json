@@ -1,0 +1,216 @@
+{
+  "source": "assets/imported/**/scenario.json + Skirmish*.cs Actors.Add rules",
+  "total_maps": 12,
+  "total_objects": 2002,
+  "total_without_actor": 175,
+  "by_template": {
+    "ARMY__00.DAT:24": {
+      "count": 2,
+      "collection": "_rockfalls",
+      "reason": "Выход карты 10 (SkirmishRockfall.cs)"
+    },
+    "ARMY__03.DAT:2": {
+      "count": 14,
+      "collection": "_rockfalls",
+      "reason": "Триггер камнепада (SkirmishRockfall.cs:27)"
+    },
+    "ARMY__03.DAT:12": {
+      "count": 27,
+      "collection": "_pits",
+      "reason": "Яма-ловушка (SkirmishPits.cs:26)"
+    },
+    "ARMY__03.DAT:28": {
+      "count": 13,
+      "collection": "_ravenGenerators",
+      "reason": "Генератор воронов (SkirmishBirds.cs)"
+    },
+    "ARMY__03.DAT:31": {
+      "count": 55,
+      "collection": "_pits",
+      "reason": "Мульти-яма (SkirmishPits.cs:26)"
+    },
+    "ARMY__03.DAT:34": {
+      "count": 1,
+      "collection": "_rockfalls",
+      "reason": "Квестовый камнепад (SkirmishRockfall.cs)"
+    },
+    "ARMY__05.DAT:1": {
+      "count": 63,
+      "collection": "_generators",
+      "reason": "Генератор птиц (SkirmishBirds.cs)"
+    }
+  },
+  "maps": [
+    {
+      "map": 1,
+      "path": "assets/imported/scenario.json",
+      "total_objects": 80,
+      "without_actor": 9,
+      "slots": {
+        "6": {
+          "ARMY__03.DAT:12": 2,
+          "ARMY__03.DAT:2": 1
+        },
+        "7": {
+          "ARMY__05.DAT:1": 6
+        }
+      }
+    },
+    {
+      "map": 2,
+      "path": "assets/imported/maps/02/scenario.json",
+      "total_objects": 246,
+      "without_actor": 20,
+      "slots": {
+        "6": {
+          "ARMY__03.DAT:12": 2,
+          "ARMY__03.DAT:28": 2,
+          "ARMY__03.DAT:31": 9
+        },
+        "7": {
+          "ARMY__05.DAT:1": 7
+        }
+      }
+    },
+    {
+      "map": 3,
+      "path": "assets/imported/maps/03/scenario.json",
+      "total_objects": 449,
+      "without_actor": 26,
+      "slots": {
+        "4": {
+          "ARMY__03.DAT:28": 4,
+          "ARMY__03.DAT:31": 15
+        },
+        "7": {
+          "ARMY__05.DAT:1": 7
+        }
+      }
+    },
+    {
+      "map": 4,
+      "path": "assets/imported/maps/04/scenario.json",
+      "total_objects": 131,
+      "without_actor": 19,
+      "slots": {
+        "6": {
+          "ARMY__03.DAT:2": 6,
+          "ARMY__03.DAT:28": 2,
+          "ARMY__03.DAT:31": 6
+        },
+        "7": {
+          "ARMY__05.DAT:1": 5
+        }
+      }
+    },
+    {
+      "map": 5,
+      "path": "assets/imported/maps/05/scenario.json",
+      "total_objects": 282,
+      "without_actor": 10,
+      "slots": {
+        "6": {
+          "ARMY__03.DAT:2": 3,
+          "ARMY__03.DAT:34": 1,
+          "ARMY__05.DAT:1": 1
+        },
+        "8": {
+          "ARMY__05.DAT:1": 5
+        }
+      }
+    },
+    {
+      "map": 6,
+      "path": "assets/imported/maps/06/scenario.json",
+      "total_objects": 243,
+      "without_actor": 28,
+      "slots": {
+        "6": {
+          "ARMY__03.DAT:2": 2,
+          "ARMY__03.DAT:28": 2,
+          "ARMY__03.DAT:31": 17
+        },
+        "7": {
+          "ARMY__05.DAT:1": 7
+        }
+      }
+    },
+    {
+      "map": 7,
+      "path": "assets/imported/maps/07/scenario.json",
+      "total_objects": 76,
+      "without_actor": 7,
+      "slots": {
+        "6": {
+          "ARMY__03.DAT:2": 1
+        },
+        "7": {
+          "ARMY__05.DAT:1": 6
+        }
+      }
+    },
+    {
+      "map": 8,
+      "path": "assets/imported/maps/08/scenario.json",
+      "total_objects": 314,
+      "without_actor": 16,
+      "slots": {
+        "6": {
+          "ARMY__03.DAT:28": 2,
+          "ARMY__03.DAT:31": 8
+        },
+        "7": {
+          "ARMY__05.DAT:1": 6
+        }
+      }
+    },
+    {
+      "map": 9,
+      "path": "assets/imported/maps/09/scenario.json",
+      "total_objects": 82,
+      "without_actor": 9,
+      "slots": {
+        "6": {
+          "ARMY__03.DAT:2": 1
+        },
+        "7": {
+          "ARMY__05.DAT:1": 8
+        }
+      }
+    },
+    {
+      "map": 10,
+      "path": "assets/imported/maps/10/scenario.json",
+      "total_objects": 36,
+      "without_actor": 24,
+      "slots": {
+        "6": {
+          "ARMY__00.DAT:24": 2,
+          "ARMY__03.DAT:12": 21,
+          "ARMY__03.DAT:28": 1
+        }
+      }
+    },
+    {
+      "map": 21,
+      "path": "assets/imported/maps/21/scenario.json",
+      "total_objects": 12,
+      "without_actor": 0,
+      "slots": {}
+    },
+    {
+      "map": 22,
+      "path": "assets/imported/maps/22/scenario.json",
+      "total_objects": 51,
+      "without_actor": 7,
+      "slots": {
+        "6": {
+          "ARMY__03.DAT:12": 2
+        },
+        "7": {
+          "ARMY__05.DAT:1": 5
+        }
+      }
+    }
+  ]
+}

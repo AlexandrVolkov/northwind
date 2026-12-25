@@ -1,0 +1,610 @@
+{
+  "source": "LE:1 A1D1..A31B",
+  "map_size": [
+    16,
+    16
+  ],
+  "player_slot": 0,
+  "last_slot": 7,
+  "palette_1c50": [
+    "26",
+    "87",
+    "95",
+    "c0",
+    "04",
+    "53",
+    "42",
+    "60"
+  ],
+  "disabled_1c4e_unchanged": true,
+  "disabled_1c60_unchanged": true,
+  "view_frame_14x14_color_01": true,
+  "screen_after_sha256": "95389e0bc79f6c3fa5be0bb80bf211fddb9d5db4c69aa08e4bc8c169efdbb643",
+  "cases": [
+    {
+      "name": "owner_0_plane1",
+      "x": 0,
+      "y": 0,
+      "fog": false,
+      "tile": 1,
+      "plane1": {
+        "owner": 0,
+        "army": 2,
+        "template": 1,
+        "mask20": 255
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 38,
+      "after_hex": "26"
+    },
+    {
+      "name": "owner_1_plane1",
+      "x": 1,
+      "y": 0,
+      "fog": false,
+      "tile": 2,
+      "plane1": {
+        "owner": 1,
+        "army": 2,
+        "template": 1,
+        "mask20": 255
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 135,
+      "after_hex": "87"
+    },
+    {
+      "name": "owner_2_plane1",
+      "x": 2,
+      "y": 0,
+      "fog": false,
+      "tile": 3,
+      "plane1": {
+        "owner": 2,
+        "army": 2,
+        "template": 1,
+        "mask20": 255
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 149,
+      "after_hex": "95"
+    },
+    {
+      "name": "owner_3_plane1",
+      "x": 3,
+      "y": 0,
+      "fog": false,
+      "tile": 4,
+      "plane1": {
+        "owner": 3,
+        "army": 2,
+        "template": 1,
+        "mask20": 255
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 192,
+      "after_hex": "c0"
+    },
+    {
+      "name": "owner_4_plane1",
+      "x": 4,
+      "y": 0,
+      "fog": false,
+      "tile": 5,
+      "plane1": {
+        "owner": 4,
+        "army": 2,
+        "template": 1,
+        "mask20": 255
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 4,
+      "after_hex": "04"
+    },
+    {
+      "name": "owner_5_plane1",
+      "x": 5,
+      "y": 0,
+      "fog": false,
+      "tile": 6,
+      "plane1": {
+        "owner": 5,
+        "army": 2,
+        "template": 1,
+        "mask20": 255
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 83,
+      "after_hex": "53"
+    },
+    {
+      "name": "owner_6_plane1",
+      "x": 6,
+      "y": 0,
+      "fog": false,
+      "tile": 7,
+      "plane1": {
+        "owner": 6,
+        "army": 2,
+        "template": 1,
+        "mask20": 255
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 66,
+      "after_hex": "42"
+    },
+    {
+      "name": "owner_7_plane1",
+      "x": 7,
+      "y": 0,
+      "fog": false,
+      "tile": 8,
+      "plane1": {
+        "owner": 7,
+        "army": 2,
+        "template": 1,
+        "mask20": 255
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 24,
+      "after_hex": "18"
+    },
+    {
+      "name": "mask20_00",
+      "x": 0,
+      "y": 1,
+      "fog": false,
+      "tile": 10,
+      "plane1": {
+        "owner": 3,
+        "army": 3,
+        "template": 12,
+        "mask20": 0
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 192,
+      "after_hex": "c0"
+    },
+    {
+      "name": "mask20_01",
+      "x": 1,
+      "y": 1,
+      "fog": false,
+      "tile": 11,
+      "plane1": {
+        "owner": 3,
+        "army": 3,
+        "template": 12,
+        "mask20": 1
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 192,
+      "after_hex": "c0"
+    },
+    {
+      "name": "mask20_fe",
+      "x": 2,
+      "y": 1,
+      "fog": false,
+      "tile": 12,
+      "plane1": {
+        "owner": 3,
+        "army": 3,
+        "template": 12,
+        "mask20": 254
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 192,
+      "after_hex": "c0"
+    },
+    {
+      "name": "mask20_ff",
+      "x": 3,
+      "y": 1,
+      "fog": false,
+      "tile": 13,
+      "plane1": {
+        "owner": 3,
+        "army": 3,
+        "template": 12,
+        "mask20": 255
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 192,
+      "after_hex": "c0"
+    },
+    {
+      "name": "fog_empty",
+      "x": 4,
+      "y": 1,
+      "fog": true,
+      "tile": 14,
+      "plane1": null,
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 0,
+      "after_hex": "00"
+    },
+    {
+      "name": "fog_plane1_enemy",
+      "x": 5,
+      "y": 1,
+      "fog": true,
+      "tile": 15,
+      "plane1": {
+        "owner": 3,
+        "army": 2,
+        "template": 1
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 0,
+      "after_hex": "00"
+    },
+    {
+      "name": "fog_plane2_player",
+      "x": 6,
+      "y": 1,
+      "fog": true,
+      "tile": 16,
+      "plane1": null,
+      "plane2": {
+        "owner": 0,
+        "army": 2,
+        "template": 1
+      },
+      "before_byte": 170,
+      "after_byte": 0,
+      "after_hex": "00"
+    },
+    {
+      "name": "fog_both_planes",
+      "x": 7,
+      "y": 1,
+      "fog": true,
+      "tile": 17,
+      "plane1": {
+        "owner": 1,
+        "army": 2,
+        "template": 1
+      },
+      "plane2": {
+        "owner": 4,
+        "army": 1,
+        "template": 1
+      },
+      "before_byte": 170,
+      "after_byte": 0,
+      "after_hex": "00"
+    },
+    {
+      "name": "plane2_overrides_plane1",
+      "x": 0,
+      "y": 2,
+      "fog": false,
+      "tile": 20,
+      "plane1": {
+        "owner": 0,
+        "army": 2,
+        "template": 0
+      },
+      "plane2": {
+        "owner": 4,
+        "army": 1,
+        "template": 1
+      },
+      "before_byte": 170,
+      "after_byte": 4,
+      "after_hex": "04"
+    },
+    {
+      "name": "plane2_last_slot_masks_plane1_to_terrain",
+      "x": 1,
+      "y": 2,
+      "fog": false,
+      "tile": 21,
+      "plane1": {
+        "owner": 0,
+        "army": 2,
+        "template": 0
+      },
+      "plane2": {
+        "owner": 7,
+        "army": 5,
+        "template": 1
+      },
+      "before_byte": 170,
+      "after_byte": 37,
+      "after_hex": "25"
+    },
+    {
+      "name": "plane2_only_owner2",
+      "x": 2,
+      "y": 2,
+      "fog": false,
+      "tile": 22,
+      "plane1": null,
+      "plane2": {
+        "owner": 2,
+        "army": 3,
+        "template": 8
+      },
+      "before_byte": 170,
+      "after_byte": 149,
+      "after_hex": "95"
+    },
+    {
+      "name": "plane2_only_owner5",
+      "x": 3,
+      "y": 2,
+      "fog": false,
+      "tile": 23,
+      "plane1": null,
+      "plane2": {
+        "owner": 5,
+        "army": 2,
+        "template": 1
+      },
+      "before_byte": 170,
+      "after_byte": 83,
+      "after_hex": "53"
+    },
+    {
+      "name": "forest_empty",
+      "x": 4,
+      "y": 2,
+      "fog": false,
+      "tile": 30,
+      "plane1": null,
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 46,
+      "after_hex": "2e"
+    },
+    {
+      "name": "forest_unit_owner3",
+      "x": 5,
+      "y": 2,
+      "fog": false,
+      "tile": 31,
+      "plane1": {
+        "owner": 3,
+        "army": 2,
+        "template": 1
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 192,
+      "after_hex": "c0"
+    },
+    {
+      "name": "item_army00_owner6",
+      "x": 6,
+      "y": 2,
+      "fog": false,
+      "tile": 32,
+      "plane1": {
+        "owner": 6,
+        "army": 0,
+        "template": 28
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 66,
+      "after_hex": "42"
+    },
+    {
+      "name": "item_army00_last_slot",
+      "x": 7,
+      "y": 2,
+      "fog": false,
+      "tile": 33,
+      "plane1": {
+        "owner": 7,
+        "army": 0,
+        "template": 15
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 49,
+      "after_hex": "31"
+    },
+    {
+      "name": "beast_army05_owner6",
+      "x": 0,
+      "y": 3,
+      "fog": false,
+      "tile": 34,
+      "plane1": {
+        "owner": 6,
+        "army": 5,
+        "template": 2
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 66,
+      "after_hex": "42"
+    },
+    {
+      "name": "dead_hp0_still_drawn_if_in_plane",
+      "x": 1,
+      "y": 3,
+      "fog": false,
+      "tile": 35,
+      "plane1": {
+        "owner": 4,
+        "army": 1,
+        "template": 1,
+        "hp": 0
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 4,
+      "after_hex": "04"
+    },
+    {
+      "name": "owner_high_nibble_10",
+      "x": 2,
+      "y": 3,
+      "fog": false,
+      "tile": 36,
+      "plane1": {
+        "owner": 16,
+        "army": 2,
+        "template": 1
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 38,
+      "after_hex": "26"
+    },
+    {
+      "name": "owner_high_nibble_13",
+      "x": 3,
+      "y": 3,
+      "fog": false,
+      "tile": 37,
+      "plane1": {
+        "owner": 19,
+        "army": 2,
+        "template": 1
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 192,
+      "after_hex": "c0"
+    },
+    {
+      "name": "owner_high_nibble_16",
+      "x": 4,
+      "y": 3,
+      "fog": false,
+      "tile": 38,
+      "plane1": {
+        "owner": 22,
+        "army": 2,
+        "template": 1
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 66,
+      "after_hex": "42"
+    },
+    {
+      "name": "owner_high_nibble_11",
+      "x": 5,
+      "y": 3,
+      "fog": false,
+      "tile": 39,
+      "plane1": {
+        "owner": 17,
+        "army": 2,
+        "template": 1
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 135,
+      "after_hex": "87"
+    },
+    {
+      "name": "empty_tile_40",
+      "x": 6,
+      "y": 3,
+      "fog": false,
+      "tile": 40,
+      "plane1": null,
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 56,
+      "after_hex": "38"
+    },
+    {
+      "name": "empty_tile_41",
+      "x": 7,
+      "y": 3,
+      "fog": false,
+      "tile": 41,
+      "plane1": null,
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 57,
+      "after_hex": "39"
+    },
+    {
+      "name": "scenery_army03_owner6",
+      "x": 0,
+      "y": 4,
+      "fog": false,
+      "tile": 42,
+      "plane1": {
+        "owner": 6,
+        "army": 3,
+        "template": 5
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 66,
+      "after_hex": "42"
+    },
+    {
+      "name": "scenery_army03_last_slot",
+      "x": 1,
+      "y": 4,
+      "fog": false,
+      "tile": 43,
+      "plane1": {
+        "owner": 7,
+        "army": 3,
+        "template": 5
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 59,
+      "after_hex": "3b"
+    },
+    {
+      "name": "plane1_owner0_tile44",
+      "x": 2,
+      "y": 4,
+      "fog": false,
+      "tile": 44,
+      "plane1": {
+        "owner": 0,
+        "army": 2,
+        "template": 2
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 38,
+      "after_hex": "26"
+    },
+    {
+      "name": "fog_owner0_tile45",
+      "x": 3,
+      "y": 4,
+      "fog": true,
+      "tile": 45,
+      "plane1": {
+        "owner": 0,
+        "army": 2,
+        "template": 2
+      },
+      "plane2": null,
+      "before_byte": 170,
+      "after_byte": 0,
+      "after_hex": "00"
+    }
+  ]
+}
