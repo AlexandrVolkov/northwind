@@ -33,25 +33,20 @@ public partial class TestRunner
                 bool Blows(JsonElement e) => Wind().SequenceEqual(e.GetProperty("wind").EnumerateArray().Select(v => v.GetInt32()));
                 var loaded = way.GetProperty("loaded"); Check(battle.RandomIndices.SequenceEqual(Bytes(loaded, "indices")) && Blows(loaded), $"{name}: the loading leaves [19EB..19ED] = {string.Join("/", battle.RandomIndices)} and the wind {string.Join("/", Wind())}");
                 Check(battle.FogMap.Length > 0 && battle.FogMap.All(v => v == 0xff), $"{name}: the loading opens no cell (24E6)"); Records(loaded.GetProperty("records"), "loaded", 0);
-                var steps = way.GetProperty("steps").EnumerateArray().ToArray(); int[] tail = [0, 0]; List<string> found = []; var planes = new List<byte[]>();
+                var steps = way.GetProperty("steps").EnumerateArray().ToArray(); List<string> found = []; var planes = new List<byte[]>();
                 battle.ArrivalSteps(5, i =>
                 {
-                    foreach (var call in steps[i].GetProperty("bytes").EnumerateObject())
-                    {   // DEBT (G87, docs/handover-tail.md): the record a handed-over building leaves behind explodes and draws these bytes; the port has no such record yet
-                        if (call.Name is "9E41 D784" or "9E41 WRK") tail[0] += call.Value.GetInt32(); else if (call.Name == "9E55 D790") tail[1] += call.Value.GetInt32();
-                    }
-                    var expected = Bytes(steps[i], "indices"); expected[0] = (byte)(expected[0] - tail[0]); expected[1] = (byte)(expected[1] - tail[1]); planes.Add([.. battle.FogMap]);
+                    var expected = Bytes(steps[i], "indices"); planes.Add([.. battle.FogMap]);
                     if (!battle.RandomIndices.SequenceEqual(expected) || !Blows(steps[i])) found.Add($"step {i + 1}: {string.Join("/", battle.RandomIndices)}, expected {string.Join("/", expected)}, the wind {string.Join("/", Wind())}");
                 });
                 Check(found.Count == 0, $"{name}: every step of 11087 draws as many random bytes as the original and moves the wind as it does ({string.Join("; ", found)})");
-                Check(tail.SequenceEqual(map == 2 ? [0, 0] : [18, 9]), $"{name}: the bytes of the records left by the handing over are {tail[0]}/{tail[1]}");
                 if (map == 2)
                 {   // 1109C: the sound is off in the steps, so 1416B takes no byte 9E69; in the game it does
                     using var other = Battle(2, 0); other.ArrivalSteps(1, _ => other.Raise("ARMY__02.FX", 1, default)); bool silent = other.Sounds.Count == 0 && other.RandomIndices[2] == 0; other.Raise("ARMY__02.FX", 1, default);
                     Check(silent && other.Sounds.Count == 1 && other.RandomIndices[2] == 1, "A sound of the steps of an arrival is not heard and draws nothing; afterwards it does");
                 }
                 Check(battle.Sounds.Count == 0, $"{name}: an arrival is silent"); var missing = Records(way.GetProperty("records"), "after the steps", map == 8 ? 25 : map == 6 ? 3 : 0);
-                // [18DA] cell by cell: that of the port, with what the objects it has no actor for and the records left by the handing over (G87) open
+                // [18DA] cell by cell: that of the port, with what the objects it has no actor for open
                 using var packed = new System.IO.Compression.ZLibStream(new System.IO.MemoryStream(Convert.FromBase64String(way.GetProperty("fog").GetString()!)), System.IO.Compression.CompressionMode.Decompress); using var open = new System.IO.MemoryStream(); packed.CopyTo(open); var plane = open.ToArray();
                 var openers = way.GetProperty("openers"); var differs = planes.Select(port =>
                 {
@@ -67,7 +62,7 @@ public partial class TestRunner
                     foreach (var entry in records.EnumerateObject())
                     {
                         int at = Convert.ToInt32(entry.Name, 16); var x86 = Convert.FromHexString(entry.Value.GetString()!); var port = battle.ObjectPool.Bytes.Slice(at, x86.Length).ToArray(); var actor = battle.Actors.FirstOrDefault(a => a.PoolRecord == at);
-                        if ((sbyte)x86[0x19] < 0 && (x86[0x18] & 2) != 0) { left++; without.Add((entry.Name, x86)); continue; }   // the record left by D1BA (G87)
+                        if ((sbyte)x86[0x19] < 0 && (x86[0x18] & 2) != 0) left++;   // the record left by D1BA (docs/handover-pass.md)
                         if (actor == null && Enumerable.Range(0, 0x20).All(k => k is 0 or 3 or 0xe or >= 0x10 and < 0x14 || port[k] == 0)) { absent.Add($"ARMY__{x86[0]:00}:{x86[0xe]}"); without.Add((entry.Name, x86)); continue; }   // the port has only the place of it
                         for (int j = 0; j < x86.Length; j++)
                         {

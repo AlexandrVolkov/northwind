@@ -32,7 +32,8 @@ public sealed partial class Skirmish
     {
         Occupancy.ClearReference(actor.Id); actor.Route.Clear();
         actor.Record[0x19] = 0; actor.Stepping = false; actor.Dying = false; actor.Removed = true; actor.Target = 0; actor.Goal = actor.ResumeGoal = null;
-        _departed.Add(actor);
+        if (Rules.OldHandOver) { _departed.Add(actor); return; }
+        LeaveRecord(actor, actor.Record); actor.PoolRecord = PoolDetached;   // 1077D..10789: the same bits as D298..D2A4, the record counts itself out (A5A9)
     }
 
     /// <summary>The record of the port with the development tree of the player on the map he has left. ADAPTER of the storage: the original reads it from the army tables of the record (place left, 0x11).</summary>

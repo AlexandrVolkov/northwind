@@ -32,6 +32,8 @@ public sealed class SkirmishRules
     public bool NorthRecruits { get; set; }
     /// <summary>A journal older than the version 13: the second switch of Магус is not made, and the men Кочет lures away go in the order of the port, their leader without a defeat.</summary>
     public bool OldHermits { get; set; }
+    /// <summary>A journal older than the version 14: an object that changes hands leaves no old record behind (<see cref="Skirmish.OldRecords"/>), its script goes on with the copy, and a building of the player taken by an enemy put the enemy's stores in the place of his own.</summary>
+    public bool OldHandOver { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -97,6 +99,10 @@ public sealed class SkirmishActor
     /// It stays in the world (drawn, its cells held) until then. <see cref="Struck"/>: it was beaten down (Kill), so the port's debris falls when it goes.</summary>
     public bool Collapsing { get; set; }
     public bool Struck { get; set; }
+    /// <summary>Not an object of the world but the old record of one that D1BA has moved (<see cref="Skirmish.OldRecords"/>).</summary>
+    internal bool OldRecord => Successor != 0;
+    /// <summary>The object the old record was: its copy.</summary>
+    internal uint Successor { get; init; }
     /// <summary>Removed from the world (Skirmish.Remove); a later Kill does not start a new countdown.</summary>
     public bool Removed { get; set; }
     /// <summary>Gate mode (docs/gates.md): 0 closed, 1 open, 2 automatic; GateIsOpen is what is drawn and what blocks the footprint.</summary>
@@ -210,9 +216,9 @@ public sealed partial class Skirmish : IDisposable
             if (victim is { Alive: false }) battle.Kill(victim);
             return terrain;
         }
-        public byte[] ObjectAt(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase)?.Record : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel)?.Record) ?? new byte[0x50];   // the object behind the pointer; a gone one is a record with no health (the effect that follows it ends)
+        public byte[] ObjectAt(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase)?.Record : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel)?.Record ?? battle.OldRecords.GetValueOrDefault((int)rel)?.Record) ?? new byte[0x50];   // the object behind the pointer; a gone one is a record with no health (the effect that follows it ends)
         /// <summary>FS:71 = 68BD for the object behind the pointer: its template (DAT).</summary>
-        public byte[] Template71(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase) : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel))?.Parameters ?? new byte[0xab];
+        public byte[] Template71(uint rel) => (rel >= Skirmish.OffPoolBase ? battle.Find(rel - Skirmish.OffPoolBase) : battle.Actors.FirstOrDefault(a => a.PoolRecord >= 0 && a.PoolRecord == (int)rel) ?? battle.OldRecords.GetValueOrDefault((int)rel))?.Parameters ?? new byte[0xab];
         /// <summary>fs:[0Ch] = 1C8E (29FD), the wind: +8 is its direction (<see cref="WindState.Direction"/>).</summary>
         public byte StateByte() => battle.Wind.Direction;
         /// <summary>FS:35 = A47E (<see cref="OriginalBuildingEffectServices.Sound"/>): the sound of the bank of the effect's army at its point.</summary>
@@ -334,17 +340,19 @@ public sealed partial class Skirmish : IDisposable
         if (newOwner >= SkirmishObjectPool.Owners) return false;
         // D1C0..D1C9: an object without the flags 148008h that is on its way is put at the end of its step first (9A8E), whether the chain of the new owner has room for it or not.
         if (unit.Length >= 0x2e && actor.Parameters.Length > 0x43 && (BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x40)) & 0x148008) == 0) EndStep(actor);
+        int copy = actor.PoolRecord;
         if (actor.PoolRecord >= 0 && unit.Length >= 0x10)
         {
             ObjectPool.Store(actor.PoolRecord, unit, unit[0], unit[0xe]);
-            int copy = ObjectPool.Transfer(actor.PoolRecord, newOwner);
+            copy = ObjectPool.Transfer(actor.PoolRecord, newOwner);
             if (copy < 0) return false;
-            actor.PoolRecord = copy;
+            if (Rules.OldHandOver) actor.PoolRecord = copy;
         }
         foreach (var other in Actors) if (other != actor && other.Record.Length >= 0x20 && BinaryPrimitives.ReadUInt32LittleEndian(other.Record.AsSpan(0x1c)) == actor.Id) _staleTargets[other.Id] = actor.Id;
         if (!Rules.OldOwners) ForgetInSquads(actor.Id);
         // [1974] stays on the old record, whose health is now 0: 44C0 takes the leader for dead (only Кочет, WRK 25C7: his mask 4800Ch lets the leader through; 11C73 and B319 hand over buildings)
         if (!Rules.OldHermits && actor.Hero && actor.Team == 0 && actor.Alive && newOwner != Rules.PlayerSlot) _leaderTaken = actor.Cell;
+        if (!Rules.OldHandOver) { SplitRecord(actor, copy, newOwner); return true; }
         _chainChanged = true; unit[3] = newOwner; actor.Team = TeamOfSlot(newOwner);
         BinaryPrimitives.WriteUInt16LittleEndian(unit.AsSpan(0x17), (ushort)(BinaryPrimitives.ReadUInt16LittleEndian(unit.AsSpan(0x17)) & 0xfd7f));
         actor.Target = 0; actor.ResumeGoal = null; actor.Route.Clear();
@@ -380,6 +388,7 @@ public sealed partial class Skirmish : IDisposable
             if (actor.PoolRecord < 0 || actor.Record.Length < 0x10) continue;
             ObjectPool.Store(actor.PoolRecord, actor.Record, actor.Record[0], actor.Record[0xe]);
         }
+        foreach (var (place, old) in _oldRecords) ObjectPool.Store(place, old.Record, old.Record[0], old.Record[0xe]);
     }
     /// <summary>The leader of the player ([1974]): the last one, because a leader who left the map and came back is a new object beside his dead record (<see cref="Depart"/>).</summary>
     public SkirmishActor Hero => Actors.LastOrDefault(a => a.Team == 0 && a.Hero) ?? SkirmishActor.Nobody;
@@ -1019,7 +1028,8 @@ public sealed partial class Skirmish : IDisposable
     private void VisitObject(SkirmishActor actor, double dt)
     {
         int place = actor.PoolRecord; Visited?.Invoke(actor); VisitedRecord?.Invoke(actor.Record);
-        UpdateObject(actor, dt);
+        _turn = actor; UpdateObject(actor, dt); _turn = null;
+        if (_handed != null) { EndSplitTurn(actor); return; }
         if (actor.PoolRecord == place || place < 0) ObjectTail(actor);   // after D1BA the tail works on the old record, the copy has its own turn
     }
     /// <summary>For the checks: one turn of a unit whose next random bytes are those at <paramref name="random"/> of the table 297E.</summary>
@@ -1615,6 +1625,7 @@ public sealed partial class Skirmish : IDisposable
     /// <summary>A unit with the health 0 keeps his cell and his place until his next turn of the pass, where 90EF finds it (<see cref="StruckDown"/>, <see cref="Bury"/>), whoever struck him; the rest dies at once.</summary>
     private void Kill(SkirmishActor target)
     {
+        if (target.OldRecord) { EndOldRecord(target); return; }
         if (StruckDown(target)) return;
         Bury(target);
     }
@@ -1624,7 +1635,8 @@ public sealed partial class Skirmish : IDisposable
     }
     /// <summary>The removal at the end of the frame tail's countdown (C8E0..CA3B: at +19 = FAh the tail has just made the ruin DAT[50] and calls 98CC). The port's debris falls on the beaten-down
     /// and the demolished buildings, not on the worn and decayed ones (with it there the red AI loses the soldiers of its march, SkirmishRivalChecks — debt, docs/continuation.md).</summary>
-    private void KillAfterTail(SkirmishActor target) => Remove(target, target.Demolished || target.Struck, ruin: false, now: true);
+    private void KillAfterTail(SkirmishActor target) { if (target.OldRecord) EndOldRecord(target); else RemoveAfterTail(target); }
+    private void RemoveAfterTail(SkirmishActor target) => Remove(target, target.Demolished || target.Struck, ruin: false, now: true);
     /// <summary>Kill, with the port's debris that hurts the units around a collapsing building only when <paramref name="debris"/> is set. A building whose script runs the frame tail
     /// (<see cref="TailLed"/>) is not removed here: it is left to the tail's countdown FFh→FAh (Collapsing), which removes it through <see cref="KillAfterTail"/>; <paramref name="now"/> removes it at once.</summary>
     private void Remove(SkirmishActor target, bool debris, bool ruin = true, bool now = false)
