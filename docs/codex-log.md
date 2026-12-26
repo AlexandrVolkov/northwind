@@ -2034,3 +2034,7 @@ C125 и C128 готовы к проверке Claude, открытых зада�
 ### C132 — прицел башни до и после 9A1B
 
 Unicorn подтвердил источник выстрела на шаге 31 на каждой карте. Зафиксированы [точки до и после разброса](siege-world.md) и оба индекса. Тесты Python по осаде и ссылкам прошли 11 из 11. Порт ещё требует проверки выбора цели до разброса.
+
+### Итог проверок C130, C132, C135 после #1037
+
+На игровом коде 9de8ec88 прошли 23 режима Godot с кодом 0 и PASS. В первой серии campaign-frames 23, siege-world 31, absent-player 216, turn-order 20, tax 20, hermit-turn 12, original-combat 1251, original-route-search 798, original-route-pool 33, block-port 1474, economy 56, production 48, population 30, mine 121, skirmish-ai 307, simulation 39414, scene 125, skirmish 236, campaign-tour 7, campaign-finish 4, route-circles 204, hermit-passages 30, world-image 120. Расширенный siege-world отдельно прошёл 77 проверок. Сборка без ошибок с 660 предупреждениями. Запускались целевые наборы Python, полный discover не запускался. Вышедший во время проверки #1038 в этот замер не входит.
