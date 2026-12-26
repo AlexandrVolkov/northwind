@@ -376,7 +376,7 @@ public partial class SkirmishMain : Node2D
     {
         if (!Battle.PlayerCastle.Alive) return;
         Selection.Clear(); Selection.Add(Battle.PlayerCastle.Id); PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false;
-        Focus(Battle.PlayerCastle.Position); RefreshUi();
+        Focus(Battle.PlayerCastle.Position); RefreshUi(); InterfaceSound(SelectSound);
     }
     /// <summary>The tool state 7 of the selected producer («Выбор», the «eye» button, 538D): its list is open. The state stays through the placing of a chosen building (0Ah), while <see cref="BuildMenuVisible"/> hides the
     /// list, and ends with the selection, Esc or the right button (53A8). ADAPTER: the barracks, the stable and the factory open their list when they are selected (the original waits for «Выбор» there too):
@@ -931,7 +931,7 @@ public partial class SkirmishMain : Node2D
             {
                 // A click on an empty place keeps the selection (4AC8). An enemy or foreign object can be selected alone, to look at it; orders ignore it.
                 if (Pick(_dragEnd) is { } actor)
-                { if (also && actor.Team == 0 && !actor.Structure) SelectAlso([actor.Id], true); else SelectOne(actor.Id); }
+                { if (also && actor.Team == 0 && !actor.Structure) SelectAlso([actor.Id], true); else { SelectOne(actor.Id); InterfaceSound(SelectSound); } }   // 4AE9..4AFD: a unit or a building, also the one selected already
             }
             else if (also)
             {
@@ -1005,7 +1005,7 @@ public partial class SkirmishMain : Node2D
                 var at = new Vector2I((int)MathF.Floor(spot.X / 32), (int)MathF.Floor(spot.Y / 32));
                 if (_bridgeStart is not { } first) _bridgeStart = at;
                 else if (Battle.BridgeCells(first, at).All(Explored) && Battle.BuildBridge(first, at) > 0)   // AEE0: one refused place refuses the line
-                { PlacingBridge = false; _bridgeStart = null; }
+                { PlacingBridge = false; _bridgeStart = null; InterfaceSound(SiteSound); }   // 5084..50C4: the second point of a line (5058..5082: the first one is silent), then 4938 ends the tool
                 RefreshUi(); return;
             }
             if (PlacingBuilding && button.ButtonIndex == MouseButton.Right) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; RefreshUi(); return; }
@@ -1023,6 +1023,7 @@ public partial class SkirmishMain : Node2D
                 if (!Explored(cell)) return;   // AFA6: nothing is built where the player has not been
                 var mill = PlacingFarm ? Battle.BuildFarm(cell) : PlacingFactory ? Battle.BuildIndex(_placingIndex, cell) : PlacingBarracks ? Battle.BuildBarracks(cell) : PlacingMine ? Battle.BuildMine(cell) : Battle.BuildMill(cell);
                 // The original keeps the castle selected and brings its list back after placing (5580 → 538D).
+                if (mill != null) InterfaceSound(SiteSound);   // 5084
                 if (mill != null) { PlacingMill = PlacingFarm = PlacingBarracks = PlacingMine = PlacingFactory = PlacingLeader = false; if (!BuildMenuVisible) { Selection.Clear(); Selection.Add(mill.Id); } }
                 RefreshUi(); return;
             }

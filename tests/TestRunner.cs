@@ -60,6 +60,7 @@ public partial class TestRunner : Node
                 case "cursor": await CursorChecks(); break;
                 case "status-bars": await StatusBarChecks(); break;
                 case "sound": await SoundChecks(); break;
+                case "interface-sounds": await InterfaceSoundChecks(); break;
                 case "video": await VideoChecks(); break;
                 case "help": await HelpChecks(); break;
                 case "original-texts": OriginalTextsChecks(); break;
