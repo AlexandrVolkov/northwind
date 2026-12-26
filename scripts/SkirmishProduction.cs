@@ -90,6 +90,10 @@ public sealed partial class Skirmish
     internal bool InTable(SkirmishActor producer, byte template) => producer.Team != 0
         ? Ctx(producer.Record[3]).Makes.TryGetValue((byte)producer.Source.TemplateIndex, out var makes) && makes.Contains(template) && EnemyFields(producer, template)
         : _production.Tables[ProductionData.TableKey(producer.Source.TemplateName)].Entries.Any(e => e.Template == template);
+    /// <summary>The templates of the player's producer in the order of the lines of its WRK table (the list «Выбор», AH = 6).</summary>
+    public IEnumerable<byte> ProductionTemplates(SkirmishActor producer) => _production.Tables[ProductionData.TableKey(producer.Source.TemplateName)].Entries.Select(e => e.Template);
+    /// <summary>6562, the first picture of the queue on the panel: while the building does not work on the order (+0F ≠ 1) a click empties the five slots without a refund.</summary>
+    public bool ClearWaitingQueue(SkirmishActor producer) => ScriptProducer(producer) && producer.Record[0x0f] != 1 && producer.Record[0x15] == 0 && CountQueue(producer) > 0 && CancelRecruitment(producer);
     /// <summary>The script leads the queue: a script producer whose queued templates are all lines of its table (a legacy castle militia in the queue leaves the whole queue to the adapter).</summary>
     private bool ScriptQueue(SkirmishActor producer)
     {

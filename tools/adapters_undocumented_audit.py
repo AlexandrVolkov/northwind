@@ -16,6 +16,13 @@ OUT_DOC = ROOT / "docs" / "adapters-undocumented.md"
 
 # Curated technical descriptions keyed by (file, symbol). No guesses: uncertain items are marked disputed=True.
 CATALOG: dict[tuple[str, str], dict[str, Any]] = {
+    ("scripts/CampaignState.cs", "Count"): {
+        "port": "Считает обновления мира, сыгранные в кампании (`Counter`): часы записи, оставшейся от сохранения версии 5. Таблицу регионов не меняет.",
+        "origin": "`LE:1 10BD4`, `110C8` (в оригинале их никто не зовёт)",
+        "player": "Не видно: рост регионов и победа по регионам убраны 26.12.",
+        "replace": "Удалить счётчик, когда сохранения версии 5 перестанут поддерживаться.",
+        "disputed": False,
+    },
     ("scripts/CampaignWindowFont.cs", "Draw"): {
         "port": "Шрифт окон кампании рисует сдвиг `[1F10]` (команда `7Eh`); если атласа для сдвига нет — рисует базовыми цветами.",
         "origin": "`LE:1 6C66`, `6C6D`, `6BA3`",

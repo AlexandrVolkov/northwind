@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **115** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **83**
+- Записей адаптеров/заглушек/исключений: **116** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **85**
   - статус `partial` / `partial + ported`: **14**
-  - без прямой пометки: **18**
-  - с существующей фикстурой/тестом `tests/`: **97**
+  - без прямой пометки: **17**
+  - с существующей фикстурой/тестом `tests/`: **99**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -18,6 +18,7 @@
 | Файл | Символ | Вид | Адрес оригинала | Код перенесён? | Сверка | Что мешает замене | Один следующий шаг |
 |---|---|---|---|---|---|---|---|
 | `scripts/CampaignMapWindow.cs` | `Sprite` | временный адаптер | `LE:1 0x1864D` | ported | да: `block-g1852d.json`, `BlockPortChecks.cs` | оконный мост Godot для карты кампании (упрощённая отрисовка спрайтов) | свести вывод спрайтов окна карты кампании к общему `OriginalSpriteRenderer` |
+| `scripts/CampaignState.cs` | `Count` | временный адаптер | `LE:1 0x10BD4`, `LE:1 0x110C8` | ported | да: `campaign-regions.json`, `verify_campaign_regions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/CampaignWindowFont.cs` | `Draw` | временный адаптер | `LE:1 0x6C66`, `LE:1 0x1D02` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | адаптер растрового шрифта окна кампании в Godot | сохранить как UI-мост Godot либо сверить ширины глифов с `scroll.fnt` |
 | `scripts/OriginalAiSquads.cs` | `IAiMilitaryWorld` | временный адаптер | `LE:1 0x20DD0` | ported | да: `ai-military.json` | интерфейсный контракт `IAiMilitaryWorld` (нереализованные методы в заглушках миров) | подключить блок отрядов игрока `+9DF` (G39) через `IAiMilitaryWorld` |
 | `scripts/OriginalHud.cs` | `DrawBar` | исключение пользователя | `LE:1 0x63CB`, `LE:1 0xB72D` | partial | да: `status-bars.json`, `unit-actions.json` | исключение пользователя (сохраняется намеренно) | не удалять; держать изолированным от оригинальной ветки |
@@ -91,6 +92,7 @@
 | `scripts/SkirmishInventory.cs` | `DrawManuscript` | временный адаптер | `LE:1 0x677F`, `LE:1 0xE08B` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMain.cs` | `CheckBorderCrossing` | временный адаптер | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `_leaderRecorded` | временный адаптер | `LE:1 0x1D02`, `LE:1 0x1D02` | ported | да: `block-g1d02.json`, `BlockPortChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
+| `scripts/SkirmishMain.cs` | `BuildMenuOpen` | временный адаптер | `LE:1 0x538D`, `LE:1 0x53A8` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `StartClock` | временный адаптер | `LE:1 0x2CDA`, `LE:1 0x2D9E` | partial + ported | да: `block-rest.json`, `BlockPortChecks.cs` | пометка `partial` (интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37)) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `PendingOrder` | временный адаптер | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `ProcessBody` | временный адаптер | `LE:1 0x9C57`, `LE:1 0x1C40` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
@@ -101,7 +103,6 @@
 | `scripts/SkirmishMainSquads.cs` | `SelectAlso` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMainSquads.cs` | `ResetSquads` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `CheckLeader` | временный адаптер | `LE:1 0xCB77` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
-| `scripts/SkirmishMessages.cs` | `SendMessage` | временный адаптер | не указан в комментарии | не привязано к пометке | нет прямой фикстуры | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `PlayerPurse` | временный адаптер | `LE:1 0x1E87A` | ported | да: `ai-census.json` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `StartTribute` | временный адаптер | `LE:1 0xF09C`, `LE:1 0x19A9` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |
 | `scripts/SkirmishMessages.cs` | `Surrender` | временный адаптер | `LE:1 0xF154`, `LE:1 0xEEFA` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | требуется сопоставление с `LE:1`/`WRK` | уточнить адрес оригинала и добавить пометку в `annotations.json` |

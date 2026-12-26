@@ -5,6 +5,19 @@ using System.Text.Json;
 
 public partial class TestRunner
 {
+    /// <summary>10BD4 and, every 1024th time, 110C8 over the table of a campaign: the two procedures nothing in the original calls (docs/campaign-endings.md). True when the state has just become 3.</summary>
+    private static bool RegionsStep(CampaignState campaign, int updates, byte player)
+    {
+        bool won = false; const int regions = CampaignState.Columns * CampaignState.Rows;
+        for (int i = 0; i < updates; i++)
+        {
+            OriginalCampaignRegions.Tick(campaign.Regions, regions, campaign.Participants, ref campaign.Counter, true);
+            if ((campaign.Counter & 0x3ff) != 0 || campaign.State == 3) continue;
+            campaign.State = OriginalCampaignRegions.End(campaign.Regions, regions, campaign.Participants, player, campaign.State); won = campaign.State == 3;
+        }
+        return won;
+    }
+
     private static byte[] EndingRegions(string profile, byte player)
     {
         const int region = OriginalCampaignRegions.Region, record = OriginalCampaignRegions.Record;
@@ -66,18 +79,18 @@ public partial class TestRunner
             byte[] initial = EndingRegions(profile, player); initial.CopyTo(campaign.Regions, 0);
             foreach (var expected in row.GetProperty("frames").EnumerateArray())
             {
-                campaign.Advance(1, player);
+                RegionsStep(campaign, 1, player);
                 byte[] output = [.. campaign.Regions, .. BitConverter.GetBytes(campaign.Counter), campaign.State];
                 if (Convert.ToHexStringLower(SHA256.HashData(output)) != expected.GetString() && first < 0) first = frames;
                 frames++;
             }
             var batch = new CampaignState { Counter = counter, State = state }; initial.CopyTo(batch.Regions, 0);
-            bool won = batch.Advance(row.GetProperty("updates").GetInt32(), player);
+            bool won = RegionsStep(batch, row.GetProperty("updates").GetInt32(), player);
             if (won != row.GetProperty("won").GetBoolean() || batch.State != row.GetProperty("state").GetByte()
                 || batch.Counter != campaign.Counter || !batch.Regions.SequenceEqual(campaign.Regions)) batches++;
         }
         Check(frames == 405 && first == -1 && batches == 0,
-            $"C119 CampaignState.Advance: 405 native snapshots and 135 batches, first mismatch {first}, batch mismatches {batches}");
+            $"C119 10BD4 and 110C8: 405 native snapshots and 135 batches, first mismatch {first}, batch mismatches {batches}");
         int leaderCases = 0, leaderMismatch = 0;
         foreach (var row in root.GetProperty("leaders").EnumerateArray())
         {

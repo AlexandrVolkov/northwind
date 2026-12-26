@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 252 проверок. Для 233 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 253 проверок. Для 234 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -258,6 +258,7 @@
 | [verify_victory_text](../tools/verify_victory_text.py) | [OriginalVictoryTextChecks](../tests/OriginalVictoryTextChecks.cs) | Unicorn 1CCE8, 8F → 90 |
 | [verify_visibility](../tools/verify_visibility.py) | [OriginalVisibilityChecks](../tests/OriginalVisibilityChecks.cs) | C# seed XOR 1 |
 | [verify_visit](../tools/verify_visit.py) | [OriginalVisitChecks](../tests/OriginalVisitChecks.cs) | Unicorn 9036, 08 → 07 |
+| [verify_voice_phase](../tools/verify_voice_phase.py) | [StartPhantomChecks](../tests/StartPhantomChecks.cs) | Unicorn: 3 валидные поломки A444 (расстояние, часы, проверка BL), 64 обновления карты 1; [test_voice_phase](../tests/test_voice_phase.py) |
 | [verify_volcano](../tools/verify_volcano.py) | [OriginalVolcanoChecks](../tests/OriginalVolcanoChecks.cs) | C# x XOR 1 |
 | [verify_volcano_script](../tools/verify_volcano_script.py) | [VolcanoScriptChecks](../tests/VolcanoScriptChecks.cs) | Unicorn ARMY__04.WRK+A9 01 → 02, Unicorn ARMY__04.WRK+DC 24 → 25, Unicorn ARMY__04.WRK+116 01 → 02 |
 | [verify_waiting_visitor](../tools/verify_waiting_visitor.py) | [WaitingVisitorChecks](../tests/WaitingVisitorChecks.cs) | Unicorn C5BC, 03 → 02 |

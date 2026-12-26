@@ -823,51 +823,6 @@
   ],
   "findings": [
     {
-      "id": "S13",
-      "priority": "высокая",
-      "kind": "порт",
-      "file": "scripts/Skirmish.cs",
-      "symbol": "Skirmish.DeclareWarByOrder",
-      "number": "6, 7",
-      "assumption": "`DeclareWarByOrder`: война со слотом `6` автоматически шлёт `EDD5(5)` слоту `7`",
-      "wrong_maps": [
-        5
-      ],
-      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (не звери!), звери в s8=звери (28); кроме того, в оригинале `F000` война со слотом 6 не объявляет войну зверям ни на одной карте (G125)",
-      "replacement": "убрать адаптер (в оригинале `F000` не связывает слот 6 со зверями, G125); если оставлять, слать только в `_lastSlot` при `ch == 6`",
-      "code": "if (them == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);"
-    },
-    {
-      "id": "S14",
-      "priority": "высокая",
-      "kind": "порт",
-      "file": "scripts/SkirmishMessages.cs",
-      "symbol": "Skirmish.SendMessage",
-      "number": "6, 7",
-      "assumption": "`SendMessage`: объявление войны слоту `6` из окна дипломатии автоматически шлёт `EDD5(5)` слоту `7`",
-      "wrong_maps": [
-        5
-      ],
-      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (не звери!), звери в s8=звери (28); кроме того, в оригинале `F000` война со слотом 6 не объявляет войну зверям ни на одной карте (G125)",
-      "replacement": "убрать адаптер (оригинал `EDD5`/`F000` не связывает слот 6 со слотом 7, G125) либо брать `_lastSlot`",
-      "code": "if (type == 5 && owner == me && other == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);"
-    },
-    {
-      "id": "S15",
-      "priority": "высокая",
-      "kind": "порт",
-      "file": "scripts/SkirmishContainers.cs",
-      "symbol": "Skirmish.SkirmishItemWorld.Stat5",
-      "number": "7 (& 7)",
-      "assumption": "`Stat5(owner)` маскирует номер участника по `& 7` (только `0..7`)",
-      "wrong_maps": [
-        5
-      ],
-      "wrong_maps_text": "карта 5 (`[6C6]=9`): `owner=8` (звери (28)) сворачивается по `& 7` в `0` (Олег (поселение, 0))",
-      "replacement": "`(uint)owner < (uint)battle.Diplomacy.Dead.Length && battle.Diplomacy.Dead[owner]`",
-      "code": "public bool Stat5(int owner) => battle.Diplomacy.Dead[owner & 7];"
-    },
-    {
       "id": "S05",
       "priority": "средняя",
       "kind": "порт",
@@ -1173,6 +1128,36 @@
       "wrong_maps_text": "карты 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22: s6 (`ch=2`) и s7 (`ch=6`) сливаются в `Team=4`; на карте 5 в `Team=4` слиты сразу s6 (Магус (маг/нейтрал, 41)), s7 (Кевин (маг/нейтрал, 2)) и s8 (звери), а `SlotOfTeam(4)` отдаёт только `8`",
       "replacement": "`Team = TeamOfSlot(record[3])`",
       "code": "var actor = new SkirmishActor { Source = obj, Template = template, Parameters = parameters, Record = record, Rules = SpecOf(obj.TemplateFile, template, parameters), Team = obj.TemplateFile == \"ARMY__03.DAT\" && obj.TemplateIndex is 0 or 22 or 23 ? TeamOfSlot(record[3]) : 4, Scenery = true };"
+    },
+    {
+      "id": "S23",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/Skirmish.cs",
+      "symbol": "Skirmish.DeclareWarByOrder",
+      "number": "6, 7",
+      "assumption": "`DeclareWarByOrder`: только журнал старше версии 18 (`SkirmishRules.OldWars`) шлёт войну слоту `7` вслед за слотом `6`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (не звери!), звери в s8=звери (28); кроме того, в оригинале `F000` война со слотом 6 не объявляет войну зверям ни на одной карте (G125)",
+      "replacement": "не нужна: старое сохранение повторяется по правилам, с которыми играли; в новой игре связки нет (исправлено 26.12)",
+      "code": "if (Rules.OldWars && them == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);"
+    },
+    {
+      "id": "S24",
+      "priority": "низкая",
+      "kind": "порт",
+      "file": "scripts/SkirmishMessages.cs",
+      "symbol": "Skirmish.SendMessage",
+      "number": "6, 7",
+      "assumption": "`SendMessage`: только журнал старше версии 18 (`SkirmishRules.OldWars`) шлёт войну слоту `7` вслед за слотом `6`",
+      "wrong_maps": [
+        5
+      ],
+      "wrong_maps_text": "карта 5: s6=Магус (маг/нейтрал, 41), s7=Кевин (маг/нейтрал, 2) (не звери!), звери в s8=звери (28); кроме того, в оригинале `F000` война со слотом 6 не объявляет войну зверям ни на одной карте (G125)",
+      "replacement": "не нужна: старое сохранение повторяется по правилам, с которыми играли; в новой игре связки нет (исправлено 26.12)",
+      "code": "if (Rules.OldWars && type == 5 && owner == me && other == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);"
     },
     {
       "id": "O01",

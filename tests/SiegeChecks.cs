@@ -439,6 +439,7 @@ public partial class TestRunner
             int worked = 0, tried = 0;
             foreach (var trap in Traps(b, template))
             {
+                for (int t = 0; template == 5 && trap[0x2a] != 0x0a && t < 200; t++) b.Advance(1 / 18.2);   // the previous soldier sank this wall too: a rising wall crushes whoever is put into it (3F8, FS:157 with CL = FFh) before it looks around
                 int tx = BitConverter.ToInt32(trap, 4) >> 5, ty = BitConverter.ToInt32(trap, 8) >> 5; var man = b.SpawnForTest(0, new Vector2I(tx, template == 4 ? ty + 2 : ty), 0); tried++;   // the way goes below the face, which is a rock itself
                 bool acted = false;
                 for (int t = 0; t < 300 && !acted; t++) { if (man.Alive) man.Record[0x19] = 100; else if (template == 5) man = b.SpawnForTest(0, new Vector2I(tx, ty), 0);   // the enemies of the map 3 may kill him before the wall sees him
@@ -610,11 +611,11 @@ public partial class TestRunner
         for (int r = 0; r < 8; r++) state.Regions[r * OriginalCampaignRegions.Region] |= 1;
         int rec = 1 + 0 * OriginalCampaignRegions.Record; BitConverter.GetBytes(0x800u).CopyTo(state.Regions, rec + 0x17); state.Regions[rec + 0x58] = 1;
         for (int r = 3; r < 8; r++) { }   // the other regions hold no armies: no enemies of the player
-        Check(!state.Advance(1023, 0) && BitConverter.ToUInt32(state.Regions, rec + 0x17) == 0x800 && state.State == 0, "Before the 1024th update the populations do not grow");
-        bool won = state.Advance(1, 0);
+        Check(!RegionsStep(state, 1023, 0) && BitConverter.ToUInt32(state.Regions, rec + 0x17) == 0x800 && state.State == 0, "Before the 1024th update the populations do not grow");
+        bool won = RegionsStep(state, 1, 0);
         Check(BitConverter.ToUInt32(state.Regions, rec + 0x17) == 0x80a, "The 1024th update grows the population of a settled army by 10");
         Check(won && state.State == 3, $"Seven regions without enemies and the empty third one: the campaign is won (state {state.State})");
-        Check(!state.Advance(2048, 0) && state.State == 3, "A won campaign stays won");
+        Check(!RegionsStep(state, 2048, 0) && state.State == 3, "A won campaign stays won");
     }
 }
 
