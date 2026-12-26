@@ -1128,3 +1128,16 @@
 Сделано: создан инструмент `tools/mission_conditions_audit.py` (`--write`/`--check`), отчёт `docs/mission-conditions-check.md` (все **12** карт и **7** условий со строками `scripts/` и тестами `tests/`) и тест `tests/test_mission_conditions.py` (2/2 OK, падает при пропаже любой строки порта).
 Доказательства: подтверждены `SkirmishMessages.cs:36,42` (`44C0`), `CampaignState.cs:28,39-40` (с пометкой G122 о нуле вызовов `10BD4`/`110C8` в `NORWIND.EXE`), `SkirmishRockfall.cs:251` (`11D2E`) и `SkirmishBorder.cs:19` (`103EC`).
 Проверки: `python3 tools/mission_conditions_audit.py --write && --check`, `python3 -m unittest tests/test_mission_conditions.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G112, G132: Обновление памятки и путеводителя после 25.12 — 2026-12-26
+Коммиты: см. следующий коммит `G112, G132:` в `gemini-work`.
+Сделано: обновлены `docs/player-guide.md` и `tools/campaign_guide_audit.py` → `docs/campaign-guide.md` по PR `#1010–#1018` и выводам `G106–G131` (каждое утверждение снабжено строкой кода).
+Изменённые пункты:
+- Захват зданий правой кнопкой и «Атаковать» (`SkirmishMain.cs:682, 868`, `Skirmish.cs:850`, `own-target.md`).
+- Чужая шахта (`LE:1 86D5..86E0`, `foreign-mine.md`).
+- Поход в бою (`LE:1 8266`, `march-in-battle.md`), длинные пути (`player-paths.md`), застрявшие юниты (`stalled-unit.md`).
+- Земля отшельника и первый ход убитого (`#1017`, v15, `SkirmishReplay.cs:148, 237`), ямы рабочего (`SkirmishWorkerPit.cs:10-27`), быстрая загрузка (`SkirmishReplay.cs:142, 158, 196`), птицы (`SkirmishReplay.cs:137`).
+- Победа/поражение (`SkirmishMessages.cs:36, 42`, `SkirmishRockfall.cs:251`, `SkirmishBorder.cs:19`, 0 вызовов `10BD4`/`110C8` в `NORWIND.EXE`).
+- Открытые точки: `SkirmishMessages.cs:53` (карта 05), `SkirmishRevisit.cs:102` (G121), `SkirmishMain.cs:835` (G126), мини-карта `486D` без `20020h` (G127).
+Примечание: `origin/main` сейчас на `#1018` (сохранения версии 15 в `SkirmishReplay.cs:148`; версия 16 дампов описана в `port-saves.md`).
+Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_guide.py tests/test_player_guide.py -v`, `python3 tools/docs_link_audit.py --check`.
