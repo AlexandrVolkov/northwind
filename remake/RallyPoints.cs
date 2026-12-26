@@ -18,6 +18,7 @@ public sealed class RallyPoints(SkirmishMain game)
         if (game.Battle.Bounds(producer).HasPoint((Vector2)cell * 32 + Vector2.One * 16)) _points.Remove(producer.Id); else _points[producer.Id] = cell;
         return true;
     }
+    public void Clear(uint producer) => _points.Remove(producer);
     private void Forget()
     {
         if (_battle == game.Battle) return;

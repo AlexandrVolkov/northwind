@@ -9,6 +9,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public ControlGroups Groups { get; } = new();
     public AttackMove Marches { get; } = new(game);
     public RallyPoints Rally { get; } = new(game);
+    public Producers Producers { get; } = new(game);
     public OrderChain Chain { get; private set; } = null!;
     public RemakePanel Panel { get; private set; } = null!;
     public Alerts Alerts { get; } = new(game);
@@ -57,7 +58,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     /// <summary>The number of a group: selects it; the second press within 0.4 s shows it.</summary>
     public bool UseGroup(int number)
     {
-        if (!MapActive || !Groups.Recall(game, number)) return false;
+        if (!MapActive || !(Groups.Members(game.Battle, number) is [{ Structure: true }, ..] works ? Producers.Select([.. works.Select(a => a.Id)]) || Groups.Recall(game, number) : Groups.Recall(game, number))) return false;
         ulong now = Time.GetTicksMsec();
         if (_lastNumber == number && now - _lastPress < 400)
         {
@@ -73,11 +74,12 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         ulong now = Time.GetTicksMsec(); if (_lastNumber == 0 && now - _lastPress < 400) game.FocusWorld(hero.Position);
         _lastNumber = 0; _lastPress = now; game.SelectOne(hero.Id); return true;
     }
-    /// <summary>All own units of the same kind in the view.</summary>
+    /// <summary>All own units of the same kind in the view; for a building that makes units, all such buildings.</summary>
     public bool SelectSameKind(SkirmishActor unit)
     {
-        if (unit is not { Team: 0, Alive: true, Structure: false }) return false;
         var view = game.VisibleWorld();
+        if (RallyPoints.Produces(unit)) return Producers.Select([unit.Id, .. game.Battle.Actors.Where(a => a.Id != unit.Id && RallyPoints.Produces(a) && a.Source.TemplateName == unit.Source.TemplateName && view.HasPoint(a.Position)).Select(a => a.Id)]);
+        if (unit is not { Team: 0, Alive: true, Structure: false }) return false;
         ControlGroups.SelectUnits(game, game.Battle.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && a.Source.TemplateFile == unit.Source.TemplateFile
             && a.Source.TemplateName == unit.Source.TemplateName && view.HasPoint(a.Position)).Select(a => a.Id).ToList());
         return true;
@@ -91,7 +93,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (e is InputEventKey { Pressed: true, Echo: false, AltPressed: false, MetaPressed: false } key)
         {
             int number = (int)key.PhysicalKeycode - (int)Key.Key0;
-            if (number is >= 1 and <= ControlGroups.Count) taken = key.CtrlPressed ? Groups.Assign(game, number) : key.ShiftPressed ? Groups.Join(game, number) : UseGroup(number);
+            if (number is >= 1 and <= ControlGroups.Count) taken = key.CtrlPressed ? Groups.Assign(game, number, [.. Producers.Team().Select(a => a.Id)]) : key.ShiftPressed ? Groups.Join(game, number) : UseGroup(number);
             else if (key.CtrlPressed) { }
             else if (key.PhysicalKeycode is >= Key.A and <= Key.Z) { Panel.Commands.PressKey(((char)key.PhysicalKeycode).ToString(), key.ShiftPressed); taken = true; }   // the letters belong to the card: R does not restart the mission here
             else if (key.PhysicalKeycode is Key.Period or Key.F3) { NextIdleWorker(); taken = true; }
@@ -112,7 +114,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     }
     private bool _chaining; private (Action Start, uint Producer)? _placeAgain;
     /// <summary>The helpers that give orders of their own. The chain looks first at what the player ordered and gives its next step last.</summary>
-    public void TickOrders() { Chain.ReadOrders(); Marches.Tick(); Rally.Tick(); Chain.Tick(); }
+    public void TickOrders() { Chain.ReadOrders(); Marches.Tick(); Rally.Tick(); Chain.Tick(); Producers.Tick(); }
     private static Vector2I CellOf(Vector2 world) => new((int)MathF.Floor(world.X / 32), (int)MathF.Floor(world.Y / 32));
     /// <summary>The clicks the port has no order for: «Атаковать» on the ground goes there fighting, the right button with a producer selected sets its rally point, the far end of a patrol, and with Shift every order that comes after the others.
     /// <paramref name="ground"/> takes the place for ground whoever stands there (Ctrl, the small map).</summary>
@@ -149,6 +151,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (button == MouseButton.Right && !ToolArmed && game.Selection.Count == 1 && game.Battle.Find(game.Selection.Single()) is { } producer && RallyPoints.Produces(producer))
         {
             if (!Rally.Set(producer, CellOf(world))) return false;
+            foreach (var other in Producers.Team().Skip(1)) if (Rally.Of(producer.Id) is { } point) Rally.Set(other, point); else Rally.Clear(other.Id);
             game.InterfaceSound(SkirmishMain.OrderSound); Mark(world, new Color("7fe08a")); if (Rally.Of(producer.Id) == null) Tell("Точка сбора снята"); return true;
         }
         return false;
@@ -179,7 +182,8 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     {
         if (!game.ReadyToPlay || game.CampaignMapOpen) return;
         if (_mark.Left > 0) { float t = (float)(_mark.Left / .6); DrawArc(_mark.At, 6 + 12 * t, 0, Mathf.Tau, 32, new Color(_mark.Color, t), 2, true); DrawCircle(_mark.At, 2.5f, new Color(_mark.Color, t)); }
-        foreach (uint id in game.Selection) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
+        foreach (uint id in game.Selection.Concat(Producers.Team().Skip(1).Select(a => a.Id))) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
+        foreach (var other in Producers.Team().Skip(1)) DrawFrame(game.Battle.Bounds(other).Grow(4));
         DrawChains();
         bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
@@ -207,6 +211,12 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
                 DrawString(ThemeDB.FallbackFont, to + new Vector2(-8, 4), number++.ToString(), HorizontalAlignment.Center, 16, 11, Colors.White); from = to;
             }
         }
+    }
+    /// <summary>The corners around a building that takes the orders with the selected one.</summary>
+    private void DrawFrame(Rect2 r)
+    {
+        var color = new Color("58e05a"); float arm = Math.Min(14, r.Size.X / 4);
+        foreach (var (at, x, y) in new[] { (r.Position, 1, 1), (new Vector2(r.End.X, r.Position.Y), -1, 1), (new Vector2(r.Position.X, r.End.Y), 1, -1), (r.End, -1, -1) }) { DrawLine(at, at + new Vector2(arm * x, 0), color, 1.5f); DrawLine(at, at + new Vector2(0, arm * y), color, 1.5f); }
     }
     private void DrawRally(Vector2 from, Vector2 to)
     {

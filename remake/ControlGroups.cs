@@ -15,11 +15,12 @@ public sealed class ControlGroups
         return _units[number - 1].Select(battle.Find).OfType<SkirmishActor>().Where(a => a.Alive && a.Team == 0).ToList();
     }
     /// <summary>Ctrl+number: the selected own units, or one own building, become the group.</summary>
-    public bool Assign(SkirmishMain game, int number)
+    public bool Assign(SkirmishMain game, int number, IReadOnlyCollection<uint>? works = null)
     {
         Members(game.Battle, number);
         var own = game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a.Alive && a.Team == 0).Select(a => a.Id).ToList();
         if (own.Count == 0) return false;
+        if (works is { Count: > 1 }) own = [.. works];   // several barracks
         _units[number - 1].Clear(); _units[number - 1].UnionWith(own); _squads[number - 1] = game.SelectedSquad;
         return true;
     }
@@ -28,7 +29,7 @@ public sealed class ControlGroups
     {
         var own = game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a.Alive && a.Team == 0).Select(a => a.Id).ToList();
         if (own.Count == 0) return false;
-        if (Members(game.Battle, number) is [{ Structure: true }] || own.Any(id => game.Battle.Find(id)!.Structure)) return Assign(game, number);   // a building stays alone
+        if (Members(game.Battle, number) is [{ Structure: true }, ..] || own.Any(id => game.Battle.Find(id)!.Structure)) return Assign(game, number);   // a building stays alone
         _units[number - 1].UnionWith(own); _squads[number - 1] = 0; return true;
     }
     /// <summary>The number alone selects the group.</summary>

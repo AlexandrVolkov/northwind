@@ -64,6 +64,7 @@ public sealed partial class Skirmish
                     case "Produce": For(b => StartProduction(b)); break;
                     case "Halt": For(b => StopProduction(b)); break;
                     case "Cancel": For(b => CancelRecruitment(b)); break;
+                    case "CancelOne": For(b => CancelOrderAt(b, e.Ints[0])); break;
                     case "BuildMill": BuildMill(new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "BuildFarm": BuildFarm(new Vector2I(e.Ints[0], e.Ints[1])); break;
                     case "BuildBarracks": BuildBarracks(new Vector2I(e.Ints[0], e.Ints[1])); break;
