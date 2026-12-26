@@ -14,7 +14,7 @@ public sealed partial class Skirmish
     private SkirmishCampWorld? _campWorld;
     private bool Horde => Rules.HordeSlot >= 0;
     /// <summary>Army file of an AI settlement: ARMY__01 for the horde, ARMY__02 for the others.</summary>
-    private string FileOf(int slot) => Horde && slot == Rules.HordeSlot ? HordeFile : "ARMY__02.DAT";
+    private string FileOf(int slot) => Founded(slot) ? ArmyFileName(_participants[slot][0]) : Horde && slot == Rules.HordeSlot ? HordeFile : "ARMY__02.DAT";
     public IReadOnlyList<byte[]> Camps => _camps;
 
     /// <summary>Unit rules of a template of another army. ARMY__02 names are in the rule table; for ARMY__01 the DAT decides:

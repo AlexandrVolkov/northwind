@@ -23,13 +23,13 @@ public partial class TestRunner
                 var scenario = GameData.Read<ScenarioData>(MapAssets.Dir(map) + "/scenario.json"); var rules = SkirmishMain.CampaignRules(scenario, player); rules.OldTurnOrder = old;
                 using var battle = new Skirmish(GameData.Read<MapData>(MapAssets.Dir(map) + "/map.json"), scenario, GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules) { ImprovedAi = false, LocalVictory = false };
                 battle.FrameBudgetMs = 0; battle.SearchTimeLimitMs = 0; battle.SeedForTest(0, 0); typeof(Skirmish).GetField("_aiRandom3", hidden)!.SetValue(battle, (byte)0);
-                var population = typeof(Skirmish).GetMethod("PopulationStep", hidden)!; var wind = typeof(Skirmish).GetMethod("WindStep", hidden)!; var turn = typeof(Skirmish).GetMethod("TickAi", hidden)!;
+                var population = typeof(Skirmish).GetMethod("PopulationStep", hidden)!; var wind = typeof(Skirmish).GetMethod("WindStep", hidden)!; var turn = typeof(Skirmish).GetMethod("TickAi", hidden)!; var clock = typeof(Skirmish).GetField("_globalTick", hidden)!;   // [19EA]: the mutiny 1188F asks for it (docs/mutiny.md)
                 var port = new List<string>(); int now = 0;
                 battle.TurnEnded = (slot, before) => { if (!before.SequenceEqual(battle.RandomIndices)) port.Add($"{now},{slot},{string.Join(",", battle.RandomIndices)}"); };
                 var marks = row.GetProperty("marks").EnumerateArray().ToDictionary(m => m.GetProperty("step").GetInt32()); int last = marks.Keys.Max(); var wrong = new List<string>();
                 for (now = 1; now <= last; now++)
                 {
-                    population.Invoke(battle, [0]); turn.Invoke(battle, null); wind.Invoke(battle, null);
+                    clock.SetValue(battle, Convert.ChangeType((now + 1) / 2 & 255, clock.FieldType)); population.Invoke(battle, [0]); turn.Invoke(battle, null); wind.Invoke(battle, null);
                     if (!marks.TryGetValue(now, out var mark)) continue;
                     var random = mark.GetProperty("random").EnumerateArray().Select(v => v.GetByte()).ToArray(); if (!random.SequenceEqual(battle.RandomIndices)) wrong.Add($"step {now}: random {string.Join(",", battle.RandomIndices)} instead of {string.Join(",", random)}");
                     int p = 0;

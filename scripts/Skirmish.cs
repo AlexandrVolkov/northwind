@@ -65,6 +65,8 @@ public sealed class SkirmishRules
     public bool OldTaxes { get; set; }
     /// <summary>A journal older than the version 23: only the settlements the port lists (<see cref="Skirmish.AiSlots"/>) have the whole turn 1E7F7, after the turns of all the others and along the chains of the port's list; the map 10 has no turns at all (docs/turn-order.md).</summary>
     public bool OldTurnOrder { get; set; }
+    /// <summary>A journal older than the version 24: nobody mutinies over unpaid wages, and a war does not calm the discontented (<see cref="Skirmish.Discontent"/>, docs/mutiny.md).</summary>
+    public bool OldMutiny { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -914,7 +916,7 @@ public sealed partial class Skirmish : IDisposable
         for (int p = 0; p < count; p++) Diplomacy.Relations[p, count - 1] = 1;
         _diplomacyRules = new OriginalDiplomacyRules(GameData.Read<OriginalDiplomacyData>("res://data/original_diplomacy.json"));
         // the dialog handlers (LE:1 F072..F5CE): the type they leave in the queue may differ from the one sent
-        _diplomacyRules.QuestHandler = RunQuest;
+        _diplomacyRules.QuestHandler = RunQuest; if (!Rules.OldMutiny) _diplomacyRules.WarPenalty = WarPenalty;
     }
     private byte RunQuest(uint handler, ushort regs, DiplomacyMessage record) => OriginalQuestRules.Run(ItemWorldForQuest, handler, (byte)(regs & 255), (byte)(regs >> 8), record.Other, record.Parameter, record.Type);
     /// <summary>4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the peaceful ones (class 2) ask for the war first (4F04).

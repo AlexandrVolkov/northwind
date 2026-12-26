@@ -356,8 +356,8 @@
       "sample_ah": 0,
       "sample_bl": 5,
       "condition": "Мятеж/предательство (D3E5 → 1188F): счётчик [ai+73] > 2710h и (9E41&3Fh)==0",
-      "port_symbol": "OriginalUnitActions.F117C5 (не подключено в Skirmish)",
-      "port_file": "scripts/OriginalUnitActions.cs",
+      "port_symbol": "Skirmish.Mutiny",
+      "port_file": "scripts/SkirmishMutiny.cs",
       "autonomous_war": true,
       "type_details": [
         {
@@ -2561,7 +2561,7 @@
       "handler_hex": "0xF000",
       "text": "\u0003    Тебя предали %n1!       / Убили твоих людей и забрали золото!",
       "condition": "Мятеж/предательство (D3E5 → 1188F): счётчик [ai+73] > 2710h и (9E41&3Fh)==0",
-      "port_symbol": "OriginalUnitActions.F117C5 (не подключено в Skirmish) (scripts/OriginalUnitActions.cs)"
+      "port_symbol": "Skirmish.Mutiny (scripts/SkirmishMutiny.cs)"
     },
     {
       "source": "LE1:0x2337A (2323A)",
