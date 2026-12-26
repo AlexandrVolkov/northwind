@@ -24,6 +24,8 @@
 
 ## Подключение в порте
 
+**Сделано Claude 26.12** ([mutiny.md](mutiny.md), версия сохранений 24). Список ниже написан до этого и оставлен как запись проверки.
+
 - SkirmishPopulation.PopulationStep после ExpireMessages, до TickAi. Не ограничивать первым полушагом. OriginalParticipantStats.All уже предусматривает Pulse. В рабочем пути нет вызова на этом месте.
 - OriginalUnitActions.F1188F и F117C5 уже содержат вычисления. Нужны актуальные блоки Stats и кошельки, службы поиска, создания и Skirmish.HandOver для D1BA, отправка EDD5. В комментарии F1188F условие роста перевёрнуто, реализация проверяет !Cf верно.
 - OriginalAiEconomy.Plan уже пишет 10001 в +73. В OriginalDiplomacyRules обработчик WarHandler уменьшает отдельное Reputation[them]. Синхронизировать с блоком адресата в точке F021, не применять штраф дважды. Сохранить различие баз EAX и ESI у CD5D/CD64.

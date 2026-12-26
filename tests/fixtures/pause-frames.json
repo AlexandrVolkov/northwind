@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "task": "G138",
+  "frames_per_state": 32,
+  "binaries": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+    "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b"
+  },
+  "states": [
+    {
+      "id": "play_max_speed",
+      "label": "Игра (макс. скорость)",
+      "setup": "`L3[0]=0`, `[908E]=0xFE` (`bl=1`)",
+      "frames": 32,
+      "counters": {
+        "19E4": 32,
+        "19E8": 32,
+        "19E9": 32,
+        "19EA": 16,
+        "fs_10": 16,
+        "1CA9_delta": 32,
+        "fs_17F_delta": 32,
+        "1C4F_decs": 32,
+        "19ED": 2
+      },
+      "services": {
+        "42BB": 16,
+        "96CD": 32,
+        "D3E5": 32,
+        "11B4E": 32,
+        "12383": 32,
+        "44C0": 32,
+        "F5CE": 32,
+        "1E7EA": 32,
+        "9BF9_frame": 32,
+        "9BF9_world": 32,
+        "C06E": 16,
+        "9D39": 32,
+        "19A41": 0
+      }
+    },
+    {
+      "id": "play_min_speed",
+      "label": "Игра (мин. скорость, 30 кадров `[1C4E]=0`)",
+      "setup": "`L3[0]=0`, `[908E]=0xF0` (`bl=15`)",
+      "frames": 32,
+      "counters": {
+        "19E4": 32,
+        "19E8": 32,
+        "19E9": 2,
+        "19EA": 1,
+        "fs_10": 1,
+        "1CA9_delta": 2,
+        "fs_17F_delta": 2,
+        "1C4F_decs": 2,
+        "19ED": 1
+      },
+      "services": {
+        "42BB": 1,
+        "96CD": 2,
+        "D3E5": 2,
+        "11B4E": 2,
+        "12383": 2,
+        "44C0": 32,
+        "F5CE": 2,
+        "1E7EA": 2,
+        "9BF9_frame": 32,
+        "9BF9_world": 2,
+        "C06E": 16,
+        "9D39": 32,
+        "19A41": 0
+      }
+    },
+    {
+      "id": "pause_busy_wait_112f1",
+      "label": "Пауза (кнопка «Пауза» `112F1`)",
+      "setup": "Цикл ожидания `112F1..112F9` (32 тика ISR `[19E4]`)",
+      "frames": 32,
+      "counters": {
+        "19E4": 32,
+        "19E8": 0,
+        "19E9": 0,
+        "19EA": 0,
+        "fs_10": 0,
+        "1CA9_delta": 0,
+        "fs_17F_delta": 0,
+        "1C4F_decs": 0,
+        "19ED": 0
+      },
+      "services": {
+        "42BB": 0,
+        "96CD": 0,
+        "D3E5": 0,
+        "11B4E": 0,
+        "12383": 0,
+        "44C0": 0,
+        "F5CE": 0,
+        "1E7EA": 0,
+        "9BF9_frame": 0,
+        "9BF9_world": 0,
+        "C06E": 0,
+        "9D39": 0,
+        "19A41": 0
+      }
+    },
+    {
+      "id": "menu_open_2f",
+      "label": "Меню (`L3[0]=0x2F`, `111BB`)",
+      "setup": "`L3[0]=0x2F`, `[1C60]=0`, `[908E]=0xFE`",
+      "frames": 32,
+      "counters": {
+        "19E4": 32,
+        "19E8": 32,
+        "19E9": 32,
+        "19EA": 16,
+        "fs_10": 16,
+        "1CA9_delta": 32,
+        "fs_17F_delta": 32,
+        "1C4F_decs": 32,
+        "19ED": 2
+      },
+      "services": {
+        "42BB": 16,
+        "96CD": 32,
+        "D3E5": 32,
+        "11B4E": 32,
+        "12383": 32,
+        "44C0": 32,
+        "F5CE": 32,
+        "1E7EA": 32,
+        "9BF9_frame": 32,
+        "9BF9_world": 32,
+        "C06E": 16,
+        "9D39": 32,
+        "19A41": 0
+      }
+    },
+    {
+      "id": "manuscript_open_31",
+      "label": "Рукопись (`L3[0]=0x31`, `12861`)",
+      "setup": "`L3[0]=0x31`, `[19C2]=0`, `[908E]=0xFE`",
+      "frames": 32,
+      "counters": {
+        "19E4": 32,
+        "19E8": 32,
+        "19E9": 32,
+        "19EA": 16,
+        "fs_10": 16,
+        "1CA9_delta": 32,
+        "fs_17F_delta": 32,
+        "1C4F_decs": 32,
+        "19ED": 0
+      },
+      "services": {
+        "42BB": 16,
+        "96CD": 32,
+        "D3E5": 32,
+        "11B4E": 32,
+        "12383": 32,
+        "44C0": 32,
+        "F5CE": 0,
+        "1E7EA": 32,
+        "9BF9_frame": 32,
+        "9BF9_world": 32,
+        "C06E": 16,
+        "9D39": 32,
+        "19A41": 0
+      }
+    },
+    {
+      "id": "lab_dialog_32",
+      "label": "Лаборатория (`L3[0]=0x32`, `54F6`)",
+      "setup": "`L3[0]=0x32`, `[908E]=0xFE`",
+      "frames": 32,
+      "counters": {
+        "19E4": 32,
+        "19E8": 32,
+        "19E9": 32,
+        "19EA": 16,
+        "fs_10": 16,
+        "1CA9_delta": 32,
+        "fs_17F_delta": 32,
+        "1C4F_decs": 32,
+        "19ED": 0
+      },
+      "services": {
+        "42BB": 16,
+        "96CD": 32,
+        "D3E5": 32,
+        "11B4E": 32,
+        "12383": 32,
+        "44C0": 32,
+        "F5CE": 0,
+        "1E7EA": 32,
+        "9BF9_frame": 32,
+        "9BF9_world": 32,
+        "C06E": 16,
+        "9D39": 32,
+        "19A41": 0
+      }
+    },
+    {
+      "id": "item_window_33",
+      "label": "Окно предмета (`L3[0]=0x33`, `59DE`)",
+      "setup": "`L3[0]=0x33`, `[908E]=0xFE`",
+      "frames": 32,
+      "counters": {
+        "19E4": 32,
+        "19E8": 32,
+        "19E9": 32,
+        "19EA": 16,
+        "fs_10": 16,
+        "1CA9_delta": 32,
+        "fs_17F_delta": 32,
+        "1C4F_decs": 32,
+        "19ED": 2
+      },
+      "services": {
+        "42BB": 16,
+        "96CD": 32,
+        "D3E5": 32,
+        "11B4E": 32,
+        "12383": 32,
+        "44C0": 32,
+        "F5CE": 32,
+        "1E7EA": 32,
+        "9BF9_frame": 32,
+        "9BF9_world": 32,
+        "C06E": 16,
+        "9D39": 32,
+        "19A41": 0
+      }
+    },
+    {
+      "id": "diplomacy_open_02",
+      "label": "Дипломатия (`L3[0]=0x02`, `E71C`)",
+      "setup": "`L3[0]=0x02`, `[908E]=0xFE`",
+      "frames": 32,
+      "counters": {
+        "19E4": 32,
+        "19E8": 32,
+        "19E9": 32,
+        "19EA": 16,
+        "fs_10": 16,
+        "1CA9_delta": 32,
+        "fs_17F_delta": 32,
+        "1C4F_decs": 32,
+        "19ED": 0
+      },
+      "services": {
+        "42BB": 16,
+        "96CD": 32,
+        "D3E5": 32,
+        "11B4E": 32,
+        "12383": 32,
+        "44C0": 32,
+        "F5CE": 0,
+        "1E7EA": 32,
+        "9BF9_frame": 32,
+        "9BF9_world": 32,
+        "C06E": 16,
+        "9D39": 32,
+        "19A41": 0
+      }
+    },
+    {
+      "id": "campaign_map_19a41",
+      "label": "Карта кампании (`19A41..19A89`)",
+      "setup": "Модальный цикл `19A41..19A89` вне `319F..3221`",
+      "frames": 32,
+      "counters": {
+        "19E4": 32,
+        "19E8": 0,
+        "19E9": 0,
+        "19EA": 0,
+        "fs_10": 0,
+        "1CA9_delta": 0,
+        "fs_17F_delta": 0,
+        "1C4F_decs": 0,
+        "19ED": 0
+      },
+      "services": {
+        "42BB": 0,
+        "96CD": 0,
+        "D3E5": 0,
+        "11B4E": 0,
+        "12383": 0,
+        "44C0": 0,
+        "F5CE": 0,
+        "1E7EA": 0,
+        "9BF9_frame": 0,
+        "9BF9_world": 0,
+        "C06E": 0,
+        "9D39": 0,
+        "19A41": 32
+      }
+    }
+  ],
+  "port_map": [
+    {
+      "item": "`[19E4]` (тик таймера)",
+      "gate_x86": "`41CE` (ISR), читают `A15D`, `C06E`, `3DBA`",
+      "port_symbol": "SkirmishMain.RunClock",
+      "port_file": "scripts/SkirmishMain.cs",
+      "note": "При `Battle.Paused` в порте `RunClock` не зовётся (останавливает и `_paletteFades`), как в реальной паузе `112F1`"
+    },
+    {
+      "item": "`[19E8]` / `9BF9` (счётчик кадров)",
+      "gate_x86": "`9BF9: inc [0x19E8]` (безусловно в `319F`, даже при `[1C4E]=0`)",
+      "port_symbol": "Skirmish._windTimer",
+      "port_file": "scripts/Skirmish.cs",
+      "note": "В порте растёт на шаге мира (как `[19E9]`), а не на пустых кадрах `[1C4E]=0`"
+    },
+    {
+      "item": "`[19E9]`, `[1CA9]`, `fs:[17F]`",
+      "gate_x86": "`9BFF: cmp [0x1C4E], 0` → `9C08..9C19`",
+      "port_symbol": "Skirmish.WorldTime",
+      "port_file": "scripts/SkirmishMessages.cs",
+      "note": "Растут только на шаге мира (`[1C4E]!=0`), в паузе `112F1` и карте кампании стоят"
+    },
+    {
+      "item": "`[1C4F]` / `[19EA]` / `fs:[10]` / `42BB`",
+      "gate_x86": "`42BB: [1C4E]!=0`, `42C8: dec [1C4F]` (делитель 2) → `42DB`",
+      "port_symbol": "SkirmishMain._objectCountdown",
+      "port_file": "scripts/SkirmishMain.cs",
+      "note": "Делитель 2 (`_objectCountdown = 2`) совпадает: 32 шага мира → ровно 16 обновлений объектов"
+    },
+    {
+      "item": "`96CD`, `D3E5`, `11B4E`, `12383`, `1E7EA`",
+      "gate_x86": "Каждая проверяет `cmp byte ptr [0x1C4E], 0` на входе",
+      "port_symbol": "Skirmish.ExpireMessages",
+      "port_file": "scripts/SkirmishMessages.cs",
+      "note": "В порте идут в шаге мира; при открытых окнах (меню, рукопись, лаборатория, предмет, дипломатия) мир НЕ останавливается — совпадает с оригиналом"
+    },
+    {
+      "item": "`44C0` (проверка предводителя)",
+      "gate_x86": "`44C0: cmp [0x1EC6], 0` (**не** проверяет `[1C4E]`!)",
+      "port_symbol": "Skirmish.CheckLeader",
+      "port_file": "scripts/SkirmishMessages.cs",
+      "note": "В оригинале вызывается все 32 кадра даже при `[1C4E]=0` (30 пустых кадров в `play_min_speed`), в порте — только на шаге мира"
+    },
+    {
+      "item": "`F5CE` (показ сообщений `F629`)",
+      "gate_x86": "`F5CE: [1C4E]!=0`, затем `F5D7..F5EA`: блокирует `[0]==0x32`, `0x31`, `< 0x0A`; **пропускает** `0x2F` (меню) и `0x33` (предмет)!",
+      "port_symbol": "SkirmishMain.MessagesShown",
+      "port_file": "scripts/SkirmishMessageWindow.cs",
+      "note": "Порт блокирует `ManuscriptOpen` (`0x31`), `LabDialog` (`0x32`) и дополнительно `Hud.MenuOpen` (`0x2F`), а `InventoryWindow` (`0x33`) пропускает — как в оригинале"
+    },
+    {
+      "item": "`C06E` (анимация палитры)",
+      "gate_x86": "`9C33 → C06E`: `sub al, [52D]; cmp al, 2` (каждые 2 тика `[19E4]`, **не** проверяет `[1C4E]`!)",
+      "port_symbol": "SkirmishMain._paletteFades",
+      "port_file": "scripts/SkirmishMain.cs",
+      "note": "В `play_max_speed` и `play_min_speed` даёт ровно 16 шагов за 32 тика `[19E4]`; в паузе `112F1` и карте кампании — 0 (совпадает с `Battle.Paused` порта)"
+    },
+    {
+      "item": "`9D39` (автосохранение / горячие клавиши)",
+      "gate_x86": "Вызывается из `9C57` на каждом кадре `319F` (даже при `[1C4E]=0`), проверяет `[1CA9] & 0xFFF == 0` и `Tab`/`F1..F3`",
+      "port_symbol": "SkirmishMain.RunClock",
+      "port_file": "scripts/SkirmishMain.cs",
+      "note": "Автосохранение `9D45` не срабатывает на `[1C4E]=0`, если `[1CA9]` не кратен `0x1000`"
+    }
+  ]
+}

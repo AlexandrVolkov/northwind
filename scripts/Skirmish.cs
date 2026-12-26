@@ -65,6 +65,10 @@ public sealed class SkirmishRules
     public bool OldTaxes { get; set; }
     /// <summary>A journal older than the version 23: only the settlements the port lists (<see cref="Skirmish.AiSlots"/>) have the whole turn 1E7F7, after the turns of all the others and along the chains of the port's list; the map 10 has no turns at all (docs/turn-order.md).</summary>
     public bool OldTurnOrder { get; set; }
+    /// <summary>A journal older than the version 24: nobody mutinies over unpaid wages, and a war does not calm the discontented (<see cref="Skirmish.Discontent"/>, docs/mutiny.md).</summary>
+    public bool OldMutiny { get; set; }
+    /// <summary>A journal older than the version 25: the order «go» of one unit to a taken or closed cell gets a free cell beside it (<see cref="Skirmish.Move"/>), and the guidance leads him round a taken goal he has reached (docs/move-order.md).</summary>
+    public bool OldMoveCell { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;
@@ -711,6 +715,8 @@ public sealed partial class Skirmish : IDisposable
             // The original (7FF0 -> 73F5) walks the partial path and searches again from the new cell; when the search gives no step the unit stops (80A2).
             // The provisional AStar guidance below is a port-only adaptation of the improved mode (docs/reference-run.md: oracle on the live original).
             if (!guided) return native;
+            // Beside a goal he cannot stand on there is no nearer cell: the unit rests, as in the original, instead of going round to another neighbour (docs/move-order.md).
+            if (!Rules.OldMoveCell && Math.Max(Math.Abs(goal.X - actor.Cell.X), Math.Abs(goal.Y - actor.Cell.Y)) == 1 && !CanStand(actor, goal)) return native;
             actor.GuidanceGoal = goal;
         }
         // Provisional distant-order guidance. Do not present these waypoints as recovered AI.
@@ -848,9 +854,17 @@ public sealed partial class Skirmish : IDisposable
         LogOrder("Move", ids, destination.X, destination.Y);
         if (Paused || Outcome != "" || !Inside(destination)) return 0;
         int accepted = 0; var used = new HashSet<(Vector2I Cell, int Layer)>();
-        foreach (var actor in ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure))
+        var ordered = ids.Distinct().Select(Find).OfType<SkirmishActor>().Where(a => a.Team == 0 && !a.Structure).ToList();
+        foreach (var actor in ordered)
         {
             bool assigned = false;
+            // 4DC8..4DD8: one unit gets the very cell of the click, whoever stands there; 7FA7 leads it to the nearest point. The rings around the service buildings stay out of it (docs/flow.md, the user's exception).
+            if (!Rules.OldMoveCell && ordered.Count == 1 && TakesOrders(actor) && !IsServiceCell(destination, actor.Team))
+            {
+                actor.Target = 0; actor.Goal = destination; actor.ResumeGoal = null; actor.ReplanTimer = 0; actor.LastJob = null;
+                actor.Record[0x22] = (byte)destination.X; actor.Record[0x23] = (byte)destination.Y; WriteOrder(actor, 0x48); accepted++;
+                continue;
+            }
             // First pass keeps out of the rings around the service buildings (the way to a mine, a sawmill, the castle must stay open), the second takes any cell.
             for (int pass = 0; pass < 2 && !assigned; pass++)
             for (int radius = 0; radius <= 5 && !assigned; radius++)
@@ -914,7 +928,7 @@ public sealed partial class Skirmish : IDisposable
         for (int p = 0; p < count; p++) Diplomacy.Relations[p, count - 1] = 1;
         _diplomacyRules = new OriginalDiplomacyRules(GameData.Read<OriginalDiplomacyData>("res://data/original_diplomacy.json"));
         // the dialog handlers (LE:1 F072..F5CE): the type they leave in the queue may differ from the one sent
-        _diplomacyRules.QuestHandler = RunQuest;
+        _diplomacyRules.QuestHandler = RunQuest; if (!Rules.OldMutiny) _diplomacyRules.WarPenalty = WarPenalty;
     }
     private byte RunQuest(uint handler, ushort regs, DiplomacyMessage record) => OriginalQuestRules.Run(ItemWorldForQuest, handler, (byte)(regs & 255), (byte)(regs >> 8), record.Other, record.Parameter, record.Type);
     /// <summary>4E6F..4E76: an attack order takes any object whose class [0D] has no bit 8 (DAT[40] 8000h: the traps, the stones, the items on the ground); the peaceful ones (class 2) ask for the war first (4F04).

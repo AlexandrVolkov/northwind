@@ -1,0 +1,20 @@
+using Godot;
+namespace Northwind.Remake;
+
+/// <summary>Lives beside the current scene for the whole game and adds a <see cref="RemakeOverlay"/> to every mission scene of the port. The port itself knows nothing about the remake.</summary>
+public partial class RemakeDirector : Node
+{
+    public static RemakeDirector Install(SceneTree tree)
+    {
+        if (tree.Root.GetNodeOrNull<RemakeDirector>("Remake") is { } running) return running;
+        var director = new RemakeDirector { Name = "Remake" }; tree.Root.AddChild(director); return director;
+    }
+    public override void _EnterTree() => GetTree().NodeAdded += Attach;
+    public override void _ExitTree() => GetTree().NodeAdded -= Attach;
+    private static void Attach(Node node)
+    {
+        if (node is not SkirmishMain game) return;
+        // After its own _Ready, so that the overlay is the last child: drawn over the world of the port and first to get the input.
+        game.Ready += () => game.AddChild(new RemakeOverlay(game));
+    }
+}

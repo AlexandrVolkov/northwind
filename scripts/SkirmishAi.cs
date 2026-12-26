@@ -39,10 +39,10 @@ public sealed partial class Skirmish
     internal byte[] TreeOf(int slot) => _aiTrees.TryGetValue(slot, out var tree) ? tree : [];
     private int _aiTeam => TeamOfSlot(_aiSlot);
     /// <summary>Settlements the AI runs: the enemy and, for observation, the rival.</summary>
-    public IReadOnlyList<int> AiSlots => (Rules.RivalSlot >= 0 ? [Rules.EnemySlot, Rules.RivalSlot] : (IEnumerable<int>)[Rules.EnemySlot]).Concat(Rules.HordeSlot >= 0 ? [Rules.HordeSlot] : []).ToList();
-    /// <summary>Team of the actors of a slot: 0 the player, 1 the enemy, 2 the rival.</summary>
-    public int TeamOfSlot(int slot) => slot == Rules.PlayerSlot ? 0 : slot == Rules.HordeSlot && slot >= 0 ? 3 : Rules.Fauna && IsFaunaSlot(slot) ? 4 : slot == Rules.RivalSlot && slot >= 0 ? 2 : 1;
-    public int SlotOfTeam(int team) => team == 0 ? Rules.PlayerSlot : team == 3 && Rules.HordeSlot >= 0 ? Rules.HordeSlot : team == 4 && Rules.Fauna ? _lastSlot : team == 2 && Rules.RivalSlot >= 0 ? Rules.RivalSlot : Rules.EnemySlot;
+    public IReadOnlyList<int> AiSlots => (Rules.RivalSlot >= 0 ? [Rules.EnemySlot, Rules.RivalSlot] : (IEnumerable<int>)[Rules.EnemySlot]).Concat(Rules.HordeSlot >= 0 ? [Rules.HordeSlot] : []).Concat(Enumerable.Range(0, 32).Where(Founded)).ToList();
+    /// <summary>Team of the actors of a slot: 0 the player, 1 the enemy, 2 the rival, 3 the horde, 4 the hermits and the beasts, 10 + the slot a settlement founded in a mutiny (SkirmishMutiny).</summary>
+    public int TeamOfSlot(int slot) => slot == Rules.PlayerSlot ? 0 : Founded(slot) ? FoundedTeam + slot : slot == Rules.HordeSlot && slot >= 0 ? 3 : Rules.Fauna && IsFaunaSlot(slot) ? 4 : slot == Rules.RivalSlot && slot >= 0 ? 2 : 1;
+    public int SlotOfTeam(int team) => team == 0 ? Rules.PlayerSlot : team >= FoundedTeam ? team - FoundedTeam : team == 3 && Rules.HordeSlot >= 0 ? Rules.HordeSlot : team == 4 && Rules.Fauna ? _lastSlot : team == 2 && Rules.RivalSlot >= 0 ? Rules.RivalSlot : Rules.EnemySlot;
     /// <summary>What a settlement's AI knows of its army: the DAT templates, the WRK producer rows, the army byte. The horde (slot 4)
     /// plays ARMY__01, the settlements ARMY__02.</summary>
     private sealed class AiContext
@@ -662,7 +662,8 @@ public sealed partial class Skirmish
     }
 
     /// <summary>A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter).</summary>
-    private SkirmishActor EnemyConstruct(byte index, Vector2I cell, int slot)
+    /// <param name="whole">23551 and 116BA leave the health A758 has given (DAT[45]): only the builder B16A begins with 1, so their castle is finished in its first turn (docs/mutiny.md).</param>
+    private SkirmishActor EnemyConstruct(byte index, Vector2I cell, int slot, bool whole = false)
     {
         string file = FileOf(slot);
         var template = _templates.Armies[file].Templates[index];
@@ -670,7 +671,7 @@ public sealed partial class Skirmish
         // A line template stands in the plane DAT[77] & 3 names (the bridge in plane 0: units walk in plane 1 and cross water on a bridge found below them, 7EAC).
         if ((BinaryPrimitives.ReadUInt32LittleEndian(building.Parameters.AsSpan(0x40)) & 0x80) != 0) building.Record[0x0d] = (byte)(building.Parameters[0x77] & 3);
         building.ConstructionDuration = building.ConstructionRemaining = template.InitialCondition * Math.Max(1, (int)building.Parameters[0x57]) / (double)Rules.TicksPerSecond;
-        OriginalBuildingLifecycle.MarkConstruction(building.Record);
+        OriginalBuildingLifecycle.MarkConstruction(building.Record); if (whole) building.Record[0x19] = template.InitialCondition;
         if (ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7;   // adapter for the buildings without a script: the bit 80h is cleared at once (the scripts clear it on their first update)
         if (building.Record.Length > 0x20) building.Record[0x20] = 0xff;
         if (building.Record.Length >= 0x28) { building.Record.AsSpan(0x22, 5).Fill(0xff); building.Record[0x27] = 0xff; }   // producers' queue
@@ -765,7 +766,7 @@ public sealed partial class Skirmish
             battle.Inside(new Vector2I(x, y)) && OriginalBuildCheck.Allowed(new SkirmishBuildCheckWorld(battle, participant),
                 Convert.FromHexString(battle._templates.Armies["ARMY__02.DAT"].Templates[(byte)templateArmy].RawRecordHex), (byte)templateArmy, 2, participant, (uint)(x * 32 + 16), (uint)(y * 32 + 16));
         public byte[]? Create(byte participant, byte army, byte template, byte variant, uint x, uint y) =>
-            battle.AiSlots.Contains(participant) || battle.PlayerLed && participant == battle.Rules.PlayerSlot ? battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), participant).Record : null;
+            battle.AiSlots.Contains(participant) || battle.PlayerLed && participant == battle.Rules.PlayerSlot ? battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), participant, !battle.Rules.OldMutiny).Record : null;
         public void Register(byte[] record) { }
         /// <summary>A4C2: the squad's message is a sound of WORK.FX at the squad's centre.</summary>
         public void Message(ReadOnlySpan<byte> squad, uint text) => battle.WorkSound(text, squad[0x20], squad[0x21]);

@@ -32,6 +32,7 @@ public partial class TestRunner : Node
                 case "scene": AtlasChecks(); await SceneChecks(); await SaveLoadSceneChecks(); await Map2SceneChecks(); await LeaderBuildSceneChecks(); await WorkerPitSceneChecks(); await CaptureSceneChecks(); await FootprintSceneChecks(); await BorderCrossingSceneChecks(); await TestModeSceneChecks(); await FadeSceneChecks(); break;
                 case "hud": await HudChecks(); break;
                 case "pause": await PauseChecks(); break;
+                case "remake": await RemakeChecks(); break;
                 case "shots": await Shots(); break;
                 case "horde-shot": await HordeShot(); break;
                 case "bridge-shot": await BridgeShot(); break;
@@ -112,6 +113,7 @@ public partial class TestRunner : Node
                 case "hermit-turn": HermitTurnChecks(); break;
                 case "tax": TaxChecks(); break;
                 case "turn-order": TurnOrderChecks(); break;
+                case "mutiny": MutinyChecks(); break;
                 case "campaign-army": await CampaignArmyChecks(); break;
                 case "contact-queue": ContactQueueChecks(); break;
                 case "player-group-oracle": PlayerGroupOracleChecks(); break;

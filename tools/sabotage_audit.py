@@ -23,6 +23,7 @@ OTHER_CHECKS = {
 
     "pit_place": "Unicorn: 4 поломки DE0C (третья плоскость, оба сравнения свойства, шаг строки), 600 мест; [test_worker_pit](../tests/test_worker_pit.py)",
     "start_phantom": "Unicorn: 3 валидные поломки появления/жизни/частоты; 6×300 обновлений карты 1, реальные службы; [test_start_phantom](../tests/test_start_phantom.py)",
+    "mutiny": "Unicorn: 3 валидные поломки 117C5/116BA (половина запасов, цена бойца, сила нового поселения); 20 мятежей на картах 1–10; [test_mutiny](../tests/test_mutiny.py)",
     "turn_order": "Unicorn: 2 валидные поломки (условие 1E877, регистр CH в 1EB11); 10 карт × 2112 шагов D3E5/1E7EA; [test_turn_order](../tests/test_turn_order.py)",
     "voice_phase": "Unicorn: 3 валидные поломки A444 (расстояние, часы, проверка BL), 300 обновлений карты 1; [test_voice_phase](../tests/test_voice_phase.py)",
     "campaign_time": "Unicorn: 3 валидные поломки фазы/разрядности/первых шагов; 30 случаев настоящей загрузки и 11087; [test_campaign_time](../tests/test_campaign_time.py)",

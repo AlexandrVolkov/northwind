@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 255 проверок. Для 236 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 256 проверок. Для 237 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -185,6 +185,7 @@
 | [verify_motion_preparation](../tools/verify_motion_preparation.py) | [OriginalMotionPreparationChecks](../tests/OriginalMotionPreparationChecks.cs) | Unicorn 9B13, 20 → 1F |
 | [verify_movement_admission](../tools/verify_movement_admission.py) | [OriginalMovementAdmissionChecks](../tests/OriginalMovementAdmissionChecks.cs) | Unicorn 7D02, C7 → C8 |
 | [verify_music](../tools/verify_music.py) | [MusicChecks](../tests/MusicChecks.cs) | Unicorn 1CC0C, 01 → 02 |
+| [verify_mutiny](../tools/verify_mutiny.py) | [MutinyChecks](../tests/MutinyChecks.cs) | Unicorn: 3 валидные поломки 117C5/116BA (половина запасов, цена бойца, сила нового поселения); 20 мятежей на картах 1–10; [test_mutiny](../tests/test_mutiny.py) |
 | [verify_name_lookup](../tools/verify_name_lookup.py) | [OriginalNameLookupChecks](../tests/OriginalNameLookupChecks.cs) | C# eax XOR 1 |
 | [verify_neighbors](../tools/verify_neighbors.py) | [OriginalLineNeighborChecks](../tests/OriginalLineNeighborChecks.cs) | Unicorn BC46, 05 → 06 |
 | [verify_new_unit_facing](../tools/verify_new_unit_facing.py) | [NewUnitFacingChecks](../tests/NewUnitFacingChecks.cs) | Unicorn: 5 поломок A758, A97D, 894B и AE3A; [test_new_unit_facing](../tests/test_new_unit_facing.py) |

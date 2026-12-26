@@ -1,0 +1,756 @@
+{
+  "schema_version": 1,
+  "task": "G145",
+  "binaries": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+    "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b"
+  },
+  "port_symbols": {
+    "SkirmishBuildingScripts.cs:StepBuilding": true,
+    "SkirmishBuildingScripts.cs:StepBuildingScript": true,
+    "SkirmishBuildingScripts.cs:StepConstructionScript": true,
+    "SkirmishBuildingScripts.cs:ConstructionScriptKind": true,
+    "SkirmishBuildingScripts.cs:StepLineScript": true,
+    "SkirmishBuildingScripts.cs:CastleScriptLed": true,
+    "SkirmishProduction.cs:ScriptProducer": true,
+    "SkirmishProduction.cs:ScriptQueue": true,
+    "SkirmishProduction.cs:PressProduce": true,
+    "SkirmishProduction.cs:TickProductionOf": true,
+    "SkirmishProduction.cs:CancelRecruitment": true,
+    "SkirmishGates.cs:TickGate": true,
+    "SkirmishEconomy.cs:StepConstruction": true,
+    "SkirmishMain.cs:PlacingBuilding": true,
+    "OriginalBuildingScripts.cs:KindOf": true,
+    "OriginalBuildingScripts.cs:Run": true,
+    "OriginalProductionRules.cs:Complete": true
+  },
+  "cases": [
+    {
+      "id": "p02_constructing",
+      "template_index": 2,
+      "building": "Замок",
+      "wrk_entry": "0x00FE",
+      "state": "стройка (`+14=1`, `+0F=0`)",
+      "init_14": "0x01",
+      "init_0f": "0x00",
+      "out_14": "0x01",
+      "out_0f": "0x00",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": []
+    },
+    {
+      "id": "p02_idle_empty",
+      "template_index": 2,
+      "building": "Замок",
+      "wrk_entry": "0x00FE",
+      "state": "покой, пустая очередь (`+22=FF`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x24",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "2:Выбор",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p02_idle_1q",
+      "template_index": 2,
+      "building": "Замок",
+      "wrk_entry": "0x00FE",
+      "state": "покой, 1 в очереди (`+22=10`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x34",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Построить",
+      "visible_buttons": [
+        "2:Выбор",
+        "4:Построить",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p02_idle_full5",
+      "template_index": 2,
+      "building": "Замок",
+      "wrk_entry": "0x00FE",
+      "state": "покой, полная очередь 5/5 (`+22..+26=10`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x34",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Построить",
+      "visible_buttons": [
+        "2:Выбор",
+        "4:Построить",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p02_recruiting",
+      "template_index": 2,
+      "building": "Замок",
+      "wrk_entry": "0x00FE",
+      "state": "наём запущен (`+14=4`, `A879 → A91C`)",
+      "init_14": "0x04",
+      "init_0f": "0x34",
+      "out_14": "0x04",
+      "out_0f": "0x01",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "0:Отмена"
+      ]
+    },
+    {
+      "id": "p02_done_aa48",
+      "template_index": 2,
+      "building": "Замок",
+      "wrk_entry": "0x00FE",
+      "state": "очередь опустела (`AA36 → AA48`)",
+      "init_14": "0x04",
+      "init_0f": "0x01",
+      "out_14": "0x00",
+      "out_0f": "0x24",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "2:Выбор",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p03_constructing",
+      "template_index": 3,
+      "building": "Казарма",
+      "wrk_entry": "0x0263",
+      "state": "стройка (`+14=1`, `+0F=0`)",
+      "init_14": "0x01",
+      "init_0f": "0x00",
+      "out_14": "0x01",
+      "out_0f": "0x00",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": []
+    },
+    {
+      "id": "p03_idle_empty",
+      "template_index": 3,
+      "building": "Казарма",
+      "wrk_entry": "0x0263",
+      "state": "покой, пустая очередь (`+22=FF`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x24",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "2:Выбор",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p03_idle_1q",
+      "template_index": 3,
+      "building": "Казарма",
+      "wrk_entry": "0x0263",
+      "state": "покой, 1 в очереди (`+22=0`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x34",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Построить",
+      "visible_buttons": [
+        "2:Выбор",
+        "4:Построить",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p03_idle_full5",
+      "template_index": 3,
+      "building": "Казарма",
+      "wrk_entry": "0x0263",
+      "state": "покой, полная очередь 5/5 (`+22..+26=0`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x34",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Построить",
+      "visible_buttons": [
+        "2:Выбор",
+        "4:Построить",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p03_recruiting",
+      "template_index": 3,
+      "building": "Казарма",
+      "wrk_entry": "0x0263",
+      "state": "наём запущен (`+14=4`, `A879 → A91C`)",
+      "init_14": "0x04",
+      "init_0f": "0x34",
+      "out_14": "0x04",
+      "out_0f": "0x01",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "0:Отмена"
+      ]
+    },
+    {
+      "id": "p03_done_aa48",
+      "template_index": 3,
+      "building": "Казарма",
+      "wrk_entry": "0x0263",
+      "state": "очередь опустела (`AA36 → AA48`)",
+      "init_14": "0x04",
+      "init_0f": "0x01",
+      "out_14": "0x00",
+      "out_0f": "0x24",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "2:Выбор",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p15_constructing",
+      "template_index": 15,
+      "building": "Завод",
+      "wrk_entry": "0x0E7B",
+      "state": "стройка (`+14=1`, `+0F=0`)",
+      "init_14": "0x01",
+      "init_0f": "0x00",
+      "out_14": "0x01",
+      "out_0f": "0x00",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": []
+    },
+    {
+      "id": "p15_idle_empty",
+      "template_index": 15,
+      "building": "Завод",
+      "wrk_entry": "0x0E7B",
+      "state": "покой, пустая очередь (`+22=FF`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x24",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "2:Выбор",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p15_idle_1q",
+      "template_index": 15,
+      "building": "Завод",
+      "wrk_entry": "0x0E7B",
+      "state": "покой, 1 в очереди (`+22=16`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x34",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Построить",
+      "visible_buttons": [
+        "2:Выбор",
+        "4:Построить",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p15_idle_full5",
+      "template_index": 15,
+      "building": "Завод",
+      "wrk_entry": "0x0E7B",
+      "state": "покой, полная очередь 5/5 (`+22..+26=16`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x34",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Построить",
+      "visible_buttons": [
+        "2:Выбор",
+        "4:Построить",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p15_recruiting",
+      "template_index": 15,
+      "building": "Завод",
+      "wrk_entry": "0x0E7B",
+      "state": "наём запущен (`+14=4`, `A879 → A91C`)",
+      "init_14": "0x04",
+      "init_0f": "0x34",
+      "out_14": "0x04",
+      "out_0f": "0x01",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "0:Отмена"
+      ]
+    },
+    {
+      "id": "p15_done_aa48",
+      "template_index": 15,
+      "building": "Завод",
+      "wrk_entry": "0x0E7B",
+      "state": "очередь опустела (`AA36 → AA48`)",
+      "init_14": "0x04",
+      "init_0f": "0x01",
+      "out_14": "0x00",
+      "out_0f": "0x24",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "2:Выбор",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p22_constructing",
+      "template_index": 22,
+      "building": "Конюшня",
+      "wrk_entry": "0x122D",
+      "state": "стройка (`+14=1`, `+0F=0`)",
+      "init_14": "0x01",
+      "init_0f": "0x00",
+      "out_14": "0x01",
+      "out_0f": "0x00",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": []
+    },
+    {
+      "id": "p22_idle_empty",
+      "template_index": 22,
+      "building": "Конюшня",
+      "wrk_entry": "0x122D",
+      "state": "покой, пустая очередь (`+22=FF`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x24",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "2:Выбор",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p22_idle_1q",
+      "template_index": 22,
+      "building": "Конюшня",
+      "wrk_entry": "0x122D",
+      "state": "покой, 1 в очереди (`+22=21`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x34",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Построить",
+      "visible_buttons": [
+        "2:Выбор",
+        "4:Построить",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p22_idle_full5",
+      "template_index": 22,
+      "building": "Конюшня",
+      "wrk_entry": "0x122D",
+      "state": "покой, полная очередь 5/5 (`+22..+26=21`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x34",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Построить",
+      "visible_buttons": [
+        "2:Выбор",
+        "4:Построить",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p22_recruiting",
+      "template_index": 22,
+      "building": "Конюшня",
+      "wrk_entry": "0x122D",
+      "state": "наём запущен (`+14=4`, `A879 → A91C`)",
+      "init_14": "0x04",
+      "init_0f": "0x34",
+      "out_14": "0x04",
+      "out_0f": "0x01",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "0:Отмена"
+      ]
+    },
+    {
+      "id": "p22_done_aa48",
+      "template_index": 22,
+      "building": "Конюшня",
+      "wrk_entry": "0x122D",
+      "state": "очередь опустела (`AA36 → AA48`)",
+      "init_14": "0x04",
+      "init_0f": "0x01",
+      "out_14": "0x00",
+      "out_0f": "0x24",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "2:Выбор",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p02_damaged_queued",
+      "template_index": 2,
+      "building": "Замок",
+      "wrk_entry": "0x00FE",
+      "state": "повреждён + очередь (`HP=100`, `C8A8` + `1F5`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x36",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Построить",
+      "visible_buttons": [
+        "1:Ремонт",
+        "2:Выбор",
+        "4:Построить",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "p02_full5_next_aa61",
+      "template_index": 2,
+      "building": "Замок",
+      "wrk_entry": "0x00FE",
+      "state": "выход 1-го из 5/5 (`AA36 → AA61`, ещё 4 в очереди)",
+      "init_14": "0x04",
+      "init_0f": "0x01",
+      "out_14": "0x04",
+      "out_0f": "0x01",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "0:Отмена"
+      ]
+    },
+    {
+      "id": "g14_open",
+      "template_index": 14,
+      "building": "Ворота",
+      "wrk_entry": "0x0D85",
+      "state": "открытие (`+14=2`, `0xE22`)",
+      "init_14": "0x02",
+      "init_0f": "0x04",
+      "out_14": "0x02",
+      "out_0f": "0x18",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Автомат",
+      "visible_buttons": [
+        "3:Закрыть",
+        "4:Автомат"
+      ]
+    },
+    {
+      "id": "g14_close",
+      "template_index": 14,
+      "building": "Ворота",
+      "wrk_entry": "0x0D85",
+      "state": "закрытие (`+14=3`, `0xE3A`)",
+      "init_14": "0x03",
+      "init_0f": "0x18",
+      "out_14": "0x03",
+      "out_0f": "0x14",
+      "bit10": true,
+      "slot4_visible": true,
+      "slot4_label": "Автомат",
+      "visible_buttons": [
+        "2:Открыть",
+        "4:Автомат"
+      ]
+    },
+    {
+      "id": "g14_auto_d68f",
+      "template_index": 14,
+      "building": "Ворота",
+      "wrk_entry": "0x0D85",
+      "state": "автомат (`+14=4`, `D689 → D68F`)",
+      "init_14": "0x04",
+      "init_0f": "0x14",
+      "out_14": "0x04",
+      "out_0f": "0x04",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "2:Открыть"
+      ]
+    },
+    {
+      "id": "g14_damaged_low",
+      "template_index": 14,
+      "building": "Ворота",
+      "wrk_entry": "0x0D85",
+      "state": "разрушены (`HP=20 <= 25`, `0xDB8`)",
+      "init_14": "0x00",
+      "init_0f": "0x14",
+      "out_14": "0x03",
+      "out_0f": "0x00",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": []
+    },
+    {
+      "id": "b12_lab_constructing",
+      "template_index": 12,
+      "building": "Лаборатория",
+      "wrk_entry": "0x0ACE",
+      "state": "стройка (`+14=1`, `+0F=0`)",
+      "init_14": "0x01",
+      "init_0f": "0x00",
+      "out_14": "0x01",
+      "out_0f": "0x00",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": []
+    },
+    {
+      "id": "b12_lab_idle",
+      "template_index": 12,
+      "building": "Лаборатория",
+      "wrk_entry": "0x0ACE",
+      "state": "покой (`+14=0`, `+0F=24`)",
+      "init_14": "0x00",
+      "init_0f": "0x24",
+      "out_14": "0x00",
+      "out_0f": "0x24",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "2:Вход",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "b04_idle",
+      "template_index": 4,
+      "building": "Лесопилка",
+      "wrk_entry": "0x0354",
+      "state": "покой (`+14=0`, полный HP)",
+      "init_14": "0x00",
+      "init_0f": "0x20",
+      "out_14": "0x00",
+      "out_0f": "0x20",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "b06_idle",
+      "template_index": 6,
+      "building": "Шахта",
+      "wrk_entry": "0x0524",
+      "state": "покой, повреждена (`HP=40 < 70`, `C8A8`)",
+      "init_14": "0x00",
+      "init_0f": "0x20",
+      "out_14": "0x00",
+      "out_0f": "0x22",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "1:Ремонт",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "b09_idle",
+      "template_index": 9,
+      "building": "Ферма",
+      "wrk_entry": "0x0756",
+      "state": "покой (`+14=0`, полный HP)",
+      "init_14": "0x00",
+      "init_0f": "0x20",
+      "out_14": "0x00",
+      "out_0f": "0x20",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "b13_idle",
+      "template_index": 13,
+      "building": "Башня",
+      "wrk_entry": "0x0CB9",
+      "state": "покой, повреждена (`HP=80 < 110`, `C8A8`)",
+      "init_14": "0x00",
+      "init_0f": "0x20",
+      "out_14": "0x00",
+      "out_0f": "0x22",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "1:Ремонт",
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "b23_idle",
+      "template_index": 23,
+      "building": "Мельница",
+      "wrk_entry": "0x131E",
+      "state": "покой (`+14=0`, полный HP)",
+      "init_14": "0x00",
+      "init_0f": "0x20",
+      "out_14": "0x00",
+      "out_0f": "0x20",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "b24_idle",
+      "template_index": 24,
+      "building": "Церковь",
+      "wrk_entry": "0x137A",
+      "state": "покой (`+14=0`, полный HP)",
+      "init_14": "0x00",
+      "init_0f": "0x20",
+      "out_14": "0x00",
+      "out_0f": "0x20",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": [
+        "5:Разрушить"
+      ]
+    },
+    {
+      "id": "s05_idle",
+      "template_index": 5,
+      "building": "Забор",
+      "wrk_entry": "0x0454",
+      "state": "покой (пустая таблица кнопок в DAT)",
+      "init_14": "0x00",
+      "init_0f": "0x20",
+      "out_14": "0x00",
+      "out_0f": "0x20",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": []
+    },
+    {
+      "id": "s07_idle",
+      "template_index": 7,
+      "building": "Мост",
+      "wrk_entry": "0x06A1",
+      "state": "покой (пустая таблица кнопок в DAT)",
+      "init_14": "0x00",
+      "init_0f": "0x20",
+      "out_14": "0x00",
+      "out_0f": "0x20",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": []
+    },
+    {
+      "id": "s19_idle",
+      "template_index": 19,
+      "building": "Яма-Ловушка",
+      "wrk_entry": "0x1078",
+      "state": "покой (пустая таблица кнопок в DAT)",
+      "init_14": "0x00",
+      "init_0f": "0x20",
+      "out_14": "0x00",
+      "out_0f": "0x20",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": []
+    },
+    {
+      "id": "s25_idle",
+      "template_index": 25,
+      "building": "Забор (25)",
+      "wrk_entry": "0x13D6",
+      "state": "покой (пустая таблица кнопок в DAT)",
+      "init_14": "0x00",
+      "init_0f": "0x20",
+      "out_14": "0x00",
+      "out_0f": "0x20",
+      "bit10": false,
+      "slot4_visible": false,
+      "slot4_label": "—",
+      "visible_buttons": []
+    }
+  ]
+}

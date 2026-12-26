@@ -958,7 +958,7 @@
       ],
       "wrong_maps_text": "карты 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 21, 22: s6 (`ch=2`) и s7 (`ch=6`) сливаются в `Team=4`; на карте 5 в `Team=4` слиты сразу s6 (Магус (маг/нейтрал, 41)), s7 (Кевин (маг/нейтрал, 2)) и s8 (звери), а `SlotOfTeam(4)` отдаёт только `8`",
       "replacement": "адресовать владельца напрямую по `Record[3]` без обратной свёртки через `Team = 4`",
-      "code": "public int SlotOfTeam(int team) => team == 0 ? Rules.PlayerSlot : team == 3 && Rules.HordeSlot >= 0 ? Rules.HordeSlot : team == 4 && Rules.Fauna ? _lastSlot : team == 2 && Rules.RivalSlot >= 0 ? Rules.RivalSlot : Rules.EnemySlot;"
+      "code": "public int SlotOfTeam(int team) => team == 0 ? Rules.PlayerSlot : team >= FoundedTeam ? team - FoundedTeam : team == 3 && Rules.HordeSlot >= 0 ? Rules.HordeSlot : team == 4 && Rules.Fauna ? _lastSlot : team == 2 && Rules.RivalSlot >= 0 ? Rules.RivalSlot : Rules.EnemySlot;"
     },
     {
       "id": "S21",
