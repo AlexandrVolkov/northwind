@@ -116,7 +116,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     {
         var at = ((p - MiniRect.Position) / MiniRect.Size).Clamp(Vector2.Zero, Vector2.One * .999f);
         var world = at * new Vector2(game.Battle.Map.Width, game.Battle.Map.Height) * 32;
-        if (!_mapDrag && overlay.OrderAt(world, button, true)) return;
+        if (!_mapDrag && overlay.OrderAt(world, button, true, Input.IsKeyPressed(Key.Shift))) return;
         game.ClickMinimap(world, button == MouseButton.Right);
     }
     /// <summary>A press at a point of the layout.</summary>
@@ -325,6 +325,15 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
             else if (command.Mending) Cut($"army02_buttons", _armies[2].Buttons.Region(RepairButton), r, .96f, command.Armed ? light : light.Darkened(.5f));
             else Kind(command.Item!.TemplateIndex, r, light);
             if (command.Tower != TowerKind.Plain) TowerPicture(command.Tower, r, light);
+            if (command.Patrol)
+            {   // there and back
+                var c = ToScreen(r.GetCenter()); float u = Unit; var tint = new Color("ffd36b") * light;
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var from = c + new Vector2(-20 * side, 9 * side) * u; var to = c + new Vector2(16 * side, 9 * side) * u; DrawLine(from, to, new Color(0, 0, 0, .75f), 7 * u, true); DrawLine(from, to, tint, 3.5f * u, true);
+                    DrawColoredPolygon([to + new Vector2(9 * side, 0) * u, to + new Vector2(-3 * side, -8) * u, to + new Vector2(-3 * side, 8) * u], tint);
+                }
+            }
             if (command.Mending)
             {   // the round arrow: by itself
                 var c = ToScreen(r.GetCenter()); float size = 21 * Unit; var tint = command.Armed ? new Color("8fe05a") : new Color("8a7a66"); var tip = c + Vector2.Right.Rotated(5.2f) * size;

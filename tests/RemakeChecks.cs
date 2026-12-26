@@ -65,7 +65,7 @@ public partial class TestRunner
         Check(!overlay.ShowsHealth(foe, true), "The bar gives away nobody in the dark");
 
         await PanelChecks(game, overlay, militia, archers);
-        await OrderChecks(game, overlay);
+        await OrderChecks(game, overlay); await ChainChecks(game, overlay);
         if (DisplayServer.GetName() != "headless")
         {
             await Press(KeyOf(Key.Key1)); game.FocusWorld(b.PlayerCastle.Position); await RemakeShot("remake");
@@ -159,7 +159,7 @@ public partial class TestRunner
     {
         game.Restart(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         var b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; b.Diplomacy.Hostile[b.Rules.PlayerSlot] |= 1u << b.Rules.EnemySlot; b.Diplomacy.Hostile[b.Rules.EnemySlot] |= 1u << b.Rules.PlayerSlot;
-        void Run(int updates, Func<bool> done) { for (int k = 0; k < updates && !done(); k += 2) { b.Advance(2 / b.Rules.TicksPerSecond); overlay.Marches.Tick(); overlay.Rally.Tick(); } }
+        void Run(int updates, Func<bool> done) { for (int k = 0; k < updates && !done(); k += 2) { b.Advance(2 / b.Rules.TicksPerSecond); overlay.TickOrders(); } }
         Vector2 Middle(Vector2I c) => (Vector2)c * 32 + Vector2.One * 16;
         var home = b.PlayerCastle.Cell; var start = Vector2I.Zero; var step = Vector2I.Zero;
         // A free lane of 14 cells near the castle.
@@ -186,6 +186,47 @@ public partial class TestRunner
         game.SelectOne(castle.Id); overlay.OrderAt(Middle(tree), MouseButton.Right); var second = Hire(); Run(40, () => second.JobText != "Без задания");
         Check(b.Journal.Any(e => e.Op == "GatherTimber" && e.Ids.Contains(second.Id)), $"A point in the forest sends the worker to fell it ({second.JobText})");
         overlay.OrderAt(castle.Position, MouseButton.Right); Check(overlay.Rally.Of(castle.Id) == null, "A click on the castle takes the point away");
+    }
+    /// <summary>Shift: the orders one after another; the patrol; several buildings in a row.</summary>
+    private async System.Threading.Tasks.Task ChainChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        game.Restart(); await Frames(1); var b = game.Battle; b.FrameBudgetMs = 0; b.SearchTimeLimitMs = 0; Vector2 Middle(Vector2I c) => (Vector2)c * 32 + Vector2.One * 16;
+        void Run(int updates, Func<bool> done) { for (int k = 0; k < updates && !done(); k += 2) { b.Advance(2 / b.Rules.TicksPerSecond); overlay.TickOrders(); } }
+        var home = b.PlayerCastle.Cell; var ground = from y in Enumerable.Range(-14, 29) from x in Enumerable.Range(-14, 29) select home + new Vector2I(x, y);
+        var corner = ground.First(c => Enumerable.Range(0, 81).All(k => b.CanStand(b.Hero, c + new Vector2I(k % 9, k / 9))));   // a free square
+        foreach (var beast in b.Actors.Where(a => a is { Team: not 0, Structure: false } && (a.Cell - home).Length() < 40)) beast.Health = 0;   // nobody disturbs the walk
+        var men = new[] { b.SpawnForTest(0, corner, 0), b.SpawnForTest(0, corner + Vector2I.Right, 0) }; b.Advance(4 / b.Rules.TicksPerSecond);
+        ControlGroups.SelectUnits(game, [.. men.Select(m => m.Id)]); Vector2I[] stops = [corner + new Vector2I(7, 1), corner + new Vector2I(7, 7), corner + new Vector2I(1, 7)];
+        foreach (var stop in stops) Check(overlay.OrderAt(Middle(stop), MouseButton.Right, queue: true), "Shift and the right button take a point");
+        Check(overlay.Chain.Ahead(men[0].Id).Select(s => s.Cell).SequenceEqual(stops) && b.Journal.All(e => e.Op is not ("Move" or "SquadMove")), "Three points wait, nothing is ordered yet");
+        bool Near(Vector2I c) => men.All(m => (m.Cell - c).Length() <= 2.5f); var seen = new List<int>(); Run(2400, () => { for (int k = 0; k < 3; k++) if (!seen.Contains(k) && Near(stops[k])) seen.Add(k); return !overlay.Chain.Has(men[0].Id); });
+        Check(seen.SequenceEqual([0, 1, 2]) && Near(stops[2]), $"They pass the points in turn ({string.Join(' ', seen)}, {men[0].Cell} {men[1].Cell})"); Check(!overlay.Chain.Has(men[0].Id), "and the chain ends");
+        // An order without Shift takes the chain away; one unit can leave it.
+        overlay.OrderAt(Middle(stops[0]), MouseButton.Right, queue: true); overlay.OrderAt(Middle(stops[1]), MouseButton.Right, queue: true); Run(20, () => false); b.Stop([men[0].Id]); overlay.TickOrders();
+        Check(!overlay.Chain.Has(men[0].Id) && overlay.Chain.Has(men[1].Id), "Another order ends the chain of its unit alone"); b.Stop([men[1].Id]); overlay.TickOrders(); Check(!overlay.Chain.Has(men[1].Id), "and then of the other");
+        // The first step waits for the order the units are on.
+        b.Move(men.Select(m => m.Id), stops[0]); overlay.TickOrders(); overlay.OrderAt(Middle(stops[1]), MouseButton.Right, queue: true); Run(900, () => Near(stops[0])); Check(Near(stops[0]) && overlay.Chain.Has(men[0].Id), "The order they are on comes first"); Run(900, () => !overlay.Chain.Has(men[0].Id)); Check(Near(stops[1]), "then the point with Shift");
+
+        // The patrol, with a third point; a save made meanwhile holds only ordinary orders.
+        ControlGroups.SelectUnits(game, [.. men.Select(m => m.Id)]); overlay.Panel.Commands.PressKey("P", false); Check(overlay.Panel.Commands.PatrolArmed && overlay.Panel.Commands.Card().Count(c => c.Armed) == 1, "P arms the patrol alone");
+        await RemakeShot("remake-patrol"); Check(overlay.OrderAt(Middle(stops[0]), MouseButton.Left) && game.PendingOrder == 0 && overlay.Chain.Patrols(men[0].Id), "The click sends them on patrol");
+        overlay.Panel.Commands.PressKey("P", false); overlay.OrderAt(Middle(stops[2]), MouseButton.Left, queue: true); Check(overlay.Chain.Ahead(men[0].Id).Count == 3 && game.PendingOrder == 2, "Shift adds a point and keeps the tool"); game.CancelOrder();
+        var walls = men.Select(m => m.Cell).ToArray(); int rounds = 0; bool far = false; Run(6000, () => { if (Near(stops[0])) far = true; else if (far && Near(stops[2])) { far = false; rounds++; } return rounds == 2; });
+        Check(rounds == 2 && overlay.Chain.Patrols(men[0].Id), $"They go round and round ({rounds})"); game.FocusWorld(Middle(corner + new Vector2I(4, 4))); await RemakeShot("remake-chain"); b.Stop(men.Select(m => m.Id)); overlay.TickOrders(); Check(!overlay.Chain.Has(men[0].Id), "«Стоять» ends the patrol");
+        var again = SkirmishMain.RestoreSkirmish(SkirmishSave.Capture(b, "check", 1, image: true)); Check(men.All(m => again.Find(m.Id)?.Cell == m.Cell), "The save holds what they did"); again.Dispose();
+
+        // Several farms in a row.
+        b.GrantPeople(30); b.SetCheats(SkirmishCheats.EndlessStores); b.Advance(4 / b.Rules.TicksPerSecond); var castle = b.PlayerCastle; game.SelectOne(castle.Id); game.FocusWorld(castle.Position); await Frames(2);
+        var farm = overlay.Panel.Commands.Card().First(c => c.Item?.Template.Name == "Ферма"); overlay.Panel.Commands.Press(farm); Check(game.PlacingBuilding, "The farm is in hand");
+        int Farms() => b.Actors.Count(a => a is { Team: 0, Alive: true } && a.Source.TemplateName == "Ферма"); int before = Farms(); var canvas = GetViewport().GetCanvasTransform();
+        async System.Threading.Tasks.Task<bool> Place(bool shift)
+        {
+            var cell = ground.Where(c => game.Explored(c) && b.ProbeFarm(c).Status == ConstructionPlacementStatus.Clear && game.MapScreenRect.Grow(-20).HasPoint(canvas * Middle(c))).Select(c => (Vector2I?)c).FirstOrDefault(); if (cell is not { } free) return false;
+            var at = canvas * Middle(free); var click = new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, ShiftPressed = shift, Position = at, GlobalPosition = at }; overlay._UnhandledInput(click); game._UnhandledInput(click); await Frames(2); return true;
+        }
+        Check(await Place(true) && Farms() == before + 1 && game.PlacingBuilding && game.Selection.Contains(castle.Id), $"Shift: the farm is placed and the next one is in hand ({Farms() - before}, {game.PlacingBuilding}, wood {b.Wood}, gold {b.Gold}, {overlay.MapActive})");
+        Check(await Place(false) && Farms() == before + 2 && !game.PlacingBuilding, $"Without Shift the second is the last ({Farms() - before}, {game.PlacingBuilding})");
     }
     /// <summary>The events and the key Space, the leader in danger, the autosaves, the forecast of the treasury.</summary>
     private async System.Threading.Tasks.Task AlertChecks(SkirmishMain game, RemakeOverlay overlay)
