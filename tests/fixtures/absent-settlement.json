@@ -1,0 +1,488 @@
+{
+  "source": "LE:1 1E740(player, 1) and 1E740(player, 0) Unicorn execution on LE:2 DS:ED43",
+  "maps": [
+    {
+      "map": 1,
+      "player_slot": 0,
+      "enter_char1": {
+        "player": 0,
+        "char_id": 1,
+        "char_table_hex": "00200000003200000020000000023c00000028000000041e00000003320a000000141010030401ff01ff01ffe02e0000f0550000a8610000f0550000504600009001000008000000035000000002010a000000",
+        "thresholds": {
+          "19E4_from_2B": 1,
+          "19FF_from_2C": 255,
+          "1A14_from_2D": 1,
+          "1A15_from_2E": 255,
+          "1A27_from_2F": 1,
+          "1A34_from_30": 255
+        },
+        "participant_byte_16_plus_990": 1,
+        "part_diff_count": 1,
+        "part_diffs": [
+          {
+            "off": "16",
+            "before": "00",
+            "after": "01"
+          }
+        ],
+        "ai_diff_count": 146,
+        "ai_diffs_head": [
+          {
+            "off": "0006",
+            "before": "00",
+            "after": "20"
+          },
+          {
+            "off": "000A",
+            "before": "00",
+            "after": "32"
+          },
+          {
+            "off": "000E",
+            "before": "00",
+            "after": "20"
+          },
+          {
+            "off": "0012",
+            "before": "00",
+            "after": "02"
+          },
+          {
+            "off": "0013",
+            "before": "00",
+            "after": "3c"
+          },
+          {
+            "off": "0017",
+            "before": "00",
+            "after": "28"
+          },
+          {
+            "off": "001B",
+            "before": "00",
+            "after": "04"
+          },
+          {
+            "off": "001C",
+            "before": "00",
+            "after": "1e"
+          },
+          {
+            "off": "0020",
+            "before": "00",
+            "after": "03"
+          },
+          {
+            "off": "0021",
+            "before": "00",
+            "after": "32"
+          },
+          {
+            "off": "0022",
+            "before": "00",
+            "after": "0a"
+          },
+          {
+            "off": "0026",
+            "before": "00",
+            "after": "14"
+          },
+          {
+            "off": "0027",
+            "before": "00",
+            "after": "10"
+          },
+          {
+            "off": "0028",
+            "before": "00",
+            "after": "10"
+          },
+          {
+            "off": "0029",
+            "before": "00",
+            "after": "03"
+          },
+          {
+            "off": "002A",
+            "before": "00",
+            "after": "04"
+          },
+          {
+            "off": "002B",
+            "before": "00",
+            "after": "01"
+          },
+          {
+            "off": "002C",
+            "before": "00",
+            "after": "ff"
+          },
+          {
+            "off": "002D",
+            "before": "00",
+            "after": "01"
+          },
+          {
+            "off": "002E",
+            "before": "00",
+            "after": "ff"
+          },
+          {
+            "off": "002F",
+            "before": "00",
+            "after": "01"
+          },
+          {
+            "off": "0030",
+            "before": "00",
+            "after": "ff"
+          },
+          {
+            "off": "0031",
+            "before": "00",
+            "after": "e0"
+          },
+          {
+            "off": "0032",
+            "before": "00",
+            "after": "2e"
+          }
+        ]
+      },
+      "restore_char0": {
+        "participant_byte_16_plus_990": 0,
+        "ai_diff_count": 133,
+        "thresholds": {
+          "19E4_from_2B": 0,
+          "19FF_from_2C": 0,
+          "1A14_from_2D": 0,
+          "1A15_from_2E": 0,
+          "1A27_from_2F": 0,
+          "1A34_from_30": 0
+        }
+      }
+    },
+    {
+      "map": 7,
+      "player_slot": 0,
+      "enter_char1": {
+        "player": 0,
+        "char_id": 1,
+        "char_table_hex": "00200000003200000020000000023c00000028000000041e00000003320a000000141010030401ff01ff01ffe02e0000f0550000a8610000f0550000504600009001000008000000035000000002010a000000",
+        "thresholds": {
+          "19E4_from_2B": 1,
+          "19FF_from_2C": 255,
+          "1A14_from_2D": 1,
+          "1A15_from_2E": 255,
+          "1A27_from_2F": 1,
+          "1A34_from_30": 255
+        },
+        "participant_byte_16_plus_990": 1,
+        "part_diff_count": 1,
+        "part_diffs": [
+          {
+            "off": "16",
+            "before": "00",
+            "after": "01"
+          }
+        ],
+        "ai_diff_count": 146,
+        "ai_diffs_head": [
+          {
+            "off": "0006",
+            "before": "00",
+            "after": "20"
+          },
+          {
+            "off": "000A",
+            "before": "00",
+            "after": "32"
+          },
+          {
+            "off": "000E",
+            "before": "00",
+            "after": "20"
+          },
+          {
+            "off": "0012",
+            "before": "00",
+            "after": "02"
+          },
+          {
+            "off": "0013",
+            "before": "00",
+            "after": "3c"
+          },
+          {
+            "off": "0017",
+            "before": "00",
+            "after": "28"
+          },
+          {
+            "off": "001B",
+            "before": "00",
+            "after": "04"
+          },
+          {
+            "off": "001C",
+            "before": "00",
+            "after": "1e"
+          },
+          {
+            "off": "0020",
+            "before": "00",
+            "after": "03"
+          },
+          {
+            "off": "0021",
+            "before": "00",
+            "after": "32"
+          },
+          {
+            "off": "0022",
+            "before": "00",
+            "after": "0a"
+          },
+          {
+            "off": "0026",
+            "before": "00",
+            "after": "14"
+          },
+          {
+            "off": "0027",
+            "before": "00",
+            "after": "10"
+          },
+          {
+            "off": "0028",
+            "before": "00",
+            "after": "10"
+          },
+          {
+            "off": "0029",
+            "before": "00",
+            "after": "03"
+          },
+          {
+            "off": "002A",
+            "before": "00",
+            "after": "04"
+          },
+          {
+            "off": "002B",
+            "before": "00",
+            "after": "01"
+          },
+          {
+            "off": "002C",
+            "before": "00",
+            "after": "ff"
+          },
+          {
+            "off": "002D",
+            "before": "00",
+            "after": "01"
+          },
+          {
+            "off": "002E",
+            "before": "00",
+            "after": "ff"
+          },
+          {
+            "off": "002F",
+            "before": "00",
+            "after": "01"
+          },
+          {
+            "off": "0030",
+            "before": "00",
+            "after": "ff"
+          },
+          {
+            "off": "0031",
+            "before": "00",
+            "after": "e0"
+          },
+          {
+            "off": "0032",
+            "before": "00",
+            "after": "2e"
+          }
+        ]
+      },
+      "restore_char0": {
+        "participant_byte_16_plus_990": 0,
+        "ai_diff_count": 133,
+        "thresholds": {
+          "19E4_from_2B": 0,
+          "19FF_from_2C": 0,
+          "1A14_from_2D": 0,
+          "1A15_from_2E": 0,
+          "1A27_from_2F": 0,
+          "1A34_from_30": 0
+        }
+      }
+    },
+    {
+      "map": 9,
+      "player_slot": 0,
+      "enter_char1": {
+        "player": 0,
+        "char_id": 1,
+        "char_table_hex": "00200000003200000020000000023c00000028000000041e00000003320a000000141010030401ff01ff01ffe02e0000f0550000a8610000f0550000504600009001000008000000035000000002010a000000",
+        "thresholds": {
+          "19E4_from_2B": 1,
+          "19FF_from_2C": 255,
+          "1A14_from_2D": 1,
+          "1A15_from_2E": 255,
+          "1A27_from_2F": 1,
+          "1A34_from_30": 255
+        },
+        "participant_byte_16_plus_990": 1,
+        "part_diff_count": 1,
+        "part_diffs": [
+          {
+            "off": "16",
+            "before": "00",
+            "after": "01"
+          }
+        ],
+        "ai_diff_count": 146,
+        "ai_diffs_head": [
+          {
+            "off": "0006",
+            "before": "00",
+            "after": "20"
+          },
+          {
+            "off": "000A",
+            "before": "00",
+            "after": "32"
+          },
+          {
+            "off": "000E",
+            "before": "00",
+            "after": "20"
+          },
+          {
+            "off": "0012",
+            "before": "00",
+            "after": "02"
+          },
+          {
+            "off": "0013",
+            "before": "00",
+            "after": "3c"
+          },
+          {
+            "off": "0017",
+            "before": "00",
+            "after": "28"
+          },
+          {
+            "off": "001B",
+            "before": "00",
+            "after": "04"
+          },
+          {
+            "off": "001C",
+            "before": "00",
+            "after": "1e"
+          },
+          {
+            "off": "0020",
+            "before": "00",
+            "after": "03"
+          },
+          {
+            "off": "0021",
+            "before": "00",
+            "after": "32"
+          },
+          {
+            "off": "0022",
+            "before": "00",
+            "after": "0a"
+          },
+          {
+            "off": "0026",
+            "before": "00",
+            "after": "14"
+          },
+          {
+            "off": "0027",
+            "before": "00",
+            "after": "10"
+          },
+          {
+            "off": "0028",
+            "before": "00",
+            "after": "10"
+          },
+          {
+            "off": "0029",
+            "before": "00",
+            "after": "03"
+          },
+          {
+            "off": "002A",
+            "before": "00",
+            "after": "04"
+          },
+          {
+            "off": "002B",
+            "before": "00",
+            "after": "01"
+          },
+          {
+            "off": "002C",
+            "before": "00",
+            "after": "ff"
+          },
+          {
+            "off": "002D",
+            "before": "00",
+            "after": "01"
+          },
+          {
+            "off": "002E",
+            "before": "00",
+            "after": "ff"
+          },
+          {
+            "off": "002F",
+            "before": "00",
+            "after": "01"
+          },
+          {
+            "off": "0030",
+            "before": "00",
+            "after": "ff"
+          },
+          {
+            "off": "0031",
+            "before": "00",
+            "after": "e0"
+          },
+          {
+            "off": "0032",
+            "before": "00",
+            "after": "2e"
+          }
+        ]
+      },
+      "restore_char0": {
+        "participant_byte_16_plus_990": 0,
+        "ai_diff_count": 133,
+        "thresholds": {
+          "19E4_from_2B": 0,
+          "19FF_from_2C": 0,
+          "1A14_from_2D": 0,
+          "1A15_from_2E": 0,
+          "1A27_from_2F": 0,
+          "1A34_from_30": 0
+        }
+      }
+    }
+  ]
+}

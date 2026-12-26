@@ -1,0 +1,513 @@
+{
+  "source": "NORWIND.LE1.asm add reg, dword ptr [reg + 0x10] + Unicorn probes",
+  "total_walks": 68,
+  "without_hp_guard": 46,
+  "unicorn_probes": [
+    {
+      "name": "B9EB_count_chain",
+      "addr": "B9EB",
+      "without_dead_eax": 0,
+      "with_dead_eax": 1,
+      "differs": true
+    },
+    {
+      "name": "BA2E_exists_chain",
+      "addr": "BA2E",
+      "without_dead_eax": 0,
+      "with_dead_eax": 255,
+      "differs": true
+    },
+    {
+      "name": "B5D8_free_id_1b",
+      "addr": "B5D8",
+      "without_dead_eax": 1,
+      "with_dead_eax": 3,
+      "differs": true
+    },
+    {
+      "name": "BA60_nearest_living_ctrl",
+      "addr": "BA60",
+      "without_dead_eax": 0,
+      "with_dead_eax": 0,
+      "differs": false
+    }
+  ],
+  "walks": [
+    {
+      "addr": "26AA",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "2646: Procedure 2646..26F4 translated from the original instructions [ported] (l"
+    },
+    {
+      "addr": "4394",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "`+19`",
+      "has_19": true,
+      "func": "434D: Object update tail: previous condition, stale target, periodic mark reset "
+    },
+    {
+      "addr": "5A60",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19 <= 0`",
+      "has_19": true,
+      "func": "59DE: Group widget list: kinds of the chain, records per kind (59DE) [ported] (l"
+    },
+    {
+      "addr": "5F80",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19 <= 0`",
+      "has_19": true,
+      "func": "5F0A: Group health widget tick: mean health and colour (5F0A) [ported] (le1-widg"
+    },
+    {
+      "addr": "602C",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19 <= 0`",
+      "has_19": true,
+      "func": "5FC5: Group widget tick: mean of byte +16 (5FC5) [ported] (le1-widget-mean-5fc5)"
+    },
+    {
+      "addr": "6123",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "608E: Widget tick: E03C hand-over, scroll position, clear slot in chain (608E) ["
+    },
+    {
+      "addr": "9925",
+      "insn": "add edi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "98DB: Remove pool record and update counters [ported] (cx-c84-98db)"
+    },
+    {
+      "addr": "A7EC",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "A758: FS:45 object allocator: first-fit search in the chain of the owner, carvin"
+    },
+    {
+      "addr": "B26C",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": "B1EC: Range rules of building: a centre building within DAT[4E] cells, a castle-"
+    },
+    {
+      "addr": "B308",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": ""
+    },
+    {
+      "addr": "B38C",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": "B319: Hand over distant objects of the chain to another owner (B319) [ported] (l"
+    },
+    {
+      "addr": "B60C",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "B5D8: The smallest free number in +1B of the chain (B5D8) [ported] (le1-unit-act"
+    },
+    {
+      "addr": "B721",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "B6F1: Clear the slots of the table that do not match the template of the chain o"
+    },
+    {
+      "addr": "B7B1",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "B765: Group orders to squad members and squad bounds [ported] (group-orders)"
+    },
+    {
+      "addr": "B849",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "B89A",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "B8E6",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "B93A",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "B96F",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "B942: Squad members drop their commands [ported] (squad-clear-commands)"
+    },
+    {
+      "addr": "B9D0",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "B942: Squad members drop their commands [ported] (squad-clear-commands)"
+    },
+    {
+      "addr": "BA26",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "B9EB: Count the objects of the chain with a given +1B (B9EB) [ported] (le1-unit-"
+    },
+    {
+      "addr": "BA51",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "BA2E: Is there an object of the chain with a given +1B (BA2E) [ported] (le1-unit"
+    },
+    {
+      "addr": "BAD7",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "`+19 <= 0`",
+      "has_19": true,
+      "func": "BA60: Nearest living squad member to a point [ported] (ai-nearest-member)"
+    },
+    {
+      "addr": "C4C3",
+      "insn": "add edx, dword ptr [edx + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": "C439: Nearest object of the chain by template flags (C439) [ported] (le1-unit-ac"
+    },
+    {
+      "addr": "C602",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "C5D8: Procedure C5D8..C67F translated from the original instructions [ported] (l"
+    },
+    {
+      "addr": "C678",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "C5D8: Procedure C5D8..C67F translated from the original instructions [ported] (l"
+    },
+    {
+      "addr": "D25A",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "D1BA: Hand an object over to another owner (D1BA) [ported] (le1-object-transfer-"
+    },
+    {
+      "addr": "D51B",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": "D453: Owner population demand, support and limit recount [ported] (owner-populat"
+    },
+    {
+      "addr": "F23C",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": ""
+    },
+    {
+      "addr": "10256",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "101B4: Nearest free member of a class to a formation point [ported] (formation-n"
+    },
+    {
+      "addr": "10BAA",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "10B75: Select the hero of the player and centre the view on it (10B75) [ported] "
+    },
+    {
+      "addr": "1107C",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": "10FDE: Campaign: casualties of an army away from its mission (units drop to the "
+    },
+    {
+      "addr": "11872",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "117C5: Tribute transfer between participants (117C5) [ported] (le1-tribute-trans"
+    },
+    {
+      "addr": "11B41",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "11C12",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "11BE0: Find the n-th object of a participant by army and template (11BE0) [porte"
+    },
+    {
+      "addr": "11FAD",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "11F64: Curses of Rufin (units flee), Onis (experience 0) and Irvil (-100 gold): "
+    },
+    {
+      "addr": "12007",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "11F64: Curses of Rufin (units flee), Onis (experience 0) and Irvil (-100 gold): "
+    },
+    {
+      "addr": "1D2E5",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "1EA34",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "1ECEA",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": "1ECA0: First living object of a DAT class [ported] (ai-first-object-1eca0)"
+    },
+    {
+      "addr": "1EF0B",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "201E9",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "20225",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "20350",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "202FB: Squad members leave up to a strength [ported] (ai-release-members)"
+    },
+    {
+      "addr": "203F8",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "2035A: Nearest free object of a class [ported] (ai-nearest-free)"
+    },
+    {
+      "addr": "206A9",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "205FB: AI squad census from its members [ported] (ai-squad-census)"
+    },
+    {
+      "addr": "20724",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "206D5: Random idle member of a squad [ported] (ai-idle-member)"
+    },
+    {
+      "addr": "20766",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "20730: Squad member with an activity code [ported] (ai-member-activity)"
+    },
+    {
+      "addr": "207A4",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "20771: Procedures translated from the original instructions (xlate_x86.py) [port"
+    },
+    {
+      "addr": "20873",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "207CB: Squad stands; members outside the area return [ported] (ai-squad-hold-are"
+    },
+    {
+      "addr": "2094E",
+      "insn": "add edx, dword ptr [edx + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": "208AA: Procedures translated from the original instructions chunk by chunk (xlat"
+    },
+    {
+      "addr": "20B13",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "20CBA",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "20D4B",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "20DC2",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": ""
+    },
+    {
+      "addr": "21545",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": "214C3: AI raid targets: random building, nearest mine [ported] (ai-target-choice"
+    },
+    {
+      "addr": "215E1",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": ""
+    },
+    {
+      "addr": "2189A",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "2182F: Procedures translated from the original instructions chunk by chunk (xlat"
+    },
+    {
+      "addr": "21AFB",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "21A7D: Procedures translated from the original instructions chunk by chunk (xlat"
+    },
+    {
+      "addr": "21E88",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "21DD4: Nearest object for a squad of a priority [ported] (ai-recruit-candidate)"
+    },
+    {
+      "addr": "22060",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "`+19 <= 0`",
+      "has_19": true,
+      "func": ""
+    },
+    {
+      "addr": "2214D",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "`+19 <= 0`",
+      "has_19": true,
+      "func": ""
+    },
+    {
+      "addr": "224AA",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "22435: Gather free workers into a squad [ported] (ai-gather-workers)"
+    },
+    {
+      "addr": "2276D",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19`",
+      "has_19": true,
+      "func": "226F1: AI upkeep: repair requests and decay [ported] (ai-226f1)"
+    },
+    {
+      "addr": "227BB",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19 <= 0`",
+      "has_19": true,
+      "func": "226F1: AI upkeep: repair requests and decay [ported] (ai-226f1)"
+    },
+    {
+      "addr": "22F3D",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": ""
+    },
+    {
+      "addr": "2316B",
+      "insn": "add esi, dword ptr [esi + 0x10]",
+      "guard": "**нет**",
+      "has_19": false,
+      "func": "230ED: Procedures translated from the original instructions chunk by chunk (xlat"
+    },
+    {
+      "addr": "23BFA",
+      "insn": "add edi, dword ptr [edi + 0x10]",
+      "guard": "`+19` и `DAT[46]`",
+      "has_19": true,
+      "func": "23B8E: Procedure 23B8E..23C10 translated from the original instructions [ported]"
+    }
+  ]
+}
