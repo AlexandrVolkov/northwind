@@ -17,11 +17,18 @@ public partial class TestRunner
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             void Play(int updates) { for (int i = 0; i < updates; i++) { long was = scene.Battle.UpdatesRun; scene.Battle.Advance(1 / scene.Battle.Rules.TicksPerSecond); scene.Campaign.Count((int)(scene.Battle.UpdatesRun - was)); } }
             static int Row(SkirmishActor a) => a.Cell.Y;
+            // before the first update, for the game and for every replay of it: no beasts (two bites kill a soldier, and where they walk depends on every change of the world), and the invention the leader will take along
+            // (made later it would be a change the journal does not hold, and the settlement acts by its tree while the leader is away)
+            void Prepare(Skirmish b)
+            {
+                foreach (var a in b.Actors.Where(a => a.Alive && a.Source.TemplateName is "Волк" or "Медведь").ToList()) b.LeaveWorldForTest(a);
+                var made = b.DevelopmentTree(b.Rules.PlayerSlot); int at = OriginalTechRules.Find(made, 0, 16); Check(at >= 0 && (made[at] & 0x80) == 0, "B08: the catapult is not invented yet"); OriginalTechRules.Complete(made, 0, 16);
+            }
             Skirmish Again(Skirmish b, int map)
             {
                 int was = MapAssets.Current; MapAssets.Current = map;
                 try { return SkirmishSave.Restore(SkirmishSave.Unpack(SkirmishSave.Pack(SkirmishSave.Capture(b, "", map))), GameData.Read<MapData>(MapAssets.Path("map.json")), GameData.Read<ScenarioData>(MapAssets.Path("scenario.json")),
-                    GameData.Read<TemplatesData>("res://assets/imported/templates.json"), SkirmishMain.StartTweaks); }
+                    GameData.Read<TemplatesData>("res://assets/imported/templates.json"), b => { SkirmishMain.StartTweaks(b); if (map == 1) Prepare(b); }); }
                 finally { MapAssets.Current = was; }
             }
             // the way to the edge past the wolves (two bites kill a soldier): the points a player would send them by; the last one is the cell of the border
@@ -37,7 +44,7 @@ public partial class TestRunner
                         var way = new List<Vector2I> { c }; while (from[c] != c) { c = from[c]; way.Add(c); }
                         way.Reverse(); return [.. way.Where((_, i) => i % 10 == 9 && i < way.Count - 5), way[^1]];
                     }
-                    if (edge >= 0) continue;
+                    if (edge >= 0 && c != unit.Cell) continue;
                     for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) { var n = c + new Vector2I(dx, dy); if (b.Inside(n) && !from.ContainsKey(n) && b.CanStand(unit, n) && beasts.All(o => ((Vector2)(o - n)).Length() >= far)) { from[n] = c; queue.Enqueue(n); } }
                 }
                 return far > 0 ? Way(unit, direction, far - 3) : throw new InvalidOperationException($"No way from {unit.Cell} to the edge {direction}");
@@ -68,7 +75,7 @@ public partial class TestRunner
                 }
                 return false;
             }
-            var home = scene.Battle; int height = home.Map.Height; Play(2);
+            var home = scene.Battle; int height = home.Map.Height; Check(home.UpdatesRun == 0, "The world is prepared before its first update"); Prepare(home); Play(2);
             for (int n = 0; n < 2; n++) { Check(home.QueueWorker(), "B08: a worker is ordered"); int had = home.Actors.Count(a => a.Team == 0 && a.Alive && a.Worker); for (int i = 0; i < 2500 && home.Actors.Count(a => a.Team == 0 && a.Alive && a.Worker) == had; i++) Play(1); }
             var soldiers = home.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure && !a.Hero && !a.Worker).Take(3).ToList(); var worker = home.Actors.First(a => a.Team == 0 && a.Alive && a.Worker);
             Check(soldiers.Count == 3 && home.CampaignFile == scene.CampaignSavePath && home.CampaignPlace == (0, 0), $"B08: the map 1 has three soldiers for the walk ({soldiers.Count})");
@@ -115,8 +122,7 @@ public partial class TestRunner
 
             // the save of the map left by the troops, then the leader
             Check(scene.LoadGame(save) && WorldFingerprint(scene.Battle) == now && System.IO.File.ReadAllBytes(ProjectSettings.GlobalizePath(scene.CampaignSavePath)).SequenceEqual(file), "B08: F5/F9 gives back the world and the men on the way");
-            home = scene.Battle; var tree = home.DevelopmentTree(home.Rules.PlayerSlot); int catapult = OriginalTechRules.Find(tree, 0, 16);
-            Check(catapult >= 0 && (tree[catapult] & 0x80) == 0, "B08: the catapult is not invented yet"); OriginalTechRules.Complete(tree, 0, 16); var known = tree.ToArray();
+            home = scene.Battle; var known = home.DevelopmentTree(home.Rules.PlayerSlot).ToArray();
             Check(LeaderOff(4, 4), $"B08: the leader comes to rest on the border and goes to the map 4 ({MapAssets.Current})"); var next = scene.Battle;
             var came = next.Actors.Where(a => a.Team == 0 && a.Alive && !a.Structure).ToList();
             Check(came.Count(a => a.Hero) == 1 && came.Count(a => a.Worker) == 1 && came.Count == 5, $"B08: three soldiers and a worker meet him there ({string.Join(", ", came.Select(a => $"{a.Source.TemplateName} {a.Cell}"))})");
@@ -132,7 +138,7 @@ public partial class TestRunner
             Check(!known4.SequenceEqual(known), "B08: something new is invented on the map 4");
             // back: one soldier first, then the leader; the return is replayed
             spent = WalkOff([man], 0, 3000); Check(!man.Alive && man.Removed, $"B08: the soldier goes back to the map 1 (after {spent}, {man.Cell})");
-            int there = home.Actors.Count(a => a.Team == 0 && a.Alive && !a.Structure);
+            int there = home.Actors.Count(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker);   // the settlement trains workers without him
             int filled = 0;
             {   // strangers fill the record (the place of the map 4, 0x22) before the leader reads the file on his return, so that the file of the journal holds them
                 var filler = came.First(a => !a.Hero && !a.Worker && a.Alive); var record = filler.Record.ToArray(); var dos = new FileSaveDos(scene.CampaignSavePath);
@@ -144,7 +150,7 @@ public partial class TestRunner
             next.Move([next.Hero.Id], row); scene.ProcessMode = ProcessModeEnum.Inherit;
             for (int i = 0; i < 3000 && scene.Battle == next && next.Hero.Alive; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             scene.ProcessMode = ProcessModeEnum.Disabled;
-            Check(MapAssets.Current == 1 && scene.Battle == home, "B08: the leader follows"); int here = home.Actors.Count(a => a.Team == 0 && a.Alive && !a.Structure);
+            Check(MapAssets.Current == 1 && scene.Battle == home, "B08: the leader follows"); int here = home.Actors.Count(a => a.Team == 0 && a.Alive && !a.Structure && !a.Worker);
             Check(here == there + 2, $"B08: the map 1 has the two of them again ({there} → {here})");
             Check(home.DevelopmentTree(home.Rules.PlayerSlot).SequenceEqual(known4), "B08: the map 1 has the inventions of the map 4");
             // the segment of the player in the record 0x22 of the map 4 is full: 103EC answers FFh, the soldier stays on the border; a replay must refuse him as well

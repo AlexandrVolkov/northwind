@@ -430,7 +430,16 @@ public sealed partial class Skirmish
         }
     }
 
-    /// <summary>A6AE when an enemy building is finished: kind 1 «after building template N» in the AI's tree.</summary>
+    /// <summary>B1B7..B1DF, the end of the builder AFDB, for the buildings the orders of the player lay: A6AE (kind 1, the template), D453, and with +2C from 28h to 32h A6AE (kind 2, 0). The building is not finished yet; nothing in the
+    /// original touches the tree when it is.</summary>
+    private void BuildingLaid(SkirmishActor building)
+    {
+        var tree = TreeOf(building.Record[3]); if (Rules.OldBuildEvents || tree.Length == 0) return;
+        OriginalTechRules.Complete(tree, 1, (byte)building.Source.TemplateIndex);
+        RecountPopulation(); StoreCensus();
+        if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree, 2, 0);
+    }
+    /// <summary>A6AE when an enemy building is finished, in the journals older than the version 27: kind 1 «after building template N» in the AI's tree.</summary>
     private void EnemyBuildingFinished(SkirmishActor building)
     {
         var tree = TreeOf(building.Record[3]);
@@ -667,8 +676,8 @@ public sealed partial class Skirmish
         public byte[]? Create(byte army, byte owner, byte template, byte variant, uint x, uint y) =>
             battle.EnemyConstruct(template, new Vector2I((int)(x >> 5), (int)(y >> 5)), slot).Record;
         public void Register(byte[] record) { }
-        public void Complete(byte template, byte kind) { }
-        public void Recount(byte[] builder) { }
+        public void Complete(byte template, byte kind) { if (!battle.Rules.OldBuildEvents && battle.TreeOf(slot) is { Length: > 0 } tree) OriginalTechRules.Complete(tree, kind, template); }
+        public void Recount(byte[] builder) { if (!battle.Rules.OldBuildEvents) { battle.RecountPopulation(); battle.StoreCensus(); } }
     }
 
     /// <summary>A new enemy building under construction at the cell (the castle's 58h and 23551's A758, adapter).</summary>
@@ -684,8 +693,9 @@ public sealed partial class Skirmish
         OriginalBuildingLifecycle.MarkConstruction(building.Record); if (whole) building.Record[0x19] = template.InitialCondition;
         if (ConstructionScriptKind(building) < 0) building.Record[0x14] &= 7;   // adapter for the buildings without a script: the bit 80h is cleared at once (the scripts clear it on their first update)
         if (building.Record.Length > 0x20) building.Record[0x20] = 0xff;
-        if (building.Record.Length >= 0x28) { building.Record.AsSpan(0x22, 5).Fill(0xff); building.Record[0x27] = 0xff; }   // producers' queue
+        if (building.Record.Length >= 0x28 && (building.Index02 != 12 || Rules.OldBuildEvents)) { building.Record.AsSpan(0x22, 5).Fill(0xff); building.Record[0x27] = 0xff; }   // producers' queue; the laboratory has none: +24 is what it has paid
         if (building.Index02 == 12) { building.Record[0x22] = building.Record[0x23] = 1; building.Record[0x15] = 0; }   // the laboratory's AH=0
+        if (building.Index02 == 4 && !Rules.OldBuildEvents) { building.Record[0x23] = 100; building.Record[0x24] = 0; }   // the sawmill, as in BuildMill
         if (building.Index02 != -1 && template.Name == "Шахта" && building.Record.Length >= 0x28)
         {
             var deposit = OriginalMineRules.Initialize(Map.Cells, Map.Width, Map.Height, (uint)building.Position.X, (uint)building.Position.Y);
@@ -787,10 +797,9 @@ public sealed partial class Skirmish
         public Span<byte> Block(byte participant) => battle._aiBlocks[participant];
         public ReadOnlySpan<byte> Participant(byte participant) => battle._participants[participant];
         public byte ParticipantCount => battle._participantCount;
-        /// <summary>Adapter: siege engines (16, 26) do not march with the campaign's army yet (they stay idle at home and the army never reports ready), so the
-        /// fill of the army request leaves them out; other requests may still order them.</summary>
+        /// <summary>The templates of an army request. In the journals older than the version 27 without the siege engines (16, 26), which the original leaves in (docs/build-events.md).</summary>
         public bool Improved => battle.ImprovedAi && battle._aiSlot != battle.Rules.PlayerSlot;   // the settlement of the absent player is led by the original's character 1
-        public IReadOnlyList<byte> ArmyFill(byte participant, uint mask, uint value) => Improved ? Buildable(participant, mask, value) : Buildable(participant, mask, value).Where(t => t is not (16 or 26)).ToList();
+        public IReadOnlyList<byte> ArmyFill(byte participant, uint mask, uint value) => Improved || !battle.Rules.OldBuildEvents ? Buildable(participant, mask, value) : Buildable(participant, mask, value).Where(t => t is not (16 or 26)).ToList();
         public IReadOnlyList<byte> Buildable(byte participant, uint mask, uint value) => OriginalTechRules.Buildable(battle.Ctx(participant).Templates, battle.TreeOf(participant), true, mask, value);
         public byte[] Template(byte participant, byte template) => battle.Ctx(participant).Templates[template];
         public uint Reference(byte[] record) { long t = battle.P0(); var id = battle.ActorOfRecord(record)?.Id ?? 0; battle.P1("w.reference", t); return id; }

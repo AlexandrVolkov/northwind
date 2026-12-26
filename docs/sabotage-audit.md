@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 256 проверок. Для 237 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 257 проверок. Для 238 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -49,6 +49,7 @@
 | [verify_block16_caller](../tools/verify_block16_caller.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | Unicorn 176ED, C5 → C1 |
 | [verify_block16_loops](../tools/verify_block16_loops.py) | [OriginalPixelLoopsChecks](../tests/OriginalPixelLoopsChecks.cs) | Unicorn 176D1, FF → FE |
 | [verify_block16_row_step](../tools/verify_block16_row_step.py) | [OriginalPixelDispatchChecks](../tests/OriginalPixelDispatchChecks.cs) | Unicorn 17706, 51 → 55 и 17783 (direct) |
+| [verify_build_events](../tools/verify_build_events.py) | [BuildEventsChecks](../tests/BuildEventsChecks.cs) | Unicorn: 2 валидные поломки AFDB (вызов A6AE убран, вид события 2 вместо 1); 3×1020 обновлений карты 1; [test_build_events](../tests/test_build_events.py) |
 | [verify_buildcheck](../tools/verify_buildcheck.py) | [OriginalBuildCheckChecks](../tests/OriginalBuildCheckChecks.cs) | C# hook XOR 1 (первые 100) |
 | [verify_builder](../tools/verify_builder.py) | [OriginalBuilderChecks](../tests/OriginalBuilderChecks.cs), [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs), [SpriteRendererChecks](../tests/SpriteRendererChecks.cs) | C# fail_create XOR 1 (первые 100) |
 | [verify_building_calls](../tools/verify_building_calls.py) | — | Unicorn B343, обнуление маски DAT+40 при смене владельца |
