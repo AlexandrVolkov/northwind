@@ -28,12 +28,36 @@ public partial class TestRunner
                 var loaded = row.GetProperty("loaded");
                 Check(battle.RandomIndices.SequenceEqual(Indices(loaded)) && Fog() == loaded.GetProperty("fog").GetString(),
                     $"C130 map {map} loaded RNG and fog");
+                using var dump = Environment.GetEnvironmentVariable("C130_DUMP") == "1"
+                    ? new StreamWriter(Godot.ProjectSettings.GlobalizePath($"res://build/c130-port-{map}.jsonl")) : null;
+                void Dump()
+                {
+                    if (dump == null) return;
+                    var slots = Enumerable.Range(0, battle.ParticipantCount);
+                    int Place(SkirmishActor a) => a.PoolRecord == -1 ? battle.ObjectPool.OffsetOf(a.Source) : a.PoolRecord;
+                    string Squads(int owner)
+                    {
+                        var block = battle.AiBlock(owner);
+                        return block.IsEmpty ? "00" : Convert.ToHexString(block.Slice(0x9df, 1 + 82 * block[0x9df]));
+                    }
+                    dump.WriteLine(JsonSerializer.Serialize(new {
+                        actors = battle.Actors.Where(a => Place(a) >= 0).Select(a =>
+                            new { at = Place(a), building = a.Structure, raw = Convert.ToHexString(a.Record) }),
+                        effects = Enumerable.Range(0, EffectRecords.Slots).Where(k => battle.Stones[k] != null)
+                            .ToDictionary(k => k, k => Convert.ToHexString(battle.Stones[k]!)),
+                        participants = slots.Select(k => Convert.ToHexString(battle.ParticipantView((byte)k))),
+                        squads = slots.Select(Squads),
+                        fog = Convert.ToHexString(battle.FogMap)
+                    }));
+                }
+                Dump();
                 int step = 0;
                 int[] same = new int[4];
                 var first = new string[4];
                 foreach (var frame in row.GetProperty("frames").EnumerateArray())
                 {
                     battle.Advance(1.0 / battle.Rules.TicksPerSecond);
+                    Dump();
                     var expected = Indices(frame);
                     var actual = battle.RandomIndices;
                     void Compare(int i, string x, string y)

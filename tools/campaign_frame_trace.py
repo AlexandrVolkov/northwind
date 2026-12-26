@@ -14,7 +14,7 @@ from verify_start_phantom import BASE, BOUNDARIES
 PLAYERS = {2: 0, 3: 0, 4: 0, 5: 1, 6: 2, 7: 1, 8: 1, 9: 2, 10: 2, 21: 0, 22: 0}
 
 
-def capture(game, mission, updates=300):
+def capture(game, mission, updates=300, observer=None):
     rows = []
     setup = initializer(game)
 
@@ -38,6 +38,8 @@ def capture(game, mission, updates=300):
             raise ValueError(("mission", mission))
 
         def snapshot():
+            if observer is not None:
+                observer(read, u, width)
             return dict(
                 time=u(0x1CA9),
                 rng=list(read(0x19EB, 3)),
