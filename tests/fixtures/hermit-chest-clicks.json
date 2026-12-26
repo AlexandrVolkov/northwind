@@ -1,0 +1,6051 @@
+{
+  "format_version": 1,
+  "sources": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "ARMY__02.DAT": "f3e67bae10d1042689e13802fadba443329cc782c612208792d4eee00fb72475",
+    "ARMY__03.DAT": "d6110b1bbdd2365dfd50df089f48a96b9ee2220ce2a6a4b66d5f1881c3437b1a"
+  },
+  "total_scenarios": 120,
+  "total_clicks": 240,
+  "templates": [
+    1,
+    9,
+    10,
+    11,
+    29,
+    30,
+    33
+  ],
+  "dat40_all_containers": "0x0002007C",
+  "message_0x93_text": "Нападение на обьект развяжет войну!",
+  "cases": [
+    {
+      "template": 1,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 1,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 9,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 10,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 11,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 29,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 6,
+      "last_slot": 7,
+      "hostile_initial": true,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x07",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 7,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 33,
+      "owner": 0,
+      "last_slot": 7,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x05",
+          "edd5": [],
+          "warned_saved": false,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 8,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 8,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 8,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 6,
+      "last_slot": 8,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              6,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x40",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 7,
+      "last_slot": 8,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              7,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x80",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 7,
+      "last_slot": 8,
+      "hostile_initial": false,
+      "click_mode": "right_click",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              7,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x80",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 7,
+      "last_slot": 8,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "single_unit",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              7,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x50",
+          "unit_1c": "0x200",
+          "squad_state": 0,
+          "squad_area": [],
+          "hostile_player": "0x80",
+          "hostile_owner": "0x1"
+        }
+      ]
+    },
+    {
+      "template": 30,
+      "owner": 7,
+      "last_slot": 8,
+      "hostile_initial": false,
+      "click_mode": "attack_tool",
+      "selection": "squad",
+      "clicks": [
+        {
+          "click": 1,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 2,
+          "order_issued": false,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 0,
+          "squad_area": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "hostile_player": "0x0",
+          "hostile_owner": "0x0"
+        },
+        {
+          "click": 2,
+          "class_0d": "0x06",
+          "edd5": [
+            [
+              5,
+              7,
+              0
+            ]
+          ],
+          "warned_saved": true,
+          "mode_after": 0,
+          "order_issued": true,
+          "unit_14": "0x00",
+          "unit_1c": "0x0",
+          "squad_state": 2,
+          "squad_area": [
+            0,
+            0,
+            9,
+            9
+          ],
+          "hostile_player": "0x80",
+          "hostile_owner": "0x1"
+        }
+      ]
+    }
+  ],
+  "scenario_containers": [
+    {
+      "map": "01",
+      "scenario_sha1": "6b9961cafb80b99566cb80564a2d5df398800ce0",
+      "template": 9,
+      "name": "Сундук+сирен.",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "01",
+      "scenario_sha1": "6b9961cafb80b99566cb80564a2d5df398800ce0",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "01",
+      "scenario_sha1": "6b9961cafb80b99566cb80564a2d5df398800ce0",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "01",
+      "scenario_sha1": "6b9961cafb80b99566cb80564a2d5df398800ce0",
+      "template": 33,
+      "name": "Кувшин+фантом",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "02",
+      "scenario_sha1": "d43a0d507ee7d22f2e82a41f9959a32de769aa51",
+      "template": 29,
+      "name": "Сундук+птицы",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "02",
+      "scenario_sha1": "d43a0d507ee7d22f2e82a41f9959a32de769aa51",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "02",
+      "scenario_sha1": "d43a0d507ee7d22f2e82a41f9959a32de769aa51",
+      "template": 33,
+      "name": "Кувшин+фантом",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "02",
+      "scenario_sha1": "d43a0d507ee7d22f2e82a41f9959a32de769aa51",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "03",
+      "scenario_sha1": "bbec858898cb9575488e620285308f6d71b1b8a2",
+      "template": 29,
+      "name": "Сундук+птицы",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "03",
+      "scenario_sha1": "bbec858898cb9575488e620285308f6d71b1b8a2",
+      "template": 29,
+      "name": "Сундук+птицы",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "04",
+      "scenario_sha1": "9f5133414a42211014593f259f1910ed7459ca9d",
+      "template": 33,
+      "name": "Кувшин+фантом",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "04",
+      "scenario_sha1": "9f5133414a42211014593f259f1910ed7459ca9d",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "04",
+      "scenario_sha1": "9f5133414a42211014593f259f1910ed7459ca9d",
+      "template": 29,
+      "name": "Сундук+птицы",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "04",
+      "scenario_sha1": "9f5133414a42211014593f259f1910ed7459ca9d",
+      "template": 29,
+      "name": "Сундук+птицы",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "05",
+      "scenario_sha1": "ba222777bd23df0a0d30e006eb99965118551013",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 8,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "05",
+      "scenario_sha1": "ba222777bd23df0a0d30e006eb99965118551013",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 7,
+      "last_slot_1971": 8,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.7, 0) война `h0=0x80` + приказ атаки"
+    },
+    {
+      "map": "06",
+      "scenario_sha1": "f402db8ab45a85c0cdda39f7bbd35f0fadf594db",
+      "template": 29,
+      "name": "Сундук+птицы",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "06",
+      "scenario_sha1": "f402db8ab45a85c0cdda39f7bbd35f0fadf594db",
+      "template": 29,
+      "name": "Сундук+птицы",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "06",
+      "scenario_sha1": "f402db8ab45a85c0cdda39f7bbd35f0fadf594db",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "07",
+      "scenario_sha1": "bbef3a55cdf80a64454c1b13f27241b575066157",
+      "template": 11,
+      "name": "Сундук+шар",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "07",
+      "scenario_sha1": "bbef3a55cdf80a64454c1b13f27241b575066157",
+      "template": 33,
+      "name": "Кувшин+фантом",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "07",
+      "scenario_sha1": "bbef3a55cdf80a64454c1b13f27241b575066157",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "08",
+      "scenario_sha1": "2211f7434e6803c8b4b95ff1825356048cd4ba71",
+      "template": 29,
+      "name": "Сундук+птицы",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "08",
+      "scenario_sha1": "2211f7434e6803c8b4b95ff1825356048cd4ba71",
+      "template": 29,
+      "name": "Сундук+птицы",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "08",
+      "scenario_sha1": "2211f7434e6803c8b4b95ff1825356048cd4ba71",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "08",
+      "scenario_sha1": "2211f7434e6803c8b4b95ff1825356048cd4ba71",
+      "template": 33,
+      "name": "Кувшин+фантом",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "09",
+      "scenario_sha1": "12bbc2ca2276fe6f3027e2985fd8b9eeb10a88a6",
+      "template": 10,
+      "name": "Cундук+розов.",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "09",
+      "scenario_sha1": "12bbc2ca2276fe6f3027e2985fd8b9eeb10a88a6",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "09",
+      "scenario_sha1": "12bbc2ca2276fe6f3027e2985fd8b9eeb10a88a6",
+      "template": 33,
+      "name": "Кувшин+фантом",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "09",
+      "scenario_sha1": "12bbc2ca2276fe6f3027e2985fd8b9eeb10a88a6",
+      "template": 30,
+      "name": "Кувшин+золото",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    },
+    {
+      "map": "21",
+      "scenario_sha1": "a75dfb28f50d1e2890d9554b09b1c5687bc00d52",
+      "template": 29,
+      "name": "Сундук+птицы",
+      "owner": 6,
+      "last_slot_1971": 7,
+      "x": null,
+      "y": null,
+      "is_last_slot": false,
+      "class_0d": "0x06",
+      "click1": "EDD5(0x93) предупреждение, приказа нет",
+      "click2": "EDD5(0x05, уч.6, 0) война `h0=0x40` + приказ атаки"
+    }
+  ]
+}

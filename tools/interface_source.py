@@ -83,6 +83,7 @@ def make_atlas(images, columns):
 
 
 FADE_FIRST, FADE_LAST = 4, 0xc
+PORTRAIT_EXTRA = [0x1a]
 FLAG_FADE_FIRST = 2
 
 
@@ -107,7 +108,8 @@ def army_panel(game, army, palette, output):
     # The group panel rows (59DE, widget type 5) are drawn by E28F through the table [19F6] + 100h * +10: [19F6] is FADE_COL.TAB (2000h bytes,
     # LE:1 6B78), +10 walks 4..0Ch (E571/E5AB with C04h). One band of the portrait atlas per table FADE_FIRST..FADE_LAST, stacked downwards.
     fade = (game / 'FADE_COL.TAB').read_bytes(); bands = []
-    for t in range(FADE_FIRST, FADE_LAST + 1):
+    # The list «Выбор» (6294) greys a building that cannot be paid for by the table 1Ah; its band follows the others.
+    for t in [*range(FADE_FIRST, FADE_LAST + 1), *PORTRAIT_EXTRA]:
         bands.append(make_atlas([spr_image(records[i], 80, 50, palette, fade[256 * t:256 * (t + 1)]) for i in portraits], 8)[0])
     faded = Image.new('RGBA', (sheet.width, sheet.height * len(bands)), (0, 0, 0, 0))
     for k, band in enumerate(bands): faded.paste(band, (0, k * sheet.height))
@@ -116,7 +118,7 @@ def army_panel(game, army, palette, output):
     bsheet.save(output / f'army{army:02d}_buttons.png')
     return {'army': army, 'portraits': {'atlas': f'army{army:02d}_portraits.png', 'cell': cell, 'sprites': portraits},
             'faded_portraits': {'atlas': f'army{army:02d}_portraits_fade.png', 'cell': cell, 'sprites': portraits, 'first_table': FADE_FIRST,
-                                'tables': FADE_LAST - FADE_FIRST + 1, 'band_height': sheet.height, 'source': 'FADE_COL.TAB'},
+                                'tables': FADE_LAST - FADE_FIRST + 1, 'extra_tables': PORTRAIT_EXTRA, 'band_height': sheet.height, 'source': 'FADE_COL.TAB'},
             'buttons': {'atlas': f'army{army:02d}_buttons.png', 'cell': bcell, 'sprites': buttons}, 'templates': templates}
 
 

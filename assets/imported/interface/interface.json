@@ -7001,6 +7001,9 @@
     ],
     "first_table": 4,
     "tables": 9,
+    "extra_tables": [
+     26
+    ],
     "band_height": 200,
     "source": "FADE_COL.TAB"
    },
@@ -8768,6 +8771,9 @@
     ],
     "first_table": 4,
     "tables": 9,
+    "extra_tables": [
+     26
+    ],
     "band_height": 150,
     "source": "FADE_COL.TAB"
    },
@@ -10165,6 +10171,9 @@
     ],
     "first_table": 4,
     "tables": 9,
+    "extra_tables": [
+     26
+    ],
     "band_height": 100,
     "source": "FADE_COL.TAB"
    },

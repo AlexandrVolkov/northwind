@@ -48,9 +48,13 @@ public partial class TestRunner
         var home = (X: (uint)hero.Position.X, Y: (uint)hero.Position.Y); Array.Clear(battle.Inventory); battle.Inventory[0] = 0x0a; battle.DropItems(player, (byte)cell.X, (byte)cell.Y); var item = battle.GroundItems.Last();
         for (int t = 0; t < 200; t++) { Strength(0x7cf); Run(1); }
         Check(item.Record[0x31] != 0 && battle.Inventory.All(i => i == 0), "DA95: with the strength 7CFh nobody takes the item beside him");
-        battle.Stop([hero.Id]); Teleport(battle, hero, home.X, home.Y);   // he may have gone after a beast
+        battle.Stop([hero.Id]); for (int t = 0; t < 20; t++) { Strength(0x7cf); Run(1); } Teleport(battle, hero, home.X, home.Y);   // he may have gone after a beast; a stopped unit first walks his step to its end
         byte[]? last = null, taker = null; byte code = item.Record[0x31]; battle.VisitedRecord = record => { if (taker == null && battle.Inventory.Contains(code)) taker = last; last = record; };
-        int wait = 0; for (; wait < 200 && taker == null; wait++) { Strength(0x7d0); Run(1); }
+        int wait = 0; for (; wait < 200 && taker == null; wait++)
+        {
+            if (wait % 40 == 39 && (hero.Cell - cell).LengthSquared() > 2) { battle.Stop([hero.Id]); for (int t = 0; t < 20; t++) { Strength(0x7cf); Run(1); } Teleport(battle, hero, home.X, home.Y); }   // he went after a phantom again
+            Strength(0x7d0); Run(1);
+        }
         battle.VisitedRecord = null;
         Check(taker != null && battle.Actors.Any(a => ReferenceEquals(a.Record, taker) && a.Team == 0 && (a.Cell - cell).LengthSquared() <= 2), $"With 7D0h the unit beside the item takes it in his own turn (after {wait} updates)");
         // the whole jug: no order, no war
@@ -143,7 +147,7 @@ public partial class TestRunner
         Check(lasts == 4, $"The flash of a mage's strike lasts 4 updates ({lasts})");
     }
 
-    /// <summary>ARMY__05.WRK 27..31: a bird calls A444 before its vitals with no sound. A444 draws a byte when the low byte of ESI − [1C49] + [19EA] is 0 (the mask FFh); 90E9 always draws one, and nothing else of a flying bird does.</summary>
+    /// <summary>ARMY__05.WRK 27..31: a bird calls A444 before its vitals with no sound. A444 draws a byte when the low byte of ESI − [1C49] + [19EA] (with the distance of the two blocks, docs/voice-phase.md) is 0 (the mask FFh); 90E9 always draws one, and nothing else of a flying bird does.</summary>
     private void VoiceOfTheBirds(Skirmish battle, int map)
     {
         var turns = new List<(byte[] Record, byte Index)>(); int birds = 0, voices = 0, wrong = 0;
@@ -154,7 +158,7 @@ public partial class TestRunner
             foreach (var (one, next) in turns.Zip(turns.Skip(1)))
             {
                 if (!flying.TryGetValue(one.Record, out var bird) || bird.PoolRecord < 0) continue;
-                bool voice = (byte)(bird.PoolRecord - bird.Source.TemplateIndex * 0xab + battle.GlobalTick) == 0; int drawn = (byte)(next.Index - one.Index);
+                bool voice = (byte)(bird.PoolRecord - bird.Source.TemplateIndex * 0xab + battle.GlobalTick + battle.VoicePhase[bird.Record[0]]) == 0; int drawn = (byte)(next.Index - one.Index);
                 birds++; if (voice) voices++; if (drawn != (voice ? 2 : 1)) wrong++;
             }
         }

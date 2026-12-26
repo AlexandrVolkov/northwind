@@ -64,14 +64,15 @@ public sealed partial class Skirmish
     public bool QueueMilitia() => QueueRecruit(PlayerCastle, 0); // legacy laboratory API; gameplay uses barracks
     public bool QueueBarracksMilitia() => PlayerBarracks is { ConstructionRemaining: <= 0 } b && QueueRecruit(b, 0);
     public bool QueueBarracksMilitia(SkirmishActor barracks) => IsBarracks(barracks) && QueueRecruit(barracks, 0);
-    private bool QueueRecruit(SkirmishActor producer, byte template)
+    /// <summary>The click on a unit of the list «Выбор» (62EF..6341): the template goes into the first free slot of the queue; nothing is paid and nothing starts before «Построить» (<see cref="StartProduction"/>).</summary>
+    public bool OrderUnit(SkirmishActor producer, int template) => ScriptProducer(producer) && InTable(producer, (byte)template) && Available(template) && QueueRecruit(producer, (byte)template, false);
+    /// <summary>With <paramref name="press"/> the order also presses «Построить» (one call instead of two: the checks, the campaign bot and the buttons of the F1 panel); the list of the game orders without it.</summary>
+    private bool QueueRecruit(SkirmishActor producer, byte template, bool press = true)
     {
-        LogOrder("Queue", [producer.Id], template);
+        LogOrder(press ? "Queue" : "Order", [producer.Id], template);
         if (Paused || Outcome != "" || !producer.Alive || producer.ConstructionRemaining > 0) return false;
         if (!OriginalProductionRules.Enqueue(producer.Record, template)) { Log("Очередь здания заполнена: пять заказов."); return false; }
-        // Adapter: the original only appends the template here (62EF..635C, the group «Выбор»); the production starts with the button «Построить» (slot 4, mode 0: +14 next action 4 | 40h).
-        // The skirmish's queue presses it too while the building is not producing yet (one click instead of two).
-        PressProduce(producer);
+        if (press) PressProduce(producer);
         Log(_templates.Armies["ARMY__02.DAT"].Templates[template].Name + " добавлен в очередь. Оплата — при начале подготовки."); return true;
     }
     /// <summary>The player's castle, barracks, stable and factory produce through their WRK script: the state 4 calls FS:49 = A879 (<see cref="OriginalProductionStep"/>; ARMY__02.WRK 251, 32A, 1300, F74); the AI keeps <see cref="TickProduction"/>.</summary>
@@ -83,6 +84,13 @@ public sealed partial class Skirmish
         if (Paused || Outcome != "" || !producer.Alive || producer.ConstructionRemaining > 0 || !ScriptProducer(producer)) return false;
         producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 4); return true;
     }
+    /// <summary>The button «Отмена» (slot 0, mode 0) of a producing building: +14 = the next action 0 | 40h; A879 gives the paid order back (AA65), ends the state 4 and keeps the queue (+22..+26), so «Построить» shows again.</summary>
+    public bool StopProduction(SkirmishActor producer)
+    {
+        LogOrder("Halt", [producer.Id]);
+        if (Paused || Outcome != "" || !producer.Alive || !ScriptProducer(producer) || (producer.Record[0x14] & 7) != 4) return false;
+        producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 0); return true;
+    }
     /// <summary>A producer led by its WRK script: the player's (<see cref="ScriptProducer"/>) or an AI's (<see cref="AiScriptProducer"/>).</summary>
     internal bool ScriptLed(SkirmishActor actor) => ScriptProducer(actor) || AiScriptProducer(actor);
     /// <summary>The template is a line of the producer's WRK table (the legacy QueueMilitia puts the militia, which the castle's table lacks, into the castle's queue: the adapter TickProduction makes it).
@@ -90,6 +98,10 @@ public sealed partial class Skirmish
     internal bool InTable(SkirmishActor producer, byte template) => producer.Team != 0
         ? Ctx(producer.Record[3]).Makes.TryGetValue((byte)producer.Source.TemplateIndex, out var makes) && makes.Contains(template) && EnemyFields(producer, template)
         : _production.Tables[ProductionData.TableKey(producer.Source.TemplateName)].Entries.Any(e => e.Template == template);
+    /// <summary>The templates of the player's producer in the order of the lines of its WRK table (the list «Выбор», AH = 6).</summary>
+    public IEnumerable<byte> ProductionTemplates(SkirmishActor producer) => _production.Tables[ProductionData.TableKey(producer.Source.TemplateName)].Entries.Select(e => e.Template);
+    /// <summary>6562, the first picture of the queue on the panel: while the building does not work on the order (+0F ≠ 1) a click empties the five slots without a refund.</summary>
+    public bool ClearWaitingQueue(SkirmishActor producer) => ScriptProducer(producer) && producer.Record[0x0f] != 1 && producer.Record[0x15] == 0 && CountQueue(producer) > 0 && CancelRecruitment(producer);
     /// <summary>The script leads the queue: a script producer whose queued templates are all lines of its table (a legacy castle militia in the queue leaves the whole queue to the adapter).</summary>
     private bool ScriptQueue(SkirmishActor producer)
     {
@@ -97,7 +109,7 @@ public sealed partial class Skirmish
         foreach (byte t in producer.Record.AsSpan(0x22, 5)) if (t != 0xff && !InTable(producer, t)) return false;
         return true;
     }
-    /// <summary>Adapter: the original's queue (62EF..635C) only appends; the production starts with «Построить» (slot 4). The skirmish presses it with the order while the building does not produce yet (one click instead of two).</summary>
+    /// <summary>Adapter: the original's queue (62EF..635C) only appends; the production starts with «Построить» (slot 4). <see cref="QueueRecruit"/> presses it with the order for the callers without the panel (the checks, the campaign bot, the F1 panel); the list of the game does not.</summary>
     private void PressProduce(SkirmishActor producer)
     {
         if (ScriptQueue(producer) && (producer.Record[0x14] & 7) != 4 && (producer.Record[0x14] & 0x40) == 0) producer.Record[0x14] = OriginalBuildingLifecycle.QueueDirectCommand(producer.Record[0x14], 4);

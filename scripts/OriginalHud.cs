@@ -148,13 +148,13 @@ public partial class OriginalHud : Node2D
         }
     }
 
-    /// <summary>Castle build list: 80×50 portraits at x = 380 (at the right edge of the map window), y = 105 + 50·k (DOSBox screenshots).</summary>
-    public Rect2 BuildItemRect(int k) => new((k < 5 ? 380 : 296) + Shift, 105 + 50 * (k % 5), 80, 50);   // a second column to the left holds items 6..10
-    public SkirmishMain.BuildItem? BuildItemAt(Vector2 logical)
+    /// <summary>The visible part of the row <paramref name="k"/> of the open list «Выбор» (<see cref="OriginalBuildPanel"/>) in the logical screen; empty when it is rolled out of the map window.</summary>
+    public Rect2 BuildItemRect(int k) => Game.BuildPanel is { } panel && k < panel.Rows.Count && OriginalGroupPanel.Visible(panel.Rows[k]) is { } r ? new(r.X + Shift, r.Y, r.Width, r.Height) : new();
+    /// <summary>The template of the row of the open list under the point.</summary>
+    public int? BuildItemAt(Vector2 logical)
     {
-        if (Game?.Battle == null || !Game.BuildMenuVisible || MenuOpen) return null;
-        var items = Game.BuildItems();
-        for (int k = 0; k < items.Length; k++) if (BuildItemRect(k).HasPoint(logical)) return items[k];
+        if (Game?.Battle == null || MenuOpen || Game.LabDialog != null || Game.BuildPanel is not { } panel) return null;
+        for (int k = panel.Rows.Count - 1; k >= 0; k--) if (BuildItemRect(k).HasPoint(logical)) return panel.Rows[k][2];
         return null;
     }
 
@@ -266,28 +266,53 @@ public partial class OriginalHud : Node2D
         else DrawInventory();
         if (Game.LabDialog != null || Game.ManuscriptOpen) return;
         if (Game.SelectedLab is { } lab && !MenuOpen) { DrawLabList(lab); return; }
-        if (!Game.BuildMenuVisible || MenuOpen) return;
-        var items = Game.BuildItems();
-        for (int k = 0; k < items.Length; k++)
+        if (MenuOpen || Game.BuildPanel is not { } panel) return;
+        foreach (var row in panel.Rows)
         {
-            var tint = !items[k].Enabled ? new Color(.55f, .3f, .3f) : Game.Battle.CanAfford(items[k].Template) ? Colors.White : new Color(.45f, .45f, .45f);
-            DrawTextureRectRegion(_portraits, BuildItemRect(k), Army.Portraits.Region(Army.Templates[items[k].TemplateIndex].Portrait), tint);
+            if (OriginalGroupPanel.Visible(row) is not { } r) continue;
+            // E28F: through the table [19F6] + 100h * +10 (FADE_COL.TAB): 8 at rest, 4 under the pointer, 1Ah (grey) for a building that cannot be paid for (6294).
+            int portrait = Army.Templates[row[2]].Portrait; var faded = Army.FadedPortraits.Region(portrait, row[0x10]);
+            var cell = faded ?? Army.Portraits.Region(portrait);
+            DrawTextureRectRegion(faded != null ? Atlas(Army.FadedPortraits.Atlas) : _portraits, new Rect2(r.X + Shift, r.Y, r.Width, r.Height), new Rect2(cell.Position + new Vector2(r.SourceX, r.SourceY), r.Width, r.Height));
         }
-        if (BuildItemAt(GetLocalMousePosition()) is { } hover) DrawPrice(hover.Template);
+        if (panel.Shown is { } shown) DrawPrice(Game.Battle.TemplateOf(shown));
     }
 
-    /// <summary>Name and price on the bottom border (DOSBox screenshot of the hovered barracks): name at x = 20, the resource icons of the
-    /// top bar at 172/243/306/376 with numbers at 210/280/350/420.</summary>
+    /// <summary>5CD9: the name at (14h, 1D0h) and the prices that are not zero, one after another from x = AAh: the icon and, 28h further, the figure; the next one stands 46h further (DOSBox screenshot of the hovered barracks).</summary>
     private void DrawPrice(TemplateEntry template)
     {
-        var price = Skirmish.Price(template);
+        var price = Skirmish.Price(template); int x = 0xaa;
         _font.Draw(this, new Vector2(20, 464), template.Name);
-        foreach (var (src, at, text, value) in new[] { (38, 172, 210, price.First), (132, 243, 280, price.Third), (224, 306, 350, price.Second), (326, 376, 420, price.Fourth) })
+        foreach (var (src, inset, value) in new[] { (38, 2, price.First), (132, 3, price.Third), (224, -4, price.Second), (326, -4, price.Fourth) })   // the icons are cut from the top bar of the frame
         {
+            if (value == 0) continue;
             int width = src is 38 or 132 ? 28 : 38;
-            DrawTextureRectRegion(_frame, new Rect2(at, 464, width, 16), new Rect2(src, 0, width, 16));
-            _font.Draw(this, new Vector2(text, 464), value.ToString());
+            DrawTextureRectRegion(_frame, new Rect2(x + inset, 464, width, 16), new Rect2(src, 0, width, 16));
+            _font.Draw(this, new Vector2(x + 0x28, 464), value.ToString()); x += 0x46;
         }
+    }
+
+    /// <summary>The queue of the selected building on the panel (64AD, the block L3:216h): the pictures of the slots +22..+26 at y = F2h, the first at x = 1E4h, every next one 0Fh to the right and under the previous;
+    /// the name of the first order at (1E2h, E2h) and the bar of its progress +27 of the template's +45 at (1E2h, 12Ah), 50h × 9.</summary>
+    public static Rect2 QueueRect(int slot) => new(0x1e4 + 0xf * slot, 0xf2, 80, 50);
+    public static readonly Rect2 QueueBar = new(0x1e2, 0x12a, 80, 9);
+    /// <summary>The templates of the five slots the panel shows (FFh — empty). A building being placed stands in the first slot alone (6342..634E).</summary>
+    public byte[] QueueSlots()
+    {
+        if (Game.PlacingTemplate is { } placing) return [(byte)placing.TemplateIndex, 0xff, 0xff, 0xff, 0xff];
+        if (Game.PlacingBridge) return [(byte)Game.Battle.LineIndex, 0xff, 0xff, 0xff, 0xff];
+        return SingleUnit() is { } unit && Skirmish.ScriptProducer(unit) && unit.Alive ? unit.Record.AsSpan(0x22, 5).ToArray() : [0xff, 0xff, 0xff, 0xff, 0xff];
+    }
+    private void DrawQueue()
+    {
+        var slots = QueueSlots();
+        for (int k = 4; k >= 0; k--)
+            if (slots[k] < Army.Templates.Count) DrawTextureRectRegion(_portraits, QueueRect(k), Army.Portraits.Region(Army.Templates[slots[k]].Portrait));
+        if (slots[0] >= Army.Templates.Count) return;
+        var first = Game.Battle.TemplateOf(slots[0]); _font.Draw(this, new Vector2(0x1e2, 0xe2), first.Name);
+        byte maximum = (byte)first.InitialCondition, progress = !Game.PlacingBuilding && !Game.PlacingBridge && SingleUnit() is { } unit ? unit.Record[0x27] : (byte)0;
+        if ((progress == 0 || progress > maximum) && SingleUnit() is not { Record: [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 1, ..] }) return;   // 6423 marks the bar for drawing only when +27 changes: orders that wait for «Построить» show none
+        DrawBar(QueueBar, progress <= maximum ? progress : (byte)0, maximum, 0x94);   // 6423 keeps the bar when +27 is above +45
     }
 
     private void DrawMinimap()
@@ -343,14 +368,9 @@ public partial class OriginalHud : Node2D
         {
             2 => "Укажите место", 3 => "Укажите врага", 4 => "Укажите лес", 8 => "Укажите шахту", _ => "",
         };
-        if (Game.PlacingTemplate is { } placing)
-        {
-            // Placement: the chosen building under the castle (name y = 232, portrait y = 248), measured on the screenshot.
-            _font.Draw(this, new Vector2(482, 232), placing.Name);
-            int index = placing.TemplateIndex;
-            if (index >= 0 && index < Army.Templates.Count) DrawTextureRectRegion(_portraits, new Rect2(482, 248, 80, 50), Army.Portraits.Region(Army.Templates[index].Portrait));
-        }
-        else DrawHint(hint);
+        DrawQueue();
+        if (hover != null) _font.Draw(this, new Vector2(0x1c0 - _font.Width(hint), 0x1d0), hint);   // 5B9B..5BAC: the text of the button ends at x = 1C0h on the line under the map
+        else if (QueueSlots()[0] == 0xff) DrawHint(hint);
     }
 
     // Placement and pending-order outlines are UI feedback of the port, not a recovered DOS drawing routine.
@@ -436,9 +456,14 @@ public partial class OriginalHud : Node2D
         if (Game.LabDialog != null && LabScreenRect.HasPoint(point)) return true;   // the screen reads the mouse itself on every pass (114E8 / E08B)
         if (GroupRowAt(point) != null) return true;   // the group panel reads the mouse itself on every pass (608E / E08B)
         if (button == MouseButton.Left && LabRowAt(point) is { } row) { Game.StartLabResearch(row); QueueRedraw(); return true; }
-        if (button == MouseButton.Left && BuildItemAt(point) is { } item) { if (item.Enabled) item.Start(); QueueRedraw(); return true; }
+        if (button == MouseButton.Left && BuildItemAt(point) != null) { Game.ClickBuildPanel(point - new Vector2(Shift, 0)); QueueRedraw(); return true; }
         if (MapRect.HasPoint(point)) return false;
         point = ToClassic(point);
+        if (!MenuOpen && Minimap.HasPoint(point))
+        {
+            Game.ClickMinimap((point - Minimap.Position) / Minimap.Size * new Vector2(Game.Battle.Map.Width, Game.Battle.Map.Height) * 32, button == MouseButton.Right);
+            QueueRedraw(); return true;
+        }
         if (button != MouseButton.Left) return true;
         if (MenuOpen)
         {
@@ -452,11 +477,10 @@ public partial class OriginalHud : Node2D
             else if (ScrollFaster.HasPoint(point)) Game.ChangeScrollSpeed(+1);
         }
         else if (MenuButton.HasPoint(point)) MenuOpen = true;
-        else if (Minimap.HasPoint(point))
-            Game.FocusWorld((point - Minimap.Position) / Minimap.Size * new Vector2(Game.Battle.Map.Width, Game.Battle.Map.Height) * 32);
         else if (Game.Battle.Actors.FirstOrDefault(a => Game.Selection.Contains(a.Id)) is { } unit)
         {
             if (CommandAt(point) is { } command) Game.OrderSlot(unit, command);
+            else if (QueueRect(0).HasPoint(point) && Game.PlacingTemplate == null && !Game.PlacingBridge && SingleUnit() is { } producer) Game.Battle.ClearWaitingQueue(producer);   // 6562
         }
         QueueRedraw();
         return true;

@@ -1,0 +1,761 @@
+{
+  "schema_version": 1,
+  "task": "G142",
+  "binary": {
+    "exe_sha256": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "army00_wrk_sha256": "0bd52ad3622f86939facd203138676d4c7613c9005717ac46a4b66a09dc8ff33",
+    "writes_1ec6": [
+      {
+        "addr": "0x3198",
+        "opcode": "c605c61e000000",
+        "value": "0x00",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x453C",
+        "opcode": "c605c61e000002",
+        "value": "0x02",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x9CDF",
+        "opcode": "c605c61e000004",
+        "value": "0x04",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0xFCA6",
+        "opcode": "c605c61e000000",
+        "value": "0x00",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x1006D",
+        "opcode": "c605c61e000005",
+        "value": "0x05",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x10756",
+        "opcode": "c605c61e000001",
+        "value": "0x01",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x11087",
+        "opcode": "c605c61e000000",
+        "value": "0x00",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x11148",
+        "opcode": "c605c61e000003",
+        "value": "0x03",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x11316",
+        "opcode": "c605c61e0000ff",
+        "value": "0xFF",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x115FE",
+        "opcode": "c605c61e0000ff",
+        "value": "0xFF",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x11D2E",
+        "opcode": "a2c61e0000",
+        "value": "AL",
+        "kind": "reg_al"
+      },
+      {
+        "addr": "0x18834",
+        "opcode": "c605c61e000000",
+        "value": "0x00",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x19953",
+        "opcode": "c605c61e000000",
+        "value": "0x00",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x19C7D",
+        "opcode": "c605c61e000000",
+        "value": "0x00",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x19CCC",
+        "opcode": "c605c61e000000",
+        "value": "0x00",
+        "kind": "imm8"
+      },
+      {
+        "addr": "0x1BD90",
+        "opcode": "c605c61e000004",
+        "value": "0x04",
+        "kind": "imm8"
+      }
+    ],
+    "wrk_1a3_callers": [
+      {
+        "file": "ARMY__00.WRK",
+        "offset": "0x3E9",
+        "prev_bytes": "b003",
+        "opcode": "6467ff16a301"
+      }
+    ],
+    "refs_3e87": [
+      {
+        "addr": "0x3500",
+        "bytes": "891d873e0000"
+      },
+      {
+        "addr": "0x3684",
+        "bytes": "8b35873e0000"
+      },
+      {
+        "addr": "0x9DBF",
+        "bytes": "8b15873e0000"
+      },
+      {
+        "addr": "0xFF29",
+        "bytes": "8b15873e0000"
+      },
+      {
+        "addr": "0xFFC6",
+        "bytes": "8b15873e0000"
+      },
+      {
+        "addr": "0x10BF7",
+        "bytes": "8b35873e0000"
+      },
+      {
+        "addr": "0x10CBA",
+        "bytes": "8b3d873e0000"
+      },
+      {
+        "addr": "0x10E4E",
+        "bytes": "8b3d873e0000"
+      },
+      {
+        "addr": "0x110CA",
+        "bytes": "8b35873e0000"
+      },
+      {
+        "addr": "0x1112B",
+        "bytes": "8b35873e0000"
+      },
+      {
+        "addr": "0x11CD2",
+        "bytes": "8b35873e0000"
+      }
+    ],
+    "call_audit": {
+      "10BD4": {
+        "direct_calls": [],
+        "raw_dwords": [],
+        "prev_byte": "0xC3"
+      },
+      "10ECE": {
+        "direct_calls": [],
+        "raw_dwords": [],
+        "prev_byte": "0xC3"
+      },
+      "110C8": {
+        "direct_calls": [],
+        "raw_dwords": [],
+        "prev_byte": "0xC3"
+      },
+      "10CA0": {
+        "direct_calls": [
+          "0x9D94",
+          "0xFAB4"
+        ],
+        "raw_dwords": [],
+        "prev_byte": "0xC3"
+      },
+      "10FDE": {
+        "direct_calls": [
+          "0x10E8D",
+          "0x10FA6"
+        ],
+        "raw_dwords": [],
+        "prev_byte": "0xC3"
+      },
+      "11CC9": {
+        "direct_calls": [],
+        "raw_dwords": [
+          "LE1:0x2C51"
+        ],
+        "prev_byte": "0xC3"
+      },
+      "11D2E": {
+        "direct_calls": [],
+        "raw_dwords": [
+          "LE1:0x2C8D"
+        ],
+        "prev_byte": "0xC3"
+      }
+    }
+  },
+  "writer_cases": [
+    {
+      "id": "W01_3198_loop_init",
+      "write_addr": "0x3198",
+      "entry": "0x3198",
+      "before_1ec6": 85,
+      "after_1ec6": 0,
+      "end": "0x319F",
+      "calls": [],
+      "detail": "mission loop entry resets [1EC6]=0 before 319F"
+    },
+    {
+      "id": "W02a_453C_leader_dies",
+      "write_addr": "0x453C",
+      "entry": "0x44C0",
+      "before_1ec6": 0,
+      "after_1ec6": 0,
+      "end": "0x4543",
+      "calls": [
+        "0xA320",
+        "0xEDD5"
+      ],
+      "leader_1974": 0,
+      "epi_lost_byte": 255,
+      "edd5_ax": [
+        14
+      ],
+      "detail": "dead leader: clears [1974], marks EPI=FF, EDD5(0Eh), [1EC6] stays 0"
+    },
+    {
+      "id": "W02b_453C_defeat_19ea0",
+      "write_addr": "0x453C",
+      "entry": "0x44C0",
+      "before_1ec6": 0,
+      "after_1ec6": 2,
+      "end": "0x4543",
+      "calls": [],
+      "leader_1974": 0,
+      "epi_lost_byte": 1,
+      "edd5_ax": [],
+      "detail": "no leader, [1CAD]=-1, [19EA]=0 -> [1EC6]=2 (defeat)"
+    },
+    {
+      "id": "W02c_453C_wait_19ea1",
+      "write_addr": "0x453C",
+      "entry": "0x44C0",
+      "before_1ec6": 0,
+      "after_1ec6": 0,
+      "end": "0x4543",
+      "calls": [],
+      "leader_1974": 0,
+      "epi_lost_byte": 1,
+      "edd5_ax": [],
+      "detail": "no leader, [1CAD]=-1, [19EA]=1 -> waits, [1EC6]=0"
+    },
+    {
+      "id": "W03a_9CDF_turn_switch",
+      "write_addr": "0x9CDF",
+      "entry": "0x9C94",
+      "before_1ec6": 0,
+      "after_1ec6": 4,
+      "end": "0x9CE6",
+      "calls": [],
+      "player_1972": 1,
+      "timer_1cad": 600,
+      "detail": "hot-seat [1CAD]=1->0: player 0->1, reload [1CAD]=600, [1EC6]=4"
+    },
+    {
+      "id": "W03b_9CDF_timer_ticks",
+      "write_addr": "0x9CDF",
+      "entry": "0x9C94",
+      "before_1ec6": 0,
+      "after_1ec6": 0,
+      "end": "0x9CE6",
+      "calls": [],
+      "player_1972": 0,
+      "timer_1cad": 4,
+      "detail": "hot-seat [1CAD]=5->4: stays in mission, [1EC6]=0"
+    },
+    {
+      "id": "W04_FCA6_load_11h",
+      "write_addr": "0xFCA6",
+      "entry": "0xFC9C",
+      "before_1ec6": 1,
+      "after_1ec6": 0,
+      "end": "0xFCAD",
+      "calls": [],
+      "map_1ec5": 7,
+      "detail": "FC63 reads map index into [1EC5]=7 and clears [1EC6]=0"
+    },
+    {
+      "id": "W05a_1006D_quickload_ok",
+      "write_addr": "0x1006D",
+      "entry": "0x10032",
+      "before_1ec6": 0,
+      "after_1ec6": 5,
+      "end": "RET",
+      "calls": [
+        "int21:ah=0x41",
+        "int21:ah=0x56",
+        "0xC7AB"
+      ],
+      "detail": "F3 (10032): DOS rename .bak->.sav succeeds -> C7AB + [1EC6]=5"
+    },
+    {
+      "id": "W05b_1006D_quickload_fail",
+      "write_addr": "0x1006D",
+      "entry": "0x10032",
+      "before_1ec6": 0,
+      "after_1ec6": 0,
+      "end": "RET",
+      "calls": [
+        "int21:ah=0x41",
+        "int21:ah=0x56"
+      ],
+      "detail": "F3 (10032): DOS rename fails (CF=1) -> skips C7AB, [1EC6]=0"
+    },
+    {
+      "id": "W06_10756_border_leave",
+      "write_addr": "0x10756",
+      "entry": "0x1073D",
+      "before_1ec6": 0,
+      "after_1ec6": 1,
+      "end": "0x10762",
+      "calls": [
+        "0xF967"
+      ],
+      "resources_after": [
+        100,
+        75,
+        40
+      ],
+      "inventory_sum_after": 0,
+      "detail": "103EC halves participant resources (200,150,80)->(100,75,40), clears inventory, sets [1EC6]=1"
+    },
+    {
+      "id": "W07_11087_catchup_reset",
+      "write_addr": "0x11087",
+      "entry": "0x11087",
+      "before_1ec6": 7,
+      "after_1ec6": 0,
+      "end": "RET",
+      "calls": [
+        "0x42BB",
+        "0x96CD",
+        "0xD3E5",
+        "0x1E7EA",
+        "0x9BF9",
+        "0x42BB",
+        "0x96CD",
+        "0xD3E5",
+        "0x1E7EA",
+        "0x9BF9"
+      ],
+      "sound_during_loop": [
+        0,
+        0
+      ],
+      "sound_restored": 1,
+      "detail": "11087 resets [1EC6]=0, mutes [9091] during 2 fast-forward steps, restores [9091]=1"
+    },
+    {
+      "id": "W08a_11148_regions_win",
+      "write_addr": "0x11148",
+      "entry": "0x110C8",
+      "before_1ec6": 0,
+      "after_1ec6": 3,
+      "end": "RET",
+      "calls": [],
+      "detail": "110C8 (dead in EXE): 7 clear regions + region2 pop=1999 -> [1EC6]=3"
+    },
+    {
+      "id": "W08b_11148_regions_blocked",
+      "write_addr": "0x11148",
+      "entry": "0x110C8",
+      "before_1ec6": 0,
+      "after_1ec6": 0,
+      "end": "RET",
+      "calls": [],
+      "detail": "110C8 (dead in EXE): region2 pop=2000 -> [1EC6]=0"
+    },
+    {
+      "id": "W09a_11316_menu_quit_yes",
+      "write_addr": "0x11316",
+      "entry": "0x11305",
+      "before_1ec6": 0,
+      "after_1ec6": 255,
+      "end": "RET",
+      "calls": [
+        "0x111C5"
+      ],
+      "eax": 10,
+      "detail": "11305: menu button 15Eh confirmed (ZF=1) -> EAX=0Ah, [1EC6]=FFh"
+    },
+    {
+      "id": "W09b_11316_menu_quit_no",
+      "write_addr": "0x11316",
+      "entry": "0x11305",
+      "before_1ec6": 0,
+      "after_1ec6": 0,
+      "end": "RET",
+      "calls": [
+        "0x111C5"
+      ],
+      "eax": 350,
+      "detail": "11305: menu button 15Eh not pressed (ZF=0) -> [1EC6]=0"
+    },
+    {
+      "id": "W10a_115FE_demo_key_abort",
+      "write_addr": "0x115FE",
+      "entry": "0x115F4",
+      "before_1ec6": 0,
+      "after_1ec6": 255,
+      "end": "0x11605",
+      "calls": [],
+      "detail": "115F4: demo mode key [1C35]=1 -> [1EC6]=FFh"
+    },
+    {
+      "id": "W10b_115FE_demo_no_key",
+      "write_addr": "0x115FE",
+      "entry": "0x115F4",
+      "before_1ec6": 0,
+      "after_1ec6": 0,
+      "end": "0x11605",
+      "calls": [],
+      "detail": "115F4: demo mode key [1C35]=0 -> [1EC6]=0"
+    },
+    {
+      "id": "W11a_11D2E_map10_exit_win",
+      "write_addr": "0x11D2E",
+      "entry": "ARMY__00.WRK:0x3A9",
+      "before_1ec6": 0,
+      "after_1ec6": 3,
+      "end": "RET",
+      "calls": [
+        "FS:14B",
+        "FS:1A3->0x11D2E"
+      ],
+      "area_query": [
+        {
+          "ecx": 4621,
+          "edx": 3598
+        }
+      ],
+      "detail": "ARMY__00.WRK 3A9 (template 24) area!=0 -> FS:1A3 -> LE1:11D2E sets [1EC6]=3"
+    },
+    {
+      "id": "W11b_11D2E_map10_exit_empty",
+      "write_addr": "0x11D2E",
+      "entry": "ARMY__00.WRK:0x3A9",
+      "before_1ec6": 0,
+      "after_1ec6": 0,
+      "end": "RET",
+      "calls": [
+        "FS:14B"
+      ],
+      "area_query": [
+        {
+          "ecx": 4621,
+          "edx": 3598
+        }
+      ],
+      "detail": "ARMY__00.WRK 3A9 (template 24) area==0 -> skips FS:1A3, [1EC6]=0"
+    },
+    {
+      "id": "W12_18834_menu_demo_reset",
+      "write_addr": "0x18834",
+      "entry": "0x18810",
+      "before_1ec6": 2,
+      "after_1ec6": 0,
+      "end": "0x188CE",
+      "calls": [
+        "0x14CFA",
+        "0x3C39"
+      ],
+      "detail": "18810 demo launch resets [1CB1]=-1, [1CAD]=0, [1EC6]=0"
+    },
+    {
+      "id": "W13_19953_dialog_confirm_reset",
+      "write_addr": "0x19953",
+      "entry": "0x19941",
+      "before_1ec6": 4,
+      "after_1ec6": 0,
+      "end": "0x19961",
+      "calls": [],
+      "a0a7_after": 255,
+      "detail": "19941 when [9FCD]=1 clears [1EC6]=0 and [A0A7]=FFh"
+    },
+    {
+      "id": "W14_19C7D_victory_screen",
+      "write_addr": "0x19C7D",
+      "entry": "0x19C6E",
+      "before_1ec6": 3,
+      "after_1ec6": 0,
+      "end": "RET",
+      "calls": [
+        "0x1CE9A"
+      ],
+      "detail": "19C6E with [1EC6]=3 calls 1CE9A (victory screen) and resets [1EC6]=0"
+    },
+    {
+      "id": "W15_19CCC_defeat_screen",
+      "write_addr": "0x19CCC",
+      "entry": "0x19C6E",
+      "before_1ec6": 2,
+      "after_1ec6": 0,
+      "end": "RET",
+      "calls": [
+        "0x14CFA",
+        "0x3C39",
+        "0x1CC83",
+        "0x3DF2",
+        "0x1CBF7",
+        "0x19CD5",
+        "0x14201"
+      ],
+      "detail": "19C6E with [1EC6]=2 shows defeat screen (1CC83/1CBF7/19CD5) and resets [1EC6]=0"
+    },
+    {
+      "id": "W16_1BD90_slot_launch_hotseat",
+      "write_addr": "0x1BD90",
+      "entry": "0x1BD6A",
+      "before_1ec6": 0,
+      "after_1ec6": 4,
+      "end": "0x1BDCF",
+      "calls": [
+        "0xF9B7",
+        "0xF967"
+      ],
+      "player_1972": 2,
+      "detail": "1BD6A loads hero [1972]=2, writes 99h header, sets [1EC6]=4"
+    }
+  ],
+  "dispatch_cases": [
+    {
+      "id": "D_00_continue_mission",
+      "value_1ec6": "0x00",
+      "end": "0x319F",
+      "calls": [],
+      "fa79_key": []
+    },
+    {
+      "id": "D_01_map_transition",
+      "value_1ec6": "0x01",
+      "end": "0x316F",
+      "calls": [
+        "0x3C61",
+        "0x15501",
+        "0x14201",
+        "0xFAB4",
+        "0x371B",
+        "0x3321"
+      ],
+      "fa79_key": []
+    },
+    {
+      "id": "D_02_defeat",
+      "value_1ec6": "0x02",
+      "end": "RET",
+      "calls": [
+        "0x3C61",
+        "0xFEC6",
+        "0x14201",
+        "0x371B",
+        "0x37A8",
+        "0x15450",
+        "0x11460"
+      ],
+      "fa79_key": []
+    },
+    {
+      "id": "D_03_campaign_victory",
+      "value_1ec6": "0x03",
+      "end": "RET",
+      "calls": [
+        "0xFA79",
+        "0xF967",
+        "0x3C61",
+        "0xFEC6",
+        "0x14201",
+        "0x371B",
+        "0x37A8",
+        "0x15450",
+        "0x11460"
+      ],
+      "fa79_key": [
+        "0x66"
+      ]
+    },
+    {
+      "id": "D_04_hotseat_turn_end",
+      "value_1ec6": "0x04",
+      "end": "RET",
+      "calls": [
+        "0x3C61",
+        "0x14201",
+        "0xFEC6",
+        "0x371B",
+        "0x37A8",
+        "0x15450"
+      ],
+      "fa79_key": []
+    },
+    {
+      "id": "D_05_quickload_bak",
+      "value_1ec6": "0x05",
+      "end": "0x30E7",
+      "calls": [
+        "0x14201",
+        "0x371B",
+        "0x37A8"
+      ],
+      "fa79_key": []
+    },
+    {
+      "id": "D_FF_quit_to_menu",
+      "value_1ec6": "0xFF",
+      "end": "RET",
+      "calls": [
+        "0x3C61",
+        "0xFEC6",
+        "0x14201",
+        "0x371B",
+        "0x37A8",
+        "0x15450",
+        "0x11460"
+      ],
+      "fa79_key": []
+    },
+    {
+      "id": "D_06_unknown_fallback",
+      "value_1ec6": "0x06",
+      "end": "0x319F",
+      "calls": [],
+      "fa79_key": []
+    }
+  ],
+  "region_growth_cases": [
+    {
+      "mode": "without_10bd4_original_exe",
+      "bd4_ticks": 0,
+      "region_p0_pop_17": 5000,
+      "region_p3_pop_17": 3000,
+      "region_p3_strength_11": 10000,
+      "revisit_10fde_called": false,
+      "revisit_10fde_loss": 0,
+      "magus_11cc9_free_regions": 0,
+      "campaign_map_1a14e_green": false
+    },
+    {
+      "mode": "with_10bd4_current_port",
+      "bd4_ticks": 10,
+      "region_p0_pop_17": 5100,
+      "region_p3_pop_17": 3100,
+      "region_p3_strength_11": 0,
+      "revisit_10fde_called": true,
+      "revisit_10fde_loss": 10000,
+      "magus_11cc9_free_regions": 0,
+      "campaign_map_1a14e_green": false
+    }
+  ],
+  "port_paths": [
+    {
+      "value": "0x00",
+      "meaning": "миссия идёт (сброс при старте, загрузке 11h, 11087, возврате из экранов)",
+      "writers": "3198, FCA6, 11087, 18834, 19953, 19C7D, 19CCC",
+      "frame_action": "3221 → 3228 `je 319F` (следующий кадр)",
+      "port_symbol": "Skirmish.Outcome",
+      "port_file": "scripts/Skirmish.cs",
+      "test_symbol": "CampaignStartChecks",
+      "test_file": "tests/CampaignStartChecks.cs",
+      "test_status": "покрыто (`CampaignStartChecks`, `CampaignRevisitSceneChecks`)",
+      "port_symbol_found": true,
+      "test_file_found": true
+    },
+    {
+      "value": "0x01",
+      "meaning": "уход предводителя за край карты на соседнюю карту",
+      "writers": "10756 (`103EC`)",
+      "frame_action": "323B → `3271`: `3C61`, `15501(4Bh)`, `14201`, `FAB4`, `371B`, `3321` → `jmp 316F`",
+      "port_symbol": "SkirmishMain.CheckBorderCrossing",
+      "port_file": "scripts/SkirmishMain.cs",
+      "test_symbol": "CampaignRevisitSceneChecks",
+      "test_file": "tests/CampaignRevisitSceneChecks.cs",
+      "test_status": "покрыто (`CampaignRevisitSceneChecks`, `CampaignFinishChecks`)",
+      "port_symbol_found": true,
+      "test_file_found": true
+    },
+    {
+      "value": "0x02",
+      "meaning": "поражение — предводитель игрока погиб (`[1974]=0, [1CAD]=-1, [19EA]=0`)",
+      "writers": "453C (`44C0`)",
+      "frame_action": "3244 → `32DB`: `3C61`, `FEC6`, `14201`, `371B`, `37A8`, `15450`, `11460(0)` → `ret` → `19C6E` (экран поражения)",
+      "port_symbol": "Skirmish.CheckLeader",
+      "port_file": "scripts/SkirmishMessages.cs",
+      "test_symbol": "LeaderFeedbackChecks",
+      "test_file": "tests/LeaderFeedbackChecks.cs",
+      "test_status": "частично: нет сквозного теста `CheckLeader → LeaveForDefeat → 19C6E` с `FEC6` и меню",
+      "port_symbol_found": true,
+      "test_file_found": true
+    },
+    {
+      "value": "0x03",
+      "meaning": "победа кампании — выход `ARMY__00:24` на карте 10 (`11D2E` через `FS:1A3`); `11148` (`110C8`) в EXE мёртвый код",
+      "writers": "11D2E (`ARMY__00.WRK:3E9`), 11148 (`110C8`, 0 вызовов)",
+      "frame_action": "3251 → `32AA`: `FA79(66h)`, `F967` → `32DB` → `ret` → `19C6E` → `1CE9A` (`SCREENS 13`)",
+      "port_symbol": "SkirmishMain.CampaignWon",
+      "port_file": "scripts/SkirmishMain.cs",
+      "test_symbol": "FaunaChecks",
+      "test_file": "tests/FaunaChecks.cs",
+      "test_status": "покрыто (`FaunaChecks.LevelExitChecks`, `MenuChecks`, `CampaignEndingChecks`); лишний вызов `110C8` убран 26.12",
+      "port_symbol_found": true,
+      "test_file_found": true
+    },
+    {
+      "value": "0x04",
+      "meaning": "конец хода в горячем стуле (`[1CAD]` дошёл до 0) или запуск слота горячего стула",
+      "writers": "9CDF (`9C57`), 1BD90 (`1BD6A`)",
+      "frame_action": "325A → `32BB`: `3C61`, `14201`, `FEC6`, `371B`, `37A8`, `15450` (без `11460`) → `ret` → `193A9`",
+      "port_symbol": "OriginalMissionRules.TickTurn",
+      "port_file": "scripts/OriginalMissionRules.cs",
+      "test_symbol": "MissionRulesChecks",
+      "test_file": "tests/MissionRulesChecks.cs",
+      "test_status": "нет сценового теста горячего стула (в `SkirmishMain` горячий стул не подключён)",
+      "port_symbol_found": true,
+      "test_file_found": true
+    },
+    {
+      "value": "0x05",
+      "meaning": "быстрая загрузка `.bak` поверх `.sav` по клавише F3 (`9D77 → 10032`)",
+      "writers": "1006D (`10032`)",
+      "frame_action": "3263 → `3296`: `14201`, `371B`, `37A8` → `jmp 30E7` (перезагрузка слота без выхода в меню)",
+      "port_symbol": "SkirmishMain.LoadGame",
+      "port_file": "scripts/SkirmishMain.cs",
+      "test_symbol": "ReplayChecks",
+      "test_file": "tests/ReplayChecks.cs",
+      "test_status": "в порте клавиши `F8`/`F9` грузят свой журнал, а не `.bak` через `30E7`; нет теста F3/10032",
+      "port_symbol_found": true,
+      "test_file_found": false
+    },
+    {
+      "value": "0xFF",
+      "meaning": "выход из миссии в главное меню (`11305`, кнопка `15Eh`) или прерывание демо клавишей (`115FE`)",
+      "writers": "11316 (`11305`), 115FE (`115F4`)",
+      "frame_action": "322E → `32DB`: `3C61`, `FEC6`, `14201`, `371B`, `37A8`, `15450`, `11460(0)` → `ret` в меню",
+      "port_symbol": "SkirmishMain.ExitMission",
+      "port_file": "scripts/SkirmishMain.cs",
+      "test_symbol": "MenuChecks",
+      "test_file": "tests/MenuChecks.cs",
+      "test_status": "нет сквозного теста выхода из миссии в меню (и `ExitMission` сейчас не вызывает `FEC6` для записи слота `99h`, в отличие от `32DB`)",
+      "port_symbol_found": true,
+      "test_file_found": true
+    }
+  ]
+}

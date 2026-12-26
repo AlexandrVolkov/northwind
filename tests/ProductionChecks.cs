@@ -161,7 +161,7 @@ public partial class TestRunner
         scene.CancelRecruitment();
         var farm=scene.Battle.BuildFarm(FarmSite(scene.Battle));
         Check(farm!=null,"Farm can start with original zero-person stock");
-        for(int i=0;i<4200 && scene.Battle.FreePeople<2;i++)scene.Battle.Advance(1.0/scene.Battle.Rules.TicksPerSecond);
+        GrowPeople(scene.Battle, 2, 4200);
         var barracks=scene.Battle.BuildBarracks(BarracksSite(scene.Battle))!;
         for(int i=0;i<700 && barracks.ConstructionRemaining>0;i++)scene.Battle.Advance(1.0/scene.Battle.Rules.TicksPerSecond);
         scene.SelectCastle();scene.HireWorker();

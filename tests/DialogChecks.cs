@@ -10,6 +10,7 @@ public partial class TestRunner
         using var battle = new Skirmish(GameData.Read<MapData>("res://assets/imported/map.json"), GameData.Read<ScenarioData>("res://assets/imported/scenario.json"),
             GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules);
         battle.GrantPeople(10); for (int i = 0; i < 3; i++) battle.QueueWorker();
+        var lair = battle.SceneryObjects.First(Skirmish.IsMage).Position;
         for (int t = 0; t < (int)(150 * 18.2); t++) battle.Advance(1 / 18.2);   // three workers to stand in the lightning
         var rufin = battle.SceneryObjects.First(Skirmish.IsMage); int player = rules.PlayerSlot, mage = rufin.Record[3];
         Check(Skirmish.IsHermit(rufin) && mage == 6, "Rufin is a mage of slot 6");
@@ -26,6 +27,7 @@ public partial class TestRunner
         Check(battle.Diplomacy.Relations[mage, player] == 1 && !battle.Diplomacy.AtWar(mage, player), "and the two settle in peace");
     
         // the war: the player attacks Rufin, he and the forest answer
+        Teleport(battle, rufin, (uint)lair.X, (uint)lair.Y);   // his garrison may have sent him to the edge of the map, where the leader beside him would walk off it (docs/turn-order.md)
         battle.Attack([battle.Hero.Id], rufin.Id); battle.Attack([battle.Hero.Id], rufin.Id);
         for (int t = 0; t < 40; t++) battle.Advance(1 / 18.2);
         Check(battle.Diplomacy.AtWar(mage, player) && battle.MageFights(rufin), "The attack on Rufin is a war with him");
@@ -72,17 +74,18 @@ public partial class TestRunner
         }
         // With exactly two items in his settlement the discharge of the mage is the blast (OriginalMageSpell.Create: one item — fire at one target, none or three — the blast and a phantom one time in eight).
         { var items = battle.SettlementItems(rufin.Record[3]); System.Array.Clear(items); items[0] = 1; items[1] = 2; }
+        // He lives through the loop: the phantom of the player strikes him when he comes near.
         var before3 = group.Select(u => u.Health).ToArray();
-        for (int t = 0; t < 1500 && group.Count(u => u.Health < before3[group.IndexOf(u)] || !u.Alive) < 2 && battle.Hero.Alive; t++) { battle.Hero.Health = 127; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(4), (uint)home.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(8), (uint)home.Y); battle.Advance(1 / 18.2); }
+        for (int t = 0; t < 1500 && group.Count(u => u.Health < before3[group.IndexOf(u)] || !u.Alive) < 2 && battle.Hero.Alive; t++) { rufin.Record[0x19] = 120; battle.Hero.Health = 127; System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(4), (uint)home.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(8), (uint)home.Y); battle.Advance(1 / 18.2); }
         Check(group.Count == 3 && group.Count(u => u.Health < before3[group.IndexOf(u)] || !u.Alive) >= 2, $"One discharge hurts the units standing together ({string.Join(", ", group.Select(u => u.Health))} from {string.Join(", ", before3)})");
         // the hurt mage vanishes (ARMY__03.WRK D3D, FS:105) and returns when he has recovered
         var home2 = rufin.Position - new Vector2(640, 0); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(4), (uint)home2.X); System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(battle.Hero.Record.AsSpan(8), (uint)home2.Y);
         rufin.Record[0x19] = 40;
-        for (int t = 0; t < 120 && !Skirmish.IsHidden(rufin); t++) battle.Advance(1 / 18.2);
+        for (int t = 0; t < 120 && !Skirmish.IsHidden(rufin); t++) { rufin.Record[0x19] = 40; battle.Advance(1 / 18.2); }
         Check(Skirmish.IsHidden(rufin) && rufin.Record[0x32] == 0xff, $"A mage hurt below 3Ch vanishes (+32 = {rufin.Record[0x32]:X}, mask {rufin.Record[0x20]:X})");
         Check(battle.At(rufin.Position) != rufin && !battle.Attack([battle.Hero.Id], rufin.Id), "Nobody sees or attacks the vanished mage");
         rufin.Record[0x19] = 95;
-        for (int t = 0; t < 400 && Skirmish.IsHidden(rufin); t++) battle.Advance(1 / 18.2);
+        for (int t = 0; t < 400 && Skirmish.IsHidden(rufin); t++) { rufin.Record[0x19] = 95; battle.Advance(1 / 18.2); }
 
         Check(!Skirmish.IsHidden(rufin) && rufin.Record[0x32] == 0, $"He returns when his health is above 5Ah (+32 = {rufin.Record[0x32]:X}, mask {rufin.Record[0x20]:X})");
     
@@ -90,8 +93,8 @@ public partial class TestRunner
         rufin.Record[0x19] = 100;
         var phantom = battle.SummonPhantom(rufin);
         Check(phantom != null && Skirmish.IsPhantom(phantom) && phantom.Record[3] == mage, "A phantom stands up beside Rufin");
-        for (int t = 0; t < 60; t++) battle.Advance(1 / 18.2);
-        Check(phantom!.Record[0x32] == 0 && phantom.Record[0x20] != 0 && (phantom.Record[0x14] & 7) == 0, $"The phantom has appeared (+32 = {phantom.Record[0x32]:X}, state {phantom.Record[0x14]:X}, mask {phantom.Record[0x20]:X}, alive {phantom.Alive})");
+        for (int t = 0; t < 60; t++) battle.Advance(1 / 18.2);   // the state 3 of the appearance is over; then he stands, or the garrison of the hermit (docs/hermit-turn.md) has sent him on a walk
+        Check(phantom!.Record[0x32] == 0 && phantom.Record[0x20] != 0 && (phantom.Record[0x14] & 7) is 0 or 1 or 2, $"The phantom has appeared (+32 = {phantom.Record[0x32]:X}, state {phantom.Record[0x14]:X}, mask {phantom.Record[0x20]:X}, alive {phantom.Alive})");
         Check(battle.MageFights(phantom), "and fights the enemies of its settlement");
         phantom.Record[0x31] = 2;
         for (int t = 0; t < 400 && phantom.Alive; t++) battle.Advance(1 / 18.2);
