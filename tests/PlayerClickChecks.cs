@@ -76,6 +76,9 @@ public partial class TestRunner
         Check(scene.PendingOrder == 0 && (worker.Record[0x14] & 0x78) == 0x60 && U32(worker.Record, 0x1c) == foreign.Id, $"«Обслуживать шахту» takes the mine of the enemy ({worker.Record[0x14]:X2}, mode {scene.PendingOrder})");
         Check(worker.LastJob == null, "The flow adapter does not send him there again");
 
+        MinimapOrderChecks(scene, units["воин"], worker, units["здание (нет приказов карты)"], stranger, tree);
+        War(true);
+
         // What the clicks lead to. One soldier and a squad take the lumbermill of the enemy (CB77, CC00); the worker comes to the foreign mine, gets nothing and stays idle.
         var single = units["отряд с захватом (слот 3=6)"]; var keep = new HashSet<SkirmishActor> { single, worker, b.Hero };
         foreach (var o in b.Actors.Where(a => !a.Structure && a.Alive && !keep.Contains(a)).ToArray()) { b.Occupancy.ClearReference(o.Id); o.Removed = true; }   // nobody else fights here
@@ -103,5 +106,36 @@ public partial class TestRunner
         bool again = false; for (int t = 0; t < 600; t++) { b.Advance(dt); again |= miners.Any(m => U32(m.Record, 0x1c) == mine.Id); } Check(!again, "and nobody goes to the lost mine");
         b.Rules.OldOwners = true; Check(!b.WorkMine([worker.Id], mine.Id) && worker.Record[0x14] == 0, "A journal before the version 11 refuses the foreign mine"); b.Rules.OldOwners = false;
         RemoveChild(scene); scene.Free();
+    }
+
+    /// <summary>The small map (LE:1 4580, 4672..46F1, 46F7): the right button is the walk 48h to the cell whatever stands there, for whoever has «Идти» in the slot 1, and it ends the armed tool; the left button gives the armed «Идти», else it moves the view.</summary>
+    private void MinimapOrderChecks(SkirmishMain scene, SkirmishActor soldier, SkirmishActor worker, SkirmishActor building, SkirmishActor foe, Vector2I tree)
+    {
+        var b = scene.Battle; var size = new Vector2(b.Map.Width, b.Map.Height);
+        void Click(MouseButton button, Vector2I cell) => scene._UnhandledInput(new InputEventMouseButton
+        { ButtonIndex = button, Pressed = true, Position = scene.ClassicToScreen(OriginalHud.Minimap.Position + (new Vector2(cell.X, cell.Y) + Vector2.One / 2) / size * OriginalHud.Minimap.Size) });
+        void Clean(SkirmishActor unit) { unit.Record[0x14] = unit.Record[0x15] = 0; BinaryPrimitives.WriteUInt32LittleEndian(unit.Record.AsSpan(0x1c), 0); unit.Target = 0; unit.Goal = null; }
+        bool Walks(SkirmishActor unit, Vector2I cell) => (unit.Record[0x14] & 0x78) == 0x48 && unit.Goal is { } goal && Math.Max(Math.Abs(goal.X - cell.X), Math.Abs(goal.Y - cell.Y)) <= 5;
+        string Is(SkirmishActor unit) => $"(+14 = {unit.Record[0x14]:X2}, goal {unit.Goal}, mode {scene.PendingOrder})";
+
+        foreach (var (unit, cell, what) in new[] { (soldier, foe.Cell, "a soldier over an enemy"), (worker, tree, "a worker over the forest"), (soldier, b.PlayerCastle.Cell, "a soldier over the castle") })
+        {
+            Clean(unit); scene.SelectOne(unit.Id); var view = scene.Camera.Position; Click(MouseButton.Right, cell);
+            Check(Walks(unit, cell) && scene.Camera.Position == view && scene.Selection.SetEquals([unit.Id]), $"46EA: {what} only walks there, the view stays {Is(unit)} to {cell}");
+        }
+        int mark = b.Journal.Count; scene.SelectOne(building.Id); Click(MouseButton.Right, tree);
+        scene.Selection.Clear(); Click(MouseButton.Right, tree); Check(b.Journal.Count == mark, "46D8: a building has no «Идти», nothing selected: no order");
+
+        var there = foe.Cell;
+        Clean(soldier); scene.SelectOne(soldier.Id); scene.OrderSlot(soldier, scene.Hud.Commands()[2]!); Check(scene.PendingOrder == 3, "«Атаковать» is armed");
+        var before = scene.Camera.Position; Click(MouseButton.Left, tree); Check(scene.PendingOrder == 3 && (soldier.Record[0x14] & 0x78) == 0 && scene.Camera.Position != before, $"46A1: the left button moves the view under «Атаковать» {Is(soldier)}");
+        Click(MouseButton.Right, there); Check(scene.PendingOrder == 0 && Walks(soldier, there), $"4FB2 → 4938, then 46EA: the right button ends «Атаковать» and sends him {Is(soldier)}");
+        Clean(soldier); scene.OrderSlot(soldier, scene.Hud.Commands()[1]!); Check(scene.PendingOrder == 2, "«Идти» is armed");
+        before = scene.Camera.Position; Click(MouseButton.Left, there); Check(scene.PendingOrder == 0 && Walks(soldier, there) && scene.Camera.Position == before, $"46F7: the left button gives the armed «Идти» {Is(soldier)}");
+        Clean(soldier); b.Paused = true; Click(MouseButton.Right, there); Check((soldier.Record[0x14] & 0x78) == 0, "No order in the pause"); b.Paused = false;
+
+        byte squad = b.FormSquad([soldier.Id, worker.Id]).Squad; scene.SelectSquad(squad); mark = b.Journal.Count; Click(MouseButton.Right, there);
+        Check(squad != 0 && scene.SelectedSquad == squad && b.Journal.Skip(mark).Select(e => e.Op).SequenceEqual(["SquadMove"]) && b.PlayerSquad(squad)[2] == 1, $"4761..4782: the squad gets 1F464 (state {b.PlayerSquad(squad)[2]})");
+        b.LeaveSquad([soldier.Id, worker.Id]); Clean(soldier); Clean(worker); scene.Selection.Clear();
     }
 }
