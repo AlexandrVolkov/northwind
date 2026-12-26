@@ -1099,3 +1099,9 @@
 Сделано: создан оракул Unicorn `tools/minimap_clicks_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/minimap-clicks.json` (**32** щелчка: `4607..4658` vs `48E7..4929`), тест `tests/test_minimap_clicks.py` (2/2 OK) и раздел 5 в `docs/player-clicks.md`.
 Доказательства: доказано в Unicorn, что **4 из 32** случаев различаются: на масках `DAT[40]` `20020h`/`30020h` основное окно (`4624..4631`) переводит мирный/вражеский объект в свой класс (`01`/`11`), а мини-карта `486D` проверки `20020h` не имеет и возвращает `02`/`03` (`12`/`13`).
 Проверки: `python3 tools/minimap_clicks_audit.py --write && --check`, `python3 -m unittest tests/test_minimap_clicks.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G128: Удар по своим (`LE:1 4E40`) — 2026-12-26
+Коммиты: см. следующий коммит `G128:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/own_target_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/own-target.json` (**16** случаев `LE:1 4E40..4F46`), отчёт `docs/own-target.md` и тест `tests/test_own_target.py` (2/2 OK).
+Доказательства: `4E40` отвергает только `[0D] & 8` (`4E74`), сам выделенный объект (`4E7C`, `esi == [1969]`) и члена того же отряда (`4E88..4EA5`, `+1B == [1C87]`); любой другой свой юнит, другой отряд, своё здание, башня или шахта **принимаются** (`4F46`) без изменения отношений (`4EF9..4F40` касается только мирного чужого `([0D] & 3) == 2`).
+Проверки: `python3 tools/own_target_audit.py --write && --check`, `python3 -m unittest tests/test_own_target.py -v`, `python3 tools/docs_link_audit.py --check`.
