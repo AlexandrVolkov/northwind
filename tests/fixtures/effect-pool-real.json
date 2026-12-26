@@ -1,0 +1,1115 @@
+{
+  "schema_version": 1,
+  "task": "G140",
+  "binaries": {
+    "NORWIND.EXE": "eb52f043143d763f5a595ae2175249976f278d1eebf0336ae032caf7bfa0c3a8",
+    "ARMY__00.WRK": "0bd52ad3622f86939facd203138676d4c7613c9005717ac46a4b66a09dc8ff33",
+    "ARMY__01.WRK": "d2554037e3a135ce7c06530cf2ee85e89ae240aa31a00c7c72a9b3cb251c46de",
+    "ARMY__02.WRK": "71744179572a6958a7691a5c62ceca709e1bce6c4d3303fb407ad03280251b0b",
+    "ARMY__03.WRK": "58154228904466ade158cf7419b61fa5bbc39a32d84c7241fd8f549c23cb5f27",
+    "ARMY__04.WRK": "c419f791822084e83013a8988d792948cadb4f5f3b5606149b000300c9ee2316",
+    "ARMY__05.WRK": "75e339a4869a7466714661f036fb3b933acab4ba73aaf2898dfd60691a13fafb"
+  },
+  "pool_lifecycle": {
+    "init_2480_slot_count": 963,
+    "init_2480_19e0_offset": "0x22",
+    "init_2480_slot0_head": "0xFF",
+    "init_2480_slot962_head": "0xFF",
+    "init_2480_all_heads_uniform": true,
+    "init_2480_tail_bytes_untouched": 31779,
+    "init_2480_tail_bytes_total": 31779,
+    "reuse_9727_order": [
+      0,
+      1,
+      0
+    ],
+    "reuse_9727_retained_1a_1d": "deadbeef"
+  },
+  "reused_sample_hex": "ff0000070000009f0d000000db0300000000bc020000000000000000000000000000",
+  "dumps": [
+    {
+      "name": "war1",
+      "file": "v16/war1-300.json",
+      "sha1": "a16a50d90b7fa25f835ee8849315df4a7d05fe43",
+      "updates": 250,
+      "total_spawns": 42,
+      "reused_spawns": 31,
+      "max_slot": 13,
+      "final_rng": [
+        184,
+        27,
+        0
+      ],
+      "real_vs_00_rng_eq": true,
+      "real_vs_00_hp_diff": 0,
+      "real_vs_00_alive_fx_eq": true,
+      "real_vs_ff_rng_eq": true,
+      "real_vs_ff_hp_diff": 0,
+      "real_vs_ff_alive_fx_eq": true,
+      "real_stale_reads": {
+        "ARMY__00:11": {
+          "+06": [
+            0,
+            6,
+            74,
+            125,
+            252,
+            255
+          ],
+          "+0B": [
+            0,
+            19,
+            20,
+            43,
+            83,
+            92,
+            102,
+            105
+          ],
+          "+10": [
+            0,
+            127,
+            128,
+            255
+          ]
+        },
+        "ARMY__02:28": {
+          "+17": [
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "war3",
+      "file": "v16/war3-300.json",
+      "sha1": "f763c1bce37cf8c6d76bb4a8b14c37f3119ffb5f",
+      "updates": 250,
+      "total_spawns": 1021,
+      "reused_spawns": 970,
+      "max_slot": 53,
+      "final_rng": [
+        194,
+        164,
+        0
+      ],
+      "real_vs_00_rng_eq": true,
+      "real_vs_00_hp_diff": 0,
+      "real_vs_00_alive_fx_eq": true,
+      "real_vs_ff_rng_eq": true,
+      "real_vs_ff_hp_diff": 0,
+      "real_vs_ff_alive_fx_eq": true,
+      "real_stale_reads": {
+        "ARMY__00:11": {
+          "+06": [
+            0,
+            2,
+            4,
+            6,
+            9,
+            11,
+            12,
+            19
+          ],
+          "+0B": [
+            0,
+            4,
+            8,
+            11,
+            12,
+            13,
+            24,
+            27
+          ],
+          "+10": [
+            0,
+            127,
+            128,
+            255
+          ]
+        },
+        "ARMY__00:19": {
+          "+10": [
+            255
+          ]
+        }
+      }
+    },
+    {
+      "name": "map1-1",
+      "file": "v17/map1-1.json",
+      "sha1": "592f7abb37f0bb4f672c2a7ee45c95529e383e24",
+      "updates": 250,
+      "total_spawns": 18,
+      "reused_spawns": 13,
+      "max_slot": 4,
+      "final_rng": [
+        151,
+        68,
+        0
+      ],
+      "real_vs_00_rng_eq": true,
+      "real_vs_00_hp_diff": 0,
+      "real_vs_00_alive_fx_eq": true,
+      "real_vs_ff_rng_eq": true,
+      "real_vs_ff_hp_diff": 0,
+      "real_vs_ff_alive_fx_eq": true,
+      "real_stale_reads": {
+        "ARMY__00:11": {
+          "+06": [
+            0,
+            2,
+            32,
+            150,
+            212,
+            234,
+            244
+          ],
+          "+0B": [
+            0,
+            2,
+            32,
+            150,
+            212,
+            234,
+            244
+          ],
+          "+10": [
+            0,
+            128
+          ]
+        },
+        "ARMY__02:28": {
+          "+17": [
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "types_23": [
+    {
+      "key": "ARMY__00:1",
+      "army": 0,
+      "type_index": 1,
+      "wrk_off": "054A",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__00:2",
+      "army": 0,
+      "type_index": 2,
+      "wrk_off": "0593",
+      "spawns_war1": 12,
+      "spawns_war3": 39,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__00:3",
+      "army": 0,
+      "type_index": 3,
+      "wrk_off": "06C7",
+      "spawns_war1": 1,
+      "spawns_war3": 5,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__00:4",
+      "army": 0,
+      "type_index": 4,
+      "wrk_off": "06FE",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        16,
+        16,
+        16
+      ],
+      "rng_00_ff_reused": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__00:5",
+      "army": 0,
+      "type_index": 5,
+      "wrk_off": "0735",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        16,
+        16,
+        16
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__00:7",
+      "army": 0,
+      "type_index": 7,
+      "wrk_off": "07FE",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        2,
+        2,
+        2
+      ],
+      "rng_00_ff_reused": [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__01:1",
+      "army": 1,
+      "type_index": 1,
+      "wrk_off": "102D",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__01:9",
+      "army": 1,
+      "type_index": 9,
+      "wrk_off": "10ED",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__01:22",
+      "army": 1,
+      "type_index": 22,
+      "wrk_off": "117B",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__01:23",
+      "army": 1,
+      "type_index": 23,
+      "wrk_off": "11A2",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__01:24",
+      "army": 1,
+      "type_index": 24,
+      "wrk_off": "11AC",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__01:25",
+      "army": 1,
+      "type_index": 25,
+      "wrk_off": "11B6",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__01:26",
+      "army": 1,
+      "type_index": 26,
+      "wrk_off": "11C0",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__02:1",
+      "army": 2,
+      "type_index": 1,
+      "wrk_off": "161D",
+      "spawns_war1": 1,
+      "spawns_war3": 6,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__02:9",
+      "army": 2,
+      "type_index": 9,
+      "wrk_off": "170C",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__02:22",
+      "army": 2,
+      "type_index": 22,
+      "wrk_off": "1775",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        20,
+        20,
+        20
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__02:28",
+      "army": 2,
+      "type_index": 28,
+      "wrk_off": "18FC",
+      "spawns_war1": 1,
+      "spawns_war3": 0,
+      "spawns_map1_1": 2,
+      "real_stale_after_ah0": [
+        "+17"
+      ],
+      "ticks_00_ff_reused": [
+        1,
+        1,
+        1
+      ],
+      "rng_00_ff_reused": [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": true,
+      "verdict": "только картинка (+17; геймплей 0)"
+    },
+    {
+      "key": "ARMY__03:0",
+      "army": 3,
+      "type_index": 0,
+      "wrk_off": "2E4C",
+      "spawns_war1": 1,
+      "spawns_war3": 2,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        8,
+        8,
+        8
+      ],
+      "rng_00_ff_reused": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__03:1",
+      "army": 3,
+      "type_index": 1,
+      "wrk_off": "2F4E",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__04:0",
+      "army": 4,
+      "type_index": 0,
+      "wrk_off": "00A0",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        70,
+        70,
+        70
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__04:1",
+      "army": 4,
+      "type_index": 1,
+      "wrk_off": "00D3",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__04:2",
+      "army": 4,
+      "type_index": 2,
+      "wrk_off": "010A",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        22,
+        22,
+        22
+      ],
+      "rng_00_ff_reused": [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          2,
+          1,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    },
+    {
+      "key": "ARMY__05:0",
+      "army": 5,
+      "type_index": 0,
+      "wrk_off": "0313",
+      "spawns_war1": 0,
+      "spawns_war3": 0,
+      "spawns_map1_1": 0,
+      "real_stale_after_ah0": [],
+      "ticks_00_ff_reused": [
+        128,
+        128,
+        128
+      ],
+      "rng_00_ff_reused": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "dmg_00_ff_reused": [
+        0,
+        0,
+        0
+      ],
+      "gameplay_diff": false,
+      "visual_diff": false,
+      "verdict": "не нужны (AH=0 всё пишет)"
+    }
+  ],
+  "types_needing_real_bytes_for_gameplay": []
+}
