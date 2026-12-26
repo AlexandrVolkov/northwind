@@ -1,6 +1,7 @@
 """Compare C130 local dumps. Keep missing actors separate from matching pool records."""
 
 import json
+import sys
 from pathlib import Path
 
 GROUPS = ("units", "buildings", "effects", "participants", "squads", "fog")
@@ -34,7 +35,11 @@ def first(a, b, key):
                 continue
             if l != r:
                 return f"{ref}+{offset:X} {l:02X}/{r:02X}"
-        if len(x) != len(y) and key != "participants" and not (key in ("units","buildings") and len(y)>len(x)):
+        if (
+            len(x) != len(y)
+            and key != "participants"
+            and not (key in ("units", "buildings") and len(y) > len(x))
+        ):
             return f"{ref} len {len(x)}/{len(y)}"
 
 
@@ -55,6 +60,16 @@ def compare(mission):
     return found
 
 
+def check_floors():
+    path = Path(__file__).resolve().parents[1] / "tests/fixtures/campaign-group-floors.json"
+    baseline = json.loads(path.read_text())
+    for m in [*range(2, 11), 21, 22]:
+        found = compare(m)
+        for key, minimum in zip(GROUPS, baseline[str(m)], strict=True):
+            if key in found and found[key][0] < minimum:
+                raise ValueError((m, key, minimum, found[key]))
+
+
 def render():
     lines = [
         "| Карта | Юниты | Здания | Эффекты | Участники | Отряды | Туман |",
@@ -68,4 +83,7 @@ def render():
 
 
 if __name__ == "__main__":
-    print(render())
+    if "--check" in sys.argv:
+        check_floors()
+    else:
+        print(render())
