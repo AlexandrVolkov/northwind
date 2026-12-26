@@ -189,7 +189,7 @@ public partial class RemakePanel(SkirmishMain game, RemakeOverlay overlay) : Con
     {
         var size = layout.Size.Y * new Vector2(1, 1); var at = S(new Rect2(layout.GetCenter() - size / 2, size)); DrawRect(S(layout), new Color(0, 0, 0, .35f));
         if (kind != TowerKind.Scout) DrawTextureRectRegion(TowerTops.Sheet, at, new Rect2(TowerTops.Region(TowerTops.Row(kind) + 1, 0).Position + new Vector2(9, 1), new Vector2(46, 46)), light);
-        else foreach (int column in new[] { 2, 0, 1 }) DrawTextureRectRegion(TowerTops.Sheet, at, new Rect2(TowerTops.Region(16, column).Position + new Vector2(18, 10), new Vector2(44, 44)), light);
+        else DrawTextureRectRegion(TowerTops.Scout, at, new Rect2(-1, 0, 58, 58), light);
     }
     private void Kind(int template, Rect2 layout, Color? light = null) => Cut("army02_portraits", _armies[2].Portraits.Region(_armies[2].Templates[template].Portrait), layout, .86f, light);
 
