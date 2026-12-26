@@ -132,7 +132,7 @@ public sealed class FileSaveDos(string path) : ISaveDos
 /// switches and the journal, docs/port-saves.md) with its version inside.</summary>
 public static class SkirmishSave
 {
-    public const int Version = 17, TypeSkirmish = 0x7001, TypeSlot = 0x99;
+    public const int Version = 18, TypeSkirmish = 0x7001, TypeSlot = 0x99;
     private const int Buffer = 0x4000, Chunk = 0x2000;
     private static readonly string[] Switches = ["ImprovedAi", "FlowAdapters", "AiEnabled", "OriginalBrain", "MageBrain", "FaunaBrain", "BirdBrain",
         "OriginalEngagement", "MotionAutomaton", "OriginalWalkEnd", "MotionSwing", "ProvisionalGuidance"];
@@ -147,7 +147,8 @@ public static class SkirmishSave
     /// Version 14: an object that changes hands leaves its old record in the chain (<see cref="SkirmishRules.OldHandOver"/> is off).
     /// Version 15: a unit killed before its first turn opens the fog around it (<see cref="SkirmishRules.OldDeathTurn"/> is off), and a hermit looks at the land of his participant, not at a circle (<see cref="SkirmishRules.OldHermitLand"/> is off).
     /// Version 16: a bird over a building or an exit is left alone by the help of the flow (<see cref="SkirmishRules.OldBirdFlow"/> is off), and a shot is made even when its target has died during the swing (<see cref="SkirmishRules.OldLostShot"/> is off), and the beasts at rest move their state on as the original does (<see cref="SkirmishRules.OldBeastState"/> is off), and a new unit loses the bit 80h of +14 before its vitals (<see cref="SkirmishRules.OldFirstTurn"/> is off), and the scripts of the effects read fs:[10], the flash of a mage in their pool (<see cref="SkirmishRules.OldEffectPass"/> is off), and an open pit trap holds its cells (<see cref="SkirmishRules.OldPits"/> is off).
-    /// Version 17: a unit of the player whom the search of the original leads round and round is led to the goal (<see cref="SkirmishRules.OldCircles"/> is off).</summary>
+    /// Version 17: a unit of the player whom the search of the original leads round and round is led to the goal (<see cref="SkirmishRules.OldCircles"/> is off).
+    /// Version 18: a war on a hermit is his alone, and his chest asks for it (<see cref="SkirmishRules.OldWars"/> is off).</summary>
     public sealed record Data(string RulesJson, Dictionary<string, bool> Switches, int TreeKillPercent, List<ReplayEvent> Journal, string Title, List<long> SearchCuts, int MapNumber,
         byte[]? Arrival = null, int ArrivalX = 0, int ArrivalY = 0, byte[]? Campaign = null, string Hero = "", int HeroRecord = 0, List<LeftMap>? Left = null, bool OldArrival = false, WorldClock? Clock = null, bool LateFootprints = false, List<long>? HealKept = null, bool PocketArrivals = false, byte[]? Image = null);
     /// <summary>A map the leader has left (version 5): its place, the counter of the campaign at the leaving and its own save (<see cref="Encode"/>), deflated.</summary>
@@ -236,7 +237,7 @@ public static class SkirmishSave
     private static byte[]? ReadBytes(System.IO.BinaryReader r) { int n = r.ReadInt32(); return n < 0 ? null : r.ReadBytes(n);
     }
 
-    private static string WithOldRules(string json, int version) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad |= version < 10; rules.OldOwners |= version < 11; rules.NorthRecruits |= version < 12; rules.OldHermits |= version < 13; rules.OldHandOver |= version < 14; rules.OldDeathTurn |= version < 15; rules.OldHermitLand |= version < 15; rules.OldBirdFlow |= version < 16; rules.OldLostShot |= version < 16; rules.OldBeastState |= version < 16; rules.OldFirstTurn |= version < 16; rules.OldEffectPass |= version < 16; rules.OldPits |= version < 16; rules.OldCircles |= version < 17; return System.Text.Json.JsonSerializer.Serialize(rules); }
+    private static string WithOldRules(string json, int version) { var rules = System.Text.Json.JsonSerializer.Deserialize<SkirmishRules>(json)!; rules.OldLoad |= version < 10; rules.OldOwners |= version < 11; rules.NorthRecruits |= version < 12; rules.OldHermits |= version < 13; rules.OldHandOver |= version < 14; rules.OldDeathTurn |= version < 15; rules.OldHermitLand |= version < 15; rules.OldBirdFlow |= version < 16; rules.OldLostShot |= version < 16; rules.OldBeastState |= version < 16; rules.OldFirstTurn |= version < 16; rules.OldEffectPass |= version < 16; rules.OldPits |= version < 16; rules.OldCircles |= version < 17; rules.OldWars |= version < 18; return System.Text.Json.JsonSerializer.Serialize(rules); }
     private static Data Decode(byte[] bytes)
     {
         using var stream = new System.IO.MemoryStream(bytes); using var r = new System.IO.BinaryReader(stream, System.Text.Encoding.UTF8);

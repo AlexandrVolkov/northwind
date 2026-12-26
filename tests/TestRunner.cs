@@ -94,6 +94,7 @@ public partial class TestRunner : Node
                 case "flow-birds": FlowBirdChecks(); break;
                 case "battle-turn": BattleTurnChecks(); break;
                 case "hermit-offers": await HermitOfferChecks(); break;
+                case "hermit-war": HermitWarChecks(); break;
                 case "world-image": WorldImageChecks(); break;
                 case "campaign-tour": await CampaignTourChecks(); break;
                 case "campaign-finish": await CampaignFinishChecks(); break;
