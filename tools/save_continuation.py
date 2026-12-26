@@ -27,7 +27,7 @@ def snapshot(cpu):
     )
 
 
-def capture(game, mission, warmup=601):
+def capture(game, mission, warmup=601, *, prior_ticks=()):
     player = {1: 0, 5: 1, 9: 2}[mission]
     setup = initializer(game)
     result = {"map": mission, "steps": warmup}
@@ -78,6 +78,21 @@ def capture(game, mission, warmup=601):
             result["directEnd"] = snapshot(cpu)
             result["_save"] = save
             return False
+        if isinstance(repair, int):
+            start = snapshot(cpu)
+            run(cpu, 0x11087, eax=600, count=0)
+            end = snapshot(cpu)
+            result.setdefault("prior", []).append(
+                dict(
+                    previous=repair,
+                    fs10=start["fs10"],
+                    clock=start["clock"],
+                    phase=start["phase"],
+                    differences=[k for k, v in end.items() if v != result["directEnd"][k]],
+                    rng=end["rng"],
+                )
+            )
+            return False
         if repair in ("both", "mirror"):
             cpu.mem_write(FS + 0x10, bytes(cpu.mem_read(0x19EA, 1)))
         if repair in ("both", "repaired"):
@@ -91,9 +106,12 @@ def capture(game, mission, warmup=601):
     def reload(cpu, state, case):
         if "_save" in result:
             state["files"]["save"] = bytearray(result["_save"])
+            if isinstance(repair, int):
+                # Prior counter entering FC63. Leave the FS mirror untouched.
+                cpu.mem_write(0x19EA, bytes([repair]))
 
     core.generate(game, players=(player,), route=(mission,), initialize=initialize, observe=observe)
-    for repair in ("loaded", "repaired", "mirror", "both"):
+    for repair in prior_ticks or ("loaded", "repaired", "mirror", "both"):
         core.generate(
             game,
             players=(player,),

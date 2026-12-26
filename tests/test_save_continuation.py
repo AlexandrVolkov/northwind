@@ -51,3 +51,22 @@ class SaveContinuationTests(unittest.TestCase):
 
         for r in ROWS:
             self.assertEqual(capture(Path(os.environ["NORTHWIND_GAME"]), r["map"], r["steps"]), r)
+
+    def test_prior_clock(self):
+        rows = json.loads((ROOT / "tests/fixtures/save-prior-clock.json").read_text())
+        for tick, cases in zip((44, 45), rows, strict=True):
+            self.assertEqual([c["previous"] for c in cases], [0, 44, 45, 255])
+            for c in cases:
+                self.assertEqual(c["fs10"], c["previous"])
+                self.assertEqual(c["clock"], tick)
+                self.assertEqual(c["phase"], 1)
+                self.assertEqual(not c["differences"], tick == 44 and c["previous"] == 44)
+
+    @unittest.skipUnless(os.environ.get("NORTHWIND_GAME"), "requires original game")
+    def test_prior_unicorn(self):
+        from save_continuation import capture
+
+        rows = json.loads((ROOT / "tests/fixtures/save-prior-clock.json").read_text())
+        for steps, cases in zip((600, 601), rows, strict=True):
+            result = capture(Path(os.environ["NORTHWIND_GAME"]), 1, steps, prior_ticks=(0, 44, 45, 255))
+            self.assertEqual(result["prior"], cases)
