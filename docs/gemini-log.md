@@ -1009,3 +1009,9 @@
 Сделано: создан инструмент `tools/counter_audit.py` (`--write`/`--check`), отчёт `docs/counters.md` (**136** обращений в `NORWIND.LE1.asm` и `ARMY__00..05.WRK.asm`) и тест `tests/test_counter_audit.py` (с синтетической проверкой).
 Доказательства: подтверждено по `NORWIND.LE1.asm`, что `fs:[0x10]` пишется только в `262C` и `42E1` (`[19EA]`, раз за обновление объектов), а `[19E9]` — в `9C08` (раз за шаг мира). Найдены 3 места порта (`другой`), передающие `Tick19E9` вместо `_globalTick` (`fs:[10]`): `scripts/SkirmishRockfall.cs:171`, `scripts/SkirmishDeathEffects.cs:59`, `scripts/SkirmishGroundItems.cs:105`.
 Проверки: `python3 tools/counter_audit.py --write && --check`, `python3 -m unittest tests/test_counter_audit.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G116: Ход ИИ `1E7EA` в сверке целых проходов — 2026-12-25
+Коммиты: см. следующий коммит `G116:` в `gemini-work`.
+Сделано: в `tools/compare_soak_with_original.py` добавлены `World.step_ai()`, ключ CLI `--ai` и инициализация `table + 0x55 = templates_bytes // 0xAB` (`0x71F + 0x56·army`); раздел с таблицей по 8 дампам `v16` добавлен в `docs/campaign-soak.md`.
+Доказательства: без `table + 0x55` `LE:1 22E95` выходил за конец `ARMY__02.DAT` и падал в `D19C` на `0x65940006`. После правки **все 8 дампов `v16` проходят `1E7EA` на x86 без единой ошибки** (`map10`: 28/28, `war1`: 61/77, `war7`: 60/69, `war5`: 64/143, `war3`: 83/155, `map1`: 92/122, `map2`: 131/224, `map6`: 154/204). Указаны точные EIP первых расхождений (`22F85`, `101A3`, `1EF03`) и 3 поля для `tests/CampaignSoakChecks.cs` (`[19EB]/[19EC]` перед `1E7EA`, переадресация пула внутри `blocks[k]`, точный `[19E9]`/`[1CAD]`).
+Проверки: `python3 -m unittest tests/test_compare_soak.py tests/test_compare_soak_effects.py -v`, `python3 tools/docs_link_audit.py --check`.
