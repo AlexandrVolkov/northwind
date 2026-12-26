@@ -1093,3 +1093,9 @@
 Сделано: создан оракул Unicorn с хуками `UC_HOOK_MEM_READ`/`UC_HOOK_MEM_WRITE` `tools/effect_stale_bytes_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/effect-stale-bytes.json` (**34** типа эффектов `ARMY__00..05.WRK` × `AH=0/1` × `00/FF/rand`), отчёт `docs/effect-stale-bytes.md` и тест `tests/test_effect_stale_bytes.py` (2/2 OK).
 Доказательства: **29 из 34** типов читают неписаные `9727` байты слота `0x22` раньше записи (точные `байт@EIP`: `+12..+15@58A`, `+18..+1B@10BA`, `+03/+04/+16/+17@13D..192`, `+06@68C`, `+0B@696`), а у **23 из 34** поведение (`FS`-вызовы / записанные байты) напрямую зависит от старого содержимого слота. Ошибки Unicorn (`ARMY__02:28`, `ARMY__03:0,2..4`) записаны без подавления.
 Проверки: `python3 tools/effect_stale_bytes_audit.py --write && --check`, `python3 -m unittest tests/test_effect_stale_bytes.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G127: Щелчок по мини-карте и запрещённые цели (`486D`, `20020h`) — 2026-12-26
+Коммиты: см. следующий коммит `G127:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/minimap_clicks_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/minimap-clicks.json` (**32** щелчка: `4607..4658` vs `48E7..4929`), тест `tests/test_minimap_clicks.py` (2/2 OK) и раздел 5 в `docs/player-clicks.md`.
+Доказательства: доказано в Unicorn, что **4 из 32** случаев различаются: на масках `DAT[40]` `20020h`/`30020h` основное окно (`4624..4631`) переводит мирный/вражеский объект в свой класс (`01`/`11`), а мини-карта `486D` проверки `20020h` не имеет и возвращает `02`/`03` (`12`/`13`).
+Проверки: `python3 tools/minimap_clicks_audit.py --write && --check`, `python3 -m unittest tests/test_minimap_clicks.py -v`, `python3 tools/docs_link_audit.py --check`.
