@@ -1063,3 +1063,9 @@
 Сделано: создан оракул Unicorn `tools/absent_settlement_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/absent-settlement.json` (карты `1`, `7`, `9`), отчёт `docs/absent-settlement.md` и тест `tests/test_absent_settlement.py` (2/2 OK).
 Доказательства: исполнены `LE:1 1E740(player, 1)` и `1E740(player, 0)` над реальной таблицей характеров `LE:3 DS:ED43` (`146` изменённых байт ИИ-блока, пороги `1/255/1/255/1/255`); описаны `10E19` (`22344..22389`), `1E6C2` (`40447..40482`) и 5 списков заявок `1EB33`. Точка подключения порта — заглушка `CatchUpWorld.System` (`scripts/SkirmishRevisit.cs:102`) и `SkirmishAi.AiSlots`.
 Проверки: `python3 tools/absent_settlement_audit.py --write && --check`, `python3 -m unittest tests/test_absent_settlement.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G123: Путь юнитов игрока на x86 — 2026-12-26
+Коммиты: см. следующий коммит `G123:` в `gemini-work`.
+Сделано: создан оракул Unicorn полного прохода `LE:1 42BB` `tools/player_paths_audit.py` (`--write`/`--check`, точечные хуки на `43B0`, `73F5`, `7FF0`, `7C63`), фикстура `tests/fixtures/player-paths.json` (**24 сцены** × до 600 обновлений на v16 дампах `map1-9000`, `map2-21800`, `map6-20000`), отчёт `docs/player-paths.md` и тест `tests/test_player_paths.py` (2/2 OK).
+Доказательства: **0 ошибок x86** во всех 24 сценах; **12/24** дошли до цели (`144..515` обновлений). На `map1` короткие/средние пути проходят; `long_east` (`32` кл.) бросает на `t=473` (`+14=00`, 7 кл. до цели), `diag_35` и `se_60_40` — на `t=415` (`[39,55]`). На `map2` `east_15`/`east_30` упираются в `[34,100]` (`702` вызова `73F5`/`7FF0`, `3323` `7C63`), тогда как `south_20`/`north_20`/`diag_25_25`/`west_20` доходят. Адаптер `SearchPath` порта не менялся.
+Проверки: `python3 tools/player_paths_audit.py --write && --check`, `python3 -m unittest tests/test_player_paths.py -v`, `python3 tools/docs_link_audit.py --check`.

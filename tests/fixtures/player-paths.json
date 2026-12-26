@@ -1,0 +1,750 @@
+{
+  "source": "LE:1 42BB + 73F5/7FF0/7C63/43B0 on v16 dumps (map1, map2, map6)",
+  "max_steps": 600,
+  "scenes": [
+    {
+      "name": "map1_east_8",
+      "dump": "map1-9000.json",
+      "kind": "short_open",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        22,
+        30
+      ],
+      "final_cell": [
+        22,
+        30
+      ],
+      "reached": true,
+      "reached_tick": 144,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 6792,
+        "73f5": 7,
+        "7ff0": 7,
+        "7c63": 81
+      },
+      "error": null
+    },
+    {
+      "name": "map1_east_16",
+      "dump": "map1-9000.json",
+      "kind": "medium_open",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        30,
+        30
+      ],
+      "final_cell": [
+        30,
+        30
+      ],
+      "reached": true,
+      "reached_tick": 272,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 12896,
+        "73f5": 20,
+        "7ff0": 20,
+        "7c63": 197
+      },
+      "error": null
+    },
+    {
+      "name": "map1_east_32",
+      "dump": "map1-9000.json",
+      "kind": "long_east",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        46,
+        30
+      ],
+      "final_cell": [
+        39,
+        30
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": 473,
+      "final_14": "00",
+      "dist_left": 7,
+      "hits": {
+        "43b0": 22596,
+        "73f5": 43,
+        "7ff0": 43,
+        "7c63": 396
+      },
+      "error": null
+    },
+    {
+      "name": "map1_south_16",
+      "dump": "map1-9000.json",
+      "kind": "medium_south",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        14,
+        46
+      ],
+      "final_cell": [
+        14,
+        46
+      ],
+      "reached": true,
+      "reached_tick": 291,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 13824,
+        "73f5": 23,
+        "7ff0": 23,
+        "7c63": 212
+      },
+      "error": null
+    },
+    {
+      "name": "map1_south_32",
+      "dump": "map1-9000.json",
+      "kind": "long_south",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        14,
+        62
+      ],
+      "final_cell": [
+        14,
+        61
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 1,
+      "hits": {
+        "43b0": 28580,
+        "73f5": 49,
+        "7ff0": 49,
+        "7c63": 474
+      },
+      "error": null
+    },
+    {
+      "name": "map1_diag_20_20",
+      "dump": "map1-9000.json",
+      "kind": "diag_20",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        34,
+        50
+      ],
+      "final_cell": [
+        34,
+        50
+      ],
+      "reached": true,
+      "reached_tick": 323,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 15372,
+        "73f5": 28,
+        "7ff0": 28,
+        "7c63": 252
+      },
+      "error": null
+    },
+    {
+      "name": "map1_diag_35_35",
+      "dump": "map1-9000.json",
+      "kind": "diag_35",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        49,
+        65
+      ],
+      "final_cell": [
+        39,
+        55
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": 415,
+      "final_14": "00",
+      "dist_left": 20,
+      "hits": {
+        "43b0": 19802,
+        "73f5": 41,
+        "7ff0": 41,
+        "7c63": 347
+      },
+      "error": null
+    },
+    {
+      "name": "map1_west_10",
+      "dump": "map1-9000.json",
+      "kind": "west_edge",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        4,
+        30
+      ],
+      "final_cell": [
+        4,
+        30
+      ],
+      "reached": true,
+      "reached_tick": 169,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 7998,
+        "73f5": 12,
+        "7ff0": 12,
+        "7c63": 99
+      },
+      "error": null
+    },
+    {
+      "name": "map1_north_16",
+      "dump": "map1-9000.json",
+      "kind": "north_forest",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        14,
+        14
+      ],
+      "final_cell": [
+        14,
+        14
+      ],
+      "reached": true,
+      "reached_tick": 262,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 12394,
+        "73f5": 16,
+        "7ff0": 16,
+        "7c63": 178
+      },
+      "error": null
+    },
+    {
+      "name": "map1_north_28",
+      "dump": "map1-9000.json",
+      "kind": "north_far",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        14,
+        2
+      ],
+      "final_cell": [
+        14,
+        4
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": 524,
+      "final_14": "00",
+      "dist_left": 2,
+      "hits": {
+        "43b0": 25026,
+        "73f5": 47,
+        "7ff0": 47,
+        "7c63": 435
+      },
+      "error": null
+    },
+    {
+      "name": "map1_se_45_20",
+      "dump": "map1-9000.json",
+      "kind": "far_forest_water",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        59,
+        50
+      ],
+      "final_cell": [
+        33,
+        41
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 35,
+      "hits": {
+        "43b0": 28590,
+        "73f5": 50,
+        "7ff0": 50,
+        "7c63": 478
+      },
+      "error": null
+    },
+    {
+      "name": "map1_se_60_40",
+      "dump": "map1-9000.json",
+      "kind": "very_far",
+      "unit_id": "63",
+      "unit_tmpl": 20,
+      "start_cell": [
+        14,
+        30
+      ],
+      "goal_cell": [
+        74,
+        70
+      ],
+      "final_cell": [
+        39,
+        55
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": 415,
+      "final_14": "00",
+      "dist_left": 50,
+      "hits": {
+        "43b0": 19802,
+        "73f5": 41,
+        "7ff0": 41,
+        "7c63": 347
+      },
+      "error": null
+    },
+    {
+      "name": "map2_east_15",
+      "dump": "map2-21800.json",
+      "kind": "narrow_pass",
+      "unit_id": "1000FD",
+      "unit_tmpl": 10,
+      "start_cell": [
+        34,
+        101
+      ],
+      "goal_cell": [
+        49,
+        101
+      ],
+      "final_cell": [
+        34,
+        100
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 16,
+      "hits": {
+        "43b0": 49644,
+        "73f5": 702,
+        "7ff0": 702,
+        "7c63": 3323
+      },
+      "error": null
+    },
+    {
+      "name": "map2_east_30",
+      "dump": "map2-21800.json",
+      "kind": "far_east",
+      "unit_id": "1000FD",
+      "unit_tmpl": 10,
+      "start_cell": [
+        34,
+        101
+      ],
+      "goal_cell": [
+        64,
+        101
+      ],
+      "final_cell": [
+        34,
+        100
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 31,
+      "hits": {
+        "43b0": 49644,
+        "73f5": 702,
+        "7ff0": 702,
+        "7c63": 3323
+      },
+      "error": null
+    },
+    {
+      "name": "map2_south_20",
+      "dump": "map2-21800.json",
+      "kind": "south_buildings",
+      "unit_id": "1000FD",
+      "unit_tmpl": 10,
+      "start_cell": [
+        34,
+        101
+      ],
+      "goal_cell": [
+        34,
+        121
+      ],
+      "final_cell": [
+        34,
+        121
+      ],
+      "reached": true,
+      "reached_tick": 431,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 34472,
+        "73f5": 228,
+        "7ff0": 228,
+        "7c63": 2025
+      },
+      "error": null
+    },
+    {
+      "name": "map2_north_20",
+      "dump": "map2-21800.json",
+      "kind": "north_pass",
+      "unit_id": "1000FD",
+      "unit_tmpl": 10,
+      "start_cell": [
+        34,
+        101
+      ],
+      "goal_cell": [
+        34,
+        81
+      ],
+      "final_cell": [
+        34,
+        81
+      ],
+      "reached": true,
+      "reached_tick": 471,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 37738,
+        "73f5": 271,
+        "7ff0": 271,
+        "7c63": 2235
+      },
+      "error": null
+    },
+    {
+      "name": "map2_diag_25_25",
+      "dump": "map2-21800.json",
+      "kind": "diag_buildings",
+      "unit_id": "1000FD",
+      "unit_tmpl": 10,
+      "start_cell": [
+        34,
+        101
+      ],
+      "goal_cell": [
+        59,
+        125
+      ],
+      "final_cell": [
+        59,
+        125
+      ],
+      "reached": true,
+      "reached_tick": 515,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 41046,
+        "73f5": 263,
+        "7ff0": 263,
+        "7c63": 2403
+      },
+      "error": null
+    },
+    {
+      "name": "map2_west_20",
+      "dump": "map2-21800.json",
+      "kind": "west_gates",
+      "unit_id": "1000FD",
+      "unit_tmpl": 10,
+      "start_cell": [
+        34,
+        101
+      ],
+      "goal_cell": [
+        14,
+        101
+      ],
+      "final_cell": [
+        14,
+        101
+      ],
+      "reached": true,
+      "reached_tick": 399,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 31940,
+        "73f5": 216,
+        "7ff0": 216,
+        "7c63": 1903
+      },
+      "error": null
+    },
+    {
+      "name": "map6_east_15",
+      "dump": "map6-20000.json",
+      "kind": "pocket_east",
+      "unit_id": "30E0B",
+      "unit_tmpl": 16,
+      "start_cell": [
+        67,
+        63
+      ],
+      "goal_cell": [
+        82,
+        63
+      ],
+      "final_cell": [
+        72,
+        61
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 12,
+      "hits": {
+        "43b0": 43120,
+        "73f5": 138,
+        "7ff0": 138,
+        "7c63": 742
+      },
+      "error": null
+    },
+    {
+      "name": "map6_east_35",
+      "dump": "map6-20000.json",
+      "kind": "far_east",
+      "unit_id": "30E0B",
+      "unit_tmpl": 16,
+      "start_cell": [
+        67,
+        63
+      ],
+      "goal_cell": [
+        102,
+        63
+      ],
+      "final_cell": [
+        72,
+        61
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 32,
+      "hits": {
+        "43b0": 43120,
+        "73f5": 138,
+        "7ff0": 138,
+        "7c63": 742
+      },
+      "error": null
+    },
+    {
+      "name": "map6_south_20",
+      "dump": "map6-20000.json",
+      "kind": "south_water",
+      "unit_id": "30E0B",
+      "unit_tmpl": 16,
+      "start_cell": [
+        67,
+        63
+      ],
+      "goal_cell": [
+        67,
+        83
+      ],
+      "final_cell": [
+        60,
+        88
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 12,
+      "hits": {
+        "43b0": 43112,
+        "73f5": 137,
+        "7ff0": 137,
+        "7c63": 739
+      },
+      "error": null
+    },
+    {
+      "name": "map6_north_20",
+      "dump": "map6-20000.json",
+      "kind": "north_forest",
+      "unit_id": "30E0B",
+      "unit_tmpl": 16,
+      "start_cell": [
+        67,
+        63
+      ],
+      "goal_cell": [
+        67,
+        43
+      ],
+      "final_cell": [
+        67,
+        43
+      ],
+      "reached": true,
+      "reached_tick": 315,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 22760,
+        "73f5": 77,
+        "7ff0": 77,
+        "7c63": 423
+      },
+      "error": null
+    },
+    {
+      "name": "map6_diag_24_24",
+      "dump": "map6-20000.json",
+      "kind": "diag_24",
+      "unit_id": "30E0B",
+      "unit_tmpl": 16,
+      "start_cell": [
+        67,
+        63
+      ],
+      "goal_cell": [
+        91,
+        87
+      ],
+      "final_cell": [
+        65,
+        69
+      ],
+      "reached": false,
+      "reached_tick": null,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 44,
+      "hits": {
+        "43b0": 43120,
+        "73f5": 139,
+        "7ff0": 139,
+        "7c63": 741
+      },
+      "error": null
+    },
+    {
+      "name": "map6_west_20",
+      "dump": "map6-20000.json",
+      "kind": "west_pass",
+      "unit_id": "30E0B",
+      "unit_tmpl": 16,
+      "start_cell": [
+        67,
+        63
+      ],
+      "goal_cell": [
+        47,
+        63
+      ],
+      "final_cell": [
+        47,
+        63
+      ],
+      "reached": true,
+      "reached_tick": 315,
+      "stopped_tick": null,
+      "final_14": "01",
+      "dist_left": 0,
+      "hits": {
+        "43b0": 22760,
+        "73f5": 77,
+        "7ff0": 77,
+        "7c63": 423
+      },
+      "error": null
+    }
+  ]
+}
