@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 249 проверок. Для 230 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 252 проверок. Для 232 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -22,6 +22,7 @@
 
 | Генератор | Связанный тест C# | Проверка |
 |---|---|---|
+| [verify_absent_player_world](../tools/verify_absent_player_world.py) | — | Unicorn: 3 валидные поломки оплаты/допуска постройки; 14×800h настоящих шагов, исходы ИИ игрока с замком и без; [test_absent_player_world](../tests/test_absent_player_world.py) |
 | [verify_ai_census](../tools/verify_ai_census.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# previous_gold XOR 1 |
 | [verify_ai_economy](../tools/verify_ai_economy.py) | [OriginalAiEconomyChecks](../tests/OriginalAiEconomyChecks.cs) | C# seed XOR 1 |
 | [verify_ai_formations](../tools/verify_ai_formations.py) | [OriginalAiFormationChecks](../tests/OriginalAiFormationChecks.cs) | C# salt XOR 1 |
@@ -205,6 +206,7 @@
 | [verify_pixel_shuffles](../tools/verify_pixel_shuffles.py) | [PixelShuffleChecks](../tests/PixelShuffleChecks.cs) | Unicorn 16A91, DL → DH, меняется только 16A8E |
 | [verify_placement](../tools/verify_placement.py) | [OriginalPlacementChecks](../tests/OriginalPlacementChecks.cs) | C# seed XOR 1 |
 | [verify_placement_entries](../tools/verify_placement_entries.py) | [OriginalPlacementEntriesChecks](../tests/OriginalPlacementEntriesChecks.cs) | Unicorn 6A3A, 06 → 07 |
+| [verify_player_away_ai](../tools/verify_player_away_ai.py) | [PlayerAwayAiChecks](../tests/PlayerAwayAiChecks.cs) | Unicorn: 3 валидные поломки назначения характера; 6 реальных состояний и 800h шагов на карте; [test_player_away_ai](../tests/test_player_away_ai.py) |
 | [verify_player_screen](../tools/verify_player_screen.py) | [PlayerScreenDataChecks](../tests/PlayerScreenDataChecks.cs) | Unicorn 1B594, 01 → 00 |
 | [verify_pool_allocator](../tools/verify_pool_allocator.py) | [PoolAllocatorChecks](../tests/PoolAllocatorChecks.cs) | Unicorn A83C, 80 → 40 |
 | [verify_population](../tools/verify_population.py) | [PopulationChecks](../tests/PopulationChecks.cs) | Unicorn D42D, 05 → 06 |
@@ -268,6 +270,7 @@
 | [verify_worker_delivery](../tools/verify_worker_delivery.py) | [OriginalWorkerDeliveryChecks](../tests/OriginalWorkerDeliveryChecks.cs) | Unicorn 900A, F3 → E3 |
 | [verify_worker_motion](../tools/verify_worker_motion.py) | [WorkerMotionChecks](../tests/WorkerMotionChecks.cs) | Unicorn 93C2, 05 → 04 |
 | [verify_worker_receivers](../tools/verify_worker_receivers.py) | [WorkerCycleChecks](../tests/WorkerCycleChecks.cs) | Unicorn 8FA3, 91 → 90 |
+| [verify_worker_squad_world](../tools/verify_worker_squad_world.py) | [WorkerSquadWorldChecks](../tests/WorkerSquadWorldChecks.cs) | Unicorn: 3 валидные поломки рубки/раздачи шахты; 8×300 шагов мира, настоящие WRK и приёмники; [test_worker_squad_world](../tests/test_worker_squad_world.py) |
 | [verify_wrk_dispatch_tails](../tools/verify_wrk_dispatch_tails.py) | [WrkDispatchTailChecks](../tests/WrkDispatchTailChecks.cs) | Unicorn: FS→DS и E9→F1 в десяти WRK-хвостах, 1280 входов; [test_wrk_dispatch_tails](../tests/test_wrk_dispatch_tails.py) |
 | [verify_wrk_tail_calls](../tools/verify_wrk_tail_calls.py) | [WrkTailCallChecks](../tests/WrkTailCallChecks.cs) | Unicorn: FS→DS и E9→F1 в трёх WRK-хвостах, 384 входа; [test_wrk_tail_calls](../tests/test_wrk_tail_calls.py) |
 | [verify_wrk_worker](../tools/verify_wrk_worker.py) | [WrkWorkerChecks](../tests/WrkWorkerChecks.cs) | Unicorn ARMY__02.WRK+764 80 → 40, Unicorn ARMY__02.WRK+98A 01 → 02, Unicorn ARMY__02.WRK+A79 01 → 02 |
