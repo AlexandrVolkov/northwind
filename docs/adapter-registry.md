@@ -4,11 +4,11 @@
 
 ## Итог
 
-- Всего записей в `scripts/*.cs`: **114**
-  - `временный адаптер`: 100
+- Всего записей в `scripts/*.cs`: **115**
+  - `временный адаптер`: 101
   - `исключение пользователя`: 14
-- Не описано в `docs/continuation.md` (`не описан`): **33**
-- Без пометки `partial` в `data/reverse_engineering/annotations.json` (`нет`): **99**
+- Не описано в `docs/continuation.md` (`не описан`): **34**
+- Без пометки `partial` в `data/reverse_engineering/annotations.json` (`нет`): **100**
 - Псевдоадресов обработчиков `0xf000xxxx` в `SkirmishActionWorld` (G44): **7** (неклассифицированных: **0**)
 
 ### Правила отбора (`tools/adapter_registry.py`)
@@ -23,6 +23,7 @@
 | Файл:строка | Метод / символ | Суть (комментарий) | Раздел `docs/continuation.md` | Пометка `partial` в `annotations.json` | Вид |
 | --- | --- | --- | --- | --- | --- |
 | `scripts/CampaignMapWindow.cs:112` | `Sprite` | 186C6: the HISTORY sprite of a mark at its corner. ADAPTER: for the armies 3..7 the sprite 20h + army is a picture 182x182 of the free squares, which 19465 rea… | 20.12 · дракон (ARMY__03 27, карты 10 и 21) (L609) | нет | временный адаптер |
+| `scripts/CampaignState.cs:39` | `Count` | ADAPTER: the updates of the world played in the campaign, the clock of a record left by a save of the version 5 (`Counter`). The regions stay as the last snaps… | не описан | нет | временный адаптер |
 | `scripts/CampaignWindowFont.cs:46` | `Draw` | 6C66 (shift 0) / 6C6D (the shift [1F10] as it is): the string at (x, y); 0Dh starts a line 18 lower, 7Eh sets the shift to its next byte. 6BA3 adds the shift t… | не описан | нет | временный адаптер |
 | `scripts/OriginalAiSquads.cs:1034` | `IAiMilitaryWorld` | The templates the army request (20DD0 mode 8) may order to fill its strength: the original's list; the skirmish adapter leaves out the siege engines. | Правило 100 % и список долга адаптеров (обновлён 10.12; исторические записи 23–29.11 ниже… | нет | временный адаптер |
 | `scripts/OriginalHud.cs:413` | `DrawBar` | The health and experience gauges beside the portrait stand upright and fill from the bottom (user, 22.11); the length is the height. | не описан | `group-command-panel-filter`, `health-gauge-color`, `single-command-panel` | исключение пользователя |
@@ -98,11 +99,11 @@
 | `scripts/SkirmishMain.cs:198` | `_leaderRecorded` | F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without the player. The state… | не описан | нет | временный адаптер |
 | `scripts/SkirmishMain.cs:601` | `StartClock` | 2568, 2577 of the loading 2D9E: [1C4D] = 0 and [1C4F] = 1, so the first pass of 319F over a new map makes a step and walks the objects before anything is drawn… | 23.12 (долгий прогон карт) (L1216) | нет | временный адаптер |
 | `scripts/SkirmishMain.cs:639` | `PendingOrder` | Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands. | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:813` | `ProcessBody` | 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:833` | `OrderTimber` | 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself (the origina… | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:836` | `StopAndMine` | ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the trees; the click… | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:848` | `Each` | ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad). | не описан | нет | временный адаптер |
-| `scripts/SkirmishMain.cs:857` | `IssueOrder` | ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it). | 23.12 (долгий прогон карт) (L1216) | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:814` | `ProcessBody` | 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:834` | `OrderTimber` | 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by itself (the origina… | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:837` | `StopAndMine` | ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with the trees; the click… | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:849` | `Each` | ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad). | не описан | нет | временный адаптер |
+| `scripts/SkirmishMain.cs:858` | `IssueOrder` | ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it). | 23.12 (долгий прогон карт) (L1216) | нет | временный адаптер |
 | `scripts/SkirmishMainSquads.cs:52` | `SelectAlso` | ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own. | не описан | нет | временный адаптер |
 | `scripts/SkirmishMainSquads.cs:59` | `ResetSquads` | The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (the original keeps t… | не описан | нет | временный адаптер |
 | `scripts/SkirmishMessages.cs:35` | `CheckLeader` | ADAPTER: a map without any leader of the player is run by the checks only (campaign-soak); the original loses it at once ([1974] = 0, 4531). A building may fal… | 23.12 (долгий прогон карт) (L1216) | нет | временный адаптер |
@@ -139,6 +140,7 @@
 
 ## Не описаны в `docs/continuation.md`
 
+- `scripts/CampaignState.cs:39` (`Count`, временный адаптер): ADAPTER: the updates of the world played in the campaign, the clock of a record left by a save of the version 5 (`Counter`). The regions st…
 - `scripts/CampaignWindowFont.cs:46` (`Draw`, временный адаптер): 6C66 (shift 0) / 6C6D (the shift [1F10] as it is): the string at (x, y); 0Dh starts a line 18 lower, 7Eh sets the shift to its next byte. 6…
 - `scripts/OriginalHud.cs:413` (`DrawBar`, исключение пользователя): The health and experience gauges beside the portrait stand upright and fill from the bottom (user, 22.11); the length is the height.
 - `scripts/OriginalUnitActions.cs:4541` (`FC74C`, временный адаптер): C74C: the four numbers EAX, EBX, ECX, EDX are shown in the corners (AC23 with ECX/EDX = 64h/64h, 64h/78h, 96h/64h, 96h/78h), 3DF2 and the w…
@@ -160,10 +162,10 @@
 - `scripts/SkirmishInventory.cs:77` (`DrawManuscript`, временный адаптер): 677F and E28F: the black field of the map window and the parts of the scroll clipped to it (WORK.SPR 388..399, the table +10 = 8 changes no…
 - `scripts/SkirmishMain.cs:198` (`_leaderRecorded`, временный адаптер): F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without t…
 - `scripts/SkirmishMain.cs:639` (`PendingOrder`, временный адаптер): Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.
-- `scripts/SkirmishMain.cs:813` (`ProcessBody`, временный адаптер): 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
-- `scripts/SkirmishMain.cs:833` (`OrderTimber`, временный адаптер): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by…
-- `scripts/SkirmishMain.cs:836` (`StopAndMine`, временный адаптер): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with…
-- `scripts/SkirmishMain.cs:848` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
+- `scripts/SkirmishMain.cs:814` (`ProcessBody`, временный адаптер): 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
+- `scripts/SkirmishMain.cs:834` (`OrderTimber`, временный адаптер): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by…
+- `scripts/SkirmishMain.cs:837` (`StopAndMine`, временный адаптер): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with…
+- `scripts/SkirmishMain.cs:849` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
 - `scripts/SkirmishMainSquads.cs:52` (`SelectAlso`, временный адаптер): ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.
 - `scripts/SkirmishMainSquads.cs:59` (`ResetSquads`, временный адаптер): The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (…
 - `scripts/SkirmishPlayerSquads.cs:41` (`FormSquad`, временный адаптер): ADAPTER: a squad of the given units (Ctrl+A and Shift of the port, the original has only the box and the key Enter): the same marks as B616…
@@ -176,6 +178,7 @@
 ## Без пометки `partial` в `annotations.json`
 
 - `scripts/CampaignMapWindow.cs:112` (`Sprite`, временный адаптер): 186C6: the HISTORY sprite of a mark at its corner. ADAPTER: for the armies 3..7 the sprite 20h + army is a picture 182x182 of the free squa…
+- `scripts/CampaignState.cs:39` (`Count`, временный адаптер): ADAPTER: the updates of the world played in the campaign, the clock of a record left by a save of the version 5 (`Counter`). The regions st…
 - `scripts/CampaignWindowFont.cs:46` (`Draw`, временный адаптер): 6C66 (shift 0) / 6C6D (the shift [1F10] as it is): the string at (x, y); 0Dh starts a line 18 lower, 7Eh sets the shift to its next byte. 6…
 - `scripts/OriginalAiSquads.cs:1034` (`IAiMilitaryWorld`, временный адаптер): The templates the army request (20DD0 mode 8) may order to fill its strength: the original's list; the skirmish adapter leaves out the sieg…
 - `scripts/OriginalWorldStep.cs:3` (`OriginalWorldStep`, временный адаптер): One 319F..3221 mission frame. Service calls use the same adapter as the timer helpers.
@@ -245,11 +248,11 @@
 - `scripts/SkirmishMain.cs:198` (`_leaderRecorded`, временный адаптер): F2: the next map of the campaign the files of which are in the project (docs/campaign-plan.md, step 2); the second one is watched without t…
 - `scripts/SkirmishMain.cs:601` (`StartClock`, временный адаптер): 2568, 2577 of the loading 2D9E: [1C4D] = 0 and [1C4F] = 1, so the first pass of 319F over a new map makes a step and walks the objects befo…
 - `scripts/SkirmishMain.cs:639` (`PendingOrder`, временный адаптер): Pending targeting: 2 move, 3 attack, 4 forestry, 8 mine; UI adapter to the supported world commands.
-- `scripts/SkirmishMain.cs:813` (`ProcessBody`, временный адаптер): 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
-- `scripts/SkirmishMain.cs:833` (`OrderTimber`, временный адаптер): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by…
-- `scripts/SkirmishMain.cs:836` (`StopAndMine`, временный адаптер): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with…
-- `scripts/SkirmishMain.cs:848` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
-- `scripts/SkirmishMain.cs:857` (`IssueOrder`, временный адаптер): ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it).
+- `scripts/SkirmishMain.cs:814` (`ProcessBody`, временный адаптер): 9D39, the end of the loop; ADAPTER: after the updates of the frame, and [1CA9] starts from 0 on every new map
+- `scripts/SkirmishMain.cs:834` (`OrderTimber`, временный адаптер): 50F4 / 53D3: a squad of workers gets the state 9 (1F62B) or 10 (1F71A). ADAPTER: a squad with other units too: only its workers go, each by…
+- `scripts/SkirmishMain.cs:837` (`StopAndMine`, временный адаптер): ADAPTER of the right button: 1F653 sends only idle workers (206D5: +14 = 1, or +14 = +15 = 0), so a squad that is felling would go on with…
+- `scripts/SkirmishMain.cs:849` (`Each`, временный адаптер): ADAPTER: an order the port gives to every selected unit by itself (items, the workers of a mixed squad).
+- `scripts/SkirmishMain.cs:858` (`IssueOrder`, временный адаптер): ADAPTER: a mixed squad sends its workers into a mine of the player's own (the original has no common button for it).
 - `scripts/SkirmishMainSquads.cs:52` (`SelectAlso`, временный адаптер): ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.
 - `scripts/SkirmishMainSquads.cs:59` (`ResetSquads`, временный адаптер): The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (…
 - `scripts/SkirmishMessages.cs:35` (`CheckLeader`, временный адаптер): ADAPTER: a map without any leader of the player is run by the checks only (campaign-soak); the original loses it at once ([1974] = 0, 4531)…
