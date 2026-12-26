@@ -50,7 +50,7 @@ public sealed partial class Skirmish
         byte me = (byte)Rules.PlayerSlot; if (other >= Diplomacy.Count || owner >= Diplomacy.Count) return;
         Diplomacy.Time = WorldTime;
         _diplomacyRules.Send(Diplomacy, type, other, owner, other, 0);
-        if (type == 5 && owner == me && other == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);   // ADAPTER, as in DeclareWarByOrder: war on Rufin is war with the forest
+        if (Rules.OldWars && type == 5 && owner == me && other == 6 && Rules.Fauna) _diplomacyRules.Send(Diplomacy, 5, 7, me, 7, 0);   // as in DeclareWarByOrder
     }
     /// <summary>ED32 / ED93 took a message out of a queue (EE49 and FFh): the player calls his own offer back or answers the one of <paramref name="owner"/>.</summary>
     public void ClearMessage(byte owner, int slot, byte type)

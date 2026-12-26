@@ -15,7 +15,7 @@ public partial class TestRunner
         try
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            void Play(int updates) { for (int i = 0; i < updates; i++) { long was = scene.Battle.UpdatesRun; scene.Battle.Advance(1 / scene.Battle.Rules.TicksPerSecond); scene.Campaign.Advance((int)(scene.Battle.UpdatesRun - was), 0); } }
+            void Play(int updates) { for (int i = 0; i < updates; i++) { long was = scene.Battle.UpdatesRun; scene.Battle.Advance(1 / scene.Battle.Rules.TicksPerSecond); scene.Campaign.Count((int)(scene.Battle.UpdatesRun - was)); } }
             static int Row(SkirmishActor a) => a.Cell.Y;
             Skirmish Again(Skirmish b, int map)
             {

@@ -90,7 +90,7 @@ public partial class TestRunner
         // the player attacks a jug: it breaks open by blows
         var jug2 = battle.SceneryObjects.First(a => a.Source.TemplateIndex == 30 && a != chestActor);
         Teleport(battle, hero, (uint)jug2.Position.X, (uint)jug2.Position.Y + 40);
-        Check(battle.Attack([hero.Id], jug2.Id), "The player may attack a jug (no war is declared)");
+        Check(!battle.Attack([hero.Id], jug2.Id) && battle.Attack([hero.Id], jug2.Id) && battle.Diplomacy.AtWar(0, 6), "The player may attack the jug of the hermit: the first order warns, the second one is the war with him (4E40)");
         for (int t = 0; t < 400 && jug2.Record[0x19] >= 100; t++) battle.Advance(1 / 18.2);
         Check(jug2.Record[0x19] < 100 && jug2.Record[0x14] != 0, $"Blows break the jug open (condition {jug2.Record[0x19]})");
         // a jug that is done leaves its remains (ARMY__03 effect 7, script 30A0: frame 11Bh, a life of 1000 updates) in the pool, unless water or a bridge lies under it

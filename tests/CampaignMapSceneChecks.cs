@@ -119,6 +119,15 @@ public partial class TestRunner
                     Key_(Key.F5); Key_(Key.X); Key_(Key.R); Check(scene.CampaignMapOpen && scene.Battle == b, $"{hero}: the keys of the mission are not heard");
                     Key_(Key.Escape); Check(!scene.CampaignMapOpen && scene.Selection.Count == 0, $"{hero}: Escape leaves the map and the selection is gone (9DF1, 9DF6)");
                     scene._Process(0.2); Check(b.UpdatesRun > updates, $"{hero}: the world goes on");
+                    {   // 10BD4 and 110C8 have no caller in the original: seven regions without enemies, the third one empty, do not win the campaign, and the armies of the other maps do not grow (docs/campaign-endings.md)
+                        var kept = (byte[])scene.Campaign.Regions.Clone(); Array.Clear(scene.Campaign.Regions); for (int q = 0; q < 8; q++) scene.Campaign.Regions[q * OriginalCampaignRegions.Region] = 1;
+                        int grows = 5 * OriginalCampaignRegions.Region + 1 + player * OriginalCampaignRegions.Record; scene.Campaign.Regions[grows] = player; scene.Campaign.Regions[grows + 0x58] = 1; BinaryPrimitives.WriteUInt32LittleEndian(scene.Campaign.Regions.AsSpan(grows + 0x17), 0x800);
+                        var laid = (byte[])scene.Campaign.Regions.Clone(); scene.Campaign.Counter = 0x3ff; long ran = b.UpdatesRun; byte state = scene.Campaign.State; scene._Process(0.2);
+                        Check(b.UpdatesRun > ran && scene.Campaign.Counter == 0x3ff + b.UpdatesRun - ran && scene.Campaign.State == state && state != 3 && !CampaignFinished() && laid.SequenceEqual(scene.Campaign.Regions), $"B22 {hero}: free regions do not win the campaign and nobody grows there (state {scene.Campaign.State})");
+                        scene.Campaign.State = 3; scene._Process(0.1); Check(scene.Campaign.State == 0 && !CampaignFinished(), $"B22 {hero}: a campaign an older build has called won goes on to the exit of the map 10");
+                        kept.CopyTo(scene.Campaign.Regions, 0); scene.Campaign.Counter = counter;
+                        bool CampaignFinished() { var dos = new FileSaveDos(scene.CampaignSavePath); bool won = CampaignState.HasVictory(dos); dos.Close(); return won; }
+                    }
                     Key_(Key.Tab); Check(scene.CampaignMapOpen && window.Selected == null, $"{hero}: it opens again without a window"); Stored("the next one only the table at 219h"); Key_(Key.Tab); Check(!scene.CampaignMapOpen, $"{hero}: Tab leaves it too");
                     // the real way of the key through the viewport: the buttons of the scene must not take Tab as « the next one »
                     async System.Threading.Tasks.Task Pushed(Key key, bool open)
