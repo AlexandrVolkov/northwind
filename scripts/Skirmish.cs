@@ -59,6 +59,8 @@ public sealed class SkirmishRules
     public bool OldVoice { get; set; }
     /// <summary>A journal older than the version 20: the settlement of the player is led by nobody while he is on other maps (<see cref="Skirmish.PlayerLed"/>), and his census does not count the explored share +1A01.</summary>
     public bool OldAbsence { get; set; }
+    /// <summary>A journal older than the version 21: the hermits, their phantoms and the beasts get no turn of the AI and never leave their places by themselves (<see cref="Skirmish.LesserTurn"/>).</summary>
+    public bool OldLesserTurns { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;

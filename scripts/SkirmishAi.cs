@@ -208,7 +208,7 @@ public sealed partial class Skirmish
         {
             if (p == Rules.PlayerSlot || AiSlots.Contains(p)) continue;
             _aiBlocks[p] = new byte[OriginalAiRules.BlockSize];
-            OriginalAiRules.Initialize(_aiBlocks[p], _participants[p], p, (byte)Rules.PlayerSlot, _aiCharacters, AiChain(p), (uint)Map.Width, (uint)Map.Height);
+            OriginalAiRules.Initialize(_aiBlocks[p], _participants[p], p, (byte)Rules.PlayerSlot, _aiCharacters, Rules.OldLesserTurns ? AiChain(p) : PoolChain(p), (uint)Map.Width, (uint)Map.Height);
         }
         TellCharacters();
     }
@@ -218,6 +218,10 @@ public sealed partial class Skirmish
     /// port's list, which differs after a birth in a freed place.</summary>
     internal List<(byte[] Record, byte[] Template)> AiChain(byte participant) =>
         (PlayerLed && participant == Rules.PlayerSlot ? PlayerChain.OrderBy(PoolOrder) : Actors.Where(a => a.Record[3] == participant && !a.Detached && a.PoolRecord != PoolDetached)).Select(a => (a.Record, a.Parameters)).ToList();
+    /// <summary>The whole chain of the participant in the order of the pool, with the objects the port keeps without an actor (the dens and the generators of the beasts): the garrison 209B0 of the hermits and the beasts draws a random byte for each object it passes and picks its walker by the weights along the chain.</summary>
+    private List<(byte[] Record, byte[] Template)> PoolChain(byte participant) =>
+        [.. Actors.Where(a => a.Record[3] == participant && !a.Detached && a.PoolRecord != PoolDetached).Select(a => (Place: PoolOrder(a), a.Record, Template: a.Parameters))
+            .Concat(LooseObjects.Where(o => o.Record[3] == participant).Select(o => (o.Place, o.Record, Template: ArmyTemplate(o.Record[0], o.Record[0xe])))).OrderBy(o => o.Place).Select(o => (o.Record, o.Template))];
 
     /// <summary>Participant records from the diplomacy state: +12 war mask, +34 message queue, +B9 relations.</summary>
     private void SyncParticipants()
@@ -262,7 +266,7 @@ public sealed partial class Skirmish
         }
         if (!PlayerLed) TickPlayerSquads(player);   // 1ED26, 1F078; the rest of the turn (209B0..23C11) is closed for the player by the flags +19E4..+1A34 of the character 0
         // 1E7F7 walks all [6C8] = [6C6] blocks (docs/ai.md «Какие участники получают ИИ»): the counter +1 and the census 1E87A every 32 steps run for every participant, also the mages', the animals'
-        // and the neutral ones (their strength +19F1 gates the multi-pit wrapper 2B74 and FS:1B7 readers). The rest of their turn (1ED26..23C11) is still not run for them (debt, docs/continuation.md).
+        // and the neutral ones (their strength +19F1 gates the multi-pit wrapper 2B74 and FS:1B7 readers), and so does the rest of the turn that their characters leave open (LesserTurn).
         var led = AiSlots;
         for (byte p = 0; p < _participantCount && p < _aiBlocks.Length; p++)
         {
@@ -270,8 +274,10 @@ public sealed partial class Skirmish
             BinaryPrimitives.WriteUInt32LittleEndian(other.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(other.AsSpan(1)) + 1);
             if ((BinaryPrimitives.ReadUInt32LittleEndian(other.AsSpan(1)) & 0x1f) == 0)
                 OriginalAiRules.Census(other, _participants[p], AiChain(p), (byte)Map.Width, (byte)Map.Height);
+            LesserTurn(p, other);
             OriginalAiTurn.Tribute(_aiTurnWorld!, p);
         }
+        _aiSlot = Rules.EnemySlot;
         if (!PlayerLed) OriginalAiTurn.Tribute(_aiTurnWorld!, player);   // 23244 stands before the test of the character: a player who has capitulated pays too
 
         if (!PlayerLed) foreach (int slot in led) { _aiSlot = slot; TurnOf((byte)slot); }
@@ -302,6 +308,19 @@ public sealed partial class Skirmish
         double took = (System.Diagnostics.Stopwatch.GetTimestamp() - t) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
         Profile[name] = (old.Ms + took, old.Calls + 1); ProfilePeak[name] = Math.Max(ProfilePeak.GetValueOrDefault(name), took);
     }
+
+    /// <summary>The services of 1E7EA between the census and 2323A for a participant that is no settlement: the hermits (character 2, +19E4 = 3: a unit now and then walks to a random cell of their land and the units go for
+    /// intruders) and the beasts (character 6, +19E4 = 5: every 2048 turns some walk to a random cell of the map; +1A14 = 2). Their characters close 221AE, 227C7, 23667 and 23C11 (+19FF, +1A15, +1A27, +1A34 = 0) and what follows
+    /// the tribute in 2323A. Until 26.12 none of this ran: Мирон stood still, healed at every 256th update and declared his war sooner than in the original (docs/hermit-turn.md).
+    /// A participant with an open economy and no settlement of the port (<see cref="AiSlots"/>) still gets the census alone (debt).</summary>
+    internal void LesserTurn(byte p, byte[] ai)
+    {
+        if (Rules.OldLesserTurns || ((ai[0x19ff] | ai[0x1a15] | ai[0x1a27] | ai[0x1a34]) & 1) != 0) return;
+        _aiSlot = p; _lesserTurn = true;
+        OriginalAiSquadSteps.Tick(ai, _aiSquadWorld!); _aiStates!.Run(ai); _aiGarrison!.Run(ai); _aiMilitary!.Run(ai);
+        OriginalAiRules.Upkeep(ai, PoolChain(p)); _lesserTurn = false;
+    }
+    [ImageDefault] private bool _lesserTurn;
 
     /// <summary>1E7EA for one AI settlement.</summary>
     private void TurnOf(byte me)
@@ -659,7 +678,7 @@ public sealed partial class Skirmish
     private sealed class AiSquadWorld(Skirmish battle) : IAiGarrisonWorld, IAiSquadStateWorld, IAiOrdersWorld, IAiEconomyWorld, IAiWorkerWorld
     {
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
-        public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle.AiChain(participant);
+        public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn ? battle.PoolChain(participant) : battle.AiChain(participant);
         public (byte[] Record, byte[] Template) Resolve(uint reference) => _search.Resolve(reference);
         // Cells outside the map read memory beyond the grid in the original; here they are empty.
         public uint Occupant(int plane, int cell) => cell >= 0 && cell < battle.Map.Width * battle.Map.Height ? _search.Occupant(plane, cell) : 0;
