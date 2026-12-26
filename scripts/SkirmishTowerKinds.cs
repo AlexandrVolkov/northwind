@@ -14,13 +14,16 @@ public sealed partial class Skirmish
     /// <summary>Accuracy of the machines on a tower for 9A1B: that of an arrow. On wheels it is 1 (the catapult) and 0 (the ballista), where a stone thrown over 9 cells hardly ever hits.</summary>
     public const byte TowerAccuracy = 8;
 
-    /// <summary>The template whose price is added to that of the tower: the catapult, the ballista, the archer.</summary>
+    /// <summary>The template of what stands on the top: the catapult, the ballista, the archer.</summary>
     public static int TowerTop(TowerKind kind) => kind switch { TowerKind.Catapult => 16, TowerKind.Ballista => 26, TowerKind.Scout => 1, _ => -1 };
     public static string TowerName(TowerKind kind) => kind switch { TowerKind.Catapult => "Башня с катапультой", TowerKind.Ballista => "Башня с баллистой", TowerKind.Scout => "Башня разведчика", _ => "Башня" };
+    /// <summary>The base is the plain tower without its archer; a machine adds half of its price, the scout nothing. The people are those of the plain tower for all (the user's decision, 27.12).</summary>
     public ResourceQuad TowerPrice(TowerKind kind)
     {
-        var tower = Price(TowerTemplate); if (kind == TowerKind.Plain) return tower; var top = Price(TemplateOf(TowerTop(kind)));
-        return new(tower.First + top.First, tower.Second + top.Second, tower.Third + top.Third, tower.Fourth + top.Fourth);
+        var tower = Price(TowerTemplate); if (kind == TowerKind.Plain) return tower;
+        var archer = Price(TemplateOf(TowerTop(TowerKind.Scout))); var top = kind == TowerKind.Scout ? default : Price(TemplateOf(TowerTop(kind)));
+        static uint Part(uint tower, uint archer, uint top) => tower - Math.Min(tower, archer) + top / 2;
+        return new(Part(tower.First, archer.First, top.First), Part(tower.Second, archer.Second, top.Second), Part(tower.Third, archer.Third, top.Third), tower.Fourth);
     }
     /// <summary>The people build it: the machines have to be known to them already, like for the factory.</summary>
     public bool KnowsTower(TowerKind kind, int participant) => Rules.TowerKinds && OriginalTechRules.Available(TreeOf(participant), 13)
