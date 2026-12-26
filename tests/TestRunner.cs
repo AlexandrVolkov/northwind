@@ -65,6 +65,7 @@ public partial class TestRunner : Node
                 case "original-texts": OriginalTextsChecks(); break;
                 case "building-effect-services": BuildingEffectServiceChecks(); BuildingFlagChecks(); break;
                 case "campaign-time": CampaignTimeChecks(); ClockStepChecks(); break;
+                case "campaign-frames": CampaignFrameChecks(); break;
                 case "worker-squad-world": WorkerSquadWorldChecks(); break;
                 case "worker-squad-world-scene": WorkerSquadWorldSceneChecks(); break;
                 case "player-away-ai": PlayerAwayAiChecks(); break;
