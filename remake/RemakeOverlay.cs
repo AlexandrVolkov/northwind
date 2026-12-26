@@ -9,6 +9,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
     public ControlGroups Groups { get; } = new();
     public AttackMove Marches { get; } = new(game);
     public RallyPoints Rally { get; } = new(game);
+    public OrderChain Chain { get; private set; } = null!;
     public RemakePanel Panel { get; private set; } = null!;
     public Alerts Alerts { get; } = new(game);
     public ReturnPoints Returns { get; } = new(game);
@@ -20,7 +21,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
 
     public override void _Ready()
     {
-        ProcessMode = ProcessModeEnum.Always; game.Hud.PanelHidden = true; game.LetterScrolling = false;
+        ProcessMode = ProcessModeEnum.Always; Chain = new OrderChain(game, Marches); game.Hud.PanelHidden = true; game.LetterScrolling = false;
         // Under the layer 2 of the port: its windows and its cursor stay in front of the panel.
         var layer = new CanvasLayer { Layer = 1 }; AddChild(layer); Panel = new RemakePanel(game, this); layer.AddChild(Panel);
     }
@@ -105,14 +106,39 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         else if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click && (click.DoubleClick || click.CtrlPressed) && !ToolArmed && game.MapScreenRect.HasPoint(click.Position)
             && game.Pick(GetViewport().GetCanvasTransform().AffineInverse() * click.Position) is { } unit) taken = SelectSameKind(unit);
         else if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right } order && game.MapScreenRect.HasPoint(order.Position))
-            taken = OrderAt(GetViewport().GetCanvasTransform().AffineInverse() * order.Position, order.ButtonIndex, order.ShiftPressed);
+            taken = OrderAt(GetViewport().GetCanvasTransform().AffineInverse() * order.Position, order.ButtonIndex, order.CtrlPressed, order.ShiftPressed);
+        else if (e is InputEventKey { Pressed: false, PhysicalKeycode: Key.Shift } && _chaining) { _chaining = false; game.CancelOrder(); }   // the tool stays only while Shift is held
         if (taken) GetViewport().SetInputAsHandled();
     }
+    private bool _chaining; private (Action Start, uint Producer)? _placeAgain;
+    /// <summary>The helpers that give orders of their own. The chain looks first at what the player ordered and gives its next step last.</summary>
+    public void TickOrders() { Chain.ReadOrders(); Marches.Tick(); Rally.Tick(); Chain.Tick(); }
     private static Vector2I CellOf(Vector2 world) => new((int)MathF.Floor(world.X / 32), (int)MathF.Floor(world.Y / 32));
-    /// <summary>The clicks the port has no order for: «Атаковать» on the ground goes there fighting, the right button with a producer selected sets its rally point.</summary>
-    public bool OrderAt(Vector2 world, MouseButton button, bool ground = false)
+    /// <summary>The clicks the port has no order for: «Атаковать» on the ground goes there fighting, the right button with a producer selected sets its rally point, the far end of a patrol, and with Shift every order that comes after the others.
+    /// <paramref name="ground"/> takes the place for ground whoever stands there (Ctrl, the small map).</summary>
+    public bool OrderAt(Vector2 world, MouseButton button, bool ground = false, bool queue = false)
     {
         if (!MapActive) return false;
+        if (button == MouseButton.Left && queue && game.PlacingBuilding && !game.PlacingLeader) { _placeAgain = Panel.Commands.LastPlacement; return false; }   // the port places it
+        if (button == MouseButton.Left && Panel.Commands.PatrolArmed)
+        {
+            bool joins = queue && game.Selection.Count > 0 && game.Selection.All(Chain.Patrols);
+            if (joins ? Chain.Add(game.Selection, new(OrderChain.Kind.March, CellOf(world))) : Chain.Patrol(game.Selection, CellOf(world))) { game.InterfaceSound(SkirmishMain.OrderSound); Mark(world, new Color("ffd36b")); }
+            else Tell("Туда не пройти");
+            if (queue) _chaining = true; else game.CancelOrder(); return true;
+        }
+        if (queue && (button == MouseButton.Right && !ToolArmed || button == MouseButton.Left && game.PendingOrder is 2 or 3) && game.Selection.Any(id => game.Battle.Find(id) is { Team: 0, Alive: true, Structure: false }))
+        {
+            var cell = CellOf(world); var target = ground ? null : game.Pick(world);
+            var step = game.PendingOrder switch
+            {
+                2 => new(OrderChain.Kind.Walk, cell),
+                3 => target != null && game.Battle.Attackable(target) ? new(OrderChain.Kind.Strike, cell, target.Id) : new(OrderChain.Kind.March, cell),
+                _ => ground ? new(OrderChain.Kind.Walk, cell) : Chain.Meaning(game.Selection, world, cell),
+            };
+            if (Chain.Add(game.Selection, step)) { game.InterfaceSound(SkirmishMain.OrderSound); Mark(world, new Color(step.Kind is OrderChain.Kind.March or OrderChain.Kind.Strike ? "ff6a4a" : "7fe08a")); } else Tell("Этот приказ в цепочку не добавить");
+            if (button == MouseButton.Left) _chaining = true; return true;
+        }
         if (button == MouseButton.Left && game.PendingOrder == 3)
         {
             if (!ground && game.Pick(world) is { } target && game.Battle.Attackable(target)) return false;   // the order of the port
@@ -137,7 +163,12 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (_diplomacy > 0 && (_diplomacy -= delta) <= 0 && game.Messages is not { Open: true }) Tell("Вы пока ни с кем не познакомились");
         if (_noticeTime > 0) _noticeTime -= delta;
         if (_mark.Left > 0) _mark.Left -= delta;
-        game.Battle.SetCheats(CheatSettings.Chosen); Marches.Tick(); Rally.Tick(); Alerts.Tick();
+        game.Battle.SetCheats(CheatSettings.Chosen); TickOrders(); Alerts.Tick();
+        if (_placeAgain is { } again)
+        {   // Shift with a building: the same tool once more. A refused place keeps the tool by itself.
+            _placeAgain = null;
+            if (!game.PlacingBuilding && game.Battle.Find(again.Producer) is { Alive: true } producer) { game.SelectOne(producer.Id); again.Start(); }
+        }
         if (MapActive && Returns.Tick()) Tell("Игра сохранена, вернуться: F8");
     }
 
@@ -149,6 +180,7 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
         if (!game.ReadyToPlay || game.CampaignMapOpen) return;
         if (_mark.Left > 0) { float t = (float)(_mark.Left / .6); DrawArc(_mark.At, 6 + 12 * t, 0, Mathf.Tau, 32, new Color(_mark.Color, t), 2, true); DrawCircle(_mark.At, 2.5f, new Color(_mark.Color, t)); }
         foreach (uint id in game.Selection) if (game.Battle.Find(id) is { } producer && Rally.Of(id) is { } point) DrawRally(producer.Position, (Vector2)point * 32 + Vector2.One * 16);
+        DrawChains();
         bool all = Input.IsKeyPressed(Key.Alt); var view = game.VisibleWorld().Grow(64);
         foreach (var a in game.DrawnObjects.Where(a => view.HasPoint(a.Position) && ShowsHealth(a, all)))
         {
@@ -156,6 +188,24 @@ public partial class RemakeOverlay(SkirmishMain game) : Node2D
             var top = a.Structure ? new Vector2(a.Position.X, game.Battle.Bounds(a).Position.Y - 6) : a.Position - new Vector2(0, 24);
             DrawRect(new Rect2(top - new Vector2(width / 2 + 1, 1), new Vector2(width + 2, 5)), new Color(0, 0, 0, .75f));
             DrawRect(new Rect2(top - new Vector2(width / 2, 0), new Vector2(width * share, 3)), RemakePanel.HealthColor(share));
+        }
+    }
+    /// <summary>The way of the selected units through the orders ahead of them. Units of one chain are drawn once, from the middle of them.</summary>
+    private void DrawChains()
+    {
+        var drawn = new HashSet<OrderChain.Step>(ReferenceEqualityComparer.Instance);
+        foreach (uint id in game.Selection)
+        {
+            var steps = Chain.Ahead(id); if (steps.Count == 0 || !drawn.Add(steps[0])) continue;
+            var units = game.Selection.Where(u => Chain.Ahead(u) is [var first, ..] && ReferenceEquals(first, steps[0])).Select(game.Battle.Find).OfType<SkirmishActor>().ToList();
+            var from = units.Aggregate(Vector2.Zero, (sum, a) => sum + a.Position) / Math.Max(1, units.Count); int number = 1;
+            foreach (var step in steps)
+            {
+                var to = game.Battle.Find(step.Target)?.Position ?? (Vector2)step.Cell * 32 + Vector2.One * 16; var color = Chain.Patrols(id) ? new Color("ffd36b") : step.Kind is OrderChain.Kind.March or OrderChain.Kind.Strike ? new Color("ff7a5a") : new Color("8fe09a");
+                var start = number == 1 ? from : from.MoveToward(to, 9); var end = to.MoveToward(from, 9);
+                DrawDashedLine(start, end, new Color(0, 0, 0, .5f), 3, 8); DrawDashedLine(start, end, color, 1.5f, 8); DrawCircle(to, 8, new Color(0, 0, 0, .65f)); DrawArc(to, 8, 0, Mathf.Tau, 24, color, 1.5f, true);
+                DrawString(ThemeDB.FallbackFont, to + new Vector2(-8, 4), number++.ToString(), HorizontalAlignment.Center, 16, 11, Colors.White); from = to;
+            }
         }
     }
     private void DrawRally(Vector2 from, Vector2 to)
