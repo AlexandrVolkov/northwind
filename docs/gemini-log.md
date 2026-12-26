@@ -1116,3 +1116,9 @@
 Сделано: создан оракул Unicorn полного прохода `LE:1 42BB` `tools/stalled_unit_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/stalled-unit.json` (**20** сцен × 300 обновлений на v16 дампах `war1-300`, `map2-21800`, 0 ошибок), отчёт `docs/stalled-unit.md` и тест `tests/test_stalled_unit.py` (2/2 OK).
 Доказательства: **17/20** сцен сбросили приказ (`+14 & 7 == 0`) за `3..225` обновлений без единого таймера на 120 шагов; рабочие/носильщики делают `1434..1450` вызовов `7FA7` и `150..153` `73F5`/`7FF0`, всадник держит `+14=01` все 300 шагов.
 Проверки: `python3 tools/stalled_unit_audit.py --write && --check`, `python3 -m unittest tests/test_stalled_unit.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G131: Последние 3,9 КБ «частично» в `LE:1` — 2026-12-26
+Коммиты: см. следующий коммит `G131:` в `gemini-work`.
+Сделано: создан инструмент `tools/le1_partial_packs_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/le1-partial-packs.json` (**79** `partial`-участков, ровно **3934 Б**, пробы Unicorn первых 5 диапазонов), отчёт `docs/le1-partial-packs.md` и тест `tests/test_le1_partial_packs.py` (2/2 OK).
+Доказательства: первые 5 пакетов дают **2813 Б** (71,5% всего остатка): `0x07497..0x079C0` (`route-search-state-machine`, `1321 Б`), `0x0FC63..0x0FEC6` (`cx-c101-real-map-read`, `611 Б`), `0x02480..0x02646` (`cx-c101-empty-world-init`, `454 Б`), `0x09210..0x092FC` (`worker-animation-dispatch`, `236 Б`), `0x08F70..0x0902F` (`worker-approach`, `191 Б`).
+Проверки: `python3 tools/le1_partial_packs_audit.py --write && --check`, `python3 -m unittest tests/test_le1_partial_packs.py -v`, `python3 tools/docs_link_audit.py --check`.
