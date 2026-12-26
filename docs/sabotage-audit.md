@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 251 проверок. Для 232 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 252 проверок. Для 232 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -22,6 +22,7 @@
 
 | Генератор | Связанный тест C# | Проверка |
 |---|---|---|
+| [verify_absent_player_world](../tools/verify_absent_player_world.py) | — | Unicorn: 3 валидные поломки оплаты/допуска постройки; 14×800h настоящих шагов, исходы ИИ игрока с замком и без; [test_absent_player_world](../tests/test_absent_player_world.py) |
 | [verify_ai_census](../tools/verify_ai_census.py) | [OriginalAiChecks](../tests/OriginalAiChecks.cs) | C# previous_gold XOR 1 |
 | [verify_ai_economy](../tools/verify_ai_economy.py) | [OriginalAiEconomyChecks](../tests/OriginalAiEconomyChecks.cs) | C# seed XOR 1 |
 | [verify_ai_formations](../tools/verify_ai_formations.py) | [OriginalAiFormationChecks](../tests/OriginalAiFormationChecks.cs) | C# salt XOR 1 |
