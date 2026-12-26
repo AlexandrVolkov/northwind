@@ -93,8 +93,9 @@ public partial class TestRunner
                 Check(b.Occupancy.Cells[high - b.Map.Width * b.Map.Height] == b.Hero.Id && foe.Record[3] != player, "Two objects over one cell"); Key_(Key.F4); Key_(Key.F4); SmallMap("Two planes"); b.Occupancy.SetCell(high, kept);
             }
             // AFA6: the castle does not build where the player has not been
-            int gold = (int)b.Gold, count = b.Actors.Count;
-            scene.Selection.Clear(); if (b.PlayerCastle.Alive) scene.Selection.Add(b.PlayerCastle.Id); scene.BeginFarmPlacement();
+            scene.Selection.Clear(); if (b.PlayerCastle.Alive) scene.Selection.Add(b.PlayerCastle.Id);
+            Key_(Key.Escape); for (int k = 0; k < 3; k++) scene._Process(0.1); Check(!scene.InventoryActive, "the inventory of the hero is closed");   // it takes every click on the map (486D)
+            int gold = (int)b.Gold, count = b.Actors.Count; scene.BeginFarmPlacement();
             if (scene.PlacingFarm)
             {
                 var spot = Enumerable.Range(0, b.Map.Width * b.Map.Height).Select(i => new Vector2I(i % b.Map.Width, i / b.Map.Width)).Where(c => c.X >= 16 && c.Y >= 16 && c.X < b.Map.Width - 16 && c.Y < b.Map.Height - 16 && b.ProbeFarm(c).Status == ConstructionPlacementStatus.Clear).ToArray();
