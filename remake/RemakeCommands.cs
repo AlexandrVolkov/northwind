@@ -24,17 +24,15 @@ public sealed class RemakeCommands(SkirmishMain game)
         {
             int cell = 0;
             foreach (var item in game.BuildItems().Take(10))
-                card.Add(new(cell, Grid[cell++].ToString(), item.Template.Name, null, item, IsUnit(producer, item) || game.Battle.CanAfford(item.Template), game.PlacingTemplate?.TemplateIndex == item.TemplateIndex));
+                card.Add(new(cell, Grid[cell++].ToString(), item.Template.Name, null, item, IsUnit(producer, item) || game.Battle.CanAfford(item.Template), game.PlacingTemplate?.TemplateIndex == item.TemplateIndex && (item.TemplateIndex != 13 || game.PlacingTower == TowerKind.Plain)));
+            if (game.Battle.Rules.TowerKinds && Skirmish.IsFactory(producer))
+                foreach (var kind in new[] { TowerKind.Catapult, TowerKind.Ballista, TowerKind.Scout })
+                    if (cell < 10 && game.Battle.KnowsTower(kind, game.Battle.Rules.PlayerSlot))
+                        card.Add(new(cell, Grid[cell++].ToString(), Skirmish.TowerName(kind), null, new(game.Battle.TowerTemplate, 13, () => game.BeginTowerPlacement(kind)), game.Battle.CanAfford(game.Battle.TowerPrice(kind)),
+                            game.PlacingTemplate?.TemplateIndex == 13 && game.PlacingTower == kind, false, kind));
         }
         if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair)
             card.Add(new(13, "V", building.NoAutoRepair ? "Автопочинка выключена" : "Автопочинка включена", null, null, true, !building.NoAutoRepair, true));
-        if (Single is { Team: 0 } tower && game.Battle.Rules.TowerKinds && game.Battle.IsPlainTower(tower))
-            foreach (var (kind, cell, name) in new[] { (TowerKind.Catapult, 0, "Катапульта на башню"), (TowerKind.Ballista, 1, "Баллиста на башню"), (TowerKind.Scout, 2, "Разведчик на башню") })
-                if (game.Battle.KnowsTower(kind, game.Battle.Rules.PlayerSlot))
-                {
-                    var template = game.Battle.TemplateOf(Skirmish.TowerTop(kind));
-                    card.Add(new(cell, Grid[cell].ToString(), name, null, new(template, Skirmish.TowerTop(kind), () => game.Battle.RebuildTower(tower, kind)), game.Battle.CanAfford(template), false, false, kind));
-                }
         return card;
     }
     private bool CanList(SkirmishActor producer) => producer.Id == game.Battle.PlayerCastle.Id || game.SelectedProducer != null;
@@ -60,7 +58,7 @@ public sealed class RemakeCommands(SkirmishMain game)
         if (command.Mending) return Single is { } building && game.Battle.SetAutoRepair(building, building.NoAutoRepair);
         if (command.Slot is { } slot) { if (First is not { } unit) return false; game.OrderSlot(unit, slot); return true; }
         if (command.Item is not { } item || Single is not { } producer) return false;
-        if (command.Tower != TowerKind.Plain || !IsUnit(producer, item)) { item.Start(); return true; }
+        if (!IsUnit(producer, item)) { item.Start(); return true; }
         int free = producer.Record.AsSpan(0x22, 5).ToArray().Count(t => t == 0xff);
         for (int k = 0; k < (many ? Math.Max(1, free) : 1); k++) item.Start();
         if ((producer.Record[0x14] & 7) != 4 && (producer.Record[0x14] & 0x40) == 0) game.Battle.StartProduction(producer);   // the original waits for «Построить»; here the order starts at once

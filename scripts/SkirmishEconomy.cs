@@ -18,7 +18,8 @@ public sealed partial class Skirmish
     public TemplateEntry WorkerTemplate => _templates.Armies["ARMY__02.DAT"].Templates[10];
     public TemplateEntry MilitiaTemplate => _templates.Armies["ARMY__02.DAT"].Templates[0];
     public static ResourceQuad Price(TemplateEntry template) => OriginalResourceRules.ReadPrice(Convert.FromHexString(template.RawRecordHex));
-    public bool CanAfford(TemplateEntry template) => OriginalConstructionRules.TryDebitUpfront(Resources, Price(template)).Accepted;
+    public bool CanAfford(TemplateEntry template) => CanAfford(Price(template));
+    public bool CanAfford(ResourceQuad price) => OriginalConstructionRules.TryDebitUpfront(Resources, price).Accepted;
     public static string PriceText(TemplateEntry template)
     {
         var price = Price(template); var parts = new List<string>();
@@ -28,9 +29,10 @@ public sealed partial class Skirmish
         if (price.Fourth != 0) parts.Add($"{price.Fourth} чел.");
         return string.Join("\n", parts.Chunk(2).Select(pair => string.Join(" · ", pair)));
     }
-    public string MissingResources(TemplateEntry template)
+    public string MissingResources(TemplateEntry template) => MissingResources(Price(template));
+    public string MissingResources(ResourceQuad price)
     {
-        var price = Price(template); var missing = new List<string>();
+        var missing = new List<string>();
         if (Metal < price.First) missing.Add($"металла: {price.First - Metal}");
         if (Wood < price.Second) missing.Add($"дерева: {price.Second - Wood}");
         if (Gold < price.Third) missing.Add($"золота: {price.Third - Gold}");
@@ -228,6 +230,11 @@ public sealed partial class Skirmish
         var template = TemplateOf(index); string name = template.Name.ToLowerInvariant();
         if (ProbeIndex(index, cell).Status != ConstructionPlacementStatus.Clear) { Log($"Для постройки ({name}) нужна свободная площадка рядом с замком."); return null; }
         if (!Spend(template)) return null;
+        var factory = PlaceIndex(index, cell);
+        Log(index == 15 ? "Завод строится. Мосты и башни строят через него." : index == 14 ? "Ворота строятся." : "Башня строится."); return factory;
+    }
+    private SkirmishActor PlaceIndex(int index, Vector2I cell)
+    {
         var factory = NewEconomyActor(index, cell, false);
         factory.ConstructionDuration = factory.ConstructionRemaining = factory.Template.InitialCondition * Math.Max(1, (int)factory.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(factory.Record);
@@ -236,7 +243,7 @@ public sealed partial class Skirmish
         if (index == 12) { factory.Record[0x22] = factory.Record[0x23] = 1; factory.Record[0x15] = 0; }   // the laboratory's AH=0
         Actors.Add(factory);
         Occupancy.WriteFootprint(factory.Parameters[3], factory.Parameters[4], factory.Record[0x0d], (uint)factory.Position.X, (uint)factory.Position.Y, factory.Id); BuildingLaid(factory);
-        Log(index == 15 ? "Завод строится. Мосты и башни строят через него." : index == 14 ? "Ворота строятся." : "Башня строится."); return factory;
+        return factory;
     }
     public ConstructionPlacement ProbeBarracks(Vector2I cell) => ProbeEconomyBuilding(cell, BarracksTemplate);
     public SkirmishActor? BuildBarracks(Vector2I cell)
