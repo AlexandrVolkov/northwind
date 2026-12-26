@@ -14,6 +14,7 @@ public partial class TestRunner
         var alone = packed.Instantiate<SkirmishMain>(); AddChild(alone); await Frames(2);
         Check(!alone.GetChildren().OfType<RemakeOverlay>().Any(), "The port alone has no overlay of the remake");
         Check(!alone.Hud.PanelHidden && alone.MapArea == null && alone.LetterScrolling, "The port alone keeps its panel, its map window and its keys");
+        Check(alone.Battle.Rules is { HeroReturns: false, AutoRepair: false }, "The port alone has none of the new rules");
         alone.QueueFree(); await Frames(2);
 
         var director = RemakeDirector.Install(GetTree());
@@ -65,7 +66,6 @@ public partial class TestRunner
 
         await PanelChecks(game, overlay, militia, archers);
         await OrderChecks(game, overlay);
-        await AlertChecks(game, overlay);
         if (DisplayServer.GetName() != "headless")
         {
             await Press(KeyOf(Key.Key1)); game.FocusWorld(b.PlayerCastle.Position); await RemakeShot("remake");
@@ -74,6 +74,16 @@ public partial class TestRunner
         game.Restart(); await Frames(2);
         Check(game.Battle != left && overlay.Groups.Members(game.Battle, 1).Count == 0, "Another world starts without groups");
         director.QueueFree(); game.QueueFree(); await Frames(2); if (drawn) RenderingServer.RenderLoopEnabled = true;
+    }
+    /// <summary>The mode <c>remake-rules</c>: the events, the autosaves and the new rules, beside the mode <c>remake</c>.</summary>
+    private async System.Threading.Tasks.Task RemakeRuleChecks()
+    {
+        bool drawn = DisplayServer.GetName() != "headless"; if (drawn) RenderingServer.RenderLoopEnabled = false;
+        for (int i = 0; i < 2; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);   // the root takes no children while it is being set up
+        var director = RemakeDirector.Install(GetTree()); var game = GD.Load<PackedScene>("res://scenes/skirmish.tscn").Instantiate<SkirmishMain>(); AddChild(game);
+        for (int i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var overlay = game.GetChildren().OfType<RemakeOverlay>().Single(); await AlertChecks(game, overlay); await RuleChecks(game, overlay);
+        director.QueueFree(); game.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); if (drawn) RenderingServer.RenderLoopEnabled = true;
     }
     /// <summary>A picture of the window. Nothing is drawn between the pictures (<c>RenderLoopEnabled</c>): the software renderer of the cloud is slow.</summary>
     private async System.Threading.Tasks.Task RemakeShot(string name)
@@ -208,5 +218,37 @@ public partial class TestRunner
             overlay.Panel.Press(overlay.Panel.ReturnRect(1).GetCenter(), MouseButton.Left); Check(overlay.ReturnList == null && Math.Abs(game.Battle.Elapsed - times[2]) < 1, $"The second row goes back to the second newest ({game.Battle.Elapsed:0.0}, {times[2]:0.0})");
         }
         finally { foreach (var p in kept) if (mine.TryGetValue(p, out var bytes)) System.IO.File.WriteAllBytes(p, bytes); else System.IO.File.Delete(p); }
+    }
+    /// <summary>The new rules: the return of the leader, here and to another map, the repair by itself; the journal repeats all of it.</summary>
+    private async System.Threading.Tasks.Task RuleChecks(SkirmishMain game, RemakeOverlay overlay)
+    {
+        async System.Threading.Tasks.Task Frames(int n) { for (int i = 0; i < n; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
+        string file = game.CampaignSavePath; game.CampaignSavePath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"nw-remake-{System.Environment.ProcessId}.sav"); game.SetProcess(false);
+        game.Restart(); await Frames(2); var b = game.Battle; Check(b.Rules is { HeroReturns: true, AutoRepair: true }, "The remake has its rules");
+        void Run(Skirmish w, double seconds) { for (int k = 0; k < seconds * 18.2 / 10; k++) w.Advance(10 / w.Rules.TicksPerSecond); }
+        // The repair by itself.
+        var castle = b.PlayerCastle; int full = castle.Template.InitialCondition; Run(b, 1); castle.Health = full - 20; Run(b, 60); int mended = castle.Health; Check(mended > full - 20, $"The castle mends itself ({full - 20} -> {mended} of {full})");
+        game.SelectOne(castle.Id); var card = overlay.Panel.Commands.Card(); Check(card.Single(c => c.Mending) is { Armed: true, Key: "V" } && card.Select(c => c.Cell).Distinct().Count() == card.Count, "The card shows the repair by itself on");
+        overlay.Panel.Commands.PressKey("V", false); Check(castle.NoAutoRepair && !castle.Repairing, "V switches it off here"); castle.Health = full - 20; Run(b, 20); Check(castle.Health <= full - 20, "The castle is not mended any more");
+        await RemakeShot("remake-repair");
+        overlay.Panel.Commands.PressKey("V", false); Check(!castle.NoAutoRepair, "V switches it on again");
+        // The leader falls and comes back at the castle.
+        var hero = b.Hero; hero.Record[0x16] = 33; b.SettlementItems((byte)b.Rules.PlayerSlot)[0] = 5; hero.Health = 0; Run(b, 3);
+        Check(!b.Hero.Alive && b.Outcome == "" && b.HeroReturnsIn is > 20 and < 30, $"The fallen leader is awaited ({b.HeroReturnsIn:0.0} s, {b.Outcome})"); overlay.Alerts.Tick(); await RemakeShot("remake-fallen");
+        Run(b, 32); Check(b.Hero.Alive && b.Hero.Id != hero.Id && b.Outcome == "", "The leader is back"); Check((b.Hero.Position - castle.Position).Length() < 320, $"at the castle ({b.Hero.Cell}, {castle.Cell})");
+        Check(b.Hero.Record[0x16] >= 33 && b.Hero.Health >= b.Hero.MaxHealth / 2 && b.SettlementItems((byte)b.Rules.PlayerSlot)[0] == 5, "with his experience, half of his health and his items");
+        var from = b.Hero.Cell; b.Move([b.Hero.Id], from + new Vector2I(0, 4)); Run(b, 6); Check(b.Hero.Cell != from, "and he takes orders");
+        // Another map without a castle: he goes back to the first one.
+        Check(game.TravelTo(2) && MapAssets.Current == 2, "The leader goes to the map 2"); var second = game.Battle; Check(second.HeroCastle() == null, "There is no castle of his there");
+        second.Hero.Health = 0; for (int k = 0; k < 400 && MapAssets.Current == 2 && second.Outcome == ""; k++) { game._Process(.1); }
+        Check(MapAssets.Current == 1 && game.Battle.Hero.Alive && game.Battle.Outcome == "", $"He comes back on the map 1 (map {MapAssets.Current}, «{second.Outcome}»)");
+        if (MapAssets.Current == 1 && game.Battle.HeroCastle() is { } home) Check((game.Battle.Hero.Position - home.Position).Length() < 480, $"near his castle ({game.Battle.Hero.Cell}, {home.Cell})");
+        // The journal repeats the deaths and the returns.
+        var now = game.Battle; var data = SkirmishSave.Capture(now, "check"); var again = SkirmishMain.RestoreSkirmish(data);
+        Check(again.Hero.Cell == now.Hero.Cell && again.Hero.Health == now.Hero.Health && again.PlayerCastle.Health == now.PlayerCastle.Health && again.UpdatesRun == now.UpdatesRun, "The journal gives the same world"); again.Dispose();
+        // No castle anywhere: the defeat of the original.
+        game.Restart(); b = game.Battle; b.PlayerCastle.Health = 0; b.Hero.Health = 0; for (int k = 0; k < 400 && b.Outcome == ""; k++) b.Advance(10 / b.Rules.TicksPerSecond);
+        Check(b.Outcome.StartsWith("Поражение") && !b.Hero.Alive, "Without a castle the mission is lost");
+        System.IO.File.Delete(game.CampaignSavePath); game.CampaignSavePath = file; game.SetProcess(true); game.Restart(); await Frames(2);
     }
 }

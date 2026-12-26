@@ -9,11 +9,14 @@ public partial class RemakeDirector : Node
         if (tree.Root.GetNodeOrNull<RemakeDirector>("Remake") is { } running) return running;
         var director = new RemakeDirector { Name = "Remake" }; tree.Root.AddChild(director); return director;
     }
-    public override void _EnterTree() => GetTree().NodeAdded += Attach;
-    public override void _ExitTree() => GetTree().NodeAdded -= Attach;
+    public override void _EnterTree() { GetTree().NodeAdded += Attach; SkirmishMain.ExtraRules = Rules; }
+    public override void _ExitTree() { GetTree().NodeAdded -= Attach; SkirmishMain.ExtraRules = null; }
+    /// <summary>The rules of the remake (docs/remake.md, «Новые правила»): all of them are off in the port.</summary>
+    public static void Rules(SkirmishRules rules) { rules.HeroReturns = true; rules.AutoRepair = true; }
     private static void Attach(Node node)
     {
         if (node is not SkirmishMain game) return;
+        if (GameSession.NewGame && System.IO.Directory.Exists(System.IO.Path.GetDirectoryName(ReturnPoints.PathOf(0)))) ReturnPoints.Clear();
         // After its own _Ready, so that the overlay is the last child: drawn over the world of the port and first to get the input.
         game.Ready += () => game.AddChild(new RemakeOverlay(game));
     }
