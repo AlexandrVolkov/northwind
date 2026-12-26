@@ -129,7 +129,7 @@ public sealed partial class Skirmish
         public IReadOnlyList<ItemObject> Objects(int owner) => battle.Actors.Where(a => a.Alive && !a.Scenery && a.Record[3] == owner).Select(a => new ItemObject(a.Record, a.Structure)).ToList();
         public void FleeRequest(byte[] record) => OriginalCombatRules.Flee(record, (byte)battle.Map.Width, (byte)battle.Map.Height, battle._terrainCatalog);
         public void Message() => battle.RequestItemWindow();   // 12491: 5593 for the player
-        public void Sound(byte id) { }
+        public void Sound(byte id) { }   // 1249B, always 13h right after 12491: the scene plays it with the window (SkirmishMain.OpenPickedItem)
         // the dialog handlers (OriginalQuestRules)
         public DiplomacyState Diplomacy => battle.Diplomacy; public OriginalItemRules Items => battle.ItemRules;
         public bool Stat5(int owner) => owner < battle.Diplomacy.Count && battle.Diplomacy.Dead[owner];

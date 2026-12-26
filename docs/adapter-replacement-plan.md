@@ -6,11 +6,11 @@
 
 ## 1. Сводка
 
-- Записей адаптеров/заглушек/исключений: **117** (из них `исключение пользователя`: **14**)
-  - статус `ported` по привязанной пометке: **86**
+- Записей адаптеров/заглушек/исключений: **118** (из них `исключение пользователя`: **14**)
+  - статус `ported` по привязанной пометке: **87**
   - статус `partial` / `partial + ported`: **14**
   - без прямой пометки: **17**
-  - с существующей фикстурой/тестом `tests/`: **100**
+  - с существующей фикстурой/тестом `tests/`: **101**
 - Псевдообработчиков `0xf000xxxx` в `SkirmishActionWorld.cs` (G44): **7**
 
 ## 2. План замены адаптеров из `docs/adapter-registry.md`
@@ -96,6 +96,7 @@
 | `scripts/SkirmishMain.cs` | `BuildMenuOpen` | временный адаптер | `LE:1 0x538D`, `LE:1 0x53A8` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `StartClock` | временный адаптер | `LE:1 0x2CDA`, `LE:1 0x2D9E` | partial + ported | да: `block-rest.json`, `BlockPortChecks.cs` | пометка `partial` (интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37)) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `PendingOrder` | временный адаптер | `LE:1 0xA10B`, `ARMY__00.WRK 0x3A9` | ported | да: `unit-actions.json`, `SkirmishChecks.cs` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
+| `scripts/SkirmishMain.cs` | `ApplyPanelOrder` | временный адаптер | `LE:1 0x4D50`, `LE:1 0x4E40` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `ProcessBody` | временный адаптер | `LE:1 0x9C57`, `LE:1 0x1C40` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `OrderTimber` | временный адаптер | `LE:1 0x50F4`, `LE:1 0x53D3` | ported | да: `unit-actions.json`, `verify_unit_actions.py` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
 | `scripts/SkirmishMain.cs` | `StopAndMine` | временный адаптер | `LE:1 0x1F653`, `LE:1 0x206D5` | ported | да: `ai-workers.json`, `ai-squads.json` | интерфейсный мост Godot, группы игрока (G39), курсор (C106), примитивы `DrawBody` (G37) | подключить `SelectBox`/`SelectSingle` (G39), анимацию курсора 35–44/45–54 (C106) и убрать сдвиги примитивов (G37) |
