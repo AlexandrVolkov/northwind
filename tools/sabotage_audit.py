@@ -16,6 +16,7 @@ MAP_CHECKS = {name: rest for name, *rest in MAP_SCRIPTS}
 
 
 OTHER_CHECKS = {
+    "player_away_ai": "Unicorn: 3 валидные поломки назначения характера; 6 реальных состояний и 800h шагов на карте; [test_player_away_ai](../tests/test_player_away_ai.py)",
     "start_phantom": "Unicorn: 3 валидные поломки появления/жизни/частоты; 6×300 обновлений карты 1, реальные службы; [test_start_phantom](../tests/test_start_phantom.py)",
     "campaign_time": "Unicorn: 3 валидные поломки фазы/разрядности/первых шагов; 30 случаев настоящей загрузки и 11087; [test_campaign_time](../tests/test_campaign_time.py)",
     "template_pointer": "Unicorn: 3 поломки шага DAT и полей DL/DH, 96 загрузок / 11712 приказов; [test_template_pointer](../tests/test_template_pointer.py)",

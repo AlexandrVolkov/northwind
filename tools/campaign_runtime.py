@@ -13,7 +13,7 @@ from scenario_campaign_read import FS, GDT
 from scenario_full_load import L3
 
 
-def run(cpu, entry, eax=0, ebx=0, count=100_000_000):
+def run(cpu, entry, eax=0, ebx=0, count=100_000_000, esi=0):
     cpu.mem_write(0x80000, struct.pack("<I", STOP))
     for reg in [
         UC_X86_REG_EAX,
@@ -27,6 +27,7 @@ def run(cpu, entry, eax=0, ebx=0, count=100_000_000):
         cpu.reg_write(reg, 0)
     cpu.reg_write(UC_X86_REG_EAX, eax)
     cpu.reg_write(UC_X86_REG_EBX, ebx)
+    cpu.reg_write(UC_X86_REG_ESI, esi)
     cpu.reg_write(UC_X86_REG_ESP, 0x80000)
     cpu.reg_write(UC_X86_REG_EFLAGS, 2)
     # Hooks/mutations may be installed after a loader has already translated these blocks.
