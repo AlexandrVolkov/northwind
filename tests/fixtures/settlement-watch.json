@@ -1,0 +1,104 @@
+[
+  {
+    "map": 1,
+    "player": 0,
+    "checks": 156,
+    "attempts": [],
+    "transfers": [],
+    "steps": 40000
+  },
+  {
+    "map": 2,
+    "player": 0,
+    "checks": 156,
+    "attempts": [],
+    "transfers": [],
+    "steps": 40000
+  },
+  {
+    "map": 3,
+    "player": 0,
+    "checks": 156,
+    "attempts": [],
+    "transfers": [],
+    "steps": 40000
+  },
+  {
+    "map": 4,
+    "player": 0,
+    "checks": 156,
+    "attempts": [],
+    "transfers": [],
+    "steps": 40000
+  },
+  {
+    "map": 5,
+    "player": 1,
+    "checks": 156,
+    "attempts": [],
+    "transfers": [],
+    "steps": 40000
+  },
+  {
+    "map": 6,
+    "player": 2,
+    "checks": 156,
+    "attempts": [
+      [
+        24574,
+        3
+      ]
+    ],
+    "transfers": [
+      [
+        24574,
+        783,
+        5
+      ]
+    ],
+    "steps": 40000
+  },
+  {
+    "map": 7,
+    "player": 1,
+    "checks": 156,
+    "attempts": [],
+    "transfers": [],
+    "steps": 40000
+  },
+  {
+    "map": 8,
+    "player": 1,
+    "checks": 156,
+    "attempts": [
+      [
+        17919,
+        3
+      ]
+    ],
+    "transfers": [
+      [
+        17919,
+        783,
+        4
+      ]
+    ],
+    "steps": 40000
+  },
+  {
+    "map": 9,
+    "player": 2,
+    "checks": 156,
+    "attempts": [],
+    "transfers": [],
+    "steps": 40000
+  },
+  {
+    "map": 10,
+    "player": 2,
+    "checks": 156,
+    "attempts": [],
+    "transfers": [],
+    "steps": 40000
+  }
+]
