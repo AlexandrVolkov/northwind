@@ -1,0 +1,176 @@
+{
+  "source": "LE:1 + ARMY__01/02.WRK Unicorn audit of +0F bit 10h",
+  "cases": [
+    {
+      "case": "a1_1ef_busy",
+      "source": "ARMY__01.WRK:1EF",
+      "init_0f": "04",
+      "init_param": "+22=00",
+      "out_0f": "14",
+      "bit10": true,
+      "out_22": "00"
+    },
+    {
+      "case": "a1_1ef_idle",
+      "source": "ARMY__01.WRK:1EF",
+      "init_0f": "14",
+      "init_param": "+22=ff",
+      "out_0f": "04",
+      "bit10": false,
+      "out_22": "ff"
+    },
+    {
+      "case": "a1_316_busy",
+      "source": "ARMY__01.WRK:316",
+      "init_0f": "00",
+      "init_param": "+22=02",
+      "out_0f": "10",
+      "bit10": true,
+      "out_22": "02"
+    },
+    {
+      "case": "a1_316_idle",
+      "source": "ARMY__01.WRK:316",
+      "init_0f": "1f",
+      "init_param": "+22=ff",
+      "out_0f": "0f",
+      "bit10": false,
+      "out_22": "ff"
+    },
+    {
+      "case": "a1_49a_busy",
+      "source": "ARMY__01.WRK:49A",
+      "init_0f": "04",
+      "init_param": "+22=01",
+      "out_0f": "14",
+      "bit10": true,
+      "out_22": "01"
+    },
+    {
+      "case": "a1_49a_idle",
+      "source": "ARMY__01.WRK:49A",
+      "init_0f": "14",
+      "init_param": "+22=ff",
+      "out_0f": "04",
+      "bit10": false,
+      "out_22": "ff"
+    },
+    {
+      "case": "a1_a45_busy",
+      "source": "ARMY__01.WRK:A45",
+      "init_0f": "04",
+      "init_param": "+22=03",
+      "out_0f": "14",
+      "bit10": true,
+      "out_22": "03"
+    },
+    {
+      "case": "a1_a45_idle",
+      "source": "ARMY__01.WRK:A45",
+      "init_0f": "14",
+      "init_param": "+22=ff",
+      "out_0f": "04",
+      "bit10": false,
+      "out_22": "ff"
+    },
+    {
+      "case": "a1_dad_busy",
+      "source": "ARMY__01.WRK:DAD",
+      "init_0f": "04",
+      "init_param": "+22=00",
+      "out_0f": "14",
+      "bit10": true,
+      "out_22": "00"
+    },
+    {
+      "case": "a1_dad_idle",
+      "source": "ARMY__01.WRK:DAD",
+      "init_0f": "14",
+      "init_param": "+22=ff",
+      "out_0f": "04",
+      "bit10": false,
+      "out_22": "ff"
+    },
+    {
+      "case": "a2_1f5_busy",
+      "source": "ARMY__02.WRK:1F5",
+      "init_0f": "04",
+      "init_param": "+22=00",
+      "out_0f": "14",
+      "bit10": true,
+      "out_22": "00"
+    },
+    {
+      "case": "a2_1f5_idle",
+      "source": "ARMY__02.WRK:1F5",
+      "init_0f": "14",
+      "init_param": "+22=ff",
+      "out_0f": "04",
+      "bit10": false,
+      "out_22": "ff"
+    },
+    {
+      "case": "a2_f28_busy",
+      "source": "ARMY__02.WRK:F28",
+      "init_0f": "04",
+      "init_param": "+22=01",
+      "out_0f": "14",
+      "bit10": true,
+      "out_22": "01"
+    },
+    {
+      "case": "a2_f28_idle",
+      "source": "ARMY__02.WRK:F28",
+      "init_0f": "14",
+      "init_param": "+22=ff",
+      "out_0f": "04",
+      "bit10": false,
+      "out_22": "ff"
+    },
+    {
+      "case": "a1_84f_zero",
+      "source": "ARMY__01.WRK:84F",
+      "init_0f": "00",
+      "init_param": "check0",
+      "out_0f": "00",
+      "bit10": false,
+      "out_22": "00"
+    },
+    {
+      "case": "a1_84f_nonzero",
+      "source": "ARMY__01.WRK:84F",
+      "init_0f": "04",
+      "init_param": "check0",
+      "out_0f": "14",
+      "bit10": true,
+      "out_22": "00"
+    },
+    {
+      "case": "le1_d68f_wait",
+      "source": "LE:1:D68F",
+      "init_0f": "14",
+      "init_param": "+23=0",
+      "out_0f": "04",
+      "bit10": false,
+      "out_15": "02"
+    },
+    {
+      "case": "le1_d68f_open",
+      "source": "LE:1:D68F",
+      "init_0f": "14",
+      "init_param": "+23=1",
+      "out_0f": "08",
+      "bit10": false,
+      "out_15": "01"
+    },
+    {
+      "case": "le1_aa48_empty",
+      "source": "LE:1:AA44",
+      "init_0f": "14",
+      "init_param": "+22=ff",
+      "out_0f": "24",
+      "bit10": false,
+      "out_14": "00"
+    }
+  ]
+}

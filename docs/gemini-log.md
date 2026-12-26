@@ -1045,3 +1045,9 @@
 Сделано: создан инструмент `tools/dead_record_walks_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/dead-record-walks.json`, отчёт `docs/dead-record-walks.md` и тест `tests/test_dead_record_walks.py` (2/2 OK). Исправлен шаблон поиска `dword ptr [reg + 0x10]` (найдено **68** обходов цепочки участника в `NORWIND.LE1.asm`, **46** без проверки `+0x19` рядом с шагом цикла).
 Доказательства: 4 контрольные пробы Unicorn (цепочка со старой записью `+19=0` vs без неё, `[0x988]`/`[0x983]`): `B9EB` `0 → 1`, `BA2E` `0 → 255`, `B5D8` `1 → 3` (все три видят мёртвую запись!), контроль `BA60` (`+19 <= 0` на `BAA0`) `0 → 0`.
 Проверки: `python3 tools/dead_record_walks_audit.py --write && --check`, `python3 -m unittest tests/test_dead_record_walks.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G126: Бит `10h` поля `+0F` у зданий — 2026-12-26
+Коммиты: см. следующий коммит `G126:` в `gemini-work`.
+Сделано: создан инструмент `tools/building_0f_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/building-0f.json` (**19** случаев Unicorn по `LE:1` `AA44`/`D68F` и `ARMY__01/02.WRK`), отчёт `docs/building-0f.md` и тест `tests/test_building_0f.py` (2/2 OK).
+Доказательства: `LE:1 6ED6..6EF5` читает `+0F` как 6-битную маску кнопок панели (`cl=6`, слоты `0..5` в `[1978]`). В продюсерах `ARMY__01.WRK` (`1EF/1F9`, `316/320`, `49A/4A4`, `A45/A4F`, `DAD/DB7`) и `ARMY__02.WRK` (`1F5/1FF`, `316/320`, `F28/F32`, `12EC/12F6`) бит `10h` включается при `+22 != FFh` и снимается при `FFh`. В порте `SkirmishMain.cs:835` ставит `10h` только у `PlayerCastle` при `PlacingBuilding && !PlacingLeader`.
+Проверки: `python3 tools/building_0f_audit.py --write && --check`, `python3 -m unittest tests/test_building_0f.py -v`, `python3 tools/docs_link_audit.py --check`.
