@@ -36,7 +36,9 @@ def native(game):
     from unicorn.x86_const import UC_X86_REG_ESP
 
     for key, floors in json.loads(Path("tests/fixtures/campaign-frame-floors.json").read_text()).items():
-        wanted = {n + 1 for n in floors[:2]}
+        wanted = {n + 1 for n in floors[:2] if n < 300}
+        if not wanted:
+            continue
         step = 0
         calls = []
 
