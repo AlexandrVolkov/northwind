@@ -1,0 +1,41 @@
+namespace Northwind.Remake;
+
+/// <summary>The groups Ctrl+1…9. A group is only a list of units; a recall makes a squad of them with the port's own order, so the save journal holds it like any other squad.</summary>
+public sealed class ControlGroups
+{
+    public const int Count = 9;
+    private readonly HashSet<uint>[] _units = Enumerable.Range(0, Count).Select(_ => new HashSet<uint>()).ToArray();
+    private readonly byte[] _squads = new byte[Count];
+    private Skirmish? _world;
+
+    /// <summary>The living units of the group 1…9. Another world (a new map, a load) starts without groups.</summary>
+    public List<SkirmishActor> Members(Skirmish battle, int number)
+    {
+        if (_world != battle) { foreach (var units in _units) units.Clear(); Array.Clear(_squads); _world = battle; }
+        return _units[number - 1].Select(battle.Find).OfType<SkirmishActor>().Where(a => a.Alive && a.Team == 0).ToList();
+    }
+    /// <summary>Ctrl+number: the selected own units, or one own building, become the group.</summary>
+    public bool Assign(SkirmishMain game, int number)
+    {
+        Members(game.Battle, number);
+        var own = game.Selection.Select(game.Battle.Find).OfType<SkirmishActor>().Where(a => a.Alive && a.Team == 0).Select(a => a.Id).ToList();
+        if (own.Count == 0) return false;
+        _units[number - 1].Clear(); _units[number - 1].UnionWith(own); _squads[number - 1] = game.SelectedSquad;
+        return true;
+    }
+    /// <summary>The number alone selects the group.</summary>
+    public bool Recall(SkirmishMain game, int number)
+    {
+        var members = Members(game.Battle, number); if (members.Count == 0) return false;
+        _squads[number - 1] = SelectUnits(game, members.Select(a => a.Id).ToList(), _squads[number - 1]);
+        return true;
+    }
+    /// <summary>Selects the units; more than one become a squad. <paramref name="known"/> is taken again while it still holds exactly these units. Returns the squad or 0.</summary>
+    public static byte SelectUnits(SkirmishMain game, IReadOnlyCollection<uint> ids, byte known = 0)
+    {
+        if (ids.Count == 1) { game.SelectOne(ids.First()); return 0; }
+        if (known == 0 || !game.Battle.SquadMembers(known).Select(a => a.Id).ToHashSet().SetEquals(ids)) known = game.Battle.FormSquad(ids).Squad;
+        if (known != 0) game.SelectSquad(known);
+        return known;
+    }
+}
