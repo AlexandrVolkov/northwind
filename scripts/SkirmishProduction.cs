@@ -283,8 +283,9 @@ public sealed partial class Skirmish
     {
         // A head that is not in the table (empty queue, or the legacy castle militia of the adapter) is not a case of the original's interface: TickProduction makes it (adapter).
         if (!ScriptQueue(producer)) return false;   // ZF = 0: the state 4 waits while TickProduction leads the queue (its end, AA48 in Complete, leaves the state 4)
+        var purse = Resources; bool free = producer.Team == 0 && Cheat(SkirmishCheats.FreeUnits); if (free) SetResources(new(EndlessGoods, EndlessGoods, EndlessGoods, EndlessPeople));
         var world = new ProductionWorld(this, producer);
         bool zf = OriginalProductionStep.Step(world, producer.Record, ProductionTable(producer), bl);
-        world.Commit(); return zf;
+        world.Commit(); if (free) SetResources(purse); return zf;
     }
 }

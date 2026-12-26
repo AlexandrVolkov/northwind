@@ -9,8 +9,8 @@ public partial class RemakeDirector : Node
         if (tree.Root.GetNodeOrNull<RemakeDirector>("Remake") is { } running) return running;
         var director = new RemakeDirector { Name = "Remake" }; tree.Root.AddChild(director); return director;
     }
-    public override void _EnterTree() { GetTree().NodeAdded += Attach; SkirmishMain.ExtraRules = Rules; SkirmishMain.TowerLook = (TowerTops.Frame, TowerTops.Draw); }
-    public override void _ExitTree() { GetTree().NodeAdded -= Attach; SkirmishMain.ExtraRules = null; SkirmishMain.TowerLook = null; }
+    public override void _EnterTree() { GetTree().NodeAdded += Attach; SkirmishMain.ExtraRules = Rules; SkirmishMain.TowerLook = (TowerTops.Frame, TowerTops.Draw); DisplaySettingsWindow.Extra = ("Читы", CheatSettings.Rows); }
+    public override void _ExitTree() { GetTree().NodeAdded -= Attach; SkirmishMain.ExtraRules = null; SkirmishMain.TowerLook = null; DisplaySettingsWindow.Extra = null; }
     /// <summary>The rules of the remake (docs/remake.md, «Новые правила»): all of them are off in the port.</summary>
     public static void Rules(SkirmishRules rules) { rules.HeroReturns = true; rules.AutoRepair = true; rules.TowerKinds = true; }
     private static void Attach(Node node)

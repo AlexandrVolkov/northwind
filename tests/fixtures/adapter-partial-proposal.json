@@ -349,7 +349,7 @@
     },
     {
       "file": "scripts/Skirmish.cs",
-      "line": 1686,
+      "line": 1688,
       "symbol": "ChopHit",
       "kind": "временный адаптер",
       "decision": "partial",
@@ -360,7 +360,7 @@
         "0xC0F6"
       ],
       "difference": "The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA],…",
-      "reason": "scripts/Skirmish.cs:1686 (`ChopHit`) подменяет/ограничивает `LE:1 0xC0F6` (`le1-unit-actions-c0f6`, `0xC0F6..0xC331`): The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA],…"
+      "reason": "scripts/Skirmish.cs:1688 (`ChopHit`) подменяет/ограничивает `LE:1 0xC0F6` (`le1-unit-actions-c0f6`, `0xC0F6..0xC331`): The layer of the blow is +27 (9488), where C0F6 keeps its count of 50 updates: an order to dig in the middle of a swing gives the plane 3, [18DA],…"
     },
     {
       "file": "scripts/SkirmishActionWorld.cs",
