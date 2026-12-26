@@ -1122,3 +1122,9 @@
 Сделано: создан инструмент `tools/le1_partial_packs_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/le1-partial-packs.json` (**79** `partial`-участков, ровно **3934 Б**, пробы Unicorn первых 5 диапазонов), отчёт `docs/le1-partial-packs.md` и тест `tests/test_le1_partial_packs.py` (2/2 OK).
 Доказательства: первые 5 пакетов дают **2813 Б** (71,5% всего остатка): `0x07497..0x079C0` (`route-search-state-machine`, `1321 Б`), `0x0FC63..0x0FEC6` (`cx-c101-real-map-read`, `611 Б`), `0x02480..0x02646` (`cx-c101-empty-world-init`, `454 Б`), `0x09210..0x092FC` (`worker-animation-dispatch`, `236 Б`), `0x08F70..0x0902F` (`worker-approach`, `191 Б`).
 Проверки: `python3 tools/le1_partial_packs_audit.py --write && --check`, `python3 -m unittest tests/test_le1_partial_packs.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G111: Условия победы и поражения по картам: порт против данных — 2026-12-26
+Коммиты: см. следующий коммит `G111:` в `gemini-work`.
+Сделано: создан инструмент `tools/mission_conditions_audit.py` (`--write`/`--check`), отчёт `docs/mission-conditions-check.md` (все **12** карт и **7** условий со строками `scripts/` и тестами `tests/`) и тест `tests/test_mission_conditions.py` (2/2 OK, падает при пропаже любой строки порта).
+Доказательства: подтверждены `SkirmishMessages.cs:36,42` (`44C0`), `CampaignState.cs:28,39-40` (с пометкой G122 о нуле вызовов `10BD4`/`110C8` в `NORWIND.EXE`), `SkirmishRockfall.cs:251` (`11D2E`) и `SkirmishBorder.cs:19` (`103EC`).
+Проверки: `python3 tools/mission_conditions_audit.py --write && --check`, `python3 -m unittest tests/test_mission_conditions.py -v`, `python3 tools/docs_link_audit.py --check`.
