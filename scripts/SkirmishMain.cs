@@ -552,15 +552,6 @@ public partial class SkirmishMain : Node2D
     }
     /// <summary>The pictures of the towers of another kind (<see cref="SkirmishRules.TowerKinds"/>): the frame of the building and what is drawn over it. Null in the port, which has no such towers.</summary>
     public static (Func<SkirmishActor, int> Frame, Action<SkirmishMain, SkirmishActor> Draw)? TowerLook { get; set; }
-    /// <summary>A part of a unit's frame with the colours of a participant, its centre at the point.</summary>
-    internal void DrawUnitFrame(string army, int template, int number, Vector2 centre, byte owner, Rect2 part)
-    {
-        if (!_frames.TryGetValue((army, template, number), out var frame)) return;
-        var at = new Rect2(centre - new Vector2(frame.Width, frame.Height) / 2 + part.Position, part.Size);
-        if (frame.TeamSlot >= 0 && _teamSheets.TryGetValue(Battle.ColorTable(owner), out var sheet))
-            DrawTextureRectRegion(sheet, at, new Rect2(frame.TeamSlot % 64 * 64 + part.Position.X, frame.TeamSlot / 64 * 64 + part.Position.Y, part.Size));
-        else DrawTextureRectRegion(frame.Page == 1 ? _spritesHorde : _sprites, at, new Rect2(frame.X + part.Position.X, frame.Y + part.Position.Y, part.Size));
-    }
     /// <summary>The kind of the tower that is being placed (<see cref="PlacingFactory"/> with the template 13).</summary>
     public TowerKind PlacingTower { get; private set; }
     public void BeginTowerPlacement(TowerKind kind = TowerKind.Plain)

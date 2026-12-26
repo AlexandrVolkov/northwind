@@ -62,9 +62,12 @@ public partial class TestRunner
                 }
                 // The ordinary mode: a phantom of a hermit may set the leader on fire, and nothing puts it out (docs/hermit-turn.md). A leader who has died begins the campaign anew and starts out a little later: the random numbers are then others.
                 for (int k = 0; k < firstWait + tried * FinishPause; k++) await Step();
-                foreach (string part in (Env("FINISH_WAY") is { Length: > 0 } way ? way : FinishWays[hero]).Split(' '))
+                var sides = (Env("FINISH_WAY") is { Length: > 0 } given ? given : FinishWays[hero]).Split(' '); var passed = new Dictionary<int, int>();
+                for (int leg = 0; leg < sides.Length; leg++)
                 {
-                    char side = part[0]; int? row = part.Length > 1 ? int.Parse(part[1..]) : null;
+                    // The rules of the remake bring a fallen leader back to the castle of a map he has left: he goes on from there.
+                    if (passed.TryGetValue(MapAssets.Current, out int again)) leg = again; else passed[MapAssets.Current] = leg;
+                    string part = sides[leg]; char side = part[0]; int? row = part.Length > 1 ? int.Parse(part[1..]) : null;
                     if (MapAssets.Current == 10 || failed != "") break;
                     var battle = scene.Battle; int from = MapAssets.Current; var reach = FinishReach(battle);
                     var edge = reach.Where(c => OriginalCampaignExit.Direction(c.X, c.Y, battle.Map.Width, battle.Map.Height) == "NESW".IndexOf(side) * 2).OrderBy(c => row is { } r ? Math.Abs((side is 'E' or 'W' ? c.Y : c.X) - r) : c.DistanceSquaredTo(battle.Hero.Cell)).ToArray();

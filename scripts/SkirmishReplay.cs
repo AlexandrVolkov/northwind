@@ -202,6 +202,7 @@ public static class SkirmishSave
         try { battle.Replay(data.Journal, data.SearchCuts, data.HealKept); }
         finally { battle.CampaignFile = null; System.IO.File.Delete(scratch); }
         battle.TakeLeaderExit();   // an exit the game did not take (or has taken: the order Depart) is not repeated after the load
+        battle.ViewRequest = null;   // nor is a jump of the view
         battle.Journal.AddRange(data.Journal); battle.Recording = true;
         return battle;
     }
