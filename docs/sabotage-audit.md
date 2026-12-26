@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 257 проверок. Для 238 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 258 проверок. Для 239 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -232,6 +232,7 @@
 | [verify_screen_exit](../tools/verify_screen_exit.py) | [OriginalScreenExitChecks](../tests/OriginalScreenExitChecks.cs) | Unicorn 32F9, AL=1 при вызове 11460 |
 | [verify_screen_players](../tools/verify_screen_players.py) | [OriginalScreenPlayersChecks](../tests/OriginalScreenPlayersChecks.cs) | Unicorn 1B604, 01 → 00 |
 | [verify_scroll](../tools/verify_scroll.py) | [ScrollChecks](../tests/ScrollChecks.cs) | C# pan XOR 1 |
+| [verify_siege](../tools/verify_siege.py) | [SiegeStormChecks](../tests/SiegeStormChecks.cs) | Unicorn: 2 валидные поломки (порог бегства 916C, запись CD6A за лабораторией убрана); 12 сцен до 3000 шагов карт 2, 7 и 9; [test_siege](../tests/test_siege.py) |
 | [verify_slot_snapshot](../tools/verify_slot_snapshot.py) | [SlotSnapshotChecks](../tests/SlotSnapshotChecks.cs) | C# seed XOR 1 |
 | [verify_smacker_blocks](../tools/verify_smacker_blocks.py) | [OriginalSmackerBlocksChecks](../tests/OriginalSmackerBlocksChecks.cs) | Unicorn 176ED, C5 → C1 |
 | [verify_snapshot_route](../tools/verify_snapshot_route.py) | — | Unicorn 7459, сдвиг 5 → 6, синтетический снимок 8×8 |

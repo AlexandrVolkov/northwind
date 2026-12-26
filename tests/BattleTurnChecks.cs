@@ -64,6 +64,7 @@ public partial class TestRunner
                 battle.AiEnabled = false; var pit = battle.Pits[0]; int n = battle.Map.Width * battle.Map.Height; var victim = battle.Actors.First(a => a.Team == 1 && a.Alive && !a.Structure && !a.Worker);
                 uint At(int o) => BinaryPrimitives.ReadUInt32LittleEndian(pit.AsSpan(o)); int corner = (int)(At(8) >> 5) * battle.Map.Width + (int)(At(4) >> 5);
                 uint[] Walkers() => [.. new[] { 0, -1, -battle.Map.Width, -battle.Map.Width - 1 }.Select(d => battle.Occupancy.Cells[n + corner + d]).Where(v => v != 0).Distinct()];
+                battle.Advance(1 / 18.2);   // the first pass puts the bridge under the pit on the planes (docs/siege.md)
                 Teleport(battle, victim, At(4), At(8)); int t = 0; while (t++ < 300 && pit[0x15] != 2) battle.Advance(1 / 18.2);
                 uint place = battle.LooseObjects.Where(l => ReferenceEquals(l.Record, pit)).Select(l => (uint)l.Place).First(); var open = Walkers(); var cells = Enumerable.Range(0, n).Count(k => battle.Occupancy.Cells[n + k] == place);
                 Check(!victim.Alive && pit[0x15] == 2 && (old ? open.Length == 0 && cells == 0 : cells == 4), $"{name}: the open pit {(old ? "leaves its cells free, one can walk over the hole" : "holds its four cells on the plane of the walkers (87E)")} ({cells})");
