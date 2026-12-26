@@ -97,11 +97,11 @@ public partial class TestRunner
             $"1F62B: the state 9, the step 1, the gathering in the cells around the tree {tree} ({Convert.ToHexString(q)})");
         battle.Advance(SquadStep); Check(workers.All(w => w.LastJob == null && battle.IsRecordLed(w)), $"1ED87 calls all to the place: the job to retry is forgotten ({SquadText(battle, id)})"); Check((workers[0].Record[0x14] & 0x78) == 0x48 || (workers[0].Record[0x14] & 7) == 1, $"The one with a load is called too (+14 {workers[0].Record[0x14]:X}, +31 {workers[0].Record[0x31]})");
         uint wood = battle.ProducedWood; var first = new Dictionary<uint, uint>(); bool carried = false; int most = 0, felling = 0, swept = 0;
-        var idle = typeof(Skirmish).GetMethod("IdleForFlow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
+        var idle = typeof(Skirmish).GetMethod("IdleForFlow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         for (int i = 0; i < 12000 && (first.Count < 4 || battle.ProducedWood < wood + 200); i++)
         {
             battle.Advance(SquadStep); uint step = BitConverter.ToUInt32(battle.PlayerSquad(id)[0x1b..]);
-            int now = 0; foreach (var w in workers) { if (!first.ContainsKey(w.Id) && Sent(w, 0x58)) { first[w.Id] = step; now++; } carried |= w.Record[0x31] == 3 && w.Record[0x14] is 4; if ((w.Record[0x14] & 0x47) == 3 && w.Record[0x31] == 0) { felling++; if ((bool)idle.Invoke(null, [w])!) swept++; } }
+            int now = 0; foreach (var w in workers) { if (!first.ContainsKey(w.Id) && Sent(w, 0x58)) { first[w.Id] = step; now++; } carried |= w.Record[0x31] == 3 && w.Record[0x14] is 4; if ((w.Record[0x14] & 0x47) == 3 && w.Record[0x31] == 0) { felling++; if ((bool)idle.Invoke(battle, [w])!) swept++; } }
             most = Math.Max(most, now);
         }
         Check(first.Count == 4 && most == 1 && first.Values.Distinct().Count() == 4, $"1F476: one idle worker is sent to a tree at a time, at least 32 steps apart (steps {string.Join(' ', first.Values)}, together {most}; {SquadText(battle, id)})");

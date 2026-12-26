@@ -38,15 +38,6 @@ def check_pool_order(world: csw.World) -> bool:
     return bool(both) and [i for i in order_port if i in both] == [i for i in order_own if i in both]
 
 
-def snapshot_effects(world: csw.World) -> list[tuple[int, bytes]]:
-    out = []
-    for off in range(0, csw.EFFECTS_SIZE, 0x22):
-        rec = world.read(csw.EFFECTS + off, 0x22)
-        if rec[0] != 0xFF:
-            out.append((off, bytes(rec)))
-    return out
-
-
 class CompareSoakTests(unittest.TestCase):
     def test_fixture_sizes_under_1mb(self) -> None:
         total = MAP10_FX.stat().st_size + WAR7_FX.stat().st_size
@@ -64,6 +55,7 @@ class CompareSoakTests(unittest.TestCase):
         self.assertEqual(done10, 60)
         self.assertEqual(first10, {}, f"map10 diffs: {first10}")
         self.assertEqual(w10.parted, [], f"map10 rng parted: {w10.parted}")
+        self.assertIsNone(w10.pool, f"map10 pool of the effects: {w10.pool}")
         self.assertTrue(check_pool_order(w10))
         self.assertEqual(taken10["random turn"], 0)
         self.assertEqual(taken10["order"], 0)
@@ -78,8 +70,8 @@ class CompareSoakTests(unittest.TestCase):
         self.assertTrue(check_pool_order(w7))
         self.assertEqual(taken7["random turn"], 0)
         self.assertEqual(taken7["order"], 0)
-        fx_clean = snapshot_effects(w7)
-        self.assertGreater(len(fx_clean), 0, "war7 slice must spawn combat effects")
+        self.assertIsNone(w7.pool, f"war7 pool of the effects: {w7.pool}")
+        self.assertTrue(any(frame["effects"] for frame in d7["frames"]), "war7 slice must spawn combat effects")
 
         # 3. Sabotage #1: health (+0x19) in war7 frame 5
         d7_hp = load_slice(WAR7_FX)
@@ -107,15 +99,16 @@ class CompareSoakTests(unittest.TestCase):
         first_rng, *_ = csw.compare(w_rng, more=True)
         self.assertTrue(w_rng.parted or first_rng, "sabotage of RNG byte must be detected")
 
-        # 5. Sabotage #3: mutate a byte inside an active effect record on the clean pool snapshot
+        # 5. Sabotage #3: the picture (+3) of an effect the port has in its pool in the last frame that has one
         d7_fx = load_slice(WAR7_FX)
+        effects = next(frame["effects"] for frame in reversed(d7_fx["frames"]) if frame["effects"])
+        slot = next(iter(effects))
+        record = bytearray(bytes.fromhex(effects[slot]))
+        record[3] ^= 0x01
+        effects[slot] = record.hex()
         w_fx = csw.World(game, d7_fx)
         csw.compare(w_fx, more=True)
-        fx_off = fx_clean[0][0]
-        orig_byte = w_fx.read(csw.EFFECTS + fx_off, 1)[0]
-        w_fx.write(csw.EFFECTS + fx_off, bytes([orig_byte ^ 0x01]))
-        fx_mutated = snapshot_effects(w_fx)
-        self.assertNotEqual(fx_mutated, fx_clean, "sabotage of effect byte must be detected")
+        self.assertIsNotNone(w_fx.pool, "sabotage of effect byte must be detected")
 
 
 if __name__ == "__main__":

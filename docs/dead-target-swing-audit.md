@@ -18,6 +18,10 @@
 | `deleted_other_owner_spawn_slot_untouched` | `(512, 416, 0x03)` | 0 Б | `0x3000` | **`(512, 416, 3)`** | `(0, 0, 0)` |
 | `deleted_same_owner_a758_reuses_exact_slot` | `(448, 608, 0x01)` | 0 Б | `0x2000` | **`(800, 352, 2)`** | `(0, 0, 0)` |
 
+## Состояние на 25.12
+
+С версии 16 сохранений выстрел и удар делаются и тогда, когда цель умерла уже во время замаха: точку `+28/+2A` записала `93AD` в его начале, а `945C..948B` о цели не спрашивает (проверка `battle-turn`).
+
 ## Что сделать Claude
 
 1. **Не удалять последнюю запись мёртвого объекта из пула ссылок (файл [`scripts/Skirmish.cs`](../scripts/Skirmish.cs) и [`scripts/SkirmishActionWorld.cs`](../scripts/SkirmishActionWorld.cs), резолвер `Resolve(uint reference)` для `OriginalUnitMotion`):**

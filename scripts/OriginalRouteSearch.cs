@@ -219,6 +219,7 @@ public sealed class OriginalRouteSearch
     OutputFull:
         _work[p] = 255;
     Finish:
+        _admit = null!;   // the question belongs to this search alone; the image of the world (WorldImage) holds no closures
         if (output < 0) return new(false, [], new(_x, _y));
         q = output; while (q < _work.Length && (_work[q] & 8) == 0) q++;
         if (q == _work.Length) throw new InvalidDataException("Native route has no terminator");

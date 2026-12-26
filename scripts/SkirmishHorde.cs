@@ -40,7 +40,7 @@ public sealed partial class Skirmish
         _campWorld = new SkirmishCampWorld(this);
     }
 
-    private void AddCamp(byte[] record, int place) { _camps.Add(record); Script(record, place, () => StepCamp(record)); }
+    private void AddCamp(byte[] record, int place) { _camps.Add(record); Script(record, place, ScriptKind.Camp); }
     /// <summary>AH = 1 of the camp (ARMY__00.WRK 0 → 11943) at its place of the pass; a camp that came as a beacon retires in its step. <see cref="AiEnabled"/> is a switch of the tests.</summary>
     private void StepCamp(byte[] camp)
     {

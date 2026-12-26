@@ -1141,3 +1141,8 @@
 - Открытые точки: `SkirmishMessages.cs:53` (карта 05), `SkirmishRevisit.cs:102` (G121), `SkirmishMain.cs:835` (G126), мини-карта `486D` без `20020h` (G127).
 Примечание: `origin/main` сейчас на `#1018` (сохранения версии 15 в `SkirmishReplay.cs:148`; версия 16 дампов описана в `port-saves.md`).
 Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_guide.py tests/test_player_guide.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## Синхронизация с origin/main (#1019–#1022, обновление G132) — 2026-12-26
+- Слита ветка `origin/main` (`3e83c6fb`, PR `#1019–#1022`): принята `G117` (взят исправленный Claude `tests/test_compare_soak.py`), в `tools/compare_soak_with_original.py` объединены `frame.get("steps", ())` / `port[0x15] & 0x40` из `main` с `step_ai()` / `table + 0x55` (`G116`).
+- Обновлены `docs/player-guide.md` и `tools/campaign_guide_audit.py` → `docs/campaign-guide.md` под `PR #1019–#1022` (сохранения версий **16** и **17**: `OldBirdFlow`, `OldLostShot`, `OldPits`, `OldEffectPass`, `OldCircles`, быстрая загрузка `#1020`, `SkirmishReplay.cs:148-150, 239`, `SkirmishPits.cs:35`, `SkirmishActionWorld.cs:216`).
+- Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_compare_soak.py tests/test_campaign_guide.py tests/test_player_guide.py tests/test_mission_conditions.py -v` (11/11 OK), `python3 tools/docs_link_audit.py --check` (0 ошибок на 301 документе).

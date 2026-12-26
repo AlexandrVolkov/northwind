@@ -213,7 +213,7 @@ public sealed partial class Skirmish
         var impact = SwingStep(actor, target); MotionSteps++;
         actor.Stepping = (actor.Record[0x2d] & 15) == 2;
         if (impact is { } chop && actor.Worker) ChopHit(actor, chop);   // the axe (effect type 6) strikes what stands at its point: +1C may still hold the sawmill of the last load
-        else if (impact is { } hit && target != null) ResolveImpact(actor, target, hit);
+        else if (impact is { } hit && (target != null || !Rules.OldLostShot)) ResolveImpact(actor, target, hit);   // 945C..948B: the shot and the blow go to the point +28/+2A of 93AD; nobody asks whether the target still lives
         if (!actor.Alive) { actor.Record[0x2e]++; return; }   // 822A..8237: 8227 counts the update of the dead too, no handler
         if (actor.Goal is { } reached && reached == actor.Cell && !actor.Stepping) actor.Goal = null;   // arrived: the order is done (the adapters of UpdateUnit did the same)
         if ((actor.Record[0x14] & 0x80) != 0) actor.Record[0x14] &= 0x7f;   // the script of the unit (AH = 1) starts with TEST [ESI+14], 80h: the first update of a new unit clears the bit (the redraw)
@@ -586,7 +586,7 @@ public sealed partial class Skirmish
                 byte owner = world.Rec[3]; var hostile = world.Battle.Diplomacy.Hostile;
                 if (owner >= hostile.Length) return (false, 0);
                 uint saved = hostile[owner]; hostile[owner] = mask;
-                try { var found = OriginalTargetRules.FindEnemy(world.Actor.Id, world.Rec, world.Actor.Parameters, mode != 0, new Skirmish.SearchWorld(world.Battle, owner)); return (found.Target != 0, found.Target); }
+                try { var found = OriginalTargetRules.FindEnemy(world.Actor.Id, world.Rec, world.Actor.Parameters, mode != 0, new Skirmish.SearchWorld(world.Battle, owner)); if (found.Searched && !world.Battle.Rules.OldBeastState) g.Ebx = found.Others; return (found.Target != 0, found.Target); }
                 finally { hostile[owner] = saved; }
             }
             public override void Handler(byte slot) { if (slot != 0xed) No<int>("Handler"); OriginalUnitActions.F82C3(world, g, world.Rec); }
@@ -596,7 +596,10 @@ public sealed partial class Skirmish
         {
             public uint RandomA() => world.Battle._terrainCatalog.NextRandomByte();
             public void Redraw() { }
-            public void Wounded(uint effect, uint mask) => world.Battle.FaunaVoice(world.Actor, effect, mask);   // A444 (FS:129)
+            /// <summary>EBX goes on into the tail (82C3 keeps BL in [1C9F] and asks its bit 40h at the end: set, the state +14/+15 is moved on). It is no longer the bit of the step 8227: the mask 7FFh of FS:129
+            /// (BL = FFh), after the search the others of D895 (DA3B), after FS:71 = 68BD the row of the army 6CAh + 56h · army.</summary>
+            private void Leaves(uint ebx) { if (!world.Battle.Rules.OldBeastState) g.Ebx = ebx; }
+            public void Wounded(uint effect, uint mask) { world.Battle.FaunaVoice(world.Actor, effect, mask); Leaves(mask); }   // A444 (FS:129)
             public void Vitals() { }                           // 90E9 runs before the brain in UpdateUnit (TickVitals)
             public void UnitStep() => throw new ActionNotDriven("fauna UnitStep");
             public void Tail(int kind)
@@ -612,9 +615,14 @@ public sealed partial class Skirmish
             public (bool Found, uint Target) Scan(byte al, byte owner)
             {
                 var found = OriginalTargetRules.FindEnemy(world.Actor.Id, world.Rec, world.Actor.Parameters, al != 0, new Skirmish.SearchWorld(world.Battle, owner));
+                if (found.Searched) Leaves(found.Others);
                 return (found.Target != 0, found.Target);
             }
-            public uint TemplateFlags(uint target) => world.Battle.Find(target) is { } t ? BitConverter.ToUInt32(t.Parameters, 0x40) : 0;
+            public uint TemplateFlags(uint target)
+            {
+                if (world.Battle.Find(target) is not { } t) return 0;
+                Leaves(0x6cau + t.Record[0] * 0x56u); return BitConverter.ToUInt32(t.Parameters, 0x40);
+            }
             public void Sound(uint eax, uint target) { }       // the bear's death sound (A6AE): the event of the tree stays with Skirmish.AnimalDied
             public (bool None, uint Eax, uint Ebx) Spot(byte al, byte ah) => throw new ActionNotDriven("fauna Spot");
             public uint Create(byte al, byte ah, byte bl, byte bh, uint ecx, uint edx) => throw new ActionNotDriven("fauna Create");

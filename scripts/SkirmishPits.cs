@@ -23,15 +23,16 @@ public sealed partial class Skirmish
                 OriginalPit.Initialize(record); record[0x15] = 0; record[0x14] &= 0x7f;
                 _pits.Add(record); if (ObjectPool.OffsetOf(obj) is >= 0 and var at) _pitRecords[at] = record;   // FS:14F finds the trap by its place in the chain of the owner
                 _pitTemplates[record] = Convert.FromHexString(_templates.Armies[obj.TemplateFile].Templates[obj.TemplateIndex].RawRecordHex);
-                Script(record, ObjectPool.OffsetOf(obj), () => StepPit(record));
+                int place = ObjectPool.OffsetOf(obj); Script(record, place, ScriptKind.Pit);
             }
         _pitWorld = new SkirmishPitWorld(this);
     }
 
-    private void StepPit(byte[] pit)
+    /// <summary>The pit on its turn. While it is open its own reference (87E: ESI - fs:[8], the place in the pool) stands on the plane of the walkers, so nobody walks over the hole; the journals before the version 16 have 0 there.</summary>
+    private void StepPit(byte[] pit, int place)
     {
         if (pit[0x0e] == 31) MultiPitWrapper(pit);
-        OriginalPit.Step(_pitWorld!, pit, (byte)_globalTick, 0);
+        OriginalPit.Step(_pitWorld!, pit, (byte)_globalTick, Rules.OldPits || place < 0 ? 0 : (uint)place);
     }
 
     /// <summary>The wrapper 2B74 of the multi-pit (ARMY__03 31) at AH = 1, as the ported <see cref="OriginalArmy03Effects.Wrapper"/>: +22 (the trap's hostile mask) is the field +12h of the owner's

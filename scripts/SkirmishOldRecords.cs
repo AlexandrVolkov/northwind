@@ -43,7 +43,7 @@ public sealed partial class Skirmish
         int place = of.PoolRecord; if (place < 0) return;
         var source = new ObjectRecord { RuntimeReference = OldRecordIds + (uint)place, TemplateName = of.Source.TemplateName, TemplateFile = of.Source.TemplateFile, TemplateIndex = of.Source.TemplateIndex, RecordBytes = old.Length };
         var left = new SkirmishActor { Source = source, Template = of.Template, Parameters = of.Parameters, Record = old, Rules = of.Rules, Team = of.Team, PoolRecord = place, Successor = of.Id, Collapsing = of.Structure };
-        _oldRecords[place] = left; _loose[old] = place; ObjectPool.Store(place, old, old[0], old[0xe]); Script(old, place, () => StepOldRecord(left));
+        _oldRecords[place] = left; _loose[old] = place; ObjectPool.Store(place, old, old[0], old[0xe]); Script(old, place, ScriptKind.OldRecord, of: left);
     }
     private void StepOldRecord(SkirmishActor old)
     {

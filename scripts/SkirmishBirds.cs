@@ -56,7 +56,7 @@ public sealed partial class Skirmish
     {
         var record = Convert.FromHexString(source.RawRecordHex); (ravens ? _ravenGenerators : _generators).Add(record);
         // WRK 70 AH = 1 (OriginalFauna.Generator): the counter 0, fewer than four birds per generator, 9064 beside the generator, A758; WRK 29F1 AH = 1 of a raven generator
-        Script(record, ObjectPool.OffsetOf(source), ravens ? () => OriginalObjectScripts.Generator(new RavenGeneratorWorld(this, record), record, 1) : () => OriginalFauna.Generator(new BirdGeneratorWorld(this, record), 1, record));
+        Script(record, ObjectPool.OffsetOf(source), ravens ? ScriptKind.Ravens : ScriptKind.Birds);
     }
     /// <summary>ADAPTER of BIRD_BRAIN=0 only (diagnosis): with the brain the bird flies by 12B29 (state 0: rest, turn from a wall, the walk request).</summary>
     private void StepAdapterBird(SkirmishActor bird)

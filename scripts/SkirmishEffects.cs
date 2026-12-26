@@ -37,6 +37,8 @@ public sealed class SkirmishEffects
     private static readonly HashSet<byte> StoneTypes = [2, 8, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x1d];
     /// <summary>The stones whose AH = 0 the pool runs for the requests of 9727 (through the skirmish's <c>stoneCreate</c>): the smoke column 0Bh (BE6F), the explosions 0Ch, 0Dh, 0Eh of a damaged building (C8E0 with DAT[4F]).</summary>
     private static readonly HashSet<byte> MadeStones = [0x0b, 0x0c, 0x0d, 0x0e, 0x13];   // 13h: the small fire CE3 (OriginalBurnRules.Ignite), which the dragon's fire 324C asks for (BL = 93h)
+    /// <summary>The effects whose scripts the skirmish runs in the same pass (the rocks of the traps and the remains of the jugs).</summary>
+    public Func<byte[], bool>? Own { get; init; }
     private readonly Action<byte[]>? _stoneStep;
     private readonly Action<byte[], byte>? _stoneCreate;
     /// <summary>The kind of the army 0 footprint effects (types 1, 10h and 17h: ARMY__00.WRK 54A, B62 and FD1, <see cref="OriginalObjectScripts.Fx54a"/>): they live while FS:11 (97C6) finds the cell of the record empty and of the terrain class 4.</summary>
@@ -55,6 +57,8 @@ public sealed class SkirmishEffects
     public const int SpentArrowKind = 108;
     /// <summary>The corpses (type 1 of ARMY__01 and ARMY__02: 102D, 161D) and the blood (type 3 of the army 0: 6C7).</summary>
     public const int CorpseKind = 109;
+    /// <summary>The flash at the hand of a mage (ARMY__03 type 0, <see cref="OriginalMageSpell"/>): the skirmish runs its AH = 0 (<see cref="Flash"/>) and draws it.</summary>
+    public const int FlashKind = 110;
     /// <summary>The effects of the deaths of ARMY__03 (types 1..6, 9..0Fh, 14h): this plus the type; the remains of a bird (ARMY__05 type 0: 313).</summary>
     public const int MageDeathKind = 200, BirdRemainsKind = 300;
     private static readonly HashSet<int> MageDeaths = [1, 2, 3, 4, 5, 6, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x14];
@@ -89,7 +93,7 @@ public sealed class SkirmishEffects
     public bool Drives(byte[] r) => Driven(r);
 
     /// <summary>True for a record the pool drives whose picture the pool code draws (the sparks and the army scripts' frames); the stones are drawn by the skirmish.</summary>
-    public bool Drawn(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) is >= 0 and not StoneKind and not FootKind;
+    public bool Drawn(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) is >= 0 and not StoneKind and not FootKind and not FlashKind;
 
     private bool Driven(byte[] r) => r[0] != 0xff && Kind(r[1], r[0]) >= 0;
 
@@ -106,6 +110,7 @@ public sealed class SkirmishEffects
             if (file == 0 && type is 7 or 0x0f) return SpentArrowKind;
             if (file == 0 && type == OriginalCorpseRules.Blood || file is 1 or 2 && type == OriginalCorpseRules.Corpse) return CorpseKind;
             if (file == 3 && MageDeaths.Contains(type)) return MageDeathKind + type;
+            if (file == 3 && type == 0) return FlashKind;
             if (file == 5) return type == 0 ? BirdRemainsKind : -1;
         }
         if (army is < 0 or > 3 || army == 3 && _army3World == null) return -1;
@@ -163,6 +168,9 @@ public sealed class SkirmishEffects
     public bool Adopt(byte army, byte type, byte layer, uint x, uint y, byte[] record)
         => Place(army, type, layer, x, y, r => { r[3] = record[3]; r[4] = record[4]; r[0x16] = record[0x16]; r[0x17] = record[0x17]; }) != null;
 
+    /// <summary>9727 for the discharge of a mage (BL = DAT[70] = 0): the flash takes its slot before its AH = 0 (<paramref name="create"/>) asks for the fire or the blast.</summary>
+    public bool Flash(byte army, byte layer, uint x, uint y, Action<byte[]> create) => Place(army, 0, layer, x, y, create) != null;
+
     /// <summary>The live records of the army whose type is among <paramref name="types"/> (copies, for the drawing and the tests).</summary>
     public List<byte[]> Records(byte army, params byte[] types)
     {
@@ -177,8 +185,8 @@ public sealed class SkirmishEffects
         // 96E0..9726 walks the slots themselves: an effect that a script makes in a slot further on gets its first step in the same pass, one in a slot already passed in the next.
         for (int slot = 0; slot < EffectRecords.Slots; slot++)
         {
-            if (_store[slot] is not { } r || !Driven(r)) continue;
-            Run(1, r, [], 0);
+            if (_store[slot] is not { } r || !Driven(r) && Own?.Invoke(r) != true) continue;
+            if (Own?.Invoke(r) == true) _stoneStep!(r); else Run(1, r, [], 0);
             if (r[0] == 0xff) _store.Remove(r);
         }
     }
@@ -227,6 +235,7 @@ public sealed class SkirmishEffects
 
     private void RunDeath(int ah, byte[] r, int k, byte[] parent, uint parentRel, uint ebx)
     {
+        if (k == FlashKind) { if (ah == 1) OriginalMageSpell.Step(r); return; }
         if (k == CorpseKind) { _deaths!.Corpse(r, ah, parent); return; }
         if (k == BlowKind && r[0] != 0x19) { OriginalArmy00Effects.Run(_world, r, ah, r[0] switch { 0x1c => 1, 0x21 => 6, _ => 7 }, parent, parentRel, ebx); return; }
         var w = _deaths!.World(r, parent);
