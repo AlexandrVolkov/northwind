@@ -23,6 +23,8 @@ from verify_start_phantom import BOUNDARIES
 FIXTURE = Path(__file__).resolve().parents[1] / "tests/fixtures/voice-phase.json"
 ARMIES = 5
 UPDATES = 64
+# Valid faults of A444: the distance as a sum, the clock [19EA] subtracted, the test of BL inverted.
+MUTATIONS = [(0xA45D, 0x2B, 0x03), (0xA463, 0x02, 0x2A), (0xA46B, 0x75, 0x74)]
 # Read out of the running NORWIND.EXE (DOSBox-X, 26.12, map 1 of Oleg loaded): [6A2], [6AA] and [6CE + 56h * army].
 LIVE = [
     dict(sound=0, options="-nosound -noearth", block=0x295000, pool=0xD81000, dat=[0x29B30E, 0x338A95, 0x6523DF, 0xB4D211, 0xD7108D]),
@@ -34,7 +36,7 @@ def phases(pool, dat):
     return [(pool - d) & 255 for d in dat]
 
 
-def trace(game, sound, seed, updates=UPDATES):
+def trace(game, sound, seed, updates=UPDATES, mutation=None):
     out = {}
     fresh = initializer(game)
 
@@ -50,6 +52,10 @@ def trace(game, sound, seed, updates=UPDATES):
         cpu.mem_write(0x19EB, bytes([seed, seed]))
         for at in BOUNDARIES:
             cpu.mem_write(BASE + at, b"\xc3")
+        if mutation:
+            at, old, new = mutation
+            assert cpu.mem_read(BASE + at, 1)[0] == old
+            cpu.mem_write(BASE + at, bytes([new]))
         pool, block = u(0x6AA), u(0x6A2)
         dat = [u(0x6CE + 0x56 * k) for k in range(ARMIES)]
         voices, walks, at = [], [], [0]

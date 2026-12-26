@@ -38,6 +38,18 @@ class VoicePhaseTests(unittest.TestCase):
 
         self.assertEqual(v.generate(Path(os.environ["NORTHWIND_GAME"])), self.fixture)
 
+    @unittest.skipUnless(os.environ.get("NORTHWIND_GAME"), "needs original files")
+    def test_valid_mutations(self):
+        import verify_voice_phase as v
+
+        game = Path(os.environ["NORTHWIND_GAME"])
+        expected = next(r for r in self.fixture["rows"] if r["sound"] == 1 and r["seed"] == 0)
+        for mutation in v.MUTATIONS:
+            with self.subTest(mutation=mutation):
+                changed = v.trace(game, 1, 0, mutation=mutation)
+                self.assertEqual(changed["phases"], expected["phases"])
+                self.assertNotEqual(changed["rng"], expected["rng"])
+
 
 if __name__ == "__main__":
     unittest.main()

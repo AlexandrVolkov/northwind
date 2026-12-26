@@ -433,15 +433,16 @@ public partial class TestRunner
         }
         static List<byte[]> Traps(Skirmish b, int template) => b.Pits.Concat(b.Rockfalls).Where(r => r[0] == 3 && r[0xe] == template).ToList();
         static uint Mask(byte[] r) => BitConverter.ToUInt32(r, 0x22);
-        // a soldier beside every trap in turn: what the trap does to him in 300 updates (a wall that has begun to sink, +2A below 0Ah, may end it: the enemies of the map 3 kill him over and over)
+        // a soldier beside every trap in turn: what the trap does to him in 300 updates
         (int Worked, int Traps) Walk(Skirmish b, int template)
         {
             int worked = 0, tried = 0;
             foreach (var trap in Traps(b, template))
             {
+                for (int t = 0; template == 5 && trap[0x2a] != 0x0a && t < 200; t++) b.Advance(1 / 18.2);   // the previous soldier sank this wall too: a rising wall crushes whoever is put into it (3F8, FS:157 with CL = FFh) before it looks around
                 int tx = BitConverter.ToInt32(trap, 4) >> 5, ty = BitConverter.ToInt32(trap, 8) >> 5; var man = b.SpawnForTest(0, new Vector2I(tx, template == 4 ? ty + 2 : ty), 0); tried++;   // the way goes below the face, which is a rock itself
                 bool acted = false;
-                for (int t = 0; t < (template == 5 && trap[0x2a] < 0x0a ? 900 : 300) && !acted; t++) { if (man.Alive) man.Record[0x19] = 100; else if (template == 5) man = b.SpawnForTest(0, new Vector2I(tx, ty), 0);   // the enemies of the map 3 may kill him before the wall sees him
+                for (int t = 0; t < 300 && !acted; t++) { if (man.Alive) man.Record[0x19] = 100; else if (template == 5) man = b.SpawnForTest(0, new Vector2I(tx, ty), 0);   // the enemies of the map 3 may kill him before the wall sees him
                     b.Advance(1 / 18.2); acted = template == 5 ? trap[0x2a] == 0 : template == 4 ? b.Rocks.Count > 0 : trap[0x15] != 0; }
                 if (acted) worked++;
                 if (man.Alive) typeof(Skirmish).GetMethod("Kill", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(b, [man]); for (int t = 0; t < 40; t++) b.Advance(1 / 18.2);
