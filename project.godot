@@ -4,6 +4,11 @@ config_version=5
 [application]
 config/name="Орда — Северный ветер: ранняя версия"
 run/main_scene="res://scenes/menus.tscn"
+; The remake (docs/remake.md) is the export preset with the feature «remake»: its own start scene, name and folder of saves.
+config/name.remake="Орда — Северный ветер: ремейк"
+run/main_scene.remake="res://remake/remake.tscn"
+config/use_custom_user_dir.remake=true
+config/custom_user_dir_name.remake="NorthwindRemake"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
 [autoload]
