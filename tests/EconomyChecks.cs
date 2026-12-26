@@ -4,7 +4,7 @@ using Northwind;
 
 public partial class TestRunner
 {
-    private static Vector2I EconomyTree(Skirmish battle, SkirmishActor worker)
+    private static Vector2I EconomyTree(Skirmish battle, SkirmishActor worker, Func<Vector2I, bool>? free = null)
     {
         var trees = new List<Vector2I>();
         for (int y = 0; y < battle.Map.Height; y++) for (int x = 0; x < battle.Map.Width; x++)
@@ -21,7 +21,7 @@ public partial class TestRunner
                 OriginalForestryRules.IsTimber(OriginalForestryRules.Property(properties, cells[tree.Y * map.Width + tree.X]));
         });
         // Keep the forestry scenario anchored to the original army, independent of the new production exit.
-        foreach (var tree in trees.OrderBy(c => ((Vector2)c).DistanceSquaredTo(battle.Hero.Cell)))
+        foreach (var tree in trees.Where(c => free?.Invoke(c) != false).OrderBy(c => ((Vector2)c).DistanceSquaredTo(battle.Hero.Cell)))
         foreach (var d in new[] { Vector2I.Up, Vector2I.Down, Vector2I.Left, Vector2I.Right })
         {
             var cell = tree + d;
@@ -166,7 +166,7 @@ public partial class TestRunner
         var hired = WaitForRecruit(scene.Battle, previousRecruit);
         scene.Selection.Clear(); scene.Selection.Add(hired.Id);
         Check(hired.Worker, "Castle UI hires and selects the new worker");
-        var forest = EconomyTree(scene.Battle, hired);
+        var forest = EconomyTree(scene.Battle, hired, c => scene.Pick((Vector2)(c * 32) + Vector2.One * 16) == null);   // a unit whose picture covers the click takes it, as in the game
         scene.IssueOrder((Vector2)(forest * 32) + Vector2.One * 16);
         Check(scene.Battle.HasTimberOrder(hired) && Skirmish.TreeOf(hired) == forest, "Context right-click on forest assigns the selected worker");
         scene.SelectCastle(); scene.BeginMillPlacement();

@@ -146,7 +146,7 @@ def generate(
 
             def opener(name):
                 base, sep, ext = name.partition(".")
-                return files.get(base.rstrip() + sep + ext)
+                return files.get(base.rstrip() + sep + ext.rstrip())  # DOS drops the trailing blank of "army__00.fx "
 
             state["opener"] = opener
             install_services(cpu, state, {})

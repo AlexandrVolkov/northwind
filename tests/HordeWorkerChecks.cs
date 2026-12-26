@@ -78,6 +78,7 @@ public partial class TestRunner
             int loads = 0, deliveries = 0; bool zero = false; byte cargo = 0;
             for (int t = 0; t < 18 * 240; t++)
             {
+                if (w.Alive) w.Record[0x19] = 100;   // the map 3 is at war: a stray archer must not end the check of the work
                 battle.Advance(1 / 18.2);
                 if (w.Record[0x31] != cargo) { if (w.Record[0x31] == 3) loads++; else deliveries++; cargo = w.Record[0x31]; }
                 zero |= w.Goal == new Vector2I(0, 0);
