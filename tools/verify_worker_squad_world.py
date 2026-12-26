@@ -23,7 +23,7 @@ POSITIONS = [(42, 42), (40, 42), (43, 42), (42, 43)]
 FOREST = [(x, y) for y in range(44, 48) for x in range(44, 48)]
 
 
-def generate(game, steps=300, profiles=None, mutation=None):
+def generate(game, steps=300, profiles=None, mutation=None, trace=None):
     rows = []
     for army, job, stress in PROFILES if profiles is None else profiles:
 
@@ -180,6 +180,42 @@ def generate(game, steps=300, profiles=None, mutation=None):
                         end=BASE + at,
                     )
                 )
+            if trace is not None:
+                calls, voices = [], []
+                trace.append(
+                    dict(
+                        army=army,
+                        job=job,
+                        voice=[(pool - template(a, 0)) & 255 for a in range(8)],
+                        countdown=read(0x1C4F, 1)[0],
+                        tick=read(0x19EA, 1)[0],
+                        indices=list(read(0x19EB, 3)),
+                        calls=calls,
+                        voices=voices,
+                    )
+                )
+
+                def rng(uc, pc, size, _):
+                    ret = u(uc.reg_read(UC_X86_REG_ESP))
+                    if ret == BASE + 0xA472:
+                        actor = uc.reg_read(UC_X86_REG_ESI)
+                        a = read(actor, 1)[0]
+                        parent = u(uc.reg_read(UC_X86_REG_ESP) + 4)
+                        voices.append(
+                            [step, a, read(actor + 14, 1)[0], actor - pool, hex(parent - u(0x6D3 + 86 * a))]
+                        )
+                    stream = (pc - BASE - 0x9E41) // 20
+                    calls.append(
+                        [
+                            step,
+                            stream,
+                            read(0x19EB + stream, 1)[0],
+                            hex(ret - BASE) if BASE <= ret < BASE + 0x40000 else hex(ret),
+                        ]
+                    )
+
+                for entry in (0x9E41, 0x9E55, 0x9E69):
+                    handles.append(cpu.hook_add(UC_HOOK_CODE, rng, begin=BASE + entry, end=BASE + entry))
             loaded = snapshot()
             frames = []
             for step in range(1, steps + 1):
