@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
@@ -16,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import compare_soak_with_original as csw  # noqa: E402
 
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
-WAR1_DUMP = Path("/tmp/dumps_v16/war1-300.json")
-WAR5_DUMP = Path("/tmp/dumps_v16/war5-300.json")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
+WAR1_DUMP = Path(os.environ.get("NORTHWIND_DUMPS", "/tmp/dumps_v16")) / "war1-300.json"
+WAR5_DUMP = Path(os.environ.get("NORTHWIND_DUMPS", "/tmp/dumps_v16")) / "war5-300.json"
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "march-in-battle-x86.json"
 DOC_PATH = ROOT / "docs" / "march-in-battle.md"
 
@@ -223,6 +224,8 @@ def render_doc(fixture: dict) -> str:
         f"Оракул Unicorn (полный проход `LE:1 42BB` + `96CD`, без заглушек движения и боя, {fixture['steps_per_scene']} обновлений на сцену): [`tools/march_in_battle_x86.py`](../tools/march_in_battle_x86.py) → [`tests/fixtures/march-in-battle-x86.json`](../tests/fixtures/march-in-battle-x86.json).",
         "",
         "> Примечание: прежняя синтетическая таблица G101 (`tests/fixtures/march-in-battle.json`) заменена на настоящий прогон всего прохода `42BB` по дампам `war1-300` и `war5-300` без подавления исключений.",
+        "",
+        "> **Принято частично (Claude, 26.12).** `8266` — общая запись следующего состояния (`01 → 00`), а не причина. Сцена переставляет врага, не меняя план занятости. У строк `t=1: 48 (unknown)` приказ не начал исполняться, и род этих юнитов («лучник», «всадник») не подтверждён. Поведение порта пользователь считает верным.",
         "",
         "## 1. Результаты 12 сцен на настоящем x86 (`42BB`, 300 обновлений)",
         "",

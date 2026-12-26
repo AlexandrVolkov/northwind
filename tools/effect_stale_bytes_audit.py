@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
@@ -25,7 +26,7 @@ from unicorn.x86_const import (
 
 ROOT = Path(__file__).resolve().parents[1]
 EFF_JSON = ROOT / "data" / "original_effect_types.json"
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "effect-stale-bytes.json"
 DOC_PATH = ROOT / "docs" / "effect-stale-bytes.md"
 

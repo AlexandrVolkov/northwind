@@ -3,13 +3,14 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DISASM = Path("/tmp/disasm")
+DISASM = Path(os.environ.get("NORTHWIND_DISASM", "/tmp/disasm"))
 DOC_PATH = ROOT / "docs" / "counters.md"
 
 COUNTERS = [
@@ -24,28 +25,12 @@ COUNTERS = [
 # Known port mappings verified directly in scripts/Skirmish*.cs
 PORT_MISMATCHES = [
     (
-        "scripts/SkirmishRockfall.cs:171",
-        "SkirmishRockfall.Tick",
+        "scripts/SkirmishRockfall.cs, SkirmishDeathEffects.cs, SkirmishGroundItems.cs",
+        "Tick (скрипты эффектов)",
         "fs:[0x10] ([19EA])",
-        "battle.Tick19E9(Step) (когда Rock != null)",
-        "**другой**",
-        "Скрипты эффектов (камнепад/остатки) в WRK читают `fs:[0x10]` (`42E1`, растёт раз за обновление объектов), а порт отдаёт им `[19E9]` (растёт вдвое чаще — раз за шаг мира).",
-    ),
-    (
-        "scripts/SkirmishDeathEffects.cs:59",
-        "DeathEffectWorld.Tick",
-        "fs:[0x10] ([19EA])",
-        "battle.Tick19E9(battle._poolStep)",
-        "**другой**",
-        "Скрипты эффектов смерти в `ARMY__00/03.WRK` читают `fs:[0x10]` (`[19EA]`), а порт передаёт `[19E9]`.",
-    ),
-    (
-        "scripts/SkirmishGroundItems.cs:105",
-        "GroundItemWorld.Tick",
-        "fs:[0x10] ([19EA])",
-        "battle.Tick19E9(0)",
-        "**другой**",
-        "Скрипты предметов на земле (`ARMY__00.WRK`) читают `fs:[0x10]` (`[19EA]`), а порт передаёт `Tick19E9(0)`.",
+        "battle.ScriptTick(...)",
+        "тот же",
+        "С PR 1019 `ScriptTick` отдаёт `_globalTick`; `[19E9]` остаётся только у старых сохранений (`Rules.OldEffectPass`).",
     ),
     (
         "scripts/SkirmishPits.cs:34",
@@ -176,11 +161,7 @@ def render_doc(rows: list[dict], counts: dict[str, int]) -> str:
         "",
         "## Что сделать Claude",
         "",
-        "1. Заменить `battle.Tick19E9(...)` на `battle._globalTick` (`fs:[0x10]` = `[19EA]`) в трёх местах порта:",
-        "   - `scripts/SkirmishRockfall.cs:171` (эффекты с `Rock != null`);",
-        "   - `scripts/SkirmishDeathEffects.cs:59` (`DeathEffectWorld.Tick`);",
-        "   - `scripts/SkirmishGroundItems.cs:105` (`GroundItemWorld.Tick`).",
-        "2. После правок обновить список `PORT_MISMATCHES` и перепроверить `python3 tools/counter_audit.py --check`.",
+        "Ничего: три места, где эффекты получали `[19E9]`, исправлены в PR 1019 (версия сохранений 16).",
         "",
     ])
     return "\n".join(lines)

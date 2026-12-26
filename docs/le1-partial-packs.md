@@ -10,11 +10,11 @@
 
 | Диапазон | Байт | ID пометки | Суть | Видно игроку? | Проба Unicorn (`entry → stop`) | Точка подключения |
 | --- | ---: | --- | --- | --- | --- | --- |
-| `0x07497..0x079C0` | 1321 | `route-search-state-machine` | Local contour search state machine | да (поиск обхода) | `0x07497 → 0x2FF000` | `OriginalRouteSearch / SkirmishUnit` |
-| `0x0FC63..0x0FEC6` | 611 | `cx-c101-real-map-read` | Read saved state through real map loading and LE3 container | да (возврат на карту 11h) | `0x0FC63 → 0x0F8ED` (UcError:Unhandled CPU exception (UC_ERR_EXCEPTION)) | `OriginalCampaignLoad / SkirmishRevisit.cs` |
-| `0x02480..0x02646` | 454 | `cx-c101-empty-world-init` | World initialization with separate data regions and empty object chains | да (запуск карты) | `0x02480 → 0x02499` | `OriginalWorldInit / Skirmish.cs` |
-| `0x09210..0x092FC` | 236 | `worker-animation-dispatch` | Worker stationary animation dispatch | да (анимация рабочего) | `0x09210 → 0x2FF000` | `OriginalWorkerAnim / SkirmishUnit` |
-| `0x08F70..0x0902F` | 191 | `worker-approach` | Approach and handoff state machine | да (подход/передача руды) | `0x08F70 → 0x2FF000` | `OriginalWorkerApproach / SkirmishWorkerPit.cs` |
+| `0x07497..0x079C0` | 1321 | `route-search-state-machine` | Local contour search state machine | да (поиск обхода) | `0x07497 → 0x2FF000` | `OriginalRouteSearch` |
+| `0x0FC63..0x0FEC6` | 611 | `cx-c101-real-map-read` | Read saved state through real map loading and LE3 container | да (возврат на карту 11h) | `0x0FC63 → 0x0F8ED` (UcError:Unhandled CPU exception (UC_ERR_EXCEPTION)) | `SkirmishRevisit.cs (класса загрузки в порте нет)` |
+| `0x02480..0x02646` | 454 | `cx-c101-empty-world-init` | World initialization with separate data regions and empty object chains | да (запуск карты) | `0x02480 → 0x02499` | `Skirmish.cs (отдельного класса нет)` |
+| `0x09210..0x092FC` | 236 | `worker-animation-dispatch` | Worker stationary animation dispatch | да (анимация рабочего) | `0x09210 → 0x2FF000` | `отдельного класса нет` |
+| `0x08F70..0x0902F` | 191 | `worker-approach` | Approach and handoff state machine | да (подход/передача руды) | `0x08F70 → 0x2FF000` | `OriginalWorkerApproach` |
 
 ## 2. Все оставшиеся `partial`-диапазоны `LE:1` (топ 20)
 
@@ -40,6 +40,8 @@
 | `0x12FCE..0x12FD5` | 7 | `cx-c75-12fce` | CALL 6A3D + 4×EBX |
 | `0x1449A..0x144A1` | 7 | `cx-c75-1449a` | CALL 7013 + 4×EAX |
 | `0x176D5..0x176DC` | 7 | `cx-c75-176d5` | CALL 9B69 + 4×EAX |
+
+> Проба Unicorn показывает только, что вход исполняется. Чего не хватает до полного переноса, она не говорит.
 
 ## Что сделать Claude
 

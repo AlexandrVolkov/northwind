@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
@@ -14,7 +15,7 @@ from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EIP, UC_X86_REG_ESI, UC
 
 ROOT = Path(__file__).resolve().parents[1]
 ANN_PATH = ROOT / "data" / "reverse_engineering" / "annotations.json"
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "le1-partial-packs.json"
 DOC_PATH = ROOT / "docs" / "le1-partial-packs.md"
 
@@ -104,11 +105,11 @@ def render_doc(fx: dict) -> str:
         "| --- | ---: | --- | --- | --- | --- | --- |",
     ]
     meta = [
-        ("да (поиск обхода)", "OriginalRouteSearch / SkirmishUnit"),
-        ("да (возврат на карту 11h)", "OriginalCampaignLoad / SkirmishRevisit.cs"),
-        ("да (запуск карты)", "OriginalWorldInit / Skirmish.cs"),
-        ("да (анимация рабочего)", "OriginalWorkerAnim / SkirmishUnit"),
-        ("да (подход/передача руды)", "OriginalWorkerApproach / SkirmishWorkerPit.cs"),
+        ("да (поиск обхода)", "OriginalRouteSearch"),
+        ("да (возврат на карту 11h)", "SkirmishRevisit.cs (класса загрузки в порте нет)"),
+        ("да (запуск карты)", "Skirmish.cs (отдельного класса нет)"),
+        ("да (анимация рабочего)", "отдельного класса нет"),
+        ("да (подход/передача руды)", "OriginalWorkerApproach"),
     ]
     for item, (vis, hook) in zip(fx["top5"], meta):
         pr = item["unicorn_probe"]
@@ -126,6 +127,8 @@ def render_doc(fx: dict) -> str:
     for r in fx["all_regions"][:20]:
         lines.append(f"| `{r['start']}..{r['end']}` | {r['bytes']} | `{r['id']}` | {r['name'][:70]} |")
     lines.extend([
+        "",
+        "> Проба Unicorn показывает только, что вход исполняется. Чего не хватает до полного переноса, она не говорит.",
         "",
         "## Что сделать Claude",
         "",

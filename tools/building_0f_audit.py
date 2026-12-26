@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from fs_initialization_audit import load_verified_exe  # noqa: E402
 
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "building-0f.json"
 DOC_PATH = ROOT / "docs" / "building-0f.md"
 
@@ -154,10 +155,10 @@ def render_doc(fx: dict) -> str:
         "| `LE:1` | `89F7` / `8A2A` | `and 0CFh` / `or 10h` | Юнит, раз в 32 обн.: владелец имеет `0xF08/0x508` (`1ECA0`+`22E46`+`BE2E`) | `OriginalUnitActions.cs:580-584` |",
         "| `LE:1` | `AA48` | `mov [esi+0Fh], 24h` | Очередь производства опустела (`+22 == FFh`) — сбрасывает `10h` | `OriginalProductionRules.cs:43`, `SkirmishProduction.cs:125` |",
         "| `LE:1` | `D68F` | `and [esi+0Fh], 0EFh` | Ворота перед открытием/закрытием | `OriginalGateMotion.cs:50` |",
-        "| `ARMY__01.WRK` | `1EF/1F9`, `316/320`, `49A/4A4`, `A45/A4F`, `DAD/DB7` | `or 10h` / `and 0EFh` | Продюсеры: `10h` при `+22 != FFh` (слот отмены), сброс при `FFh` | `OriginalBuildingScripts.cs:140` (нет в `SkirmishProduction.cs`) |",
+        "| `ARMY__01.WRK` | `1EF/1F9`, `316/320`, `49A/4A4`, `A45/A4F`, `DAD/DB7` | `or 10h` / `and 0EFh` | Продюсеры: `10h` при `+22 != FFh` (слот отмены), сброс при `FFh` | `OriginalBuildingScripts.Idle` (через `SkirmishBuildingScripts.cs`) |",
         "| `ARMY__01.WRK` | `83D`, `855` | `mov 18h` / `mov 14h` | Замок/главное здание во время действия | `OriginalBuildingScripts.cs:339-343`, `SkirmishMain.cs:835` (только UI-постройка!) |",
         "| `ARMY__02.WRK` | `1F5/1FF`, `316/320`, `F28/F32`, `12EC/12F6` | `or 10h` / `and 0EFh` | Продюсеры врага/ИИ | `OriginalBuildingScripts.cs:140` |",
-        "| `ARMY__02.WRK` | `E22`, `E3A`, `11A2` | `mov 18h/14h`, `and 0EFh` | Замок и спецздания | нет в `Skirmish*.cs` |",
+        "| `ARMY__02.WRK` | `E22`, `E3A`, `11A2` | `mov 18h/14h`, `and 0EFh` | Замок и спецздания | не проверено |",
         "",
         f"## 2. Фикстура Unicorn ({len(fx['cases'])} случаев)",
         "",
@@ -170,8 +171,7 @@ def render_doc(fx: dict) -> str:
         "",
         "## Что сделать Claude",
         "",
-        "1. `SkirmishMain.cs:835` выставляет бит `10h` только у `PlayerCastle` во время размещения здания (`PlacingBuilding && !PlacingLeader`). Для всех производящих зданий (казарма, конюшня, завод, шатёр) в `SkirmishProduction.cs` нужно также ставить `10h` при непустой очереди (`+22 != FFh`) и снимать при `FFh` (как `ARMY__01.WRK:1EF/1F9`), чтобы слот 4 (отмена) совпадал с оригиналом.",
-        "2. Проверить ворота (`D68F`) — `OriginalGateMotion.cs:50` уже сбрасывает `10h`.",
+        "Рекомендация Gemini «ставить `10h` в `SkirmishProduction.cs`» отклонена: готовые здания со скриптом WRK ведёт сам скрипт (`SkirmishBuildingScripts.cs` → `OriginalBuildingScripts.Run`, `Idle` пишет `or 10h` / `and EFh`). Не проверено, все ли производящие здания идут этим путём и что показывает слот 4 кнопок, — задача G145.",
         "",
     ])
     return "\n".join(lines)

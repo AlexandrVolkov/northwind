@@ -1,5 +1,7 @@
 # Что стоит в паузе и что идёт дальше (G118)
 
+> Составлено чтением кода (Claude, 26.12): проверка кадрами в Unicorn — задача G138.
+
 Разбор кадра `LE:1 319F..3228` и его проверок против [`SkirmishMain.RunClock`](../scripts/SkirmishMain.cs) (строки 629–643) и [`SkirmishMessageWindow.cs`](../scripts/SkirmishMessageWindow.cs).
 
 ## 1. Главные ворота оригинала

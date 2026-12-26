@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from fs_initialization_audit import load_verified_exe  # noqa: E402
 
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "minimap-clicks.json"
 
 CODE = 0x100000
@@ -73,19 +74,19 @@ def build_fixture(game_dir: Path) -> dict:
     clicks = []
     for mname, dat40 in masks:
         for oname, owner, hostile in owners:
-            c_main = run_class_probe(le1, le2, 0x4607, 0x4658, dat40, owner, hostile)
-            c_mini = run_class_probe(le1, le2, 0x48E7, 0x4929, dat40, owner, hostile)
+            c_mini = run_class_probe(le1, le2, 0x4607, 0x4658, dat40, owner, hostile)
+            c_main = run_class_probe(le1, le2, 0x48E7, 0x4929, dat40, owner, hostile)
             clicks.append({
                 "case": f"{mname}_{oname}",
                 "dat40": f"{dat40:05X}",
                 "owner": owner,
                 "hostile": hostile,
-                "main_map_0d": f"{c_main:02X}",
                 "minimap_0d": f"{c_mini:02X}",
-                "differs": c_main != c_mini,
+                "main_map_0d": f"{c_main:02X}",
+                "differs": c_mini != c_main,
             })
     return {
-        "source": "LE:1 4607..4658 (main map) vs 48E7..4929 (minimap 486D), 32 Unicorn cases",
+        "source": "LE:1 4607..4658 (minimap 4580) vs 48E7..4929 (main view 486D), 32 Unicorn cases",
         "total_clicks": len(clicks),
         "differs_count": sum(1 for c in clicks if c["differs"]),
         "clicks": clicks,

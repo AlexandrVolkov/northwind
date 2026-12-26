@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
@@ -26,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES_PATH = ROOT / "assets" / "imported" / "templates.json"
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "revisit-scripts.json"
 DOC_PATH = ROOT / "docs" / "revisit-scripts.md"
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
 
 CODE = 0x100000
 FS_BASE = 0x180000
@@ -185,7 +186,7 @@ def render_doc(fx: dict) -> str:
         "",
         "## Что сделать Claude",
         "",
-        "1. Ничего менять в `SkirmishRevisit.cs` для `AH = 0` не требуется: оригинал действительно **не** запускает повторный `AH = 0` ни при загрузке `11h` (`FC63`), ни при догоняющих шагах `10E19` (`11087`).",
+        "1. Менять `SkirmishRevisit.cs` не нужно: по коду ни загрузка `11h` (`FC63`), ни догоняющие шаги `10E19` не зовут `AH = 0`. Вывод сделан чтением вызовов (`FC63` → `2D9E` → `36A2`, `2DF8`, `37F5`, `14771`, `3B23`, `420D`, `1E4F0`, `2480`), исполнением не доказан — задача G136.",
         "2. Единственная разница возврата на карту остаётся та, что найдена в G121 (`CatchUpWorld.System` — характер ИИ `1` для поселения отсутствующего игрока).",
         "",
     ])

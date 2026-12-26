@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from fs_initialization_audit import load_verified_exe  # noqa: E402
 
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "absent-settlement.json"
 DOC_PATH = ROOT / "docs" / "absent-settlement.md"
 
@@ -148,6 +149,8 @@ def render_doc(fx: dict) -> str:
         "",
         "- `scripts/SkirmishRevisit.cs:100-103` (`CatchUpWorld.System`): сейчас пустая заглушка с пометкой `DEBT` — не вызывает `1E740(player, 1)` и не включает слот игрока в `SkirmishAi.AiSlots` на время `RunSteps(800h)`.",
         "- `scripts/SkirmishAi.cs`: необходимо разрешить временный характер `1` на слоте игрока внутри `CatchUp` (в `1E7EA` исполняются те же ветви: ремонт, производство, постройка, набеги по таблице `DS:ED43 + 0x53`) и сбрасывать обратно в `0` после `RunSteps` (как `1E6C2` на `338E`).",
+        "",
+        "> Исполнена только `1E740`. Что ИИ делает за 800h шагов (строит, чинит, тратит запасы, посылает войска), не проверено — задача Codex C125.",
         "",
         "## Что сделать Claude",
         "",

@@ -22,10 +22,10 @@
       "dropped_tick": 159,
       "final_14": "00",
       "hits": {
-        "7fa7": 49,
-        "8120": 19,
-        "73f5": 9,
-        "7ff0": 9
+        "7fa7": 21,
+        "8120": 16,
+        "73f5": 8,
+        "7ff0": 8
       },
       "error": null
     },
@@ -49,10 +49,10 @@
       "dropped_tick": 159,
       "final_14": "00",
       "hits": {
-        "7fa7": 49,
-        "8120": 19,
-        "73f5": 9,
-        "7ff0": 9
+        "7fa7": 21,
+        "8120": 16,
+        "73f5": 8,
+        "7ff0": 8
       },
       "error": null
     },
@@ -76,10 +76,10 @@
       "dropped_tick": 159,
       "final_14": "00",
       "hits": {
-        "7fa7": 39,
-        "8120": 21,
-        "73f5": 10,
-        "7ff0": 10
+        "7fa7": 21,
+        "8120": 16,
+        "73f5": 8,
+        "7ff0": 8
       },
       "error": null
     },
@@ -96,14 +96,14 @@
         106
       ],
       "final_cell": [
-        113,
-        106
+        112,
+        107
       ],
       "moved": true,
       "dropped_tick": 79,
       "final_14": "00",
       "hits": {
-        "7fa7": 40,
+        "7fa7": 14,
         "8120": 13,
         "73f5": 6,
         "7ff0": 6
@@ -114,26 +114,26 @@
       "name": "worker_front_e",
       "dump": "map2-21800.json",
       "role": "worker",
-      "unit_tmpl": 10,
+      "unit_tmpl": 8,
       "block_mode": "front",
       "order_14": "48",
       "realistic_in_game": true,
       "start_cell": [
-        34,
-        101
+        54,
+        100
       ],
       "final_cell": [
-        39,
-        101
+        56,
+        97
       ],
       "moved": true,
-      "dropped_tick": 84,
-      "final_14": "00",
+      "dropped_tick": 117,
+      "final_14": "04",
       "hits": {
-        "7fa7": 1441,
-        "8120": 222,
-        "73f5": 152,
-        "7ff0": 152
+        "7fa7": 1365,
+        "8120": 107,
+        "73f5": 49,
+        "7ff0": 49
       },
       "error": null
     },
@@ -141,26 +141,26 @@
       "name": "worker_wall3_n",
       "dump": "map2-21800.json",
       "role": "worker",
-      "unit_tmpl": 10,
+      "unit_tmpl": 8,
       "block_mode": "wall3",
       "order_14": "48",
       "realistic_in_game": true,
       "start_cell": [
-        34,
-        101
+        54,
+        100
       ],
       "final_cell": [
-        34,
-        96
+        52,
+        97
       ],
       "moved": true,
-      "dropped_tick": 158,
-      "final_14": "00",
+      "dropped_tick": 83,
+      "final_14": "04",
       "hits": {
-        "7fa7": 1449,
-        "8120": 222,
-        "73f5": 153,
-        "7ff0": 153
+        "7fa7": 1350,
+        "8120": 107,
+        "73f5": 49,
+        "7ff0": 49
       },
       "error": null
     },
@@ -168,26 +168,26 @@
       "name": "worker_ring8_s",
       "dump": "map2-21800.json",
       "role": "worker",
-      "unit_tmpl": 10,
+      "unit_tmpl": 8,
       "block_mode": "ring8",
       "order_14": "48",
       "realistic_in_game": true,
       "start_cell": [
-        34,
-        101
+        54,
+        100
       ],
       "final_cell": [
-        34,
-        106
+        51,
+        107
       ],
       "moved": true,
-      "dropped_tick": 82,
-      "final_14": "00",
+      "dropped_tick": 153,
+      "final_14": "04",
       "hits": {
-        "7fa7": 1441,
-        "8120": 219,
-        "73f5": 151,
-        "7ff0": 151
+        "7fa7": 1369,
+        "8120": 110,
+        "73f5": 51,
+        "7ff0": 51
       },
       "error": null
     },
@@ -195,26 +195,26 @@
       "name": "worker_mine_goal",
       "dump": "map2-21800.json",
       "role": "worker",
-      "unit_tmpl": 10,
+      "unit_tmpl": 8,
       "block_mode": "goal",
       "order_14": "60",
       "realistic_in_game": true,
       "start_cell": [
-        34,
-        101
+        54,
+        100
       ],
       "final_cell": [
-        34,
-        101
+        38,
+        100
       ],
-      "moved": false,
-      "dropped_tick": 3,
-      "final_14": "00",
+      "moved": true,
+      "dropped_tick": null,
+      "final_14": "04",
       "hits": {
-        "7fa7": 1434,
-        "8120": 216,
-        "73f5": 150,
-        "7ff0": 150
+        "7fa7": 1361,
+        "8120": 107,
+        "73f5": 50,
+        "7ff0": 50
       },
       "error": null
     },
@@ -227,21 +227,21 @@
       "order_14": "48",
       "realistic_in_game": true,
       "start_cell": [
-        34,
-        101
+        21,
+        97
       ],
       "final_cell": [
-        39,
-        101
+        26,
+        97
       ],
       "moved": true,
-      "dropped_tick": 84,
+      "dropped_tick": 90,
       "final_14": "00",
       "hits": {
-        "7fa7": 1441,
-        "8120": 222,
-        "73f5": 152,
-        "7ff0": 152
+        "7fa7": 1372,
+        "8120": 108,
+        "73f5": 50,
+        "7ff0": 50
       },
       "error": null
     },
@@ -254,21 +254,21 @@
       "order_14": "48",
       "realistic_in_game": true,
       "start_cell": [
-        34,
-        101
+        21,
+        97
       ],
       "final_cell": [
-        29,
-        101
+        16,
+        97
       ],
       "moved": true,
-      "dropped_tick": 100,
+      "dropped_tick": 63,
       "final_14": "00",
       "hits": {
-        "7fa7": 1450,
-        "8120": 220,
-        "73f5": 152,
-        "7ff0": 152
+        "7fa7": 1360,
+        "8120": 108,
+        "73f5": 50,
+        "7ff0": 50
       },
       "error": null
     },
@@ -281,21 +281,21 @@
       "order_14": "48",
       "realistic_in_game": true,
       "start_cell": [
-        34,
-        101
+        21,
+        97
       ],
       "final_cell": [
-        34,
-        96
+        21,
+        92
       ],
       "moved": true,
-      "dropped_tick": 158,
+      "dropped_tick": 64,
       "final_14": "00",
       "hits": {
-        "7fa7": 1449,
-        "8120": 222,
-        "73f5": 153,
-        "7ff0": 153
+        "7fa7": 1360,
+        "8120": 108,
+        "73f5": 50,
+        "7ff0": 50
       },
       "error": null
     },
@@ -308,21 +308,21 @@
       "order_14": "48",
       "realistic_in_game": true,
       "start_cell": [
-        34,
-        101
+        21,
+        97
       ],
       "final_cell": [
-        36,
-        101
+        23,
+        98
       ],
       "moved": true,
-      "dropped_tick": 36,
+      "dropped_tick": 53,
       "final_14": "00",
       "hits": {
-        "7fa7": 1436,
-        "8120": 218,
-        "73f5": 150,
-        "7ff0": 150
+        "7fa7": 1369,
+        "8120": 112,
+        "73f5": 53,
+        "7ff0": 53
       },
       "error": null
     },
@@ -339,17 +339,17 @@
         107
       ],
       "final_cell": [
-        109,
+        111,
         106
       ],
       "moved": true,
       "dropped_tick": 117,
       "final_14": "00",
       "hits": {
-        "7fa7": 13,
-        "8120": 11,
-        "73f5": 6,
-        "7ff0": 6
+        "7fa7": 12,
+        "8120": 10,
+        "73f5": 5,
+        "7ff0": 5
       },
       "error": null
     },
@@ -393,17 +393,17 @@
         107
       ],
       "final_cell": [
-        106,
+        103,
         107
       ],
       "moved": true,
-      "dropped_tick": 36,
+      "dropped_tick": 148,
       "final_14": "00",
       "hits": {
-        "7fa7": 86,
-        "8120": 8,
-        "73f5": 4,
-        "7ff0": 4
+        "7fa7": 103,
+        "8120": 12,
+        "73f5": 6,
+        "7ff0": 6
       },
       "error": null
     },
@@ -454,10 +454,10 @@
       "dropped_tick": null,
       "final_14": "01",
       "hits": {
-        "7fa7": 82,
-        "8120": 18,
-        "73f5": 11,
-        "7ff0": 11
+        "7fa7": 63,
+        "8120": 26,
+        "73f5": 14,
+        "7ff0": 14
       },
       "error": null
     },
@@ -481,10 +481,10 @@
       "dropped_tick": null,
       "final_14": "01",
       "hits": {
-        "7fa7": 82,
-        "8120": 18,
-        "73f5": 11,
-        "7ff0": 11
+        "7fa7": 63,
+        "8120": 26,
+        "73f5": 14,
+        "7ff0": 14
       },
       "error": null
     },
@@ -508,10 +508,10 @@
       "dropped_tick": null,
       "final_14": "01",
       "hits": {
-        "7fa7": 82,
-        "8120": 18,
-        "73f5": 11,
-        "7ff0": 11
+        "7fa7": 63,
+        "8120": 26,
+        "73f5": 14,
+        "7ff0": 14
       },
       "error": null
     },
@@ -519,26 +519,26 @@
       "name": "hero_ring8_e",
       "dump": "map2-21800.json",
       "role": "hero",
-      "unit_tmpl": 31,
+      "unit_tmpl": 4,
       "block_mode": "ring8",
       "order_14": "48",
       "realistic_in_game": false,
       "start_cell": [
-        91,
-        114
+        55,
+        122
       ],
       "final_cell": [
-        91,
-        114
+        56,
+        122
       ],
-      "moved": false,
-      "dropped_tick": 3,
-      "final_14": "48",
+      "moved": true,
+      "dropped_tick": null,
+      "final_14": "01",
       "hits": {
-        "7fa7": 1434,
-        "8120": 216,
-        "73f5": 150,
-        "7ff0": 150
+        "7fa7": 1365,
+        "8120": 106,
+        "73f5": 50,
+        "7ff0": 50
       },
       "error": null
     }

@@ -301,14 +301,14 @@
       ],
       "reached": false,
       "reached_tick": null,
-      "stopped_tick": 524,
+      "stopped_tick": 538,
       "final_14": "00",
       "dist_left": 2,
       "hits": {
-        "43b0": 25026,
-        "73f5": 47,
-        "7ff0": 47,
-        "7c63": 435
+        "43b0": 25712,
+        "73f5": 48,
+        "7ff0": 48,
+        "7c63": 442
       },
       "error": null
     },
@@ -378,30 +378,30 @@
       "name": "map2_east_15",
       "dump": "map2-21800.json",
       "kind": "narrow_pass",
-      "unit_id": "1000FD",
-      "unit_tmpl": 10,
+      "unit_id": "100101",
+      "unit_tmpl": 18,
       "start_cell": [
-        34,
-        101
+        36,
+        91
       ],
       "goal_cell": [
-        49,
-        101
+        51,
+        91
       ],
       "final_cell": [
-        34,
-        100
+        51,
+        91
       ],
-      "reached": false,
-      "reached_tick": null,
+      "reached": true,
+      "reached_tick": 374,
       "stopped_tick": null,
       "final_14": "01",
-      "dist_left": 16,
+      "dist_left": 0,
       "hits": {
-        "43b0": 49644,
-        "73f5": 702,
-        "7ff0": 702,
-        "7c63": 3323
+        "43b0": 29581,
+        "73f5": 69,
+        "7ff0": 69,
+        "7c63": 1708
       },
       "error": null
     },
@@ -409,30 +409,30 @@
       "name": "map2_east_30",
       "dump": "map2-21800.json",
       "kind": "far_east",
-      "unit_id": "1000FD",
-      "unit_tmpl": 10,
+      "unit_id": "100101",
+      "unit_tmpl": 18,
       "start_cell": [
-        34,
-        101
+        36,
+        91
       ],
       "goal_cell": [
-        64,
-        101
+        66,
+        91
       ],
       "final_cell": [
-        34,
-        100
+        64,
+        91
       ],
       "reached": false,
       "reached_tick": null,
       "stopped_tick": null,
       "final_14": "01",
-      "dist_left": 31,
+      "dist_left": 2,
       "hits": {
-        "43b0": 49644,
-        "73f5": 702,
-        "7ff0": 702,
-        "7c63": 3323
+        "43b0": 47877,
+        "73f5": 104,
+        "7ff0": 104,
+        "7c63": 3017
       },
       "error": null
     },
@@ -440,30 +440,30 @@
       "name": "map2_south_20",
       "dump": "map2-21800.json",
       "kind": "south_buildings",
-      "unit_id": "1000FD",
-      "unit_tmpl": 10,
+      "unit_id": "100101",
+      "unit_tmpl": 18,
       "start_cell": [
-        34,
-        101
+        36,
+        91
       ],
       "goal_cell": [
-        34,
-        121
+        36,
+        111
       ],
       "final_cell": [
-        34,
-        121
+        36,
+        112
       ],
-      "reached": true,
-      "reached_tick": 431,
+      "reached": false,
+      "reached_tick": null,
       "stopped_tick": null,
       "final_14": "01",
-      "dist_left": 0,
+      "dist_left": 1,
       "hits": {
-        "43b0": 34472,
-        "73f5": 228,
-        "7ff0": 228,
-        "7c63": 2025
+        "43b0": 47871,
+        "73f5": 105,
+        "7ff0": 105,
+        "7c63": 3013
       },
       "error": null
     },
@@ -471,30 +471,30 @@
       "name": "map2_north_20",
       "dump": "map2-21800.json",
       "kind": "north_pass",
-      "unit_id": "1000FD",
-      "unit_tmpl": 10,
+      "unit_id": "100101",
+      "unit_tmpl": 18,
       "start_cell": [
-        34,
-        101
+        36,
+        91
       ],
       "goal_cell": [
-        34,
-        81
+        36,
+        71
       ],
       "final_cell": [
-        34,
-        81
+        36,
+        71
       ],
       "reached": true,
-      "reached_tick": 471,
+      "reached_tick": 402,
       "stopped_tick": null,
       "final_14": "01",
       "dist_left": 0,
       "hits": {
-        "43b0": 37738,
-        "73f5": 271,
-        "7ff0": 271,
-        "7c63": 2235
+        "43b0": 31843,
+        "73f5": 74,
+        "7ff0": 74,
+        "7c63": 1866
       },
       "error": null
     },
@@ -502,30 +502,30 @@
       "name": "map2_diag_25_25",
       "dump": "map2-21800.json",
       "kind": "diag_buildings",
-      "unit_id": "1000FD",
-      "unit_tmpl": 10,
+      "unit_id": "100101",
+      "unit_tmpl": 18,
       "start_cell": [
-        34,
-        101
+        36,
+        91
       ],
       "goal_cell": [
-        59,
-        125
+        61,
+        116
       ],
       "final_cell": [
-        59,
-        125
+        57,
+        116
       ],
-      "reached": true,
-      "reached_tick": 515,
+      "reached": false,
+      "reached_tick": null,
       "stopped_tick": null,
       "final_14": "01",
-      "dist_left": 0,
+      "dist_left": 4,
       "hits": {
-        "43b0": 41046,
-        "73f5": 263,
-        "7ff0": 263,
-        "7c63": 2403
+        "43b0": 48125,
+        "73f5": 185,
+        "7ff0": 185,
+        "7c63": 3060
       },
       "error": null
     },
@@ -533,30 +533,30 @@
       "name": "map2_west_20",
       "dump": "map2-21800.json",
       "kind": "west_gates",
-      "unit_id": "1000FD",
-      "unit_tmpl": 10,
+      "unit_id": "100101",
+      "unit_tmpl": 18,
       "start_cell": [
-        34,
-        101
+        36,
+        91
       ],
       "goal_cell": [
-        14,
-        101
+        16,
+        91
       ],
       "final_cell": [
-        14,
-        101
+        16,
+        91
       ],
       "reached": true,
-      "reached_tick": 399,
+      "reached_tick": 489,
       "stopped_tick": null,
       "final_14": "01",
       "dist_left": 0,
       "hits": {
-        "43b0": 31940,
-        "73f5": 216,
-        "7ff0": 216,
-        "7c63": 1903
+        "43b0": 38951,
+        "73f5": 89,
+        "7ff0": 89,
+        "7c63": 2382
       },
       "error": null
     },
@@ -584,10 +584,10 @@
       "final_14": "01",
       "dist_left": 12,
       "hits": {
-        "43b0": 43120,
-        "73f5": 138,
-        "7ff0": 138,
-        "7c63": 742
+        "43b0": 42750,
+        "73f5": 112,
+        "7ff0": 112,
+        "7c63": 683
       },
       "error": null
     },
@@ -615,10 +615,10 @@
       "final_14": "01",
       "dist_left": 32,
       "hits": {
-        "43b0": 43120,
-        "73f5": 138,
-        "7ff0": 138,
-        "7c63": 742
+        "43b0": 42750,
+        "73f5": 112,
+        "7ff0": 112,
+        "7c63": 683
       },
       "error": null
     },
@@ -646,10 +646,10 @@
       "final_14": "01",
       "dist_left": 12,
       "hits": {
-        "43b0": 43112,
-        "73f5": 137,
-        "7ff0": 137,
-        "7c63": 739
+        "43b0": 42742,
+        "73f5": 111,
+        "7ff0": 111,
+        "7c63": 680
       },
       "error": null
     },
@@ -677,10 +677,10 @@
       "final_14": "01",
       "dist_left": 0,
       "hits": {
-        "43b0": 22760,
-        "73f5": 77,
-        "7ff0": 77,
-        "7c63": 423
+        "43b0": 22530,
+        "73f5": 44,
+        "7ff0": 44,
+        "7c63": 342
       },
       "error": null
     },
@@ -708,10 +708,10 @@
       "final_14": "01",
       "dist_left": 44,
       "hits": {
-        "43b0": 43120,
-        "73f5": 139,
-        "7ff0": 139,
-        "7c63": 741
+        "43b0": 42750,
+        "73f5": 113,
+        "7ff0": 113,
+        "7c63": 682
       },
       "error": null
     },
@@ -739,10 +739,10 @@
       "final_14": "01",
       "dist_left": 0,
       "hits": {
-        "43b0": 22760,
-        "73f5": 77,
-        "7ff0": 77,
-        "7c63": 423
+        "43b0": 22530,
+        "73f5": 44,
+        "7ff0": 44,
+        "7c63": 342
       },
       "error": null
     }

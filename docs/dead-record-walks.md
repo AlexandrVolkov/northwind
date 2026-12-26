@@ -87,6 +87,8 @@
 | `2316B` | **нет** | `add esi, dword ptr [esi + 0x10]` | 230ED: Procedures translated from the original instructions chunk by chunk (xlat |
 | `23BFA` | `+19` и `DAT[46]` | `add edi, dword ptr [edi + 0x10]` | 23B8E: Procedure 23B8E..23C10 translated from the original instructions [ported] |
 
+> Исполнением проверены четыре обхода из таблицы 1; остальные строки — чтение кода.
+
 ## Что сделать Claude
 
 1. Основные переписи (`1E87A`, `D453`) проверяют `+19` и старую запись пропускают; особое внимание — обходам без проверки `+19` (`B5D8`, `B765`, `B942`, `B9EB`, `BA2E`, `202FB`, `2035A`, `206D5`, `20730`, `22435`): они считают и выбирают старую запись, пока она остаётся в цепочке (6 ходов после `D1BA`).

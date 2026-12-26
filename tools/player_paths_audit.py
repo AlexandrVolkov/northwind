@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
@@ -16,10 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import compare_soak_with_original as csw  # noqa: E402
 
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
-MAP1_DUMP = Path("/tmp/dumps_v16/map1-9000.json")
-MAP2_DUMP = Path("/tmp/dumps_v16/map2-21800.json")
-MAP6_DUMP = Path("/tmp/dumps_v16/map6-20000.json")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
+MAP1_DUMP = Path(os.environ.get("NORTHWIND_DUMPS", "/tmp/dumps_v16")) / "map1-9000.json"
+MAP2_DUMP = Path(os.environ.get("NORTHWIND_DUMPS", "/tmp/dumps_v16")) / "map2-21800.json"
+MAP6_DUMP = Path(os.environ.get("NORTHWIND_DUMPS", "/tmp/dumps_v16")) / "map6-20000.json"
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "player-paths.json"
 DOC_PATH = ROOT / "docs" / "player-paths.md"
 
@@ -174,6 +175,8 @@ def render_doc(fx: dict) -> str:
             f"| `{s['name']}` | `{s['dump']}` | `{s['kind']}` | `{s['start_cell']}`→`{s['goal_cell']}` | `{s['final_cell']}` ({s['dist_left']}) | {'да' if s['reached'] else 'нет'} | {tick} | `{s['final_14']}` | `{h['43b0']}/{h['73f5']}/{h['7ff0']}/{h['7c63']}` | {s['error'] or 'нет'} |"
         )
     lines.extend([
+        "",
+        "> Снимки карт 2 и 6 в ветке `game-files` заменялись 25.12 в 18:57: числа сняты с итоговых (`48d1d10b`).",
         "",
         "## Что сделать Claude",
         "",

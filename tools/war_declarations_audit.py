@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from fs_initialization_audit import load_verified_exe  # noqa: E402
 
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
 DIPLO_JSON = ROOT / "data" / "original_diplomacy.json"
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "war-declarations.json"
 DOC_PATH = ROOT / "docs" / "war-declarations.md"
@@ -130,11 +131,13 @@ def render_doc(fx: dict) -> str:
         "",
         "## 1. Все 20 типов и вызывающие (`LE:1` / `ARMY__03.WRK`)",
         "",
+        "> Таблица написана вручную. Claude сверил по дизассемблеру вызовы `EDD5` в `LE:1` и адреса `ARMY__03.WRK`; столбец «кто говорит» — предположение, полный список вызовов — задача G135.",
+        "",
         "| Тип | Обработчик | Вызывающие адреса | Кто говорит / условие | Может объявить игроку без его действий? | Порт |",
         "| --- | --- | --- | --- | --- | --- |",
         "| `0x05` | `F000` | `LE:1 4F3B`, `23533`, `2376E` | Атака игрока (`4F3B`) или решение ИИ (`23533`/`2376E`) | **да** (`23533`/`2376E`) | `Skirmish.cs:852`, `OriginalDiplomacyRules.cs:62` |",
-        "| `0x0A` | `F000` | `LE:1 23533` (ветка `0Ah`), `EFxx` | ИИ объявляет войну | **да** | `OriginalDiplomacyRules.cs` |",
-        "| `0x0B` | `F000` | `LE:1 23533` (ветка `0Bh`) | ИИ объявляет войну | **да** | `OriginalDiplomacyRules.cs` |",
+        "| `0x0A` | `F000` | вызова `EDD5` с этим типом в `LE:1` не найдено | `2351E: mov al, 0Ah` идёт в `1EB5C` (заявка ИИ), `F3EB` — в `124A5` | не доказано | `OriginalDiplomacyRules.cs` |",
+        "| `0x0B` | `F000` | вызова `EDD5` с этим типом в `LE:1` не найдено | `F3AE: mov al, 0Bh` идёт в `124A5`, а отправляется `31h` (`F3C3`) | не доказано | `OriginalDiplomacyRules.cs` |",
         "| `0x0F` | `F000` | `LE:1 11886` | Предательство / убийство посла | нет (по действию/событию) | `OriginalDiplomacyRules.cs` |",
         "| `0x10` | `F057` | `ARMY__03.WRK:14E3` | Отшельник/персонаж объявляет войну | **да** (скрипт отшельника) | `OriginalQuestRules` |",
         "| `0x13` | `F000` | `LE:1 2337A` | Разрыв отношений ИИ | **да** | `OriginalDiplomacyRules.cs` |",
@@ -164,8 +167,7 @@ def render_doc(fx: dict) -> str:
         "",
         "## Что сделать Claude",
         "",
-        "1. Проверить в `OriginalDiplomacyRules.cs`, что `F000` при `[edx+5] != 0` не снимает `2500` из `[AI+73h]` и не запускает цепную реакцию `EF3F` (соответствует `f000_flag5_bypass` и `f057_score_kept`).",
-        "2. Все 6 типов, способных объявить войну игроку без его действий со стороны ИИ/скриптов: **`0x05`, `0x0A`, `0x0B`, `0x10`, `0x13`, `0x19`, `0x78`** (плюс цепные **`0x14..0x18`** от `EF3F`).",
+        "1. **Ошибка порта на всех 12 картах (проверено Claude 26.12).** `[edx+5]` — байт `+5` блока ИИ того, кому объявляют войну (`F003: 1EAD8` по `[edi+9]`), то есть первый байт его характера (`1E740`, `LE:3 ED43`). Он не ноль у характеров 2 и 6, а в `SCENA_NN.SCN` это все отшельники (слот 6, на карте 5 ещё Кевин в слоте 7) и звери (последний слот). Значит, в оригинале война с отшельником идёт по `F057`: без штрафа 2500 и без цепной реакции `EF3F`. `OriginalDiplomacyRules.Handle` это умеет (`Dead`), но схватка `Diplomacy.Dead` нигде не заполняет, и соседи отшельника могут объявить войну игроку. Нужно заполнять признак из `block[5]`.",
         "",
     ])
     return "\n".join(lines)

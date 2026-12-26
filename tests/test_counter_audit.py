@@ -8,12 +8,11 @@ import counter_audit as ca  # noqa: E402
 
 
 class CounterAuditTests(unittest.TestCase):
-    def test_doc_in_sync_and_finds_mismatches(self) -> None:
+    def test_doc_in_sync_and_effects_read_the_object_counter(self) -> None:
         doc = ca.DOC_PATH.read_text(encoding="utf-8")
-        self.assertIn("**другой**", doc)
-        self.assertIn("SkirmishRockfall.cs:171", doc)
-        self.assertIn("SkirmishDeathEffects.cs:59", doc)
-        self.assertIn("SkirmishGroundItems.cs:105", doc)
+        self.assertNotIn("**другой**", doc)   # the three places of G115 read ScriptTick since PR 1019
+        for name in ("SkirmishRockfall.cs", "SkirmishDeathEffects.cs", "SkirmishGroundItems.cs"):
+            self.assertIn("battle.ScriptTick(", (ROOT / "scripts" / name).read_text(encoding="utf-8"))
         if ca.DISASM.is_dir():
             rows, counts = ca.collect()
             self.assertGreater(len(rows), 100)

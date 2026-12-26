@@ -22,9 +22,7 @@
 
 | Место порта | Символ | Оригинал | Порт | Статус | Доказательство |
 | --- | --- | --- | --- | --- | --- |
-| `scripts/SkirmishRockfall.cs:171` | `SkirmishRockfall.Tick` | `fs:[0x10] ([19EA])` | `battle.Tick19E9(Step) (когда Rock != null)` | **другой** | Скрипты эффектов (камнепад/остатки) в WRK читают `fs:[0x10]` (`42E1`, растёт раз за обновление объектов), а порт отдаёт им `[19E9]` (растёт вдвое чаще — раз за шаг мира). |
-| `scripts/SkirmishDeathEffects.cs:59` | `DeathEffectWorld.Tick` | `fs:[0x10] ([19EA])` | `battle.Tick19E9(battle._poolStep)` | **другой** | Скрипты эффектов смерти в `ARMY__00/03.WRK` читают `fs:[0x10]` (`[19EA]`), а порт передаёт `[19E9]`. |
-| `scripts/SkirmishGroundItems.cs:105` | `GroundItemWorld.Tick` | `fs:[0x10] ([19EA])` | `battle.Tick19E9(0)` | **другой** | Скрипты предметов на земле (`ARMY__00.WRK`) читают `fs:[0x10]` (`[19EA]`), а порт передаёт `Tick19E9(0)`. |
+| `scripts/SkirmishRockfall.cs, SkirmishDeathEffects.cs, SkirmishGroundItems.cs` | `Tick (скрипты эффектов)` | `fs:[0x10] ([19EA])` | `battle.ScriptTick(...)` | тот же | С PR 1019 `ScriptTick` отдаёт `_globalTick`; `[19E9]` остаётся только у старых сохранений (`Rules.OldEffectPass`). |
 | `scripts/SkirmishPits.cs:34` | `Skirmish.StepPit` | `fs:[0x10] ([19EA])` | `(byte)_globalTick` | тот же | Ямы `ARMY__03:12,31` получают `_globalTick` (= `[19EA]`/`fs:[10]`). |
 | `scripts/SkirmishRufin.cs:269,286` | `SkirmishRufinWorld.Time / Tick` | `fs:[0x17F] / fs:[0x10]` | `WorldTime / (byte)_globalTick` | тот же | `Time` = `[1CA9]`/`fs:[17F]`, `Tick` = `[19EA]`/`fs:[10]`. |
 | `scripts/SkirmishMessages.cs:10,12,15,26,42` | `WorldTime / UpdateCounter / StepCounter / ExpireMessages / CheckLeader` | `[1CA9] / [19EA] / [19E9]` | `WorldTime / _globalTick / Tick19E9` | тот же | Все 5 счётчиков совпадают с частотой оригинала. |
@@ -176,8 +174,4 @@
 
 ## Что сделать Claude
 
-1. Заменить `battle.Tick19E9(...)` на `battle._globalTick` (`fs:[0x10]` = `[19EA]`) в трёх местах порта:
-   - `scripts/SkirmishRockfall.cs:171` (эффекты с `Rock != null`);
-   - `scripts/SkirmishDeathEffects.cs:59` (`DeathEffectWorld.Tick`);
-   - `scripts/SkirmishGroundItems.cs:105` (`GroundItemWorld.Tick`).
-2. После правок обновить список `PORT_MISMATCHES` и перепроверить `python3 tools/counter_audit.py --check`.
+Ничего: три места, где эффекты получали `[19E9]`, исправлены в PR 1019 (версия сохранений 16).

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
@@ -16,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from fs_initialization_audit import load_verified_exe  # noqa: E402
 
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "own-target.json"
 DOC_PATH = ROOT / "docs" / "own-target.md"
 
@@ -138,7 +139,7 @@ def render_doc(fx: dict) -> str:
         "",
         "## 3. Отличие порта",
         "",
-        "- `scripts/Skirmish.cs:850`: `Attackable(foe) => foe.Team != 0 && (PlayerObjectClass(foe) & 8) == 0` запрещает любую атаку по своим (`Team == 0`), а правая кнопка по своему в `SkirmishMain.cs` превращается в «Идти» (адаптер).",
+        "- `Skirmish.Attackable`: `Attackable(foe) => foe.Team != 0 && (PlayerObjectClass(foe) & 8) == 0` запрещает любую атаку по своим (`Team == 0`), а правая кнопка по своему в `SkirmishMain.cs` превращается в «Идти» (адаптер).",
         "",
         "## Что сделать Claude",
         "",

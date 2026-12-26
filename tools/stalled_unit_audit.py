@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import struct
+import zlib
 import sys
 from pathlib import Path
 
@@ -15,9 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import compare_soak_with_original as csw  # noqa: E402
 
-GAME_DIR = Path("/tmp/game/Program_Executable_Files")
-WAR1_DUMP = Path("/tmp/dumps_v16/war1-300.json")
-MAP2_DUMP = Path("/tmp/dumps_v16/map2-21800.json")
+GAME_DIR = Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files"))
+WAR1_DUMP = Path(os.environ.get("NORTHWIND_DUMPS", "/tmp/dumps_v16")) / "war1-300.json"
+MAP2_DUMP = Path(os.environ.get("NORTHWIND_DUMPS", "/tmp/dumps_v16")) / "map2-21800.json"
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "stalled-unit.json"
 DOC_PATH = ROOT / "docs" / "stalled-unit.md"
 
@@ -52,7 +54,7 @@ def run_scene(dump_path: Path, name: str, unit_pick: str, dx: int, dy: int, bloc
     elif unit_pick == "hero":
         chosen = next((x for x in mobile if x["record"][0x0E] == 20), None)
     if chosen is None:
-        chosen = mobile[hash(name) % len(mobile)]
+        chosen = mobile[zlib.crc32(name.encode()) % len(mobile)]
 
     u_ptr = csw.POOL + world.at[chosen["id"]]
     rec = bytearray(world.read(u_ptr, 0x40))
@@ -191,6 +193,8 @@ def render_doc(fx: dict) -> str:
             f"| `{s['name']}` | `{s['role']}` ({s['unit_tmpl']}) | `{s['block_mode']}` | `{s['order_14']}` | {'да' if s['realistic_in_game'] else 'нет'} | {'да' if s['moved'] else 'нет'} | {dt} | `{s['final_14']}` | `{h['7fa7']}/{h['8120']}/{h['73f5']}/{h['7ff0']}` | {s['error'] or 'нет'} |"
         )
     lines.extend([
+        "",
+        "> Снимки карт 2 и 6 в ветке `game-files` заменялись 25.12 в 18:57: числа сняты с итоговых (`48d1d10b`).",
         "",
         "## Что сделать Claude",
         "",

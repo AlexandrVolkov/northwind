@@ -33,7 +33,7 @@
 
 ## 3. Отличие порта
 
-- `scripts/Skirmish.cs:850`: `Attackable(foe) => foe.Team != 0 && (PlayerObjectClass(foe) & 8) == 0` запрещает любую атаку по своим (`Team == 0`), а правая кнопка по своему в `SkirmishMain.cs` превращается в «Идти» (адаптер).
+- `Skirmish.Attackable`: `Attackable(foe) => foe.Team != 0 && (PlayerObjectClass(foe) & 8) == 0` запрещает любую атаку по своим (`Team == 0`), а правая кнопка по своему в `SkirmishMain.cs` превращается в «Идти» (адаптер).
 
 ## Что сделать Claude
 

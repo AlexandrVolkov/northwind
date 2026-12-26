@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import argparse
 import json
 import re
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from fs_initialization_audit import load_verified_exe  # noqa: E402
 
-DISASM_LE1 = Path("/tmp/disasm/NORWIND.LE1.asm")
+DISASM_LE1 = Path(os.environ.get("NORTHWIND_DISASM", "/tmp/disasm")) / "NORWIND.LE1.asm"
 DOC_PATH = ROOT / "docs" / "dead-record-walks.md"
 FIXTURE_PATH = ROOT / "tests" / "fixtures" / "dead-record-walks.json"
 
@@ -152,6 +153,8 @@ def render_doc(data: dict) -> str:
         lines.append(f"| `{w['addr']}` | {w['guard']} | `{w['insn']}` | {w['func']} |")
     lines.extend([
         "",
+        "> Исполнением проверены четыре обхода из таблицы 1; остальные строки — чтение кода.",
+        "",
         "## Что сделать Claude",
         "",
         "1. Основные переписи (`1E87A`, `D453`) проверяют `+19` и старую запись пропускают; особое внимание — обходам без проверки `+19` (`B5D8`, `B765`, `B942`, `B9EB`, `BA2E`, `202FB`, `2035A`, `206D5`, `20730`, `22435`): они считают и выбирают старую запись, пока она остаётся в цепочке (6 ходов после `D1BA`).",
@@ -163,7 +166,7 @@ def render_doc(data: dict) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--game", type=Path, default=Path("/tmp/game/Program_Executable_Files"))
+    parser.add_argument("--game", type=Path, default=Path(os.environ.get("NORTHWIND_GAME", "/opt/game/install/Program_Executable_Files")))
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
