@@ -997,3 +997,152 @@
 Доказательства: `map10` (60 обновлений) — 28/28 юнитов, 0 расхождений, 0 RNG, 0 приказов; `war7` (60 обновлений) — 69/69 юнитов, 0 расхождений, 0 RNG, 0 приказов, 6 живых эффектов боя (`9727`/`96CD`), порядок пула совпадает.
 Поломки: (1) изменение `+0x19` здоровья в кадре 5 `war7` поймано в `first`; (2) сдвиг случайного байта хода в `war7` пойман; (3) изменение байта активного эффекта в пуле `EFFECTS` поймано.
 Проверки: `python3 -m unittest tests/test_compare_soak.py -v` — 2/2 OK (`3.939s`), `python3 tools/docs_link_audit.py --check`.
+
+## G122: Кто и когда вызывает `10BD4` (бывшая C126) — 2026-12-25
+Коммиты: см. следующий коммит `G122:` в `gemini-work`.
+Сделано: добавлен раздел «Кто и когда вызывает `10BD4` (G122)» в `docs/campaign-endings.md`.
+Доказательства: полный поиск по `NORWIND.EXE` (`LE:1/LE:2/LE:3`) и `ARMY__00..05.WRK` дал **0** прямых/косвенных вызовов, **0** поправок `LE:1/LE:3` и **0** сырых байтов для `10BD4` (и `110C8`); счётчик `[0x3E8B]` используется только в `10BE3`/`10BE9` внутри `10BD4`. Контроль метода: `10CA0` (`9D94`, `FAB4`) и `10E19` (`336F`) находятся штатно. Выведен список всех 26 прямых вызовов `319F..3221`; сопоставлено с `CampaignState.Advance` (`scripts/CampaignState.cs:41-51`).
+Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G115: Какой счётчик читает каждый скрипт — 2026-12-25
+Коммиты: см. следующий коммит `G115:` в `gemini-work`.
+Сделано: создан инструмент `tools/counter_audit.py` (`--write`/`--check`), отчёт `docs/counters.md` (**136** обращений в `NORWIND.LE1.asm` и `ARMY__00..05.WRK.asm`) и тест `tests/test_counter_audit.py` (с синтетической проверкой).
+Доказательства: подтверждено по `NORWIND.LE1.asm`, что `fs:[0x10]` пишется только в `262C` и `42E1` (`[19EA]`, раз за обновление объектов), а `[19E9]` — в `9C08` (раз за шаг мира). Найдены 3 места порта (`другой`), передающие `Tick19E9` вместо `_globalTick` (`fs:[10]`): `scripts/SkirmishRockfall.cs:171`, `scripts/SkirmishDeathEffects.cs:59`, `scripts/SkirmishGroundItems.cs:105`.
+Проверки: `python3 tools/counter_audit.py --write && --check`, `python3 -m unittest tests/test_counter_audit.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G116: Ход ИИ `1E7EA` в сверке целых проходов — 2026-12-25
+Коммиты: см. следующий коммит `G116:` в `gemini-work`.
+Сделано: в `tools/compare_soak_with_original.py` добавлены `World.step_ai()`, ключ CLI `--ai` и инициализация `table + 0x55 = templates_bytes // 0xAB` (`0x71F + 0x56·army`); раздел с таблицей по 8 дампам `v16` добавлен в `docs/campaign-soak.md`.
+Доказательства: без `table + 0x55` `LE:1 22E95` выходил за конец `ARMY__02.DAT` и падал в `D19C` на `0x65940006`. После правки **все 8 дампов `v16` проходят `1E7EA` на x86 без единой ошибки** (`map10`: 28/28, `war1`: 61/77, `war7`: 60/69, `war5`: 64/143, `war3`: 83/155, `map1`: 92/122, `map2`: 131/224, `map6`: 154/204). Указаны точные EIP первых расхождений (`22F85`, `101A3`, `1EF03`) и 3 поля для `tests/CampaignSoakChecks.cs` (`[19EB]/[19EC]` перед `1E7EA`, переадресация пула внутри `blocks[k]`, точный `[19E9]`/`[1CAD]`).
+Проверки: `python3 -m unittest tests/test_compare_soak.py tests/test_compare_soak_effects.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G118: Что стоит в паузе и что идёт дальше — 2026-12-25
+Коммиты: см. следующий коммит `G118:` в `gemini-work`.
+Сделано: создан отчёт `docs/pause.md` — матрица «окно / состояние × шаг и счётчик» (`[19E4]`, `[19E8]`, `[19E9]`, `[1CA9]`/`fs:[17F]`, `[1C4F]`/`[19EA]`/`fs:[10]`, `[19ED]`, `42BB`, `96CD`, `D3E5`, `11B4E`, `12383`, `44C0`, `F5CE`, `1E7EA`, `C06E`, `9D39`) с адресами `LE:1` и строками `SkirmishMain.cs` / `SkirmishMessages.cs` / `SkirmishMessageWindow.cs`.
+Доказательства: сверено напрямую с `NORWIND.LE1.asm` (`A10B..A17C`, `319F..3228`, `42BB..42EE`, `44C0..44CA`, `96CD..96D6`, `9BF9..9C75`, `9D39..9D63`, `C06E..C0A3`, `D3E5..D405`, `F5CE..F5DE`, `11B4E`, `12383`, `1E7EA`).
+Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G125: Участники 6 и 7: звери, орда, маги — 2026-12-25
+Коммиты: см. следующий коммит `G125:` в `gemini-work`.
+Сделано: создан отчёт `docs/last-participants.md` с таблицей слотов `6, 7, 8` по всем 12 картам.
+Доказательства: найдена ошибка адаптера `scripts/SkirmishMessages.cs:53` — жёстко заданный слот `7` при войне с `6` на карте `05` (`slots=9`) объявляет войну **Кевину** (`ARMY__03:18`, слот 7), а не лесу (`ARMY__05`, слот `8`).
+Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G106: Поход среди врагов: целый ход юнита на x86 — 2026-12-25
+Коммиты: см. следующий коммит `G106:` в `gemini-work`.
+Сделано: создан оракул полного прохода `42BB` `tools/march_in_battle_x86.py` (`--write`/`--check`, без `except: pass`), фикстура `tests/fixtures/march-in-battle-x86.json` (**12 сцен** × 300 обновлений на `war1-300`/`war5-300`), обновлён `docs/march-in-battle.md` и `tests/test_march_in_battle.py`.
+Доказательства: во всех 12 сценах 0 ошибок x86. Воин (`CC`) в мире дошёл до `[21, 28]` (`t=194`), а под ударом (`d=1`) бросил поход на `t=20` инструкцией `LE:1 8266` (`+14: 01 → 00`, `+1C=4C00` сохранился); предводитель (`63`) под ударом бросил поход на `t=36` (`LE:1 8266`).
+Проверки: `python3 tools/march_in_battle_x86.py --check`, `python3 -m unittest tests/test_march_in_battle.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G129: Звуки, которые берут случайные байты — 2026-12-26
+Коммиты: см. следующий коммит `G129:` в `gemini-work`.
+Сделано: добавлен раздел «Звуки и счётчик `[19ED]` (`9E69`, G129)» в `docs/rng-audit.md` с таблицей всех **12** вызовов `LE:1 1416B` (`A43C`, `A4A1`, `A4BA`, `A4D7`, `148ED..14956`, `1CC14`, `1CC47`) и проверкой `ARMY__00..05.WRK.asm` (0 вызовов `1416B`/`9E69`).
+Доказательства: единственный звуковой вызов `9E69` — `LE:1 14188` (пропускается при `[0x9091] == 0`); вне звука и окон (`E7B6..F6EF`) `[19ED]` читают только `LE:1 11F9F` и `20D7E`. Выключение звука не влияет на `[19EB]` (`9E41`) и `[19EC]` (`9E55`). В порте `SkirmishMessageWindow.cs:9-10, 63` держит отдельный счётчик окна.
+Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G113: Кто видит старую запись после `D1BA` — 2026-12-26
+Коммиты: см. следующий коммит `G113:` в `gemini-work`.
+Сделано: создан инструмент `tools/dead_record_walks_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/dead-record-walks.json`, отчёт `docs/dead-record-walks.md` и тест `tests/test_dead_record_walks.py` (2/2 OK). Исправлен шаблон поиска `dword ptr [reg + 0x10]` (найдено **68** обходов цепочки участника в `NORWIND.LE1.asm`, **46** без проверки `+0x19` рядом с шагом цикла).
+Доказательства: 4 контрольные пробы Unicorn (цепочка со старой записью `+19=0` vs без неё, `[0x988]`/`[0x983]`): `B9EB` `0 → 1`, `BA2E` `0 → 255`, `B5D8` `1 → 3` (все три видят мёртвую запись!), контроль `BA60` (`+19 <= 0` на `BAA0`) `0 → 0`.
+Проверки: `python3 tools/dead_record_walks_audit.py --write && --check`, `python3 -m unittest tests/test_dead_record_walks.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G126: Бит `10h` поля `+0F` у зданий — 2026-12-26
+Коммиты: см. следующий коммит `G126:` в `gemini-work`.
+Сделано: создан инструмент `tools/building_0f_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/building-0f.json` (**19** случаев Unicorn по `LE:1` `AA44`/`D68F` и `ARMY__01/02.WRK`), отчёт `docs/building-0f.md` и тест `tests/test_building_0f.py` (2/2 OK).
+Доказательства: `LE:1 6ED6..6EF5` читает `+0F` как 6-битную маску кнопок панели (`cl=6`, слоты `0..5` в `[1978]`). В продюсерах `ARMY__01.WRK` (`1EF/1F9`, `316/320`, `49A/4A4`, `A45/A4F`, `DAD/DB7`) и `ARMY__02.WRK` (`1F5/1FF`, `316/320`, `F28/F32`, `12EC/12F6`) бит `10h` включается при `+22 != FFh` и снимается при `FFh`. В порте `SkirmishMain.cs:835` ставит `10h` только у `PlayerCastle` при `PlacingBuilding && !PlacingLeader`.
+Проверки: `python3 tools/building_0f_audit.py --write && --check`, `python3 -m unittest tests/test_building_0f.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G119: Уход с карты: порядок последнего обновления — 2026-12-26
+Коммиты: см. следующий коммит `G119:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/campaign_exit_order_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/campaign-exit-order.json` (**24** случая по `LE:1 10799..107E3`, `9A8E`, `44C0`), тест `tests/test_campaign_exit_order.py` (2/2 OK) и раздел в `docs/campaign-transition.md`.
+Доказательства: после `103EC` (`[1EC6]=1` в `10756`) кадр `319F` проверяет `[1EC6]` только в `3221` — успевают исполниться хвост `42BB`, `96CD`, `D3E5`, `11B4E`, `12383`, хвост `44C0` (с `4543`, пропуская проверку смерти `44C9..4542`), `F5CE`, `1E7EA`, `1495C`, `E08B`, `9BF9`, `9C57`. `9A8E`: при `(+2D & 0Fh) != 2` сразу `ret` (`9B0C_RET`), при `== 2` дописывает шаг (`+2C < 16` → `9B07`, `+2C >= 16` → перенос занятости `9AEA`).
+Проверки: `python3 tools/campaign_exit_order_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_exit_order.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G121: Поселение игрока, пока его нет — 2026-12-26
+Коммиты: см. следующий коммит `G121:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/absent_settlement_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/absent-settlement.json` (карты `1`, `7`, `9`), отчёт `docs/absent-settlement.md` и тест `tests/test_absent_settlement.py` (2/2 OK).
+Доказательства: исполнены `LE:1 1E740(player, 1)` и `1E740(player, 0)` над реальной таблицей характеров `LE:3 DS:ED43` (`146` изменённых байт ИИ-блока, пороги `1/255/1/255/1/255`); описаны `10E19` (`22344..22389`), `1E6C2` (`40447..40482`) и 5 списков заявок `1EB33`. Точка подключения порта — заглушка `CatchUpWorld.System` (`scripts/SkirmishRevisit.cs:102`) и `SkirmishAi.AiSlots`.
+Проверки: `python3 tools/absent_settlement_audit.py --write && --check`, `python3 -m unittest tests/test_absent_settlement.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G123: Путь юнитов игрока на x86 — 2026-12-26
+Коммиты: см. следующий коммит `G123:` в `gemini-work`.
+Сделано: создан оракул Unicorn полного прохода `LE:1 42BB` `tools/player_paths_audit.py` (`--write`/`--check`, точечные хуки на `43B0`, `73F5`, `7FF0`, `7C63`), фикстура `tests/fixtures/player-paths.json` (**24 сцены** × до 600 обновлений на v16 дампах `map1-9000`, `map2-21800`, `map6-20000`), отчёт `docs/player-paths.md` и тест `tests/test_player_paths.py` (2/2 OK).
+Доказательства: **0 ошибок x86** во всех 24 сценах; **12/24** дошли до цели (`144..515` обновлений). На `map1` короткие/средние пути проходят; `long_east` (`32` кл.) бросает на `t=473` (`+14=00`, 7 кл. до цели), `diag_35` и `se_60_40` — на `t=415` (`[39,55]`). На `map2` `east_15`/`east_30` упираются в `[34,100]` (`702` вызова `73F5`/`7FF0`, `3323` `7C63`), тогда как `south_20`/`north_20`/`diag_25_25`/`west_20` доходят. Адаптер `SearchPath` порта не менялся.
+Проверки: `python3 tools/player_paths_audit.py --write && --check`, `python3 -m unittest tests/test_player_paths.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G120: Скрипты `AH = 0` при возвращении на карту — 2026-12-26
+Коммиты: см. следующий коммит `G120:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/revisit_scripts_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/revisit-scripts.json` (**47** шаблонов `ARMY__00..05` с 0 ошибками), отчёт `docs/revisit-scripts.md` и тест `tests/test_revisit_scripts.py` (2/2 OK).
+Доказательства: `LE:1 FC63` (`21043..21170`) после `2D9E` (`420D`, `1E4F0`, `2480`) целиком перезаписывает участников, плоскости, пулы, маршруты, блоки ИИ и таблицы армий из записи `11h`; `10E19` вызывает только `11087` (`42BB`, `96CD`, `D3E5`, `1E7EA`, `9BF9`). Повторный `AH = 0` не вызывается ни в оригинале, ни в `SkirmishRevisit.cs:59-111`. Для 47 шаблонов (включая заборы, мосты, ворота, замки, казармы, рабочих, магов, рукописи, кувшин фантома) исполнены реальные ветки `AH = 0` с трассой записей и `FS:xx`.
+Проверки: `python3 tools/revisit_scripts_audit.py --write && --check`, `python3 -m unittest tests/test_revisit_scripts.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G109: Кто объявляет войну сам (`EDD5` `F000`/`F057`) — 2026-12-26
+Коммиты: см. следующий коммит `G109:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/war_declarations_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/war-declarations.json` (**32** случая по всем **20** типам `F000`/`F057` из `data/original_diplomacy.json`), отчёт `docs/war-declarations.md` и тест `tests/test_war_declarations.py` (2/2 OK).
+Доказательства: исполнены реальные `LE:1 F000` (`20063..20085`) и `F057` (`20086..20094`) над `LE:3`. Подтверждены штраф `2500` (`9C4h`) из `[AI+73h]` с полом `0` (`2501→1`, `1000→0`), обход `F00C` при `[edx+5]!=0` (`5000→5000`), отсутствие штрафа у `F057` (`1234→1234`) и установка отношения `2` в обе стороны. Выделены типы, объявляющие войну игроку без его действий (`0x05`, `0x0A`, `0x0B`, `0x10`, `0x13`, `0x19`, `0x78` и цепные `0x14..0x18` из `EF3F`).
+Проверки: `python3 tools/war_declarations_audit.py --write && --check`, `python3 -m unittest tests/test_war_declarations.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G110: Ссылки на переданный объект (`D1BA`) — 2026-12-26
+Коммиты: см. следующий коммит `G110:` в `gemini-work`.
+Сделано: создан отчёт `docs/stale-references.md` с таблицей «поле → писатель/читатель (`LE:1`) → через 1/6/1000 обновлений → порт (`scripts/`)» по целям `+1C`, отрядам `+0F` (`1F096`), заявкам ИИ (`1EB5C`), гарнизонам (`20D4B..20DC2`), составу участника (`D453`/`1E87A` vs `B5D8`/`B9EB`/`BA2E`), выделению `[1969]`, предводителю `[1974]` (`44C0`), рабочим/шахтам `+32` и пулу эффектов.
+Доказательства: сверены инструкции `LE:1 D298..D2A4`, `1F089..1F09C`, `44C9..44D7`, `1EB5C`, `84D6..86C5` и строки `scripts/Skirmish.cs:357-397`, `SkirmishMain.cs:648`, `SkirmishMessages.cs:31-35`; перекрёстная ссылка на Unicorn-доказательства G113 (`dead-record-walks.md`).
+Проверки: `python3 tools/docs_link_audit.py --check`.
+
+## G114: Байты эффекта, которых скрипт не пишет — 2026-12-26
+Коммиты: см. следующий коммит `G114:` в `gemini-work`.
+Сделано: создан оракул Unicorn с хуками `UC_HOOK_MEM_READ`/`UC_HOOK_MEM_WRITE` `tools/effect_stale_bytes_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/effect-stale-bytes.json` (**34** типа эффектов `ARMY__00..05.WRK` × `AH=0/1` × `00/FF/rand`), отчёт `docs/effect-stale-bytes.md` и тест `tests/test_effect_stale_bytes.py` (2/2 OK).
+Доказательства: **29 из 34** типов читают неписаные `9727` байты слота `0x22` раньше записи (точные `байт@EIP`: `+12..+15@58A`, `+18..+1B@10BA`, `+03/+04/+16/+17@13D..192`, `+06@68C`, `+0B@696`), а у **23 из 34** поведение (`FS`-вызовы / записанные байты) напрямую зависит от старого содержимого слота. Ошибки Unicorn (`ARMY__02:28`, `ARMY__03:0,2..4`) записаны без подавления.
+Проверки: `python3 tools/effect_stale_bytes_audit.py --write && --check`, `python3 -m unittest tests/test_effect_stale_bytes.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G127: Щелчок по мини-карте и запрещённые цели (`486D`, `20020h`) — 2026-12-26
+Коммиты: см. следующий коммит `G127:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/minimap_clicks_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/minimap-clicks.json` (**32** щелчка: `4607..4658` vs `48E7..4929`), тест `tests/test_minimap_clicks.py` (2/2 OK) и раздел 5 в `docs/player-clicks.md`.
+Доказательства: доказано в Unicorn, что **4 из 32** случаев различаются: на масках `DAT[40]` `20020h`/`30020h` основное окно (`4624..4631`) переводит мирный/вражеский объект в свой класс (`01`/`11`), а мини-карта `486D` проверки `20020h` не имеет и возвращает `02`/`03` (`12`/`13`).
+Проверки: `python3 tools/minimap_clicks_audit.py --write && --check`, `python3 -m unittest tests/test_minimap_clicks.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G128: Удар по своим (`LE:1 4E40`) — 2026-12-26
+Коммиты: см. следующий коммит `G128:` в `gemini-work`.
+Сделано: создан оракул Unicorn `tools/own_target_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/own-target.json` (**16** случаев `LE:1 4E40..4F46`), отчёт `docs/own-target.md` и тест `tests/test_own_target.py` (2/2 OK).
+Доказательства: `4E40` отвергает только `[0D] & 8` (`4E74`), сам выделенный объект (`4E7C`, `esi == [1969]`) и члена того же отряда (`4E88..4EA5`, `+1B == [1C87]`); любой другой свой юнит, другой отряд, своё здание, башня или шахта **принимаются** (`4F46`) без изменения отношений (`4EF9..4F40` касается только мирного чужого `([0D] & 3) == 2`).
+Проверки: `python3 tools/own_target_audit.py --write && --check`, `python3 -m unittest tests/test_own_target.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G130: Реестр открытых долгов — 2026-12-26
+Коммиты: см. следующий коммит `G130:` в `gemini-work`.
+Сделано: создан инструмент `tools/debt_register_audit.py` (`--write`/`--check`), отчёт `docs/debt-register.md` из трёх списков («открыто, видно игроку», «открыто, не видно», «закрыто, пометку убрать») и тест `tests/test_debt_register.py` (2/2 OK, с синтетической проверкой классификации).
+Проверки: `python3 tools/debt_register_audit.py --write && --check`, `python3 -m unittest tests/test_debt_register.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G124: Застрявший юнит: что делает оригинал — 2026-12-26
+Коммиты: см. следующий коммит `G124:` в `gemini-work`.
+Сделано: создан оракул Unicorn полного прохода `LE:1 42BB` `tools/stalled_unit_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/stalled-unit.json` (**20** сцен × 300 обновлений на v16 дампах `war1-300`, `map2-21800`, 0 ошибок), отчёт `docs/stalled-unit.md` и тест `tests/test_stalled_unit.py` (2/2 OK).
+Доказательства: **17/20** сцен сбросили приказ (`+14 & 7 == 0`) за `3..225` обновлений без единого таймера на 120 шагов; рабочие/носильщики делают `1434..1450` вызовов `7FA7` и `150..153` `73F5`/`7FF0`, всадник держит `+14=01` все 300 шагов.
+Проверки: `python3 tools/stalled_unit_audit.py --write && --check`, `python3 -m unittest tests/test_stalled_unit.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G131: Последние 3,9 КБ «частично» в `LE:1` — 2026-12-26
+Коммиты: см. следующий коммит `G131:` в `gemini-work`.
+Сделано: создан инструмент `tools/le1_partial_packs_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/le1-partial-packs.json` (**79** `partial`-участков, ровно **3934 Б**, пробы Unicorn первых 5 диапазонов), отчёт `docs/le1-partial-packs.md` и тест `tests/test_le1_partial_packs.py` (2/2 OK).
+Доказательства: первые 5 пакетов дают **2813 Б** (71,5% всего остатка): `0x07497..0x079C0` (`route-search-state-machine`, `1321 Б`), `0x0FC63..0x0FEC6` (`cx-c101-real-map-read`, `611 Б`), `0x02480..0x02646` (`cx-c101-empty-world-init`, `454 Б`), `0x09210..0x092FC` (`worker-animation-dispatch`, `236 Б`), `0x08F70..0x0902F` (`worker-approach`, `191 Б`).
+Проверки: `python3 tools/le1_partial_packs_audit.py --write && --check`, `python3 -m unittest tests/test_le1_partial_packs.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G111: Условия победы и поражения по картам: порт против данных — 2026-12-26
+Коммиты: см. следующий коммит `G111:` в `gemini-work`.
+Сделано: создан инструмент `tools/mission_conditions_audit.py` (`--write`/`--check`), отчёт `docs/mission-conditions-check.md` (все **12** карт и **7** условий со строками `scripts/` и тестами `tests/`) и тест `tests/test_mission_conditions.py` (2/2 OK, падает при пропаже любой строки порта).
+Доказательства: подтверждены `SkirmishMessages.cs:36,42` (`44C0`), `CampaignState.cs:28,39-40` (с пометкой G122 о нуле вызовов `10BD4`/`110C8` в `NORWIND.EXE`), `SkirmishRockfall.cs:251` (`11D2E`) и `SkirmishBorder.cs:19` (`103EC`).
+Проверки: `python3 tools/mission_conditions_audit.py --write && --check`, `python3 -m unittest tests/test_mission_conditions.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G112, G132: Обновление памятки и путеводителя после 25.12 — 2026-12-26
+Коммиты: см. следующий коммит `G112, G132:` в `gemini-work`.
+Сделано: обновлены `docs/player-guide.md` и `tools/campaign_guide_audit.py` → `docs/campaign-guide.md` по PR `#1010–#1018` и выводам `G106–G131` (каждое утверждение снабжено строкой кода).
+Изменённые пункты:
+- Захват зданий правой кнопкой и «Атаковать» (`SkirmishMain.cs:682, 868`, `Skirmish.cs:850`, `own-target.md`).
+- Чужая шахта (`LE:1 86D5..86E0`, `foreign-mine.md`).
+- Поход в бою (`LE:1 8266`, `march-in-battle.md`), длинные пути (`player-paths.md`), застрявшие юниты (`stalled-unit.md`).
+- Земля отшельника и первый ход убитого (`#1017`, v15, `SkirmishReplay.cs:148, 237`), ямы рабочего (`SkirmishWorkerPit.cs:10-27`), быстрая загрузка (`SkirmishReplay.cs:142, 158, 196`), птицы (`SkirmishReplay.cs:137`).
+- Победа/поражение (`SkirmishMessages.cs:36, 42`, `SkirmishRockfall.cs:251`, `SkirmishBorder.cs:19`, 0 вызовов `10BD4`/`110C8` в `NORWIND.EXE`).
+- Открытые точки: `SkirmishMessages.cs:53` (карта 05), `SkirmishRevisit.cs:102` (G121), `SkirmishMain.cs:835` (G126), мини-карта `486D` без `20020h` (G127).
+Примечание: `origin/main` сейчас на `#1018` (сохранения версии 15 в `SkirmishReplay.cs:148`; версия 16 дампов описана в `port-saves.md`).
+Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_campaign_guide.py tests/test_player_guide.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## Синхронизация с origin/main (#1019–#1022, обновление G132) — 2026-12-26
+- Слита ветка `origin/main` (`3e83c6fb`, PR `#1019–#1022`): принята `G117` (взят исправленный Claude `tests/test_compare_soak.py`), в `tools/compare_soak_with_original.py` объединены `frame.get("steps", ())` / `port[0x15] & 0x40` из `main` с `step_ai()` / `table + 0x55` (`G116`).
+- Обновлены `docs/player-guide.md` и `tools/campaign_guide_audit.py` → `docs/campaign-guide.md` под `PR #1019–#1022` (сохранения версий **16** и **17**: `OldBirdFlow`, `OldLostShot`, `OldPits`, `OldEffectPass`, `OldCircles`, быстрая загрузка `#1020`, `SkirmishReplay.cs:148-150, 239`, `SkirmishPits.cs:35`, `SkirmishActionWorld.cs:216`).
+- Проверки: `python3 tools/campaign_guide_audit.py --write && --check`, `python3 -m unittest tests/test_compare_soak.py tests/test_campaign_guide.py tests/test_player_guide.py tests/test_mission_conditions.py -v` (11/11 OK), `python3 tools/docs_link_audit.py --check` (0 ошибок на 301 документе).

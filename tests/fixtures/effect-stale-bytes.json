@@ -1,0 +1,4169 @@
+{
+  "source": "data/original_effect_types.json + ARMY__00..05.WRK Unicorn read-before-write audit (00/FF/rand)",
+  "checked_types": 34,
+  "types_reading_stale": 29,
+  "types_behavior_differs": 23,
+  "results": [
+    {
+      "army": 0,
+      "type_index": 0,
+      "wrk_off": "04F3",
+      "stale_bytes_read": [],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:119",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:119",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:119",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:119",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:119",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:119",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 0,
+      "type_index": 1,
+      "wrk_off": "054A",
+      "stale_bytes_read": [
+        {
+          "byte": "+12",
+          "eip": "58A"
+        },
+        {
+          "byte": "+13",
+          "eip": "58A"
+        },
+        {
+          "byte": "+14",
+          "eip": "58A"
+        },
+        {
+          "byte": "+15",
+          "eip": "58A"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:11",
+            "FS:35"
+          ],
+          "out_diff": {
+            "+00": "ff",
+            "+03": "09",
+            "+12": "bc",
+            "+13": "02"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:11",
+            "FS:35"
+          ],
+          "out_diff": {
+            "+00": "ff",
+            "+03": "09",
+            "+04": "00",
+            "+12": "bc",
+            "+13": "02",
+            "+14": "00",
+            "+15": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:11",
+            "FS:35"
+          ],
+          "out_diff": {
+            "+00": "ff",
+            "+03": "09",
+            "+04": "00",
+            "+12": "bc",
+            "+13": "02",
+            "+14": "00",
+            "+15": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+12",
+              "58A"
+            ],
+            [
+              "+13",
+              "58A"
+            ],
+            [
+              "+14",
+              "58A"
+            ],
+            [
+              "+15",
+              "58A"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+12": "ff",
+            "+13": "ff",
+            "+14": "ff",
+            "+15": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+12",
+              "58A"
+            ],
+            [
+              "+13",
+              "58A"
+            ],
+            [
+              "+14",
+              "58A"
+            ],
+            [
+              "+15",
+              "58A"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+12": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+12",
+              "58A"
+            ],
+            [
+              "+13",
+              "58A"
+            ],
+            [
+              "+14",
+              "58A"
+            ],
+            [
+              "+15",
+              "58A"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+12": "56"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 0,
+      "type_index": 2,
+      "wrk_off": "0593",
+      "stale_bytes_read": [
+        {
+          "byte": "+06",
+          "eip": "68C"
+        },
+        {
+          "byte": "+0B",
+          "eip": "696"
+        },
+        {
+          "byte": "+12",
+          "eip": "5DA"
+        },
+        {
+          "byte": "+12",
+          "eip": "6A6"
+        },
+        {
+          "byte": "+13",
+          "eip": "5DA"
+        },
+        {
+          "byte": "+13",
+          "eip": "6A6"
+        },
+        {
+          "byte": "+14",
+          "eip": "5DA"
+        },
+        {
+          "byte": "+14",
+          "eip": "6A6"
+        },
+        {
+          "byte": "+15",
+          "eip": "5DA"
+        },
+        {
+          "byte": "+15",
+          "eip": "6A6"
+        },
+        {
+          "byte": "+18",
+          "eip": "689"
+        },
+        {
+          "byte": "+19",
+          "eip": "61F"
+        },
+        {
+          "byte": "+19",
+          "eip": "689"
+        },
+        {
+          "byte": "+1A",
+          "eip": "689"
+        },
+        {
+          "byte": "+1B",
+          "eip": "689"
+        },
+        {
+          "byte": "+1C",
+          "eip": "693"
+        },
+        {
+          "byte": "+1D",
+          "eip": "693"
+        },
+        {
+          "byte": "+1E",
+          "eip": "693"
+        },
+        {
+          "byte": "+1F",
+          "eip": "693"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:25",
+            "FS:29",
+            "FS:35",
+            "FS:39"
+          ],
+          "out_diff": {
+            "+00": "02",
+            "+03": "19"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:25",
+            "FS:29",
+            "FS:35",
+            "FS:39"
+          ],
+          "out_diff": {
+            "+00": "02",
+            "+02": "00",
+            "+03": "19",
+            "+04": "00",
+            "+16": "00",
+            "+17": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:25",
+            "FS:29",
+            "FS:35",
+            "FS:39"
+          ],
+          "out_diff": {
+            "+00": "02",
+            "+02": "00",
+            "+03": "19",
+            "+04": "00",
+            "+16": "00",
+            "+17": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+12",
+              "5DA"
+            ],
+            [
+              "+13",
+              "5DA"
+            ],
+            [
+              "+14",
+              "5DA"
+            ],
+            [
+              "+15",
+              "5DA"
+            ],
+            [
+              "+19",
+              "61F"
+            ]
+          ],
+          "fs_calls": [
+            "FS:109",
+            "FS:35",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "04",
+            "+03": "62",
+            "+16": "02",
+            "+17": "08"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+12",
+              "5DA"
+            ],
+            [
+              "+13",
+              "5DA"
+            ],
+            [
+              "+14",
+              "5DA"
+            ],
+            [
+              "+15",
+              "5DA"
+            ],
+            [
+              "+19",
+              "61F"
+            ]
+          ],
+          "fs_calls": [
+            "FS:109",
+            "FS:35",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "04",
+            "+03": "62",
+            "+04": "00",
+            "+16": "02",
+            "+17": "08"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+06",
+              "68C"
+            ],
+            [
+              "+0B",
+              "696"
+            ],
+            [
+              "+12",
+              "5DA"
+            ],
+            [
+              "+12",
+              "6A6"
+            ],
+            [
+              "+13",
+              "5DA"
+            ],
+            [
+              "+13",
+              "6A6"
+            ],
+            [
+              "+14",
+              "5DA"
+            ],
+            [
+              "+14",
+              "6A6"
+            ],
+            [
+              "+15",
+              "5DA"
+            ],
+            [
+              "+15",
+              "6A6"
+            ],
+            [
+              "+18",
+              "689"
+            ],
+            [
+              "+19",
+              "689"
+            ],
+            [
+              "+1A",
+              "689"
+            ],
+            [
+              "+1B",
+              "689"
+            ],
+            [
+              "+1C",
+              "693"
+            ],
+            [
+              "+1D",
+              "693"
+            ],
+            [
+              "+1E",
+              "693"
+            ],
+            [
+              "+1F",
+              "693"
+            ]
+          ],
+          "fs_calls": [
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+06": "f8",
+            "+07": "96",
+            "+08": "a0",
+            "+09": "e8",
+            "+0B": "89",
+            "+0C": "ba",
+            "+0D": "c4",
+            "+0E": "0c",
+            "+12": "01",
+            "+13": "01",
+            "+14": "01"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 0,
+      "type_index": 3,
+      "wrk_off": "06C7",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "6DE"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "03",
+            "+03": "72",
+            "+16": "05",
+            "+17": "0b"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "03",
+            "+03": "72",
+            "+04": "00",
+            "+16": "05",
+            "+17": "0b"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "03",
+            "+03": "72",
+            "+04": "00",
+            "+16": "05",
+            "+17": "0b"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+16",
+              "6DE"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "6DE"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+16",
+              "6DE"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "7a"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 0,
+      "type_index": 4,
+      "wrk_off": "06FE",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "71F"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109"
+          ],
+          "out_diff": {
+            "+00": "04",
+            "+03": "62",
+            "+16": "02",
+            "+17": "08"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109"
+          ],
+          "out_diff": {
+            "+00": "04",
+            "+03": "62",
+            "+04": "00",
+            "+16": "02",
+            "+17": "08"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109"
+          ],
+          "out_diff": {
+            "+00": "04",
+            "+03": "62",
+            "+04": "00",
+            "+16": "02",
+            "+17": "08"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+16",
+              "71F"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "71F"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+16",
+              "71F"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "7a"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 0,
+      "type_index": 5,
+      "wrk_off": "0735",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "74C"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "05",
+            "+03": "7d",
+            "+16": "02",
+            "+17": "08"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "05",
+            "+03": "7d",
+            "+04": "00",
+            "+16": "02",
+            "+17": "08"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "05",
+            "+03": "7d",
+            "+04": "00",
+            "+16": "02",
+            "+17": "08"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+16",
+              "74C"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "74C"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+16",
+              "74C"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "7a"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 0,
+      "type_index": 6,
+      "wrk_off": "0762",
+      "stale_bytes_read": [],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:11"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:11"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:11"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:11"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:11"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:11"
+          ],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 0,
+      "type_index": 7,
+      "wrk_off": "07FE",
+      "stale_bytes_read": [
+        {
+          "byte": "+03",
+          "eip": "82A"
+        },
+        {
+          "byte": "+03",
+          "eip": "83D"
+        },
+        {
+          "byte": "+04",
+          "eip": "82A"
+        },
+        {
+          "byte": "+04",
+          "eip": "83D"
+        },
+        {
+          "byte": "+16",
+          "eip": "824"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "07",
+            "+03": "39"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "07",
+            "+03": "39",
+            "+04": "00",
+            "+16": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "07",
+            "+03": "39",
+            "+04": "00",
+            "+16": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+03",
+              "82A"
+            ],
+            [
+              "+04",
+              "82A"
+            ],
+            [
+              "+16",
+              "824"
+            ]
+          ],
+          "fs_calls": [
+            "FS:A5"
+          ],
+          "out_diff": {
+            "+03": "01"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+03",
+              "83D"
+            ],
+            [
+              "+04",
+              "83D"
+            ],
+            [
+              "+16",
+              "824"
+            ]
+          ],
+          "fs_calls": [
+            "FS:A5"
+          ],
+          "out_diff": {
+            "+03": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+03",
+              "83D"
+            ],
+            [
+              "+04",
+              "83D"
+            ],
+            [
+              "+16",
+              "824"
+            ]
+          ],
+          "fs_calls": [
+            "FS:A5"
+          ],
+          "out_diff": {
+            "+03": "0f"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 1,
+      "type_index": 1,
+      "wrk_off": "102D",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "10BA"
+        },
+        {
+          "byte": "+19",
+          "eip": "10BA"
+        },
+        {
+          "byte": "+1A",
+          "eip": "10BA"
+        },
+        {
+          "byte": "+1B",
+          "eip": "10BA"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:19",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+17": "04",
+            "+18": "58",
+            "+19": "02"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:19",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+06": "00",
+            "+17": "04",
+            "+18": "58",
+            "+19": "02",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:19",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+06": "00",
+            "+17": "04",
+            "+18": "58",
+            "+19": "02",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "10BA"
+            ],
+            [
+              "+19",
+              "10BA"
+            ],
+            [
+              "+1A",
+              "10BA"
+            ],
+            [
+              "+1B",
+              "10BA"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "10BA"
+            ],
+            [
+              "+19",
+              "10BA"
+            ],
+            [
+              "+1A",
+              "10BA"
+            ],
+            [
+              "+1B",
+              "10BA"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "10BA"
+            ],
+            [
+              "+19",
+              "10BA"
+            ],
+            [
+              "+1A",
+              "10BA"
+            ],
+            [
+              "+1B",
+              "10BA"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 1,
+      "type_index": 9,
+      "wrk_off": "10ED",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "1126"
+        },
+        {
+          "byte": "+19",
+          "eip": "1126"
+        },
+        {
+          "byte": "+1A",
+          "eip": "1126"
+        },
+        {
+          "byte": "+1B",
+          "eip": "1126"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "09",
+            "+17": "05",
+            "+18": "58",
+            "+19": "02",
+            "+1C": "31",
+            "+1D": "05"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "09",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+17": "05",
+            "+18": "58",
+            "+19": "02",
+            "+1A": "00",
+            "+1B": "00",
+            "+1C": "31",
+            "+1D": "05",
+            "+1E": "00",
+            "+1F": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "09",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+17": "05",
+            "+18": "58",
+            "+19": "02",
+            "+1A": "00",
+            "+1B": "00",
+            "+1D": "05",
+            "+1E": "00",
+            "+1F": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "1126"
+            ],
+            [
+              "+19",
+              "1126"
+            ],
+            [
+              "+1A",
+              "1126"
+            ],
+            [
+              "+1B",
+              "1126"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "1126"
+            ],
+            [
+              "+19",
+              "1126"
+            ],
+            [
+              "+1A",
+              "1126"
+            ],
+            [
+              "+1B",
+              "1126"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "1126"
+            ],
+            [
+              "+19",
+              "1126"
+            ],
+            [
+              "+1A",
+              "1126"
+            ],
+            [
+              "+1B",
+              "1126"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 1,
+      "type_index": 10,
+      "wrk_off": "114C",
+      "stale_bytes_read": [
+        {
+          "byte": "+12",
+          "eip": "1168"
+        },
+        {
+          "byte": "+13",
+          "eip": "1168"
+        },
+        {
+          "byte": "+14",
+          "eip": "1168"
+        },
+        {
+          "byte": "+15",
+          "eip": "1168"
+        }
+      ],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "0a",
+            "+03": "0e",
+            "+04": "06",
+            "+11": "18",
+            "+13": "dc",
+            "+14": "ff",
+            "+15": "e6"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "0a",
+            "+03": "0e",
+            "+04": "06",
+            "+11": "18",
+            "+12": "00",
+            "+13": "dc",
+            "+15": "e6"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "0a",
+            "+03": "0e",
+            "+04": "06",
+            "+11": "18",
+            "+12": "00",
+            "+13": "dc",
+            "+14": "ff",
+            "+15": "e6"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+12",
+              "1168"
+            ],
+            [
+              "+13",
+              "1168"
+            ],
+            [
+              "+14",
+              "1168"
+            ],
+            [
+              "+15",
+              "1168"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {},
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+12",
+              "1168"
+            ],
+            [
+              "+13",
+              "1168"
+            ],
+            [
+              "+14",
+              "1168"
+            ],
+            [
+              "+15",
+              "1168"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {},
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+12",
+              "1168"
+            ],
+            [
+              "+13",
+              "1168"
+            ],
+            [
+              "+14",
+              "1168"
+            ],
+            [
+              "+15",
+              "1168"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {},
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        }
+      }
+    },
+    {
+      "army": 1,
+      "type_index": 22,
+      "wrk_off": "117B",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "1199"
+        },
+        {
+          "byte": "+19",
+          "eip": "1199"
+        },
+        {
+          "byte": "+1A",
+          "eip": "1199"
+        },
+        {
+          "byte": "+1B",
+          "eip": "1199"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "16",
+            "+18": "88",
+            "+19": "13"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "16",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "88",
+            "+19": "13",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "16",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "88",
+            "+19": "13",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 1,
+      "type_index": 23,
+      "wrk_off": "11A2",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "1199"
+        },
+        {
+          "byte": "+19",
+          "eip": "1199"
+        },
+        {
+          "byte": "+1A",
+          "eip": "1199"
+        },
+        {
+          "byte": "+1B",
+          "eip": "1199"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "17",
+            "+18": "88",
+            "+19": "13"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "17",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "88",
+            "+19": "13",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "17",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "88",
+            "+19": "13",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 1,
+      "type_index": 24,
+      "wrk_off": "11AC",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "1199"
+        },
+        {
+          "byte": "+19",
+          "eip": "1199"
+        },
+        {
+          "byte": "+1A",
+          "eip": "1199"
+        },
+        {
+          "byte": "+1B",
+          "eip": "1199"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "18",
+            "+18": "88",
+            "+19": "13"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "18",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "88",
+            "+19": "13",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "18",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "88",
+            "+19": "13",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 1,
+      "type_index": 25,
+      "wrk_off": "11B6",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "1199"
+        },
+        {
+          "byte": "+19",
+          "eip": "1199"
+        },
+        {
+          "byte": "+1A",
+          "eip": "1199"
+        },
+        {
+          "byte": "+1B",
+          "eip": "1199"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "19",
+            "+18": "88",
+            "+19": "13"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "19",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "88",
+            "+19": "13",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "19",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "88",
+            "+19": "13",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 1,
+      "type_index": 26,
+      "wrk_off": "11C0",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "1199"
+        },
+        {
+          "byte": "+19",
+          "eip": "1199"
+        },
+        {
+          "byte": "+1A",
+          "eip": "1199"
+        },
+        {
+          "byte": "+1B",
+          "eip": "1199"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "1a",
+            "+18": "88",
+            "+19": "13"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "1a",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "88",
+            "+19": "13",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "1a",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "88",
+            "+19": "13",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "1199"
+            ],
+            [
+              "+19",
+              "1199"
+            ],
+            [
+              "+1A",
+              "1199"
+            ],
+            [
+              "+1B",
+              "1199"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 2,
+      "type_index": 1,
+      "wrk_off": "161D",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "16AA"
+        },
+        {
+          "byte": "+19",
+          "eip": "16AA"
+        },
+        {
+          "byte": "+1A",
+          "eip": "16AA"
+        },
+        {
+          "byte": "+1B",
+          "eip": "16AA"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:19",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+17": "04",
+            "+18": "58",
+            "+19": "02"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:19",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+06": "00",
+            "+17": "04",
+            "+18": "58",
+            "+19": "02",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:19",
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+06": "00",
+            "+17": "04",
+            "+18": "58",
+            "+19": "02",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "16AA"
+            ],
+            [
+              "+19",
+              "16AA"
+            ],
+            [
+              "+1A",
+              "16AA"
+            ],
+            [
+              "+1B",
+              "16AA"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "16AA"
+            ],
+            [
+              "+19",
+              "16AA"
+            ],
+            [
+              "+1A",
+              "16AA"
+            ],
+            [
+              "+1B",
+              "16AA"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "16AA"
+            ],
+            [
+              "+19",
+              "16AA"
+            ],
+            [
+              "+1A",
+              "16AA"
+            ],
+            [
+              "+1B",
+              "16AA"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 2,
+      "type_index": 7,
+      "wrk_off": "16DD",
+      "stale_bytes_read": [
+        {
+          "byte": "+12",
+          "eip": "16F9"
+        },
+        {
+          "byte": "+13",
+          "eip": "16F9"
+        },
+        {
+          "byte": "+14",
+          "eip": "16F9"
+        },
+        {
+          "byte": "+15",
+          "eip": "16F9"
+        }
+      ],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "07",
+            "+03": "63",
+            "+04": "06",
+            "+11": "18",
+            "+13": "dc",
+            "+14": "ff",
+            "+15": "e6"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "07",
+            "+03": "63",
+            "+04": "06",
+            "+11": "18",
+            "+12": "00",
+            "+13": "dc",
+            "+15": "e6"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "07",
+            "+03": "63",
+            "+04": "06",
+            "+11": "18",
+            "+12": "00",
+            "+13": "dc",
+            "+14": "ff",
+            "+15": "e6"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+12",
+              "16F9"
+            ],
+            [
+              "+13",
+              "16F9"
+            ],
+            [
+              "+14",
+              "16F9"
+            ],
+            [
+              "+15",
+              "16F9"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {},
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+12",
+              "16F9"
+            ],
+            [
+              "+13",
+              "16F9"
+            ],
+            [
+              "+14",
+              "16F9"
+            ],
+            [
+              "+15",
+              "16F9"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {},
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+12",
+              "16F9"
+            ],
+            [
+              "+13",
+              "16F9"
+            ],
+            [
+              "+14",
+              "16F9"
+            ],
+            [
+              "+15",
+              "16F9"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {},
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        }
+      }
+    },
+    {
+      "army": 2,
+      "type_index": 9,
+      "wrk_off": "170C",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "174F"
+        },
+        {
+          "byte": "+19",
+          "eip": "174F"
+        },
+        {
+          "byte": "+1A",
+          "eip": "174F"
+        },
+        {
+          "byte": "+1B",
+          "eip": "174F"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "09",
+            "+17": "04",
+            "+18": "58",
+            "+19": "02",
+            "+1C": "cd",
+            "+1D": "07"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "09",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+17": "04",
+            "+18": "58",
+            "+19": "02",
+            "+1A": "00",
+            "+1B": "00",
+            "+1C": "cd",
+            "+1D": "07",
+            "+1E": "00",
+            "+1F": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "09",
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+17": "04",
+            "+18": "58",
+            "+19": "02",
+            "+1A": "00",
+            "+1B": "00",
+            "+1C": "cd",
+            "+1D": "07",
+            "+1E": "00",
+            "+1F": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "174F"
+            ],
+            [
+              "+19",
+              "174F"
+            ],
+            [
+              "+1A",
+              "174F"
+            ],
+            [
+              "+1B",
+              "174F"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "174F"
+            ],
+            [
+              "+19",
+              "174F"
+            ],
+            [
+              "+1A",
+              "174F"
+            ],
+            [
+              "+1B",
+              "174F"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "174F"
+            ],
+            [
+              "+19",
+              "174F"
+            ],
+            [
+              "+1A",
+              "174F"
+            ],
+            [
+              "+1B",
+              "174F"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 2,
+      "type_index": 22,
+      "wrk_off": "1775",
+      "stale_bytes_read": [
+        {
+          "byte": "+03",
+          "eip": "1788"
+        },
+        {
+          "byte": "+04",
+          "eip": "1788"
+        },
+        {
+          "byte": "+17",
+          "eip": "178C"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "16",
+            "+03": "06",
+            "+04": "08",
+            "+17": "14"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "16",
+            "+03": "06",
+            "+04": "08",
+            "+17": "14"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "16",
+            "+03": "06",
+            "+04": "08",
+            "+17": "14"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+03",
+              "1788"
+            ],
+            [
+              "+04",
+              "1788"
+            ],
+            [
+              "+17",
+              "178C"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+03": "01",
+            "+17": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+03",
+              "1788"
+            ],
+            [
+              "+04",
+              "1788"
+            ],
+            [
+              "+17",
+              "178C"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+03": "00",
+            "+04": "00",
+            "+17": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+03",
+              "1788"
+            ],
+            [
+              "+04",
+              "1788"
+            ],
+            [
+              "+17",
+              "178C"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+03": "11",
+            "+17": "c3"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 2,
+      "type_index": 23,
+      "wrk_off": "1795",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "181F"
+        }
+      ],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "17",
+            "+03": "f2",
+            "+04": "07",
+            "+16": "02"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "17",
+            "+03": "f2",
+            "+04": "07",
+            "+16": "02"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "17",
+            "+03": "f2",
+            "+04": "07",
+            "+16": "02"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+16",
+              "181F"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "181F"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+16",
+              "181F"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "7a"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 2,
+      "type_index": 24,
+      "wrk_off": "1828",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "18AF"
+        }
+      ],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "18",
+            "+03": "fc",
+            "+04": "07",
+            "+16": "02"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "18",
+            "+03": "fc",
+            "+04": "07",
+            "+16": "02"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "18",
+            "+03": "fc",
+            "+04": "07",
+            "+16": "02"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+16",
+              "18AF"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "18AF"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+16",
+              "18AF"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "7a"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 2,
+      "type_index": 26,
+      "wrk_off": "18B8",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "18E1"
+        },
+        {
+          "byte": "+16",
+          "eip": "18F3"
+        },
+        {
+          "byte": "+17",
+          "eip": "18DB"
+        }
+      ],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "1a",
+            "+03": "08",
+            "+04": "06",
+            "+16": "02",
+            "+17": "07"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "1a",
+            "+03": "08",
+            "+04": "06",
+            "+16": "02",
+            "+17": "07"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "1a",
+            "+03": "08",
+            "+04": "06",
+            "+16": "02",
+            "+17": "07"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+16",
+              "18F3"
+            ],
+            [
+              "+17",
+              "18DB"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "01"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "18E1"
+            ],
+            [
+              "+17",
+              "18DB"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+16",
+              "18E1"
+            ],
+            [
+              "+17",
+              "18DB"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "7a"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 2,
+      "type_index": 28,
+      "wrk_off": "18FC",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "1920"
+        },
+        {
+          "byte": "+17",
+          "eip": "1917"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "1c",
+            "+13": "dc",
+            "+14": "ff",
+            "+15": "e6"
+          },
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "1c",
+            "+02": "00",
+            "+12": "00",
+            "+13": "dc",
+            "+15": "e6",
+            "+16": "00"
+          },
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "1c",
+            "+02": "00",
+            "+12": "00",
+            "+13": "dc",
+            "+14": "ff",
+            "+15": "e6",
+            "+16": "00"
+          },
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+17",
+              "1917"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+17": "ff"
+          },
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "1920"
+            ],
+            [
+              "+17",
+              "1917"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "00",
+            "+17": "fe"
+          },
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+17",
+              "1917"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+17": "c3"
+          },
+          "error": "UcError:Invalid memory read (UC_ERR_READ_UNMAPPED)"
+        }
+      }
+    },
+    {
+      "army": 3,
+      "type_index": 0,
+      "wrk_off": "2E4C",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "2F38"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:6D"
+          ],
+          "out_diff": {
+            "+00": "00",
+            "+03": "f0",
+            "+16": "02",
+            "+17": "04"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:6D"
+          ],
+          "out_diff": {
+            "+00": "00",
+            "+03": "f0",
+            "+04": "00",
+            "+16": "02",
+            "+17": "04"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:6D"
+          ],
+          "out_diff": {
+            "+00": "00",
+            "+03": "f0",
+            "+04": "00",
+            "+16": "02",
+            "+17": "04"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+16",
+              "2F38"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "2F38"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+16",
+              "2F38"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "7a"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 3,
+      "type_index": 1,
+      "wrk_off": "2F4E",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "2F6C"
+        },
+        {
+          "byte": "+19",
+          "eip": "2F6C"
+        },
+        {
+          "byte": "+1A",
+          "eip": "2F6C"
+        },
+        {
+          "byte": "+1B",
+          "eip": "2F6C"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "e8",
+            "+19": "03"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "e8",
+            "+19": "03",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+02": "00",
+            "+03": "00",
+            "+04": "00",
+            "+18": "e8",
+            "+19": "03",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "2F6C"
+            ],
+            [
+              "+19",
+              "2F6C"
+            ],
+            [
+              "+1A",
+              "2F6C"
+            ],
+            [
+              "+1B",
+              "2F6C"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "2F6C"
+            ],
+            [
+              "+19",
+              "2F6C"
+            ],
+            [
+              "+1A",
+              "2F6C"
+            ],
+            [
+              "+1B",
+              "2F6C"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "2F6C"
+            ],
+            [
+              "+19",
+              "2F6C"
+            ],
+            [
+              "+1A",
+              "2F6C"
+            ],
+            [
+              "+1B",
+              "2F6C"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 3,
+      "type_index": 2,
+      "wrk_off": "2F75",
+      "stale_bytes_read": [],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah1_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah1_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah1_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        }
+      }
+    },
+    {
+      "army": 3,
+      "type_index": 3,
+      "wrk_off": "2FA7",
+      "stale_bytes_read": [],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah1_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah1_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah1_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        }
+      }
+    },
+    {
+      "army": 3,
+      "type_index": 4,
+      "wrk_off": "2FD9",
+      "stale_bytes_read": [],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah1_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah1_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        },
+        "ah1_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "ff"
+          },
+          "error": "UcError:Invalid memory fetch (UC_ERR_FETCH_UNMAPPED)"
+        }
+      }
+    },
+    {
+      "army": 3,
+      "type_index": 5,
+      "wrk_off": "300B",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "3076"
+        }
+      ],
+      "differs_on_fill": false,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:10D",
+            "FS:19"
+          ],
+          "out_diff": {
+            "+00": "05",
+            "+07": "00",
+            "+08": "00",
+            "+0C": "00",
+            "+0D": "00",
+            "+16": "13"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:10D",
+            "FS:19"
+          ],
+          "out_diff": {
+            "+00": "05",
+            "+07": "00",
+            "+08": "00",
+            "+0C": "00",
+            "+0D": "00",
+            "+16": "13"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:10D",
+            "FS:19"
+          ],
+          "out_diff": {
+            "+00": "05",
+            "+07": "00",
+            "+08": "00",
+            "+0C": "00",
+            "+0D": "00",
+            "+16": "13"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+16",
+              "3076"
+            ]
+          ],
+          "fs_calls": [
+            "FS:109",
+            "FS:10D",
+            "FS:19"
+          ],
+          "out_diff": {
+            "+16": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "3076"
+            ]
+          ],
+          "fs_calls": [
+            "FS:109",
+            "FS:10D",
+            "FS:19"
+          ],
+          "out_diff": {
+            "+16": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+16",
+              "3076"
+            ]
+          ],
+          "fs_calls": [
+            "FS:109",
+            "FS:10D",
+            "FS:19"
+          ],
+          "out_diff": {
+            "+16": "7a"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 4,
+      "type_index": 0,
+      "wrk_off": "00A0",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "BD"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "00",
+            "+03": "01",
+            "+16": "02",
+            "+17": "23"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "00",
+            "+03": "01",
+            "+04": "00",
+            "+16": "02",
+            "+17": "23"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+00": "00",
+            "+03": "01",
+            "+04": "00",
+            "+16": "02",
+            "+17": "23"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+16",
+              "BD"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "BD"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+16",
+              "BD"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "7a"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 4,
+      "type_index": 1,
+      "wrk_off": "00D3",
+      "stale_bytes_read": [
+        {
+          "byte": "+16",
+          "eip": "EA"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+03": "24",
+            "+16": "03",
+            "+17": "14"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+03": "24",
+            "+04": "00",
+            "+16": "03",
+            "+17": "14"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [],
+          "out_diff": {
+            "+03": "24",
+            "+04": "00",
+            "+16": "03",
+            "+17": "14"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+16",
+              "EA"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+16",
+              "EA"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+16",
+              "EA"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+16": "7a"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 4,
+      "type_index": 2,
+      "wrk_off": "010A",
+      "stale_bytes_read": [
+        {
+          "byte": "+03",
+          "eip": "14C"
+        },
+        {
+          "byte": "+03",
+          "eip": "18E"
+        },
+        {
+          "byte": "+04",
+          "eip": "14C"
+        },
+        {
+          "byte": "+04",
+          "eip": "18E"
+        },
+        {
+          "byte": "+16",
+          "eip": "13D"
+        },
+        {
+          "byte": "+17",
+          "eip": "150"
+        },
+        {
+          "byte": "+17",
+          "eip": "192"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "02",
+            "+03": "48",
+            "+17": "06"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "02",
+            "+03": "48",
+            "+04": "00",
+            "+16": "00",
+            "+17": "06"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:109",
+            "FS:AD"
+          ],
+          "out_diff": {
+            "+00": "02",
+            "+03": "48",
+            "+04": "00",
+            "+16": "00",
+            "+17": "06"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+03",
+              "14C"
+            ],
+            [
+              "+04",
+              "14C"
+            ],
+            [
+              "+16",
+              "13D"
+            ],
+            [
+              "+17",
+              "150"
+            ]
+          ],
+          "fs_calls": [
+            "FS:A5"
+          ],
+          "out_diff": {
+            "+03": "01",
+            "+17": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+03",
+              "18E"
+            ],
+            [
+              "+04",
+              "18E"
+            ],
+            [
+              "+16",
+              "13D"
+            ],
+            [
+              "+17",
+              "192"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+03": "00",
+            "+04": "00",
+            "+17": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+03",
+              "18E"
+            ],
+            [
+              "+04",
+              "18E"
+            ],
+            [
+              "+16",
+              "13D"
+            ],
+            [
+              "+17",
+              "192"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+03": "11",
+            "+17": "c3"
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "army": 5,
+      "type_index": 0,
+      "wrk_off": "0313",
+      "stale_bytes_read": [
+        {
+          "byte": "+18",
+          "eip": "359"
+        },
+        {
+          "byte": "+19",
+          "eip": "359"
+        },
+        {
+          "byte": "+1A",
+          "eip": "359"
+        },
+        {
+          "byte": "+1B",
+          "eip": "359"
+        }
+      ],
+      "differs_on_fill": true,
+      "runs": {
+        "ah0_00": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "00",
+            "+03": "d4",
+            "+17": "04",
+            "+18": "58",
+            "+19": "02"
+          },
+          "error": null
+        },
+        "ah0_ff": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "00",
+            "+02": "00",
+            "+03": "d4",
+            "+04": "00",
+            "+17": "04",
+            "+18": "58",
+            "+19": "02",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah0_rand": {
+          "stale_reads": [],
+          "fs_calls": [
+            "FS:A1"
+          ],
+          "out_diff": {
+            "+00": "00",
+            "+02": "00",
+            "+03": "d4",
+            "+04": "00",
+            "+17": "04",
+            "+18": "58",
+            "+19": "02",
+            "+1A": "00",
+            "+1B": "00"
+          },
+          "error": null
+        },
+        "ah1_00": {
+          "stale_reads": [
+            [
+              "+18",
+              "359"
+            ],
+            [
+              "+19",
+              "359"
+            ],
+            [
+              "+1A",
+              "359"
+            ],
+            [
+              "+1B",
+              "359"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "ff",
+            "+19": "ff",
+            "+1A": "ff",
+            "+1B": "ff"
+          },
+          "error": null
+        },
+        "ah1_ff": {
+          "stale_reads": [
+            [
+              "+18",
+              "359"
+            ],
+            [
+              "+19",
+              "359"
+            ],
+            [
+              "+1A",
+              "359"
+            ],
+            [
+              "+1B",
+              "359"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "fe"
+          },
+          "error": null
+        },
+        "ah1_rand": {
+          "stale_reads": [
+            [
+              "+18",
+              "359"
+            ],
+            [
+              "+19",
+              "359"
+            ],
+            [
+              "+1A",
+              "359"
+            ],
+            [
+              "+1B",
+              "359"
+            ]
+          ],
+          "fs_calls": [],
+          "out_diff": {
+            "+18": "0c"
+          },
+          "error": null
+        }
+      }
+    }
+  ]
+}

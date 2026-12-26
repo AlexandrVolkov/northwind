@@ -1,0 +1,165 @@
+{
+  "source": "LE:1 4E40..4F46 Unicorn execution (16 cases)",
+  "cases": [
+    {
+      "case": "single_self",
+      "squad_mode": 0,
+      "cls_0d": "01",
+      "tgt_owner": 0,
+      "tgt_squad": 0,
+      "decision": "reject",
+      "cursor_1946": "006D0064",
+      "rel_changed": false
+    },
+    {
+      "case": "single_own_unit",
+      "squad_mode": 0,
+      "cls_0d": "01",
+      "tgt_owner": 0,
+      "tgt_squad": 0,
+      "decision": "accept_attack",
+      "cursor_1946": "00810078",
+      "rel_changed": false
+    },
+    {
+      "case": "single_own_bldg",
+      "squad_mode": 0,
+      "cls_0d": "11",
+      "tgt_owner": 0,
+      "tgt_squad": 0,
+      "decision": "accept_attack",
+      "cursor_1946": "00810078",
+      "rel_changed": false
+    },
+    {
+      "case": "single_own_tower",
+      "squad_mode": 0,
+      "cls_0d": "11",
+      "tgt_owner": 0,
+      "tgt_squad": 0,
+      "decision": "accept_attack",
+      "cursor_1946": "00810078",
+      "rel_changed": false
+    },
+    {
+      "case": "single_own_mine",
+      "squad_mode": 0,
+      "cls_0d": "11",
+      "tgt_owner": 0,
+      "tgt_squad": 0,
+      "decision": "accept_attack",
+      "cursor_1946": "00810078",
+      "rel_changed": false
+    },
+    {
+      "case": "single_peace_1st",
+      "squad_mode": 0,
+      "cls_0d": "02",
+      "tgt_owner": 1,
+      "tgt_squad": 0,
+      "decision": "warn_peace_93",
+      "cursor_1946": "00810078",
+      "rel_changed": false
+    },
+    {
+      "case": "single_peace_2nd",
+      "squad_mode": 0,
+      "cls_0d": "02",
+      "tgt_owner": 1,
+      "tgt_squad": 0,
+      "decision": "declare_war_05",
+      "cursor_1946": "00810078",
+      "rel_changed": true
+    },
+    {
+      "case": "single_enemy_unit",
+      "squad_mode": 0,
+      "cls_0d": "03",
+      "tgt_owner": 2,
+      "tgt_squad": 0,
+      "decision": "accept_attack",
+      "cursor_1946": "0077006E",
+      "rel_changed": false
+    },
+    {
+      "case": "single_item_mask8",
+      "squad_mode": 0,
+      "cls_0d": "0A",
+      "tgt_owner": 4,
+      "tgt_squad": 0,
+      "decision": "reject",
+      "cursor_1946": "006D0064",
+      "rel_changed": false
+    },
+    {
+      "case": "single_no_target",
+      "squad_mode": 0,
+      "cls_0d": "00",
+      "tgt_owner": 0,
+      "tgt_squad": 0,
+      "decision": "reject",
+      "cursor_1946": "006D0064",
+      "rel_changed": false
+    },
+    {
+      "case": "squad_same_member",
+      "squad_mode": 1,
+      "cls_0d": "01",
+      "tgt_owner": 0,
+      "tgt_squad": 3,
+      "decision": "reject",
+      "cursor_1946": "006D0064",
+      "rel_changed": false
+    },
+    {
+      "case": "squad_other_own_sq",
+      "squad_mode": 1,
+      "cls_0d": "01",
+      "tgt_owner": 0,
+      "tgt_squad": 5,
+      "decision": "accept_attack",
+      "cursor_1946": "00810078",
+      "rel_changed": false
+    },
+    {
+      "case": "squad_own_bldg",
+      "squad_mode": 1,
+      "cls_0d": "11",
+      "tgt_owner": 0,
+      "tgt_squad": 0,
+      "decision": "accept_attack",
+      "cursor_1946": "00810078",
+      "rel_changed": false
+    },
+    {
+      "case": "squad_own_tower",
+      "squad_mode": 1,
+      "cls_0d": "11",
+      "tgt_owner": 0,
+      "tgt_squad": 0,
+      "decision": "accept_attack",
+      "cursor_1946": "00810078",
+      "rel_changed": false
+    },
+    {
+      "case": "squad_peace_1st",
+      "squad_mode": 1,
+      "cls_0d": "02",
+      "tgt_owner": 1,
+      "tgt_squad": 0,
+      "decision": "warn_peace_93",
+      "cursor_1946": "00810078",
+      "rel_changed": false
+    },
+    {
+      "case": "squad_enemy_bldg",
+      "squad_mode": 1,
+      "cls_0d": "13",
+      "tgt_owner": 2,
+      "tgt_squad": 0,
+      "decision": "accept_attack",
+      "cursor_1946": "0077006E",
+      "rel_changed": false
+    }
+  ]
+}

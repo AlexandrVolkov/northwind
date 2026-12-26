@@ -61,6 +61,7 @@ public partial class TestRunner
         };
     }
 
+    private const int StartPhantomSame = 60;
     private async Task StartPhantomSceneChecks()
     {
         using var fixture = GameData.Read<JsonDocument>("res://tests/fixtures/start-phantom.json");
@@ -90,13 +91,19 @@ public partial class TestRunner
                     object loaded = StartPhantomSnapshot(battle, actor, profile.GetProperty("cells"));
                     if (moving) battle.Move([battle.Hero.Id], new Vector2I(profile.GetProperty("goal")[0].GetInt32(), profile.GetProperty("goal")[1].GetInt32()));
                     var frames = new List<object>();
-                    foreach (var _ in profile.GetProperty("frames").EnumerateArray())
+                    int same = 0; bool apart = false;
+                    foreach (var native in profile.GetProperty("frames").EnumerateArray())
                     {
                         battle.Advance(1 / battle.Rules.TicksPerSecond);
                         frames.Add(StartPhantomSnapshot(battle, actor, profile.GetProperty("cells")));
+                        byte[] own = Convert.FromHexString(native.GetProperty("raw").GetString()!), port = actor.Record[..51];
+                        foreach (var r in new[] { own, port }) { r.AsSpan(0x1c, 4).Clear(); r.AsSpan(0x28, 4).Clear(); }
+                        if (!apart && own.AsSpan().SequenceEqual(port)) same++; else apart = true;
                     }
                     rows.Add(new { seed, moving, goal = profile.GetProperty("goal").EnumerateArray().Select(v => v.GetInt32()).ToArray(), loaded, frames });
                     Check(frames.Count == 300 && battle.UpdatesRun == 300, "C124 300 production updates captured (does not assert original identity)");
+                    // The scene itself follows the original byte for byte (without the references +1C..+1F and +28..+2B) until the random streams part.
+                    Check(same >= StartPhantomSame, $"C124 the phantom of the scene is the original's for {same} updates (at least {StartPhantomSame}): seed {seed}, moving {moving}");
                 }
                 finally { RemoveChild(scene); scene.QueueFree(); await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame); }
                 foreach (string kind in new[] { "game", "campaign", "auto" })
@@ -104,7 +111,7 @@ public partial class TestRunner
             }
             string path = ProjectSettings.GlobalizePath("res://build/start-phantom-scene.json");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, JsonSerializer.Serialize(new { rows }, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(path, JsonSerializer.Serialize(new { rows }));
             Check(rows.Count == 6, "C124 all six production diagnostics written");
         }
         finally
