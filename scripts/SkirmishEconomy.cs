@@ -163,7 +163,7 @@ public sealed partial class Skirmish
         var mill = NewEconomyActor(4, cell, false);
         mill.ConstructionDuration = mill.ConstructionRemaining = mill.Template.InitialCondition * Math.Max(1, (int)mill.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(mill.Record); mill.Record[0x23] = 100; mill.Record[0x24] = 0;
-        Actors.Add(mill); Occupancy.WriteFootprint(mill.Parameters[3], mill.Parameters[4], 1, (uint)mill.Position.X, (uint)mill.Position.Y, mill.Id);
+        Actors.Add(mill); Occupancy.WriteFootprint(mill.Parameters[3], mill.Parameters[4], 1, (uint)mill.Position.X, (uint)mill.Position.Y, mill.Id); BuildingLaid(mill);
         Log("Лесопилка строится. Рабочий сможет сдавать сюда древесину после завершения."); return mill;
     }
     /// <summary>The «Ремонт» button (command slot 1, state 48h → 1 with WorkFlags = 1, docs/building-command-lifecycle.md): the building's condition rises by one
@@ -231,11 +231,11 @@ public sealed partial class Skirmish
         var factory = NewEconomyActor(index, cell, false);
         factory.ConstructionDuration = factory.ConstructionRemaining = factory.Template.InitialCondition * Math.Max(1, (int)factory.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(factory.Record);
-        if (factory.Record.Length >= 0x28) { factory.Record.AsSpan(0x22, 5).Fill(0xff); factory.Record[0x27] = 0xff; }   // producers' queue (the tower's record is shorter)
+        if (factory.Record.Length >= 0x28 && (index != 12 || Rules.OldBuildEvents)) { factory.Record.AsSpan(0x22, 5).Fill(0xff); factory.Record[0x27] = 0xff; }   // producers' queue (the tower's record is shorter)
         factory.Record[0x20] = 0xff;
         if (index == 12) { factory.Record[0x22] = factory.Record[0x23] = 1; factory.Record[0x15] = 0; }   // the laboratory's AH=0
         Actors.Add(factory);
-        Occupancy.WriteFootprint(factory.Parameters[3], factory.Parameters[4], factory.Record[0x0d], (uint)factory.Position.X, (uint)factory.Position.Y, factory.Id);
+        Occupancy.WriteFootprint(factory.Parameters[3], factory.Parameters[4], factory.Record[0x0d], (uint)factory.Position.X, (uint)factory.Position.Y, factory.Id); BuildingLaid(factory);
         Log(index == 15 ? "Завод строится. Мосты и башни строят через него." : index == 14 ? "Ворота строятся." : "Башня строится."); return factory;
     }
     public ConstructionPlacement ProbeBarracks(Vector2I cell) => ProbeEconomyBuilding(cell, BarracksTemplate);
@@ -251,7 +251,7 @@ public sealed partial class Skirmish
         barracks.Record.AsSpan(0x22, 5).Fill(0xff);
         barracks.Record[0x20] = 0xff; barracks.Record[0x27] = 0xff;
         Actors.Add(barracks);
-        Occupancy.WriteFootprint(barracks.Parameters[3], barracks.Parameters[4], barracks.Record[0x0d], (uint)barracks.Position.X, (uint)barracks.Position.Y, barracks.Id);
+        Occupancy.WriteFootprint(barracks.Parameters[3], barracks.Parameters[4], barracks.Record[0x0d], (uint)barracks.Position.X, (uint)barracks.Position.Y, barracks.Id); BuildingLaid(barracks);
         Log("Казарма строится. Ополченцев можно заказать после завершения."); return barracks;
     }
     public MineDeposit MineDepositAt(Vector2I cell)
@@ -275,7 +275,7 @@ public sealed partial class Skirmish
         mine.ConstructionDuration = mine.ConstructionRemaining = mine.Template.InitialCondition * Math.Max(1, (int)mine.Parameters[0x57]) / (double)Rules.TicksPerSecond;
         OriginalBuildingLifecycle.MarkConstruction(mine.Record);
         Actors.Add(mine);
-        Occupancy.WriteFootprint(mine.Parameters[3], mine.Parameters[4], mine.Record[0x0d], (uint)mine.Position.X, (uint)mine.Position.Y, mine.Id);
+        Occupancy.WriteFootprint(mine.Parameters[3], mine.Parameters[4], mine.Record[0x0d], (uint)mine.Position.X, (uint)mine.Position.Y, mine.Id); BuildingLaid(mine);
         Log($"Шахта строится. Рудных клеток вокруг: {deposit.Count}; руда: {OreName(deposit.Type)}."); return mine;
     }
     /// <summary>50F4 for one worker («Рубить лес», the slot 3 of the empty worker 7F5): the cell into +32/+33, +14 = (+14 &amp; 7) | 58h; the rest is 8227 and 84AA. The cell itself is not tested: without timber in it
@@ -328,11 +328,11 @@ public sealed partial class Skirmish
         if (building.Alive) building.Record[0x1a] = building.Record[0x19];
         else if ((sbyte)building.Record[0x19] < 0 && !building.Removed) building.Collapsing = true;
     }
-    /// <summary>The end of a construction: the player's message and the events of the tech tree (AFDB's end: farm support 28h..32h is event (0, 2), as for the AI), the AI's bookkeeping; false for an enemy building.</summary>
+    /// <summary>The end of a construction: the player's message; in the journals older than the version 27 also the events of the tech tree, which AFDB writes when the building is laid (<see cref="BuildingLaid"/>); false for an enemy building.</summary>
     private bool FinishConstruction(SkirmishActor building)
     {
-        if (building.Team == 0) { Log(building.Source.TemplateName + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
-        EnemyBuildingFinished(building); return false;
+        if (building.Team == 0) { Log(building.Source.TemplateName + " готова."); var tree0 = TreeOf(Rules.PlayerSlot); if (Rules.OldBuildEvents && tree0.Length > 0) { OriginalTechRules.Complete(tree0, 1, (byte)building.Source.TemplateIndex); if (Population.FarmSupport is >= 0x28 and <= 0x32) OriginalTechRules.Complete(tree0, 2, 0); } return true; }
+        if (Rules.OldBuildEvents) EnemyBuildingFinished(building); return false;
     }
 
     /// <summary>ADAPTER: the construction of the buildings no WRK script leads (C80D, C8C9 without the script).</summary>
