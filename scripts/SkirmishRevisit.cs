@@ -25,7 +25,7 @@ public sealed partial class Skirmish
     {
         var hero = Hero; if (!hero.Alive || !SendToMap(hero, placeX, placeY, px, py, dos)) return false;
         LogOrder("Depart", [hero.Id], placeX, placeY, (int)px, (int)py);
-        WriteTree(dos); LeaveWorld(hero); LeaderExit = false; LeaderAway = true; return true;
+        WriteTree(dos); LeaveWorld(hero); LeaderExit = false; LeaderAway = true; HeroGoesHome = false; return true;
     }
 
     /// <summary>The first arrival on this map repeats a save of the versions 3 and 4: without the five steps and with the search 10AD2 on a zero table, as the port did before 21.12.</summary>

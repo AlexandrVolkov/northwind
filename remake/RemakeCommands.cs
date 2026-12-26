@@ -2,7 +2,7 @@ using Godot;
 namespace Northwind.Remake;
 
 /// <summary>A button of the command card 5×3: the picture is a button of the original (<see cref="Slot"/>) or the portrait of what is made (<see cref="Item"/>).</summary>
-public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed);
+public sealed record RemakeCommand(int Cell, string Key, string Label, InterfaceSlot? Slot, SkirmishMain.BuildItem? Item, bool Enabled, bool Armed, bool Mending = false);
 
 /// <summary>The command card of the selection: the same orders as on the panel of the port, laid out like in StarCraft II: units have a letter per order, buildings a grid of letters. Pressing a button gives the order of the port.</summary>
 public sealed class RemakeCommands(SkirmishMain game)
@@ -26,6 +26,8 @@ public sealed class RemakeCommands(SkirmishMain game)
             foreach (var item in game.BuildItems().Take(10))
                 card.Add(new(cell, Grid[cell++].ToString(), item.Template.Name, null, item, IsUnit(producer, item) || game.Battle.CanAfford(item.Template), game.PlacingTemplate?.TemplateIndex == item.TemplateIndex));
         }
+        if (Single is { Team: 0, Structure: true, Alive: true, ConstructionRemaining: <= 0 } building && game.Battle.Rules.AutoRepair)
+            card.Add(new(13, "V", building.NoAutoRepair ? "Автопочинка выключена" : "Автопочинка включена", null, null, true, !building.NoAutoRepair, true));
         return card;
     }
     private bool CanList(SkirmishActor producer) => producer.Id == game.Battle.PlayerCastle.Id || game.SelectedProducer != null;
@@ -48,6 +50,7 @@ public sealed class RemakeCommands(SkirmishMain game)
     public bool Press(RemakeCommand command, bool many = false)
     {
         if (!command.Enabled) return false;
+        if (command.Mending) return Single is { } building && game.Battle.SetAutoRepair(building, building.NoAutoRepair);
         if (command.Slot is { } slot) { if (First is not { } unit) return false; game.OrderSlot(unit, slot); return true; }
         if (command.Item is not { } item || Single is not { } producer) return false;
         if (!IsUnit(producer, item)) { item.Start(); return true; }

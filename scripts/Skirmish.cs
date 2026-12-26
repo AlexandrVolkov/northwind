@@ -16,6 +16,10 @@ public sealed class SkirmishRules
     /// <summary>The test mode of the campaign (an exception the user asked for, 20.12; docs/test-mode.md, not the original): the player's stores and free people stay at
     /// <see cref="Skirmish.TestStores"/>/<see cref="Skirmish.TestPeople"/>, the leader gets his full condition back every update, and the port's own skirmish victory does not stop the world.</summary>
     public bool TestMode { get; set; }
+    /// <summary>Not the original, off in the port (<c>SkirmishExtraRules.cs</c>): a fallen leader of the player comes back at his nearest castle, on this map or on another one.</summary>
+    public bool HeroReturns { get; set; }
+    /// <summary>Not the original, off in the port (<c>SkirmishExtraRules.cs</c>): the buildings of the player are repaired by themselves, each of them until it is told not to.</summary>
+    public bool AutoRepair { get; set; }
     /// <summary>Multipliers of the starting metal, wood and gold of the player and of the AI settlements. The game leaves them at 1, the stores of the scenario (2F03..2F1B; user decision 22.12); 20 and 10 come only from
     /// the rules kept in a save made before that, so that its journal is played on the stores it was made with, and from the checks that need rich sides.</summary>
     public uint PlayerStartBoost { get; set; } = 1;
@@ -134,6 +138,8 @@ public sealed class SkirmishActor
     public bool Detached { get; set; }
     /// <summary>The building is being repaired: the maintenance step C80D pays its price at every condition step (WorkFlags = 1).</summary>
     public bool Repairing { get; set; }
+    /// <summary>The player has switched the repair by itself off here (<see cref="SkirmishRules.AutoRepair"/>).</summary>
+    [field: ImageDefault] public bool NoAutoRepair { get; set; }
     /// <summary>The player ordered «Разрушить» (state 5 of the script): the frame tail that makes the condition negative hands the building to the collapse of the skirmish.</summary>
     public bool Demolished { get; set; }
     /// <summary>A building whose condition fell to zero or below while its script still steps: the frame tail C8E0 counts +19 from FFh down to FAh, then makes the ruin DAT[50] and removes it (98CC).
@@ -1862,6 +1868,7 @@ public sealed partial class Skirmish : IDisposable
     {
         if (ArmyFileName(actor.Record[0]) != "ARMY__02.DAT" || BinaryPrimitives.ReadUInt32LittleEndian(actor.Parameters.AsSpan(0x3b)) != 0x10f1) return;
         if (actor.Dying || (sbyte)actor.Record[0x19] > 0 || (BinaryPrimitives.ReadUInt16LittleEndian(actor.Record.AsSpan(0x17)) & 0x80) != 0) return;
+        if (Rules.HeroReturns && actor.Team == 0) return;   // he comes back with his items, his entry in the campaign stays
         OriginalUnitActions.F8A54(new SkirmishActionWorld(this, actor, actor.Record), new ActionRegs { Esi = actor.Id }, actor.Record);
     }
     /// <summary>World inputs of D895 for one searching settlement: war mask and relations from the diplomacy state.</summary>

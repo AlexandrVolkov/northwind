@@ -9,7 +9,7 @@ public sealed class Alerts(SkirmishMain game)
     private const float HeroDanger = .35f;
     private readonly List<Alert> _alerts = [];
     private readonly Dictionary<uint, (int Health, bool Building)> _last = [];
-    private Skirmish? _battle; private long _seen = -1; private int _jump; private ulong _jumped; private bool _heroLow;
+    private Skirmish? _battle; private long _seen = -1; private int _jump; private ulong _jumped; private bool _heroLow, _heroFallen;
     /// <summary>The leader is near his death.</summary>
     public bool HeroInDanger => game.Battle is { HasPlayer: true, Hero: { Alive: true } hero } && (float)hero.Health / hero.MaxHealth <= HeroDanger;
     /// <summary>The fresh ones, the newest last.</summary>
@@ -19,7 +19,7 @@ public sealed class Alerts(SkirmishMain game)
     public void Tick()
     {
         var b = game.Battle; if (_battle == b && _seen == b.UpdatesRun) return;
-        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _heroLow = false; }
+        bool first = _battle != b; if (first) { _battle = b; _alerts.Clear(); _last.Clear(); _heroLow = _heroFallen = false; }
         _seen = b.UpdatesRun; ulong now = Time.GetTicksMsec(); var view = game.VisibleWorld(); var present = new HashSet<uint>();
         foreach (var a in b.Actors)
         {
@@ -34,6 +34,7 @@ public sealed class Alerts(SkirmishMain game)
             _last[a.Id] = (a.Health, building);
         }
         foreach (uint gone in _last.Keys.Where(id => !present.Contains(id)).ToList()) _last.Remove(gone);
+        bool awaited = b.HeroReturnsIn > 0; if (awaited && !_heroFallen) Add("Предводитель пал, он вернётся в замок", b.Hero.Position, true); else if (!awaited && _heroFallen && b.HasPlayer && b.Hero.Alive) Add("Предводитель вернулся", b.Hero.Position, false); _heroFallen = awaited;
         bool low = HeroInDanger; if (low && !_heroLow) Add("Предводитель в опасности!", b.Hero.Position, true); _heroLow = low;
     }
     private string Name(SkirmishActor a) => game.Hud.Leader(a)?.Name ?? a.Source.TemplateName;
