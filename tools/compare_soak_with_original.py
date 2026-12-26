@@ -71,7 +71,7 @@ class World:
         for army, name in enumerate(dump['armies']):   # +0 of a record is the place of its file in the list of the scenario, not the number of the file
             at = ARMIES + army * 0x20000; raw_dat = (game / name).read_bytes(); templates_bytes = struct.unpack_from('<H', raw_dat, 0)[0]
             self.write(at, raw_dat[2:]); self.write(at + 0x8000, (game / name).with_suffix('.WRK').read_bytes())
-            table = 0x6ca + 0x56 * army; self.store(table + 4, at); self.store(table + 9, at + 0x8000); self.store(table + 0xd, at + templates_bytes); self.store(table + 0x51, at)
+            table = 0x6ca + 0x56 * army; self.store(table + 4, at); self.store(table + 9, at + 0x8000); self.store(table + 0xd, at + templates_bytes); self.store(table + 0x51, at); self.write(table + 0x55, bytes([templates_bytes // 0xab]))
         units = [dict(u, record=bytes.fromhex(u['record'])) for u in dump['units']]
         self.units = units = sorted(units, key=lambda u: (u['record'][3], u['pool'] if u['pool'] >= 0 else 1 << 30))
         self.places = {u['pool']: u['id'] for u in units if u['pool'] >= 0}; self.of = {u['id']: u for u in units}
@@ -193,7 +193,19 @@ class World:
             if self.cpu.reg_read(IP) != STOP: raise RuntimeError(f'96CD did not return, at {self.cpu.reg_read(IP):X}')
 
 
-def compare(world, near=None, more=False):
+    def step_ai(self, counter):
+        """G116: run native LE:1 1E7EA twice per object update (like 31D6 / 110B3) when AI blocks are loaded."""
+        if not any(any(bytes.fromhex(b)) for b in self.dump.get('blocks', [])): return
+        for half in range(2):
+            self.write(0x19e9, bytes([(counter * 2 + half) & 0xff]))
+            self.store(STACK, STOP)
+            self.cpu.reg_write(SP, STACK); self.cpu.reg_write(FL, 2)
+            try: self.cpu.emu_start(CODE + 0x1e7ea, STOP, count=2000000)
+            except UcError as error: raise RuntimeError(f'1E7EA.{half}: {error} at {self.cpu.reg_read(IP):X}')
+            if self.cpu.reg_read(IP) != STOP: raise RuntimeError(f'1E7EA.{half} did not return, at {self.cpu.reg_read(IP):X}')
+
+
+def compare(world, near=None, more=False, run_ai=False):
     """({id: (update, field, original, port)}: the first difference of every unit, the updates run, the units compared, {reason: how many times the record of the port was taken over}).
 
     Two things come from outside the pass and are taken over from the port, not counted as differences: the random turn of a resting unit (the stream of the run stands elsewhere) and an order (the bit 40h of +14, written by the AI)."""
@@ -202,7 +214,9 @@ def compare(world, near=None, more=False):
     for number, frame in enumerate(world.dump['frames']):
         turns = frame.get('turns', []); drawn = {a[0]: tuple((n - o) & 255 for n, o in zip(b[1:], a[1:])) for a, b in zip(turns, turns[1:])}
         known = len(world.made)
-        try: world.step(frame['counter'], turns, frame['records'], frame.get('places', {}), frame.get('steps', ()))
+        try:
+            world.step(frame['counter'], turns, frame['records'], frame.get('places', {}), frame.get('steps', ()))
+            if run_ai: world.step_ai(frame['counter'])
         except RuntimeError as error: print('The original stopped at the update', number, error); break
         done += 1; units += world.made[known:]
         if 'stores' in frame and world.stores is None and (own := world.read(0x97a + 0xf5 * world.dump.get('player', 0) + 0x18, 12)) != bytes.fromhex(frame['stores'])[:12]: world.stores = (number, own.hex(), frame['stores'])   # not the free people: they grow outside the pass
@@ -218,11 +232,11 @@ def compare(world, near=None, more=False):
                 elif port is not None and world.record(u['id'])[1:3] != bytes.fromhex(port)[1:3]: first[u['id']] = (number, 'the picture', world.record(u['id'])[1:3].hex(), port[2:6])
             if port is None or u['id'] in first: continue
             seen.add(u['id']); port = bytes.fromhex(port); own = world.record(u['id']); at = POOL + world.at[u['id']]
-            if len(port) >= 0x16 and u['structure'] and (port[0x14] & 0x40 and not own[0x14] & 0x40 or port[0x15] & 0x40 and not own[0x15] & 0x40) and own[4:12] == port[4:12]:
+            if not run_ai and len(port) >= 0x16 and u['structure'] and (port[0x14] & 0x40 and not own[0x14] & 0x40 or port[0x15] & 0x40 and not own[0x15] & 0x40) and own[4:12] == port[4:12]:
                 taken['order'] += 1; orders.setdefault(u['id'], []).append((number, port[0x14:0x16].hex())); new = bytearray(own)
                 new[0x14:0x16] = port[0x14:0x16]; new[0x22:min(0x24, len(port))] = port[0x22:0x24]
                 world.write(at, new); own = bytes(new)
-            if len(port) > 0x2d and not u['structure'] and port[0x14] & 0x40 and not own[0x14] & 0x40 and own[4:12] == port[4:12]:
+            if not run_ai and len(port) > 0x2d and not u['structure'] and port[0x14] & 0x40 and not own[0x14] & 0x40 and own[4:12] == port[4:12]:
                 taken['order'] += 1; orders.setdefault(u['id'], []).append((number, port[0x14:0x16].hex())); new = bytearray(own); target = struct.unpack_from('<I', port, 0x1c)[0]
                 new[0x14:0x16] = port[0x14:0x16]; new[0x22:0x24] = port[0x22:0x24]; struct.pack_into('<I', new, 0x1c, world.at.get(target, 0))
                 if len(port) >= 0x34 and struct.unpack_from('<I', port, 0x32)[0] not in world.at: new[0x32:0x34] = port[0x32:0x34]
@@ -246,9 +260,10 @@ if __name__ == '__main__':
     parser.add_argument('--dump', type=Path, required=True)
     parser.add_argument('--near', help='X,Y,RADIUS: only the units that stand there at the start')
     parser.add_argument('--more', action='store_true', help='compare the rest of the unit records too: +0F, +17, +1C, +22, +30..+34')
+    parser.add_argument('--ai', action='store_true', help='G116: run native LE:1 1E7EA twice per object update instead of taking orders from the port')
     args = parser.parse_args()
     world = World(args.game, json.loads(args.dump.read_text()))
-    first, done, units, taken, orders = compare(world, tuple(map(int, args.near.split(','))) if args.near else None, args.more)
+    first, done, units, taken, orders = compare(world, tuple(map(int, args.near.split(','))) if args.near else None, args.more, args.ai)
     print(f'{done} updates, {len(units)} units, {len(units) - len(first)} the same all the time; taken over from the port: {taken}')
     for one, (number, name, original, port) in sorted(first.items(), key=lambda p: p[1][0]):
         r = next(u for u in units if u['id'] == one)['record']; print(f'  {one:X} ({world.dump["armies"][r[0]][:8]}, template {r[0xe]}, participant {r[3]}): update {number}, {name}: original {original}, port {port}')

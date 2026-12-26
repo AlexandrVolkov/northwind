@@ -1,0 +1,546 @@
+{
+  "source": "LE:1 42BB + 7FA7/8120/73F5/7FF0 Unicorn stalled-unit experiment (20 scenes x 300 updates)",
+  "steps": 300,
+  "scenes": [
+    {
+      "name": "warrior_front_e",
+      "dump": "war1-300.json",
+      "role": "warrior",
+      "unit_tmpl": 1,
+      "block_mode": "front",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        111,
+        106
+      ],
+      "final_cell": [
+        116,
+        106
+      ],
+      "moved": true,
+      "dropped_tick": 159,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 21,
+        "8120": 16,
+        "73f5": 8,
+        "7ff0": 8
+      },
+      "error": null
+    },
+    {
+      "name": "warrior_wall3_e",
+      "dump": "war1-300.json",
+      "role": "warrior",
+      "unit_tmpl": 1,
+      "block_mode": "wall3",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        111,
+        106
+      ],
+      "final_cell": [
+        116,
+        106
+      ],
+      "moved": true,
+      "dropped_tick": 159,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 21,
+        "8120": 16,
+        "73f5": 8,
+        "7ff0": 8
+      },
+      "error": null
+    },
+    {
+      "name": "warrior_ring8_e",
+      "dump": "war1-300.json",
+      "role": "warrior",
+      "unit_tmpl": 1,
+      "block_mode": "ring8",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        111,
+        106
+      ],
+      "final_cell": [
+        116,
+        106
+      ],
+      "moved": true,
+      "dropped_tick": 159,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 21,
+        "8120": 16,
+        "73f5": 8,
+        "7ff0": 8
+      },
+      "error": null
+    },
+    {
+      "name": "warrior_goal_e",
+      "dump": "war1-300.json",
+      "role": "warrior",
+      "unit_tmpl": 1,
+      "block_mode": "goal",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        111,
+        106
+      ],
+      "final_cell": [
+        112,
+        107
+      ],
+      "moved": true,
+      "dropped_tick": 79,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 14,
+        "8120": 13,
+        "73f5": 6,
+        "7ff0": 6
+      },
+      "error": null
+    },
+    {
+      "name": "worker_front_e",
+      "dump": "map2-21800.json",
+      "role": "worker",
+      "unit_tmpl": 8,
+      "block_mode": "front",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        54,
+        100
+      ],
+      "final_cell": [
+        56,
+        97
+      ],
+      "moved": true,
+      "dropped_tick": 117,
+      "final_14": "04",
+      "hits": {
+        "7fa7": 1365,
+        "8120": 107,
+        "73f5": 49,
+        "7ff0": 49
+      },
+      "error": null
+    },
+    {
+      "name": "worker_wall3_n",
+      "dump": "map2-21800.json",
+      "role": "worker",
+      "unit_tmpl": 8,
+      "block_mode": "wall3",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        54,
+        100
+      ],
+      "final_cell": [
+        52,
+        97
+      ],
+      "moved": true,
+      "dropped_tick": 83,
+      "final_14": "04",
+      "hits": {
+        "7fa7": 1350,
+        "8120": 107,
+        "73f5": 49,
+        "7ff0": 49
+      },
+      "error": null
+    },
+    {
+      "name": "worker_ring8_s",
+      "dump": "map2-21800.json",
+      "role": "worker",
+      "unit_tmpl": 8,
+      "block_mode": "ring8",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        54,
+        100
+      ],
+      "final_cell": [
+        51,
+        107
+      ],
+      "moved": true,
+      "dropped_tick": 153,
+      "final_14": "04",
+      "hits": {
+        "7fa7": 1369,
+        "8120": 110,
+        "73f5": 51,
+        "7ff0": 51
+      },
+      "error": null
+    },
+    {
+      "name": "worker_mine_goal",
+      "dump": "map2-21800.json",
+      "role": "worker",
+      "unit_tmpl": 8,
+      "block_mode": "goal",
+      "order_14": "60",
+      "realistic_in_game": true,
+      "start_cell": [
+        54,
+        100
+      ],
+      "final_cell": [
+        38,
+        100
+      ],
+      "moved": true,
+      "dropped_tick": null,
+      "final_14": "04",
+      "hits": {
+        "7fa7": 1361,
+        "8120": 107,
+        "73f5": 50,
+        "7ff0": 50
+      },
+      "error": null
+    },
+    {
+      "name": "carrier_front_e",
+      "dump": "map2-21800.json",
+      "role": "carrier",
+      "unit_tmpl": 10,
+      "block_mode": "front",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        21,
+        97
+      ],
+      "final_cell": [
+        26,
+        97
+      ],
+      "moved": true,
+      "dropped_tick": 90,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 1372,
+        "8120": 108,
+        "73f5": 50,
+        "7ff0": 50
+      },
+      "error": null
+    },
+    {
+      "name": "carrier_wall3_w",
+      "dump": "map2-21800.json",
+      "role": "carrier",
+      "unit_tmpl": 10,
+      "block_mode": "wall3",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        21,
+        97
+      ],
+      "final_cell": [
+        16,
+        97
+      ],
+      "moved": true,
+      "dropped_tick": 63,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 1360,
+        "8120": 108,
+        "73f5": 50,
+        "7ff0": 50
+      },
+      "error": null
+    },
+    {
+      "name": "carrier_ring8_n",
+      "dump": "map2-21800.json",
+      "role": "carrier",
+      "unit_tmpl": 10,
+      "block_mode": "ring8",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        21,
+        97
+      ],
+      "final_cell": [
+        21,
+        92
+      ],
+      "moved": true,
+      "dropped_tick": 64,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 1360,
+        "8120": 108,
+        "73f5": 50,
+        "7ff0": 50
+      },
+      "error": null
+    },
+    {
+      "name": "carrier_goal_e",
+      "dump": "map2-21800.json",
+      "role": "carrier",
+      "unit_tmpl": 10,
+      "block_mode": "goal",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        21,
+        97
+      ],
+      "final_cell": [
+        23,
+        98
+      ],
+      "moved": true,
+      "dropped_tick": 53,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 1369,
+        "8120": 112,
+        "73f5": 53,
+        "7ff0": 53
+      },
+      "error": null
+    },
+    {
+      "name": "siege_front_e",
+      "dump": "war1-300.json",
+      "role": "siege",
+      "unit_tmpl": 13,
+      "block_mode": "front",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        108,
+        107
+      ],
+      "final_cell": [
+        111,
+        106
+      ],
+      "moved": true,
+      "dropped_tick": 117,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 12,
+        "8120": 10,
+        "73f5": 5,
+        "7ff0": 5
+      },
+      "error": null
+    },
+    {
+      "name": "siege_wall3_s",
+      "dump": "war1-300.json",
+      "role": "siege",
+      "unit_tmpl": 13,
+      "block_mode": "wall3",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        108,
+        107
+      ],
+      "final_cell": [
+        108,
+        113
+      ],
+      "moved": true,
+      "dropped_tick": 114,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 18,
+        "8120": 9,
+        "73f5": 4,
+        "7ff0": 4
+      },
+      "error": null
+    },
+    {
+      "name": "siege_ring8_w",
+      "dump": "war1-300.json",
+      "role": "siege",
+      "unit_tmpl": 13,
+      "block_mode": "ring8",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        108,
+        107
+      ],
+      "final_cell": [
+        103,
+        107
+      ],
+      "moved": true,
+      "dropped_tick": 148,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 103,
+        "8120": 12,
+        "73f5": 6,
+        "7ff0": 6
+      },
+      "error": null
+    },
+    {
+      "name": "siege_goal_e",
+      "dump": "war1-300.json",
+      "role": "siege",
+      "unit_tmpl": 13,
+      "block_mode": "goal",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        108,
+        107
+      ],
+      "final_cell": [
+        110,
+        107
+      ],
+      "moved": true,
+      "dropped_tick": 225,
+      "final_14": "00",
+      "hits": {
+        "7fa7": 3,
+        "8120": 2,
+        "73f5": 1,
+        "7ff0": 1
+      },
+      "error": null
+    },
+    {
+      "name": "horse_front_e",
+      "dump": "war1-300.json",
+      "role": "horse",
+      "unit_tmpl": 4,
+      "block_mode": "front",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        101,
+        94
+      ],
+      "final_cell": [
+        102,
+        94
+      ],
+      "moved": true,
+      "dropped_tick": null,
+      "final_14": "01",
+      "hits": {
+        "7fa7": 63,
+        "8120": 26,
+        "73f5": 14,
+        "7ff0": 14
+      },
+      "error": null
+    },
+    {
+      "name": "horse_wall3_n",
+      "dump": "war1-300.json",
+      "role": "horse",
+      "unit_tmpl": 4,
+      "block_mode": "wall3",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        101,
+        94
+      ],
+      "final_cell": [
+        101,
+        93
+      ],
+      "moved": true,
+      "dropped_tick": null,
+      "final_14": "01",
+      "hits": {
+        "7fa7": 63,
+        "8120": 26,
+        "73f5": 14,
+        "7ff0": 14
+      },
+      "error": null
+    },
+    {
+      "name": "horse_ring8_e",
+      "dump": "war1-300.json",
+      "role": "horse",
+      "unit_tmpl": 4,
+      "block_mode": "ring8",
+      "order_14": "48",
+      "realistic_in_game": true,
+      "start_cell": [
+        101,
+        94
+      ],
+      "final_cell": [
+        102,
+        94
+      ],
+      "moved": true,
+      "dropped_tick": null,
+      "final_14": "01",
+      "hits": {
+        "7fa7": 63,
+        "8120": 26,
+        "73f5": 14,
+        "7ff0": 14
+      },
+      "error": null
+    },
+    {
+      "name": "hero_ring8_e",
+      "dump": "map2-21800.json",
+      "role": "hero",
+      "unit_tmpl": 4,
+      "block_mode": "ring8",
+      "order_14": "48",
+      "realistic_in_game": false,
+      "start_cell": [
+        55,
+        122
+      ],
+      "final_cell": [
+        56,
+        122
+      ],
+      "moved": true,
+      "dropped_tick": null,
+      "final_14": "01",
+      "hits": {
+        "7fa7": 1365,
+        "8120": 106,
+        "73f5": 50,
+        "7ff0": 50
+      },
+      "error": null
+    }
+  ]
+}

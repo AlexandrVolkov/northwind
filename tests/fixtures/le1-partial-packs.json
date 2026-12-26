@@ -1,0 +1,635 @@
+{
+  "source": "data/reverse_engineering/annotations.json LE:1 partial + Unicorn top-5 entry probes",
+  "count": 79,
+  "total_bytes": 3934,
+  "top5_bytes": 2813,
+  "top5": [
+    {
+      "id": "route-search-state-machine",
+      "start": "0x07497",
+      "end": "0x079C0",
+      "bytes": 1321,
+      "name": "Local contour search state machine",
+      "limitations": "Маршруты, конечное состояние и порядок проверок совпали на 294 картах также с OriginalMovementAdmission.ProbeArea вместо упрощённого callback; область карт до 128x128. Блок 7976..79B5 статически недостижим от 73F5. Runtime-адаптер Skirmish.SearchPath всё ещё применяет консервативный CanStand; связка с полной игровой занятостью не сверена.",
+      "unicorn_probe": {
+        "entry": "0x07497",
+        "stopped_eip": "0x2FF000",
+        "eax_after": "0x00000000",
+        "error": null
+      }
+    },
+    {
+      "id": "cx-c101-real-map-read",
+      "start": "0x0FC63",
+      "end": "0x0FEC6",
+      "bytes": 611,
+      "name": "Read saved state through real map loading and LE3 container",
+      "limitations": "32 native FC63 reads cover errors/short reads; 24 episode/map reads use real DAT/TRE bounds and 24 full 3396/2D9E/FAB4/10CA0/FC63 roundtrips match C#. Existing writer uses an explicit test-only LE3 alias bridge. Synthetic initial LE3/characters, production writer memory binding, FS vector and graphical startup remain open.",
+      "unicorn_probe": {
+        "entry": "0x0FC63",
+        "stopped_eip": "0x0F8ED",
+        "eax_after": "0x00003D02",
+        "error": "UcError:Unhandled CPU exception (UC_ERR_EXCEPTION)"
+      }
+    },
+    {
+      "id": "cx-c101-empty-world-init",
+      "start": "0x02480",
+      "end": "0x02646",
+      "bytes": 454,
+      "name": "World initialization with separate data regions and empty object chains",
+      "limitations": "48 empty and 50 nonempty native initializations; whole 2D9E also verified with all 12 real OBE maps and separate LE3/FS. Synthetic initial LE3/character data and graphical diagnostics remain outside the binding.",
+      "unicorn_probe": {
+        "entry": "0x02480",
+        "stopped_eip": "0x02499",
+        "eax_after": "0x000000FF",
+        "error": null
+      }
+    },
+    {
+      "id": "worker-animation-dispatch",
+      "start": "0x09210",
+      "end": "0x092FC",
+      "bytes": 236,
+      "name": "Worker stationary animation dispatch",
+      "limitations": "Состояния 0/1/3 и их запросы; движение, специальные состояния и общий префикс 90E9 не входят в этот контракт.",
+      "unicorn_probe": {
+        "entry": "0x09210",
+        "stopped_eip": "0x2FF000",
+        "eax_after": "0x00000000",
+        "error": null
+      }
+    },
+    {
+      "id": "worker-approach",
+      "start": "0x08F70",
+      "end": "0x0902F",
+      "bytes": 191,
+      "name": "Approach and handoff state machine",
+      "limitations": "Все фазы проверены с валидатором лесопилки. Произвольные WRK-валидаторы, путь и вызывающий диспетчер не заменены полным исходным автоматом.",
+      "unicorn_probe": {
+        "entry": "0x08F70",
+        "stopped_eip": "0x2FF000",
+        "eax_after": "0x00000000",
+        "error": null
+      }
+    }
+  ],
+  "rest_count": 74,
+  "rest_bytes": 1121,
+  "all_regions": [
+    {
+      "id": "route-search-state-machine",
+      "start": "0x07497",
+      "end": "0x079C0",
+      "bytes": 1321,
+      "name": "Local contour search state machine"
+    },
+    {
+      "id": "cx-c101-real-map-read",
+      "start": "0x0FC63",
+      "end": "0x0FEC6",
+      "bytes": 611,
+      "name": "Read saved state through real map loading and LE3 container"
+    },
+    {
+      "id": "cx-c101-empty-world-init",
+      "start": "0x02480",
+      "end": "0x02646",
+      "bytes": 454,
+      "name": "World initialization with separate data regions and empty object chains"
+    },
+    {
+      "id": "worker-animation-dispatch",
+      "start": "0x09210",
+      "end": "0x092FC",
+      "bytes": 236,
+      "name": "Worker stationary animation dispatch"
+    },
+    {
+      "id": "worker-approach",
+      "start": "0x08F70",
+      "end": "0x0902F",
+      "bytes": 191,
+      "name": "Approach and handoff state machine"
+    },
+    {
+      "id": "route-prepare",
+      "start": "0x073F5",
+      "end": "0x07497",
+      "bytes": 162,
+      "name": "Prepare local contour search"
+    },
+    {
+      "id": "worker-strike-init",
+      "start": "0x093AD",
+      "end": "0x09429",
+      "bytes": 124,
+      "name": "Initialize worker strike animation"
+    },
+    {
+      "id": "cx-c101-full-map-load",
+      "start": "0x02D9E",
+      "end": "0x02DF8",
+      "bytes": 90,
+      "name": "Connect whole map loading with separate LE3 and FS"
+    },
+    {
+      "id": "single-command-panel",
+      "start": "0x06EC1",
+      "end": "0x06F18",
+      "bytes": 87,
+      "name": "Single selection command panel filtered by WorkFlags"
+    },
+    {
+      "id": "forestry-work",
+      "start": "0x08585",
+      "end": "0x085CC",
+      "bytes": 71,
+      "name": "Worker strike requests and timber-load counter"
+    },
+    {
+      "id": "worker-strike-effect-args",
+      "start": "0x0945C",
+      "end": "0x09498",
+      "bytes": 60,
+      "name": "Prepare worker strike effect arguments"
+    },
+    {
+      "id": "worker-common-update",
+      "start": "0x090E9",
+      "end": "0x09124",
+      "bytes": 59,
+      "name": "Common worker animation update prefix"
+    },
+    {
+      "id": "group-command-panel-filter",
+      "start": "0x0B72D",
+      "end": "0x0B764",
+      "bytes": 55,
+      "name": "Intersect command slots across selected group members"
+    },
+    {
+      "id": "health-gauge-color",
+      "start": "0x063CB",
+      "end": "0x063F7",
+      "bytes": 44,
+      "name": "Update health gauge value and threshold color"
+    },
+    {
+      "id": "worker-action-dispatch",
+      "start": "0x08227",
+      "end": "0x0824F",
+      "bytes": 40,
+      "name": "Worker action dispatcher"
+    },
+    {
+      "id": "cx-c75-1430d",
+      "start": "0x1430D",
+      "end": "0x14314",
+      "bytes": 7,
+      "name": "CALL 7003 + 4×EAX → 1433D 143DE 1446A 144DA 1459B 1459C 1459D 1459E"
+    },
+    {
+      "id": "cx-c75-4930",
+      "start": "0x04930",
+      "end": "0x04937",
+      "bytes": 7,
+      "name": "CALL 14 + 4×[2]"
+    },
+    {
+      "id": "cx-c75-12fce",
+      "start": "0x12FCE",
+      "end": "0x12FD5",
+      "bytes": 7,
+      "name": "CALL 6A3D + 4×EBX"
+    },
+    {
+      "id": "cx-c75-1449a",
+      "start": "0x1449A",
+      "end": "0x144A1",
+      "bytes": 7,
+      "name": "CALL 7013 + 4×EAX"
+    },
+    {
+      "id": "cx-c75-176d5",
+      "start": "0x176D5",
+      "end": "0x176DC",
+      "bytes": 7,
+      "name": "CALL 9B69 + 4×EAX"
+    },
+    {
+      "id": "cx-c75-176f3",
+      "start": "0x176F3",
+      "end": "0x176FA",
+      "bytes": 7,
+      "name": "CALL 9B69 + 4×EAX"
+    },
+    {
+      "id": "cx-c75-1ed5f",
+      "start": "0x1ED5F",
+      "end": "0x1ED66",
+      "bytes": 7,
+      "name": "CALL F06A + 4×EAX"
+    },
+    {
+      "id": "cx-c75-1f0b3",
+      "start": "0x1F0B3",
+      "end": "0x1F0BA",
+      "bytes": 7,
+      "name": "CALL F083 + 4×EAX"
+    },
+    {
+      "id": "cx-c75-1422c",
+      "start": "0x1422C",
+      "end": "0x14232",
+      "bytes": 6,
+      "name": "CALL 702B:702F → Прежний вектор INT 08h зависит от среды DOS"
+    },
+    {
+      "id": "cx-c75-d17",
+      "start": "0x00D17",
+      "end": "0x00D1D",
+      "bytes": 6,
+      "name": "CALL LE:2 2D50"
+    },
+    {
+      "id": "cx-c75-1256",
+      "start": "0x01256",
+      "end": "0x0125C",
+      "bytes": 6,
+      "name": "CALL LE:2 2D38/3C/40"
+    },
+    {
+      "id": "cx-c75-125c",
+      "start": "0x0125C",
+      "end": "0x01262",
+      "bytes": 6,
+      "name": "CALL LE:2 2D38/3C/40"
+    },
+    {
+      "id": "cx-c75-126e",
+      "start": "0x0126E",
+      "end": "0x01274",
+      "bytes": 6,
+      "name": "CALL LE:2 2D38/3C/40"
+    },
+    {
+      "id": "cx-c75-1274",
+      "start": "0x01274",
+      "end": "0x0127A",
+      "bytes": 6,
+      "name": "CALL LE:2 2D38/3C/40"
+    },
+    {
+      "id": "cx-c75-41de",
+      "start": "0x041DE",
+      "end": "0x041E4",
+      "bytes": 6,
+      "name": "CALL 1C42:1C46"
+    },
+    {
+      "id": "cx-c75-4346",
+      "start": "0x04346",
+      "end": "0x0434C",
+      "bytes": 6,
+      "name": "CALL 19C3"
+    },
+    {
+      "id": "cx-c75-970a",
+      "start": "0x0970A",
+      "end": "0x09710",
+      "bytes": 6,
+      "name": "CALL 19C3"
+    },
+    {
+      "id": "cx-c75-97a6",
+      "start": "0x097A6",
+      "end": "0x097AC",
+      "bytes": 6,
+      "name": "CALL 19C3"
+    },
+    {
+      "id": "cx-c75-a866",
+      "start": "0x0A866",
+      "end": "0x0A86C",
+      "bytes": 6,
+      "name": "CALL 19C3"
+    },
+    {
+      "id": "cx-c75-af7d",
+      "start": "0x0AF7D",
+      "end": "0x0AF83",
+      "bytes": 6,
+      "name": "CALL 19C3"
+    },
+    {
+      "id": "cx-c75-d196",
+      "start": "0x0D196",
+      "end": "0x0D19C",
+      "bytes": 6,
+      "name": "JMP 19C3"
+    },
+    {
+      "id": "cx-c75-d1b4",
+      "start": "0x0D1B4",
+      "end": "0x0D1BA",
+      "bytes": 6,
+      "name": "JMP 19C3"
+    },
+    {
+      "id": "cx-c75-d3d2",
+      "start": "0x0D3D2",
+      "end": "0x0D3D8",
+      "bytes": 6,
+      "name": "CALL 19C3"
+    },
+    {
+      "id": "cx-c75-123f9",
+      "start": "0x123F9",
+      "end": "0x123FF",
+      "bytes": 6,
+      "name": "CALL 19C3"
+    },
+    {
+      "id": "cx-c75-1242a",
+      "start": "0x1242A",
+      "end": "0x12430",
+      "bytes": 6,
+      "name": "CALL 19C3"
+    },
+    {
+      "id": "cx-c75-8255",
+      "start": "0x08255",
+      "end": "0x0825B",
+      "bytes": 6,
+      "name": "CALL 50E"
+    },
+    {
+      "id": "cx-c75-c8c1",
+      "start": "0x0C8C1",
+      "end": "0x0C8C7",
+      "bytes": 6,
+      "name": "CALL 50E"
+    },
+    {
+      "id": "cx-c75-12462",
+      "start": "0x12462",
+      "end": "0x12468",
+      "bytes": 6,
+      "name": "CALL 4195 + 19h×код"
+    },
+    {
+      "id": "cx-c75-112de",
+      "start": "0x112DE",
+      "end": "0x112E4",
+      "bytes": 6,
+      "name": "CALL 69E9"
+    },
+    {
+      "id": "cx-c75-134cb",
+      "start": "0x134CB",
+      "end": "0x134D1",
+      "bytes": 6,
+      "name": "CALL 69E9"
+    },
+    {
+      "id": "cx-c75-134bc",
+      "start": "0x134BC",
+      "end": "0x134C2",
+      "bytes": 6,
+      "name": "CALL 69ED"
+    },
+    {
+      "id": "cx-c75-134ec",
+      "start": "0x134EC",
+      "end": "0x134F2",
+      "bytes": 6,
+      "name": "CALL 69F1"
+    },
+    {
+      "id": "cx-c75-1771a",
+      "start": "0x1771A",
+      "end": "0x17720",
+      "bytes": 6,
+      "name": "JMP EAX → 9F71"
+    },
+    {
+      "id": "cx-c75-17744",
+      "start": "0x17744",
+      "end": "0x1774A",
+      "bytes": 6,
+      "name": "JMP EAX → 9F71"
+    },
+    {
+      "id": "cx-c75-17797",
+      "start": "0x17797",
+      "end": "0x1779D",
+      "bytes": 6,
+      "name": "JMP EAX → 9F71"
+    },
+    {
+      "id": "cx-c75-177bd",
+      "start": "0x177BD",
+      "end": "0x177C3",
+      "bytes": 6,
+      "name": "JMP EAX → 9F71"
+    },
+    {
+      "id": "cx-c75-176be",
+      "start": "0x176BE",
+      "end": "0x176C4",
+      "bytes": 6,
+      "name": "CALL 9F6D"
+    },
+    {
+      "id": "cx-c75-1774f",
+      "start": "0x1774F",
+      "end": "0x17755",
+      "bytes": 6,
+      "name": "CALL 9F69"
+    },
+    {
+      "id": "cx-c75-1775d",
+      "start": "0x1775D",
+      "end": "0x17763",
+      "bytes": 6,
+      "name": "CALL 9F69"
+    },
+    {
+      "id": "cx-c75-1776b",
+      "start": "0x1776B",
+      "end": "0x17771",
+      "bytes": 6,
+      "name": "CALL 9F69"
+    },
+    {
+      "id": "cx-c75-17779",
+      "start": "0x17779",
+      "end": "0x1777F",
+      "bytes": 6,
+      "name": "CALL 9F69"
+    },
+    {
+      "id": "cx-c75-824",
+      "start": "0x00824",
+      "end": "0x00828",
+      "bytes": 4,
+      "name": "CALL ESP+44"
+    },
+    {
+      "id": "cx-c75-8e6",
+      "start": "0x008E6",
+      "end": "0x008EA",
+      "bytes": 4,
+      "name": "CALL ESP+44"
+    },
+    {
+      "id": "cx-c75-8ff",
+      "start": "0x008FF",
+      "end": "0x00903",
+      "bytes": 4,
+      "name": "CALL ESP+44"
+    },
+    {
+      "id": "cx-c75-91d",
+      "start": "0x0091D",
+      "end": "0x00921",
+      "bytes": 4,
+      "name": "CALL ESP+44"
+    },
+    {
+      "id": "cx-c75-948",
+      "start": "0x00948",
+      "end": "0x0094C",
+      "bytes": 4,
+      "name": "CALL ESP+44"
+    },
+    {
+      "id": "cx-c75-97b",
+      "start": "0x0097B",
+      "end": "0x0097F",
+      "bytes": 4,
+      "name": "CALL ESP+44"
+    },
+    {
+      "id": "cx-c75-99c",
+      "start": "0x0099C",
+      "end": "0x009A0",
+      "bytes": 4,
+      "name": "CALL ESP+44"
+    },
+    {
+      "id": "cx-c75-9bb",
+      "start": "0x009BB",
+      "end": "0x009BF",
+      "bytes": 4,
+      "name": "CALL ESP+44"
+    },
+    {
+      "id": "cx-c75-9f4",
+      "start": "0x009F4",
+      "end": "0x009F8",
+      "bytes": 4,
+      "name": "CALL ESP+44"
+    },
+    {
+      "id": "cx-c75-df1e",
+      "start": "0x0DF1E",
+      "end": "0x0DF21",
+      "bytes": 3,
+      "name": "CALL ESI+4"
+    },
+    {
+      "id": "cx-c75-e561",
+      "start": "0x0E561",
+      "end": "0x0E564",
+      "bytes": 3,
+      "name": "CALL ESI+C"
+    },
+    {
+      "id": "cx-c75-ee2a",
+      "start": "0x0EE2A",
+      "end": "0x0EE2D",
+      "bytes": 3,
+      "name": "CALL EFB + 13h×DL + 8"
+    },
+    {
+      "id": "cx-c75-123b6",
+      "start": "0x123B6",
+      "end": "0x123B9",
+      "bytes": 3,
+      "name": "CALL 4195 + 19h×код"
+    },
+    {
+      "id": "cx-c75-12542",
+      "start": "0x12542",
+      "end": "0x12545",
+      "bytes": 3,
+      "name": "CALL 4195 + 19h×код"
+    },
+    {
+      "id": "cx-c75-18ecb",
+      "start": "0x18ECB",
+      "end": "0x18ECE",
+      "bytes": 3,
+      "name": "CALL EDI+6"
+    },
+    {
+      "id": "cx-c75-1905b",
+      "start": "0x1905B",
+      "end": "0x1905E",
+      "bytes": 3,
+      "name": "CALL EDI+A"
+    },
+    {
+      "id": "cx-c75-1c6ef",
+      "start": "0x1C6EF",
+      "end": "0x1C6F2",
+      "bytes": 3,
+      "name": "CALL EDI+A"
+    },
+    {
+      "id": "cx-c75-1a8bf",
+      "start": "0x1A8BF",
+      "end": "0x1A8C2",
+      "bytes": 3,
+      "name": "CALL ESI+14"
+    },
+    {
+      "id": "cx-c75-1a8cc",
+      "start": "0x1A8CC",
+      "end": "0x1A8CF",
+      "bytes": 3,
+      "name": "CALL ESI+14"
+    },
+    {
+      "id": "cx-c75-1b5a3",
+      "start": "0x1B5A3",
+      "end": "0x1B5A6",
+      "bytes": 3,
+      "name": "CALL EDI+11"
+    },
+    {
+      "id": "cx-c75-5e7",
+      "start": "0x005E7",
+      "end": "0x005E9",
+      "bytes": 2,
+      "name": "CALL LE:2 2DCC"
+    },
+    {
+      "id": "cx-c75-637",
+      "start": "0x00637",
+      "end": "0x00639",
+      "bytes": 2,
+      "name": "CALL LE:2 2DD8"
+    },
+    {
+      "id": "cx-c75-16a84",
+      "start": "0x16A84",
+      "end": "0x16A86",
+      "bytes": 2,
+      "name": "JMP EAX → 9F71"
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "source": "LE:1 4607..4658 (minimap 4580) vs 48E7..4929 (main view 486D), 32 Unicorn cases",
+  "total_clicks": 32,
+  "differs_count": 4,
+  "clicks": [
+    {
+      "case": "unit_00008_own0",
+      "dat40": "00008",
+      "owner": 0,
+      "hostile": false,
+      "minimap_0d": "01",
+      "main_map_0d": "01",
+      "differs": false
+    },
+    {
+      "case": "unit_00008_peace1",
+      "dat40": "00008",
+      "owner": 1,
+      "hostile": false,
+      "minimap_0d": "02",
+      "main_map_0d": "02",
+      "differs": false
+    },
+    {
+      "case": "unit_00008_war2",
+      "dat40": "00008",
+      "owner": 2,
+      "hostile": true,
+      "minimap_0d": "03",
+      "main_map_0d": "03",
+      "differs": false
+    },
+    {
+      "case": "unit_00008_last7",
+      "dat40": "00008",
+      "owner": 7,
+      "hostile": false,
+      "minimap_0d": "01",
+      "main_map_0d": "01",
+      "differs": false
+    },
+    {
+      "case": "bldg_10008_own0",
+      "dat40": "10008",
+      "owner": 0,
+      "hostile": false,
+      "minimap_0d": "11",
+      "main_map_0d": "11",
+      "differs": false
+    },
+    {
+      "case": "bldg_10008_peace1",
+      "dat40": "10008",
+      "owner": 1,
+      "hostile": false,
+      "minimap_0d": "12",
+      "main_map_0d": "12",
+      "differs": false
+    },
+    {
+      "case": "bldg_10008_war2",
+      "dat40": "10008",
+      "owner": 2,
+      "hostile": true,
+      "minimap_0d": "13",
+      "main_map_0d": "13",
+      "differs": false
+    },
+    {
+      "case": "bldg_10008_last7",
+      "dat40": "10008",
+      "owner": 7,
+      "hostile": false,
+      "minimap_0d": "11",
+      "main_map_0d": "11",
+      "differs": false
+    },
+    {
+      "case": "mask_20020_own0",
+      "dat40": "20020",
+      "owner": 0,
+      "hostile": false,
+      "minimap_0d": "01",
+      "main_map_0d": "01",
+      "differs": false
+    },
+    {
+      "case": "mask_20020_peace1",
+      "dat40": "20020",
+      "owner": 1,
+      "hostile": false,
+      "minimap_0d": "01",
+      "main_map_0d": "02",
+      "differs": true
+    },
+    {
+      "case": "mask_20020_war2",
+      "dat40": "20020",
+      "owner": 2,
+      "hostile": true,
+      "minimap_0d": "01",
+      "main_map_0d": "03",
+      "differs": true
+    },
+    {
+      "case": "mask_20020_last7",
+      "dat40": "20020",
+      "owner": 7,
+      "hostile": false,
+      "minimap_0d": "01",
+      "main_map_0d": "01",
+      "differs": false
+    },
+    {
+      "case": "mask_30020_own0",
+      "dat40": "30020",
+      "owner": 0,
+      "hostile": false,
+      "minimap_0d": "11",
+      "main_map_0d": "11",
+      "differs": false
+    },
+    {
+      "case": "mask_30020_peace1",
+      "dat40": "30020",
+      "owner": 1,
+      "hostile": false,
+      "minimap_0d": "11",
+      "main_map_0d": "12",
+      "differs": true
+    },
+    {
+      "case": "mask_30020_war2",
+      "dat40": "30020",
+      "owner": 2,
+      "hostile": true,
+      "minimap_0d": "11",
+      "main_map_0d": "13",
+      "differs": true
+    },
+    {
+      "case": "mask_30020_last7",
+      "dat40": "30020",
+      "owner": 7,
+      "hostile": false,
+      "minimap_0d": "11",
+      "main_map_0d": "11",
+      "differs": false
+    },
+    {
+      "case": "bit20000_only_own0",
+      "dat40": "20000",
+      "owner": 0,
+      "hostile": false,
+      "minimap_0d": "01",
+      "main_map_0d": "01",
+      "differs": false
+    },
+    {
+      "case": "bit20000_only_peace1",
+      "dat40": "20000",
+      "owner": 1,
+      "hostile": false,
+      "minimap_0d": "02",
+      "main_map_0d": "02",
+      "differs": false
+    },
+    {
+      "case": "bit20000_only_war2",
+      "dat40": "20000",
+      "owner": 2,
+      "hostile": true,
+      "minimap_0d": "03",
+      "main_map_0d": "03",
+      "differs": false
+    },
+    {
+      "case": "bit20000_only_last7",
+      "dat40": "20000",
+      "owner": 7,
+      "hostile": false,
+      "minimap_0d": "01",
+      "main_map_0d": "01",
+      "differs": false
+    },
+    {
+      "case": "bit00020_only_own0",
+      "dat40": "00020",
+      "owner": 0,
+      "hostile": false,
+      "minimap_0d": "01",
+      "main_map_0d": "01",
+      "differs": false
+    },
+    {
+      "case": "bit00020_only_peace1",
+      "dat40": "00020",
+      "owner": 1,
+      "hostile": false,
+      "minimap_0d": "02",
+      "main_map_0d": "02",
+      "differs": false
+    },
+    {
+      "case": "bit00020_only_war2",
+      "dat40": "00020",
+      "owner": 2,
+      "hostile": true,
+      "minimap_0d": "03",
+      "main_map_0d": "03",
+      "differs": false
+    },
+    {
+      "case": "bit00020_only_last7",
+      "dat40": "00020",
+      "owner": 7,
+      "hostile": false,
+      "minimap_0d": "01",
+      "main_map_0d": "01",
+      "differs": false
+    },
+    {
+      "case": "item_08000_own0",
+      "dat40": "08000",
+      "owner": 0,
+      "hostile": false,
+      "minimap_0d": "09",
+      "main_map_0d": "09",
+      "differs": false
+    },
+    {
+      "case": "item_08000_peace1",
+      "dat40": "08000",
+      "owner": 1,
+      "hostile": false,
+      "minimap_0d": "0A",
+      "main_map_0d": "0A",
+      "differs": false
+    },
+    {
+      "case": "item_08000_war2",
+      "dat40": "08000",
+      "owner": 2,
+      "hostile": true,
+      "minimap_0d": "0B",
+      "main_map_0d": "0B",
+      "differs": false
+    },
+    {
+      "case": "item_08000_last7",
+      "dat40": "08000",
+      "owner": 7,
+      "hostile": false,
+      "minimap_0d": "09",
+      "main_map_0d": "09",
+      "differs": false
+    },
+    {
+      "case": "nosel_00004_own0",
+      "dat40": "00004",
+      "owner": 0,
+      "hostile": false,
+      "minimap_0d": "05",
+      "main_map_0d": "05",
+      "differs": false
+    },
+    {
+      "case": "nosel_00004_peace1",
+      "dat40": "00004",
+      "owner": 1,
+      "hostile": false,
+      "minimap_0d": "06",
+      "main_map_0d": "06",
+      "differs": false
+    },
+    {
+      "case": "nosel_00004_war2",
+      "dat40": "00004",
+      "owner": 2,
+      "hostile": true,
+      "minimap_0d": "07",
+      "main_map_0d": "07",
+      "differs": false
+    },
+    {
+      "case": "nosel_00004_last7",
+      "dat40": "00004",
+      "owner": 7,
+      "hostile": false,
+      "minimap_0d": "05",
+      "main_map_0d": "05",
+      "differs": false
+    }
+  ]
+}

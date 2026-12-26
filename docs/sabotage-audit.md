@@ -1,6 +1,6 @@
 # C89. Аудит намеренных поломок
 
-Всего 248 проверок. Для 229 найдены ссылки на повтор C#. Открытых строк — 0.
+Всего 249 проверок. Для 230 найдены ссылки на повтор C#. Открытых строк — 0.
 
 Сначала учитывается буквальный путь к одноимённой фикстуре в C#, затем общая запись реестра. Прочерк означает, что связь нужно проверить вручную. Открытая строка не доказывает отсутствия исторических проверок.
 
@@ -234,6 +234,7 @@
 | [verify_sound_environment](../tools/verify_sound_environment.py) | [OriginalSoundEnvironmentChecks](../tests/OriginalSoundEnvironmentChecks.cs) | Unicorn 13CFD, 3D → 3C |
 | [verify_spatial](../tools/verify_spatial.py) | [OriginalSpatialChecks](../tests/OriginalSpatialChecks.cs) | Unicorn 7206, 02 → 03 |
 | [verify_spot](../tools/verify_spot.py) | [OriginalSpotChecks](../tests/OriginalSpotChecks.cs) | C# seed XOR 1 |
+| [verify_start_phantom](../tools/verify_start_phantom.py) | [StartPhantomChecks](../tests/StartPhantomChecks.cs) | Unicorn: 3 валидные поломки появления/жизни/частоты; 6×300 обновлений карты 1, реальные службы; [test_start_phantom](../tests/test_start_phantom.py) |
 | [verify_state_reader](../tools/verify_state_reader.py) | [OriginalStateReaderChecks](../tests/OriginalStateReaderChecks.cs) | C# seed XOR 1 |
 | [verify_state_writer](../tools/verify_state_writer.py) | [OriginalStateWriterChecks](../tests/OriginalStateWriterChecks.cs) | C# seed XOR 1 |
 | [verify_status_bars](../tools/verify_status_bars.py) | [StatusBarChecks](../tests/StatusBarChecks.cs) | Unicorn 63EC, 22 → 23 |
