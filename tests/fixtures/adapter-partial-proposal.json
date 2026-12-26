@@ -1,8 +1,8 @@
 {
   "format_version": 2,
-  "total": 101,
+  "total": 102,
   "counts": {
-    "partial": 56,
+    "partial": 57,
     "оставить ported": 15,
     "не доказано": 0,
     "диапазона нет": 30
@@ -899,6 +899,25 @@
       "reason": "scripts/SkirmishHorde.cs:21 (`SpecOf`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — Unit rules of a template of another army. ARMY__02 names are in the rule table; for ARMY__01 the DAT decides: flag 8 of +40 is a building (no damag…"
     },
     {
+      "file": "scripts/SkirmishInterfaceSounds.cs",
+      "line": 8,
+      "symbol": "SkirmishMain",
+      "kind": "временный адаптер",
+      "decision": "partial",
+      "matched_regions": [
+        "random-third-stream",
+        "le1-effect-a4a9",
+        "le1-block-pixel-1416b"
+      ],
+      "cited_addresses": [
+        "0x9E69",
+        "0xA4A9",
+        "0x1416B"
+      ],
+      "difference": "The sounds of the interface (docs/sound-events.md): A4A9 plays a number of WORK.FX without a place on the map (1416B, once). Until 26.12 the port a…",
+      "reason": "scripts/SkirmishInterfaceSounds.cs:8 (`SkirmishMain`) подменяет/ограничивает `LE:1 0x9E69` (`random-third-stream`, `0x9E69..0x9E7D`): The sounds of the interface (docs/sound-events.md): A4A9 plays a number of WORK.FX without a place on the map (1416B, once). Until 26.12 the port a…"
+    },
+    {
       "file": "scripts/SkirmishInventory.cs",
       "line": 77,
       "symbol": "DrawManuscript",
@@ -1072,25 +1091,25 @@
     },
     {
       "file": "scripts/SkirmishMainSquads.cs",
-      "line": 52,
+      "line": 53,
       "symbol": "SelectAlso",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.</summary>",
-      "reason": "scripts/SkirmishMainSquads.cs:52 (`SelectAlso`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.</summary>"
+      "reason": "scripts/SkirmishMainSquads.cs:53 (`SelectAlso`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — ADAPTER: Shift of the port adds to the selection (or takes away the one clicked); the result is a squad of its own.</summary>"
     },
     {
       "file": "scripts/SkirmishMainSquads.cs",
-      "line": 59,
+      "line": 60,
       "symbol": "ResetSquads",
       "kind": "временный адаптер",
       "decision": "диапазона нет",
       "matched_regions": [],
       "cited_addresses": [],
       "difference": "The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (the orig…",
-      "reason": "scripts/SkirmishMainSquads.cs:59 (`ResetSquads`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (the orig…"
+      "reason": "scripts/SkirmishMainSquads.cs:60 (`ResetSquads`): в комментарии нет явного адреса кода (скобочные `[..]` исключены как данные) — The squad of a new battle: nothing is selected; ADAPTER: after a load the flags are raised again over the squads the journal has restored (the orig…"
     },
     {
       "file": "scripts/SkirmishMessages.cs",
