@@ -64,6 +64,7 @@ def generate(
     episode_for_map=None,
     observe_episode=None,
     initialize=None,
+    initial_saved=False,
 ):
     original = {
         p.name.lower(): p.read_bytes()
@@ -183,7 +184,7 @@ def generate(
             place = [cell % epi[0], cell // epi[0]]
             cpu.mem_write(0x1CC7, bytes(place))
             state.update(cursor=0x2000000, ordinal=0, next=5)
-            revisited = mission in seen
+            revisited = mission in seen or (initial_saved and phase == 0)
             run(0xFC63 if revisited else 0x2D9E)
             read = lambda a, n: bytes(cpu.mem_read(a, n))
             u = lambda at: struct.unpack("<I", read(at, 4))[0]

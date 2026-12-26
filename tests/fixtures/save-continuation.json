@@ -1,0 +1,910 @@
+[
+  {
+    "map": 1,
+    "steps": 600,
+    "activity": [
+      [
+        53,
+        "hit"
+      ],
+      [
+        65,
+        "create",
+        3,
+        3
+      ],
+      [
+        157,
+        "create",
+        3,
+        15
+      ]
+    ],
+    "direct": {
+      "fs10": 44,
+      "effectEnd": 374,
+      "rng": [
+        114,
+        8,
+        0
+      ],
+      "phase": 1,
+      "clock": 44,
+      "participants": "4e843a9ddf218976691fb9749afe79d0974fcad2325dc0f7216bdd1f66b2ec58",
+      "fog": "29c8a9f9912b0c220984d62058ea4534a3b3412549142ee7eb0ed64d60e2aad1",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "d219c07bc53899b52c09961f3340ed2e8b740b706f095a099535f072c969dc3e",
+      "pool": "bea672e6d554380e797704a5a89aec27e1f90c2d48b970dbb58806e6f09a33b6",
+      "routes": "5c4b80b1359b66387fb7b41e42b565305cd4c983a420d711ec1b1e3fbcab414e",
+      "extra": "aefd899edf8380669c1abce006cfae7600344170362318035d65c8fcb0854340",
+      "settlements": "994560014010c6b4ee81206b202976f319d804ea9ce333d860652aae9850a3fd"
+    },
+    "bytes": 988097,
+    "directEnd": {
+      "fs10": 88,
+      "effectEnd": 204,
+      "rng": [
+        40,
+        62,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "b9312f518a8fca00cedc0f5869a5293985e4e5d3a3a29e5c9a0d36aa0d922bd6",
+      "fog": "41cffaaccab6f4e8cabf138e5d7fafd8bc37bdf30dfa48b0fab568f35c77e644",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "40f8f7165d183fd0f75c8f7c19a890f4dea438b48027c3edb6c3e50920157197",
+      "pool": "d4318087433fc1faf57bd093accabc418fae6527e7c8fca7d0e459fb2339af54",
+      "routes": "8aaabae9e605fd9f97fdc30c507186830c0e4c7bd3ff5b7e01210f6a1bdc7588",
+      "extra": "a8c36985020a4272be26c34d80fa8e66ed18f420b339efdb7b480fb323175bf3",
+      "settlements": "02f648a0566ea6118fd8cdc79b25b070e4f349ed054a3dadb84fb822da505811"
+    },
+    "loaded": {
+      "fs10": 0,
+      "effectEnd": 32735,
+      "rng": [
+        114,
+        8,
+        0
+      ],
+      "phase": 1,
+      "clock": 44,
+      "participants": "4e843a9ddf218976691fb9749afe79d0974fcad2325dc0f7216bdd1f66b2ec58",
+      "fog": "29c8a9f9912b0c220984d62058ea4534a3b3412549142ee7eb0ed64d60e2aad1",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "d219c07bc53899b52c09961f3340ed2e8b740b706f095a099535f072c969dc3e",
+      "pool": "bea672e6d554380e797704a5a89aec27e1f90c2d48b970dbb58806e6f09a33b6",
+      "routes": "5c4b80b1359b66387fb7b41e42b565305cd4c983a420d711ec1b1e3fbcab414e",
+      "extra": "aefd899edf8380669c1abce006cfae7600344170362318035d65c8fcb0854340",
+      "settlements": "994560014010c6b4ee81206b202976f319d804ea9ce333d860652aae9850a3fd"
+    },
+    "loadedEnd": {
+      "fs10": 44,
+      "effectEnd": 204,
+      "rng": [
+        46,
+        70,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "0ff4f632b36cf5af413f71caa26fea76d34d6b9924dc891953ed232dbea95cac",
+      "fog": "30598dac754dedd229e6a41cd5fc338913f7e7aabb6128c91db13498f974df83",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "263a9443a50175f284c7dfe77493d4d5fe301d85686a2353cf28889557045e23",
+      "pool": "c2895e7b95cf1897f52d1bcdf4cf0078d797f4f986075795a327cf686148656c",
+      "routes": "194d1b30645e6e3342e623fa704488dea4b6ef2e5c972ce49040dc28ebaa8075",
+      "extra": "70661961586fb83c80063da32f0b07646ab2543c64085a3f0aacba5245eb6d57",
+      "settlements": "c44fd57e5c6cd8819ad7380ba1fc202abadc5b4bb802056bd51a09a1c3b8c773"
+    },
+    "repairedEnd": {
+      "fs10": 44,
+      "effectEnd": 204,
+      "rng": [
+        46,
+        70,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "0ff4f632b36cf5af413f71caa26fea76d34d6b9924dc891953ed232dbea95cac",
+      "fog": "30598dac754dedd229e6a41cd5fc338913f7e7aabb6128c91db13498f974df83",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "263a9443a50175f284c7dfe77493d4d5fe301d85686a2353cf28889557045e23",
+      "pool": "c2895e7b95cf1897f52d1bcdf4cf0078d797f4f986075795a327cf686148656c",
+      "routes": "194d1b30645e6e3342e623fa704488dea4b6ef2e5c972ce49040dc28ebaa8075",
+      "extra": "70661961586fb83c80063da32f0b07646ab2543c64085a3f0aacba5245eb6d57",
+      "settlements": "c44fd57e5c6cd8819ad7380ba1fc202abadc5b4bb802056bd51a09a1c3b8c773"
+    },
+    "mirrorEnd": {
+      "fs10": 88,
+      "effectEnd": 204,
+      "rng": [
+        40,
+        62,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "b9312f518a8fca00cedc0f5869a5293985e4e5d3a3a29e5c9a0d36aa0d922bd6",
+      "fog": "41cffaaccab6f4e8cabf138e5d7fafd8bc37bdf30dfa48b0fab568f35c77e644",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "40f8f7165d183fd0f75c8f7c19a890f4dea438b48027c3edb6c3e50920157197",
+      "pool": "d4318087433fc1faf57bd093accabc418fae6527e7c8fca7d0e459fb2339af54",
+      "routes": "8aaabae9e605fd9f97fdc30c507186830c0e4c7bd3ff5b7e01210f6a1bdc7588",
+      "extra": "a8c36985020a4272be26c34d80fa8e66ed18f420b339efdb7b480fb323175bf3",
+      "settlements": "02f648a0566ea6118fd8cdc79b25b070e4f349ed054a3dadb84fb822da505811"
+    },
+    "bothEnd": {
+      "fs10": 88,
+      "effectEnd": 204,
+      "rng": [
+        40,
+        62,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "b9312f518a8fca00cedc0f5869a5293985e4e5d3a3a29e5c9a0d36aa0d922bd6",
+      "fog": "41cffaaccab6f4e8cabf138e5d7fafd8bc37bdf30dfa48b0fab568f35c77e644",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "40f8f7165d183fd0f75c8f7c19a890f4dea438b48027c3edb6c3e50920157197",
+      "pool": "d4318087433fc1faf57bd093accabc418fae6527e7c8fca7d0e459fb2339af54",
+      "routes": "8aaabae9e605fd9f97fdc30c507186830c0e4c7bd3ff5b7e01210f6a1bdc7588",
+      "extra": "a8c36985020a4272be26c34d80fa8e66ed18f420b339efdb7b480fb323175bf3",
+      "settlements": "02f648a0566ea6118fd8cdc79b25b070e4f349ed054a3dadb84fb822da505811"
+    }
+  },
+  {
+    "map": 1,
+    "steps": 601,
+    "activity": [
+      [
+        53,
+        "hit"
+      ],
+      [
+        65,
+        "create",
+        3,
+        3
+      ],
+      [
+        157,
+        "create",
+        3,
+        15
+      ]
+    ],
+    "direct": {
+      "fs10": 45,
+      "effectEnd": 374,
+      "rng": [
+        179,
+        9,
+        0
+      ],
+      "phase": 2,
+      "clock": 45,
+      "participants": "4e843a9ddf218976691fb9749afe79d0974fcad2325dc0f7216bdd1f66b2ec58",
+      "fog": "29c8a9f9912b0c220984d62058ea4534a3b3412549142ee7eb0ed64d60e2aad1",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "d219c07bc53899b52c09961f3340ed2e8b740b706f095a099535f072c969dc3e",
+      "pool": "8824bcf1ba0daddc94ce60723b1a2252611b565d35843ae833715d456b854468",
+      "routes": "5c4b80b1359b66387fb7b41e42b565305cd4c983a420d711ec1b1e3fbcab414e",
+      "extra": "195f422fb821c33dece6c45805398d1249872c56a94111c9b8469adce6dd1d12",
+      "settlements": "b8f69276cbed157275d40eec6314c796307f58fa59d6f963da842612a1fb7305"
+    },
+    "bytes": 988097,
+    "directEnd": {
+      "fs10": 89,
+      "effectEnd": 204,
+      "rng": [
+        114,
+        64,
+        0
+      ],
+      "phase": 2,
+      "clock": 89,
+      "participants": "b9312f518a8fca00cedc0f5869a5293985e4e5d3a3a29e5c9a0d36aa0d922bd6",
+      "fog": "41cffaaccab6f4e8cabf138e5d7fafd8bc37bdf30dfa48b0fab568f35c77e644",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "3c22ad591c8a2595b3b82e37bf14384daf5bc50c7fb61786c0d322a269744c27",
+      "pool": "65348c8e7e709f2bba245042188ac9fa638ef2f083379967fdb603e4ec59d2cd",
+      "routes": "8aaabae9e605fd9f97fdc30c507186830c0e4c7bd3ff5b7e01210f6a1bdc7588",
+      "extra": "ae3dcd663cbec6f55922a737cb448a1674231c442234a6d968bd9a4cb268de84",
+      "settlements": "6766a09f4c128db46da781de9e567871bb15fe788fd4089c0d8e2df8b7b76882"
+    },
+    "loaded": {
+      "fs10": 0,
+      "effectEnd": 32735,
+      "rng": [
+        179,
+        9,
+        0
+      ],
+      "phase": 1,
+      "clock": 45,
+      "participants": "4e843a9ddf218976691fb9749afe79d0974fcad2325dc0f7216bdd1f66b2ec58",
+      "fog": "29c8a9f9912b0c220984d62058ea4534a3b3412549142ee7eb0ed64d60e2aad1",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "d219c07bc53899b52c09961f3340ed2e8b740b706f095a099535f072c969dc3e",
+      "pool": "8824bcf1ba0daddc94ce60723b1a2252611b565d35843ae833715d456b854468",
+      "routes": "5c4b80b1359b66387fb7b41e42b565305cd4c983a420d711ec1b1e3fbcab414e",
+      "extra": "195f422fb821c33dece6c45805398d1249872c56a94111c9b8469adce6dd1d12",
+      "settlements": "b8f69276cbed157275d40eec6314c796307f58fa59d6f963da842612a1fb7305"
+    },
+    "loadedEnd": {
+      "fs10": 44,
+      "effectEnd": 204,
+      "rng": [
+        13,
+        233,
+        0
+      ],
+      "phase": 1,
+      "clock": 89,
+      "participants": "d7dbcf224da9dc78a58bcd96b465b88b4d24db5bf76a2c9440dddacf77d1d5bd",
+      "fog": "ad1f0332df0a7eb9955b270dc280f85aa1cea843614f8509359ad338121f7760",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "fe14700eafe2722cfc13131e89fffdfc5974939f6db982ec37f9735c2aad9da3",
+      "pool": "59634fab6385b0e6e014cb7a6091cbf02c89e874936820615e26e62fc085f28a",
+      "routes": "dd450192f6c12bd12d56bea2bfff5c9b524b88501a2564f151a8f8068632b7ab",
+      "extra": "c74006ea1ad2fada2043e89bff1bf0eac662b85c6fa4787f95d2905c66b3974f",
+      "settlements": "00cef974cb65f49f62ac5c7bc9750d3871bc565bea7229cf29283996c6667171"
+    },
+    "repairedEnd": {
+      "fs10": 44,
+      "effectEnd": 204,
+      "rng": [
+        114,
+        72,
+        0
+      ],
+      "phase": 2,
+      "clock": 89,
+      "participants": "0ff4f632b36cf5af413f71caa26fea76d34d6b9924dc891953ed232dbea95cac",
+      "fog": "acf9c80779080dbbc7549eda1c2ea2e60001287c33c9743311f7de6aa03a388e",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "273af3f6f78e3384c8f2b4d2e77aa056d66c3230cf2710bd2be503cc3e43d479",
+      "pool": "d325ac3cab4f7e4cda4839d407ade31a7ec84bdf7ccb35d84e1ea94a665595b6",
+      "routes": "194d1b30645e6e3342e623fa704488dea4b6ef2e5c972ce49040dc28ebaa8075",
+      "extra": "dcdcb6d8d3e7d445123057f32acf4a7e077cbf656a2aad6c4b9cdddeef9d1a64",
+      "settlements": "5288225b3548bf5587e6a3eca727609d24cdc64e5e20a0e5a2328248949930a3"
+    },
+    "mirrorEnd": {
+      "fs10": 89,
+      "effectEnd": 204,
+      "rng": [
+        28,
+        239,
+        0
+      ],
+      "phase": 1,
+      "clock": 89,
+      "participants": "d7dbcf224da9dc78a58bcd96b465b88b4d24db5bf76a2c9440dddacf77d1d5bd",
+      "fog": "66540e8b0d80afb3a8c4391cccdf2635967627647cccdb479df701c903dd86c3",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "57b26d557cf90d602e6a410f5003aa113eb770bc23082b47fed313146bffe26b",
+      "pool": "1a936ce99c2abfbbf62e9400274664686102940e9f98738543cee4eda9dad060",
+      "routes": "dd450192f6c12bd12d56bea2bfff5c9b524b88501a2564f151a8f8068632b7ab",
+      "extra": "1ed6e951cff568f501a51419ec862755792b5a1f066e0856bc7b56543f2b1f80",
+      "settlements": "00cef974cb65f49f62ac5c7bc9750d3871bc565bea7229cf29283996c6667171"
+    },
+    "bothEnd": {
+      "fs10": 89,
+      "effectEnd": 204,
+      "rng": [
+        114,
+        64,
+        0
+      ],
+      "phase": 2,
+      "clock": 89,
+      "participants": "b9312f518a8fca00cedc0f5869a5293985e4e5d3a3a29e5c9a0d36aa0d922bd6",
+      "fog": "41cffaaccab6f4e8cabf138e5d7fafd8bc37bdf30dfa48b0fab568f35c77e644",
+      "cells": "f4d708c919286521dcad2fa407d945a60d30a5cde4f9bffda948a2d0951d5ac1",
+      "planes": "3c22ad591c8a2595b3b82e37bf14384daf5bc50c7fb61786c0d322a269744c27",
+      "pool": "65348c8e7e709f2bba245042188ac9fa638ef2f083379967fdb603e4ec59d2cd",
+      "routes": "8aaabae9e605fd9f97fdc30c507186830c0e4c7bd3ff5b7e01210f6a1bdc7588",
+      "extra": "ae3dcd663cbec6f55922a737cb448a1674231c442234a6d968bd9a4cb268de84",
+      "settlements": "6766a09f4c128db46da781de9e567871bb15fe788fd4089c0d8e2df8b7b76882"
+    }
+  },
+  {
+    "map": 5,
+    "steps": 600,
+    "activity": [
+      [
+        187,
+        "create",
+        5,
+        12
+      ],
+      [
+        373,
+        "create",
+        3,
+        4
+      ]
+    ],
+    "direct": {
+      "fs10": 44,
+      "effectEnd": 1734,
+      "rng": [
+        119,
+        96,
+        0
+      ],
+      "phase": 1,
+      "clock": 44,
+      "participants": "2853bffb31db708cd9cad7f5979b72804b51dbf157eed34eb2ee7b75f39fecfb",
+      "fog": "12b3085f5a8fadfd83aa442ec03a8cf83fa5f3867febf519282e61b4fdad02f5",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "59fcdbed4dcb0fa4a6f5362398b6331be2d387b76f37e2a7a039ddded31077d6",
+      "pool": "a6a2b4631f8f029cf3a5dff3f49df3d30e900cbec0edf19c672714aee05f8a60",
+      "routes": "23a2aa0fdbc727a606086dabbc216b6a32781f7638142899cdd0546f0c3fb639",
+      "extra": "59d5f4e396825d0c1bc1e556c8907e63076edfb71b7975396f8c9ba1bfcfd45b",
+      "settlements": "04b28d732a5aab47a7faf6e0b1cf4082a9afbd4ceb7f6d47fc9b89d22d72e846"
+    },
+    "bytes": 1068534,
+    "directEnd": {
+      "fs10": 88,
+      "effectEnd": 1632,
+      "rng": [
+        146,
+        224,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "0e2cbd6db916174bcaf1fa55171cf01018ce1a6c6bb43d402d6f4164ffa20b54",
+      "fog": "25f70fbe34a8bf860de9e49deee36fc9eeb722eb6efb1484f649e65d6c7a51f8",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "adc72c99cdc5918bafefcb7d2827db8a461374b0a3ffaaec1eb3d2ef87bac9eb",
+      "pool": "dbb60a909a578fceda7d2814ec757990d944c3d98553fb655ff95acf9b8d547e",
+      "routes": "cd4d8cc570ee4b6d30211f499e27b910a9e79426c6ec357815b813187dc093dc",
+      "extra": "8d7279a6a8c0e86e012c6c1aa2c2719ee2fad9a7c6c085669b9822a7630c8e9e",
+      "settlements": "ff803d23160abc84c8a81bdd27147b58a11bcdc7eaaaac1243df0f28488f9f18"
+    },
+    "loaded": {
+      "fs10": 0,
+      "effectEnd": 32735,
+      "rng": [
+        119,
+        96,
+        0
+      ],
+      "phase": 1,
+      "clock": 44,
+      "participants": "2853bffb31db708cd9cad7f5979b72804b51dbf157eed34eb2ee7b75f39fecfb",
+      "fog": "12b3085f5a8fadfd83aa442ec03a8cf83fa5f3867febf519282e61b4fdad02f5",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "59fcdbed4dcb0fa4a6f5362398b6331be2d387b76f37e2a7a039ddded31077d6",
+      "pool": "a6a2b4631f8f029cf3a5dff3f49df3d30e900cbec0edf19c672714aee05f8a60",
+      "routes": "23a2aa0fdbc727a606086dabbc216b6a32781f7638142899cdd0546f0c3fb639",
+      "extra": "59d5f4e396825d0c1bc1e556c8907e63076edfb71b7975396f8c9ba1bfcfd45b",
+      "settlements": "04b28d732a5aab47a7faf6e0b1cf4082a9afbd4ceb7f6d47fc9b89d22d72e846"
+    },
+    "loadedEnd": {
+      "fs10": 44,
+      "effectEnd": 1564,
+      "rng": [
+        197,
+        247,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "2e51fb3b6c1d16292a3f109b39178420e3de498e0a49e859735e19924eb230a5",
+      "fog": "92e9f1e364f3bf38e53d2a07068253c8e26e92e9d3e41cf894574e8afbd8f8c8",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "8b40dfd52aea8a27eeefe6921a33fd8285a4f20be3dc804ecebe22353c1b142e",
+      "pool": "80c2135ec28406f5c8d7cc94bc4214c25e8634d7f3fe16539278fae7ce14c2c9",
+      "routes": "de234298c11f1169563760f745555686b0299af9de18a001558d608d22d69582",
+      "extra": "41f49f113b0fdd687e6db6db26df0411dab3f300fd5a7fc7cd6941d5df29267b",
+      "settlements": "4fef3efa9609ab564e161eb621583ea8c946679ce0d353b287d57c1c24354ac8"
+    },
+    "repairedEnd": {
+      "fs10": 44,
+      "effectEnd": 1564,
+      "rng": [
+        197,
+        247,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "2e51fb3b6c1d16292a3f109b39178420e3de498e0a49e859735e19924eb230a5",
+      "fog": "92e9f1e364f3bf38e53d2a07068253c8e26e92e9d3e41cf894574e8afbd8f8c8",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "8b40dfd52aea8a27eeefe6921a33fd8285a4f20be3dc804ecebe22353c1b142e",
+      "pool": "80c2135ec28406f5c8d7cc94bc4214c25e8634d7f3fe16539278fae7ce14c2c9",
+      "routes": "de234298c11f1169563760f745555686b0299af9de18a001558d608d22d69582",
+      "extra": "41f49f113b0fdd687e6db6db26df0411dab3f300fd5a7fc7cd6941d5df29267b",
+      "settlements": "4fef3efa9609ab564e161eb621583ea8c946679ce0d353b287d57c1c24354ac8"
+    },
+    "mirrorEnd": {
+      "fs10": 88,
+      "effectEnd": 1632,
+      "rng": [
+        146,
+        224,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "0e2cbd6db916174bcaf1fa55171cf01018ce1a6c6bb43d402d6f4164ffa20b54",
+      "fog": "25f70fbe34a8bf860de9e49deee36fc9eeb722eb6efb1484f649e65d6c7a51f8",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "adc72c99cdc5918bafefcb7d2827db8a461374b0a3ffaaec1eb3d2ef87bac9eb",
+      "pool": "dbb60a909a578fceda7d2814ec757990d944c3d98553fb655ff95acf9b8d547e",
+      "routes": "cd4d8cc570ee4b6d30211f499e27b910a9e79426c6ec357815b813187dc093dc",
+      "extra": "8d7279a6a8c0e86e012c6c1aa2c2719ee2fad9a7c6c085669b9822a7630c8e9e",
+      "settlements": "ff803d23160abc84c8a81bdd27147b58a11bcdc7eaaaac1243df0f28488f9f18"
+    },
+    "bothEnd": {
+      "fs10": 88,
+      "effectEnd": 1632,
+      "rng": [
+        146,
+        224,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "0e2cbd6db916174bcaf1fa55171cf01018ce1a6c6bb43d402d6f4164ffa20b54",
+      "fog": "25f70fbe34a8bf860de9e49deee36fc9eeb722eb6efb1484f649e65d6c7a51f8",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "adc72c99cdc5918bafefcb7d2827db8a461374b0a3ffaaec1eb3d2ef87bac9eb",
+      "pool": "dbb60a909a578fceda7d2814ec757990d944c3d98553fb655ff95acf9b8d547e",
+      "routes": "cd4d8cc570ee4b6d30211f499e27b910a9e79426c6ec357815b813187dc093dc",
+      "extra": "8d7279a6a8c0e86e012c6c1aa2c2719ee2fad9a7c6c085669b9822a7630c8e9e",
+      "settlements": "ff803d23160abc84c8a81bdd27147b58a11bcdc7eaaaac1243df0f28488f9f18"
+    }
+  },
+  {
+    "map": 5,
+    "steps": 601,
+    "activity": [
+      [
+        187,
+        "create",
+        5,
+        12
+      ],
+      [
+        373,
+        "create",
+        3,
+        4
+      ]
+    ],
+    "direct": {
+      "fs10": 45,
+      "effectEnd": 1734,
+      "rng": [
+        250,
+        101,
+        0
+      ],
+      "phase": 2,
+      "clock": 45,
+      "participants": "2853bffb31db708cd9cad7f5979b72804b51dbf157eed34eb2ee7b75f39fecfb",
+      "fog": "c2d5e3249c61b7d232aa4bdb70f197a100c95b7cc59c270ee1b2be7c5a756cd4",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "7e74ad5de73ecdb4579fd71e218e73d2b0767e9fe89c7dfe19e1d91cdccc633c",
+      "pool": "cceb48bdb25dec851d97cfa27b0b26f57d884f61343780b11bd45532d7c03ded",
+      "routes": "74bc85d9333efe91ecf8ead4b4b5ab375b1ecafe2d2e76f5f3f20d31018bde69",
+      "extra": "fee6f3a8fdea64c73b9ddaf0002566b53676acb558356e7ed59bd25ebfd7620c",
+      "settlements": "414ca32865083e669b791ab7147050d37f869af70f3a9bb92d1fbd4cad0958ee"
+    },
+    "bytes": 1068534,
+    "directEnd": {
+      "fs10": 89,
+      "effectEnd": 1632,
+      "rng": [
+        37,
+        229,
+        0
+      ],
+      "phase": 2,
+      "clock": 89,
+      "participants": "0e2cbd6db916174bcaf1fa55171cf01018ce1a6c6bb43d402d6f4164ffa20b54",
+      "fog": "749849eb1ce0a2d88aa6e9e4219732f1d37c408c17a0d17d489e8d63ed935141",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "9d8cfd93fb46a3476c8a79c55e7a1d2312180724f79e738bf871e66cdff27ced",
+      "pool": "13aee0f438eb0f1134c2be510e475bd401fe8c8e9657b7cac99b0705009d4f2a",
+      "routes": "cd4d8cc570ee4b6d30211f499e27b910a9e79426c6ec357815b813187dc093dc",
+      "extra": "c6c474dc33adda674c6f8c67a2f1de50a83db56258cd0b4562e255108f8e1526",
+      "settlements": "4b1151dcfec44c4928335ceccf642c8e8cfc13017859f2b31a6c06e4990a5a86"
+    },
+    "loaded": {
+      "fs10": 0,
+      "effectEnd": 32735,
+      "rng": [
+        250,
+        101,
+        0
+      ],
+      "phase": 1,
+      "clock": 45,
+      "participants": "2853bffb31db708cd9cad7f5979b72804b51dbf157eed34eb2ee7b75f39fecfb",
+      "fog": "c2d5e3249c61b7d232aa4bdb70f197a100c95b7cc59c270ee1b2be7c5a756cd4",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "7e74ad5de73ecdb4579fd71e218e73d2b0767e9fe89c7dfe19e1d91cdccc633c",
+      "pool": "cceb48bdb25dec851d97cfa27b0b26f57d884f61343780b11bd45532d7c03ded",
+      "routes": "74bc85d9333efe91ecf8ead4b4b5ab375b1ecafe2d2e76f5f3f20d31018bde69",
+      "extra": "fee6f3a8fdea64c73b9ddaf0002566b53676acb558356e7ed59bd25ebfd7620c",
+      "settlements": "414ca32865083e669b791ab7147050d37f869af70f3a9bb92d1fbd4cad0958ee"
+    },
+    "loadedEnd": {
+      "fs10": 44,
+      "effectEnd": 1598,
+      "rng": [
+        50,
+        79,
+        0
+      ],
+      "phase": 1,
+      "clock": 89,
+      "participants": "72ed7e92b8e9a896e901faceea0b0dd95f09d2a384d1ee8271134a0120f4b15e",
+      "fog": "602ad00fe27a43fd9ac9baadfd469300edf92217be46f332ebde70d8e33688aa",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "5331b9a64ff73d9668b75c3576d70aa7db7858045651ae3b2c8ab63ed7d81a96",
+      "pool": "201e1987a9d36b7f7a4f5ee7dbb982b639203a739a02c90fec7e23f984f74c1d",
+      "routes": "f5e4e441b2fa96a75170fc6f55744e52f1637919b33b8512f91ec2f45d33f549",
+      "extra": "695a9665cf875e920c9876695faecf303ee5efd16a7fc04890fbda058fa95696",
+      "settlements": "549a9b7306b1615299278a8175a68188f79e279b6ff48d50438896a6cb0ae61f"
+    },
+    "repairedEnd": {
+      "fs10": 44,
+      "effectEnd": 1530,
+      "rng": [
+        83,
+        252,
+        0
+      ],
+      "phase": 2,
+      "clock": 89,
+      "participants": "2e51fb3b6c1d16292a3f109b39178420e3de498e0a49e859735e19924eb230a5",
+      "fog": "56b4340ddcf793cf3c71bb50ed2e2003650462451d082099cd0010ed10ebc93d",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "260ab18f85d779619243290ea0d103b284b2b420d1f2229aa4778fcb7f8c57d5",
+      "pool": "6b84af0c27a32c90eecbd882027f9fd2f264b1670aff656ad721fc1fd3f13085",
+      "routes": "de234298c11f1169563760f745555686b0299af9de18a001558d608d22d69582",
+      "extra": "20aeb1eeb702521a7a61aa5f48f93c7bb14bd999c705c1b6def4719a06559d62",
+      "settlements": "365400db0a70fa03a6eff842b9373d0bcdd07bef87c285761f3870830681eaac"
+    },
+    "mirrorEnd": {
+      "fs10": 89,
+      "effectEnd": 1666,
+      "rng": [
+        10,
+        85,
+        0
+      ],
+      "phase": 1,
+      "clock": 89,
+      "participants": "72ed7e92b8e9a896e901faceea0b0dd95f09d2a384d1ee8271134a0120f4b15e",
+      "fog": "9564e7e7c489d037c370f08693b7ef9155571abce5db7f1cf6987a610191c9ed",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "8bb967f5c82dfa1b9a1b802ae7250f90ce09ec930b319f5f46eb2d10656aa2f1",
+      "pool": "e273793d0226efc3ca7437a6707f0a0838570c2cff9156739ef69732008dbe6b",
+      "routes": "f2267396deab7037d99344dfe81f7d75ed2959fd371ceb564ccaa5cc71415845",
+      "extra": "cc63f9c36b577e2d11fe8a1c5c3e8d4f200fa02c6caf43a7331519a940c41793",
+      "settlements": "700970d965c95b193d515694865eade519af8fed5082662bc485899424a95332"
+    },
+    "bothEnd": {
+      "fs10": 89,
+      "effectEnd": 1632,
+      "rng": [
+        37,
+        229,
+        0
+      ],
+      "phase": 2,
+      "clock": 89,
+      "participants": "0e2cbd6db916174bcaf1fa55171cf01018ce1a6c6bb43d402d6f4164ffa20b54",
+      "fog": "749849eb1ce0a2d88aa6e9e4219732f1d37c408c17a0d17d489e8d63ed935141",
+      "cells": "8de0109f2f5ed1fa64b62d287d66d405dab79d69db696c8c6dabac7596a5a2a0",
+      "planes": "9d8cfd93fb46a3476c8a79c55e7a1d2312180724f79e738bf871e66cdff27ced",
+      "pool": "13aee0f438eb0f1134c2be510e475bd401fe8c8e9657b7cac99b0705009d4f2a",
+      "routes": "cd4d8cc570ee4b6d30211f499e27b910a9e79426c6ec357815b813187dc093dc",
+      "extra": "c6c474dc33adda674c6f8c67a2f1de50a83db56258cd0b4562e255108f8e1526",
+      "settlements": "4b1151dcfec44c4928335ceccf642c8e8cfc13017859f2b31a6c06e4990a5a86"
+    }
+  },
+  {
+    "map": 9,
+    "steps": 600,
+    "activity": [
+      [
+        437,
+        "create",
+        3,
+        4
+      ]
+    ],
+    "direct": {
+      "fs10": 44,
+      "effectEnd": 204,
+      "rng": [
+        45,
+        190,
+        0
+      ],
+      "phase": 1,
+      "clock": 44,
+      "participants": "f55e11a9bb44355ba2030a1b45db06fd1c9f03e7a5057ff3777439bd1bdf4d88",
+      "fog": "fc857652bdbaa968c3cd6b8ef84e8e13f1577b40c44878e781e19b93589628f4",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "cdbc7046361b54633943afba25ef9d43f9215cd32455b9bb938926eae9d6bdd7",
+      "pool": "cbe55e01948fc593d571e6b04d058301938e94783c3ebe0ade668be3235c6963",
+      "routes": "ceede7e225dfa1be314064cef4320b15402002b15b869a095ffa18d7e1711a35",
+      "extra": "341b1f80a732b8fbd36d19567dc0515849fa661fdf74252623801f10e06e8706",
+      "settlements": "a39174f40d098421320bd248ad92a72dc733fa518dced4cf1136d636ff60872b"
+    },
+    "bytes": 988097,
+    "directEnd": {
+      "fs10": 88,
+      "effectEnd": 272,
+      "rng": [
+        208,
+        145,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "285e6a2996865324014875d20c88ea2716955e7b712a39d25ec48d9928bcb098",
+      "fog": "0dac0fa876b7976f6e374700d972dc53308fdad14d9b382a1a667a1edb46ac1c",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "409346d2370cc23fc2551071e7d17cb22eb8b595d83a4f0302bf05cd5ca5e943",
+      "pool": "ed3b5edd510a09cf68526089993f054a491f7e59f89101549019034682f7fea5",
+      "routes": "9c9db86b90f0dda163ae761530aba0cf5ad1b4bc5720a83cc0bd98ea25a7d503",
+      "extra": "477690d24b22669e38a26c133899ff1cbcf9d0a30053cb194655bbe9c5931db6",
+      "settlements": "616c8e93d8f610faf50e2a72bc27dc085774d5cc5b79a3c7bc5056e137431fd7"
+    },
+    "loaded": {
+      "fs10": 0,
+      "effectEnd": 32735,
+      "rng": [
+        45,
+        190,
+        0
+      ],
+      "phase": 1,
+      "clock": 44,
+      "participants": "f55e11a9bb44355ba2030a1b45db06fd1c9f03e7a5057ff3777439bd1bdf4d88",
+      "fog": "fc857652bdbaa968c3cd6b8ef84e8e13f1577b40c44878e781e19b93589628f4",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "cdbc7046361b54633943afba25ef9d43f9215cd32455b9bb938926eae9d6bdd7",
+      "pool": "cbe55e01948fc593d571e6b04d058301938e94783c3ebe0ade668be3235c6963",
+      "routes": "ceede7e225dfa1be314064cef4320b15402002b15b869a095ffa18d7e1711a35",
+      "extra": "341b1f80a732b8fbd36d19567dc0515849fa661fdf74252623801f10e06e8706",
+      "settlements": "a39174f40d098421320bd248ad92a72dc733fa518dced4cf1136d636ff60872b"
+    },
+    "loadedEnd": {
+      "fs10": 44,
+      "effectEnd": 272,
+      "rng": [
+        110,
+        136,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "b5da97e00f1dd9b7080f5cc803a669d05ac81d89083d47f97f850d08d7e6fe99",
+      "fog": "1aa8352290b7dd2a87f50d64cbb21e769ee04a0a2d49a5e321406decf43175ff",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "36c4ff46114126ee1a3aa30e2dbf2fe52ab9dae4187f07af683bebbe2bbc0009",
+      "pool": "8433e9cc5789f3214729a423911d403d4af3d660961b972e1462e9e5e5bc0f55",
+      "routes": "e4a487b142994f5a4f9775d24c07cef3870a1dd12c0ed05f242e5a5a24c6085f",
+      "extra": "591dceb91894df243fd47b03bc4fbff82eb372b71101db3b179a8273b2988734",
+      "settlements": "fd04aa4427644842e2baca781cf2843a6830cd8830809957e4db4f19613bdcae"
+    },
+    "repairedEnd": {
+      "fs10": 44,
+      "effectEnd": 272,
+      "rng": [
+        110,
+        136,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "b5da97e00f1dd9b7080f5cc803a669d05ac81d89083d47f97f850d08d7e6fe99",
+      "fog": "1aa8352290b7dd2a87f50d64cbb21e769ee04a0a2d49a5e321406decf43175ff",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "36c4ff46114126ee1a3aa30e2dbf2fe52ab9dae4187f07af683bebbe2bbc0009",
+      "pool": "8433e9cc5789f3214729a423911d403d4af3d660961b972e1462e9e5e5bc0f55",
+      "routes": "e4a487b142994f5a4f9775d24c07cef3870a1dd12c0ed05f242e5a5a24c6085f",
+      "extra": "591dceb91894df243fd47b03bc4fbff82eb372b71101db3b179a8273b2988734",
+      "settlements": "fd04aa4427644842e2baca781cf2843a6830cd8830809957e4db4f19613bdcae"
+    },
+    "mirrorEnd": {
+      "fs10": 88,
+      "effectEnd": 272,
+      "rng": [
+        208,
+        145,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "285e6a2996865324014875d20c88ea2716955e7b712a39d25ec48d9928bcb098",
+      "fog": "0dac0fa876b7976f6e374700d972dc53308fdad14d9b382a1a667a1edb46ac1c",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "409346d2370cc23fc2551071e7d17cb22eb8b595d83a4f0302bf05cd5ca5e943",
+      "pool": "ed3b5edd510a09cf68526089993f054a491f7e59f89101549019034682f7fea5",
+      "routes": "9c9db86b90f0dda163ae761530aba0cf5ad1b4bc5720a83cc0bd98ea25a7d503",
+      "extra": "477690d24b22669e38a26c133899ff1cbcf9d0a30053cb194655bbe9c5931db6",
+      "settlements": "616c8e93d8f610faf50e2a72bc27dc085774d5cc5b79a3c7bc5056e137431fd7"
+    },
+    "bothEnd": {
+      "fs10": 88,
+      "effectEnd": 272,
+      "rng": [
+        208,
+        145,
+        0
+      ],
+      "phase": 1,
+      "clock": 88,
+      "participants": "285e6a2996865324014875d20c88ea2716955e7b712a39d25ec48d9928bcb098",
+      "fog": "0dac0fa876b7976f6e374700d972dc53308fdad14d9b382a1a667a1edb46ac1c",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "409346d2370cc23fc2551071e7d17cb22eb8b595d83a4f0302bf05cd5ca5e943",
+      "pool": "ed3b5edd510a09cf68526089993f054a491f7e59f89101549019034682f7fea5",
+      "routes": "9c9db86b90f0dda163ae761530aba0cf5ad1b4bc5720a83cc0bd98ea25a7d503",
+      "extra": "477690d24b22669e38a26c133899ff1cbcf9d0a30053cb194655bbe9c5931db6",
+      "settlements": "616c8e93d8f610faf50e2a72bc27dc085774d5cc5b79a3c7bc5056e137431fd7"
+    }
+  },
+  {
+    "map": 9,
+    "steps": 601,
+    "activity": [
+      [
+        437,
+        "create",
+        3,
+        4
+      ]
+    ],
+    "direct": {
+      "fs10": 45,
+      "effectEnd": 204,
+      "rng": [
+        108,
+        191,
+        0
+      ],
+      "phase": 2,
+      "clock": 45,
+      "participants": "f55e11a9bb44355ba2030a1b45db06fd1c9f03e7a5057ff3777439bd1bdf4d88",
+      "fog": "752979c9994b59dbb74bcd962cd09ff2596b1ead57a5116d06526ab31c46840e",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "cdbc7046361b54633943afba25ef9d43f9215cd32455b9bb938926eae9d6bdd7",
+      "pool": "b66db84e798628d6bed821ee07ee78c1a98d66ebd2c0f9c9a088c066cbe9cdf2",
+      "routes": "ceede7e225dfa1be314064cef4320b15402002b15b869a095ffa18d7e1711a35",
+      "extra": "222bd1f4cf174f21b73589ffc9cf35b93d47a168cb143c07da5eb1bb7d46c163",
+      "settlements": "5f31a9fc012101290cd4e078d22781da5063bca5cb247dab2fba0948aa5f5abb"
+    },
+    "bytes": 988097,
+    "directEnd": {
+      "fs10": 89,
+      "effectEnd": 272,
+      "rng": [
+        25,
+        146,
+        0
+      ],
+      "phase": 2,
+      "clock": 89,
+      "participants": "285e6a2996865324014875d20c88ea2716955e7b712a39d25ec48d9928bcb098",
+      "fog": "0dac0fa876b7976f6e374700d972dc53308fdad14d9b382a1a667a1edb46ac1c",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "6d510a38042b0fc309331728c307de21124252cd65f82e9ef0ab1acf0a38a9ff",
+      "pool": "2d944918bdb6f25240806baabb641eade262c66bb132cd803258e9bc71c4a8ee",
+      "routes": "9c9db86b90f0dda163ae761530aba0cf5ad1b4bc5720a83cc0bd98ea25a7d503",
+      "extra": "dc84c0f9437aa7dcb390904890205d77e6ade0a2957aa15649af8cb644a1edb6",
+      "settlements": "06470bbdf4b17a7a7c1d2c2fe647941579eb30efc0fb8899ee36ffa4d46c3631"
+    },
+    "loaded": {
+      "fs10": 0,
+      "effectEnd": 32735,
+      "rng": [
+        108,
+        191,
+        0
+      ],
+      "phase": 1,
+      "clock": 45,
+      "participants": "f55e11a9bb44355ba2030a1b45db06fd1c9f03e7a5057ff3777439bd1bdf4d88",
+      "fog": "752979c9994b59dbb74bcd962cd09ff2596b1ead57a5116d06526ab31c46840e",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "cdbc7046361b54633943afba25ef9d43f9215cd32455b9bb938926eae9d6bdd7",
+      "pool": "b66db84e798628d6bed821ee07ee78c1a98d66ebd2c0f9c9a088c066cbe9cdf2",
+      "routes": "ceede7e225dfa1be314064cef4320b15402002b15b869a095ffa18d7e1711a35",
+      "extra": "222bd1f4cf174f21b73589ffc9cf35b93d47a168cb143c07da5eb1bb7d46c163",
+      "settlements": "5f31a9fc012101290cd4e078d22781da5063bca5cb247dab2fba0948aa5f5abb"
+    },
+    "loadedEnd": {
+      "fs10": 44,
+      "effectEnd": 204,
+      "rng": [
+        175,
+        137,
+        0
+      ],
+      "phase": 1,
+      "clock": 89,
+      "participants": "b5da97e00f1dd9b7080f5cc803a669d05ac81d89083d47f97f850d08d7e6fe99",
+      "fog": "e9af96a19d11865ca1261ba9ff82d6af1b1daa2e02a3d1df0c317a5f0432414d",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "b9d81b34bd93be38b4fd977ffae47f3bfdf5162d4ff94f1d358905d753072f97",
+      "pool": "f3d6127d5e9dc7c82610d29fe50021d69fa1036a5e7f79e670f51d1c8f15c17d",
+      "routes": "e921b0234a6c516476e679cca6254c07962ac62616469bcb663a39ae3109fd03",
+      "extra": "649204cd8a47bba6b806435b7f7a58efc1a01247f4c3580bf82a31b147d6c045",
+      "settlements": "5a8288921ec0dafdfb2dc2e06180b34c4cd82381d2b7c006aed33e11373e9af8"
+    },
+    "repairedEnd": {
+      "fs10": 44,
+      "effectEnd": 204,
+      "rng": [
+        175,
+        137,
+        0
+      ],
+      "phase": 2,
+      "clock": 89,
+      "participants": "b5da97e00f1dd9b7080f5cc803a669d05ac81d89083d47f97f850d08d7e6fe99",
+      "fog": "640c41be3270552585a391133f9c76d477a77b9092d85106503d55bf498c2897",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "11cdb474971d9acdc0de96f42546cfd7328ef488c8b4113305cdf8e7ea25fa9b",
+      "pool": "64ea4eec5edb2d5f7b970c1cba9188a07244695d0e548e79f81656d90bdd16d2",
+      "routes": "e4a487b142994f5a4f9775d24c07cef3870a1dd12c0ed05f242e5a5a24c6085f",
+      "extra": "f90b96f1826457a5d7a2865c1abbc71aceed5f1c15a4fc0eebf8da1ed4bbc52e",
+      "settlements": "5a8288921ec0dafdfb2dc2e06180b34c4cd82381d2b7c006aed33e11373e9af8"
+    },
+    "mirrorEnd": {
+      "fs10": 89,
+      "effectEnd": 238,
+      "rng": [
+        25,
+        146,
+        0
+      ],
+      "phase": 1,
+      "clock": 89,
+      "participants": "1e9bf270d35a7ecddeef7bbec35e898d865925d1b2d2dd4d6f9fc6820fbf3279",
+      "fog": "96819a7210061241040a0267f376287d1964e825d2cf0eb0cd6acde47710bd66",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "14acd7538f6c0b2745cb6a0c7d4c1e254f9c9bbecfcba2b26c81d2f8115777ee",
+      "pool": "cbc83845a804aea2d0126dd8dabedc9b402d0c279027561b21cc9830880b87f3",
+      "routes": "ecdb5b8cb03ed1f8eb8a11cb0fa5b212a6414617178cc04c2de83c3a716ea4dc",
+      "extra": "12c07c897eb40402cda805222c0c333de63cfcd9b6a04b10288ea65f014f872c",
+      "settlements": "06470bbdf4b17a7a7c1d2c2fe647941579eb30efc0fb8899ee36ffa4d46c3631"
+    },
+    "bothEnd": {
+      "fs10": 89,
+      "effectEnd": 272,
+      "rng": [
+        25,
+        146,
+        0
+      ],
+      "phase": 2,
+      "clock": 89,
+      "participants": "285e6a2996865324014875d20c88ea2716955e7b712a39d25ec48d9928bcb098",
+      "fog": "0dac0fa876b7976f6e374700d972dc53308fdad14d9b382a1a667a1edb46ac1c",
+      "cells": "1eb039967518f486a51bd2301d2d6f80a5e7ebc340c9a9632235e626c85e29ab",
+      "planes": "6d510a38042b0fc309331728c307de21124252cd65f82e9ef0ab1acf0a38a9ff",
+      "pool": "2d944918bdb6f25240806baabb641eade262c66bb132cd803258e9bc71c4a8ee",
+      "routes": "9c9db86b90f0dda163ae761530aba0cf5ad1b4bc5720a83cc0bd98ea25a7d503",
+      "extra": "dc84c0f9437aa7dcb390904890205d77e6ade0a2957aa15649af8cb644a1edb6",
+      "settlements": "06470bbdf4b17a7a7c1d2c2fe647941579eb30efc0fb8899ee36ffa4d46c3631"
+    }
+  }
+]
