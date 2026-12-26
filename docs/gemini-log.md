@@ -1192,3 +1192,18 @@
 Проверки: `hermit_chest_click_audit.py --check` (OK, повторное исполнение Unicorn), `unittest tests/test_hermit_chest_clicks.py -v` (2/2 OK), `docs_link_audit.py --check` (OK).
 Находки для Claude:
 - Убрать исключение `(flags & 0x20020) == 0x20020` из `OriginalScrollRules.ObjectClass` / `Skirmish.PlayerObjectClass` для основного окна `486D` (оставив его только для мини-карты `4580`), либо использовать `OriginalPointerCommands.PickCell(..., minimap: false)`.
+
+## G136: Загрузка карты и возвращение: сколько раз зовётся AH = 0 — 2026-12-26
+Коммиты: см. следующий коммит `G136:` в `gemini-work`.
+Сделано: доработан инструмент `tools/revisit_scripts_audit.py` (`measure_campaign_paths()`, перехват всех 10 косвенных точек входа в WRK по `[0x19C3]`: `4346`, `970A`, `97A6`, `A866`, `AF7D`, `D196`, `D1B4`, `D3D2`, `123F9`, `1242A`; `--check` исполняет Unicorn заново при `NORTHWIND_GAME`, пути только через переменные среды), обновлены фикстура `tests/fixtures/revisit-scripts.json`, отчёт `docs/revisit-scripts.md` (раздел 2 «Доказательство исполнением на картах 1, 2, 7 и 9 (G136)», убраны константные столбцы) и тест `tests/test_revisit_scripts.py`.
+Доказательства (исполнено в Unicorn на картах 1, 2, 7 и 9):
+- Новая игра (`LE:1 3396`), первичная загрузка `.SCN`/`.OBE` (`LE:1 2D9E`) и загрузка записи `11h` при возврате (`LE:1 FC63`) дают ровно **0 входов в WRK** ни с каким `AH` (**0 вызовов `AH = 0`**).
+- При догоняющих шагах `LE:1 10E19` (`11087`, `away_steps=100` → `800h` мировых шагов) **ни один уже существующий восстановленный объект не получает `AH = 0`** (только `AH = 1` в `LE1:4346`: 91 320–269 872 входов, `AH = 4` в `AF7D`/`D3D2`, `AH = 6` в `D1B4` и `AH = 8` в `1242A` у кувшина `A3:33` на карте 1).
+- Все вызовы `AH = 0` в `10E19` приходят исключительно от создания новых сущностей уже в ходе догоняющих шагов: `LE1:A866` (`A758`: 31–44 новых объекта — птицы `A4:0`, рабочие, здания) и `LE1:97A6` (`9727`: 288–3499 новых эффектов — дым `FX0:11/16`, флаги `FX2:28`, снаряды).
+- По коду актуального `main`: `SkirmishRevisit` (`scripts/SkirmishRevisit.cs`: `Return`, `CatchUp`, `RunSteps`) хранит объекты в памяти и гоняет `Tick`/`SingleStep`, инициализируя лишь рождённые объекты — совпадает с оригиналом.
+Команда построения: `NORTHWIND_GAME=... python3 tools/revisit_scripts_audit.py --write`.
+Поломка: (1) изменение входа `away_steps = 0` на карте 1 обнуляет все догоняющие WRK-вызовы (`0` вместо `288+33` для `AH = 0`); (2) патч машинного кода `LE:1 4343` (`mov ah, 1` → `mov ah, 0`) вызывает массовые `AH = 0` в `LE1:4346` для существующих объектов. Обе поломки ловятся в `tests/test_revisit_scripts.py`.
+Не подтверждено / допущения: поведение `SkirmishRevisit` проверено чтением `scripts/SkirmishRevisit.cs` на актуальном `main`; Godot не запускался.
+Проверки: `revisit_scripts_audit.py --check` (OK, повторное исполнение Unicorn), `unittest tests/test_revisit_scripts.py -v` (2/2 OK), `docs_link_audit.py --check` (OK).
+Находки для Claude:
+- Править `SkirmishRevisit.cs` по поводу `AH = 0` не требуется: поведение порта совпадает с доказанным исполнением оригинала.
