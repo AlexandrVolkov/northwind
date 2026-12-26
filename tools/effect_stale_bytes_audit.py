@@ -222,6 +222,10 @@ def render_doc(fx: dict) -> str:
         "2. Порт, заполняя свободный слот `FFh` или `00`, может расходиться с оригиналом на повторно используемых слотах (см. `G117` / `campaign-soak.md`).",
         "",
     ])
+    g140_json = ROOT / "tests" / "fixtures" / "effect-pool-real.json"
+    if g140_json.is_file():
+        import effect_pool_real_audit as g140  # noqa: E402
+        return "\n".join(lines) + g140.render_g140_section(json.loads(g140_json.read_text(encoding="utf-8")))
     return "\n".join(lines)
 
 

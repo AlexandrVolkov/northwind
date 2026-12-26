@@ -451,7 +451,7 @@ public partial class SkirmishMain : Node2D
     private void GroupPanelPass()
     {
         var members = Battle.Actors.Where(a => a.Team == 0 && a.Alive && Selection.Contains(a.Id)).ToList();
-        if (members.Count < 2 || LabDialog != null) { GroupPanel = null; GroupPanelActors.Clear(); _groupPanelFor.Clear(); return; }
+        if (members.Count < 2 || LabDialog != null || Hud.PanelHidden) { GroupPanel = null; GroupPanelActors.Clear(); _groupPanelFor.Clear(); return; }
         var group = members.Select(a => new OriginalGroupPanel.Member(a.Id, a.Record)).ToList();
         if (GroupPanel == null || !_groupPanelFor.SetEquals(Selection))
         {
@@ -602,8 +602,14 @@ public partial class SkirmishMain : Node2D
         _hudLayer.Transform = new Transform2D(0, Vector2.One * HudScale, 0, HudOrigin);
         if (Camera.Zoom.X == old && old != HudScale) Camera.Zoom = Vector2.One * HudScale;   // window resized: keep 1 original pixel per HUD pixel
     }
+    /// <summary>The map window of a game with a panel of its own (<see cref="OriginalHud.PanelHidden"/>) in screen points; null in the port: the window of the original frame.</summary>
+    public Rect2? MapArea { get; set; }
+    /// <summary>With <see cref="MapArea"/>: how far (screen points) the view may go over the upper and the lower edge of the map, so that the corners of the foreign panel hide nothing.</summary>
+    public Vector2 MapSlack { get; set; }
+    /// <summary>The port scrolls with W, A, S, D; a panel with these letters turns it off.</summary>
+    public bool LetterScrolling { get; set; } = true;
     /// <summary>Screen rectangle of the map window.</summary>
-    public Rect2 MapScreenRect => new(HudOrigin + Hud.MapRect.Position * HudScale, Hud.MapRect.Size * HudScale);
+    public Rect2 MapScreenRect => MapArea ?? new(HudOrigin + Hud.MapRect.Position * HudScale, Hud.MapRect.Size * HudScale);
     /// <summary>Screen point of a point given in the original 640×480 frame (panel points follow the panel to the right edge).</summary>
     public Vector2 ClassicToScreen(Vector2 point) => HudOrigin + Hud.FromClassic(point) * HudScale;
     public Vector2 ToHud(Vector2 screen) => (screen - HudOrigin) / HudScale;
@@ -632,7 +638,7 @@ public partial class SkirmishMain : Node2D
         var half = MapScreenRect.Size / Camera.Zoom / 2;
         var size = new Vector2(Battle.Map.Width, Battle.Map.Height) * 32;
         var center = Camera.Position + shift;
-        center = new Vector2(Mathf.Clamp(center.X, half.X, Math.Max(half.X, size.X - half.X)), Mathf.Clamp(center.Y, half.Y, Math.Max(half.Y, size.Y - half.Y)));
+        center = new Vector2(Mathf.Clamp(center.X, half.X, Math.Max(half.X, size.X - half.X)), Mathf.Clamp(center.Y, half.Y - MapSlack.X / Camera.Zoom.Y, Math.Max(half.Y, size.Y - half.Y + MapSlack.Y / Camera.Zoom.Y)));
         Camera.Position = center - shift;
     }
     /// <summary>The timer of the original: channel 0 of the PIT with the divisor 4000h (418A), so the counter [19E4] runs at 1193182 / 16384 Hz (41C6).</summary>
@@ -764,7 +770,7 @@ public partial class SkirmishMain : Node2D
         if (step.Dx != 0 || step.Dy != 0) { Camera.Position += new Vector2(step.Dx, step.Dy) * 32; ClampCamera(); }
         // Port convenience (requested): WASD scrolls smoothly in addition to the original arrow keys.
         var wasd = Vector2.Zero;
-        if (keys)
+        if (keys && LetterScrolling)
         {
             if (Input.IsPhysicalKeyPressed(Key.A)) wasd.X--;
             if (Input.IsPhysicalKeyPressed(Key.D)) wasd.X++;

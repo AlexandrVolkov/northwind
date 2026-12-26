@@ -483,6 +483,16 @@ public sealed partial class Skirmish
         builder.Record[0x22] = 0xff;
     }
 
+    /// <summary>What the next tax and wages will do to the player (21E99, docs/tax.md) with the people and the soldiers he has now: the updates until then, the metal and the wood, the gold.</summary>
+    public (int Updates, int Goods, int Gold) NextTax
+    {
+        get
+        {
+            if (Rules.OldTaxes || Rules.PlayerSlot >= _aiBlocks.Length || _aiBlocks[Rules.PlayerSlot] is not { } block) return default;
+            int steps = 0x2000 - (int)((BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(1)) + 0xd) & 0x1fff);
+            return ((steps + 1) / 2, 2 * (int)FreePeople, 8 * (int)FreePeople - 16 * (int)BinaryPrimitives.ReadUInt32LittleEndian(block.AsSpan(0x19ed)));
+        }
+    }
     /// <summary>The record of the participant as LE:1 reads it at DS:97A + F5h·owner: the port keeps the player's stores in <see cref="Resources"/> and every inventory in the item world, so
     /// +18..+24 and the 20 slots +CD come from there (a copy: the readers 89F1 and BE2E only read it).</summary>
     /// <summary>The record of a participant for a reader of the war mask +12 alone.</summary>
