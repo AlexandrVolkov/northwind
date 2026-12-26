@@ -1081,3 +1081,9 @@
 Сделано: создан оракул Unicorn `tools/war_declarations_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/war-declarations.json` (**32** случая по всем **20** типам `F000`/`F057` из `data/original_diplomacy.json`), отчёт `docs/war-declarations.md` и тест `tests/test_war_declarations.py` (2/2 OK).
 Доказательства: исполнены реальные `LE:1 F000` (`20063..20085`) и `F057` (`20086..20094`) над `LE:3`. Подтверждены штраф `2500` (`9C4h`) из `[AI+73h]` с полом `0` (`2501→1`, `1000→0`), обход `F00C` при `[edx+5]!=0` (`5000→5000`), отсутствие штрафа у `F057` (`1234→1234`) и установка отношения `2` в обе стороны. Выделены типы, объявляющие войну игроку без его действий (`0x05`, `0x0A`, `0x0B`, `0x10`, `0x13`, `0x19`, `0x78` и цепные `0x14..0x18` из `EF3F`).
 Проверки: `python3 tools/war_declarations_audit.py --write && --check`, `python3 -m unittest tests/test_war_declarations.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G110: Ссылки на переданный объект (`D1BA`) — 2026-12-26
+Коммиты: см. следующий коммит `G110:` в `gemini-work`.
+Сделано: создан отчёт `docs/stale-references.md` с таблицей «поле → писатель/читатель (`LE:1`) → через 1/6/1000 обновлений → порт (`scripts/`)» по целям `+1C`, отрядам `+0F` (`1F096`), заявкам ИИ (`1EB5C`), гарнизонам (`20D4B..20DC2`), составу участника (`D453`/`1E87A` vs `B5D8`/`B9EB`/`BA2E`), выделению `[1969]`, предводителю `[1974]` (`44C0`), рабочим/шахтам `+32` и пулу эффектов.
+Доказательства: сверены инструкции `LE:1 D298..D2A4`, `1F089..1F09C`, `44C9..44D7`, `1EB5C`, `84D6..86C5` и строки `scripts/Skirmish.cs:357-397`, `SkirmishMain.cs:648`, `SkirmishMessages.cs:31-35`; перекрёстная ссылка на Unicorn-доказательства G113 (`dead-record-walks.md`).
+Проверки: `python3 tools/docs_link_audit.py --check`.
