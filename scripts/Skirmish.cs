@@ -63,6 +63,8 @@ public sealed class SkirmishRules
     public bool OldLesserTurns { get; set; }
     /// <summary>A journal older than the version 22: only the settlements of the AI collect the tax and pay the wages every 8192 turns, not the player (<see cref="OriginalAiEconomy.Tax"/>, docs/tax.md).</summary>
     public bool OldTaxes { get; set; }
+    /// <summary>A journal older than the version 23: only the settlements the port lists (<see cref="Skirmish.AiSlots"/>) have the whole turn 1E7F7, after the turns of all the others and along the chains of the port's list; the map 10 has no turns at all (docs/turn-order.md).</summary>
+    public bool OldTurnOrder { get; set; }
     /// <summary>Object updates per second. Original: PIT 1193182/16384 Hz, world step every 2 ticks at speed FDh, objects every 2nd step.</summary>
     public double TicksPerSecond { get; set; } = 1193182.0 / 16384 / 4;
     public float AggroRange { get; set; } = 360;

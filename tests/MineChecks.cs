@@ -97,7 +97,7 @@ public partial class TestRunner
         }
         scene.SelectCastle();
         var farm = scene.Battle.BuildFarm(FarmSite(scene.Battle)) ?? throw new InvalidOperationException("Farm placement failed");
-        for (int i = 0; i < 9000 && scene.Battle.FreePeople < 4; i++) scene.Battle.Advance(1.0 / scene.Battle.Rules.TicksPerSecond);
+        GrowPeople(scene.Battle, 4, 9000);
         var placed = scene.Battle.BuildMine(previewSite) ?? throw new InvalidOperationException("Mine placement failed after population growth");
         for (int i = 0; i < 700 && placed.ConstructionRemaining > 0; i++) scene.Battle.Advance(1.0 / scene.Battle.Rules.TicksPerSecond);
         Check(farm.Alive && placed.ConstructionRemaining == 0, "Normal SCN start can grow four people and finish a mine");

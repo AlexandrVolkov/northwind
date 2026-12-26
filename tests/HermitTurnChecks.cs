@@ -12,7 +12,7 @@ public partial class TestRunner
 {
     private static Skirmish HermitBattle(bool old = false)
     {
-        var scenario = GameData.Read<ScenarioData>(MapAssets.Dir(4) + "/scenario.json"); var rules = SkirmishMain.CampaignRules(scenario, 0); rules.OldLesserTurns = old;
+        var scenario = GameData.Read<ScenarioData>(MapAssets.Dir(4) + "/scenario.json"); var rules = SkirmishMain.CampaignRules(scenario, 0); rules.OldLesserTurns = rules.OldTurnOrder = old;
         return new Skirmish(GameData.Read<MapData>(MapAssets.Dir(4) + "/map.json"), scenario, GameData.Read<TemplatesData>("res://assets/imported/templates.json"), rules) { ImprovedAi = false, LocalVictory = false };
     }
     private void HermitTurnChecks()

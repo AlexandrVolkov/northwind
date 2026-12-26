@@ -59,7 +59,8 @@ public sealed partial class Skirmish
     {
         var context = new AiContext { Army = army, Templates = _templates.Armies[file].Templates.Select(t => Convert.FromHexString(t.RawRecordHex)).ToArray() };
         using var producers = GameData.Read<System.Text.Json.JsonDocument>("res://data/original_producers.json");
-        foreach (var item in producers.RootElement.GetProperty("producers").EnumerateObject())
+        var root = army == 1 ? producers.RootElement.GetProperty("armies").GetProperty("1") : producers.RootElement;
+        foreach (var item in root.GetProperty("producers").EnumerateObject())
         {
             byte producer = byte.Parse(item.Name);
             var makes = item.Value.GetProperty("makes").EnumerateArray().Select(v => (byte)v.GetInt32()).ToArray(); var intervals = item.Value.GetProperty("intervals").EnumerateArray().Select(v => (byte)v.GetInt32()).ToArray();
@@ -122,10 +123,10 @@ public sealed partial class Skirmish
         var tech = GameData.Read<OriginalTechData>("res://data/original_tech.json");
         _aiTrees[Rules.PlayerSlot] = tech.Armies[2].Build();   // the player's development tree: what he may build and hire follows what he has built and researched
         if (!Rules.OldWars) _aiCharacters = data.Table();   // 1E53A gives the hermits and the beasts their characters on the map 10 too (InitializeOtherAiBlocks)
-        if (Actors.Count == 0) return;   // adapter: a place without movable objects has no AI to start
-        var enemy = Actors.FirstOrDefault(a => a.Team == 1) ?? Actors.FirstOrDefault(a => a.Team != 0) ?? Actors.First();
-        var file = enemy.Source.TemplateFile;
-        var armyByte = enemy.Record[0];
+        if (Actors.Count == 0 && Rules.OldTurnOrder) return;   // adapter of the old journals: a place without movable objects (the map 10) had no AI to start
+        var enemy = Actors.FirstOrDefault(a => a.Team == 1) ?? Actors.FirstOrDefault(a => a.Team != 0) ?? Actors.FirstOrDefault();
+        var file = enemy?.Source.TemplateFile ?? "ARMY__02.DAT";
+        var armyByte = enemy?.Record[0] ?? 2;
         foreach (int slot in AiSlots) _aiContexts[slot] = new AiContext { Army = armyByte, Templates = templates.Armies[file].Templates.Select(t => Convert.FromHexString(t.RawRecordHex)).ToArray() };
         foreach (int slot in AiSlots) _aiTrees[slot] = tech.Armies[2].Build();
         if (Horde)
@@ -168,6 +169,13 @@ public sealed partial class Skirmish
                 for (int i = 0; i < intervals.Length; i++) context.Intervals.TryAdd((producer, makes[i]), intervals[i]);
             }
         }
+        if (!Rules.OldTurnOrder)
+            foreach (var slot in scenario.Slots.Where(x => x.SlotIndex < _participantCount && x.SlotIndex != Rules.PlayerSlot && !AiSlots.Contains(x.SlotIndex)))
+            {   // 2EEC and 3396 give every participant his stores and the tree of his army; those without objects on this map think too, until they collapse (232D4)
+                SetAiResources(slot.SlotIndex, OriginalResourceRules.ReadScenario(Convert.FromHexString(slot.RawRecordHex)));
+                byte army = _participants[slot.SlotIndex][0]; if (army is not (1 or 2)) continue;
+                _aiContexts[slot.SlotIndex] = SettlementContext(army, ArmyFileName(army)); _aiTrees[slot.SlotIndex] = tech.Armies[army].Build();
+            }
         _aiFortification = data.Fortifications.Count > 0 ? Convert.FromHexString(data.Fortifications[0]) : [];
         // A6AE marks a finished building in the development tree; the buildings standing at the start count as finished
         // (assumption: the scenario load path is not ported).
@@ -182,7 +190,7 @@ public sealed partial class Skirmish
         _aiEconomy = new OriginalAiEconomy(_aiSquadWorld, _aiMilitary);
         _aiWorkers = new OriginalAiWorkers(_aiSquadWorld);
         var characters = _aiCharacters = data.Table();
-        foreach (byte p in AiSlots.Prepend(Rules.PlayerSlot).Select(x => (byte)x))
+        if (Rules.OldTurnOrder) foreach (byte p in AiSlots.Prepend(Rules.PlayerSlot).Select(x => (byte)x))
         {
             _aiBlocks[p] = new byte[OriginalAiRules.BlockSize];
             OriginalAiRules.Initialize(_aiBlocks[p], _participants[p], p, (byte)Rules.PlayerSlot, _aiCharacters, AiChain(p), (uint)Map.Width, (uint)Map.Height);
@@ -206,7 +214,7 @@ public sealed partial class Skirmish
         if (_aiCharacters.Length == 0) return;
         for (byte p = 0; p < _participantCount; p++)
         {
-            if (p == Rules.PlayerSlot || AiSlots.Contains(p)) continue;
+            if (Rules.OldTurnOrder && (p == Rules.PlayerSlot || AiSlots.Contains(p))) continue;
             _aiBlocks[p] = new byte[OriginalAiRules.BlockSize];
             OriginalAiRules.Initialize(_aiBlocks[p], _participants[p], p, (byte)Rules.PlayerSlot, _aiCharacters, Rules.OldLesserTurns ? AiChain(p) : PoolChain(p), (uint)Map.Width, (uint)Map.Height);
         }
@@ -257,6 +265,19 @@ public sealed partial class Skirmish
         Diplomacy.Time = WorldTime;
         SyncParticipants(); PlayerPurse(false);
         byte player = (byte)Rules.PlayerSlot;
+        if (!Rules.OldTurnOrder)
+        {
+            // 1E807..1E877: all [6C8] = [6C6] blocks in the order of their numbers, each with its whole turn. What a participant may do is in the flags of his character (+19E4..+1A34), which every service asks itself.
+            for (byte p = 0; p < _participantCount && p < _aiBlocks.Length; p++)
+            {
+                var before = TurnEnded == null ? [] : RandomIndices.ToArray(); _aiSlot = p;
+                if (p != player) TurnOf(p); else if (PlayerLed) LedTurn(p); else PlayerTurn(p);
+                TurnEnded?.Invoke(p, before);
+            }
+            _aiSlot = Rules.EnemySlot; PlayerPurse(true);
+            if (ImprovedAi && !_aiSecondPass) foreach (int slot in AiSlots) Prof("ai.improved", () => ImprovedStrategy(slot));
+            return;
+        }
         var mine = _aiBlocks[player];
         if (!PlayerLed)
         {
@@ -323,19 +344,32 @@ public sealed partial class Skirmish
         OriginalAiRules.Upkeep(ai, PoolChain(p)); _lesserTurn = false;
     }
     [ImageDefault] private bool _lesserTurn;
+    /// <summary>For the checks (turn-order): the end of the turn of a participant, with [19EB], [19EC] and [19ED] at its start.</summary>
+    [ImageDefault] internal Action<byte, byte[]>? TurnEnded;
 
-    /// <summary>1E7EA for one AI settlement.</summary>
+    /// <summary>The turn of the player on his map: the character 0 closes all but the census, the squads (1ED26, 1F078), the tax 21E99 and the tribute 23244, which stand before the tests of the character.</summary>
+    private void PlayerTurn(byte player)
+    {
+        var mine = _aiBlocks[player];
+        W32(mine, 1, U32(mine, 1) + 1);
+        if ((U32(mine, 1) & 0x1f) == 0) OriginalAiRules.Census(mine, _participants[player], PoolChain(player), (byte)Map.Width, (byte)Map.Height, _aiSquadWorld!.Fog);
+        TickPlayerSquads(player);
+        if (!Rules.OldTaxes) _aiEconomy!.Tax(mine);   // 21E99 collects before its test of the character
+        OriginalAiTurn.Tribute(_aiTurnWorld!, player);
+    }
+
+    /// <summary>1E7EA for one participant (before the version 23: for one AI settlement).</summary>
     private void TurnOf(byte me)
     {
         SyncParticipants();
         var ai = _aiBlocks[me];
         BinaryPrimitives.WriteUInt32LittleEndian(ai.AsSpan(1), BinaryPrimitives.ReadUInt32LittleEndian(ai.AsSpan(1)) + 1);
-        var chain = AiChain(me);
+        var chain = Rules.OldTurnOrder ? AiChain(me) : PoolChain(me);
         if ((BinaryPrimitives.ReadUInt32LittleEndian(ai.AsSpan(1)) & 0x1f) == 0)
             Prof("ai.census", () => OriginalAiRules.Census(ai, _participants[me], chain, (byte)Map.Width, (byte)Map.Height, _aiSquadWorld!.Fog));
         Prof("ai.steps", () => OriginalAiSquadSteps.Tick(ai, _aiSquadWorld!));
         Prof("ai.states", () => _aiStates!.Run(ai));
-        Prof("ai.garrison", () => _aiGarrison!.Run(ai));
+        Prof("ai.garrison", () => _aiGarrison!.Run(ai, Rules.OldTurnOrder ? null : (ushort)(ai[OriginalAiSquads.List] * 0x101)));
         Prof("ai.military", () => _aiMilitary!.Run(ai));
         Prof("ai.orders", () => _aiOrders!.Run(ai));
         Prof("ai.economy", () => { _aiEconomy!.Plan(ai); _aiEconomy.Execute(ai); });
@@ -373,12 +407,14 @@ public sealed partial class Skirmish
     }
 
     private readonly Dictionary<int, PopulationTotals> _enemyPopulation = [];
+    /// <summary>Whose free people D40C counts besides the player's: every participant but the last ([6C6] - 1 of them); before the version 23 the settlements of the port alone.</summary>
+    private IEnumerable<int> GrowingSlots => Rules.OldTurnOrder ? AiSlots : Enumerable.Range(0, Math.Max(0, _participantCount - 1)).Where(p => p != Rules.PlayerSlot);
     /// <summary>D3E5 for the AI settlements, in the same world step as the player's (<see cref="TickPopulation"/>): the recount D453 when [19E9] &amp; 1Fh is zero (and once at the start), then
     /// the growth D40C of the free people (participant +24) by the step counter.</summary>
     private void TickEnemyPopulation()
     {
         if (!AiEnabled) return;
-        foreach (int slot in AiSlots)
+        foreach (int slot in GrowingSlots)
         {
             if (_aiBlocks[slot] == null) continue;
             if (!_enemyPopulation.TryGetValue(slot, out var population))
@@ -680,7 +716,7 @@ public sealed partial class Skirmish
     private sealed class AiSquadWorld(Skirmish battle) : IAiGarrisonWorld, IAiSquadStateWorld, IAiOrdersWorld, IAiEconomyWorld, IAiWorkerWorld
     {
         private SearchWorld _search => new(battle, (byte)battle._aiSlot);   // the settlement whose turn runs
-        public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn ? battle.PoolChain(participant) : battle.AiChain(participant);
+        public IReadOnlyList<(byte[] Record, byte[] Template)> Chain(byte participant) => battle._lesserTurn || !battle.Rules.OldTurnOrder ? battle.PoolChain(participant) : battle.AiChain(participant);
         public (byte[] Record, byte[] Template) Resolve(uint reference) => _search.Resolve(reference);
         // Cells outside the map read memory beyond the grid in the original; here they are empty.
         public uint Occupant(int plane, int cell) => cell >= 0 && cell < battle.Map.Width * battle.Map.Height ? _search.Occupant(plane, cell) : 0;
