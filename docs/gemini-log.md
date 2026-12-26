@@ -1105,3 +1105,8 @@
 Сделано: создан оракул Unicorn `tools/own_target_audit.py` (`--write`/`--check`), фикстура `tests/fixtures/own-target.json` (**16** случаев `LE:1 4E40..4F46`), отчёт `docs/own-target.md` и тест `tests/test_own_target.py` (2/2 OK).
 Доказательства: `4E40` отвергает только `[0D] & 8` (`4E74`), сам выделенный объект (`4E7C`, `esi == [1969]`) и члена того же отряда (`4E88..4EA5`, `+1B == [1C87]`); любой другой свой юнит, другой отряд, своё здание, башня или шахта **принимаются** (`4F46`) без изменения отношений (`4EF9..4F40` касается только мирного чужого `([0D] & 3) == 2`).
 Проверки: `python3 tools/own_target_audit.py --write && --check`, `python3 -m unittest tests/test_own_target.py -v`, `python3 tools/docs_link_audit.py --check`.
+
+## G130: Реестр открытых долгов — 2026-12-26
+Коммиты: см. следующий коммит `G130:` в `gemini-work`.
+Сделано: создан инструмент `tools/debt_register_audit.py` (`--write`/`--check`), отчёт `docs/debt-register.md` из трёх списков («открыто, видно игроку», «открыто, не видно», «закрыто, пометку убрать») и тест `tests/test_debt_register.py` (2/2 OK, с синтетической проверкой классификации).
+Проверки: `python3 tools/debt_register_audit.py --write && --check`, `python3 -m unittest tests/test_debt_register.py -v`, `python3 tools/docs_link_audit.py --check`.
