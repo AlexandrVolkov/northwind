@@ -40,7 +40,19 @@ public partial class TestRunner
             for (int k = 0; k < 5; k++) scene.Hud.Click(scene.Hud.BuildItemRect(worker).GetCenter(), MouseButton.Left);
             Check(scene.Hud.QueueSlots().All(t => t == 10), "The queue takes five orders and no more (62FE)");
             Check(OriginalHud.QueueRect(0) == new Rect2(484, 242, 80, 50) && OriginalHud.QueueRect(4).Position.X == 0x220, "64AD: the first picture at (1E4h, F2h), the fifth at x = 220h");
-            scene.Battle.CancelRecruitment(); Check(scene.Hud.QueueSlots().All(t => t == 0xff), "The emptied queue leaves the panel");
+            // the original in DOSBox (26.12): the orders wait unpaid with the list open, the hammer (slot 4) shows; its press closes the list, pays the first order and leaves only «Отмена»; «Отмена» gives it back and keeps the queue
+            var stocks = scene.Battle.Resources; scene.Battle.Advance(1);
+            bool Shown(int slot) => scene.Hud.Commands() is var c && slot < c.Length && c[slot].Present && (castle.Record[0x0f] >> slot & 1) != 0;
+            void Press(int slot) => scene.Hud.Click(scene.Hud.FromClassic(OriginalHud.Slot(slot).GetCenter()), MouseButton.Left);
+            Check(scene.BuildMenuVisible && castle.Record[0x15] == 0 && (castle.Record[0x14] & 7) == 0 && scene.Battle.Resources == stocks && Shown(2) && Shown(4) && Shown(5), $"The orders wait for «Построить»: nothing is paid, the list stays (+14 {castle.Record[0x14]:X}, +0F {castle.Record[0x0f]:X})");
+            Press(4); bool closed = !scene.BuildMenuVisible; scene.Battle.Advance(1); var paid = scene.Battle.Resources;
+            Check(closed && (castle.Record[0x14] & 7) == 4 && castle.Record[0x15] == 1 && castle.Record[0x0f] == 1 && paid.First == stocks.First - 5 && paid.Third == stocks.Third - 40 && scene.Hud.QueueSlots().All(t => t == 10),
+                $"«Построить» closes the list and starts the first order; only «Отмена» is left (+14 {castle.Record[0x14]:X}, +15 {castle.Record[0x15]}, +0F {castle.Record[0x0f]:X}, closed {closed}, {stocks} → {paid})");
+            Press(0); scene.Battle.Advance(1);
+            Check((castle.Record[0x14] & 7) == 0 && castle.Record[0x15] == 0 && scene.Battle.Resources.Fourth == stocks.Fourth && scene.Hud.QueueSlots().All(t => t == 10) && Shown(2) && Shown(4) && !scene.BuildMenuVisible,
+                $"«Отмена» stops the work and keeps the queue (+14 {castle.Record[0x14]:X}, +0F {castle.Record[0x0f]:X})");
+            scene.Hud.Click(scene.Hud.FromClassic(OriginalHud.QueueRect(0).GetCenter()), MouseButton.Left); Check(scene.Hud.QueueSlots().All(t => t == 0xff), "A click on the first picture empties the waiting queue (6562)");
+            scene.BuildMenuOpen = true; await Slide();
         }
         scene._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.Right, Pressed = true, Position = scene.MapScreenRect.Position + new Vector2(40, 40) });
         Check(!scene.BuildMenuVisible && scene.Selection.Contains(castle.Id), "The right button closes the list and keeps the castle selected (53A8)");
@@ -85,7 +97,8 @@ public partial class TestRunner
             { var c = home + new Vector2I(dx, dy); if (scene.Battle.Inside(c) && scene.Battle.ProbeBarracks(c).Status == ConstructionPlacementStatus.Clear) { spot = c; break; } }
             var factory = scene.Battle.SpawnForTest(15, spot!.Value, 0); scene.Battle.SetWallet(0, new ResourceQuad(1000, 1000, 1000, 9));
             scene.Selection.Clear(); scene.Selection.Add(factory.Id);
-            bool opened = scene.BuildMenuVisible; scene.BeginFencePlacement(); bool hidden = scene.PlacingBridge && !scene.BuildMenuVisible && scene.Hud.QueueSlots()[0] == 5;
+            bool closedFirst = !scene.BuildMenuVisible; scene.BuildMenuOpen = true;   // 538D: the list waits for «Выбор» in every producer
+            bool opened = closedFirst && scene.BuildMenuVisible; scene.BeginFencePlacement(); bool hidden = scene.PlacingBridge && !scene.BuildMenuVisible && scene.Hud.QueueSlots()[0] == 5;
             Vector2I? free = null;
             for (int r = 2; r < 14 && free == null; r++) for (int dx = -r; dx <= r && free == null; dx++) foreach (int dy in new[] { -r, r })
             { var c = spot.Value + new Vector2I(dx, dy); if (scene.Battle.Inside(c) && scene.Explored(c) && scene.Battle.BridgeCellFree(c)) { free = c; break; } }
